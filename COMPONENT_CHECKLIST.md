@@ -810,16 +810,16 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TokenIcon`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Token/TokenIcon.doc.mjs) — “Token — Icon”: entity/category glyphs.
     - [ ] [`TokenRemovable`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Token/TokenRemovable.doc.mjs) — “Token — Removable”: undoable selections.
 
-- [ ] **[Rich Text View](https://astryx.atmeta.com/components/RichTextView)**
+- [ ] **[Rich Text View](https://astryx.atmeta.com/components/RichTextView)** — [default-node port and verification limits](docs/rich-text-view-port.md).
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/richtext/src/RichTextView.doc.mjs). No named inline examples or templates.
 
   - **Read-only content and failure paths**
-    - [ ] No finite visual variants or editing modes; required serialized Lexical JSON `value`, view updates when it changes.
+    - [x] No finite visual variants or editing modes; required serialized Lexical JSON `value`, view updates when it changes.
     - [ ] Same default nodes/tables/code/rules as editor; custom nodes must match authoring schema; markdownExtensions render plugin nodes, omitted plugin shows source; shared codeLanguages aligns read/edit styling.
     - [ ] Optional read-only composer plugins for hover cards/decorators; namespace default astryx-view.
     - [ ] Invalid JSON/unregistered node/render failure: onParseError reports, errorFallback replaces view (default null), does not throw by default.
-    - [ ] Documented persistence recipe: stringify editorState.toJSON(), render as value; Markdown source goes to core Markdown, not this component.
+    - [x] Documented persistence recipe: stringify editorState.toJSON(), render as value; Markdown source goes to core Markdown, not this component.
 
 ## Feedback & Status
 
