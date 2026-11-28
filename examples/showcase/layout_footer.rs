@@ -64,14 +64,16 @@ fn FooterContractProbe() -> Element {
                     footer: rsx! {
                         LayoutFooter { id: "layout-footer-probe-band", role: "region", label: "Footer contract controls", height: SizeValue::from(72),
                             style: "box-sizing:border-box",
-                            onmounted: move |event: MountedEvent| {
-                                spawn(async move {
-                                    if let Ok(rect) = event.get_client_rect().await {
-                                        mounted_height.set(rect.size.height.to_string());
-                                    }
-                                });
-                            },
-                            onclick: move |_| { clicks += 1; },
+                            attributes: vec![
+                                onmounted(move |event: MountedEvent| {
+                                    spawn(async move {
+                                        if let Ok(rect) = event.get_client_rect().await {
+                                            mounted_height.set(rect.size.height.to_string());
+                                        }
+                                    });
+                                }),
+                                onclick(move |_| { clicks += 1; }),
+                            ],
                             Button { label: "Toggle inherited divider", onclick: move |_| { let was_enabled = has_divider(); has_divider.set(!was_enabled); } }
                         }
                     },
