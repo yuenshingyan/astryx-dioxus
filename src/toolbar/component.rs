@@ -34,10 +34,12 @@ pub fn Toolbar(
 ) -> Element {
     let id = use_hook(|| current_scope_id().0.to_string());
     let mount_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
+    let mut controllers = use_signal(|| None::<[document::Eval; 2]>);
     use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
+        if let Some(evals) = *controllers.peek() {
+            for eval in evals {
+                let _ = eval.send(());
+            }
         }
     });
     let orientation = match orientation {
@@ -80,10 +82,18 @@ pub fn Toolbar(
                     "aria-orientation": orientation, "data-size": size.as_str(),
                     "data-center": has_center.then_some("true"), "data-astryx-toolbar-owner": id, style: row_style,
                     onmounted: move |_| {
-                        if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                        let eval = document::eval(include_str!("../hooks/use_list_focus.js"));
-                        let _ = eval.send(mount_id.clone());
-                        controller.set(Some(eval));
+                        if let Some(evals) = *controllers.peek() {
+                            for eval in evals { let _ = eval.send(()); }
+                        }
+                        let focus = document::eval(include_str!("../hooks/use_list_focus.js"));
+                        let _ = focus.send(&mount_id);
+                        let rail = document::eval(concat!(
+                            include_str!("../utils/shared_resize_observer.js"),
+                            "\n",
+                            include_str!("tab_rail.js"),
+                        ));
+                        let _ = rail.send(&mount_id);
+                        controllers.set(Some([focus, rail]));
                     },
                     ..attributes,
                     if has_center || start_content.is_some() { div { class: "astryx-toolbar__start", {start_content} } }

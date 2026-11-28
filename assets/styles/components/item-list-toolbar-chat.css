@@ -95,6 +95,18 @@
   .astryx-toolbar:not([data-center]) > .astryx-toolbar__start:only-child { flex: 1; }
   .astryx-toolbar:not([data-center]) > .astryx-toolbar__end:only-child { margin-inline-start: auto; }
   .astryx-toolbar[data-center] > :is(.astryx-toolbar__start, .astryx-toolbar__end) { flex: 1 1 0; min-width: fit-content; flex-wrap: wrap; }
+  .astryx-toolbar:not([data-center]) > :has(> .astryx-tab-list:only-child) { min-inline-size: 0; }
+  .astryx-toolbar > div > .astryx-tab-list { max-inline-size: 100%; }
+  /* Extend the scrollport to the Section rail without changing the lane's size. */
+  .astryx-section--divider-bottom > .astryx-toolbar:not([data-astryx-toolbar-wrapped])
+    > :not(.astryx-toolbar[aria-orientation="vertical"]:not([data-center]) > :not(:last-child))
+    > .astryx-tab-list:not([data-divider]) {
+    --_toolbar-tab-extension: calc(var(--container-padding-block-end) + 1px);
+    --_tab-indicator-bottom: calc(-1 * (var(--spacing-1) + var(--_toolbar-tab-extension)));
+    padding-block-end: calc(var(--spacing-1) + var(--_toolbar-tab-extension));
+    margin-block-end: calc(-1 * var(--_toolbar-tab-extension));
+    scrollbar-width: none;
+  }
 
   :is(.astryx-item, .astryx-dropdown-menu-item--link).astryx-dropdown-menu-item {
     width: 100%;
