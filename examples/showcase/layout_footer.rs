@@ -1,9 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    BottomSheet, Button, ButtonVariant, Card, CardVariant, Center, Dialog, Drawer, HStack, Layout,
-    LayoutContent, LayoutFooter, LayoutHeader, LayoutHeight, LayoutPanel, SizeValue, SpacingStep,
-    StackMainAlignment,
+    BottomSheet, Button, ButtonVariant, Card, CardVariant, Center, Dialog, Divider, Drawer, HStack,
+    Layout, LayoutContent, LayoutFooter, LayoutHeader, LayoutHeight, LayoutPanel, SizeValue,
+    SpacingStep, StackMainAlignment,
 };
 
 #[path = "../../src/toast/pattern.rs"]
@@ -100,6 +100,7 @@ fn ModalInsetProbe() -> Element {
     let bands = || {
         rsx! {
             LayoutHeader { "Overlay header" }
+            Divider { is_full_bleed: true }
             LayoutFooter { "Overlay footer" }
         }
     };
@@ -113,10 +114,10 @@ fn ModalInsetProbe() -> Element {
                     Button { label: "Open inset dialog", onclick: move |_| dialog_open.set(true) }
                     Button { label: "Open inset drawer", onclick: move |_| drawer_open.set(true) }
                     Button { label: "Open inset sheet", onclick: move |_| sheet_open.set(true) }
-                    Dialog { label: "Inset dialog", is_open: dialog_open(), on_open_change: move |open| dialog_open.set(open),
+                    Dialog { label: "Inset dialog", padding: SpacingStep::Three, is_open: dialog_open(), on_open_change: move |open| dialog_open.set(open),
                         {bands()}
                     }
-                    Drawer { label: "Inset drawer", is_open: drawer_open(), on_open_change: move |open| drawer_open.set(open),
+                    Drawer { label: "Inset drawer", padding: SpacingStep::Zero, is_open: drawer_open(), on_open_change: move |open| drawer_open.set(open),
                         {bands()}
                     }
                     BottomSheet { label: "Inset sheet", is_open: sheet_open(), on_open_change: move |open| sheet_open.set(open),

@@ -202,6 +202,16 @@
     --_layout-flush-block-end: initial;
     --container-max-height: initial;
   }
+  /* The modal owns physical padding on its root. Publish that inset after
+     clearing the background's values so direct children can bleed locally. */
+  .astryx-dialog { --_layout-modal-padding: var(--_dialog-padding); }
+  .astryx-drawer { --_layout-modal-padding: var(--_drawer-padding); }
+  :is(.astryx-dialog, .astryx-drawer) {
+    --container-padding-inline-start: var(--_layout-modal-padding, 0px);
+    --container-padding-inline-end: var(--_layout-modal-padding, 0px);
+    --container-padding-block-start: var(--_layout-modal-padding, 0px);
+    --container-padding-block-end: var(--_layout-modal-padding, 0px);
+  }
   .astryx-layout {
     margin-inline-start: calc(-1 * var(--container-padding-inline-start, 0px));
     margin-inline-end: calc(-1 * var(--container-padding-inline-end, 0px));

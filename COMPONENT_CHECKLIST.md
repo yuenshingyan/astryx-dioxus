@@ -3108,7 +3108,7 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/LayoutFooter.doc.mjs). Templates in `LayoutFooter/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
 
   - **Footer modes and content**
-    - [ ] `hasDivider`: false documented default / true top border; unset follows Layout.defaultHasDividers.
+    - [x] `hasDivider`: false documented default / true top border; unset follows Layout.defaultHasDividers.
     - [ ] `padding`: `0`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`, `10`; replaces inherited inset, zero full-bleed.
     - [ ] Arbitrary height and children: action bars, pagination, status bars; optional landmark role/label, forwarded ref. No own finite color/size variant.
 
@@ -3123,7 +3123,7 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/LayoutHeader.doc.mjs). Templates in `LayoutHeader/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
 
   - **Header modes and content**
-    - [ ] `hasDivider`: false documented default / true bottom border; unset follows Layout.defaultHasDividers.
+    - [x] `hasDivider`: false documented default / true bottom border; unset follows Layout.defaultHasDividers.
     - [ ] `padding` and `paddingBlockEnd`: each `0`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`, `10`; block-end overrides that edge only, zero docks last child at bottom.
     - [ ] Arbitrary height and children: page title, app bar, toolbar; optional landmark role/label and root ref. No own finite color/size variant.
 

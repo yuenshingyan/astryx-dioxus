@@ -147,13 +147,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const background = '#layout-modal-inset-probe > :is(.astryx-layout-header, .astryx-layout-footer)';
   const backgroundBands = [['24px','280px',true],['24px','280px',true]];
   assert.deepEqual(await readBands(background), backgroundBands);
-  for (const [kind, label] of [['dialog', 'Inset dialog'], ['drawer', 'Inset drawer'], ['sheet', 'Inset sheet']]) {
+  for (const [kind, label, padding] of [
+    ['dialog', 'Inset dialog', 12], ['drawer', 'Inset drawer', 0], ['sheet', 'Inset sheet', 16],
+  ]) {
     await evaluate(`Array.from(document.querySelectorAll('#layout-modal-inset-probe > button'))
       .find(button => button.textContent.trim() === 'Open inset ${kind}').click()`);
     const modal = `#layout-modal-inset-probe dialog[aria-label="${label}"]`;
     await waitFor(`!!document.querySelector('${modal}:modal')`);
     assert.deepEqual(await readBands(`${modal} :is(.astryx-layout-header, .astryx-layout-footer)`),
       [['16px','none',false],['16px','none',false]], label);
+    assert.deepEqual(await evaluate(`(() => {
+      const surface = document.querySelector('${modal}');
+      const divider = surface.querySelector('.astryx-divider');
+      const outer = surface.getBoundingClientRect();
+      const inner = divider.getBoundingClientRect();
+      const css = getComputedStyle(surface);
+      return [parseFloat(css.paddingInlineStart), parseFloat(getComputedStyle(divider).marginInlineStart),
+        inner.left === outer.left + surface.clientLeft, inner.width === surface.clientWidth];
+    })()`), [padding, -padding || 0, true, true], `${label}: local bleed`);
     await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
     await waitFor(`!document.querySelector('${modal}:modal')`);
