@@ -1,0 +1,279 @@
+// Adapted from Astryx Markdown/Markdown.tsx. See THIRD_PARTY_NOTICES.md.
+
+use dioxus::prelude::*;
+
+use crate::i18n::use_message;
+use crate::link::render_navigation_anchor_with_click;
+use crate::{
+    Blockquote, CheckboxIndicatorState, CheckboxInput, CheckboxList, CheckboxListItem, Code,
+    CodeBlock, Heading, HeadingLevel, ItemLabel, LinkComponentType, List, ListDensity, ListItem,
+    ListMarkerStyle, SizeValue, TextDisplay, use_link_component,
+};
+
+use super::parser::{Block, Inline, Item, parse_blocks, parse_inline, plain_text};
+
+/// Vertical spacing between Markdown blocks.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MarkdownDensity {
+    /// Standard document spacing.
+    #[default]
+    Default,
+    /// Reduced space for narrow or embedded surfaces.
+    Compact,
+}
+
+/// Position of the width-limited prose column.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MarkdownContentAlign {
+    /// Start at the logical inline edge.
+    #[default]
+    Start,
+    /// Center the column without centering its text.
+    Center,
+}
+
+/// Renders a Markdown source string as Dioxus nodes. HTML in source is inert.
+///
+/// Block display renders a document; inline display parses phrasing only. See
+/// `docs/markdown-port.md` for the supported grammar and pending upstream features.
+#[component]
+pub fn Markdown(
+    /// The Markdown string. Dioxus reserves children for rendered elements.
+    source: String,
+    #[props(default = TextDisplay::Block)] display: TextDisplay,
+    #[props(default)] density: MarkdownDensity,
+    #[props(default = HeadingLevel::One)] heading_level_start: HeadingLevel,
+    #[props(default = SizeValue::Pixels(680.0))] content_width: SizeValue,
+    #[props(default)] content_align: MarkdownContentAlign,
+    /// Return `false` to cancel navigation. Rejected destinations never reach this callback.
+    #[props(default)]
+    on_link_click: Option<Callback<(String, MouseEvent), bool>>,
+    #[props(default)] class: String,
+    #[props(default)] style: String,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element {
+    let renderer = RenderMarkdown {
+        heading_level_start,
+        link: use_link_component(None),
+        on_link_click,
+        task_list_label: use_message("@astryx.markdown.taskList", "Task list"),
+    };
+    let density = match density {
+        MarkdownDensity::Default => "default",
+        MarkdownDensity::Compact => "compact",
+    };
+    let class = format!("astryx-markdown {class}");
+    let attributes = attributes
+        .into_iter()
+        .filter(|attribute| {
+            attribute.name != "dangerous_inner_html"
+                && !(display == TextDisplay::Block && attribute.name == "role")
+        })
+        .collect::<Vec<_>>();
+    let source = source.replace("\r\n", "\n").replace('\r', "\n");
+    if display == TextDisplay::Inline {
+        return rsx! {
+            span { class: "{class} astryx-markdown--inline", style, "data-density": density,
+                ..attributes, {renderer.inlines(&parse_inline(&source))}
+            }
+        };
+    }
+    let width = content_width.as_css()?;
+    let content_style = format!("--_markdown-width:{width};{style}");
+    let align = match content_align {
+        MarkdownContentAlign::Start => "start",
+        MarkdownContentAlign::Center => "center",
+    };
+    rsx! {
+        div { class, style: content_style, role: "document", "data-density": density, "data-content-align": align,
+            ..attributes, {renderer.blocks(&parse_blocks(&source), 0)}
+        }
+    }
+}
+
+struct RenderMarkdown {
+    heading_level_start: HeadingLevel,
+    link: Option<LinkComponentType>,
+    on_link_click: Option<Callback<(String, MouseEvent), bool>>,
+    task_list_label: String,
+}
+
+impl RenderMarkdown {
+    fn inlines(&self, nodes: &[Inline]) -> Element {
+        rsx! { for node in nodes { {self.inline(node)} } }
+    }
+
+    fn inline(&self, node: &Inline) -> Element {
+        match node {
+            Inline::Text(value) | Inline::Delimiter(value) => rsx! { "{value}" },
+            Inline::Code(value) => rsx! { Code { "{value}" } },
+            Inline::Emphasis(children) => rsx! { em { {self.inlines(children)} } },
+            Inline::Strong(children) => {
+                rsx! { strong { class: "astryx-markdown__strong", {self.inlines(children)} } }
+            }
+            Inline::Delete(children) => {
+                rsx! { del { class: "astryx-markdown__delete", {self.inlines(children)} } }
+            }
+            Inline::Link(url, children) => self.link(url, self.inlines(children)),
+            Inline::Image { src, alt } if src.is_empty() => rsx! { span { "[{alt}]" } },
+            Inline::Image { src, alt } => {
+                rsx! { img { class: "astryx-markdown__image", src: src.clone(), alt: alt.clone() } }
+            }
+            Inline::Break => rsx! { br {} },
+        }
+    }
+
+    fn link(&self, url: &str, children: Element) -> Element {
+        if url.is_empty() {
+            return rsx! { span { {children} } };
+        }
+        let class = "astryx-markdown__link";
+        let onclick = self.on_link_click.map(|handler| {
+            let href = url.to_owned();
+            EventHandler::new(move |event: MouseEvent| {
+                if !handler.call((href.clone(), event.clone())) {
+                    event.prevent_default();
+                }
+            })
+        });
+        if url.starts_with("https://") || url.starts_with("http://") {
+            rsx! {
+                a { class, href: url.to_owned(), target: "_blank", rel: "noopener noreferrer",
+                    onclick: move |event| { if let Some(handler) = onclick { handler.call(event); } },
+                    {children}
+                }
+            }
+        } else {
+            render_navigation_anchor_with_click(
+                url.to_owned(),
+                self.link,
+                vec![Attribute::new("class", class, None, false)],
+                children,
+                None,
+                onclick,
+            )
+        }
+    }
+
+    fn blocks(&self, nodes: &[Block], list_depth: usize) -> Element {
+        rsx! { for node in nodes { {self.block(node, list_depth)} } }
+    }
+
+    fn block(&self, node: &Block, list_depth: usize) -> Element {
+        match node {
+            Block::Heading(depth, nodes) => {
+                let level =
+                    HeadingLevel::try_from((depth + self.heading_level_start.number() - 1).min(6))?;
+                let class = if *depth <= 3 {
+                    "astryx-markdown__heading--major"
+                } else {
+                    "astryx-markdown__heading--minor"
+                };
+                rsx! { Heading { level, dir: "auto", class: "astryx-markdown__block astryx-markdown__prose {class}", {self.inlines(nodes)} } }
+            }
+            Block::Paragraph(nodes) if matches!(nodes.as_slice(), [Inline::Image { .. }]) => rsx! {
+                div { class: "astryx-markdown__block astryx-markdown__prose astryx-markdown__image-block", {self.inlines(nodes)} }
+            },
+            Block::Paragraph(nodes) => rsx! {
+                div { class: "astryx-markdown__block astryx-markdown__prose", role: "paragraph", dir: "auto", {self.inlines(nodes)} }
+            },
+            Block::Quote(nodes) => rsx! {
+                Blockquote { class: "astryx-markdown__block astryx-markdown__prose astryx-markdown__quote", dir: "auto", {self.blocks(nodes, list_depth)} }
+            },
+            Block::List { start, items } => self.list(*start, items, list_depth),
+            Block::Fence { code, is_diff } => rsx! {
+                div { class: "astryx-markdown__block astryx-markdown__fence",
+                    CodeBlock { code: code.clone(), is_diff: *is_diff, is_wrapped: true, is_collapsible: true, has_copy_button: true }
+                }
+            },
+            Block::Rule => rsx! { hr { class: "astryx-markdown__block astryx-markdown__rule" } },
+        }
+    }
+
+    fn list(&self, start: Option<i32>, items: &[Item], depth: usize) -> Element {
+        let class = "astryx-markdown__block astryx-markdown__prose astryx-markdown__list";
+        let is_simple = items
+            .iter()
+            .all(|item| matches!(item.blocks.as_slice(), [Block::Paragraph(_)]));
+        let is_task_list = is_simple && items.iter().all(|item| item.checked.is_some());
+        if is_task_list {
+            return rsx! {
+                div { class,
+                    CheckboxList { label: self.task_list_label.clone(), is_label_hidden: true, density: ListDensity::Compact,
+                        for item in items { {self.simple_item(item)} }
+                    }
+                }
+            };
+        }
+        let list_style = if start.is_some() {
+            ListMarkerStyle::Decimal
+        } else if depth.is_multiple_of(2) {
+            ListMarkerStyle::Disc
+        } else {
+            ListMarkerStyle::Circle
+        };
+        rsx! {
+            div { class,
+                if is_simple {
+                    List { list_style, start, density: ListDensity::Compact,
+                        for item in items { {self.simple_item(item)} }
+                    }
+                } else {
+                    // ListItem's rich label is a phrasing slot, not a flow container.
+                    List { list_style, start, class: "astryx-markdown__flow-list", density: ListDensity::Compact,
+                        for item in items { {self.flow_item(item, depth)} }
+                    }
+                }
+            }
+        }
+    }
+
+    fn simple_item(&self, item: &Item) -> Element {
+        let [Block::Paragraph(nodes)] = item.blocks.as_slice() else {
+            return rsx! {};
+        };
+        let content = self.inlines(nodes);
+        if let Some(checked) = item.checked {
+            let label = plain_text(nodes);
+            let accessible_label = (!label.trim().is_empty()).then_some(label);
+            let is_checked = checked_state(checked);
+            rsx! {
+                CheckboxListItem { class: "astryx-markdown__task", label: ItemLabel::Rich(content), accessible_label,
+                    is_checked, is_read_only: true, dir: "auto" }
+            }
+        } else {
+            rsx! { ListItem { label: ItemLabel::Rich(content), dir: "auto" } }
+        }
+    }
+
+    fn flow_item(&self, item: &Item, depth: usize) -> Element {
+        let content = self.blocks(&item.blocks, depth + 1);
+        if let Some(checked) = item.checked {
+            let label = item
+                .blocks
+                .iter()
+                .find_map(|block| match block {
+                    Block::Paragraph(nodes) => Some(plain_text(nodes)),
+                    _ => None,
+                })
+                .filter(|label| !label.trim().is_empty())
+                .unwrap_or_else(|| self.task_list_label.clone());
+            rsx! {
+                li { class: "astryx-markdown__flow-task", dir: "auto",
+                    CheckboxInput { label, value: checked_state(checked), is_label_hidden: true, is_read_only: true }
+                    div { {content} }
+                }
+            }
+        } else {
+            rsx! { li { dir: "auto", {content} } }
+        }
+    }
+}
+
+fn checked_state(checked: bool) -> CheckboxIndicatorState {
+    if checked {
+        CheckboxIndicatorState::Checked
+    } else {
+        CheckboxIndicatorState::Unchecked
+    }
+}

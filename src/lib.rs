@@ -61,6 +61,7 @@ mod layout;
 mod lightbox;
 mod link;
 mod list;
+mod markdown;
 mod metadata_list;
 mod mobile_nav;
 mod more_menu;
@@ -256,6 +257,7 @@ pub use link::{
     use_link_component, use_linkify,
 };
 pub use list::{List, ListDensity, ListEdge, ListItem, ListItemProps, ListMarkerStyle, ListProps};
+pub use markdown::{Markdown, MarkdownContentAlign, MarkdownDensity, MarkdownProps};
 pub use metadata_list::{
     MetadataList, MetadataListColumns, MetadataListItem, MetadataListItemProps,
     MetadataListLabelConfig, MetadataListLabelPosition, MetadataListOrientation, MetadataListProps,

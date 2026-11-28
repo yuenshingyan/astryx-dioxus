@@ -198,6 +198,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/empty_state/`: [EmptyState](docs/empty-state-port.md), with native headings, compact layout, and shared rendered-text announcements.
 - `src/timer/`: [Timer](docs/timer-port.md), with elapsed and clock formats and browser-driven duration updates.
 - `src/code_block/`: [Code Block](docs/code-block-port.md), with plain source, unified diff rows, a line gutter, and copy feedback. Language syntax highlighting remains open.
+- `src/markdown/`: [Markdown](docs/markdown-port.md) renders a subset of the pinned syntax as Dioxus nodes without raw HTML. Tables, citations, extensions, and streaming remain open.
 - `src/timestamp/`: [Timestamp](docs/timestamp-port.md), with deterministic absolute UTC formats. Localized and relative formats remain open.
 - `src/thumbnail/`: [Thumbnail](docs/thumbnail-port.md), with attachment preview states and separate Open and Remove actions.
 - `src/form_layout/`: [FormLayout](docs/form-layout-port.md), with responsive field arrangement, layer-scoped defaults, and five source-derived examples using existing controls. Entry-error policy and input-family optionality integration remain incomplete.
