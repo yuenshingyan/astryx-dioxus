@@ -76,9 +76,14 @@ SHOWCASE_URL=http://127.0.0.1:8134 node tests/metadata_list.browser.mjs
   should add no tab stop. Capture term and definition roles in both modes;
   separately use a screen reader to confirm native list association and reading
   order. DOM/AX role checks alone do not establish spoken announcements.
-- The live suites, original-render comparison, and manual assistive-technology
-  checks are open; no browser or WASM build was run for this follow-up. The
-  full test/lint suite remains for integration. These item checks can use the
-  existing public parent, Badge and Link; no new shared implementation or
-  approval is known to block them. MetadataList's own broader layout/disclosure
-  audit is tracked separately and is not closed here.
+- Both Chrome suites passed on the integrated WASM showcase. They verified the
+  native mount and event targets, style routing, RTL alignment, wrapping, term
+  and definition roles, and independent link focus.
+- A Chrome comparison with the published Metadata List Item page found the
+  same row text and list heights (128px for Basic, 196px for Showcase) and
+  the same computed font size and term/value weights. The published previews
+  were dark and narrower than the local light examples. The deployed revision
+  was not established, so this is not a matched pin or raster comparison.
+- Matched appearance and manual assistive-technology checks remain open. The
+  full test/lint suite remains for integration. MetadataList's broader audit
+  is tracked separately.

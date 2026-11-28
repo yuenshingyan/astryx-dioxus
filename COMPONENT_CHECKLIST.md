@@ -3226,11 +3226,11 @@ These changes are available for review. The table records focused evidence, not 
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/MetadataList/MetadataListItem.doc.mjs). Templates in `MetadataListItem/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
 
-  - [Port verification](docs/metadata-list-item-port.md): native mount target and integrator checks for both pinned patterns.
+  - [Port verification](docs/metadata-list-item-port.md): Chrome verified native targets and accessibility roles in both layouts. A published preview matches the row content and list heights; matched appearance against the pin and manual speech remain open.
 
   - **Actual content and inherited layout**
     - [x] No own finite visual variants: required string label and rich value children; optional leading icon before label.
-    - [ ] Parent chooses side-by-side versus stacked layout; style/ref target label dt side-by-side, wrapper when stacked.
+    - [x] Parent chooses side-by-side versus stacked layout; style/mount target is the label `dt` side-by-side and the wrapper when stacked.
     - [x] Test-ID pattern: side-by-side label/value get -label/-value suffix; stacked wrapper gets unsuffixed ID.
 
   - **Named templates**
