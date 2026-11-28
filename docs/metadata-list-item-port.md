@@ -36,6 +36,16 @@ target and dedicated props, with the explicit inline CSS written last. These
 are Rust/CSS inputs, not a new StyleX API. A nonempty inline test ID becomes
 `-label` and `-value`; the stacked ID is unchanged (even when empty).
 
+Dioxus CSS property attributes (in the `style` namespace) are serialized with
+raw style attributes in caller order, then the explicit `style` prop is appended.
+This keeps one `style` attribute on the target: SSR otherwise emits a second
+attribute, and the web renderer can set an individual property after the explicit
+style. The focused SSR check covers the merged declaration order and routing in
+inline, top-label, and horizontal lists. The layout probe mixes both forms; its
+browser assertions for `outline-offset` and `margin-block-start` remain to be
+rerun. Dynamic removal of individual declarations from a nonempty `style`
+string is subject to the Dioxus web renderer's existing style merge behavior.
+
 For the ref use case, pass a native mount handler as
 `attributes: vec![onmounted(handler)]`. It receives the mounted element, not a
 node found via a selector, and shares the styling/event target. It is a Dioxus
