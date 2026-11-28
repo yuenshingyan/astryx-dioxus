@@ -20,7 +20,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const {nodes} = await send('Accessibility.getFullAXTree');
   const email = nodes.find(node => !node.ignored && node.role?.value === 'textbox' && node.name?.value === 'Email field');
   assert.match(email?.description?.value ?? '', /Use a work email.*Enter a valid email address/);
-  const filter = "document.getElementById('project-filter')";
+  const filter = "document.getElementById('project-loading-filter')";
   const toggle = "document.getElementById('text-input-toggle-loading')";
   const spinner = `${filter}.parentElement.querySelector('.astryx-spinner')`;
   const clear = `${filter}.parentElement.querySelector('.astryx-input-clear-button')`;

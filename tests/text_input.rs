@@ -2,7 +2,8 @@ use dioxus::prelude::*;
 use dioxus_ssr::render;
 
 use astryx_dioxus::{
-    FieldStatusInput, FieldStatusPlacement, InputStatusType, TextInput, TextInputType,
+    FieldStatusInput, FieldStatusPlacement, InputStatusType, InternationalizationProvider,
+    MessagesByLocale, TextInput, TextInputType,
 };
 
 #[test]
@@ -25,6 +26,51 @@ fn disabled_search_keeps_a_label_but_has_no_form_name() {
         assert!(html.contains(fragment), "{html}");
     }
     assert!(!html.contains("name=\"query\""), "{html}");
+}
+
+#[test]
+fn clear_is_opt_in_editable_and_contextually_localized() {
+    for (value, has_clear, is_disabled, is_read_only, should_show_clear) in [
+        ("Roadmap", true, false, false, true),
+        ("", true, false, false, false),
+        ("Roadmap", false, false, false, false),
+        ("Roadmap", true, true, false, false),
+        ("Roadmap", true, false, true, false),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |(value, has_clear, is_disabled, is_read_only)| {
+                let messages: MessagesByLocale = [(
+                    "fr".into(),
+                    [
+                        (
+                            "@astryx.textInput.clearLabel".into(),
+                            "{label} : effacer".into(),
+                        ),
+                        ("@astryx.inputClearButton.tooltip".into(), "Effacer".into()),
+                    ]
+                    .into(),
+                )]
+                .into();
+                rsx! {
+                    InternationalizationProvider { locale: "fr", messages,
+                        TextInput { label: "Projets", value, has_clear, is_disabled, is_read_only }
+                    }
+                }
+            },
+            (value, has_clear, is_disabled, is_read_only),
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert_eq!(
+            html.contains("astryx-input-clear-button"),
+            should_show_clear,
+            "{html}"
+        );
+        if should_show_clear {
+            assert!(html.contains("aria-label=\"Projets : effacer\""), "{html}");
+            assert!(html.contains(">Effacer</div>"), "{html}");
+        }
+    }
 }
 
 #[test]

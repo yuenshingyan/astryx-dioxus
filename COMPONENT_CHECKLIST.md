@@ -1113,6 +1113,13 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `FieldStatusVariants` — **Field — Validation States**: error, warning, success.
     - [ ] `FieldWithDescription` — **Field — Description**: format/constraint/data-use helper text.
 
+  - [ ] **InputClearButton** (Field-owned primitive; [audit and integrator handoff](docs/input-clear-button-port.md)).
+    - [ ] Contextual accessible name, separate localized generic tooltip, decorative close glyph, and native non-submit activation; live tooltip and spoken-output checks remain open.
+    - [ ] Editable/nonempty TextInput path, synchronous web focus return, no pointer scroll jump, reduced-motion feedback, and real iOS touch/keyboard retention.
+    - [ ] Shared 20px nonshrinking footprint and secondary glyph across hosts, including pinned TextInput Search; live geometry and upstream appearance comparison pending.
+    - [ ] Neighbor-clamped touch growth and popup keep-open capture (shared Button/press and Layer trigger integration).
+    - [ ] Registry icon override, upstream public export and caller styling/data seams (shared Icon work and API approval).
+
 - [ ] **[File Input](https://astryx.atmeta.com/components/FileInput)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/FileInput/FileInput.doc.mjs). Templates in `FileInput/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
@@ -1385,7 +1392,7 @@ These changes are available for review. The table records focused evidence, not 
   - **Named templates**
     - [ ] [`TextInputShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputShowcase.doc.mjs) — “TextInput” / “Text Input”.
     - [ ] [`TextInputIcon`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputIcon.doc.mjs) — “TextInput — Icon”: mail/lock/user hints.
-    - [ ] [`TextInputSearch`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputSearch.doc.mjs) — “TextInput — Search”: hidden label, search icon, clear.
+    - [ ] [`TextInputSearch`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputSearch.doc.mjs) — “TextInput — Search”: search icon and clear. Metadata says hidden label, but the pinned TSX omits `isLabelHidden` and `type`; the showcase follows the TSX defaults. Live comparison pending.
     - [ ] [`TextInputSizes`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputSizes.doc.mjs) — “TextInput — Sizes”: sm/md/lg.
     - [ ] [`TextInputStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputStates.doc.mjs) — “TextInput — States”: error/warning/success.
     - [ ] [`TextInputStatusVariant`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputStatusVariant.doc.mjs) — “TextInput — Status variant”: attached/detached messages.

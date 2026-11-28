@@ -201,9 +201,8 @@
   .astryx-text-input__icon + .astryx-text-input-control { border-start-start-radius: 0; border-end-start-radius: 0; }
   .astryx-text-input[data-has-clear] > .astryx-text-input-control::-webkit-search-cancel-button { display: none; }
   .astryx-text-input__loading { display: flex; flex: none; margin-inline-end: var(--spacing-1); }
-  .astryx-text-input > .astryx-input-clear-button { flex: none; height: 20px; margin-inline-end: var(--spacing-1); }
+  .astryx-text-input > .astryx-input-clear-button { margin-inline-end: var(--spacing-1); }
   .astryx-text-input > .astryx-text-input__status-icon { margin-inline-end: var(--spacing-2); }
-  .astryx-input-clear-icon { color: var(--color-icon-secondary); }
 
   .astryx-text-area {
     /* Keep the native resize corner flush with the painted frame and above attached status. */
@@ -284,3 +283,6 @@
     clip: rect(0, 0, 0, 0); white-space: nowrap; pointer-events: none; user-select: none;
   }
 }
+
+/* Match the shared icon-only Button's cascade; the footprint belongs to Clear, not its hosts. */
+.astryx-input-clear-button[data-icon-only="true"] { height: 20px; }

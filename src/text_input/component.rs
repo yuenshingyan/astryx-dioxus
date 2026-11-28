@@ -1,9 +1,14 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use web_sys::{Element as DomElement, FocusOptions, HtmlElement};
 
 use crate::field::input_clear_button::InputClearButton;
 use crate::field_status::status_icon;
 use crate::form_layout::form_layout_context::{FormLayoutContext, FormOptionality};
+use crate::i18n::use_message;
 use crate::icon::{Icon, IconSize};
 use crate::utils::is_renderable::is_renderable;
 use crate::{
@@ -103,7 +108,9 @@ pub fn TextInput(
     let start_icon = start_icon.filter(is_renderable);
     let name = if is_disabled { None } else { html_name };
     let should_show_clear = has_clear && !value.is_empty() && !is_disabled && !is_read_only;
-    let clear_label = format!("Clear {label}");
+    let clear_label = should_show_clear.then(|| {
+        use_message("@astryx.textInput.clearLabel", "Clear {label}").replace("{label}", &label)
+    });
     let mut input_node = use_signal(|| None::<MountedEvent>);
     rsx! {
         Field { class: format!("astryx-text-input-field {class}"), style, width,
@@ -132,14 +139,12 @@ pub fn TextInput(
                 if is_loading {
                     span { class: "astryx-text-input__loading", Spinner { size: SpinnerSize::Small, is_decorative: true } }
                 }
-                if should_show_clear {
+                if let Some(clear_label) = clear_label {
                     InputClearButton { label: clear_label,
                         onclick: move |_| {
                             let input = input_node.peek().clone();
                             if let Some(handler) = on_change { handler.call(String::new()); }
-                            if let Some(input) = input {
-                                spawn(async move { let _ = input.data().set_focus(true).await; });
-                            }
+                            if let Some(input) = input { focus_after_clear(input); }
                         },
                     }
                 }
@@ -150,4 +155,23 @@ pub fn TextInput(
             }
         }
     }
+}
+
+fn focus_after_clear(input: MountedEvent) {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(element) = input
+        .data()
+        .downcast::<DomElement>()
+        .and_then(|node| node.dyn_ref::<HtmlElement>())
+    {
+        // Stay inside the activation for WebKit. Button's touch band can click
+        // with detail == 0, so don't infer keyboard activation from that value.
+        let options = FocusOptions::new();
+        options.set_prevent_scroll(true);
+        let _ = element.focus_with_options(&options);
+        return;
+    }
+    spawn(async move {
+        let _ = input.data().set_focus(true).await;
+    });
 }

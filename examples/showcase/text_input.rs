@@ -1,14 +1,16 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    FieldStatusInput, FieldStatusPlacement, InputStatusType, TextInput, TextInputType,
+    FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InputStatusType, SpacingStep, Stack,
+    StackDirection, TextInput, TextInputType,
 };
 
 #[component]
 pub(super) fn TextInputExamples() -> Element {
     let mut name = use_signal(String::new);
     let mut search = use_signal(String::new);
-    let mut filter = use_signal(|| "Design systems".to_owned());
+    let mut filter = use_signal(|| "design systems".to_owned());
+    let mut loading_filter = use_signal(|| "Design systems".to_owned());
     let mut is_loading = use_signal(|| false);
     rsx! {
         section { id: "text-input-examples",
@@ -23,10 +25,17 @@ pub(super) fn TextInputExamples() -> Element {
                 status_variant: FieldStatusPlacement::Detached,
             }
             h3 { "Search" }
-            TextInput { id: "project-search", label: "Search field", value: search(), input_type: TextInputType::Search,
-                placeholder: "Search projects…", has_clear: true, on_change: move |value| search.set(value) }
-            TextInput { id: "project-filter", label: "Search field with value", value: filter(), input_type: TextInputType::Search,
-                placeholder: "Filter…", has_clear: true, is_loading: is_loading(), on_change: move |value| filter.set(value) }
+            div { id: "text-input-search-pattern", style: "width:300px;max-width:100%",
+                Stack { direction: StackDirection::Vertical, gap: SpacingStep::Three,
+                    TextInput { id: "project-search", label: "Search field", value: search(),
+                        placeholder: "Search projects…", start_icon: search_icon(), has_clear: true, on_change: move |value| search.set(value) }
+                    TextInput { id: "project-filter", label: "Search field with value", value: filter(),
+                        placeholder: "Filter…", start_icon: search_icon(), has_clear: true, on_change: move |value| filter.set(value) }
+                }
+            }
+            h3 { "Search while loading" }
+            TextInput { id: "project-loading-filter", label: "Project filter", value: loading_filter(), input_type: TextInputType::Search,
+                placeholder: "Filter…", has_clear: true, is_loading: is_loading(), on_change: move |value| loading_filter.set(value) }
             button { id: "text-input-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
             h3 { "States" }
             TextInput { label: "Display name", value: "Sam",
@@ -37,5 +46,16 @@ pub(super) fn TextInputExamples() -> Element {
                 TextInput { label: "Read-only field", value: "Reference", is_read_only: true, has_clear: true, html_name: "reference" }
             }
         }
+    }
+}
+
+fn search_icon() -> Element {
+    rsx! {
+        Icon { size: IconSize::Small, icon: rsx! {
+            svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor",
+                stroke_width: "1.5", stroke_linecap: "round", stroke_linejoin: "round",
+                path { d: "m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.197 5.197a7.5 7.5 0 0 0 10.606 10.606Z" }
+            }
+        } }
     }
 }
