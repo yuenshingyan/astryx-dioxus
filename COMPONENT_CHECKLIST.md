@@ -340,13 +340,13 @@ These changes are available for review. The table records focused evidence, not 
 
   - **Choices and semantics**
     - [ ] `variant`: `default` (default, centered wrapping notice), `divider` (labelled separator with side lines).
-    - [ ] Text/ReactNode children; optional leading icon only rendered in default branch, not divider.
-    - [ ] No live role of its own; enclosing ChatMessageList log announces new notices.
-  - **Templates**
-    - [ ] **ChatSystemMessage** (`ChatSystemMessageShowcase.doc.mjs`): realistic date/status/information flow.
-    - [ ] **ChatSystemMessage — Status Updates** (`ChatSystemMessageStatusUpdates.doc.mjs`): membership/time/resolution notices.
-    - [ ] **ChatSystemMessage — Variants** (`ChatSystemMessageVariants.doc.mjs`): default/divider.
-    - [ ] **ChatSystemMessage — Icon** (`ChatSystemMessageWithIcon.doc.mjs`).
+    - [x] Text/rich children; optional leading icon only rendered in default branch, not divider.
+    - [ ] No live role of its own; enclosing ChatMessageList log announces new notices. DOM ownership verified; spoken announcement of an inserted notice not verified.
+  - **Templates** (source comparison and SSR; see [verification](docs/chat-system-message-port.md))
+    - [x] **ChatSystemMessage** (`ChatSystemMessageShowcase.doc.mjs`): realistic date/status/information flow.
+    - [x] **ChatSystemMessage — Status Updates** (`ChatSystemMessageStatusUpdates.doc.mjs`): membership/time/resolution notices.
+    - [x] **ChatSystemMessage — Variants** (`ChatSystemMessageVariants.doc.mjs`): default/divider.
+    - [x] **ChatSystemMessage — Icon** (`ChatSystemMessageWithIcon.doc.mjs`).
 
 - [ ] **[Chat Tool Calls](https://astryx.atmeta.com/components/ChatToolCalls)**
 

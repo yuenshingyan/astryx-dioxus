@@ -227,6 +227,7 @@ at the same pinned revision. Shared typography tokens remain theme-owned.
 - `examples/showcase/breadcrumb_item.rs` includes the original Showcase's Home outline path.
 - `examples/showcase/button_group.rs` includes the clipboard-document, scissors, clipboard, and chevron-down outline SVG paths used by the original named showcase.
 - `examples/showcase/center.rs` includes the bold, italic, underline, list-bullet, link, photo, and inbox outline glyphs.
+- `examples/showcase/chat_system_message.rs` includes the User Plus, User Minus, Lock Closed, Sparkles, Shield Check, and Check Circle outline glyphs from the named templates.
 - `examples/showcase/icon_button.rs` also includes the original floating template's Plus outline path.
 - `examples/showcase/section.rs` includes the original Check solid glyph.
 - `examples/showcase/visually_hidden.rs` includes the original Arrow Down Tray, Share, Trash, Speaker Wave, Arrow Up, and Arrow Down glyphs.
