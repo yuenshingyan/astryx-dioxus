@@ -18,13 +18,13 @@ const MONTHS: [&str; 12] = [
     "December",
 ];
 const WEEKDAYS: [(&str, &str); 7] = [
-    ("Su", "Sunday"),
-    ("Mo", "Monday"),
-    ("Tu", "Tuesday"),
-    ("We", "Wednesday"),
-    ("Th", "Thursday"),
-    ("Fr", "Friday"),
-    ("Sa", "Saturday"),
+    ("Sun", "Sunday"),
+    ("Mon", "Monday"),
+    ("Tue", "Tuesday"),
+    ("Wed", "Wednesday"),
+    ("Thu", "Thursday"),
+    ("Fri", "Friday"),
+    ("Sat", "Saturday"),
 ];
 
 /// Single-date Gregorian calendar with one visible month and a controlled selection.
