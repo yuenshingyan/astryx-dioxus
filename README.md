@@ -210,7 +210,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/file_input/`: [File Input](docs/file-input-port.md), with a native picker and form behavior. Dropzone and controlled selection remain open.
 - `src/field/`: [Field](docs/field-port.md) and [FieldLabel](docs/field-label-port.md), with native label and group-label forms and attached or detached status. Plain-text label help uses InfoTip; tooltip-only status remains pending.
 - `src/collapsible/`: [Collapsible](docs/collapsible-port.md), and [CollapsibleGroup](docs/collapsible-group-port.md), with disclosure focus return and single or multiple selection. Layout animation remains open.
-- `src/text_area/`: [TextArea](docs/text-area-port.md), a controlled native multiline field. Grapheme counting and async state remain open.
+- `src/text_area/`: [TextArea](docs/text-area-port.md), a controlled native multiline field with optional keyboard hints and a native UTF-16 limit. The separate grapheme counter and async state remain open.
 - `src/text_input/`: [TextInput](docs/text-input-port.md), a controlled native single-line field. Includes an opt-in [clear action](docs/input-clear-button-port.md). InputGroup integration remains open.
 - `src/checkbox_input/`: [CheckboxInput](docs/checkbox-input-port.md), a controlled native checkbox with mixed state, a decorative indicator, and detached validation status.
 - `src/banner/`: [Banner](docs/banner-port.md), with status messages, actions, and dismissal focus restoration. Supplementary disclosure remains open.

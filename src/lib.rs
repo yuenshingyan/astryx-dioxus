@@ -207,7 +207,8 @@ pub use dropdown_menu::{
 };
 pub use empty_state::{EmptyState, EmptyStateProps};
 pub use field::{
-    Field, FieldLabel, FieldLabelProps, FieldProps, FieldStatusInput, FieldStatusPlacement,
+    AutoCapitalize, EnterKeyHint, Field, FieldLabel, FieldLabelProps, FieldProps, FieldStatusInput,
+    FieldStatusPlacement, InputMode,
 };
 pub use field_status::{
     FieldStatus, FieldStatusProps, FieldStatusVariant, InputStatusType, InvalidFieldStatusVariant,

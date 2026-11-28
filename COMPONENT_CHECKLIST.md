@@ -1352,9 +1352,10 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `enterKeyHint`: `enter`, `done`, `go`, `next`, `previous`, `search`, `send`; label only, not handler behavior. Keep Return as line break unless own handler implements another action.
     - [ ] `inputMode`: `none`, `text`, `tel`, `url`, `email`, `numeric`, `decimal`, `search`; keyboard request, not accepted-value validation.
     - [ ] `autoCapitalize`: `off`, `none`, `on`, `sentences`, `words`, `characters`; unset follows browser (iOS sentences); off/none never capitalize, on/sentences per sentence. autoComplete forwards unchanged.
+    - Native autocorrect and touch-keyboard hints are forwarded; actual device behavior is unverified. See [port notes](docs/text-area-port.md).
     - [ ] Required accessible label, optional description/placeholder/labelTooltip, leading icon or caller start content, spinner, status icon/message.
     - [ ] `maxLength` soft grapheme counter: emoji/flag count one; over-limit red plus warning icon and spoken remaining/over-limit count, no native enforcement. Validate with exported characterCount.
-    - [ ] `htmlMaxLength` separate native UTF-16 cap, applies before hydration, no counter coupling or truncation of controlled values; validate server-side too.
+    - [ ] `htmlMaxLength` separate native UTF-16 cap, applies before hydration, no counter coupling or truncation of controlled values; validate server-side too. SSR passthrough and preservation of over-length values verified; browser enforcement not rerun.
 
   - **Named templates**
     - [ ] [`TextAreaShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextArea/TextAreaShowcase.doc.mjs) — “TextArea” / “Text Area”: placeholder.
