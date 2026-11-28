@@ -139,7 +139,7 @@
   .astryx-code-block__diff-marker { flex: 0 0 1ch; }
   [data-diff="added"] > .astryx-code-block__diff-marker { color: var(--color-syntax-added-marker, currentColor); }
   [data-diff="removed"] > .astryx-code-block__diff-marker { color: var(--color-syntax-removed-marker, currentColor); }
-  .astryx-code-block__line[data-highlighted="true"] { background-color: var(--color-background-muted); }
+  .astryx-code-block__line[data-highlighted="true"] { background-color: var(--color-accent-muted); }
   .astryx-code-block__number {
     flex: 0 0 var(--_code-block-digits);
     margin-inline-end: var(--spacing-3);

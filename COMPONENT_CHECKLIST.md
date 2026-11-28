@@ -549,13 +549,13 @@ These changes are available for review. The table records focused evidence, not 
   - **Display and language choices**
     - [ ] `size`: `sm`, `md` (default); `container`: `card` (default, muted/border/radius), `section` (transparent/no border/radius).
     - [ ] `highlightMode`: `auto` (default), `ranges`, `spans`.
-    - [ ] Built-in language identifiers: `plaintext` (default/no highlighting), `ts`, `js`, `tsx`, `jsx`, `json`, `html`, `xml`, `svg`, `css`, `scss`, `less`, `python`, `bash`, `sh`, `zsh`, `shell`, `php`, `hack`, `yaml`, `markdown`, `c`, `cpp`, `c++`, `cc`, `cxx`, `hpp`, `hh`, `sql`, `rust`, `kotlin`, `swift`, `go`.
+    - [ ] Built-in language identifiers: `plaintext` (default/no highlighting), `ts`, `js`, `tsx`, `jsx`, `json`, `html`, `xml`, `svg`, `css`, `scss`, `less`, `python`, `bash`, `sh`, `zsh`, `shell`, `php`, `hack`, `yaml`, `markdown`, `c`, `cpp`, `c++`, `cc`, `cxx`, `hpp`, `hh`, `sql`, `rust`, `kotlin`, `swift`, `go`. The Rust baseline has no language-selection seam; see [API decision](docs/code-block-port.md#highlighted-lines-and-language-api).
     - [ ] Separately imported language values: `graphql`, `java`, `thrift`, `objectiveC` (objective-c path), `toml`, `powershell`, `ruby`, `lua`, `dockerfile`; custom createCodeLanguage name/identifiers/tokenize supported, so language vocabulary is extensible, not a closed UI style set.
     - [ ] Per-instance syntaxTheme, nearest SyntaxTheme, or theme syntax colors; deprecated tokenizer callback still wins over language, upgrade rewrites static uses.
   - **Boolean modes, content, and async behavior**
     - [ ] `hasLanguageLabel=true` (hidden for plaintext), `hasLineNumbers=false`, `hasCopyButton=true`, `isWrapped=false`, `isDiff=false`, `isCollapsible=false` defaults.
     - [ ] Diff adds/removes/hunk/context and file headers over underlying language highlighting; label diff/<language> diff; copy exact source; Markdown diff/diff-lang fences select this mode.
-    - [ ] Code string and optional title/header; startLineNumber default 1/clamped to 1; highlightLines uses same file coordinates, ignores out-of-range values.
+    - [ ] Code string and optional title/header; startLineNumber default 1/clamped to 1; highlightLines uses same file coordinates, ignores out-of-range values. Highlighted rows now use the pinned muted accent tint over both ordinary and diff rows; browser comparison remains open.
     - [ ] Fit-content default width or arbitrary CSS/full width; maxHeight scrolls vertically; unwrapped long lines scroll horizontally.
     - [ ] endContent controls immediately before Copy in header or own inline-end code column; never overlays code or creates header/collapse eligibility.
     - [ ] Collapsible starts expanded, needs visible header and enough lines (threshold default 10); headerless never collapses, removing header expands collapsed content.

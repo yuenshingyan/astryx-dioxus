@@ -26,6 +26,7 @@ pub(super) fn CodeBlockExamples() -> Element {
             div { id: "code-block-disclosure-example",
                 h3 { "Collapsible source" }
                 CodeBlock { code: SOURCE, title: "Source excerpt", is_collapsible: true, has_copy_button: true,
+                    highlight_lines: vec![8, 9, 10],
                     end_content: rsx! { button { r#type: "button", onclick: move |_| is_saved.toggle(), if is_saved() { "Saved" } else { "Save excerpt" } } },
                 }
             }
