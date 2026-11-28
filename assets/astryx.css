@@ -4544,3 +4544,89 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   --color-accent: var(--color-on-dark);
   color: var(--color-text-primary);
 }
+
+/* Rich text: shared document typography from the pinned editor theme. */
+@layer astryx-base {
+  .astryx-rich-text-view {
+    position: relative;
+    width: 100%;
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+  }
+  .astryx-rich-text__document {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .astryx-rich-text__document :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, .astryx-rich-text__extension) {
+    max-width: 680px;
+    margin-inline: 0;
+  }
+  .astryx-rich-text__document :is(p, ul, ol, .astryx-rich-text__extension) { margin-block: var(--spacing-3); }
+  .astryx-rich-text__document p { font-weight: inherit; color: inherit; }
+  .astryx-rich-text__document :is(h1, h2, h3, h4, h5, h6) { font-family: var(--font-family-heading); }
+  .astryx-rich-text__document :is(h1, h2, h3) { margin-block: var(--spacing-6) var(--spacing-3); }
+  .astryx-rich-text__document :is(h4, h5, h6) { margin-block: var(--spacing-4) var(--spacing-2); }
+  .astryx-rich-text__document h1 { font-size: var(--text-heading-1-size); line-height: var(--text-heading-1-leading); font-weight: var(--text-heading-1-weight); }
+  .astryx-rich-text__document h2 { font-size: var(--text-heading-2-size); line-height: var(--text-heading-2-leading); font-weight: var(--text-heading-2-weight); }
+  .astryx-rich-text__document h3 { font-size: var(--text-heading-3-size); line-height: var(--text-heading-3-leading); font-weight: var(--text-heading-3-weight); }
+  .astryx-rich-text__document h4 { font-size: var(--text-heading-4-size); line-height: var(--text-heading-4-leading); font-weight: var(--text-heading-4-weight); }
+  .astryx-rich-text__document h5 { font-size: var(--text-heading-5-size); line-height: var(--text-heading-5-leading); font-weight: var(--text-heading-5-weight); }
+  .astryx-rich-text__document h6 { font-size: var(--text-heading-6-size); line-height: var(--text-heading-6-leading); font-weight: var(--text-heading-6-weight); }
+  .astryx-rich-text__document blockquote {
+    margin-block: var(--spacing-4);
+    padding-inline-start: var(--spacing-4);
+    border-inline-start: var(--spacing-0-5) solid var(--color-border-emphasized);
+    color: var(--color-text-secondary);
+  }
+  .astryx-rich-text__document :is(ul, ol) { padding-inline: var(--spacing-6) 0; list-style-position: outside; }
+  .astryx-rich-text__document li { padding-block: var(--spacing-1); margin-block-end: var(--spacing-0-5); list-style-type: inherit; }
+  .astryx-rich-text__document li:has(> :is(ul, ol)) { list-style-type: none; margin-block-start: var(--spacing-2); padding-block-start: 0; }
+  .astryx-rich-text__document li[data-richtext-task] { list-style-type: none; margin-inline-start: calc(-1 * var(--spacing-6)); }
+  .astryx-rich-text__document li[data-richtext-task] > input {
+    margin-inline: 0 var(--spacing-2);
+    inline-size: var(--size-element-xs, 20px);
+    block-size: var(--size-element-xs, 20px);
+    vertical-align: middle;
+  }
+  .astryx-rich-text__document a { color: var(--color-text-accent); text-decoration: underline; }
+  .astryx-rich-text__document strong { font-weight: var(--font-weight-semibold); }
+  .astryx-rich-text__inline-code {
+    font-family: var(--font-family-code);
+    background: var(--color-background-muted);
+    padding-inline: var(--spacing-1);
+    border-radius: var(--radius-inner);
+  }
+  .astryx-rich-text__document hr { margin-block: var(--spacing-6); border: 0; border-block-start: var(--border-width) solid var(--color-border); }
+  .astryx-rich-text__code {
+    width: fit-content;
+    min-width: min(680px, 100%);
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-block: var(--spacing-4);
+    background: var(--color-syntax-background, var(--color-background-muted));
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-element);
+  }
+  .astryx-rich-text__code pre {
+    font: var(--text-code-size)/var(--text-code-leading) var(--font-family-code);
+    margin: 0;
+    padding: var(--spacing-3) var(--spacing-4);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .astryx-rich-text__code pre code { font: inherit; }
+  .astryx-rich-text__language { padding: var(--spacing-2) var(--spacing-4) 0; color: var(--color-text-secondary); }
+  .astryx-rich-text__table-scroll { max-inline-size: 100%; margin-block: var(--spacing-4); }
+  .astryx-rich-text__document table { width: 100%; border-collapse: collapse; border: var(--border-width) solid var(--color-border); }
+  .astryx-rich-text__document tr:not(:last-child) { border-block-end: var(--border-width) solid var(--color-border); }
+  .astryx-rich-text__document :is(td, th) { padding: var(--spacing-2); text-align: start; vertical-align: middle; }
+  .astryx-rich-text__document :is(td, th):not(:last-child) { border-inline-end: var(--border-width) solid var(--color-border); }
+  .astryx-rich-text__document th { color: var(--color-text-secondary); font-weight: var(--font-weight-semibold); }
+  .astryx-rich-text__document :is(li, td, th) > :first-child,
+  .astryx-rich-text__document > :first-child { margin-block-start: 0; }
+  .astryx-rich-text__document :is(li, td, th) > :last-child,
+  .astryx-rich-text__document li:last-child,
+  .astryx-rich-text__document > :last-child { margin-block-end: 0; }
+}

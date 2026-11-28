@@ -54,3 +54,4 @@ components/token-avatar.css
 components/toast-demo.css
 components/toast.css
 theme/media-theme.css
+components/rich-text.css

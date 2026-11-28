@@ -78,6 +78,7 @@ mod private_attributes;
 mod progress_bar;
 mod radio_list;
 mod resizable;
+mod rich_text;
 mod scrollable_area;
 mod section;
 mod segmented_control;
@@ -292,6 +293,7 @@ pub use radio_list::{
     RadioList, RadioListItem, RadioListItemProps, RadioListOrientation, RadioListProps,
 };
 pub use resizable::{ResizeDirection, ResizeHandle, ResizeHandleProps};
+pub use rich_text::{RichTextView, RichTextViewError, RichTextViewProps};
 pub use scrollable_area::{
     ScrollAxis, ScrollOverscroll, ScrollableArea, ScrollableAreaProps, ScrollableAreaRole,
     ScrollableAreaStickyContainment,
