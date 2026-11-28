@@ -3371,7 +3371,7 @@ These changes are available for review. The table records focused evidence, not 
     - [x] No menu: the custom link renderer (`render_link`, upstream `as`) overrides LinkProvider on the whole-heading and logo links; independent text links still use LinkProvider (SSR: `tests/top_nav_heading.rs`). Custom renderers are responsible for forwarding href/class/style/children.
     - [ ] Menu without hrefs: the entire header opens the popover. Menu with hrefs: independent inline links plus a menu trigger. Both modes add an automatic chevron.
 
-  - **Named templates**
+  - **Named templates** (pinned-source compositions implemented in the real `TopNav` slot; live comparison pending, see [TopNavHeading evidence](docs/top-nav-heading-port.md))
     - [ ] [`TopNavHeadingBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavHeading/TopNavHeadingBasic.doc.mjs) — “TopNavHeading — Basic”: linked logo heading.
     - [ ] [`TopNavHeadingShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavHeading/TopNavHeadingShowcase.doc.mjs) — “TopNavHeading” / “Top Nav Heading”: plain versus linked.
 

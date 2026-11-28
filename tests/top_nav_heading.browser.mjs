@@ -7,7 +7,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8149'});
   await waitFor(`!!document.getElementById('top-nav-narrow-links')`);
   assert.deepEqual(await evaluate(`(() => {
-    const section = document.getElementById('top-nav-heading-examples');
+    const templateHeadings = ['Product navigation', 'Plain heading example', 'Linked heading example']
+      .map(label => document.querySelector('nav[aria-label="' + label + '"] .astryx-top-nav__heading > *'));
     const logo = document.getElementById('top-nav-logo-only');
     const row = document.getElementById('top-nav-narrow');
     const link = row.querySelector('a');
@@ -16,7 +17,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const linked = [...document.querySelectorAll('#top-nav-narrow-links .astryx-link')];
     trailing.focus();
     return [
-      [...section.querySelectorAll('nav > *')].map(node => node.tagName),
+      templateHeadings.map(node => [node.tagName, node.getAttribute('href'), !!node.querySelector('.astryx-nav-icon')]),
       getComputedStyle(logo).gridTemplateColumns.trim().split(/\\s+/).length,
       logo.querySelector('svg').getBoundingClientRect().width,
       row.offsetHeight >= 32,
@@ -26,7 +27,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       row.querySelectorAll('a').length === 1 && link.getAttribute('href') === '#top-nav-heading-examples',
       linked.length === 2 && linked.every(node => node.clientWidth > 0 && node.scrollWidth <= node.clientWidth),
     ];
-  })()`), [['A', 'DIV', 'A'], 1, 20, true, true, true, true, true, true]);
+  })()`), [[['A', '/', true], ['DIV', null, true], ['A', '/', false]], 1, 20, true, true, true, true, true, true]);
   const {nodes} = await send('Accessibility.getFullAXTree');
   const hasAXNode = (role, name) => nodes.some(node => !node.ignored && node.role?.value === role && node.name?.value === name);
   assert.ok(hasAXNode('link', 'Acme home'));

@@ -243,6 +243,7 @@ at the same pinned revision. Shared typography tokens remain theme-owned.
 
 - `examples/showcase/icon_button.rs` copies Neutral's Search, Copy, Info, Menu, X, MoreHorizontal, and Wrench SVG artwork, as measured from the original named examples.
 - `examples/showcase/nav_icon.rs` uses Search, Calendar, and Wrench from the pinned Neutral mapping and its locked `lucide-react` 1.67.0.
+- `examples/showcase/top_nav_heading.rs` uses Columns (Columns2) from the pinned Neutral mapping and its locked `lucide-react` 1.67.0.
 - `src/toast/pattern.rs` uses the same Neutral X artwork for the private demo dismiss control.
 - `examples/showcase/link.rs` registers Neutral's ExternalLink artwork through the Icon-owned global extension seam. The library's fallback remains the original Meta Astryx SVG.
 - Source mapping: Meta Astryx's pinned `packages/themes/neutral/src/icons.tsx`; its package declares `lucide-react` `^1.66.0`.
