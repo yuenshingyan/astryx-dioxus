@@ -17,6 +17,7 @@ pub fn NumberInput(
     #[props(default)] placeholder: Option<String>,
     #[props(default)] description: Option<String>,
     /// Visible units that describe the input without changing its numeric value.
+    /// Clicking the units focuses the input unless it is disabled.
     #[props(default)]
     units: Option<String>,
     /// Caller-owned validation status, independent of native constraints.
@@ -114,7 +115,14 @@ pub fn NumberInput(
                 },
             }
             if let Some(units) = units.as_ref() {
-                span { id: units_id, class: "astryx-number-input__units", "{units}" }
+                span { id: units_id, class: "astryx-number-input__units",
+                    onclick: move |_| {
+                        if !is_disabled && let Some(input) = input_node.peek().clone() {
+                            spawn(async move { let _ = input.data().set_focus(true).await; });
+                        }
+                    },
+                    "{units}"
+                }
             }
             if should_show_clear {
                 InputClearButton { label: clear_label, onclick: move |_| {
