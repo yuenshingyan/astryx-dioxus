@@ -2812,6 +2812,33 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
       background-color: color-mix(in srgb, var(--color-accent), var(--color-tint-hover) 15%);
     }
   }
+  @media (forced-colors: none) {
+    .astryx-switch::before,
+    .astryx-switch-thumb::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--color-overlay-pressed);
+      opacity: 0;
+    }
+    .astryx-switch-control > input:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) + .astryx-switch::before,
+    .astryx-switch-control > input:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) + .astryx-switch > .astryx-switch-thumb::before {
+      transition: opacity var(--_switch-press-exit, var(--duration-exit)) var(--ease-exit);
+    }
+    .astryx-switch-field__row[data-astryx-press="on"] > .astryx-switch-control > input:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) + .astryx-switch::before,
+    .astryx-switch-field__row[data-astryx-press="on"] > .astryx-switch-control > input:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) + .astryx-switch > .astryx-switch-thumb::before {
+      opacity: 1;
+      transition: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-switch-control { --_switch-press-exit: 0s; }
+    }
+    @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
+      .astryx-switch-control { --_switch-press-exit: min(var(--duration-exit), 200ms); }
+    }
+  }
   @media (forced-colors: active) {
     .astryx-switch { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
     .astryx-switch-thumb { background: CanvasText; }

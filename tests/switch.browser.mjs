@@ -34,6 +34,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const loadingToggle = "document.getElementById('finish-switch-loading')";
   await evaluate(`${loadingToggle}.click()`);
   await waitFor(`${backup}.getAttribute('aria-busy') === 'true'`);
+  await waitFor("document.querySelector('[data-astryx-live-region=polite]')?.textContent === 'Loading'");
   assert.ok(await evaluate(`${backup}.parentElement.querySelector('.astryx-switch-thumb .astryx-spinner') !== null`));
   await evaluate(`${backup}.focus(); ${backup}.click()`);
   await pressSpace();
@@ -51,6 +52,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     })()`);
     await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y});
     await waitFor(`${target}.matches(':hover')`);
+    return {x, y};
   };
   const trackColor = target => evaluate(`getComputedStyle(${target}.nextElementSibling).backgroundColor`);
   const expectedTint = (target, fill, percentage) => evaluate(`(() => {
@@ -77,6 +79,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await hover('label[for="premium-switch"]');
   assert.equal(await trackColor(premium), disabledColor, 'disabled row has no hover tint');
 
+  const pressOpacity = target => `[
+    getComputedStyle(${target}.nextElementSibling, '::before').opacity,
+    getComputedStyle(${target}.nextElementSibling.firstElementChild, '::before').opacity
+  ]`;
+  const mouse = (type, point) => send('Input.dispatchMouseEvent', {type, ...point, button: 'left', clickCount: 1});
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  const labelPoint = await hover('label[for="managed-switch"]');
+  await evaluate(`${managed}.addEventListener('change', event => {
+    event.target.dataset.testChanges = Number(event.target.dataset.testChanges || 0) + 1;
+  })`);
+  await mouse('mousePressed', labelPoint);
+  assert.deepEqual(await evaluate(pressOpacity(managed)), ['1', '1'], 'press paints both the track and thumb');
+  assert.ok(await evaluate(`!${managed}.checked && !${managed}.dataset.testChanges`), 'pointerdown is only feedback');
+  await mouse('mouseReleased', labelPoint);
+  await waitFor(`${managed}.dataset.testChanges === '1' && !${managed}.checked`);
+  assert.deepEqual(await evaluate(pressOpacity(managed)), ['0', '0'], 'release clears immediately with reduced motion');
+
+  const disabledPoint = await hover('label[for="premium-switch"]');
+  await mouse('mousePressed', disabledPoint);
+  assert.deepEqual(await evaluate(pressOpacity(premium)), ['0', '0'], 'disabled switches do not paint a press');
+  await mouse('mouseReleased', disabledPoint);
+
   await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
   await waitFor("matchMedia('(forced-colors: active)').matches");
   await hover('#switch-examples h2');
@@ -89,5 +113,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await trackColor(dark), forcedOn);
 
   assert.deepEqual(exceptions, []);
-  console.log('Switch: keyboard toggle, controlled rollback, disabled form behavior, AX, RTL, and track hover passed');
+  console.log('Switch: native activation, controlled rollback, disabled form behavior, loading announcement, AX, RTL, hover, and press passed');
 });
