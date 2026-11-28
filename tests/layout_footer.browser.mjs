@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
-await withTarget(async ({send, evaluate, waitFor}) => {
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8125'});
@@ -14,19 +14,91 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   const slots = await evaluate(`['showcase','actions'].map(id => {
     const footer = document.getElementById('layout-footer-' + id);
     const middle = footer.previousElementSibling;
-    const content = middle.querySelector('.astryx-layout-content');
-    const before = footer.getBoundingClientRect().top;
-    content.scrollTop = 32;
+    const layout = footer.closest('.astryx-layout');
+    const footerBox = footer.getBoundingClientRect();
+    const innerStyle = getComputedStyle(footer.firstElementChild);
+    const button = footer.querySelector('button:last-child').getBoundingClientRect();
+    const sidebar = middle.querySelector('.astryx-layout-panel--start');
     return [footer.parentElement.matches('.astryx-layout__inner'),
       middle.matches('.astryx-layout__middle'),
-      !!middle.querySelector('.astryx-layout-panel--start'),
-      content.scrollTop > 0, footer.getBoundingClientRect().top === before];
+      sidebar?.getBoundingClientRect().width ?? null,
+      !!middle.querySelector('.astryx-layout-content--scrollable'),
+      layout.dataset.height,
+      Math.abs(layout.getBoundingClientRect().bottom - footerBox.bottom) < 1,
+      Math.abs(footerBox.right - button.right - parseFloat(innerStyle.paddingInlineEnd)) < 1];
   })`);
-  assert.deepEqual(slots, [[true,true,true,true,true], [true,true,false,true,true]]);
-  for (const [index, message] of ['Demo: your changes would be discarded here', 'Demo: your changes would be saved here'].entries()) {
-    await evaluate(`document.querySelectorAll('#layout-footer-actions button')[${index}].click()`);
-    await waitFor(`document.getElementById('layout-footer-actions').closest('.astryx-layout').parentElement.nextElementSibling.textContent === ${JSON.stringify(message)}`);
+  assert.deepEqual(slots, [[true,true,140,true,'fill',true,true], [true,true,null,true,'fill',true,true]]);
+
+  const viewport = '#layout-footer-examples .astryx-demo-toast-viewport';
+  const stackViewport = '#stack-examples .astryx-demo-toast-viewport';
+  await evaluate(`document.querySelector('#st-alignment button').click();
+    document.querySelector('#layout-footer-actions button').click()`);
+  await waitFor(`['${viewport}', '${stackViewport}'].every(selector =>
+    document.querySelector(selector + ':popover-open .astryx-demo-toast-row'))`);
+  assert.equal(await evaluate(`(() => {
+    const ids = [...document.querySelectorAll('.astryx-demo-toast-row')].map(row => row.id);
+    return new Set(ids).size;
+  })()`), 2);
+  for (const selector of [stackViewport, viewport]) {
+    await evaluate(`document.querySelector('${selector} button').click()`);
+    await waitFor(`!document.querySelector('${selector}:popover-open')`);
   }
+
+  const key = async (name, vk) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key: name, code: name, windowsVirtualKeyCode: vk,
+        ...(type === 'keyDown' && name === 'Enter' ? {text: '\r'} : {})});
+    }
+  };
+  for (const pattern of ['showcase', 'actions']) {
+    const buttons = `#layout-footer-${pattern} button`;
+    for (const [index, message] of ['Demo: your changes would be discarded here', 'Demo: your changes would be saved here'].entries()) {
+      await evaluate(`document.querySelectorAll('${buttons}')[${index}].focus()`);
+      await key('Enter', 13);
+      await waitFor(`document.querySelector('${viewport}:popover-open .astryx-demo-toast-body')?.textContent === ${JSON.stringify(message)}`);
+      assert.equal(await evaluate(`document.activeElement === document.querySelectorAll('${buttons}')[${index}]`), true);
+      await key('F6', 117);
+      assert.equal(await evaluate(`document.activeElement.matches('${viewport} button[aria-label="Dismiss notification"]')`), true);
+      await key('Enter', 13);
+      await waitFor(`!document.querySelector('${viewport}:popover-open')`);
+      assert.equal(await evaluate(`document.activeElement === document.querySelectorAll('${buttons}')[${index}]`), true);
+    }
+  }
+
+  await waitFor(`document.getElementById('layout-footer-probe-events').dataset.mountedHeight === '72'`);
+  assert.deepEqual(await evaluate(`(() => {
+    const band = document.getElementById('layout-footer-probe-band');
+    const scroll = document.getElementById('layout-footer-probe-scroll');
+    const inner = band.firstElementChild;
+    const rect = band.getBoundingClientRect();
+    const capped = inner.getBoundingClientRect();
+    const css = getComputedStyle(inner);
+    const edges = ['inline-start','inline-end','block-start','block-end'];
+    scroll.scrollTop = 32;
+    return [rect.height, scroll.scrollTop, band.getBoundingClientRect().top === rect.top,
+      capped.width, Math.abs((capped.left - rect.left) - (rect.right - capped.right)) < 1,
+      edges.map(edge => parseFloat(css.getPropertyValue('padding-' + edge))),
+      Number.parseFloat(getComputedStyle(scroll).paddingBlockEnd)];
+  })()`), [72,32,true,240,true,[8,8,24,8],24]);
+  await evaluate(`document.querySelector('#layout-footer-probe-band button').click()`);
+  await waitFor(`!document.getElementById('layout-footer-probe-band').hasAttribute('data-divider')`);
+  assert.deepEqual(await evaluate(`(() => {
+    const end = id => getComputedStyle(document.getElementById('layout-footer-probe-' + id)).paddingBlockEnd;
+    return [end('scroll'), end('nested'), document.getElementById('layout-footer-probe-events').dataset.clicks];
+  })()`), ['0px','24px','1']);
+
+  const {root} = await send('DOM.getDocument');
+  const ax = async selector => {
+    const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector});
+    const {nodes} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
+    return nodes[0];
+  };
+  const named = await ax('#layout-footer-probe-band');
+  assert.equal(named.role?.value, 'region');
+  assert.equal(named.name?.value, 'Footer contract controls');
+  const ordinary = await ax('#layout-footer-actions');
+  assert.ok(ordinary.ignored || ordinary.role?.value === 'generic', JSON.stringify(ordinary));
+  assert.equal(ordinary.name?.value ?? '', '');
   const geometry = await evaluate(`(() => {
     const footer = document.getElementById('layout-footer-showcase');
     const inner = footer.firstElementChild;
@@ -67,5 +139,6 @@ await withTarget(async ({send, evaluate, waitFor}) => {
     explicit: insets('6px','6px','6px'), zero: insets('0px','0px','0px'),
     maxWidth: '300px', divider: ['1px','solid','0px',true], shrink: '0',
   });
-  console.log('LayoutFooter: native slots, scroll pinning, action messages and computed logical insets and divider passed');
+  assert.deepEqual(exceptions, []);
+  console.log('LayoutFooter: named slots, keyboard Toasts, scroll pinning, native events, logical insets, divider and AX passed');
 });
