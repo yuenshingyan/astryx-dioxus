@@ -3,7 +3,7 @@ use dioxus::events::{onclick, onmounted};
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{LayoutHeader, SizeValue, SpacingStep};
+use astryx_dioxus::{LayerContentBoundary, Layout, LayoutHeader, SizeValue, SpacingStep};
 
 #[test]
 fn default_band_has_no_landmark_or_divider() {
@@ -41,6 +41,59 @@ fn caller_attributes_stay_on_the_band_and_zero_overrides_the_block_end() {
         "--_layout-header-padding:var(--spacing-2);--_layout-header-padding-end:var(--spacing-0)"
     ));
     assert!(!html.contains("spoof"));
+}
+
+#[test]
+fn divider_inherits_from_layout_and_respects_both_overrides_and_layer_isolation() {
+    let html = render_element(rsx! {
+        Layout { default_has_dividers: true,
+            header: rsx! { LayoutHeader { id: "inherited" } },
+            LayoutHeader { id: "explicit-off", has_divider: false }
+            LayerContentBoundary { LayoutHeader { id: "new-layer" } }
+        }
+        Layout { default_has_dividers: false,
+            header: rsx! { LayoutHeader { id: "explicit-on", has_divider: true } },
+        }
+    });
+    for (id, has_divider) in [
+        ("inherited", true),
+        ("explicit-off", false),
+        ("new-layer", false),
+        ("explicit-on", true),
+    ] {
+        let tag = html
+            .split('<')
+            .find_map(|part| {
+                let (tag, _) = part.split_once('>')?;
+                tag.contains(&format!("id=\"{id}\"")).then_some(tag)
+            })
+            .expect("expected header root");
+        assert_eq!(tag.contains("data-divider=\"true\""), has_divider, "{tag}");
+    }
+}
+
+#[test]
+fn css_wide_heights_use_the_height_property_without_overriding_caller_style() {
+    for (height, keyword) in [
+        ("/* comment */ \\69 nherit", "inherit"),
+        ("initial", "initial"),
+        ("unset", "unset"),
+        ("revert", "revert"),
+        ("revert-layer", "revert-layer"),
+    ] {
+        let html = render_element(rsx! {
+            LayoutHeader { height: SizeValue::from(height), class: "caller", style: "height:80px" }
+        });
+        assert!(
+            html.contains(&format!("astryx-layout-header--height-{keyword}")),
+            "{html}"
+        );
+        assert!(
+            html.contains(" caller ") && html.contains("style=\"height:80px\""),
+            "{html}"
+        );
+        assert!(!html.contains("--_layout-header-height"), "{html}");
+    }
 }
 
 #[test]
