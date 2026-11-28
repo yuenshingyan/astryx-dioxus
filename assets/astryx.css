@@ -2519,16 +2519,16 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-breadcrumb-item__content { color: var(--_breadcrumb-current-color, var(--color-text-primary)); font-weight: var(--font-weight-semibold); }
   .astryx-breadcrumb-item__link {
     background: transparent; border: 0; margin: 0; font: inherit;
-    padding: var(--spacing-1) 0; color: var(--color-text-secondary);
+    padding-block: var(--spacing-1); padding-inline: 0; color: var(--color-text-secondary);
     text-decoration: none; cursor: pointer;
   }
-  .astryx-breadcrumb-item__link[aria-disabled="true"] { cursor: default; }
+  .astryx-breadcrumb-item__link:is(:disabled, [aria-disabled="true"]) { cursor: default; }
   .astryx-breadcrumb-item__link:focus-visible {
     outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
     outline-offset: var(--focus-outline-offset);
   }
   @media (hover: hover) {
-    .astryx-breadcrumb-item__link:not([aria-disabled="true"]):hover { text-decoration: underline; }
+    .astryx-breadcrumb-item__link:hover:where(:not(:disabled, [aria-disabled="true"])) { text-decoration: underline; }
   }
   .astryx-breadcrumb-item__icon { display: flex; align-items: center; flex-shrink: 0; }
   .astryx-breadcrumb-item__separator { color: var(--color-text-secondary); padding-block: var(--spacing-1); user-select: none; }

@@ -4,10 +4,8 @@ use dioxus::core::{DynamicNode, TemplateNode, current_scope_id};
 use dioxus::prelude::*;
 
 use super::component::BreadcrumbContext;
-use crate::link::{LinkComponentType, LinkRenderProps, use_link_component};
-use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
+use crate::link::{LinkComponentType, render_navigation_anchor_with_click, use_link_component};
 use crate::utils::is_renderable::is_renderable;
-use crate::utils::safe_url::is_safe_url;
 
 /// One item in a breadcrumb ordered list. The current page is not interactive.
 #[component]
@@ -68,29 +66,19 @@ pub fn BreadcrumbItem(
     let label = if is_current == Some(true) || (href.is_none() && on_click.is_none()) {
         rsx! { span { class: "astryx-breadcrumb-item__content", "aria-current": (is_current == Some(true)).then_some("page"), {content} } }
     } else if let Some(href) = href {
-        let is_safe = is_safe_url(&href);
-        if let Some(renderer) = renderer.filter(|_| is_safe) {
-            renderer.call(LinkRenderProps {
-                href: Some(href),
-                target: None,
-                rel: None,
-                attributes: vec![Attribute::new(
-                    "class",
-                    "astryx-breadcrumb-item__content astryx-breadcrumb-item__link",
-                    None,
-                    false,
-                )],
-                onclick: on_click.unwrap_or_default(),
-                onkeydown: EventHandler::default(),
-                onmounted: EventHandler::default(),
-                children: content,
-            })
-        } else {
-            rsx! { a { class: "astryx-breadcrumb-item__content astryx-breadcrumb-item__link", href: is_safe.then_some(href),
-            role: (!is_safe).then_some("link"), tabindex: (!is_safe).then_some("0"), "aria-disabled": (!is_safe).then_some("true"),
-            onclick: move |event| { if !is_safe { cancel_disabled_click(&event); } else if let Some(callback) = on_click { callback.call(event); } },
-            onkeydown: move |event| { if !is_safe { cancel_disabled_key(&event); } }, {content} } }
-        }
+        render_navigation_anchor_with_click(
+            href,
+            renderer,
+            vec![Attribute::new(
+                "class",
+                "astryx-breadcrumb-item__content astryx-breadcrumb-item__link",
+                None,
+                false,
+            )],
+            content,
+            None,
+            on_click,
+        )
     } else {
         rsx! { button { r#type: "button", class: "astryx-breadcrumb-item__content astryx-breadcrumb-item__link", onclick: on_click.unwrap_or_default(), {content} } }
     };
