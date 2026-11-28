@@ -16,7 +16,8 @@ pub fn DropdownMenuDivider(
     /// Mounted callback on the separator element.
     #[props(default)]
     onmounted: Option<EventHandler<MountedEvent>>,
-    /// Native root attributes, except owned semantics and focusability.
+    /// Native root attributes, except owned semantics, focusability and rule metadata.
+    /// Use the dedicated `class` and `style` props for styling.
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
@@ -28,13 +29,18 @@ pub fn DropdownMenuDivider(
     let attributes = attributes
         .into_iter()
         .filter(|attribute| {
-            // Spread attributes may use mixed case, which HTML treats as equivalent.
+            // HTML folds case; a spread must not shadow the dedicated styling
+            // props or the metadata that selects Divider's geometry and paint.
             ![
                 "role",
                 "aria-orientation",
                 "tabindex",
                 "contenteditable",
                 "autofocus",
+                "class",
+                "style",
+                "data-orientation",
+                "data-variant",
             ]
             .iter()
             .any(|name| attribute.name.eq_ignore_ascii_case(name))

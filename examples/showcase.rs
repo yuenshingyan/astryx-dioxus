@@ -1049,7 +1049,7 @@ fn App() -> Element {
                 h2 { "DropdownMenuDivider" }
                 DropdownMenu { label: "Open divider evidence",
                     DropdownMenuItem { label: "Edit" }
-                    DropdownMenuDivider { id: "dropdown-menu-divider-demo" }
+                    DropdownMenuDivider { id: "dropdown-menu-divider-demo", "data-testid": "dropdown-menu-divider-evidence" }
                     DropdownMenuItem { label: "Delete", variant: DropdownMenuItemVariant::Destructive }
                 }
             }

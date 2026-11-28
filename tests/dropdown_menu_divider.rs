@@ -63,6 +63,10 @@ fn host_attributes_pass_through_without_replacing_owned_semantics() {
             Attribute::new("tabIndex", "-1", None, false),
             Attribute::new("contentEditable", "true", None, false),
             Attribute::new("autoFocus", "", None, false),
+            Attribute::new("CLASS", "replacement-class", None, false),
+            Attribute::new("STYLE", "margin-block:0", None, false),
+            Attribute::new("DATA-Orientation", "vertical", None, false),
+            Attribute::new("DATA-Variant", "strong", None, false),
         ],
     } });
     let (root, _) = html.split_once('>').expect("separator opening tag");
@@ -72,6 +76,8 @@ fn host_attributes_pass_through_without_replacing_owned_semantics() {
         "aria-describedby=\"actions-description\"",
         "class=\"astryx-divider astryx-dropdown-menu-divider custom\"",
         "style=\"margin-block:8px\"",
+        "data-orientation=\"horizontal\"",
+        "data-variant=\"subtle\"",
     ] {
         assert!(root.contains(expected), "{html}");
     }
@@ -90,6 +96,15 @@ fn host_attributes_pass_through_without_replacing_owned_semantics() {
         1,
         "{html}"
     );
+    for name in ["class", "style", "data-orientation", "data-variant"] {
+        assert_eq!(
+            root.to_ascii_lowercase()
+                .matches(&format!(" {name}="))
+                .count(),
+            1,
+            "{html}"
+        );
+    }
     for forbidden in ["tabindex=", "contenteditable=", "autofocus"] {
         assert!(!root.to_ascii_lowercase().contains(forbidden), "{html}");
     }
