@@ -3295,9 +3295,9 @@ These changes are available for review. The table records focused evidence, not 
 
   - **Actual behavior**
     - [x] No finite variants/size/color props: circular accent-background container with required icon (ReactNode upstream, `Element` in Rust). See [NavIcon evidence](docs/nav-icon-port.md).
-    - [ ] Display-only navigation-header visual anchor, not button; Icon or similarly sized glyph; TopNavHeading/PageNavHeader composition (PageNavHeader is not ported).
+    - [ ] Display-only navigation-header visual anchor, not button; Icon or similarly sized glyph. TopNavHeading and SideNavHeading demo compositions are ready for live checks; the documented PageNavHeader has no source in the pin and needs a checklist scope decision or separately approved integration. See [NavIcon handoff](docs/nav-icon-port.md#evidence-and-integrator-handoff).
 
-  - **Named templates**
+  - **Named templates** (implemented from the pin; live comparison pending)
     - [ ] `NavIconBasic` — **NavIcon — Basic**: semantic icons as logo/accent visuals.
     - [ ] `NavIconShowcase` — **NavIcon**: circular accent containers.
 
