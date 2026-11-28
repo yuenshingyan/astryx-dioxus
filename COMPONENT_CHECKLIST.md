@@ -1818,10 +1818,10 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **Navigate callbacks (flash the heading on arrival)**: clear/set effect around paired callbacks, including interruption.
 
   - **Named templates**
-    - [ ] `OutlineControlled` — **Outline — Controlled**: activeId/onActiveIdChange.
-    - [ ] `OutlineDeepNesting` — **Outline — Deep Nesting**: levels 1–4 indentation example, API permits through 6.
-    - [ ] `OutlineDensity` — **Outline — Density**: default/compact comparison.
-    - [ ] `OutlineShowcase` — **Outline**: active sliding indicator.
+    - [ ] `OutlineControlled` — **Outline — Controlled**: Previous/Next and status render; link-driven `onActiveIdChange` remains open.
+    - [x] `OutlineDeepNesting` — **Outline — Deep Nesting**: levels 1–4 example, compared against the pinned template and SSR-verified.
+    - [x] `OutlineDensity` — **Outline — Density**: default/compact comparison, compared against the pinned template and SSR-verified.
+    - [ ] `OutlineShowcase` — **Outline**: pinned arrangement and current-row marker markup verified in SSR; sliding indicator still needs browser verification.
     - [ ] `useOutlineFromDOMHookUsage` — **useOutlineFromDOM — Article**: appended heading adds linked entry.
     - [ ] `useOutlineFromMarkdownHookUsage` — **useOutlineFromMarkdown — Docs Article**: source-generated article/outline stay synchronized.
 

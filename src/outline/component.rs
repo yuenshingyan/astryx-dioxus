@@ -32,13 +32,27 @@ pub fn Outline(
 ) -> Element {
     let renderer = use_link_component(None);
     let is_compact = density == OutlineDensity::Compact;
+    let active_row = active_id.as_deref().and_then(|id| {
+        items
+            .iter()
+            .filter(|item| !item.id.is_empty())
+            .position(|item| item.id == id)
+    });
     rsx! {
         nav { class: "astryx-outline {class}", style, "aria-label": label, "data-density": if is_compact { "compact" } else { "default" },
-            ul { class: "astryx-outline__list", role: "list",
-                for item in items.into_iter().filter(|item| !item.id.is_empty()) {
-                    li { key: "{item.id}",
-                        {render_item(item, active_id.as_deref(), renderer)}
+            div { class: "astryx-outline__track-area",
+                ul { class: "astryx-outline__list", role: "list",
+                    for item in items.into_iter().filter(|item| !item.id.is_empty()) {
+                        li { key: "{item.id}",
+                            {render_item(item, active_id.as_deref(), renderer)}
+                        }
                     }
+                }
+                span {
+                    class: "astryx-outline__indicator",
+                    "aria-hidden": "true",
+                    hidden: active_row.is_none(),
+                    style: active_row.map(|row| format!("--astryx-outline-active-row: {row}")),
                 }
             }
         }
