@@ -23,6 +23,7 @@
   --color-icon-warning: var(--color-text-warning);
   --color-icon-error: var(--color-text-error);
   --color-background-inverted: light-dark(#0a1317, #fff);
+  --color-background-error-inverted: light-dark(#aa071e, #e3193b);
   --color-background-surface: light-dark(#fff, #1f1f22);
   --color-background-card: light-dark(#fff, #1f1f22);
   --color-background-muted: light-dark(#0536590c, #1111127f);

@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
 
+use super::toast_host::ToastHostOutlet;
 use crate::SizeValue;
 
 /// Logical viewport edges reserved for persistent UI.
@@ -27,7 +28,11 @@ pub fn LayerProvider(children: Element, #[props(default)] inset: Option<LayerIns
     if *ctx.0.peek() != inset {
         ctx.0.set(inset);
     }
-    children
+    if parent.is_some() {
+        children
+    } else {
+        rsx! { ToastHostOutlet { {children} } }
+    }
 }
 
 fn consume_inset() -> Option<LayerInset> {
