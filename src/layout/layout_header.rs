@@ -41,10 +41,18 @@ pub fn LayoutHeader(
     let has_divider = has_divider.unwrap_or_else(|| {
         try_consume_context::<LayoutDividerContext>().is_some_and(|ctx| (ctx.0)())
     });
-    let mut outer_style = match height {
-        Some(height) => format!("--_layout-header-height:{};", height.as_css()?),
-        None => String::new(),
-    };
+    let mut class = format!("astryx-layout-header {class}");
+    let mut outer_style = String::new();
+    if let Some(height) = height {
+        let value = height.as_css()?;
+        // A CSS-wide keyword must apply to height, not to its custom property.
+        if let Some(keyword) = height.css_wide_keyword() {
+            class.push_str(" astryx-layout-header--height-");
+            class.push_str(keyword.as_str());
+        } else {
+            outer_style = format!("--_layout-header-height:{value};");
+        }
+    }
     outer_style.push_str(&style);
     let mut inner_style = String::new();
     if let Some(padding) = padding {
@@ -75,7 +83,7 @@ pub fn LayoutHeader(
         .collect();
     rsx! {
         div {
-            class: "astryx-layout-header {class}",
+            class,
             style: (!outer_style.is_empty()).then_some(outer_style),
             "aria-label": aria_label,
             "data-divider": has_divider.then_some("true"),

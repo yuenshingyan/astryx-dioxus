@@ -5,6 +5,11 @@
     height: var(--_layout-header-height);
     flex-shrink: 0;
   }
+  .astryx-layout-header--height-inherit { height: inherit; }
+  .astryx-layout-header--height-initial { height: initial; }
+  .astryx-layout-header--height-unset { height: unset; }
+  .astryx-layout-header--height-revert { height: revert; }
+  .astryx-layout-header--height-revert-layer { height: revert-layer; }
   .astryx-layout-header[data-divider="true"] { border-block-end: 1px solid var(--color-border); }
   .astryx-layout-header__inner {
     --_layout-header-padding: initial;

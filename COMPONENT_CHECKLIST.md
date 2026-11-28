@@ -3114,8 +3114,10 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Arbitrary height and children: page title, app bar, toolbar; optional landmark role/label and root ref. No own finite color/size variant.
 
   - **Named templates**
-    - [ ] `LayoutHeaderShowcase` — **LayoutHeader**: top-pinned title/navigation/actions.
-    - [ ] `LayoutHeaderWithActions` — **LayoutHeader — With Actions**: title plus primary action above scroll content.
+    - [ ] `LayoutHeaderShowcase` — **LayoutHeader**: Dashboard with Export and New Item, beside a start panel and above scroll content and a footer.
+    - [ ] `LayoutHeaderWithActions` — **LayoutHeader — With Actions**: title plus one primary action above scroll content.
+
+  - [Verification and remaining gates](docs/layout-header-port.md): both named patterns use real Layout slots. Live geometry and AX, matched template comparisons, and shared layer/Toast integration are not signed off.
 
 - [ ] **[Layout Panel](https://astryx.atmeta.com/components/LayoutPanel)**
 
