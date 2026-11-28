@@ -3,6 +3,11 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{ChatSystemMessage, ChatSystemMessageVariant};
 
+#[path = "../examples/showcase/chat_system_message.rs"]
+mod showcase;
+
+use showcase::ChatSystemMessageExamples;
+
 #[test]
 fn notice_renders_icon_first_without_adding_live_semantics() {
     let html = render_element(rsx! {
@@ -31,4 +36,30 @@ fn divider_delegates_semantics_and_ignores_icon() {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
     assert!(!html.contains("Ignored glyph") && !html.contains("aria-live"));
+}
+
+#[test]
+fn named_examples_render_their_notices_in_five_transcript_logs() {
+    let html = render_element(rsx! { ChatSystemMessageExamples {} });
+    let logs: Vec<_> = html.split("role=\"log\"").skip(1).collect();
+    assert_eq!(logs.len(), 5);
+    assert_eq!(html.matches("aria-live=\"polite\"").count(), logs.len());
+    assert_eq!(html.matches("tabindex=\"0\"").count(), logs.len());
+
+    let patterns = [
+        ("system-showcase-title", 5, 2, 0),
+        ("system-default-title", 2, 0, 0),
+        ("system-divider-title", 2, 2, 0),
+        ("system-icon-title", 4, 0, 4),
+        ("system-status-title", 7, 3, 3),
+    ];
+    for (log, (title, rows, dates, icons)) in logs.into_iter().zip(patterns) {
+        assert!(log.contains(&format!("aria-labelledby=\"{title}\"")));
+        assert_eq!(
+            log.matches("class=\"astryx-chat-system-message ").count(),
+            rows
+        );
+        assert_eq!(log.matches("role=\"separator\"").count(), dates);
+        assert_eq!(log.matches("<svg").count(), icons);
+    }
 }
