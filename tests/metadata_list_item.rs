@@ -58,7 +58,11 @@ fn parent_layout_routes_caller_inputs_to_only_the_item_target() {
                     class: "caller", style: "outline-offset:3px", id: "target", lang: "en",
                     attributes: vec![
                         Attribute::new("class", "raw", None, false),
+                        Attribute::new("outline-offset", "0px", Some("style"), false),
                         Attribute::new("style", "outline-offset:1px;color:inherit", None, false),
+                        Attribute::new("opacity", 0.8, Some("style"), false),
+                        Attribute::new("order", 0, Some("style"), false),
+                        Attribute::new("font-size", Option::<String>::None, Some("style"), false),
                     ],
                     icon: rsx! { if false { span { "Absent" } } },
                     a { href: "/people/alice", "Alice" }
@@ -77,8 +81,11 @@ fn parent_layout_routes_caller_inputs_to_only_the_item_target() {
                 && opening_tag.contains(" raw caller\""),
             "{html}"
         );
+        assert_eq!(html.matches(" style=").count(), 1, "{html}");
         assert!(
-            opening_tag.contains("style=\"outline-offset:1px;color:inherit;outline-offset:3px\""),
+            opening_tag.contains(
+                "style=\"outline-offset:0px;outline-offset:1px;color:inherit;opacity:0.8;order:0;outline-offset:3px\""
+            ),
             "{html}"
         );
         assert!(

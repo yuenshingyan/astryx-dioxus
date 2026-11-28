@@ -1,6 +1,8 @@
 //! Native metadata term/value pair adapted from Astryx MetadataListItem.tsx.
 
 use dioxus::core::AttributeValue;
+use std::borrow::Cow;
+
 use dioxus::prelude::*;
 
 use super::metadata_list_context::MetadataListContext;
@@ -26,6 +28,7 @@ pub fn MetadataListItem(
     #[props(default)]
     style: String,
     /// Attributes and events on the stacked wrapper or inline term.
+    /// CSS properties here are composed before the explicit `style` prop.
     /// Supply `onmounted` here to receive the actual mounted element.
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
@@ -49,6 +52,12 @@ pub fn MetadataListItem(
                 (None, "style", AttributeValue::Text(value)) if !value.is_empty() => {
                     inline_css.push_str(value);
                     inline_css.push(';');
+                }
+                // Dioxus renders CSS properties in the style namespace as a
+                // separate style attribute in SSR. Compose them here so both
+                // renderers receive one declaration list in the same order.
+                (Some("style"), property, value) => {
+                    append_css_property(&mut inline_css, property, value);
                 }
                 (None, "data-testid" | "class" | "style", _) => {}
                 _ => return Some(attr),
@@ -89,4 +98,17 @@ pub fn MetadataListItem(
         }
         dd { class: "astryx-metadata-list-item__value", "data-testid": value_id, {children} }
     }
+}
+
+fn append_css_property(css: &mut String, property: &str, value: &AttributeValue) {
+    let value = match value {
+        AttributeValue::Text(value) if !value.is_empty() => Cow::Borrowed(value.as_str()),
+        AttributeValue::Int(value) => Cow::Owned(value.to_string()),
+        AttributeValue::Float(value) if value.is_finite() => Cow::Owned(value.to_string()),
+        _ => return,
+    };
+    css.push_str(property);
+    css.push(':');
+    css.push_str(&value);
+    css.push(';');
 }

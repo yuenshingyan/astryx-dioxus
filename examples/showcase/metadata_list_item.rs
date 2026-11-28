@@ -56,7 +56,9 @@ fn MetadataListItemLayoutProbe() -> Element {
                 class: "metadata-item-probe", style: "outline-offset:3px",
                 attributes: vec![
                     Attribute::new("class", "metadata-item-raw", None, false),
-                    Attribute::new("style", "outline-offset:1px;margin-block-start:0px", None, false),
+                    Attribute::new("outline-offset", "0px", Some("style"), false),
+                    Attribute::new("style", "outline-offset:1px", None, false),
+                    Attribute::new("margin-block-start", "0px", Some("style"), false),
                     onmounted(mark_mounted_item),
                     onclick(move |_| clicks += 1),
                 ],

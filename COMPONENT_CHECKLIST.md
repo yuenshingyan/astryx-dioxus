@@ -3234,6 +3234,7 @@ These changes are available for review. The table records focused evidence, not 
     - [x] No own finite visual variants: required string label and rich value children; optional leading icon before label.
     - [x] Parent chooses side-by-side versus stacked layout; style/mount target is the label `dt` side-by-side and the wrapper when stacked.
     - [x] Test-ID pattern: side-by-side label/value get -label/-value suffix; stacked wrapper gets unsuffixed ID.
+    - [x] SSR emits one caller style attribute on the item target in both layouts, with Dioxus CSS properties and raw style attributes before the explicit `style` prop.
 
   - **Named templates**
     - [ ] `MetadataListItemBasic` — **MetadataListItem — Basic**: titled deployment record, text/status Badge values.
