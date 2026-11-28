@@ -2883,13 +2883,14 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     font-weight: var(--font-weight-medium); color: var(--color-text-secondary);
     cursor: pointer;
   }
+  .astryx-field-label:is(:disabled, [aria-disabled="true"]) { cursor: default; }
   .astryx-field-label[data-disabled] { color: var(--color-text-disabled); cursor: default; }
   .astryx-field-label__description, .astryx-field-label__marker {
     font-size: var(--text-supporting-size); line-height: var(--text-supporting-leading);
     font-weight: var(--font-weight-normal); color: var(--color-text-secondary);
   }
   .astryx-field-label__description { font-family: var(--font-family-body); }
-  .astryx-field-label__description[data-forwards-click] { cursor: pointer; }
+  .astryx-field-label__description[data-forwards-click]:not(:disabled, [aria-disabled="true"]) { cursor: pointer; }
   :is(.astryx-field-label, .astryx-field-label__description)[data-label-hidden] {
     position: absolute; top: 0; inset-inline-start: 0; width: 1px; height: 1px;
     margin: -1px; padding: 0; border-style: none; overflow: hidden;
