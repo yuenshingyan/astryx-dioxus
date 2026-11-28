@@ -9,6 +9,7 @@ pub struct TreeListItemData {
     pub id: String,
     pub label: String,
     pub children: Vec<Self>,
+    /// The branch's expansion state until the user toggles it locally.
     pub is_expanded: bool,
     pub is_disabled: bool,
     pub is_selected: bool,
