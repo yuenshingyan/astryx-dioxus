@@ -6,8 +6,12 @@ Pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Pagin
 
 The original checkpoint recorded passing Rust checks and Chrome coverage of landmark and button names, Enter activation, focus retention, and Compact bounds. This follow-up adds SSR coverage for exact window order and decorative ellipses, including the seven/eight-page threshold, both edge transitions, zero pages, and `u32::MAX`. The showcase adds an interactive eight-page example starting at page 1 alongside the existing middle window. No browser or published visual comparison was run for this follow-up.
 
+## Page-change announcements (FR6)
+
+Activating an available Previous, Next, or numbered control calls `on_change` and then requests a shared polite announcement for the target page, e.g. “Page 8 of 12”. Initial render, caller-only page updates, and blocked or current-page activations do not request an announcement. The caller still owns the page state. Compact and the announcement share the `@astryx.pagination.pageOfTotal` message (`{current}` and `{total}` placeholders). The existing browser regression now checks the announcement behavior; browser and assistive-technology verification were not run for this follow-up.
+
 ## Open gaps
 
-- Configurable sibling count is deferred: a new field on the publicly exported `PaginationProps` would break existing Rust struct literals, even with an RSX default. Exposing the option requires an approved API design.
-- Count, Dots, Input and None variants, cursor/item-count modes, page-size selection, table integration, and page links remain open.
-- The port still clamps the supplied current page (upstream does not), and it lacks configurable stride, first/last shortcuts, page-change announcements and optimistic actions. Upstream arrow controls, full localization, and visual and responsive parity are not verified.
+- Count and None remain blocked on an API decision: adding variants to the exhaustive public `PaginationVariant` breaks downstream matches, and Count needs item totals and page size that `PaginationProps` cannot supply. New fields (including a configurable sibling count) would break existing Rust struct literals even with RSX defaults. The pinned implementation prefers explicit `totalPages` over the count derived from `totalItems`, despite the public docs describing the opposite precedence; settle that when exposing both inputs.
+- Dots and Input variants, cursor/item-count modes, page-size selection, table integration, page links, and the named examples remain open.
+- The port still clamps the supplied current page (upstream does not), and it lacks configurable stride, first/last shortcuts and optimistic actions. Upstream arrow controls, size options, full localization, and visual and responsive parity are not verified.
