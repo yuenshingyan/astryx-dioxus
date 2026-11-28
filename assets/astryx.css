@@ -2894,6 +2894,12 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     font-family: var(--font-family-body); font-size: var(--text-body-size); line-height: var(--text-body-leading);
     color: var(--color-text-primary);
   }
+  @media (pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      /* Avoid focus zoom on iOS without raising the body type size on other platforms. */
+      .astryx-text-area-control { font-size: max(1rem, var(--text-body-size)); }
+    }
+  }
   .astryx-text-area[data-size="lg"] > .astryx-text-area-control { padding-block: var(--spacing-2); }
   .astryx-text-area-control::placeholder { color: var(--color-text-secondary); }
   .astryx-text-area[data-disabled] > .astryx-text-area-control { color: inherit; cursor: default; }

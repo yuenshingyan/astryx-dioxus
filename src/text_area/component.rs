@@ -1,11 +1,12 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::field::text_entry_traits::autocorrect_attribute;
 use crate::form_layout::form_layout_context::{FormLayoutContext, FormOptionality};
 use crate::utils::is_renderable::is_renderable;
 use crate::{
-    ElementSize, Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue,
-    Spinner, SpinnerSize, use_size,
+    AutoCapitalize, ElementSize, EnterKeyHint, Field, FieldStatusInput, FieldStatusPlacement,
+    InputMode, InputStatusType, SizeValue, Spinner, SpinnerSize, use_size,
 };
 
 /// A labeled, controlled, native multiline text field.
@@ -24,6 +25,18 @@ pub fn TextArea(
     /// Whether the browser checks spelling in the field.
     #[props(default = true)]
     has_spell_check: bool,
+    /// Whether the touch keyboard corrects words. Omit to use the browser default.
+    #[props(default)]
+    has_auto_correct: Option<bool>,
+    /// Native Return key label hint. Enter still inserts a line break.
+    #[props(default)]
+    enter_key_hint: Option<EnterKeyHint>,
+    /// Requests a touch keyboard without restricting what can be entered.
+    #[props(default)]
+    input_mode: Option<InputMode>,
+    /// Native capitalization hint. Omit to use the browser default.
+    #[props(default)]
+    auto_capitalize: Option<AutoCapitalize>,
     /// Requests native autofocus, including when opened within a Dialog.
     #[props(default)]
     has_auto_focus: bool,
@@ -103,7 +116,12 @@ pub fn TextArea(
                 }
                 textarea { class: "astryx-text-area-control", id: input_id, name, placeholder, rows,
                     maxlength: html_max_length, readonly: is_disabled || is_read_only,
-                    autocomplete, spellcheck: has_spell_check.to_string(), autofocus: has_auto_focus && !is_disabled,
+                    autocomplete, spellcheck: has_spell_check.to_string(),
+                    autocorrect: has_auto_correct.map(autocorrect_attribute),
+                    enterkeyhint: enter_key_hint.map(EnterKeyHint::as_str),
+                    inputmode: input_mode.map(InputMode::as_str),
+                    autocapitalize: auto_capitalize.map(AutoCapitalize::as_str),
+                    autofocus: has_auto_focus && !is_disabled,
                     "data-autofocus": (has_auto_focus && !is_disabled).then_some("true"),
                     "aria-required": is_effectively_required.then_some("true"), "aria-disabled": is_disabled.then_some("true"),
                     "aria-busy": is_loading.then_some("true"),
