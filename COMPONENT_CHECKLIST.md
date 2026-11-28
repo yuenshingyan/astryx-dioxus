@@ -23,7 +23,7 @@ These changes are available for review. The table records focused evidence, not 
 | --- | --- | --- |
 | [Avatar](docs/avatar-port.md) | Skip empty image sources | Focused SSR test passed |
 | [Badge](docs/badge-port.md) | Cover explicit empty-title precedence | Focused Rust tests passed |
-| [Divider](docs/divider-port.md) | Preserve semantic defaults when attributes are unset | Focused Rust tests passed |
+| [Divider](docs/divider-port.md) | Preserve native naming precedence and compose mounted callbacks; check real Card bleed separately from the frozen catalog frames | 11 focused Rust tests passed; native showcase compiled; live and manual checks pending |
 | [Field Label](docs/field-label-port.md) | Cover optional and required marker precedence | Focused SSR tests passed |
 | [Link](docs/link-port.md) | Cover caller-controlled tab order in disabled forms | Focused SSR test passed |
 | [Skeleton](docs/skeleton-port.md) | Preserve CSS dimension token boundaries | Focused Rust test passed |
@@ -1593,7 +1593,7 @@ These changes are available for review. The table records focused evidence, not 
     - [x] **AspectRatio — 16:9 Widescreen Image** (`AspectRatioWidescreen.doc.mjs`).
     - [x] **AspectRatio — Loading Skeleton** (`AspectRatioWithSkeleton.doc.mjs`): reserved media space while loading.
 
-- [x] **[Divider](https://astryx.atmeta.com/components/Divider)**
+- [ ] **[Divider](https://astryx.atmeta.com/components/Divider)** — historical source-faithful baseline verified; [follow-up verification](docs/divider-port.md#integrator-handoff) remains open.
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Divider/Divider.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Divider).
 
@@ -1605,7 +1605,10 @@ These changes are available for review. The table records focused evidence, not 
     - [x] **Divider — Full Bleed** (`DividerFullBleed.doc.mjs`): edge-to-edge summary separation.
     - [x] **Divider — Variants** (`DividerShowcase.doc.mjs`): subtle/strong/labelled.
     - [x] **Divider — Variants** (`DividerVariants.doc.mjs`): separate card comparison, labelled alternative or.
-    - [x] **Divider — Vertical** (`DividerVertical.doc.mjs`): metrics/toolbar group boundaries.
+    - [x] **Divider — Vertical** (`DividerVertical.doc.mjs`): metrics grouping with two stretched vertical rules.
+  - **Follow-up gates**
+    - [ ] Confirm live root mount callback composition, explicit scalar names, and both bleed axes against actual Card padding edges; rerun the nine-control capture comparison without changing the frozen fixture.
+    - [ ] Verify user-facing separator announcements with assistive technology. The custom paint/part decision (FR3, OQ1/OQ2) requires approval and is not closed by baseline fidelity.
 
 - [ ] **[Form Layout](https://astryx.atmeta.com/components/FormLayout)**
 
