@@ -45,6 +45,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const save = `${actions}.querySelector('button:first-child')`;
   const copy = `${actions}.querySelector('button:last-child')`;
   const region = `document.getElementById(${toggle}.getAttribute('aria-controls'))`;
+  const [cardPaint, ...rowPaints] = await evaluate(`[
+    getComputedStyle(${region}.closest('.astryx-code-block')).backgroundColor,
+    ...Array.from(${region}.querySelectorAll('.astryx-code-block__line'), row => getComputedStyle(row).backgroundColor),
+  ]`);
+  const highlightPaint = rowPaints[7];
+  assert.notEqual(highlightPaint, cardPaint, 'line emphasis must differ from the card background');
+  assert.notEqual(highlightPaint, rowPaints[0], 'line emphasis must differ from an ordinary row');
+  assert.deepEqual(rowPaints.flatMap((paint, index) => paint === highlightPaint ? [index + 1] : []), [8, 9, 10]);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   await evaluate(`window.originalCodeRegion = ${region}; ${toggle}.focus()`);
