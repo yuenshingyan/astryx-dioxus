@@ -270,10 +270,35 @@ fn label_updates_preserve_the_root_and_stable_accessible_relationship() {
 }
 
 #[test]
+fn explicit_native_name_values_beat_the_visible_label() {
+    let html = render(|| {
+        rsx! {
+            Divider { label: "Visible", "aria-label": 0 }
+            Divider { label: "Visible", "aria-label": "" }
+            Divider { label: "Visible", "aria-label": "Fallback", "aria-labelledby": 42 }
+            span { id: "42", "Referenced" }
+        }
+    });
+    for attribute in [
+        "aria-label=\"0\"",
+        "aria-label=\"\"",
+        "aria-labelledby=\"42\"",
+    ] {
+        assert!(html.contains(attribute), "{html}");
+    }
+    assert_eq!(html.matches("aria-labelledby=").count(), 1, "{html}");
+}
+
+#[test]
 fn none_name_attributes_do_not_erase_the_derived_label_reference() {
-    let html = render(
-        || rsx! {Divider{label:"Named",attributes:vec![Attribute::new("aria-labelledby",AttributeValue::None,None,false)]}},
-    );
+    let html = render(|| {
+        rsx! {
+            Divider { label: "Named", attributes: vec![
+                Attribute::new("aria-labelledby", AttributeValue::None, None, false),
+                Attribute::new("aria-label", AttributeValue::None, None, false),
+            ] }
+        }
+    });
     assert!(
         html.contains("aria-labelledby=\"astryx-divider-label-"),
         "{html}"

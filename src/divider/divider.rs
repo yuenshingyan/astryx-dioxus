@@ -6,7 +6,7 @@ use std::error::Error;
 use std::fmt::{Display, Formatter};
 
 use dioxus::core::{AttributeValue, current_scope_id};
-use dioxus::events::onmounted as mounted_attribute;
+use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 
 /// Visual axis and default accessible orientation of a Divider.
@@ -165,6 +165,8 @@ fn text_attribute(attributes: &[Attribute], name: &str) -> Option<String> {
         match &attribute.value {
             AttributeValue::Text(value) => Some(value.clone()),
             AttributeValue::Bool(value) => Some(value.to_string()),
+            AttributeValue::Int(value) => Some(value.to_string()),
+            AttributeValue::Float(value) => Some(value.to_string()),
             _ => None,
         }
     })
@@ -201,17 +203,16 @@ pub fn Divider(
         DividerLabel::Number(number) => Some(rsx! { "{number_text(number)}" }),
         DividerLabel::Rich(content) => Some(content),
     };
-    let labelled_by = text_attribute(&attributes, "aria-labelledby").or_else(|| {
-        (label.is_some() && text_attribute(&attributes, "aria-label").is_none())
-            .then(|| label_id.clone())
-    });
+    let aria_label = text_attribute(&attributes, "aria-label");
+    let labelled_by = text_attribute(&attributes, "aria-labelledby")
+        .or_else(|| (label.is_some() && aria_label.is_none()).then(|| label_id.clone()));
     let mut attributes: Vec<_> = attributes
         .into_iter()
         .filter(|attribute| match attribute.name {
-            "class" | "style" | "data-variant" | "data-orientation" | "aria-labelledby" => false,
+            "class" | "style" | "data-variant" | "data-orientation" | "aria-label"
+            | "aria-labelledby" => false,
             // An unset optional attribute is not an explicit semantic override.
             "role" | "aria-orientation" => !matches!(attribute.value, AttributeValue::None),
-            "onmounted" => onmounted.is_none(),
             _ => true,
         })
         .collect();
@@ -220,7 +221,28 @@ pub fn Divider(
         .iter()
         .any(|attribute| attribute.name == "aria-orientation");
     if let Some(handler) = onmounted {
-        attributes.push(mounted_attribute(move |event| handler.call(event)));
+        // Dioxus assigns one listener per root event; compose both caller inputs.
+        let mut mounted_callers = Vec::new();
+        attributes.retain(|attribute| {
+            if attribute.name != "onmounted" {
+                return true;
+            }
+            if let AttributeValue::Listener(callback) = &attribute.value {
+                mounted_callers.push(callback.clone());
+            }
+            false
+        });
+        attributes.push(Attribute::new(
+            "onmounted",
+            AttributeValue::listener(move |event: Event<PlatformEventData>| {
+                for callback in &mounted_callers {
+                    callback.call(event.clone().into_any());
+                }
+                handler.call(event.map(|data| MountedData::from(data)));
+            }),
+            None,
+            false,
+        ));
     }
     rsx! {
         div {
@@ -228,6 +250,7 @@ pub fn Divider(
             style,
             role: (!has_role).then_some("separator"),
             "aria-orientation": (!has_aria_orientation).then_some(orientation.as_str()),
+            "aria-label": aria_label,
             "aria-labelledby": labelled_by,
             "data-orientation": orientation.as_str(), "data-variant": variant.as_str(), ..attributes,
             div { class: "astryx-divider__line" }
