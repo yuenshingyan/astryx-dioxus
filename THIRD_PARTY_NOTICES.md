@@ -224,6 +224,7 @@ at the same pinned revision. Shared typography tokens remain theme-owned.
 
 ## Heroicons (showcase glyphs only)
 
+- `examples/showcase/breadcrumb_item.rs` includes the original Showcase's Home outline path.
 - `examples/showcase/button_group.rs` includes the clipboard-document, scissors, clipboard, and chevron-down outline SVG paths used by the original named showcase.
 - `examples/showcase/center.rs` includes the bold, italic, underline, list-bullet, link, photo, and inbox outline glyphs.
 - `examples/showcase/icon_button.rs` also includes the original floating template's Plus outline path.

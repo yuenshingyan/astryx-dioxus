@@ -60,7 +60,9 @@ fn custom_separator_is_decorative_without_hiding_crumb_content() {
         2,
         "{html}"
     );
-    assert!(html.contains("href=\"/projects\">Projects</a>"), "{html}");
+    let (anchor, label) = html.split_once("<a ").unwrap().1.split_once('>').unwrap();
+    assert!(anchor.contains("href=\"/projects\""), "{html}");
+    assert!(label.starts_with("Projects</a>"), "{html}");
     assert!(
         html.contains("aria-current=\"page\">Details</span>"),
         "{html}"

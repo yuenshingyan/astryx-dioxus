@@ -2441,8 +2441,9 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `menu`: DropdownMenuOption array or composed content; trigger chevron and aria-haspopup menu.
     - [ ] `menuSize`: `sm`, `md`, `lg`; default sm under supporting breadcrumbs, md otherwise. Enter/Space/ArrowDown opens menu, Escape closes.
   - **Templates**
-    - [ ] **BreadcrumbItem — Basic** (`BreadcrumbItemBasic.doc.mjs`): ancestors linked, explicit current last item.
-    - [ ] **BreadcrumbItem** (`BreadcrumbItemShowcase.doc.mjs`): links/icons/current/custom links.
+    - [ ] **BreadcrumbItem — Basic** (`BreadcrumbItemBasic.doc.mjs`): linked Home / Settings and explicit Profile, in showcase; live comparison pending.
+    - [ ] **BreadcrumbItem** (`BreadcrumbItemShowcase.doc.mjs`): four captioned trails (icon, current, supporting, actions) in showcase; custom link support is described by the metadata but is not a row in the pinned TSX. Live comparison pending.
+    - [Port follow-up and integrator checks](docs/breadcrumb-item-port.md#non-menu-implementation-and-showcase-follow-up): non-menu behavior, menu/API and AppShell dependencies, and render-time auto-current decision.
 
 ### Chat
 
