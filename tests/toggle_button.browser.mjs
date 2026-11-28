@@ -16,9 +16,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${probe} === document.activeElement`), true);
   const favorite = `document.querySelector('#toggle-button-examples .astryx-toggle-button')`;
   await evaluate(`${favorite}.click()`);
-  await waitFor(`${favorite}.getAttribute('aria-pressed') === 'true' && ${favorite}.textContent.includes('★')`);
+  await waitFor(`${favorite}.getAttribute('aria-pressed') === 'true' && ${favorite}.querySelector('svg').getAttribute('fill') === 'currentColor'`);
+  const visibility = `document.getElementById('toggle-visibility')`;
+  await evaluate(`${visibility}.click()`);
+  await waitFor(`${visibility}.getAttribute('aria-pressed') === 'false' && ${visibility}.textContent.includes('Hidden')`);
   const {nodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Visible' && node.properties?.some(prop => prop.name === 'pressed' && prop.value.value === 'true')));
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Notifications' && node.properties?.some(prop => prop.name === 'pressed' && prop.value.value === 'true')));
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Visible' && node.properties?.some(prop => prop.name === 'pressed' && prop.value.value === 'false')));
   await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
   await waitFor(`(() => {
     const sample = document.createElement('span');
