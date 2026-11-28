@@ -4,9 +4,9 @@ use super::component::TreeListItemData;
 
 #[component]
 pub(super) fn TreeListItem(item: TreeListItemData, is_initial_stop: bool) -> Element {
-    let mut expanded = use_signal(|| item.is_expanded);
+    let mut expansion_override = use_signal(|| None::<bool>);
     let has_children = !item.children.is_empty();
-    let is_open = has_children && expanded();
+    let is_open = has_children && expansion_override().unwrap_or(item.is_expanded);
     rsx! {
         div { class: "astryx-tree-list__item", role: "treeitem", "aria-label": item.label.clone(),
             "aria-selected": item.is_selected.to_string(), "aria-disabled": item.is_disabled.then_some("true"),
@@ -14,7 +14,10 @@ pub(super) fn TreeListItem(item: TreeListItemData, is_initial_stop: bool) -> Ele
             div { class: "astryx-tree-list__row", onclick: move |event: MouseEvent| {
                 if item.is_disabled { return; }
                 if let Some(handler) = item.onclick { handler.call(event.clone()); }
-                if has_children && event.default_action_enabled() { expanded.toggle(); }
+                if has_children && event.default_action_enabled() {
+                    let was_open = expansion_override.peek().unwrap_or(item.is_expanded);
+                    expansion_override.set(Some(!was_open));
+                }
             },
                 span { class: "astryx-tree-list__marker", "aria-hidden": "true",
                     if is_open { "⌄" } else if has_children { "›" }

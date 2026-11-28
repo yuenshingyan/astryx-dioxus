@@ -53,6 +53,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(isFocused('README.md'));
   await key('b', 66); // Button.tsx is hidden by its collapsed parent.
   assert.ok(await evaluate(isFocused('README.md')));
+
+  // An items update can collapse an ancestor without first moving focus via a row click.
+  const toggleSource = `document.querySelector('#tree-list-examples button')`;
+  await evaluate(`${row('components')}.querySelector('.astryx-tree-list__row').click()`);
+  await waitFor(`${row('components')}.getAttribute('aria-expanded') === 'true'`);
+  await evaluate(`${row('Button.tsx')}.focus()`);
+  await waitFor(isFocused('Button.tsx'));
+  await evaluate(`${toggleSource}.click()`);
+  await waitFor(`${row('src')}.getAttribute('aria-expanded') === 'false' && ${isFocused('src')}`);
+  assert.equal(await evaluate(`${row('src')}.tabIndex`), 0);
+  assert.equal(await evaluate(`${row('Button.tsx')}.tabIndex`), -1);
+  assert.equal(await evaluate(`${tree}.querySelectorAll('[tabindex="0"]').length`), 1);
+  await evaluate(`${toggleSource}.click()`);
+  await waitFor(`${row('Button.tsx')}.getClientRects().length > 0`);
+  assert.equal(await evaluate(`${row('Button.tsx')}.getAttribute('aria-selected')`), 'true');
+  await evaluate(`${row('Button.tsx')}.focus(); ${toggleSource}.focus(); ${toggleSource}.click()`);
+  await waitFor(`${row('src')}.getAttribute('aria-expanded') === 'false'`);
+  assert.ok(await evaluate(`document.activeElement === ${toggleSource}`));
+
   const focusCity = label => waitFor(`document.activeElement === ${city(label)}`);
   await evaluate(`${city('El Paso')}.focus()`);
   // The key buffer is isolated per tree: the earlier 'b' cannot pollute this match.
@@ -68,5 +87,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await key('d', 68);
   await focusCity('Odense');
   assert.deepEqual(exceptions, []);
-  console.log('TreeList: named tree, initial Tab entry, visible-only traversal, branch expansion, RTL and selection passed');
+  console.log('TreeList: named tree, initial Tab entry, visible-only traversal, branch expansion, collapse focus return, RTL and selection passed');
 });
