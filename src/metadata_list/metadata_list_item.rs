@@ -26,24 +26,40 @@ pub fn MetadataListItem(
     #[props(default)]
     style: String,
     /// Attributes and events on the stacked wrapper or inline term.
+    /// Supply `onmounted` here to receive the actual mounted element.
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
     let is_stacked =
         try_consume_context::<MetadataListContext>().is_some_and(|ctx| (ctx.is_stacked)());
     let mut test_id = test_id;
+    let mut extra_classes = String::new();
+    let mut inline_css = String::new();
     let attributes: Vec<_> = attributes
         .into_iter()
-        .filter(|attr| {
-            if attr.name == "data-testid" {
-                if let AttributeValue::Text(value) = &attr.value {
-                    test_id = Some(value.clone());
+        .filter_map(|attr| {
+            // Route raw root styling through the same attributes as the
+            // dedicated props, rather than writing duplicate DOM attributes.
+            match (attr.namespace, attr.name, &attr.value) {
+                (None, "data-testid", AttributeValue::Text(value)) => test_id = Some(value.clone()),
+                (None, "class", AttributeValue::Text(value)) if !value.is_empty() => {
+                    extra_classes.push_str(value);
+                    extra_classes.push(' ');
                 }
-                return false;
+                (None, "style", AttributeValue::Text(value)) if !value.is_empty() => {
+                    inline_css.push_str(value);
+                    inline_css.push(';');
+                }
+                (None, "data-testid" | "class" | "style", _) => {}
+                _ => return Some(attr),
             }
-            !matches!(attr.name, "class" | "style")
+            None
         })
         .collect();
+    extra_classes.push_str(&class);
+    // Keep the explicit style prop last so it retains precedence.
+    inline_css.push_str(&style);
+    let style = (!inline_css.is_empty()).then_some(inline_css);
     let term = rsx! {
         if let Some(icon) = icon.filter(is_renderable) {
             span { class: "astryx-metadata-list-item__icon", {icon} }
@@ -52,8 +68,8 @@ pub fn MetadataListItem(
     };
     if is_stacked {
         return rsx! {
-            div { class: "astryx-metadata-list-item astryx-metadata-list-item--stacked {class}",
-                style: (!style.is_empty()).then_some(style), "data-testid": test_id, ..attributes,
+            div { class: "astryx-metadata-list-item astryx-metadata-list-item--stacked {extra_classes}",
+                style, "data-testid": test_id, ..attributes,
                 dt { class: "astryx-metadata-list-item__label", {term} }
                 dd { class: "astryx-metadata-list-item__value", {children} }
             }
@@ -67,38 +83,10 @@ pub fn MetadataListItem(
         .filter(|id| !id.is_empty())
         .map(|id| format!("{id}-value"));
     rsx! {
-        dt { class: "astryx-metadata-list-item astryx-metadata-list-item__label {class}",
-            style: (!style.is_empty()).then_some(style), "data-testid": label_id, ..attributes,
+        dt { class: "astryx-metadata-list-item astryx-metadata-list-item__label {extra_classes}",
+            style, "data-testid": label_id, ..attributes,
             {term}
         }
         dd { class: "astryx-metadata-list-item__value", "data-testid": value_id, {children} }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use dioxus::prelude::*;
-    use dioxus_ssr::render_element;
-
-    use super::MetadataListContext;
-    use super::MetadataListItem;
-
-    #[component]
-    fn StackedList() -> Element {
-        use_context_provider(|| MetadataListContext {
-            is_stacked: Signal::new(true),
-        });
-        rsx! { dl { MetadataListItem { label: "Name", id: "group", "data-testid": "item", "Project" } } }
-    }
-
-    #[test]
-    fn stacked_item_wraps_the_pair_and_owns_passthrough() {
-        let html = render_element(rsx! { StackedList {} });
-        assert!(html.starts_with("<dl><div"));
-        assert!(
-            html.contains("data-testid=\"item\" id=\"group\"><dt"),
-            "{html}"
-        );
-        assert!(html.contains("</dt><dd") && html.ends_with("</dd></div></dl>"));
     }
 }

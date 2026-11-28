@@ -7,9 +7,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8134'});
   await waitFor(`!!document.querySelector('#metadata-project > dl > dd a')`);
   assert.deepEqual(await evaluate(`['metadata-deployment','metadata-project'].map(id => {
-    const list = document.querySelector('#' + id + ' > dl');
-    return [...list.children].map(node => node.tagName);
-  })`), [Array.from({length: 8}, (_, i) => i % 2 ? 'DD' : 'DT'), Array.from({length: 12}, (_, i) => i % 2 ? 'DD' : 'DT')]);
+    const [title, list] = document.getElementById(id).children;
+    return [title.textContent, title.childElementCount, [...list.children].map(node => [
+      node.tagName, node.textContent.trim(),
+      node.querySelector('a')?.getAttribute('href') ?? (node.querySelector('.astryx-badge') ? 'badge' : null),
+    ])];
+  })`), [
+    ['Deployment', 0, [
+      ['DT', 'Environment', null], ['DD', 'Production', null],
+      ['DT', 'Status', null], ['DD', 'Healthy', 'badge'],
+      ['DT', 'Version', null], ['DD', 'v2.14.0', null],
+      ['DT', 'Last deployed', null], ['DD', 'June 12, 2026', null],
+    ]],
+    ['Project Details', 0, [
+      ['DT', 'Name', null], ['DD', 'Design System v2', null],
+      ['DT', 'Status', null], ['DD', 'Active', 'badge'],
+      ['DT', 'Owner', null], ['DD', 'Alice Johnson', '#'],
+      ['DT', 'Created', null], ['DD', 'January 15, 2025', null],
+      ['DT', 'Priority', null], ['DD', 'High', 'badge'],
+      ['DT', 'Repository', null], ['DD', 'github.com/org/design-system', '#'],
+    ]],
+  ]);
   assert.deepEqual(await evaluate(`(() => {
     const term = document.querySelector('[data-testid="metadata-environment-label"]');
     const value = document.querySelector('[data-testid="metadata-environment-value"]');
@@ -40,11 +58,58 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       fixture.remove();
     }
   })()`), ['normal', 'break-word', true, true, true]);
+  const item = `document.getElementById('metadata-item-root')`;
+  const measureTarget = `(() => {
+    const target = ${item};
+    const dl = target.closest('dl');
+    const term = dl.querySelector('dt');
+    const value = term.nextElementSibling;
+    const icon = term.firstElementChild;
+    const style = getComputedStyle(target);
+    return [target.tagName, target.parentElement === dl, target.matches('.astryx-metadata-list-item.metadata-item-raw.metadata-item-probe'),
+      style.outlineOffset, target.style.marginBlockStart, target.dataset.testid, term.dataset.testid ?? null,
+      value.dataset.testid ?? null, value.matches('.astryx-metadata-list-item'), icon?.matches('.astryx-metadata-list-item__icon'),
+      getComputedStyle(term).columnGap, getComputedStyle(term).fontWeight, getComputedStyle(term).color === getComputedStyle(icon).color];
+  })()`;
+  const readPairRoles = async () => {
+    const {root} = await send('DOM.getDocument');
+    for (const [tag, roles] of [['dt', ['term', 'DescriptionListTerm']], ['dd', ['definition', 'DescriptionListDetail']]]) {
+      const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector: '#metadata-item-layout dl ' + tag});
+      assert.ok(nodeId, tag);
+      const {node} = await send('DOM.describeNode', {nodeId});
+      const {nodes} = await send('Accessibility.getPartialAXTree', {backendNodeId: node.backendNodeId, fetchRelatives: false});
+      assert.ok(nodes.some(ax => ax.backendDOMNodeId === node.backendNodeId && !ax.ignored && roles.includes(ax.role?.value)), `${tag}: ${JSON.stringify(nodes)}`);
+    }
+  };
+  await waitFor(`${item}?.dataset.metadataMounted === 'true'`);
+  assert.deepEqual(await evaluate(measureTarget), ['DT', true, true, '3px', '0px', 'metadata-item-region-label', 'metadata-item-region-label',
+    'metadata-item-region-value', false, true, '8px', '500', true]);
+  await readPairRoles();
+  assert.equal(await evaluate(`(() => {
+    const term = ${item};
+    const root = term.closest('#metadata-item-layout');
+    const value = term.nextElementSibling;
+    const ltr = term.getBoundingClientRect().right <= value.getBoundingClientRect().left;
+    root.dir = 'rtl';
+    const rtl = term.getBoundingClientRect().left >= value.getBoundingClientRect().right;
+    root.removeAttribute('dir');
+    return ltr && rtl;
+  })()`), true);
+  await evaluate(`${item}.click()`);
+  await waitFor(`document.querySelector('#metadata-item-clicks').textContent === '1'`);
+  await evaluate(`document.querySelector('#metadata-item-layout-toggle').click()`);
+  await waitFor(`${item}?.tagName === 'DIV' && ${item}.dataset.metadataMounted === 'true'`);
+  assert.deepEqual(await evaluate(measureTarget), ['DIV', true, true, '3px', '0px', 'metadata-item-region', null,
+    null, false, true, '8px', '500', true]);
+  assert.equal(await evaluate(`getComputedStyle(${item}).rowGap`), '2px');
+  await readPairRoles();
+  await evaluate(`${item}.click()`);
+  await waitFor(`document.querySelector('#metadata-item-clicks').textContent === '2'`);
   await evaluate(`window.metadataOwner = document.querySelector('#metadata-project > dl > dd a'); metadataOwner.focus()`);
   assert.equal(await evaluate(`document.activeElement === metadataOwner && metadataOwner.textContent === 'Alice Johnson'`), true);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && ['term','DescriptionListTerm'].includes(node.role?.value) && node.name?.value === 'Environment'));
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'link' && node.name?.value === 'Alice Johnson'));
   assert.deepEqual(exceptions, []);
-  console.log('MetadataListItem: both examples, term/value alignment and wrapping, native AX term and focusable value link passed');
+  console.log('MetadataListItem: named patterns, layout and wrapping, caller target routing, AX roles and focusable value link passed');
 });
