@@ -2935,11 +2935,11 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/InputGroup/InputGroupText.doc.mjs). No own named inline examples/templates.
 
   - **Actual content and behavior**
-    - [ ] No finite visual variants. Prefix versus suffix placement inside InputGroup; required short text or decorative icon children.
-    - [ ] Plain non-interactive text, single line, does not shrink; not part of input accessible name, read in ordinary order.
-    - [ ] Currency symbol, protocol prefix, unit suffix are sample content, not a fixed style enumeration; input label carries essential unit meaning.
-    - [ ] Plain text preserves character order in RTL; rich mixed-direction content uses caller dir/bdi. Actions use Button addon instead.
-    - [ ] Family example: currency prefix/suffix (`InputGroupBasic`); do not use outside InputGroup.
+    - [x] No finite visual variants. Prefix versus suffix placement inside InputGroup; required short text or decorative icon children.
+    - [ ] Plain non-interactive text, single line, does not shrink; not part of input accessible name, read in ordinary order. Static order and independent naming verified in SSR; browser layout and assistive-technology reading order remain open.
+    - [x] Currency symbol, protocol prefix, unit suffix are sample content, not a fixed style enumeration; input label carries essential unit meaning.
+    - [ ] Plain text preserves character order in RTL; rich mixed-direction content uses caller dir/bdi. Actions use Button addon instead. SSR verifies direction markup, not visual glyph order.
+    - [x] Family example: currency prefix/suffix (`InputGroupBasic`); do not use outside InputGroup. Showcase uses real InputGroup with a native input until grouped TextInput is available.
 
 - [ ] **[Checkbox Indicator](https://astryx.atmeta.com/components/CheckboxIndicator)**
 

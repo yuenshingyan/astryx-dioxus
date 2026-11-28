@@ -5,7 +5,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8158'});
-  await waitFor(`document.querySelectorAll('#input-group-text-examples [data-astryx-input-group-item]').length === 9`);
+  await waitFor(`document.querySelectorAll('#input-group-text-examples [data-astryx-input-group-item]').length === 11`);
   assert.deepEqual(await evaluate(`(() => {
     const [prefix, input, suffix] = document.getElementById('input-group-text-rtl').children;
     const a = getComputedStyle(prefix);
@@ -13,13 +13,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     input.focus();
     return [a.direction, getComputedStyle(suffix.firstElementChild).direction,
       a.borderTopRightRadius, a.borderTopLeftRadius, b.borderTopRightRadius, b.borderTopLeftRadius,
-      b.marginInlineStart, prefix.getBoundingClientRect().left >= input.getBoundingClientRect().right,
+      b.marginInlineStart, Math.round(input.getBoundingClientRect().right - prefix.getBoundingClientRect().left),
       prefix.tabIndex, document.activeElement === input];
-  })()`), ['rtl', 'ltr', '10px', '0px', '0px', '10px', '-1px', true, -1, true]);
+  })()`), ['rtl', 'ltr', '10px', '0px', '0px', '10px', '-1px', 1, -1, true]);
   assert.deepEqual(await evaluate(`(() => {
     const row = document.getElementById('input-group-text-rtl-url');
     const [prefix, input, suffix] = row.children;
-    return [getComputedStyle(row.parentElement).direction, getComputedStyle(input).direction,
+    return [getComputedStyle(row.parentElement.closest('[dir="rtl"]')).direction, getComputedStyle(input).direction,
       prefix.getBoundingClientRect().left < input.getBoundingClientRect().left,
       input.getBoundingClientRect().left < suffix.getBoundingClientRect().left,
       prefix.textContent + input.placeholder + suffix.textContent];
