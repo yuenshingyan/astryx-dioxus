@@ -951,7 +951,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Controlled `value` with null for no selection; omitted/undefined value uses uncontrolled `defaultValue`; onChange reports selection.
     - [ ] Controlled visible `focusDate` / onFocusDateChange versus automatic selected-date/today clamped to min/max; imperative `navigateTo()` handle.
     - [ ] `hasOutsideDays=true`, `hasWeekNumbers=false`, `hasVariableRowCount=false` defaults; fixed six rows versus compact variable rows; week numbers remain ISO 8601 in every calendar.
-    - [ ] `weekStartsOn`: `0`, `1`, `2`, `3`, `4`, `5`, `6`, `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`; default 0/Sunday.
+    - [ ] `weekStartsOn`: `0`, `1`, `2`, `3`, `4`, `5`, `6`, `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`; default 0/Sunday. The current API remains Sunday-first; English headers and Home/End row behavior are covered in the [port notes](docs/calendar-port.md#weekday-headers-and-row-navigation).
     - [ ] `calendar`: `gregory`, `iso8601`, `buddhist`, `roc`, `japanese`, `persian`, `indian`, `hebrew`, `chinese`, `dangi`, `coptic`, `ethiopic`, `ethioaa`, `islamic-civil`, `islamic-tbla`, `islamic-umalqura`; default provider calendar, else gregory.
     - [ ] Non-Gregorian month/year navigation and names; all external dates/callbacks stay Gregorian ISO. Calendars beyond first five need Temporal or fall back to Gregorian; same Temporal implementation server/client avoids Chinese/Dangi month-start mismatch.
     - [ ] min/max/custom dateConstraints; range max/min span count both endpoints (min default 1); second click on start commits one day if allowed, otherwise cancels unfinished selection. Before start, max span does not disable dates.

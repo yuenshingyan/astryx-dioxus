@@ -61,6 +61,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${date('2025-03-31')}.focus()`);
   await key('PageUp', 33);
   await expectFocus('2025-02-28');
+  await evaluate(`${date('2025-02-27')}.focus()`);
+  await key('End', 35); // Saturday has no day button in this row.
+  await expectFocus('2025-02-28');
+  await key('PageUp', 33);
+  await expectFocus('2025-01-28');
+  await evaluate(`${date('2025-01-03')}.closest('table').dir = 'rtl'; ${date('2025-01-03')}.focus()`);
+  await key('Home', 36); // RTL still uses logical order, skipping leading empty cells.
+  await expectFocus('2025-01-01');
   assert.deepEqual(exceptions, []);
   console.log('Calendar: named grid, Gregorian placement, selection, RTL keys, month navigation and roving tab stop passed');
 });
