@@ -97,6 +97,8 @@ mod clickable_card;
 mod code_block;
 #[path = "showcase/collapsible.rs"]
 mod collapsible;
+#[path = "showcase/collapsible_group.rs"]
+mod collapsible_group;
 #[path = "showcase/command_palette.rs"]
 mod command_palette;
 #[path = "showcase/command_palette_empty.rs"]
@@ -395,6 +397,7 @@ use citation::CitationExamples;
 use clickable_card::ClickableCardExamples;
 use code_block::CodeBlockExamples;
 use collapsible::CollapsibleExamples;
+use collapsible_group::CollapsibleGroupExamples;
 use command_palette::CommandPaletteExamples;
 use command_palette_empty::CommandPaletteEmptyExamples;
 use command_palette_footer::CommandPaletteFooterExamples;
@@ -1097,6 +1100,7 @@ fn App() -> Element {
             BlockquoteExamples {}
             CardExamples {}
             CollapsibleExamples {}
+            CollapsibleGroupExamples {}
             ChatSystemMessageExamples {}
             ChatSendButtonExamples {}
             ChatMessageMetadataExamples {}
