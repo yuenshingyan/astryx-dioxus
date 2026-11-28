@@ -42,7 +42,10 @@ const click = event => {
   if (!button || button.parentElement !== root || button.hidden) return;
   const direction = button.dataset.carouselStep === 'previous' ? -1 : 1;
   const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-  scroller.scrollBy({left: direction * (rtl() ? -1 : 1) * scroller.clientWidth, behavior});
+  const slideWidth = scroller.firstElementChild?.offsetWidth ?? 0;
+  // Keep some of the current view in sight, but advance at least one first-slide width.
+  const step = Math.max(scroller.clientWidth - slideWidth * 0.5, slideWidth);
+  scroller.scrollBy({left: direction * (rtl() ? -1 : 1) * step, behavior});
 };
 const resize = new ResizeObserver(update);
 const observe = () => {

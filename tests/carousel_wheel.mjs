@@ -15,6 +15,7 @@ class Scroller extends EventTarget {
   scrolls = [];
   wheelOptions = [];
 
+  get firstElementChild() { return this.children[0] ?? null; }
   hasAttribute(name) { return this.attributes.has(name); }
   toggleAttribute(name, force) {
     if (force) this.attributes.add(name);
@@ -34,10 +35,12 @@ root.querySelectorAll = () => [];
 let resize;
 let mutate;
 let receive;
+let prefersReducedMotion = false;
 const run = runInNewContext(`(async () => { ${source} })()`, {
   dioxus: {recv: () => new Promise(resolve => { receive = resolve; })},
   document: {getElementById: id => id === 'carousel' ? root : null},
   getComputedStyle: node => ({direction: node.direction}),
+  matchMedia: () => ({matches: prefersReducedMotion}),
   ResizeObserver: class {
     constructor(callback) { resize = callback; }
     observe() {}
@@ -108,8 +111,25 @@ scroller.scrollWidth = 300;
 mutate();
 assert.deepEqual(scroller.wheelOptions, [false, false]);
 assertMapped({}, 25);
+
+// Native button activation uses the current first slide width, not a fixed viewport step.
+const assertButtonStep = (side, left, behavior) => {
+  const button = {parentElement: root, dataset: {carouselStep: side}};
+  const click = new Event('click');
+  Object.defineProperty(click, 'target', {value: {closest: () => button}});
+  root.dispatchEvent(click);
+  assert.deepEqual(scroller.scrolls.splice(0), [{left, behavior}]);
+};
+scroller.direction = 'ltr';
+scroller.children = [{offsetWidth: 40}];
+assertButtonStep('next', 80, 'smooth');
+scroller.direction = 'rtl';
+scroller.children = [{offsetWidth: 140}];
+prefersReducedMotion = true;
+assertButtonStep('previous', 140, 'instant');
+
 receive();
 await run;
 assertIgnored();
 
-console.log('Carousel wheel: overflow lifecycle, input filtering, edge and RTL deltas, and cleanup passed');
+console.log('Carousel scroll: wheel lifecycle, input filtering, edge and RTL deltas, and button steps passed');
