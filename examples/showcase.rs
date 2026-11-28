@@ -339,6 +339,8 @@ mod top_nav_mega_menu_item;
 mod top_nav_menu;
 #[path = "showcase/tree_list.rs"]
 mod tree_list;
+#[path = "showcase/tree_list_catalog.rs"]
+mod tree_list_catalog;
 #[path = "showcase/typeahead.rs"]
 mod typeahead;
 #[path = "showcase/typeahead_item.rs"]
@@ -516,6 +518,7 @@ use top_nav_mega_menu::TopNavMegaMenuExamples;
 use top_nav_mega_menu_item::TopNavMegaMenuItemExamples;
 use top_nav_menu::TopNavMenuExamples;
 use tree_list::TreeListExamples;
+use tree_list_catalog::TreeListCatalogExamples;
 use typeahead::TypeaheadExamples;
 use typeahead_item::TypeaheadItemExamples;
 use v_stack::VStackExamples;
@@ -998,6 +1001,7 @@ fn App() -> Element {
             LinkProviderExamples {}
             ListExamples {}
             TreeListExamples {}
+            TreeListCatalogExamples {}
             ItemExamples {}
             SelectorOptionExamples {}
             SelectorExamples {}

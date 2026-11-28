@@ -8,4 +8,20 @@ All five Rust checks and the Tree List, List, and showcase-navigation Chrome sui
 
 The initial Tab entry follow-up adapts `findInitialTabbableId` in the pinned `TreeList.tsx` (spec AR1). Once the browser controller mounts, the single Tab stop starts on the first visible, enabled selected row, otherwise the first visible enabled row, otherwise the first visible row. It preserves existing row focus at mount and does not reset the stop when selection changes later. The server-rendered first-row fallback is unchanged. The showcase browser regression covers Tab into a selected nested row, skipping a disabled first row on entry, and moving the stop away from the selected row with Home.
 
-Collapse focus return (AR2), link rows, item slots, animation, density and guide variants, and visual parity remain open. The checklist remains open.
+## Catalog patterns
+
+The five missing examples are mounted after the existing Project files and Cities examples. The pinned `packages/cli/assets/templates/blocks/components/TreeList/` template and metadata blobs were verified against the Git tree for `476a3153417dbf75c565f7df05b0784e94ddd59e`:
+
+| Pattern | TSX blob |
+| --- | --- |
+| Interactive Settings | `8d6c41a6b17c222028d113fe7f267c204d9a9b9e` |
+| File Tree With Icons | `ab069797787890beccb19f272e629caa0781faf2` |
+| Mailbox Tree | `bd44d2528a588f4dab4f825205d87bfebfbe4029` |
+| Navigation Tree | `3f148cc6c82f3231fbf366acd57e81608cbaf22c` |
+| Variants | `b1fc12882e1875529735fec65becef74f90539a7` |
+
+`TreeListWithOptions` preserves the existing `TreeList` and `TreeListItemData` signatures. It associates slots and destinations by ID path and offers `LineGuides` and `NoGuides`; both retain the existing indentation. Leaf destinations use the shared Link renderer with a native anchor by default. The treeitem remains the roving focus target, and disabled or unsafe destinations have no `href`. Destination rows accept noninteractive slot content. The settings link has a local fragment target, the icons use inline SVG, and the catalog's no-op actions show caller-owned selection in the Rust showcase.
+
+Both focused `tree_list` SSR tests passed through `cargo-slot`, covering the new showcase markup and disabled and unsafe destinations. Focused formatting and the CSS bundle check also passed.
+
+Collapse focus return (AR2), branch destinations, link target options, item descriptions/header, animation, density, and visual parity remain open. Browser, assistive-technology, and full-suite verification were not run for these additions. The checklist remains open.

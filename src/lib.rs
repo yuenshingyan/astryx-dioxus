@@ -366,7 +366,10 @@ pub use top_nav::{
     TopNavMegaMenuItemProps, TopNavMegaMenuProps, TopNavMenu, TopNavMenuItemData, TopNavMenuProps,
     TopNavProps,
 };
-pub use tree_list::{TreeList, TreeListItemData, TreeListProps};
+pub use tree_list::{
+    TreeList, TreeListItemData, TreeListProps, TreeListRowOptions, TreeListVariant,
+    TreeListWithOptions,
+};
 pub use typeahead::{
     BaseTypeahead, BaseTypeaheadOption, BaseTypeaheadProps, Typeahead, TypeaheadItem,
     TypeaheadItemContent, TypeaheadItemProps, TypeaheadProps,
