@@ -1827,7 +1827,7 @@ These changes are available for review. The table records focused evidence, not 
   - **Links, async, and access**
     - [ ] getPageHref makes numbered/arrow/first/last controls real links with provider/custom as; dots/input/size selector remain controls; shared destination safety.
     - [ ] onChange still fires for links, do not navigate twice; page-size navigation belongs onPageSizeChange, not following onChange(1); docs warn against mixed navigation for dots/input variants.
-    - [ ] changeAction follows change and supplies transition loading; label defaults Pagination for nav landmark; place under controlled content.
+    - [ ] changeAction follows change and supplies transition loading; label defaults Pagination for nav landmark; place under controlled content. [Partial port](docs/pagination-port.md#page-change-announcements-fr6): accepted control activations request a shared polite page announcement; browser verification remains open.
 
   - **Named templates**
     - [ ] `PaginationDotsCarousel` — **Pagination — Dots Carousel**: review-card carousel.
