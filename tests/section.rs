@@ -93,6 +93,7 @@ fn publishes_each_resolved_edge_and_only_propagates_uniform_padding() {
         }
     } });
     for value in [
+        "--_section-padding-own:var(--spacing-4)",
         "--_section-padding-propagated:var(--spacing-4)",
         "--container-padding-inline-start:var(--spacing-2)",
         "--container-padding-inline-end:var(--spacing-0)",
@@ -140,9 +141,21 @@ fn named_examples_render_sections_and_caller_content() {
     let (settings, wash) = settings
         .split_once("id=\"section-wash-highlight\"")
         .unwrap();
-    for variant in ["section", "muted", "transparent"] {
-        assert!(variants.contains(&format!("data-variant=\"{variant}\"")));
+    let (wash, _) = wash.split_once("id=\"section-reference-default\"").unwrap();
+    let mut remaining = variants;
+    for (variant, description) in [
+        ("section", "White background."),
+        ("muted", "Gray background."),
+        ("transparent", "No background, shows the color behind it."),
+    ] {
+        let (_, content) = remaining
+            .split_once(&format!("data-variant=\"{variant}\""))
+            .unwrap();
+        let (before_description, after_description) = content.split_once(description).unwrap();
+        assert!(!before_description.contains("data-variant="));
+        remaining = after_description;
     }
+    assert_eq!(variants.matches("data-variant=").count(), 3);
     assert_eq!(
         settings.matches("astryx-section--divider-bottom").count(),
         2

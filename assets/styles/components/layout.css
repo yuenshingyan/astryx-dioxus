@@ -165,6 +165,17 @@
 }
 
 @layer astryx-base {
+  /* Section participates in Layout's block-bleed protocol for direct boundary children. */
+  .astryx-section {
+    --_container-bleed-block-start: 0px;
+    --_container-bleed-block-end: 0px;
+  }
+  .astryx-section:has(> [data-container-corner]:first-child):not(:has(> * [data-container-corner])) {
+    --_container-bleed-block-start: var(--container-padding-block-start);
+  }
+  .astryx-section:has(> [data-container-corner]:last-child):not(:has(> * [data-container-corner])) {
+    --_container-bleed-block-end: var(--container-padding-block-end);
+  }
   /* A layout root has no ancestor inset to bleed into; readers of inherited
      layout and Section defaults must fall back without losing theme values. */
   :where(.astryx-layout-root) {
