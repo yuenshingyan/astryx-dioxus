@@ -3131,7 +3131,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `LayoutHeaderShowcase` — **LayoutHeader**: Dashboard with Export and New Item, beside a start panel and above scroll content and a footer.
     - [ ] `LayoutHeaderWithActions` — **LayoutHeader — With Actions**: title plus one primary action above scroll content.
 
-  - [Verification and remaining gates](docs/layout-header-port.md): integrated Chrome verified both slot arrangements, keyboard actions, landmark naming, and computed sizing and docking. Chrome also verified modal inset isolation in Dialog, Drawer, and Bottom Sheet. Matched visual comparison and shared Toast integration remain open.
+  - [Verification and remaining gates](docs/layout-header-port.md): integrated Chrome verified both slot arrangements, keyboard Toast actions with F6 dismissal and focus return, landmark naming, and computed sizing and docking. Chrome also verified modal inset isolation in Dialog, Drawer, and Bottom Sheet. Matched visual comparison and shared Toast integration remain open.
 
 - [ ] **[Layout Panel](https://astryx.atmeta.com/components/LayoutPanel)**
 

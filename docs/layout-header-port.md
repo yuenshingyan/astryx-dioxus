@@ -16,7 +16,7 @@ Git blob checks against the exact tree at Meta Astryx `476a3153417dbf75c565f7df0
 | `LayoutHeaderShowcase.tsx` / `.doc.mjs` | `e3fd0738ce1317ab9086e7d2bc687d49b780ff2e` / `32a286f47dd9bbb46fe73e2ac210a839bf4e23b7` |
 | `LayoutHeaderWithActions.tsx` / `.doc.mjs` | `8ff79f3fa5b14a95985525f977b2e50058c92f7e` / `8d6e219cc1abe9173e23a5124e781753ee09eccf` |
 
-Both patterns now use real `Layout` fill and `LayoutContent` scroll slots in 400px-wide, max-100%, 16:9 preview frames. Showcase includes Export and New Item in an action group, the 140px divided start panel, and the divided footer; With Actions has a single direct New Item action and no side or footer slot. Both retain the source's muted Cards and exact action messages. The preview uses a caller-managed standalone `Toast` outside the frame, not a port of `useToast`/ToastHost, stacking, animation, or timeout policy.
+Both patterns now use real `Layout` fill and `LayoutContent` scroll slots in 400px-wide, max-100%, 16:9 preview frames. Showcase includes Export and New Item in an action group, the 140px divided start panel, and the divided footer; With Actions has a single direct New Item action and no side or footer slot. Both retain the source's muted Cards and exact action messages. Both previews send feedback to the existing demo Toast viewport instead of inserting a notification into the page flow. This is not a port of the public `useToast`/ToastHost.
 
 ## Integrator verification and closure
 
@@ -28,8 +28,8 @@ Run the existing focused scenario on the integrated showcase under the shared br
 SHOWCASE_URL=http://127.0.0.1:8124 node tests/layout_header.browser.mjs
 ```
 
-- Verify the exact two slot arrangements and all three keyboard-activated messages. The probe adds temporary overflow to the source's empty cards and checks that only the content scrolls while the header stays put. Observe focus and announcements with assistive technology separately.
+- Chrome verified both slot arrangements, scroll pinning, all three keyboard-activated messages, F6 navigation to Dismiss, and focus return after dismissal. Manual speech verification is separate and remains open.
 - Confirm native mounted-root identity, bubbled activation, the explicitly named region, and absence of an inferred landmark in Chrome AX. Compare themed divider paint, no-divider spacing collapse and its nested Layout reset, centered capped width, published versus applied insets in a Section, full bleed, real docking at zero, CSS `inherit`, and the vertical logical border. Compare both exact-pin templates at matched viewport, font, theme/mode and direction, including a narrow frame; the automated geometry checks are not the visual comparison. Check another supported engine and record manual landmark/keyboard/screen-reader results.
-- The shared Layout CSS reset now prevents Dialog, Drawer and BottomSheet from inheriting background padding and width caps. The integrated LayoutFooter browser probe checks both Header and Footer inside all three real modals. `LayerContentBoundary` remains a separate Rust context mechanism. The shared Toast host is still needed for exact template notification parity unless the standalone adaptation is accepted.
+- The shared Layout CSS reset now prevents Dialog, Drawer and BottomSheet from inheriting background padding and width caps. The integrated LayoutFooter browser probe checks both Header and Footer inside all three real modals. `LayerContentBoundary` remains a separate Rust context mechanism. The shared Toast host is still needed for exact template notification parity unless the demo viewport adaptation is accepted.
 
 The integrated WASM showcase and six affected Chrome suites passed. Matched visual comparison, other engines, manual speech, and the full Rust suite remain open.

@@ -4,15 +4,23 @@ use dioxus::prelude::*;
 use astryx_dioxus::{
     Button, ButtonVariant, Card, CardVariant, Center, HStack, Heading, HeadingLevel,
     LayerContentBoundary, Layout, LayoutContent, LayoutFooter, LayoutHeader, LayoutHeight,
-    LayoutPanel, Section, SizeValue, SpacingStep, StackCrossAlignment, StackMainAlignment, Toast,
+    LayoutPanel, Section, SizeValue, SpacingStep, StackCrossAlignment, StackMainAlignment,
 };
+
+#[path = "../../src/toast/pattern.rs"]
+mod toast;
+
+use toast::{DemoToastViewport, DemoToasts, use_demo_toasts};
 
 const EXPORT_MESSAGE: &str = "Demo: an export would start here";
 const NEW_ITEM_MESSAGE: &str = "Demo: a new item form would open here";
 
 #[component]
-fn HeaderPattern(id: &'static str, #[props(default)] has_export: bool) -> Element {
-    let mut message = use_signal(|| None::<&'static str>);
+fn HeaderPattern(
+    id: &'static str,
+    toasts: DemoToasts,
+    #[props(default)] has_export: bool,
+) -> Element {
     rsx! {
         Center { width: SizeValue::from(400), max_width: SizeValue::from("100%"),
             // The standalone showcase supplies the catalog's 16:9 preview frame.
@@ -25,13 +33,13 @@ fn HeaderPattern(id: &'static str, #[props(default)] has_export: bool) -> Elemen
                                 if has_export {
                                     HStack { gap: SpacingStep::Two,
                                         Button { label: "Export", variant: ButtonVariant::Secondary,
-                                            onclick: move |_| message.set(Some(EXPORT_MESSAGE)) }
+                                            onclick: move |_| toasts.show(EXPORT_MESSAGE) }
                                         Button { label: "New Item", variant: ButtonVariant::Primary,
-                                            onclick: move |_| message.set(Some(NEW_ITEM_MESSAGE)) }
+                                            onclick: move |_| toasts.show(NEW_ITEM_MESSAGE) }
                                     }
                                 } else {
                                     Button { label: "New Item", variant: ButtonVariant::Primary,
-                                        onclick: move |_| message.set(Some(NEW_ITEM_MESSAGE)) }
+                                        onclick: move |_| toasts.show(NEW_ITEM_MESSAGE) }
                                 }
                             }
                         }
@@ -42,11 +50,6 @@ fn HeaderPattern(id: &'static str, #[props(default)] has_export: bool) -> Elemen
                     footer: rsx! { if has_export { LayoutFooter { has_divider: true, Card { variant: CardVariant::MUTED } } } },
                     LayoutContent { Card { variant: CardVariant::MUTED } }
                 }
-            }
-        }
-        if let Some(body) = message() {
-            div { "data-header-notice": id,
-                Toast { body: rsx! { "{body}" }, on_dismiss: move |_| message.set(None) }
             }
         }
     }
@@ -106,13 +109,15 @@ fn is_native_root(event: MountedEvent) -> bool {
 
 #[component]
 pub(super) fn LayoutHeaderExamples() -> Element {
+    let toasts = use_demo_toasts();
     rsx! {
         section { id: "layout-header-examples", "data-astryx-theme": "neutral",
             h2 { "LayoutHeader — original patterns" }
             h3 { "Showcase" }
-            HeaderPattern { id: "layout-header-showcase", has_export: true }
+            HeaderPattern { id: "layout-header-showcase", has_export: true, toasts }
             h3 { "With Actions" }
-            HeaderPattern { id: "layout-header-actions" }
+            HeaderPattern { id: "layout-header-actions", toasts }
+            DemoToastViewport { toasts, label: "Notifications", dismiss_label: "Dismiss notification" }
             HeaderProbes {}
         }
     }

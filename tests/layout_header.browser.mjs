@@ -51,13 +51,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['layout-header-showcase', 1, 'Demo: a new item form would open here'],
     ['layout-header-actions', 0, 'Demo: a new item form would open here'],
   ]) {
-    await evaluate(`document.querySelectorAll('#${id} button')[${index}].focus()`);
-    await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
-    await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
-    const notice = `document.querySelector('[data-header-notice="${id}"]')`;
-    await waitFor(`${notice}?.querySelector('[role="status"]').textContent === ${JSON.stringify(message)}`);
-    await evaluate(`${notice}.querySelector('button').click()`);
-    await waitFor(`!${notice}`);
+    const trigger = `document.querySelectorAll('#${id} button')[${index}]`;
+    const viewport = '#layout-header-examples .astryx-demo-toast-viewport';
+    const key = async (key, code) => {
+      for (const type of ['keyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode: code,
+          ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {})});
+      }
+    };
+    await evaluate(`${trigger}.focus()`);
+    await key('Enter', 13);
+    await waitFor(`document.querySelector('${viewport}:popover-open .astryx-demo-toast-body')?.textContent === ${JSON.stringify(message)}`);
+    assert.ok(await evaluate(`document.activeElement === ${trigger}`));
+    await key('F6', 117);
+    assert.ok(await evaluate(`document.activeElement.matches('${viewport} button[aria-label="Dismiss notification"]')`));
+    await key('Enter', 13);
+    await waitFor(`!document.querySelector('${viewport}:popover-open')`);
+    assert.ok(await evaluate(`document.activeElement === ${trigger}`));
   }
 
   await send('Accessibility.enable');
