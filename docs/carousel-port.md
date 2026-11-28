@@ -13,3 +13,9 @@ The existing Carousel scroller owns a non-passive wheel listener only while its 
 `node tests/carousel_wheel.mjs` passed against the production controller with simulated DOM and observer boundaries. It covers listener registration/removal as overflow changes and on teardown, input filtering, raw deltas, and consumption at exhausted edges. The showcase points to existing non-snapping LTR and RTL rows for manual comparison. Formatting, CSS bundle verification, the renderer-independent library check and Clippy, and the wasm showcase type check also passed.
 
 No preview, browser test, or full suite ran for this follow-up. Real wheel/trackpad defaults, native snap settling, and edge focus during wheel scrolling remain unverified in browsers. The scroller CSS was left unchanged, so `auto` follows the port's existing scroll behavior rather than importing upstream's smooth CSS default. Looping, touch parity, snap paging, imperative control, and broader visual parity remain open.
+
+## Button navigation step
+
+Previous and Next now request the larger of one first-slide width or one viewport minus half that slide's width, matching the non-paging path in pinned `Carousel.tsx`. With narrow slides, the requested step leaves some overlap between views; with a wide first slide it can exceed one viewport. The browser still handles clamping and any snap settling. RTL, reduced motion, and the existing edge and focus behavior are unchanged. The focused Node controller check verifies the requested steps; browser settling was not checked.
+
+Looping with persistent edge buttons still needs a public API decision. A defaulted `has_loop` prop would add a field to the exported `CarouselProps`, breaking existing struct literals and exhaustive destructuring. No prop or class-name workaround was added.
