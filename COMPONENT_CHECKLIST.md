@@ -3288,14 +3288,16 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/SideNav/SideNavCollapseButton.doc.mjs).
 
   - **Choices, content, and ownership**
-    - [ ] `size`: `sm`, `md`, `lg`; defaults to container size (`sm` in SideNav footer), otherwise `md`.
-    - [ ] Default icon-only ghost button; `label` changes it to text plus chevron; `children` overrides default icon/label.
+    - [x] `size`: `sm`, `md`, `lg`; defaults to container size (`sm` in SideNav footer), otherwise `md`. See [focused SSR evidence](docs/side-nav-collapse-button-port.md).
+    - [x] Icon-only ghost button; `label` names it and `children` replaces its chevron, matching the pinned implementation and spec.
+    - [ ] Resolve the API doc's conflicting promise of visible text plus chevron and a label override via `children`.
+    - [x] Hide in AppShell mobile mode and localize both default action names through the existing providers (focused SSR).
     - [ ] Inside SideNav reads context; outside receives the same controlled `collapsible` config (`isCollapsed`, `onCollapsedChange`, optional default/button settings). Deprecated imperative `handleRef` alternative is documented.
     - [ ] Toggle both expanded and collapsed rail states; manually positioned button uses `hasButton: false` to suppress the built-in one.
 
   - **Named templates**
-    - [ ] [`SideNavCollapseButtonBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SideNavCollapseButton/SideNavCollapseButtonBasic.doc.mjs) — “SideNavCollapseButton — Basic”: footer placement.
-    - [ ] [`SideNavCollapseButtonShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SideNavCollapseButton/SideNavCollapseButtonShowcase.doc.mjs) — “SideNavCollapseButton” / “Side Nav Collapse Button”: collapsible rail.
+    - [x] [`SideNavCollapseButtonBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SideNavCollapseButton/SideNavCollapseButtonBasic.doc.mjs) — “SideNavCollapseButton — Basic”: SideNav footer with selected Home and Projects items.
+    - [x] [`SideNavCollapseButtonShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SideNavCollapseButton/SideNavCollapseButtonShowcase.doc.mjs) — “SideNavCollapseButton” / “Side Nav Collapse Button”: adds the Workspace heading and Main section. Both examples use demo-owned collapse pending SideNav context; see [verification limits](docs/side-nav-collapse-button-port.md).
 
 - [ ] **[Side Nav Heading](https://astryx.atmeta.com/components/SideNavHeading)**
 
