@@ -1,6 +1,6 @@
 # Slider: single-thumb checkpoint
 
-`src/slider/` uses a controlled native range input with FieldLabel, horizontal and vertical axes, and caller-supplied bounds and step. The browser owns value snapping and the default keyboard behavior except for PageUp and PageDown. `on_change` reports input events; `on_change_end` reports change events. After a committed interaction, the input reconciles to the caller's value, including when the caller rejects a change. Disabled sliders are excluded from form submission.
+`src/slider/` uses a controlled native range input with FieldLabel, horizontal and vertical axes, and caller-supplied bounds and step. The browser owns value snapping and pointer interaction. The Slider controller handles keyboard steps using the native range input. `on_change` reports changed values; `on_change_end` reports each handled key step, including at a bound, and native pointer change events. After a committed interaction, the input reconciles to the caller's value, including when the caller rejects a change. Disabled sliders are excluded from form submission.
 
 Pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Slider/Slider.tsx` (`6752e5f3bf03ca78119ca3b951cb5f1b8071a554`), its spec (`2704a19697fa477cc34babe28f08b6b56c39c956`), and the Volume showcase (`ec78578a0fe2528b3da84457ff216270aaad2335`). The local Volume example retains the initial value and width but uses the browser's native thumb and track instead of the custom track and value tooltip.
 
@@ -8,6 +8,11 @@ All five Rust checks and three Chrome suites passed. Chrome verified the accessi
 
 ## Ten-step Page keys
 
-Pinned `Slider.tsx` and `Slider.spec.md` (AR1) specify ten steps for PageUp and PageDown regardless of direction or orientation. The Slider's existing input controller overrides only those keys. It uses the range input's `stepUp(10)` and `stepDown(10)`, so the native step grid, bounds, and form value remain in force. A changed value dispatches `input` followed by `change` through the existing controlled callbacks and rollback path. At a bound, an unchanged value does not emit events.
+Pinned `Slider.tsx` and `Slider.spec.md` (AR1) specify ten steps for PageUp and PageDown regardless of direction or orientation. The input controller uses the range input's `stepUp(10)` and `stepDown(10)`, so the native step grid, bounds, and form value remain in force. A changed value dispatches `input` followed by `change` through the existing controlled callbacks and rollback path.
 
-`tests/slider.browser.mjs` now covers horizontal RTL and vertical Page steps, clamping, formatted accessible text, native form values, and rollback when the owner does not accept the step. The browser coverage was added but not run for this follow-up. This does not implement FR5's owner-rendered `on_change_end` payload or override native Home/End behavior for off-grid bounds.
+`tests/slider.browser.mjs` covers horizontal RTL and vertical Page steps, clamping, formatted accessible text, native form values, and rollback when the owner does not accept the step. The browser coverage was added but not run for that follow-up.
+## Single-thumb keyboard commits
+
+The same controller now handles arrows, PageUp/PageDown, Home and End. It prevents the native action for those keys so a step uses exactly one commit path, and calls `on_change_end` even if the slider is already at the relevant bound. `on_change` still fires only when the native value changes. Horizontal arrows follow RTL; vertical Up/Down and Page steps are direction-independent. Native range snapping still applies to Home and End, including off-grid bounds. Pointer behavior is unchanged.
+
+The callback still reports the input value before rollback, preserving callers that update `value` using only `on_change_end`. Upstream FR5 explicitly identifies sending the owner-rendered value instead as a breaking change, so that payload change was not made. The existing browser suite now covers single commits without input events at a bound; browser verification was not run for this follow-up.

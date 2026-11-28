@@ -64,6 +64,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${ranges}[0].focus()`);
   await press('Home', 36);
   await waitFor(`${ranges}[0].dataset.value === '0' && ${marks(0)}.filter(el => el.hasAttribute('data-filled')).length === 1`);
+  const boundValue = await evaluate(`(() => {
+    const input = ${ranges}[0];
+    const events = [];
+    for (const type of ['input', 'change']) {
+      input.addEventListener(type, () => events.push([type, input.value]));
+    }
+    window.sliderBoundEvents = events;
+    return input.value;
+  })()`);
+  assert.equal(boundValue, '0');
+  // In RTL ArrowRight steps toward min. No key here changes the value, but
+  // each must reach the onchange path once, without emitting oninput.
+  await press('ArrowRight', 39);
+  await press('PageDown', 34);
+  await press('Home', 36);
+  assert.deepEqual(await evaluate('window.sliderBoundEvents'), Array(3).fill(['change', '0']));
   assert.deepEqual(exceptions, []);
-  console.log('Slider: accessible name, arrows and ten-step Page keys, controlled rollback and disabled form exclusion passed');
+  console.log('Slider: accessible name, keyboard commits, controlled rollback and disabled form exclusion passed');
 });
