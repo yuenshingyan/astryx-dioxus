@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
-use crate::{Button, ButtonSize, ButtonVariant, Icon, IconSize};
+use crate::i18n::use_message;
+use crate::{Button, ButtonSize, ButtonVariant, Icon, IconSize, use_app_shell_mobile};
 
 /// Caller-owned collapse state shared by an external toggle and its rail.
 #[derive(Clone, Copy, PartialEq)]
@@ -11,9 +12,9 @@ pub struct SideNavControlledCollapsible {
     pub on_collapsed_change: EventHandler<bool>,
 }
 
-/// Icon-only ghost button for an externally controlled navigation rail.
-/// Without controlled state no button is rendered. Rail context and AppShell
-/// integration are not yet available.
+/// Icon-only ghost button for a caller-controlled navigation rail.
+/// `label` overrides the accessible action name; `children` replaces the chevron.
+/// The button is hidden without controlled state or in an AppShell mobile scope.
 #[component]
 pub fn SideNavCollapseButton(
     #[props(default)] collapsible: Option<SideNavControlledCollapsible>,
@@ -26,20 +27,32 @@ pub fn SideNavCollapseButton(
     #[props(default)] onmounted: EventHandler<MountedEvent>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
-    let Some(state) = collapsible else {
+    let mobile = use_app_shell_mobile();
+    let Some(state) = collapsible.filter(|_| !mobile.is_mobile) else {
         return VNode::empty();
     };
     let SideNavControlledCollapsible {
         is_collapsed,
         on_collapsed_change,
     } = state;
+    let (message_key, english_label) = if is_collapsed {
+        (
+            "@astryx.sideNavCollapseButton.expandSidebar",
+            "Expand sidebar",
+        )
+    } else {
+        (
+            "@astryx.sideNavCollapseButton.collapseSidebar",
+            "Collapse sidebar",
+        )
+    };
     let label = label.unwrap_or_else(|| {
-        if is_collapsed {
-            "Expand sidebar"
+        let translated = use_message(message_key, english_label);
+        if translated.trim().is_empty() {
+            english_label.to_owned()
         } else {
-            "Collapse sidebar"
+            translated
         }
-        .to_string()
     });
     let icon = children.unwrap_or_else(|| rsx! {
         span { class: "astryx-side-nav-collapse-button__mirror", "aria-hidden": "true",
