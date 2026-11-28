@@ -50,7 +50,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return {x: r.x + r.width / 2, y: r.y + r.height / 2};
   })()`);
   const key = async (key, code, windowsVirtualKeyCode) => {
-    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode});
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {
+      type, key, code, windowsVirtualKeyCode,
+      ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {}),
+    });
   };
   const p = await point(phoneHelp);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...p});

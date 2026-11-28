@@ -65,7 +65,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }
   }
 
-  await waitFor(`document.getElementById('layout-footer-probe-events').dataset.mountedHeight === '72'`);
+  // The Card publishes its 24px token minus its 1px border as the interior inset.
   assert.deepEqual(await evaluate(`(() => {
     const band = document.getElementById('layout-footer-probe-band');
     const scroll = document.getElementById('layout-footer-probe-scroll');
@@ -79,13 +79,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       capped.width, Math.abs((capped.left - rect.left) - (rect.right - capped.right)) < 1,
       edges.map(edge => parseFloat(css.getPropertyValue('padding-' + edge))),
       Number.parseFloat(getComputedStyle(scroll).paddingBlockEnd)];
-  })()`), [72,32,true,240,true,[8,8,24,8],24]);
+  })()`), [72,32,true,240,true,[8,8,23,8],23]);
   await evaluate(`document.querySelector('#layout-footer-probe-band button').click()`);
   await waitFor(`!document.getElementById('layout-footer-probe-band').hasAttribute('data-divider')`);
+  await waitFor(`document.getElementById('layout-footer-probe-events').dataset.mountedHeight === '72'`);
   assert.deepEqual(await evaluate(`(() => {
     const end = id => getComputedStyle(document.getElementById('layout-footer-probe-' + id)).paddingBlockEnd;
     return [end('scroll'), end('nested'), document.getElementById('layout-footer-probe-events').dataset.clicks];
-  })()`), ['0px','24px','1']);
+  })()`), ['0px','23px','1']);
 
   const {root} = await send('DOM.getDocument');
   const ax = async selector => {

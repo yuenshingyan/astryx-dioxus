@@ -84,8 +84,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const css = getComputedStyle(node);
       return [css.paddingInlineStart, css.paddingInlineEnd, css.paddingBlockStart, css.paddingBlockEnd];
     };
-    const bleed = () => ['start', 'end'].map(edge => getComputedStyle(parent.firstElementChild)
-      .getPropertyValue('--_container-bleed-block-' + edge).trim());
+    const probe = parent.firstElementChild;
+    const bleed = () => {
+      const style = probe.style.cssText;
+      probe.style.paddingBlock = 'var(--_container-bleed-block-start) var(--_container-bleed-block-end)';
+      const css = getComputedStyle(probe);
+      const result = [css.paddingBlockStart, css.paddingBlockEnd];
+      probe.style.cssText = style;
+      return result;
+    };
     const inherited = insets(inner);
     const overlay = insets(document.querySelector('#section-overlay-probe .astryx-section'));
     const header = insets(document.querySelector('#section-layout-default > .astryx-layout-header__inner'));

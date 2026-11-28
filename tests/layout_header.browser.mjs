@@ -52,7 +52,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['layout-header-actions', 0, 'Demo: a new item form would open here'],
   ]) {
     await evaluate(`document.querySelectorAll('#${id} button')[${index}].focus()`);
-    await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
     const notice = `document.querySelector('[data-header-notice="${id}"]')`;
     await waitFor(`${notice}?.querySelector('[role="status"]').textContent === ${JSON.stringify(message)}`);

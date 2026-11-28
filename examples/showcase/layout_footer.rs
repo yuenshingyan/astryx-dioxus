@@ -49,6 +49,7 @@ fn FooterPattern(
 #[component]
 fn FooterContractProbe() -> Element {
     let mut has_divider = use_signal(|| true);
+    let mut mounted = use_signal(|| None);
     let mut mounted_height = use_signal(String::new);
     let mut clicks = use_signal(|| 0);
     rsx! {
@@ -66,15 +67,21 @@ fn FooterContractProbe() -> Element {
                             style: "box-sizing:border-box",
                             attributes: vec![
                                 onmounted(move |event: MountedEvent| {
-                                    spawn(async move {
-                                        if let Ok(rect) = event.get_client_rect().await {
-                                            mounted_height.set(rect.size.height.to_string());
-                                        }
-                                    });
+                                    mounted.set(Some(event.data()));
                                 }),
                                 onclick(move |_| { clicks += 1; }),
                             ],
-                            Button { label: "Toggle inherited divider", onclick: move |_| { let was_enabled = has_divider(); has_divider.set(!was_enabled); } }
+                            Button { label: "Toggle inherited divider", onclick: move |_| {
+                                let was_enabled = has_divider();
+                                has_divider.set(!was_enabled);
+                                if let Some(target) = mounted() {
+                                    spawn(async move {
+                                        if let Ok(rect) = target.get_client_rect().await {
+                                            mounted_height.set(rect.size.height.to_string());
+                                        }
+                                    });
+                                }
+                            } }
                         }
                     },
                 }
