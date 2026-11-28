@@ -29,7 +29,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   };
 
   await open('keyboard');
-  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#banner-examples [data-status]'), node => node.dataset.status)`), ['info', 'success', 'warning', 'error']);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#banner-status-showcase [data-status]'), node => node.dataset.status)`), ['info', 'success', 'warning', 'error']);
   assert.equal(await evaluate(`${root}.querySelector('[role=alert] button')`), null);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'alert'));

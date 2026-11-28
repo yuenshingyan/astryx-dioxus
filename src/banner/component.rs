@@ -1,6 +1,7 @@
 use std::borrow::Cow;
 use std::fmt::{Display, Formatter};
 
+use dioxus::core::AttributeValue;
 use dioxus::prelude::*;
 
 use crate::utils::is_renderable::is_renderable;
@@ -67,7 +68,7 @@ pub fn Banner(
     #[props(default)] dismiss_label: Option<String>,
     #[props(default)] container: BannerContainer,
     #[props(default)] elevation: Elevation,
-    /// Announces only the title and description as an urgent alert.
+    /// Announces only the title and description as an urgent alert, like `role: "alert"`.
     #[props(default)]
     is_urgent: bool,
     #[props(default)] class: String,
@@ -89,7 +90,14 @@ pub fn Banner(
     let icon = icon.filter(is_renderable).or_else(|| status_icon(&status));
     let should_center = description.is_none() && (end_content.is_some() || is_dismissable);
     let has_action = end_content.is_some();
+    let dismiss_tooltip = dismiss_label.clone().unwrap_or_else(|| "Dismiss".into());
     let dismiss_label = dismiss_label.unwrap_or_else(|| format!("Dismiss {title}"));
+    let is_urgent = is_urgent || attributes.iter().any(is_alert_role);
+    // An urgent message owns its ARIA attributes; keep controls and root events outside it.
+    let (message_attributes, root_attributes): (Vec<_>, Vec<_>) = attributes
+        .into_iter()
+        .filter(|attribute| !is_alert_role(attribute))
+        .partition(|attribute| is_urgent && attribute.name.starts_with("aria-"));
     let mount = move |event: MountedEvent| {
         #[cfg(target_arch = "wasm32")]
         focus_origin.set(event.data().downcast().and_then(FocusOrigin::attach));
@@ -113,14 +121,15 @@ pub fn Banner(
         }
     };
     rsx! {
-        div { class: format!("astryx-banner-root {class}"), style, "data-elevation": elevation.as_str(), "data-container": container.as_str(), onmounted: mount, ..attributes,
+        div { class: format!("astryx-banner-root {class}"), style, "data-elevation": elevation.as_str(), "data-container": container.as_str(), onmounted: mount, ..root_attributes,
             div { class: "astryx-banner", "data-status": status.as_str(), "data-centered": should_center.then_some("true"), "data-has-action": has_action.then_some("true"),
                 if let Some(icon) = icon {
                     span { class: "astryx-banner-icon", "aria-hidden": "true", {icon} }
                 }
-                div { class: "astryx-banner-message", role: is_urgent.then_some("alert"),
+                div { class: "astryx-banner-message", role: is_urgent.then_some("alert"), ..message_attributes,
                     div { class: "astryx-banner-title", "{title}" }
                     if let Some(description) = description {
+                        if is_urgent { {" "} }
                         div { class: "astryx-banner-description", {description} }
                     }
                 }
@@ -128,7 +137,7 @@ pub fn Banner(
                     div { class: "astryx-banner-actions",
                         {end_content}
                         if is_dismissable {
-                            Button { class: "astryx-banner-dismiss", label: dismiss_label, tooltip: "Dismiss", size: ButtonSize::Small, variant: ButtonVariant::Ghost, is_icon_only: true,
+                            Button { class: "astryx-banner-dismiss", label: dismiss_label, tooltip: dismiss_tooltip, size: ButtonSize::Small, variant: ButtonVariant::Ghost, is_icon_only: true,
                                 icon: glyph("M6 6l12 12M18 6L6 18", false, IconSize::Small),
                                 onclick: dismiss,
                             }
@@ -138,6 +147,11 @@ pub fn Banner(
             }
         }
     }
+}
+
+fn is_alert_role(attribute: &Attribute) -> bool {
+    attribute.name == "role"
+        && matches!(&attribute.value, AttributeValue::Text(role) if role == "alert")
 }
 
 fn status_icon(status: &BannerStatus) -> Option<Element> {

@@ -854,12 +854,13 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Inline **Announce an async outcome from its transition handler**: save success/error banner with explicit announcement.
   - **Templates**
     - [ ] **Banner — Collapsible** (`BannerCollapsibleContent.doc.mjs`): action, dismiss, collapsible detail; open-default and no-toggle options.
-    - [ ] **Banner — Dismiss** (`BannerDismissable.doc.mjs`).
-    - [ ] **Banner — Floating** (`BannerFloating.doc.mjs`): elevation med.
-    - [ ] **Banner — Full Width** (`BannerSectionVariant.doc.mjs`): section container.
-    - [ ] **Banner — Statuses** (`BannerShowcase.doc.mjs`): stacked four statuses.
-    - [ ] **Banner — Statuses** (`BannerStatuses.doc.mjs`): separate four-status template.
-    - [ ] **Banner — Action** (`BannerWithActionButton.doc.mjs`).
+    - [x] **Banner — Dismiss** (`BannerDismissable.doc.mjs`).
+    - [x] **Banner — Floating** (`BannerFloating.doc.mjs`): elevation med.
+    - [x] **Banner — Full Width** (`BannerSectionVariant.doc.mjs`): section container.
+    - [x] **Banner — Statuses** (`BannerShowcase.doc.mjs`): stacked four statuses.
+    - [x] **Banner — Statuses** (`BannerStatuses.doc.mjs`): separate four-status template.
+    - [x] **Banner — Action** (`BannerWithActionButton.doc.mjs`).
+    - Template checks cover source-matched content and SSR composition; [browser and API gaps remain](docs/banner-port.md).
 
 - [ ] **[Info Tip](https://astryx.atmeta.com/components/InfoTip)**
 
