@@ -1739,7 +1739,7 @@ These changes are available for review. The table records focused evidence, not 
     - [x] `SectionWashHighlight` — **Section — Default with Wash**: default region plus full-width muted callout. PR #241 Chrome measured both regions at the example's full width.
     - [x] `SectionWithDividers` — **Section — With Dividers**: adjacent same-surface settings sections, bottom borders.
 
-  - [Section verification notes](docs/section-port.md#remaining-parent-evidence): PR #241 Chrome checked local light/dark computed backgrounds, not upstream raster parity. Renderer sizing and native interaction, manual screen-reader checks, and Layout's reset at the AppShell root remain open.
+  - [Section verification notes](docs/section-port.md#remaining-parent-evidence): run the renderer probes for sizing, Layout defaults vs. bleed, native events, and Tab order alongside the existing AppShell root-reset probe. Upstream visual comparison and manual screen-reader checks remain open; PR #241 established local light/dark token mapping only.
 
 - [ ] **[Stack](https://astryx.atmeta.com/components/Stack)**
 

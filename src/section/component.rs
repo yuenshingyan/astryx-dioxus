@@ -148,7 +148,7 @@ pub fn Section(
     if let Some(padding) = padding {
         let _ = write!(
             inner_style,
-            "--_section-padding-propagated:{};",
+            "--_section-padding-own:{0};--_section-padding-propagated:{0};",
             spacing_step_css(padding)
         );
     }
