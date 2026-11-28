@@ -1,8 +1,76 @@
 
 @layer astryx-base {
   .astryx-popover[data-layer-inset="true"] {
-    --_popover-inline-cap: max(0px, calc(100vi - 2 * var(--spacing-2) - var(--_astryx-layer-inset-inline-start, 0px) - var(--_astryx-layer-inset-inline-end, 0px)));
-    max-block-size: max(0px, calc(100vb - 2 * var(--spacing-2) - var(--_astryx-layer-inset-block-start, 0px) - var(--_astryx-layer-inset-block-end, 0px)));
+    /* Omitted edges must not leak from another surface's inline style. */
+    --_astryx-layer-inset-block-start: initial;
+    --_astryx-layer-inset-block-end: initial;
+    --_astryx-layer-inset-inline-start: initial;
+    --_astryx-layer-inset-inline-end: initial;
+    --_layer-block-start: calc(var(--spacing-2) + var(--_astryx-layer-inset-block-start, 0px));
+    --_layer-block-end: calc(var(--spacing-2) + var(--_astryx-layer-inset-block-end, 0px));
+    --_layer-inline-start: calc(var(--spacing-2) + var(--_astryx-layer-inset-inline-start, 0px));
+    --_layer-inline-end: calc(var(--spacing-2) + var(--_astryx-layer-inset-inline-end, 0px));
+    --_popover-inline-cap: max(0px, calc(100vi - var(--_layer-inline-start) - var(--_layer-inline-end)));
+    max-block-size: max(0px, calc(100vb - var(--_layer-block-start) - var(--_layer-block-end)));
     overflow: auto;
+  }
+
+  @supports (inset-block-start: anchor(self-end)) and (justify-self: anchor-center) and (position-try-fallbacks: --astryx-layer-slide) {
+    .astryx-popover[data-layer-inset="true"] {
+      /* Keep the viewport as the positioning reference. A position-area
+         would make these insets relative to the region beside the trigger. */
+      position-area: none;
+      inset-block: var(--_layer-block-start) var(--_layer-block-end);
+      inset-inline: var(--_layer-inline-start) var(--_layer-inline-end);
+      margin: 0;
+      place-self: anchor-center;
+    }
+
+    /* Name the opposite-side tries so the anchor edge moves, but the
+       viewport reservations stay on their original logical edges. */
+    .astryx-popover[data-layer-inset="true"][data-placement="below"] {
+      inset-block-start: max(var(--_layer-block-start), calc(anchor(self-end) + var(--spacing-1)));
+      align-self: self-start;
+      position-try-fallbacks: --astryx-layer-above, --astryx-layer-slide;
+    }
+    .astryx-popover[data-layer-inset="true"][data-placement="above"] {
+      inset-block-end: max(var(--_layer-block-end), calc(anchor(self-start) + var(--spacing-1)));
+      align-self: self-end;
+      position-try-fallbacks: --astryx-layer-below, --astryx-layer-slide;
+    }
+    .astryx-popover[data-layer-inset="true"][data-placement="start"] {
+      inset-inline-end: max(var(--_layer-inline-end), calc(anchor(self-start) + var(--spacing-1)));
+      justify-self: self-end;
+      position-try-fallbacks: --astryx-layer-end, --astryx-layer-slide;
+    }
+    .astryx-popover[data-layer-inset="true"][data-placement="end"] {
+      inset-inline-start: max(var(--_layer-inline-start), calc(anchor(self-end) + var(--spacing-1)));
+      justify-self: self-start;
+      position-try-fallbacks: --astryx-layer-start, --astryx-layer-slide;
+    }
+
+    @position-try --astryx-layer-above {
+      inset-block: var(--_layer-block-start) max(var(--_layer-block-end), calc(anchor(self-start) + var(--spacing-1)));
+      align-self: self-end;
+    }
+    @position-try --astryx-layer-below {
+      inset-block: max(var(--_layer-block-start), calc(anchor(self-end) + var(--spacing-1))) var(--_layer-block-end);
+      align-self: self-start;
+    }
+    @position-try --astryx-layer-start {
+      inset-inline: var(--_layer-inline-start) max(var(--_layer-inline-end), calc(anchor(self-start) + var(--spacing-1)));
+      justify-self: self-end;
+    }
+    @position-try --astryx-layer-end {
+      inset-inline: max(var(--_layer-inline-start), calc(anchor(self-end) + var(--spacing-1))) var(--_layer-inline-end);
+      justify-self: self-start;
+    }
+    @position-try --astryx-layer-slide {
+      /* Neither side fits: allow the anchor-centered surface to shift
+         inside the entire available viewport instead of crossing a reserve. */
+      inset-block: var(--_layer-block-start) var(--_layer-block-end);
+      inset-inline: var(--_layer-inline-start) var(--_layer-inline-end);
+      place-self: anchor-center;
+    }
   }
 }

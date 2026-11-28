@@ -2162,7 +2162,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `placement`: `above`, `below` (default), `start`, `end`; alignment `start` (default), `center`, `end`, logical RTL.
     - [ ] `presentation`: `popover` (default), `bottom-sheet`, `adaptive`; compact coarse-pointer threshold below theme md width or height 500px; surface chosen on open and held until close.
     - [ ] `padding`: `0`, `0.5`, `1`, `1.5`, `2`, `3` (default), `4`, `5`, `6`, `8`, `10`; applied on painted target, theme can replace.
-    - [ ] Width default auto, arbitrary size capped to viewport with safe gutters and internal scrolling.
+    - [ ] Width default auto, arbitrary size capped to viewport with safe gutters and internal scrolling. Local LayerProvider reservations now participate in Popover placement as well as sizing; see [verification limits](docs/popover-port.md).
     - [ ] `role`: `dialog` (default), `none` for self-semantic content; `isModal`: true default / false, applies only dialog role.
 
   - **Visibility, focus, and slots**
