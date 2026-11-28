@@ -3116,7 +3116,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `LayoutFooterActions` — **LayoutFooter — Actions**: fixed end-aligned Save/Cancel footer under scroll content.
     - [ ] `LayoutFooterShowcase` — **LayoutFooter**: bottom-pinned persistent action/navigation slot.
 
-  - [Verification and handoff](docs/layout-footer-port.md): integrated Chrome verified both arrangements, keyboard Toast actions, root events, landmark naming, and computed insets and scroll pinning. Matched visual comparison, real overlay inset isolation, and manual speech remain open.
+  - [Verification and handoff](docs/layout-footer-port.md): integrated Chrome verified both arrangements, keyboard Toast actions, root events, landmark naming, and computed insets and scroll pinning. Chrome also verified that Dialog, Drawer, and Bottom Sheet reset inherited layout insets and width caps. Matched visual comparison and manual speech remain open.
 
 - [ ] **[Layout Header](https://astryx.atmeta.com/components/LayoutHeader)**
 
@@ -3131,7 +3131,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `LayoutHeaderShowcase` — **LayoutHeader**: Dashboard with Export and New Item, beside a start panel and above scroll content and a footer.
     - [ ] `LayoutHeaderWithActions` — **LayoutHeader — With Actions**: title plus one primary action above scroll content.
 
-  - [Verification and remaining gates](docs/layout-header-port.md): integrated Chrome verified both slot arrangements, keyboard actions, landmark naming, and computed sizing and docking. Matched visual comparison and shared layer/Toast integration remain open.
+  - [Verification and remaining gates](docs/layout-header-port.md): integrated Chrome verified both slot arrangements, keyboard actions, landmark naming, and computed sizing and docking. Chrome also verified modal inset isolation in Dialog, Drawer, and Bottom Sheet. Matched visual comparison and shared Toast integration remain open.
 
 - [ ] **[Layout Panel](https://astryx.atmeta.com/components/LayoutPanel)**
 

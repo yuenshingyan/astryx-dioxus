@@ -1,8 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Button, ButtonVariant, Card, CardVariant, Center, HStack, Layout, LayoutContent, LayoutFooter,
-    LayoutHeader, LayoutHeight, LayoutPanel, SizeValue, SpacingStep, StackMainAlignment,
+    BottomSheet, Button, ButtonVariant, Card, CardVariant, Center, Dialog, Drawer, HStack, Layout,
+    LayoutContent, LayoutFooter, LayoutHeader, LayoutHeight, LayoutPanel, SizeValue, SpacingStep,
+    StackMainAlignment,
 };
 
 #[path = "../../src/toast/pattern.rs"]
@@ -92,6 +93,41 @@ fn FooterContractProbe() -> Element {
 }
 
 #[component]
+fn ModalInsetProbe() -> Element {
+    let mut dialog_open = use_signal(|| false);
+    let mut drawer_open = use_signal(|| false);
+    let mut sheet_open = use_signal(|| false);
+    let bands = || {
+        rsx! {
+            LayoutHeader { "Overlay header" }
+            LayoutFooter { "Overlay footer" }
+        }
+    };
+    rsx! {
+        Layout { height: LayoutHeight::Auto, content_width: SizeValue::from(280), padding: SpacingStep::Six,
+            LayoutContent {
+                div { id: "layout-modal-inset-probe",
+                    LayoutHeader { "Background header" }
+                    LayoutFooter { "Background footer" }
+                    Button { label: "Open inset dialog", onclick: move |_| dialog_open.set(true) }
+                    Button { label: "Open inset drawer", onclick: move |_| drawer_open.set(true) }
+                    Button { label: "Open inset sheet", onclick: move |_| sheet_open.set(true) }
+                    Dialog { label: "Inset dialog", is_open: dialog_open(), on_open_change: move |open| dialog_open.set(open),
+                        {bands()}
+                    }
+                    Drawer { label: "Inset drawer", is_open: drawer_open(), on_open_change: move |open| drawer_open.set(open),
+                        {bands()}
+                    }
+                    BottomSheet { label: "Inset sheet", is_open: sheet_open(), on_open_change: move |open| sheet_open.set(open),
+                        {bands()}
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
 pub(super) fn LayoutFooterExamples() -> Element {
     let toasts = use_demo_toasts();
     rsx! {
@@ -104,6 +140,7 @@ pub(super) fn LayoutFooterExamples() -> Element {
             DemoToastViewport { toasts, label: "Notifications", dismiss_label: "Dismiss notification" }
             h3 { "Footer contract probe" }
             FooterContractProbe {}
+            ModalInsetProbe {}
         }
     }
 }
