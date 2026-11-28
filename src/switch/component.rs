@@ -1,6 +1,8 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
+use crate::i18n::use_message;
 use crate::{
     FieldLabel, FieldStatus, FieldStatusInput, FieldStatusVariant, IndicatorSize, InputStatusType,
     SizeValue, Spinner, SpinnerSize,
@@ -68,6 +70,7 @@ pub fn Switch(
     .flatten()
     .collect::<Vec<_>>()
     .join(" ");
+    let loading_message = is_loading.then(|| use_message("@astryx.switch.loading", "Loading"));
     let mut controller = use_signal(|| None::<document::Eval>);
     use_drop(move || {
         if let Some(eval) = *controller.peek() {
@@ -96,11 +99,12 @@ pub fn Switch(
                         "aria-disabled": is_disabled.then_some("true"), "aria-required": is_required.then_some("true"),
                         "aria-invalid": (is_error || is_required).then(|| is_error.to_string()),
                         "aria-busy": is_loading.then_some("true"),
+                        "data-astryx-switch-loading-message": loading_message,
                         "aria-describedby": (!descriptions.is_empty()).then_some(descriptions),
                         "data-astryx-switch-owner": owner.clone(), "data-checked": value.to_string(),
                         onmounted: move |_| {
                             if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                            let eval = document::eval(include_str!("sync_switch.js"));
+                            let eval = document::eval(&format!("{}\n{}", ANNOUNCE_CONTROLLER, include_str!("sync_switch.js")));
                             let _ = eval.send(owner.clone());
                             controller.set(Some(eval));
                         },
