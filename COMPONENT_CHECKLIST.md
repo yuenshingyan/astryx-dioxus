@@ -3226,10 +3226,12 @@ These changes are available for review. The table records focused evidence, not 
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/MetadataList/MetadataListItem.doc.mjs). Templates in `MetadataListItem/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
 
+  - [Port verification](docs/metadata-list-item-port.md): native mount target and integrator checks for both pinned patterns.
+
   - **Actual content and inherited layout**
-    - [ ] No own finite visual variants: required string label and rich value children; optional leading icon before label.
+    - [x] No own finite visual variants: required string label and rich value children; optional leading icon before label.
     - [ ] Parent chooses side-by-side versus stacked layout; style/ref target label dt side-by-side, wrapper when stacked.
-    - [ ] Test-ID pattern: side-by-side label/value get -label/-value suffix; stacked wrapper gets unsuffixed ID.
+    - [x] Test-ID pattern: side-by-side label/value get -label/-value suffix; stacked wrapper gets unsuffixed ID.
 
   - **Named templates**
     - [ ] `MetadataListItemBasic` — **MetadataListItem — Basic**: titled deployment record, text/status Badge values.
