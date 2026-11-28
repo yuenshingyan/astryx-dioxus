@@ -3104,6 +3104,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `LayoutFooterActions` — **LayoutFooter — Actions**: fixed end-aligned Save/Cancel footer under scroll content.
     - [ ] `LayoutFooterShowcase` — **LayoutFooter**: bottom-pinned persistent action/navigation slot.
 
+  - [Verification and handoff](docs/layout-footer-port.md): both pinned arrangements use demo Toasts; integrated browser/AX and visual comparison, plus real overlay inset isolation, remain open.
+
 - [ ] **[Layout Header](https://astryx.atmeta.com/components/LayoutHeader)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/LayoutHeader.doc.mjs). Templates in `LayoutHeader/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).

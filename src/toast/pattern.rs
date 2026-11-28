@@ -40,6 +40,7 @@ pub(crate) fn DemoToastViewport(
     dismiss_label: String,
 ) -> Element {
     let id = use_hook(|| format!("stack-toast-{}", dioxus::core::current_scope_id().0));
+    let mounted_id = id.clone();
     let mut controller = use_signal(|| None::<document::Eval>);
     use_drop(move || {
         if let Some(eval) = *controller.peek() {
@@ -59,19 +60,23 @@ pub(crate) fn DemoToastViewport(
                     include_str!("../hooks/use_announce/use_announce.js"),
                     "\n", include_str!("pattern_viewport.js")
                 ));
-                let _ = eval.send(id.clone());
+                let _ = eval.send(mounted_id.clone());
                 controller.set(Some(eval));
             },
             for entry in visible {
-                DemoToastRow { key: "{entry.id}", entry: entry.clone(), toasts, dismiss_label: dismiss_label.clone() }
+                DemoToastRow { key: "{entry.id}", id: format!("{id}-row-{}", entry.id), entry: entry.clone(), toasts, dismiss_label: dismiss_label.clone() }
             }
         }
     }
 }
 
 #[component]
-fn DemoToastRow(entry: DemoToast, toasts: DemoToasts, dismiss_label: String) -> Element {
-    let id = format!("stack-toast-row-{}", entry.id);
+fn DemoToastRow(
+    id: String,
+    entry: DemoToast,
+    toasts: DemoToasts,
+    dismiss_label: String,
+) -> Element {
     let mut controller = use_signal(|| None::<document::Eval>);
     use_drop(move || {
         if let Some(eval) = *controller.peek() {
