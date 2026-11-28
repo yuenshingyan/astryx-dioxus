@@ -105,6 +105,7 @@ fn ModalInsetProbe() -> Element {
     };
     rsx! {
         Layout { height: LayoutHeight::Auto, content_width: SizeValue::from(280), padding: SpacingStep::Six,
+            default_has_dividers: true,
             LayoutContent {
                 div { id: "layout-modal-inset-probe",
                     LayoutHeader { "Background header" }

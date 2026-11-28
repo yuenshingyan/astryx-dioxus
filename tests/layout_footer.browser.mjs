@@ -142,22 +142,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   });
   const readBands = selector => evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(selector)}), band => {
     const css = getComputedStyle(band.firstElementChild);
-    return [css.paddingInlineStart, css.maxWidth];
+    return [css.paddingInlineStart, css.maxWidth, band.hasAttribute('data-divider')];
   })`);
   const background = '#layout-modal-inset-probe > :is(.astryx-layout-header, .astryx-layout-footer)';
-  assert.deepEqual(await readBands(background), [['24px','280px'],['24px','280px']]);
+  const backgroundBands = [['24px','280px',true],['24px','280px',true]];
+  assert.deepEqual(await readBands(background), backgroundBands);
   for (const [kind, label] of [['dialog', 'Inset dialog'], ['drawer', 'Inset drawer'], ['sheet', 'Inset sheet']]) {
     await evaluate(`Array.from(document.querySelectorAll('#layout-modal-inset-probe > button'))
       .find(button => button.textContent.trim() === 'Open inset ${kind}').click()`);
     const modal = `#layout-modal-inset-probe dialog[aria-label="${label}"]`;
     await waitFor(`!!document.querySelector('${modal}:modal')`);
     assert.deepEqual(await readBands(`${modal} :is(.astryx-layout-header, .astryx-layout-footer)`),
-      [['16px','none'],['16px','none']], label);
+      [['16px','none',false],['16px','none',false]], label);
     await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
     await waitFor(`!document.querySelector('${modal}:modal')`);
   }
-  assert.deepEqual(await readBands(background), [['24px','280px'],['24px','280px']]);
+  assert.deepEqual(await readBands(background), backgroundBands);
   assert.deepEqual(exceptions, []);
   console.log('LayoutFooter: named slots, keyboard Toasts, scroll pinning, events, insets, modal isolation and AX passed');
 });

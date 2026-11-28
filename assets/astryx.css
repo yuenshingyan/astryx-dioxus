@@ -2232,7 +2232,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   /* A layout or modal root has no ancestor inset to bleed into. BottomSheet
      uses the Dialog root. Inset readers fall back without losing theme values. */
-  :where(.astryx-layout-root, dialog.astryx-dialog, dialog.astryx-drawer) {
+  :where(.astryx-layout-root, .astryx-dialog, .astryx-drawer) {
     --container-padding-inline-start: 0px;
     --container-padding-inline-end: 0px;
     --container-padding-block-start: 0px;

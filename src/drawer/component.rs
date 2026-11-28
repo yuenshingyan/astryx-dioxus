@@ -2,7 +2,7 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::layout::padding::spacing_step_css;
-use crate::{DialogPurpose, SizeValue, SpacingStep};
+use crate::{DialogPurpose, LayerContentBoundary, SizeValue, SpacingStep};
 
 /// Logical edge of the drawer panel.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -67,7 +67,9 @@ pub fn Drawer(
                 });
             },
             // Keep the native fallback separate from the controller's caller-marker search.
-            div { class: "astryx-drawer__content", tabindex: -1, autofocus: true, {children} }
+            div { class: "astryx-drawer__content", tabindex: -1, autofocus: true,
+                LayerContentBoundary { {children} }
+            }
         }
     }
 }

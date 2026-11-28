@@ -2,7 +2,7 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::layout::padding::spacing_step_css;
-use crate::{SizeValue, SpacingStep};
+use crate::{LayerContentBoundary, SizeValue, SpacingStep};
 
 /// Which automatic dismissal methods a dialog allows.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -93,7 +93,8 @@ pub fn Dialog(
     let has_role = attributes.iter().any(|attribute| attribute.name == "role");
     if is_inline {
         return rsx! { div { class, "data-variant": variant, style, hidden: !is_open,
-            "aria-labelledby": labelled_by, ..attributes, {children}
+            "aria-labelledby": labelled_by, ..attributes,
+            LayerContentBoundary { {children} }
         } };
     }
     let role = (!has_role && purpose == DialogPurpose::Required).then_some("alertdialog");
@@ -116,7 +117,7 @@ pub fn Dialog(
                 });
             },
             ..attributes,
-            {children}
+            LayerContentBoundary { {children} }
         }
     }
 }
