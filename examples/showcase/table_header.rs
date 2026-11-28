@@ -1,7 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    TableBody, TableCell, TableCellScope, TableFooter, TableHeader, TableHeaderCell, TableRow,
+    Table, TableBody, TableCell, TableCellScope, TableFooter, TableHeader, TableHeaderCell,
+    TableRow,
 };
 
 #[component]
@@ -9,16 +10,17 @@ pub(super) fn TableHeaderExamples() -> Element {
     rsx! {
         section { id: "table-header-examples", "data-astryx-theme": "neutral",
             h2 { "TableHeader" }
-            table { style: "border-spacing:0;text-align:start",
-                caption { "Project status" }
+            Table { label: "Project status",
                 TableHeader { id: "project-table-header",
+                    style: "--project-header-fill:var(--color-background-muted)",
+                    background_color: "var(--project-header-fill)",
                     TableRow {
-                        TableHeaderCell { scope: TableCellScope::Column, style: "padding:8px 16px", "Project" }
-                        TableHeaderCell { scope: TableCellScope::Column, style: "padding:8px 16px", "Status" }
+                        TableHeaderCell { scope: TableCellScope::Column, "Project" }
+                        TableHeaderCell { scope: TableCellScope::Column, "Status" }
                     }
                 }
                 TableBody {
-                    TableRow { td { style: "padding:8px 16px", "Documentation" } td { style: "padding:8px 16px", "In review" } }
+                    TableRow { TableCell { "Documentation" } TableCell { "In review" } }
                 }
             }
         }

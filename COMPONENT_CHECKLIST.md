@@ -3497,9 +3497,10 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Table/TableHeader.doc.mjs).
 
   - **Behavior and composition**
-    - [ ] No independent finite visual variants. Semantic thead with TableRow/TableHeaderCell children and optional xstyle.
-    - [ ] Caller supplies in children mode; data mode creates it when columns are supplied. Keep rows in section for matching server/client trees.
-    - [ ] No own named inline examples or associated template metadata.
+    - [x] No independent finite visual variants. Semantic thead with TableRow/TableHeaderCell children and optional styling (`class`/`style` in place of `xstyle`).
+    - [x] Caller supplies the header in children mode. SSR keeps header and body rows in explicit sections.
+    - [ ] Table data mode creates the header when columns are available.
+    - [x] No own named inline examples or associated template metadata at the pin.
 
 - [ ] **[Table Header Cell](https://astryx.atmeta.com/components/TableHeaderCell)**
 
