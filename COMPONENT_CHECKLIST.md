@@ -2808,9 +2808,10 @@ These changes are available for review. The table records focused evidence, not 
 
   - **Actual behavior, without invented variants**
     - [x] No documented size/color/orientation choice: a horizontal separator between compound-menu row groups.
-    - [ ] Compound separator role/orientation, arrow traversal in both directions, and rejection of programmatic focus verified in PR #241 Chrome. Data equivalence (`{type: 'divider'}`) is blocked on pointer-data inputs and routing in DropdownMenu, ContextMenu, and BreadcrumbItem.
-    - [ ] Host ID/data/ARIA/class/style and owned semantics verified in SSR; listener registration and runtime click dispatch verified. Native click/mount delivery and computed caller spacing override remain unverified for the `class`/`style` adaptation of `xstyle`.
-  - Completion also requires a rendered comparison against pinned **MenuSeparator** and manual screen-reader verification. See [DropdownMenuDivider verification](docs/dropdown-menu-divider-port.md).
+    - [x] Compound separator role/orientation, arrow traversal in both directions, and rejection of programmatic focus verified in PR #241 Chrome.
+    - [ ] Pointer-data equivalence (`{type: 'divider'}`) requires approved inputs and routing in DropdownMenu, ContextMenu, and BreadcrumbItem.
+    - [ ] Host ID/data/ARIA/class/style and owned semantics verified in SSR; listener registration and runtime click dispatch verified. The Actions fixture is ready for native click/mount and computed spacing verification of the `class`/`style` adaptation of `xstyle`.
+    - [ ] Pinned **MenuSeparator** arrangement is present. Run the Neutral light/dark, RTL and narrow checks, compare rendered captures against the pin, record the shared Butter theme gap, and verify screen-reader behavior manually. See [DropdownMenuDivider verification](docs/dropdown-menu-divider-port.md).
 
 - [ ] **[Dropdown Menu Group](https://astryx.atmeta.com/components/DropdownMenuGroup)**
 
