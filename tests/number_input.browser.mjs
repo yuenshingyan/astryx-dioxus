@@ -32,6 +32,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(isSuffixOnRight));
   await evaluate(`${entry}.dir = 'rtl'`);
   assert.ok(await evaluate(`${entry}.querySelector('span').getBoundingClientRect().right <= ${entry}.querySelector('input').getBoundingClientRect().left`));
+  const {x, y} = await evaluate(`(() => {
+    const units = ${entry}.querySelector('.astryx-number-input__units');
+    units.scrollIntoView({block: 'center'});
+    const rect = units.getBoundingClientRect();
+    return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+  })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await send('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
+  }
+  await waitFor(`document.activeElement === ${entry}.querySelector('input')`);
+  assert.equal(await evaluate(`${entry}.querySelector('input').valueAsNumber`), 25);
   const clear = `${input}.form.querySelector('button[aria-label="Clear Quantity"]')`;
   assert.equal(await evaluate(`${input}.form.querySelectorAll('.astryx-input-clear-button').length`), 1);
   assert.equal(await evaluate(`${input}.valueAsNumber`), 0);
