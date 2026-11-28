@@ -352,7 +352,11 @@ pub use thumbnail::{Thumbnail, ThumbnailProps, ThumbnailRemoveVisibility};
 pub use time_input::{TimeInput, TimeInputProps};
 pub use timer::{Timer, TimerFormat, TimerProps};
 pub use timestamp::{Timestamp, TimestampFormat, TimestampProps};
-pub use toast::{Toast, ToastDismissReason, ToastProps, ToastType};
+pub use toast::{
+    ShowToastFn, Toast, ToastCollisionBehavior, ToastContentRenderFn, ToastContentRenderProps,
+    ToastDismissFn, ToastDismissReason, ToastInset, ToastOptions, ToastPosition, ToastProps,
+    ToastType, ToastViewport, ToastViewportProps, use_toast,
+};
 pub use toggle_button::{
     ToggleButton, ToggleButtonGroup, ToggleButtonGroupProps, ToggleButtonGroupSelection,
     ToggleButtonProps,
