@@ -2888,10 +2888,10 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Field Label](https://astryx.atmeta.com/components/FieldLabel)**
 
-  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Field/FieldLabel.doc.mjs). Templates in `FieldLabel/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
+  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Field/FieldLabel.doc.mjs). Templates in `FieldLabel/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components). See [port evidence and handoff](docs/field-label-port.md) for localized help and markers, the two standalone arrangements, and the remaining runtime and shared gates.
 
   - **Modes and content**
-    - [ ] `isGroupLabel`: false (default native label) / true span naming caller's group through labelID/aria-labelledby.
+    - [x] `isGroupLabel`: false (default native label) / true span naming caller's group through labelID/aria-labelledby. SSR confirms both root forms; the prior Chrome audit confirmed the caller-wired group name.
     - [ ] `isLabelHidden`: false (default) / true, hiding label and description visually but retaining both for assistive technology.
     - [ ] `isDisabled`: false (default) / true; `isOptional` and `isRequired`: each false by default, localized indicators suppressed when matching FormLayout default.
     - [ ] Required label/inputID; optional description with descriptionID, icon before label, tooltip after label. Supporting text remains separate from accessible name.

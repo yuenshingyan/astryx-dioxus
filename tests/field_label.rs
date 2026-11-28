@@ -1,7 +1,12 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{FieldLabel, FormLayout, FormOptionality};
+use astryx_dioxus::{FieldLabel, FormLayout, FormOptionality, InternationalizationProvider};
+
+#[path = "../examples/showcase/field_label.rs"]
+mod showcase;
+
+use showcase::FieldLabelExamples;
 
 #[test]
 fn native_label_keeps_description_outside_its_accessible_name() {
@@ -63,4 +68,90 @@ fn form_default_filters_conflicting_markers_before_optional_takes_precedence() {
             "{html}"
         );
     }
+}
+
+#[test]
+fn catalog_messages_and_caller_overrides_keep_help_separate_from_the_label() {
+    let html = render_element(rsx! {
+        InternationalizationProvider { locale: "fr-CA", overrides: [("fr".into(), [
+            ("@astryx.field.required".into(), "Obligatoire".into()),
+            ("@astryx.field.optional".into(), "Facultatif".into()),
+            ("@astryx.field.labelTooltip".into(), "À propos de {label}".into()),
+        ].into())].into(),
+            FieldLabel { label: "Courriel", input_id: "email", label_id: "email-label", is_required: true,
+                class: "custom-label", style: "order:2", "data-probe": "label", "aria-current": "true",
+                label_icon: rsx! { svg { "aria-hidden": "true" } }, label_tooltip: "Adresse professionnelle",
+                description: rsx! { "Assistance" }, description_id: "email-desc",
+            }
+            FieldLabel { label: "Téléphone", input_id: "tel", is_optional: true }
+            FieldLabel { label: "Autre", input_id: "other", is_optional: true, optional_text: "Au choix",
+                label_tooltip: "Précisions", label_tooltip_name: "Aide personnalisée",
+            }
+        }
+    });
+    let (before_label_end, after_label_end) = html.split_once("</label>").expect("native label");
+    let (_, inner_label) = before_label_end.split_once("<label ").expect("inner label");
+    for attr in [
+        "id=\"email-label\"",
+        "for=\"email\"",
+        "custom-label",
+        "style=\"order:2\"",
+        "data-probe=\"label\"",
+        "aria-current=\"true\"",
+    ] {
+        assert!(inner_label.contains(attr), "{inner_label}");
+    }
+    let icon = inner_label.find("<svg").expect("leading icon");
+    let text = inner_label.find("Courriel").expect("label text");
+    let marker = inner_label.find("Obligatoire").expect("required marker");
+    assert!(icon < text && text < marker, "{inner_label}");
+    assert!(after_label_end.starts_with("<button"), "{html}");
+    assert!(
+        html.contains("aria-label=\"À propos de Courriel\""),
+        "{html}"
+    );
+    assert!(html.contains("aria-label=\"Aide personnalisée\""), "{html}");
+    assert!(
+        html.contains("Au choix") && html.matches("Facultatif").count() == 1,
+        "{html}"
+    );
+    assert!(
+        html.contains("id=\"email-desc\"") && !inner_label.contains("Assistance"),
+        "{html}"
+    );
+}
+
+#[test]
+fn pinned_patterns_show_standalone_labels_in_source_order() {
+    let html = render_element(rsx! { FieldLabelExamples {} });
+    let (_, basic_and_rest) = html
+        .split_once("id=\"field-label-basic\"")
+        .expect("basic pattern");
+    let (basic, showcase_and_rest) = basic_and_rest
+        .split_once("id=\"field-label-showcase\"")
+        .expect("showcase pattern");
+    let showcase = showcase_and_rest
+        .split_once("Connected controls")
+        .expect("separate interactive example")
+        .0;
+    for pattern in [basic, showcase] {
+        let email = pattern.find("Email address").expect("email label");
+        let phone = pattern.find("Phone number").expect("phone label");
+        assert!(email < phone && !pattern.contains("<input"), "{pattern}");
+        for text in [
+            "Required",
+            "Optional",
+            "Include country code for international numbers",
+        ] {
+            assert!(pattern.contains(text), "{pattern}");
+        }
+    }
+    let help = showcase
+        .find("aria-label=\"About API key\"")
+        .expect("help name");
+    let disabled = showcase.find("Disabled field").expect("disabled label");
+    assert!(
+        help < disabled && showcase.contains("data-disabled=\"true\""),
+        "{showcase}"
+    );
 }
