@@ -1,7 +1,11 @@
+use std::future::Future;
+use std::pin::Pin;
+
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Button, ComplexSelector, ComplexSelectorContent, ComplexSelectorRenderState, DateInput,
+    Button, ComplexSelector, ComplexSelectorContent, ComplexSelectorHandle,
+    ComplexSelectorRenderState, ComplexSelectorTriggerProps, ComplexSelectorVariant, DateInput,
     FieldStatusInput, InputStatusType, TextInput, TimeInput, TreeListDensity, TreeListItemData,
     TreeListWithOptions,
 };
@@ -20,7 +24,7 @@ pub(super) fn ComplexSelectorExamples() -> Element {
             h2 { "Complex Selector" }
             button { id: "complex-selector-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
             ComplexSelector { label: "Fruit blend", width: Some(280.into()), value: value(), is_loading: is_loading(),
-                description: "Choose a fruit and ripeness in one control.",
+                description: "Choose a fruit and ripeness in one control. Arrow keys move across the grid.",
                 trigger_label: rsx! { "{fruit} · {ripeness}" },
                 status: (ripeness == "Peak").then(|| FieldStatusInput {
                     status_type: InputStatusType::Warning,
@@ -36,6 +40,8 @@ pub(super) fn ComplexSelectorExamples() -> Element {
             DeadlinePicker {}
             h3 { "Tree Search" }
             TreeSearch {}
+            h3 { "Trigger and change-action states" }
+            TriggerStates {}
         }
     }
 }
@@ -54,7 +60,8 @@ fn FruitGrid(bindings: ComplexSelectorContent<Blend>) -> Element {
     let mut stop = use_signal(|| selected);
     let mut cells = use_signal(|| vec![None::<MountedEvent>; FRUITS.len() * RIPENESS.len()]);
     rsx! {
-        table { role: "grid", "aria-label": "Fruit ripeness choices", style: "border-spacing:var(--spacing-1)",
+        style { "#complex-selector-examples [role=gridcell] {{inline-size:100%;min-block-size:var(--size-element-lg);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-element);background:var(--color-background-card);color:var(--color-text-primary)}} #complex-selector-examples [role=gridcell][aria-selected=true] {{background:var(--color-accent);color:var(--color-on-accent)}} #complex-selector-examples [role=gridcell]:focus-visible {{outline:var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);outline-offset:1px}}" }
+        table { role: "grid", "aria-label": "Fruit ripeness choices", style: "border-spacing:var(--spacing-1);inline-size:100%",
             thead { tr { th { scope: "col", "Fruit" }
                 for level in RIPENESS { th { scope: "col", "{level}" } }
             } }
@@ -64,6 +71,7 @@ fn FruitGrid(bindings: ComplexSelectorContent<Blend>) -> Element {
                         for (col, level) in RIPENESS.into_iter().enumerate() {
                             {
                                 let index = row * RIPENESS.len() + col;
+                                let short_label = &level[..1];
                                 rsx! {
                                     td { key: "{level}", role: "presentation",
                                         button { r#type: "button", role: "gridcell", "aria-label": "{fruit}, {level}",
@@ -88,7 +96,7 @@ fn FruitGrid(bindings: ComplexSelectorContent<Blend>) -> Element {
                                                 }
                                             },
                                             onclick: move |_| { bindings.on_change.call((fruit, level)); bindings.close.call(()); },
-                                            "{level}"
+                                            "{short_label}"
                                         }
                                     }
                                 }
@@ -261,6 +269,83 @@ fn DestinationSearch(bindings: ComplexSelectorContent<&'static str>) -> Element 
             }
             if items.is_empty() { p { "No matching destinations." } }
             else { TreeListWithOptions { label: "Destinations", items, density: TreeListDensity::Compact } }
+        }
+    }
+}
+
+#[component]
+fn TriggerStates() -> Element {
+    let mut is_disabled = use_signal(|| false);
+    let mut is_click_vetoed = use_signal(|| true);
+    let mut handle = use_signal(|| None::<ComplexSelectorHandle>);
+    let mut events = use_signal(Vec::<&str>::new);
+    let mut value = use_signal(|| 0);
+    let mut pending_action = use_signal(|| None::<document::Eval>);
+    use_drop(move || {
+        if let Some(eval) = *pending_action.peek() {
+            let _ = eval.send(());
+        }
+    });
+    let change_action = use_callback(move |next| -> Pin<Box<dyn Future<Output = ()>>> {
+        events.write().push("action");
+        let eval = document::eval("await dioxus.recv(); return null;");
+        pending_action.set(Some(eval));
+        Box::pin(async move {
+            let _ = eval.join::<()>().await;
+            value.set(next);
+            pending_action.set(None);
+        })
+    });
+    rsx! {
+        div { id: "complex-selector-trigger-states", style: "display:grid;gap:var(--spacing-2);justify-items:start",
+            button { r#type: "button", onclick: move |_| is_click_vetoed.toggle(), "Toggle click veto" }
+            ComplexSelector { label: "Review status", value: (), on_change: move |_| {},
+                variant: ComplexSelectorVariant::Secondary, has_status_tooltip: true,
+                status: FieldStatusInput { status_type: InputStatusType::Error,
+                    message: Some("Review is required.".into()), message_id: None },
+                onclick: move |event: MouseEvent| {
+                    events.write().push("built-in click");
+                    if is_click_vetoed() { event.prevent_default(); }
+                },
+                onkeydown: move |event: KeyboardEvent| {
+                    if event.key() == Key::ArrowDown { events.write().push("built-in ArrowDown"); }
+                },
+                on_open_change: move |open| events.write().push(if open { "built-in open" } else { "built-in close" }),
+                content: |bindings: ComplexSelectorContent<()>| rsx! {
+                    button { r#type: "button", onclick: move |_| bindings.close.call(()), "Close review" }
+                },
+            }
+            button { r#type: "button", onclick: move |_| is_disabled.toggle(), "Toggle destination lock" }
+            button { r#type: "button", onclick: move |_| {
+                if let Some(handle) = handle() { handle.toggle(); }
+            }, "Toggle custom popup" }
+            button { r#type: "button", disabled: pending_action().is_none(), onclick: move |_| {
+                if let Some(eval) = pending_action() { let _ = eval.send(()); }
+            }, "Complete change action" }
+            ComplexSelector { label: "Custom destination", value: value(),
+                is_disabled: is_disabled(), disabled_message: "Destinations are locked.",
+                render_trigger: |props: ComplexSelectorTriggerProps| {
+                    let attrs = props.attributes();
+                    rsx! { button { r#type: "button", class: "showcase-selector-chip",
+                        onclick: props.onclick, onkeydown: props.onkeydown, onmounted: props.onmounted, ..attrs,
+                        "◇ Destination"
+                    } }
+                },
+                handle_ref: move |next| {
+                    if *handle.peek() != Some(next) { handle.set(Some(next)); }
+                },
+                on_open_change: move |open| events.write().push(if open { "custom open" } else { "custom close" }),
+                onclick: move |event: MouseEvent| { events.write().push("custom click"); event.prevent_default(); },
+                onkeydown: move |_| events.write().push("custom key"),
+                on_change: move |_| events.write().push("change"), change_action,
+                render_content: |(bindings, state): (ComplexSelectorContent<i32>, ComplexSelectorRenderState)| rsx! {
+                    p { "Candidate {bindings.value}; busy: {state.is_busy}" }
+                    button { r#type: "button", disabled: state.is_busy,
+                        onclick: move |_| bindings.on_change.call(bindings.value + 1), "Change candidate" }
+                    button { r#type: "button", onclick: move |_| bindings.close.call(()), "Close destination" }
+                },
+            }
+            output { id: "complex-selector-events", {events().join(" | ")} }
         }
     }
 }

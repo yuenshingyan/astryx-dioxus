@@ -4,14 +4,16 @@ use std::pin::Pin;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::field_status::status_icon;
 use crate::hooks::use_resolved_required::use_resolved_required;
+use crate::i18n::use_message;
 use crate::popover::use_popover;
 use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::{
-    ElementSize, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InfoTip,
-    InputStatusType, LayerPlacement, PopoverAlignment, SizeValue, Spinner, SpinnerSize,
-    VisuallyHidden, get_extended_icon, layer::layer_inset_style,
+    ElementSize, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InputStatusType,
+    LayerPlacement, PopoverAlignment, SizeValue, Spinner, SpinnerSize, VisuallyHidden,
+    get_extended_icon, layer::layer_inset_style,
 };
 use use_popover::use_popover_runtime;
 
@@ -183,23 +185,31 @@ impl ComplexSelectorTriggerProps {
     }
 }
 
-fn use_disabled_reason(id: &str, reason: &Option<String>) -> EventHandler<MountedEvent> {
+fn use_trigger_bridge(
+    id: &str,
+    control_box: Option<&str>,
+    tooltip: Option<&str>,
+    is_status: bool,
+) -> EventHandler<MountedEvent> {
     let mut mount_revision = use_signal(|| 0_u64);
     let mut controller = use_signal(|| None::<document::Eval>);
-    let id = id.to_owned();
-    use_effect(use_reactive((&id, reason), move |(id, reason)| {
+    let config = (
+        id.to_owned(),
+        control_box.map(str::to_owned),
+        tooltip.map(str::to_owned),
+        is_status,
+    );
+    use_effect(use_reactive(&config, move |config| {
         let revision = mount_revision();
         if let Some(previous) = controller.write().take() {
             let _ = previous.send(());
         }
-        if revision != 0
-            && let Some(reason) = reason
-        {
+        if revision != 0 && (config.1.is_some() || config.2.is_some()) {
             let eval = document::eval(&format!(
                 "{TOOLTIP_CONTROLLER}\n{}",
-                include_str!("disabled_reason.js"),
+                include_str!("trigger.js"),
             ));
-            let _ = eval.send((id, reason));
+            let _ = eval.send(config);
             controller.set(Some(eval));
         }
     }));
@@ -209,6 +219,25 @@ fn use_disabled_reason(id: &str, reason: &Option<String>) -> EventHandler<Mounte
         }
     });
     use_callback(move |_| mount_revision += 1)
+}
+
+#[component]
+fn StatusTip(id: String, severity: InputStatusType, message: String) -> Element {
+    let (key, fallback) = match severity {
+        InputStatusType::Error => ("@astryx.input.statusButton.error", "Error"),
+        InputStatusType::Warning => ("@astryx.input.statusButton.warning", "Warning"),
+        InputStatusType::Success => ("@astryx.input.statusButton.success", "Success"),
+    };
+    let label = use_message(key, fallback);
+    let mount = use_trigger_bridge(&id, None, Some(&message), true);
+    rsx! {
+        button { id: id.clone(), r#type: "button", class: "astryx-complex-selector__status-tip",
+            "aria-label": label, "aria-describedby": "{id}-tooltip", "data-astryx-rendered-tooltip": "",
+            onmounted: mount, onclick: move |event| event.stop_propagation(),
+            Icon { icon: status_icon(severity), size: IconSize::Small }
+        }
+        {tooltip_element(&id, Some(&message))}
+    }
 }
 
 fn empty_content<T: Clone + PartialEq + 'static>(_: ComplexSelectorContent<T>) -> Element {
@@ -383,16 +412,26 @@ pub fn ComplexSelector<T: Clone + PartialEq + 'static>(
         }
     };
     let disabled_message = disabled_message.filter(|text| is_disabled && !text.trim().is_empty());
-    let mount_trigger = use_disabled_reason(&trigger_id, &disabled_message);
+    let mount_trigger = use_trigger_bridge(
+        &trigger_id,
+        (!has_custom_trigger).then_some(anchor_id.as_str()),
+        disabled_message.as_deref(),
+        false,
+    );
+    let status_trigger_id = format!("{trigger_id}-status-button");
     let status_message = status
         .as_ref()
         .and_then(|status| status.message.as_deref())
         .filter(|text| !text.is_empty());
+    let supplied_status_id = status.as_ref().and_then(|status| status.message_id.clone());
     let status_id = (!has_custom_trigger && status_message.is_some()).then(|| {
-        status
-            .as_ref()
-            .and_then(|status| status.message_id.clone())
-            .unwrap_or_else(|| format!("{trigger_id}-status"))
+        supplied_status_id.clone().unwrap_or_else(|| {
+            if has_status_tooltip {
+                format!("{status_trigger_id}-tooltip")
+            } else {
+                format!("{trigger_id}-status")
+            }
+        })
     });
     let disabled_id = disabled_message
         .as_ref()
@@ -456,10 +495,11 @@ pub fn ComplexSelector<T: Clone + PartialEq + 'static>(
     } else {
         FieldStatusPlacement::Detached
     };
-    let status_tip = status_message
-        .filter(|_| has_status_tooltip)
-        .map(String::from);
+    let status_tip = severity.zip(status_message).filter(|_| has_status_tooltip);
+    let status_tip = status_tip.map(|(severity, message)| (severity, message.to_owned()));
+    let indicator_status = severity.filter(|_| status_variant == FieldStatusPlacement::Attached);
     let status = if has_status_tooltip { None } else { status };
+    let container_class = format!("astryx-complex-selector__field {container_class}");
     let is_placeholder = trigger_label.is_none();
     let trigger_content = trigger_label.unwrap_or_else(|| rsx! { "{placeholder}" });
     let start_icon = start_icon.map(|icon| match icon {
@@ -482,19 +522,21 @@ pub fn ComplexSelector<T: Clone + PartialEq + 'static>(
                 if is_busy { Spinner { size: SpinnerSize::Small, is_decorative: true } }
                 if status_tip.is_none() {
                     span { class: "astryx-complex-selector__indicator", "aria-hidden": "true",
-                        match severity {
-                            Some(InputStatusType::Error) | Some(InputStatusType::Warning) => rsx! { "!" },
-                            Some(InputStatusType::Success) => rsx! { "✓" },
-                            _ => rsx! { svg { width: "16", height: "16", view_box: "0 0 16 16", fill: "none", stroke: "currentColor",
+                        "data-status": indicator_status.map(InputStatusType::as_str),
+                        match indicator_status {
+                            Some(severity) => rsx! { Icon { icon: status_icon(severity), size: IconSize::Small } },
+                            None => rsx! { svg { width: "16", height: "16", view_box: "0 0 16 16", fill: "none", stroke: "currentColor",
                                 path { d: "m4 6 4 4 4-4", stroke_width: "1.5", stroke_linecap: "round", stroke_linejoin: "round" }
                             } },
                         }
                     }
                 }
             }
-            if let Some(message) = status_tip {
-                InfoTip { content: message.clone(), class: "astryx-complex-selector__status-tip" }
-                VisuallyHidden { id: status_id, "{message}" }
+            if let Some((severity, message)) = status_tip {
+                if let Some(id) = supplied_status_id {
+                    VisuallyHidden { id, "{message}" }
+                }
+                StatusTip { id: status_trigger_id, severity, message }
             }
         }
     };
