@@ -503,7 +503,11 @@
       "DrawerHeader:08",
       "DrawerHeader:09",
       "DrawerHeader:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0a655a85ecfd440221ba595afdc83b5498184600"
+    }
   },
   {
     "id": "FieldLabel",

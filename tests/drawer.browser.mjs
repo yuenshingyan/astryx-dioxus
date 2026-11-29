@@ -13,6 +13,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor('document.hasFocus()');
   await evaluate(`${trigger}.focus(); ${trigger}.click()`);
   await waitFor(`${drawer} && document.activeElement === ${drawer}.querySelector('.astryx-drawer__content')`);
+  // Focus enters before the slide finishes; measure the RTL edge at rest.
+  await waitFor(`${drawer} && !${drawer}.getAnimations().some(animation => animation.transitionProperty === 'transform')`);
   assert.deepEqual(await evaluate(`(() => { const rect = ${drawer}.getBoundingClientRect(); return [rect.left, rect.top, rect.width, rect.height === innerHeight]; })()`), [0, 0, 360, true]);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'dialog' && node.name?.value === 'Details'));
