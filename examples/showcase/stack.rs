@@ -1,7 +1,7 @@
 use astryx_dioxus::{
-    Button, ButtonSize, ButtonVariant, Card, SizeValue, SpacingStep, Stack, StackAlignment,
+    Button, ButtonSize, ButtonVariant, Card, HStack, SizeValue, SpacingStep, Stack, StackAlignment,
     StackCrossAlignment, StackDirection, StackItem, StackItemSize, StackMainAlignment,
-    StackRenderProps, StackWrap, Text, TextColor, TextType, TextWeight,
+    StackRenderProps, StackWrap, Text, TextColor, TextType, TextWeight, VStack,
 };
 use dioxus::events::{onclick, onkeydown, onmounted};
 use dioxus::prelude::*;
@@ -61,18 +61,18 @@ pub fn StackExamples() -> Element {
                 }
             }
             h3 { "Stack — Directions" }
-            Stack { id: "st-directions", direction: StackDirection::Horizontal, gap: SpacingStep::Ten, h_align: StackAlignment::Center,
-                Stack { direction: StackDirection::Horizontal, gap: SpacingStep::Two, v_align: StackAlignment::Center,
+            HStack { id: "st-directions", gap: SpacingStep::Ten, h_align: StackMainAlignment::Center,
+                HStack { gap: SpacingStep::Two, v_align: StackCrossAlignment::Center,
                     for _ in 0..3 { PatternToken { label: "Horizontal" } }
                 }
-                Stack { gap: SpacingStep::Two,
+                VStack { gap: SpacingStep::Two,
                     for _ in 0..3 { PatternToken { label: "Vertical" } }
                 }
             }
             h3 { "Stack — Fill Item" }
             Stack { id: "st-fill", gap: SpacingStep::Three, width: SizeValue::from("100%"), style: "max-width:300px",
                 for (name, role, initials) in [("Olivia Chen", "Engineering Lead", "OC"), ("Marcus Rivera", "Product Designer", "MR"), ("Aisha Patel", "Marketing Manager", "AP")] {
-                    Stack { direction: StackDirection::Horizontal, gap: SpacingStep::Three, v_align: StackAlignment::Center,
+                    Stack { key: "{name}", direction: StackDirection::Horizontal, gap: SpacingStep::Three, v_align: StackAlignment::Center,
                         StackItem { size: StackItemSize::Static,
                             PatternAvatar { name, initials }
                         }

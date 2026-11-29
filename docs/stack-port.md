@@ -96,6 +96,20 @@ style are the existing repository adapter. GlobalAttributes permits more native
 attributes than the upstream BaseProps TypeScript allowlist; it does not remove
 supported native behavior or claim TypeScript-source compatibility.
 
+## Family defaults and usage
+
+In the pinned family doc, HStack's `vAlign` and VStack's `hAlign` default to
+stretch. Neither upstream wrapper supplies an explicit alignment when both the
+physical prop and its alias are absent: flexbox's normal cross-axis alignment
+stretches items whose cross size is auto. The Rust wrappers preserve that
+behavior, leaving caller CSS free to override it. `gap: 2` in the playground is
+example configuration, not a default for the spacing props.
+
+Use `gap` instead of margins on adjacent children. A `StackItem` with
+`size: StackItemSize::Fill` grows into the remaining space along the Stack's main
+axis. Try `wrap: StackWrap::Wrap` before nesting stacks solely to create another
+line of items.
+
 ## Original patterns and explicit remaining gaps
 
 All originals and their `.doc.mjs` metadata are embedded with Git blob SHA1 in
@@ -106,33 +120,35 @@ All originals and their `.doc.mjs` metadata are embedded with Git blob SHA1 in
   text and a gap-1 horizontal Start/Center/End row of small Cancel/Save Buttons.
   Uses the actual dependencies present on main. No new typography API is consumed.
 - **Stack — Directions / StackDirections**: horizontal outer gap 10, centered;
-  a horizontal gap-2, cross-centered triple and vertical gap-2 triple. Original
-  HStack/VStack lower to explicit Stack directions. Original **Token**, not Badge,
-  is not publicly ported. The private `src/token/pattern.rs` exact label-only
-  md/default slice uses hash-verified Token declarations and stable theme targets,
-  including the nested isolated label. Original usage is noninteractive: no invented
-  button, tab stop or tooltip. No completed HStack/VStack migration is asserted.
+  a horizontal gap-2, cross-centered triple and vertical gap-2 triple. The
+  showcase uses HStack and VStack as in the pinned TSX. Despite the `.doc.mjs`
+  metadata, the template uses **Token**, not Badge. The private
+  `src/token/pattern.rs` label-only md/default slice retains the nested isolated
+  label and noninteractive markup: no button, tab stop or tooltip. Public Token
+  integration and comparisons beyond the archived Neutral-dark environment remain open.
 - **Stack — Fill Item / StackFillItem**: max 300px, 100% width, vertical gap 3;
   three horizontal gap-3 cross-centered user rows (Olivia Chen / Engineering Lead,
   Marcus Rivera / Product Designer, Aisha Patel / Marketing Manager), named
   Avatar, filling gap-0 name/role column, small secondary View Button.
-  Private `src/stack_item/pattern.rs` wrappers use exact static/fill/reset rules.
-  `src/avatar/pattern.rs` supplies the name-only md structure: 36px circle,
-  pseudo-element initials at .4 ratio, role=img/name, tab stop, focus-visible outline
-  and above-name hover/focus tooltip. Shared Tooltip owns presentation/interest;
-  `src/tooltip/pattern_tooltip.rs` is only its private renderer-channel adapter.
-  No public Avatar/image-loading API or AR2 scrolling-item API is exposed.
-  Published callbacks emit their exact messages via caller-owned polite status.
+  Rows are keyed by name, preserving each Avatar's tooltip identity if the order
+  changes. The template already uses the public StackItem for its static/fill/static
+  sequence. `src/avatar/pattern.rs` supplies the name-only md structure: 36px
+  circle, pseudo-element initials at .4 ratio, role=img/name, tab stop,
+  focus-visible outline and above-name hover/focus tooltip. Shared Tooltip owns
+  presentation/interest; `src/tooltip/pattern_tooltip.rs` is only its private
+  renderer-channel adapter. Public Avatar integration, StackItem's AR2 gate,
+  full published Toast presentation parity and exact Fill raster identity remain open.
 
 The demo also covers defaults, every axis pair and spacing step, edge precedence,
 RTL, wrap, scroll, explicit/invalid alias precedence, nested local padding,
 CSS precedence, dynamic updates, native navigation root/events/ref and media.
 `examples/stack.rs` serves the focused offline fixture; `examples/showcase.rs`
 registers the same section. Existing older examples' native Stack framing is not
-silently rewritten. Supporting slices compile privately into the demo and SSR fixture
-via module paths; `src/lib.rs` exports no incomplete supporting APIs. Standalone owner
-migrations remain separate. Pinned templates have inert Buttons; later captured public
-code adds Toast callbacks. The follow-up [private Toast slice](stack-toast-port.md)
+silently rewritten. Supporting slices compile privately into the demo and SSR
+fixture via module paths; standalone owner migrations remain separate. The
+archived browser and raster results below predate the wrapper and key changes.
+Re-run the geometry, paint and raster comparisons for both updated patterns.
+Pinned templates have inert Buttons; later captured public code adds Toast callbacks. The follow-up [private Toast slice](stack-toast-port.md)
 now supplies the published demo overlay, timing, queue and announcement behavior;
 this is not a public Toast migration. Its actual open-Toast evidence supersedes
 older polite-status-only presentation limits. The actual-node follow-up below supersedes
