@@ -2,9 +2,15 @@
 use astryx_dioxus::{
     Badge, Button, ButtonVariant, Card, CheckboxIndicatorState, CheckboxInput, ElementSize,
     Heading, HeadingLevel, STYLES, Section, SectionDivider, SectionVariant, Tab, TabList, Table,
-    TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, Toast, Toolbar,
+    TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, Toast, ToastOptions,
+    ToastViewport, Toolbar, use_toast,
 };
 use dioxus::prelude::*;
+
+use self::table_filter::TableFilter;
+
+#[path = "toolbar_patterns/table_filter.rs"]
+mod table_filter;
 
 fn main() {
     dioxus::launch(App);
@@ -22,6 +28,48 @@ fn App() -> Element {
                 HeaderActions { key: "{label}", title: label, label: format!("{label} toolbar"), size }
             }
             BulkActions {}
+        }
+        section { style: "display:grid;gap:var(--spacing-4);max-inline-size:600px;margin:var(--spacing-4) auto",
+            h2 { "Three Slot" }
+            ToastViewport { ThreeSlot {} }
+            h2 { "Table Filter" }
+            TableFilter {}
+        }
+    }
+}
+
+#[component]
+fn ThreeSlot() -> Element {
+    let show_toast = use_toast();
+    let show_discard = show_toast.clone();
+    rsx! {
+        document::Style { ".toolbar-demo-back:dir(rtl) svg {{ transform: scaleX(-1); }}" }
+        Card {
+            Toolbar { label: "Document toolbar", dividers: vec![SectionDivider::Bottom],
+                start_content: rsx! {
+                    Button { class: "toolbar-demo-back", label: "Back", variant: ButtonVariant::Ghost,
+                        is_icon_only: true, icon: glyph("M19 12H5m7-7-7 7 7 7"),
+                    }
+                },
+                center_content: rsx! { Heading { level: HeadingLevel::Four, "Title" } },
+                end_content: rsx! {
+                    Button { label: "Discard", variant: ButtonVariant::Secondary,
+                        onclick: move |_| {
+                            if let Some(show) = &show_discard {
+                                show(ToastOptions::new(rsx! { "Demo: your changes would be discarded here" }));
+                            }
+                        },
+                    }
+                    Button { label: "Save", variant: ButtonVariant::Primary,
+                        onclick: move |_| {
+                            if let Some(show) = &show_toast {
+                                show(ToastOptions::new(rsx! { "Demo: your changes would be saved here" }));
+                            }
+                        },
+                    }
+                },
+            }
+            Section {}
         }
     }
 }

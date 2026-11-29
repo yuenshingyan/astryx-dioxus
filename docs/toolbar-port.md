@@ -33,8 +33,25 @@ passed, as did formatting and the CSS bundle check. A mocked-DOM check covered
 wrap, unwrap, divider changes, tab removal, and observer teardown. Browser
 geometry, interactions, and full-suite verification were not run.
 
-The Table Filter template remains blocked on Selector's custom trigger/value
-rendering and clear action, and OverflowList's parent-observation mode. The
-existing native filter example is unchanged. Shared edge compensation, keyboard
-hints, caret-edge handoff, published visual comparison, and manual assistive
-technology verification remain open. The checklist remains unchecked.
+## Three Slot and Table Filter
+
+The focused `toolbar_patterns` example adds a separate Three Slot card with
+Back, a centered Title, and Discard/Save notifications. Table Filter combines
+job/customer search with Status, Priority, and Customer clauses, folds trailing
+clauses into a `+N` popover, announces the result count, and includes a reset,
+empty state, and column picker. The earlier arrangements are unchanged.
+
+Both template implementations and their metadata, plus the Toolbar implementation,
+API documentation, and spec, were matched by Git blob ID against the pinned tree.
+The filter demo uses native Selector options for clause text and reset instead
+of the upstream custom value renderer and per-clause clear button. Its flex slot
+constrains the existing OverflowList rather than adding parent observation. The
+table uses children mode with browser-sized columns rather than upstream data
+mode and explicit column widths. These adaptations are not dependency ports.
+
+The focused native example compiled and both existing Toolbar SSR tests passed.
+Live resize/fold, native selector keyboard behavior, focus through both popovers,
+notifications, published visual comparison, and manual assistive-technology
+verification remain open. Shared edge compensation, keyboard hints, caret-edge
+handoff, and upstream pointer tab-stop behavior also remain open. No checklist
+items were closed.
