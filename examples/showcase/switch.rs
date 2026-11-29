@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{IndicatorSize, Switch, SwitchLabelPosition, SwitchLabelSpacing};
+use astryx_dioxus::{
+    Card, Center, FieldStatusInput, IndicatorSize, InputStatusType, SizeValue, SpacingStep, Switch,
+    SwitchLabelPosition, SwitchLabelSpacing, VStack,
+};
 
 #[component]
 pub(super) fn SwitchExamples() -> Element {
@@ -21,7 +24,7 @@ pub(super) fn SwitchExamples() -> Element {
             }
             form { id: "switch-form",
                 Switch { id: "premium-switch", label: "Premium feature", description: "Upgrade to enable this option",
-                    value: true, is_disabled: true, html_name: "premium",
+                    disabled_message: "This setting requires a Premium plan.", value: true, is_disabled: true, html_name: "premium",
                 }
                 Switch { id: "managed-switch", label: "Managed preference", value: false }
                 Switch { id: "backup-switch", label: "Automatic backup", value: backup(), is_loading: is_loading(),
@@ -29,6 +32,70 @@ pub(super) fn SwitchExamples() -> Element {
                 }
                 button { id: "finish-switch-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
             }
+            h3 { "Switch — Disabled" }
+            Switch { label: "Premium feature", description: "Upgrade to enable this option", value: false, is_disabled: true }
+            SwitchSettingsPanel {}
+            SwitchWithDescription {}
+            SwitchWithStatus {}
         }
+    }
+}
+
+#[component]
+fn SwitchSettingsPanel() -> Element {
+    let mut notifications = use_signal(|| false);
+    let mut dark_mode = use_signal(|| true);
+    let mut auto_save = use_signal(|| false);
+    rsx! {
+        h3 { "Switch — Settings Panel" }
+        Card { width: SizeValue::from("100%"), max_width: SizeValue::from(300),
+            VStack { gap: SpacingStep::Four,
+                Switch { label: "Enable notifications", value: notifications(), on_change: move |value| notifications.set(value),
+                    label_position: SwitchLabelPosition::Start, label_spacing: SwitchLabelSpacing::Spread }
+                Switch { label: "Dark mode", value: dark_mode(), on_change: move |value| dark_mode.set(value),
+                    label_position: SwitchLabelPosition::Start, label_spacing: SwitchLabelSpacing::Spread }
+                Switch { label: "Auto-save", value: auto_save(), on_change: move |value| auto_save.set(value),
+                    label_position: SwitchLabelPosition::Start, label_spacing: SwitchLabelSpacing::Spread }
+            }
+        }
+    }
+}
+
+#[component]
+fn SwitchWithDescription() -> Element {
+    let mut value = use_signal(|| false);
+    rsx! {
+        h3 { "Switch — With Description" }
+        Switch { label: "Dark mode", description: "Switch to a darker color scheme.", value: value(),
+            on_change: move |next| value.set(next) }
+    }
+}
+
+#[component]
+fn SwitchWithStatus() -> Element {
+    let mut terms = use_signal(|| false);
+    let mut sharing = use_signal(|| true);
+    let mut two_factor = use_signal(|| true);
+    rsx! {
+        h3 { "Switch — With Status" }
+        Center { width: SizeValue::from(400), max_width: SizeValue::from("100%"),
+            VStack { gap: SpacingStep::Six, width: SizeValue::from("100%"), max_width: SizeValue::from(400),
+                Switch { label: "Accept terms and conditions", value: terms(), on_change: move |value| terms.set(value), is_required: true,
+                    status: switch_status(InputStatusType::Error, "You must accept the terms to continue") }
+                Switch { label: "Share usage data", description: "Help us improve by sharing anonymous usage statistics",
+                    value: sharing(), on_change: move |value| sharing.set(value),
+                    status: switch_status(InputStatusType::Warning, "This data may be shared with partners") }
+                Switch { label: "Two-factor authentication", value: two_factor(), on_change: move |value| two_factor.set(value),
+                    status: switch_status(InputStatusType::Success, "Your account is now more secure") }
+            }
+        }
+    }
+}
+
+fn switch_status(status_type: InputStatusType, message: &str) -> FieldStatusInput {
+    FieldStatusInput {
+        status_type,
+        message: Some(message.to_owned()),
+        message_id: None,
     }
 }

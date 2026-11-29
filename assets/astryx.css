@@ -3021,23 +3021,49 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-switch-field__row[data-spread] { justify-content: space-between; }
   .astryx-switch-field__row[data-position="start"] > .astryx-switch-control { order: 1; }
   .astryx-switch-field__row[data-label-hidden] { gap: 0; }
-  .astryx-switch-control { position: relative; display: inline-grid; flex: none; inline-size: 40px; block-size: 24px; --_switch-padding: 3px; --_switch-off: 16px; --_switch-on: 20px; }
-  .astryx-switch-control[data-size="sm"] { inline-size: 32px; block-size: 20px; --_switch-padding: 2px; --_switch-off: 14px; --_switch-on: 16px; }
+  .astryx-switch-control { position: relative; display: inline-grid; flex: none; inline-size: 40px; block-size: 24px; --_switch-padding: 3px; --_switch-thumb-size: 16px; --_switch-travel: 16px; }
+  .astryx-switch-control[data-size="sm"] { inline-size: 32px; block-size: 20px; --_switch-padding: 2px; --_switch-thumb-size: 14px; --_switch-travel: 12px; }
+  .astryx-switch-control:dir(rtl) { --_switch-direction: -1; }
+  .astryx-switch-control:has(> input:not([aria-disabled="true"], [aria-busy="true"], :disabled)) { touch-action: pan-y pinch-zoom; }
+  .astryx-switch-hit-area { display: none; }
+  @media (pointer: coarse) {
+    .astryx-switch-control:has(> input:not([aria-disabled="true"], [aria-busy="true"], :disabled)) > .astryx-switch-hit-area {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .astryx-switch-hit-area::after {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--astryx-hit-inset-top, 0px)) calc(-1 * var(--astryx-hit-inset-right, 0px))
+        calc(-1 * var(--astryx-hit-inset-bottom, 0px)) calc(-1 * var(--astryx-hit-inset-left, 0px));
+      pointer-events: auto;
+    }
+  }
   .astryx-switch-control > input { position: absolute; z-index: 1; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .astryx-switch-control > input[aria-disabled="true"] { cursor: default; }
   .astryx-switch-control > input[aria-busy="true"] { cursor: progress; }
   .astryx-switch-thumb:has(> .astryx-spinner) { display: grid; place-items: center; }
   .astryx-switch { display: block; position: relative; box-sizing: border-box; border: 1px solid transparent; border-radius: var(--radius-full); background: var(--color-background-gray); }
-  .astryx-switch-thumb { position: absolute; inset-block: 0; margin-block: auto; inset-inline-start: var(--_switch-padding); inline-size: var(--_switch-off); block-size: var(--_switch-off); border-radius: var(--radius-full); background: var(--color-background-surface); }
-  .astryx-switch-control > input:checked + .astryx-switch { background: var(--color-accent); }
-  .astryx-switch-control > input:checked + .astryx-switch > .astryx-switch-thumb { inset-inline-start: auto; inset-inline-end: 1px; inline-size: var(--_switch-on); block-size: var(--_switch-on); }
+  .astryx-switch-thumb { position: absolute; inset-block: 0; margin-block: auto; inset-inline-start: var(--_switch-padding); inline-size: var(--_switch-thumb-size); block-size: var(--_switch-thumb-size); border-radius: var(--radius-full); background: var(--color-background-surface); translate: var(--_switch-drag-x, var(--_switch-thumb-x, 0px)) var(--_switch-lift, 0px); }
+  .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch { background: var(--color-accent); }
+  .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch > .astryx-switch-thumb:not(.astryx-switch-thumb--outgoing),
+  .astryx-switch-thumb--outgoing[data-on="true"] { --_switch-thumb-x: calc(var(--_switch-travel) * var(--_switch-direction, 1)); }
+  .astryx-switch-thumb--outgoing { --_switch-lift: 0px; pointer-events: none; }
+  .astryx-switch-field__row[data-astryx-switch-pointer="touch"] .astryx-switch { transition: background-color min(var(--duration-exit), 150ms) var(--ease-exit); }
+  @media (prefers-reduced-motion: no-preference) {
+    .astryx-switch-field__row[data-astryx-switch-pointer="touch"] .astryx-switch-thumb { transition: translate var(--duration-exit) var(--ease-exit); }
+    .astryx-switch-field__row[data-astryx-switch-pointer="touch"][data-astryx-press="on"] .astryx-switch-thumb { --_switch-lift: -3px; }
+    .astryx-switch-control > input[data-switch-preview] + .astryx-switch > .astryx-switch-thumb { transition: none; }
+  }
   .astryx-switch-control > input:focus-visible + .astryx-switch { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
   .astryx-switch-control > input[aria-disabled="true"] + .astryx-switch { opacity: .5; }
   @media (hover: hover) and (forced-colors: none) {
-    .astryx-switch-field__row:hover > .astryx-switch-control > input:not(:checked, [aria-disabled="true"]) + .astryx-switch {
+    .astryx-switch-field__row:hover > .astryx-switch-control > input:not([data-switch-preview="on"], :checked:not([data-switch-preview]), [aria-disabled="true"]) + .astryx-switch {
       background-color: color-mix(in srgb, var(--color-background-gray), var(--color-tint-hover) 5%);
     }
-    .astryx-switch-field__row:hover > .astryx-switch-control > input:checked:not([aria-disabled="true"]) + .astryx-switch {
+    .astryx-switch-field__row:hover > .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])):not([aria-disabled="true"]) + .astryx-switch {
       background-color: color-mix(in srgb, var(--color-accent), var(--color-tint-hover) 15%);
     }
   }
@@ -3064,15 +3090,16 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     @media (prefers-reduced-motion: reduce) {
       .astryx-switch-control { --_switch-press-exit: 0s; }
     }
-    @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
-      .astryx-switch-control { --_switch-press-exit: min(var(--duration-exit), 200ms); }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-switch-field__row[data-astryx-switch-pointer="touch"] .astryx-switch-control { --_switch-press-exit: min(var(--duration-exit), 200ms); }
     }
   }
   @media (forced-colors: active) {
     .astryx-switch { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
     .astryx-switch-thumb { background: CanvasText; }
-    .astryx-switch-control > input:checked + .astryx-switch { background: Highlight; border-color: Highlight; }
-    .astryx-switch-control > input:checked + .astryx-switch > .astryx-switch-thumb { background: HighlightText; }
+    .astryx-switch-field__row[data-astryx-switch-pointer="touch"] .astryx-switch { transition: none; }
+    .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch { background: Highlight; border-color: Highlight; }
+    .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch > .astryx-switch-thumb { background: HighlightText; }
     .astryx-switch-control > input[aria-disabled="true"] + .astryx-switch { opacity: 1; border-color: GrayText; }
     .astryx-switch-control > input:focus-visible + .astryx-switch { outline-color: CanvasText; }
   }
