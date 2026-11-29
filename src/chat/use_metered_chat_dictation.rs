@@ -38,7 +38,7 @@ type RecognitionUpdate = (
 /// Connects to SpeechRecognition (including its prefixed form) after mounting.
 /// Pass `state` and `toggle` to the dictation button in the composer's send actions.
 /// Until a browser reports support, the result is unsupported, including during SSR.
-pub fn use_chat_dictation(options: ChatDictationOptions) -> ChatDictation {
+pub fn use_metered_chat_dictation(options: ChatDictationOptions) -> ChatDictation {
     let locale = use_locale();
     let mut controller = use_signal(|| None::<document::Eval>);
     let mut reading = use_signal(|| (ChatDictationState::Unsupported, false));
@@ -54,7 +54,7 @@ pub fn use_chat_dictation(options: ChatDictationOptions) -> ChatDictation {
         }
     });
     use_effect(move || {
-        let mut eval = document::eval(include_str!("use_speech_recognition.js"));
+        let mut eval = document::eval(include_str!("use_metered_speech_recognition.js"));
         controller.set(Some(eval));
         spawn(async move {
             while let Ok((is_supported, meter, transcript, error)) =

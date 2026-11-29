@@ -153,16 +153,16 @@ pub use center::{Center, CenterAxis, CenterProps};
 pub use chat::{
     ChatComposer, ChatComposerDrawer, ChatComposerDrawerProps, ChatComposerInput,
     ChatComposerInputProps, ChatComposerProps, ChatComposerToken, ChatComposerTokenElement,
-    ChatComposerTokenElementProps, ChatDensity, ChatDictation, ChatDictationButton,
-    ChatDictationButtonProps, ChatDictationButtonSize, ChatDictationOptions, ChatDictationState,
-    ChatLayout, ChatLayoutProps, ChatLayoutScrollAction, ChatLayoutScrollButton,
-    ChatLayoutScrollButtonProps, ChatLayoutScrollRef, ChatMessage, ChatMessageBubble,
-    ChatMessageBubbleGroup, ChatMessageBubbleProps, ChatMessageBubbleVariant, ChatMessageList,
-    ChatMessageListAlign, ChatMessageListProps, ChatMessageMetadata, ChatMessageMetadataProps,
-    ChatMessageProps, ChatMessageSender, ChatMessageStatus, ChatSendButton, ChatSendButtonProps,
-    ChatSendButtonSize, ChatSystemMessage, ChatSystemMessageProps, ChatSystemMessageVariant,
-    ChatTokenizedText, ChatTokenizedTextProps, ChatToolCallItem, ChatToolCallStatus, ChatToolCalls,
-    ChatToolCallsProps, use_chat_dictation,
+    ChatComposerTokenElementProps, ChatDensity, ChatDictationButton, ChatDictationButtonProps,
+    ChatDictationButtonSize, ChatDictationState, ChatLayout, ChatLayoutProps,
+    ChatLayoutScrollAction, ChatLayoutScrollButton, ChatLayoutScrollButtonProps,
+    ChatLayoutScrollRef, ChatMessage, ChatMessageBubble, ChatMessageBubbleGroup,
+    ChatMessageBubbleProps, ChatMessageBubbleVariant, ChatMessageList, ChatMessageListAlign,
+    ChatMessageListProps, ChatMessageMetadata, ChatMessageMetadataProps, ChatMessageProps,
+    ChatMessageSender, ChatMessageStatus, ChatSendButton, ChatSendButtonProps, ChatSendButtonSize,
+    ChatSystemMessage, ChatSystemMessageProps, ChatSystemMessageVariant, ChatTokenizedText,
+    ChatTokenizedTextProps, ChatToolCallItem, ChatToolCallStatus, ChatToolCalls,
+    ChatToolCallsProps,
 };
 pub use checkbox_input::{
     CheckboxInput, CheckboxInputChangeAction, CheckboxInputLabelIcon, CheckboxInputProps,
@@ -460,6 +460,8 @@ pub use v_stack::{VStack, VStackProps};
 pub use visually_hidden::{
     VisuallyHidden, VisuallyHiddenElement, VisuallyHiddenProps, VisuallyHiddenRenderProps,
 };
+
+pub use chat::{ChatDictation, ChatDictationOptions, use_metered_chat_dictation};
 
 pub use date_range_input::{
     DateRangeChangeAction, DateRangeConstraint, DateRangePreset, DateRangeStatusVariant,

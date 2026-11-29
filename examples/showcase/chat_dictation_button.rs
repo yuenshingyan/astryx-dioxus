@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     ChatComposer, ChatDictationButton, ChatDictationButtonSize, ChatDictationOptions,
-    ChatDictationState, use_chat_dictation,
+    ChatDictationState, use_metered_chat_dictation as use_chat_dictation,
 };
 
 #[component]
