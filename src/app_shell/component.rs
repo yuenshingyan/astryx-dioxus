@@ -241,16 +241,17 @@ pub fn AppShell(
         AppShellVariant::Section => "section",
         AppShellVariant::Elevated => "elevated",
     };
+    let scroll_owner = owner.clone();
     rsx! {
         AppShellMobileProvider { state: mobile_state,
             div { class: format!("astryx-app-shell astryx-layout-root {class}"), style,
-                "data-astryx-shell": owner.clone(), "data-mobile-width": width,
+                "data-astryx-shell": owner, "data-mobile-width": width,
                 "data-variant": variant, "data-height": if is_fill { "fill" } else { "auto" },
                 "data-content-corner": has_corner.then_some("true"), onmounted: mount,
                 a { class: "astryx-app-shell-skip", href: skip_href, "{skip_label}" }
                 Layout { height, padding: SpacingStep::Zero, default_has_dividers: false, header, start,
                     LayoutContent { class: "astryx-app-shell-main", id: main_id, role: "main",
-                        "data-astryx-shell-scroll": owner,
+                        "data-astryx-shell-scroll": scroll_owner,
                         tabindex: if main_overflows { 0 } else { -1 },
                         is_scrollable: is_fill, padding: content_padding.unwrap_or(SpacingStep::Zero),
                         {children}
