@@ -2967,7 +2967,7 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Dropdown Menu Submenu](https://astryx.atmeta.com/components/DropdownMenuSubMenu)**
 
-  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/DropdownMenu/DropdownMenuSubMenu.doc.mjs). No own named inline examples/templates; `DropdownMenuWithSubmenu` demonstrates the family pattern.
+  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/DropdownMenu/DropdownMenuSubMenu.doc.mjs). No own named inline examples/templates; `DropdownMenuWithSubmenu` demonstrates the family pattern. See [implementation and remaining verification](docs/dropdown-sub-menu-port.md); the modal frame's placement in the accessibility tree and the lack of a ContextMenu data API remain open.
 
   - **Presentation and loading**
     - [ ] `presentation`: `flyout`, `drill-in`, `adaptive` (default; coarse-pointer decision taken when menu opens).

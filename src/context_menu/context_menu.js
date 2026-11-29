@@ -6,12 +6,18 @@ if (!menu || !trigger || typeof menu.showPopover !== 'function') return;
 const selector = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
 const isOpen = () => menu.matches(':popover-open');
 const isDisabled = () => trigger.dataset.contextMenuDisabled === 'true';
+const listeners = new AbortController();
+const listen = (node, event, callback, options) => node.addEventListener(event, callback, {...options, signal: listeners.signal});
+const submenus = createSubMenus({surface: menu, root: () => menu, trigger: () => menu, isOpen, listen});
 let returnFocus;
 const open = (x, y, origin) => {
   returnFocus = origin instanceof HTMLElement ? origin : trigger;
   menu.style.left = `${x}px`;
   menu.style.top = `${y}px`;
-  if (!isOpen()) menu.showPopover({source: trigger});
+  if (!isOpen()) {
+    submenus.menuOpened();
+    menu.showPopover({source: trigger});
+  }
   const rect = menu.getBoundingClientRect();
   menu.style.left = `${Math.max(0, Math.min(x, document.documentElement.clientWidth - rect.width))}px`;
   menu.style.top = `${Math.max(0, Math.min(y, document.documentElement.clientHeight - rect.height))}px`;
@@ -32,11 +38,12 @@ const key = event => {
     event.preventDefault();
     const rect = event.target.getBoundingClientRect();
     open(rect.left, rect.bottom, event.target);
-  } else if (isOpen() && event.target.closest?.('[role="menu"]') === menu) {
+  } else if (isOpen() && event.target.closest?.('.astryx-context-menu') === menu) {
+    if (submenus.handleKey(event)) return;
     if (event.key === 'Tab') {
       returnFocus?.focus({preventScroll: true});
       menu.hidePopover();
-    } else if (isActivationKey(event) && event.target.matches(actionRowSelector)) {
+    } else if (isActivationKey(event) && event.target.closest('[role="menu"]') === menu && event.target.matches(actionRowSelector)) {
       activateActionRow(event.target, event);
     }
   }
@@ -51,7 +58,8 @@ const preventRepeatActivation = event => {
 const select = event => {
   if (!isOpen()) return;
   const row = event.target.closest?.(selector);
-  if (!row || row.closest('[role="menu"]') !== menu) return;
+  if (!row || row.closest('[data-menu-list],.astryx-context-menu') !== menu ||
+      row.hasAttribute('data-dropdown-sub-menu-trigger') || submenus.handleBack(row)) return;
   const isAction = row.matches(actionRowSelector);
   if (event.type === 'auxclick') {
     if (!isAction || event.button !== 1 || !row.matches('a[href]')) return;
@@ -63,10 +71,13 @@ const select = event => {
 };
 const hover = event => {
   const row = event.target.closest?.(actionRowSelector);
-  if (isOpen() && row?.closest('[role="menu"]') === menu) focusActionRowOnHover(row, event);
+  if (isOpen() && row?.closest('[data-menu-list],.astryx-context-menu') === menu) focusActionRowOnHover(row, event);
 };
 const beforeToggle = event => {
-  if (event.newState === 'closed' && menu.contains(document.activeElement)) returnFocus?.focus({preventScroll: true});
+  if (event.newState !== 'closed') return;
+  const restoreFocus = menu.contains(document.activeElement);
+  submenus.closeLevels();
+  if (restoreFocus) returnFocus?.focus({preventScroll: true});
 };
 const toggle = event => dioxus.send(event.newState === 'open');
 const observer = new MutationObserver(() => { if (isDisabled() && isOpen()) menu.hidePopover(); });
@@ -82,6 +93,8 @@ menu.addEventListener('pointermove', hover, true);
 try { await dioxus.recv(); }
 finally {
   observer.disconnect();
+  listeners.abort();
+  submenus.destroy();
   trigger.removeEventListener('contextmenu', context);
   menu.removeEventListener('keydown', preventRepeatActivation);
   menu.removeEventListener('beforetoggle', beforeToggle);
