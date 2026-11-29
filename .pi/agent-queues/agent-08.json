@@ -187,7 +187,11 @@
       "MultiSelector:23",
       "MultiSelector:24",
       "MultiSelector:25"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "502fb2345771a36ef7f798d43ce6ba9eea58079c"
+    }
   },
   {
     "id": "FormLayout",
