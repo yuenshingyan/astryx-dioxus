@@ -270,7 +270,10 @@ fn UseToastHookUsage() -> Element {
                         dismiss_save.set(Some(show(ToastOptions {
                             unique_id,
                             is_auto_hide: Some(false),
-                            on_hide: Some(Rc::new(move |_| dismiss_save.set(None))),
+                            on_hide: Some(Rc::new(move |_| {
+                                let mut dismiss_save = dismiss_save;
+                                dismiss_save.set(None);
+                            })),
                             end_content: Some(rsx! {
                                 Button { label: "Undo", variant: ButtonVariant::Ghost, size: ButtonSize::Small,
                                     onclick: move |_| {
