@@ -1,6 +1,10 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{Card, Carousel, CarouselSlide, Heading, HeadingLevel, SpacingStep};
+use astryx_dioxus::{
+    Avatar, AvatarSize, Badge, BadgeVariant, Card, Carousel, CarouselSlide, Heading, HeadingLevel,
+    SizeValue, SpacingStep, Stack, StackAlignment, StackDirection, Text, TextColor, TextType,
+    TextWeight,
+};
 
 #[component]
 pub(super) fn CarouselExamples() -> Element {
@@ -28,6 +32,8 @@ pub(super) fn CarouselExamples() -> Element {
             div { style: "max-width:500px",
                 Carousel { label: "Workflow steps", slides, has_snap: true, has_buttons: false }
             }
+            CarouselCards {}
+            CarouselSnap {}
             p { "Try Shift + mouse wheel over either row below. The first scrolls left to right; the second is right to left." }
             div { style: "width:220px;max-width:100%",
                 Carousel { label: "No fade example", slides: vec![CarouselSlide {
@@ -39,6 +45,75 @@ pub(super) fn CarouselExamples() -> Element {
                     key: name.to_owned(), content: rsx! { div { style: "width:200px;padding-block:16px", "{name}" } },
                 }).collect::<Vec<_>>() }
             }
+        }
+    }
+}
+
+#[component]
+fn CarouselCards() -> Element {
+    let slides = [
+        ("Design System", "Tokens, components, and patterns"),
+        ("Documentation", "API reference and usage guides"),
+        ("Sandbox", "Visual testing and previews"),
+        ("Library", "Component and hook information"),
+        ("Contributing", "Open source development"),
+    ]
+    .into_iter()
+    .map(|(title, description)| CarouselSlide {
+        key: title.to_owned(),
+        content: rsx! {
+            Card { width: SizeValue::from(200), min_height: SizeValue::from(100),
+                Stack { direction: StackDirection::Vertical, gap: SpacingStep::One,
+                    Text { weight: TextWeight::Bold, "{title}" }
+                    Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "{description}" }
+                }
+            }
+        },
+    })
+    .collect();
+
+    rsx! {
+        h3 { "Carousel — Cards" }
+        Stack { direction: StackDirection::Vertical, gap: SpacingStep::Three,
+            padding: SpacingStep::Two, max_width: SizeValue::from(520),
+            Text { weight: TextWeight::Bold, "Browse features" }
+            Carousel { label: "Feature cards", slides, gap: SpacingStep::Two, has_snap: true }
+        }
+    }
+}
+
+#[component]
+fn CarouselSnap() -> Element {
+    let slides = [
+        ("Alice Chen", "Engineering Lead", BadgeVariant::BLUE),
+        ("Bob Smith", "Product Designer", BadgeVariant::PURPLE),
+        ("Carol Davis", "Product Manager", BadgeVariant::GREEN),
+        ("Andrew Thomas", "Design Manager", BadgeVariant::RED),
+        ("Gina Wilson", "Software Engineer", BadgeVariant::ORANGE),
+    ]
+    .into_iter()
+    .map(|(name, role, variant)| CarouselSlide {
+        key: name.to_owned(),
+        content: rsx! {
+            Card { width: SizeValue::from(180), min_height: SizeValue::from(140),
+                Stack { direction: StackDirection::Vertical, gap: SpacingStep::Three, h_align: StackAlignment::Center,
+                    Avatar { name, size: AvatarSize::Large }
+                    Stack { direction: StackDirection::Vertical, gap: SpacingStep::One, h_align: StackAlignment::Center,
+                        Text { weight: TextWeight::Bold, "{name}" }
+                        Badge { label: role, variant }
+                    }
+                }
+            }
+        },
+    })
+    .collect();
+
+    rsx! {
+        h3 { "Carousel — Snap" }
+        Stack { direction: StackDirection::Vertical, gap: SpacingStep::Three,
+            padding: SpacingStep::Two, max_width: SizeValue::from(520),
+            Text { weight: TextWeight::Bold, "Team members" }
+            Carousel { label: "Team members", slides, gap: SpacingStep::Two, has_snap: true, has_buttons: true }
         }
     }
 }

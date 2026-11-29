@@ -18,4 +18,17 @@ No preview, browser test, or full suite ran for this follow-up. Real wheel/track
 
 Previous and Next now request the larger of one first-slide width or one viewport minus half that slide's width, matching the non-paging path in pinned `Carousel.tsx`. With narrow slides, the requested step leaves some overlap between views; with a wide first slide it can exceed one viewport. The browser still handles clamping and any snap settling. RTL, reduced motion, and the existing edge and focus behavior are unchanged. The focused Node controller check verifies the requested steps; browser settling was not checked.
 
-Looping with persistent edge buttons still needs a public API decision. A defaulted `has_loop` prop would add a field to the exported `CarouselProps`, breaking existing struct literals and exhaustive destructuring. No prop or class-name workaround was added.
+Looping with persistent edge buttons still needs a compatible opt-in API. A defaulted `has_loop` prop would add a field to the exported `CarouselProps`, breaking existing struct literals and exhaustive destructuring. None of the pinned named examples configures loop, and no loop approximation or API change was added.
+
+## Named arrangements
+
+Compared the four template metadata files and implementations, Carousel's docs, spec and implementation, and the separately owned SnapPaging sources against the Git blob IDs in `/tmp/astryx-next/tree.json` for `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+| Pinned template | Showcase behavior |
+| --- | --- |
+| `CarouselCards` | Five feature cards use native start snapping and the existing overflow-driven buttons and fades. |
+| `CarouselShowcase` | The existing workflow row retains its five steps and buttonless native snap. |
+| `CarouselSnap` | Five named team cards with large Avatars and role Badges use native start snapping and the existing overflow-driven buttons. |
+| `CarouselSnapPaging` | Not implemented: the separately owned `useSnapPaging` hook and pager are not ported, and the Rust `has_snap: bool` cannot accept a paging value without a compatible attachment API. Ordinary CSS snap cannot provide the example's one-view/one-card-per-flick switch. |
+
+The existing controller is unchanged. The native showcase type check and focused Node controller test passed. Web build and browser comparison of the new rows remain open: check card layouts, snap settling, edge controls/fades, and keyboard and assistive-technology behavior. The imperative handle and full visual parity also remain open.
