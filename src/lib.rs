@@ -144,7 +144,7 @@ pub use button::{Button, ButtonAction, ButtonElevation, ButtonSize, ButtonType, 
 pub use button_group::{ButtonGroup, ButtonGroupElevation, ButtonGroupOrientation};
 pub use calendar::{Calendar, CalendarProps};
 pub use card::{Card, CardVariant, InvalidCardVariant};
-pub use carousel::{Carousel, CarouselProps, CarouselSlide};
+pub use carousel::{Carousel, CarouselHandle, CarouselProps, CarouselSlide, CarouselWithControls};
 pub use center::{Center, CenterAxis, CenterProps};
 pub use chat::{
     ChatComposer, ChatComposerDrawer, ChatComposerDrawerProps, ChatComposerInput,

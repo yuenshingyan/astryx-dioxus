@@ -398,7 +398,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Carousel](https://astryx.atmeta.com/components/Carousel)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Carousel/Carousel.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Carousel).
-  - [Port notes](docs/carousel-port.md): Cards and Snap now join the workflow showcase using native snap; browser verification is pending. Onboarding Pages requires the separately owned SnapPaging implementation and a compatible attachment API. Looping and persistent edge controls remain open pending a compatible opt-in API.
+  - [Port notes](docs/carousel-port.md): Native Cards, workflow, and Snap are in the showcase. `CarouselWithControls` adds overflow-only looping and a mounted handle without changing `CarouselProps`. Browser verification remains open for spacing/snap stops, overflow/loop navigation, live handle behavior, accessible names and keyboard focus, physical swipe/wheel input, and the three native showcase rows. `Carousel:04` hook-valued touch/trackpad paging (`view`/`item`, opt-in code only) and `Carousel:11` Onboarding Pages remain blocked on the separately owned `useSnapPaging` port and a compatible attachment API.
 
   - **Choices and controls**
     - [ ] Horizontal children; `gap`: `0`, `0.5`, `1` (default), `1.5`, `2`, `3`, `4`.
