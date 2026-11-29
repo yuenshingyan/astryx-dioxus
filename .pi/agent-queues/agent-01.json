@@ -510,7 +510,11 @@
       "ChatMessageBubble:10",
       "ChatMessageBubble:11",
       "ChatMessageBubble:12"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f8b3e6473cf03ef8ab49e015abf67e81bec5811b"
+    }
   },
   {
     "id": "AlertDialog",
