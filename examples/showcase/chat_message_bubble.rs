@@ -21,7 +21,7 @@ fn BubbleTime(value: &'static str) -> Element {
 fn CustomContent() -> Element {
     let show_toast = use_toast();
     rsx! {
-        ChatMessageList { align: ChatMessageListAlign::Top, style: "max-width:520px",
+        ChatMessageList { id: "chat-bubble-custom-content", align: ChatMessageListAlign::Top, style: "max-width:520px",
             ChatMessage { sender: ChatMessageSender::User,
                 ChatMessageBubble { "Can you pull up the Q3 report?" }
             }
@@ -60,7 +60,7 @@ pub(super) fn ChatMessageBubbleExamples() -> Element {
         section { id: "chat-message-bubble-examples",
             h2 { "ChatMessageBubble" }
             h3 { "Showcase" }
-            ChatMessageList { align: ChatMessageListAlign::Top, style: "max-width:600px",
+            ChatMessageList { id: "chat-bubble-showcase", align: ChatMessageListAlign::Top, style: "max-width:600px",
                 ChatMessage { sender: ChatMessageSender::User,
                     ChatMessageBubble { group: ChatMessageBubbleGroup::First, "I just pushed the latest changes to the feature branch." }
                     ChatMessageBubble { group: ChatMessageBubbleGroup::Last,
@@ -79,7 +79,7 @@ pub(super) fn ChatMessageBubbleExamples() -> Element {
             }
             h3 { "Variants" }
             Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "Filled — sender-colored background (default)" }
-            ChatMessageList { align: ChatMessageListAlign::Top, style: "max-width:500px",
+            ChatMessageList { id: "chat-bubble-variants-filled", align: ChatMessageListAlign::Top, style: "max-width:500px",
                 ChatMessage { sender: ChatMessageSender::User,
                     ChatMessageBubble { "Can you summarize the latest deployment logs?" }
                 }
@@ -88,7 +88,7 @@ pub(super) fn ChatMessageBubbleExamples() -> Element {
                 }
             }
             Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "Ghost — transparent background, keeps alignment padding" }
-            ChatMessageList { align: ChatMessageListAlign::Top, style: "max-width:500px",
+            ChatMessageList { id: "chat-bubble-variants-ghost", align: ChatMessageListAlign::Top, style: "max-width:500px",
                 ChatMessage { sender: ChatMessageSender::User,
                     ChatMessageBubble { variant: ChatMessageBubbleVariant::Ghost, "Can you summarize the latest deployment logs?" }
                 }
@@ -97,7 +97,7 @@ pub(super) fn ChatMessageBubbleExamples() -> Element {
                 }
             }
             h3 { "Grouping" }
-            ChatMessageList { align: ChatMessageListAlign::Top, style: "max-width:500px",
+            ChatMessageList { id: "chat-bubble-grouping", align: ChatMessageListAlign::Top, style: "max-width:500px",
                 ChatMessage { sender: ChatMessageSender::Assistant, id: "chat-bubble-group", avatar: rsx! { Avatar { name: "Agent" } },
                     ChatMessageBubble { name: rsx! { AgentName {} }, group: ChatMessageBubbleGroup::First, "I reviewed the three files you shared." }
                     ChatMessageBubble { id: "chat-bubble-middle", group: ChatMessageBubbleGroup::Middle, "The data model looks solid, but the API handler has a race condition on concurrent writes." }
@@ -119,7 +119,7 @@ pub(super) fn ChatMessageBubbleExamples() -> Element {
                 div { key: "{label}", style: "max-width:400px;margin-block-end:var(--spacing-5)",
                     Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "{label}" }
                     // Pass density to both: ChatMessageList does not yet provide it to ChatMessage.
-                    ChatMessageList { density, align: ChatMessageListAlign::Top,
+                    ChatMessageList { class: "chat-bubble-density-example", density, align: ChatMessageListAlign::Top,
                         ChatMessage { sender: ChatMessageSender::Assistant, density,
                             ChatMessageBubble { group: ChatMessageBubbleGroup::First, "The build completed in 4.2 seconds." }
                             ChatMessageBubble { group: ChatMessageBubbleGroup::Last, "All tests passed." }
@@ -131,7 +131,7 @@ pub(super) fn ChatMessageBubbleExamples() -> Element {
                 }
             }
             h3 { "Metadata" }
-            ChatMessageList { align: ChatMessageListAlign::Top, style: "max-width:500px",
+            ChatMessageList { id: "chat-bubble-metadata", align: ChatMessageListAlign::Top, style: "max-width:500px",
                 ChatMessage { sender: ChatMessageSender::Assistant, avatar: rsx! { Avatar { name: "Agent" } },
                     ChatMessageBubble { name: rsx! { AgentName {} },
                         metadata: rsx! {
@@ -160,7 +160,7 @@ pub(super) fn ChatMessageBubbleExamples() -> Element {
                     }
                 }
             }
-            h3 { "Custom content" }
+            h3 { "Custom Content" }
             ToastViewport { CustomContent {} }
         }
     }

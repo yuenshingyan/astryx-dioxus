@@ -12,8 +12,20 @@ Reflow follow-up (pinned spec AR3): the bubble-owned name and metadata wrappers 
 
 The six patterns now use `ChatMessageList` and the existing Chat components. Showcase and Grouping include timestamps and delivery status; Variants shows both treatments for both senders, as the template doc describes (the pinned TSX only shows two of the four combinations). Density sets density on both the list and each message and uses a grouped assistant reply to expose the inter-bubble spacing. This does not implement list-to-message density inheritance. Metadata demonstrates an aligned sender name, timestamp, model footer, and read status; the upstream footer's clipboard shortcut is outside the assigned slot pattern. Custom Content includes the preceding filled reply, a full-width ghost bubble with a clickable report card (local demo toast, no report backend), and timestamp and model metadata below the card.
 
+## Agent-01 checklist review
+
+Compared the existing Rust, CSS, and saved showcase work (`031684c`) with the pinned implementation, API doc, spec, and all six template docs and TSX files.
+
+- **Verification-only, ChatMessageBubble:01–06:** the implementation already covers filled/ghost, logical grouping, sender and density from `ChatMessage`, caller-supplied content and aligned slots, empty slot omission with zero retained, and the default/explicit width paths. Dioxus does not accept a boolean as a slot `Element`; a non-rendering conditional is the equivalent. The SSR tests now also cover standalone defaults, system/compact context, numeric width, custom child markup, and the parent slot for a raw last child.
+- **Verification-only, ChatMessageBubble:07–12:** all six examples already existed. Added fixture selectors and browser assertions to check full-width artifact alignment and timestamp, density geometry and default width cap, sender-side corners, name/timestamp insets, the showcase sequence, and all four sender/variant combinations.
+
 ## Remaining verification
 
-- Coordinator Rust/WASM checks for the updated showcase.
-- Rendered comparison of all six patterns with the pinned templates, including the density geometry, both sender/variant combinations, timestamps and aligned slots, logical group corners, and full-width card alignment and demo toast.
-- Focused browser verification of the existing 320 CSS px slot reflow case, plus manual assistive-technology and light/dark contrast verification. Historical results above do not cover the updated showcase.
+Agent-01 ran targeted `rustfmt --check`, `node --check` on the browser script, `git diff --check`, and the read-only stylesheet bundle check. No Rust build or browser was started.
+
+- Coordinator Rust and WASM checks and execution of the focused browser suite, including the existing 320 CSS px slot reflow case. Historical results above do not cover the new assertions.
+- Rendered comparison with the pinned templates, demo toast interaction, and manual assistive-technology and light/dark contrast verification.
+
+## Blocked items
+
+No implementation blockers for ChatMessageBubble:01–12. The density example passes density explicitly to each message because implicit list-to-message inheritance belongs to `src/chat/chat_message_list.rs` and `src/chat/chat_message.rs`, outside this component's assignment. The upstream Metadata example's clipboard action is outside the assigned slot pattern.
