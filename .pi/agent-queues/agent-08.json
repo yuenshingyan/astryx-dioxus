@@ -30,7 +30,11 @@
       "CodeBlock:16",
       "CodeBlock:17",
       "CodeBlock:18"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4b9ceacc8d1b24f225eb75b93215fc38b5eb02a3"
+    }
   },
   {
     "id": "BreadcrumbItem",

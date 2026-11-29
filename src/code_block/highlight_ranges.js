@@ -7,7 +7,8 @@ if (!code || !registry || typeof Highlight !== 'function') {
 }
 
 // Safari's selection and highlight paints do not reliably composite together.
-const safari = /Safari\//.test(navigator.userAgent) && !/(?:Chrome|Chromium|Android|CriOS|FxiOS|EdgiOS)\//.test(navigator.userAgent);
+const userAgent = navigator.userAgent;
+const safari = userAgent.includes('AppleWebKit') && !userAgent.includes('Chrome');
 const sets = new Map();
 function clear() {
   for (const [name, [highlight, ranges]] of sets) {
