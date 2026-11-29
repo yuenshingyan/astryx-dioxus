@@ -537,7 +537,11 @@
       "FieldLabel:05",
       "FieldLabel:06",
       "FieldLabel:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a469f1f46856ded2c8840e26f0eac6f8ee2a8b76"
+    }
   },
   {
     "id": "HStack",
