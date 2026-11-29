@@ -3491,14 +3491,89 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-outline-item:focus-visible { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
   @media (hover: hover) { .astryx-outline-item:hover { color: var(--color-text-primary); background: var(--color-overlay-hover); } }
 
-  .astryx-resize-handle { display: grid; place-items: center; position: relative; flex: none; inline-size: 12px; align-self: stretch; }
-  .astryx-resize-handle[aria-orientation="horizontal"] { inline-size: auto; block-size: 12px; }
-  .astryx-resize-handle[data-divider]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 50%; border-inline-start: var(--border-width) solid var(--color-border); }
-  .astryx-resize-handle[data-divider][aria-orientation="horizontal"]::before { inset: 50% 0 auto; border-inline-start: 0; border-block-start: var(--border-width) solid var(--color-border); }
-  .astryx-resize-handle-pill { position: relative; inline-size: 6px; block-size: 24px; border-radius: var(--radius-full); background: var(--color-border-emphasized); }
-  .astryx-resize-handle[aria-orientation="horizontal"] > .astryx-resize-handle-pill { inline-size: 24px; block-size: 6px; }
-  .astryx-resize-handle[data-auto-hide]:not(:hover, :focus-visible) > .astryx-resize-handle-pill { visibility: hidden; }
-  .astryx-resize-handle:focus-visible { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); }
+  .astryx-resize-handle {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    align-self: stretch;
+    inline-size: 0;
+    --astryx-resize-cursor: col-resize;
+    --astryx-resize-inline-sign: 1;
+  }
+  .astryx-resize-handle:dir(rtl) { --astryx-resize-inline-sign: -1; }
+  .astryx-resize-handle[aria-orientation="horizontal"] {
+    inline-size: auto;
+    block-size: 0;
+    --astryx-resize-cursor: row-resize;
+  }
+  .astryx-resize-handle[data-divider] { inline-size: 1px; background: var(--color-border); }
+  .astryx-resize-handle[data-divider][aria-orientation="horizontal"] { inline-size: auto; block-size: 1px; }
+  .astryx-resize-handle[data-overlay] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: min(var(--resize-handle-hit-area, 16px), calc(var(--astryx-resize-pane-size, 200%) / 2));
+  }
+  .astryx-resize-handle[data-overlay][aria-orientation="horizontal"] {
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: auto;
+    block-size: min(var(--resize-handle-hit-area, 16px), calc(var(--astryx-resize-pane-size, 200%) / 2));
+  }
+  .astryx-resize-handle-grab, .astryx-resize-handle-grip {
+    position: absolute;
+    cursor: var(--astryx-resize-cursor);
+    touch-action: none;
+    user-select: none;
+  }
+  .astryx-resize-handle-grab {
+    inset-block: 0;
+    left: 50%;
+    translate: -50% 0;
+    inline-size: min(var(--spacing-4), var(--astryx-resize-pane-size, var(--spacing-4)));
+  }
+  .astryx-resize-handle[aria-orientation="horizontal"] > .astryx-resize-handle-grab {
+    inset-inline: 0;
+    inset-block: 50% auto;
+    translate: 0 -50%;
+    inline-size: auto;
+    block-size: min(var(--spacing-4), var(--astryx-resize-pane-size, var(--spacing-4)));
+  }
+  .astryx-resize-handle[data-overlay] > .astryx-resize-handle-grab { inline-size: min(var(--spacing-4), 100%); }
+  .astryx-resize-handle[data-overlay][aria-orientation="horizontal"] > .astryx-resize-handle-grab {
+    inline-size: auto;
+    block-size: min(var(--spacing-4), 100%);
+  }
+  .astryx-resize-handle-grip {
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+  }
+  .astryx-resize-handle[data-pill-side="start"] { --astryx-resize-pill-side: -1; }
+  .astryx-resize-handle[data-pill-side="end"] { --astryx-resize-pill-side: 1; }
+  .astryx-resize-handle:not([data-pill-side="center"]) > .astryx-resize-handle-grip:has(> .astryx-resize-handle-pill) {
+    translate: calc(var(--astryx-resize-pill-side) * var(--astryx-resize-inline-sign) * (50% + var(--spacing-1)) - 50%) -50%;
+  }
+  .astryx-resize-handle[aria-orientation="horizontal"]:not([data-pill-side="center"]) > .astryx-resize-handle-grip:has(> .astryx-resize-handle-pill) {
+    translate: -50% calc(var(--astryx-resize-pill-side) * (50% + var(--spacing-1)) - 50%);
+  }
+  .astryx-resize-handle-pill { display: block; inline-size: 3px; block-size: var(--spacing-8); border-radius: var(--radius-full); background: var(--color-border); }
+  .astryx-resize-handle[aria-orientation="horizontal"] .astryx-resize-handle-pill { inline-size: var(--spacing-8); block-size: 3px; }
+  .astryx-resize-handle[data-auto-hide]:not(:hover, :focus-within, [data-resizing]) > .astryx-resize-handle-grip:has(> .astryx-resize-handle-pill) { visibility: hidden; }
+  .astryx-resize-handle[data-auto-hide]:not([data-pill-side="center"]) > .astryx-resize-handle-grip:has(> .astryx-resize-handle-pill)::before { content: ""; position: absolute; inset: 0; }
+  .astryx-resize-handle[data-auto-hide][data-pill-side="start"] > .astryx-resize-handle-grip::before { inset-inline-end: calc(-1 * var(--spacing-1) - 1px); }
+  .astryx-resize-handle[data-auto-hide][data-pill-side="end"] > .astryx-resize-handle-grip::before { inset-inline-start: calc(-1 * var(--spacing-1) - 1px); }
+  .astryx-resize-handle[data-auto-hide][aria-orientation="horizontal"][data-pill-side="start"] > .astryx-resize-handle-grip::before { inset-inline: 0; inset-block-end: calc(-1 * var(--spacing-1) - 1px); }
+  .astryx-resize-handle[data-auto-hide][aria-orientation="horizontal"][data-pill-side="end"] > .astryx-resize-handle-grip::before { inset-inline: 0; inset-block-start: calc(-1 * var(--spacing-1) - 1px); }
+  .astryx-resize-handle[data-resizing] .astryx-resize-handle-pill,
+  .astryx-resize-handle[data-resizing][data-divider] { background: var(--color-border-emphasized); }
+  .astryx-resize-handle[aria-disabled="true"] > .astryx-resize-handle-grip { cursor: default; }
+  .astryx-resize-handle:focus-visible,
+  .astryx-resize-handle:focus-visible > .astryx-resize-handle-grab {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+  }
+  body:has(.astryx-resize-handle[data-resizing]) { cursor: col-resize; user-select: none; }
+  body:has(.astryx-resize-handle[data-resizing][aria-orientation="horizontal"]) { cursor: row-resize; }
   @media (forced-colors: active) { .astryx-resize-handle-pill { border: 1px solid CanvasText; } }
 
   .astryx-switch-field { display: grid; gap: var(--spacing-1); }

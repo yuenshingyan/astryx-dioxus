@@ -1739,6 +1739,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Resize Handle](https://astryx.atmeta.com/components/ResizeHandle)**
 
   - Sources: [Resizable family English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Resizable/Resizable.doc.mjs), [ResizeHandle.tsx](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Resizable/ResizeHandle.tsx), [resizeGesture.ts](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Resizable/resizeGesture.ts). No standalone doc or supplied templates.
+  - [Port notes](docs/resize-handle-port.md#remaining-verification) record the additive region API, LayoutPanel integration limits, and remaining checks for ResizeHandle:01–16. Build and browser verification remain open.
 
   - **Direction and grip modes**
     - [ ] direction `horizontal` (default), `vertical`; must match region axis. Position `inline` (default flex-flow), `overlay` (absolute inside clipping panel), source-documented beyond family prop table.
