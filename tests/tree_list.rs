@@ -42,10 +42,61 @@ fn renders_the_missing_catalog_patterns() {
     );
 }
 
+#[test]
+fn header_names_the_tree_and_descriptions_leave_row_names_intact() {
+    let mut dom = VirtualDom::new(TreeListCatalogExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let header_id = html
+        .split_once("class=\"astryx-tree-list__header\"")
+        .expect("tree header")
+        .0
+        .rsplit_once("id=\"")
+        .expect("header ID")
+        .1
+        .split('"')
+        .next()
+        .expect("header ID value");
+    assert!(html.contains("<h4>Resource library</h4></div><div"));
+    assert!(html.contains(&format!("role=\"tree\" aria-labelledby=\"{header_id}\"")));
+    assert!(!html.contains("aria-label=\"Resources\""));
+
+    for (label, description) in [
+        ("Documents", "Shared with the team"),
+        ("Budget", "Updated yesterday"),
+        ("Report", "Opens the report"),
+        ("Export", "Selects the export row"),
+    ] {
+        let id = html
+            .split_once(&format!(
+                "role=\"treeitem\" aria-label=\"{label}\" aria-selected=\"false\" aria-describedby=\""
+            ))
+            .expect("separately named and described treeitem")
+            .1
+            .split('"')
+            .next()
+            .expect("description ID value");
+        assert!(html.contains(&format!(
+            "<span>{label}</span><span id=\"{id}\" class=\"astryx-tree-list__description\">{description}</span>"
+        )));
+        if label == "Report" {
+            assert!(html.contains(&format!(
+                "tabindex=-1 aria-label=\"Report\" aria-describedby=\"{id}\""
+            )));
+            assert_eq!(
+                html.matches(&format!("aria-describedby=\"{id}\"")).count(),
+                2
+            );
+        }
+    }
+}
+
 fn blocked_destinations() -> Element {
+    let empty = "";
     rsx! {
         TreeListWithOptions {
             label: "Blocked destinations",
+            header: rsx! { "{empty}" },
             items: vec![
                 TreeListItemData { is_disabled: true, ..TreeListItemData::new("disabled", "Disabled destination") },
                 TreeListItemData::new("unsafe", "Unsafe destination"),
@@ -54,6 +105,7 @@ fn blocked_destinations() -> Element {
                 (vec!["disabled".into()], TreeListRowOptions { href: Some("/disabled".into()), ..Default::default() }),
                 (vec!["unsafe".into()], TreeListRowOptions { href: Some("javascript:alert(1)".into()), ..Default::default() }),
             ]),
+            row_descriptions: HashMap::from([(vec!["disabled".into()], String::new())]),
         }
     }
 }
@@ -69,4 +121,9 @@ fn disabled_and_unsafe_destinations_have_no_href() {
         2
     );
     assert!(!html.contains("href="));
+    assert!(html.contains("role=\"tree\" aria-label=\"Blocked destinations\""));
+    assert!(!html.contains("aria-labelledby"));
+    assert!(!html.contains("astryx-tree-list__header"));
+    assert_eq!(html.matches("aria-describedby=").count(), 2);
+    assert!(html.contains("class=\"astryx-tree-list__description\"></span>"));
 }
