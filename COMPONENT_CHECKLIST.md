@@ -1306,6 +1306,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Slider](https://astryx.atmeta.com/components/Slider)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Slider/Slider.doc.mjs).
+  - Port and remaining checks: [Slider verification](docs/slider-port.md). The single-thumb API remains available; range and extended single-thumb field options are additive. Browser/device behavior, assistive naming and range bounds, paint contrast, and live example rendering are not yet verified.
 
   - **Modes, choices, and defaults**
     - [ ] Controlled `value`: number (single thumb) or `[number, number]` (range); `onChange` during drag, `onChangeEnd` at drag completion. No defaultValue API documented.
