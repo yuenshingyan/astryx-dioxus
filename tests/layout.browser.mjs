@@ -106,7 +106,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
           padding: [css.paddingInlineStart, css.paddingInlineEnd],
           scrolls: content.scrollHeight > content.clientHeight,
           bands: [insets(header), insets(footer)],
-          cap: insets(header.firstElementChild),
+          caps: [insets(header.firstElementChild), insets(footer.firstElementChild)],
           borders: [getComputedStyle(header).borderBlockEndWidth, getComputedStyle(footer).borderBlockStartWidth],
         }];
       }));
@@ -125,7 +125,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.deepEqual(length.panel, [360, 120], `${dir}: end panel aligned to the frame`);
     assert.equal(length.padding[0], '128px');
     assert.deepEqual(length.bands, [[0, 0], [0, 0]]);
-    assert.deepEqual(length.cap, [120, 120]);
+    assert.deepEqual(length.caps, [[120, 120], [120, 120]], `${dir}: both band interiors align to the frame`);
     assert.deepEqual(length.borders, ['1px', '1px']);
     assert.equal(length.scrolls, true);
     assert.deepEqual(widths['layout-both-width'].middle, [120, 120]);

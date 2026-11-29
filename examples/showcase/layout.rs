@@ -86,8 +86,9 @@ fn WidthProbes() -> Element {
                     content_width: width, padding: SpacingStep::Two,
                     header: rsx! { Band { title: "Title" } },
                     footer: rsx! { LayoutFooter { has_divider: true, "Footer" } },
-                    start: rsx! { if has_start { LayoutPanel { width: SizeValue::from(120), "Start" } } },
-                    end: rsx! { if has_end { LayoutPanel { width: SizeValue::from(120), "End" } } },
+                    // Keep panel gap collapse out of the header/footer width-cap measurements.
+                    start: rsx! { if has_start { LayoutPanel { width: SizeValue::from(120), has_divider: true, "Start" } } },
+                    end: rsx! { if has_end { LayoutPanel { width: SizeValue::from(120), has_divider: true, "End" } } },
                     LayoutContent { div { style: "min-width:80px;height:340px", "Content" } }
                 }
             }
