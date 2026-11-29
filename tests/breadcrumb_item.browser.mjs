@@ -6,6 +6,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8137'});
   await send('Page.bringToFront');
+  const press = async (key, code, windowsVirtualKeyCode, text) => {
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode, text});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode});
+  };
   await waitFor(`document.querySelector('#breadcrumb-auto [aria-current="page"]')?.textContent === 'Details'`);
   assert.equal(await evaluate(`document.querySelector('#breadcrumb-auto [aria-current]').matches('a[data-breadcrumb-router]')`), true);
   await evaluate(`document.getElementById('breadcrumb-explicit-toggle').click()`);
@@ -30,6 +34,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`document.getElementById('breadcrumb-toggle').click()`);
   await waitFor(`document.querySelector('#breadcrumb-auto [aria-current="page"]')?.textContent === 'Details'`);
   assert.equal(await evaluate(`document.querySelectorAll('#breadcrumb-auto [aria-current]').length`), 1);
+  await evaluate(`document.querySelector('#breadcrumb-auto a[data-breadcrumb-router]').focus()`);
+  await press('Enter', 'Enter', 13, '\r');
+  await waitFor(`location.hash === '#breadcrumb-auto'`);
+  assert.deepEqual(await evaluate(`(() => {
+    const nav = document.querySelector('[aria-label="Settings breadcrumbs"]');
+    return [...nav.querySelectorAll('ol > li > .astryx-breadcrumb-item__content')].map(root =>
+      [root.tagName, root.textContent, root.getAttribute('href'), root.getAttribute('aria-current')]);
+  })()`), [
+    ['A', 'Home', '/', null],
+    ['A', 'Settings', '/settings', null],
+    ['SPAN', 'Profile', null, 'page'],
+  ]);
   assert.deepEqual(await evaluate(`(() => {
     const nav = document.querySelector('[aria-label="Settings breadcrumbs"]');
     nav.dir = 'rtl';
@@ -38,9 +54,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       separators[1].getAttribute('aria-hidden'), getComputedStyle(separators[1].firstElementChild).transform];
   })()`), ['SPAN', 'none', 'true', 'matrix(-1, 0, 0, 1, 0, 0)']);
   await evaluate(`document.querySelector('#breadcrumb-projects button').focus()`);
-  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
-  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  await press('Enter', 'Enter', 13, '\r');
   await waitFor(`document.getElementById('breadcrumb-action-result').textContent === 'Projects'`);
+  await evaluate(`document.querySelector('[aria-label="Breadcrumb with click handlers"] button').focus()`);
+  await press(' ', 'Space', 32, ' ');
+  await waitFor(`document.getElementById('breadcrumb-action-result').textContent === 'Dashboard'`);
   assert.equal(await evaluate(`document.querySelectorAll('#breadcrumb-item-examples nav').length`), 5);
   assert.deepEqual(await evaluate(`(() => {
     const stacks = [...document.getElementById('breadcrumb-item-showcase').children];
@@ -61,8 +79,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const css = getComputedStyle(node);
       return [css.paddingTop, css.paddingRight, css.paddingBottom, css.paddingLeft];
     };
-    return [link.querySelector('.astryx-icon').dataset.size, padding(link), padding(action)];
-  })()`), ['sm', ['0px', '4px', '0px', '4px'], ['0px', '4px', '0px', '4px']]);
+    const icon = link.querySelector('.astryx-icon');
+    return [icon.dataset.size, icon.getAttribute('aria-hidden'), padding(link), padding(action)];
+  })()`), ['sm', 'true', ['0px', '4px', '0px', '4px'], ['0px', '4px', '0px', '4px']]);
   assert.deepEqual(exceptions, []);
   console.log('BreadcrumbItem: arrangements, activation, current-state changes, separators and logical padding passed');
 });

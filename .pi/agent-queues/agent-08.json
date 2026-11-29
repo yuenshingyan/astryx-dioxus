@@ -59,7 +59,11 @@
       "BreadcrumbItem:05",
       "BreadcrumbItem:06",
       "BreadcrumbItem:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c869b4a25a804580d244bf89bcc08b833aa55c4d"
+    }
   },
   {
     "id": "SegmentedControl",
