@@ -2,6 +2,7 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use super::chat_message_context::ChatMessageContext;
+use crate::i18n::use_message;
 use crate::utils::is_renderable::is_renderable;
 
 /// Sender determines message alignment and the default accessible name.
@@ -25,10 +26,15 @@ pub enum ChatDensity {
 #[component]
 pub fn ChatMessage(
     sender: ChatMessageSender,
+    /// Raw content sits flush with the message edge; use a ghost bubble to align it to bubble text.
     children: Element,
     #[props(default)] avatar: Option<Element>,
-    #[props(default)] name: Option<Element>,
-    #[props(default)] metadata: Option<Element>,
+    /// Use for a raw first child. If the first child is a bubble, put the name on that bubble.
+    #[props(default)]
+    name: Option<Element>,
+    /// Use for a raw last child. If the last child is a bubble, put metadata on that bubble.
+    #[props(default)]
+    metadata: Option<Element>,
     #[props(default)] density: ChatDensity,
     /// Localized accessible fallback when no visible sender name is available.
     #[props(default)]
@@ -42,11 +48,15 @@ pub fn ChatMessage(
         context.0.set((sender, density));
     }
     let name_id = use_hook(|| format!("astryx-chat-message-name-{}", current_scope_id().0));
-    let (sender_name, fallback_label) = match sender {
-        ChatMessageSender::Assistant => ("assistant", "Message from assistant"),
-        ChatMessageSender::User => ("user", "Message from user"),
-        ChatMessageSender::System => ("system", "Message from system"),
+    let sender_name = match sender {
+        ChatMessageSender::Assistant => "assistant",
+        ChatMessageSender::User => "user",
+        ChatMessageSender::System => "system",
     };
+    let fallback_label = label.unwrap_or_else(|| {
+        use_message("@astryx.chatMessage.messageFrom", "Message from {sender}")
+            .replace("{sender}", sender_name)
+    });
     let density_name = match density {
         ChatDensity::Compact => "compact",
         ChatDensity::Balanced => "balanced",
@@ -74,7 +84,7 @@ pub fn ChatMessage(
     rsx! {
         article { class: "astryx-chat-message {class}", style,
             "data-sender": sender_name, "data-density": density_name,
-            "aria-label": label.as_deref().unwrap_or(fallback_label),
+            "aria-label": fallback_label,
             "aria-labelledby": labelled_by,
             ..attributes,
             if let Some(avatar) = avatar { div { class: "astryx-chat-message__avatar", {avatar} } }
