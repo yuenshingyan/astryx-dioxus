@@ -141,7 +141,7 @@ pub fn NumberInput(
         },
     ));
 
-    let commit = move |has_blurred| {
+    let mut commit = move |has_blurred| {
         if !is_editable {
             return;
         }
@@ -258,6 +258,7 @@ pub fn NumberInput(
                 .unwrap_or_else(|| format!("{id}-status"))
         });
     let units = units.filter(|text| !text.trim().is_empty());
+    let has_units = units.is_some();
     let units_id = units.as_ref().map(|_| format!("{id}-units"));
     let described_by = [
         description_id.as_deref(),
@@ -283,7 +284,7 @@ pub fn NumberInput(
     rsx! {
         Field { class: "astryx-number-input", label, input_id: id.clone(), is_label_hidden, is_disabled, is_required,
             width, description, description_id, status, status_variant,
-            div { class: "astryx-number-input__entry", "data-size": size, "data-units": units.is_some().then_some("true"),
+            div { class: "astryx-number-input__entry", "data-size": size, "data-units": has_units.then_some("true"),
                 "data-disabled": is_disabled.then_some("true"), "data-status": severity.map(InputStatusType::as_str),
                 input { class: "astryx-number-input__control", id, r#type: "text", role: "spinbutton", inputmode: "decimal",
                     name, value: display, placeholder, required: is_required, readonly: is_read_only || is_disabled, disabled: is_disabled,
