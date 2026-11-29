@@ -19,7 +19,7 @@ pub enum PopoverAlignment {
 }
 
 impl PopoverAlignment {
-    const fn as_str(self) -> &'static str {
+    pub(crate) const fn as_str(self) -> &'static str {
         match self {
             Self::Start => "start",
             Self::Center => "center",

@@ -1,5 +1,5 @@
 mod component;
-mod use_popover;
+pub(crate) mod use_popover;
 
 pub use component::{
     Popover, PopoverAlignment, PopoverProps, PopoverRole, PopoverTriggerRenderProps,

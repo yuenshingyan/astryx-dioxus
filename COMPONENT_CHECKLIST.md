@@ -1040,6 +1040,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **ComplexSelector — Deadline Picker** (`ComplexSelectorDeadlinePicker.doc.mjs`): presets/custom date/time staged Apply flow.
     - [ ] **ComplexSelector** (`ComplexSelectorShowcase.doc.mjs`): two-axis fruit/ripeness grid with caller keyboard semantics.
     - [ ] **ComplexSelector — Tree Search** (`ComplexSelectorTreeSearch.doc.mjs`): search plus TreeList destination, close on folder selection.
+  - Remaining: compile and verify the new behavior in-browser, including status and disabled descriptions, focus/keyboard and notification order, and the three template flows. Tooltip mode uses `has_status_tooltip` to preserve the existing `status_variant: FieldStatusPlacement` API; the grid example supplies local roving focus because this port has no reusable grid-focus hook. See [port notes](docs/complex-selector-port.md).
 
 - [ ] **[Date Input](https://astryx.atmeta.com/components/DateInput)**
 
