@@ -16,6 +16,21 @@ const getRows = () => [...viewport.children].filter(row => row.classList.contain
 const shown = () => getRows().filter(row => !row.hasAttribute('data-exiting'));
 const canHandoff = () => !document.activeElement || document.activeElement === document.body
   || lastFocused === document.activeElement || viewport.contains(document.activeElement);
+const openModals = () => [...document.querySelectorAll('dialog[open]')].filter(dialog => dialog.matches(':modal'));
+const activeModal = modals =>
+  document.activeElement?.closest('dialog:modal') ?? (modals.length === 1 ? modals[0] : null);
+const announcementSource = () => {
+  if (!viewport.hasAttribute('popover')) return viewport;
+  const modals = openModals();
+  // The shared writer rechecks eligibility before writing; never infer modal order from the DOM.
+  return modals.length ? activeModal(modals) : viewport;
+};
+const prepareAnnouncements = () => {
+  const source = announcementSource();
+  if (!source) return;
+  announcer.prepare(source);
+  announcer.prepare(source, 'assertive');
+};
 listen(viewport, 'focusin', event => {
   if (!viewport.contains(event.relatedTarget) && event.relatedTarget instanceof HTMLElement) {
     returnTarget = event.relatedTarget;
@@ -25,7 +40,8 @@ listen(viewport, 'focusin', event => {
 listen(document, 'keydown', event => {
   if (event.key !== 'F6' || viewport.hidden || viewport.contains(document.activeElement)) return;
   const newest = shown().at(-1);
-  if (!newest) return;
+  const modals = openModals();
+  if (!newest || (modals.length && !activeModal(modals)?.contains(viewport))) return;
   event.preventDefault();
   (firstControl(newest) ?? viewport).focus();
 });
@@ -54,6 +70,7 @@ function watchRow(row) {
   };
   const resume = source => {
     holds.delete(source);
+    if (!card.contains(document.activeElement)) holds.delete('focus');
     start();
   };
   function requestDismiss(reason) {
@@ -84,79 +101,31 @@ function watchRow(row) {
   });
   on(window, 'blur', () => pause('window'));
   on(window, 'focus', () => resume('window'));
-  let gesture = null;
-  const swipeStyle = (key, value) => card.style.setProperty(`--_toast-swipe-${key}`, value);
-  const resetSwipe = () => {
-    gesture = null;
-    for (const key of ['y', 'opacity', 'scale']) card.style.removeProperty(`--_toast-swipe-${key}`);
-    card.style.removeProperty('transition-duration');
-    resume('gesture');
-  };
-  const beginSwipe = (event, point, source, pointer) => {
-    if (gesture || isExiting || event.target.closest(`${interactive},[tabindex],[contenteditable]:not([contenteditable=false])`)) return;
-    pause('gesture');
-    gesture = {source, pointer, x: point.clientX, y: point.clientY, time: event.timeStamp,
-      direction: viewport.dataset.position.startsWith('top') ? -1 : 1,
-      height: Math.max(1, card.getBoundingClientRect().height), hasClaim: false, isVertical: false};
-  };
-  const moveSwipe = (event, point, source, pointer) => {
-    if (gesture?.source !== source || gesture.pointer !== pointer) return;
-    const dx = Math.abs(point.clientX - gesture.x);
-    const dy = (point.clientY - gesture.y) * gesture.direction;
-    const absY = Math.abs(dy);
-    if (source === 'touch' && !gesture.hasClaim && (dx || absY)) {
-      if (dy <= dx) { resetSwipe(); return; }
-      gesture.hasClaim = true;
+  const resetSwipe = bindToastGesture(card, interactive, controller.signal, {
+    direction: () => viewport.dataset.position.startsWith('top') ? -1 : 1,
+    isEnabled: () => !isExiting && !hasRequested,
+    pause: () => pause('gesture'),
+    resume: () => resume('gesture'),
+    dismiss: () => requestDismiss('manual'),
+  });
+  const announce = () => {
+    if (announced.has(id) || row.hasAttribute('data-exiting')) return;
+    const source = announcementSource();
+    if (!source) return;
+    const hasCustomContent = card.matches('[data-toast-announcement]');
+    const body = hasCustomContent ? card : card.querySelector('[data-toast-announcement]');
+    const copy = body?.cloneNode(true);
+    if (hasCustomContent) {
+      copy.querySelectorAll('button,input,select,textarea,a[href],[role="button"],[role="link"],[tabindex],[contenteditable]:not([contenteditable=false]),svg,[role="img"]').forEach(node => node.remove());
     }
-    if (gesture.hasClaim && event.cancelable) event.preventDefault();
-    if (!gesture.isVertical) {
-      if ((dx > 8 && dx > absY) || (absY > 8 && absY > dx * 1.2 && dy < 0)) {
-        resetSwipe();
-        return;
-      }
-      if (absY <= 8 || absY <= dx * 1.2) return;
-      gesture.isVertical = true;
-      card.style.transitionDuration = '0s';
-    }
-    if (event.cancelable) event.preventDefault();
-    const travel = Math.max(0, dy);
-    const progress = Math.min(1, travel / gesture.height);
-    swipeStyle('y', `${travel * gesture.direction}px`);
-    swipeStyle('opacity', 1 - progress * .4);
-    swipeStyle('scale', 1 - progress * .02);
+    const text = copy?.textContent.trim();
+    if (!text) return;
+    const notification = id;
+    const priority = card.dataset.type === 'error' ? 'assertive' : 'polite';
+    announcer.announce(source, text, () => row.isConnected && row.dataset.toastId === notification
+      && !row.hasAttribute('data-exiting'), priority);
+    announced.add(notification);
   };
-  const endSwipe = (event, point, source, pointer) => {
-    if (gesture?.source !== source || gesture.pointer !== pointer) return;
-    const {direction, height, y, time, isVertical} = gesture;
-    const travel = Math.max(0, (point.clientY - y) * direction);
-    const shouldDismiss = isVertical && (travel >= Math.max(height * .4, 48)
-      || travel / Math.max(1, event.timeStamp - time) > 1.2);
-    if (shouldDismiss) requestDismiss('manual');
-    resetSwipe();
-    if (shouldDismiss) swipeStyle('exit-y', `${direction * 120}%`);
-  };
-  on(card, 'pointerdown', event => {
-    if (event.pointerType !== 'pen' || event.button !== 0) return;
-    beginSwipe(event, event, 'pen', event.pointerId);
-    if (gesture?.source === 'pen' && gesture.pointer === event.pointerId) card.setPointerCapture(event.pointerId);
-  });
-  on(card, 'pointermove', event => moveSwipe(event, event, 'pen', event.pointerId));
-  on(card, 'pointerup', event => endSwipe(event, event, 'pen', event.pointerId));
-  for (const name of ['pointercancel', 'lostpointercapture']) on(card, name, event => {
-    if (gesture?.source === 'pen' && gesture.pointer === event.pointerId) resetSwipe();
-  });
-  on(card, 'touchstart', event => {
-    if (event.touches.length !== 1) { resetSwipe(); return; }
-    const point = event.touches[0];
-    beginSwipe(event, point, 'touch', point.identifier);
-  }, {passive: true});
-  on(card, 'touchmove', event => {
-    for (const point of event.changedTouches) moveSwipe(event, point, 'touch', point.identifier);
-  }, {passive: false});
-  on(card, 'touchend', event => {
-    for (const point of event.changedTouches) endSwipe(event, point, 'touch', point.identifier);
-  });
-  on(card, 'touchcancel', resetSwipe);
   return {
     sync() {
       if (id !== row.dataset.toastId) {
@@ -173,20 +142,12 @@ function watchRow(row) {
         }
         resetSwipe();
         if (isFirst) scheduleSettle();
-        if (!announced.has(id)) {
-          const body = card.matches('[data-toast-announcement]') ? card : card.querySelector('[data-toast-announcement]');
-          const copy = body?.cloneNode(true);
-          copy?.querySelectorAll('button,input,select,textarea,a[href],[role="button"],[role="link"],[tabindex],[contenteditable]:not([contenteditable=false]),svg,[role="img"]').forEach(node => node.remove());
-          const text = copy?.textContent.trim();
-          if (text) {
-            const priority = card.dataset.type === 'error' ? 'assertive' : 'polite';
-            announcer.announce(viewport, text, () => row.isConnected && row.dataset.toastId === id && !row.hasAttribute('data-exiting'), priority);
-            announced.add(id);
-          }
-        }
+        start();
       }
+      announce();
       if (!isExiting && row.hasAttribute('data-exiting')) {
         isExiting = true;
+        resetSwipe();
         clearClock();
         if (row.contains(document.activeElement)) {
           const ordered = getRows();
@@ -231,13 +192,31 @@ const sync = () => {
 const observer = new MutationObserver(sync);
 observer.observe(viewport, {childList: true, subtree: true, attributes: true,
   attributeFilter: ['data-toast-id', 'data-exiting', 'data-duration', 'hidden', 'popover']});
-announcer.prepare(viewport);
-announcer.prepare(viewport, 'assertive');
+// Keep the visual popover above a dialog that opens after the first toast.
+// The live writer can use the active dialog without moving renderer-owned rows.
+let lastModal = activeModal(openModals());
+const modalObserver = new MutationObserver(records => {
+  if (!viewport.hasAttribute('popover') || !records.some(({target}) => target.matches('dialog'))) return;
+  const modal = activeModal(openModals());
+  if (modal === lastModal) return;
+  lastModal = modal;
+  prepareAnnouncements();
+  if (modal && viewport.matches(':popover-open')) viewport.hidePopover();
+  sync();
+});
+modalObserver.observe(document.documentElement, {subtree: true, attributes: true, attributeFilter: ['open']});
+listen(document, 'focusin', event => {
+  if (!viewport.hasAttribute('popover') || !event.target.closest?.('dialog:modal')) return;
+  prepareAnnouncements();
+  for (const controller of rows.values()) controller.sync();
+});
+prepareAnnouncements();
 try {
   sync();
   await dioxus.recv();
 } finally {
   observer.disconnect();
+  modalObserver.disconnect();
   abort.abort();
   announcer.dispose();
   for (const controller of rows.values()) controller.dispose();

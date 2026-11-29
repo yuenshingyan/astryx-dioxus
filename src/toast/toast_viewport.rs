@@ -77,6 +77,7 @@ fn ToastStack(
             onmounted: move |_| {
                 let mut eval = document::eval(concat!(
                     include_str!("../hooks/use_announce/use_announce.js"), "\n",
+                    include_str!("toast_gesture.js"), "\n",
                     include_str!("toast_viewport.js")
                 ));
                 let _ = eval.send((&mount_id, INTERACTIVE_SELECTORS));
@@ -146,7 +147,7 @@ fn HostedToast(entry: ToastEntry, queue: ToastQueue, dismiss_label: String) -> E
             "data-duration": is_auto_hide.then(|| duration.to_string()),
             onmounted: move |_| queue.mounted(row_key),
             div { class: "astryx-toast-viewport__clip",
-                div { class: "astryx-hosted-toast", "data-type": if is_error { "error" } else { "info" },
+                div { class: "astryx-toast astryx-hosted-toast", "data-type": if is_error { "error" } else { "info" },
                     "data-toast-announcement": options.render_content.is_some().then_some(""),
                     {content}
                 }

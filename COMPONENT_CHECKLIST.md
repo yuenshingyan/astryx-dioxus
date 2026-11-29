@@ -2208,7 +2208,7 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Toast](https://astryx.atmeta.com/components/Toast)**
 
-  - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Toast/Toast.doc.mjs). See [host implementation and remaining gates](docs/toast-port.md#host-and-queue).
+  - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Toast/Toast.doc.mjs). See [implementation and remaining gates](docs/toast-port.md#host-and-queue). All seven named patterns are in the showcase. Cargo, browser/device, visual, and screen-reader checks are pending; modal interaction remains blocked on a stable Layer modal outlet/portal. WCAG 2.2.1 still requires each caller to keep essential content/actions available.
 
   - **Choices and lifecycle**
     - [ ] `type`: `info` (default), `error`; isAutoHide defaults true for info, false for error, explicitly overridable either way. Duration default 5000ms; timed content must satisfy WCAG 2.2.1.
