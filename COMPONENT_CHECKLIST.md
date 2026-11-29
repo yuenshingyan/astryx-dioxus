@@ -537,6 +537,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **Citation — Inline Text** (`CitationInlineText.doc.mjs`): paragraph flow.
     - [ ] **Citation — Showcase** (`CitationShowcase.doc.mjs`): label/number, with/without icons/links.
     - [ ] **Citation — Source List** (`CitationSourceList.doc.mjs`): attributed sources footer/list with icons.
+  - [Implementation and remaining verification](docs/citation-port.md): both variants, source handling, and all three templates compared with pinned source; SSR, browser/visual, and assistive-technology checks remain open for the follow-up.
 
 - [ ] **[Code](https://astryx.atmeta.com/components/Code)**
 
