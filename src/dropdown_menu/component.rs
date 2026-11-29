@@ -89,10 +89,10 @@ impl DropdownMenuTriggerProps {
     }
 }
 
-/// A menu action or destination. `items` makes it a submenu instead.
+/// A menu action or destination. Nonempty `items` make it a submenu instead.
 #[derive(Clone, PartialEq)]
 pub struct DropdownMenuItemData {
-    /// Stable key when the data changes order; a leaf also exposes this DOM ID.
+    /// Stable key when data changes order, also exposed as the row's DOM ID.
     pub id: Option<String>,
     pub label: ItemLabel,
     pub description: Option<ItemLabel>,
@@ -274,11 +274,13 @@ pub fn DropdownMenu(
         } else {
             end_content
         };
+        let mut attributes = trigger_props.attributes();
+        attributes.push(Attribute::new("data-dropdown-menu-button", "", None, false));
         rsx! {
             Button { label: button.label, icon, end_content, variant: button.variant,
                 is_icon_only: button.is_icon_only, is_disabled: button.is_disabled,
                 size: button.size, tooltip: if is_open { None } else { button.tooltip },
-                attributes: trigger_props.attributes(),
+                attributes,
             }
         }
     };
@@ -343,15 +345,15 @@ fn MenuOptions(items: Vec<DropdownMenuOption>) -> Element {
     let entries = items.into_iter().enumerate().map(|(index, entry)| match entry {
         DropdownMenuOption::Divider => rsx! { DropdownMenuDivider { key: "divider-{index}" } },
         DropdownMenuOption::Section { id, title, items } => {
-            let key = id.unwrap_or_else(|| format!("section-{index}"));
+            let key = id.map_or_else(|| format!("section-index-{index}"), |id| format!("section-id-{id}"));
             let title = title.map(|title| rsx! { "{title}" });
             rsx! { DropdownMenuGroup { key: "{key}", title, MenuOptions { items } } }
         }
         DropdownMenuOption::Item(item) => {
-            let key = item.id.clone().unwrap_or_else(|| format!("item-{index}"));
-            if let Some(items) = item.items {
+            let key = item.id.as_ref().map_or_else(|| format!("item-index-{index}"), |id| format!("item-id-{id}"));
+            if let Some(items) = item.items.filter(|items| !items.is_empty()) {
                 rsx! {
-                    DropdownMenuSubMenu { key: "{key}", label: item.label, description: item.description,
+                    DropdownMenuSubMenu { key: "{key}", id: item.id, label: item.label, description: item.description,
                         icon: item.icon, is_disabled: item.is_disabled,
                         MenuOptions { items }
                     }

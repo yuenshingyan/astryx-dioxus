@@ -6,7 +6,7 @@ use web_sys::Element as WebElement;
 use astryx_dioxus::{
     ButtonVariant, DropdownMenu, DropdownMenuButton, DropdownMenuDivider, DropdownMenuItem,
     DropdownMenuItemData, DropdownMenuItemTarget, DropdownMenuItemVariant, DropdownMenuOption,
-    DropdownMenuPresentation,
+    DropdownMenuPresentation, DropdownMenuTriggerProps, IconButton,
 };
 
 #[component]
@@ -53,6 +53,7 @@ pub(super) fn DropdownMenuExamples() -> Element {
                 }
             }
             DropdownMenuDataExamples {}
+            DropdownMenuRegionsExample {}
         }
     }
 }
@@ -119,7 +120,7 @@ fn DropdownMenuDataExamples() -> Element {
             h3 { "DropdownMenu — Actions" }
             DropdownMenu { label: "Actions", items: safe_actions }
         }
-        DropdownMenuAdaptiveExample { last_action }
+        DropdownMenuBottomSheet { last_action }
         section { id: "dropdown-menu-no-chevron",
             h3 { "DropdownMenu — Icon Trigger" }
             DropdownMenu {
@@ -139,6 +140,7 @@ fn DropdownMenuDataExamples() -> Element {
         section { id: "dropdown-menu-disabled",
             h3 { "DropdownMenu — Disabled" }
             DropdownMenu { label: "Manage team", items: team_actions }
+            p { "Ownership transfer and team deletion require administrator permission." }
         }
         section { id: "dropdown-menu-sections",
             h3 { "DropdownMenu — Sections" }
@@ -149,7 +151,30 @@ fn DropdownMenuDataExamples() -> Element {
 }
 
 #[component]
-fn DropdownMenuAdaptiveExample(last_action: Signal<&'static str>) -> Element {
+fn DropdownMenuRegionsExample() -> Element {
+    let mut is_open = use_signal(|| false);
+    rsx! {
+        section { id: "dropdown-menu-regions",
+            h3 { "DropdownMenu — Header and footer" }
+            DropdownMenu {
+                render_trigger: |trigger: DropdownMenuTriggerProps| rsx! {
+                    IconButton { label: "Filter actions", variant: ButtonVariant::Ghost,
+                        icon: rsx! { span { "aria-hidden": "true", "⋯" } },
+                        attributes: trigger.attributes(),
+                    }
+                },
+                is_menu_open: is_open(), on_open_change: move |open| is_open.set(open),
+                header: rsx! { label { "Filter actions " input { r#type: "search" } } },
+                footer: rsx! { button { r#type: "button", onclick: move |_| is_open.set(false), "Done" } },
+                DropdownMenuItem { label: "Edit" }
+                DropdownMenuItem { label: "Archive" }
+            }
+        }
+    }
+}
+
+#[component]
+fn DropdownMenuBottomSheet(last_action: Signal<&'static str>) -> Element {
     let mut is_compact_touch = use_signal(|| false);
     let mut media = use_signal(|| None::<document::Eval>);
     use_drop(move || {
@@ -162,6 +187,23 @@ fn DropdownMenuAdaptiveExample(last_action: Signal<&'static str>) -> Element {
     } else {
         DropdownMenuPresentation::Popover
     };
+    let items = [
+        ("Edit project", "M15 4l5 5M4 20l5-1L21 7l-5-5L4 14z"),
+        ("Duplicate project", "M8 8h12v12H8zM16 8V4H4v12h4"),
+        ("Share project", "M12 16V3m-4 4 4-4 4 4M7 11H4v10h16V11h-3"),
+        ("Archive project", "M3 4h18v5H3zm2 5v11h14V9m-9 4h4"),
+    ]
+    .into_iter()
+    .map(|(label, outline)| {
+        DropdownMenuOption::Item(DropdownMenuItemData {
+            icon: Some(rsx! { svg { width: "16", height: "16", view_box: "0 0 24 24",
+                fill: "none", stroke: "currentColor", stroke_width: "1.5", "aria-hidden": "true",
+                path { d: outline }
+            } }),
+            ..action(label, last_action)
+        })
+    })
+    .collect::<Vec<_>>();
     rsx! {
         section { id: "dropdown-menu-adaptive",
             onmounted: move |_| {
@@ -178,9 +220,7 @@ fn DropdownMenuAdaptiveExample(last_action: Signal<&'static str>) -> Element {
                 });
             },
             h3 { "DropdownMenu — Adaptive presentation" }
-            DropdownMenu { label: "Project actions", presentation,
-                items: actions(&["Edit project", "Duplicate project", "Share project", "Archive project"], last_action),
-            }
+            DropdownMenu { label: "Project actions", presentation, items }
         }
     }
 }
