@@ -1,7 +1,120 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {withTarget} from './card_metrics.mjs';
 
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+// Exercise the same bridge without Chromium or a showcase build.
+async function verifyFormatter() {
+  const source = await readFile(new URL('../src/timestamp/timestamp.js', import.meta.url), 'utf8');
+  const AsyncFunction = (async () => {}).constructor;
+  const format = new AsyncFunction('dioxus', 'Date', 'console', 'setTimeout', 'clearTimeout', source);
+  const previousZone = process.env.TZ;
+  process.env.TZ = 'America/Los_Angeles';
+  try {
+    const ms = Date.parse('2026-02-19T17:00:00Z');
+    const config = (format, zone = null, options = {}) => [
+      ms, format, zone, options.threshold ?? 604800, options.showZone ?? false,
+      options.live ?? false, options.tooltip ?? true, 'en-US', options.entries ?? [],
+    ];
+    let clockReads = 0;
+    let now = ms + 3600_000;
+    class TestDate extends Date {
+      static now() { clockReads++; return now; }
+    }
+    const warnings = [];
+    const outputs = [];
+    const timers = new Map();
+    let nextTimer = 0;
+    const bridge = async configs => {
+      outputs.length = 0;
+      const requests = configs.map((cfg, i) => [i, cfg]);
+      requests.push(false);
+      await format({recv: async () => requests.shift(), send: msg => outputs.push(msg)},
+        TestDate, {warn: msg => warnings.push(msg)},
+        (callback, delay) => { timers.set(++nextTimer, {callback, delay}); return nextTimer; },
+        id => timers.delete(id));
+      return outputs.map(([, display]) => display);
+    };
+    const absolute = await bridge([
+      config('date_time', 'America/New_York', {showZone: true}),
+      config('system_date_time', 'Asia/Kathmandu', {showZone: true}),
+      config('system_time', 'local', {showZone: true}),
+      config('system_time', 'not-a-zone'), config('system_time', 'not-a-zone'),
+      config('unix_seconds', 'also-not-a-zone'),
+    ]);
+    assert.match(absolute[0][1], /12:00\sPM EST$/);
+    assert.equal(absolute[1][1], '2026-02-19 22:45:00');
+    assert.deepEqual(absolute.slice(2, 5).map(display => display[1]), Array(3).fill('09:00:00'));
+    assert.equal(absolute[5][1], '1771520400');
+    assert.equal(clockReads, 0);
+    assert.equal(warnings.length, 1);
+
+    const [[, , , rows], [, , , localRow]] = await bridge([
+      config('date', 'Asia/Tokyo', {entries: [
+        [null, null, 'system_date_time', true],
+        [null, 'local', 'system_date_time', false],
+        ['Epoch', 'America/New_York', 'unix_seconds', true],
+      ]}),
+      config('date', 'Asia/Tokyo', {entries: [['Local', 'local', 'time', false]]}),
+    ]);
+    assert.deepEqual(rows.map(([label, , value, copyable]) => [label, value, copyable]), [
+      ['Japan Standard Time', '2026-02-20 02:00:00', true],
+      ['Pacific Standard Time', '2026-02-19 09:00:00', false],
+      ['Epoch', '1771520400', true],
+    ]);
+    assert.match(localRow[0][2], /9:00\sAM PST$/);
+
+    const [relative, short, outside] = await bridge([
+      config('auto', 'Asia/Tokyo'), config('relative_short', null, {tooltip: false}),
+      config('auto', 'Asia/Tokyo', {threshold: 3599}),
+    ]);
+    assert.equal(relative[0], 'relative');
+    assert.equal(relative[1], '1 hour ago');
+    assert.match(relative[2], /Pacific Standard Time$/);
+    assert.equal(relative[3].length, 1);
+    assert.match(relative[3][0][2], /PST$/);
+    assert.equal(relative[3][0][3], true);
+    assert.equal(short[1], '1h ago');
+    assert.deepEqual(short[3], []);
+    assert.equal(outside[0], 'date_time');
+    assert.deepEqual(outside[3], []);
+
+    now = ms + 9_000;
+    let requestCount = 0;
+    outputs.length = 0;
+    await format({
+      recv: async () => {
+        if (requestCount++ === 0) return [0, config('relative', null, {live: true})];
+        if (requestCount === 2) {
+          assert.equal(timers.size, 1);
+          const [id, {callback, delay}] = timers.entries().next().value;
+          assert.equal(delay, 1000);
+          timers.delete(id);
+          now += delay;
+          callback();
+          return [1, config('date')];
+        }
+        return false;
+      },
+      send: msg => outputs.push(msg),
+    }, TestDate, console,
+    (callback, delay) => { timers.set(++nextTimer, {callback, delay}); return nextTimer; },
+    id => timers.delete(id));
+    assert.deepEqual(outputs.map(([revision, [, text]]) => [revision, text]), [
+      [0, 'now'], [0, '10 seconds ago'], [1, 'Feb 19, 2026'],
+    ]);
+    assert.equal(timers.size, 0);
+    await bridge([config('relative', null, {live: true})]);
+    assert.equal(timers.size, 0, 'disposing a live formatter cancels its timer');
+    console.log('Timestamp formatter: clock, live cleanup, zones, thresholds and row values passed');
+  } finally {
+    if (previousZone === undefined) delete process.env.TZ;
+    else process.env.TZ = previousZone;
+  }
+}
+
+await verifyFormatter();
+
+if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Emulation.setTimezoneOverride', {timezoneId: 'America/Los_Angeles'});
@@ -10,6 +123,37 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${times}.length === 4`);
   assert.deepEqual(await evaluate(`${times}.map(node => node.textContent)`), ['2026-03-25 12:00:00', '2026-03-25', '12:00:00', '1774440000']);
   assert.ok(await evaluate(`${times}.every(node => node.dateTime === '2026-03-25T12:00:00Z' && !node.hasAttribute('tabindex'))`));
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('section[id^="timestamp-"]:not(#timestamp-examples) > h2'), node => node.textContent)`), [
+    'Timestamp', 'Timestamp — Auto', 'Timestamp — Colors', 'Timestamp — Formats',
+    'Timestamp — Relative', 'Timestamp — Timezone', 'Timestamp — Tooltip time zones',
+  ]);
+
+  const relative = "document.querySelector('#timestamp-relative time')";
+  const relativeCard = `document.getElementById(${relative}.getAttribute('aria-controls'))`;
+  await waitFor(`${relative}?.dataset.format === 'relative' && ${relative}.tabIndex === 0`);
+  await waitFor(`!!document.querySelector('#timestamp-relative .astryx-hover-card')`);
+  await evaluate(`${relative}.focus()`);
+  await waitFor(`${relativeCard}?.matches(':popover-open')`);
+  assert.ok(await evaluate(`${relative}.getAttribute('aria-label').includes('Pacific')`));
+  assert.ok(await evaluate(`!${relative}.hasAttribute('aria-haspopup') && !${relative}.hasAttribute('aria-expanded')`));
+  await evaluate(`Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
+    writeText: async value => { window.timestampCopied = value; },
+  }})`);
+  assert.equal(await evaluate(`${relativeCard}.querySelectorAll('dl dd').length`), 1);
+  const copied = await evaluate(`${relativeCard}.querySelector('dl dd > span').textContent`);
+  await evaluate(`${relativeCard}.querySelector('dl button').click()`);
+  await waitFor('window.timestampCopied !== undefined');
+  assert.equal(await evaluate('window.timestampCopied'), copied);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape'});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape'});
+  await waitFor(`${relativeCard} === null && document.activeElement === ${relative}`);
+
+  const configured = "document.querySelectorAll('#timestamp-tooltip-timezones time')[1]";
+  const configuredCard = `document.getElementById(${configured}.getAttribute('aria-controls'))`;
+  await evaluate(`${configured}.focus()`);
+  await waitFor(`${configuredCard}?.matches(':popover-open')`);
+  assert.deepEqual(await evaluate(`Array.from(${configuredCard}.querySelectorAll('dt'), row => row.textContent)`), ['Local', 'Origin']);
+  assert.equal(await evaluate(`${configuredCard}.querySelectorAll('dl button, dl[data-actions]').length`), 0);
   await send('Emulation.setTimezoneOverride', {timezoneId: 'Asia/Tokyo'});
   assert.equal(await evaluate(`${times}[0].textContent`), '2026-03-25 12:00:00');
   assert.deepEqual(exceptions, []);

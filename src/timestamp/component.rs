@@ -1,12 +1,12 @@
+use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use crate::hover_card::HoverCard;
 use crate::i18n::{use_locale, use_message};
 use crate::text::Text;
 use crate::theme::{TextColor, TextSize, TextType, TextWeight};
 
 use super::format_instant::Instant;
-use super::timestamp_hover_card::{TimestampDetails, TooltipRow};
+use super::timestamp_hover_card::{TimestampHoverCard, TooltipRow};
 
 /// The displayed form of an instant.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -261,28 +261,30 @@ pub fn TimestampWithOptions(
             )
         });
     let browser = use_browser_display(&config);
+    let trigger_id = use_hook(|| format!("astryx-timestamp-{}", current_scope_id().0));
+    let open_card_id = use_signal(|| None::<String>);
     let Some(instant) = instant else {
         return VNode::empty();
     };
     let current = browser.read();
-    let initial_format = format.absolute().unwrap_or(TimestampTooltipFormat::Full);
+    let absolute = format.absolute();
+    let initial_format = absolute.unwrap_or(TimestampTooltipFormat::DateTime);
     let (name, text, accessible, rows) = match current.as_ref() {
         Some((request, display)) if config.as_ref() == Some(request) => display.clone(),
         _ => (
-            if format.absolute().is_some() {
-                format.as_str()
-            } else {
-                "date_time"
-            }
-            .to_owned(),
-            instant.format_utc(initial_format, is_timezone_shown),
+            initial_format.as_str().to_owned(),
+            instant.format_utc(initial_format, absolute.is_none() || is_timezone_shown),
             None,
             if has_tooltip {
                 tooltip_entries
                     .iter()
                     .map(|entry| {
                         (
-                            entry.label.clone(),
+                            entry
+                                .label
+                                .as_ref()
+                                .filter(|label| !label.is_empty())
+                                .cloned(),
                             "Coordinated Universal Time".to_owned(),
                             instant.format_utc(entry.format, false),
                             entry.is_copyable,
@@ -296,17 +298,20 @@ pub fn TimestampWithOptions(
     };
     let has_card = !rows.is_empty();
     let datetime = instant.datetime();
-    let time = rsx! {
-        time { class: "astryx-timestamp", "data-format": name, datetime,
-            "aria-label": accessible, tabindex: has_card.then_some("0"), "{text}"
+    let controls = if has_card { open_card_id() } else { None };
+    rsx! {
+        Text { text_type, color, size, weight, has_truncate_tooltip: false,
+            time {
+                id: has_card.then(|| trigger_id.clone()),
+                class: "astryx-timestamp", "data-format": name, datetime,
+                "aria-label": accessible, "aria-controls": controls,
+                tabindex: has_card.then_some("0"),
+                "{text}"
+            }
         }
-    };
-    let trigger =
-        rsx! { Text { text_type, color, size, weight, has_truncate_tooltip: false, {time} } };
-    if has_card {
-        rsx! { HoverCard { label: details_label, content: rsx! { TimestampDetails { rows } }, {trigger} } }
-    } else {
-        trigger
+        if has_card {
+            TimestampHoverCard { trigger_id, label: details_label, rows, open_card_id }
+        }
     }
 }
 

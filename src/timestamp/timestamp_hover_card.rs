@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
 use crate::button::{ButtonSize, ButtonVariant};
+use crate::hover_card::{HoverCardFocusTrigger, HoverCardOptions, use_hover_card};
 use crate::i18n::use_message;
 use crate::icon_button::IconButton;
 use crate::visually_hidden::VisuallyHidden;
@@ -8,7 +9,33 @@ use crate::visually_hidden::VisuallyHidden;
 pub(super) type TooltipRow = (Option<String>, String, String, bool);
 
 #[component]
-pub(super) fn TimestampDetails(rows: Vec<TooltipRow>) -> Element {
+pub(super) fn TimestampHoverCard(
+    trigger_id: String,
+    label: String,
+    rows: Vec<TooltipRow>,
+    open_card_id: Signal<Option<String>>,
+) -> Element {
+    let mut open_card_id = open_card_id;
+    let mut card = use_hover_card(HoverCardOptions {
+        label: Some(label),
+        focus_trigger: HoverCardFocusTrigger::Always,
+        ..HoverCardOptions::default()
+    });
+    card.trigger_id = trigger_id;
+    let controls = card.is_open.then(|| card.id.clone());
+    use_effect(use_reactive(&controls, move |controls| {
+        open_card_id.set(controls);
+    }));
+    use_drop(move || {
+        if let Ok(mut controls) = open_card_id.try_write() {
+            *controls = None;
+        }
+    });
+    card.render_hover_card(rsx! { TimestampDetails { rows } })
+}
+
+#[component]
+fn TimestampDetails(rows: Vec<TooltipRow>) -> Element {
     let has_labels = rows.iter().any(|row| row.0.is_some());
     let has_actions = rows.iter().any(|row| row.3);
     rsx! {
@@ -17,7 +44,7 @@ pub(super) fn TimestampDetails(rows: Vec<TooltipRow>) -> Element {
             "data-actions": has_actions.then_some("true"),
             for (label, zone, value, is_copyable) in rows {
                 div { class: "astryx-timestamp-details__row",
-                    dt { class: "astryx-timestamp-details__label", "data-visible": label.is_some().then_some("true"),
+                    dt { class: "astryx-timestamp-details__label",
                         if let Some(ref label) = label { "{label}" } else { VisuallyHidden { "{zone}" } }
                     }
                     dd { class: "astryx-timestamp-details__value",
