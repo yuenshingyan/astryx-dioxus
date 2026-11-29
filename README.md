@@ -192,7 +192,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/multi_selector/`: [Multi Selector](docs/multi-selector-port.md), with controlled selection in a native listbox. The custom popup and rich options remain open.
 - `src/selector/`: [SelectorOption](docs/selector-option-port.md), a presentational Item row for options and selected values. [Selector](docs/selector-port.md) adds a native single-choice field. Rich option integration remains pending.
 - `src/item/`: [Item](docs/item-port.md), with static slot composition and stacked or inline text. Interactive row behavior remains pending.
-- `src/tree_list/`: [Tree List](docs/tree-list-port.md), with recursive branches, keyboard navigation, optional leaf links, row slots and descriptions, an optional naming header, and both guide variants. Browser and visual verification for the catalog patterns and the new affordances remains open.
+- `src/tree_list/`: [Tree List](docs/tree-list-port.md), with recursive branches, keyboard navigation, row customization, three densities, both guide variants, and tree-local touch disclosure motion. Shared container animation and browser/visual verification remain open.
 - `src/list/`: [List](docs/list-port.md), with static ordered and unordered containers, plus [ListItem](docs/list-item-port.md) for static rows. Interactive rows, animated layout, and reordering remain pending.
 - `src/metadata_list/`: [MetadataList](docs/metadata-list-port.md) and [MetadataListItem](docs/metadata-list-item-port.md), with native description-list pairs, column layouts, and disclosure.
 - `src/empty_state/`: [EmptyState](docs/empty-state-port.md), with native headings, compact layout, and shared rendered-text announcements.

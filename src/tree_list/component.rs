@@ -4,7 +4,7 @@ use std::rc::Rc;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use super::tree_list_item::{TreeListItem, TreeListRowOptions};
+use super::tree_list_item::{TreeListItem, TreeListRowOptions, TreeListRowStyle};
 use crate::utils::is_renderable::is_renderable;
 
 /// A recursive entry with a stable ID among its siblings.
@@ -45,16 +45,45 @@ pub enum TreeListVariant {
     NoGuides,
 }
 
+/// Vertical spacing of rows, independent of the guide variant.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub enum TreeListDensity {
+    /// Reduced block padding.
+    Compact,
+    /// Standard block padding.
+    #[default]
+    Balanced,
+    /// Increased block padding.
+    Spacious,
+}
+
+impl TreeListDensity {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Compact => "compact",
+            Self::Balanced => "balanced",
+            Self::Spacious => "spacious",
+        }
+    }
+}
+
 /// A named tree with local branch expansion and caller-owned selection.
 #[component]
 pub fn TreeList(label: String, items: Vec<TreeListItemData>) -> Element {
-    render_tree(label, items, None, TreeListVariant::LineGuides, None, None)
+    render_tree(
+        label,
+        items,
+        None,
+        TreeListVariant::LineGuides,
+        TreeListDensity::Balanced,
+        None,
+    )
 }
 
 /// A tree with optional row slots, descriptions, leaf destinations, and a guide variant.
 ///
-/// `row_options` and `row_descriptions` keys are paths of item IDs from the
-/// root down to the row (inclusive), so different branches can reuse item IDs.
+/// `row_options`, `row_descriptions`, and `row_styles` keys are paths of item
+/// IDs from the root down to the row (inclusive), so branches can reuse IDs.
 /// A renderable `header` precedes and names the tree instead of `label`.
 /// Wrap the component in a layout container if the header and tree need to
 /// occupy a single grid or flex item.
@@ -66,20 +95,38 @@ pub fn TreeListWithOptions(
     #[props(default)] variant: TreeListVariant,
     #[props(default)] row_descriptions: HashMap<Vec<String>, String>,
     #[props(optional)] header: Option<Element>,
+    #[props(default)] density: TreeListDensity,
+    #[props(default)] row_styles: HashMap<Vec<String>, TreeListRowStyle>,
 ) -> Element {
-    let row_options = (!row_options.is_empty()).then(|| Rc::new(row_options));
-    let row_descriptions = (!row_descriptions.is_empty()).then(|| Rc::new(row_descriptions));
-    render_tree(label, items, row_options, variant, row_descriptions, header)
+    let has_custom_rows =
+        !row_options.is_empty() || !row_descriptions.is_empty() || !row_styles.is_empty();
+    let rows = has_custom_rows.then(|| {
+        Rc::new(TreeListRows {
+            options: row_options,
+            descriptions: row_descriptions,
+            styles: row_styles,
+        })
+    });
+    render_tree(label, items, rows, variant, density, header)
+}
+
+#[derive(PartialEq)]
+pub(super) struct TreeListRows {
+    pub(super) options: HashMap<Vec<String>, TreeListRowOptions>,
+    pub(super) descriptions: HashMap<Vec<String>, String>,
+    pub(super) styles: HashMap<Vec<String>, TreeListRowStyle>,
 }
 
 fn render_tree(
     label: String,
     items: Vec<TreeListItemData>,
-    row_options: Option<Rc<HashMap<Vec<String>, TreeListRowOptions>>>,
+    rows: Option<Rc<TreeListRows>>,
     variant: TreeListVariant,
-    row_descriptions: Option<Rc<HashMap<Vec<String>, String>>>,
+    density: TreeListDensity,
     header: Option<Element>,
 ) -> Element {
+    // An expandable descendant necessarily has an expandable root ancestor.
+    let has_expandable_items = items.iter().any(|item| !item.children.is_empty());
     let id = use_hook(|| format!("astryx-tree-list-{}", current_scope_id().0));
     let mount_id = id.clone();
     let header = header.filter(is_renderable);
@@ -98,11 +145,15 @@ fn render_tree(
         }
         div { id, class: "astryx-tree-list", role: "tree",
             "aria-label": tree_label, "aria-labelledby": header_id,
+            "data-density": density.as_str(),
             onmounted: move |_| {
                 if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
                 let eval = document::eval(concat!(
                         include_str!("../utils/typeahead_match.js"),
                         include_str!("../hooks/use_tree_focus.js"),
+                        include_str!("../motion/theme_timing.js"),
+                        include_str!("../utils/touch_queries.js"),
+                        include_str!("tree_list_touch.js"),
                         include_str!("tree_list.js"),
                     ));
                 let _ = eval.send(mount_id.clone());
@@ -113,8 +164,8 @@ fn render_tree(
                     key: "{item.id}",
                     item,
                     is_initial_stop: index == 0,
-                    row_options: row_options.clone(),
-                    row_descriptions: row_descriptions.clone(),
+                    rows: rows.clone(),
+                    has_expandable_items,
                     ancestor_ids: Vec::new(),
                     variant,
                 }

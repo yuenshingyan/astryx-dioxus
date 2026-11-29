@@ -1,7 +1,8 @@
 pub use component::{
-    TreeList, TreeListItemData, TreeListProps, TreeListVariant, TreeListWithOptions,
+    TreeList, TreeListDensity, TreeListItemData, TreeListProps, TreeListVariant,
+    TreeListWithOptions,
 };
-pub use tree_list_item::TreeListRowOptions;
+pub use tree_list_item::{TreeListRowOptions, TreeListRowStyle};
 
 mod component;
 mod tree_list_item;

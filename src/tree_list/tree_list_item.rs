@@ -1,10 +1,9 @@
-use std::collections::HashMap;
 use std::rc::Rc;
 
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use super::component::{TreeListItemData, TreeListVariant};
+use super::component::{TreeListItemData, TreeListRows, TreeListVariant};
 use crate::link::{render_navigation_anchor, use_link_component};
 use crate::utils::safe_url::is_safe_url;
 
@@ -19,27 +18,40 @@ pub struct TreeListRowOptions {
     pub href: Option<String>,
 }
 
+/// Styling for the painted row surface (not its treeitem or child group).
+#[derive(Clone, Default, PartialEq, Eq)]
+pub struct TreeListRowStyle {
+    /// Native CSS classes for the row, including any class-based overrides
+    /// used in place of upstream StyleX styles.
+    pub class: String,
+    /// Inline CSS declarations for the row.
+    pub style: Option<String>,
+}
+
 #[component]
 pub(super) fn TreeListItem(
     item: TreeListItemData,
     is_initial_stop: bool,
-    row_options: Option<Rc<HashMap<Vec<String>, TreeListRowOptions>>>,
-    row_descriptions: Option<Rc<HashMap<Vec<String>, String>>>,
+    rows: Option<Rc<TreeListRows>>,
     mut ancestor_ids: Vec<String>,
     variant: TreeListVariant,
+    has_expandable_items: bool,
 ) -> Element {
     let mut expansion_override = use_signal(|| None::<bool>);
     let has_children = !item.children.is_empty();
     let is_open = has_children && expansion_override().unwrap_or(item.is_expanded);
-    if row_options.is_some() || row_descriptions.is_some() {
+    if rows.is_some() {
         ancestor_ids.push(item.id.clone());
     }
-    let options = row_options
+    let options = rows
         .as_ref()
-        .and_then(|rows| rows.get(&ancestor_ids));
-    let description = row_descriptions
+        .and_then(|rows| rows.options.get(&ancestor_ids));
+    let description = rows
         .as_ref()
-        .and_then(|rows| rows.get(&ancestor_ids));
+        .and_then(|rows| rows.descriptions.get(&ancestor_ids));
+    let styling = rows
+        .as_ref()
+        .and_then(|rows| rows.styles.get(&ancestor_ids));
     let description_id =
         description.map(|_| format!("astryx-tree-list-description-{}", current_scope_id().0));
     let TreeListRowOptions {
@@ -48,10 +60,29 @@ pub(super) fn TreeListItem(
         href,
     } = options.cloned().unwrap_or_default();
     let destination = href.filter(|_| !has_children && item.onclick.is_none());
+    let mut class = String::from("astryx-tree-list__row");
+    if destination.is_some() {
+        class.push_str(" astryx-tree-list__destination");
+    }
+    if let Some(extra_class) = styling
+        .map(|row| row.class.trim())
+        .filter(|class| !class.is_empty())
+    {
+        class.push(' ');
+        class.push_str(extra_class);
+    }
+    let style = styling.and_then(|row| row.style.clone());
     let label = item.label.clone();
     let contents = rsx! {
-        span { class: "astryx-tree-list__marker", "aria-hidden": "true",
-            if is_open { "⌄" } else if has_children { "›" }
+        if has_expandable_items {
+            span { class: "astryx-tree-list__marker", "aria-hidden": "true",
+                if has_children {
+                    svg { view_box: "0 0 16 16", fill: "none", stroke: "currentColor",
+                        stroke_width: "1.5", stroke_linecap: "round", stroke_linejoin: "round",
+                        path { d: "m6 4 4 4-4 4" }
+                    }
+                }
+            }
         }
         if let Some(content) = start_content {
             span { class: "astryx-tree-list__start", {content} }
@@ -78,9 +109,9 @@ pub(super) fn TreeListItem(
             "aria-describedby": description_id.clone(),
             "aria-expanded": has_children.then(|| is_open.to_string()), tabindex: if is_initial_stop { 0 } else { -1 },
             if let Some(href) = destination {
-                TreeListDestination { href, label, description_id: description_id.clone(), is_disabled: item.is_disabled, children: contents }
+                TreeListDestination { href, label, description_id: description_id.clone(), is_disabled: item.is_disabled, class, style, children: contents }
             } else {
-                div { class: "astryx-tree-list__row", onclick: move |event: MouseEvent| {
+                div { class, style, onclick: move |event: MouseEvent| {
                     if item.is_disabled { return; }
                     if let Some(handler) = item.onclick { handler.call(event.clone()); }
                     if has_children && event.default_action_enabled() {
@@ -96,10 +127,10 @@ pub(super) fn TreeListItem(
                             key: "{child.id}",
                             item: child,
                             is_initial_stop: false,
-                            row_options: row_options.clone(),
-                            row_descriptions: row_descriptions.clone(),
+                            rows: rows.clone(),
                             ancestor_ids: ancestor_ids.clone(),
                             variant,
+                            has_expandable_items,
                         }
                     }
                 }
@@ -114,13 +145,14 @@ fn TreeListDestination(
     label: String,
     description_id: Option<String>,
     is_disabled: bool,
+    class: String,
+    #[props(default)] style: Option<String>,
     children: Element,
 ) -> Element {
     let renderer = use_link_component(None);
-    let class = "astryx-tree-list__row astryx-tree-list__destination";
     if is_disabled || !is_safe_url(&href) {
         return rsx! {
-            a { class, role: "link", "aria-disabled": "true", "aria-label": label,
+            a { class, style, role: "link", "aria-disabled": "true", "aria-label": label,
                 "aria-describedby": description_id, {children}
             }
         };
@@ -134,6 +166,9 @@ fn TreeListDestination(
     ];
     if let Some(id) = description_id {
         attributes.push(Attribute::new("aria-describedby", id, None, false));
+    }
+    if let Some(style) = style {
+        attributes.push(Attribute::new("style", style, None, false));
     }
     render_navigation_anchor(href, renderer, attributes, children, None)
 }
