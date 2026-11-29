@@ -4,7 +4,8 @@ use dioxus::prelude::*;
 use crate::utils::is_renderable::is_renderable;
 use crate::{Button, ButtonSize, ButtonVariant, SizeValue, VisuallyHidden};
 
-use super::tokenizer::{DiffLineKind, classify_diff_line};
+use super::grammar::Grammar;
+use super::tokenizer::{DiffLineKind, Lexer, classify_diff_line};
 
 enum CopyFeedback {
     Idle,
@@ -47,6 +48,77 @@ pub fn CodeBlock(
     #[props(default = "Copied code".to_owned())] copied_message: String,
     #[props(default = "Could not copy code".to_owned())] copy_error_message: String,
 ) -> Element {
+    render_block(
+        CodeBlockProps {
+            code,
+            title,
+            has_line_numbers,
+            start_line_number,
+            highlight_lines,
+            is_diff,
+            is_collapsible,
+            collapsible_threshold,
+            disclosure_label,
+            is_wrapped,
+            max_height,
+            width,
+            has_copy_button,
+            end_content,
+            copy_label,
+            copied_message,
+            copy_error_message,
+        },
+        "plaintext",
+        true,
+        false,
+    )
+}
+
+/// Code Block with an explicit built-in language identifier. Unknown identifiers
+/// retain their label but render plain source. All other options use `CodeBlockProps`.
+#[component]
+pub fn CodeBlockWithLanguage(
+    language: String,
+    block: CodeBlockProps,
+    /// Show the language (or diff) label. Plaintext alone has no label.
+    #[props(default = true)]
+    has_language_label: bool,
+) -> Element {
+    let language = if language.is_empty() {
+        "plaintext"
+    } else {
+        &language
+    };
+    render_block(block, language, has_language_label, true)
+}
+
+fn render_block(
+    block: CodeBlockProps,
+    language: &str,
+    has_language_label: bool,
+    has_language_attribute: bool,
+) -> Element {
+    let CodeBlockProps {
+        code,
+        title,
+        has_line_numbers,
+        start_line_number,
+        highlight_lines,
+        is_diff,
+        is_collapsible,
+        collapsible_threshold,
+        disclosure_label,
+        is_wrapped,
+        max_height,
+        width,
+        has_copy_button,
+        end_content,
+        copy_label,
+        copied_message,
+        copy_error_message,
+    } = block;
+    let grammar = Grammar::for_identifier(language);
+    let mut lexer = grammar.map(Lexer::new);
     let mut copy_feedback = use_signal(|| CopyFeedback::Idle);
     let style = match max_height {
         Some(value) => format!("max-block-size:{}", value.as_css()?),
@@ -69,18 +141,34 @@ pub fn CodeBlock(
     let copy_source = code.clone();
     let region_id = use_hook(|| format!("astryx-code-region-{}", current_scope_id().0));
     let mut collapsed = use_signal(|| false);
-    let can_collapse =
-        is_collapsible && (title.is_some() || is_diff) && lines.len() >= collapsible_threshold;
+    let language_label = if !has_language_label {
+        None
+    } else if is_diff {
+        Some(if language == "plaintext" {
+            "diff".to_owned()
+        } else {
+            format!("{language} diff")
+        })
+    } else {
+        (language != "plaintext").then(|| language.to_owned())
+    };
+    let has_header = title.is_some() || language_label.is_some();
+    let viewport_label = has_language_attribute.then(|| {
+        language_label
+            .as_deref()
+            .unwrap_or(&disclosure_label)
+            .to_owned()
+    });
+    let can_collapse = is_collapsible && has_header && lines.len() >= collapsible_threshold;
     if !can_collapse && *collapsed.peek() {
         collapsed.set(false);
     }
     let is_collapsed = can_collapse && collapsed();
-    let header_text = match (title.as_deref(), is_diff) {
-        (Some(title), true) if !title.trim().is_empty() => format!("{title} — diff"),
-        (_, true) => "diff".to_owned(),
-        (title, false) => title.unwrap_or_default().to_owned(),
+    let header_text = match (title.as_deref(), language_label) {
+        (Some(title), Some(label)) if !title.trim().is_empty() => format!("{title} — {label}"),
+        (_, Some(label)) => label,
+        (title, None) => title.unwrap_or_default().to_owned(),
     };
-    let has_header = title.is_some() || is_diff;
     let end_content = end_content.filter(is_renderable);
     let has_actions = has_copy_button || end_content.is_some();
     let actions = has_actions.then(|| rsx! {
@@ -115,6 +203,7 @@ pub fn CodeBlock(
     let feedback = copy_feedback.read();
     rsx! {
         div { class: "astryx-code-block", style: root_style,
+            "data-language": has_language_attribute.then_some(language),
             "data-intrinsic-width": has_intrinsic_width.then_some("true"),
             "data-corner-actions": (!has_header && has_actions).then_some("true"),
             if has_header {
@@ -133,7 +222,11 @@ pub fn CodeBlock(
             }
             pre { id: region_id, class: "astryx-code-block__pre", style, dir: "ltr", tabindex: 0, hidden: is_collapsed,
                 "data-wrapped": is_wrapped.to_string(),
+                "data-language": has_language_attribute.then_some(language),
+                role: has_language_attribute.then_some("group"),
+                "aria-label": viewport_label,
                 code {
+                    "data-syntax-base": grammar.map(Grammar::base),
                     for (index, &line) in lines.iter().enumerate() {
                         {
                             let number = first + index as u64;
@@ -144,9 +237,11 @@ pub fn CodeBlock(
                                 Some(DiffLineKind::Context) => line.strip_prefix(' ').map_or(("", line), |rest| (" ", rest)),
                                 _ => ("", line),
                             };
-                            let text = if index < last_index {
-                                format!("{line}\n")
-                            } else { line.to_owned() };
+                            let newline = if index < last_index { "\n" } else { "" };
+                            let tokens = match kind {
+                                Some(DiffLineKind::Header) => None,
+                                _ => lexer.as_mut().map(|lexer| lexer.line(line)),
+                            };
                             rsx! {
                                 span { key: "{index}", class: "astryx-code-block__line",
                                     "data-diff": kind.map(DiffLineKind::as_str),
@@ -157,7 +252,20 @@ pub fn CodeBlock(
                                     if matches!(kind, Some(DiffLineKind::Context | DiffLineKind::Added | DiffLineKind::Removed)) {
                                         span { class: "astryx-code-block__diff-marker", "{marker}" }
                                     }
-                                    span { "{text}" }
+                                    span {
+                                        if let Some(tokens) = tokens {
+                                            for (kind, text) in tokens {
+                                                if let Some(kind) = kind {
+                                                    span { "data-syntax-token": kind.as_str(), "{text}" }
+                                                } else {
+                                                    "{text}"
+                                                }
+                                            }
+                                            "{newline}"
+                                        } else {
+                                            "{line}{newline}"
+                                        }
+                                    }
                                 }
                             }
                         }

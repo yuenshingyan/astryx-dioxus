@@ -164,7 +164,9 @@ pub use checkbox_list::{CheckboxList, CheckboxListItem, CheckboxListItemProps, C
 pub use citation::{Citation, CitationProps, CitationSource, CitationVariant};
 pub use clickable_card::{ClickableCard, ClickableCardError};
 pub use code::{Code, CodeColor, CodeProps, CodeSize};
-pub use code_block::{CodeBlock, CodeBlockProps};
+pub use code_block::{
+    CodeBlock, CodeBlockProps, CodeBlockWithLanguage, CodeBlockWithLanguageProps,
+};
 pub use collapsible::{
     Collapsible, CollapsibleChevronPosition, CollapsibleGroup, CollapsibleGroupDensity,
     CollapsibleGroupProps, CollapsibleGroupValue, CollapsibleProps,
