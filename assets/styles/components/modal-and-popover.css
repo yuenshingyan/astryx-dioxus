@@ -197,18 +197,19 @@
   .astryx-popover--component[data-placement="end"]:where([data-alignment="start"]) { position-area: inline-end span-block-end; align-self: start; }
   .astryx-popover--component[data-placement="end"]:where([data-alignment="center"]) { position-area: inline-end center; align-self: center; }
   .astryx-popover--component[data-placement="end"]:where([data-alignment="end"]) { position-area: inline-end span-block-start; align-self: end; }
-  .astryx-hover-card[data-placement="above"][data-alignment="center"] { position-area: block-start center; justify-self: center; }
-  .astryx-hover-card[data-placement="below"][data-alignment="center"] { position-area: block-end center; justify-self: center; }
-  .astryx-hover-card[data-placement="start"][data-alignment="center"] { position-area: inline-start center; align-self: center; }
-  .astryx-hover-card[data-placement="end"][data-alignment="center"] { position-area: inline-end center; align-self: center; }
-  .astryx-hover-card[data-placement="above"][data-alignment="start"] { position-area: block-start span-inline-end; justify-self: start; }
-  .astryx-hover-card[data-placement="above"][data-alignment="end"] { position-area: block-start span-inline-start; justify-self: end; }
-  .astryx-hover-card[data-placement="below"][data-alignment="start"] { position-area: block-end span-inline-end; justify-self: start; }
-  .astryx-hover-card[data-placement="below"][data-alignment="end"] { position-area: block-end span-inline-start; justify-self: end; }
-  .astryx-hover-card[data-placement="start"][data-alignment="start"] { position-area: inline-start span-block-end; align-self: start; }
-  .astryx-hover-card[data-placement="start"][data-alignment="end"] { position-area: inline-start span-block-start; align-self: end; }
-  .astryx-hover-card[data-placement="end"][data-alignment="start"] { position-area: inline-end span-block-end; align-self: start; }
-  .astryx-hover-card[data-placement="end"][data-alignment="end"] { position-area: inline-end span-block-start; align-self: end; }
+  /* A top-layer card can have a different direction than its containing block. */
+  .astryx-hover-card[data-placement="above"][data-alignment="center"] { position-area: self-block-start center; justify-self: center; }
+  .astryx-hover-card[data-placement="below"][data-alignment="center"] { position-area: self-block-end center; justify-self: center; }
+  .astryx-hover-card[data-placement="start"][data-alignment="center"] { position-area: self-inline-start center; align-self: center; }
+  .astryx-hover-card[data-placement="end"][data-alignment="center"] { position-area: self-inline-end center; align-self: center; }
+  .astryx-hover-card[data-placement="above"][data-alignment="start"] { position-area: self-block-start span-self-inline-end; justify-self: self-start; }
+  .astryx-hover-card[data-placement="above"][data-alignment="end"] { position-area: self-block-start span-self-inline-start; justify-self: self-end; }
+  .astryx-hover-card[data-placement="below"][data-alignment="start"] { position-area: self-block-end span-self-inline-end; justify-self: self-start; }
+  .astryx-hover-card[data-placement="below"][data-alignment="end"] { position-area: self-block-end span-self-inline-start; justify-self: self-end; }
+  .astryx-hover-card[data-placement="start"][data-alignment="start"] { position-area: self-inline-start span-self-block-end; align-self: self-start; }
+  .astryx-hover-card[data-placement="start"][data-alignment="end"] { position-area: self-inline-start span-self-block-start; align-self: self-end; }
+  .astryx-hover-card[data-placement="end"][data-alignment="start"] { position-area: self-inline-end span-self-block-end; align-self: self-start; }
+  .astryx-hover-card[data-placement="end"][data-alignment="end"] { position-area: self-inline-end span-self-block-start; align-self: self-end; }
   @position-try --astryx-popover-slide {
     position-area: none;
     inset: var(--_popover-gutter-top) var(--_popover-gutter-right) var(--_popover-gutter-bottom) var(--_popover-gutter-left);
