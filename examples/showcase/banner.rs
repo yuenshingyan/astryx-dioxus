@@ -1,8 +1,12 @@
+use std::future::Future;
+use std::pin::Pin;
+
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Banner, BannerContainer, BannerStatus, Button, ButtonSize, ButtonVariant, Elevation,
-    SpacingStep, VStack,
+    Banner, BannerCollapsible, BannerContainer, BannerStatus, Button, ButtonSize, ButtonVariant,
+    Elevation, List, ListDensity, ListItem, SpacingStep, Text, TextColor, TextType, VStack,
+    use_announce,
 };
 
 #[component]
@@ -71,10 +75,82 @@ pub(super) fn BannerExamples() -> Element {
                     }
                 }
             }
+            h3 { "Banner — Collapsible" }
+            VStack { id: "banner-collapsible", gap: SpacingStep::Three,
+                h4 { "Starts open" }
+                ConfigurationBanner { initial_disclosure: BannerCollapsible::Uncontrolled { default_is_open: true } }
+                h4 { "Always visible (no toggle)" }
+                ConfigurationBanner { initial_disclosure: BannerCollapsible::Disabled }
+            }
+            h3 { "Announce an async outcome from its transition handler" }
+            SaveSettings {}
             h3 { "Urgent message with retry" }
             UrgentBanner {}
         }
     }
+}
+
+#[component]
+fn ConfigurationBanner(initial_disclosure: BannerCollapsible) -> Element {
+    rsx! {
+        Banner {
+            status: BannerStatus::WARNING,
+            title: "Configuration changes detected",
+            description: rsx! { "Review the changes before they take effect." },
+            end_content: rsx! { Button { label: "Review", variant: ButtonVariant::Secondary, size: ButtonSize::Small } },
+            is_dismissable: true,
+            collapsible: initial_disclosure,
+            VStack { gap: SpacingStep::Two,
+                Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "Changed settings:" }
+                List { density: ListDensity::Compact,
+                    ListItem { label: "Authentication method updated" }
+                    ListItem { label: "Rate limits modified" }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn SaveSettings() -> Element {
+    let announce = use_announce("banner-save-settings");
+    let mut should_fail = use_signal(|| false);
+    let mut result = use_signal(|| None::<bool>);
+    rsx! {
+        VStack { id: "banner-save-settings", gap: SpacingStep::Two,
+            label {
+                input { r#type: "checkbox", checked: should_fail(), onchange: move |event| should_fail.set(event.checked()) }
+                " Simulate a save failure"
+            }
+            Button {
+                label: "Save settings",
+                click_action: move |_| -> Pin<Box<dyn Future<Output = ()>>> {
+                    let should_fail = should_fail();
+                    Box::pin(async move {
+                        let is_saved = save_settings(should_fail).await.is_ok();
+                        result.set(Some(is_saved));
+                        announce.call(if is_saved { "Settings saved" } else { "Settings could not be saved" }.into());
+                    })
+                },
+            }
+            if let Some(is_saved) = result() {
+                Banner {
+                    status: if is_saved { BannerStatus::SUCCESS } else { BannerStatus::ERROR },
+                    title: if is_saved { "Settings saved" } else { "Save failed" },
+                }
+            }
+        }
+    }
+}
+
+async fn save_settings(should_fail: bool) -> Result<(), ()> {
+    // The example simulates a request without depending on a backend.
+    document::eval(
+        "let timer; try { await Promise.race([new Promise(resolve => timer = setTimeout(resolve, 300)), dioxus.recv().catch(() => null)]); } finally { clearTimeout(timer); } return true;",
+    )
+    .await
+    .map_err(|_| ())?;
+    if should_fail { Err(()) } else { Ok(()) }
 }
 
 #[component]

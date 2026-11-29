@@ -1,9 +1,11 @@
 use std::borrow::Cow;
 use std::fmt::{Display, Formatter};
 
-use dioxus::core::AttributeValue;
+use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
+use crate::collapsible::use_collapsible;
+use crate::i18n::use_message;
 use crate::utils::is_renderable::is_renderable;
 use crate::{Button, ButtonSize, ButtonVariant, Elevation, Icon, IconSize};
 
@@ -55,11 +57,51 @@ impl Display for InvalidBannerIdentifier {
 }
 impl std::error::Error for InvalidBannerIdentifier {}
 
-/// A contextual status message with optional actions and dismissal.
+/// Controls how a banner reveals its supplementary children.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum BannerCollapsible {
+    /// Keep the children visible with no disclosure button.
+    Disabled,
+    /// Let the banner manage disclosure after the initial render.
+    Uncontrolled { default_is_open: bool },
+    /// Let the caller own state and receive the requested next state.
+    Controlled {
+        is_open: bool,
+        on_open_change: EventHandler<bool>,
+    },
+}
+
+impl Default for BannerCollapsible {
+    fn default() -> Self {
+        Self::Uncontrolled {
+            default_is_open: false,
+        }
+    }
+}
+
+impl From<bool> for BannerCollapsible {
+    fn from(is_enabled: bool) -> Self {
+        if is_enabled {
+            Self::default()
+        } else {
+            Self::Disabled
+        }
+    }
+}
+
+/// A contextual status message with optional actions, dismissal, and disclosure.
+///
+/// Status is visual only. Use [`use_announce`](crate::use_announce) from the
+/// caller's transition handler, or opt in to an urgent alert. Do not do both.
 #[component]
 pub fn Banner(
     status: BannerStatus,
+    /// Plain-text title. Use `title_content` instead for a rich title.
+    #[props(default)]
     title: String,
+    /// Rich title content. Supply `dismiss_label` when using a dismissable rich title.
+    #[props(default)]
+    title_content: Option<Element>,
     #[props(default)] description: Option<Element>,
     #[props(default)] icon: Option<Element>,
     #[props(default)] end_content: Option<Element>,
@@ -68,6 +110,12 @@ pub fn Banner(
     #[props(default)] dismiss_label: Option<String>,
     #[props(default)] container: BannerContainer,
     #[props(default)] elevation: Elevation,
+    /// Disclosure policy; defaults to enabled and initially closed.
+    #[props(default, into)]
+    collapsible: BannerCollapsible,
+    /// Supporting content below the header.
+    #[props(default)]
+    children: Option<Element>,
     /// Announces only the title and description as an urgent alert, like `role: "alert"`.
     #[props(default)]
     is_urgent: bool,
@@ -76,6 +124,16 @@ pub fn Banner(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let mut is_dismissed = use_signal(|| false);
+    let (is_open, default_is_open, on_open_change) = match collapsible {
+        BannerCollapsible::Disabled => (None, false, None),
+        BannerCollapsible::Uncontrolled { default_is_open } => (None, default_is_open, None),
+        BannerCollapsible::Controlled {
+            is_open,
+            on_open_change,
+        } => (Some(is_open), false, Some(on_open_change)),
+    };
+    let (is_expanded, mut toggle) = use_collapsible(is_open, default_is_open, on_open_change, None);
+    let content_id = use_hook(|| format!("astryx-banner-{}-content", current_scope_id().0));
     #[cfg(target_arch = "wasm32")]
     let mut focus_origin = use_signal(|| None::<FocusOrigin>);
     #[cfg(target_arch = "wasm32")]
@@ -90,8 +148,27 @@ pub fn Banner(
     let icon = icon.filter(is_renderable).or_else(|| status_icon(&status));
     let should_center = description.is_none() && (end_content.is_some() || is_dismissable);
     let has_action = end_content.is_some();
+    let children = children.filter(is_renderable);
+    let has_toggle = children.is_some() && !matches!(collapsible, BannerCollapsible::Disabled);
+    let show_content = children.is_some() && (!has_toggle || is_expanded);
+    let toggle_label = if has_toggle {
+        if is_expanded {
+            use_message("@astryx.banner.collapse", "Collapse")
+        } else {
+            use_message("@astryx.banner.expand", "Expand")
+        }
+    } else {
+        String::new()
+    };
     let dismiss_tooltip = dismiss_label.clone().unwrap_or_else(|| "Dismiss".into());
-    let dismiss_label = dismiss_label.unwrap_or_else(|| format!("Dismiss {title}"));
+    let title_content = title_content.filter(is_renderable);
+    let dismiss_label = dismiss_label.unwrap_or_else(|| {
+        if title_content.is_some() || title.is_empty() {
+            "Dismiss".into()
+        } else {
+            format!("Dismiss {title}")
+        }
+    });
     let is_urgent = is_urgent || attributes.iter().any(is_alert_role);
     // An urgent message owns its ARIA attributes; keep controls and root events outside it.
     let (message_attributes, root_attributes): (Vec<_>, Vec<_>) = attributes
@@ -122,20 +199,36 @@ pub fn Banner(
     };
     rsx! {
         div { class: format!("astryx-banner-root {class}"), style, "data-elevation": elevation.as_str(), "data-container": container.as_str(), onmounted: mount, ..root_attributes,
-            div { class: "astryx-banner", "data-status": status.as_str(), "data-centered": should_center.then_some("true"), "data-has-action": has_action.then_some("true"),
+            div { class: "astryx-banner", "data-status": status.as_str(), "data-centered": should_center.then_some("true"), "data-has-action": has_action.then_some("true"), "data-has-content": show_content.then_some("true"),
                 if let Some(icon) = icon {
                     span { class: "astryx-banner-icon", "aria-hidden": "true", {icon} }
                 }
                 div { class: "astryx-banner-message", role: is_urgent.then_some("alert"), ..message_attributes,
-                    div { class: "astryx-banner-title", "{title}" }
+                    div { class: "astryx-banner-title",
+                        if let Some(title_content) = title_content { {title_content} } else { "{title}" }
+                    }
                     if let Some(description) = description {
                         if is_urgent { {" "} }
                         div { class: "astryx-banner-description", {description} }
                     }
                 }
-                if has_action || is_dismissable {
+                if has_action || is_dismissable || has_toggle {
                     div { class: "astryx-banner-actions",
                         {end_content}
+                        if has_toggle {
+                            Button {
+                                class: "astryx-banner-toggle", label: toggle_label.clone(), tooltip: toggle_label,
+                                size: ButtonSize::Small, variant: ButtonVariant::Ghost, is_icon_only: true,
+                                "aria-expanded": is_expanded.to_string(),
+                                "aria-controls": show_content.then(|| content_id.clone()),
+                                icon: rsx! {
+                                    span { class: "astryx-banner-chevron",
+                                        {glyph("M6 9l6 6 6-6", false, IconSize::Small)}
+                                    }
+                                },
+                                onclick: move |_| toggle(),
+                            }
+                        }
                         if is_dismissable {
                             Button { class: "astryx-banner-dismiss", label: dismiss_label, tooltip: dismiss_tooltip, size: ButtonSize::Small, variant: ButtonVariant::Ghost, is_icon_only: true,
                                 icon: glyph("M6 6l12 12M18 6L6 18", false, IconSize::Small),
@@ -143,6 +236,14 @@ pub fn Banner(
                             }
                         }
                     }
+                }
+            }
+            if show_content {
+                div {
+                    class: "astryx-banner-content",
+                    id: has_toggle.then(|| content_id.clone()),
+                    "data-container": container.as_str(), "data-status": status.as_str(),
+                    {children}
                 }
             }
         }

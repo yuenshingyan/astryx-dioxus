@@ -131,7 +131,9 @@ pub use avatar_group::{
     AvatarGroup, AvatarGroupOverflow, AvatarGroupOverflowProps, AvatarGroupProps,
 };
 pub use badge::{Badge, BadgeLabel, BadgeVariant, InvalidBadgeVariant};
-pub use banner::{Banner, BannerContainer, BannerProps, BannerStatus, InvalidBannerIdentifier};
+pub use banner::{
+    Banner, BannerCollapsible, BannerContainer, BannerProps, BannerStatus, InvalidBannerIdentifier,
+};
 pub use blockquote::{Blockquote, BlockquoteCite};
 pub use bottom_sheet::{
     BottomSheet, BottomSheetHeight, BottomSheetProps, BottomSheetSwitcher, BottomSheetSwitcherProps,
@@ -233,6 +235,7 @@ pub use grid::{
 };
 pub use h_stack::{HStack, HStackProps};
 pub use heading::{Heading, HeadingLevel, HeadingProps, HeadingType, InvalidHeadingLevel};
+pub use hooks::use_announce::use_announce;
 pub use hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
 pub use hover_card::{ControlledHoverCard, ControlledHoverCardProps, HoverCard, HoverCardProps};
 pub use i18n::{InternationalizationProvider, InternationalizationProviderProps, MessagesByLocale};
