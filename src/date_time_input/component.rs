@@ -7,14 +7,17 @@ use dioxus::prelude::*;
 use crate::date_input::is_valid_date;
 use crate::field::input_clear_button::InputClearButton;
 use crate::form_layout::form_layout_context::{FormLayoutContext, FormOptionality};
-use crate::i18n::use_message;
+use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
+use crate::i18n::{use_locale, use_message};
 use crate::time_input::is_valid_time;
+use crate::tooltip::use_tooltip::tooltip_element;
 use crate::{
     ElementSize, EntryErrorBehavior, Field, FieldStatusInput, FieldStatusPlacement,
-    InputStatusType, SizeValue, Spinner, SpinnerSize, VisuallyHidden, use_size,
+    InputStatusType, SizeValue, Spinner, SpinnerSize, TimeInputHourFormat, VisuallyHidden,
+    use_size,
 };
 
-use super::native_segment::restore_value;
+use super::native_segment::{observe_edit, restore_value, use_native_display};
 
 /// Caller-owned async work run after a combined value has been requested.
 pub type DateTimeInputChangeAction = Callback<Option<String>, Pin<Box<dyn Future<Output = ()>>>>;
@@ -43,6 +46,10 @@ pub fn DateTimeInput(
     #[props(default)]
     status: Option<FieldStatusInput>,
     #[props(default)] has_seconds: bool,
+    /// Hour format of the resting time text. Defaults to the provider locale's hour cycle.
+    /// The operating system still controls the native picker's format.
+    #[props(default)]
+    hour_format: Option<TimeInputHourFormat>,
     /// Inclusive lower bound in local ISO datetime format.
     #[props(default)]
     min: Option<String>,
@@ -113,6 +120,9 @@ pub fn DateTimeInput(
     let mut pending_date = use_signal(|| None::<String>);
     let mut date_node = use_signal(|| None::<MountedEvent>);
     let mut time_node = use_signal(|| None::<MountedEvent>);
+    let mut last_date_edit = use_signal(|| None::<String>);
+    let mut last_time_edit = use_signal(|| None::<String>);
+    let mut is_mounted = use_signal(|| false);
     let mut refusal = use_signal(NativeRefusal::<DateRefusal>::default);
     let mut time_refusal = use_signal(NativeRefusal::<()>::default);
     let displayed = optimistic();
@@ -125,6 +135,9 @@ pub fn DateTimeInput(
         || (String::new(), time_draft().unwrap_or_default()),
         |(date, time)| (date.clone(), time.clone()),
     );
+    let locale = use_locale();
+    let (date_text, time_text) =
+        use_native_display(&date, &time, &locale, hour_format, is_mounted());
     let is_valid = parsed.is_ok() && bounds.is_ok();
     let bounds = bounds.unwrap_or_default();
     let report = use_callback(move |next: Option<String>| {
@@ -258,6 +271,21 @@ pub fn DateTimeInput(
             restore_value(time_node, &time);
         },
     ));
+    let disabled_message = disabled_message.filter(|text| is_disabled && !text.trim().is_empty());
+    let disabled_anchor = format!("{owner}-disabled-reason");
+    let mount_tooltip = use_feedback_controller(
+        PressFeedbackConfig {
+            id: disabled_anchor.clone(),
+            label: label.clone(),
+            tooltip: disabled_message.clone(),
+            is_icon_only: false,
+            is_loading: false,
+            // The row is the tooltip anchor, not a disabled interaction target.
+            is_disabled: false,
+        },
+        false,
+        disabled_message.is_some(),
+    );
     if !is_valid {
         return VNode::empty();
     }
@@ -275,10 +303,9 @@ pub fn DateTimeInput(
         .as_ref()
         .filter(|text| !text.is_empty())
         .map(|_| format!("{date_id}-desc"));
-    let disabled_message = disabled_message.filter(|text| is_disabled && !text.trim().is_empty());
     let disabled_id = disabled_message
         .as_ref()
-        .map(|_| format!("{owner}-disabled-reason"));
+        .map(|_| format!("{disabled_anchor}-tooltip"));
     let caller_severity = status.as_ref().map(|status| status.status_type);
     let shown_refusal = (!is_locked).then(|| refusal.read().shown).flatten();
     let is_time_refused = !is_locked && time_refusal.read().shown.is_some();
@@ -331,6 +358,8 @@ pub fn DateTimeInput(
         described_by.as_deref(),
         caller_aria_description,
     ]);
+    let has_date_text = date_text.is_some();
+    let has_time_text = time_text.is_some();
     let should_show_clear = has_clear && displayed.is_some() && !is_locked;
     let clear_label = clear_label
         .filter(|text| !text.trim().is_empty())
@@ -349,6 +378,7 @@ pub fn DateTimeInput(
                         | "aria-disabled"
                         | "aria-invalid"
                         | "data-empty"
+                        | "data-has-display"
                         | "onmounted"
                         | "onfocus"
                         | "onblur"
@@ -364,6 +394,12 @@ pub fn DateTimeInput(
             width, label_tooltip, description, description_id, status, status_variant: FieldStatusPlacement::Detached,
             div { class: "astryx-date-time-input__segments {control_class}", style: control_style,
                 "data-size": size, "data-locked": is_locked.then_some("true"),
+                "data-astryx-feedback-id": disabled_anchor.clone(),
+                "data-astryx-rendered-tooltip": "",
+                onmounted: move |event| {
+                    is_mounted.set(true);
+                    mount_tooltip.call(event);
+                },
                 div { class: "astryx-date-time-input__segment",
                     "data-status": if date_invalid { Some("error") } else { caller_severity.map(InputStatusType::as_str) },
                     div { class: "astryx-date-time-input__entry",
@@ -373,12 +409,14 @@ pub fn DateTimeInput(
                             "aria-busy": is_busy.then_some("true"), "aria-disabled": is_locked.then_some("true"),
                             "aria-invalid": date_invalid.then_some("true"),
                             "data-empty": date.is_empty().then_some("true"),
+                            "data-has-display": has_date_text.then_some("true"),
                             onmounted: move |event: MountedEvent| {
                                 date_node.set(Some(event.clone()));
                                 if let Some(handler) = onmounted { handler.call(event); }
                             },
                             onfocus: move |event| { if let Some(handler) = onfocus { handler.call(event); } },
                             onblur: move |event| {
+                                last_date_edit.set(None);
                                 if !is_locked { refusal.write().commit(); }
                                 if pending_date.peek().is_none() && optimistic.peek().is_none() {
                                     restore_value(date_node, &date);
@@ -386,8 +424,9 @@ pub fn DateTimeInput(
                                 if let Some(handler) = onblur { handler.call(event); }
                             },
                             onkeydown: move |event| {
-                                if is_locked { event.prevent_default(); }
-                                else if event.key() == Key::Enter && refusal.peek().pending.is_some() {
+                                if is_locked {
+                                    if !matches!(event.key(), Key::Tab | Key::Escape) { event.prevent_default(); }
+                                } else if event.key() == Key::Enter && refusal.peek().pending.is_some() {
                                     event.prevent_default();
                                     refusal.write().commit();
                                 }
@@ -398,15 +437,16 @@ pub fn DateTimeInput(
                                 if let Some(handler) = onclick { handler.call(event); }
                             },
                             oninput: move |event| {
+                                observe_edit(last_date_edit, edit_date, event.value(), is_locked, true);
                                 if let Some(handler) = oninput { handler.call(event); }
                             },
                             onchange: move |event| {
-                                edit_date.call(event.value());
+                                observe_edit(last_date_edit, edit_date, event.value(), is_locked, false);
                                 if let Some(handler) = onchange { handler.call(event); }
                             },
                             ..date_attributes,
                         }
-                        span { class: "astryx-date-time-input__placeholder", "aria-hidden": "true", "{placeholder}" }
+                        span { class: "astryx-date-time-input__display", "aria-hidden": "true", {date_text.unwrap_or(placeholder)} }
                     }
                     if is_busy {
                         span { class: "astryx-date-time-input__loading", Spinner { size: SpinnerSize::Small, is_decorative: true } }
@@ -424,31 +464,33 @@ pub fn DateTimeInput(
                             "aria-busy": is_busy.then_some("true"), "aria-disabled": is_locked.then_some("true"),
                             "aria-invalid": time_invalid.then_some("true"),
                             "data-empty": time.is_empty().then_some("true"),
+                            "data-has-display": has_time_text.then_some("true"),
                             onclick: move |event| { if is_locked { event.prevent_default(); } },
                             onkeydown: move |event| {
-                                if is_locked { event.prevent_default(); }
-                                else if event.key() == Key::Enter && time_refusal.peek().pending.is_some() {
+                                if is_locked {
+                                    if !matches!(event.key(), Key::Tab | Key::Escape) { event.prevent_default(); }
+                                } else if event.key() == Key::Enter && time_refusal.peek().pending.is_some() {
                                     event.prevent_default();
                                     time_refusal.write().commit();
                                 }
                             },
                             onblur: move |_| {
+                                last_time_edit.set(None);
                                 if !is_locked { time_refusal.write().commit(); }
                                 if optimistic.peek().is_none() { restore_value(time_node, &time); }
                             },
                             onmounted: move |event| time_node.set(Some(event)),
-                            onchange: move |event| edit_time.call(event.value()),
+                            oninput: move |event| observe_edit(last_time_edit, edit_time, event.value(), is_locked, true),
+                            onchange: move |event| observe_edit(last_time_edit, edit_time, event.value(), is_locked, false),
                         }
-                        span { class: "astryx-date-time-input__placeholder", "aria-hidden": "true", "{time_placeholder}" }
+                        span { class: "astryx-date-time-input__display", "aria-hidden": "true", {time_text.unwrap_or(time_placeholder)} }
                     }
                 }
             }
             VisuallyHidden { id: hidden_time_id, role: "alert",
                 if let Some(message) = hidden_time_error { "{message}" }
             }
-            if let (Some(id), Some(reason)) = (disabled_id, disabled_message) {
-                VisuallyHidden { id, "{reason}" }
-            }
+            {tooltip_element(&disabled_anchor, disabled_message.as_deref())}
             if let Some(name) = html_name {
                 input { r#type: "hidden", name, value: displayed.unwrap_or_default(), disabled: is_disabled }
             }

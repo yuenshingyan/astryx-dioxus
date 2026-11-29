@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{DateTimeInput, FieldStatusInput, InputStatusType};
+use astryx_dioxus::{
+    DateTimeInput, FieldStatusInput, InputStatusType, InternationalizationProvider, SpacingStep,
+    Stack, StackDirection, TimeInputHourFormat,
+};
 
 #[component]
 pub(super) fn DateTimeInputExamples() -> Element {
@@ -21,24 +24,35 @@ pub(super) fn DateTimeInputExamples() -> Element {
                 output { id: "date-time-input-value", "{display}" }
                 button { id: "date-time-input-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
             }
-            h3 { "Scheduling validation" }
-            DateTimeInput {
-                label: "Meeting time", width: Some(400.into()), value: booked(),
-                on_change: move |next| booked.set(next),
-                status: FieldStatusInput { status_type: InputStatusType::Error,
-                    message: Some("This time slot is already booked".into()), message_id: None },
+            h3 { "DateTimeInput — Validation" }
+            Stack { direction: StackDirection::Vertical, gap: SpacingStep::Four, width: Some("100%".into()), max_width: Some(400.into()),
+                DateTimeInput {
+                    label: "Meeting time", value: booked(),
+                    on_change: move |next| booked.set(next),
+                    status: FieldStatusInput { status_type: InputStatusType::Error,
+                        message: Some("This time slot is already booked".into()), message_id: None },
+                }
+                DateTimeInput {
+                    label: "Preferred time", value: preferred(),
+                    on_change: move |next| preferred.set(next),
+                    status: FieldStatusInput { status_type: InputStatusType::Warning,
+                        message: Some("This falls outside business hours".into()), message_id: None },
+                }
+                DateTimeInput {
+                    label: "Start time", value: confirmed(),
+                    on_change: move |next| confirmed.set(next),
+                    status: FieldStatusInput { status_type: InputStatusType::Success,
+                        message: Some("Time confirmed".into()), message_id: None },
+                }
             }
-            DateTimeInput {
-                label: "Preferred time", width: Some(400.into()), value: preferred(),
-                on_change: move |next| preferred.set(next),
-                status: FieldStatusInput { status_type: InputStatusType::Warning,
-                    message: Some("This falls outside business hours".into()), message_id: None },
-            }
-            DateTimeInput {
-                label: "Start time", width: Some(400.into()), value: confirmed(),
-                on_change: move |next| confirmed.set(next),
-                status: FieldStatusInput { status_type: InputStatusType::Success,
-                    message: Some("Time confirmed".into()), message_id: None },
+            h3 { "Native time formats" }
+            InternationalizationProvider { locale: "en-US-u-hc-h23",
+                div { id: "date-time-input-native-format", style: "max-width:400px",
+                    DateTimeInput { label: "Published at", value: "2026-03-10T14:30", is_disabled: true,
+                        disabled_message: "Published schedules cannot be edited." }
+                    DateTimeInput { label: "Published at (12-hour format)", value: "2026-03-10T14:30",
+                        hour_format: TimeInputHourFormat::TwelveHour, is_disabled: true }
+                }
             }
             div { id: "date-time-input-status-example",
                 DateTimeInput { label: "Review date", time_label: "Review time", value: "2026-04-29T12:00",

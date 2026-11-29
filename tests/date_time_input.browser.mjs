@@ -21,8 +21,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`Array.from(new FormData(${form}))`), [['meeting', '2024-02-29T14:25']]);
   assert.deepEqual(await evaluate(`[${time}.min, ${time}.max, ${time}.validity.valid]`), ['14:25', '', true]);
   assert.ok(await evaluate(`${time}.value = '14:24'; ${time}.validity.rangeUnderflow`));
+  await evaluate(`${time}.dispatchEvent(new Event('input', {bubbles:true}))`);
+  await waitFor(`${time}.getAttribute('aria-invalid') === 'true'`);
+  assert.equal(await evaluate(output), '2024-02-29T14:25');
   await change(time, '16:30');
-  await waitFor(`${output} === '2024-02-29T16:30'`);
+  await waitFor(`${output} === '2024-02-29T16:30' && !${time}.hasAttribute('aria-invalid')`);
+  await change(date, '2024-02-28');
+  assert.ok(await evaluate(`!${date}.hasAttribute('aria-invalid')`));
+  await evaluate(`${date}.dispatchEvent(new KeyboardEvent('keydown', {bubbles:true, key:'Enter'}))`);
+  await waitFor(`${date}.getAttribute('aria-invalid') === 'true'`);
+  assert.equal(await evaluate(output), '2024-02-29T16:30');
   await change(date, '2024-03-02');
   await waitFor(`${output} === '2024-03-02T15:00' && ${time}.max === '15:00'`);
   assert.deepEqual(await evaluate(`[${time}.min, ${time}.validity.valid]`), ['', true]);
@@ -69,6 +77,34 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const name of ['Review date', 'Review time']) {
     assert.ok(nodes.some(node => !node.ignored && node.name?.value === name && node.description?.value.includes(descriptions[1])));
   }
+  const field = `${form}.querySelector('.astryx-date-time-input')`;
+  const segments = `${field}.querySelectorAll('.astryx-date-time-input__segment')`;
+  const rows = `Array.from(${segments}, segment => segment.getBoundingClientRect().top)`;
+  await evaluate(`${field}.style.width = '400px'`);
+  let [dateTop, timeTop] = await evaluate(rows);
+  assert.equal(dateTop, timeTop);
+  await evaluate(`${field}.style.width = '399px'`);
+  [dateTop, timeTop] = await evaluate(rows);
+  assert.ok(timeTop > dateTop);
+
+  const localeExample = "document.getElementById('date-time-input-native-format')";
+  const nativeTimes = `${localeExample}.querySelectorAll('input[type=time]')`;
+  await waitFor(`${nativeTimes}[0]?.dataset.hasDisplay && ${nativeTimes}[1]?.dataset.hasDisplay`);
+  assert.deepEqual(await evaluate(`Array.from(${nativeTimes}, input => input.nextElementSibling.textContent.replace(/\\s+/g, ' '))`), ['14:30', '2:30 PM']);
+  assert.deepEqual(await evaluate(`Array.from(${nativeTimes}, input => input.value)`), ['14:30', '14:30']);
+  const disabledDate = `${localeExample}.querySelector('input[type=date]')`;
+  const tooltip = `document.getElementById(${disabledDate}.getAttribute('aria-describedby'))`;
+  await evaluate(`${disabledDate}.focus()`);
+  await waitFor(`document.activeElement === ${disabledDate} && ${tooltip}.matches(':popover-open')`);
+  for (let step = 0; step < 5 && await evaluate(`document.activeElement === ${disabledDate}`); step++) {
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
+  }
+  await waitFor(`document.activeElement === ${nativeTimes}[0] && ${tooltip}.matches(':popover-open')`);
+  for (const input of [disabledDate, `${nativeTimes}[0]`]) {
+    assert.ok(await evaluate(`${input}.readOnly && !${input}.disabled`));
+    assert.equal(await evaluate(`${input}.getAttribute('aria-describedby')`), await evaluate(`${tooltip}.id`));
+    assert.equal(await evaluate(`${tooltip}.textContent`), 'Published schedules cannot be edited.');
+  }
   assert.deepEqual(exceptions, []);
-  console.log('DateTimeInput: native names, time-first draft, combined form value, clearing and date-first default passed');
+  console.log('DateTimeInput: native commits, loading and clearing, intrinsic layout, closed formats, and disabled reason passed');
 });
