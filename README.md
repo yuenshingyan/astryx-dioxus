@@ -200,7 +200,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/code_block/`: [Code Block](docs/code-block-port.md), with plain source, unified diff rows, a line gutter, and copy feedback. `CodeBlockWithLanguage` adds built-in highlighting. `CodeBlockWithOptions` adds opt-in languages, syntax themes, highlight modes, and copy callbacks without changing the existing props structs.
 - `src/markdown/`: [Markdown](docs/markdown-port.md) renders a subset of the pinned syntax as Dioxus nodes without raw HTML, including GFM data tables that reuse Table's horizontal viewport. Citations, extensions, and streaming remain open.
 - `src/rich_text/`: [RichTextView](docs/rich-text-view-port.md), with read-only rendering of persisted Lexical state for the default nodes and an invalid-input fallback.
-- `src/timestamp/`: [Timestamp](docs/timestamp-port.md), with deterministic absolute UTC formats. Localized and relative formats remain open.
+- `src/timestamp/`: [Timestamp](docs/timestamp-port.md) keeps the existing UTC API; `TimestampWithOptions` adds ISO input, browser-localized and relative formats, typography, and copyable detail cards. Native IANA-zone formatting and provider calendars remain open.
 - `src/thumbnail/`: [Thumbnail](docs/thumbnail-port.md), with attachment preview states and separate Open and Remove actions.
 - `src/form_layout/`: [FormLayout](docs/form-layout-port.md), with responsive field arrangement, layer-scoped defaults, and five source-derived examples using existing controls. Entry-error policy and input-family optionality integration remain incomplete.
 - `src/date_range_input/`: [Date Range Input](docs/date-range-input-port.md), with two native endpoints and inclusive range validation. Calendar and preset integration remain open.

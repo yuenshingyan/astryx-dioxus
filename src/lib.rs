@@ -377,7 +377,10 @@ pub use theme::{
 pub use thumbnail::{Thumbnail, ThumbnailProps, ThumbnailRemoveVisibility};
 pub use time_input::{TimeInput, TimeInputProps};
 pub use timer::{Timer, TimerFormat, TimerProps};
-pub use timestamp::{Timestamp, TimestampFormat, TimestampProps};
+pub use timestamp::{
+    Timestamp, TimestampFormat, TimestampProps, TimestampTooltipEntry, TimestampTooltipFormat,
+    TimestampValue, TimestampWithOptions, TimestampWithOptionsProps,
+};
 pub use toast::{
     ShowToastFn, Toast, ToastCollisionBehavior, ToastContentRenderFn, ToastContentRenderProps,
     ToastDismissFn, ToastDismissReason, ToastInset, ToastOptions, ToastPosition, ToastProps,

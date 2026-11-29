@@ -62,6 +62,12 @@ fn normalize(catalogs: MessagesByLocale) -> MessagesByLocale {
 #[derive(Clone, Copy)]
 pub(super) struct InternationalizationContext(pub(super) Signal<LocaleSettings>);
 
+pub(crate) fn use_locale() -> String {
+    try_consume_context::<InternationalizationContext>()
+        .and_then(|context| context.0.read().candidates.first().cloned())
+        .unwrap_or_else(|| "en-US".to_owned())
+}
+
 pub(crate) fn use_message(key: &str, english: &str) -> String {
     try_consume_context::<InternationalizationContext>().map_or_else(
         || english.to_owned(),
