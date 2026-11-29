@@ -530,7 +530,6 @@ pub fn DateInput(
                     "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
                     "data-date-input-owner": owner, "data-date-input-caller-error": caller_message,
                     "data-date-input-rejection": shown.is_some().then(|| rejection_revision().to_string()),
-                    ..attributes,
                     onmounted: move |event: MountedEvent| {
                         input_node.set(Some(event.clone()));
                         if media.peek().is_none() {
@@ -580,6 +579,7 @@ pub fn DateInput(
                         }
                         if let Some(handler) = onkeydown { handler.call(event); }
                     },
+                    ..attributes,
                 }
                 if !is_native && !is_disabled {
                     input { r#type: "hidden", name: html_name.as_deref(), value: displayed.unwrap_or_default() }
