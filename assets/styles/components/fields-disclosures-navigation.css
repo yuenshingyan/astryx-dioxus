@@ -455,6 +455,12 @@
     outline: none; padding: 0 var(--spacing-2); background: transparent; color: inherit;
     font-family: var(--font-family-body); font-size: var(--text-body-size); line-height: var(--text-body-leading);
   }
+  @media (pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      /* iOS Safari zooms focused text controls whose body text is below 16px. */
+      .astryx-text-input-control { font-size: max(1rem, var(--text-body-size)); }
+    }
+  }
   .astryx-text-input-control::placeholder { color: var(--color-text-secondary); }
   .astryx-text-input[data-disabled] > .astryx-text-input-control { cursor: default; }
   .astryx-text-input__icon { display: flex; flex: none; margin-inline-start: var(--spacing-2); color: var(--color-icon-secondary); pointer-events: none; }
