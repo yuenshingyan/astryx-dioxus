@@ -39,7 +39,8 @@ pub fn ChatSystemMessage(
                         if let Some(icon) = icon.filter(is_renderable) {
                             span { class: "astryx-chat-system-message__icon", {icon} }
                         }
-                        {children}
+                        // Keep rich inline children in one flow, not as separate flex items.
+                        span { class: "astryx-chat-system-message__body", {children} }
                     }
                 },
                 ChatSystemMessageVariant::Divider => {
