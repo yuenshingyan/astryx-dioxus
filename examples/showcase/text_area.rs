@@ -28,13 +28,14 @@ pub(super) fn TextAreaExamples() -> Element {
                 on_change: move |value| description.set(value),
             }
             button { id: "text-area-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
-            button { id: "text-area-focus", r#type: "button", "Focus description",
+            button { id: "text-area-focus", r#type: "button",
                 onclick: move |_| {
                     let mounted = textarea.peek().clone();
                     if let Some(mounted) = mounted {
                         spawn(async move { let _ = mounted.data().set_focus(true).await; });
                     }
                 },
+                "Focus description"
             }
             output { id: "description-preview", "{description}" }
             p { id: "text-area-last-event", "{last_event}" }
