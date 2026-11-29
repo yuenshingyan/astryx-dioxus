@@ -1,8 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    CodeBlock, CodeBlockProps, CodeBlockWithLanguage, SizeValue, SyntaxColor, SyntaxTheme,
-    SyntaxThemeDefinition, SyntaxTokenValue,
+    CodeBlock, CodeBlockContainer, CodeBlockHighlightMode, CodeBlockOptions, CodeBlockProps,
+    CodeBlockSize, CodeBlockWithLanguage, CodeBlockWithOptions, SizeValue, SyntaxColor,
+    SyntaxTheme, SyntaxThemeDefinition, SyntaxTokenValue,
 };
 
 const SOURCE: &str = r#"import {useState, useEffect} from 'react';
@@ -74,6 +75,9 @@ const JSON_CONFIG: &str = r#"{
 #[component]
 pub(super) fn CodeBlockExamples() -> Element {
     let mut is_saved = use_signal(|| false);
+    let mut has_excerpt_title = use_signal(|| true);
+    let mut copies = use_signal(|| 0);
+    let mut copy_errors = use_signal(|| 0);
     let scrollable_source = (1..=50)
         .map(|n| format!("const line{n} = {n};"))
         .collect::<Vec<_>>()
@@ -90,10 +94,22 @@ pub(super) fn CodeBlockExamples() -> Element {
             }
             div { id: "code-block-disclosure-example",
                 h3 { "Collapsible source" }
-                CodeBlock { code: SOURCE, title: "Source excerpt", is_collapsible: true, has_copy_button: true,
-                    highlight_lines: vec![8, 9, 10],
-                    end_content: rsx! { button { r#type: "button", onclick: move |_| is_saved.toggle(), if is_saved() { "Saved" } else { "Save excerpt" } } },
+                CodeBlockWithOptions {
+                    block: CodeBlockProps::builder().code(SOURCE)
+                        .title(has_excerpt_title().then(|| "Source excerpt".to_owned()))
+                        .is_collapsible(true).highlight_lines(vec![8, 9, 10])
+                        .end_content(rsx! { button { r#type: "button", onclick: move |_| is_saved.toggle(), if is_saved() { "Saved" } else { "Save excerpt" } } })
+                        .build(),
+                    options: CodeBlockOptions {
+                        on_copy: Some(Callback::new(move |()| copies += 1)),
+                        on_copy_error: Some(Callback::new(move |_| copy_errors += 1)),
+                        ..CodeBlockOptions::default()
+                    },
                 }
+                button { r#type: "button", "data-toggle-excerpt-title": "", onclick: move |_| has_excerpt_title.toggle(),
+                    if has_excerpt_title() { "Hide excerpt title" } else { "Show excerpt title" }
+                }
+                p { "data-copy-counts": "", "Copies: {copies}; failures: {copy_errors}" }
             }
             div { id: "code-block-corner-example",
                 h3 { "Headerless source" }
@@ -103,8 +119,24 @@ pub(super) fn CodeBlockExamples() -> Element {
             }
             div { id: "code-block-width-example", style: "inline-size:360px;max-inline-size:100%",
                 h3 { "Preferred width" }
-                CodeBlock { code: "let answer = 42;", width: Some(240.into()) }
-                CodeBlock { code: "let answer = 42;", width: Some("100%".into()) }
+                CodeBlockWithOptions {
+                    language: "ts", has_language_label: false,
+                    block: CodeBlockProps::builder().code("let answer = 42;\n").width(SizeValue::from(240)).build(),
+                    options: CodeBlockOptions {
+                        highlight_mode: CodeBlockHighlightMode::Ranges,
+                        ..CodeBlockOptions::default()
+                    },
+                }
+                CodeBlockWithOptions {
+                    language: "ts", has_language_label: false,
+                    block: CodeBlockProps::builder().code("let answer = 42;").width(SizeValue::from("100%")).build(),
+                    options: CodeBlockOptions {
+                        size: CodeBlockSize::Small,
+                        container: CodeBlockContainer::Section,
+                        highlight_mode: CodeBlockHighlightMode::Spans,
+                        ..CodeBlockOptions::default()
+                    },
+                }
             }
             div { id: "code-block-diff-example",
                 h3 { "Unified diff" }
@@ -122,7 +154,7 @@ pub(super) fn CodeBlockExamples() -> Element {
                     .has_line_numbers(true).has_copy_button(true).build(),
             }
             h3 { "Code — Snippet" }
-            div { style: "display:grid;gap:var(--spacing-4);inline-size:100%;max-inline-size:400px;",
+            div { id: "code-block-snippet-example", style: "display:grid;gap:var(--spacing-4);inline-size:100%;max-inline-size:400px;",
                 for command in BASH_COMMANDS {
                     CodeBlockWithLanguage {
                         language: "bash", has_language_label: false,
@@ -136,15 +168,17 @@ pub(super) fn CodeBlockExamples() -> Element {
                 block: CodeBlockProps::builder().code(HIGHLIGHTED_SOURCE).title("useUser.ts".to_owned())
                     .has_line_numbers(true).highlight_lines(vec![8, 9, 10]).build(),
             }
-            h3 { "Code — Scrollable" }
-            CodeBlockWithLanguage {
-                language: "typescript",
-                block: CodeBlockProps::builder().code(scrollable_source).title("many-lines.ts".to_owned())
-                    .has_line_numbers(true).max_height(SizeValue::from(280)).build(),
+            div { id: "code-block-scrollable-example",
+                h3 { "Code — Scrollable" }
+                CodeBlockWithLanguage {
+                    language: "typescript",
+                    block: CodeBlockProps::builder().code(scrollable_source).title("many-lines.ts".to_owned())
+                        .has_line_numbers(true).max_height(SizeValue::from(280)).build(),
+                }
             }
             h3 { "Code — Terminal" }
             if let Some(theme) = terminal_theme {
-                div { style: "inline-size:100%;max-inline-size:480px;",
+                div { id: "code-block-terminal-example", style: "inline-size:100%;max-inline-size:480px;",
                     SyntaxTheme { theme,
                         CodeBlockWithLanguage {
                             language: "bash",

@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 
 use crate::utils::is_renderable::is_renderable;
 use crate::{
-    Button, ButtonSize, ButtonVariant, SizeValue, SyntaxTheme, SyntaxThemeDefinition,
+    ButtonSize, ButtonVariant, IconButton, SizeValue, SyntaxTheme, SyntaxThemeDefinition,
     VisuallyHidden,
 };
 
@@ -226,7 +226,12 @@ fn render_block(
     let has_intrinsic_width = width
         .as_deref()
         .is_none_or(|width| width.trim().eq_ignore_ascii_case("fit-content"));
-    let lines: Vec<_> = code.split('\n').collect();
+    // A final line terminator belongs to the preceding row, not to a new gutter entry.
+    let lines: Vec<_> = if code.is_empty() {
+        vec![""]
+    } else {
+        code.split_terminator('\n').collect()
+    };
     let rows: Vec<_> = lines
         .iter()
         .enumerate()
@@ -262,6 +267,7 @@ fn render_block(
     });
     let first = u64::from(start_line_number.max(1));
     let last_index = lines.len() - 1;
+    let has_final_newline = code.ends_with('\n');
     let digits = (first + last_index as u64).to_string().len();
     let mut root_style = format!("--_code-block-digits:{digits}ch;");
     if let Some(width) = width {
@@ -308,30 +314,27 @@ fn render_block(
     let end_content = end_content.filter(is_renderable);
     let has_actions = has_copy_button || end_content.is_some();
     let feedback = copy_feedback.read();
-    let copy_name = match &*feedback {
-        CopyFeedback::Failed(message) => Some(message.clone()),
-        CopyFeedback::Succeeded(message) => Some(message.clone()),
-        _ => None,
-    };
-    let copy_icon = match &*feedback {
-        CopyFeedback::Failed(_) => Some(rsx! {
-            svg { view_box: "0 0 16 16", width: "1em", height: "1em", "aria-hidden": "true",
-                path { d: "m4 4 8 8m0-8-8 8", stroke: "currentColor", stroke_width: "1.5", fill: "none" }
-            }
-        }),
-        CopyFeedback::Succeeded(_) => Some(rsx! {
-            svg { view_box: "0 0 16 16", width: "1em", height: "1em", "aria-hidden": "true",
-                path { d: "m3 8 3 3 7-7", stroke: "currentColor", stroke_width: "1.5", fill: "none" }
-            }
-        }),
-        _ => None,
+    let (copy_name, copy_hint, glyph, path) = match &*feedback {
+        CopyFeedback::Failed(message) => (message, message, "failure", "m4 4 8 8m0-8-8 8"),
+        CopyFeedback::Succeeded(message) => (message, &copy_label, "success", "m3 8 3 3 7-7"),
+        _ => (
+            &copy_label,
+            &copy_label,
+            "copy",
+            "M6 2h7v10H6z M10 12v2H3V5h3",
+        ),
     };
     let actions = has_actions.then(|| rsx! {
         div { class: "astryx-code-block__actions", {end_content}
             if has_copy_button {
-                Button { label: copy_label, variant: ButtonVariant::Ghost, size: ButtonSize::Small,
-                    icon: copy_icon,
-                    "aria-label": copy_name,
+                IconButton { label: copy_name.clone(), tooltip: copy_hint.clone(),
+                    variant: ButtonVariant::Ghost, size: ButtonSize::Small, class: "astryx-code-block__copy",
+                    icon: rsx! {
+                        svg { view_box: "0 0 16 16", width: "1em", height: "1em",
+                            "aria-hidden": "true", "data-copy-glyph": glyph,
+                            path { d: path, stroke: "currentColor", stroke_width: "1.5", fill: "none" }
+                        }
+                    },
                     onclick: move |_| {
                         if matches!(*copy_feedback.peek(), CopyFeedback::Pending) { return; }
                         copy_feedback.set(CopyFeedback::Pending);
@@ -378,7 +381,7 @@ fn render_block(
             "data-intrinsic-width": has_intrinsic_width.then_some("true"),
             "data-corner-actions": (!has_header && has_actions).then_some("true"),
             if has_header {
-                div { class: "astryx-code-block__header",
+                div { class: "astryx-code-block__header", "data-numbered": has_line_numbers.then_some("true"),
                     if can_collapse {
                         button { r#type: "button", class: "astryx-code-block__disclosure",
                             "aria-expanded": (!is_collapsed).to_string(), "aria-controls": region_id.clone(),
@@ -405,7 +408,7 @@ fn render_block(
                         {
                             let number = first + index as u64;
                             let highlighted = highlight_lines.iter().any(|&line| u64::from(line) == number);
-                            let newline = if index < last_index { "\n" } else { "" };
+                            let newline = if index < last_index || has_final_newline { "\n" } else { "" };
                             let tokens = if matches!(kind, Some(DiffLineKind::Header)) {
                                 if let Some(tokens) = custom_tokens.as_mut() { tokens.line(""); }
                                 None
@@ -426,10 +429,10 @@ fn render_block(
                                     if has_line_numbers {
                                         span { class: "astryx-code-block__number", "aria-hidden": "true", "data-number": "{number}" }
                                     }
-                                    if matches!(kind, Some(DiffLineKind::Context | DiffLineKind::Added | DiffLineKind::Removed)) {
+                                    if kind.is_some() {
                                         span { class: "astryx-code-block__diff-marker", "{marker}" }
                                     }
-                                    span { "data-syntax-ranges": syntax_ranges,
+                                    span { class: "astryx-code-block__source", dir: "auto", "data-syntax-ranges": syntax_ranges,
                                         if uses_ranges {
                                             "{line}{newline}"
                                         } else if let Some(tokens) = tokens {

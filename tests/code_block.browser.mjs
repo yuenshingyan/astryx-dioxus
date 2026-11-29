@@ -18,6 +18,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const error = `${block}.querySelector('[data-code-block-error][role=alert]')`;
   await waitFor(`${block} && ${button}`);
   assert.deepEqual(await evaluate(`[${status}.textContent, ${error}.textContent]`), ['', '']);
+  assert.ok(await evaluate(`${button}.getAttribute('aria-label') === 'Copy code' && ${button}.querySelector('[data-copy-glyph=copy]')`));
   await evaluate(`window.codeCopyRegions = [${status}, ${error}]`);
   assert.equal(await evaluate(`${pre}.tabIndex`), 0);
   assert.equal(await evaluate(`${pre}.querySelector('code').textContent.split('\\n').length`), 13);
@@ -28,6 +29,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok((await evaluate('window.copiedCode')).includes('fetch(`/api/users/${id}`)'));
   await evaluate(`window.rejectCodeCopy = true; ${button}.click()`);
   await waitFor(`${error}.textContent === 'Failed to copy value to clipboard.' && ${status}.textContent === ''`);
+  assert.ok(await evaluate(`${button}.getAttribute('aria-label') === ${error}.textContent && ${button}.querySelector('[data-copy-glyph=failure]')`));
+  assert.ok(await evaluate(`!${block}.textContent.includes('Clipboard denied')`));
   await evaluate(`window.rejectCodeCopy = false; ${button}.click()`);
   await waitFor(`${status}.textContent === 'Copied code' && ${error}.textContent === ''`);
   assert.ok(await evaluate(`${status} === window.codeCopyRegions[0] && ${error} === window.codeCopyRegions[1]`));
@@ -62,7 +65,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   };
   await press(' ', 'Space', 32, ' ');
   await waitFor(`${toggle}.getAttribute('aria-expanded') === 'false' && ${region}.hidden && ${region}.getClientRects().length === 0 && document.activeElement === ${toggle}`);
-  assert.deepEqual(await evaluate(`Array.from(${actions}.querySelectorAll('button'), el => el.textContent.trim())`), ['Save excerpt', 'Copy code']);
+  assert.deepEqual(await evaluate(`Array.from(${actions}.querySelectorAll('button'), el => el.getAttribute('aria-label') ?? el.textContent.trim())`), ['Save excerpt', 'Copy code']);
   await evaluate(`${save}.focus()`);
   await press('Enter', 'Enter', 13, '\r');
   await waitFor(`${save}.textContent.trim() === 'Saved' && ${region}.hidden && document.activeElement === ${save}`);
@@ -73,10 +76,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${toggle}.focus()`);
   await press('Enter', 'Enter', 13, '\r');
   await waitFor(`${toggle}.getAttribute('aria-expanded') === 'true' && !${region}.hidden && window.originalCodeRegion === ${region}`);
+  const counts = `${disclosure}.querySelector('[data-copy-counts]').textContent`;
+  await waitFor(`${counts} === 'Copies: 1; failures: 0'`);
+  await evaluate(`window.rejectCodeCopy = true; ${copy}.click()`);
+  await waitFor(`${counts} === 'Copies: 1; failures: 1'`);
+  await evaluate(`window.rejectCodeCopy = false; ${toggle}.click()`);
+  await waitFor(`${region}.hidden`);
+  const titleToggle = `${disclosure}.querySelector('[data-toggle-excerpt-title]')`;
+  await evaluate(`${titleToggle}.click()`);
+  await waitFor(`!${toggle} && !window.originalCodeRegion.hidden`);
+  await evaluate(`${titleToggle}.click()`);
+  await waitFor(`${toggle}?.getAttribute('aria-expanded') === 'true' && !${region}.hidden`);
   const corner = `document.querySelector('#code-block-corner-example .astryx-code-block')`;
   assert.ok(await evaluate(`!${corner}.querySelector('.astryx-code-block__header')`));
   assert.ok(await evaluate(`${corner}.querySelector('pre').getBoundingClientRect().right <= ${corner}.querySelector('.astryx-code-block__actions').getBoundingClientRect().left`));
-  assert.deepEqual(await evaluate(`Array.from(${corner}.querySelectorAll('a,button'), el => el.textContent.trim())`), ['See full excerpt', 'Copy code']);
+  assert.deepEqual(await evaluate(`Array.from(${corner}.querySelectorAll('a,button'), el => el.getAttribute('aria-label') ?? el.textContent.trim())`), ['See full excerpt', 'Copy code']);
   const widthDemo = "document.getElementById('code-block-width-example')";
   const widths = `Array.from(${widthDemo}.querySelectorAll('.astryx-code-block'), el => el.getBoundingClientRect().width)`;
   assert.deepEqual(await evaluate(widths), [240, 360]);
@@ -85,6 +99,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${corner}.parentElement.style.inlineSize = '180px'; ${corner}.dir = 'rtl'`);
   assert.equal(await evaluate(`${corner}.getBoundingClientRect().width`), 180);
   assert.ok(await evaluate(`${corner}.querySelector('pre').getBoundingClientRect().left >= ${corner}.querySelector('.astryx-code-block__actions').getBoundingClientRect().right`));
+  const card = `${widthDemo}.querySelector('[data-container=card]')`;
+  const section = `${widthDemo}.querySelector('[data-container=section]')`;
+  assert.deepEqual(await evaluate(`[getComputedStyle(${section}).backgroundColor, getComputedStyle(${section}).borderTopWidth, getComputedStyle(${section}).borderRadius]`), ['rgba(0, 0, 0, 0)', '0px', '0px']);
+  assert.ok(await evaluate(`parseFloat(getComputedStyle(${section}.querySelector('pre')).fontSize) < parseFloat(getComputedStyle(${card}.querySelector('pre')).fontSize)`));
+  assert.ok(await evaluate(`${section}.querySelector('[data-syntax-token=keyword]') && !${section}.querySelector('[data-syntax-ranges]')`));
+  if (await evaluate(`typeof Highlight === 'function' && !!CSS.highlights`)) {
+    await waitFor(`${card}.querySelector('[data-syntax-ranges]')`);
+    await waitFor(`Array.from(CSS.highlights.get('astryx-code-keyword') ?? []).some(range => ${card}.contains(range.startContainer) && range.toString() === 'let')`);
+    await waitFor(`${pre}.querySelector('[data-syntax-ranges]')`);
+  } else {
+    assert.ok(await evaluate(`${card}.querySelector('[data-syntax-token=keyword]')`));
+  }
+  assert.equal(await evaluate(`${card}.querySelector('code').textContent`), 'let answer = 42;\n');
+  await evaluate(`${card}.querySelector('button').click()`);
+  await waitFor(`${card}.querySelector('[data-code-block-status]').textContent === 'Copied code'`);
+  assert.equal(await evaluate('window.copiedCode'), 'let answer = 42;\n');
+  const scrollable = "document.querySelector('#code-block-scrollable-example pre')";
+  assert.ok(await evaluate(`${scrollable}.clientHeight <= 280 && ${scrollable}.scrollHeight > ${scrollable}.clientHeight`));
+  const snippet = "document.querySelector('#code-block-snippet-example .astryx-code-block:last-child pre')";
+  assert.ok(await evaluate(`${snippet}.scrollWidth > ${snippet}.clientWidth`));
+  const terminal = "document.querySelector('#code-block-terminal-example .astryx-code-block')";
+  assert.deepEqual(await evaluate(`[${terminal}.dataset.language, getComputedStyle(${terminal}).backgroundColor, ${terminal}.querySelectorAll('[data-number]').length, ${terminal}.querySelector('button').getAttribute('aria-label')]`), ['bash', 'rgb(13, 17, 23)', 0, 'Copy code']);
   assert.deepEqual(exceptions, []);
-  console.log('Code Block: line gutter, exact-source copy and failure status passed');
+  console.log('Code Block: presentation, syntax modes, scrolling, disclosure and clipboard feedback passed');
 });
