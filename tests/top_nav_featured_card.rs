@@ -4,7 +4,19 @@ use dioxus_ssr::render_element;
 use astryx_dioxus::TopNavMegaMenuFeaturedCard;
 
 #[test]
-fn decorative_image_and_incomplete_link() {
+fn title_only_omits_optional_content() {
+    let html = render_element(rsx! { TopNavMegaMenuFeaturedCard { title: "News" } });
+    assert!(html.contains(">News</span>"), "{html}");
+    for unexpected in ["<img", "__description", "<a "] {
+        assert!(
+            !html.contains(unexpected),
+            "unexpected {unexpected}: {html}"
+        );
+    }
+}
+
+#[test]
+fn decorative_image_and_label_without_destination() {
     let html = render_element(rsx! {
         TopNavMegaMenuFeaturedCard { id: "featured", title: "News", image: "/scene.png", link_label: "Read",
             span { "Extra" }
@@ -23,16 +35,42 @@ fn decorative_image_and_incomplete_link() {
 }
 
 #[test]
-fn informative_image_and_complete_link() {
+fn destination_without_label_does_not_render_a_link() {
     let html = render_element(rsx! {
-        TopNavMegaMenuFeaturedCard { title: "News", image: "/scene.png", image_alt: "City skyline", link_label: "Read", link_href: "/news" }
+        TopNavMegaMenuFeaturedCard { title: "News", link_href: "/news" }
     });
+    assert!(!html.contains("<a "), "{html}");
+}
+
+#[test]
+fn informative_image_and_complete_link_follow_content_order() {
+    let html = render_element(rsx! {
+        TopNavMegaMenuFeaturedCard {
+            title: "News", description: "Release notes", image: "/scene.png",
+            image_alt: "City skyline", link_label: "Read", link_href: "/news",
+            small { "Updated weekly" }
+        }
+    });
+    let (_, after_image_start) = html.split_once("<img ").expect("missing image");
+    let (image, _) = after_image_start.split_once('>').expect("unclosed image");
+    assert!(image.contains("alt=\"City skyline\""), "{html}");
     assert!(
-        html.contains("alt=\"City skyline\"") && !html.contains("presentation"),
+        !image.contains("role=") && !image.contains("aria-hidden"),
         "{html}"
     );
-    assert!(
-        html.contains("href=\"/news\"") && html.contains("aria-hidden=\"true\">→"),
-        "{html}"
-    );
+    assert!(html.contains("aria-hidden=\"true\">→"), "{html}");
+
+    let positions = [
+        "<img ",
+        ">News<",
+        ">Release notes<",
+        "href=\"/news\"",
+        ">Read<",
+        ">Updated weekly<",
+    ]
+    .map(|part| {
+        html.find(part)
+            .unwrap_or_else(|| panic!("missing {part}: {html}"))
+    });
+    assert!(positions.windows(2).all(|pair| pair[0] < pair[1]), "{html}");
 }
