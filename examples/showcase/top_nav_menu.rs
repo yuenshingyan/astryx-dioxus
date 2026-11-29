@@ -104,12 +104,55 @@ fn TopNavMenuBasic() -> Element {
 }
 
 #[component]
+fn TopNavMenuActions() -> Element {
+    let mut refreshes = use_signal(|| 0);
+    let mut checks = use_signal(|| 0);
+    let items = vec![
+        TopNavMenuItemData {
+            title: "Refresh status".into(),
+            description: None,
+            href: None,
+            icon: None,
+            onclick: Some(EventHandler::new(move |_| refreshes += 1)),
+            should_keep_open: false,
+        },
+        TopNavMenuItemData {
+            title: "Check connection".into(),
+            description: Some(match checks() {
+                0 => "Show the result here".into(),
+                count => format!("Connected (check {count})"),
+            }),
+            href: None,
+            icon: None,
+            onclick: Some(EventHandler::new(move |_| checks += 1)),
+            should_keep_open: true,
+        },
+        TopNavMenuItemData {
+            title: "Unavailable destination".into(),
+            description: None,
+            href: Some("data:text/html,Unavailable".into()),
+            icon: None,
+            onclick: None,
+            should_keep_open: false,
+        },
+    ];
+    rsx! {
+        section { id: "top-nav-menu-actions",
+            h3 { "Actions and unavailable destinations" }
+            TopNavMenu { label: "Status", items }
+            p { id: "top-nav-menu-refreshes", role: "status", "Refreshes: {refreshes}" }
+        }
+    }
+}
+
+#[component]
 pub(super) fn TopNavMenuExamples() -> Element {
     rsx! {
         section { id: "top-nav-menu-examples",
             h2 { "Top Nav Menu" }
             TopNavMenuShowcase {}
             TopNavMenuBasic {}
+            TopNavMenuActions {}
         }
     }
 }

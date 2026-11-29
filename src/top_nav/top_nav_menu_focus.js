@@ -11,15 +11,19 @@ let hoverTimer;
 let pickTimer;
 let lastRelease;
 let isHoverOpen = false;
+let suppressHoverUntil = 0;
 const clearHoverTimer = () => clearTimeout(hoverTimer);
+const onBeforeToggle = event => {
+  if (event.newState !== 'closed') return;
+  // Closing an overlapping panel can expose the trigger under a stationary mouse.
+  suppressHoverUntil = performance.now() + 300;
+  isHoverOpen = false;
+  clearHoverTimer();
+  clearTimeout(pickTimer);
+  lastRelease = undefined;
+};
 const onToggle = () => {
-  if (!menu.matches(':popover-open')) {
-    isHoverOpen = false;
-    clearHoverTimer();
-    clearTimeout(pickTimer);
-    lastRelease = undefined;
-    return;
-  }
+  if (!menu.matches(':popover-open')) return;
   nav?.dispatchEvent(new CustomEvent(peerEvent, {detail: menu}));
   if (!isHoverOpen) focusFirst();
 };
@@ -31,7 +35,8 @@ const onPeerOpen = event => {
 const onEnter = event => {
   if (event.pointerType !== 'mouse') return;
   clearHoverTimer();
-  if (event.currentTarget !== trigger || menu.dataset.open === 'true') return;
+  if (event.currentTarget !== trigger || menu.dataset.open === 'true' ||
+      performance.now() < suppressHoverUntil) return;
   hoverTimer = setTimeout(() => {
     isHoverOpen = true;
     dioxus.send(true);
@@ -39,6 +44,7 @@ const onEnter = event => {
 };
 const onLeave = event => {
   if (event.pointerType !== 'mouse') return;
+  if (event.currentTarget === trigger) suppressHoverUntil = 0;
   clearHoverTimer();
   if (isHoverOpen) hoverTimer = setTimeout(() => dioxus.send(false), 200);
 };
@@ -65,10 +71,11 @@ const onPick = event => {
   lastRelease = undefined;
   if (pointerType === 'mouse' || row?.closest('[role="menu"]') !== menu ||
       row.matches('[aria-disabled="true"], [data-top-nav-keep-open="true"]')) return;
-  // Wait until delegated Dioxus handlers have had a chance to cancel the pick.
+  // Let the row handle activation first. Preventing navigation does not cancel
+  // dismissal; a result-reporting action opts out through should_keep_open.
   clearTimeout(pickTimer);
   pickTimer = setTimeout(() => {
-    if (event.defaultPrevented || !trigger.isConnected || !menu.matches(':popover-open')) return;
+    if (!trigger.isConnected || !menu.matches(':popover-open')) return;
     trigger.focus({preventScroll: true});
     dioxus.send(false);
   }, 0);
@@ -78,17 +85,16 @@ const onTab = event => {
   trigger.focus({preventScroll: true});
   dioxus.send(true);
 };
+menu.addEventListener('beforetoggle', onBeforeToggle);
 menu.addEventListener('toggle', onToggle);
 menu.addEventListener('pointerup', onPointerUp, true);
 menu.addEventListener('click', onPick, true);
 document.addEventListener('keydown', onTab);
-if (nav) {
-  nav.addEventListener(peerEvent, onPeerOpen);
-  trigger.addEventListener('click', onActivate, true);
-  for (const node of [trigger, menu]) {
-    node.addEventListener('pointerenter', onEnter);
-    node.addEventListener('pointerleave', onLeave);
-  }
+nav?.addEventListener(peerEvent, onPeerOpen);
+trigger.addEventListener('click', onActivate, true);
+for (const node of [trigger, menu]) {
+  node.addEventListener('pointerenter', onEnter);
+  node.addEventListener('pointerleave', onLeave);
 }
 try { await dioxus.recv(); }
 finally {
@@ -100,6 +106,7 @@ finally {
     node.removeEventListener('pointerenter', onEnter);
     node.removeEventListener('pointerleave', onLeave);
   }
+  menu.removeEventListener('beforetoggle', onBeforeToggle);
   menu.removeEventListener('toggle', onToggle);
   menu.removeEventListener('pointerup', onPointerUp, true);
   menu.removeEventListener('click', onPick, true);
