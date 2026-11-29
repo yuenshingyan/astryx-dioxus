@@ -12,4 +12,22 @@ The cursor follow-up matches the pinned source for both variants: links use a po
 
 Compared with the pinned component, navigation utility, English docs and all three template implementations. The label now transitions border color alongside background and text color; the number transitions background only. The showcase uses body Text paragraphs with spacing step 4 for Inline Text, separate variant rows (wrapping labels) with supporting Text for Showcase, and a wrapping attribution footer for Source List. The three templates retain their 3/6/4 citations, including absent artwork and absent destinations. Local lettermarks replace remote favicons: TypeScript uses an offline image `src`, while the other marks are caller icon nodes.
 
-The migration checklist remains open for runtime verification: rerun SSR for linked/rejected destinations, names and roles, and check image sizing and node precedence; rerun browser checks for paragraph flow, variant and footer wrapping, keyboard/AX semantics and actual new-tab navigation. Published visual comparison and manual assistive-technology verification remain open. The pre-existing translation-provider and FR5 caller-role and ARIA-label passthrough gaps are outside this follow-up.
+The pre-existing translation-provider and FR5 caller-role and ARIA-label passthrough notes are outside this follow-up.
+
+## Agent-10 checklist follow-up
+
+Compared the integrated port and saved Citation branch with the pinned component, English docs, shared navigation utility, and the three template implementations and metadata. No Citation rendering or CSS changes were needed. The existing examples now use the exact catalog display names.
+
+### Verification-only (checklist remains open)
+
+| Items | Existing implementation and coverage |
+| --- | --- |
+| Citation:01–02 | Default title chip and explicit numeric badge; the reference index supplies visible badge text and contributes to the accessible name, independently of the variant. SSR assertions cover default label text, artwork absence, image fallback, and node precedence. |
+| Citation:03 | The existing shared navigation check selects a native link or visible inert span; SSR covers accepted relative URLs, missing/empty destinations, and rejected schemes in both variants. A rejected destination does not suppress a separate decorative image resource. |
+| Citation:04–06 | The three existing templates retain the pinned paragraph structure, label/number combinations, and icon-bearing attribution footer. Browser assertions cover their names, composition, wrapping configuration, offline image loading, keyboard traversal past an inert reference, and accessible names. |
+
+The coordinator still needs to run the SSR and browser assertions. Actual new-tab activation, published visual comparison, and manual assistive-technology checks were not performed in this queue.
+
+### Blocked items
+
+None within Citation:01–06. No shared files need edits for this assignment.
