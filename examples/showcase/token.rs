@@ -1,6 +1,8 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{Badge, BadgeVariant, Icon, IconSize, Token, TokenColor};
+use astryx_dioxus::{
+    Badge, BadgeVariant, Icon, IconSize, Text, TextColor, TextType, Token, TokenColor,
+};
 
 const ROW: &str = "display:flex;gap:var(--spacing-2);flex-wrap:wrap";
 
@@ -9,6 +11,79 @@ fn DemoIcon(path: &'static str) -> Element {
     rsx! { Icon { size: IconSize::Small, icon: rsx! {
         svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5", path { d: path } }
     } } }
+}
+
+#[component]
+fn RemovableTokens() -> Element {
+    let mut is_present = use_signal(|| [[true; 3]; 2]);
+    let mut removed = use_signal(Vec::<(usize, usize, &'static str)>::new);
+    let last_removed = removed.read().last().copied();
+    let groups = [
+        (
+            "Active filters",
+            [
+                ("Status: Open", TokenColor::GREEN),
+                ("Priority: High", TokenColor::RED),
+                ("Team: Design", TokenColor::PURPLE),
+            ],
+        ),
+        (
+            "Selected recipients",
+            [
+                ("Sarah Chen", TokenColor::BLUE),
+                ("Alex Rivera", TokenColor::BLUE),
+                ("Jordan Lee", TokenColor::BLUE),
+            ],
+        ),
+    ];
+    rsx! {
+        h3 { "Token — Removable" }
+        for (group_index, (group, items)) in groups.into_iter().enumerate() {
+            div { key: "{group}",
+                Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "{group}" }
+                div { style: ROW,
+                    for (item_index, (label, color)) in items.into_iter().enumerate().filter(|(index, _)| is_present()[group_index][*index]) {
+                        Token { key: "{label}", label, color,
+                            on_remove: move |_| {
+                                is_present.write()[group_index][item_index] = false;
+                                removed.write().push((group_index, item_index, label));
+                            },
+                        }
+                    }
+                }
+            }
+        }
+        button { r#type: "button", disabled: last_removed.is_none(), onclick: move |_| {
+            if let Some((group_index, item_index, _)) = removed.write().pop() {
+                is_present.write()[group_index][item_index] = true;
+            }
+        }, "Undo last removal" }
+        output {
+            if let Some((_, _, label)) = last_removed { "Last removed: {label}." }
+        }
+    }
+}
+
+#[component]
+fn ClickableTokens() -> Element {
+    let mut selection = use_signal(|| None::<(&'static str, &'static str)>);
+    rsx! {
+        h3 { "Token — Clickable" }
+        Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "Click a token to view details" }
+        div { style: ROW,
+            for (label, color, details) in [
+                ("Bug", TokenColor::RED, "Reports that something is not working as expected."),
+                ("Feature", TokenColor::BLUE, "Requests for new capabilities."),
+                ("Enhancement", TokenColor::GREEN, "Improvements to existing capabilities."),
+                ("Documentation", TokenColor::GRAY, "Updates to guides and reference materials."),
+            ] {
+                Token { key: "{label}", label, color, on_click: move |_| selection.set(Some((label, details))) }
+            }
+        }
+        output {
+            if let Some((label, details)) = selection() { "{label}: {details}" }
+        }
+    }
 }
 
 #[component]
@@ -58,21 +133,8 @@ pub(super) fn TokenExamples() -> Element {
                 Token { label: "Reviews", color: TokenColor::PURPLE, end_content: rsx! { Badge { label: 3, variant: BadgeVariant::PURPLE } } }
                 Token { label: "Resolved", color: TokenColor::GREEN, end_content: rsx! { Badge { label: "Done", variant: BadgeVariant::SUCCESS } } }
             }
-            h3 { "Removable" }
-            for (group, items) in [
-                ("Filters", [("Status: Open", TokenColor::GREEN), ("Priority: High", TokenColor::RED), ("Team: Design", TokenColor::PURPLE)]),
-                ("Assignees", [("Sarah Chen", TokenColor::BLUE), ("Alex Rivera", TokenColor::BLUE), ("Jordan Lee", TokenColor::BLUE)]),
-            ] {
-                div { key: "{group}", p { "{group}" } div { style: ROW,
-                    for (label, color) in items { Token { key: "{label}", label, color, on_remove: |_| {} } }
-                } }
-            }
-            h3 { "Clickable" }
-            div { style: ROW,
-                for (label, color) in [("Bug", TokenColor::RED), ("Feature", TokenColor::BLUE), ("Enhancement", TokenColor::GREEN), ("Documentation", TokenColor::GRAY)] {
-                    Token { key: "{label}", label, color, on_click: move |_| message.set(label) }
-                }
-            }
+            RemovableTokens {}
+            ClickableTokens {}
             h3 { "Action and link contracts" }
             div { style: ROW,
                 Token { id: "token-action", label: "Active", on_click: move |_| message.set("Activated"), on_remove: move |_| message.set("Removed"),

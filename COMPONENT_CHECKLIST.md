@@ -809,7 +809,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TimestampTimezone`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Timestamp/TimestampTimezone.doc.mjs) — “Timestamp — Timezone”: appended zone.
     - [ ] [`TimestampTooltipTimezones`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Timestamp/TimestampTooltipTimezones.doc.mjs) — “Timestamp — Tooltip time zones”: multi-zone/multi-format rows.
 
-- [ ] **[Token](https://astryx.atmeta.com/components/Token)**
+- [ ] **[Token](https://astryx.atmeta.com/components/Token)** — [source comparison and remaining verification](docs/token-port.md#follow-up-hidden-labels-action-descriptions-and-interactive-examples).
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Token/Token.doc.mjs).
 
