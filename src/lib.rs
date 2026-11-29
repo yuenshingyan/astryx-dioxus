@@ -284,7 +284,10 @@ pub use overflow_list::{
 pub use overlay::{
     Overlay, OverlayAlign, OverlayPosition, OverlayProps, OverlayScrimMode, OverlayShowOn,
 };
-pub use pagination::{Pagination, PaginationProps, PaginationVariant};
+pub use pagination::{
+    Pagination, PaginationChangeAction, PaginationDisplay, PaginationPageHref, PaginationProps,
+    PaginationSize, PaginationVariant, PaginationWithOptions, PaginationWithOptionsProps,
+};
 pub use popover::{Popover, PopoverProps, PopoverTriggerRenderProps};
 pub use power_search::{
     PowerSearch, PowerSearchChoice, PowerSearchField, PowerSearchFilter, PowerSearchOperator,

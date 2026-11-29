@@ -58,7 +58,7 @@ pub fn Pagination(
                     span { class: "astryx-pagination__summary", {page_summary(&page_of_total, current, total_pages)} }
                 },
                 PaginationVariant::Pages => rsx! {
-                    for (index, entry) in page_range(current, total_pages).into_iter().enumerate() {
+                    for (index, entry) in page_range(current, total_pages, 1).into_iter().enumerate() {
                         PageEntry { key: "{entry_key(entry, index)}", entry, current, is_disabled, change_page }
                     }
                 },
@@ -71,13 +71,13 @@ pub fn Pagination(
     }
 }
 
-fn page_summary(template: &str, current: u32, total: u32) -> String {
+pub(super) fn page_summary(template: &str, current: u32, total: u32) -> String {
     template
         .replace("{current}", &current.to_string())
         .replace("{total}", &total.to_string())
 }
 
-fn announce_page(id: &str, message: &str) {
+pub(super) fn announce_page(id: &str, message: &str) {
     let eval = document::eval(&format!(
         "{ANNOUNCE_CONTROLLER}\n{}",
         include_str!("announce_page.js"),
@@ -106,35 +106,34 @@ fn PageEntry(
     }
 }
 
-fn entry_key(entry: Option<u32>, index: usize) -> String {
+pub(super) fn entry_key(entry: Option<u32>, index: usize) -> String {
     entry.map_or_else(|| format!("gap-{index}"), |number| format!("page-{number}"))
 }
 
-fn page_range(current: u32, total: u32) -> Vec<Option<u32>> {
-    const SIBLINGS: u32 = 1;
-    const EDGE_PAGES: u32 = 3 + 2 * SIBLINGS;
-    const SLOTS: u32 = EDGE_PAGES + 2;
+pub(super) fn page_range(current: u32, total: u32, siblings: u32) -> Vec<Option<u32>> {
+    let edge_pages = 3u32.saturating_add(siblings.saturating_mul(2));
+    let slots = edge_pages.saturating_add(2);
 
-    if total <= SLOTS {
+    if total <= slots {
         return (1..=total).map(Some).collect();
     }
 
     // Fill the window from an endpoint when the adjacent gap would hide at most one page.
-    if current <= 2 + SIBLINGS {
-        return (1..=EDGE_PAGES)
+    if current <= 2 + siblings {
+        return (1..=edge_pages)
             .map(Some)
             .chain([None, Some(total)])
             .collect();
     }
-    if current >= total - 1 - SIBLINGS {
+    if current >= total - 1 - siblings {
         return [Some(1), None]
             .into_iter()
-            .chain((total - EDGE_PAGES + 1..=total).map(Some))
+            .chain((total - edge_pages + 1..=total).map(Some))
             .collect();
     }
     [Some(1), None]
         .into_iter()
-        .chain((current - SIBLINGS..=current + SIBLINGS).map(Some))
+        .chain((current - siblings..=current + siblings).map(Some))
         .chain([None, Some(total)])
         .collect()
 }

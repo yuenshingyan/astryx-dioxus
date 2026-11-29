@@ -1848,6 +1848,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `PaginationVariants` — **Pagination — Variants**: dots/compact/count/pages showcase. Metadata says four; current API additionally documents input/none, both inventoried above.
     - [ ] `PaginationWithTable` — **Pagination — With Table**: client-side slicing, count/sm.
 
+  - Implementation available through the additive `PaginationWithOptions` API. See [remaining behavior and verification](docs/pagination-port.md#remaining-work) for shared-link limits, input/transition differences, and unrun browser and visual checks.
+
 - [ ] **[Side Nav](https://astryx.atmeta.com/components/SideNav)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/SideNav/SideNav.doc.mjs).
