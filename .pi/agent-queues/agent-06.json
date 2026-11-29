@@ -307,7 +307,11 @@
       "Stepper:13",
       "Stepper:14",
       "Stepper:15"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9f316777b2321b48d597e10ce80295c429ca7aab"
+    }
   },
   {
     "id": "List",

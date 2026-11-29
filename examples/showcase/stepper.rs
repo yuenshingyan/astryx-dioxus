@@ -23,7 +23,7 @@ pub(super) fn StepperExamples() -> Element {
             div { style: "max-width:640px",
                 Stepper { label: "Checkout progress", active_step: active(), on_step_click: move |next| active.set(next),
                     Step { step: 0_usize, label: "Cart" }
-                    Step { step: 1_usize, label: "Shipping" }
+                    Step { step: 1_usize, label: "Shipping", is_disabled: true }
                     Step { step: 2_usize, label: "Payment" }
                     Step { step: 3_usize, label: "Review", is_optional: true }
                     Step { step: 4_usize, label: "Confirm", is_disabled: true }
@@ -158,7 +158,7 @@ fn StepperOnTrackHorizontal() -> Element {
     let mut active = use_signal(|| 2_usize);
     rsx! {
         h3 { "Stepper — On-Track Horizontal" }
-        div { style: "width:100%;max-width:640px",
+        div { style: "width:100%;max-width:560px",
             Stepper { active_step: active(), indicator_position: StepperIndicatorPosition::OnTrack,
                 on_step_click: move |next| active.set(next),
                 for (index, label) in ["Workspace", "Team", "Integrations", "Import", "Launch"].into_iter().enumerate() {

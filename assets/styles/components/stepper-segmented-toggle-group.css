@@ -10,7 +10,7 @@
   :is(.astryx-stepper, .astryx-stepper-summary)[data-density="spacious"] { --_step-padding: var(--spacing-3); }
   .astryx-stepper {
     display: flex; gap: var(--_step-rail); inline-size: 100%; margin: 0; padding: 0; list-style: none;
-    --_step-track: var(--color-neutral);
+    --_step-track: var(--color-border);
     --_step-fill: var(--color-accent);
     --_step-gap: clamp(0px, var(--step-connector-gap, 0px), var(--spacing-2));
   }
@@ -19,10 +19,22 @@
   .astryx-stepper[data-orientation="horizontal"] > .astryx-step { flex: 1 1 0; }
   .astryx-step { position: relative; min-inline-size: 0; padding: var(--_step-padding); }
   .astryx-step__connector { position: absolute; pointer-events: none; background: var(--_step-track); }
-  .astryx-step__connector::before { position: absolute; inset: 0; background: var(--_step-fill); }
-  .astryx-step__connector[data-filled]::before { content: ""; }
-  .astryx-stepper[data-orientation="horizontal"] > .astryx-step > .astryx-step__connector { block-size: var(--_step-rail); }
-  .astryx-stepper[data-orientation="vertical"] > .astryx-step > .astryx-step__connector { inline-size: var(--_step-rail); }
+  .astryx-step__connector::before {
+    content: ""; position: absolute; inset: 0; background: var(--_step-fill);
+    transform: var(--_step-fill-start); transform-origin: var(--_step-fill-origin);
+    /* Removing transition-property cancels an in-flight sweep on a jump or motion preference change. */
+    transition-property: none;
+  }
+  .astryx-step__connector[data-filled]::before { transform: none; }
+  .astryx-stepper[data-orientation="horizontal"] > .astryx-step > .astryx-step__connector {
+    block-size: var(--_step-rail);
+    --_step-fill-start: scaleX(0); --_step-fill-origin: left center;
+  }
+  .astryx-stepper[data-orientation="horizontal"] > .astryx-step > .astryx-step__connector:dir(rtl) { --_step-fill-origin: right center; }
+  .astryx-stepper[data-orientation="vertical"] > .astryx-step > .astryx-step__connector {
+    inline-size: var(--_step-rail);
+    --_step-fill-start: scaleY(0); --_step-fill-origin: center top;
+  }
 
   .astryx-stepper[data-indicator-position="separated"] > .astryx-step > .astryx-step__connector { border-radius: var(--radius-full); overflow: hidden; }
   .astryx-stepper[data-orientation="horizontal"][data-indicator-position="separated"] > .astryx-step {
@@ -120,18 +132,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .astryx-step__connector[data-animate][data-filled]::before {
-      animation: astryx-stepper-fill var(--duration-medium) linear both;
-    }
-    .astryx-stepper[data-orientation="horizontal"] > .astryx-step > .astryx-step__connector {
-      --_step-fill-start: scaleX(0); --_step-fill-origin: left center;
-    }
-    .astryx-stepper[data-orientation="horizontal"] > .astryx-step > .astryx-step__connector:dir(rtl) { --_step-fill-origin: right center; }
-    .astryx-stepper[data-orientation="vertical"] > .astryx-step > .astryx-step__connector {
-      --_step-fill-start: scaleY(0); --_step-fill-origin: center top;
-    }
-    @keyframes astryx-stepper-fill {
-      from { transform: var(--_step-fill-start); transform-origin: var(--_step-fill-origin); }
-      to { transform: none; transform-origin: var(--_step-fill-origin); }
+      transition: transform var(--duration-medium) linear;
     }
   }
   @media (forced-colors: active) {
