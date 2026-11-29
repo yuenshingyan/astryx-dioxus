@@ -98,7 +98,9 @@ const sync = () => {
     if (!changed) settle(box, { from: reduced.matches ? null : from });
   }
   if (!press && (changed || !sameBox(box, settled))) {
-    settle(box, changed && previous ? reduced.matches ? { fadeFrom: previous } : { from } : {});
+    // The leaving surface is where the pointer last carried it, not the old
+    // radio's resting box. Neither layer moves during a reduced-motion fade.
+    settle(box, changed && previous ? reduced.matches ? { fadeFrom: from ?? previous } : { from } : {});
   }
   selected = next;
   settled = box;
@@ -134,6 +136,7 @@ const down = event => {
   const lifts = carries && coarse.matches && !reduced.matches;
   const box = boxes.find(box => box.item === item);
   if (!box) return;
+  cancelAnimationFrame(frame);
   press = { id: event.pointerId, item, carries, lifts, offset: box.center - point(event.clientX) };
   item.setPointerCapture(event.pointerId);
   root.setAttribute('data-segmented-tracking', '');
@@ -152,7 +155,8 @@ const move = event => {
 };
 const restore = () => {
   const from = visualBox();
-  settle(settled, !reduced.matches ? { from } : {});
+  const displaced = from && !sameBox(from, settled);
+  settle(settled, displaced ? reduced.matches ? { fadeFrom: from } : { from } : {});
 };
 const cancel = () => {
   if (!press) return;
@@ -168,21 +172,19 @@ const up = event => {
   clearPress();
   // Direct taps keep their native click. A tracked release uses the same click
   // path on the destination, but must not also activate the capture origin.
-  if (target === origin && hit === origin && enabled(origin)) {
-    if (target === selected) restore();
-  } else {
-    suppressedClick = event.pointerId;
-    if (enabled(target) && target !== selected) {
-      target.focus({ preventScroll: true });
-      target.click();
-    } else {
-      restore();
-    }
+  const nativeClick = target === origin && hit === origin && enabled(origin);
+  if (!nativeClick) suppressedClick = event.pointerId;
+  if (!enabled(target) || target === selected) {
+    restore();
+    return;
+  }
+  const before = selected;
+  if (!nativeClick) {
+    target.focus({ preventScroll: true });
+    target.click();
   }
   // The owner can veto or decline a request. Let its DOM update land first,
   // but never leave the visual selection at an uncommitted destination.
-  cancelAnimationFrame(frame);
-  const before = selected;
   frame = requestAnimationFrame(() => { if (!press && before === selected) restore(); });
 };
 const click = event => {

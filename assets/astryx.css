@@ -4453,7 +4453,8 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     --_segmented-text-size: var(--text-label-size);
     --_segmented-icon-size: 16px;
     --_segmented-radius: max(0px, calc(var(--radius-element) - var(--spacing-0-5)));
-    --_segmented-ink: color-mix(in srgb, var(--color-text-secondary) 65%, var(--color-text-primary));
+    /* The hover overlay further lowers contrast on the translucent track. */
+    --_segmented-ink: color-mix(in srgb, var(--color-text-secondary), var(--color-text-primary));
     --_segmented-boundary: inset 0 0 0 1px var(--_segmented-ink), var(--shadow-low);
     display: inline-flex;
     position: relative;

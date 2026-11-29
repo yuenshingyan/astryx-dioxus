@@ -92,7 +92,11 @@
       "SegmentedControl:12",
       "SegmentedControl:13",
       "SegmentedControl:14"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b36028e7b20411438af756ba23af06e11c3ff612"
+    }
   },
   {
     "id": "EmptyState",
