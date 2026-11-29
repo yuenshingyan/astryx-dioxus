@@ -1,24 +1,78 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{FieldStatusInput, FieldStatusPlacement, InputStatusType, TimeInput};
+use astryx_dioxus::{
+    FieldStatusInput, FieldStatusPlacement, InputStatusType, TimeInput, TimeInputHourFormat,
+    TimeInputPresentation,
+};
 
 #[component]
 pub(super) fn TimeInputExamples() -> Element {
     let mut time = use_signal(|| None::<String>);
     let mut is_loading = use_signal(|| false);
     let display = time().unwrap_or_else(|| "No time selected".to_owned());
+    let mut adaptive = use_signal(|| None::<String>);
+    let mut dinner = use_signal(|| None::<String>);
+    let mut twelve = use_signal(|| Some("14:30".to_owned()));
+    let mut twenty_four = use_signal(|| Some("14:30".to_owned()));
+    let mut precise = use_signal(|| Some("14:30:45".to_owned()));
+    let mut slot = use_signal(|| Some("09:00".to_owned()));
+    let mut error = use_signal(|| Some("22:00".to_owned()));
+    let mut warning = use_signal(|| Some("07:00".to_owned()));
+    let mut success = use_signal(|| Some("10:00".to_owned()));
     rsx! {
         section { id: "time-input-examples",
             h2 { "Time Input" }
+            TimeInput { label: "Time", value: adaptive(), width: Some(320.into()),
+                on_change: move |next| adaptive.set(next),
+            }
+            h3 { "TimeInput — Constrained" }
+            TimeInput { label: "Dinner reservation", min: "17:00", max: "22:00",
+                description: "Evening seating: 5 PM – 10 PM", placeholder: "Select reservation time",
+                value: dinner(), has_clear: true, on_change: move |next| dinner.set(next),
+            }
+            h3 { "TimeInput — Formats" }
+            TimeInput { label: "12-hour", value: twelve(), hour_format: TimeInputHourFormat::TwelveHour,
+                on_change: move |next| twelve.set(next),
+            }
+            TimeInput { label: "24-hour", value: twenty_four(), hour_format: TimeInputHourFormat::TwentyFourHour,
+                on_change: move |next| twenty_four.set(next),
+            }
+            TimeInput { label: "With seconds", value: precise(), has_seconds: true,
+                on_change: move |next| precise.set(next),
+            }
+            h3 { "TimeInput — Increment" }
+            TimeInput { label: "Appointment slot", increment: 15.0, value: slot(), has_clear: true,
+                description: "Use arrow keys to change by 15 minutes", on_change: move |next| slot.set(next),
+            }
+            h3 { "TimeInput — States" }
+            TimeInput { label: "Default field" }
+            TimeInput { label: "Disabled field", value: "10:00", is_disabled: true,
+                disabled_message: "This time is set by the schedule.",
+            }
+            TimeInput { label: "Error message", value: error(), on_change: move |next| error.set(next),
+                status: feedback(InputStatusType::Error, "Time must be during business hours"),
+            }
+            TimeInput { label: "Warning message", value: warning(), on_change: move |next| warning.set(next),
+                status: feedback(InputStatusType::Warning, "Early morning — are you sure?"),
+            }
+            TimeInput { label: "Success message", value: success(), on_change: move |next| success.set(next),
+                status: feedback(InputStatusType::Success, "Time slot is available"),
+            }
+            h3 { "Native time in a form" }
             form { onsubmit: move |event| event.prevent_default(),
                 TimeInput { label: "Time", value: time(), html_name: "time", width: Some(320.into()),
+                    presentation: TimeInputPresentation::Native,
                     min: "09:00", max: "17:00", has_clear: true, is_loading: is_loading(), description: "Choose a time from 09:00 to 17:00.",
                     on_change: move |value| time.set(value),
                 }
                 output { id: "time-input-value", "{display}" }
                 button { id: "time-input-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
-                TimeInput { label: "Time with seconds", value: "12:34:56", has_seconds: true, html_name: "precise" }
-                TimeInput { label: "Unavailable time", value: "12:00", is_disabled: true, has_clear: true, html_name: "unavailable" }
+                TimeInput { label: "Time with seconds", value: "12:34:56", has_seconds: true, html_name: "precise",
+                    presentation: TimeInputPresentation::Native,
+                }
+                TimeInput { label: "Unavailable time", value: "12:00", is_disabled: true, has_clear: true, html_name: "unavailable",
+                    presentation: TimeInputPresentation::Native,
+                }
             }
             div { id: "time-input-status-example",
                 TimeInput { label: "Review time", value: "12:00", width: Some(320.into()),
@@ -28,5 +82,13 @@ pub(super) fn TimeInputExamples() -> Element {
                 }
             }
         }
+    }
+}
+
+fn feedback(status_type: InputStatusType, message: &str) -> FieldStatusInput {
+    FieldStatusInput {
+        status_type,
+        message: Some(message.to_owned()),
+        message_id: None,
     }
 }

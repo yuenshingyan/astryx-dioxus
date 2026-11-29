@@ -1476,6 +1476,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TimeInputIncrement`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TimeInput/TimeInputIncrement.doc.mjs) — “TimeInput — Increment”: custom arrow cadence.
     - [ ] [`TimeInputStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TimeInput/TimeInputStates.doc.mjs) — “TimeInput — States”: default, disabled, error, warning, success.
 
+  - [Typed and adaptive-native implementation notes](docs/time-input-port.md#typed-and-adaptive-follow-up). Remaining implementation: `bottom-sheet` and `adaptive-bottom-sheet` wheels, the Constrained template's coarse-pointer sheet, and full locale parsing/SSR formatting parity. Tooltip behavior is available via `has_status_tooltip`, not a third `status_variant` value. Behavioral, visual, OS-picker, and announcement verification remain open.
+
 - [ ] **[Tokenizer](https://astryx.atmeta.com/components/Tokenizer)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Tokenizer/Tokenizer.doc.mjs).

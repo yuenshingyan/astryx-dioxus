@@ -413,7 +413,10 @@ pub use theme::{
     WordBreak,
 };
 pub use thumbnail::{Thumbnail, ThumbnailProps, ThumbnailRemoveVisibility};
-pub use time_input::{TimeInput, TimeInputProps};
+pub use time_input::{
+    TimeInput, TimeInputChangeAction, TimeInputEntryError, TimeInputEntryErrorKind,
+    TimeInputHourFormat, TimeInputNativePicker, TimeInputPresentation, TimeInputProps,
+};
 pub use timer::{Timer, TimerFormat, TimerProps};
 pub use timestamp::{
     Timestamp, TimestampFormat, TimestampProps, TimestampTooltipEntry, TimestampTooltipFormat,

@@ -214,7 +214,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/date_time_input/`: [Date and Time Input](docs/date-time-input-port.md), with separate native pickers, commit-time constraints, and optimistic async changes to one combined ISO value. Adaptive and custom pickers remain open.
 - `src/calendar/`: [Calendar](docs/calendar-port.md), with a Gregorian month grid, single-date selection, and inclusive bounds. Range selection and localization remain open.
 - `src/date_input/`: [Date Input](docs/date-input-port.md), with controlled Gregorian typed entry, native/adaptive pickers, entry validation, and optimistic actions. Locale/calendar parity and shared Calendar customization remain open.
-- `src/time_input/`: [Time Input](docs/time-input-port.md), with native time entry and form validation. Custom presentation remains open.
+- `src/time_input/`: [Time Input](docs/time-input-port.md), with typed and adaptive native entry, locale hour cycles, and draft validation. Bottom-sheet wheels and browser verification remain open.
 - `src/number_input/`: [Number Input](docs/number-input-port.md), with commit-only numeric drafts, locale-aware parsing, clamping, and retained rejections. The existing props surface still lacks formatting, custom steppers, and other upstream options.
 - `src/file_input/`: [File Input](docs/file-input-port.md), with a native picker and form behavior. Dropzone and controlled selection remain open.
 - `src/field/`: [Field](docs/field-port.md) and [FieldLabel](docs/field-label-port.md), with native label and group-label forms and attached or detached status. Plain-text label help uses InfoTip; tooltip-only status remains pending.

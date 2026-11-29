@@ -1,15 +1,49 @@
-use dioxus::core::current_scope_id;
+use std::future::Future;
+use std::pin::Pin;
+
+use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use web_sys::{Element as DomElement, HtmlInputElement};
 
 use crate::field::input_clear_button::InputClearButton;
+use crate::field_status::status_icon;
 use crate::form_layout::form_layout_context::FormLayoutContext;
 use crate::hooks::use_announce::use_announce;
 use crate::hooks::use_resolved_required::use_resolved_required;
-use crate::i18n::use_message;
+use crate::i18n::{use_locale, use_message};
+use crate::input_group::input_group_internal_context::InputGroupInternalContext;
 use crate::{
-    EntryErrorBehavior, Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue,
-    Spinner, SpinnerSize,
+    ElementSize, EntryErrorBehavior, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize,
+    InputStatusType, SizeValue, Spinner, SpinnerSize, VisuallyHidden, use_size,
 };
+
+use super::locale::LocaleClock;
+use super::typed_time::{Time, TimeInputEntryError, TimeInputHourFormat, read_draft};
+
+/// Selects the time entry surface. `Popover` uses the same typed field as `TextInput`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TimeInputPresentation {
+    TextInput,
+    Popover,
+    Native,
+    #[default]
+    AdaptiveNative,
+}
+
+/// Compatibility selector. Prefer `TimeInputPresentation` for new fields.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TimeInputNativePicker {
+    #[default]
+    Touch,
+    Always,
+    Never,
+}
+
+/// Runs after `on_change` with the same value, including `None` on clearing.
+pub type TimeInputChangeAction = Callback<Option<String>, Pin<Box<dyn Future<Output = ()>>>>;
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 enum NativeRejection {
@@ -19,9 +53,7 @@ enum NativeRejection {
     Shown,
 }
 
-/// Native time-of-day field for the browser picker presentation.
-/// Values and bounds use `HH:MM` or `HH:MM:SS` without a date or time zone.
-/// Native edits outside the inclusive bounds are not reported through `on_change`.
+/// Controlled local time field. Values and bounds use `HH:MM` or `HH:MM:SS`.
 #[component]
 pub fn TimeInput(
     label: String,
@@ -31,185 +63,647 @@ pub fn TimeInput(
     #[props(default)] max: Option<String>,
     #[props(default)] has_seconds: bool,
     #[props(default)] description: Option<String>,
-    /// Caller-owned feedback, independent of native time constraints.
+    /// Caller-owned feedback.
     #[props(default)]
     status: Option<FieldStatusInput>,
-    /// Placement of the validation message.
+    /// Placement of the inline validation message.
     #[props(default)]
     status_variant: FieldStatusPlacement,
+    /// Reveal the validation message in a tooltip instead of rendering it inline.
+    /// Overrides `status_variant` without changing the shared Field placement API.
+    #[props(default)]
+    has_status_tooltip: bool,
     #[props(default)] html_name: Option<String>,
     #[props(default)] width: Option<SizeValue>,
     #[props(default)] is_required: bool,
     #[props(default)] is_disabled: bool,
-    /// Show progress for caller-owned work without locking the native time control.
+    /// Show progress for caller-owned work.
     #[props(default)]
     is_loading: bool,
     #[props(default)] is_optional: bool,
-    /// Show a clear action when a time is set and the field is enabled.
-    #[props(default)]
-    has_clear: bool,
+    #[props(default)] has_clear: bool,
     /// Accessible clear button name. Defaults to `Clear {label}`.
     #[props(default)]
     clear_label: Option<String>,
     #[props(default)] is_label_hidden: bool,
+    #[props(default)] id: Option<String>,
+    #[props(default)] size: Option<ElementSize>,
+    #[props(default)] presentation: Option<TimeInputPresentation>,
+    /// Deprecated picker selector; ignored when `presentation` is set.
+    #[props(default)]
+    native_picker: Option<TimeInputNativePicker>,
+    #[props(default)] hour_format: Option<TimeInputHourFormat>,
+    /// Whole minutes per typed arrow step. Fractional values do not step.
+    #[props(default = 1.0)]
+    increment: f64,
+    #[props(default)] placeholder: Option<String>,
+    #[props(default)] disabled_message: Option<String>,
+    #[props(default)] label_tooltip: Option<String>,
+    #[props(default)] entry_error_behavior: Option<EntryErrorBehavior>,
+    #[props(default)] on_entry_error_change: Option<EventHandler<Option<TimeInputEntryError>>>,
+    #[props(default)] change_action: Option<TimeInputChangeAction>,
+    /// Receives the semantic control for the current presentation.
+    #[props(default)]
+    onmounted: Option<EventHandler<MountedEvent>>,
+    #[props(default)] oninput: Option<EventHandler<FormEvent>>,
+    #[props(default)] onchange: Option<EventHandler<FormEvent>>,
+    #[props(default)] onfocus: Option<EventHandler<FocusEvent>>,
+    #[props(default)] onblur: Option<EventHandler<FocusEvent>>,
+    #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
+    #[props(default)] onkeydown: Option<EventHandler<KeyboardEvent>>,
+    #[props(extends = input, extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
-    let id = use_hook(|| format!("astryx-time-input-{}", current_scope_id().0));
-    let mut rejection = use_signal(NativeRejection::default);
-    use_effect(use_reactive(
-        (&value, &min, &max, &has_seconds, &is_disabled),
-        move |_| rejection.set(NativeRejection::None),
-    ));
-    if [&value, &min, &max]
-        .into_iter()
-        .flatten()
-        .any(|time| !is_valid_time(time, has_seconds))
-    {
-        return VNode::empty();
-    }
+    let owner = use_hook(|| format!("astryx-time-input-{}", current_scope_id().0));
+    let id = id.unwrap_or_else(|| owner.clone());
+    let group = try_consume_context::<InputGroupInternalContext>();
+    let is_disabled = is_disabled || group.is_some_and(|context| (context.0)().is_disabled);
+    let is_grouped = group.is_some();
     let is_effectively_required = use_resolved_required(is_required, is_optional);
-    let entry_error_behavior = try_consume_context::<FormLayoutContext>()
-        .and_then(|context| context().default_entry_error_behavior)
+    let policy = entry_error_behavior
+        .or_else(|| {
+            try_consume_context::<FormLayoutContext>()
+                .and_then(|context| context().default_entry_error_behavior)
+        })
         .unwrap_or(EntryErrorBehavior::Complete);
-    let is_rejected = !is_disabled
-        && match rejection() {
-            NativeRejection::None => false,
-            NativeRejection::Held => entry_error_behavior == EntryErrorBehavior::Complete,
-            NativeRejection::Shown => true,
-        };
-    let has_caller_error_message = status.as_ref().is_some_and(|status| {
-        status.status_type == InputStatusType::Error
-            && status.message.as_ref().is_some_and(|text| !text.is_empty())
+    let size = use_size(size).as_str();
+
+    let mut coarse = use_signal(|| false);
+    let mut media = use_signal(|| None::<document::Eval>);
+    let mut now = use_signal(|| Time(0));
+    let mut mounted = use_signal(|| None::<MountedEvent>);
+    let mut is_focused = use_signal(|| false);
+    let locale = use_locale();
+    let clock = LocaleClock::new(locale.clone(), mounted.read().is_some());
+    let is_twelve_hour = clock.is_twelve_hour(hour_format);
+    let presentation = presentation.unwrap_or_else(|| match native_picker.unwrap_or_default() {
+        TimeInputNativePicker::Touch => TimeInputPresentation::AdaptiveNative,
+        TimeInputNativePicker::Always => TimeInputPresentation::Native,
+        TimeInputNativePicker::Never => TimeInputPresentation::TextInput,
     });
-    let rejection_message = use_message("@astryx.timeInput.invalidTime", "Enter a valid time.");
-    let announce = use_announce(&id);
-    let should_announce_rejection = is_rejected && has_caller_error_message;
-    // FieldStatus announces its own message; announce separately only when
-    // the existing caller error occupies that slot.
+    let is_native = presentation == TimeInputPresentation::Native
+        || (presentation == TimeInputPresentation::AdaptiveNative
+            && coarse()
+            && !has_seconds
+            && increment == 1.0);
+    let mut optimistic = use_signal(|| None::<Option<String>>);
+    let is_busy = is_loading || optimistic().is_some();
+    let shown_value = optimistic().unwrap_or_else(|| value.clone());
+    let mut draft = use_signal(|| None::<String>);
+    let mut last_emitted = use_signal(|| None::<Option<String>>);
+    let mut is_draft_committed = use_signal(|| false);
+    let mut rejection = use_signal(|| None::<TimeInputEntryError>);
+    let mut native_rejection = use_signal(NativeRejection::default);
+    let mut reported = use_signal(|| None::<TimeInputEntryError>);
+    let mut previous = use_signal(|| (value.clone(), is_native));
+    let report = use_callback(move |next: Option<TimeInputEntryError>| {
+        if *reported.peek() != next {
+            reported.set(next.clone());
+            if let Some(handler) = on_entry_error_change {
+                handler.call(next);
+            }
+        }
+    });
+    let clear_report = use_callback(move |()| {
+        if reported.peek().is_some()
+            && let Some(handler) = on_entry_error_change
+        {
+            handler.call(None);
+        }
+    });
+    use_drop(move || {
+        if let Some(eval) = *media.peek() {
+            let _ = eval.send(());
+        }
+        clear_report.call(());
+    });
+
+    let min_time = min.as_deref().and_then(Time::iso);
+    let max_time = max.as_deref().and_then(Time::iso);
+    let read = use_callback({
+        let clock = clock.clone();
+        move |text: String| {
+            read_draft(
+                &text,
+                &clock.normalize(&text),
+                is_twelve_hour,
+                has_seconds,
+                min_time,
+                max_time,
+            )
+        }
+    });
+    let reveal = use_callback(move |(text, is_commit): (String, bool)| {
+        let reading = read.call(text);
+        match reading.result {
+            Ok(_) => rejection.set(None),
+            Err(error)
+                if is_commit || (policy == EntryErrorBehavior::Complete && reading.is_complete) =>
+            {
+                if rejection.peek().as_ref() != Some(&error) {
+                    rejection.set(Some(error));
+                }
+            }
+            Err(_) => {}
+        }
+    });
+    let reset = use_callback(move |()| {
+        draft.set(None);
+        rejection.set(None);
+        is_draft_committed.set(false);
+        last_emitted.set(None);
+    });
+    let emit = use_callback({
+        let shown_value = shown_value.clone();
+        move |next: Option<String>| {
+            if is_disabled
+                || optimistic.peek().is_some()
+                || next == shown_value
+                || last_emitted.peek().as_ref() == Some(&next)
+            {
+                return;
+            }
+            last_emitted.set(Some(next.clone()));
+            if let Some(handler) = on_change {
+                handler.call(next.clone());
+            }
+            if let Some(action) = change_action {
+                optimistic.set(Some(next.clone()));
+                spawn(async move {
+                    action.call(next).await;
+                    optimistic.set(None);
+                });
+            }
+        }
+    });
+    let track_native = use_callback(move |text: String| {
+        if is_disabled {
+            return;
+        }
+        let next = if text.is_empty()
+            || (is_valid_time(&text, has_seconds)
+                && Time::iso(&text).is_some_and(|time| time.is_in_range(min_time, max_time)))
+        {
+            NativeRejection::None
+        } else if policy == EntryErrorBehavior::Complete
+            || *native_rejection.peek() == NativeRejection::Shown
+        {
+            NativeRejection::Shown
+        } else {
+            NativeRejection::Held
+        };
+        if *native_rejection.peek() != next {
+            native_rejection.set(next);
+        }
+    });
+    let change_native = use_callback({
+        let (min, max) = (min.clone(), max.clone());
+        move |text: String| {
+            if is_disabled {
+                return;
+            }
+            track_native.call(text.clone());
+            report_time_change(text, has_seconds, min.as_deref(), max.as_deref(), |next| {
+                emit.call(next)
+            });
+        }
+    });
+    let commit_native = use_callback(move |()| {
+        if !is_disabled && *native_rejection.peek() == NativeRejection::Held {
+            native_rejection.set(NativeRejection::Shown);
+        }
+    });
+    let edit = use_callback(move |text: String| {
+        if is_disabled || optimistic.peek().is_some() {
+            return;
+        }
+        draft.set(Some(text.clone()));
+        is_draft_committed.set(false);
+        reveal.call((text.clone(), false));
+        match read.call(text).result {
+            Ok(next) => emit.call(next),
+            Err(_) => last_emitted.set(None),
+        }
+    });
+    let commit = use_callback(move |is_blur: bool| {
+        if is_disabled {
+            return;
+        }
+        let Some(text) = draft.peek().clone() else {
+            return;
+        };
+        match read.call(text.clone()).result {
+            Ok(next) => {
+                emit.call(next);
+                if is_blur {
+                    reset.call(());
+                }
+            }
+            Err(_) => {
+                is_draft_committed.set(true);
+                reveal.call((text, true));
+            }
+        }
+    });
     use_effect(use_reactive(
-        (&should_announce_rejection, &rejection_message),
-        move |(should_announce, message)| {
-            if should_announce {
-                announce.call(message);
+        &(
+            value.clone(),
+            is_native,
+            is_disabled,
+            min.clone(),
+            max.clone(),
+            has_seconds,
+            is_twelve_hour,
+            policy,
+            locale,
+        ),
+        move |(value, is_native, is_disabled, _, _, _, _, _, _)| {
+            let (previous_value, was_native) = previous.peek().clone();
+            if was_native != is_native || is_disabled || previous_value != value {
+                previous.set((value.clone(), is_native));
+                native_rejection.set(NativeRejection::None);
+                if was_native != is_native
+                    || is_disabled
+                    || last_emitted.peek().as_ref() != Some(&value)
+                {
+                    reset.call(());
+                }
+            }
+            if !is_native && let Some(text) = draft.peek().clone() {
+                reveal.call((text, *is_draft_committed.peek()));
             }
         },
     ));
-    let status = if is_rejected && !has_caller_error_message {
+
+    let is_current_surface = previous.read().1 == is_native;
+    let typed_error = (!is_native && is_current_surface && !is_disabled && !is_busy)
+        .then(|| rejection())
+        .flatten();
+    let is_rejected = typed_error.is_some()
+        || (is_native
+            && is_current_surface
+            && !is_disabled
+            && (native_rejection() == NativeRejection::Shown
+                || (native_rejection() == NativeRejection::Held
+                    && policy == EntryErrorBehavior::Complete)));
+    use_effect(use_reactive(&typed_error, move |next| report.call(next)));
+
+    let has_caller_error = status.as_ref().is_some_and(|feedback| {
+        feedback.status_type == InputStatusType::Error
+            && feedback
+                .message
+                .as_ref()
+                .is_some_and(|text| !text.is_empty())
+    });
+    let rejection_message = use_message("@astryx.timeInput.invalidTime", "Enter a valid time.");
+    let status = if is_rejected && !has_caller_error {
         Some(FieldStatusInput {
             status_type: InputStatusType::Error,
-            message: Some(rejection_message),
+            message: Some(rejection_message.clone()),
             message_id: None,
         })
     } else {
         status
     };
-    let description = description.filter(|text| !text.is_empty());
-    let description_id = description.as_ref().map(|_| format!("{id}-description"));
-    let severity = status.as_ref().map(|status| status.status_type);
-    let status_id = status
+    let severity = status.as_ref().map(|feedback| feedback.status_type);
+    let status_message = status
         .as_ref()
-        .filter(|status| {
-            status
-                .message
-                .as_ref()
-                .is_some_and(|message| !message.is_empty())
-        })
-        .map(|status| {
-            status
-                .message_id
-                .clone()
-                .unwrap_or_else(|| format!("{id}-status"))
-        });
-    let described_by = [description_id.as_deref(), status_id.as_deref()]
+        .and_then(|feedback| feedback.message.as_ref())
+        .filter(|text| !text.is_empty())
+        .cloned();
+    let status_id = status_message.as_ref().map(|_| {
+        status
+            .as_ref()
+            .and_then(|feedback| feedback.message_id.clone())
+            .unwrap_or_else(|| format!("{id}-status"))
+    });
+    let announce = use_announce(&id);
+    let loading = use_message("@astryx.spinner.loading", "Loading");
+    let extra_rejection = (is_rejected && has_caller_error).then_some(rejection_message);
+    let separate_status = (is_grouped || has_status_tooltip)
+        .then_some(status_message.clone())
+        .flatten();
+    use_effect(use_reactive(&extra_rejection, move |message| {
+        if let Some(message) = message {
+            announce.call(message);
+        }
+    }));
+    use_effect(use_reactive(&separate_status, move |message| {
+        if let Some(message) = message {
+            announce.call(message);
+        }
+    }));
+    use_effect(use_reactive(
+        &(is_busy, loading),
+        move |(is_busy, loading)| {
+            if is_busy {
+                announce.call(loading);
+            }
+        },
+    ));
+
+    if [&value, &min, &max]
         .into_iter()
         .flatten()
-        .collect::<Vec<_>>()
-        .join(" ");
-    let should_show_clear = has_clear && value.is_some() && !is_disabled;
+        .any(|text| Time::iso(text).is_none())
+    {
+        return VNode::empty();
+    }
+    let description = description.filter(|text| !text.is_empty());
+    let description_id = description.as_ref().map(|_| format!("{id}-description"));
+    let label_id = format!("{id}-label");
+    let disabled_message = disabled_message.filter(|text| is_disabled && !text.trim().is_empty());
+    let disabled_id = disabled_message
+        .as_ref()
+        .map(|_| format!("{owner}-disabled"));
+    let described_by = [
+        description_id.as_deref(),
+        status_id.as_deref(),
+        disabled_id.as_deref(),
+        attr_text(&attributes, "aria-describedby"),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(" ");
+    let labelled_by = attr_text(&attributes, "aria-labelledby")
+        .map(|ids| format!("{label_id} {ids}"))
+        .or_else(|| is_grouped.then(|| label_id.clone()));
+    let html_name = html_name.or_else(|| attr_text(&attributes, "name").map(str::to_owned));
+    let form = attr_text(&attributes, "form").map(str::to_owned);
+    let attributes = attributes
+        .into_iter()
+        .filter(|attr| {
+            !matches!(
+                attr.name,
+                "id" | "type"
+                    | "name"
+                    | "form"
+                    | "value"
+                    | "defaultvalue"
+                    | "step"
+                    | "min"
+                    | "max"
+                    | "placeholder"
+                    | "required"
+                    | "disabled"
+                    | "readonly"
+                    | "aria-busy"
+                    | "aria-disabled"
+                    | "aria-required"
+                    | "aria-invalid"
+                    | "aria-describedby"
+                    | "aria-labelledby"
+                    | "data-status"
+            )
+        })
+        .collect::<Vec<_>>();
+    let should_show_clear = has_clear && shown_value.is_some() && !is_disabled;
     let clear_label = clear_label
         .filter(|text| !text.trim().is_empty())
-        .unwrap_or_else(|| format!("Clear {label}"));
-    let track_rejection = {
-        let min = min.clone();
-        let max = max.clone();
-        use_callback(move |time: String| {
-            if is_disabled {
-                return;
-            }
-            let current = *rejection.peek();
-            let next = if time.is_empty()
-                || is_selectable_time(&time, has_seconds, min.as_deref(), max.as_deref())
-            {
-                NativeRejection::None
-            } else if current == NativeRejection::Shown
-                || entry_error_behavior == EntryErrorBehavior::Complete
-            {
-                NativeRejection::Shown
-            } else {
-                NativeRejection::Held
-            };
-            if current != next {
-                rejection.set(next);
-            }
-        })
+        .unwrap_or_else(|| {
+            use_message("@astryx.timeInput.clearLabel", "Clear {label}").replace("{label}", &label)
+        });
+    let picker_label = use_message("@astryx.timeInput.openPicker", "Open {label} picker")
+        .replace("{label}", &label);
+    let placeholder = placeholder
+        .unwrap_or_else(|| use_message("@astryx.timeInput.placeholder", "Select a time"));
+    let shown_time = shown_value.as_deref().and_then(Time::iso);
+    let display = shown_time.map(|time| clock.format(time, is_twelve_hour, has_seconds));
+    let native_value = shown_time
+        .map(|time| time.format(has_seconds))
+        .unwrap_or_default();
+    let restore_value = native_value.clone();
+    let text = if is_native {
+        native_value
+    } else {
+        draft()
+            .filter(|_| !is_disabled && is_current_surface)
+            .or_else(|| display.clone())
+            .unwrap_or_default()
     };
-    let commit_rejection = use_callback(move |()| {
-        if !is_disabled && *rejection.peek() == NativeRejection::Held {
-            rejection.set(NativeRejection::Shown);
-        }
-    });
-    let handle_change = {
-        let min = min.clone();
-        let max = max.clone();
-        move |event: FormEvent| {
-            if is_disabled {
-                return;
-            }
-            let time = event.value();
-            track_rejection.call(time.clone());
-            let Some(handler) = on_change else {
-                return;
-            };
-            report_time_change(time, has_seconds, min.as_deref(), max.as_deref(), |value| {
-                handler.call(value)
-            });
-        }
+    let hint = match (is_twelve_hour, has_seconds) {
+        (true, true) => use_message("@astryx.timeInput.timeHint12hSeconds", "h:mm:ss AM/PM"),
+        (true, false) => use_message("@astryx.dateTimeInput.timeHint12h", "h:mm AM/PM"),
+        (false, true) => use_message("@astryx.timeInput.timeHint24hSeconds", "hh:mm:ss"),
+        (false, false) => use_message("@astryx.dateTimeInput.timeHint24h", "hh:mm"),
     };
-    rsx! {
-        Field { class: "astryx-time-input", label, input_id: id.clone(), is_label_hidden, is_disabled, is_required, is_optional,
-            width, description, description_id, status, status_variant,
-            div { class: "astryx-time-input__entry", "data-has-clear": should_show_clear.then_some("true"), "data-loading": is_loading.then_some("true"),
-            input { class: "astryx-time-input__control", id, r#type: "time", name: html_name,
-                value: value.unwrap_or_default(), min, max, step: if has_seconds { "1" } else { "60" },
-                required: is_required, disabled: is_disabled,
-                "aria-required": is_effectively_required.then_some("true"),
-                "aria-describedby": (!described_by.is_empty()).then_some(described_by),
-                "aria-busy": is_loading.then_some("true"),
-                "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
-                "data-status": severity.map(InputStatusType::as_str),
-                oninput: move |event| track_rejection.call(event.value()),
-                onchange: handle_change,
-                onblur: move |_| commit_rejection.call(()),
-                onkeydown: move |event| {
-                    if event.key() == Key::Enter && !event.is_composing() {
-                        commit_rejection.call(());
-                    }
-                },
+    let typed_placeholder = if !is_disabled && is_focused() && text.is_empty() {
+        hint
+    } else {
+        placeholder.clone()
+    };
+    let overlay = display.unwrap_or(placeholder);
+    let (native_name, typed_name) = if is_disabled {
+        (None, None)
+    } else if is_native {
+        (html_name, None)
+    } else {
+        (None, html_name)
+    };
+    let clock_icon = rsx! { Icon { size: IconSize::Small, icon: rsx! {
+        svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5", stroke_linecap: "round",
+            circle { cx: "12", cy: "12", r: "9" }
+            path { d: "M12 7v5l3 2" }
+        }
+    } } };
+    let entry = rsx! {
+        div { class: "astryx-time-input__entry", "data-size": size, "data-status": severity.map(InputStatusType::as_str),
+            "data-disabled": is_disabled.then_some("true"), "data-has-clear": should_show_clear.then_some("true"), "data-loading": is_busy.then_some("true"),
+            if is_grouped {
+                VisuallyHidden { id: label_id.clone(), "{label}" }
+                if let Some(description) = description.as_ref() { VisuallyHidden { id: description_id.clone(), "{description}" } }
+                if !has_status_tooltip && let Some(message) = status_message.as_ref() { VisuallyHidden { id: status_id.clone(), "{message}" } }
             }
-            if is_loading { Spinner { size: SpinnerSize::Small, is_decorative: true } }
+            if is_native {
+                button { class: "astryx-time-input__picker", r#type: "button", tabindex: -1,
+                    "aria-label": picker_label, "aria-disabled": is_disabled.then_some("true"),
+                    onclick: move |_| { if !is_disabled { open_native(mounted); } },
+                    {clock_icon}
+                }
+            } else { span { class: "astryx-time-input__clock", {clock_icon} } }
+            span { class: "astryx-time-input__slot",
+                input { class: "astryx-time-input__control", id: id.clone(), r#type: if is_native { "time" } else { "text" },
+                    name: native_name, form, value: text,
+                    min: if is_native { min } else { None }, max: if is_native { max } else { None },
+                    step: is_native.then_some(if has_seconds { "1" } else { "60" }),
+                    placeholder: (!is_native).then_some(typed_placeholder), required: is_required && !is_optional && !is_disabled,
+                    readonly: is_disabled, "aria-disabled": is_disabled.then_some("true"),
+                    "aria-required": is_effectively_required.then_some("true"), "aria-busy": is_busy.then_some("true"),
+                    "aria-describedby": (!described_by.is_empty()).then_some(described_by), "aria-labelledby": labelled_by,
+                    "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
+                    "data-status": severity.map(InputStatusType::as_str),
+                    onmounted: move |event: MountedEvent| {
+                        mounted.set(Some(event.clone()));
+                        if media.peek().is_none() {
+                            let mut eval = document::eval(include_str!("pointer.js"));
+                            media.set(Some(eval));
+                            spawn(async move {
+                                while let Ok(matches) = eval.recv::<bool>().await { coarse.set(matches); }
+                            });
+                        }
+                        if let Some(handler) = onmounted { handler.call(event); }
+                    },
+                    oninput: move |event: FormEvent| {
+                        if is_native { change_native.call(event.value()); } else { edit.call(event.value()); }
+                        if let Some(handler) = oninput { handler.call(event); }
+                    },
+                    onchange: move |event: FormEvent| {
+                        if is_native { change_native.call(event.value()); }
+                        if let Some(handler) = onchange { handler.call(event); }
+                    },
+                    onfocus: move |event: FocusEvent| {
+                        if !is_disabled {
+                            is_focused.set(true);
+                            if !is_native {
+                                let eval = document::eval(include_str!("../date_time_input/local_time.js"));
+                                spawn(async move {
+                                    if let Ok(time) = eval.join::<String>().await && let Some(time) = Time::iso(&time) { now.set(time); }
+                                });
+                            }
+                        }
+                        if let Some(handler) = onfocus { handler.call(event); }
+                    },
+                    onblur: move |event: FocusEvent| {
+                        is_focused.set(false);
+                        if is_native {
+                            commit_native.call(());
+                            if *native_rejection.peek() != NativeRejection::None { restore_native(mounted, &restore_value); }
+                            last_emitted.set(None);
+                        } else { commit.call(true); }
+                        if let Some(handler) = onblur { handler.call(event); }
+                    },
+                    onclick: move |event: MouseEvent| {
+                        if is_disabled { event.prevent_default(); }
+                        if let Some(handler) = onclick { handler.call(event); }
+                    },
+                    onkeydown: move |event: KeyboardEvent| {
+                        if !event.is_composing() {
+                            match event.key() {
+                                Key::Enter if is_disabled => event.prevent_default(),
+                                Key::Enter if is_native => commit_native.call(()),
+                                Key::Enter => commit.call(false),
+                                key @ (Key::ArrowUp | Key::ArrowDown) if !is_native && !is_disabled => {
+                                    event.prevent_default();
+                                    let current = shown_time.unwrap_or_else(|| *now.peek());
+                                    let delta = if key == Key::ArrowUp { increment } else { -increment };
+                                    if let Some(time) = current.shift(delta).filter(|time| time.is_in_range(min_time, max_time)) {
+                                        reset.call(());
+                                        emit.call(Some(time.format(has_seconds)));
+                                        announce.call(clock.format(time, is_twelve_hour, has_seconds));
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                        if let Some(handler) = onkeydown { handler.call(event); }
+                    },
+                    ..attributes,
+                }
+                if is_native { span { class: "astryx-time-input__overlay", "aria-hidden": "true", "{overlay}" } }
+                if is_busy { Spinner { size: SpinnerSize::Small, is_decorative: true } }
+            }
+            if let Some(name) = typed_name {
+                input { r#type: "hidden", name, form: form.clone(), value: shown_value.unwrap_or_default() }
+            }
             if should_show_clear {
                 InputClearButton { label: clear_label, onclick: move |_| {
-                    // Focusing the native time input can reopen the picker on iOS.
-                    rejection.set(NativeRejection::None);
-                    if let Some(handler) = on_change { handler.call(None); }
+                    reset.call(());
+                    native_rejection.set(NativeRejection::None);
+                    emit.call(None);
+                    if !is_native { focus_input(mounted); }
                 } }
             }
+            if let Some(severity) = severity {
+                if has_status_tooltip && let Some(message) = status_message {
+                    StatusTooltip { severity, message, id: status_id }
+                } else {
+                    Icon { class: "astryx-time-input__status-icon", size: IconSize::Small, icon: status_icon(severity) }
+                }
             }
+            if let Some(message) = disabled_message {
+                span { id: disabled_id, role: "tooltip", class: "astryx-time-input__disabled-tip", "{message}" }
+            }
+        }
+    };
+    if is_grouped {
+        return entry;
+    }
+    rsx! {
+        Field { class: "astryx-time-input", label, input_id: id, label_id,
+            is_label_hidden, is_disabled, is_required, is_optional, label_tooltip,
+            width, description, description_id,
+            status: if has_status_tooltip { None } else { status },
+            status_variant: if has_status_tooltip { FieldStatusPlacement::Detached } else { status_variant },
+            {entry}
         }
     }
 }
 
+#[component]
+fn StatusTooltip(severity: InputStatusType, message: String, id: Option<String>) -> Element {
+    let mut is_pinned = use_signal(|| false);
+    rsx! {
+        span { class: "astryx-time-input__status-tip", "data-pinned": is_pinned().then_some("true"),
+            button { class: "astryx-time-input__picker astryx-time-input__status-icon", r#type: "button",
+                "aria-label": severity.as_str(), "aria-describedby": id.clone(),
+                onclick: move |_| is_pinned.toggle(), onblur: move |_| is_pinned.set(false),
+                onkeydown: move |event| { if event.key() == Key::Escape { is_pinned.set(false); } },
+                Icon { size: IconSize::Small, icon: status_icon(severity) }
+            }
+            span { id, role: "tooltip", class: "astryx-time-input__tip-content", "{message}" }
+        }
+    }
+}
+
+fn attr_text<'a>(attributes: &'a [Attribute], name: &str) -> Option<&'a str> {
+    attributes
+        .iter()
+        .find_map(|attr| match (attr.name == name, &attr.value) {
+            (true, AttributeValue::Text(text)) => Some(text.as_str()),
+            _ => None,
+        })
+}
+
+fn focus_input(mounted: Signal<Option<MountedEvent>>) {
+    if let Some(event) = mounted.peek().clone() {
+        spawn(async move {
+            let _ = event.data().set_focus(true).await;
+        });
+    }
+}
+
+fn open_native(mounted: Signal<Option<MountedEvent>>) {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(event) = mounted.peek().as_ref()
+        && let Some(input) = event
+            .data()
+            .downcast::<DomElement>()
+            .and_then(|element| element.dyn_ref::<HtmlInputElement>())
+    {
+        let _ = input.focus();
+        let _ = input.show_picker();
+        return;
+    }
+    focus_input(mounted);
+}
+
+fn restore_native(mounted: Signal<Option<MountedEvent>>, value: &str) {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(event) = mounted.peek().as_ref()
+        && let Some(input) = event
+            .data()
+            .downcast::<DomElement>()
+            .and_then(|element| element.dyn_ref::<HtmlInputElement>())
+        && input.value() != value
+    {
+        input.set_value(value);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (mounted, value);
+}
+
 fn report_time_change(
-    mut time: String,
+    time: String,
     has_seconds: bool,
     min: Option<&str>,
     max: Option<&str>,
@@ -217,46 +711,16 @@ fn report_time_change(
 ) {
     if time.is_empty() {
         report(None);
-    } else if is_selectable_time(&time, has_seconds, min, max) {
-        if has_seconds && time.len() == 5 {
-            time.push_str(":00");
-        }
-        report(Some(time));
-    }
-}
-
-fn is_selectable_time(time: &str, has_seconds: bool, min: Option<&str>, max: Option<&str>) -> bool {
-    fn time_key(time: &str) -> (&str, &str) {
-        // All inputs have been checked for fixed-width ASCII time syntax.
-        (&time[..5], time.get(6..).unwrap_or("00"))
-    }
-
-    if !is_valid_time(time, has_seconds) {
-        return false;
-    }
-    let time = time_key(time);
-    let min = min.map(time_key);
-    let max = max.map(time_key);
-    match (min, max) {
-        // Preserve the browser's overnight range when min is later than max.
-        (Some(min), Some(max)) if min > max => time >= min || time <= max,
-        _ => min.is_none_or(|min| time >= min) && max.is_none_or(|max| time <= max),
+    } else if is_valid_time(&time, has_seconds)
+        && let Some(time) = Time::iso(&time)
+            .filter(|time| time.is_in_range(min.and_then(Time::iso), max.and_then(Time::iso)))
+    {
+        report(Some(time.format(has_seconds)));
     }
 }
 
 pub(crate) fn is_valid_time(value: &str, has_seconds: bool) -> bool {
-    fn pair(first: u8, second: u8, upper: u8) -> bool {
-        first.is_ascii_digit()
-            && second.is_ascii_digit()
-            && (first - b'0') * 10 + second - b'0' < upper
-    }
-    match *value.as_bytes() {
-        [a, b, b':', c, d] => pair(a, b, 24) && pair(c, d, 60),
-        [a, b, b':', c, d, b':', e, f] if has_seconds => {
-            pair(a, b, 24) && pair(c, d, 60) && pair(e, f, 60)
-        }
-        _ => false,
-    }
+    (has_seconds || value.len() == 5) && Time::iso(value).is_some()
 }
 
 #[cfg(test)]
