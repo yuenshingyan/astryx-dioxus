@@ -355,7 +355,11 @@
     "requirements": [
       "AvatarStatusDot:01",
       "AvatarStatusDot:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4ecf3792720d36879de5b7be08bb9cadcb0b0c1a"
+    }
   },
   {
     "id": "ChatComposerTokenElement",

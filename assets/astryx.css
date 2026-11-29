@@ -2886,6 +2886,20 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-avatar-status-dot[data-variant="error"] { background-color: var(--color-error); color: var(--color-on-error); }
   .astryx-avatar-status-dot-icon { display: flex; align-items: center; justify-content: center; line-height: 0; }
   .astryx-avatar-status-dot-icon > svg { width: 100%; height: 100%; }
+
+  @media (forced-colors: active) {
+    /* Keep the filled plate, hollow ring, and inverse minus distinct in the user's palette. */
+    .astryx-avatar-status-dot:is([data-variant="success"], [data-variant="neutral"], [data-variant="error"]) {
+      forced-color-adjust: none;
+      border-color: Canvas;
+      background-color: CanvasText;
+      color: Canvas;
+    }
+    .astryx-avatar-status-dot[data-variant="neutral"] {
+      background-color: Canvas;
+      color: CanvasText;
+    }
+  }
 }
 
 @layer astryx-base {
