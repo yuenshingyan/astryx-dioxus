@@ -112,6 +112,10 @@ remain open.
 Publishing remains disabled until package metadata and licensing are confirmed.
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the upstream MIT license.
 
+The [ChatDictationButton examples](docs/chat-dictation-button-port.md) use
+`use_metered_chat_dictation` for live speech and microphone levels in composer
+send actions. Live browser verification remains open.
+
 ## Run the showcase
 
 Requires Rust (edition 2024), Dioxus CLI 0.7, and the WebAssembly target:

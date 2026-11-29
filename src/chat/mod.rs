@@ -14,6 +14,8 @@ mod chat_message_metadata;
 mod chat_send_button;
 mod chat_system_message;
 
+mod use_metered_chat_dictation;
+
 mod chat_tokenized_text;
 mod chat_tool_calls;
 mod use_chat_dictation;
@@ -47,4 +49,7 @@ pub use use_speech_recognition::{SpeechRecognition, use_speech_recognition};
 
 pub use chat_system_message::{
     ChatSystemMessage, ChatSystemMessageProps, ChatSystemMessageVariant,
+};
+pub use use_metered_chat_dictation::{
+    ChatDictation, ChatDictationOptions, use_metered_chat_dictation,
 };

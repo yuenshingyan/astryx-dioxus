@@ -469,6 +469,8 @@ pub use visually_hidden::{
     VisuallyHidden, VisuallyHiddenElement, VisuallyHiddenProps, VisuallyHiddenRenderProps,
 };
 
+pub use chat::{ChatDictation, ChatDictationOptions, use_metered_chat_dictation};
+
 pub use date_range_input::{
     DateRangeChangeAction, DateRangeConstraint, DateRangePreset, DateRangeStatusVariant,
     DateRangeWeekStart,
