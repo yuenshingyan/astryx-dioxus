@@ -209,6 +209,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `SegmentedControlShowcase` — **SegmentedControl**: standard group.
     - [ ] `SegmentedControlWithIcons` — **SegmentedControl — With Icons**: icon/label view switcher.
 
+  - Implementation evidence: [Segmented Control port notes](docs/segmented-control-port.md). The disabled reason, pointer tracking, selection motion, narrow Card, and catalog arrangements are implemented; browser/AT verification of the interactions, sizing, examples, and composited contrast is still open. Exact upstream coarse-pointer spring and release-velocity parity is not implemented.
+
 - [ ] **[Toggle Button](https://astryx.atmeta.com/components/ToggleButton)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/ToggleButton/ToggleButton.doc.mjs).

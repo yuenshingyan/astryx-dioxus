@@ -152,7 +152,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/overflow_list/`: [Overflow List](docs/overflow-list-port.md), with single-row measurement, a caller-rendered overflow indicator, and opt-in overflow change notifications. Multi-row layout and parent observation remain open.
 - `src/toolbar/`: [Toolbar](docs/toolbar-port.md), with named action lanes, roving keyboard focus, and a shared Section divider rail for tabs. The focused showcase includes the Three Slot arrangement and a native-selector adaptation of Table Filter.
 - `src/stepper/`: [Stepper and Step](docs/stepper-port.md), with ordered progress and optional navigation. Responsive collapse and on-track indicators remain open.
-- `src/segmented_control/`: [Segmented Control and Item](docs/segmented-control-port.md), with controlled radio selection and keyboard navigation. Touch drag and selection animation remain open.
+- `src/segmented_control/`: [Segmented Control and Item](docs/segmented-control-port.md), with controlled radio selection, disabled reasons, pointer tracking, and a sliding selection surface. Exact upstream spring physics and browser verification remain open.
 - `src/toggle_button/`: [ToggleButton](docs/toggle-button-port.md) and [ToggleButtonGroup](docs/toggle-button-group-port.md), with controlled single and multiple selection. Group touch tracking and asynchronous toggle actions remain pending.
 - `src/selectable_card/`: controlled Card selection and its private native input context; not a completed Lab group migration.
 - `src/stack/`: Stack and its axis/wrap types, plus StackItem.

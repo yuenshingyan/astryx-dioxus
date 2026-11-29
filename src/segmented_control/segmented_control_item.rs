@@ -17,14 +17,16 @@ pub fn SegmentedControlItem(
     };
     let settings = (ctx.0)();
     let is_selected = settings.value == value;
-    let is_disabled = is_disabled || settings.is_disabled;
+    let is_item_disabled = is_disabled || settings.is_disabled;
     rsx! {
         button { class: "astryx-segmented-control__item", r#type: "button", role: "radio",
-            "aria-checked": is_selected.to_string(), "aria-disabled": is_disabled.then_some("true"),
+            "aria-checked": is_selected.to_string(), "aria-disabled": is_item_disabled.then_some("true"),
             "aria-label": is_label_hidden.then(|| label.clone()), "data-value": value.clone(),
+            "aria-describedby": settings.reason_id.clone(),
+            "data-own-disabled": is_disabled.then_some("true"), "data-icon-only": is_label_hidden.then_some("true"),
             tabindex: if is_selected { 0 } else { -1 },
             onclick: move |event: MouseEvent| {
-                if is_disabled { event.prevent_default(); return; }
+                if is_item_disabled { event.prevent_default(); return; }
                 if let Some(handler) = onclick { handler.call(event.clone()); }
                 if !is_selected && event.default_action_enabled() { settings.on_change.call(value.clone()); }
             },
