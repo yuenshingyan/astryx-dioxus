@@ -8,13 +8,14 @@ use crate::field::input_clear_button::InputClearButton;
 use crate::field_status::status_icon;
 use crate::form_layout::form_layout_context::{FormLayoutContext, FormOptionality};
 use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
-use crate::i18n::use_message;
+use crate::i18n::{use_locale, use_message};
 use crate::icon::{Icon, IconSize};
 use crate::{
     BottomSheet, Calendar, ElementSize, EntryErrorBehavior, Field, FieldStatusInput,
     FieldStatusPlacement, InputStatusType, Popover, SizeValue, Spinner, SpinnerSize, use_size,
 };
 
+use super::native_date::is_partial_entry;
 use super::typed_date::{format_date, parse};
 
 /// Requested picker presentation.
@@ -174,7 +175,8 @@ pub fn DateInput(
     let mut rejection_revision = use_signal(|| 0_u64);
     let mut optimistic = use_signal(|| None::<Option<String>>);
     let mut input_node = use_signal(|| None::<MountedEvent>);
-    let mut previous = use_signal(|| (value.clone(), Surface::Popover));
+    let mut previous = use_signal(|| None::<(Option<String>, Surface, String)>);
+    let mut should_focus_picker = use_signal(|| false);
     let mut media = use_signal(|| None::<document::Eval>);
     use_drop(move || {
         if let Some(eval) = *media.peek() {
@@ -198,22 +200,35 @@ pub fn DateInput(
         !date_constraints.is_empty(),
     );
     let is_native = surface == Surface::Native;
+    let locale = use_locale();
     let is_locked = is_disabled || is_loading || optimistic().is_some();
     let is_busy = is_loading || optimistic().is_some();
     let displayed = optimistic().unwrap_or_else(|| value.clone());
 
+    let notify = use_callback(move |next: Option<DateInputEntryError>| {
+        if let Some(handler) = on_entry_error_change {
+            handler.call(next);
+        }
+    });
+    use_drop(move || {
+        if reported.peek().is_some() {
+            notify.call(None);
+        }
+    });
     let report = use_callback(move |next: Option<DateInputEntryError>| {
         if *rejection.peek() != next {
             rejection.set(next.clone());
             let revision = *rejection_revision.peek();
             rejection_revision.set(revision.wrapping_add(1));
         }
-        let next = if is_native { None } else { next };
+        let next = if surface == Surface::Popover {
+            next
+        } else {
+            None
+        };
         if *reported.peek() != next {
             reported.set(next.clone());
-            if let Some(handler) = on_entry_error_change {
-                handler.call(next);
-            }
+            notify.call(next);
         }
     });
     let reset = use_callback(move |()| {
@@ -244,29 +259,36 @@ pub fn DateInput(
             }
         }
     });
-    let evaluate = use_callback(move |(text, is_commit): (String, bool)| {
-        let date = if is_native {
-            Ok(text.clone())
-        } else {
-            parse(&text, is_commit)
-        };
-        let date = date.map_err(|kind| DateInputEntryError {
-            kind,
-            text: text.clone(),
-            date: None,
-        })?;
-        if let Some(kind) = validate.call(date.clone()) {
-            let date = matches!(
+    let evaluate = use_callback({
+        let locale = locale.clone();
+        move |(text, is_commit): (String, bool)| {
+            let date = if is_native {
+                Ok(text.clone())
+            } else {
+                parse(&text, is_commit, &locale)
+            };
+            let date = date.map_err(|kind| DateInputEntryError {
                 kind,
-                DateInputEntryErrorKind::OutOfRange | DateInputEntryErrorKind::Unavailable
-            )
-            .then_some(date);
-            return Err(DateInputEntryError { kind, text, date });
+                text: text.clone(),
+                date: None,
+            })?;
+            if let Some(kind) = validate.call(date.clone()) {
+                let date = matches!(
+                    kind,
+                    DateInputEntryErrorKind::OutOfRange | DateInputEntryErrorKind::Unavailable
+                )
+                .then_some(date);
+                return Err(DateInputEntryError { kind, text, date });
+            }
+            Ok(date)
         }
-        Ok(date)
     });
     let edit = use_callback(move |text: String| {
         if is_locked || optimistic.peek().is_some() {
+            return;
+        }
+        // Native pickers may dispatch both input and change for one edit.
+        if is_native && draft.peek().as_ref() == Some(&text) {
             return;
         }
         draft.set(Some(text.clone()));
@@ -275,7 +297,6 @@ pub fn DateInput(
             report.call(None);
             last_typed.set(None);
             if is_native {
-                reset.call(());
                 emit.call(None);
             }
             return;
@@ -283,10 +304,7 @@ pub fn DateInput(
         match evaluate.call((text, false)) {
             Ok(date) => {
                 report.call(None);
-                if is_native {
-                    reset.call(());
-                    emit.call(Some(date));
-                } else if last_typed.peek().as_ref() != Some(&date) {
+                if last_typed.peek().as_ref() != Some(&date) {
                     last_typed.set(Some(date.clone()));
                     emit.call(Some(date));
                 }
@@ -311,7 +329,9 @@ pub fn DateInput(
         };
         if text.trim().is_empty() {
             reset.call(());
-            emit.call(None);
+            if !is_native {
+                emit.call(None);
+            }
         } else {
             match evaluate.call((text, true)) {
                 Ok(date) => {
@@ -337,14 +357,22 @@ pub fn DateInput(
             &max,
             &date_constraints,
             &policy,
+            &locale,
         ),
-        move |(value, surface, is_locked, _, _, _, policy)| {
+        move |(value, surface, is_locked, _, _, _, policy, locale)| {
             let old = previous.peek().clone();
-            if old != (value.clone(), surface) || is_locked {
-                if old.1 != surface || is_locked {
-                    open.set(false);
-                }
-                previous.set((value, surface));
+            let has_surface_changed = old.as_ref().is_some_and(|(_, prior, _)| *prior != surface);
+            let has_locale_changed = old.as_ref().is_some_and(|(_, _, prior)| *prior != locale);
+            let has_external_value = old.as_ref().is_some_and(|(prior, _, _)| *prior != value)
+                && (surface != Surface::Popover || value != *last_typed.peek());
+            let current = (value, surface, locale);
+            if old.as_ref() != Some(&current) {
+                previous.set(Some(current));
+            }
+            if has_surface_changed || is_locked {
+                open.set(false);
+            }
+            if has_surface_changed || has_locale_changed || has_external_value || is_locked {
                 reset.call(());
             } else if let Some(text) = draft.peek().clone().filter(|text| !text.trim().is_empty()) {
                 let has_committed = *committed_rejection.peek();
@@ -379,7 +407,10 @@ pub fn DateInput(
         .as_ref()
         .filter(|text| !text.is_empty())
         .map(|_| format!("{id}-description"));
-    let is_current_surface = previous.peek().1 == surface;
+    let is_current_surface = previous
+        .peek()
+        .as_ref()
+        .is_none_or(|(_, prior, _)| *prior == surface);
     let shown = rejection().filter(|_| !is_locked && is_current_surface);
     let has_caller_error = on_entry_error_change.is_some()
         && status.as_ref().is_some_and(|status| {
@@ -424,18 +455,21 @@ pub fn DateInput(
     let disabled_id = disabled_message
         .as_ref()
         .map(|_| format!("{owner}-disabled"));
-    let native_described_by = attributes
-        .iter()
-        .find_map(|attr| match (attr.name, &attr.value) {
-            ("aria-describedby", AttributeValue::Text(text)) => Some(text.as_str()),
+    let input_attribute = |name| {
+        attributes.iter().find_map(|attr| match &attr.value {
+            AttributeValue::Text(text) if attr.name == name => Some(text.clone()),
             _ => None,
-        });
+        })
+    };
+    let native_described_by = input_attribute("aria-describedby");
+    let html_name = html_name.or_else(|| input_attribute("name"));
+    let html_form = input_attribute("form");
     let described_by = [
         description_id.as_deref(),
         status_id.as_deref(),
         disabled_id.as_deref(),
         described_by.as_deref(),
-        native_described_by,
+        native_described_by.as_deref(),
     ]
     .into_iter()
     .flatten()
@@ -451,6 +485,14 @@ pub fn DateInput(
     let open_label = use_message("@astryx.dateInput.openCalendar", "Open calendar");
     let placeholder = placeholder
         .unwrap_or_else(|| use_message("@astryx.dateInput.placeholder", "Select a date"));
+    let native_display = is_native
+        .then(|| {
+            displayed.as_ref().map_or_else(
+                || placeholder.clone(),
+                |date| format_date(date, format, &locale),
+            )
+        })
+        .filter(|text| !text.is_empty());
     let current_draft = draft()
         .filter(|_| !is_locked && is_current_surface && !(is_native && committed_rejection()));
     let text = current_draft.unwrap_or_else(|| {
@@ -458,7 +500,7 @@ pub fn DateInput(
             if is_native {
                 date.clone()
             } else {
-                format_date(date, format)
+                format_date(date, format, &locale)
             }
         })
     });
@@ -466,10 +508,30 @@ pub fn DateInput(
     let default_focused_date = displayed
         .clone()
         .or_else(|| today())
-        .or_else(|| min.clone())
-        .unwrap_or_else(|| "2000-01-01".to_owned());
+        .or_else(|| min.clone());
+    let default_focused_date = default_focused_date.map_or_else(String::new, |date| {
+        if let Some(min) = &min
+            && date < *min
+        {
+            min.clone()
+        } else if let Some(max) = &max
+            && date > *max
+        {
+            max.clone()
+        } else {
+            date
+        }
+    });
     let calendar = rsx! {
         div { id: picker_id.clone(),
+            onkeydown: move |event: KeyboardEvent| {
+                if surface == Surface::Popover && event.key() == Key::Escape && !event.is_composing() {
+                    event.prevent_default();
+                    event.stop_propagation();
+                    open.set(false);
+                    focus_input(input_node);
+                }
+            },
             if is_open {
                 Calendar { default_focused_date, value: displayed.clone(), min: min.clone(), max: max.clone(), on_change: move |date: String| {
                     if !is_locked && validate.call(date.clone()).is_none() {
@@ -504,6 +566,7 @@ pub fn DateInput(
                     | "aria-haspopup"
                     | "aria-expanded"
                     | "aria-controls"
+                    | "aria-autocomplete"
             )
         })
         .collect();
@@ -514,6 +577,7 @@ pub fn DateInput(
             width, description, description_id, status, status_variant,
             div { class: "astryx-date-input__entry", "data-size": size,
                 "data-status": severity.map(InputStatusType::as_str), "data-disabled": is_disabled.then_some("true"),
+                div { class: "astryx-date-input__slot", "data-formatted-native": native_display.is_some().then_some("true"),
                 input { class: format!("astryx-date-input__control {control_class}"), style: control_style,
                     id: id.clone(), r#type: if is_native { "date" } else { "text" },
                     name: if is_native && !is_disabled { html_name.as_deref() } else { None },
@@ -524,7 +588,8 @@ pub fn DateInput(
                     "aria-haspopup": (!is_native).then_some("dialog"),
                     "aria-expanded": (!is_native).then(|| is_open.to_string()),
                     "aria-controls": (!is_native).then_some(picker_id.clone()),
-                    "aria-busy": is_busy.then_some("true"), "aria-disabled": is_disabled.then_some("true"),
+                    "aria-busy": is_busy.then_some("true"), "aria-disabled": is_locked.then_some("true"),
+                    "aria-autocomplete": (surface == Surface::Popover).then_some("none"),
                     "aria-required": is_required.then_some("true"),
                     "aria-describedby": (!described_by.is_empty()).then_some(described_by),
                     "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
@@ -544,11 +609,13 @@ pub fn DateInput(
                         if let Some(handler) = onmounted { handler.call(event); }
                     },
                     oninput: move |event: FormEvent| {
-                        if surface == Surface::Popover { edit.call(event.value()); }
+                        if surface != Surface::Sheet && !(is_native && is_partial_entry(&event)) {
+                            edit.call(event.value());
+                        }
                         if let Some(handler) = oninput { handler.call(event); }
                     },
                     onchange: move |event: FormEvent| {
-                        if is_native { edit.call(event.value()); }
+                        if is_native && !is_partial_entry(&event) { edit.call(event.value()); }
                         if let Some(handler) = onchange { handler.call(event); }
                     },
                     onfocus: move |event| { if let Some(handler) = onfocus { handler.call(event); } },
@@ -558,7 +625,10 @@ pub fn DateInput(
                     },
                     onclick: move |event: MouseEvent| {
                         if is_locked { event.prevent_default(); }
-                        else if surface == Surface::Sheet { open.set(true); }
+                        else if surface != Surface::Native && !*open.peek() {
+                            should_focus_picker.set(surface == Surface::Sheet);
+                            open.set(true);
+                        }
                         if let Some(handler) = onclick { handler.call(event); }
                     },
                     onkeydown: move |event: KeyboardEvent| {
@@ -567,7 +637,11 @@ pub fn DateInput(
                                 Key::Escape if *open.peek() => { event.prevent_default(); open.set(false); focus_input(input_node); }
                                 Key::ArrowDown if surface == Surface::Popover && !is_locked
                                     && !event.modifiers().intersects(Modifiers::SHIFT | Modifiers::CONTROL | Modifiers::META) => {
-                                    event.prevent_default(); open.set(true);
+                                    event.prevent_default();
+                                    if !*open.peek() {
+                                        should_focus_picker.set(false);
+                                        open.set(true);
+                                    }
                                 }
                                 Key::Enter if !is_locked => {
                                     if surface == Surface::Sheet { event.prevent_default(); open.set(true); }
@@ -581,8 +655,13 @@ pub fn DateInput(
                     },
                     ..attributes,
                 }
-                if !is_native && !is_disabled {
-                    input { r#type: "hidden", name: html_name.as_deref(), value: displayed.unwrap_or_default() }
+                if let Some(text) = native_display {
+                    span { class: "astryx-date-input__native-display", "aria-hidden": "true",
+                        "data-placeholder": displayed.is_none().then_some("true"), "{text}" }
+                }
+                }
+                if !is_native && !is_disabled && html_name.is_some() {
+                    input { r#type: "hidden", name: html_name.as_deref(), form: html_form, value: displayed.unwrap_or_default() }
                 }
                 if is_busy { Spinner { size: SpinnerSize::Small, is_decorative: true } }
                 if !is_native && !is_busy {
@@ -591,7 +670,11 @@ pub fn DateInput(
                         "aria-expanded": is_open.to_string(), disabled: is_disabled,
                         onmousedown: move |event: MouseEvent| event.prevent_default(),
                         onclick: move |_| {
-                            if !is_locked { focus_input(input_node); open.set(!is_open); }
+                            if !is_locked {
+                                focus_input(input_node);
+                                should_focus_picker.set(true);
+                                open.set(!is_open);
+                            }
                         },
                         svg { width: "16", height: "16", view_box: "0 0 16 16", "aria-hidden": "true",
                             rect { x: "2.5", y: "3.5", width: "11", height: "10", rx: "2", fill: "none", stroke: "currentColor" }
@@ -615,7 +698,11 @@ pub fn DateInput(
             }
             if surface == Surface::Popover {
                 Popover { anchor_ref: id.clone(), content: calendar, label: "Choose a date", is_open: Some(is_open),
-                    has_close_button: false, on_open_change: move |next: bool| open.set(next && !is_locked) }
+                    has_auto_focus: should_focus_picker(), has_close_button: false,
+                    on_open_change: move |next: bool| {
+                        open.set(next && !is_locked);
+                        if !next { commit.call(()); }
+                    } }
             } else if surface == Surface::Sheet {
                 BottomSheet { label: "Choose a date", is_open, on_open_change: move |next: bool| {
                     open.set(next && !is_locked);

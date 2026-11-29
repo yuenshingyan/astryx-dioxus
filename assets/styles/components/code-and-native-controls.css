@@ -328,6 +328,13 @@
   .astryx-date-input__entry[data-status="success"] { --_date-input-border: var(--color-text-success); }
   .astryx-date-input__entry[data-disabled] { color: var(--color-text-disabled); background: var(--color-background-muted); }
   .astryx-date-input__entry:focus-within { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); }
+  .astryx-date-input__slot {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    align-items: center;
+  }
   .astryx-date-input__control {
     flex: 1 1 0;
     min-inline-size: 0;
@@ -343,6 +350,28 @@
   .astryx-date-input__control::placeholder { color: var(--color-text-secondary); }
   .astryx-date-input__control[role="combobox"]:read-only { cursor: default; }
   .astryx-date-input__control[type="date"]:read-only::-webkit-calendar-picker-indicator { visibility: hidden; }
+  .astryx-date-input__native-display { display: none; }
+  @media (forced-colors: none) {
+    .astryx-date-input__slot[data-formatted-native] > input:not(:focus) {
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+    .astryx-date-input__control:not(:focus) + .astryx-date-input__native-display {
+      position: absolute;
+      display: block;
+      inset-inline: 0 calc(var(--spacing-2) + 1em);
+      color: inherit;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+      font-size: var(--text-body-size);
+    }
+    .astryx-date-input__control:not(:focus) + .astryx-date-input__native-display[data-placeholder] {
+      color: var(--color-text-secondary);
+    }
+  }
   .astryx-date-input__picker {
     display: inline-grid;
     flex: none;
