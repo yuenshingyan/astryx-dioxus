@@ -24,7 +24,11 @@ fn InfoTipShowcase() -> Element {
         VStack { gap: SpacingStep::One,
             HStack { gap: SpacingStep::One, align: StackCrossAlignment::Center,
                 Text { text_type: TextType::LABEL, color: TextColor::SECONDARY, "Rolling average" }
-                InfoTip { label: "About this metric", content: "30-day rolling average, recomputed nightly." }
+                InfoTip {
+                    "data-testid": "rolling-average-info-tip",
+                    label: "About this metric",
+                    content: "30-day rolling average, recomputed nightly.",
+                }
             }
             Text { text_type: TextType::DISPLAY_3, "1,284" }
         }

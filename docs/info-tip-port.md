@@ -1,9 +1,20 @@
 # InfoTip checkpoint
 
-`src/info_tip/` provides a named native button for short, noninteractive text. The shared Tooltip controller owns presentation and dismissal; InfoTip owns the preview and pin semantics. The button references its description while closed, sets `aria-controls` when shown, and sets `aria-expanded` only while pinned.
+The checklist remains open. Compared the existing port and saved work (`71d7df5`) against Meta Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e): `InfoTip.tsx`, the API docs, the component spec, the pin tests, `IconSize.stylex.ts`, and the three templates under `InfoTip/`.
 
-Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `InfoTip.tsx`, `InfoTip.doc.mjs`, the component spec, and all three catalog templates. The `IconSize` mapping already matched the four source glyph sizes at a 16px root, with InfoTip defaulting to `sm`. There are no color, placement, or style variants. The Rust port retains its local glyph and required plain-text content; [FieldLabel](field-label-port.md) uses it for field help.
+## Implementation
 
-The default label now resolves `@astryx.infoTip.label` through the existing internationalization provider with the English fallback “More information”. A nonblank caller label takes precedence. The shared Tooltip manager now promotes InfoTip's existing preview to a pin without closing or reopening it, and owns the pin announcement and dismissal. The three named showcase patterns now follow the source content, typography, and stack arrangements. A mocked-DOM check confirmed preview retention, one announcement request, and second-press dismissal; it did not measure spoken output.
+- **01, 05:** The existing `IconSize` mapping supplies 12/16/20/24 px at a 16 px root, defaulting to `sm` for InfoTip. The upstream API has no color, placement, or style presets; metric definitions, permission notes, and field help vary the content, not the component styling.
+- **02:** The component already requires plain-text content and resolves `@astryx.infoTip.label` when no nonblank caller label is supplied. Blank catalog translations now fall back to “More information” rather than leaving the button unnamed.
+- **03–04:** The existing native button owns the name and pressed disclosure, and forwards host data attributes. The shared Tooltip controller owns hover and focus previews, promotion to a pin, dismissal, and the polite announcement. No new interaction or announcement path was added.
+- **06–08:** The showcase already contains `InfoTipMetricDefinitions`, `InfoTipPermissionNotes`, and `InfoTipShowcase`, with the pinned titles, copy, and stack arrangements. Only a test selector was added to the compact example.
 
-**Remaining verification:** check the four rendered icon sizes and default (01); default, localized, and explicit names in SSR and the browser (02); hover/focus, mouse/touch and Enter/Space pinning, second activation, Escape, outside press and blur (03); Tab order, data attribute forwarding, disclosure state and one announcement on pin with a screen reader (04); and rendered comparison of the metric row, permission settings, and compact showcase (06–08). Source inspection confirmed the absence of variants (05). The previous checkpoint covered SSR description ownership and Chrome focus preview, Enter pin, second activation and Escape; neither Cargo nor browser checks were rerun for this change. Registry artwork and expanded touch hit areas from the upstream spec remain outside these eight requirements.
+## Verification only
+
+- `tests/info_tip.rs` covers all four size mappings and the default, text-only help, English and localized names (including blank translation fallback and a caller override), and closed-state attribute ownership.
+- `tests/info_tip.browser.mjs` checks the rendered examples, default glyph size, Tab and hover previews, mouse and touch activation, Enter and Space, Escape, outside press, and focus leaving. It also checks that pinning keeps the hovered surface open and writes the help once to the live region. A DOM write does not establish what a screen reader actually speaks.
+- The previous checkpoint recorded Chrome focus preview, Enter pin, second activation, and Escape, plus a mocked-DOM check of preview retention and one announcement request. This pass ran `rustfmt --check` on the changed Rust files, `node --check tests/info_tip.browser.mjs`, and `git diff --check`. Cargo and browser checks were not run here; runtime execution, rendered visual comparison, and spoken output remain unverified in this pass.
+
+## Blocked items
+
+No implementation blocker or out-of-scope file change was identified for 01–08. Spoken verification still requires a screen reader; the coordinator runs the shared checks. Registry artwork and the extended touch hit area from the broader upstream spec are outside these eight requirements.
