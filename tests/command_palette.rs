@@ -1,15 +1,20 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::render;
 
 use astryx_dioxus::{CommandPalette, CommandPaletteOption};
 
 #[test]
 fn modal_defaults_to_a_named_dialog_with_a_focusable_query() {
-    let html = render_element(rsx! {
-        CommandPalette { is_open: true, on_open_change: |_| {}, on_select: |_| {}, options: vec![
-            CommandPaletteOption { value: "home".into(), label: "Home".into() },
-        ] }
+    // Callback props must be created while the virtual DOM has a runtime in scope.
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            CommandPalette { is_open: true, on_open_change: |_| {}, on_select: |_| {}, options: vec![
+                CommandPaletteOption { value: "home".into(), label: "Home".into() },
+            ] }
+        }
     });
+    dom.rebuild_in_place();
+    let html = render(&dom);
 
     for fragment in [
         "<dialog ",
@@ -33,11 +38,15 @@ fn modal_defaults_to_a_named_dialog_with_a_focusable_query() {
 
 #[test]
 fn empty_inline_bootstrap_has_no_modal_focus_or_listbox() {
-    let html = render_element(rsx! {
-        CommandPalette { is_open: true, is_inline: true, on_open_change: |_| {}, on_select: |_| {},
-            options: Vec::new(), footer: rsx! { em { "Custom tip" } },
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            CommandPalette { is_open: true, is_inline: true, on_open_change: |_| {}, on_select: |_| {},
+                options: Vec::new(), footer: rsx! { em { "Custom tip" } },
+            }
         }
     });
+    dom.rebuild_in_place();
+    let html = render(&dom);
 
     for fragment in [
         "role=\"combobox\"",
