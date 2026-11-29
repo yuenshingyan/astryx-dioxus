@@ -11,7 +11,7 @@ Compared `packages/core/src/Stepper/Step.tsx` (blob `109b6550b9c20480d863029a3ca
 ## Verification only
 
 - **Step:01, Step:04 defaults, Step:05–06:** Controlled progress, disabled/optional defaults, the full content-derived accessible label, description and trailing slots, and the mounted-but-hidden compact content were already implemented. Vertical expansion stays caller-controlled as in the template; Step does not automatically discard inactive children.
-- `tests/step.rs` covers indicator/phase combinations, connector independence, semantic text, density overrides and existing optional-cue behavior. `tests/step.browser.mjs` covers the named examples, 16px geometry and glyph changes, Spinner tint and animation, ellipsis with full accessible name, slot alignment and gating, mixed-density geometry, and DOM/input-state retention through responsive collapse. The existing Stepper browser assertions now accept the ring/check artwork and relocated Step showcase.
+- `tests/step.rs` covers indicator/phase combinations, connector independence, semantic text, density overrides and existing optional-cue behavior. `tests/step.browser.mjs` covers the named examples, 16px geometry and glyph changes, Spinner tint and animation, ellipsis with full accessible name, slot alignment and gating, mixed-density geometry, and DOM/input-state retention through responsive collapse. The slot alignment check compares the rendered label and description text edges, not the description's padded outer box. The existing Stepper browser assertions now accept the ring/check artwork and relocated Step showcase.
 
 ## Blocked pending coordinator verification
 

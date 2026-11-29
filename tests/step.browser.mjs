@@ -20,15 +20,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const description = `${address}.querySelector('.astryx-step__description')`;
   const form = `${address}.querySelector('.astryx-step__content').firstElementChild`;
   assert.deepEqual(await evaluate(`(() => {
-    const x = e => e.getBoundingClientRect().left;
-    return [
-      Math.abs(x(${label}) - x(${description})) < 1,
-      Math.abs(x(${label}) - x(${form})) < 1,
-      ${form}.getBoundingClientRect().top >= ${description}.getBoundingClientRect().bottom,
-      !${form}.closest('button'),
-      ${address}.querySelector('button').getAttribute('aria-describedby') === ${description}.id,
-    ];
-  })()`), [true, true, true, true, true]);
+    const textBounds = element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getBoundingClientRect();
+    };
+    // The description is inset with padding; its outer edge is not its text edge.
+    const labelX = textBounds(${label}).left;
+    const descriptionBounds = textBounds(${description});
+    const formBounds = ${form}.getBoundingClientRect();
+    return {
+      descriptionAligned: Math.abs(labelX - descriptionBounds.left) < 1,
+      contentAligned: Math.abs(labelX - formBounds.left) < 1,
+      contentBelowDescription: formBounds.top >= ${description}.getBoundingClientRect().bottom,
+      contentOutsideButton: !${form}.closest('button'),
+      descriptionLinked: ${address}.querySelector('button').getAttribute('aria-describedby') === ${description}.id,
+    };
+  })()`), {
+    descriptionAligned: true,
+    contentAligned: true,
+    contentBelowDescription: true,
+    contentOutsideButton: true,
+    descriptionLinked: true,
+  });
   assert.equal(await evaluate(`getComputedStyle(${address}).paddingBlockStart`), '8px');
   assert.equal(await evaluate(`getComputedStyle(${billing}.querySelector('li:last-child')).paddingBlockStart`), '12px');
 
