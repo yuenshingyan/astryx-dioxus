@@ -1273,6 +1273,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `PowerSearchShowcase` — **PowerSearch**: prepopulated enum/text filters.
     - [ ] `usePowerSearchConfigHookUsage` — **usePowerSearchConfig — Filtered Directory Table**: typed definitions, config, applyFilters, Table rows.
 
+  - Configured-field implementation is additive (`PowerSearchWithConfig`). Remaining implementation: theme-adjusted compact breakpoints and presentation focus handoff; token overflow modes/sheet warning; async suggestions, upstream ranking, configurable string-list suggestion limits, regex paste and sorting; nested/date types, range parts/presets, relative permissions, time zones and calendar presentation; Tokenizer's separate list sheet; draft rebasing against caller updates; generated config/table filtering and both table templates. See [port notes](docs/power-search-port.md) for source targeting and verification limits.
+
 - [ ] **[Radio List](https://astryx.atmeta.com/components/RadioList)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/RadioList/RadioList.doc.mjs). Templates in `RadioList/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
