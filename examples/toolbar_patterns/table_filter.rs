@@ -99,8 +99,8 @@ const JOBS: [Job; 5] = [
 
 const ANY: &str = "any";
 
-// The flex item gives OverflowList the space left by the readout, without
-// changing the shared component's measurement policy.
+// Give OverflowList a width independent of its visible clauses so it can
+// unfold when space returns. Reserve the readout's intrinsic width first.
 const DEMO_CSS: &str = "
   .toolbar-filter-demo .astryx-toolbar__start { min-inline-size: 0; }
   .toolbar-filter-demo__row {
@@ -120,10 +120,11 @@ const DEMO_CSS: &str = "
     min-inline-size: 0;
   }
   .toolbar-filter-demo__filters .astryx-overflow-list {
-    inline-size: max-content;
+    flex: 1 1 0;
     min-inline-size: var(--size-element-sm);
   }
   .toolbar-filter-demo__readout {
+    flex: none;
     display: flex;
     align-items: center;
     gap: var(--spacing-2);
@@ -133,7 +134,6 @@ const DEMO_CSS: &str = "
   }
   .toolbar-filter-demo__clause select {
     field-sizing: content;
-    min-block-size: var(--size-element-sm);
     padding-inline: var(--spacing-1);
     font-size: var(--text-supporting-size);
   }
@@ -143,6 +143,8 @@ const DEMO_CSS: &str = "
   }
   .toolbar-filter-demo__clause select:focus-visible { outline-offset: -2px; }
   .toolbar-filter-demo__fold {
+    min-inline-size: var(--size-element-sm);
+    padding-inline: var(--spacing-1);
     border: var(--border-width) solid var(--color-border-emphasized);
     background: var(--color-background-surface);
   }

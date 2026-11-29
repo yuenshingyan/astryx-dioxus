@@ -55,3 +55,36 @@ notifications, published visual comparison, and manual assistive-technology
 verification remain open. Shared edge compensation, keyboard hints, caret-edge
 handoff, and upstream pointer tab-stop behavior also remain open. No checklist
 items were closed.
+
+## Default surface, size cascade, and filter folding
+
+Compared Toolbar and Section's API, Toolbar's spec and implementation, and the
+six named template sources and metadata against the pinned Git blob IDs at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Toolbar now defaults to transparent
+without changing Section's own default. Native Selector consumes the existing
+size context, alongside Button, TextInput, and TabList. It keeps its native
+selection keys in a toolbar. The Table Filter example budgets the OverflowList's
+width independently of the visible clauses so they can both fold and unfold;
+the result readout keeps its own width and stays outside the overflow list.
+
+The gap scale, divider edges, orientation, Section-owned chrome and three-lane
+layout were already present. The pinned implementation stacks two slots in
+vertical mode but keeps three lanes side by side while space allows. Bulk
+Actions, Card Header, Sizes, Three Slot, and Tab Navigation already had focused
+examples and did not need new implementations.
+
+Still open: runtime verification of the default and alternate surfaces, size
+inheritance for all four controls and all three sizes, gap and divider options,
+arrow and RTL lane layout, and keyboard navigation, including the native
+selector's own keys. The six arrangements still need browser and published
+visual comparison, including live Table Filter fold/unfold with changing clause
+widths, count announcements, and keyboard focus through both popovers. The native
+filter keeps the unset option rather than the pinned custom trigger renderer and
+per-clause clear button; the demo keeps children-mode Table and self-measuring
+OverflowList rather than porting their upstream dependencies. Shared edge
+compensation, keyboard hints, caret-edge handoff, pointer tab-stop parity, and
+manual assistive-technology verification remain open.
+
+Checked changed Rust files with rustfmt, the regenerated CSS bundle with
+`bundle_styles.py --check`, and the list-focus script's syntax in an async
+wrapper. Cargo and browser checks were not run in this follow-up.

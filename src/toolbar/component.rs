@@ -13,7 +13,8 @@ pub enum ToolbarOrientation {
     Vertical,
 }
 
-/// Named action group with two or three content lanes.
+/// Named group for contextual actions, filters, or section tabs, not app-wide navigation.
+/// Set the default control size here rather than on each child.
 #[component]
 pub fn Toolbar(
     label: String,
@@ -23,7 +24,7 @@ pub fn Toolbar(
     #[props(default = ElementSize::Medium)] size: ElementSize,
     #[props(default = SpacingStep::One)] gap: SpacingStep,
     #[props(default)] orientation: ToolbarOrientation,
-    #[props(default)] variant: SectionVariant,
+    #[props(default = SectionVariant::TRANSPARENT)] variant: SectionVariant,
     #[props(default)] dividers: Vec<SectionDivider>,
     #[props(default)] class: String,
     #[props(default)] style: String,

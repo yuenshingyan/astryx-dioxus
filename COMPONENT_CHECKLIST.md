@@ -266,6 +266,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`ToolbarThreeSlot`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Toolbar/ToolbarThreeSlot.doc.mjs) — “Toolbar — Three Slot”: centered heading/navigation/actions (showcase).
     - [ ] [`ToolbarWithTabs`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Toolbar/ToolbarWithTabs.doc.mjs) — “Toolbar — Tab Navigation”: tabs plus primary action.
 
+  - Transparent default, native Selector size inheritance, and Table Filter width budgeting are implemented. [Toolbar port notes](docs/toolbar-port.md#default-surface-size-cascade-and-filter-folding) list the remaining runtime, template parity, and accessibility checks.
+
 ## Chat
 
 - [ ] **[Chat Composer](https://astryx.atmeta.com/components/ChatComposer)**
