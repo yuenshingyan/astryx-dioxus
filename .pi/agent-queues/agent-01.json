@@ -599,7 +599,12 @@
       "ListItem:12",
       "ListItem:13",
       "ListItem:14"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "env CARGO_INCREMENTAL=0 failed: Checking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-ozkcCW/integration)\nerror: failed to write to `/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-ozkcCW/integration/target/wasm32-unknown-unknown/debug/deps/rmetabXiMti/full.rmeta`: No space left on device (os error 28)\n\nerror: could not compile `astryx-dioxus` (lib) due to 1 previous error\nRepair stopped: The coordinator must free disk space or move Cargo’s target directory to a volume with sufficient space, then rerun the integration check.",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-ozkcCW/agent-01-ListItem"
+    }
   },
   {
     "id": "Step",
