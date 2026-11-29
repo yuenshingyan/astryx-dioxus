@@ -188,7 +188,7 @@ pub fn TooltipWithOptions(
     let mount = use_standalone_tooltip(id.clone(), controller, options.on_open_change);
     let (trigger, external_id, wraps_element) = match anchor {
         TooltipAnchor::Text(text) => (
-            rsx! {
+            Some(rsx! {
                 span {
                     id: host_id,
                     class: "astryx-tooltip-text",
@@ -197,19 +197,19 @@ pub fn TooltipWithOptions(
                     "aria-describedby": is_described.then(|| id.clone()),
                     "{text}"
                 }
-            },
+            }),
             None,
             false,
         ),
         TooltipAnchor::Children(children) => (
-            rsx! {
+            Some(rsx! {
                 span {
                     id: host_id,
                     class: "astryx-tooltip-anchor",
                     "data-hover-indication": has_indication.then_some("true"),
                     {children}
                 }
-            },
+            }),
             None,
             true,
         ),
