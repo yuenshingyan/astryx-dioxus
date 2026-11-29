@@ -2377,6 +2377,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Tree List](https://astryx.atmeta.com/components/TreeList)**
 
   - Source: [English family API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TreeList/TreeList.doc.mjs).
+  - [Port status](docs/tree-list-port.md#density-row-styling-and-touch-disclosure): density, row styling, flat/mixed alignment, and tree-local touch motion are implemented. The shared `animatedLayout` handle is still needed to glide following content through a caller-supplied container for all pointers. Browser, accessibility, and visual verification remain open, including for the six existing named templates.
 
   - **Choices, data, and motion**
     - [ ] `density`: `compact`, `balanced` (default), `spacious`; `variant`: `lineGuides` (default), `noGuides`, independent of density.

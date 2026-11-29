@@ -101,7 +101,11 @@ const key = event => {
   event.preventDefault();
   if (owned(next)) next.focus();
 };
-const observer = new MutationObserver(sync);
+const motion = createTreeTouchMotion(root, owned);
+const observer = new MutationObserver(() => {
+  motion.update();
+  sync();
+});
 observer.observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'tabindex', 'aria-disabled']});
 root.addEventListener('focusin', focus);
 root.addEventListener('focusout', blur);
@@ -110,6 +114,7 @@ document.addEventListener('keydown', key);
 try { sync(); await dioxus.recv(); }
 finally {
   observer.disconnect();
+  motion.dispose();
   focused = null;
   root.removeEventListener('focusin', focus);
   root.removeEventListener('focusout', blur);

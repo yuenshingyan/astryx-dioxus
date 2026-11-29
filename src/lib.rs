@@ -378,8 +378,8 @@ pub use top_nav::{
     TopNavProps,
 };
 pub use tree_list::{
-    TreeList, TreeListItemData, TreeListProps, TreeListRowOptions, TreeListVariant,
-    TreeListWithOptions,
+    TreeList, TreeListDensity, TreeListItemData, TreeListProps, TreeListRowOptions,
+    TreeListRowStyle, TreeListVariant, TreeListWithOptions,
 };
 pub use typeahead::{
     BaseTypeahead, BaseTypeaheadOption, BaseTypeaheadProps, Typeahead, TypeaheadItem,
