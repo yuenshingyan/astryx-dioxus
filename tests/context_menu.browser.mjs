@@ -7,8 +7,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8268'});
   const area = "document.getElementById('context-menu-demo-area')";
   const trigger = `${area}.parentElement`;
-  const menu = "document.querySelector('#context-menu-examples [role=menu]')";
-  const open = `${menu}.matches(':popover-open')`;
+  const surface = `${trigger}.nextElementSibling`;
+  const menu = `${surface}.querySelector('[role=menu]')`;
+  const open = `${surface}.matches(':popover-open')`;
   const row = n => `${menu}.querySelectorAll('[role=menuitem]')[${n}]`;
   const key = async (key, code, modifiers = 0) => {
     for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key, code:key, windowsVirtualKeyCode:code, modifiers});
@@ -25,10 +26,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`document.activeElement === ${row(1)}`);
   await key('Enter', 13);
   await waitFor(`!${open} && document.activeElement === ${trigger} && document.querySelector('#context-menu-examples output').textContent === 'Copy'`);
-  const [x,y] = await evaluate(`(() => { const r = ${area}.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })()`);
-  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', {type, x, y, button:'right', clickCount:1});
+  const point = target => evaluate(`(() => {
+    const r = ${target}.getBoundingClientRect();
+    return {x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2)};
+  })()`);
+  const rightClick = async target => {
+    await evaluate(`${target}.scrollIntoView({block:'center'})`);
+    const coordinates = await point(target);
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await send('Input.dispatchMouseEvent', {type, ...coordinates, button: 'right', clickCount: 1});
+    }
+    return coordinates;
+  };
+  const {x, y} = await rightClick(area);
   await waitFor(open);
-  assert.deepEqual(await evaluate(`(() => { const r = ${menu}.getBoundingClientRect(); return [r.left, r.top]; })()`), [x,y]);
+  assert.deepEqual(await evaluate(`(() => { const r = ${surface}.getBoundingClientRect(); return [r.left, r.top]; })()`), [x, y]);
+  assert.equal(await evaluate(`getComputedStyle(${surface}).minInlineSize`), '160px');
   await evaluate(`${row(2)}.focus(); window.pasteClicks = 0;
     ${row(2)}.addEventListener('click', () => window.pasteClicks++)`);
   // Paste stays open, so an unguarded repeat would activate the same row again.
@@ -44,6 +57,95 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   await key('Escape', 27);
   await waitFor(`!${open} && document.activeElement === ${trigger}`);
+
+  const surfaceFor = areaId => `document.getElementById('${areaId}').parentElement.nextElementSibling`;
+  const isOpen = surface => `${surface}.matches(':popover-open')`;
+  const sheet = surface => `${surface}.matches('[role=dialog][aria-modal=true]:popover-open')`;
+  const bottom = surfaceFor('context-menu-document-area');
+  await rightClick("document.getElementById('context-menu-document-area')");
+  await waitFor(sheet(bottom));
+  assert.equal(await evaluate(`${bottom}.getBoundingClientRect().bottom`), await evaluate('innerHeight'));
+  const {nodes: sheetNodes} = await send('Accessibility.getFullAXTree');
+  assert.ok(sheetNodes.some(node => !node.ignored && node.role?.value === 'dialog' && node.name?.value === 'Document actions'));
+  await key('End', 35);
+  await key('Enter', 13);
+  await waitFor(`!${isOpen(bottom)} && document.getElementById('context-menu-document-result').textContent === 'Delete document'`);
+
+  const inline = "document.getElementById('context-menu-nested-area')";
+  const inlineTrigger = `${inline}.parentElement`;
+  const nested = surfaceFor('context-menu-nested-area');
+  const branch = `${nested}.querySelector('[data-dropdown-sub-menu-trigger]')`;
+  const sub = `${nested}.querySelector('[data-dropdown-sub-menu]')`;
+  const transitions = "document.getElementById('context-menu-transitions').textContent";
+  const nestedResult = "document.getElementById('context-menu-nested-result').textContent";
+  await rightClick(inline);
+  await waitFor(isOpen(nested));
+  assert.equal(await evaluate(`${inlineTrigger}.tagName`), 'SPAN');
+  assert.equal(await evaluate(`getComputedStyle(${inlineTrigger}).textDecorationLine`), 'underline');
+  assert.equal(await evaluate(`getComputedStyle(${nested}).minInlineSize`), '240px');
+  await key('Enter', 13); // The first row is disabled.
+  assert.equal(await evaluate(nestedResult), 'No action selected');
+  await key('ArrowDown', 40);
+  await key('ArrowRight', 39);
+  await waitFor(`${isOpen(sub)} && ${branch}.getAttribute('aria-expanded') === 'true'`);
+  await key('Escape', 27);
+  await waitFor(`!${isOpen(sub)} && ${isOpen(nested)} && document.activeElement === ${branch}`);
+  await key('Escape', 27);
+  await waitFor(`!${isOpen(nested)} && ${transitions} === '[true, false]'`);
+  await evaluate("document.getElementById('context-menu-disable').click()");
+  await waitFor(`${inlineTrigger}.dataset.contextMenuDisabled === 'true'`);
+  assert.ok(await evaluate(`${inline}.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true}))`),
+    'disabled trigger must leave the browser context menu default uncanceled');
+  assert.equal(await evaluate(isOpen(nested)), false);
+  await evaluate("document.getElementById('context-menu-disable').click()");
+  await waitFor(`${inlineTrigger}.dataset.contextMenuDisabled === 'false'`);
+
+  const viewport = (width, height) => send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await viewport(650, 650);
+  await waitFor("matchMedia('(pointer: coarse)').matches && innerWidth === 650");
+  const hold = async (areaId, condition) => {
+    const target = `document.getElementById('${areaId}')`;
+    await evaluate(`${target}.scrollIntoView({block:'center'})`);
+    await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [await point(target)]});
+    await waitFor(condition);
+    await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+    await waitFor(condition);
+  };
+  await hold('context-menu-nested-area', sheet(nested));
+  await key('Tab', 9);
+  assert.ok(await evaluate(`${nested}.contains(document.activeElement) && ${inlineTrigger}.inert`));
+  await key('ArrowDown', 40);
+  await key('Enter', 13);
+  await waitFor(`${sub}.hasAttribute('data-dropdown-drilled') && !${isOpen(sub)} && ${branch}.hidden`);
+  assert.equal(await evaluate(`${nested}.querySelector('h3').textContent.trim()`), 'Export');
+  await key('ArrowDown', 40);
+  assert.ok(await evaluate(`document.activeElement.hasAttribute('data-dropdown-back')`));
+  await key('Enter', 13);
+  await waitFor(`!${sub}.hasAttribute('data-dropdown-drilled') && document.activeElement === ${branch}`);
+  await key('ArrowRight', 39);
+  await waitFor(`${sub}.hasAttribute('data-dropdown-drilled')`);
+  await key('Enter', 13);
+  await waitFor(`!${isOpen(nested)} && !${inlineTrigger}.inert && ${nestedResult} === 'Text file' &&
+    ${transitions} === '[true, false, true, false]'`);
+
+  const basic = surfaceFor('context-menu-basic-area');
+  await viewport(850, 450);
+  await waitFor('innerWidth === 850 && innerHeight === 450');
+  await hold('context-menu-basic-area', sheet(basic));
+  await key('Escape', 27);
+  await waitFor(`!${isOpen(basic)}`);
+  await viewport(850, 650);
+  await waitFor('innerWidth === 850 && innerHeight === 650');
+  await hold('context-menu-basic-area', `${isOpen(basic)} && !${basic}.hasAttribute('data-menu-sheet')`);
+  await key('Escape', 27);
+  await waitFor(`!${isOpen(basic)}`);
+  await evaluate("document.getElementById('context-menu-basic').style.setProperty('--astryx-breakpoint-md', '900px')");
+  await hold('context-menu-basic-area', sheet(basic));
+  // Tapping the backdrop dismisses the modal without selecting a row.
+  await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: 10, y: 10}]});
+  await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  await waitFor(`!${isOpen(basic)} && document.getElementById('context-menu-basic-result').textContent === 'No action selected'`);
   assert.deepEqual(exceptions, []);
-  console.log('ContextMenu: named popup, right-click placement, Shift+F10, keyboard selection, repeat guard and focus return passed');
+  console.log('ContextMenu: cursor and keyboard invocation, adaptive touch and forced sheet, drill-in, flyout, disabled and transitions passed');
 });

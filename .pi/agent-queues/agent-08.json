@@ -452,7 +452,11 @@
       "ContextMenu:08",
       "ContextMenu:09",
       "ContextMenu:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7224453d3d402fd9e4b0caf8d78a62fe219863a0"
+    }
   },
   {
     "id": "InputGroup",
