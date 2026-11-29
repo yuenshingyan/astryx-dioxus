@@ -188,7 +188,9 @@ pub use complex_selector::{ComplexSelector, ComplexSelectorContent, ComplexSelec
 pub use context_menu::{ContextMenu, ContextMenuProps};
 pub use date_input::{DateInput, DateInputProps};
 pub use date_range_input::{DateRange, DateRangeInput, DateRangeInputProps};
-pub use date_time_input::{DateTimeInput, DateTimeInputProps};
+pub use date_time_input::{
+    DateTimeInput, DateTimeInputChangeAction, DateTimeInputDateConstraint, DateTimeInputProps,
+};
 pub use dialog::{
     Dialog, DialogHeader, DialogHeaderEdgeCompensation, DialogHeaderProps, DialogProps,
     DialogPurpose, DialogVariant,

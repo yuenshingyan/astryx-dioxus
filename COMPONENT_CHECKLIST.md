@@ -1115,6 +1115,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **DateTimeInput** (`DateTimeInputShowcase.doc.mjs`): metadata describes pointer calendar/time and touch Date/Time sheet; current documented default is adaptive-native, so do not infer default presentation from showcase description.
     - [ ] **DateTimeInput — Validation** (`DateTimeInputWithValidation.doc.mjs`): scheduling error/warning/success.
 
+  - Native implementation and exact remaining requirements: [DateTimeInput port notes](docs/date-time-input-port.md#native-follow-up). Typed and touch presentations still require their shared owners; behavioral and template verification remain open.
+
 - [ ] **[Field](https://astryx.atmeta.com/components/Field)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Field/Field.doc.mjs). Templates in `Field/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
