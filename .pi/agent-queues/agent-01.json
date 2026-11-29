@@ -322,7 +322,11 @@
       "HoverCard:12",
       "HoverCard:13",
       "HoverCard:14"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a91c600b27d3383ad65bd23716cd1feae7be2f16"
+    }
   },
   {
     "id": "AvatarStatusDot",

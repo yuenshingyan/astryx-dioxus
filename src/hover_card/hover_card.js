@@ -67,26 +67,37 @@ function closeSurface() {
   isRestoringFocus = false;
 }
 
+function syncDirection() {
+  if (!trigger) return;
+  const direction = view.getComputedStyle(trigger).direction;
+  if (card.dir !== direction) card.dir = direction;
+}
+
 function sync() {
   const shouldShow = data.open === 'true' && !!trigger;
   if (shouldShow && !isOpen()) {
-    card.dir = view.getComputedStyle(trigger).direction;
+    syncDirection();
     card.showPopover();
   } else if (!shouldShow && isOpen()) {
     closeSurface();
   }
 }
 
-const tap = createTruncationTapRecognizer({ listen, onTap: ({ element }, event) => {
+function isWorkingControlTap(target) {
+  // Neutral decoration must not mask the enclosing control. A disabled
+  // control (including one reached through its label) can show its reason.
+  const controls = 'button,a[href],area[href],input,select,textarea,summary,label,[role],[contenteditable],[aria-disabled]';
+  for (let node = target.closest?.(controls); node; node = node.parentElement?.closest(controls)) {
+    if (node.matches(':disabled,[aria-disabled="true"]') ||
+        node.tagName === 'LABEL' && node.control?.matches(':disabled,[aria-disabled="true"]')) return false;
+    if (isActionTrigger(node)) return true;
+  }
+  return false;
+}
+
+const tap = createTruncationTapRecognizer({ listen, onTap: (_, event) => {
   if (!canReveal() || data.hoverTouch === 'none') return;
-  // A composite trigger may contain a control of its own. The closest
-  // actionable control wins, including a label for a disabled input.
-  const target = event.target.closest?.('button,a[href],area[href],input,select,textarea,summary,label,[role],[contenteditable],[aria-disabled]');
-  const action = element.contains(target) ? target : element.closest('a[href],label') ?? element;
-  const isDisabled = node => node.matches(':disabled,[aria-disabled="true"]') ||
-    (node.tagName === 'LABEL' && node.control?.matches(':disabled,[aria-disabled="true"]'));
-  if (data.hoverTouch === 'auto' && !isDisabled(action) &&
-      (isActionTrigger(action) || isActionTrigger(element))) return;
+  if (data.hoverTouch === 'auto' && isWorkingControlTap(event.target)) return;
   const show = !isOpen() && !isTapOpen;
   isTapOpen = show;
   request(show);
@@ -111,8 +122,15 @@ function bindTrigger() {
   const name = element.style.getPropertyValue('anchor-name');
   const priority = element.style.getPropertyPriority('anchor-name');
   element.style.setProperty('anchor-name', [name === 'none' ? '' : name, `--${id}`].filter(Boolean).join(', '));
+  // The corrective portal and direct hook can put the surface outside the
+  // trigger's direction scope. Track inherited direction while it is open.
+  const direction = new MutationObserver(() => { if (isOpen()) syncDirection(); });
+  for (let node = element; node; node = node.parentElement) {
+    direction.observe(node, { attributes: true, attributeFilter: ['dir', 'class', 'style'] });
+  }
   releaseTrigger = () => {
     listeners.abort();
+    direction.disconnect();
     element.style.setProperty('anchor-name', name, priority);
   };
   on('pointerenter', event => {
@@ -136,7 +154,7 @@ function bindTrigger() {
     if (isFocusCounted && !contains(event.relatedTarget)) schedule(false);
     isFocusCounted = false;
   });
-  if (isOpen()) card.dir = view.getComputedStyle(element).direction;
+  if (isOpen()) syncDirection();
 }
 
 listen(doc, 'pointerdown', event => {
