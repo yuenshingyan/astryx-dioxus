@@ -3,6 +3,7 @@ const track = document.getElementById(id);
 if (!track) return;
 
 const thumbs = Array.from(track.querySelectorAll('.astryx-slider__input'));
+const rangeEvent = track.querySelector('.astryx-slider__range-event');
 const hysteresis = 10;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const disabled = () => track.hasAttribute('data-disabled');
@@ -11,6 +12,18 @@ const listen = new AbortController();
 let gesture;
 let frame;
 let restoreTimer;
+let tapTimer;
+
+function endTap() {
+  clearTimeout(tapTimer);
+  delete track.dataset.tap;
+}
+
+function animateTap() {
+  track.dataset.tap = '';
+  // A controlled owner may decline the request, leaving no transition to end.
+  tapTimer = setTimeout(endTap, 400);
+}
 
 function sync() {
   for (const thumb of thumbs) thumb.value = thumb.dataset.value;
@@ -24,6 +37,15 @@ function restore() {
 function emit(thumb, value, type) {
   thumb.value = String(value);
   thumb.dispatchEvent(new Event(type, {bubbles: true, composed: true}));
+}
+
+function report(state, type) {
+  if (!state.coincident) return emit(state.thumb, state.last, type);
+  // On reversal the previously active thumb returns to the starting value.
+  // Report that and the other thumb's movement as one range update.
+  rangeEvent.textContent = state.thumb === thumbs[0]
+    ? `${state.last},${state.origin}` : `${state.origin},${state.last}`;
+  rangeEvent.dispatchEvent(new Event(type, {bubbles: true, composed: true}));
 }
 
 function constrain(thumb, raw, snap = true) {
@@ -78,14 +100,20 @@ function setThumb(state, thumb) {
   thumb.focus({preventScroll: true});
 }
 
-function update(state, raw, snap = true) {
+function constrainGesture(state, raw, snap = true) {
   const next = constrain(state.thumb, raw, snap);
-  if (next === state.last) return;
-  state.last = next;
-  emit(state.thumb, next, 'input');
+  if (!state.coincident) return next;
+  return state.thumb === thumbs[0] ? Math.min(next, state.origin) : Math.max(next, state.origin);
 }
 
-function finish(report) {
+function update(state, raw, snap = true) {
+  const next = constrainGesture(state, raw, snap);
+  if (next === state.last) return;
+  state.last = next;
+  report(state, 'input');
+}
+
+function finish(shouldReport) {
   cancelAnimationFrame(frame);
   frame = undefined;
   const state = gesture;
@@ -93,7 +121,7 @@ function finish(report) {
   if (!state) return;
   if (state.thumb) delete state.thumb.dataset.pressed;
   if (track.hasPointerCapture(state.id)) track.releasePointerCapture(state.id);
-  if (report && state.claimed && !disabled()) emit(state.thumb, state.last, 'change');
+  if (shouldReport && state.claimed && !disabled()) report(state, 'change');
   restore();
 }
 
@@ -170,16 +198,12 @@ function pointerMove(event) {
     }
   }
   const travel = delta - (state.offset ?? 0);
-  if (state.coincident) {
+  if (state.coincident && travel !== 0) {
     const thumb = thumbs[travel < 0 ? 0 : 1];
-    if (thumb !== state.thumb) {
-      update(state, state.origin, false);
-      setThumb(state, thumb);
-      state.last = state.origin;
-    }
+    if (thumb !== state.thumb) setThumb(state, thumb);
   }
   const raw = state.relative ? state.origin + valueDelta(travel / g.length) : trackValue(g, along);
-  update(state, raw);
+  update(state, raw, !state.coincident || travel !== 0);
   state.samples.push([event.timeStamp, along]);
   while (state.samples.length > 1 && event.timeStamp - state.samples[0][0] > 80) state.samples.shift();
 }
@@ -228,7 +252,7 @@ function pointerUp(event) {
     state.claimed = true;
     // A tap requests the final value on lift, once. CSS springs the controlled
     // thumb and fill to that value without rewriting the owner's state in flight.
-    if (state.kind === 'touch') track.dataset.tap = '';
+    if (state.kind === 'touch') animateTap();
     update(state, raw, state.mark === undefined);
     finish(true);
     return;
@@ -242,7 +266,7 @@ function pointerUp(event) {
     && event.clientY >= rect.top - 24 && event.clientY <= rect.bottom + 24;
   const rate = 0.996;
   const projection = inside ? velocity / 1000 * rate / (1 - rate) * 0.4 : 0;
-  const target = constrain(state.thumb, state.last + valueDelta(projection / g.length));
+  const target = constrainGesture(state, state.last + valueDelta(projection / g.length));
   settle(state, target, valueDelta(velocity / g.length), true);
 }
 
@@ -272,7 +296,7 @@ function keyDown(event) {
   event.preventDefault();
   if (disabled()) return;
   finish(true);
-  delete track.dataset.tap;
+  endTap();
   const next = constrain(thumb, raw, event.key !== 'Home' && event.key !== 'End');
   if (next !== current) emit(thumb, next, 'input');
   emit(thumb, next, 'change');
@@ -286,20 +310,24 @@ const observer = new MutationObserver(records => {
 });
 observer.observe(track, {subtree: true, attributes: true, attributeFilter: ['data-value', 'data-disabled', 'min', 'max']});
 const on = (type, run) => track.addEventListener(type, run, {signal: listen.signal});
-on('pointerdown', event => { delete track.dataset.tap; pointerDown(event); });
+on('pointerdown', event => { endTap(); pointerDown(event); });
 on('pointermove', pointerMove);
 on('pointerup', pointerUp);
 on('pointercancel', cancel);
 on('lostpointercapture', cancel);
 on('keydown', keyDown);
+on('input', () => { if (disabled()) restore(); });
 on('change', restore);
 on('click', event => { if (thumbs.includes(event.target)) event.preventDefault(); });
-on('transitionend', event => { if (event.target.classList.contains('astryx-slider__thumb')) delete track.dataset.tap; });
+on('transitionend', event => {
+  if (event.target.classList.contains('astryx-slider__thumb') && event.propertyName.startsWith('inset-')) endTap();
+});
 sync();
 try { await dioxus.recv(); }
 finally {
   listen.abort();
   observer.disconnect();
   finish(false);
+  endTap();
   clearTimeout(restoreTimer);
 }

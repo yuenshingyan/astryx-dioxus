@@ -238,6 +238,21 @@ impl Scale {
         })
     }
 
+    fn changed_range(self, event: FormEvent) -> Option<Values> {
+        let value = event.value();
+        let (lower, upper) = value.split_once(',')?;
+        let lower = lower.parse::<f64>().ok()?;
+        let upper = upper.parse::<f64>().ok()?;
+        let bounds = self.min..=self.max;
+        if !bounds.contains(&lower) || !bounds.contains(&upper) || lower > upper {
+            return None;
+        }
+        if lower > (self.max - self.gap).max(self.min) || upper < (lower + self.gap).min(self.max) {
+            return None;
+        }
+        Some(Values::Range([lower, upper]))
+    }
+
     fn progress(self, value: f64) -> f64 {
         let span = self.max - self.min;
         if span == 0.0 {
@@ -367,6 +382,21 @@ fn SliderControl(
                         let _ = eval.send(mount_id.clone());
                         controller.set(Some(eval));
                     },
+                    if is_range {
+                        // A reversal from coincident thumbs updates both values in one event.
+                        span { class: "astryx-slider__range-event", hidden: true,
+                            oninput: move |event| {
+                                if !is_disabled && let Some(next) = scale.changed_range(event) && next != scale.values {
+                                    on_change.call(next);
+                                }
+                            },
+                            onchange: move |event| {
+                                if !is_disabled && let Some(next) = scale.changed_range(event) {
+                                    on_change_end.call(next);
+                                }
+                            },
+                        }
+                    }
                     span { class: "astryx-slider__rail", aria_hidden: "true",
                         span { class: "astryx-slider__fill", style: "--_fill-start:{fill_start_position};--_fill-end:{fill_end_position}" }
                     }

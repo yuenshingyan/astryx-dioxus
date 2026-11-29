@@ -8,7 +8,9 @@ use astryx_dioxus::{
 #[component]
 pub(super) fn SliderExamples() -> Element {
     let mut volume = use_signal(|| 50.0);
+    let mut committed_volume = use_signal(|| 50.0);
     let mut brightness = use_signal(|| 25.0);
+    let mut bounds = use_signal(|| [20.0, 80.0]);
     rsx! {
         section { id: "slider-examples",
             h2 { "Slider" }
@@ -21,11 +23,21 @@ pub(super) fn SliderExamples() -> Element {
                 Slider { label: "Volume", value: volume(), html_name: "volume",
                     value_display: SliderValueDisplay::Text, format_value: |value: f64| format!("{value}%"),
                     width: Some(300.into()), marks: volume_marks(),
-                    on_change: move |value| volume.set(value) }
+                    on_change: move |value| volume.set(value),
+                    on_change_end: move |value| committed_volume.set(value),
+                }
+                span { id: "slider-volume-commit", hidden: true, "{committed_volume}" }
                 Slider { label: "Brightness", value: brightness(), orientation: SliderOrientation::Vertical,
                     step: 5.0, marks: vec![SliderMark { value: 0.0, label: None }, SliderMark { value: 100.0, label: None }], on_change: move |value| brightness.set(value) }
                 Slider { label: "Fixed volume", value: 30.0 }
                 Slider { label: "Unavailable volume", value: 40.0, html_name: "unavailable", is_disabled: true }
+                SliderWithOptions { label: "Locked volume", value: 40.0, html_name: "locked", is_disabled: true,
+                    disabled_message: "Volume is locked while sharing your screen.", width: Some(300.into()),
+                }
+                SliderRange { label: "Bounds with minimum gap", value: bounds(), html_name: "bounds",
+                    min_steps_between_thumbs: 2, step: 5.0, value_display: SliderValueDisplay::None,
+                    width: Some(300.into()), on_change: move |next| bounds.set(next),
+                }
             }
         }
     }
