@@ -28,7 +28,11 @@
       "Outline:17",
       "Outline:18",
       "Outline:19"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "971df8a05736d8ded8492d10590ff5be7fff1bd8"
+    }
   },
   {
     "id": "FileInput",
