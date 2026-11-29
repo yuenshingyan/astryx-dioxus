@@ -82,7 +82,11 @@
       "MoreMenu:10",
       "MoreMenu:11",
       "MoreMenu:12"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b3f8a3721059c045c79780cea6c3f66ee609287d"
+    }
   },
   {
     "id": "ChatMessageMetadata",
