@@ -190,7 +190,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/token/`: [Token](docs/token-port.md), with static, clickable, and link forms and optional removal.
 - `src/complex_selector/`: [Complex Selector](docs/complex-selector-port.md), with a typed caller-owned value and a custom desktop popup. Touch and custom trigger support remain open.
 - `src/multi_selector/`: [Multi Selector](docs/multi-selector-port.md), with controlled selection in a native listbox. The custom popup and rich options remain open.
-- `src/selector/`: [SelectorOption](docs/selector-option-port.md), a presentational Item row for options and selected values. [Selector](docs/selector-port.md) adds a native single-choice field. Rich option integration remains pending.
+- `src/selector/`: [SelectorOption](docs/selector-option-port.md), a presentational Item row. [Selector](docs/selector-port.md) retains the native single-choice API; `SelectorWithOptions` adds controlled rich options, search, and popover/sheet presentation. The standalone combobox hook and browser verification remain open.
 - `src/item/`: [Item](docs/item-port.md), with static slot composition and stacked or inline text. Interactive row behavior remains pending.
 - `src/tree_list/`: [Tree List](docs/tree-list-port.md), with recursive branches, keyboard navigation, row customization, three densities, both guide variants, and tree-local touch disclosure motion. Shared container animation and browser/visual verification remain open.
 - `src/list/`: [List](docs/list-port.md), with static ordered and unordered containers, plus [ListItem](docs/list-item-port.md) for static rows. Interactive rows, animated layout, and reordering remain pending.

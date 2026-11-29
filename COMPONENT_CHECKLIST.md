@@ -1296,6 +1296,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Selector](https://astryx.atmeta.com/components/Selector)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Selector/Selector.doc.mjs).
+  - Port: [Selector implementation and remaining work](docs/selector-port.md). The existing native API is unchanged; `SelectorWithOptions` adds the controlled rich field and seven named patterns. The public `useCombobox` hook and Assign To Field example remain open. Browser, device, visual, and assistive-technology verification are pending.
 
   - **Finite choices and defaults**
     - [ ] `size`: `sm`, `md` (default), `lg`.
