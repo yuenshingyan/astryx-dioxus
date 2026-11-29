@@ -285,9 +285,8 @@ pub use overlay::{
     Overlay, OverlayAlign, OverlayPosition, OverlayProps, OverlayScrimMode, OverlayShowOn,
 };
 pub use pagination::{Pagination, PaginationProps, PaginationVariant};
-pub use popover::{
-    Popover, PopoverAlignment, PopoverProps, PopoverRole, PopoverTriggerRenderProps,
-};
+pub use popover::{Popover, PopoverProps, PopoverTriggerRenderProps};
+pub use popover::{PopoverAlignment, PopoverRole};
 pub use power_search::{
     PowerSearch, PowerSearchChoice, PowerSearchField, PowerSearchFilter, PowerSearchOperator,
     PowerSearchProps, PowerSearchValue, PowerSearchValueKind,
