@@ -26,12 +26,16 @@ The source blobs were verified against the pinned tree manifest, including `Bann
 
 On the web, Banner records the last external `HTMLElement` before focus enters (`focusin`'s `relatedTarget`) or before a pointer press inside the Banner moves focus (`pointerdown`'s active element). It captures both events on the Banner frame. A missing candidate, `body`, a non-HTML element, or a move within the Banner does not overwrite the origin. Dismissal snapshots the origin, queues removal, invokes `on_dismiss`, then focuses the origin synchronously if it is still connected. There is no fallback target. The listeners are removed on dismissal or unmount; this behavior is unchanged.
 
+## Implementation follow-up
+
+- **01:** Banner uses Icon's existing named glyphs for the four statuses, matching the pinned paths. Info consumes `--color-info-muted` and `--color-on-info-muted` when supplied; component-local fallbacks use the pinned Core and Neutral palette values. Visual status remains independent of announcements.
+- **02, 04:** The header reflects both status and container. The default flat card rounds the header, and the frame shares that radius only when elevated. With visible details, the header and content paint their respective corners. The action row keeps its intrinsic width until it wraps below the message.
+- **03, 05–08:** Dismissal, all disclosure policies, message-only urgent alerts, the inline Save example, and both named Collapsible arrangements were already implemented. A supplemental controlled example shows a rich title, custom icon, explicit dismiss label, and a caller that can accept or ignore disclosure requests.
+
 ## Remaining verification
 
-Prior Chrome verification covered status markers, alert scope, action, and keyboard dismissal. The previous `cargo test --locked --offline --test banner` passed all three SSR tests for the prior six template arrangements, custom identifiers, and native role/ARIA routing. No Cargo, browser, or assistive-technology checks ran for the changes above. The open rows still need the following:
+Prior Chrome and SSR evidence predates the latest follow-up. The checklist remains open. `tests/banner.rs` now covers the surface attributes and defaults, alert scope with supporting content, and the seven pinned templates. `tests/banner.browser.mjs` contains probes for computed paint and geometry, narrow wrapping, keyboard disclosure and content targets, controlled requests, both dismissal paths and the rich tooltip, and one polite DOM insertion for each Save outcome. These probes were not run in this worktree; the coordinator runs Rust and browser checks and regenerates `assets/astryx.css`. Visual comparison and spoken assistive-technology output remain unverified.
 
-- **01–02:** Compare the four icon/color states and all card/section/elevation treatments. The existing port approximates the source glyphs (Warning and Error share a path) and retains the earlier Info colors; the pinned code uses named glyphs and `--color-info-muted` / `--color-on-info-muted` roles not present in this port's styles. Confirm all statuses stay silent without caller opt-in.
-- **03–04:** Verify the rich label/name and tooltip, dismissal with and without a callback, focus return (including pointer capture and detached origins), custom icon, action wrapping on narrow widths, and layout of detail beneath the header.
-- **05:** Verify default-closed and initial-open toggling by keyboard, always-visible children without disclosure attributes, and controlled requests with and without a caller update. Check that an open toggle targets the actual content element and card corners join correctly.
-- **06–07:** Verify the urgent subtree excludes disclosure, details and other controls; exercise both Save branches and confirm one polite mutation per outcome and no Banner live role. Spoken output remains unverified.
-- **08:** Verify the new template's SSR composition and browser rendering for both the initially open and no-toggle arrangements.
+## Blocked items
+
+None for the assigned Banner behavior. Registering the Info roles as shared theme defaults would belong in `assets/styles/theme/tokens.css`, outside this assignment; Banner uses local fallbacks instead.

@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::{Banner, BannerContainer, BannerStatus, Button};
+use astryx_dioxus::{Banner, BannerContainer, BannerStatus, Button, Elevation};
 
 #[path = "../examples/showcase/banner.rs"]
 mod banner_showcase;
@@ -39,6 +39,8 @@ fn urgent_message_owns_the_alert_and_its_aria_attributes() {
                 description: rsx! { "Check your details." },
                 end_content: rsx! { Button { label: "Retry" } },
                 is_dismissable: true, dismiss_label: "Close payment notice",
+                collapsible: false,
+                p { "Supporting payment details." }
             }
             Banner {
                 id: "maintenance", role: "region", aria_label: "Maintenance notice",
@@ -64,11 +66,15 @@ fn urgent_message_owns_the_alert_and_its_aria_attributes() {
     assert_eq!(html.matches("role=\"alert\"").count(), 1, "{html}");
     assert!(
         message.contains("aria-label=\"Payment problem\"")
-            && message.contains("Check your details."),
+            && message.contains("Check your details.")
+            && !message.contains("Supporting payment details.")
+            && !message.contains("<button"),
         "{html}"
     );
     assert!(
-        controls.contains("Retry") && controls.contains("aria-label=\"Close payment notice\""),
+        controls.contains("Retry")
+            && controls.contains("aria-label=\"Close payment notice\"")
+            && controls.contains("Supporting payment details."),
         "{html}"
     );
     assert!(
@@ -80,11 +86,48 @@ fn urgent_message_owns_the_alert_and_its_aria_attributes() {
 }
 
 #[test]
-fn showcase_renders_six_distinct_pinned_templates() {
+fn surfaces_reflect_container_and_elevation_without_adding_live_roles_or_dismiss_controls() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Banner { title: "Default card", status: BannerStatus::INFO }
+            Banner { title: "Low card", status: BannerStatus::WARNING, elevation: Elevation::Low }
+            Banner { title: "Med section", status: BannerStatus::ERROR, container: BannerContainer::SECTION, elevation: Elevation::Med }
+            Banner { title: "High section", status: BannerStatus::SUCCESS, container: BannerContainer::SECTION, elevation: Elevation::High }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for (elevation, container, status) in [
+        ("none", "card", "info"),
+        ("low", "card", "warning"),
+        ("med", "section", "error"),
+        ("high", "section", "success"),
+    ] {
+        let (before_frame_marker, _) = html
+            .split_once(&format!("data-elevation=\"{elevation}\""))
+            .expect(elevation);
+        let start = before_frame_marker.rfind('<').expect("frame tag start");
+        let (frame_attrs, header) = html[start..].split_once('>').expect("frame tag end");
+        let header = header.split_once("</svg>").expect("status icon").0;
+        let container_attr = format!("data-container=\"{container}\"");
+        assert!(frame_attrs.contains(&container_attr), "{frame_attrs}");
+        assert!(header.contains(&container_attr), "{header}");
+        assert!(
+            header.contains(&format!("data-status=\"{status}\"")),
+            "{header}"
+        );
+    }
+    for absent in ["role=", "aria-live=", "<button"] {
+        assert!(!html.contains(absent), "{html}");
+    }
+}
+
+#[test]
+fn showcase_renders_seven_distinct_pinned_templates() {
     let mut dom = VirtualDom::new(BannerExamples);
     dom.rebuild_in_place();
     let html = render(&dom);
-    let templates: [(&str, &[&str]); 6] = [
+    let templates: [(&str, &[&str]); 7] = [
         (
             "banner-status-showcase",
             &[
@@ -123,6 +166,18 @@ fn showcase_renders_six_distinct_pinned_templates() {
             ],
         ),
         ("banner-action", &["Upgrade", "Renew key", "Retry"]),
+        (
+            "banner-collapsible",
+            &[
+                "banner-starts-open",
+                "banner-always-visible",
+                ">Review<",
+                "Dismiss Configuration changes detected",
+                "aria-expanded=\"true\"",
+                "Authentication method updated",
+                "Rate limits modified",
+            ],
+        ),
     ];
     for (id, expected) in templates {
         let (before_id, _) = html.split_once(&format!("id=\"{id}\"")).expect(id);
@@ -136,4 +191,18 @@ fn showcase_renders_six_distinct_pinned_templates() {
         }
         assert!(!template.contains("role=\"alert\""), "{template}");
     }
+    let (_, always_visible) = html
+        .split_once("id=\"banner-always-visible\"")
+        .expect("always-visible sample");
+    let (always_visible, _) = always_visible.split_once("<h3>").expect("next example");
+    assert!(
+        always_visible.contains("Rate limits modified"),
+        "{always_visible}"
+    );
+    assert!(
+        !always_visible.contains("aria-expanded=") && !always_visible.contains("aria-controls="),
+        "{always_visible}"
+    );
+    assert!(html.contains("Announce an async outcome from its transition handler"));
+    assert!(html.contains("Save settings"));
 }
