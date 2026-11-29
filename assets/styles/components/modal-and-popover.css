@@ -456,4 +456,51 @@
   .astryx-lightbox__caption[data-expanded="true"] .astryx-lightbox__caption-text { overflow-y: auto; overscroll-behavior: contain; }
   .astryx-lightbox__caption-text:focus-visible { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); }
   .astryx-lightbox__caption-action { text-align: end; }
+
+  .astryx-dialog.astryx-alert-dialog {
+    --_alert-height: min(var(--_dialog-max-height), calc(100dvb - 2 * var(--spacing-4)));
+    max-inline-size: min(calc(100% - 2 * var(--spacing-4)), calc(100dvi - 2 * var(--spacing-4)));
+    max-block-size: var(--_alert-height);
+    overscroll-behavior: contain;
+  }
+  .astryx-alert-dialog__content {
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(var(--_alert-height) - 2 * var(--_dialog-padding));
+  }
+  .astryx-alert-dialog__body { min-block-size: 0; overflow: auto; overflow-wrap: anywhere; }
+  .astryx-alert-dialog__actions { flex: none; }
+  .astryx-alert-dialog__actions > button { min-inline-size: 0; max-inline-size: 100%; }
+  .astryx-alert-dialog__actions > button[data-astryx-action-highlight] { background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed)); }
+  @media (max-width: 640px) {
+    .astryx-alert-dialog__actions { flex-direction: column; flex-wrap: nowrap; }
+    .astryx-alert-dialog__actions > button { inline-size: 100%; }
+    .astryx-alert-dialog__confirm { order: -1; }
+  }
+  @media (width < 768px) and (pointer: coarse), (height < 500px) and (pointer: coarse) {
+    .astryx-alert-dialog { --_alert-default-width: 320px; }
+  }
+  @media (pointer: coarse) {
+    dialog.astryx-alert-dialog .astryx-alert-dialog__actions { touch-action: pinch-zoom; }
+  }
+  @media not (pointer: coarse) {
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.astryx-alert-dialog[open] { animation: astryx-alert-dialog-theme-enter var(--duration-medium-max) var(--ease-standard) backwards; }
+    }
+  }
+  @keyframes astryx-alert-dialog-theme-enter {
+    from { opacity: 0; transform: translateY(16px) scale(0.95); }
+  }
+  .astryx-alert-dialog[data-alert-motion="enter"]::backdrop {
+    animation: astryx-alert-dialog-fade-in var(--duration-medium-max) var(--ease-entrance, var(--ease-standard)) both;
+  }
+  .astryx-alert-dialog[data-alert-motion="exit"]::backdrop {
+    animation: astryx-alert-dialog-fade-out var(--duration-exit) var(--ease-exit) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-alert-dialog[data-alert-motion="enter"]::backdrop { animation-duration: min(var(--duration-medium-max), 200ms); animation-timing-function: ease-in-out; }
+    .astryx-alert-dialog[data-alert-motion="exit"]::backdrop { animation-duration: min(var(--duration-exit), 200ms); animation-timing-function: ease-in-out; }
+  }
+  @keyframes astryx-alert-dialog-fade-in { from { opacity: 0; } }
+  @keyframes astryx-alert-dialog-fade-out { to { opacity: 0; } }
 }

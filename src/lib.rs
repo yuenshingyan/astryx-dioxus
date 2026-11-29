@@ -117,7 +117,10 @@ mod utils;
 mod v_stack;
 mod visually_hidden;
 
-pub use alert_dialog::{AlertDialog, AlertDialogProps};
+pub use alert_dialog::{
+    AlertDialog, AlertDialogOptions, AlertDialogProps, ImperativeAlertDialog,
+    use_imperative_alert_dialog,
+};
 pub use app_shell::{
     AppShell, AppShellBreakpoint, AppShellMobileConfig, AppShellMobileContent,
     AppShellMobileContext, AppShellMobileNav, AppShellMobileProvider, AppShellMobileProviderProps,
