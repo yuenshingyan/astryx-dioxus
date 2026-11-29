@@ -570,6 +570,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **CodeBlock** (`CodeBlockShowcase.doc.mjs`): TypeScript title/gutter/copy.
     - [ ] **Code — Terminal** (`CodeBlockTerminal.doc.mjs`): bash in GitHub Dark SyntaxTheme, no gutter, copy enabled.
 
+  - Implementation and remaining checks: [CodeBlock port](docs/code-block-port.md#presentation-and-extension-follow-up). The upstream JSX upgrade rewrite, exact lexical parity, and browser verification (including all six showcase patterns) remain open.
+
 - [ ] **[Empty State](https://astryx.atmeta.com/components/EmptyState)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/EmptyState/EmptyState.doc.mjs). Templates in `EmptyState/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).

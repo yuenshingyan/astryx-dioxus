@@ -1,6 +1,12 @@
 use std::borrow::Cow;
+use std::collections::VecDeque;
+use std::ops::Range;
 
-use super::grammar::Grammar;
+use self::CodeTokenKind as TokenKind;
+use super::grammar::ImportedSyntax::{
+    Dockerfile, Graphql, Java, Lua, ObjectiveC, Powershell, Ruby, Thrift, Toml,
+};
+use super::grammar::{Grammar, ImportedSyntax};
 
 #[derive(Clone, Copy)]
 pub(super) enum DiffLineKind {
@@ -38,8 +44,9 @@ pub(super) fn classify_diff_line(lines: &[&str], index: usize) -> DiffLineKind {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum TokenKind {
+/// The syntax palette slot to apply to a token.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CodeTokenKind {
     Keyword,
     String,
     Comment,
@@ -55,7 +62,7 @@ pub(super) enum TokenKind {
     Punctuation,
 }
 
-impl TokenKind {
+impl CodeTokenKind {
     pub(super) fn as_str(self) -> &'static str {
         match self {
             Self::Keyword => "keyword",
@@ -72,6 +79,63 @@ impl TokenKind {
             Self::Property => "property",
             Self::Punctuation => "punctuation",
         }
+    }
+}
+
+/// A syntax token positioned on UTF-8 byte boundaries in the tokenizer input.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CodeToken {
+    /// Palette slot for this range.
+    pub kind: CodeTokenKind,
+    /// Half-open byte range. Invalid ranges are ignored.
+    pub range: Range<usize>,
+}
+
+pub(super) struct CustomTokens {
+    tokens: VecDeque<CodeToken>,
+    offset: usize,
+}
+
+impl CustomTokens {
+    pub(super) fn new(source: &str, mut tokens: Vec<CodeToken>) -> Self {
+        tokens.retain(|token| !token.range.is_empty() && source.get(token.range.clone()).is_some());
+        tokens.sort_by_key(|token| token.range.start);
+        Self {
+            tokens: tokens.into(),
+            offset: 0,
+        }
+    }
+
+    pub(super) fn line<'a>(&mut self, line: &'a str) -> Vec<(Option<CodeTokenKind>, &'a str)> {
+        let end = self.offset + line.len();
+        let mut cursor = self.offset;
+        let mut runs = Vec::new();
+        while let Some(token) = self.tokens.front() {
+            if token.range.start >= end {
+                break;
+            }
+            let start = token.range.start.max(cursor);
+            let stop = token.range.end.min(end);
+            if start < stop {
+                if cursor < start {
+                    runs.push((None, &line[cursor - self.offset..start - self.offset]));
+                }
+                runs.push((
+                    Some(token.kind),
+                    &line[start - self.offset..stop - self.offset],
+                ));
+                cursor = stop;
+            }
+            if token.range.end > end {
+                break;
+            }
+            self.tokens.pop_front();
+        }
+        if cursor < end {
+            runs.push((None, &line[cursor - self.offset..]));
+        }
+        self.offset = end + 1;
+        runs
     }
 }
 
@@ -151,6 +215,11 @@ impl Lexer {
         if let Some(rule) = self.continuation.take() {
             return Some(self.delimited(line, 0, rule));
         }
+        if let Grammar::Imported(imported) = grammar
+            && let Some(token) = self.imported_token(imported.syntax, line, is_line_start)
+        {
+            return Some(token);
+        }
         let comment_end = if grammar == Grammar::Markup && line.starts_with("<!--") {
             Some((4, "-->"))
         } else if (grammar.has_c_comments() || grammar == Grammar::Sql) && line.starts_with("/*") {
@@ -220,7 +289,9 @@ impl Lexer {
             });
             let word = &line[..len];
             let rest = line[len..].trim_start();
-            let kind = if grammar.is_keyword(word) {
+            let kind = if !matches!(grammar, Grammar::Imported(imported) if imported.syntax == Dockerfile)
+                && grammar.is_keyword(word)
+            {
                 TokenKind::Keyword
             } else if (grammar == Grammar::Json && matches!(word, "true" | "false" | "null"))
                 || (grammar == Grammar::Yaml
@@ -278,6 +349,173 @@ impl Lexer {
                 .contains(&byte)
                 .then_some((1, TokenKind::Punctuation))
         }
+    }
+
+    fn imported_token(
+        &mut self,
+        syntax: ImportedSyntax,
+        line: &str,
+        is_line_start: bool,
+    ) -> Option<(usize, TokenKind)> {
+        let start_delimited =
+            |lexer: &mut Self, skip, end: Cow<'static, str>, kind, has_escapes| {
+                lexer.delimited(
+                    line,
+                    skip,
+                    Delimited {
+                        end,
+                        kind,
+                        has_escapes,
+                    },
+                )
+            };
+        let long_lua = |text: &str| {
+            let after_bracket = text.strip_prefix('[')?;
+            let equals = ascii_prefix(after_bracket, |byte| byte == b'=');
+            after_bracket[equals..]
+                .starts_with('[')
+                .then(|| (equals + 2, format!("]{}]", &after_bracket[..equals])))
+        };
+        if syntax == Lua {
+            if let Some(comment) = line.strip_prefix("--") {
+                return Some(if let Some((skip, end)) = long_lua(comment) {
+                    start_delimited(self, 2 + skip, end.into(), TokenKind::Comment, false)
+                } else {
+                    (line.len(), TokenKind::Comment)
+                });
+            }
+            if let Some((skip, end)) = long_lua(line) {
+                return Some(start_delimited(
+                    self,
+                    skip,
+                    end.into(),
+                    TokenKind::String,
+                    false,
+                ));
+            }
+        }
+        if syntax == Powershell && line.starts_with("<#") {
+            return Some(start_delimited(
+                self,
+                2,
+                "#>".into(),
+                TokenKind::Comment,
+                false,
+            ));
+        }
+        if matches!(
+            syntax,
+            Dockerfile | Graphql | Powershell | Ruby | Thrift | Toml
+        ) && line.starts_with('#')
+        {
+            return Some((line.len(), TokenKind::Comment));
+        }
+        if matches!(syntax, Graphql | Java | Toml) && line.starts_with("\"\"\"") {
+            return Some(start_delimited(
+                self,
+                3,
+                "\"\"\"".into(),
+                TokenKind::String,
+                syntax == Toml,
+            ));
+        }
+        if syntax == Toml && line.starts_with("'''") {
+            return Some(start_delimited(
+                self,
+                3,
+                "'''".into(),
+                TokenKind::String,
+                false,
+            ));
+        }
+        if syntax == Toml && is_line_start {
+            if line.starts_with('[')
+                && let Some(end) = line.find(']')
+            {
+                return Some((
+                    end + 1 + usize::from(line[end + 1..].starts_with(']')),
+                    TokenKind::Tag,
+                ));
+            }
+            let len = ascii_prefix(line, |byte| is_word_byte(byte) || b".-'\"".contains(&byte));
+            if len > 0 && line[len..].trim_start().starts_with('=') {
+                return Some((len, TokenKind::Property));
+            }
+        }
+        if syntax == ObjectiveC {
+            if let Some(body) = line.strip_prefix("@\"") {
+                let len = quote_end(body, "\"").map_or(line.len(), |end| end + 2);
+                return Some((len, TokenKind::String));
+            }
+            if is_line_start && let Some(rest) = line.strip_prefix('#') {
+                let word = rest.trim_start();
+                let len = ascii_prefix(word, is_word_byte);
+                if len > 0 {
+                    return Some((line.len() - word.len() + len, TokenKind::Keyword));
+                }
+            }
+        }
+        if let Grammar::Imported(imported) = self.grammar
+            && syntax == Dockerfile
+        {
+            let len = ascii_prefix(line, is_word_byte);
+            let word = &line[..len];
+            if word == "AS"
+                || is_line_start
+                    && imported
+                        .keywords
+                        .split_ascii_whitespace()
+                        .any(|instruction| instruction.eq_ignore_ascii_case(word))
+            {
+                return Some((len, TokenKind::Keyword));
+            }
+        }
+        if syntax == Powershell {
+            let head = ascii_prefix(line, |byte| byte.is_ascii_alphabetic());
+            if head > 1
+                && line.as_bytes()[0].is_ascii_uppercase()
+                && let Some(noun) = line[head..].strip_prefix('-')
+                && noun.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
+            {
+                return Some((
+                    head + 1 + ascii_prefix(noun, is_word_byte),
+                    TokenKind::Function,
+                ));
+            }
+            if let Some(flag) = line.strip_prefix('-') {
+                let len = ascii_prefix(flag, |byte| byte.is_ascii_lowercase());
+                if len > 0
+                    && !flag
+                        .as_bytes()
+                        .get(len)
+                        .is_some_and(|&byte| is_word_byte(byte))
+                {
+                    return Some((len + 1, TokenKind::Operator));
+                }
+            }
+        }
+        let (prefix, kind) = match (syntax, line.as_bytes()[0]) {
+            (Graphql | Ruby | Powershell | Dockerfile, b'$') => ("$", TokenKind::Variable),
+            (Ruby, b'@') if line.starts_with("@@") => ("@@", TokenKind::Variable),
+            (Ruby, b'@') => ("@", TokenKind::Variable),
+            (Ruby, b':') => (":", TokenKind::Constant),
+            (Graphql | Java, b'@') => ("@", TokenKind::Constant),
+            (ObjectiveC, b'@') => ("@", TokenKind::Keyword),
+            _ => return None,
+        };
+        let body = &line[prefix.len()..];
+        let has_braces = syntax == Dockerfile && body.starts_with('{');
+        let word = &body[usize::from(has_braces)..];
+        let len = ascii_prefix(word, |byte| {
+            is_word_byte(byte) || (syntax == Powershell && byte == b':')
+        });
+        (len > 0).then(|| {
+            let end = len + line.len() - word.len();
+            (
+                end + usize::from(has_braces && line[end..].starts_with('}')),
+                kind,
+            )
+        })
     }
 
     fn string_token(&mut self, line: &str) -> Option<(usize, TokenKind)> {

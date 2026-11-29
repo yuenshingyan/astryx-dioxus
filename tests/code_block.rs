@@ -13,7 +13,7 @@ fn copy_mounts_separate_polite_and_assertive_regions_before_feedback() {
                 copied_message: "Source copied",
                 copy_error_message: "Clipboard unavailable",
             }
-            CodeBlock { code: "No copy action" }
+            CodeBlock { code: "No copy action", has_copy_button: false }
         }
     });
     dom.rebuild_in_place();

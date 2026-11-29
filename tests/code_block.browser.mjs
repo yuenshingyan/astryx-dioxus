@@ -27,7 +27,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate('window.copiedCode'), await evaluate(`${pre}.querySelector('code').textContent`));
   assert.ok((await evaluate('window.copiedCode')).includes('fetch(`/api/users/${id}`)'));
   await evaluate(`window.rejectCodeCopy = true; ${button}.click()`);
-  await waitFor(`${error}.textContent === 'Could not copy code' && ${status}.textContent === ''`);
+  await waitFor(`${error}.textContent === 'Failed to copy value to clipboard.' && ${status}.textContent === ''`);
   await evaluate(`window.rejectCodeCopy = false; ${button}.click()`);
   await waitFor(`${status}.textContent === 'Copied code' && ${error}.textContent === ''`);
   assert.ok(await evaluate(`${status} === window.codeCopyRegions[0] && ${error} === window.codeCopyRegions[1]`));

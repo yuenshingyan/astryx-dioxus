@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{CodeBlock, CodeBlockProps, CodeBlockWithLanguage};
+use astryx_dioxus::{
+    CodeBlock, CodeBlockProps, CodeBlockWithLanguage, SizeValue, SyntaxColor, SyntaxTheme,
+    SyntaxThemeDefinition, SyntaxTokenValue,
+};
 
 const SOURCE: &str = r#"import {useState, useEffect} from 'react';
 
@@ -15,6 +18,45 @@ export function useUser(id: string) {
 
   return user;
 }"#;
+
+const HIGHLIGHTED_SOURCE: &str = r#"interface User {
+  id: string;
+  name: string;
+}
+
+export function useUser(id: string) {
+  const [user, setUser] = useState<User>();
+  useEffect(() => {
+    fetchUser(id).then(setUser);
+  }, [id]);
+  return user;
+}"#;
+
+const BASH_COMMANDS: [&str; 3] = [
+    "npm install @astryxdesign/core",
+    "yarn add @astryxdesign/theme-neutral",
+    "astryx upgrade --from 0.6.0 --apply --path apps/web/src --install-deps\nnpm run build",
+];
+
+const TERMINAL: &str = "$ astryx init --features agents\n[ok] AI agent docs: AGENTS.md created (Astryx 0.7.17)\n$ pnpm astryx component CodeBlock --dense";
+
+fn github_dark() -> Option<SyntaxThemeDefinition> {
+    // The pinned GitHub Dark palette for the Terminal catalog pattern.
+    Some(SyntaxThemeDefinition {
+        name: "github-dark".to_owned(),
+        colors: [
+            "#ff7b72", "#a5d6ff", "#8b949e", "#79c0ff", "#d2a8ff", "#ffa657", "#e6edf3", "#ff7b72",
+            "#79c0ff", "#7ee787", "#79c0ff", "#79c0ff", "#c9d1d9", "#0d1117",
+        ]
+        .map(|value| SyntaxColor::new(value).map(SyntaxTokenValue::Color))
+        .into_iter()
+        .collect::<Result<Vec<_>, _>>()
+        .ok()?
+        .try_into()
+        .ok()?,
+        diff_colors: [None, None, None, None, None],
+    })
+}
 
 const JSON_CONFIG: &str = r#"{
   "name": "@astryxdesign/core",
@@ -32,9 +74,15 @@ const JSON_CONFIG: &str = r#"{
 #[component]
 pub(super) fn CodeBlockExamples() -> Element {
     let mut is_saved = use_signal(|| false);
+    let scrollable_source = (1..=50)
+        .map(|n| format!("const line{n} = {n};"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let terminal_theme = github_dark();
     rsx! {
         section { id: "code-block-examples",
             h2 { "Code Block" }
+            h3 { "CodeBlock" }
             CodeBlockWithLanguage {
                 language: "typescript",
                 block: CodeBlockProps::builder().code(SOURCE).title("useUser.ts".to_owned())
@@ -67,10 +115,43 @@ pub(super) fn CodeBlockExamples() -> Element {
                         .is_diff(true).has_line_numbers(true).has_copy_button(true).build(),
                 }
             }
+            h3 { "Code — Config" }
             CodeBlockWithLanguage {
                 language: "json",
                 block: CodeBlockProps::builder().code(JSON_CONFIG).title("package.json".to_owned())
                     .has_line_numbers(true).has_copy_button(true).build(),
+            }
+            h3 { "Code — Snippet" }
+            div { style: "display:grid;gap:var(--spacing-4);inline-size:100%;max-inline-size:400px;",
+                for command in BASH_COMMANDS {
+                    CodeBlockWithLanguage {
+                        language: "bash", has_language_label: false,
+                        block: CodeBlockProps::builder().code(command).width(SizeValue::from("100%")).build(),
+                    }
+                }
+            }
+            h3 { "Code — Highlighted" }
+            CodeBlockWithLanguage {
+                language: "typescript",
+                block: CodeBlockProps::builder().code(HIGHLIGHTED_SOURCE).title("useUser.ts".to_owned())
+                    .has_line_numbers(true).highlight_lines(vec![8, 9, 10]).build(),
+            }
+            h3 { "Code — Scrollable" }
+            CodeBlockWithLanguage {
+                language: "typescript",
+                block: CodeBlockProps::builder().code(scrollable_source).title("many-lines.ts".to_owned())
+                    .has_line_numbers(true).max_height(SizeValue::from(280)).build(),
+            }
+            h3 { "Code — Terminal" }
+            if let Some(theme) = terminal_theme {
+                div { style: "inline-size:100%;max-inline-size:480px;",
+                    SyntaxTheme { theme,
+                        CodeBlockWithLanguage {
+                            language: "bash",
+                            block: CodeBlockProps::builder().code(TERMINAL).width(SizeValue::from("100%")).build(),
+                        }
+                    }
+                }
             }
         }
     }
