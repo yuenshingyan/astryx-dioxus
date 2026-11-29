@@ -208,7 +208,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/calendar/`: [Calendar](docs/calendar-port.md), with a Gregorian month grid, single-date selection, and inclusive bounds. Range selection and localization remain open.
 - `src/date_input/`: [Date Input](docs/date-input-port.md), with native Gregorian date entry and form validation. Custom and adaptive calendar presentations remain open.
 - `src/time_input/`: [Time Input](docs/time-input-port.md), with native time entry and form validation. Custom presentation remains open.
-- `src/number_input/`: [Number Input](docs/number-input-port.md), with native numeric editing and form validation. Formatted values and custom steppers remain open.
+- `src/number_input/`: [Number Input](docs/number-input-port.md), with commit-only numeric drafts, locale-aware parsing, clamping, and retained rejections. The existing props surface still lacks formatting, custom steppers, and other upstream options.
 - `src/file_input/`: [File Input](docs/file-input-port.md), with a native picker and form behavior. Dropzone and controlled selection remain open.
 - `src/field/`: [Field](docs/field-port.md) and [FieldLabel](docs/field-label-port.md), with native label and group-label forms and attached or detached status. Plain-text label help uses InfoTip; tooltip-only status remains pending.
 - `src/collapsible/`: [Collapsible](docs/collapsible-port.md), and [CollapsibleGroup](docs/collapsible-group-port.md), with disclosure focus return and single or multiple selection. The group showcase includes a Card-per-item accordion and a divided density comparison. Group chevron defaults and Collapsible layout animation remain open.

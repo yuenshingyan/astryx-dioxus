@@ -1215,6 +1215,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `NumberInputStatuses` — **NumberInput — Status Variants**: error/warning/success.
     - [ ] `NumberInputWithUnits` — **NumberInput — With Units**: percentage suffix/range.
 
+  - Partial implementation, remaining public API decisions and verification: [NumberInput port notes](docs/number-input-port.md#remaining-requirements).
+
 - [ ] **[Power Search](https://astryx.atmeta.com/components/PowerSearch)**
 
   - Sources: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/PowerSearch/PowerSearch.doc.mjs), [operator/config types](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/PowerSearch/types.ts). Templates in `PowerSearch/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
