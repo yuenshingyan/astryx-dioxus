@@ -243,7 +243,11 @@ pub use h_stack::{HStack, HStackProps};
 pub use heading::{Heading, HeadingLevel, HeadingProps, HeadingType, InvalidHeadingLevel};
 pub use hooks::use_announce::use_announce;
 pub use hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
-pub use hover_card::{ControlledHoverCard, ControlledHoverCardProps, HoverCard, HoverCardProps};
+pub use hover_card::{
+    ControlledHoverCard, ControlledHoverCardProps, HoverCard, HoverCardFocusTrigger,
+    HoverCardHandle, HoverCardIndication, HoverCardOptions, HoverCardProps, HoverCardTouchTrigger,
+    HoverCardWithOptions, HoverCardWithOptionsProps, use_hover_card,
+};
 pub use i18n::{InternationalizationProvider, InternationalizationProviderProps, MessagesByLocale};
 pub use icon::{
     Icon, IconDefaultSizeContext, IconDefaultSizeProvider, IconEntry, IconRequest, IconSize,

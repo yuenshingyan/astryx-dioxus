@@ -2178,6 +2178,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `HoverCardProfileHoverCard` — **HoverCard — Profile Preview**: name, role, biography.
     - [ ] `HoverCardShowcase` — **HoverCard**: button-triggered avatar/profile, initially open preview; also showcase for useHoverCard.
 
+   - [Port and remaining verification](docs/hover-card-port.md): browser and SSR checks are pending. Document-wide topmost Escape routing and fullstack hydration of the corrective host remain open.
+
 - [ ] **[Lightbox](https://astryx.atmeta.com/components/Lightbox)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Lightbox/Lightbox.doc.mjs). Templates in `Lightbox/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).

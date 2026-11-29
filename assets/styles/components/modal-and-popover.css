@@ -12,8 +12,17 @@
   .astryx-dialog-header-focus-title:focus { outline: none; }
   .astryx-dialog { box-sizing: border-box; inline-size: var(--_dialog-width); max-inline-size: calc(100% - 2 * var(--spacing-4)); max-block-size: var(--_dialog-max-height); padding: var(--_dialog-padding); border: 0; border-radius: var(--radius-container); background: var(--color-background-surface); color: var(--color-text-primary); box-shadow: var(--shadow-high); overflow: auto; }
   .astryx-popover { --_popover-inline-cap: calc(100vi - 2 * var(--spacing-2)); position: fixed; inset: auto; margin: 0; position-area: block-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; padding: var(--_popover-padding); max-inline-size: var(--_popover-inline-cap); box-sizing: border-box; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-container); color: var(--color-text-primary); background: var(--color-background-surface); box-shadow: var(--shadow-high); }
-  .astryx-hover-card__anchor { display: inline-flex; }
-  .astryx-hover-card { --_popover-padding: var(--spacing-4); }
+  .astryx-hover-card__anchor { display: contents; }
+  .astryx-hover-card__anchor[data-hover-text] { display: inline; }
+  .astryx-hover-card__anchor[data-hover-text]:focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: var(--focus-outline-offset);
+  }
+  .astryx-hover-card__anchor[data-hover-indication] {
+    text-decoration: underline dashed var(--color-border-emphasized);
+    text-underline-offset: var(--spacing-0-5);
+  }
+  .astryx-hover-card { --_popover-padding: var(--spacing-3); border: 0; box-shadow: var(--shadow-med); inline-size: max-content; }
   .astryx-timestamp { display: inline; font: inherit; font-style: normal; color: inherit; }
   .astryx-timestamp-details {
     display: grid;
@@ -143,6 +152,18 @@
   .astryx-popover--component[data-placement="start"]:where([data-alignment="end"]) { position-area: inline-start span-block-start; }
   .astryx-popover--component[data-placement="end"]:where([data-alignment="start"]) { position-area: inline-end span-block-end; }
   .astryx-popover--component[data-placement="end"]:where([data-alignment="end"]) { position-area: inline-end span-block-start; }
+  .astryx-hover-card[data-placement="above"][data-alignment="center"] { position-area: block-start center; justify-self: center; }
+  .astryx-hover-card[data-placement="below"][data-alignment="center"] { position-area: block-end center; justify-self: center; }
+  .astryx-hover-card[data-placement="start"][data-alignment="center"] { position-area: inline-start center; align-self: center; }
+  .astryx-hover-card[data-placement="end"][data-alignment="center"] { position-area: inline-end center; align-self: center; }
+  .astryx-hover-card[data-placement="above"][data-alignment="start"] { position-area: block-start span-inline-end; justify-self: start; }
+  .astryx-hover-card[data-placement="above"][data-alignment="end"] { position-area: block-start span-inline-start; justify-self: end; }
+  .astryx-hover-card[data-placement="below"][data-alignment="start"] { position-area: block-end span-inline-end; justify-self: start; }
+  .astryx-hover-card[data-placement="below"][data-alignment="end"] { position-area: block-end span-inline-start; justify-self: end; }
+  .astryx-hover-card[data-placement="start"][data-alignment="start"] { position-area: inline-start span-block-end; align-self: start; }
+  .astryx-hover-card[data-placement="start"][data-alignment="end"] { position-area: inline-start span-block-start; align-self: end; }
+  .astryx-hover-card[data-placement="end"][data-alignment="start"] { position-area: inline-end span-block-end; align-self: start; }
+  .astryx-hover-card[data-placement="end"][data-alignment="end"] { position-area: inline-end span-block-start; align-self: end; }
   @position-try --astryx-popover-slide {
     position-area: none;
     inset: var(--_popover-gutter-top) var(--_popover-gutter-right) var(--_popover-gutter-bottom) var(--_popover-gutter-left);
