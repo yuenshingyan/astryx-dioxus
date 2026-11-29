@@ -1,8 +1,11 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use super::{CommandPaletteEmpty, CommandPaletteInput, CommandPaletteItem, CommandPaletteList};
-use crate::{Dialog, SizeValue, SpacingStep};
+use super::{
+    CommandPaletteEmpty, CommandPaletteFooter, CommandPaletteInput, CommandPaletteItem,
+    CommandPaletteList,
+};
+use crate::{Dialog, LayoutFooter, SizeValue, SpacingStep};
 
 /// An entry in a local command source. Values are unique within the palette.
 #[derive(Clone, PartialEq, Eq)]
@@ -24,6 +27,9 @@ pub fn CommandPalette(
     #[props(default = "Command palette".to_owned())] label: String,
     #[props(default = "Search commands".to_owned())] input_label: String,
     #[props(default = "No commands found".to_owned())] empty_label: String,
+    /// Replaces the built-in keyboard guidance. Omit this slot to show the default footer.
+    #[props(default)]
+    footer: Option<Element>,
 ) -> Element {
     let id = use_hook(|| format!("astryx-command-palette-{}", current_scope_id().0));
     let mut query = use_signal(String::new);
@@ -52,6 +58,7 @@ pub fn CommandPalette(
             on_open_change.call(false);
         }
     });
+    let footer = footer.unwrap_or_else(|| rsx! { CommandPaletteFooter {} });
     rsx! {
         Dialog { is_open, on_open_change, is_inline, label, width: SizeValue::from(480), padding: SpacingStep::Zero,
             CommandPaletteInput { label: input_label, value: query.read().clone(), has_auto_focus: !is_inline,
@@ -77,6 +84,7 @@ pub fn CommandPalette(
                 }
             }
             if count == 0 { CommandPaletteEmpty { role: "status", "{empty_label}" } }
+            LayoutFooter { has_divider: true, padding: SpacingStep::Zero, {footer} }
         }
     }
 }
