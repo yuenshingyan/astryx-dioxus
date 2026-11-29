@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use astryx_dioxus::{
     ContextMenu, ContextMenuDivider, ContextMenuGroup, ContextMenuItem, ContextMenuProps,
     DropdownMenu, DropdownMenuItemVariant, DropdownMenuPresentation, DropdownMenuSubMenu,
-    ElementSize,
+    ElementSize, SizeValue,
 };
 
 const CONTEXT_TARGET: &str = "padding:48px;border:2px dashed var(--color-border-emphasized);border-radius:8px;text-align:center;color:var(--color-text-secondary)";
@@ -107,7 +107,7 @@ pub(super) fn ContextMenuExamples() -> Element {
                 div {
                     "Open the context menu on "
                     ContextMenu { presentation: DropdownMenuPresentation::Adaptive, trigger_as: ContextMenuProps::INLINE_TRIGGER,
-                        trigger_xstyle: "text-decoration:underline", size: ElementSize::Large, menu_width: "240px",
+                        trigger_xstyle: "text-decoration:underline", size: ElementSize::Large, menu_width: SizeValue::from(240),
                         is_disabled: is_disabled(), on_open_change: move |open| changes.write().push(open),
                         menu_content: rsx! {
                             ContextMenuGroup { title: rsx! { "File actions" },

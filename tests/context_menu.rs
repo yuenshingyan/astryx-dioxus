@@ -3,6 +3,7 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
     ContextMenu, ContextMenuItem, ContextMenuProps, DropdownMenuPresentation, ElementSize,
+    SizeValue,
 };
 
 #[test]
@@ -31,7 +32,7 @@ fn supports_an_inline_styled_trigger_and_explicit_menu_configuration() {
     let html = render_element(rsx! {
         ContextMenu { label: "Report actions", trigger_as: ContextMenuProps::INLINE_TRIGGER,
             trigger_xstyle: "text-decoration:underline", presentation: DropdownMenuPresentation::BottomSheet,
-            size: ElementSize::Small, menu_width: "200px", is_disabled: true,
+            size: ElementSize::Small, menu_width: SizeValue::from("200px"), is_disabled: true,
             menu_content: rsx! { ContextMenuItem { label: "Copy" } },
             "Report"
         }
