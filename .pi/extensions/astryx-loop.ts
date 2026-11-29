@@ -1,6 +1,7 @@
 import { mkdtemp, rmdir, statfs } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
@@ -173,47 +174,28 @@ export default function (pi: ExtensionAPI) {
       "--locked", "--offline", "--target-dir", join(path, "target"), "--target", "wasm32-unknown-unknown", "--examples"], 8 * 60_000, signal);
   }
 
-  async function stage(path: string, workers: Worker[], base: string, ctx: ExtensionContext, signal: AbortSignal) {
-    // Check the base first. Do not ask a worker to repair an existing build failure.
-    await verify(path, signal);
-    const accepted: Worker[] = [];
-    for (const worker of workers) {
-      for (let attempt = 0; worker.tip && attempt <= REPAIR_LIMIT; attempt++) {
-        signal.throwIfAborted();
-        const checkpoint = await git(path, "rev-parse", "HEAD");
-        ctx.ui.setStatus("astryx-loop", `Checking ${worker.task.agent} / ${worker.task.component} (${attempt + 1}/${REPAIR_LIMIT + 1})`);
-        const merge = await exec(path, "git", ["merge", "--no-ff", "--no-commit", worker.tip]);
-        // A merge that fails before MERGE_HEAD exists is not a recoverable worker error.
-        await git(path, "rev-parse", "--verify", "MERGE_HEAD");
-        try {
-          if (merge.code !== 0) {
-            const conflicts = await git(path, "diff", "--name-only", "--diff-filter=U");
-            if (conflicts !== BUNDLE) throw new Error(`Integration conflict: ${conflicts.replaceAll("\n", ", ") || merge.stderr.trim()}`);
-            // Regenerate the bundle only when all source files merged cleanly.
-            await checked(path, "python3", ["scripts/bundle_styles.py"], undefined, signal);
-            await git(path, "add", BUNDLE);
-          }
-          await verify(path, signal);
-        } catch (error) {
-          await git(path, "merge", "--abort");
-          signal.throwIfAborted();
-          const reason = failure(error);
-          if (attempt < REPAIR_LIMIT) {
-            ctx.ui.setStatus("astryx-loop", `Repair ${attempt + 1}/${REPAIR_LIMIT}: ${worker.task.agent} / ${worker.task.component}`);
-            await runWorker(worker, base, ctx, signal, `Integration checkpoint: ${checkpoint}\n${reason}`);
-            if (!worker.tip) worker.reason = `${reason}\nRepair stopped: ${worker.reason}`;
-          } else {
-            worker.reason = `Check still fails after ${REPAIR_LIMIT} repair attempts: ${reason}`;
-          }
-          continue;
-        }
-        signal.throwIfAborted();
-        await git(path, "commit", "-m", `feat: integrate ${worker.task.component} migration`);
-        accepted.push(worker);
-        break;
+  async function stage(path: string, worker: Worker, tip: string, signal: AbortSignal) {
+    signal.throwIfAborted();
+    const merge = await exec(path, "git", ["merge", "--no-ff", "--no-commit", tip]);
+    // Failure without MERGE_HEAD is an integration error, not a worker repair.
+    await git(path, "rev-parse", "--verify", "MERGE_HEAD");
+    try {
+      if (merge.code !== 0) {
+        const conflicts = await git(path, "diff", "--name-only", "--diff-filter=U");
+        if (conflicts !== BUNDLE) throw new Error(`Integration conflict: ${conflicts.replaceAll("\n", ", ") || merge.stderr.trim()}`);
+        // Regenerate the bundle only when all source files merged cleanly.
+        await checked(path, "python3", ["scripts/bundle_styles.py"], undefined, signal);
+        await git(path, "add", BUNDLE);
       }
+      await verify(path, signal);
+      signal.throwIfAborted();
+    } catch (error) {
+      await git(path, "merge", "--abort");
+      signal.throwIfAborted();
+      return { reason: failure(error) };
     }
-    return accepted;
+    await git(path, "commit", "-m", `feat: integrate ${worker.task.component} migration`);
+    return { tip: await git(path, "rev-parse", "HEAD") };
   }
 
   function report(ctx: ExtensionContext, text: string) {
@@ -221,75 +203,127 @@ export default function (pi: ExtensionAPI) {
     else ctx.ui.notify(text);
   }
 
-  async function batch(root: string, branch: string, head: string, tasks: Task[], number: number, run: Run, ctx: ExtensionContext) {
+  async function runQueues(root: string, branch: string, start: string, queues: Map<string, Assignment[]>,
+    limit: number | undefined, run: Run, ctx: ExtensionContext) {
     const disk = await statfs(tmpdir());
     if (disk.bavail * disk.bsize < MIN_FREE_BYTES) throw new Error("Less than 2 GiB of temporary storage is free.");
     const dir = await mkdtemp(join(tmpdir(), "astryx-batch-"));
-    const workers: Worker[] = [];
     const integration = join(dir, "integration");
-    let applied = false;
-    let workerCount = 0;
-    let summary = "";
+    const signal = run.abort.signal;
+    let head = start;
+    let tail: Promise<unknown> = Promise.resolve();
+    let fatal: Error | undefined;
+    let hasIntegration = false;
+    let running = queues.size;
+
+    function stopRun(error: unknown) {
+      if (!signal.aborted) {
+        fatal = error instanceof Error ? error : new Error(String(error));
+        run.abort.abort(fatal);
+      }
+    }
+
+    function integrate(worker: Worker, tip: string, attempt: number) {
+      const next = tail.then(async () => {
+        signal.throwIfAborted();
+        await checkCheckout(root, branch, head);
+        const checkpoint = head;
+        ctx.ui.setStatus("astryx-loop", `Checking ${worker.task.agent} / ${worker.task.component} (${attempt + 1}/${REPAIR_LIMIT + 1}); ${running} queues active`);
+        const result = await stage(integration, worker, tip, signal);
+        if (!result.tip) return { checkpoint, reason: result.reason };
+        const before = await checklist(root, checkpoint);
+        const after = await checklist(integration, result.tip);
+        await git(integration, "diff", "--check", checkpoint, result.tip);
+        if (await git(integration, "status", "--porcelain")) throw new Error("Integration checks changed the checkout.");
+        // The integration commit is already checked. Keep it while the user is chatting.
+        while (!ctx.isIdle() || ctx.hasPendingMessages()) {
+          ctx.ui.setStatus("astryx-loop", `${worker.task.agent} / ${worker.task.component}: checked; waiting for an idle session to apply`);
+          await delay(500, undefined, { signal });
+        }
+        await checkCheckout(root, branch, checkpoint);
+        signal.throwIfAborted();
+        await git(root, "merge", "--ff-only", result.tip);
+        head = result.tip;
+        const closed = [...before].filter(([name, entry]) => entry.kind === "component" && entry.open && after.get(name)?.open === false).map(([name]) => name);
+        return { tip: head, closed, open: openCount(after) };
+      });
+      // Release the integration queue before a lane starts a repair.
+      tail = next.catch(stopRun);
+      return next;
+    }
+
+    async function runAssignment(task: Task, base: string, remoteOpen: number) {
+      const path = join(dir, `${task.agent}-${task.component}`);
+      await git(root, "worktree", "add", "--detach", path, base);
+      const worker: Worker = { task, path };
+      let applied = false;
+      let summary = "Interrupted.";
+      try {
+        await runWorker(worker, base, ctx, signal);
+        for (let attempt = 0; worker.tip && attempt <= REPAIR_LIMIT; attempt++) {
+          signal.throwIfAborted();
+          const result = await integrate(worker, worker.tip, attempt);
+          if (result.tip) {
+            applied = true;
+            summary = `Applied ${short(result.tip)}. Format, CSS bundle, whitespace, and WASM example checks passed. Browser review not run.\n` +
+              `Checklist closures: ${result.closed.join(", ") || "none"}. Open: ${result.open} local, ${remoteOpen} on last fetched origin/main.`;
+            return;
+          }
+          worker.reason = result.reason;
+          if (attempt === REPAIR_LIMIT) {
+            worker.reason = `Check still fails after ${REPAIR_LIMIT} repair attempts: ${result.reason}`;
+            break;
+          }
+          await runWorker(worker, base, ctx, signal, `Integration checkpoint: ${result.checkpoint}\n${result.reason}`);
+          if (!worker.tip) worker.reason = `${result.reason}\nRepair stopped: ${worker.reason}`;
+        }
+        summary = `Not applied: ${worker.reason ?? "no eligible commit"}`;
+      } finally {
+        // A normal removal refuses dirty worktrees. Never discard an unapplied commit.
+        const canRemove = applied || await git(path, "rev-parse", "HEAD").catch(() => "") === base;
+        const removed = canRemove && (await exec(root, "git", ["worktree", "remove", path])).code === 0;
+        report(ctx, `${task.agent} / ${task.component}\n${summary}${removed ? "" : `\nPreserved worktree: ${path}`}`);
+      }
+    }
+
     try {
-      for (const task of tasks) {
-        run.abort.signal.throwIfAborted();
-        const path = join(dir, `${task.agent}-${task.component}`);
-        await git(root, "worktree", "add", "--detach", path, head);
-        workers.push({ task, path });
-      }
-      ctx.ui.setStatus("astryx-loop", `Astryx batch ${number}: 0/${tasks.length} workers finished`);
-      await Promise.all(workers.map(async (worker) => {
-        await runWorker(worker, head, ctx, run.abort.signal);
-        ctx.ui.setStatus("astryx-loop", `Astryx batch ${number}: ${++workerCount}/${tasks.length} workers finished`);
-      }));
-      run.abort.signal.throwIfAborted();
-      if (!workers.some((w) => w.tip)) {
-        summary = "No eligible commits. Continue with the remaining queues.";
-        return head;
-      }
-      await checkCheckout(root, branch, head);
-      await git(root, "worktree", "add", "--detach", integration, head);
-      const accepted = await stage(integration, workers, head, ctx, run.abort.signal);
-      if (!accepted.length) {
-        summary = "No commits could be integrated. Continue with the remaining queues.";
-        return head;
-      }
-      const tip = await git(integration, "rev-parse", "HEAD");
-      const before = await checklist(root, head);
-      const after = await checklist(integration, tip);
-      if ([...before.keys()].some((name) => !after.has(name))) throw new Error("The batch removed a component checklist entry.");
-      await git(integration, "diff", "--check", head, tip);
-      if (await git(integration, "status", "--porcelain")) throw new Error("Integration checks changed the checkout.");
       const remoteOpen = openCount(await checklist(root, "origin/main"));
-      const closed = [...before].filter(([name, entry]) => entry.kind === "component" && entry.open && after.get(name)?.open === false).map(([name]) => name);
-      run.abort.signal.throwIfAborted();
-      if (!ctx.isIdle() || ctx.hasPendingMessages()) throw new Error("Another session turn is active. The batch was not applied.");
-      await checkCheckout(root, branch, head);
-      await git(root, "merge", "--ff-only", tip);
-      applied = true;
-      summary = `Applied ${short(tip)}. Accepted commits passed format, CSS bundle, whitespace, and WASM example checks. Browser review not run.\n` +
-        `Checklist closures recorded: ${closed.join(", ") || "none"}. Open: ${openCount(after)} local, ${remoteOpen} on last fetched origin/main.`;
-      return tip;
-    } catch (error) {
-      summary = `Not applied: ${failure(error)}`;
-      return undefined;
+      await git(root, "worktree", "add", "--detach", integration, start);
+      hasIntegration = true;
+      ctx.ui.setStatus("astryx-loop", "Checking the starting integration commit");
+      // A broken base is not a worker failure. Reuse this target for all later checks.
+      await verify(integration, signal);
+      await Promise.all([...queues].map(async ([agent, queue]) => {
+        try {
+          let dispatched = 0;
+          for (const assigned of queue) {
+            if (run.stop || signal.aborted || (limit !== undefined && dispatched >= limit)) break;
+            const base = head;
+            const entry = (await checklist(root, base)).get(assigned.id);
+            if (!entry || assigned.hold || (!entry.open && !entry.tasks.length)) continue;
+            const requirements = assigned.tasks.filter((item) => entry.tasks.some((task) => task.id === item.id && task.text === item.text));
+            if (run.stop || signal.aborted) break;
+            dispatched++;
+            await runAssignment({ agent, component: assigned.id, requirements }, base, remoteOpen);
+          }
+        } catch (error) {
+          stopRun(error);
+        } finally {
+          running--;
+          ctx.ui.setStatus("astryx-loop", `Astryx: ${running} queues active`);
+        }
+      }));
+      if (fatal) throw fatal;
     } finally {
-      // Never force-remove a worktree. Preserve failed, conflicting, or uncommitted work.
-      const retained: string[] = [];
-      for (const worker of workers) {
-        const canRemove = (applied && worker.tip && !worker.reason) ||
-          (!worker.tip && await git(worker.path, "rev-parse", "HEAD").catch(() => "") === head);
-        if (!canRemove || (await exec(root, "git", ["worktree", "remove", worker.path])).code !== 0) retained.push(worker.path);
-      }
-      const hasIntegration = (await exec(integration, "git", ["rev-parse", "HEAD"]).catch(() => ({ code: 1 }))).code === 0;
       if (hasIntegration) {
-        // The dedicated target holds only build artifacts, even when a check fails.
+        // Clean only this run's disposable target. Keep any unapplied integration commit.
         const cleanup = await exec(integration, "cargo", ["clean", "--target-dir", join(integration, "target")], 60_000);
-        if (!applied || cleanup.code !== 0 || (await exec(root, "git", ["worktree", "remove", integration])).code !== 0) retained.push(integration);
+        const isApplied = await git(integration, "rev-parse", "HEAD").catch(() => "") === head;
+        if (!isApplied || cleanup.code !== 0 || (await exec(root, "git", ["worktree", "remove", integration])).code !== 0) {
+          report(ctx, `Preserved integration worktree: ${integration}`);
+        }
       }
       await rmdir(dir).catch(() => {});
-      report(ctx, `Astryx batch ${number}\n${summary}\n${workers.map((w) => `- ${w.task.agent} / ${w.task.component}: ${w.reason ?? short(w.tip ?? head)}`).join("\n")}` +
-        (retained.length ? `\nPreserved worktrees: ${retained.join(", ")}` : ""));
     }
   }
 
@@ -299,30 +333,12 @@ export default function (pi: ExtensionAPI) {
       if (!ORIGIN.test(await git(root, "remote", "get-url", "origin"))) throw new Error("Open the Astryx Dioxus repository first.");
       const branch = await git(root, "branch", "--show-current");
       if (!branch || branch === "main" || branch === "master") throw new Error("Switch to a migration task branch first.");
-      let head = await git(root, "rev-parse", "HEAD");
+      const head = await git(root, "rev-parse", "HEAD");
       await checkCheckout(root, branch, head);
       const queues = parsePlan(await git(root, "show", `${head}:${PLAN}`), await checklist(root, head));
       const held = [...queues.values()].flat().filter((entry) => entry.hold);
       if (held.length) report(ctx, `Not dispatched: ${held.map((entry) => `${entry.id}: ${entry.hold}`).join("; ")}`);
-      for (let number = 1; !run.stop && (limit === undefined || number <= limit); number++) {
-        await checkCheckout(root, branch, head);
-        const state = await checklist(root, head);
-        const tasks: Task[] = [];
-        for (const [agent, queue] of queues) {
-          while (queue.length) {
-            const assigned = queue.shift()!;
-            const entry = state.get(assigned.id);
-            if (!entry || assigned.hold || (!entry.open && !entry.tasks.length)) continue;
-            const requirements = assigned.tasks.filter((item) => entry.tasks.some((task) => task.id === item.id && task.text === item.text));
-            tasks.push({ agent, component: assigned.id, requirements });
-            break;
-          }
-        }
-        if (!tasks.length) break;
-        const next = await batch(root, branch, head, tasks, number, run, ctx);
-        if (next === undefined) break;
-        head = next;
-      }
+      await runQueues(root, branch, head, queues, limit, run, ctx);
     } catch (error) {
       ctx.ui.notify(`Astryx batch runner stopped: ${failure(error)}`, "warning");
     } finally {
@@ -332,7 +348,7 @@ export default function (pi: ExtensionAPI) {
   }
 
   pi.registerCommand("astryx-loop", {
-    description: "Run the committed Astryx batch plan locally",
+    description: "Run the committed Astryx agent queues locally (optional limit per agent)",
     handler: async (args, ctx) => {
       if (active || !ctx.isIdle() || ctx.hasPendingMessages()) {
         ctx.ui.notify("Wait for the current run to finish.", "warning");
@@ -350,10 +366,10 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.registerCommand("astryx-stop", {
-    description: "Finish the current batch without starting another",
+    description: "Finish active assignments without dispatching more work",
     handler: async (_args, ctx) => {
       if (active) active.stop = true;
-      ctx.ui.notify(active ? "The current batch may finish. No new batch will start." : "No Astryx batch is running.");
+      ctx.ui.notify(active ? "Active assignments may finish. No new assignments will start." : "No Astryx queues are running.");
     },
   });
 

@@ -358,23 +358,22 @@ through `agent-10`. Each entry has one owner, including supporting APIs.
 Run `python3 scripts/index_astryx_tasks.py` after adding or changing requirements.
 Commit the updated index. Existing entries keep their owners when reindexed.
 
-Each batch dispatches the next eligible entry from each agent's own queue. A
-worker receives only that entry and its currently open requirements. It does
-not take an entry from a different queue. The runner skips completed entries
-and entries held for approval. Use `/astryx-loop 1` to run just one batch.
+Each agent works through its own queue independently. It submits a contribution
+as soon as it is ready. When that contribution passes or is set aside, the agent
+starts its next eligible entry without waiting for the other agents. The runner
+skips completed entries and entries held for approval. Use `/astryx-loop 1` to
+limit the run to one assignment per agent.
 
-The extension starts workers together in separate Git worktrees. It checks
-one contribution at a time against the last passing integration commit. Checks
-cover formatting, the CSS bundle, whitespace, and WASM examples. When a check
-or merge fails, the same agent gets the diagnostic and up to two repair
-attempts. The runner preserves work that still fails and checks the other
-contributions. A failure on the starting commit stops the run.
+Workers use separate Git worktrees. A single integration queue checks each
+contribution against the current passing commit before advancing the task
+branch. Checks cover formatting, the CSS bundle, whitespace, and WASM examples.
+If a merge or check fails, the same agent receives the diagnostic and can make
+up to two repairs. Other contributions can be checked during those repairs.
+The runner preserves work that still fails. If a chat turn is active, it keeps
+the checked commit and waits before updating the branch. A failed starting
+check stops the run. The extension sends no chat prompts, runs no browser
+comparisons, and never pushes to the remote.
 
-Only passing contributions advance the task branch. The extension then reports
-the results and dispatches the next entries. It does not send chat prompts,
-run browser comparisons, or push to the remote.
-
-`/astryx-stop` lets the current batch finish without starting another. Closing
-or reloading the session cancels the run. The extension preserves worktrees
-with unapplied changes and lists their paths in its report. It installs no
-background service.
+`/astryx-stop` lets active assignments finish without starting new ones. Closing
+or reloading the session cancels the run. The extension reports the paths of
+worktrees with unapplied changes. It installs no background service.
