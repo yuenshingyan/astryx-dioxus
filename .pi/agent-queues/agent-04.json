@@ -158,7 +158,11 @@
     ],
     "requirements": [
       "AvatarGroup:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2cb412cc695cefac087678e89ce92b5462d4a55d"
+    }
   },
   {
     "id": "Timestamp",
