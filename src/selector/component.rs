@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::{
     Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue, Spinner,
     SpinnerSize, use_size,
@@ -44,6 +45,7 @@ pub fn Selector(
     #[props(default)] is_label_hidden: bool,
 ) -> Element {
     let size = use_size(None).as_str();
+    let is_effectively_required = use_resolved_required(is_required, false);
     let id = use_hook(|| format!("astryx-selector-{}", current_scope_id().0));
     let mount_id = id.clone();
     let mut controller = use_signal(|| None::<document::Eval>);
@@ -88,6 +90,7 @@ pub fn Selector(
         Field { label, input_id: id.clone(), description, description_id, width, is_label_hidden, is_required, is_disabled, status, status_variant,
             div { class: "astryx-selector__entry", "data-loading": is_loading.then_some("true"),
             select { id, class: "astryx-selector__control", name: html_name, required: is_required, disabled: is_disabled,
+                "aria-required": is_effectively_required.then_some("true"),
                 "aria-describedby": (!described_by.is_empty()).then_some(described_by),
                 "aria-busy": is_loading.then_some("true"),
                 "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),

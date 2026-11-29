@@ -7,6 +7,8 @@ use super::form_layout_context::{
 };
 
 /// Arranges caller-owned fields without creating a form or changing validation.
+/// Wrap custom controls in `Field`. Horizontal rows can nest in a vertical
+/// layout; use horizontal labels only on the outermost layout.
 #[component]
 pub fn FormLayout(
     /// Fields and nested layouts.

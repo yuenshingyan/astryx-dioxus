@@ -1676,6 +1676,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `FormLayoutNested` — **FormLayout — Nested Address Form**: mixed vertical/horizontal grouping.
     - [ ] `FormLayoutShowcase` — **FormLayout**: vertical input layout.
 
+  - Partial implementation and exact remaining integration and verification: [FormLayout port notes](docs/form-layout-port.md#remaining-requirements).
+
 - [ ] **[Grid](https://astryx.atmeta.com/components/Grid)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Grid/Grid.doc.mjs). Templates in `Grid/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
