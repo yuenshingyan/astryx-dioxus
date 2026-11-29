@@ -1013,6 +1013,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **CheckboxInput — Indeterminate** (`CheckboxInputIndeterminateState.doc.mjs`): select-all partial dash, toggle group.
     - [ ] **CheckboxInput** (`CheckboxInputShowcase.doc.mjs`): interactive three states.
     - [ ] **CheckboxInput — Status** (`CheckboxInputStatusVariations.doc.mjs`): error/warning/success.
+  - Implemented and source-compared; keep open for Cargo/SSR/WASM and live verification of native change/veto and async pending, coarse-pointer gap clamping, readonly/disabled/loading activation and tooltip, label/status accessibility, form data and native callbacks, and the four examples. See [CheckboxInput port evidence and adaptations](docs/checkbox-input-port.md#controlled-change-labels-and-coarse-pointer-follow-up).
 
 - [ ] **[Complex Selector](https://astryx.atmeta.com/components/ComplexSelector)**
 

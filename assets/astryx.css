@@ -3348,6 +3348,23 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-checkbox-list-item__description { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .astryx-checkbox-input__row { display: flex; align-items: center; gap: var(--spacing-2); }
   .astryx-checkbox-input__row[data-label-hidden] { gap: 0; }
+  @media (pointer: coarse) {
+    .astryx-checkbox-input__row[data-hit-area] { position: relative; }
+    .astryx-checkbox-input__row[data-hit-area]::after {
+      /* Leave the row's own label and native input hit targets intact. */
+      --_top: var(--astryx-hit-inset-top, 0px);
+      --_right: var(--astryx-hit-inset-right, 0px);
+      --_bottom: var(--astryx-hit-inset-bottom, 0px);
+      --_left: var(--astryx-hit-inset-left, 0px);
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--_top)) calc(-1 * var(--_right)) calc(-1 * var(--_bottom)) calc(-1 * var(--_left));
+      clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+        var(--_left) var(--_top), calc(100% - var(--_right)) var(--_top),
+        calc(100% - var(--_right)) calc(100% - var(--_bottom)),
+        var(--_left) calc(100% - var(--_bottom)), var(--_left) var(--_top));
+    }
+  }
   .astryx-checkbox-input__control { position: relative; display: grid; place-items: center; flex: none; inline-size: 24px; block-size: 24px; }
   .astryx-checkbox-input__control[data-size="sm"] { inline-size: 20px; block-size: 20px; }
   .astryx-checkbox-input__control > input { position: absolute; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }

@@ -162,7 +162,9 @@ pub use chat::{
     ChatTokenizedTextProps, ChatToolCallItem, ChatToolCallStatus, ChatToolCalls,
     ChatToolCallsProps,
 };
-pub use checkbox_input::{CheckboxInput, CheckboxInputProps};
+pub use checkbox_input::{
+    CheckboxInput, CheckboxInputChangeAction, CheckboxInputLabelIcon, CheckboxInputProps,
+};
 pub use checkbox_list::{CheckboxList, CheckboxListItem, CheckboxListItemProps, CheckboxListProps};
 pub use citation::{Citation, CitationProps, CitationSource, CitationVariant};
 pub use clickable_card::{ClickableCard, ClickableCardError};

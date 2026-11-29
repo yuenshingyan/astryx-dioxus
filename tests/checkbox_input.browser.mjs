@@ -42,7 +42,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${all}.focus()`);
   await space();
   await waitFor(`${all}.checked && !${all}.indeterminate`);
-  assert.equal(await evaluate(`document.querySelectorAll('#checkbox-input-examples input:checked').length`), 6);
+  assert.equal(await evaluate(`document.querySelectorAll('#checkbox-notification-choices input:checked').length`), 5);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => node.role?.value === 'checkbox' && node.name?.value === 'Select all notifications'));
   await evaluate(`document.getElementById('checkbox-unchecked').click()`);
