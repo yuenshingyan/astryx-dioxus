@@ -1,4 +1,4 @@
-//! Offline inputs from the pinned Markdown Showcase, Compact AI Response, and Rich Content templates.
+//! Offline inputs from the pinned Markdown Showcase, Compact AI Response, Data Table, and Rich Content templates.
 use astryx_dioxus::{Center, HeadingLevel, Markdown, MarkdownDensity, STYLES};
 use dioxus::prelude::*;
 
@@ -30,6 +30,16 @@ const tokens = {
 
 > Opinionated enough for consistency, *flexible* enough for edge cases.";
 
+const DATA_TABLE: &str = "## Comparison Table
+
+| Feature | React | Vue | Svelte |
+|:--------|:-----:|:---:|-------:|
+| Virtual DOM | Yes | Yes | No |
+| Bundle Size | ~40KB | ~30KB | ~2KB |
+| TypeScript | Native | Plugin | Native |
+| Learning Curve | Medium | Easy | Easy |";
+
+// The pinned template has code and tasks, but no table or quote despite its catalog description.
 const RICH: &str = "# Markdown Demo
 
 Renders **markdown** with *Astryx* styling.
@@ -63,7 +73,10 @@ fn App() -> Element {
                     density: MarkdownDensity::Compact, heading_level_start: HeadingLevel::Three,
                 } }
             }
-            section { aria_label: "Markdown Rich Content",
+            section { aria_label: "Markdown — Data Table",
+                Center { style: "width:100%;max-width:450px", Markdown { source: DATA_TABLE } }
+            }
+            section { aria_label: "Markdown — Rich Content",
                 Center { style: "width:100%;max-width:450px", Markdown { source: RICH } }
             }
         }

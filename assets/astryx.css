@@ -4830,17 +4830,48 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-markdown[data-content-align="center"] .astryx-markdown__prose { margin-inline: auto; }
   .astryx-markdown__heading--major { margin-block: var(--spacing-6) var(--spacing-3); }
   .astryx-markdown__heading--minor { margin-block: var(--spacing-4) var(--spacing-2); }
-  .astryx-markdown__block:is(.astryx-markdown__quote, .astryx-markdown__fence) { margin-block: var(--spacing-4); }
+  .astryx-markdown__block:is(.astryx-markdown__quote, .astryx-markdown__fence, .astryx-markdown__table) { margin-block: var(--spacing-4); }
   .astryx-markdown__block.astryx-markdown__rule { margin-block: var(--spacing-6); }
   .astryx-markdown[data-density="compact"] .astryx-markdown__block { margin-block: var(--spacing-1); }
   .astryx-markdown[data-density="compact"] .astryx-markdown__heading--major { margin-block: var(--spacing-4) var(--spacing-2); }
   .astryx-markdown[data-density="compact"] .astryx-markdown__heading--minor { margin-block: var(--spacing-3) var(--spacing-1); }
-  .astryx-markdown[data-density="compact"] :is(.astryx-markdown__quote, .astryx-markdown__fence, .astryx-markdown__image-block) { margin-block: var(--spacing-2); }
+  .astryx-markdown[data-density="compact"] :is(.astryx-markdown__quote, .astryx-markdown__fence, .astryx-markdown__image-block, .astryx-markdown__table) { margin-block: var(--spacing-2); }
   .astryx-markdown[data-density="compact"] .astryx-markdown__rule { margin-block: var(--spacing-3); }
   .astryx-markdown .astryx-markdown__block:first-child { margin-block-start: 0; }
   .astryx-markdown .astryx-markdown__block:last-child { margin-block-end: 0; }
   .astryx-markdown__fence > .astryx-code-block[data-intrinsic-width] { min-inline-size: min(var(--_markdown-width), 100%); }
   .astryx-markdown[data-content-align="center"] .astryx-markdown__fence > .astryx-code-block { margin-inline: auto; }
+  /* The shared Table viewport owns overflow; this block owns only spacing and sizing. */
+  .astryx-markdown__table { max-inline-size: 100%; min-inline-size: min(var(--_markdown-width), 100%); }
+  .astryx-markdown[data-content-align="center"] .astryx-markdown__table { margin-inline: auto; }
+  .astryx-markdown__table-grid {
+    border: var(--border-width) solid var(--color-border);
+    --_markdown-table-start: left;
+    --_markdown-table-end: right;
+  }
+  .astryx-markdown__table-grid:dir(rtl) {
+    --_markdown-table-start: right;
+    --_markdown-table-end: left;
+  }
+  /* Keep the intrinsic token width and put the heading's floor inside cell padding. */
+  .astryx-table.astryx-markdown__table-grid > :is(thead, tbody) > tr > :is(th, td).astryx-markdown__table-cell {
+    box-sizing: content-box;
+    max-width: none;
+    overflow: visible;
+    overflow-wrap: break-word;
+    word-break: normal;
+    white-space: normal;
+    text-overflow: clip;
+    padding: var(--spacing-2);
+  }
+  .astryx-markdown__table-grid > :is(thead, tbody) > tr > .astryx-markdown__table-cell[data-cell-align="start"] { text-align: var(--_markdown-table-start); }
+  .astryx-markdown__table-grid > :is(thead, tbody) > tr > .astryx-markdown__table-cell[data-cell-align="center"] { text-align: center; }
+  .astryx-markdown__table-grid > :is(thead, tbody) > tr > .astryx-markdown__table-cell[data-cell-align="end"] { text-align: var(--_markdown-table-end); }
+  .astryx-markdown__table-grid:dir(ltr) > :is(thead, tbody) > tr > .astryx-markdown__table-cell:dir(rtl):not(:last-child),
+  .astryx-markdown__table-grid:dir(rtl) > :is(thead, tbody) > tr > .astryx-markdown__table-cell:dir(ltr):not(:last-child) {
+    border-inline-end-width: 0;
+    border-inline-start: var(--border-width) solid var(--color-border);
+  }
   .astryx-markdown__list .astryx-list { overflow-inline: visible; }
   .astryx-markdown__list .astryx-markdown__flow-list {
     display: block;
@@ -4860,6 +4891,13 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-markdown__strong { font-weight: var(--font-weight-semibold); }
   .astryx-markdown__delete { color: var(--color-text-secondary); }
   .astryx-markdown__link { color: var(--color-text-accent); text-decoration: underline; }
+}
+
+@layer astryx {
+  .astryx-markdown__table-cell .astryx-code {
+    word-break: normal;
+    overflow-wrap: normal;
+  }
 }
 
 /* Rich text: shared document typography from the pinned editor theme. */

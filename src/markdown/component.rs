@@ -7,10 +7,19 @@ use crate::link::render_navigation_anchor_with_click;
 use crate::{
     Blockquote, CheckboxIndicatorState, CheckboxInput, CheckboxList, CheckboxListItem, Code,
     CodeBlock, Heading, HeadingLevel, ItemLabel, LinkComponentType, List, ListDensity, ListItem,
-    ListMarkerStyle, SizeValue, TextDisplay, use_link_component,
+    ListMarkerStyle, SizeValue, Table, TableBody, TableCell, TableCellScope, TableDividers,
+    TableHeader, TableHeaderCell, TableRow, TableTextOverflow, TextDisplay, use_link_component,
 };
 
-use super::parser::{Block, Inline, Item, parse_blocks, parse_inline, plain_text};
+use super::parser::{
+    Block, CellAlignment, Inline, Item, Table as ParsedTable, parse_blocks, parse_inline,
+    plain_text,
+};
+
+const TABLE_COLUMN_MIN_CH: usize = 4;
+const TABLE_COLUMN_MAX_CH: usize = 24;
+const TABLE_COLUMN_TARGET_LINES: usize = 2;
+const TABLE_HEADER_ONE_LINE_MAX_CH: usize = 20;
 
 /// Vertical spacing between Markdown blocks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -181,12 +190,65 @@ impl RenderMarkdown {
                 Blockquote { class: "astryx-markdown__block astryx-markdown__prose astryx-markdown__quote", dir: "auto", {self.blocks(nodes, list_depth)} }
             },
             Block::List { start, items } => self.list(*start, items, list_depth),
+            Block::Table(table) => self.table(table),
             Block::Fence { code, is_diff } => rsx! {
                 div { class: "astryx-markdown__block astryx-markdown__fence",
                     CodeBlock { code: code.clone(), is_diff: *is_diff, is_wrapped: true, is_collapsible: true, has_copy_button: true }
                 }
             },
             Block::Rule => rsx! { hr { class: "astryx-markdown__block astryx-markdown__rule" } },
+        }
+    }
+
+    fn table(&self, table: &ParsedTable) -> Element {
+        let columns = table.header.iter().zip(&table.alignments).enumerate().map(
+            |(column, (header, &alignment))| {
+                let header_len = plain_text(header).encode_utf16().count();
+                let max_len = table
+                    .rows
+                    .iter()
+                    .filter_map(|row| row.get(column))
+                    .map(|cell| plain_text(cell).encode_utf16().count())
+                    .fold(header_len, usize::max);
+                let width = max_len
+                    .div_ceil(TABLE_COLUMN_TARGET_LINES)
+                    .max(header_len.min(TABLE_HEADER_ONE_LINE_MAX_CH))
+                    .clamp(TABLE_COLUMN_MIN_CH, TABLE_COLUMN_MAX_CH);
+                (header, alignment, width)
+            },
+        );
+        rsx! {
+            div { class: "astryx-markdown__block astryx-markdown__table",
+                Table { class: "astryx-markdown__table-grid", dividers: TableDividers::Grid, text_overflow: TableTextOverflow::Wrap,
+                    TableHeader {
+                        TableRow {
+                            for (cell, alignment, width) in columns {
+                                TableHeaderCell {
+                                    class: "astryx-markdown__table-cell", scope: TableCellScope::Column, dir: "auto",
+                                    style: format!("min-inline-size:{width}ch"),
+                                    "data-cell-align": explicit_alignment(alignment),
+                                    {self.inlines(cell)}
+                                }
+                            }
+                        }
+                    }
+                    if !table.rows.is_empty() {
+                        TableBody {
+                            for row in &table.rows {
+                                TableRow {
+                                    for (index, &alignment) in table.alignments.iter().enumerate() {
+                                        TableCell { class: "astryx-markdown__table-cell", dir: "auto", "data-cell-align": explicit_alignment(alignment),
+                                            if let Some(cell) = row.get(index) {
+                                                {self.inlines(cell)}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -267,6 +329,15 @@ impl RenderMarkdown {
         } else {
             rsx! { li { dir: "auto", {content} } }
         }
+    }
+}
+
+fn explicit_alignment(alignment: CellAlignment) -> Option<&'static str> {
+    match alignment {
+        CellAlignment::Default => None,
+        CellAlignment::Start => Some("start"),
+        CellAlignment::Center => Some("center"),
+        CellAlignment::End => Some("end"),
     }
 }
 
