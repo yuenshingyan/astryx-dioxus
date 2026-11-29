@@ -1,3 +1,7 @@
+use std::future::Future;
+use std::pin::Pin;
+
+use dioxus::document::Eval;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{Icon, ToggleButton, ToggleButtonGroup, ToggleButtonGroupSelection};
@@ -37,7 +41,7 @@ fn IconToggle(
 ) -> Element {
     let mut is_pressed = use_signal(|| is_initially_pressed);
     rsx! {
-        ToggleButton { label, is_icon_only: true, is_pressed: is_pressed(),
+        ToggleButton { label, is_pressed: is_pressed(),
             icon: artwork(shape, false, pressed_color.map(|_| SECONDARY)),
             pressed_icon: artwork(shape, is_filled_when_pressed, pressed_color),
             on_pressed_change: move |(next, _)| is_pressed.set(next),
@@ -91,6 +95,75 @@ fn ToggleButtonGroupExample() -> Element {
             for (value, label, shape) in [("bold", "Bold", BOLD), ("italic", "Italic", ITALIC), ("underline", "Underline", UNDERLINE), ("strikethrough", "Strikethrough", STRIKE)] {
                 ToggleButton { key: "{value}", value, label, is_icon_only: true, icon: artwork(shape, false, None) }
             }
+        }
+    }
+}
+
+fn pending_request(
+    next: bool,
+    mut requests: Signal<Vec<Eval>>,
+    mut events: Signal<String>,
+) -> Pin<Box<dyn Future<Output = ()>>> {
+    Box::pin(async move {
+        events.write().push_str(&format!("action:{next};"));
+        let response = document::eval("await dioxus.recv(); return true;");
+        requests.write().push(response);
+        let _ = response.await;
+        events.write().push_str(&format!("settled:{next};"));
+    })
+}
+
+#[component]
+fn ToggleButtonActionExample() -> Element {
+    let mut requests = use_signal(Vec::<Eval>::new);
+    let mut events = use_signal(String::new);
+    let mut is_local = use_signal(|| false);
+    let mut selection = use_signal(|| Some("grid".to_owned()));
+    use_drop(move || {
+        if let Ok(requests) = requests.try_peek() {
+            for response in requests.iter() {
+                let _ = response.send(false);
+            }
+        }
+    });
+    rsx! {
+        details { id: "toggle-action-example",
+            summary { "ToggleButton — Actions" }
+            p { "Preview a new setting, then finish the simulated request. Finishing ends the preview without changing the saved setting." }
+            ToggleButton { id: "toggle-action", label: "Preview notifications",
+                on_pressed_change: move |(next, _)| events.write().push_str(&format!("change:{next};")),
+                pressed_change_action: move |next| pending_request(next, requests, events),
+            }
+            ToggleButton { id: "toggle-action-only", label: "Preview pinning", is_pressed: true,
+                icon: artwork(BOOKMARK, false, None),
+                pressed_change_action: move |next| pending_request(next, requests, events),
+            }
+            button { id: "toggle-finish-action", r#type: "button", disabled: requests.read().is_empty(),
+                onclick: move |_| {
+                    if let Some(request) = requests.write().pop() {
+                        let _ = request.send(true);
+                    }
+                },
+                "Finish latest request"
+            }
+            p { "A change can also be handled locally without starting the Action." }
+            ToggleButton { id: "toggle-prevent-action", label: "Keep local", is_pressed: is_local(),
+                on_pressed_change: move |(next, event): (bool, MouseEvent)| {
+                    event.prevent_default();
+                    is_local.set(next);
+                    events.write().push_str(&format!("local:{next};"));
+                },
+                pressed_change_action: move |next| pending_request(next, requests, events),
+            }
+            ToggleButtonGroup { label: "Preview layout", selection: ToggleButtonGroupSelection::Single {
+                value: selection(), onchange: EventHandler::new(move |next| selection.set(next)),
+            },
+                ToggleButton { id: "toggle-action-group-member", value: "grid", label: "Preview grid",
+                    on_pressed_change: move |(next, _)| events.write().push_str(&format!("member:{next};")),
+                    pressed_change_action: move |next| pending_request(next, requests, events),
+                }
+            }
+            p { id: "toggle-action-events", "{events}" }
         }
     }
 }
@@ -153,6 +226,7 @@ pub(super) fn ToggleButtonExamples() -> Element {
                     }
                 }
             }
+            ToggleButtonActionExample {}
         }
     }
 }

@@ -85,7 +85,11 @@
       "ToggleButton:05",
       "ToggleButton:06",
       "ToggleButton:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1f0aa9e2ef1e03f6520423f6ea79f971b302fe9b"
+    }
   },
   {
     "id": "ChatSystemMessage",

@@ -4199,6 +4199,18 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
 }
 
 .astryx-toggle-button[data-is-pressed="true"] { background-color: var(--color-overlay-pressed); }
+@media (forced-colors: none) {
+  /* The overlay alone is too subtle when there is no visible label to emphasize.
+     Keep the selection cue inside the button, separate from its focus ring and shadow. */
+  .astryx-toggle-button[data-is-pressed="true"]:is([data-icon-only="true"], [data-loading="true"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid currentColor;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}
 .astryx-toggle-button__label { display: inline-flex; flex-direction: column; align-items: center; max-width: 100%; }
 .astryx-toggle-button__visible { max-width: 100%; overflow: clip; overflow-clip-margin: 2px; text-overflow: ellipsis; }
 .astryx-toggle-button[data-is-pressed="true"] .astryx-toggle-button__visible,
