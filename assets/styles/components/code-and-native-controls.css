@@ -78,7 +78,7 @@
   .astryx-date-time-input__segments > .astryx-input-clear-button, .astryx-date-time-input__loading { align-self: center; }
   .astryx-date-time-input__loading { display: flex; flex: none; }
   .astryx-date-time-input, .astryx-date-input, .astryx-time-input, .astryx-number-input { display: flex; flex-direction: column; gap: var(--spacing-2); max-inline-size: 100%; }
-  .astryx-date-input__control, .astryx-time-input__control {
+  .astryx-time-input__control {
     min-inline-size: 0;
     box-sizing: border-box;
     padding: var(--spacing-2) var(--spacing-3);
@@ -88,17 +88,90 @@
     color: inherit;
     font: inherit;
   }
-  :is(.astryx-date-input__control, .astryx-time-input__control)[data-status="error"] { border-color: var(--color-text-error); }
-  :is(.astryx-date-input__control, .astryx-time-input__control)[data-status="warning"] { border-color: var(--color-text-warning); }
-  :is(.astryx-date-input__control, .astryx-time-input__control)[data-status="success"] { border-color: var(--color-text-success); }
-  .astryx-date-input__control:disabled, .astryx-time-input__control:disabled { color: var(--color-text-secondary); background: var(--color-background-muted); }
-  .astryx-date-input__control:focus-visible, .astryx-time-input__control:focus-visible { outline: 2px solid var(--focus-outline-color); outline-offset: 2px; }
-  .astryx-date-input__entry:not([data-has-clear], [data-loading]), .astryx-time-input__entry:not([data-has-clear], [data-loading]) { display: contents; }
-  :is(.astryx-date-input__entry, .astryx-time-input__entry)[data-has-clear] { display: flex; align-items: center; gap: var(--spacing-1); }
-  :is(.astryx-date-input__entry, .astryx-time-input__entry)[data-has-clear] > :is(.astryx-date-input__control, .astryx-time-input__control) { flex: 1 1 0; }
-  :is(.astryx-date-input__entry, .astryx-time-input__entry)[data-loading] { display: flex; align-items: center; gap: var(--spacing-1); }
-  :is(.astryx-date-input__entry, .astryx-time-input__entry)[data-loading] > :is(.astryx-date-input__control, .astryx-time-input__control) { flex: 1 1 0; }
-  :is(.astryx-date-input__entry, .astryx-time-input__entry)[data-loading] > .astryx-spinner { flex: none; }
+  .astryx-time-input__control[data-status="error"] { border-color: var(--color-text-error); }
+  .astryx-time-input__control[data-status="warning"] { border-color: var(--color-text-warning); }
+  .astryx-time-input__control[data-status="success"] { border-color: var(--color-text-success); }
+  .astryx-time-input__control:disabled { color: var(--color-text-secondary); background: var(--color-background-muted); }
+  .astryx-time-input__control:focus-visible { outline: 2px solid var(--focus-outline-color); outline-offset: 2px; }
+  .astryx-time-input__entry:not([data-has-clear], [data-loading]) { display: contents; }
+  .astryx-time-input__entry[data-has-clear] { display: flex; align-items: center; gap: var(--spacing-1); }
+  .astryx-time-input__entry[data-has-clear] > .astryx-time-input__control { flex: 1 1 0; }
+  .astryx-time-input__entry[data-loading] { display: flex; align-items: center; gap: var(--spacing-1); }
+  .astryx-time-input__entry[data-loading] > .astryx-time-input__control { flex: 1 1 0; }
+  .astryx-time-input__entry[data-loading] > .astryx-spinner { flex: none; }
+  .astryx-date-input__entry {
+    --_date-input-height: var(--size-element-md);
+    --_date-input-border: var(--color-border-emphasized);
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-inline-size: min(180px, 100%);
+    min-block-size: var(--_date-input-height);
+    gap: var(--spacing-1);
+    padding-inline: var(--spacing-2);
+    border: var(--border-width) solid var(--_date-input-border);
+    border-radius: var(--radius-element);
+    background: var(--color-background-surface);
+    color: var(--color-text-primary);
+  }
+  .astryx-date-input__entry[data-size="sm"] { --_date-input-height: var(--size-element-sm); }
+  .astryx-date-input__entry[data-size="lg"] { --_date-input-height: var(--size-element-lg); }
+  .astryx-date-input__entry[data-status="error"] { --_date-input-border: var(--color-text-error); }
+  .astryx-date-input__entry[data-status="warning"] { --_date-input-border: var(--color-text-warning); }
+  .astryx-date-input__entry[data-status="success"] { --_date-input-border: var(--color-text-success); }
+  .astryx-date-input__entry[data-disabled] { color: var(--color-text-disabled); background: var(--color-background-muted); }
+  .astryx-date-input__entry:focus-within { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); }
+  .astryx-date-input__control {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-family-body);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+  }
+  .astryx-date-input__control::placeholder { color: var(--color-text-secondary); }
+  .astryx-date-input__control[role="combobox"]:read-only { cursor: default; }
+  .astryx-date-input__control[type="date"]:read-only::-webkit-calendar-picker-indicator { visibility: hidden; }
+  .astryx-date-input__picker {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    padding: var(--spacing-1);
+    border: 0;
+    border-radius: var(--radius-element);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .astryx-date-input__picker:not(:disabled):hover { background: var(--color-overlay-hover); }
+  .astryx-date-input__picker:disabled { cursor: default; }
+  .astryx-date-input__status-icon { flex: none; color: var(--_date-input-border); }
+  .astryx-date-input__disabled-tip {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    inline-size: max-content;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    visibility: hidden;
+    padding: var(--spacing-1) var(--spacing-2);
+    border-radius: var(--radius-element);
+    background: var(--color-background-surface);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-med);
+  }
+  .astryx-date-input__entry:is(:hover, :focus-within) > .astryx-date-input__disabled-tip { visibility: visible; }
+  @media (pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      .astryx-date-input__control { font-size: max(1rem, var(--text-body-size)); }
+    }
+  }
   .astryx-number-input__entry {
     --_number-input-height: var(--size-element-md);
     --_number-input-border: var(--color-border-emphasized);
