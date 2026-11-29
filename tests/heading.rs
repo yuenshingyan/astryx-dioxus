@@ -34,6 +34,10 @@ fn native_levels_have_required_baseline_and_no_synthetic_semantics() {
             "data-type=",
             "data-weight=",
             "aria-describedby",
+            "astryx-text--single-line",
+            "astryx-text--multi-line",
+            "astryx-text--capsize",
+            "astryx-text--strikethrough",
         ] {
             assert!(!html.contains(forbidden), "{forbidden}: {html}");
         }
@@ -79,6 +83,55 @@ fn visual_types_and_weights_do_not_change_outline() {
     assert!(!html.contains("astryx-text--type-hero"));
     assert!(HeadingType::new("").is_err());
     assert!(HeadingType::new("bad name").is_err());
+}
+
+#[test]
+fn all_weight_color_and_wrap_options_reach_the_heading() {
+    for weight in [
+        TextWeight::Normal,
+        TextWeight::Medium,
+        TextWeight::Semibold,
+        TextWeight::Bold,
+    ] {
+        let html = render(move || rsx! { Heading { level: HeadingLevel::Two, weight, "Title" } });
+        let name = weight.as_str();
+        assert!(html.contains(&format!("data-weight=\"{name}\"")), "{html}");
+        assert!(
+            html.contains(&format!("astryx-text--weight-{name}")),
+            "{html}"
+        );
+    }
+    for color in [
+        TextColor::PRIMARY,
+        TextColor::SECONDARY,
+        TextColor::DISABLED,
+        TextColor::PLACEHOLDER,
+        TextColor::ACCENT,
+        TextColor::INHERIT,
+    ] {
+        let name = color.as_str().to_owned();
+        let html = render(move || {
+            rsx! { Heading { level: HeadingLevel::Two, color: color.clone(), "Title" } }
+        });
+        assert!(html.contains(&format!("data-color=\"{name}\"")), "{html}");
+        assert!(
+            html.contains(&format!("astryx-text--color-{name}")),
+            "{html}"
+        );
+    }
+    for text_wrap in [
+        TextWrap::Wrap,
+        TextWrap::NoWrap,
+        TextWrap::Balance,
+        TextWrap::Pretty,
+    ] {
+        let html =
+            render(move || rsx! { Heading { level: HeadingLevel::Two, text_wrap, "Title" } });
+        assert!(
+            html.contains(&format!("astryx-text--wrap-{}", text_wrap.as_str())),
+            "{html}"
+        );
+    }
 }
 
 #[test]
@@ -192,9 +245,11 @@ fn clamp_and_shared_layout_precedence() {
     ] {
         assert!(html.contains(expected), "{expected}: {html}");
     }
-    let single =
-        render(|| rsx! { Heading { level: HeadingLevel::One, max_lines: 1, "Full text" } });
+    let single = render(|| {
+        rsx! { Heading { level: HeadingLevel::One, max_lines: 1, display: TextDisplay::Inline, "Full text" } }
+    });
     assert!(single.contains("astryx-text--single-line"));
+    assert!(!single.contains("astryx-text--inline"));
     assert!(single.contains("astryx-text--break-all"));
     assert!(!single.contains("title="));
     let custom = render(

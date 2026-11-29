@@ -7,6 +7,64 @@ const fixture = await openTextPage();
 const url = process.env.HEADING_URL ?? 'http://127.0.0.1:8086';
 const selectors = ['#heading-showcase', '#heading-page', '#heading-card', '#heading-truncation', '#text-heading-levels'];
 const describe = `JSON.stringify([...document.querySelectorAll('${selectors.map(s=>s+' h1,'+s+' h2,'+s+' h3,'+s+' h4,'+s+' h5,'+s+' h6').join(',')}')].map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {text:e.textContent,tag:e.tagName,width:r.width,height:r.height,font:s.fontSize,leading:s.lineHeight,weight:s.fontWeight,family:s.fontFamily,color:s.color,display:s.display,wrap:s.overflowWrap,word:s.wordBreak,white:s.whiteSpace,ellipsis:s.textOverflow,clamp:s.webkitLineClamp}}))`;
+async function checkCardGrid(columns) {
+  const grid = await page.evaluate(`(() => {
+    const root = document.querySelector('#heading-card-grid');
+    const cards = [...root.querySelectorAll('.astryx-card')];
+    return {
+      label: document.getElementById(root.getAttribute('aria-labelledby')).textContent,
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: document.documentElement.clientWidth,
+      cards: cards.map(card => {
+        const heading = card.querySelector('h3');
+        const description = card.querySelector('.astryx-text');
+        const headingStyle = getComputedStyle(heading);
+        const descStyle = getComputedStyle(description);
+        const descriptionHeight = description.getBoundingClientRect().height;
+        const clamp = descStyle.webkitLineClamp;
+        const inlineClamp = description.style.webkitLineClamp;
+        description.style.webkitLineClamp = 'none';
+        const fullDescriptionHeight = description.getBoundingClientRect().height;
+        description.style.webkitLineClamp = inlineClamp;
+        const rect = card.getBoundingClientRect();
+        return {
+          left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom,
+          headingEllipsis: headingStyle.textOverflow,
+          headingClip: headingStyle.overflowX,
+          headingOverflows: heading.scrollWidth > heading.clientWidth,
+          headingLines: heading.getBoundingClientRect().height / parseFloat(headingStyle.lineHeight),
+          descriptionClamp: clamp,
+          descriptionClip: descStyle.overflowY,
+          descriptionLines: descriptionHeight / parseFloat(descStyle.lineHeight),
+          descriptionOverflows: fullDescriptionHeight > descriptionHeight,
+        };
+      }),
+    };
+  })()`);
+  assert.equal(grid.label, 'Heading — Card Grid');
+  assert.equal(grid.cards.length, 3);
+  assert.ok(grid.documentWidth <= grid.viewportWidth, 'the preview must not scroll horizontally');
+  for (const card of grid.cards) {
+    assert.ok(card.left >= 0 && card.right <= grid.viewportWidth);
+    assert.equal(card.headingEllipsis, 'ellipsis');
+    assert.equal(card.headingClip, 'hidden');
+    assert.ok(card.headingOverflows && Math.abs(card.headingLines - 1) < 0.05);
+    assert.equal(card.descriptionClamp, '2');
+    assert.equal(card.descriptionClip, 'hidden');
+    assert.ok(card.descriptionOverflows && Math.abs(card.descriptionLines - 2) < 0.05);
+  }
+  for (let i = 1; i < grid.cards.length; i++) {
+    const previous = grid.cards[i - 1], current = grid.cards[i];
+    if (columns === 1) {
+      assert.equal(current.left, previous.left);
+      assert.ok(current.top > previous.bottom, 'cards stack at narrow widths');
+    } else {
+      assert.equal(current.top, previous.top);
+      assert.ok(current.left > previous.right, 'cards share a row at wide widths');
+    }
+  }
+}
+
 try {
   await page.send('Emulation.setDeviceMetricsOverride', {width:1000,height:900,deviceScaleFactor:1,mobile:false});
   await fixture.send('Emulation.setDeviceMetricsOverride', {width:1000,height:900,deviceScaleFactor:1,mobile:false});
@@ -34,6 +92,9 @@ try {
       assert.deepEqual(actual[i],expected[i],`${scheme} ${i}`);
     }
   }
+  await checkCardGrid(3);
+  assert.deepEqual(await page.evaluate(`['showcase','page','truncation'].map(id=>document.getElementById('heading-'+id).getAttribute('aria-label'))`),
+    ['Heading', 'Heading — Page Hierarchy', 'Heading — Truncation']);
   await page.evaluate(`document.documentElement.dataset.astryxTheme='neutral'`);
   assert.deepEqual(await page.evaluate(`Array.from(document.querySelectorAll('#heading-showcase .astryx-heading')).map(e=>getComputedStyle(e).fontWeight)`),['600','600','700','700','600','600']);
   await page.evaluate(`delete document.documentElement.dataset.astryxTheme;const s=document.createElement('style');s.id='consumer-heading-style';s.textContent='.astryx-heading[data-type="hero"]{font-size:50px}.astryx-heading[data-color="brand"]{color:rgb(80,40,120)}';document.head.append(s)`);
@@ -70,6 +131,8 @@ try {
   await page.send('Input.dispatchMouseEvent',{type:'mouseMoved',...point});
   await page.waitFor(`!!document.querySelector('[role=tooltip]')`).catch(async error=>{console.error(await page.evaluate(`(()=>{const e=document.querySelector('#heading-single');return {answer:e[Symbol.for('astryx.dioxus.truncation')],rect:e.getBoundingClientRect().toJSON(),hit:document.elementFromPoint(${point.x},${point.y})?.outerHTML,reads:window.headingWidthReads,observed:[...(document[Symbol.for('astryx.dioxus.sharedResizeObserver')]?.callbacks.keys()||[])].map(e=>({id:e.id,connected:e.isConnected,cache:e[Symbol.for('astryx.dioxus.truncation')]}))}})()`));throw error;});
   assert.equal(await page.evaluate(`document.querySelector('[role=tooltip]').textContent`),'Very Long Heading That Will Be Truncated To One Line With Ellipsis');
+  await page.waitFor(`document.querySelector('[role=tooltip]:popover-open')?.getAnimations().every(animation=>animation.playState==='finished')`);
+  assert.equal(await page.evaluate(`document.querySelector('[role=tooltip]:popover-open').getBoundingClientRect().bottom < document.querySelector('#heading-single').getBoundingClientRect().top`), true, 'default tooltip placement is above');
   await page.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:999,y:0});
   await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});
   await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape'});
@@ -77,30 +140,77 @@ try {
   assert.equal(await page.evaluate(`(()=>{const heading=document.querySelector('#heading-single');const ids=(heading.getAttribute('aria-describedby')||'').split(/\\s+/);return ids.some(id=>document.getElementById(id)?.matches('[role=tooltip]:not(:popover-open)'))})()`),true,'first-interest tooltip remains mounted and described after dismissal');
   assert.equal(await page.evaluate(`document.querySelector('#heading-multi')[Symbol.for('astryx.dioxus.truncation')].isTruncated`),true);
   assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('#heading-multi')).webkitLineClamp`),'2');
-  for(const dir of ['ltr','rtl']) {
-    await page.evaluate(`document.querySelector('#heading-placement').style.marginLeft='400px';document.querySelector('#heading-placement').dir='${dir}';document.querySelector('#heading-placement').scrollIntoView({block:'center'})`);
-    const anchor=await page.evaluate(`(()=>{const r=document.querySelector('#heading-placement').getBoundingClientRect();return {x:r.x+10,y:r.y+10}})()`);
-    await page.send('Input.dispatchMouseEvent',{type:'mouseMoved',...anchor});
-    await page.waitFor(`!!document.querySelector('[role=tooltip]:popover-open')`);
-    await page.waitFor(`document.querySelector('[role=tooltip]:popover-open').getAnimations().every(animation=>animation.playState==='finished')`);
-    const rects=await page.evaluate(`(()=>{const a=document.querySelector('#heading-placement').getBoundingClientRect(),t=document.querySelector('[role=tooltip]:popover-open').getBoundingClientRect();return {anchor:{left:a.left,right:a.right},tip:{left:t.left,right:t.right}}})()`);
-    assert.ok(dir==='ltr'?rects.tip.left>rects.anchor.right:rects.tip.right<rects.anchor.left,`${dir} logical end: ${JSON.stringify(rects)}`);
-    await page.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:999,y:0});
-    await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});
-    await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape'});
+  for (const [placement, dir, side] of [
+    ['above', 'ltr', 'above'], ['below', 'ltr', 'below'],
+    ['start', 'ltr', 'left'], ['start', 'rtl', 'right'],
+    ['end', 'ltr', 'right'], ['end', 'rtl', 'left'],
+  ]) {
+    const selector = `#heading-placement-${placement}`;
+    const point = await page.evaluate(`(() => {
+      const heading = document.querySelector('${selector}');
+      heading.style.marginLeft = '400px';
+      heading.dir = '${dir}';
+      heading.scrollIntoView({block:'center'});
+      const r = heading.getBoundingClientRect();
+      return {x:r.x+10, y:r.y+10};
+    })()`);
+    await page.send('Input.dispatchMouseEvent', {type:'mouseMoved', ...point});
+    await page.waitFor(`document.querySelector('[role=tooltip]:popover-open')?.getAnimations().every(animation=>animation.playState==='finished')`);
+    const {anchor, tip} = await page.evaluate(`(() => {
+      const heading = document.querySelector('${selector}');
+      const tooltip = document.querySelector('[role=tooltip]:popover-open');
+      return {anchor:heading.getBoundingClientRect().toJSON(), tip:tooltip.getBoundingClientRect().toJSON()};
+    })()`);
+    const isOnSide = {above:tip.bottom < anchor.top, below:tip.top > anchor.bottom,
+      left:tip.right < anchor.left, right:tip.left > anchor.right};
+    assert.ok(isOnSide[side], `${dir} ${placement}: ${JSON.stringify({anchor, tip})}`);
+    await page.send('Input.dispatchMouseEvent', {type:'mouseMoved', x:999, y:0});
+    await page.send('Input.dispatchKeyEvent', {type:'keyDown', key:'Escape', code:'Escape'});
+    await page.send('Input.dispatchKeyEvent', {type:'keyUp', key:'Escape', code:'Escape'});
     await page.waitFor(`!document.querySelector('[role=tooltip]:popover-open')`);
+    await page.evaluate(`document.querySelector('${selector}').style.removeProperty('margin-left')`);
+  }
+  for (const dir of ['ltr', 'rtl']) {
+    const offsets = await page.evaluate(`['start','center','end'].map(justify => {
+      const heading = document.getElementById('heading-align-' + justify);
+      heading.dir = '${dir}';
+      const rect = heading.getBoundingClientRect();
+      const text = heading.firstElementChild.getBoundingClientRect();
+      return {left: text.left - rect.left, right: rect.right - text.right};
+    })`);
+    const [start, center, end] = offsets;
+    const leading = dir === 'ltr' ? 'left' : 'right';
+    const trailing = dir === 'ltr' ? 'right' : 'left';
+    assert.ok(Math.abs(start[leading]) < 1, `${dir} start`);
+    assert.ok(Math.abs(center.left - center.right) < 1, `${dir} center`);
+    assert.ok(Math.abs(end[trailing]) < 1, `${dir} end`);
   }
   assert.equal(await page.evaluate(`window.headingWidthReads['heading-disabled-tip']||0`),0);
   assert.ok(await page.evaluate(`window.headingWidthReads['heading-single']||0`)>0);
   assert.equal(await page.evaluate(`!!document.querySelector('#heading-disabled-tip')[Symbol.for('astryx.dioxus.truncation')]`),false);
-  // Ordinary-flow reflow: isolate token to avoid fixed-width template frames.
   await page.send('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:false});
-  await page.evaluate(`document.querySelectorAll('#heading-patterns>section').forEach(e=>{if(e.id!=='heading-probes')e.hidden=true});document.querySelectorAll('#heading-probes>*').forEach(e=>{if(e.id!=='heading-token')e.style.display='none'});document.querySelector('#heading-probes').style.maxWidth='100%';document.querySelector('#heading-patterns').style.padding='8px'`);
-  assert.equal(await page.evaluate(`document.documentElement.scrollWidth<=320`),true);
+  await checkCardGrid(1);
+  const tokens = await page.evaluate(`['heading-token','heading-token-flex-child','heading-token-banner'].map(id => {
+    const heading = document.getElementById(id);
+    const style = getComputedStyle(heading);
+    return {wrap:style.overflowWrap, lines:heading.clientHeight / parseFloat(style.lineHeight),
+      fits:heading.scrollWidth <= heading.clientWidth};
+  })`);
+  assert.deepEqual(tokens.map(token=>token.wrap), ['break-word', 'break-word', 'anywhere']);
+  assert.ok(tokens.every(token=>token.lines > 1 && token.fits));
+  const flex = await page.evaluate(`(() => {
+    const row = document.getElementById('heading-token-flex');
+    const heading = document.getElementById('heading-token-flex-child');
+    heading.style.minWidth = 'auto';
+    const automatic = row.scrollWidth > row.clientWidth;
+    heading.style.minWidth = '0';
+    return {automatic, reset:row.scrollWidth <= row.clientWidth};
+  })()`);
+  assert.deepEqual(flex, {automatic:true, reset:true});
   const before = await page.evaluate(`document.querySelector('#heading-token').getBoundingClientRect().height`);
   await page.evaluate(`document.documentElement.style.fontSize='20px'`);
   assert.ok(await page.evaluate(`document.querySelector('#heading-token').getBoundingClientRect().height`)>before);
   assert.equal(await page.evaluate(`document.documentElement.scrollWidth<=320`),true);
   assert.deepEqual(page.errors,[]);assert.deepEqual(fixture.errors,[]);
-  console.log('PASS Heading: 18 roots × light/dark source-derived geometry/paint; levels/AX, precedence, native events/mount stability, reactive clamp/input, hover wiring, 320px reflow/root scaling');
+  console.log('PASS Heading: source-derived patterns, levels/AX, logical alignment and tooltip placement, native events, reactive clamp, responsive grid, token wrapping and root scaling');
 } finally {await page.close();await fixture.close();}

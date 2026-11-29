@@ -149,7 +149,11 @@
       "Heading:13",
       "Heading:14",
       "Heading:15"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0d0446501170d052da14ffa504900939beddd655"
+    }
   },
   {
     "id": "DateInput",
