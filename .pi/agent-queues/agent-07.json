@@ -58,7 +58,11 @@
       "FileInput:10",
       "FileInput:11",
       "FileInput:12"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fde8d0244a52376b9fdbfd985dd891013c1c0cff"
+    }
   },
   {
     "id": "ChatMessage",
