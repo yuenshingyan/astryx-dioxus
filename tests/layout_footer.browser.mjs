@@ -29,6 +29,35 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })`);
   assert.deepEqual(slots, [[true,true,140,true,'fill',true,true], [true,true,null,true,'fill',true,true]]);
 
+  // Force overflow without changing the pinned templates' muted Cards.
+  for (const pattern of ['actions', 'showcase']) {
+    for (const direction of ['ltr', 'rtl']) {
+      const scrolled = await evaluate(`(() => {
+        const footer = document.getElementById('layout-footer-${pattern}');
+        const layout = footer.closest('.astryx-layout');
+        const scroll = layout.querySelector('.astryx-layout-content--scrollable');
+        const overflow = document.createElement('div');
+        layout.dir = '${direction}';
+        overflow.style.height = (scroll.clientHeight + 100) + 'px';
+        scroll.append(overflow);
+        const initial = footer.getBoundingClientRect();
+        scroll.scrollTop = 48;
+        const after = footer.getBoundingClientRect();
+        const save = footer.querySelector('button:last-child').getBoundingClientRect();
+        const padding = parseFloat(getComputedStyle(footer.firstElementChild).paddingInlineEnd);
+        const endGap = layout.dir === 'rtl' ? save.left - after.left : after.right - save.right;
+        const result = [scroll.scrollTop, Math.abs(after.top - initial.top) < 1,
+          Math.abs(after.bottom - layout.getBoundingClientRect().bottom) < 1,
+          Math.abs(endGap - padding) < 1];
+        overflow.remove();
+        scroll.scrollTop = 0;
+        layout.removeAttribute('dir');
+        return result;
+      })()`);
+      assert.deepEqual(scrolled, [48, true, true, true], `${pattern}: pinned at inline end in ${direction}`);
+    }
+  }
+
   const viewport = '#layout-footer-examples .astryx-demo-toast-viewport';
   const stackViewport = '#stack-examples .astryx-demo-toast-viewport';
   await evaluate(`document.querySelector('#st-alignment button').click();
@@ -87,6 +116,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const end = id => getComputedStyle(document.getElementById('layout-footer-probe-' + id)).paddingBlockEnd;
     return [end('scroll'), end('nested'), document.getElementById('layout-footer-probe-events').dataset.clicks];
   })()`), ['0px','23px','1']);
+
+  const padding = await evaluate(`(() => {
+    const probe = document.getElementById('layout-footer-padding-probe');
+    probe.open = true;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const edges = ['inline-start', 'inline-end', 'block-start', 'block-end'];
+    const measurements = Object.fromEntries(Array.from(probe.querySelectorAll('[data-padding-step]'), band => {
+      const inner = band.firstElementChild;
+      const css = getComputedStyle(inner);
+      const applied = edges.map(edge => parseFloat(css.getPropertyValue('padding-' + edge)) / rem);
+      const content = inner.firstElementChild?.getBoundingClientRect();
+      const box = inner.getBoundingClientRect();
+      const fullBleed = !!content && ['left', 'right', 'top', 'bottom'].every(edge =>
+        Math.abs(content[edge] - box[edge]) < 1);
+      return [band.dataset.paddingStep, {applied, fullBleed}];
+    }));
+    probe.open = false;
+    return measurements;
+  })()`);
+  assert.deepEqual(padding.inherited.applied, [1.5, 1.5, 1, 1.5]);
+  assert.deepEqual(Object.keys(padding).sort(), ['0', '0.5', '1', '1.5', '10', '2', '3', '4', '5', '6', '8', 'inherited']);
+  for (const step of [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10]) {
+    assert.deepEqual(padding[step], {applied: Array(4).fill(step / 4), fullBleed: step === 0},
+      `padding step ${step} replaces every inherited inset`);
+  }
 
   const {root} = await send('DOM.getDocument');
   const ax = async selector => {
