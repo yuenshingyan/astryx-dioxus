@@ -8,12 +8,16 @@ const focusFirst = () => {
   (menu.querySelector('[role="menuitem"]:not([aria-disabled="true"])') ?? menu).focus({preventScroll: true});
 };
 let hoverTimer;
+let pickTimer;
+let lastRelease;
 let isHoverOpen = false;
 const clearHoverTimer = () => clearTimeout(hoverTimer);
 const onToggle = () => {
   if (!menu.matches(':popover-open')) {
     isHoverOpen = false;
     clearHoverTimer();
+    clearTimeout(pickTimer);
+    lastRelease = undefined;
     return;
   }
   nav?.dispatchEvent(new CustomEvent(peerEvent, {detail: menu}));
@@ -46,12 +50,37 @@ const onActivate = event => {
   isHoverOpen = false;
   focusFirst();
 };
+const getRow = event => event.target.closest?.('[role="menuitem"]');
+const onPointerUp = event => {
+  lastRelease = {row: getRow(event), pointerType: event.pointerType};
+};
+const onPick = event => {
+  const row = getRow(event);
+  // Older browsers expose a MouseEvent for click; a zero-detail click is
+  // keyboard or programmatic activation, not the previous pointer release.
+  const pointerType = event.pointerType || (event.detail > 0 && (
+    (lastRelease && lastRelease.row === row && lastRelease.pointerType) ||
+    (event.sourceCapabilities?.firesTouchEvents ? 'touch' : 'mouse')
+  ));
+  lastRelease = undefined;
+  if (pointerType === 'mouse' || row?.closest('[role="menu"]') !== menu ||
+      row.matches('[aria-disabled="true"], [data-top-nav-keep-open="true"]')) return;
+  // Wait until delegated Dioxus handlers have had a chance to cancel the pick.
+  clearTimeout(pickTimer);
+  pickTimer = setTimeout(() => {
+    if (event.defaultPrevented || !trigger.isConnected || !menu.matches(':popover-open')) return;
+    trigger.focus({preventScroll: true});
+    dioxus.send(false);
+  }, 0);
+};
 const onTab = event => {
   if (event.defaultPrevented || event.key !== 'Tab' || !menu.contains(event.target)) return;
   trigger.focus({preventScroll: true});
   dioxus.send(true);
 };
 menu.addEventListener('toggle', onToggle);
+menu.addEventListener('pointerup', onPointerUp, true);
+menu.addEventListener('click', onPick, true);
 document.addEventListener('keydown', onTab);
 if (nav) {
   nav.addEventListener(peerEvent, onPeerOpen);
@@ -64,6 +93,7 @@ if (nav) {
 try { await dioxus.recv(); }
 finally {
   clearHoverTimer();
+  clearTimeout(pickTimer);
   nav?.removeEventListener(peerEvent, onPeerOpen);
   trigger.removeEventListener('click', onActivate, true);
   for (const node of [trigger, menu]) {
@@ -71,5 +101,7 @@ finally {
     node.removeEventListener('pointerleave', onLeave);
   }
   menu.removeEventListener('toggle', onToggle);
+  menu.removeEventListener('pointerup', onPointerUp, true);
+  menu.removeEventListener('click', onPick, true);
   document.removeEventListener('keydown', onTab);
 }

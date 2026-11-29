@@ -17,7 +17,7 @@ pub struct TopNavMenuItemData {
     pub href: Option<String>,
     /// Caller-owned action, which may cancel default activation.
     pub onclick: Option<EventHandler<MouseEvent>>,
-    /// Keep the popup open after activation.
+    /// Keep the popup open after a keyboard, touch, or pen pick. Mouse picks always keep it open.
     pub should_keep_open: bool,
 }
 
@@ -56,10 +56,8 @@ pub fn TopNavMenu(label: String, items: Vec<TopNavMenuItemData>) -> Element {
             for item in items {
                 NavHeadingMenuItem { key: "{item.title}", label: rsx! { "{item.title}" },
                     description: item.description.map(|text| rsx! { "{text}" }), icon: item.icon, href: item.href,
-                    on_select: move |event: MouseEvent| {
-                        if let Some(handler) = item.onclick { handler.call(event.clone()); }
-                        if event.default_action_enabled() && !item.should_keep_open { request.call(false); }
-                    },
+                    "data-top-nav-keep-open": item.should_keep_open.then_some("true"),
+                    on_select: item.onclick,
                 }
             }
         }
