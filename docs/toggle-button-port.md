@@ -1,6 +1,8 @@
 # ToggleButton standalone checkpoint
 
-`src/toggle_button/component.rs` delegates activation, sizing, elevation, loading, disabled behavior, and tooltips to Button. The caller owns the pressed state. The toggle emits the next state with the original click event; a caller click handler can cancel the request. The component owns `aria-pressed`, swaps the icon, and reserves label width at semibold weight. In forced colors the pressed surface uses Highlight and HighlightText.
+`src/toggle_button/component.rs` delegates activation, sizing, elevation, loading, disabled behavior, and tooltips to Button. A standalone toggle requests the next pressed state synchronously with the original click event; `prevent_default` skips the optional `pressed_change_action`. The action runs through Button even without a change callback. Each accepted re-click reverses the optimistic intent without canceling the earlier work. Until all pending work settles, the latest intent controls `aria-pressed` and the pressed visuals; afterward the caller's value controls them again. A value-bound group member instead uses the group's selection and never invokes its own change callback or Action.
+
+Compared against `ToggleButton.tsx`, `ToggleButton.test.tsx`, `ToggleButton.spec.md` and `ToggleButton.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Explicit size wins over group size, with a medium fallback, and elevation passes through to Button. The Rust port follows the assigned API doc where it differs from the pinned runtime: an `icon` with no children implies icon-only, and an icon-only toggle uses `label` for its tooltip unless explicitly overridden. Supply children to show visible text beside an icon. The checked-in pressed and forced-colors paint, the pressed icon fallback and the semibold width reservation are unchanged.
 
 ## Named showcase patterns
 
@@ -33,13 +35,6 @@ keyboard activation, width reservation, focus and forced-colors paint. Browser
 and full-suite checks were not rerun; the separate WASM showcase check timed out
 waiting for the shared Cargo slot.
 
-The parent checklist remains open. `pressedChangeAction` needs a public API
-extension and Button-backed optimistic pending state, interruption and callback
-cancellation, including action-only and group suppression cases. The API doc's
-automatic icon-only and label-tooltip behavior conflicts with the pinned component
-and spec, where icon-only is explicit and the label does not create a tooltip;
-resolve that conflict before checking the combined content row. The spec also
-calls out the hidden label copy as an implementation gap. Size/elevation overrides,
-member ownership, disabled/loading/icon-only states and label/icon/spinner behavior
-still need complete contract verification. The documented contrast matrix,
-published visual comparison, and manual assistive-technology checks remain open.
+Cargo/SSR and browser checks were not run for the Action and tooltip update. Verify standalone callback order and cancellation, callback-only and Action-only behavior, rapid and out-of-order settlement, value-bound group suppression, size/elevation inheritance and overrides, disabled/loading states, stable names and tooltip overrides, icon swap and spinner feedback. The pinned spec also flags the hidden label copy as an implementation gap; replacing it is outside this checklist's assigned requirements.
+
+A source-token calculation on core light/dark body and surface backdrops included rest, hover and active overlays on both selected and unselected buttons. The minimum ratio was 6.93:1 for default inherited ink (label, icon and spinner) and 3.50:1 for the focus outline against the surrounding backdrop. The resting selected fill differs from unselected by only 1.19–1.34:1, and the unselected ghost background has no visible boundary. That paint does not meet the conditional 3:1 requirement if it is the only selection cue (e.g. an icon-only toggle with unchanged artwork), or if an edge is needed to identify the control. No palette change was made. Rendered contrast across supported themes, caller-colored essential icons, forced colors, published visuals, and manual assistive-technology verification remain open.

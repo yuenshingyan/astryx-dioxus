@@ -385,7 +385,7 @@ pub use toast::{
 };
 pub use toggle_button::{
     ToggleButton, ToggleButtonGroup, ToggleButtonGroupProps, ToggleButtonGroupSelection,
-    ToggleButtonProps,
+    ToggleButtonPressedChangeAction, ToggleButtonProps,
 };
 pub use token::{InvalidTokenColor, Token, TokenColor, TokenProps, TokenSize};
 pub use tokenizer::{Tokenizer, TokenizerChange, TokenizerProps, TokenizerWithClear};
