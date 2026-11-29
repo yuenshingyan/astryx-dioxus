@@ -1,7 +1,10 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render;
+use dioxus_ssr::{render, render_element};
 
-use astryx_dioxus::{ChatDensity, ChatMessage, ChatMessageMetadata, ChatMessageSender};
+use astryx_dioxus::{
+    ChatDensity, ChatMessage, ChatMessageBubble, ChatMessageMetadata, ChatMessageSender,
+    InternationalizationProvider, MessagesByLocale,
+};
 
 #[test]
 fn user_article_owns_name_density_and_metadata_direction() {
@@ -19,6 +22,7 @@ fn user_article_owns_name_density_and_metadata_direction() {
     for expected in [
         "<article",
         "id=\"message\"",
+        "data-sender=\"user\"",
         "data-density=\"compact\"",
         "aria-label=\"Message from user\"",
         "aria-labelledby=\"astryx-chat-message-name-",
@@ -42,11 +46,71 @@ fn system_article_omits_identity_and_metadata_slots() {
     dom.rebuild_in_place();
     let html = render(&dom);
     assert!(
-        html.contains("System message") && html.contains("aria-label=\"Message from system\""),
+        html.contains("System message")
+            && html.contains("data-sender=\"system\"")
+            && html.contains("aria-label=\"Message from system\""),
         "{html}"
     );
     assert!(
         !html.contains("Ignored") && !html.contains("aria-labelledby"),
+        "{html}"
+    );
+}
+
+#[test]
+fn absent_and_empty_slots_use_the_catalog_fallback() {
+    let messages = MessagesByLocale::from([(
+        "fr".into(),
+        [(
+            "@astryx.chatMessage.messageFrom".into(),
+            "Message de : {sender}".into(),
+        )]
+        .into(),
+    )]);
+    let html = render_element(rsx! {
+        InternationalizationProvider { locale: "fr-CA", messages,
+            ChatMessage { sender: ChatMessageSender::Assistant,
+                avatar: rsx! { if false { span {} } }, name: rsx! { "" },
+                span { "Résumé" }
+            }
+        }
+    });
+    assert!(html.contains("data-density=\"balanced\""), "{html}");
+    assert!(
+        html.contains("aria-label=\"Message de : assistant\""),
+        "{html}"
+    );
+    for absent in ["__avatar", "__name", "__metadata", "aria-labelledby"] {
+        assert!(!html.contains(absent), "unexpected {absent}: {html}");
+    }
+}
+
+#[test]
+fn wrapper_and_bubble_slots_can_be_owned_independently() {
+    let html = render_element(rsx! {
+        ChatMessage { sender: ChatMessageSender::Assistant, density: ChatDensity::Spacious,
+            name: rsx! { "Wrapper name" },
+            img { src: "/attachment.png", alt: "Caller attachment" }
+            ChatMessageBubble { metadata: rsx! { "Bubble metadata" }, "Closing bubble" }
+        }
+    });
+    let name = html.find("Wrapper name").unwrap();
+    let attachment = html.find("alt=\"Caller attachment\"").unwrap();
+    let bubble = html.find("Closing bubble").unwrap();
+    let metadata = html.find("Bubble metadata").unwrap();
+    assert!(
+        name < attachment && attachment < bubble && bubble < metadata,
+        "{html}"
+    );
+    assert!(html.contains("astryx-chat-message__name"), "{html}");
+    assert!(
+        html.contains("astryx-chat-message-bubble__metadata"),
+        "{html}"
+    );
+    assert!(!html.contains("astryx-chat-message__metadata"), "{html}");
+    assert_eq!(
+        html.matches("data-density=\"spacious\"").count(),
+        3,
         "{html}"
     );
 }

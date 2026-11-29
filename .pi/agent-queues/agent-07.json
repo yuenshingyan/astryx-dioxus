@@ -137,7 +137,11 @@
       "ChatMessage:07",
       "ChatMessage:08",
       "ChatMessage:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9d49326a53c2f8886abbecc939d30e0ef3dc496f"
+    }
   },
   {
     "id": "Code",

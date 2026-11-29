@@ -8,5 +8,13 @@ Compared against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Chat/C
 
 ## Remaining work
 
-- `ChatMessage:02`: explicit compact, balanced, and spacious still work and standalone messages default to balanced. The public `ChatMessageProps::density: ChatDensity` applies that default before rendering, so an omitted prop and explicit `Balanced` are indistinguishable. Inheritance is blocked until an API-compatible way to represent omission is available or a prop change is approved. The required precedence is explicit density (including `Balanced`) → nearest list density → `Balanced`, reflected both on the article and in the descendant message context.
-- Earlier Rust and Chrome checks covered the prior checkpoint, including RTL alignment, sender propagation, and article names. Build and runtime checks were not run for this update. Verify the slot collapse and translated accessible fallback, and render and compare all four updated examples before closing the entry. Published visual parity and manual assistive technology remain unverified.
+### Verification only
+
+- `ChatMessage:01` and the explicit/default portion of `:02`: the existing layout and sender/density context are unchanged. The focused checks cover RTL user alignment, centered system content, reactive sender changes, and standalone or explicit density.
+- `ChatMessage:03–05`: the existing wrapper and bubble slots are unchanged. The added checks cover mixed raw/image and bubble slots, omitted and empty values (a false RSX branch renders no node), and the localized fallback. The browser fixture checks computed collapse and accessible naming when caller components return no content.
+- `ChatMessage:06–09`: all four examples were present in the saved work. The Ghost example now demonstrates an explicit custom child, and browser assertions check raw versus padded alignment, slot ownership, first/middle/last grouping, and the showcase's delivery and assistant details.
+- Formatting, JavaScript syntax, and diff whitespace checks ran locally. Rust builds, SSR tests, browser checks, generated CSS, manual assistive technology, and rendered comparison with the published examples were not run for this update.
+
+### Blocked
+
+- `ChatMessage:02`, list inheritance only: `src/chat/chat_message.rs` exposes `ChatMessageProps::density: ChatDensity`, and the generated builder applies `Balanced` before rendering. An omitted density and explicit `Balanced` are indistinguishable. Changing the field to `Option<ChatDensity>` would break callers constructing the public props directly. An API-compatible representation of omission or approval to change the prop is needed. The required precedence is explicit density (including `Balanced`) → nearest list density → `Balanced`, on both the article and the descendant message context.

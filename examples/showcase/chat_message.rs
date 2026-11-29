@@ -3,7 +3,8 @@ use dioxus::prelude::*;
 use astryx_dioxus::{
     Avatar, ChatDensity, ChatMessage, ChatMessageBubble, ChatMessageBubbleGroup,
     ChatMessageBubbleVariant, ChatMessageList, ChatMessageMetadata, ChatMessageSender,
-    ChatMessageStatus, Text, TextColor, TextType, TextWeight,
+    ChatMessageStatus, InternationalizationProvider, MessagesByLocale, Text, TextColor, TextType,
+    TextWeight,
 };
 
 fn agent_name() -> Element {
@@ -33,13 +34,26 @@ fn MessageDetails(
 }
 
 #[component]
+fn EmptyMessageSlot() -> Element {
+    rsx! {}
+}
+
+#[component]
 pub(super) fn ChatMessageExamples() -> Element {
     let mut is_user = use_signal(|| true);
+    let messages = MessagesByLocale::from([(
+        "fr".into(),
+        [(
+            "@astryx.chatMessage.messageFrom".into(),
+            "Message de : {sender}".into(),
+        )]
+        .into(),
+    )]);
     rsx! {
         section { id: "chat-message-examples",
             h2 { "ChatMessage" }
             h3 { "Showcase" }
-            ChatMessageList { style: "max-width:600px",
+            ChatMessageList { id: "chat-message-showcase", style: "max-width:600px",
                 ChatMessage { sender: ChatMessageSender::User, id: "chat-message-user",
                     ChatMessageBubble { group: ChatMessageBubbleGroup::First,
                         "I just pushed the refactored auth module."
@@ -56,8 +70,8 @@ pub(super) fn ChatMessageExamples() -> Element {
                     }
                 }
             }
-            h3 { "Avatar and name" }
-            ChatMessageList { style: "max-width:500px",
+            h3 { "ChatMessage — Avatar & Name" }
+            ChatMessageList { id: "chat-message-avatar-name", style: "max-width:500px",
                 ChatMessage { id: "chat-message-agent", sender: ChatMessageSender::Assistant,
                     density: ChatDensity::Spacious, avatar: rsx! { Avatar { name: "Agent" } },
                     ChatMessageBubble { name: agent_name(),
@@ -71,18 +85,18 @@ pub(super) fn ChatMessageExamples() -> Element {
                         "Thanks! Merging it now."
                     }
                 }
-                ChatMessage { sender: ChatMessageSender::Assistant, name: rsx! { "Agent" },
+                ChatMessage { id: "chat-message-raw", sender: ChatMessageSender::Assistant, name: rsx! { "Agent" },
                     avatar: rsx! { Avatar { name: "Agent" } },
                     metadata: rsx! { MessageDetails { clock: "10:17:00", caption: "10:17 AM" } },
                     div { "I can run the deployment pipeline once it lands. Just let me know." }
                 }
             }
-            h3 { "Ghost" }
-            ChatMessageList { style: "max-width:500px",
+            h3 { "ChatMessage — Ghost" }
+            ChatMessageList { id: "chat-message-ghost", style: "max-width:500px",
                 ChatMessage { sender: ChatMessageSender::Assistant,
                     ChatMessageBubble { variant: ChatMessageBubbleVariant::Ghost,
                         metadata: rsx! { MessageDetails { clock: "09:45:00", caption: "9:45 AM", has_model: true } },
-                        "Here is an analysis of your production metrics from last week. Traffic peaked at 12,400 requests per second on Wednesday, with a p99 latency of 45ms. Error rate stayed below 0.1% across all endpoints."
+                        div { "Here is an analysis of your production metrics from last week. Traffic peaked at 12,400 requests per second on Wednesday, with a p99 latency of 45ms. Error rate stayed below 0.1% across all endpoints." }
                     }
                 }
                 ChatMessage { sender: ChatMessageSender::User,
@@ -95,8 +109,8 @@ pub(super) fn ChatMessageExamples() -> Element {
                     }
                 }
             }
-            h3 { "Multiple bubbles" }
-            ChatMessageList { style: "max-width:500px",
+            h3 { "ChatMessage — Multi-Bubble" }
+            ChatMessageList { id: "chat-message-multi-bubble", style: "max-width:500px",
                 ChatMessage { sender: ChatMessageSender::User,
                     ChatMessageBubble { group: ChatMessageBubbleGroup::First,
                         "I have a couple of questions about the new API."
@@ -125,7 +139,17 @@ pub(super) fn ChatMessageExamples() -> Element {
                 metadata: rsx! { ChatMessageMetadata { timestamp: rsx! { "2:30 PM" }, status: ChatMessageStatus::Sent } },
                 "Sender preview"
             }
-            ChatMessage { id: "chat-message-system", sender: ChatMessageSender::System, "End of transcript" }
+            ChatMessage { id: "chat-message-system", sender: ChatMessageSender::System,
+                span { "End of transcript" }
+            }
+            h3 { "Empty slots" }
+            InternationalizationProvider { locale: "fr", messages,
+                ChatMessage { id: "chat-message-empty-slots", sender: ChatMessageSender::Assistant,
+                    avatar: rsx! { EmptyMessageSlot {} }, name: rsx! { EmptyMessageSlot {} },
+                    metadata: rsx! { EmptyMessageSlot {} },
+                    span { "Résumé" }
+                }
+            }
         }
     }
 }
