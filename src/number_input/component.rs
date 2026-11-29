@@ -2,10 +2,55 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::field::input_clear_button::InputClearButton;
-use crate::{Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue};
+use crate::field_status::status_icon;
+use crate::form_layout::form_layout_context::{FormLayoutContext, FormOptionality};
+use crate::i18n::use_message;
+use crate::icon::{Icon, IconSize};
+use crate::{
+    EntryErrorBehavior, Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue,
+    VisuallyHidden, use_size,
+};
 
-/// Native numeric field with browser-owned editing and constraint validation.
-/// The change callback reports a committed number, or `None` for an empty DOM value.
+#[cfg(target_arch = "wasm32")]
+use super::native::{WheelListener, focus, input_element, symbols};
+use super::number_input_commit::{Bounds, Rejection};
+use super::number_parser::{NumberSymbols, parse_number};
+
+#[derive(Clone, Default)]
+enum Entry {
+    #[default]
+    Pristine,
+    Editing(String),
+    Retained(String),
+    Rejected {
+        text: String,
+        reason: Rejection,
+        has_blurred: bool,
+    },
+}
+
+impl Entry {
+    fn text(&self) -> Option<&str> {
+        match self {
+            Self::Pristine => None,
+            Self::Editing(text) | Self::Retained(text) | Self::Rejected { text, .. } => Some(text),
+        }
+    }
+
+    fn posts_committed(&self) -> bool {
+        matches!(
+            self,
+            Self::Retained(_)
+                | Self::Rejected {
+                    has_blurred: true,
+                    ..
+                }
+        )
+    }
+}
+
+/// Controlled numeric spinbutton. Text is drafted until Enter or blur;
+/// keyboard and wheel steps change the value immediately.
 #[component]
 pub fn NumberInput(
     label: String,
@@ -40,15 +85,159 @@ pub fn NumberInput(
     #[props(default)] is_label_hidden: bool,
 ) -> Element {
     let id = use_hook(|| format!("astryx-number-input-{}", current_scope_id().0));
+    let size = use_size(None).as_str();
+    let mut entry = use_signal(Entry::default);
+    let mut previous_value = use_signal(|| value);
+    let mut is_focused = use_signal(|| false);
+    let mut input_node = use_signal(|| None::<MountedEvent>);
+    #[cfg(target_arch = "wasm32")]
+    let mut number_symbols = use_signal(NumberSymbols::default);
+    #[cfg(not(target_arch = "wasm32"))]
+    let number_symbols = use_signal(NumberSymbols::default);
+    #[cfg(target_arch = "wasm32")]
+    let mut wheel = use_signal(|| None::<WheelListener>);
+    let bounds = Bounds { min, max };
+    let is_editable = !is_disabled && !is_read_only;
+    let layout = try_consume_context::<FormLayoutContext>().map(|context| context());
+    let is_required = is_required
+        || layout.is_some_and(|settings| {
+            settings.default_optionality == Some(FormOptionality::Required)
+        });
+    let entry_error_behavior = layout
+        .and_then(|settings| settings.default_entry_error_behavior)
+        .unwrap_or(EntryErrorBehavior::Complete);
+
+    use_effect(use_reactive(
+        (&value, &bounds, &is_editable),
+        move |(value, bounds, is_editable)| {
+            let has_value_changed = *previous_value.peek() != value;
+            previous_value.set(value);
+            let current = entry.peek().clone();
+            if !is_editable {
+                if !matches!(current, Entry::Pristine) {
+                    entry.set(Entry::Pristine);
+                }
+            } else if has_value_changed
+                && matches!(current, Entry::Rejected { .. } | Entry::Retained(_))
+            {
+                entry.set(Entry::Pristine);
+            } else if let Entry::Rejected {
+                text,
+                reason,
+                has_blurred,
+            } = current
+            {
+                match bounds.judge(&text, number_symbols()) {
+                    Ok(_) if has_blurred => entry.set(Entry::Retained(text)),
+                    Ok(_) => entry.set(Entry::Editing(text)),
+                    Err(next) if reason != next => entry.set(Entry::Rejected {
+                        text,
+                        reason: next,
+                        has_blurred,
+                    }),
+                    Err(_) => {}
+                }
+            }
+        },
+    ));
+
+    let commit = move |has_blurred| {
+        if !is_editable {
+            return;
+        }
+        let current = entry.peek().clone();
+        let Some(text) = current.text() else { return };
+        // Neither policy can declare a number complete before Enter or blur.
+        let decision = match entry_error_behavior {
+            EntryErrorBehavior::Complete | EntryErrorBehavior::BlurOrEnter => {
+                bounds.judge(text, *number_symbols.peek())
+            }
+        };
+        match decision {
+            Ok(next) => {
+                entry.set(Entry::Pristine);
+                if next != value
+                    && (next.is_some() || has_clear)
+                    && let Some(handler) = on_change
+                {
+                    handler.call(next);
+                }
+            }
+            Err(reason) => entry.set(Entry::Rejected {
+                text: text.to_owned(),
+                reason,
+                has_blurred: has_blurred || current.posts_committed(),
+            }),
+        }
+    };
+    let step_number = use_callback(move |direction: f64| {
+        if !is_editable {
+            return;
+        }
+        let current = entry.peek().clone();
+        let base = match current.text().map(str::trim) {
+            None => value,
+            Some("") => None,
+            Some(text) => parse_number(text, *number_symbols.peek())
+                .filter(|number| {
+                    min.is_none_or(|min| *number >= min) && max.is_none_or(|max| *number <= max)
+                })
+                .or(value),
+        };
+        let next = bounds.step(base, step.unwrap_or(1.0), direction);
+        if next != base {
+            entry.set(Entry::Pristine);
+            if next != value
+                && let Some(handler) = on_change
+            {
+                handler.call(next);
+            }
+        }
+    });
+
     if [value, min, max, step]
         .into_iter()
         .flatten()
         .any(|n| !n.is_finite())
-        || min.zip(max).is_some_and(|(min, max)| min > max)
         || step.is_some_and(|step| step <= 0.0)
     {
         return VNode::empty();
     }
+    let current = if is_editable {
+        entry()
+    } else {
+        Entry::Pristine
+    };
+    let is_rejected = matches!(current, Entry::Rejected { .. });
+    let posts_committed = current.posts_committed();
+    let committed_value = value.map(|value| value.to_string()).unwrap_or_default();
+    let display = current.text().map(str::to_owned).unwrap_or_else(|| {
+        if is_focused()
+            && let Some(value) = value
+        {
+            number_symbols().editable(value)
+        } else {
+            committed_value.clone()
+        }
+    });
+    let has_caller_error = status.as_ref().is_some_and(|status| {
+        status.status_type == InputStatusType::Error
+            && status
+                .message
+                .as_ref()
+                .is_some_and(|message| !message.is_empty())
+    });
+    let rejection_message =
+        use_message("@astryx.numberInput.invalidNumber", "Enter a valid number.");
+    let status = if is_rejected && !has_caller_error {
+        Some(FieldStatusInput {
+            status_type: InputStatusType::Error,
+            message: Some(rejection_message.clone()),
+            message_id: None,
+        })
+    } else {
+        status
+    };
     let description_id = description
         .as_ref()
         .filter(|text| !text.is_empty())
@@ -79,117 +268,101 @@ pub fn NumberInput(
     .flatten()
     .collect::<Vec<_>>()
     .join(" ");
-    let should_show_clear = has_clear && value.is_some() && !is_disabled && !is_read_only;
+    let should_show_clear = has_clear && value.is_some() && is_editable;
     let clear_label = clear_label
         .filter(|text| !text.trim().is_empty())
-        .unwrap_or_else(|| format!("Clear {label}"));
-    let mut input_node = use_signal(|| None::<MountedEvent>);
+        .unwrap_or_else(|| {
+            use_message("@astryx.numberInput.clearLabel", "Clear {label}")
+                .replace("{label}", &label)
+        });
+    let name = if is_disabled || posts_committed {
+        None
+    } else {
+        html_name.clone()
+    };
     rsx! {
         Field { class: "astryx-number-input", label, input_id: id.clone(), is_label_hidden, is_disabled, is_required,
             width, description, description_id, status, status_variant,
-            div { class: "astryx-number-input__entry", "data-units": units.is_some().then_some("true"),
-                "data-has-clear": should_show_clear.then_some("true"),
-                "data-status": severity.map(InputStatusType::as_str),
-            input { class: "astryx-number-input__control", id, r#type: "number", name: html_name,
-                value: value.map_or_else(String::new, |value| value.to_string()),
-                min: min.map(|min| min.to_string()), max: max.map(|max| max.to_string()),
-                step: step.map_or_else(|| "any".to_owned(), |step| step.to_string()),
-                placeholder, required: is_required, readonly: is_read_only, disabled: is_disabled,
-                "aria-describedby": (!described_by.is_empty()).then_some(described_by),
-                "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
-                "data-status": severity.map(InputStatusType::as_str),
-                onmounted: move |event| input_node.set(Some(event)),
-                onkeydown: move |event: KeyboardEvent| {
-                    if should_cancel_step(event.key(), event.modifiers(), event.is_composing(), !is_disabled && !is_read_only) {
-                        event.prevent_default();
-                    }
-                },
-                onchange: move |event| {
-                    if !is_disabled && !is_read_only && let Some(handler) = on_change {
-                        let raw = event.value();
-                        if raw.is_empty() { handler.call(None); }
-                        else if let Ok(number) = raw.parse::<f64>() && number.is_finite() {
-                            handler.call(Some(number));
+            div { class: "astryx-number-input__entry", "data-size": size, "data-units": units.is_some().then_some("true"),
+                "data-disabled": is_disabled.then_some("true"), "data-status": severity.map(InputStatusType::as_str),
+                input { class: "astryx-number-input__control", id, r#type: "text", role: "spinbutton", inputmode: "decimal",
+                    name, value: display, placeholder, required: is_required, readonly: is_read_only || is_disabled, disabled: is_disabled,
+                    "aria-describedby": (!described_by.is_empty()).then_some(described_by),
+                    "aria-invalid": (is_rejected || severity == Some(InputStatusType::Error)).then_some("true"),
+                    "data-rejected": is_rejected.then_some("true"), "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": value,
+                    onmounted: move |event: MountedEvent| {
+                        #[cfg(target_arch = "wasm32")]
+                        if let Some(input) = input_element(&event) {
+                            if let Some(locale_symbols) = symbols(&input) { number_symbols.set(locale_symbols); }
+                            wheel.set(Some(WheelListener::new(input, step_number)));
                         }
-                    }
-                },
-            }
-            if let Some(units) = units.as_ref() {
-                span { id: units_id, class: "astryx-number-input__units",
-                    onclick: move |_| {
-                        if !is_disabled && let Some(input) = input_node.peek().clone() {
-                            spawn(async move { let _ = input.data().set_focus(true).await; });
+                        input_node.set(Some(event));
+                    },
+                    oninput: move |event| {
+                        if !is_editable { return; }
+                        let text = event.value();
+                        let current = entry.peek().clone();
+                        let next = if let Entry::Rejected { reason, .. } = current
+                            && bounds.judge(&text, *number_symbols.peek()).is_err() {
+                            Entry::Rejected { text, reason, has_blurred: false }
+                        } else { Entry::Editing(text) };
+                        entry.set(next);
+                    },
+                    onfocus: move |_| is_focused.set(true),
+                    onblur: move |_| { commit(true); is_focused.set(false); },
+                    onkeydown: move |event: KeyboardEvent| {
+                        if event.is_composing() { return; }
+                        match event.key() {
+                            Key::Enter => commit(false),
+                            Key::ArrowUp | Key::ArrowDown if is_editable && !event.modifiers().intersects(
+                                Modifiers::ALT | Modifiers::CONTROL | Modifiers::META | Modifiers::SHIFT
+                            ) => {
+                                event.prevent_default();
+                                step_number.call(if event.key() == Key::ArrowUp { 1.0 } else { -1.0 });
+                            }
+                            _ => {}
                         }
                     },
-                    "{units}"
+                }
+                if posts_committed && let Some(html_name) = html_name {
+                    input { r#type: "hidden", name: html_name, value: committed_value }
+                }
+                if let Some(units) = units {
+                    span { id: units_id, class: "astryx-number-input__units",
+                        onclick: move |_| { if !is_disabled { focus_input(input_node); } },
+                        "{units}"
+                    }
+                }
+                if should_show_clear {
+                    InputClearButton { label: clear_label, onclick: move |_| {
+                        entry.set(Entry::Pristine);
+                        if let Some(handler) = on_change { handler.call(None); }
+                        focus_input(input_node);
+                    } }
+                }
+                if let Some(severity) = severity.filter(|_| status_variant == FieldStatusPlacement::Attached) {
+                    Icon { icon: status_icon(severity), size: IconSize::Small,
+                        class: "astryx-number-input__status-icon", color: "var(--_number-input-border)" }
+                }
+                // FieldStatus announces an unmasked rejection itself.
+                VisuallyHidden { role: "alert",
+                    if is_rejected && has_caller_error { "{rejection_message}" }
                 }
             }
-            if should_show_clear {
-                InputClearButton { label: clear_label, onclick: move |_| {
-                    let input = input_node.peek().clone();
-                    if let Some(handler) = on_change { handler.call(None); }
-                    if let Some(input) = input {
-                        spawn(async move { let _ = input.data().set_focus(true).await; });
-                    }
-                } }
-            }
-            }
         }
     }
 }
 
-fn should_cancel_step(
-    key: Key,
-    modifiers: Modifiers,
-    is_composing: bool,
-    is_editable: bool,
-) -> bool {
-    // Unlike upstream's text input, a native number input can step by default.
-    // Cancel only modified arrows; leave ordinary steps and commits to the browser.
-    is_editable
-        && !is_composing
-        && matches!(key, Key::ArrowUp | Key::ArrowDown)
-        && modifiers
-            .intersects(Modifiers::ALT | Modifiers::CONTROL | Modifiers::META | Modifiers::SHIFT)
-}
-
-#[cfg(test)]
-mod tests {
-    use dioxus::prelude::*;
-
-    use super::should_cancel_step;
-
-    #[test]
-    fn cancels_modified_vertical_arrows_in_editable_fields() {
-        for key in [Key::ArrowUp, Key::ArrowDown] {
-            for modifier in [
-                Modifiers::ALT,
-                Modifiers::CONTROL,
-                Modifiers::META,
-                Modifiers::SHIFT,
-            ] {
-                assert!(
-                    should_cancel_step(key.clone(), modifier, false, true),
-                    "{key:?} with {modifier:?}"
-                );
-            }
-        }
+fn focus_input(input_node: Signal<Option<MountedEvent>>) {
+    let Some(event) = input_node.peek().clone() else {
+        return;
+    };
+    #[cfg(target_arch = "wasm32")]
+    if let Some(input) = input_element(&event) {
+        focus(&input);
+        return;
     }
-
-    #[test]
-    fn preserves_native_defaults_outside_modified_editable_steps() {
-        for (key, modifiers, is_composing, is_editable) in [
-            (Key::ArrowUp, Modifiers::empty(), false, true),
-            (Key::ArrowDown, Modifiers::empty(), false, true),
-            (Key::Enter, Modifiers::SHIFT, false, true),
-            (Key::ArrowLeft, Modifiers::SHIFT, false, true),
-            (Key::ArrowDown, Modifiers::SHIFT, true, true),
-            (Key::ArrowUp, Modifiers::SHIFT, false, false),
-        ] {
-            assert!(
-                !should_cancel_step(key.clone(), modifiers, is_composing, is_editable),
-                "{key:?} with {modifiers:?}"
-            );
-        }
-    }
+    spawn(async move {
+        let _ = event.data().set_focus(true).await;
+    });
 }

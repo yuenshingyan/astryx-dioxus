@@ -1728,7 +1728,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-date-time-input__segments > .astryx-input-clear-button, .astryx-date-time-input__loading { align-self: center; }
   .astryx-date-time-input__loading { display: flex; flex: none; }
   .astryx-date-time-input, .astryx-date-input, .astryx-time-input, .astryx-number-input { display: flex; flex-direction: column; gap: var(--spacing-2); max-inline-size: 100%; }
-  .astryx-date-input__control, .astryx-time-input__control, .astryx-number-input__control, .astryx-number-input__entry[data-units] {
+  .astryx-date-input__control, .astryx-time-input__control {
     min-inline-size: 0;
     box-sizing: border-box;
     padding: var(--spacing-2) var(--spacing-3);
@@ -1738,28 +1738,67 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     color: inherit;
     font: inherit;
   }
-  :is(.astryx-date-input__control, .astryx-time-input__control, .astryx-number-input__control)[data-status="error"] { border-color: var(--color-text-error); }
-  :is(.astryx-date-input__control, .astryx-time-input__control, .astryx-number-input__control)[data-status="warning"] { border-color: var(--color-text-warning); }
-  :is(.astryx-date-input__control, .astryx-time-input__control, .astryx-number-input__control)[data-status="success"] { border-color: var(--color-text-success); }
-  .astryx-date-input__control:disabled, .astryx-time-input__control:disabled, .astryx-number-input__control:disabled { color: var(--color-text-secondary); background: var(--color-background-muted); }
-  .astryx-date-input__control:focus-visible, .astryx-time-input__control:focus-visible, .astryx-number-input__control:focus-visible { outline: 2px solid var(--focus-outline-color); outline-offset: 2px; }
-  .astryx-number-input__entry:not([data-units], [data-has-clear]), .astryx-date-input__entry:not([data-has-clear], [data-loading]), .astryx-time-input__entry:not([data-has-clear], [data-loading]) { display: contents; }
-  .astryx-number-input__entry[data-has-clear] > .astryx-input-clear-button { flex: none; }
-  .astryx-number-input__entry[data-units][data-has-clear] > .astryx-input-clear-button { margin-inline-end: var(--spacing-1); }
-  :is(.astryx-date-input__entry, .astryx-time-input__entry, .astryx-number-input__entry:not([data-units]))[data-has-clear] { display: flex; align-items: center; gap: var(--spacing-1); }
-  :is(.astryx-date-input__entry, .astryx-time-input__entry, .astryx-number-input__entry)[data-has-clear] > :is(.astryx-date-input__control, .astryx-time-input__control, .astryx-number-input__control) { flex: 1 1 0; }
+  :is(.astryx-date-input__control, .astryx-time-input__control)[data-status="error"] { border-color: var(--color-text-error); }
+  :is(.astryx-date-input__control, .astryx-time-input__control)[data-status="warning"] { border-color: var(--color-text-warning); }
+  :is(.astryx-date-input__control, .astryx-time-input__control)[data-status="success"] { border-color: var(--color-text-success); }
+  .astryx-date-input__control:disabled, .astryx-time-input__control:disabled { color: var(--color-text-secondary); background: var(--color-background-muted); }
+  .astryx-date-input__control:focus-visible, .astryx-time-input__control:focus-visible { outline: 2px solid var(--focus-outline-color); outline-offset: 2px; }
+  .astryx-date-input__entry:not([data-has-clear], [data-loading]), .astryx-time-input__entry:not([data-has-clear], [data-loading]) { display: contents; }
+  :is(.astryx-date-input__entry, .astryx-time-input__entry)[data-has-clear] { display: flex; align-items: center; gap: var(--spacing-1); }
+  :is(.astryx-date-input__entry, .astryx-time-input__entry)[data-has-clear] > :is(.astryx-date-input__control, .astryx-time-input__control) { flex: 1 1 0; }
   :is(.astryx-date-input__entry, .astryx-time-input__entry)[data-loading] { display: flex; align-items: center; gap: var(--spacing-1); }
   :is(.astryx-date-input__entry, .astryx-time-input__entry)[data-loading] > :is(.astryx-date-input__control, .astryx-time-input__control) { flex: 1 1 0; }
   :is(.astryx-date-input__entry, .astryx-time-input__entry)[data-loading] > .astryx-spinner { flex: none; }
-  .astryx-number-input__entry[data-units] { display: flex; align-items: center; gap: var(--spacing-2); padding: 0; }
-  .astryx-number-input__entry[data-units] > .astryx-number-input__control { flex: 1 1 0; border: 0; background: transparent; }
-  .astryx-number-input__entry[data-units]:has(> :focus-visible) { outline: 2px solid var(--focus-outline-color); outline-offset: 2px; }
-  .astryx-number-input__entry[data-units] > .astryx-number-input__control:focus-visible { outline: none; }
-  .astryx-number-input__entry[data-units]:has(> :disabled) { color: var(--color-text-secondary); background: var(--color-background-muted); }
-  .astryx-number-input__entry[data-units][data-status="error"] { border-color: var(--color-text-error); }
-  .astryx-number-input__entry[data-units][data-status="warning"] { border-color: var(--color-text-warning); }
-  .astryx-number-input__entry[data-units][data-status="success"] { border-color: var(--color-text-success); }
-  .astryx-number-input__units { min-inline-size: 0; max-inline-size: 50%; margin-inline-end: var(--spacing-3); color: var(--color-text-secondary); overflow-wrap: anywhere; }
+  .astryx-number-input__entry {
+    --_number-input-height: var(--size-element-md);
+    --_number-input-border: var(--color-border-emphasized);
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--_number-input-height);
+    gap: var(--spacing-1);
+    padding-block-start: var(--astryx-number-input-padding-block-start, var(--astryx-number-input-padding-block, var(--astryx-number-input-padding, var(--spacing-1))));
+    padding-block-end: var(--astryx-number-input-padding-block-end, var(--astryx-number-input-padding-block, var(--astryx-number-input-padding, var(--spacing-1))));
+    padding-inline-start: var(--astryx-number-input-padding-inline-start, var(--astryx-number-input-padding-inline, var(--astryx-number-input-padding, var(--spacing-2))));
+    padding-inline-end: var(--astryx-number-input-padding-inline-end, var(--astryx-number-input-padding-inline, var(--astryx-number-input-padding, var(--spacing-2))));
+    border: var(--border-width) solid var(--_number-input-border);
+    border-radius: var(--radius-element);
+    background: var(--color-background-surface);
+    color: var(--color-text-primary);
+  }
+  .astryx-number-input__entry[data-size="sm"] { --_number-input-height: var(--size-element-sm); }
+  .astryx-number-input__entry[data-size="lg"] { --_number-input-height: var(--size-element-lg); }
+  .astryx-number-input__entry[data-status="error"] { --_number-input-border: var(--color-text-error); }
+  .astryx-number-input__entry[data-status="warning"] { --_number-input-border: var(--color-text-warning); }
+  .astryx-number-input__entry[data-status="success"] { --_number-input-border: var(--color-text-success); }
+  .astryx-number-input__entry:focus-within { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); }
+  .astryx-number-input__entry[data-disabled] { color: var(--color-text-disabled); background: var(--color-background-muted); }
+  .astryx-number-input__control {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-family: var(--font-family-body);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+  }
+  .astryx-number-input__control::placeholder { color: var(--color-text-secondary); }
+  .astryx-number-input__control:disabled { opacity: 1; }
+  .astryx-number-input__control[data-rejected] { color: var(--color-text-secondary); }
+  @media (pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      .astryx-number-input__control { font-size: max(1rem, var(--text-body-size)); }
+    }
+  }
+  .astryx-number-input__entry > .astryx-input-clear-button, .astryx-number-input__status-icon { flex: none; }
+  .astryx-number-input__units { min-inline-size: 0; max-inline-size: 50%; color: var(--color-text-secondary); overflow-wrap: anywhere; }
   .astryx-file-input { display: flex; flex-direction: column; gap: var(--spacing-2); max-inline-size: 100%; }
   .astryx-file-input__entry:not([data-loading]) { display: contents; }
   .astryx-file-input__entry[data-loading] { display: flex; align-items: center; gap: var(--spacing-2); }

@@ -8,10 +8,13 @@ pub(super) fn NumberInputExamples() -> Element {
     let mut budget = use_signal(|| Some(-5.0));
     let mut headcount = use_signal(|| Some(150.0));
     let mut completion = use_signal(|| Some(25.0));
+    let mut progress = use_signal(|| Some(75.0));
+    let mut team_size = use_signal(|| Some(3.0));
+    let mut discount = use_signal(|| Some(50.0));
     let display = quantity().map_or_else(|| "Empty".to_owned(), |value| value.to_string());
     rsx! {
         section { id: "number-input-examples",
-            h2 { "Number Input" }
+            h2 { "NumberInput" }
             form { onsubmit: move |event| event.prevent_default(),
                 NumberInput { label: "Quantity", value: quantity(), placeholder: "Enter quantity",
                     width: Some(300.into()), html_name: "quantity", has_clear: true, min: 0.0, max: 10.0, step: 1.0,
@@ -22,8 +25,22 @@ pub(super) fn NumberInputExamples() -> Element {
                 NumberInput { label: "Read-only quantity", value: 3.0, html_name: "fixed", is_read_only: true, has_clear: true }
                 NumberInput { label: "Unavailable quantity", value: 4.0, html_name: "unavailable", is_disabled: true, has_clear: true }
             }
+            div { id: "number-input-clearable",
+                h3 { "NumberInput — Clearable" }
+                NumberInput { label: "Progress", value: progress(), width: Some(300.into()),
+                    units: "%", min: 0.0, max: 100.0, has_clear: true,
+                    on_change: move |next| progress.set(next),
+                }
+            }
+            div { id: "number-input-range",
+                h3 { "NumberInput — Range Constrained" }
+                NumberInput { label: "Team Size", value: team_size(), width: Some(300.into()),
+                    placeholder: "1–50", min: 1.0, max: 50.0,
+                    description: "Number of people on the team", on_change: move |next| team_size.set(next),
+                }
+            }
             div { id: "number-input-statuses",
-                h3 { "Statuses" }
+                h3 { "NumberInput — Status Variants" }
                 NumberInput { label: "Budget", value: budget(), width: Some(300.into()),
                     description: "Enter the proposed budget.", on_change: move |next| budget.set(next),
                     status: FieldStatusInput { status_type: InputStatusType::Error, message: Some("Must be a positive amount".into()), message_id: Some("budget-status".into()) },
@@ -35,6 +52,13 @@ pub(super) fn NumberInputExamples() -> Element {
                 NumberInput { label: "Completion", units: "%", value: completion(), width: Some(300.into()),
                     on_change: move |next| completion.set(next),
                     status: FieldStatusInput { status_type: InputStatusType::Success, message: Some("On track".into()), message_id: None },
+                }
+            }
+            div { id: "number-input-with-units",
+                h3 { "NumberInput — With Units" }
+                NumberInput { label: "Discount", value: discount(), width: Some(300.into()),
+                    placeholder: "Enter discount", units: "%", min: 0.0, max: 100.0,
+                    on_change: move |next| discount.set(next),
                 }
             }
         }
