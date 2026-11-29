@@ -71,6 +71,86 @@ fn changing_the_vertical_limit_keeps_visible_items_mounted() {
 }
 
 #[test]
+fn default_layout_renders_direct_pairs_in_a_single_vertical_column() {
+    let html = render_element(rsx! { MetadataList {
+        MetadataListItem { label: "Owner", "Joey" }
+        MetadataListItem { label: "Status", "Active" }
+    } });
+    assert!(html.contains("data-columns=\"single\""), "{html}");
+    assert!(html.contains("data-orientation=\"vertical\""), "{html}");
+    let (_, list) = html.split_once("<dl").unwrap();
+    let (_, contents) = list.split_once('>').unwrap();
+    assert!(contents.starts_with("<dt "), "{html}");
+    assert!(contents.contains(">Joey</dd><dt "), "{html}");
+    assert!(!html.contains("<button"), "{html}");
+}
+
+#[test]
+fn label_width_is_runtime_data_for_start_labels_only() {
+    for (width, expected_track) in [
+        (SizeValue::from(73), "73px"),
+        (SizeValue::from("12ch"), "12ch"),
+    ] {
+        let html = render_element(rsx! { MetadataList {
+            label: MetadataListLabelConfig { position: None, width: Some(width) },
+            MetadataListItem { label: "Owner", "Joey" }
+        } });
+        assert!(
+            html.contains(&format!(
+                "grid-template-columns:{expected_track} minmax(0, 1fr)"
+            )),
+            "{html}"
+        );
+    }
+    let html = render_element(rsx! { MetadataList {
+        label: MetadataListLabelConfig { position: Some(MetadataListLabelPosition::Top), width: Some(SizeValue::from(73)) },
+        MetadataListItem { label: "Owner", "Joey" }
+    } });
+    assert!(html.contains("<dt") && html.contains("</dt><dd"), "{html}");
+    assert!(
+        html.contains("astryx-metadata-list-item--stacked"),
+        "{html}"
+    );
+    assert!(!html.contains("73px"), "{html}");
+}
+
+#[test]
+fn fixed_columns_above_one_stack_by_default_and_keep_the_requested_count() {
+    let columns = MetadataListColumns::Fixed(NonZeroU32::new(7).unwrap());
+    let html = render_element(rsx! { MetadataList {
+        columns,
+        MetadataListItem { label: "Owner", "Joey" }
+    } });
+    assert!(html.contains("data-columns=\"7\""), "{html}");
+    assert!(
+        html.contains("grid-template-columns:repeat(7, 1fr)"),
+        "{html}"
+    );
+    assert!(
+        html.contains("astryx-metadata-list-item--stacked"),
+        "{html}"
+    );
+}
+
+#[test]
+fn title_is_separate_from_the_list_and_preserves_caller_heading_semantics() {
+    for (title, expected_markup) in [
+        (rsx! { "Deployment" }, ">Deployment</div>"),
+        (rsx! { h3 { "Deployment" } }, "><h3>Deployment</h3></div>"),
+    ] {
+        let html = render_element(rsx! { MetadataList {
+            title,
+            MetadataListItem { label: "Status", "Active" }
+        } });
+        let (above, list) = html.split_once("<dl").unwrap();
+        let (list_attrs, contents) = list.split_once('>').unwrap();
+        assert!(above.ends_with(expected_markup), "{html}");
+        assert!(!list_attrs.contains("aria-label"), "{html}");
+        assert!(!contents.contains("Deployment"), "{html}");
+    }
+}
+
+#[test]
 fn fixed_and_horizontal_modes_resolve_tracks_and_item_context() {
     let fixed = MetadataListColumns::Fixed(NonZeroU32::new(2).unwrap());
     let html = render_element(rsx! { MetadataList {
@@ -81,6 +161,7 @@ fn fixed_and_horizontal_modes_resolve_tracks_and_item_context() {
     assert!(!html.contains("100px") && !html.contains("astryx-metadata-list-item--stacked"));
     let html = render_element(rsx! { MetadataList {
         columns: fixed, max_num_of_items: 0, orientation: MetadataListOrientation::Horizontal,
+        label: MetadataListLabelConfig { position: Some(MetadataListLabelPosition::Start), width: Some(SizeValue::from(100)) },
         MetadataListItem { label: "Name", "Value" }
     } });
     assert!(html.contains("astryx-metadata-list-item--stacked"));

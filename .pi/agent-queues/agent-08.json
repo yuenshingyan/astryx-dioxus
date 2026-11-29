@@ -326,7 +326,11 @@
       "MetadataList:08",
       "MetadataList:09",
       "MetadataList:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5f19ad1b1b8dc3f923a89779964572fb51a990be"
+    }
   },
   {
     "id": "ChatComposerInput",
