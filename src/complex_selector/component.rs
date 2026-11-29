@@ -4,15 +4,15 @@ use std::pin::Pin;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use crate::layer::layer_inset_style;
-use crate::popover::use_popover_runtime;
+use crate::popover::use_popover;
 use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::{
     ElementSize, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InfoTip,
     InputStatusType, LayerPlacement, PopoverAlignment, SizeValue, Spinner, SpinnerSize,
-    VisuallyHidden, get_extended_icon,
+    VisuallyHidden, get_extended_icon, layer::layer_inset_style,
 };
+use use_popover::use_popover_runtime;
 
 /// Bindings for caller-rendered selector content.
 #[derive(Clone, PartialEq)]
@@ -151,26 +151,34 @@ impl ComplexSelectorTriggerProps {
             ("role", "combobox".into()),
             ("aria-label", self.label.clone()),
             ("aria-haspopup", "dialog".into()),
-            ("aria-expanded", self.is_open.to_string()),
-            ("aria-controls", self.controls.clone()),
         ]
         .into_iter()
         .map(|(name, value)| Attribute::new(name, value, None, false))
         .collect::<Vec<_>>();
-        attributes.extend(
-            [
-                ("aria-describedby", self.described_by.as_deref()),
-                ("aria-busy", self.is_busy.then_some("true")),
-                ("aria-disabled", self.is_disabled.then_some("true")),
-                (
-                    "data-astryx-rendered-tooltip",
-                    self.is_disabled.then_some(""),
-                ),
-            ]
-            .into_iter()
-            .filter_map(|(name, value)| Some(Attribute::new(name, value?, None, false))),
-        );
+        if let Some(description) = self.described_by.as_deref() {
+            attributes.push(Attribute::new("aria-describedby", description, None, false));
+        }
+        attributes.extend(self.state_attributes());
         attributes
+    }
+
+    fn state_attributes(&self) -> Vec<Attribute> {
+        [
+            (
+                "aria-expanded",
+                Some(if self.is_open { "true" } else { "false" }),
+            ),
+            ("aria-controls", Some(self.controls.as_str())),
+            ("aria-busy", self.is_busy.then_some("true")),
+            ("aria-disabled", self.is_disabled.then_some("true")),
+            (
+                "data-astryx-rendered-tooltip",
+                self.is_disabled.then_some(""),
+            ),
+        ]
+        .into_iter()
+        .filter_map(|(name, value)| Some(Attribute::new(name, value?, None, false)))
+        .collect()
     }
 }
 
@@ -273,9 +281,13 @@ pub fn ComplexSelector<T: Clone + PartialEq + 'static>(
     content_class: String,
     #[props(default)] content_style: String,
 ) -> Element {
+    let has_custom_trigger = render_trigger.is_some();
     let id = use_hook(|| format!("astryx-complex-selector-{}", current_scope_id().0));
     let trigger_id = format!("{id}-trigger");
-    let has_custom_trigger = render_trigger.is_some();
+    let description_id = description
+        .as_ref()
+        .filter(|text| !text.is_empty() && !has_custom_trigger)
+        .map(|_| format!("{trigger_id}-desc"));
     let anchor_id = if has_custom_trigger {
         trigger_id.clone()
     } else {
@@ -370,9 +382,6 @@ pub fn ComplexSelector<T: Clone + PartialEq + 'static>(
     };
     let disabled_message = disabled_message.filter(|text| is_disabled && !text.trim().is_empty());
     let mount_trigger = use_disabled_reason(&trigger_id, &disabled_message);
-    let description_id = (!has_custom_trigger
-        && description.as_ref().is_some_and(|text| !text.is_empty()))
-    .then(|| format!("{trigger_id}-desc"));
     let status_message = status
         .as_ref()
         .and_then(|status| status.message.as_deref())
@@ -455,36 +464,41 @@ pub fn ComplexSelector<T: Clone + PartialEq + 'static>(
         ComplexSelectorStartIcon::Name(name) => get_extended_icon(&name, VNode::empty()),
         ComplexSelectorStartIcon::Custom(icon) => icon,
     });
-    let attributes = trigger.attributes();
-    rsx! {
-        Field { label, input_id: trigger_id, description, description_id, width,
-            is_label_hidden, is_disabled, status, status_variant, class: container_class, style: container_style,
-            div { id: anchor_id, class: "astryx-complex-selector__control {control_class}", style: control_style,
-                "data-variant": variant.as_str(), "data-size": size.as_str(), "data-status": severity.map(InputStatusType::as_str),
-                "data-disabled": is_disabled.then_some("true"), "data-expanded": is_open.then_some("true"),
-                button { class: "astryx-complex-selector__trigger", r#type: "button",
-                    "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
-                    onclick: trigger.onclick, onkeydown: trigger.onkeydown, onmounted: trigger.onmounted, ..attributes,
-                    if let Some(icon) = start_icon { Icon { icon, size: IconSize::Small } }
-                    span { class: "astryx-complex-selector__text", "data-placeholder": is_placeholder.then_some("true"), {trigger_content} }
-                    if is_busy { Spinner { size: SpinnerSize::Small, is_decorative: true } }
-                    if status_tip.is_none() {
-                        span { class: "astryx-complex-selector__indicator", "aria-hidden": "true",
-                            match severity {
-                                Some(InputStatusType::Error) | Some(InputStatusType::Warning) => rsx! { "!" },
-                                Some(InputStatusType::Success) => rsx! { "✓" },
-                                _ => rsx! { svg { width: "16", height: "16", view_box: "0 0 16 16", fill: "none", stroke: "currentColor",
-                                    path { d: "m4 6 4 4 4-4", stroke_width: "1.5", stroke_linecap: "round", stroke_linejoin: "round" }
-                                } },
-                            }
+    let attributes = trigger.state_attributes();
+    let described_by = trigger.described_by.unwrap_or_default();
+    let control = rsx! {
+        div { id: anchor_id, class: "astryx-complex-selector__control {control_class}", style: control_style,
+            "data-variant": variant.as_str(), "data-size": size.as_str(), "data-status": severity.map(InputStatusType::as_str),
+            "data-disabled": is_disabled.then_some("true"), "data-expanded": is_open.then_some("true"),
+            button { id: trigger_id.clone(), class: "astryx-complex-selector__trigger", r#type: "button", role: "combobox",
+                "aria-label": label.clone(), "aria-describedby": (!described_by.is_empty()).then_some(described_by), "aria-haspopup": "dialog",
+                "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
+                onclick: trigger.onclick, onkeydown: trigger.onkeydown, onmounted: trigger.onmounted, ..attributes,
+                if let Some(icon) = start_icon { Icon { icon, size: IconSize::Small } }
+                span { class: "astryx-complex-selector__text", "data-placeholder": is_placeholder.then_some("true"), {trigger_content} }
+                if is_busy { Spinner { size: SpinnerSize::Small, is_decorative: true } }
+                if status_tip.is_none() {
+                    span { class: "astryx-complex-selector__indicator", "aria-hidden": "true",
+                        match severity {
+                            Some(InputStatusType::Error) | Some(InputStatusType::Warning) => rsx! { "!" },
+                            Some(InputStatusType::Success) => rsx! { "✓" },
+                            _ => rsx! { svg { width: "16", height: "16", view_box: "0 0 16 16", fill: "none", stroke: "currentColor",
+                                path { d: "m4 6 4 4 4-4", stroke_width: "1.5", stroke_linecap: "round", stroke_linejoin: "round" }
+                            } },
                         }
                     }
                 }
-                if let Some(message) = status_tip {
-                    InfoTip { content: message.clone(), class: "astryx-complex-selector__status-tip" }
-                    VisuallyHidden { id: status_id, "{message}" }
-                }
             }
+            if let Some(message) = status_tip {
+                InfoTip { content: message.clone(), class: "astryx-complex-selector__status-tip" }
+                VisuallyHidden { id: status_id, "{message}" }
+            }
+        }
+    };
+    rsx! {
+        Field { label, input_id: trigger_id, description, description_id, width,
+            is_label_hidden, is_disabled, status, status_variant, class: container_class, style: container_style,
+            {control}
             {popup}
             {disabled_tip}
         }
