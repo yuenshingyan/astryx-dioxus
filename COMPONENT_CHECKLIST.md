@@ -1734,6 +1734,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `ScrollableAreaStickyPassthrough` — **ScrollableArea — Sticky Passthrough**: fitting section passes sticky outward versus always boundary.
     - [ ] `ScrollableAreaTwoAxisBoard` — **ScrollableArea — Two-Axis Board**: oversized board, one viewport/two axes.
 
+  - Remaining verification: native axis/edge mapping and focus/name changes (including writing-mode and direction changes), wheel/touch chaining, sticky pinning and passthrough, full-bleed/inset geometry, sizing and scrollbar operability, and rendered comparison of all six named templates. The existing internal hook supports caller-owned boxes; the separately tracked public hook is not part of this entry.
+
 - [ ] **[Section](https://astryx.atmeta.com/components/Section)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Section/Section.doc.mjs). Templates in `Section/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).

@@ -15,6 +15,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['hidden','auto','auto','0'], ['auto','hidden','auto','0'], ['auto','auto','auto','0'],
     ['clip','clip','auto',null], ['hidden','auto','auto',null], ['hidden','auto','auto','0'], ['hidden','auto','contain','0'],
   ]);
+  assert.equal(await evaluate(`(() => {
+    const viewport = ${get('block')};
+    const heading = viewport.querySelector('h3');
+    const start = heading.getBoundingClientRect().top;
+    viewport.scrollTop = 100;
+    return viewport.scrollTop > 0 && heading.getBoundingClientRect().top < start;
+  })()`), true);
   const rail = await evaluate(`(() => {
     const viewport = ${get('inline')};
     const content = viewport.querySelector(':scope > [data-scroll-content]');
@@ -58,9 +65,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(contentType, 'normal');
   await evaluate(`${get('both')}.scrollTo(10000, 10000)`);
   await waitFor(`${get('both')}.dataset.scrollBlockEnd === 'true' && ${get('both')}.dataset.scrollInlineEnd === 'true'`);
+  assert.equal(await evaluate(`${get('inline')}.getAttribute('aria-label')`), 'Recently opened files');
+  assert.equal(await evaluate(`${get('pass')}.getAttribute('aria-label')`), null);
+  assert.equal(await evaluate(`${get('hold')}.getAttribute('aria-label')`), null);
+  assert.equal(await evaluate(`${get('change')}.getAttribute('aria-label')`), 'Changing files');
   await evaluate(`${get('change')}.focus(); document.getElementById('scroll-area-toggle').click()`);
   await waitFor(`${get('change')}.getAttribute('tabindex') === '-1'`);
   assert.equal(await evaluate(`document.activeElement === ${get('change')}`), true);
+  assert.equal(await evaluate(`${get('change')}.getAttribute('aria-label')`), null);
   await evaluate(`${get('change')}.blur()`);
   await waitFor(`!${get('change')}.hasAttribute('tabindex')`);
   await evaluate(`${get('inline')}.setAttribute('dir', 'rtl'); ${get('inline')}.scrollLeft = -100000`);
@@ -72,6 +84,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`);
   await waitFor(`${get('change')}.dataset.scrollableBlock === 'true' && getComputedStyle(${get('change')}).overflowX === 'auto'`);
   assert.equal(await evaluate(`getComputedStyle(${get('change')}).overflowY`), 'hidden');
+  assert.equal(await evaluate(`${get('change')}.getAttribute('aria-label')`), 'Changing files');
   assert.deepEqual(exceptions, []);
   console.log('ScrollableArea: native axes, edge flags, sticky containment, overscroll CSS, RTL, and focus retention passed');
 });

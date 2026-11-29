@@ -42,3 +42,23 @@ in the new arrangements. Integrated web build, browser/keyboard and assistive
 technology checks, and published visual comparison have not been done for these
 arrangements. Standalone hook consumers and the upstream scroll-owner registry
 remain outside this follow-up.
+
+## Effective naming and file panel
+
+Compared the component, scroll hook and geometry helper, and all six templates
+at the pinned revision. The file-panel showcase now places its heading and
+three file grids inside the same 300px viewport. The other five named
+arrangements already use the corresponding upstream structures.
+
+The pinned hook always emits the name for viewport-owned keyboard entry. This
+port instead applies the required label only while a requested axis can scroll,
+as required by the Dioxus checklist. The viewport keeps its configured role;
+if it loses overflow while focused, it stays focused without remaining a Tab
+stop. Scroll state and containment now require both scroll-capable computed
+overflow and a range greater than the upstream 1px tolerance. Table still owns
+its own viewport name.
+
+The CSS bundle check, Rust formatting, JavaScript syntax, and whitespace checks
+passed. Cargo and browser checks were not run. The checklist remains open for
+live geometry, keyboard/assistive-technology behavior, native gesture chaining,
+sticky positioning, and visual comparison of the six templates.

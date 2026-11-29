@@ -170,6 +170,31 @@ fn PanelTitle(
 }
 
 #[component]
+fn ScrollableAreaShowcase() -> Element {
+    let sections: [(&str, &[File]); 3] = [
+        ("Recently opened", &RECENT),
+        ("Shared with you", &SHARED[..4]),
+        ("Archived", &ARCHIVED[..4]),
+    ];
+    rsx! {
+        Card { width: SizeValue::from(380), padding: SpacingStep::Zero,
+            ScrollableArea { id: "scroll-area-block", role: ScrollableAreaRole::Region,
+                label: "Workspace files", height: SizeValue::from(300), padding: SpacingStep::Four,
+                VStack { gap: SpacingStep::Four,
+                    PanelTitle { title: "Workspace files", detail: "12 files across 3 sections" }
+                    for (label, files) in sections {
+                        VStack { key: "{label}", gap: SpacingStep::Two,
+                            Text { text_type: TextType::LABEL, color: TextColor::SECONDARY, "{label}" }
+                            FileGrid { files }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
 fn StickySectionLabel(label: &'static str) -> Element {
     rsx! {
         div { style: "position:sticky;inset-block-start:0;z-index:1;background-color:var(--color-background-card);padding-block:var(--spacing-2)",
@@ -296,14 +321,8 @@ pub(super) fn ScrollableAreaExamples() -> Element {
     rsx! {
         section { id: "scrollable-area-examples", "data-astryx-theme": "neutral",
             h2 { "ScrollableArea" }
-            h3 { "Showcase" }
-            Card { width: SizeValue::from(460), padding: SpacingStep::Four,
-                h4 { "Workspace files" }
-                ScrollableArea { id: "scroll-area-block", label: "Workspace files", height: SizeValue::from(300), is_full_bleed: true, padding_inline: SpacingStep::Four,
-                    for index in [0, 1, 3] { FileGroup { key: "{index}", index } }
-                }
-            }
-            h3 { "Inline rail" }
+            ScrollableAreaShowcase {}
+            h3 { "ScrollableArea — Inline Rail" }
             ScrollableAreaInlineRail {}
             h3 { "Sticky group headers" }
             ScrollableArea { id: "scroll-area-sticky", label: "Workspace files with sticky groups", width: SizeValue::from(460), height: SizeValue::from(300),

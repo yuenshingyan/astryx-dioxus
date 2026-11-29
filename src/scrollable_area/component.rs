@@ -5,7 +5,7 @@ use std::fmt::Write;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use crate::hooks::use_scrollable_area::use_scrollable_area;
+use crate::hooks::use_scrollable_area::use_named_scrollable_area;
 use crate::layout::padding::spacing_step_css;
 use crate::utils::types::{SizeValue, SpacingStep};
 
@@ -51,10 +51,15 @@ pub enum ScrollableAreaStickyContainment {
     Always,
 }
 
-/// A named native viewport with one normal-flow content box.
+/// A native viewport with one normal block content box and native scrollbars.
+///
+/// Children aren't direct flex or grid items of the viewport. The content box's
+/// minimum block size doesn't give its children a definite percentage-height basis.
+/// Internal integrations that need either can attach the scroll hook to their own
+/// viewport and content boxes instead.
 #[component]
 pub fn ScrollableArea(
-    /// Accessible viewport name.
+    /// Accessible viewport name while at least one requested axis can scroll.
     label: String,
     /// Logical scroll axes.
     #[props(default)]
@@ -130,13 +135,14 @@ pub fn ScrollableArea(
         ScrollableAreaRole::Region => "region",
     };
     let id = format!("scrollable-area-{}", current_scope_id().0);
-    let mounted = use_scrollable_area(
+    let mounted = use_named_scrollable_area(
         id.clone(),
         (
             axis,
             sticky_containment == ScrollableAreaStickyContainment::Always,
             overscroll == ScrollOverscroll::Contain,
         ),
+        label,
     );
     let mut viewport_style = String::new();
     for (property, value) in [
@@ -178,6 +184,7 @@ pub fn ScrollableArea(
                     | "onmounted"
                     | "role"
                     | "aria-label"
+                    | "aria-labelledby"
                     | "tabindex"
                     | "data-axis"
                     | "data-scroll-axis"
@@ -186,7 +193,7 @@ pub fn ScrollableArea(
         })
         .collect();
     rsx! {
-        div { class: classes, style: viewport_style, role, "aria-label": label,
+        div { class: classes, style: viewport_style, role,
             "data-axis": axis, "data-scroll-axis": axis, "data-astryx-scroll-viewport": id,
             onmounted: move |event: MountedEvent| {
                 mounted.call(event.clone());
