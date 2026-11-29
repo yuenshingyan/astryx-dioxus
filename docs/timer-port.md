@@ -29,10 +29,31 @@ center their contents, the Formats pair shares one origin, the Inline template
 inherits body/primary status text, and Typography contrasts the default with
 an `xl` override. The separate Prominent elapsed time example uses `lg`.
 
-Remaining verification: run the live Timer regression and verify format and
-origin changes, aligned second/minute cadence, stable DOM identity, unmount
-cleanup, and quiet semantic duration (Timer:01, :02, :05). Check computed defaults,
-inheritance, and the documented type, size, color, and weight variants
-(Timer:03–04). Render and compare all five inline examples and four templates
-against the pinned examples (Timer:06–14). Published visual parity,
-cross-browser results, and manual assistive-technology checks remain open.
+### Verification-only (Timer:01–14)
+
+The queue re-read the pinned component, spec, docs, and templates and found the
+saved timing fixes and named examples already integrated. It left Timer runtime
+and CSS unchanged.
+
+- **Timer:01, :02, :05:** `node --test tests/timer_scheduler.mjs` passed all four
+  tests, including clock minute/hour rollovers. The showcase now lets the live
+  regression switch between explicit and mount origins on the same Timer. Run
+  the live regression for origin/format changes, semantic duration, stable DOM
+  identity, and unmount behavior.
+- **Timer:03–04:** The SSR regression now covers all documented typography
+  props, the default wrapper, and quiet-by-default output with caller ARIA
+  passthrough. Run `cargo test --locked --test timer` and verify the computed
+  typography, including inline inheritance, in the live showcase.
+- **Timer:06–14:** All nine examples already exist. The live regression now
+  checks each by name rather than counting timers. Render and compare them
+  against the pinned examples; published visual parity, cross-browser behavior,
+  and manual assistive-technology checks remain open.
+
+The browser script passed `node --check`, the changed Rust files passed
+`rustfmt --check`, and `git diff --check` passed. Browser, Rust build/tests, and
+shared checks were not run in this queue.
+
+### Blocked items
+
+None. The checklist remains open; no files outside the Timer assignment are
+needed for the implemented regression coverage.

@@ -162,7 +162,11 @@
       "Timer:12",
       "Timer:13",
       "Timer:14"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1fcc298117c13008a2631e2d669ba9a5980f58de"
+    }
   },
   {
     "id": "PowerSearch",

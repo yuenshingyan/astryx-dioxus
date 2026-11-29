@@ -94,6 +94,21 @@ test('display boundaries, delayed ticks, and future timeout clamp', async () => 
   await stop(bridge);
 });
 
+test('clock displays minute and hour rollovers at second precision', async () => {
+  const bridge = startBridge();
+  await bridge.send(['timer', [bridge.now - 59_750, true]]);
+  bridge.check('0:59', 'PT59S', 250);
+  bridge.tick(250);
+  bridge.check('1:00', 'PT60S', 1000);
+  bridge.tick(3_539_000);
+  bridge.check('59:59', 'PT3599S', 1000);
+  bridge.tick(1000);
+  bridge.check('1:00:00', 'PT3600S', 1000);
+  bridge.tick(1000);
+  bridge.check('1:00:01', 'PT3601S', 1000);
+  await stop(bridge);
+});
+
 test('unchanged config retains the timeout; genuine changes retain the mount origin', async () => {
   const bridge = startBridge();
   await bridge.send(['timer', [null, false]]);
