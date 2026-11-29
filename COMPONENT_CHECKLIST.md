@@ -2002,6 +2002,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TopNavMegaMenuBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMegaMenu/TopNavMegaMenuBasic.doc.mjs) — “TopNavMegaMenu — Basic”: rich destinations.
     - [ ] [`TopNavMegaMenuShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMegaMenu/TopNavMegaMenuShowcase.doc.mjs) — “TopNavMegaMenu” / “Top Nav Mega Menu”: items and featured card.
 
+  - Desktop hover, inline drawer and both examples are implemented. [Remaining verification and upstream differences](docs/top-nav-mega-menu-port.md#remaining-evidence-and-scope): panel and slot geometry, drawer focus and layout, timing and open notifications, and rendered comparison of the two examples.
+
 - [ ] **[Top Nav Mega Menu Featured Card](https://astryx.atmeta.com/components/TopNavMegaMenuFeaturedCard)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TopNav/TopNavMegaMenuFeaturedCard.doc.mjs).
