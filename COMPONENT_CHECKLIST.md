@@ -308,6 +308,7 @@ These changes are available for review. The table records focused evidence, not 
   - **Templates**
     - [ ] **ChatLayout — Panel View** (`ChatLayoutPanelChat.doc.mjs`): narrow sidebar/embed compact density.
     - [ ] **ChatLayout** (`ChatLayoutShowcase.doc.mjs`): named showcase; metadata has no further description.
+  - Remaining verification: density geometry, empty-state centering and dock blur, default/custom/hidden scroll actions, ancestor and document scrolling (initial end, pinned growth, scrolled-up retention, and ownership cleanup), mobile toolbar resizing, and rendered parity of the two named examples.
 
 - [ ] **[Chat Message](https://astryx.atmeta.com/components/ChatMessage)**
 

@@ -151,13 +151,14 @@ pub use chat::{
     ChatComposerInputProps, ChatComposerProps, ChatComposerToken, ChatComposerTokenElement,
     ChatComposerTokenElementProps, ChatDensity, ChatDictationButton, ChatDictationButtonProps,
     ChatDictationButtonSize, ChatDictationState, ChatLayout, ChatLayoutProps,
-    ChatLayoutScrollAction, ChatLayoutScrollButton, ChatLayoutScrollButtonProps, ChatMessage,
-    ChatMessageBubble, ChatMessageBubbleGroup, ChatMessageBubbleProps, ChatMessageBubbleVariant,
-    ChatMessageList, ChatMessageListAlign, ChatMessageListProps, ChatMessageMetadata,
-    ChatMessageMetadataProps, ChatMessageProps, ChatMessageSender, ChatMessageStatus,
-    ChatSendButton, ChatSendButtonProps, ChatSendButtonSize, ChatSystemMessage,
-    ChatSystemMessageProps, ChatSystemMessageVariant, ChatTokenizedText, ChatTokenizedTextProps,
-    ChatToolCallItem, ChatToolCallStatus, ChatToolCalls, ChatToolCallsProps,
+    ChatLayoutScrollAction, ChatLayoutScrollButton, ChatLayoutScrollButtonProps,
+    ChatLayoutScrollRef, ChatMessage, ChatMessageBubble, ChatMessageBubbleGroup,
+    ChatMessageBubbleProps, ChatMessageBubbleVariant, ChatMessageList, ChatMessageListAlign,
+    ChatMessageListProps, ChatMessageMetadata, ChatMessageMetadataProps, ChatMessageProps,
+    ChatMessageSender, ChatMessageStatus, ChatSendButton, ChatSendButtonProps, ChatSendButtonSize,
+    ChatSystemMessage, ChatSystemMessageProps, ChatSystemMessageVariant, ChatTokenizedText,
+    ChatTokenizedTextProps, ChatToolCallItem, ChatToolCallStatus, ChatToolCalls,
+    ChatToolCallsProps,
 };
 pub use checkbox_input::{CheckboxInput, CheckboxInputProps};
 pub use checkbox_list::{CheckboxList, CheckboxListItem, CheckboxListItemProps, CheckboxListProps};
