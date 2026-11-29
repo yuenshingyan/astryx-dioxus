@@ -1,7 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    FieldStatusInput, FieldStatusPlacement, InputStatusType, Selector, SelectorChoice,
+    Button, ButtonVariant, FieldStatusInput, FieldStatusPlacement, InputGroup, InputStatusType,
+    Selector, SelectorChoice, SelectorEntry, SelectorOption, SelectorOptionData,
+    SelectorPresentation, SelectorStatusVariant, SelectorVariant, SelectorWithOptions,
 };
 
 #[component]
@@ -38,6 +40,127 @@ pub(super) fn SelectorExamples() -> Element {
             }
             button { id: "selector-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
             p { "This demo does not accept Mango." }
+            RichSelectorPatterns {}
         }
+    }
+}
+
+fn names(values: &[&str]) -> Vec<SelectorEntry> {
+    values.iter().copied().map(SelectorEntry::from).collect()
+}
+
+fn feedback(status_type: InputStatusType, message: Option<&str>) -> FieldStatusInput {
+    FieldStatusInput {
+        status_type,
+        message: message.map(str::to_owned),
+        message_id: None,
+    }
+}
+
+fn visibility_value(option: SelectorOptionData) -> Element {
+    rsx! { SelectorOption { label: option.label, description: option.description.map(Into::into), icon: option.icon } }
+}
+
+#[component]
+fn RichSelectorPatterns() -> Element {
+    let mut fruit = use_signal(|| None::<String>);
+    let mut team = use_signal(|| None::<String>);
+    let mut department = use_signal(|| Some("Engineering".to_owned()));
+    let mut office = use_signal(|| None::<String>);
+    let mut view = use_signal(|| Some("Week".to_owned()));
+    let mut density = use_signal(|| Some("Comfortable".to_owned()));
+    let mut condensed = use_signal(|| Some("private".to_owned()));
+    let mut full = use_signal(|| Some("private".to_owned()));
+    let mut grouped = use_signal(|| Some("private".to_owned()));
+    let mut role_error = use_signal(|| None::<String>);
+    let mut role_warning = use_signal(|| Some("Viewer".to_owned()));
+    let mut role_success = use_signal(|| Some("Admin".to_owned()));
+    let mut action = use_signal(String::new);
+    let visibility: Vec<SelectorEntry> = [
+        (
+            "private",
+            "Private",
+            "Only members can access this space and its content.",
+        ),
+        (
+            "public",
+            "Public",
+            "Anyone at the company can find and join this space.",
+        ),
+    ]
+    .into_iter()
+    .map(|(value, label, description)| {
+        SelectorOptionData {
+            description: Some(description.to_owned()),
+            ..SelectorOptionData::new(value, label)
+        }
+        .into()
+    })
+    .collect();
+    let sections = [
+        (
+            "North America",
+            names(&["New York", "San Francisco", "Seattle"]),
+        ),
+        ("Europe", names(&["London", "Berlin"])),
+        ("Asia Pacific", names(&["Tokyo", "Singapore"])),
+    ]
+    .into_iter()
+    .map(|(title, options)| SelectorEntry::Section {
+        title: title.to_owned(),
+        options,
+    })
+    .collect();
+    let roles = names(&["Admin", "Editor", "Viewer"]);
+    let mut searchable = names(&["Apple", "Banana", "Orange", "Mango", "Pineapple"]);
+    if let Some(SelectorEntry::Option(option)) = searchable.get_mut(3) {
+        option.is_disabled = true;
+    }
+    rsx! {
+        h3 { "Selector" }
+        SelectorWithOptions { label: "Fruit", placeholder: "Select a fruit...", width: Some(300.into()),
+            has_search: true, options: searchable, value: fruit(), on_change: move |next| fruit.set(next), }
+        h3 { "Selector — Bottom Sheet" }
+        SelectorWithOptions { label: "Team", placeholder: "Choose a team", width: Some(320.into()),
+            presentation: SelectorPresentation::BottomSheet, options: names(&["Design", "Engineering", "Marketing", "Operations"]),
+            value: team(), on_change: move |next| team.set(next), }
+        h3 { "Selector — Clearable" }
+        SelectorWithOptions { label: "Department", placeholder: "Choose a department...", has_clear: true,
+            width: Some(300.into()), options: names(&["Engineering", "Design", "Marketing", "Sales"]),
+            value: department(), on_change: move |next| department.set(next), }
+        h3 { "Selector — Ghost Toolbar" }
+        div { style: "display:flex;flex-wrap:wrap;align-items:center;gap:var(--spacing-2)",
+            Button { label: "Today", variant: ButtonVariant::Ghost, onclick: move |_| action.set("Demo: the calendar would jump to today here".into()) }
+            SelectorWithOptions { label: "Calendar view", is_label_hidden: true, variant: SelectorVariant::Ghost,
+                options: names(&["Day", "Week", "Month"]), value: view(), on_change: move |next| view.set(next), }
+            SelectorWithOptions { label: "Density", is_label_hidden: true, variant: SelectorVariant::Ghost,
+                options: names(&["Compact", "Comfortable", "Spacious"]), value: density(), on_change: move |next| density.set(next),
+                status: feedback(InputStatusType::Warning, Some("This setting affects all users")), status_variant: SelectorStatusVariant::Tooltip, }
+            Button { label: "Export", variant: ButtonVariant::Ghost, onclick: move |_| action.set("Demo: an export would start here".into()) }
+        }
+        h3 { "Selector — Option descriptions" }
+        SelectorWithOptions { label: "Visibility", width: Some(320.into()), description: "Default trigger: one line at the size token.",
+            options: visibility.clone(), value: condensed(), on_change: move |next| condensed.set(next), }
+        SelectorWithOptions { label: "Visibility", width: Some(320.into()), description: "A stacked SelectorOption adds a line.",
+            options: visibility.clone(), value: full(), on_change: move |next| full.set(next), render_value: visibility_value, }
+        InputGroup { label: "Visibility",
+            SelectorWithOptions { label: "Visibility", width: Some(290.into()), is_label_hidden: true,
+                options: visibility, value: grouped(), on_change: move |next| grouped.set(next), render_value: visibility_value, }
+            Button { label: "Save", onclick: move |_| action.set("Demo: your choice would be saved here".into()) }
+        }
+        p { role: "status", "{action}" }
+        h3 { "Selector — Grouped Sections" }
+        SelectorWithOptions { label: "Office", placeholder: "Choose an office...", width: Some(300.into()),
+            options: sections, value: office(), on_change: move |next| office.set(next), }
+        h3 { "Selector — Validation States" }
+        SelectorWithOptions { label: "Role", width: Some(300.into()), placeholder: "Choose a role...",
+            options: roles.clone(), value: role_error(), on_change: move |next| role_error.set(next),
+            status: feedback(InputStatusType::Error, Some("Please select a role")), }
+        SelectorWithOptions { label: "Role", width: Some(300.into()), options: roles.clone(),
+            value: role_warning(), on_change: move |next| role_warning.set(next),
+            status: feedback(InputStatusType::Warning, Some("Viewer has limited access")), }
+        SelectorWithOptions { label: "Role", width: Some(300.into()), options: roles,
+            value: role_success(), on_change: move |next| role_success.set(next),
+            status: feedback(InputStatusType::Success, None), }
     }
 }

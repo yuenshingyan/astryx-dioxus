@@ -338,7 +338,11 @@ pub use segmented_control::{
     SegmentedControlProps,
 };
 pub use selectable_card::{SelectableCard, SelectableCardError, SelectableCardProps};
-pub use selector::{Selector, SelectorChoice, SelectorOption, SelectorOptionProps, SelectorProps};
+pub use selector::{
+    Selector, SelectorChoice, SelectorEntry, SelectorIndicatorPosition, SelectorOption,
+    SelectorOptionData, SelectorOptionProps, SelectorPresentation, SelectorProps,
+    SelectorStatusVariant, SelectorVariant, SelectorWithOptions, SelectorWithOptionsProps,
+};
 pub use side_nav::{
     SideNav, SideNavCollapseButton, SideNavCollapseButtonProps, SideNavControlledCollapsible,
     SideNavHeading, SideNavHeadingProps, SideNavItem, SideNavItemProps, SideNavProps,
