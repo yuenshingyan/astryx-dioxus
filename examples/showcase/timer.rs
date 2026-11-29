@@ -9,6 +9,7 @@ use astryx_dioxus::{
 pub(super) fn TimerExamples() -> Element {
     let mut baseline = use_signal(|| None::<f64>);
     let mut clock = use_signal(|| false);
+    let mut should_use_mount_time = use_signal(|| false);
     let mut visible = use_signal(|| true);
     use_effect(move || {
         spawn(async move {
@@ -77,9 +78,19 @@ pub(super) fn TimerExamples() -> Element {
             }
             h3 { "Change format" }
             button { id: "timer-toggle-format", onclick: move |_| clock.toggle(), "Change format" }
+            button {
+                id: "timer-toggle-origin",
+                "aria-pressed": should_use_mount_time().to_string(),
+                onclick: move |_| should_use_mount_time.toggle(),
+                "Use mount time"
+            }
             button { id: "timer-toggle-mount", onclick: move |_| visible.toggle(), "Toggle timer" }
             if visible() {
-                Timer { id: "timer-reactive", start_time: long, format: if clock() { TimerFormat::Clock } else { TimerFormat::Elapsed } }
+                Timer {
+                    id: "timer-reactive",
+                    start_time: if should_use_mount_time() { None } else { long },
+                    format: if clock() { TimerFormat::Clock } else { TimerFormat::Elapsed },
+                }
             }
         }
     }
