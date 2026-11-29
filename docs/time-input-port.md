@@ -17,6 +17,8 @@ revision `476a3153417dbf75c565f7df05b0784e94ddd59e`, including `TimeInput.tsx`,
   and out-of-range errors according to the explicit or inherited timing policy.
   Native rejections display feedback but don't enter the typed-error callback.
   The port retains its earlier overnight range behavior. Forms post ISO values.
+  As with TextInput, `has_status_tooltip` selects the control-owned tooltip;
+  `status_variant` retains the existing attached/detached Field API.
 - Browser `Intl` resolves locale hour cycle (including `-u-hc-`), display digits,
   separators, and day periods for the closed value, independently of the OS picker.
   SSR uses a limited hour-cycle fallback and ASCII/English time text; complete

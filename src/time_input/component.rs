@@ -66,9 +66,13 @@ pub fn TimeInput(
     /// Caller-owned feedback.
     #[props(default)]
     status: Option<FieldStatusInput>,
-    /// Placement of the validation message.
+    /// Placement of the inline validation message.
     #[props(default)]
     status_variant: FieldStatusPlacement,
+    /// Reveal the validation message in a tooltip instead of rendering it inline.
+    /// Overrides `status_variant` without changing the shared Field placement API.
+    #[props(default)]
+    has_status_tooltip: bool,
     #[props(default)] html_name: Option<String>,
     #[props(default)] width: Option<SizeValue>,
     #[props(default)] is_required: bool,
@@ -372,11 +376,10 @@ pub fn TimeInput(
             .and_then(|feedback| feedback.message_id.clone())
             .unwrap_or_else(|| format!("{id}-status"))
     });
-    let is_tooltip = status_variant == FieldStatusPlacement::Tooltip;
     let announce = use_announce(&id);
     let loading = use_message("@astryx.spinner.loading", "Loading");
     let extra_rejection = (is_rejected && has_caller_error).then_some(rejection_message);
-    let separate_status = (is_grouped || is_tooltip)
+    let separate_status = (is_grouped || has_status_tooltip)
         .then_some(status_message.clone())
         .flatten();
     use_effect(use_reactive(&extra_rejection, move |message| {
@@ -464,13 +467,9 @@ pub fn TimeInput(
         .replace("{label}", &label);
     let placeholder = placeholder
         .unwrap_or_else(|| use_message("@astryx.timeInput.placeholder", "Select a time"));
-    let display = shown_value
-        .as_deref()
-        .and_then(Time::iso)
-        .map(|time| clock.format(time, is_twelve_hour, has_seconds));
-    let native_value = shown_value
-        .as_deref()
-        .and_then(Time::iso)
+    let shown_time = shown_value.as_deref().and_then(Time::iso);
+    let display = shown_time.map(|time| clock.format(time, is_twelve_hour, has_seconds));
+    let native_value = shown_time
         .map(|time| time.format(has_seconds))
         .unwrap_or_default();
     let restore_value = native_value.clone();
@@ -494,9 +493,13 @@ pub fn TimeInput(
         placeholder.clone()
     };
     let overlay = display.unwrap_or(placeholder);
-    let native_name = (is_native && !is_disabled)
-        .then(|| html_name.clone())
-        .flatten();
+    let (native_name, typed_name) = if is_disabled {
+        (None, None)
+    } else if is_native {
+        (html_name, None)
+    } else {
+        (None, html_name)
+    };
     let clock_icon = rsx! { Icon { size: IconSize::Small, icon: rsx! {
         svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5", stroke_linecap: "round",
             circle { cx: "12", cy: "12", r: "9" }
@@ -509,7 +512,7 @@ pub fn TimeInput(
             if is_grouped {
                 VisuallyHidden { id: label_id.clone(), "{label}" }
                 if let Some(description) = description.as_ref() { VisuallyHidden { id: description_id.clone(), "{description}" } }
-                if !is_tooltip && let Some(message) = status_message.as_ref() { VisuallyHidden { id: status_id.clone(), "{message}" } }
+                if !has_status_tooltip && let Some(message) = status_message.as_ref() { VisuallyHidden { id: status_id.clone(), "{message}" } }
             }
             if is_native {
                 button { class: "astryx-time-input__picker", r#type: "button", tabindex: -1,
@@ -520,7 +523,7 @@ pub fn TimeInput(
             } else { span { class: "astryx-time-input__clock", {clock_icon} } }
             span { class: "astryx-time-input__slot",
                 input { class: "astryx-time-input__control", id: id.clone(), r#type: if is_native { "time" } else { "text" },
-                    name: native_name, form: form.clone(), value: text,
+                    name: native_name, form, value: text,
                     min: if is_native { min } else { None }, max: if is_native { max } else { None },
                     step: is_native.then_some(if has_seconds { "1" } else { "60" }),
                     placeholder: (!is_native).then_some(typed_placeholder), required: is_required && !is_optional && !is_disabled,
@@ -532,7 +535,7 @@ pub fn TimeInput(
                     onmounted: move |event: MountedEvent| {
                         mounted.set(Some(event.clone()));
                         if media.peek().is_none() {
-                            let eval = document::eval(include_str!("pointer.js"));
+                            let mut eval = document::eval(include_str!("pointer.js"));
                             media.set(Some(eval));
                             spawn(async move {
                                 while let Ok(matches) = eval.recv::<bool>().await { coarse.set(matches); }
@@ -581,7 +584,7 @@ pub fn TimeInput(
                                 Key::Enter => commit.call(false),
                                 key @ (Key::ArrowUp | Key::ArrowDown) if !is_native && !is_disabled => {
                                     event.prevent_default();
-                                    let current = shown_value.as_deref().and_then(Time::iso).unwrap_or_else(|| *now.peek());
+                                    let current = shown_time.unwrap_or_else(|| *now.peek());
                                     let delta = if key == Key::ArrowUp { increment } else { -increment };
                                     if let Some(time) = current.shift(delta).filter(|time| time.is_in_range(min_time, max_time)) {
                                         reset.call(());
@@ -599,8 +602,8 @@ pub fn TimeInput(
                 if is_native { span { class: "astryx-time-input__overlay", "aria-hidden": "true", "{overlay}" } }
                 if is_busy { Spinner { size: SpinnerSize::Small, is_decorative: true } }
             }
-            if !is_native && !is_disabled && let Some(name) = html_name {
-                input { r#type: "hidden", name, form, value: shown_value.unwrap_or_default() }
+            if let Some(name) = typed_name {
+                input { r#type: "hidden", name, form: form.clone(), value: shown_value.unwrap_or_default() }
             }
             if should_show_clear {
                 InputClearButton { label: clear_label, onclick: move |_| {
@@ -611,7 +614,7 @@ pub fn TimeInput(
                 } }
             }
             if let Some(severity) = severity {
-                if is_tooltip && let Some(message) = status_message {
+                if has_status_tooltip && let Some(message) = status_message {
                     StatusTooltip { severity, message, id: status_id }
                 } else {
                     Icon { class: "astryx-time-input__status-icon", size: IconSize::Small, icon: status_icon(severity) }
@@ -629,7 +632,8 @@ pub fn TimeInput(
         Field { class: "astryx-time-input", label, input_id: id, label_id,
             is_label_hidden, is_disabled, is_required, is_optional, label_tooltip,
             width, description, description_id,
-            status: if is_tooltip { None } else { status }, status_variant,
+            status: if has_status_tooltip { None } else { status },
+            status_variant: if has_status_tooltip { FieldStatusPlacement::Detached } else { status_variant },
             {entry}
         }
     }
