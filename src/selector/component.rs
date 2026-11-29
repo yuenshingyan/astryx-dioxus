@@ -4,7 +4,8 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::{
-    Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue, Spinner, SpinnerSize,
+    Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue, Spinner,
+    SpinnerSize, use_size,
 };
 
 /// A plain-text option for a native selector.
@@ -42,6 +43,7 @@ pub fn Selector(
     #[props(default)] is_required: bool,
     #[props(default)] is_label_hidden: bool,
 ) -> Element {
+    let size = use_size(None).as_str();
     let id = use_hook(|| format!("astryx-selector-{}", current_scope_id().0));
     let mount_id = id.clone();
     let mut controller = use_signal(|| None::<document::Eval>);
@@ -89,7 +91,8 @@ pub fn Selector(
                 "aria-describedby": (!described_by.is_empty()).then_some(described_by),
                 "aria-busy": is_loading.then_some("true"),
                 "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
-                "data-status": severity.map(InputStatusType::as_str), "data-astryx-selector-value": value.clone(),
+                "data-size": size, "data-status": severity.map(InputStatusType::as_str),
+                "data-astryx-selector-value": value.clone(),
                 onmounted: move |_| {
                     if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
                     let eval = document::eval(include_str!("sync_selector.js"));
