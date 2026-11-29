@@ -556,7 +556,11 @@
       "RadioIndicator:06",
       "RadioIndicator:08",
       "RadioIndicator:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6e862a7cc19c2fa3be787049bd87d7e40c290f13"
+    }
   },
   {
     "id": "ListItem",
