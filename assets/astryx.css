@@ -4875,8 +4875,10 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   .astryx-typeahead__value > input::placeholder { color: var(--color-text-secondary); }
   .astryx-typeahead__value[data-token] > input { opacity: 0; }
+  .astryx-typeahead__value[data-token] > input[tabindex="-1"] { pointer-events: none; }
   .astryx-typeahead__token { position: absolute; inset-inline: 0; display: flex; pointer-events: none; }
   .astryx-typeahead__token > .astryx-token { max-inline-size: 100%; }
+  .astryx-typeahead__token[data-actionable] > .astryx-token { pointer-events: auto; }
   .astryx-typeahead__icon, .astryx-typeahead__status { display: flex; flex: none; }
   .astryx-typeahead__icon { color: var(--color-icon-secondary); }
   .astryx-typeahead__status, .astryx-typeahead__control > .astryx-info-tip { color: var(--_typeahead-border); }

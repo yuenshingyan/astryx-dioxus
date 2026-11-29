@@ -267,7 +267,11 @@
       "Typeahead:15",
       "Typeahead:16",
       "Typeahead:17"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "11f54417cfce50684532e68d8663540c8133e857"
+    }
   },
   {
     "id": "Breadcrumbs",

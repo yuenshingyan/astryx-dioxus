@@ -1,8 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    BaseTypeaheadOption, FieldStatusInput, Icon, IconSize, InputStatusType, Typeahead,
-    TypeaheadOption, TypeaheadSearchResult, TypeaheadSearchSource, TypeaheadWithOptions,
+    BaseTypeaheadOption, Center, FieldStatusInput, Icon, IconSize, InputStatusType, SizeValue,
+    Typeahead, TypeaheadDialogRenderProps, TypeaheadHandle, TypeaheadMenu, TypeaheadOption,
+    TypeaheadSearchResult, TypeaheadSearchSource, TypeaheadWithOptions,
 };
 
 #[component]
@@ -65,6 +66,8 @@ pub(super) fn TypeaheadExamples() -> Element {
             TypeaheadPattern { label: "Office", placeholder: "Search offices...",
                 status: FieldStatusInput { status_type: InputStatusType::Error, message: Some("Please select an office location".into()), message_id: None },
                 labels: &["New York", "San Francisco", "London", "Berlin", "Tokyo", "Singapore", "Sydney", "Toronto"] }
+
+            TypeaheadMenuExample {}
         }
     }
 }
@@ -96,10 +99,47 @@ fn TypeaheadPattern(
         TypeaheadSearchResult::Ready(labels.iter().copied().take(5).map(pattern_option).collect())
     });
     rsx! {
-        TypeaheadWithOptions {
-            label, placeholder, description, status, start_icon, has_entries_on_focus, max_menu_items,
-            search_source: TypeaheadSearchSource::Custom { search, bootstrap: Some(bootstrap) },
-            value: value(), on_change: move |next| value.set(next), width: Some(320.into()),
+        Center { width: SizeValue::from(320), max_width: SizeValue::from("100%"),
+            TypeaheadWithOptions {
+                label, placeholder, description, status, start_icon, has_entries_on_focus, max_menu_items,
+                search_source: TypeaheadSearchSource::Custom { search, bootstrap: Some(bootstrap) },
+                value: value(), on_change: move |next| value.set(next), width: Some("100%".into()),
+            }
+        }
+    }
+}
+
+#[component]
+fn TypeaheadMenuExample() -> Element {
+    let mut value = use_signal(|| None::<TypeaheadOption>);
+    let handle = use_signal(|| None::<TypeaheadHandle>);
+    let render_dialog = use_callback(move |props: TypeaheadDialogRenderProps| {
+        rsx! {
+            p { "Confirm the handoff." }
+            button { r#type: "button", onclick: move |_| props.close.call(()), "Done" }
+        }
+    });
+    let menu = if value.read().is_some() {
+        TypeaheadMenu::Dialog(render_dialog)
+    } else {
+        TypeaheadMenu::Listbox
+    };
+    rsx! {
+        div { id: "typeahead-menu-example",
+            h2 { "Typeahead — Menu controls" }
+            button { id: "typeahead-open-menu", r#type: "button", onclick: move |_| {
+                if let Some(handle) = handle() { handle.open(); }
+            }, "Open handoff menu" }
+            TypeaheadWithOptions {
+                label: "Handoff", value: value(), menu, handle_ref: Some(handle),
+                search_source: TypeaheadSearchSource::Local(vec![pattern_option("Design"), pattern_option("Engineering")]),
+                has_entries_on_focus: true, debounce_ms: 0,
+                on_change: move |next: Option<TypeaheadOption>| {
+                    let has_selection = next.is_some();
+                    value.set(next);
+                    if has_selection && let Some(handle) = handle() { handle.open(); }
+                },
+            }
         }
     }
 }
