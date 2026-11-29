@@ -11,19 +11,43 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const deployment = trigger('deployment-disclosure');
   const controlled = trigger('controlled-disclosure');
   const disabled = trigger('rollback-disclosure');
+  const environment = trigger('environment-disclosure');
+  const chevron = t => `${t}.querySelector('.astryx-collapsible-chevron')`;
+  const rotation = t => `getComputedStyle(${chevron(t)}).rotate`;
+  const reported = id => `document.getElementById('${id}').textContent`;
   await waitFor(`${deployment}?.getAttribute('aria-expanded') === 'true'`);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
+  assert.equal(await evaluate(`${deployment}.hasAttribute('aria-disabled')`), false);
+  assert.equal(await evaluate(rotation(deployment)), '180deg');
+  assert.equal(await evaluate(rotation(controlled)), '-90deg');
   await evaluate(`${panel(deployment)}.querySelector('input').value = 'retained'; ${deployment}.focus()`);
   await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
-  await waitFor(`${panel(deployment)}.hidden`);
+  await waitFor(`${panel(deployment)}.hidden && ${reported('standalone-disclosure-change')} === 'false'`);
   assert.equal(await evaluate(`${deployment}.getAttribute('aria-expanded')`), 'false');
+  assert.ok(['0deg', 'none'].includes(await evaluate(rotation(deployment))));
   await evaluate(`${deployment}.click()`);
-  await waitFor(`!${panel(deployment)}.hidden`);
+  await waitFor(`!${panel(deployment)}.hidden && ${reported('standalone-disclosure-change')} === 'true'`);
   assert.equal(await evaluate(`${panel(deployment)}.querySelector('input').value`), 'retained');
   await evaluate(`${disabled}.click()`);
-  assert.deepEqual(await evaluate(`[${disabled}.getAttribute('aria-disabled'), ${disabled}.tabIndex, ${panel(disabled)}.hidden]`), ['true', -1, false]);
+  assert.deepEqual(await evaluate(`[
+    ${disabled}.getAttribute('aria-disabled'), ${disabled}.disabled,
+    ${disabled}.tabIndex, getComputedStyle(${disabled}).opacity, ${panel(disabled)}.hidden
+  ]`), ['true', false, -1, '0.5', false]);
+  await evaluate(`${environment}.focus()`);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
+  assert.ok(await evaluate(`document.activeElement === ${trigger('accordion-general')}`));
+  assert.equal(await evaluate(`${panel(disabled)}.hidden`), false);
+
+  const general = trigger('accordion-general');
+  const privacy = trigger('accordion-privacy');
+  assert.equal(await evaluate(`${panel(general)}.hidden || !${panel(privacy)}.hidden`), false);
+  await evaluate(`${privacy}.click()`);
+  await waitFor(`${panel(general)}.hidden && !${panel(privacy)}.hidden && ${reported('group-disclosure-change')} === 'privacy'`);
+  assert.equal(await evaluate(reported('grouped-standalone-disclosure-change')), 'false');
+
   const input = `${panel(controlled)}.querySelector('input')`;
   const close = `${panel(controlled)}.querySelector('button')`;
   // The owner closes the panel even if the focused child consumes focusin.
@@ -54,12 +78,65 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${panel(controlled)}.hidden`);
   await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   assert.equal(await evaluate(`document.activeElement === ${deployment}`), true);
-  const chevron = `${controlled}.querySelector('.astryx-collapsible-chevron')`;
-  assert.equal(await evaluate(`getComputedStyle(${chevron}.querySelector('svg')).scale`), '-1 1');
-  assert.equal(await evaluate(`getComputedStyle(${chevron}).transitionDuration`), '0s');
+  assert.ok(['0deg', 'none'].includes(await evaluate(rotation(controlled))));
+  assert.equal(await evaluate(`getComputedStyle(${chevron(controlled)}.querySelector('svg')).scale`), '-1 1');
+  assert.equal(await evaluate(`getComputedStyle(${chevron(controlled)}).transitionDuration`), '0s');
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Deployment details'));
   assert.ok(!nodes.some(node => !node.ignored && node.name?.value === 'Deployment reference'));
+  const sample = name => `document.getElementById('collapsible-catalog-${name}')`;
+  const rows = name => `Array.from(${sample(name)}.querySelectorAll('.astryx-collapsible-trigger'))`;
+  const states = name => `${rows(name)}.map(button => button.getAttribute('aria-expanded')).join(',')`;
+  const activate = (name, index) => evaluate(`${rows(name)}[${index}].click()`);
+  for (const [name, initial] of [
+    ['showcase', 'false,true,false'], ['controlled', 'true,false,false'],
+    ['faq', 'true,false,false,false'], ['multiple', 'true,true,false'],
+    ['single', 'true,false,false'], ['with-dividers', 'true,true,true'],
+  ]) {
+    assert.equal(await evaluate(states(name)), initial, name);
+  }
+  assert.equal(await evaluate(`${rows('showcase')}.filter(button => button.closest('.astryx-card') === ${sample('showcase')}).length`), 3);
+  await activate('showcase', 2);
+  await waitFor(`${states('showcase')} === 'false,false,true'`);
+
+  const controls = label => `Array.from(${sample('controlled')}.querySelectorAll('button')).find(button => button.textContent.trim() === '${label}')`;
+  assert.equal(await evaluate(`${controls('Previous')}.getAttribute('aria-disabled')`), 'true');
+  await evaluate(`${controls('Next')}.click()`);
+  await waitFor(`${states('controlled')} === 'false,true,false'`);
+  assert.ok(await evaluate(`${sample('controlled')}.textContent.includes('Step 2 of 3')`));
+  await activate('controlled', 2);
+  await waitFor(`${states('controlled')} === 'false,false,true'`);
+  assert.equal(await evaluate(`${controls('Next')}.getAttribute('aria-disabled')`), 'true');
+  await evaluate(`${controls('Previous')}.click()`);
+  await waitFor(`${states('controlled')} === 'false,true,false'`);
+
+  const faq = `${rows('faq')}[0]`;
+  assert.equal(await evaluate(`${faq}.closest('.astryx-collapsible-group').dataset.density`), 'balanced');
+  assert.equal(await evaluate(`getComputedStyle(${rows('faq')}[1].parentElement).borderBlockStartStyle`), 'solid');
+  const question = `${faq}.querySelector('[data-type="body"]')`;
+  const answer = `${panel(faq)}.querySelector('[data-type="body"]')`;
+  assert.ok(await evaluate(`getComputedStyle(${question}).fontSize === getComputedStyle(${answer}).fontSize`));
+  assert.ok(await evaluate(`Number(getComputedStyle(${question}).fontWeight) > Number(getComputedStyle(${answer}).fontWeight)`));
+
+  assert.equal(await evaluate(`new Set(${rows('multiple')}.map(button => button.closest('.astryx-card'))).size`), 3);
+  await activate('multiple', 2);
+  await waitFor(`${states('multiple')} === 'true,true,true'`);
+  assert.equal(await evaluate(`new Set(${rows('single')}.map(button => button.closest('.astryx-section'))).size`), 3);
+  await activate('single', 1);
+  await waitFor(`${states('single')} === 'false,true,false'`);
+
+  const flat = sample('with-dividers');
+  assert.equal(await evaluate(`${flat}.querySelectorAll('.astryx-divider').length`), 2);
+  assert.equal(await evaluate(`${flat}.querySelectorAll('.astryx-collapsible-content [data-type="supporting"]').length`), 3);
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
+  const following = `${rows('with-dividers')}[1]`;
+  const before = await evaluate(`${following}.getBoundingClientRect().top + window.scrollY`);
+  const first = `${rows('with-dividers')}[0]`;
+  await activate('with-dividers', 0);
+  await waitFor(`${panel(first)}.hidden`);
+  assert.ok(await evaluate(`${following}.getBoundingClientRect().top + window.scrollY`) < before);
+  assert.equal(await evaluate(`${following}.parentElement.getAnimations().length`), 0);
+
   assert.deepEqual(exceptions, []);
-  console.log('Collapsible: keyboard toggle, retained content, controlled focus return and outside focus preservation, disabled state, and RTL passed');
+  console.log('Collapsible: disclosure states, focus, RTL, immediate layout, and six catalog arrangements passed');
 });

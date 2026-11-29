@@ -99,7 +99,11 @@
       "Collapsible:09",
       "Collapsible:10",
       "Collapsible:11"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "260413e53486a49943f0842b22f27b796e4d521b"
+    }
   },
   {
     "id": "Token",

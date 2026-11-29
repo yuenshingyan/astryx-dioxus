@@ -4,6 +4,23 @@ use dioxus_ssr::render;
 use astryx_dioxus::Collapsible;
 
 #[test]
+fn standalone_value_without_a_group_keeps_the_default_open_and_enabled() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Collapsible { trigger: rsx! { "Details" }, value: "details", "Visible content" }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("aria-expanded=\"true\""), "{html}");
+    assert!(html.contains("data-chevron-position=\"end\""), "{html}");
+    assert!(html.contains("Visible content"), "{html}");
+    for unexpected in ["aria-disabled", "tabindex", " hidden"] {
+        assert!(!html.contains(unexpected), "{html}");
+    }
+}
+
+#[test]
 fn renders_closed_content_without_unmounting_it() {
     let mut dom = VirtualDom::new(|| {
         rsx! {
@@ -23,7 +40,8 @@ fn renders_closed_content_without_unmounting_it() {
     for attribute in [
         "aria-expanded=\"false\"",
         "aria-disabled=\"true\"",
-        "hidden",
+        "tabindex=\"-1\"",
+        " hidden",
         "Retained",
     ] {
         assert!(html.contains(attribute), "{html}");
