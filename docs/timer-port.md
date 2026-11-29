@@ -16,3 +16,23 @@ The deterministic scheduler test checks one pending timeout, unchanged configura
 node tests/timer_scheduler.mjs
 SHOWCASE_URL=http://127.0.0.1:8132 node tests/timer.browser.mjs
 ```
+
+## Named examples follow-up
+
+Compared `Timer.tsx`, `Timer.doc.mjs`, `Timer.spec.md`, and the four template
+sources and metadata at the pinned revision. Timer:01–05 already match the
+requested duration formatting, start origin, Text typography, and quiet,
+non-rendering update model; no runtime or style changes were needed. The
+showcase now includes the five separately named inline examples (Timer:06–10)
+and all four named templates (Timer:11–14). The templates’ horizontal rows
+center their contents, the Formats pair shares one origin, the Inline template
+inherits body/primary status text, and Typography contrasts the default with
+an `xl` override. The separate Prominent elapsed time example uses `lg`.
+
+Remaining verification: run the live Timer regression and verify format and
+origin changes, aligned second/minute cadence, stable DOM identity, unmount
+cleanup, and quiet semantic duration (Timer:01, :02, :05). Check computed defaults,
+inheritance, and the documented type, size, color, and weight variants
+(Timer:03–04). Render and compare all five inline examples and four templates
+against the pinned examples (Timer:06–14). Published visual parity,
+cross-browser results, and manual assistive-technology checks remain open.
