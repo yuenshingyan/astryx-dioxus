@@ -414,7 +414,7 @@ fn PageInput(
     rsx! {
         span { class: "astryx-pagination__input-group",
             label { class: "astryx-pagination__input-label", r#for: id.clone(), "{noun}" }
-            input { class: "astryx-pagination__input", id, r#type: "text", inputmode: "numeric", value, disabled,
+            input { class: "astryx-pagination__input", id: "{id}", r#type: "text", inputmode: "numeric", value, disabled,
                 "aria-label": accessible_label,
                 "aria-describedby": total.map(|_| format!("{id}-total")),
                 oninput: move |event| draft.set(Some((current, event.value()))),
