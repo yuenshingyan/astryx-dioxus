@@ -18,8 +18,6 @@
     max-width: 100%;
     overflow: hidden;
     height: calc(var(--size-element-md) - 8px);
-    background: var(--color-neutral);
-    color: var(--color-text-primary);
   }
   .astryx-token__label {
     overflow: hidden;
@@ -30,7 +28,7 @@
   }
   .astryx-token[data-size="sm"] { height: calc(var(--size-element-sm) - 8px); }
   .astryx-token[data-size="lg"] { height: calc(var(--size-element-lg) - 8px); }
-  .astryx-token[data-color]:not([data-color="default"]) { background: transparent; color: inherit; }
+  .astryx-token[data-color="default"] { background: var(--color-neutral); color: var(--color-text-primary); }
   .astryx-token[data-color="red"] { background: var(--color-background-red); color: var(--color-text-red); }
   .astryx-token[data-color="orange"] { background: var(--color-background-orange); color: var(--color-text-orange); }
   .astryx-token[data-color="yellow"] { background: var(--color-background-yellow); color: var(--color-text-yellow); }

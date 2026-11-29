@@ -44,5 +44,40 @@ Compared `Token.tsx`, `TokenLink.tsx`, the English Token and Link API docs,
   undo, and rendered layout remain open.
 
 New SSR assertions cover hidden-link naming and wrapped action descriptions.
-Rust formatting, whitespace, and the CSS bundle check were run; Cargo builds,
-SSR tests, and browser checks were left to the coordinator.
+Rust formatting, whitespace, and the CSS bundle check were run for that follow-up;
+Cargo builds, SSR tests, and browser checks were left to the coordinator.
+
+## agent-09 checklist pass
+
+Re-read pinned `Token.tsx`, `TokenLink.tsx`, the Token contract and API doc, and
+all six catalog templates with their titles.
+
+**Implemented**
+
+- **Token:01:** Removed the higher-specificity fallback that was overriding all
+  ten non-default built-in palettes. Each built-in now selects its own shared
+  paint tokens; custom identifiers still receive no default paint.
+- **Token:05–10:** Exposed all six named examples with the catalog titles and
+  Stack layouts. Kept the existing content, local glyphs, category details,
+  and reverse-order undo. Added separate size, hidden-label, overflow, and RTL
+  probes without changing the catalog examples.
+
+**Verification only**
+
+- **Token:01–04:** Kept the existing size/default mapping, disabled and hidden
+  behavior, navigation and action structures, slot order, descriptions, and
+  label direction logic. Added SSR assertions for the default structure and
+  slot order, and safe/enabled-only LinkProvider delegation. Added browser
+  assertions for computed tone paint in both states, heights, the hidden
+  action's accessible name/description, RTL character order, and overflow.
+- **Token:06, 10:** Added browser assertions for category details and undo
+  across both removal groups. Catalog screenshot comparison, modified and
+  provider-routed clicks in a browser, touch, and manual assistive-technology
+  checks remain open.
+
+**Blocked / deferred**
+
+- No implementation blocker in the assigned paths. The coordinator owns
+  `assets/astryx.css` regeneration and all Rust builds, SSR and browser
+  execution. This pass ran only targeted Rust formatting, JavaScript syntax,
+  and diff whitespace checks. The checklist remains open.
