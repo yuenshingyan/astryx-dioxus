@@ -63,6 +63,9 @@ native CSS anchors, source body typography and reduced-motion/exit semantics;
 see [presentation verification](docs/tooltip-presentation.md) for the tested internal
 subset and remaining full Tooltip/Layer limits. Text is not marked complete.
 See [Text verification](docs/text-port.md).
+[TokenizerWithOptions](docs/tokenizer-port.md#configurable-inline-field) extends the
+original local-search Tokenizer with a configurable inline field, async sources,
+creation, overflow, and custom menus. Touch-sheet presentation remains open.
 Blockquote adds semantic quotes with shallow author/source attribution, logical
 RTL rules, and all three original patterns including existing Card testimonials;
 see [Blockquote verification](docs/blockquote-port.md) for source-derived offline
@@ -187,7 +190,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/nav_menu/`: [NavHeadingMenu](docs/nav-heading-menu-port.md) and [NavHeadingMenuItem](docs/nav-heading-menu-item-port.md), with inline keyboard navigation and link and action rows. Heading popover integration remains pending.
 - `src/overlay/`: [Overlay](docs/overlay-port.md), with desktop reveal and controlled scrim visibility. Touch and OverlayRegion integration remain pending.
 - `src/power_search/`: [Power Search](docs/power-search-port.md), with a backward-compatible filter form and a configured token field, typed local editors, and a staged bottom-sheet workflow. Dates, async search, and full presentation parity remain open.
-- `src/tokenizer/`: [Tokenizer](docs/tokenizer-port.md), with local search and removable tokens. `TokenizerWithOptions` adds a configurable inline field, async sources, creation, overflow and custom menus. Touch-sheet presentation remains open.
+- `src/tokenizer/`: [Tokenizer](docs/tokenizer-port.md), with local search and removable tokens. Async sources and touch-sheet presentation remain open.
 - `src/typeahead/`: [TypeaheadItem](docs/typeahead-item-port.md), the standalone result presentation, and [BaseTypeahead](docs/base-typeahead-port.md), a local-search combobox. [Typeahead](docs/typeahead-port.md) adds Field integration. Async sources and external anchoring remain open.
 - `src/command_palette/`: [CommandPaletteEmpty](docs/command-palette-empty-port.md), [CommandPaletteGroup](docs/command-palette-group-port.md), [CommandPaletteInput](docs/command-palette-input-port.md), [CommandPaletteFooter](docs/command-palette-footer-port.md), [CommandPaletteList](docs/command-palette-list-port.md), and [CommandPaletteItem](docs/command-palette-item-port.md), with standalone result surfaces and keyboard guidance. [Command Palette](docs/command-palette-port.md) integrates local search and keyboard selection; async sources and shortcut integration remain open.
 - `src/breadcrumbs/`: [Breadcrumbs](docs/breadcrumbs-port.md) and [BreadcrumbItem](docs/breadcrumb-item-port.md), with named navigation trails and link, button, and current-page forms. Menu integration remains pending.
