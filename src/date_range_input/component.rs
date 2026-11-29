@@ -1,20 +1,25 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use dioxus::core::current_scope_id;
+use dioxus::core::{AttributeValue, ListenerCallback, current_scope_id};
+use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 
 use crate::calendar::RangeCalendar;
 use crate::date_input::is_valid_date;
 use crate::field::input_clear_button::InputClearButton;
 use crate::field_status::status_icon;
+use crate::form_layout::form_layout_context::{FormLayoutContext, FormLayoutDirection};
+use crate::hooks::use_announce::use_announce;
 use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
+use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::i18n::use_message;
+use crate::input_group::input_group_internal_context::InputGroupInternalContext;
 use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
 use crate::{
-    ElementSize, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InfoTip,
-    InputStatusType, Popover, PopoverTriggerRenderProps, SizeValue, SpacingStep, Spinner,
-    SpinnerSize, VisuallyHidden, use_size,
+    ElementSize, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InputStatusType,
+    Popover, PopoverTriggerRenderProps, SizeValue, SpacingStep, Spinner, SpinnerSize,
+    VisuallyHidden, use_size,
 };
 
 /// An inclusive Gregorian date range. Both endpoints use `YYYY-MM-DD`.
@@ -149,15 +154,58 @@ pub fn DateRangeInput(
     /// Mounted reference to the real trigger button.
     #[props(default)]
     onmounted: Option<EventHandler<MountedEvent>>,
-    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    #[props(extends = button, extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let owner = use_hook(|| format!("astryx-date-range-input-{}", current_scope_id().0));
-    let id = id.unwrap_or_else(|| owner.clone());
+    let id = id
+        .or_else(|| text_attribute(&attributes, "id"))
+        .unwrap_or_else(|| owner.clone());
+    let aria_label = aria_label.or_else(|| text_attribute(&attributes, "aria-label"));
+    let aria_labelledby =
+        aria_labelledby.or_else(|| text_attribute(&attributes, "aria-labelledby"));
+    let aria_describedby =
+        aria_describedby.or_else(|| text_attribute(&attributes, "aria-describedby"));
+    let class = text_attribute(&attributes, "class").map_or_else(
+        || "astryx-date-range-input__trigger".to_owned(),
+        |class| format!("astryx-date-range-input__trigger {class}"),
+    );
+    let click_listeners = listeners(&attributes, "onclick");
+    let mount_listeners = listeners(&attributes, "onmounted");
+    let attributes = attributes
+        .into_iter()
+        .filter(|attribute| {
+            !matches!(
+                attribute.name,
+                "class"
+                    | "type"
+                    | "id"
+                    | "role"
+                    | "disabled"
+                    | "onclick"
+                    | "onmounted"
+                    | "aria-label"
+                    | "aria-labelledby"
+                    | "aria-describedby"
+                    | "aria-disabled"
+                    | "aria-busy"
+                    | "aria-expanded"
+                    | "aria-invalid"
+                    | "aria-haspopup"
+                    | "aria-controls"
+                    | "aria-required"
+                    | "data-placeholder"
+            )
+        })
+        .collect::<Vec<_>>();
+    let is_grouped = try_consume_context::<InputGroupInternalContext>().is_some();
+    let is_horizontal = try_consume_context::<FormLayoutContext>()
+        .is_some_and(|context| context().direction == FormLayoutDirection::HorizontalLabels);
+    let conveys_required = use_resolved_required(is_required, is_optional);
     let mut draft_start = use_signal(|| None::<String>);
     let mut optimistic = use_signal(|| None::<Option<DateRange>>);
     let mut open = use_signal(|| false);
     let mut trigger_node = use_signal(|| None::<MountedEvent>);
-    let mut tooltip_eval = use_signal(|| None::<document::Eval>);
+    let tooltip_eval = use_signal(|| None::<document::Eval>);
     use_drop(move || {
         if let Some(eval) = *tooltip_eval.peek() {
             let _ = eval.send(());
@@ -165,6 +213,16 @@ pub fn DateRangeInput(
     });
     use_effect(use_reactive((&value,), move |_| draft_start.set(None)));
     let is_busy = is_loading || optimistic().is_some();
+    let announce = use_announce(&id);
+    let loading_message = use_message("@astryx.spinner.loading", "Loading");
+    use_effect(use_reactive(
+        &(is_busy, loading_message),
+        move |(is_busy, message)| {
+            if is_busy {
+                announce.call(message);
+            }
+        },
+    ));
     let is_locked = is_disabled || is_busy;
     let is_open = open() && !is_locked;
     use_effect(use_reactive((&is_locked,), move |(locked,)| {
@@ -202,19 +260,28 @@ pub fn DateRangeInput(
     });
     let clear_label = clear_label
         .filter(|text| !text.trim().is_empty())
-        .unwrap_or_else(|| format!("Clear {label}"));
+        .unwrap_or_else(|| {
+            use_message("@astryx.dateInput.clear", "Clear {label}").replace("{label}", &label)
+        });
     let trigger_name = aria_label.unwrap_or_else(|| format!("{label}: {display}"));
     let name_id = format!("{owner}-name");
     let labelled_by = aria_labelledby.map(|other| format!("{name_id} {other}"));
-    let required_id = is_required.then(|| format!("{owner}-required"));
+    let required_id = conveys_required.then(|| format!("{owner}-required"));
     let description_id = description
         .as_ref()
         .filter(|text| !text.is_empty())
         .map(|_| format!("{owner}-description"));
     let severity = status.as_ref().map(|status| status.status_type);
+    let is_status_tooltip = status_variant == DateRangeStatusVariant::Tooltip;
+    let status_tip_owner = format!("{owner}-status");
+    let status_tip_id = format!("{status_tip_owner}-tooltip");
     let status = status.map(|mut status| {
         if status.message_id.is_none() {
-            status.message_id = Some(format!("{owner}-status"));
+            status.message_id = Some(if is_status_tooltip {
+                status_tip_id.clone()
+            } else {
+                format!("{owner}-status")
+            });
         }
         status
     });
@@ -239,8 +306,8 @@ pub fn DateRangeInput(
     .flatten()
     .collect::<Vec<_>>()
     .join(" ");
-    let is_status_tooltip = status_variant == DateRangeStatusVariant::Tooltip;
     let tooltip_status = status_text.filter(|_| is_status_tooltip).map(str::to_owned);
+    let status_description_alias = status_id.filter(|id| id != &status_tip_id);
     let field_status = (!is_status_tooltip).then_some(status).flatten();
     let field_variant = if status_variant == DateRangeStatusVariant::Attached {
         FieldStatusPlacement::Attached
@@ -330,11 +397,17 @@ pub fn DateRangeInput(
             (index, preset, active, disabled)
         })
         .collect::<Vec<_>>();
+    let dialog_label = use_message("@astryx.dateRangeInput.dialogLabel", "Choose a date range");
+    let close_label = use_message("@astryx.dateInput.closeCalendar", "Close calendar");
+    let presets_label = use_message(
+        "@astryx.dateRangeInput.presetDateRanges",
+        "Preset date ranges",
+    );
     let content = rsx! {
         if is_open {
             div { class: "astryx-date-range-input__picker",
                 if !presets.is_empty() {
-                    div { class: "astryx-date-range-input__presets", role: "group", "aria-label": "Preset date ranges",
+                    div { class: "astryx-date-range-input__presets", role: "group", "aria-label": presets_label,
                         for (index, preset, active, disabled) in presets {
                             button { key: "{index}", class: "astryx-date-range-input__preset", r#type: "button",
                                 "aria-current": active.then_some("true"), "aria-disabled": disabled.then_some("true"),
@@ -354,19 +427,15 @@ pub fn DateRangeInput(
     let field_disabled = disabled_message.clone();
     let field_owner = owner.clone();
     let disabled_tip = tooltip_element(&owner, disabled_message.as_deref());
-    let mount = Callback::new(move |event: MountedEvent| {
-        trigger_node.set(Some(event.clone()));
-        if let Some(eval) = *tooltip_eval.peek() {
-            let _ = eval.send(());
-        }
-        let eval = document::eval(&format!(
-            "{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
-            include_str!("disabled_tooltip.js")
-        ));
-        let _ = eval.send(owner.clone());
-        tooltip_eval.set(Some(eval));
+    let mount = AttributeValue::listener(move |event: Event<PlatformEventData>| {
+        let mounted = event.clone().map(MountedData::from);
+        trigger_node.set(Some(mounted.clone()));
+        replace_tooltip_controller(tooltip_eval, &owner, false);
         if let Some(handler) = onmounted {
-            handler.call(event);
+            handler.call(mounted);
+        }
+        for listener in &mount_listeners {
+            listener.call(event.clone().into_any());
         }
     });
     let on_open_change = move |next| {
@@ -379,59 +448,150 @@ pub fn DateRangeInput(
             draft_start.set(None);
         }
     };
+    let (container_class, container_style) = if is_horizontal || is_grouped {
+        ("astryx-date-range-input-field".to_owned(), String::new())
+    } else {
+        (
+            format!("astryx-date-range-input-field {container_class}"),
+            container_style,
+        )
+    };
     rsx! {
         Field { label, input_id, description, description_id, label_tooltip, is_label_hidden, is_optional, is_required,
             is_disabled: is_locked, status: field_status, status_variant: field_variant, width,
-            class: format!("astryx-date-range-input-field {container_class}"), style: container_style,
-            Popover { label: "Choose a date range", class: "astryx-date-range-input__popover", padding: SpacingStep::Zero,
-                is_open, on_open_change, content, close_button_label: "Close calendar",
+            class: container_class, style: container_style,
+            Popover { label: dialog_label, class: "astryx-date-range-input__popover", padding: SpacingStep::Zero,
+                is_open, on_open_change, content, close_button_label: close_label,
                 trigger: move |props: PopoverTriggerRenderProps| {
                     let disable_text = field_disabled.clone();
+                    let mut toggle_icon = toggle;
                     let mut toggle = toggle;
+                    let is_expanded = props.is_expanded;
+                    let click_listeners = click_listeners.clone();
+                    let mut trigger_attributes = attributes.clone();
+                    trigger_attributes.push(Attribute::new("onmounted", mount.clone(), None, false));
+                    trigger_attributes.push(Attribute::new("onclick", AttributeValue::listener(move |event: Event<PlatformEventData>| {
+                        if !is_locked && optimistic.peek().is_none() {
+                            toggle(!is_expanded);
+                            if let Some(handler) = onclick {
+                                handler.call(event.clone().map(MouseData::from));
+                            }
+                            for listener in &click_listeners {
+                                listener.call(event.clone().into_any());
+                            }
+                        }
+                    }), None, false));
                     rsx! {
                         div { id: props.anchor_id, class: "astryx-date-range-input {control_class}", style: control_style.clone(),
                             "data-size": size, "data-status": severity.map(InputStatusType::as_str),
                             "data-locked": is_locked.then_some("true"), "data-range-owner": field_owner.clone(),
-                            "data-disabled-message": disable_text,
-                            span { class: "astryx-date-range-input__calendar-icon", "aria-hidden": "true",
-                                svg { view_box: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", stroke_width: "1.5",
-                                    rect { x: "3", y: "5", width: "18", height: "16", rx: "2" }
-                                    path { d: "M3 10h18M8 3v4m8-4v4" }
-                                }
-                            }
-                            button { class: "astryx-date-range-input__trigger", r#type: "button", id: id.clone(), onmounted: mount,
+                            "data-range-tooltip": disable_text, "data-astryx-rendered-tooltip": "",
+                            button { class: class.clone(), r#type: "button", id: id.clone(),
                                 "data-placeholder": (!has_value).then_some("true"), "aria-label": trigger_name.clone(), "aria-labelledby": labelled_by.clone(),
                                 "aria-describedby": (!described_by.is_empty()).then(|| described_by.clone()),
                                 "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
-                                "aria-expanded": props.is_expanded.to_string(), "aria-haspopup": "dialog", "aria-controls": props.controls,
+                                "aria-expanded": is_expanded.to_string(), "aria-haspopup": "dialog", "aria-controls": is_expanded.then_some(props.controls),
                                 "aria-disabled": is_locked.then_some("true"), "aria-busy": is_busy.then_some("true"),
-                                onclick: move |event| {
-                                    if !is_locked {
-                                        toggle(!props.is_expanded);
-                                        if let Some(handler) = onclick { handler.call(event); }
-                                    }
-                                },
-                                ..attributes.clone(),
+                                ..trigger_attributes,
                                 "{display}"
+                            }
+                            button { class: "astryx-date-range-input__calendar-icon", r#type: "button", tabindex: -1,
+                                "aria-disabled": is_locked.then_some("true"),
+                                "aria-label": if is_expanded { use_message("@astryx.dateInput.toggleCalendarClose", "Close calendar") }
+                                    else { use_message("@astryx.dateInput.openCalendar", "Open calendar") },
+                                onclick: move |_| toggle_icon(!is_expanded),
+                                Icon { icon: "calendar", size: IconSize::Small }
                             }
                             if labelled_by.is_some() { VisuallyHidden { id: name_id.clone(), "{trigger_name}" } }
                             if has_clear && has_value && !is_locked {
                                 InputClearButton { label: clear_label.clone(), onclick: move |event: MouseEvent| { event.stop_propagation(); commit.call(None); } }
                             }
                             if is_busy { Spinner { size: SpinnerSize::Small, is_decorative: true } }
-                            if let Some(message) = tooltip_status.clone() {
-                                if !is_locked { InfoTip { content: message.clone(), label: "Validation status" } }
-                                VisuallyHidden { id: status_id.clone(), "{message}" }
-                            } else if let Some(severity) = severity {
-                                Icon { icon: status_icon(severity), size: IconSize::Small, color: "var(--_date-range-border)" }
+                            if let Some(severity) = severity {
+                                if let Some(message) = tooltip_status.clone() {
+                                    RangeStatusTooltip { owner: status_tip_owner.clone(), severity, message: message.clone() }
+                                    if let Some(alias) = status_description_alias.clone() {
+                                        VisuallyHidden { id: alias, "{message}" }
+                                    }
+                                } else if status_variant != DateRangeStatusVariant::Detached {
+                                    Icon { icon: status_icon(severity), size: IconSize::Small, color: "var(--_date-range-border)" }
+                                }
                             }
                         }
                     }
                 },
             }
-            if let Some(id) = required_id { VisuallyHidden { id, "Required" } }
+            if let Some(id) = required_id { VisuallyHidden { id, {use_message("@astryx.field.required", "Required")} } }
             {disabled_tip}
         }
+    }
+}
+
+fn text_attribute(attributes: &[Attribute], name: &str) -> Option<String> {
+    attributes.iter().rev().find_map(|attribute| {
+        if attribute.name == name
+            && let AttributeValue::Text(value) = &attribute.value
+        {
+            return Some(value.clone());
+        }
+        None
+    })
+}
+
+fn listeners(attributes: &[Attribute], name: &str) -> Vec<ListenerCallback> {
+    attributes
+        .iter()
+        .filter_map(|attribute| {
+            if attribute.name == name
+                && let AttributeValue::Listener(callback) = &attribute.value
+            {
+                return Some(callback.clone());
+            }
+            None
+        })
+        .collect()
+}
+
+fn replace_tooltip_controller(
+    mut controller: Signal<Option<document::Eval>>,
+    owner: &str,
+    is_status: bool,
+) {
+    if let Some(eval) = *controller.peek() {
+        let _ = eval.send(());
+    }
+    let eval = document::eval(&format!(
+        "{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
+        include_str!("tooltip.js")
+    ));
+    let _ = eval.send((owner, is_status));
+    controller.set(Some(eval));
+}
+
+#[component]
+fn RangeStatusTooltip(owner: String, severity: InputStatusType, message: String) -> Element {
+    let controller = use_signal(|| None::<document::Eval>);
+    use_drop(move || {
+        if let Some(eval) = *controller.peek() {
+            let _ = eval.send(());
+        }
+    });
+    let (key, label) = match severity {
+        InputStatusType::Error => ("@astryx.input.statusButton.error", "Error"),
+        InputStatusType::Warning => ("@astryx.input.statusButton.warning", "Warning"),
+        InputStatusType::Success => ("@astryx.input.statusButton.success", "Success"),
+    };
+    let label = use_message(key, label);
+    let tip = tooltip_element(&owner, Some(&message));
+    rsx! {
+        button { class: "astryx-date-range-input__status-button", r#type: "button",
+            "aria-label": label, "aria-describedby": format!("{owner}-tooltip"),
+            "data-range-owner": owner.clone(), "data-range-tooltip": message,
+            "data-astryx-rendered-tooltip": "",
+            onmounted: move |_| replace_tooltip_controller(controller, &owner, true),
+            Icon { icon: status_icon(severity), size: IconSize::Small, color: "var(--_date-range-border)" }
+        }
+        {tip}
     }
 }
 
