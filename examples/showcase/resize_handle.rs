@@ -77,7 +77,7 @@ fn SizeExample(
         p { "Resize the outer box to change the percentage basis." }
         div { id: basis_id, style: "display:flex;resize:horizontal;overflow:auto;min-inline-size:200px;max-inline-size:100%;inline-size:520px;min-block-size:48px",
             div { id: pane_id.clone(), style: "flex:none;inline-size:{size}px;background:var(--color-background-muted);overflow:hidden", "{size:.1} px" }
-            ResizeHandleWithOptions { resizable: region, controls: pane_id, label: name, has_divider: true }
+            ResizeHandleWithOptions { resizable: region, controls: pane_id.clone(), label: name, has_divider: true }
         }
     }
 }
