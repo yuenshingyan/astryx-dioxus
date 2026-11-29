@@ -477,7 +477,11 @@
       "LayoutFooter:03",
       "LayoutFooter:04",
       "LayoutFooter:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "100bc6d3be9e16d7b2ecc4630187d59b40c471bc"
+    }
   },
   {
     "id": "MobileNav",

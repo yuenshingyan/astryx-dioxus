@@ -93,6 +93,40 @@ fn FooterContractProbe() -> Element {
 }
 
 #[component]
+fn FooterPaddingProbe() -> Element {
+    let steps = [
+        ("0", SpacingStep::Zero),
+        ("0.5", SpacingStep::Half),
+        ("1", SpacingStep::One),
+        ("1.5", SpacingStep::OneAndHalf),
+        ("2", SpacingStep::Two),
+        ("3", SpacingStep::Three),
+        ("4", SpacingStep::Four),
+        ("5", SpacingStep::Five),
+        ("6", SpacingStep::Six),
+        ("8", SpacingStep::Eight),
+        ("10", SpacingStep::Ten),
+    ];
+    rsx! {
+        details { id: "layout-footer-padding-probe",
+            summary { "Footer padding steps" }
+            Layout { height: LayoutHeight::Auto, padding: SpacingStep::Six,
+                footer: rsx! {
+                    LayoutFooter { "data-padding-step": "inherited", "Inherited inset" }
+                    for (step, padding) in steps {
+                        LayoutFooter { key: "{step}", padding, "data-padding-step": step,
+                            nav { "aria-label": "Pagination at padding {step}",
+                                a { href: "#layout-footer-padding-probe", "Page 1" }
+                            }
+                        }
+                    }
+                },
+            }
+        }
+    }
+}
+
+#[component]
 fn ModalInsetProbe() -> Element {
     let mut dialog_open = use_signal(|| false);
     let mut drawer_open = use_signal(|| false);
@@ -143,6 +177,7 @@ pub(super) fn LayoutFooterExamples() -> Element {
             h3 { "Footer contract probe" }
             FooterContractProbe {}
             ModalInsetProbe {}
+            FooterPaddingProbe {}
         }
     }
 }
