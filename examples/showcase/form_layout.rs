@@ -1,8 +1,10 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    CheckboxIndicatorState, CheckboxList, CheckboxListItem, FormLayout, FormLayoutDirection,
-    Selector, SelectorChoice, TextArea, TextInput,
+    CheckboxIndicatorState, CheckboxList, CheckboxListItem, Dialog, EntryErrorBehavior,
+    FieldStatusInput, FormLayout, FormLayoutDirection, FormOptionality, InputStatusType, Selector,
+    SelectorChoice, TextArea, TextInput, TimeInput, TimeInputEntryError, TimeInputHourFormat,
+    TimeInputPresentation,
 };
 
 #[component]
@@ -82,6 +84,61 @@ fn MixedFields() -> Element {
 }
 
 #[component]
+fn BookingTime(
+    id: &'static str,
+    label: &'static str,
+    #[props(default)] entry_error_behavior: Option<EntryErrorBehavior>,
+) -> Element {
+    let mut value = use_signal(|| None::<String>);
+    let mut has_rejected_entry = use_signal(|| false);
+    let report = if has_rejected_entry() {
+        "Rejected"
+    } else {
+        "None"
+    };
+    rsx! {
+        TimeInput {
+            id, label, value: value(), on_change: move |next| value.set(next),
+            presentation: TimeInputPresentation::TextInput,
+            hour_format: TimeInputHourFormat::TwentyFourHour,
+            min: "14:00", entry_error_behavior,
+            status: FieldStatusInput {
+                status_type: InputStatusType::Warning,
+                message: Some("Bookings open at 14:00.".into()),
+                message_id: None,
+            },
+            on_entry_error_change: move |error: Option<TimeInputEntryError>| {
+                has_rejected_entry.set(error.is_some());
+            },
+        }
+        p { "Entry error report: ", span { id: "{id}-report", "{report}" } }
+    }
+}
+
+#[component]
+fn FormLayoutPolicies() -> Element {
+    rsx! {
+        details { id: "form-layout-policies",
+            summary { "FormLayout — Inherited Policies" }
+            p { "Enter 13:30 to compare when each field reveals a rejected time." }
+            FormLayout {
+                default_optionality: FormOptionality::Required,
+                default_entry_error_behavior: EntryErrorBehavior::BlurOrEnter,
+                BookingTime { id: "booking-inherited", label: "Inherited: blur or Enter" }
+                BookingTime { id: "booking-override", label: "Field override: on completion",
+                    entry_error_behavior: EntryErrorBehavior::Complete }
+                FormLayout {
+                    BookingTime { id: "booking-nested", label: "Nested layout: on completion" }
+                }
+                Dialog { is_inline: true, is_open: true, on_open_change: |_| {},
+                    BookingTime { id: "booking-dialog", label: "Dialog: on completion" }
+                }
+            }
+        }
+    }
+}
+
+#[component]
 pub(super) fn FormLayoutExamples() -> Element {
     rsx! {
         section { id: "form-layout-examples",
@@ -100,6 +157,7 @@ pub(super) fn FormLayoutExamples() -> Element {
             MixedFields {}
             h3 { "FormLayout — Nested Address Form" }
             AddressFields { id: "form-layout-nested" }
+            FormLayoutPolicies {}
         }
     }
 }
