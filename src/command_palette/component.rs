@@ -1,6 +1,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use super::command_palette_input::PaletteCombobox;
 use super::{
     CommandPaletteEmpty, CommandPaletteFooter, CommandPaletteInput, CommandPaletteItem,
     CommandPaletteList,
@@ -26,7 +27,9 @@ pub fn CommandPalette(
     #[props(default)] is_inline: bool,
     #[props(default = "Command palette".to_owned())] label: String,
     #[props(default = "Search commands".to_owned())] input_label: String,
-    #[props(default = "No commands found".to_owned())] empty_label: String,
+    /// Message for an empty result set after the user types a query.
+    #[props(default = "No results".to_owned())]
+    empty_label: String,
     /// Replaces the built-in keyboard guidance. Omit this slot to show the default footer.
     #[props(default)]
     footer: Option<Element>,
@@ -40,7 +43,8 @@ pub fn CommandPalette(
             active.set(0);
         }
     }));
-    let needle = query.read().trim().to_lowercase();
+    let current_query = query();
+    let needle = current_query.trim().to_lowercase();
     let matches: Vec<_> = options
         .iter()
         .enumerate()
@@ -60,30 +64,39 @@ pub fn CommandPalette(
     });
     let footer = footer.unwrap_or_else(|| rsx! { CommandPaletteFooter {} });
     rsx! {
-        Dialog { is_open, on_open_change, is_inline, label, width: SizeValue::from(480), padding: SpacingStep::Zero,
-            CommandPaletteInput { label: input_label, value: query.read().clone(), has_auto_focus: !is_inline,
-                listbox_id: id.clone(), active_option_id: active_id,
-                on_value_change: move |text| { query.set(text); active.set(0); },
-                onkeydown: move |event: KeyboardEvent| {
-                    if !event.default_action_enabled() || event.is_composing() || count == 0 { return; }
-                    match event.key() {
-                        Key::ArrowDown => active.set((index + 1) % count),
-                        Key::ArrowUp => active.set((index + count - 1) % count),
-                        Key::Enter => if let Some(value) = &active_value { select.call(value.clone()); },
-                        _ => return,
-                    }
-                    event.prevent_default();
-                },
+        Dialog { is_open, on_open_change, is_inline, label, width: SizeValue::from(640), max_height: SizeValue::from(480), padding: SpacingStep::Zero,
+            PaletteCombobox {
+                CommandPaletteInput { label: input_label, value: current_query.clone(), has_auto_focus: !is_inline,
+                    listbox_id: (count > 0 && is_open).then(|| id.clone()), active_option_id: active_id,
+                    on_value_change: move |text| { query.set(text); active.set(0); },
+                    onkeydown: move |event: KeyboardEvent| {
+                        if !event.default_action_enabled() || event.is_composing() || count == 0 { return; }
+                        match event.key() {
+                            Key::ArrowDown => active.set((index + 1) % count),
+                            Key::ArrowUp => active.set((index + count - 1) % count),
+                            Key::Enter => if let Some(value) = &active_value { select.call(value.clone()); },
+                            // Home and End keep their native caret behavior.
+                            _ => return,
+                        }
+                        event.prevent_default();
+                    },
+                }
             }
-            CommandPaletteList { id: id.clone(),
-                for (position, (source_index, option)) in matches.into_iter().enumerate() {
-                    CommandPaletteItem { key: "{option.value}", id: "{id}-{source_index}", value: option.value.clone(),
-                        is_highlighted: position == index, is_selected: position == index, on_select: select,
-                        "{option.label}"
+            if count == 0 {
+                CommandPaletteEmpty { role: "status",
+                    if current_query.is_empty() { "Type to search" } else { "{empty_label}" }
+                }
+            } else {
+                CommandPaletteList { id: id.clone(),
+                    for (position, (source_index, option)) in matches.into_iter().enumerate() {
+                        CommandPaletteItem { key: "{option.value}", id: "{id}-{source_index}", value: option.value.clone(),
+                            is_highlighted: position == index, on_select: select,
+                            attributes: vec![onmousedown(move |event: MouseEvent| event.prevent_default())],
+                            "{option.label}"
+                        }
                     }
                 }
             }
-            if count == 0 { CommandPaletteEmpty { role: "status", "{empty_label}" } }
             LayoutFooter { has_divider: true, padding: SpacingStep::Zero, {footer} }
         }
     }

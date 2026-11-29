@@ -350,7 +350,11 @@
       "CommandPalette:11",
       "CommandPalette:12",
       "CommandPalette:13"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5be399a51fecf369976b928c3aea91c449149b3d"
+    }
   },
   {
     "id": "Table",
