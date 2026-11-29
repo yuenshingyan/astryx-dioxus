@@ -14,7 +14,9 @@ fn notice_renders_icon_first_without_adding_live_semantics() {
         ChatSystemMessage { id: "notice", class: "custom", icon: rsx! { b { "Glyph" } }, "Conversation started" }
     });
     assert!(html.contains("id=\"notice\"") && html.contains("custom"));
+    assert!(html.contains("data-variant=\"default\""));
     assert!(html.find("Glyph").unwrap() < html.find("Conversation started").unwrap());
+    assert!(!html.contains("astryx-divider__line"));
     assert!(!html.contains("role=") && !html.contains("aria-live"));
     let empty_icon = render_element(rsx! { ChatSystemMessage { icon: rsx! {}, "Notice" } });
     assert!(!empty_icon.contains("astryx-chat-system-message__icon"));
@@ -29,12 +31,16 @@ fn divider_delegates_semantics_and_ignores_icon() {
     });
     for expected in [
         "data-probe=\"date\"",
+        "data-variant=\"divider\"",
         "role=\"separator\"",
+        "aria-orientation=\"horizontal\"",
         "aria-labelledby=",
         "<strong>Today</strong>",
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
+    assert_eq!(html.matches("class=\"astryx-divider__line\"").count(), 2);
+    assert_eq!(html.matches("role=").count(), 1);
     assert!(!html.contains("Ignored glyph") && !html.contains("aria-live"));
 }
 

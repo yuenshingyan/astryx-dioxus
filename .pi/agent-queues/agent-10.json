@@ -157,7 +157,11 @@
     "requirements": [
       "ChatSystemMessage:01",
       "ChatSystemMessage:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "05c57c4aab6c6791b3455936b186f2f17396691c"
+    }
   },
   {
     "id": "Citation",
