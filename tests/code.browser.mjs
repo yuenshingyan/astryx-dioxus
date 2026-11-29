@@ -41,6 +41,28 @@ try {
   assert.equal(await evaluate('document.getElementById("code-rtl").dir'),'ltr');
   assert.equal(await evaluate('document.getElementById("code-dir").dir'),'rtl');
  }
+ const stackFrames=await evaluate(`['code-showcase','code-content','code-sizes'].map(id=>{
+  const stack=document.getElementById(id).querySelector('.astryx-stack');
+  const style=getComputedStyle(stack);
+  return [style.display,style.flexDirection,style.rowGap,stack.children.length];
+ })`);
+ assert.deepEqual(stackFrames,[['flex','column','12px',2],['flex','column','12px',5],['flex','column','12px',4]]);
+ const sizeSamples=`[...document.querySelectorAll('#code-sizes code')].map(code=>{
+  const style=getComputedStyle(code),parent=getComputedStyle(code.parentElement);
+  return [code.getAttribute('data-size'),style.fontSize,parent.fontSize,style.lineHeight===parent.lineHeight];
+ })`;
+ const toggleSize='document.getElementById("code-match-parent-size").click()';
+ const allSizeSamples=predicate=>`(${sizeSamples}).filter(${predicate}).length===4`;
+ const defaultSizes=await evaluate(sizeSamples);
+ assert.deepEqual(defaultSizes.map(sample=>sample.slice(0,3)),[
+  [null,'14px','17px'],[null,'14px','14px'],[null,'14px','12px'],[null,'14px','14px'],
+ ]);
+ await evaluate(toggleSize);
+ await until(allSizeSamples('([size])=>size==="inherit"'));
+ assert.deepEqual(await evaluate(sizeSamples),defaultSizes.map(([, ,parent])=>['inherit',parent,parent,true]));
+ await evaluate(toggleSize);
+ await until(allSizeSamples('([size])=>size===null'));
+ assert.deepEqual(await evaluate(sizeSamples),defaultSizes,'clearing the override restores the omitted-size behavior');
  assert.deepEqual(await evaluate(`(()=>{const e=document.getElementById('code-inherit'),p=e.parentElement,s=getComputedStyle(e),ps=getComputedStyle(p);return [s.color===ps.color,s.fontSize===ps.fontSize,s.lineHeight===ps.lineHeight]})()`),[true,true,true]);
  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#code-extra p > code[data-size=inherit]')).map(e=>getComputedStyle(e).fontSize)`),['24px','12px','14px','18px','24px']);
  assert.equal(await evaluate('getComputedStyle(document.getElementById("code-secondary")).color===getComputedStyle(document.getElementById("code-primary")).color'),false);
@@ -73,5 +95,5 @@ try {
  const remote=requests.filter(({url})=>/^https?:/.test(url)&&!/^http:\/\/(127\.0\.0\.1|localhost):\d+(\/|$)/.test(url));
  assert.equal(remote.every(({id})=>blocked.has(id)),true,'all remote requests (including dx dev-overlay font import) blocked, no remote dependency');
  if(process.env.CODE_EVIDENCE){const image=await send('Page.captureScreenshot',{format:'png'});await writeFile(process.env.CODE_EVIDENCE,Buffer.from(image.data,'base64'))}
- console.log('Code browser passed: 17 original inline samples × 2 widths × 2 color schemes vs offline source projection; native root/ref/click/AX, RTL override, inheritance, wrapping, rem and responsive theme tokens, forced colors.');
+ console.log('Code browser passed: 17 original inline samples × 2 widths × 2 color schemes vs offline source projection; native root/ref/click/AX, RTL override, shared stack frames, size toggle, inheritance, wrapping, rem and responsive theme tokens, forced colors.');
 }finally{ws.close();await fetch(`${endpoint}/json/close/${target.id}`)}
