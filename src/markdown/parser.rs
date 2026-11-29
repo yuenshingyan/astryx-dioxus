@@ -18,6 +18,7 @@ pub(super) enum Block {
     },
     Fence {
         code: String,
+        language: String,
         is_diff: bool,
     },
     Rule,
@@ -82,7 +83,16 @@ fn blocks(mut lines: &[&str], depth: usize) -> Vec<Block> {
                 .join("\n");
             let language = info.split_whitespace().next().unwrap_or_default();
             let is_diff = language == "diff" || language.starts_with("diff-");
-            output.push(Block::Fence { code, is_diff });
+            let language = if language == "diff" {
+                "plaintext"
+            } else {
+                language.strip_prefix("diff-").unwrap_or(language)
+            };
+            output.push(Block::Fence {
+                code,
+                language: language.to_owned(),
+                is_diff,
+            });
             lines = close.map_or(&[], |index| &rest[index + 1..]);
         } else if let Some((level, text)) = heading(line) {
             output.push(Block::Heading(level, parse_inline(text)));

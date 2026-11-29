@@ -6,9 +6,10 @@ use crate::i18n::use_message;
 use crate::link::render_navigation_anchor_with_click;
 use crate::{
     Blockquote, CheckboxIndicatorState, CheckboxInput, CheckboxList, CheckboxListItem, Code,
-    CodeBlock, Heading, HeadingLevel, ItemLabel, LinkComponentType, List, ListDensity, ListItem,
-    ListMarkerStyle, SizeValue, Table, TableBody, TableCell, TableCellScope, TableDividers,
-    TableHeader, TableHeaderCell, TableRow, TableTextOverflow, TextDisplay, use_link_component,
+    CodeBlockProps, CodeBlockWithLanguage, Heading, HeadingLevel, ItemLabel, LinkComponentType,
+    List, ListDensity, ListItem, ListMarkerStyle, SizeValue, Table, TableBody, TableCell,
+    TableCellScope, TableDividers, TableHeader, TableHeaderCell, TableRow, TableTextOverflow,
+    TextDisplay, use_link_component,
 };
 
 use super::parser::{
@@ -191,11 +192,24 @@ impl RenderMarkdown {
             },
             Block::List { start, items } => self.list(*start, items, list_depth),
             Block::Table(table) => self.table(table),
-            Block::Fence { code, is_diff } => rsx! {
-                div { class: "astryx-markdown__block astryx-markdown__fence",
-                    CodeBlock { code: code.clone(), is_diff: *is_diff, is_wrapped: true, is_collapsible: true, has_copy_button: true }
+            Block::Fence {
+                code,
+                language,
+                is_diff,
+            } => {
+                let props = CodeBlockProps::builder()
+                    .code(code.clone())
+                    .is_diff(*is_diff)
+                    .is_wrapped(true)
+                    .is_collapsible(true)
+                    .has_copy_button(true)
+                    .build();
+                rsx! {
+                    div { class: "astryx-markdown__block astryx-markdown__fence",
+                        CodeBlockWithLanguage { language: language.clone(), block: props }
+                    }
                 }
-            },
+            }
             Block::Rule => rsx! { hr { class: "astryx-markdown__block astryx-markdown__rule" } },
         }
     }
