@@ -350,7 +350,10 @@ pub use resizable::{
     ResizeHandleProps, ResizeHandleWithOptions, ResizeHandleWithOptionsProps, ResizePercentLimit,
     ResizePillPlacement, ResizeSize, percent, pixel, use_resizable,
 };
-pub use rich_text::{RichTextView, RichTextViewError, RichTextViewProps};
+pub use rich_text::{
+    RichTextMarkdownExtension, RichTextMarkdownSource, RichTextNode, RichTextNodeValue,
+    RichTextView, RichTextViewError, RichTextViewProps, use_rich_text_view_namespace,
+};
 pub use scrollable_area::{
     ScrollAxis, ScrollOverscroll, ScrollableArea, ScrollableAreaProps, ScrollableAreaRole,
     ScrollableAreaStickyContainment,

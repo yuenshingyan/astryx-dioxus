@@ -17,7 +17,11 @@
       "RichTextView:02",
       "RichTextView:03",
       "RichTextView:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "8062f8b48e92335ce78cfd1b019c1fa12f3138f2"
+    }
   },
   {
     "id": "Calendar",
