@@ -3,7 +3,8 @@ use dioxus::prelude::*;
 
 use crate::field::input_clear_button::InputClearButton;
 use crate::field_status::status_icon;
-use crate::form_layout::form_layout_context::{FormLayoutContext, FormOptionality};
+use crate::form_layout::form_layout_context::FormLayoutContext;
+use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::i18n::use_message;
 use crate::icon::{Icon, IconSize};
 use crate::{
@@ -98,13 +99,9 @@ pub fn NumberInput(
     let mut wheel = use_signal(|| None::<WheelListener>);
     let bounds = Bounds { min, max };
     let is_editable = !is_disabled && !is_read_only;
-    let layout = try_consume_context::<FormLayoutContext>().map(|context| context());
-    let is_required = is_required
-        || layout.is_some_and(|settings| {
-            settings.default_optionality == Some(FormOptionality::Required)
-        });
-    let entry_error_behavior = layout
-        .and_then(|settings| settings.default_entry_error_behavior)
+    let is_effectively_required = use_resolved_required(is_required, false);
+    let entry_error_behavior = try_consume_context::<FormLayoutContext>()
+        .and_then(|context| context().default_entry_error_behavior)
         .unwrap_or(EntryErrorBehavior::Complete);
 
     use_effect(use_reactive(
@@ -288,6 +285,7 @@ pub fn NumberInput(
                 "data-disabled": is_disabled.then_some("true"), "data-status": severity.map(InputStatusType::as_str),
                 input { class: "astryx-number-input__control", id, r#type: "text", role: "spinbutton", inputmode: "decimal",
                     name, value: display, placeholder, required: is_required, readonly: is_read_only || is_disabled, disabled: is_disabled,
+                    "aria-required": is_effectively_required.then_some("true"),
                     "aria-describedby": (!described_by.is_empty()).then_some(described_by),
                     "aria-invalid": (is_rejected || severity == Some(InputStatusType::Error)).then_some("true"),
                     "data-rejected": is_rejected.then_some("true"), "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": value,

@@ -1,6 +1,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::i18n::use_message;
 use crate::{
     Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue, VisuallyHidden,
@@ -288,8 +289,8 @@ fn SliderControl(
     let description_id = description.as_ref().map(|_| format!("{id}-description"));
     let disabled_reason = disabled_message.filter(|text| is_disabled && !text.trim().is_empty());
     let reason_id = disabled_reason.as_ref().map(|_| format!("{id}-reason"));
-    let required =
-        (is_required && !is_optional).then(|| use_message("@astryx.field.required", "Required"));
+    let required = use_resolved_required(is_required, is_optional)
+        .then(|| use_message("@astryx.field.required", "Required"));
     let required_id = required.as_ref().map(|_| format!("{id}-required"));
     let status_id = status.as_ref().and_then(|status| {
         status.message.as_ref().filter(|text| !text.is_empty())?;

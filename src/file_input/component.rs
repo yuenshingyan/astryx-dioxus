@@ -2,9 +2,12 @@ use dioxus::core::current_scope_id;
 use dioxus::html::FileData;
 use dioxus::prelude::*;
 
+use crate::hooks::use_resolved_required::use_resolved_required;
+use crate::i18n::use_message;
 use crate::utils::disabled_interaction::cancel_disabled_key;
 use crate::{
-    Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue, Spinner, SpinnerSize,
+    Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue, Spinner,
+    SpinnerSize, VisuallyHidden,
 };
 
 /// Native file picker. The browser owns the selection and the caller owns what
@@ -50,14 +53,22 @@ pub fn FileInput(
                 .clone()
                 .unwrap_or_else(|| format!("{id}-status"))
         });
-    let described_by = [description_id.as_deref(), status_id.as_deref()]
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>()
-        .join(" ");
+    // The file picker is exposed as a button; follow Astryx's required description.
+    let required_id = use_resolved_required(is_required, false).then(|| format!("{id}-required"));
+    let required_message = use_message("@astryx.field.required", "Required");
+    let described_by = [
+        description_id.as_deref(),
+        status_id.as_deref(),
+        required_id.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(" ");
     rsx! {
         Field { class: "astryx-file-input", label, input_id: id.clone(), is_label_hidden, is_required, is_disabled,
             width, description, description_id, status, status_variant,
+            if let Some(id) = required_id { VisuallyHidden { id, "{required_message}" } }
             div { class: "astryx-file-input__entry", "data-loading": is_loading.then_some("true"),
             input { class: "astryx-file-input__control", id, r#type: "file", name: html_name,
                 accept, multiple: is_multiple, required: is_required, disabled: is_disabled,

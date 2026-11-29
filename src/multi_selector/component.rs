@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::{
     Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SelectorChoice, SizeValue,
     Spinner, SpinnerSize,
@@ -34,6 +35,7 @@ pub fn MultiSelector(
 ) -> Element {
     let id = use_hook(|| format!("astryx-multi-selector-{}", current_scope_id().0));
     let mount_id = id.clone();
+    let is_effectively_required = use_resolved_required(is_required, false);
     let mut controller = use_signal(|| None::<document::Eval>);
     use_drop(move || {
         if let Some(eval) = *controller.peek() {
@@ -87,6 +89,7 @@ pub fn MultiSelector(
             div { class: "astryx-selector__entry", "data-loading": is_loading.then_some("true"),
             select { id, class: "astryx-selector__control astryx-multi-selector__control", name: html_name,
                 multiple: true, required: is_required, disabled: is_disabled,
+                "aria-required": is_effectively_required.then_some("true"),
                 "aria-describedby": (!described_by.is_empty()).then_some(described_by),
                 "aria-busy": is_loading.then_some("true"),
                 "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),

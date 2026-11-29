@@ -1,6 +1,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::popover::use_popover;
 use crate::{
     Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, LayerPlacement, SizeValue,
@@ -48,6 +49,7 @@ pub fn ComplexSelector<T: Clone + PartialEq + 'static>(
     let id = use_hook(|| format!("astryx-complex-selector-{}", current_scope_id().0));
     let (is_open, request, onmounted) = use_popover(id.clone(), None, on_open_change);
     let trigger_id = format!("{id}-trigger");
+    let is_effectively_required = use_resolved_required(false, false);
     let description_id = description
         .as_ref()
         .filter(|text| !text.is_empty())
@@ -90,6 +92,7 @@ pub fn ComplexSelector<T: Clone + PartialEq + 'static>(
             width, is_label_hidden, is_disabled, status, status_variant,
             button { id: trigger_id.clone(), class: "astryx-complex-selector__trigger", r#type: "button", role: "combobox",
                 "aria-label": label.clone(), "aria-describedby": (!described_by.is_empty()).then_some(described_by), "aria-haspopup": "dialog",
+                "aria-required": is_effectively_required.then_some("true"),
                 "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
                 "data-status": severity.map(InputStatusType::as_str),
                 "aria-expanded": (is_open && !is_disabled).to_string(), "aria-controls": id.clone(),
