@@ -1,4 +1,5 @@
 use dioxus::core::current_scope_id;
+use dioxus::events::onmounted as mounted_attribute;
 use dioxus::prelude::*;
 
 use crate::i18n::use_message;
@@ -75,7 +76,7 @@ pub fn DropdownMenuSubMenu(
     let has_regions = list_id.is_some();
     let back = use_message("@astryx.dropdownMenu.back", "Back");
     let back_to = use_message("@astryx.dropdownMenu.backTo", "Back to {parent}");
-    let attributes = attributes
+    let mut attributes = attributes
         .into_iter()
         .filter(|attr| {
             !matches!(
@@ -92,6 +93,9 @@ pub fn DropdownMenuSubMenu(
             )
         })
         .collect::<Vec<_>>();
+    if let Some(onmounted) = onmounted {
+        attributes.push(mounted_attribute(onmounted));
+    }
     let mut controller = use_signal(|| None::<document::Eval>);
     let notify = use_callback(move |open| {
         if let Some(handler) = on_open_change {
@@ -132,7 +136,6 @@ pub fn DropdownMenuSubMenu(
             "aria-expanded": "false", "aria-controls": panel_id.clone(),
             "aria-disabled": is_disabled.then_some("true"), "aria-busy": has_spinner.then_some("true"),
             "data-dropdown-sub-menu-trigger": "true",
-            onmounted: move |event| { if let Some(handler) = onmounted { handler.call(event); } },
             end_content: rsx! {
                 if has_spinner {
                     Spinner { size: SpinnerSize::Small, is_decorative: true }
