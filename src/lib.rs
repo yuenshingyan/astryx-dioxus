@@ -119,7 +119,8 @@ mod visually_hidden;
 
 pub use alert_dialog::{AlertDialog, AlertDialogProps};
 pub use app_shell::{
-    AppShell, AppShellMobileContext, AppShellMobileProvider, AppShellMobileProviderProps,
+    AppShell, AppShellBreakpoint, AppShellMobileConfig, AppShellMobileContent,
+    AppShellMobileContext, AppShellMobileNav, AppShellMobileProvider, AppShellMobileProviderProps,
     AppShellMobileState, AppShellProps, AppShellVariant, use_app_shell_mobile,
 };
 pub use aspect_ratio::{AspectRatio, AspectRatioFit, AspectRatioShape};
