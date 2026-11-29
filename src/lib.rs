@@ -339,7 +339,9 @@ pub use status_dot::{
 pub use stepper::{
     Step, StepIndicatorPreset, StepProps, Stepper, StepperOrientation, StepperProps,
 };
-pub use switch::{Switch, SwitchLabelPosition, SwitchLabelSpacing, SwitchProps};
+pub use switch::{
+    Switch, SwitchChangeAction, SwitchLabelPosition, SwitchLabelSpacing, SwitchProps,
+};
 pub use tab_list::{
     Tab, TabList, TabListMode, TabListProps, TabMenu, TabMenuOption, TabMenuProps, TabMode,
     TabProps,

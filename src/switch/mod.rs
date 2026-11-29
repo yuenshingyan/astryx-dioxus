@@ -1,3 +1,5 @@
 mod component;
 
-pub use component::{Switch, SwitchLabelPosition, SwitchLabelSpacing, SwitchProps};
+pub use component::{
+    Switch, SwitchChangeAction, SwitchLabelPosition, SwitchLabelSpacing, SwitchProps,
+};

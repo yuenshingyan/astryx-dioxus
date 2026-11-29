@@ -1330,7 +1330,7 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Switch](https://astryx.atmeta.com/components/Switch)**
 
-  - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Switch/Switch.doc.mjs).
+  - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Switch/Switch.doc.mjs). See [implementation and remaining checks](docs/switch-port.md#implementation-follow-up) for the async action, disabled reason, touch gestures and named templates. The 3:1 palette conflict and native/browser verification remain open.
 
   - **Choices, state, and async**
     - [ ] `size`: `sm` (32×20px), `md` (40×24px, default); `labelPosition`: `start`, `end` (default); `labelSpacing`: `hug` (default), `spread`.
