@@ -88,7 +88,11 @@
       "ToggleButtonGroup:05",
       "ToggleButtonGroup:06",
       "ToggleButtonGroup:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d1bd9e8ddb26929d9ec17295ddff6d4418e49d12"
+    }
   },
   {
     "id": "Avatar",
