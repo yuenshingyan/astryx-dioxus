@@ -217,7 +217,11 @@
       "FormLayout:10",
       "FormLayout:11",
       "FormLayout:12"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ae47b634c14909752974ffc221077dc982030ee5"
+    }
   },
   {
     "id": "TopNavMegaMenu",
