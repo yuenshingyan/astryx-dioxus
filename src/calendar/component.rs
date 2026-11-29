@@ -217,7 +217,7 @@ fn year_month(index: usize) -> (usize, usize) {
     (index / 12 + 1, index % 12 + 1)
 }
 
-fn month_length(year: usize, month: usize) -> usize {
+pub(super) fn month_length(year: usize, month: usize) -> usize {
     match month {
         2 if is_leap_year(year) => 29,
         2 => 28,

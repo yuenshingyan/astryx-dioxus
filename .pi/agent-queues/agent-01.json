@@ -666,7 +666,11 @@
       "useCalendarDays:04",
       "useCalendarDays:05",
       "useCalendarDays:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a1ca747cdab57ed3b13c149bbb91f11a894f23ed"
+    }
   },
   {
     "id": "useLinkify",

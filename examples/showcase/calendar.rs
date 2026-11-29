@@ -4,6 +4,11 @@ use astryx_dioxus::{
     Calendar, SpacingStep, StackCrossAlignment, Text, TextColor, TextType, VStack,
 };
 
+use self::use_calendar_days::UseCalendarDaysMonthGrid;
+
+#[path = "use_calendar_days.rs"]
+mod use_calendar_days;
+
 #[component]
 pub(super) fn CalendarExamples() -> Element {
     let mut selected = use_signal(|| Some("2026-04-15".to_owned()));
@@ -15,6 +20,7 @@ pub(super) fn CalendarExamples() -> Element {
                 on_change: move |date| selected.set(Some(date)),
             }
             CalendarSingleExample {}
+            UseCalendarDaysMonthGrid {}
             div { id: "calendar-automatic", h3 { "Automatic opening with bounds" }
                 Calendar { min: "2024-02-10", max: "2024-02-20" }
             }
