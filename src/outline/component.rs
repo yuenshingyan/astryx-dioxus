@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 
 use crate::link::{LinkComponentType, render_navigation_anchor, use_link_component};
 
-use super::use_scroll_spy::use_scroll_spy;
+use super::use_scroll_spy::{ScrollSpy, SpyConfig, use_scroll_spy};
 
 /// A heading destination in document order. IDs must be unique in the outline.
 #[derive(Clone, PartialEq, Eq)]
@@ -32,19 +32,49 @@ pub fn Outline(
     #[props(default)] density: OutlineDensity,
     #[props(default)] class: String,
     #[props(default)] style: String,
+    /// Receives scroll-spy changes and link selections, including in controlled mode.
+    #[props(default)]
+    on_active_id_change: Option<EventHandler<String>>,
+    /// Set to false to own scrolling while Outline still handles selection and the hash.
+    #[props(default = true)]
+    has_scroll_on_click: bool,
+    /// Fixed-header height in pixels, added to the heading's own scroll margin.
+    #[props(default)]
+    offset: f64,
+    /// Mounted web scroll container. If unset, Outline uses its nearest scroller.
+    #[props(default)]
+    scroll_container_ref: Option<ReadSignal<Option<MountedEvent>>>,
+    /// Called before starting managed navigation.
+    #[props(default)]
+    on_navigate_start: Option<EventHandler<String>>,
+    /// Called when navigation resolves, including interruption. Does not imply arrival.
+    #[props(default)]
+    on_navigate_end: Option<EventHandler<String>>,
 ) -> Element {
     let renderer = use_link_component(None);
     let is_compact = density == OutlineDensity::Compact;
-    let tracked_ids = if active_id.is_none() {
-        items
-            .iter()
-            .filter(|item| !item.id.is_empty())
-            .map(|item| item.id.clone())
-            .collect()
-    } else {
-        Vec::new()
-    };
-    let (tracked_id, scroll_scope) = use_scroll_spy(tracked_ids);
+    let is_controlled = active_id.is_some();
+    let ids = items
+        .iter()
+        .filter(|item| !item.id.is_empty())
+        .map(|item| item.id.clone())
+        .collect();
+    let ScrollSpy {
+        active_id: tracked_id,
+        scope,
+        mut root,
+    } = use_scroll_spy(
+        SpyConfig {
+            ids,
+            is_controlled,
+            offset: if offset.is_finite() { offset } else { 0.0 },
+            scroll_container_ref,
+            has_scroll_on_click,
+        },
+        on_active_id_change,
+        on_navigate_start,
+        on_navigate_end,
+    );
     let active_id = active_id.or(tracked_id);
     let active_row = active_id.as_deref().and_then(|id| {
         items
@@ -54,7 +84,8 @@ pub fn Outline(
     });
     rsx! {
         nav { class: "astryx-outline {class}", style, "aria-label": label, "data-density": if is_compact { "compact" } else { "default" },
-            "data-astryx-outline-spy": scroll_scope.map(|scope| scope.to_string()),
+            "data-astryx-outline-owner": scope.to_string(),
+            onmounted: move |event| root.set(Some(event)),
             div { class: "astryx-outline__track-area",
                 ul { class: "astryx-outline__list", role: "list",
                     for item in items.into_iter().filter(|item| !item.id.is_empty()) {
@@ -81,6 +112,13 @@ fn render_item(
 ) -> Element {
     let mut attributes = vec![
         Attribute::new("class", "astryx-outline-item", None, false),
+        Attribute::new(
+            "data-level",
+            item.level.clamp(1, 6).to_string(),
+            None,
+            false,
+        ),
+        Attribute::new("data-astryx-outline-id", item.id.clone(), None, false),
         Attribute::new(
             "data-indent",
             item.level.saturating_sub(1).clamp(1, 4).to_string(),

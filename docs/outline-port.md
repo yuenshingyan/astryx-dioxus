@@ -20,16 +20,29 @@ Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e` and matched
 | `OutlineDensity.tsx` | `6a43c6aca11cbe3c52c58a1957b33ce7c3f9a60f` |
 | `OutlineControlled.tsx` | `2185cb89ac03b5852fc3da6d39e15264d8a26a0c` |
 
-The standalone indicator follows the current row. Instead of CSS anchor positioning, the Rust port uses the visible row index and the same token-derived line height, block padding, and gap as the single-line rows. The marker stays hidden when no row matches. Browsers without `lh` keep the static current-row marker; reduced motion snaps rather than sliding. The showcase now includes the default, deep nesting, and side-by-side density templates, with real fragment destinations. Previous/Next in the controlled example update the caller-owned highlight; native link clicks navigate but do not update that state.
+| `useOutlineFromDOM.ts` | `ee133e2a801c56ede4755cae34af48aa73a93746` |
+| `useOutlineFromDOMHookUsage.tsx` | `f0dcfa87b0025e0ec2f9684d7d40b6d5ed131f00` |
+| `useOutlineFromMarkdown.ts` | `7d96fc2c10ae7ac294fece0b536f7edb1f48a233` |
+| `useOutlineFromMarkdownHookUsage.tsx` | `f8aa1202d6aa1db0e744856c50b2ae13b550e32e` |
+| `Markdown/plugins/headingLinks.ts` | `40e02017bdedb37dbe8332e167e5f9e40ae5cf67` |
 
-When `active_id` is omitted, SSR starts on the first nonempty item ID. The browser checks live heading positions against the nearest scrolling ancestor or viewport, including heading `scroll-margin-top`. It keeps the first item before any heading crosses that line and chooses the last item at the end of the scroll range. Scroll and resize updates are coalesced to one per frame. Replacing the item IDs, switching to controlled mode, or unmounting releases the old subscription. The Basic scroll-tracking example uses a scrollable article pane. The public `OutlineProps` shape is unchanged.
+## Implementation
 
-## Remaining requirements
+- **01–02, 05, 09, 17:** Retains the SSR marker, token-derived indicator geometry, compact/default rows, and flat native anchors. Levels 1–6 use the pinned four indents (1–2 and 5–6 share an indent). Both density examples now update from the same selection to demonstrate the marker moving. Links remain in the normal Tab order; Space uses the same activation path as native Enter.
+- **03, 08, 10, 14:** Controlled state disables the spy and receives link selections without mutating caller state. The Controlled showcase uses that callback and retains Previous/Next and status. Basic shows an uncontrolled sticky outline with a scrollable article and reports spy changes. Tracking uses live positions, choosing the last heading past the activation line, with first/last fallbacks at the bounds.
+- **04, 06–07, 12–13:** The mounted web panel ref overrides nearest-ancestor detection. Both activation and landing use the scrollport top plus the offset and the heading's own `scroll-margin-top`. Managed navigation moves only the resolved root, including at zero offset (unlike upstream's zero-offset `scrollIntoView`, which can move outer roots). It updates the fragment and focuses the heading without an extra scroll. `has_scroll_on_click: false` leaves scrolling to the caller and resolves immediately. Reduced motion uses an instant jump. `on_navigate_end` means resolution, including wheel/touch/key interruption, supersession, or timeout; it does not imply arrival or fire on unmount. The sibling panel example clears and replays a heading flash with these callbacks.
+- **18:** The Article example observes the article's h1–h6 elements; Add section appends a heading and the observer derives its link from the DOM. The Outline-owned hook is included directly by the showcase until `src/lib.rs` can re-export it.
 
-- Explicit scroll container, fixed-header offset composed with heading scroll margin, and active-ID change notifications from spy or link selection. The controlled showcase remains button-driven; its link-driven state update is open.
-- Smooth scrolling with a caller-scroll opt-out that still updates active state and hash, paired navigation callbacks covering interruption, and reduced-motion instant navigation.
-- Space activation and the focus behavior for managed scrolling. Native Enter and fragment navigation are unchanged.
-- DOM- and Markdown-generated examples, including the shared Markdown heading-ID namespace and streaming behavior.
-- Browser verification of viewport and pane tracking, scroll margins, item changes, switching to controlled mode, and listener cleanup; indicator geometry, movement, forced colors, and published visual parity; and manual assistive-technology checks. The spec's reduced-motion coarse-pointer cross-fade is not implemented.
+Reused the preserved mounted-ref navigation and DOM observer contributions (`704e381`, `9c89b50`) as the starting point. The checklist remains open.
 
-The existing three Outline SSR tests passed with `cargo test --locked --offline --test outline` through the assigned cargo slot. Formatting, the generated CSS bundle check, and a syntax check of the combined browser script passed. No browser checks, WASM build, no-default-features build, Clippy, or full suite were run for this change. The original checkpoint's Chrome coverage verified naming, indentation, and Enter navigation; it does not cover the indicator or scroll-spy update.
+## Verification only
+
+- Focused SSR assertions cover the six-level flat list and named examples. Existing SSR assertions cover density, marker markup, and pinned arrangement. Run `tests/outline.rs` with the coordinator's Rust checks.
+- `tests/outline.browser.mjs` covers Tab/Enter/Space and heading focus, indicator height/alignment and movement at both densities, controlled link updates without scrolling, automatic/explicit pane tracking, wheel interruption and instant resolution, and the appended DOM heading link. This browser coverage is authored, not run. Published visual parity, forced colors, assistive technology, and browser listener cleanup are not verified. The upstream spec's coarse-pointer cross-fade is not part of this jump-instantly implementation.
+
+## Blocked
+
+- **11, 19:** `src/markdown/component.rs` and `src/markdown/mod.rs` lack the shared heading-links extension and streaming finality API. The renderer and `use_outline_from_markdown` need the same namespaced, depth-first heading IDs and finality, including IDs consumed by nested headings that Outline does not list. Do not substitute a separate slugger or hand-maintained destinations.
+- **18 public API:** `src/lib.rs` is outside the assignment. Register `use_outline_from_dom` in `src/outline/mod.rs`, re-export it through `src/lib.rs`, and switch the showcase to that export when authorized.
+
+Formatting, JavaScript syntax, and `git diff --check` passed. A Node mock exercised the composed landing line, wheel interruption, reduced-motion Space activation, caller-owned scrolling, and DOM observer updates and cleanup. It is not browser evidence. No Rust build, SSR run, browser, or generated CSS update was started; these are coordinator checks.

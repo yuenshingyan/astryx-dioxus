@@ -62,6 +62,49 @@ fn indicator_uses_the_visible_row_and_stays_hidden_without_a_match() {
 }
 
 #[test]
+fn renders_all_heading_levels_in_one_ordered_tab_sequence() {
+    let mut dom = VirtualDom::new(|| {
+        let items = (1..=6)
+            .map(|level| OutlineItem {
+                id: format!("heading-{level}"),
+                label: format!("Heading {level}"),
+                level,
+            })
+            .collect();
+        rsx! { Outline { items, label: "Six levels" } }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("aria-label=\"Six levels\""), "{html}");
+    assert_eq!(html.matches("<ul").count(), 1, "{html}");
+    assert_eq!(html.matches("<li>").count(), 6, "{html}");
+    assert!(!html.contains("tabindex"), "{html}");
+    assert!(!html.contains("aria-expanded"), "{html}");
+    let links: Vec<_> = html
+        .split("<a ")
+        .skip(1)
+        .map(|link| link.split_once('>').expect("link opening tag").0)
+        .collect();
+    assert_eq!(links.len(), 6, "{html}");
+    for (index, (attributes, indent)) in links.into_iter().zip([1, 1, 2, 3, 4, 4]).enumerate() {
+        let level = index + 1;
+        assert!(
+            attributes.contains(&format!("href=\"#heading-{level}\"")),
+            "{attributes}"
+        );
+        assert!(
+            attributes.contains(&format!("data-level=\"{level}\"")),
+            "{attributes}"
+        );
+        assert!(
+            attributes.contains(&format!("data-indent=\"{indent}\"")),
+            "{attributes}"
+        );
+        assert_eq!(attributes.contains("aria-current=\"location\""), level == 1);
+    }
+}
+
+#[test]
 fn showcase_renders_pinned_patterns_with_matching_fragment_targets() {
     let mut dom = VirtualDom::new(OutlineExamples);
     dom.rebuild_in_place();
@@ -82,6 +125,11 @@ fn showcase_renders_pinned_patterns_with_matching_fragment_targets() {
         "Table of contents, compact density",
         "Outline — Controlled",
         "Active section: Details",
+        "Outline — Basic scroll tracking",
+        "Outline — Scoped scroll container",
+        "Navigate callbacks: flash the heading",
+        "useOutlineFromDOM — Article",
+        "Add section",
         "Previous",
         "Next",
     ] {

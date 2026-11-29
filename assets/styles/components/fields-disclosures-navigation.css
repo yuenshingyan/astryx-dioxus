@@ -249,6 +249,15 @@
   .astryx-outline-item:focus-visible { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
   @media (hover: hover) { .astryx-outline-item:hover { color: var(--color-text-primary); background: var(--color-overlay-hover); } }
 
+  @keyframes outline-example-arrival {
+    from { background-color: var(--color-background-yellow); }
+    to { background-color: transparent; }
+  }
+  .outline-example-arrival { animation: outline-example-arrival 800ms var(--ease-standard); }
+  @media (prefers-reduced-motion: reduce) {
+    .outline-example-arrival { animation: none; outline: 2px solid currentColor; }
+  }
+
   .astryx-resize-handle {
     position: relative;
     z-index: 2;
