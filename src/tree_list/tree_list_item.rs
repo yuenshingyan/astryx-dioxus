@@ -78,7 +78,7 @@ pub(super) fn TreeListItem(
             "aria-describedby": description_id.clone(),
             "aria-expanded": has_children.then(|| is_open.to_string()), tabindex: if is_initial_stop { 0 } else { -1 },
             if let Some(href) = destination {
-                TreeListDestination { href, label, description_id, is_disabled: item.is_disabled, children: contents }
+                TreeListDestination { href, label, description_id: description_id.clone(), is_disabled: item.is_disabled, children: contents }
             } else {
                 div { class: "astryx-tree-list__row", onclick: move |event: MouseEvent| {
                     if item.is_disabled { return; }
