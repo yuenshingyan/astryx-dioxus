@@ -187,10 +187,7 @@ pub use command_palette::{
 pub use complex_selector::{ComplexSelector, ComplexSelectorContent, ComplexSelectorProps};
 pub use context_menu::{ContextMenu, ContextMenuProps};
 pub use date_input::{DateInput, DateInputProps};
-pub use date_range_input::{
-    DateRange, DateRangeChangeAction, DateRangeConstraint, DateRangeInput, DateRangeInputProps,
-    DateRangePreset, DateRangeStatusVariant, DateRangeWeekStart,
-};
+pub use date_range_input::{DateRange, DateRangeInput, DateRangeInputProps};
 pub use date_time_input::{DateTimeInput, DateTimeInputProps};
 pub use dialog::{
     Dialog, DialogHeader, DialogHeaderEdgeCompensation, DialogHeaderProps, DialogProps,
@@ -421,6 +418,11 @@ pub use utils::types::{Elevation, SizeValue, SizeValueError, SpacingStep};
 pub use v_stack::{VStack, VStackProps};
 pub use visually_hidden::{
     VisuallyHidden, VisuallyHiddenElement, VisuallyHiddenProps, VisuallyHiddenRenderProps,
+};
+
+pub use date_range_input::{
+    DateRangeChangeAction, DateRangeConstraint, DateRangePreset, DateRangeStatusVariant,
+    DateRangeWeekStart,
 };
 
 // Compatibility spellings of provisional APIs. Core code uses upstream owners.
