@@ -16,6 +16,7 @@ mod chat_system_message;
 
 mod chat_tokenized_text;
 mod chat_tool_calls;
+mod use_chat_dictation;
 mod use_chat_stream_scroll;
 
 pub use chat_composer_token::ChatComposerToken;
@@ -44,3 +45,4 @@ pub use chat_send_button::{ChatSendButton, ChatSendButtonProps, ChatSendButtonSi
 pub use chat_system_message::{
     ChatSystemMessage, ChatSystemMessageProps, ChatSystemMessageVariant,
 };
+pub use use_chat_dictation::{ChatDictation, ChatDictationOptions, use_chat_dictation};

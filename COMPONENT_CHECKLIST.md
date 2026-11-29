@@ -2597,6 +2597,7 @@ These changes are available for review. The table records focused evidence, not 
   - **Templates**
     - [ ] **ChatDictationButton — Basic** (`ChatDictationButtonBasic.doc.mjs`): useChatDictation in composer sendActions.
     - [ ] **ChatDictationButton** (`ChatDictationButtonShowcase.doc.mjs`): live SpeechRecognition integration.
+  - Implementation is in place. Remaining: verify both sizes and accessible-name overrides in composer send actions; verify typed submission with hidden and disabled unsupported states; exercise both live templates in a supporting browser (permission grant/denial, start/stop, live bars, transcript insertion, and capture cleanup). Interim text appears below the textarea rather than as upstream inline ghost text. See [port notes](docs/chat-dictation-button-port.md).
 
 - [ ] **[Chat Layout Scroll Button](https://astryx.atmeta.com/components/ChatLayoutScrollButton)**
 
