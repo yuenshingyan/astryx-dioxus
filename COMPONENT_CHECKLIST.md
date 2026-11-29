@@ -2147,6 +2147,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Drawer](https://astryx.atmeta.com/components/Drawer)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Drawer/Drawer.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Drawer).
+  - [Implementation and remaining verification](docs/drawer-port.md): the existing optional label needs a compatibility decision before it can be required. Native modal inertness limits interactive mixed-mode siblings. Browser behavior and pinned example comparisons have not been verified.
 
   - **Choices and composition**
     - [ ] Controlled isOpen/onOpenChange, required accessible label; no built-in close button, consumer must provide visible exit.
