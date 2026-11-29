@@ -347,7 +347,11 @@
       "List:16",
       "List:17",
       "List:18"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2e796fb8ee3a558ce0e8728e30682f9a917e9bf2"
+    }
   },
   {
     "id": "ChatTokenizedText",

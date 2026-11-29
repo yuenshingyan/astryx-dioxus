@@ -1,13 +1,14 @@
 
 @layer astryx-base {
   .astryx-item {
-    --_item-inset-inline: var(--spacing-2);
+    --_item-default-inset-inline: var(--spacing-2);
+    --_item-inset-inline: var(--astryx-item-padding-inline, var(--_item-default-inset-inline));
     position: relative; box-sizing: border-box; display: flex; align-items: center;
     gap: var(--spacing-2); text-align: start; border-radius: var(--radius-element);
     padding: var(--spacing-2) var(--_item-inset-inline);
   }
   .astryx-item[data-density="compact"] { padding-block: var(--spacing-1); }
-  .astryx-item[data-density="spacious"] { --_item-inset-inline: var(--spacing-3); padding-block: var(--spacing-3); }
+  .astryx-item[data-density="spacious"] { --_item-default-inset-inline: var(--spacing-3); padding-block: var(--spacing-3); }
   .astryx-item[data-align="start"] { align-items: flex-start; }
   .astryx-item[data-align="first-line"] { align-items: baseline; }
   .astryx-item__content { display: flex; flex-direction: column; flex: 1; min-width: 0; }
@@ -28,18 +29,33 @@
 
   .astryx-list__wrapper { display: flex; flex-direction: column; }
   .astryx-list__header { margin-block-end: var(--spacing-2); }
-  .astryx-list { margin: 0; padding-inline-start: 0; list-style: none; display: flex; flex-direction: column; gap: var(--spacing-0-5); overflow-inline: clip; }
-  .astryx-list[data-dividers] { gap: 0; }
-  .astryx-list-item.astryx-list-item--flush { --_item-inset-inline: 0px; }
+  .astryx-list {
+    --_list-base-row-radius: var(--radius-element);
+    --_list-bleed-row-radius: var(--_list-host-row-radius, var(--_list-base-row-radius));
+    --_list-corner-start: 0px;
+    --_list-corner-end: 0px;
+    margin: 0; padding-inline-start: 0; list-style: none; display: flex; flex-direction: column; gap: var(--spacing-0-5); overflow-inline: clip;
+  }
+  .astryx-list[data-dividers] { --_list-base-row-radius: 0px; gap: 0; }
+  .astryx-list-item.astryx-list-item--flush { --_item-default-inset-inline: 0px; }
   .astryx-list-item--outset {
-    margin-inline-start: max(var(--container-padding-inline-start, 0px) - var(--_item-inset-inline), 0px);
-    margin-inline-end: max(var(--container-padding-inline-end, 0px) - var(--_item-inset-inline), 0px);
+    margin-inline-start: max(var(--_list-host-inset-start, 0px) - var(--_item-inset-inline), 0px);
+    margin-inline-end: max(var(--_list-host-inset-end, 0px) - var(--_item-inset-inline), 0px);
   }
   .astryx-list-item--bleed {
-    padding-inline-start: max(var(--container-padding-inline-start, 0px), var(--_item-inset-inline));
-    padding-inline-end: max(var(--container-padding-inline-end, 0px), var(--_item-inset-inline));
+    padding-inline-start: max(var(--_list-host-inset-start, 0px), var(--_item-inset-inline));
+    padding-inline-end: max(var(--_list-host-inset-end, 0px), var(--_item-inset-inline));
+    border-radius: var(--_list-bleed-row-radius);
   }
-  .astryx-list-item:is(.astryx-list-item--divided, .astryx-list-item--bleed) { border-radius: 0; }
+  .astryx-list-item--divided { border-radius: 0; }
+  .astryx-list-item--bleed:first-child {
+    border-start-start-radius: max(var(--_list-corner-start), var(--_list-bleed-row-radius));
+    border-start-end-radius: max(var(--_list-corner-start), var(--_list-bleed-row-radius));
+  }
+  .astryx-list-item--bleed:last-child {
+    border-end-start-radius: max(var(--_list-corner-end), var(--_list-bleed-row-radius));
+    border-end-end-radius: max(var(--_list-corner-end), var(--_list-bleed-row-radius));
+  }
   .astryx-list-item--divided:not(:last-child) { border-block-end: var(--border-width) solid var(--color-border); }
   /* The marker tracks belong to the list; every direct native row spans both. */
   .astryx-list[data-list-style="decimal"] > :is(li, .astryx-list-item) { grid-column: 1 / -1; }
@@ -58,9 +74,53 @@
     margin-inline-start: calc(-1 * var(--_item-inset-inline));
   }
   .astryx-list:is([data-edge="outset"], [data-edge="bleed"]) {
-    margin-inline-start: calc(-1 * var(--container-padding-inline-start, 0px));
-    margin-inline-end: calc(-1 * var(--container-padding-inline-end, 0px));
-    inline-size: calc(100% + var(--container-padding-inline-start, 0px) + var(--container-padding-inline-end, 0px));
+    margin-inline-start: calc(-1 * var(--_list-host-inset-start, 0px));
+    margin-inline-end: calc(-1 * var(--_list-host-inset-end, 0px));
+    inline-size: calc(100% + var(--_list-host-inset-start, 0px) + var(--_list-host-inset-end, 0px));
+  }
+
+  /* Read each nearest host's existing padding, not a wrapper's own padding.
+     Unsupported surfaces and automatic Layout regions reset the List bridge. */
+  :where(.astryx-layout-root, .astryx-layout-content, .astryx-layout-panel,
+      .astryx-layout-header__inner, .astryx-layout-footer__inner, .astryx-scrollable-area,
+      .astryx-drawer, .astryx-popover) {
+    --_list-host-inset-start: 0px;
+    --_list-host-inset-end: 0px;
+    --_list-host-row-radius: initial;
+  }
+  /* Layout writes explicit padding as an inline variable. ScrollableArea
+     serializes four zero values when it has no padding. */
+  :where(.astryx-card, .astryx-section, .astryx-bottom-sheet__content,
+      .astryx-scrollable-area__content:not([style="--container-padding-inline-start:var(--spacing-0);--container-padding-inline-end:var(--spacing-0);--container-padding-block-start:var(--spacing-0);--container-padding-block-end:var(--spacing-0);"]),
+      .astryx-layout-content[style*="--_layout-content-padding:"],
+      .astryx-layout-panel[style*="--_layout-panel-padding:"],
+      .astryx-layout-header__inner[style*="--_layout-header-padding:"],
+      .astryx-layout-footer__inner[style*="--_layout-footer-padding:"]) {
+    --_list-host-inset-start: var(--container-padding-inline-start, 0px);
+    --_list-host-inset-end: var(--container-padding-inline-end, 0px);
+    --_list-host-row-radius: 0px;
+  }
+  :where(.astryx-dialog) {
+    --_list-host-inset-start: var(--_dialog-padding, 0px);
+    --_list-host-inset-end: var(--_dialog-padding, 0px);
+    --_list-host-row-radius: 0px;
+  }
+
+  /* A header occupies the start corner itself. Only boundary children of
+     the rounded host hand off a corner, and the block padding remains. */
+  .astryx-card > .astryx-list[data-container-corner]:first-child {
+    --_list-corner-start: max(0px, var(--_card-radius) - var(--container-padding-block-start));
+  }
+  .astryx-card > .astryx-list[data-container-corner]:last-child,
+  .astryx-card > .astryx-list__wrapper[data-container-corner]:last-child > .astryx-list {
+    --_list-corner-end: max(0px, var(--_card-radius) - var(--container-padding-block-end));
+  }
+  .astryx-dialog:not([data-variant="fullscreen"]) > .astryx-list[data-container-corner]:first-child {
+    --_list-corner-start: max(0px, var(--radius-container) - var(--_dialog-padding));
+  }
+  .astryx-dialog:not([data-variant="fullscreen"]) > .astryx-list[data-container-corner]:last-child,
+  .astryx-dialog:not([data-variant="fullscreen"]) > .astryx-list__wrapper[data-container-corner]:last-child > .astryx-list {
+    --_list-corner-end: max(0px, var(--radius-container) - var(--_dialog-padding));
   }
   @supports (grid-template-columns: subgrid) {
     .astryx-list[data-list-style="decimal"] { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--spacing-2); }
