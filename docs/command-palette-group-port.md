@@ -1,7 +1,17 @@
 # CommandPaletteGroup checkpoint
 
-`src/command_palette/command_palette_group.rs` groups results in a column. The visible heading names the group and is hidden from the accessibility tree to avoid repeating that name. The root and heading have separate styling targets. The caller can override the root role and name, as in the pinned source.
+Compared Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `CommandPaletteGroup` source and API doc, the parent palette's grouping logic, `CommandPaletteList`, `CommandPaletteItem`, and both Group template docs and implementations.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `CommandPalette/CommandPaletteGroup.tsx` (`e0cac32fb47e532ca937a9787c1c501549bad9ce`), its spec (`5957d2bf67533e10acce5dc28e90af911c34c845`), and both catalog templates. The showcase keeps their headings and result labels, using native buttons and inline selection feedback in place of the palette, its list and item controls, search, and Toast. Parent integration remains pending.
+## Implemented
 
-All five standard Rust checks passed. SSR verified default naming, caller overrides, and root forwarding. Chrome verified group names without duplicate headings in their accessibility subtrees, layout, and native keyboard activation in the adapted examples. CommandPaletteEmpty and showcase navigation regressions passed. Published visual parity and manual assistive technology were not verified. The migration checklist remains open.
+- **03 — CommandPaletteGroup — Basic:** Navigation and Actions now use the real `CommandPaletteList`, `CommandPaletteGroup`, and `CommandPaletteItem` components rather than native button stand-ins.
+- **04 — CommandPaletteGroup (composed form):** The showcase composes Recent Files, Commands, and Preferences using the six pinned command labels and values. The pinned template metadata describes both forms, but its implementation only renders the data-driven form. Both standalone demos report the activated value inline instead of showing a Toast. The standalone items support pointer activation; composite keyboard navigation belongs to the parent palette.
+
+## Existing behavior / verification only
+
+- **01:** There is no visual variant. The heading string supplies the visible heading and default accessible group name. The heading itself is hidden from the accessibility tree to avoid repeating that name. Root `class` and `style` provide the layout customization counterpart to `xstyle`; the root and heading retain distinct styling targets. The caller can override the root role and name.
+- **02 (composed form):** The group wraps command items without owning their activation or persistent selection. SSR coverage checks the listbox, named group, hidden heading, item states, and root customization. The browser regression checks the group layout, accessible option names, and activation without a change in persistent selection. Rust, browser, and visual verification remain unrun for this revision. The checklist remains open.
+
+## Blocked integration
+
+- **02 and 04 (data-driven form):** The parent-palette implementation on `0109c0f` (`agent-04/command-palette`, also in `b8eb2db`) already groups source entries by `TypeaheadOption.group`, its equivalent of `auxiliaryData.group`. It is not in this worktree's base. Reusing that implementation rather than duplicating it requires changes outside this assignment in `src/lib.rs`, `src/typeahead/base_typeahead.rs`, `src/typeahead/base_typeahead/search.rs`, `src/typeahead/mod.rs`, and `src/typeahead/types.rs`. The data-driven half of the showcase is pending that integration.

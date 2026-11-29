@@ -468,7 +468,11 @@
       "CommandPaletteGroup:02",
       "CommandPaletteGroup:03",
       "CommandPaletteGroup:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "35856500f3ba0e5c23a5cc667fd5d2ce7b668b5f"
+    }
   },
   {
     "id": "DrawerHeader",

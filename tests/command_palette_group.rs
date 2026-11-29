@@ -1,17 +1,34 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::CommandPaletteGroup;
+use astryx_dioxus::{CommandPaletteGroup, CommandPaletteItem, CommandPaletteList};
 
 #[test]
-fn heading_names_group_without_repeating_in_accessibility_tree() {
-    let html =
-        render_element(rsx! { CommandPaletteGroup { heading: "Navigation", button { "Home" } } });
+fn labelled_group_wraps_options_without_changing_their_selection_state() {
+    let html = render_element(rsx! {
+        CommandPaletteList { label: "Commands",
+            CommandPaletteGroup { heading: "Navigation",
+                CommandPaletteItem { value: "home", "Go Home" }
+                CommandPaletteItem { value: "profile", is_selected: true, "View Profile" }
+            }
+        }
+    });
     assert!(
-        html.contains("role=\"group\"") && html.contains("aria-label=\"Navigation\""),
+        html.contains("role=\"listbox\" aria-label=\"Commands\"")
+            && html.contains("role=\"group\" aria-label=\"Navigation\""),
         "{html}"
     );
-    assert!(html.contains("class=\"astryx-command-palette-group-heading\" aria-hidden=\"true\">Navigation</div><button"), "{html}");
+    assert!(
+        html.contains(
+            "class=\"astryx-command-palette-group-heading\" aria-hidden=\"true\">Navigation</div>"
+        ),
+        "{html}"
+    );
+    assert!(
+        html.contains("role=\"option\" aria-selected=\"false\" data-value=\"home\"")
+            && html.contains("role=\"option\" aria-selected=\"true\" data-value=\"profile\""),
+        "{html}"
+    );
 }
 
 #[test]
