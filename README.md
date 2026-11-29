@@ -362,9 +362,14 @@ Leave complex focus management (dialogs, menus, popovers) until primitives are s
 
 ### Agent queues in Pi-Bolt
 
-[Project settings](.pi/settings.json) pin the standalone
-[Pi Agent Queues extension](https://github.com/yuenshingyan/pi-agent-queues).
-In a trusted project session, run `/reload` to load it. The extension provides
+Install [Pi Agent Queues](https://github.com/yuenshingyan/pi-agent-queues) for
+all your Pi-Bolt projects:
+
+```sh
+pi-bolt install git:github.com/yuenshingyan/pi-agent-queues@5454ebba49ff08557e8073e6962b685e4fef24e5
+```
+
+Run `/reload` to load it in an existing session. The extension provides
 `/queue-run`, `/queue-status`, and `/queue-stop`.
 
 The [Astryx task index](.pi/astryx-batches.json) remains a record of checklist
