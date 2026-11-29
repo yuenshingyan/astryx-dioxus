@@ -9,18 +9,60 @@ fn heading_level_and_optional_content_have_native_semantics() {
         id: "notice", title: "Nothing found", description: "Try another filter", heading_level: HeadingLevel::Six,
         is_compact: true, icon: rsx! { span { "Artwork" } }, actions: rsx! { button { "Retry" } },
     } });
-    for expected in [
-        "id=\"notice\"",
+    assert!(html.contains("id=\"notice\""), "{html}");
+    assert!(html.contains("data-variant=\"compact\""), "{html}");
+    let slots = [
+        "aria-hidden=\"true\"",
+        "Artwork",
         "<h6",
         "Nothing found",
         "Try another filter",
-        "data-variant=\"compact\"",
-        "aria-hidden=\"true\"",
         "<button",
-    ] {
-        assert!(html.contains(expected), "{html}");
+        "Retry",
+    ];
+    let mut remaining = html.as_str();
+    for slot in slots {
+        let (_, rest) = remaining
+            .split_once(slot)
+            .unwrap_or_else(|| panic!("Missing or out-of-order slot {slot}: {html}"));
+        remaining = rest;
     }
-    assert!(!html.contains("aria-live=") && !html.contains("role=\"status\""));
+    assert!(
+        !html.contains("aria-live=") && !html.contains("role=\"status\""),
+        "{html}"
+    );
+}
+
+#[test]
+fn every_heading_level_keeps_the_same_title_style_target() {
+    for level in [
+        HeadingLevel::One,
+        HeadingLevel::Two,
+        HeadingLevel::Three,
+        HeadingLevel::Four,
+        HeadingLevel::Five,
+        HeadingLevel::Six,
+    ] {
+        for is_compact in [false, true] {
+            let html = render_element(rsx! {
+                EmptyState { title: "Nothing found", heading_level: level, is_compact }
+            });
+            let level = level.number();
+            assert!(
+                html.contains(&format!("<h{level} class=\"astryx-empty-state-title\"")),
+                "{html}"
+            );
+            assert!(
+                html.contains(&format!("Nothing found</h{level}>")),
+                "{html}"
+            );
+            assert_eq!(
+                html.contains("data-variant=\"compact\""),
+                is_compact,
+                "{html}"
+            );
+        }
+    }
 }
 
 #[test]
@@ -30,6 +72,7 @@ fn empty_slots_do_not_create_wrappers() {
     } });
     assert!(html.contains("<h3"));
     for absent in [
+        "data-variant=",
         "aria-hidden=",
         "astryx-empty-state-description",
         "astryx-empty-state__actions",
