@@ -45,6 +45,94 @@ fn inline_rail_showcase_separates_viewport_bleed_from_content_insets() {
 }
 
 #[test]
+fn catalog_arrangements_render_panel_content_and_named_viewports() {
+    let html = render_element(rsx! { ScrollableAreaExamples {} });
+    let mut rest = html.as_str();
+    for (title, viewport, axis, label, cards, viewports, sticky, detail) in [
+        (
+            "Sticky Section Labels",
+            "sticky",
+            "block",
+            "Workspace files",
+            12,
+            1,
+            3,
+            "12 files across 3 sections",
+        ),
+        (
+            "Sticky Passthrough",
+            "passthrough",
+            "block",
+            "Workspace files",
+            18,
+            3,
+            3,
+            "18 files across 3 sections",
+        ),
+        (
+            "Overscroll",
+            "overscroll",
+            "block",
+            "Workspace files",
+            12,
+            3,
+            0,
+            "Two sections, two edge policies",
+        ),
+        (
+            "Two-Axis Board",
+            "board",
+            "both",
+            "Workspace board",
+            16,
+            1,
+            0,
+            "16 files across 4 sections",
+        ),
+    ] {
+        rest = rest
+            .split_once(&format!("ScrollableArea — {title}</h3>"))
+            .unwrap()
+            .1;
+        let panel = rest.split("<h3>ScrollableArea — ").next().unwrap();
+        let (_, viewport_tree) = panel.split_once("astryx-scrollable-area ").unwrap();
+        let (root, content) = viewport_tree.split_once('>').unwrap();
+        for attribute in [
+            format!("id=\"scroll-area-catalog-{viewport}\""),
+            format!("aria-label=\"{label}\""),
+            format!("data-scroll-axis=\"{axis}\""),
+            "role=\"region\"".to_owned(),
+            "height:300px".to_owned(),
+        ] {
+            assert!(root.contains(&attribute), "{title}: {root}");
+        }
+        assert!(content.contains(detail), "{title}");
+        assert_eq!(
+            content.matches("data-variant=\"muted\"").count(),
+            cards,
+            "{title}"
+        );
+        assert_eq!(
+            content.matches("data-scroll-content").count(),
+            viewports,
+            "{title}"
+        );
+        assert_eq!(
+            content
+                .matches("position:sticky;inset-block-start:0")
+                .count(),
+            sticky,
+            "{title}"
+        );
+        if viewport == "overscroll" {
+            assert_eq!(content.matches("height:150px").count(), 2);
+            assert!(content.contains("the panel keeps going"));
+            assert!(content.contains("the panel stays where it is"));
+        }
+    }
+}
+
+#[test]
 fn native_viewport_owns_semantics_and_content_publishes_padding() {
     let html = render_element(rsx! { ScrollableArea {
         id: "viewport", label: "Files", role: ScrollableAreaRole::Region, axis: ScrollAxis::Both,

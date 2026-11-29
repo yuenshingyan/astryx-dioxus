@@ -21,3 +21,24 @@ SHOWCASE_URL=http://127.0.0.1:8142 node tests/scrollable_area.browser.mjs
 The pinned `ScrollableAreaInlineRail.tsx` template (blob `5836cea981ba7ed117e6a49661842251e3868030`) places the named inline region in a padded Card, rather than using a standalone fixed-width scroller. The showcase now follows that arrangement: the viewport consumes the Card's inherited inset, while its content publishes independent spacing steps (`4` inline, `0.5` block start, `4` block end). It uses the seven source file cards; the “View all” link targets the existing Workspace files demo instead of the upstream placeholder fragment.
 
 The SSR regression checks the rendered example's region, bleed opt-in, content insets, and cards. The browser probe adds checks for the viewport reaching the Card's inside border, the first card aligning with the heading within the Card's border adjustment, and actual inline overflow. That probe was not run for this change; raster and assistive-technology parity are not verified, and the checklist remains open.
+
+## Named sticky, overscroll, and board arrangements
+
+The showcase keeps the original simplified probes and adds four separate catalog
+arrangements. The pinned component, hook, specs, and catalog template sources
+were matched by Git blob hash against the tree for `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+| Template | Added arrangement |
+| --- | --- |
+| `ScrollableAreaStickyGroupHeaders` | A scrolling panel title above three section-local sticky labels and twelve file cards in two-column grids. |
+| `ScrollableAreaStickyPassthrough` | Two fitting inner viewports: Shared with you passes sticky positioning to the outer panel; Templates opts into its own boundary. Archived follows in the outer viewport. |
+| `ScrollableAreaOverscrollChaining` | Two framed 150px inner viewports in one 300px panel, with file grids and instructions contrasting default chaining with containment. |
+| `ScrollableAreaTwoAxisBoard` | One viewport for the heading and four 180px columns, with sixteen file cards in the scrolling content. |
+
+The focused SSR suite checks the named viewports, content placement, and cards.
+The checklist remains open: SSR cannot show sticky pinning and release during
+scroll, actual wheel/touch chaining, or overflow and heading travel on both axes
+in the new arrangements. Integrated web build, browser/keyboard and assistive
+technology checks, and published visual comparison have not been done for these
+arrangements. Standalone hook consumers and the upstream scroll-owner registry
+remain outside this follow-up.
