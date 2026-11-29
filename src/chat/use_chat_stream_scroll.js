@@ -6,6 +6,8 @@ if (!root || !area || !dock) return;
 const doc = root.ownerDocument;
 const ownerKey = Symbol.for('astryx.dioxus.chatScrollOwners');
 const owners = doc[ownerKey] ??= new WeakMap();
+const lockThreshold = 10;
+const buttonThreshold = 100;
 
 const connect = ([mode, id]) => {
   const documentScroller = doc.scrollingElement;
@@ -17,17 +19,40 @@ const connect = ([mode, id]) => {
 
   const isDocument = target === documentScroller;
   const scrollEvents = isDocument ? doc : target;
-  let isPinned = true;
+  const anchorValue = target.style.getPropertyValue('overflow-anchor');
+  const anchorPriority = target.style.getPropertyPriority('overflow-anchor');
+  let isPinned;
+  let lastScrollTop = target.scrollTop;
   let lastReported;
+  const distanceFromEnd = () => target.scrollHeight - target.clientHeight - target.scrollTop;
+  const setPinned = pinned => {
+    if (isPinned === pinned) return;
+    isPinned = pinned;
+    // While following, let only the controller position the transcript. Once
+    // unlocked, restore the host's native anchoring for the reading position.
+    if (pinned) target.style.setProperty('overflow-anchor', 'none');
+    else target.style.setProperty('overflow-anchor', anchorValue, anchorPriority);
+  };
   const report = () => {
-    isPinned = target.scrollHeight - target.clientHeight - target.scrollTop <= 1;
-    if (lastReported !== isPinned) {
-      lastReported = isPinned;
-      dioxus.send(!isPinned);
+    const isScrolledUp = distanceFromEnd() > buttonThreshold;
+    if (lastReported !== isScrolledUp) {
+      lastReported = isScrolledUp;
+      dioxus.send(isScrolledUp);
     }
+  };
+  const onScroll = () => {
+    const top = target.scrollTop;
+    if (distanceFromEnd() <= 1) setPinned(true);
+    else if (top < lastScrollTop) setPinned(false);
+    lastScrollTop = top;
+    report();
+  };
+  const onScrollEnd = () => {
+    if (distanceFromEnd() <= lockThreshold) setPinned(true);
   };
   const jump = () => {
     target.scrollTo({top: target.scrollHeight, behavior: 'instant'});
+    lastScrollTop = target.scrollTop;
     report();
   };
   const updateDockRoom = () => {
@@ -41,7 +66,9 @@ const connect = ([mode, id]) => {
     if (isPinned) jump();
     else report();
   };
-  scrollEvents.addEventListener('scroll', report, {passive: true});
+  setPinned(true);
+  scrollEvents.addEventListener('scroll', onScroll, {passive: true});
+  scrollEvents.addEventListener('scrollend', onScrollEnd);
   if (isDocument) doc.defaultView.addEventListener('resize', resize);
   resize();
   const nodes = new Set([target, root, area, dock]);
@@ -52,10 +79,13 @@ const connect = ([mode, id]) => {
       if (dock.querySelector('.astryx-chat-layout-scroll-button')?.contains(doc.activeElement)) {
         (area.querySelector('[role="log"]') ?? root).focus({preventScroll: true});
       }
+      setPinned(true);
       jump();
     },
     disconnect() {
-      scrollEvents.removeEventListener('scroll', report);
+      scrollEvents.removeEventListener('scroll', onScroll);
+      scrollEvents.removeEventListener('scrollend', onScrollEnd);
+      setPinned(false);
       if (isDocument) doc.defaultView.removeEventListener('resize', resize);
       stops.forEach(stop => stop());
       area.style.removeProperty('--_chat-dock-room');

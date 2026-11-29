@@ -81,7 +81,9 @@ pub fn ChatLayout(
                 match scroll_button {
                     ChatLayoutScrollAction::Default => rsx! { ChatLayoutScrollButton { is_visible: is_scrolled_up, onclick: scroll_to_end } },
                     ChatLayoutScrollAction::Hidden => rsx! {},
-                    ChatLayoutScrollAction::Custom(button) => button,
+                    ChatLayoutScrollAction::Custom(button) => rsx! {
+                        div { class: "astryx-chat-layout__custom-action", {button} }
+                    },
                 }
                 div { class: "astryx-chat-layout__blur", "aria-hidden": "true" }
                 div { class: "astryx-chat-layout__composer",
