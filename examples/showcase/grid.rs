@@ -18,18 +18,33 @@ fn GridLabel(title: &'static str, detail: String, #[props(default)] is_spaced: b
     }
 }
 
+const TEAMS: [(&str, u32); 6] = [
+    ("Design Systems", 8),
+    ("Frontend Platform", 12),
+    ("Developer Experience", 6),
+    ("Accessibility", 4),
+    ("Performance", 7),
+    ("Mobile Infrastructure", 9),
+];
+
 #[component]
 pub(super) fn GridExamples() -> Element {
     let mut panel_width = use_signal(|| 480);
+    let mut should_show_one_team = use_signal(|| false);
+    let team_count = if should_show_one_team() {
+        1
+    } else {
+        TEAMS.len()
+    };
     rsx! {
         section { id: "grid-examples", "data-astryx-theme": "neutral",
             h2 { "Grid — original patterns" }
-            h3 { "Showcase" }
+            h3 { "Grid" }
             Grid { id: "grid-fixed", columns: GridColumns::Fixed(3), gap: SpacingStep::Two, width: SizeValue::from(400),
                 for item in 1..=12 { Card { key: "{item}", "Item {item}" } }
             }
-            h3 { "Gallery" }
-            Grid { id: "grid-gallery", columns: GridColumns::Responsive { min_width: 180.0, max: None, repeat: GridRepeat::Fill },
+            h3 { "Grid — Card Gallery" }
+            Grid { id: "grid-gallery", columns: GridColumns::Responsive { min_width: 180.0, max: Some(2), repeat: GridRepeat::default() },
                 gap: SpacingStep::Five, width: SizeValue::from("100%"), max_width: SizeValue::from(400),
                 for (title, detail) in [
                     ("Getting Started", "Learn the basics of the platform."),
@@ -40,21 +55,28 @@ pub(super) fn GridExamples() -> Element {
                     ("Patterns", "Common UI composition patterns."),
                 ] { Card { key: "{title}", GridLabel { title, detail: detail.to_owned(), is_spaced: true } } }
             }
-            h3 { "Responsive auto-fit" }
+            h3 { "Grid — Responsive Auto-Fit" }
             label { "for": "grid-panel-width", "Resize grid" }
             input { id: "grid-panel-width", r#type: "range", min: 100, max: 480, value: "{panel_width}",
+                "aria-controls": "grid-auto-fit",
                 oninput: move |event| { if let Ok(width) = event.value().parse() { panel_width.set(width); } }
+            }
+            label {
+                input { r#type: "checkbox", checked: should_show_one_team(), "aria-controls": "grid-auto-fit",
+                    onchange: move |event| should_show_one_team.set(event.checked())
+                }
+                "Show one team to see its card fill the row"
             }
             Card { variant: CardVariant::MUTED, padding: SpacingStep::Zero, height: SizeValue::from(400), width: SizeValue::from("100%"), max_width: SizeValue::from(500),
                 div { style: "box-sizing:border-box;width:min({panel_width}px,100%);height:100%;padding:var(--spacing-4);overflow:auto;border-inline-end:1px solid var(--color-border)",
-                    Grid { id: "grid-auto-fit", columns: GridColumns::Responsive { min_width: 180.0, max: None, repeat: GridRepeat::Fit }, gap: SpacingStep::Four, width: SizeValue::from("100%"),
-                        for (title, count) in [("Design Systems",8), ("Frontend Platform",12), ("Developer Experience",6), ("Accessibility",4), ("Performance",7), ("Mobile Infrastructure",9)] {
+                    Grid { id: "grid-auto-fit", columns: GridColumns::Responsive { min_width: 180.0, max: Some(2), repeat: GridRepeat::Fit }, gap: SpacingStep::Four, width: SizeValue::from("100%"),
+                        for (title, count) in TEAMS.into_iter().take(team_count) {
                             Card { key: "{title}", GridLabel { title, detail: format!("{count} members"), is_spaced: true } }
                         }
                     }
                 }
             }
-            h3 { "Dashboard layout" }
+            h3 { "Grid — Dashboard Layout" }
             Grid { id: "grid-dashboard", columns: GridColumns::Fixed(4), gap: SpacingStep::Four, width: SizeValue::from("100%"), max_width: SizeValue::from(500),
                 GridSpan { columns: GridSpanColumns::Count(2), rows: 2,
                     Card { GridLabel { title: "Weekly Traffic", detail: "Page views and unique visitors over the last 7 days" } }
@@ -69,7 +91,7 @@ pub(super) fn GridExamples() -> Element {
                     Card { GridLabel { title: "Recent Activity", detail: "Latest events across all projects" } }
                 }
             }
-            h3 { "With spanning items" }
+            h3 { "Grid — Column Spanning" }
             Grid { id: "grid-with-span", columns: GridColumns::Fixed(3), gap: SpacingStep::Four, width: SizeValue::from("100%"), max_width: SizeValue::from(500),
                 GridSpan { rows: 2,
                     Card { variant: CardVariant::CYAN, GridLabel { title: "Featured Release", detail: "Astryx 4.0 is now available with new layout primitives, refreshed tokens, and improved theming support across the system.", is_spaced: true } }
