@@ -6,16 +6,19 @@ use web_sys::{Element as DomElement, FocusOptions, HtmlInputElement};
 use super::number_parser::NumberSymbols;
 
 #[wasm_bindgen(inline_js = r#"
-export function numberInputSymbols(input) {
-  const lang = input.closest('[lang]')?.lang || undefined;
+const symbolsByLocale = new Map();
+export function numberInputSymbols(locale) {
+  if (symbolsByLocale.has(locale)) return symbolsByLocale.get(locale);
   let format;
-  try { format = new Intl.NumberFormat(lang); }
+  try { format = new Intl.NumberFormat(locale); }
   catch { format = new Intl.NumberFormat('en'); }
   const parts = format.formatToParts(11111111111.1);
   const group = parts.find(part => part.type === 'group')?.value ?? ',';
   const decimal = parts.find(part => part.type === 'decimal')?.value ?? '.';
   const widths = parts.filter(part => part.type === 'integer').map(part => [...part.value].length);
-  return `${group.normalize('NFKC')}\n${decimal}\n${widths.length > 1 ? widths.at(-1) : 3}\n${widths.length > 1 ? widths.at(-2) : 3}`;
+  const symbols = `${group.normalize('NFKC')}\n${decimal}\n${widths.length > 1 ? widths.at(-1) : 3}\n${widths.length > 1 ? widths.at(-2) : 3}`;
+  symbolsByLocale.set(locale, symbols);
+  return symbols;
 }
 export function numberInputNormalize(text) {
   // Adjacent Nd blocks contain a whole number of ten-digit alphabets.
@@ -44,7 +47,7 @@ export function numberInputUnlisten(input, onWheel) {
 "#)]
 extern "C" {
     #[wasm_bindgen(js_name = numberInputSymbols)]
-    fn number_symbols(input: &HtmlInputElement) -> String;
+    fn number_symbols(locale: &str) -> String;
     #[wasm_bindgen(js_name = numberInputNormalize)]
     pub(super) fn normalize_number_text(text: &str) -> String;
     #[wasm_bindgen(js_name = numberInputListen)]
@@ -61,8 +64,8 @@ pub(super) fn input_element(event: &MountedEvent) -> Option<HtmlInputElement> {
         .cloned()
 }
 
-pub(super) fn symbols(input: &HtmlInputElement) -> Option<NumberSymbols> {
-    let symbols = number_symbols(input);
+pub(super) fn symbols(locale: &str) -> Option<NumberSymbols> {
+    let symbols = number_symbols(locale);
     let mut parts = symbols.split('\n');
     Some(NumberSymbols {
         group: parts.next()?.chars().next()?,
