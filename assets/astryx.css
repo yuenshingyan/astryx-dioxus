@@ -4740,8 +4740,17 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     text-align: center;
   }
   .astryx-chat-system-message[data-variant="divider"] { width: 100%; }
-  .astryx-chat-system-message__content { display: inline-flex; align-items: center; gap: var(--spacing-1-5); }
+  .astryx-chat-system-message__content {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1-5);
+    min-inline-size: 0;
+  }
   .astryx-chat-system-message__icon { display: inline-flex; align-items: center; flex-shrink: 0; }
+  .astryx-chat-system-message__body {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
 }
 
 @layer astryx-base {
