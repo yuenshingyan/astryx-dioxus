@@ -7,6 +7,7 @@ pub use with_options::{
     TokenizerWithOptions, TokenizerWithOptionsProps,
 };
 
+mod bottom_sheet;
 mod component;
 mod search;
 mod with_options;
