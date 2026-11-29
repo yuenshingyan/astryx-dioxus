@@ -27,7 +27,11 @@
       "Toast:12",
       "Toast:13",
       "Toast:14"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ca2b686066d8da6b4c37b9febe41d5a4f2febc8d"
+    }
   },
   {
     "id": "Switch",

@@ -2,20 +2,25 @@
 const [id, interactive] = await dioxus.recv();
 const viewport = document.getElementById(id);
 if (!viewport) return;
-const rows = new Map();
+let rows = new Map();
 const announced = new Set();
 const abort = new AbortController();
 const announcer = installAnnounce().createAnnouncer();
 let returnTarget = null;
 let lastFocused = null;
-let handoff = null;
+let focusedRow = null;
 const listen = (target, name, fn) => target.addEventListener(name, fn, {signal: abort.signal});
-const firstControl = row => [...(row?.querySelectorAll(interactive) ?? [])].find(control =>
-  control instanceof HTMLElement && !control.matches(':disabled,[aria-disabled="true"],[tabindex="-1"]'));
-const getRows = () => [...viewport.children].filter(row => row.classList.contains('astryx-toast-viewport__row'));
+const rowSelector = '.astryx-toast-viewport__row';
+const getRows = () => [...viewport.children].filter(row => row.matches(rowSelector));
 const shown = () => getRows().filter(row => !row.hasAttribute('data-exiting'));
-const canHandoff = () => !document.activeElement || document.activeElement === document.body
-  || lastFocused === document.activeElement || viewport.contains(document.activeElement);
+const focus = target => {
+  if (!target?.isConnected || target === document.body) return false;
+  target.focus({preventScroll: true});
+  return document.activeElement === target;
+};
+const focusControl = row => [...row.querySelectorAll(interactive)].some(control =>
+  control instanceof HTMLElement && !control.matches(':disabled,[aria-disabled="true"],[tabindex="-1"]')
+  && !control.closest('[hidden],[inert],[aria-hidden="true"]') && focus(control));
 const openModals = () => [...document.querySelectorAll('dialog[open]')].filter(dialog => dialog.matches(':modal'));
 const activeModal = modals =>
   document.activeElement?.closest('dialog:modal') ?? (modals.length === 1 ? modals[0] : null);
@@ -32,18 +37,25 @@ const prepareAnnouncements = () => {
   announcer.prepare(source, 'assertive');
 };
 listen(viewport, 'focusin', event => {
-  if (!viewport.contains(event.relatedTarget) && event.relatedTarget instanceof HTMLElement) {
+  if (event.relatedTarget instanceof HTMLElement && event.relatedTarget !== document.body
+      && !viewport.contains(event.relatedTarget)) {
     returnTarget = event.relatedTarget;
   }
   lastFocused = event.target;
+  const row = event.target.closest(rowSelector);
+  focusedRow = row?.parentElement === viewport ? row : null;
+});
+listen(viewport, 'focusout', event => {
+  if (event.relatedTarget && event.relatedTarget !== document.body && !viewport.contains(event.relatedTarget)) {
+    lastFocused = focusedRow = null;
+  }
 });
 listen(document, 'keydown', event => {
-  if (event.key !== 'F6' || viewport.hidden || viewport.contains(document.activeElement)) return;
+  if (event.key !== 'F6' || event.defaultPrevented || viewport.hidden || viewport.contains(document.activeElement)) return;
   const newest = shown().at(-1);
   const modals = openModals();
   if (!newest || (modals.length && !activeModal(modals)?.contains(viewport))) return;
-  event.preventDefault();
-  (firstControl(newest) ?? viewport).focus();
+  if (focusControl(newest) || focus(viewport)) event.preventDefault();
 });
 
 function watchRow(row) {
@@ -149,13 +161,10 @@ function watchRow(row) {
         isExiting = true;
         resetSwipe();
         clearClock();
-        if (row.contains(document.activeElement)) {
-          const ordered = getRows();
-          const index = ordered.indexOf(row);
-          handoff = {row, candidates: [...ordered.slice(index + 1), ...ordered.slice(0, index).reverse()]};
-        }
         scheduleSettle();
       }
+      // A replaced or removed control may never fire focusout.
+      if (holds.has('focus') && !card.contains(document.activeElement)) resume('focus');
     },
     dispose() {
       controller.abort();
@@ -169,23 +178,33 @@ const sync = () => {
   if (!viewport.hidden && viewport.hasAttribute('popover') && typeof viewport.showPopover === 'function'
       && !viewport.matches(':popover-open')) viewport.showPopover();
   const current = getRows();
-  for (const [row, controller] of rows) {
-    if (current.includes(row)) continue;
-    controller.dispose();
-    rows.delete(row);
+  // Inspect the final DOM so a retained control keeps focus on overwrite.
+  // Recover only if focus actually fell back to the page, not after the user moved it.
+  const ordered = [...rows.keys()];
+  const lostRow = focusedRow && !current.includes(focusedRow);
+  const lostControl = focusedRow && !focusedRow.contains(lastFocused) && !focusedRow.hasAttribute('data-exiting');
+  if (lastFocused === viewport && viewport.hidden) {
+    lastFocused = null;
+    if (document.activeElement === document.body || document.activeElement === viewport) focus(returnTarget);
   }
-  if (handoff && !rows.has(handoff.row)) {
-    if (canHandoff()) {
-      const target = handoff.candidates.filter(row => row.isConnected && !row.hasAttribute('data-exiting'))
-        .concat(shown().reverse()).map(firstControl).find(Boolean);
-      (target ?? (returnTarget?.isConnected ? returnTarget : viewport)).focus({preventScroll: true});
+  if (lostRow || lostControl) {
+    const row = focusedRow;
+    lastFocused = focusedRow = null;
+    if (document.activeElement === document.body) {
+      const index = ordered.indexOf(row);
+      const candidates = [row, ...ordered.slice(index + 1), ...ordered.slice(0, index).reverse(), ...shown().reverse()];
+      if (![...new Set(candidates)].some(candidate => current.includes(candidate)
+        && !candidate.hasAttribute('data-exiting') && focusControl(candidate))) {
+        if (!focus(returnTarget)) focus(viewport);
+      }
     }
-    handoff = null;
   }
-  for (const row of current) {
-    if (!rows.has(row)) rows.set(row, watchRow(row));
-    rows.get(row).sync();
+  // Preserve DOM order in the controller map for the next focus handoff.
+  for (const [row, controller] of rows) {
+    if (!current.includes(row)) controller.dispose();
   }
+  rows = new Map(current.map(row => [row, rows.get(row) ?? watchRow(row)]));
+  for (const controller of rows.values()) controller.sync();
   if (viewport.hidden && viewport.hasAttribute('popover') && typeof viewport.hidePopover === 'function'
       && viewport.matches(':popover-open')) viewport.hidePopover();
 };

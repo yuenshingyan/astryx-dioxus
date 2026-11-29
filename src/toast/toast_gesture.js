@@ -65,8 +65,12 @@ function bindToastGesture(card, interactive, signal, {direction, isEnabled, paus
       card.setPointerCapture(event.pointerId);
     }
   });
-  on('pointermove', event => move(event, event, 'pen', event.pointerId));
-  on('pointerup', event => end(event, event, 'pen', event.pointerId));
+  on('pointermove', event => {
+    if (event.pointerType === 'pen') move(event, event, 'pen', event.pointerId);
+  });
+  on('pointerup', event => {
+    if (event.pointerType === 'pen') end(event, event, 'pen', event.pointerId);
+  });
   for (const name of ['pointercancel', 'lostpointercapture']) on(name, event => {
     if (gesture?.source === 'pen' && gesture.pointer === event.pointerId) reset();
   });
