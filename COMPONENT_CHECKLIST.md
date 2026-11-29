@@ -2185,6 +2185,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Popover](https://astryx.atmeta.com/components/Popover)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Popover/Popover.doc.mjs). Templates in `Popover/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
+  - Anchored behavior and component examples added; browser verification, the BottomSheet-owned presentation bridge, and hook-based examples remain open. See [remaining requirements](docs/popover-port.md#anchored-follow-up-and-verification-limits).
 
   - **Placement and surfaces**
     - [ ] `placement`: `above`, `below` (default), `start`, `end`; alignment `start` (default), `center`, `end`, logical RTL.

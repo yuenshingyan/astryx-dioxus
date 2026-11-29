@@ -298,6 +298,7 @@ pub use pagination::{
     PaginationSize, PaginationVariant, PaginationWithOptions, PaginationWithOptionsProps,
 };
 pub use popover::{Popover, PopoverProps, PopoverTriggerRenderProps};
+pub use popover::{PopoverAlignment, PopoverRole};
 pub use power_search::{
     PowerSearch, PowerSearchChoice, PowerSearchField, PowerSearchFilter, PowerSearchOperator,
     PowerSearchProps, PowerSearchValue, PowerSearchValueKind,

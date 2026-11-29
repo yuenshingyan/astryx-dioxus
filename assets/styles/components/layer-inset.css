@@ -49,6 +49,30 @@
       position-try-fallbacks: --astryx-layer-start, --astryx-layer-slide;
     }
 
+    /* Align the cross axis without changing the requested placement axis. */
+    .astryx-popover--component[data-layer-inset="true"] {
+      &:is([data-placement="above"], [data-placement="below"]) {
+        &[data-alignment="start"] {
+          inset-inline-start: max(var(--_layer-inline-start), anchor(self-start));
+          justify-self: self-start;
+        }
+        &[data-alignment="end"] {
+          inset-inline-end: max(var(--_layer-inline-end), anchor(self-end));
+          justify-self: self-end;
+        }
+      }
+      &:is([data-placement="start"], [data-placement="end"]) {
+        &[data-alignment="start"] {
+          inset-block-start: max(var(--_layer-block-start), anchor(self-start));
+          align-self: self-start;
+        }
+        &[data-alignment="end"] {
+          inset-block-end: max(var(--_layer-block-end), anchor(self-end));
+          align-self: self-end;
+        }
+      }
+    }
+
     @position-try --astryx-layer-above {
       inset-block: var(--_layer-block-start) max(var(--_layer-block-end), calc(anchor(self-start) + var(--spacing-1)));
       align-self: self-end;

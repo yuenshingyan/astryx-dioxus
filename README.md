@@ -174,7 +174,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/toast/`: [Toast](docs/toast-port.md), with an inline preview, an imperative queue through `ToastViewport` or `LayerProvider`, and seven source-derived examples. Renderer-free fallback mounting and interactive modal rehosting remain open.
 - `src/hover_card/`: [Hover Card](docs/hover-card-port.md), with a desktop preview on mouse hover and keyboard focus, or caller-owned visibility through `ControlledHoverCard`. Touch and interactive-content parity remain open.
 - `src/layer/`: [LayerProvider](docs/layer-provider-port.md) supplies inherited viewport insets for Popover sizing and reserved-edge placement and provides the root Toast host.
-- `src/popover/`: [Popover](docs/popover-port.md), with an anchored nonmodal surface and a caller-rendered trigger. Shared layer stacking and touch-sheet presentation remain open.
+- `src/popover/`: [Popover](docs/popover-port.md), with anchored dialog or caller-owned semantics, logical alignment, and explicit, automatic, or sibling triggers. Shared layer stacking and adaptive sheet presentation remain open.
 - `src/dialog/`: [Dialog](docs/dialog-port.md) and [DialogHeader](docs/dialog-header-port.md), with native modal dismissal and title focus. Nested-modal integration and transitions remain pending.
 - `src/alert_dialog/`: [AlertDialog](docs/alert-dialog-port.md), a confirmation dialog with initial Cancel focus and a caller-owned action.
 - `src/lightbox/`: [Lightbox](docs/lightbox-port.md), a fullscreen single-image viewer. Gallery, video, and zoom remain open.
