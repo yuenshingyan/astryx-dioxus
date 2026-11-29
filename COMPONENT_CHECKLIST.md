@@ -2826,20 +2826,21 @@ These changes are available for review. The table records focused evidence, not 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/AlertDialog/AlertDialog.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/AlertDialog).
 
   - **Choices and content**
-    - [ ] `actionVariant`: Button alternatives `primary`, `secondary`, `ghost`, `destructive`; default `destructive`.
-    - [ ] Controlled `isOpen` / `onOpenChange`: open and closed; `isInline=false` by default, or inline preview with `role="group"` rather than modal semantics.
-    - [ ] `isActionLoading`: spinner versus idle; `onAction` does not auto-close. Hold open during work and explicitly close after settlement.
-    - [ ] Required title, consequence description, action label; configurable cancel label (default `Cancel`).
+    - [x] `actionVariant`: Button alternatives `primary`, `secondary`, `ghost`, `destructive`; default `destructive`.
+    - [x] Controlled `isOpen` / `onOpenChange`: open and closed; `isInline=false` by default, or inline preview with `role="group"` rather than modal semantics.
+    - [x] `isActionLoading`: spinner versus idle; `onAction` does not auto-close. Hold open during work and explicitly close after settlement.
+    - [x] Required title, consequence description, action label; configurable cancel label (default `Cancel`).
     - [ ] Width default 400; omitted width on a compact coarse-pointer phone uses 320; viewport/container clamping and scrolling body.
   - **Interaction and accessibility**
     - [ ] `alertdialog`, title via `aria-labelledby`, consequence via `aria-describedby`; initial focus on Cancel, focus returns to trigger; Escape cancels, outside click does not.
     - [ ] Above 640px actions are horizontal and may wrap; at/below 640px destructive action precedes Cancel and both fill width.
     - [ ] Touch/pen action-group slide tracking: release over action activates it, release outside both activates neither; mouse/keyboard/AT retain button activation.
     - [ ] Touch entrance scale/fade and exit fade; entrance blocks touch only, exit blocks every activation; reduced motion cross-fades; mouse keeps theme entrance and immediate close.
-    - [ ] Imperative alternative: `useImperativeAlertDialog().show(options)` plus rendered `element`.
+    - [x] Imperative alternative: `useImperativeAlertDialog().show(options)` plus rendered `element`.
   - **Templates**
-    - [ ] **AlertDialog — Loading** (`AlertDialogAsyncAction.doc.mjs`): pending confirmation spinner.
-    - [ ] **AlertDialog — Delete** (`AlertDialogDeleteConfirmation.doc.mjs`): delete trigger and confirmation; also demonstrates imperative alert hook.
+    - [x] **AlertDialog — Loading** (`AlertDialogAsyncAction.doc.mjs`): pending confirmation spinner.
+    - [x] **AlertDialog — Delete** (`AlertDialogDeleteConfirmation.doc.mjs`): delete trigger and confirmation; also demonstrates imperative alert hook.
+  - Remaining verification: default/explicit sizing and constrained scrolling; 640px wrap, stacking and tab order; focus return and dismissal after the presentation changes; touch/pen release and duplicate suppression; modality-specific motion, reduced motion and input holds; running both named examples and comparing published appearance. See [AlertDialog checkpoint](docs/alert-dialog-port.md) for source comparison and adaptations.
 
 - [ ] **[Dialog Header](https://astryx.atmeta.com/components/DialogHeader)**
 

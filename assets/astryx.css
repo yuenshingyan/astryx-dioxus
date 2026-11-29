@@ -4991,8 +4991,53 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-dialog::backdrop, .astryx-drawer::backdrop { background: var(--color-overlay); }
   .astryx-drawer { position: fixed; inset-block: 0; inset-inline: auto 0; margin: 0; box-sizing: border-box; inline-size: min(var(--_drawer-width), 100%); block-size: 100%; max-inline-size: none; max-block-size: none; padding: var(--_drawer-padding); border: 0; border-inline-start: var(--border-width) solid var(--color-border); background: var(--color-background-surface); color: var(--color-text-primary); box-shadow: var(--shadow-high); overflow: auto; }
   .astryx-drawer[data-side="start"] { inset-inline: 0 auto; border-inline-start: 0; border-inline-end: var(--border-width) solid var(--color-border); }
+  .astryx-dialog.astryx-alert-dialog {
+    --_alert-height: min(var(--_dialog-max-height), calc(100dvb - 2 * var(--spacing-4)));
+    max-inline-size: min(calc(100% - 2 * var(--spacing-4)), calc(100dvi - 2 * var(--spacing-4)));
+    max-block-size: var(--_alert-height);
+    overscroll-behavior: contain;
+  }
+  .astryx-alert-dialog__content {
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(var(--_alert-height) - 2 * var(--_dialog-padding));
+  }
+  .astryx-alert-dialog__body { min-block-size: 0; overflow: auto; overflow-wrap: anywhere; }
   .astryx-alert-dialog__description { color: var(--color-text-secondary); }
-  .astryx-alert-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--spacing-2); margin-block-start: var(--spacing-4); }
+  .astryx-alert-dialog__actions { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: var(--spacing-2); margin-block-start: var(--spacing-4); }
+  .astryx-alert-dialog__actions > button { min-inline-size: 0; max-inline-size: 100%; }
+  .astryx-alert-dialog__actions > button[data-astryx-action-highlight] { background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed)); }
+  @media (max-width: 640px) {
+    .astryx-alert-dialog__actions { flex-direction: column; flex-wrap: nowrap; }
+    .astryx-alert-dialog__actions > button { inline-size: 100%; }
+    .astryx-alert-dialog__confirm { order: -1; }
+  }
+  @media (width < 768px) and (pointer: coarse), (height < 500px) and (pointer: coarse) {
+    .astryx-alert-dialog { --_alert-default-width: 320px; }
+  }
+  @media (pointer: coarse) {
+    dialog.astryx-alert-dialog .astryx-alert-dialog__actions { touch-action: pinch-zoom; }
+  }
+  @media not (pointer: coarse) {
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.astryx-alert-dialog[open] { animation: astryx-alert-dialog-theme-enter var(--duration-medium-max) var(--ease-standard) backwards; }
+    }
+  }
+  @keyframes astryx-alert-dialog-theme-enter {
+    from { opacity: 0; transform: translateY(16px) scale(0.95); }
+  }
+  .astryx-alert-dialog[data-alert-motion="enter"]::backdrop {
+    animation: astryx-alert-dialog-fade-in var(--duration-medium-max) var(--ease-entrance, var(--ease-standard)) both;
+  }
+  .astryx-alert-dialog[data-alert-motion="exit"]::backdrop {
+    animation: astryx-alert-dialog-fade-out var(--duration-exit) var(--ease-exit) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-alert-dialog[data-alert-motion="enter"]::backdrop { animation-duration: min(var(--duration-medium-max), 200ms); animation-timing-function: ease-in-out; }
+    .astryx-alert-dialog[data-alert-motion="exit"]::backdrop { animation-duration: min(var(--duration-exit), 200ms); animation-timing-function: ease-in-out; }
+  }
+  @keyframes astryx-alert-dialog-fade-in { from { opacity: 0; } }
+  @keyframes astryx-alert-dialog-fade-out { to { opacity: 0; } }
   .astryx-dialog[data-variant="fullscreen"] { inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; border-radius: 0; }
   .astryx-dialog.astryx-lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--spacing-3); }
   .astryx-lightbox__toolbar { display: flex; justify-content: end; }
