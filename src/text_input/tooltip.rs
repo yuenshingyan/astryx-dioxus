@@ -19,7 +19,8 @@ pub(super) fn use_text_input_tooltip(
         if !is_mounted() {
             return;
         }
-        if let Some(previous) = *controller.peek() {
+        let previous = *controller.peek();
+        if let Some(previous) = previous {
             if config.1.is_some() {
                 let _ = previous.send(config);
             } else {
