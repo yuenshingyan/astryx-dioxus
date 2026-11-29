@@ -3645,6 +3645,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
 
 @layer astryx-base {
   .astryx-top-nav { display: flex; flex-wrap: wrap; align-items: center; inline-size: 100%; box-sizing: border-box; padding: var(--spacing-2); }
+  .astryx-top-nav:has(.astryx-top-nav-mega-menu) { anchor-name: --astryx-top-nav; anchor-scope: --astryx-top-nav; }
   .astryx-top-nav__leading, .astryx-top-nav__end[data-balanced] { flex: 1 1 0%; min-inline-size: fit-content; }
   .astryx-top-nav__leading, .astryx-top-nav__start, .astryx-top-nav__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-1); }
   .astryx-top-nav__leading { gap: var(--spacing-4); }
@@ -4468,6 +4469,13 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     background: var(--color-background-surface);
     color: var(--color-text-primary);
     box-shadow: var(--shadow-high);
+  }
+  .astryx-top-nav .astryx-top-nav-mega-menu {
+    --_top-nav-mega-menu-anchor: --astryx-top-nav;
+    position-area: block-end center;
+    position-try-fallbacks: flip-block;
+    inline-size: min(anchor-size(inline, 100vi), calc(100vi - 2 * var(--spacing-4)));
+    max-block-size: min(65dvh, calc(100% - var(--spacing-3)));
   }
   .astryx-top-nav-mega-menu:popover-open { display: flex; flex-wrap: wrap; gap: var(--spacing-4); }
   .astryx-top-nav-mega-menu__items { flex: 2 1 260px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: var(--spacing-2); }

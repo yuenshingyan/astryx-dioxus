@@ -52,6 +52,7 @@
 
 @layer astryx-base {
   .astryx-top-nav { display: flex; flex-wrap: wrap; align-items: center; inline-size: 100%; box-sizing: border-box; padding: var(--spacing-2); }
+  .astryx-top-nav:has(.astryx-top-nav-mega-menu) { anchor-name: --astryx-top-nav; anchor-scope: --astryx-top-nav; }
   .astryx-top-nav__leading, .astryx-top-nav__end[data-balanced] { flex: 1 1 0%; min-inline-size: fit-content; }
   .astryx-top-nav__leading, .astryx-top-nav__start, .astryx-top-nav__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-1); }
   .astryx-top-nav__leading { gap: var(--spacing-4); }

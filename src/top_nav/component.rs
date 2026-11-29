@@ -3,6 +3,9 @@ use dioxus::prelude::*;
 use crate::utils::is_renderable::is_renderable;
 
 /// Default-mode top navigation with heading, start, center and end slots.
+///
+/// Keep five or fewer primary destinations visible and put additional links
+/// in a shallow More menu. Reserve the end slot for search, profile or actions.
 #[component]
 pub fn TopNav(
     #[props(default = "Top navigation".to_owned())] label: String,

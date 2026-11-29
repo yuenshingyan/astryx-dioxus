@@ -1984,6 +1984,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TopNavMultipleDropdowns`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNav/TopNavMultipleDropdowns.doc.mjs) — “TopNav — Multiple Dropdowns”: switching auto-closes others.
     - [ ] [`TopNavWithLogo`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNav/TopNavWithLogo.doc.mjs) — “TopNav — With Logo”: brand link/profile action.
 
+  - Implementation and remaining rendered checks: [TopNav checkpoint](docs/top-nav-port.md#remaining-evidence-and-scope). The seven compositions are implemented; runtime and visual comparison of the new examples remain open. The mega panel retains activation-only opening.
+
 - [ ] **[Top Nav Mega Menu](https://astryx.atmeta.com/components/TopNavMegaMenu)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TopNav/TopNavMegaMenu.doc.mjs).
