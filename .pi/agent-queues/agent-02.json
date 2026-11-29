@@ -285,7 +285,11 @@
       "Layout:14",
       "Layout:15",
       "Layout:16"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "61939cf239150e7f9168886edfb18a2a022b089f"
+    }
   },
   {
     "id": "TopNavMenu",

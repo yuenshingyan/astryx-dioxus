@@ -12,16 +12,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const content = document.getElementById('layout-test-content');
     const box = root.getBoundingClientRect();
     content.scrollTop = 30;
+    content.dataset.beforeToggle = 'true';
+    const css = getComputedStyle(content);
     return [panel.getBoundingClientRect().left - box.left, box.right - content.getBoundingClientRect().right,
-      parseFloat(getComputedStyle(content).paddingInlineEnd), content.scrollTop];
-  })()`), [120, 0, 128, 30]);
+      css.paddingInlineEnd, css.paddingBlockStart, css.paddingBlockEnd, content.scrollTop];
+  })()`), [120, 0, '128px', '16px', '16px', 30]);
   await evaluate(`document.getElementById('layout-toggle-panel').click()`);
   await waitFor(`!document.getElementById('layout-test-panel') && document.getElementById('layout-test-content').classList.contains('astryx-layout-content--open-start')`);
   assert.deepEqual(await evaluate(`(() => {
     const content = document.getElementById('layout-test-content');
     const css = getComputedStyle(content);
-    return [content.offsetWidth, css.paddingInlineStart, css.paddingInlineEnd];
-  })()`), [600, '128px', '128px']);
+    const root = content.closest('.astryx-layout');
+    const box = root.getBoundingClientRect();
+    const scrollport = content.getBoundingClientRect();
+    return [content.offsetWidth, css.paddingInlineStart, css.paddingInlineEnd,
+      css.paddingBlockStart, css.paddingBlockEnd, scrollport.top - box.top,
+      box.bottom - scrollport.bottom, content.dataset.beforeToggle];
+  })()`), [600, '128px', '128px', '8px', '8px', 0, 0, 'true']);
   assert.deepEqual(await evaluate(`(() => {
     const layout = document.getElementById('layout-dual');
     layout.dir = 'rtl';
@@ -76,11 +83,104 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       getComputedStyle(nested).maxWidth];
   })()`), ['0px', '24px', 'none']);
 
+  for (const dir of ['ltr', 'rtl']) {
+    const widths = await evaluate(`(() => {
+      const probes = document.getElementById('layout-width-probes');
+      probes.open = true;
+      probes.dir = '${dir}';
+      return Object.fromEntries(Array.from(probes.querySelectorAll('.astryx-layout'), layout => {
+        const box = layout.getBoundingClientRect();
+        const insets = node => {
+          const rect = node.getBoundingClientRect();
+          const gaps = [rect.left - box.left, box.right - rect.right];
+          return '${dir}' === 'ltr' ? gaps : gaps.reverse();
+        };
+        const middle = layout.querySelector('.astryx-layout__middle');
+        const content = middle.querySelector('.astryx-layout-content');
+        const panel = middle.querySelector('.astryx-layout-panel');
+        const css = getComputedStyle(content);
+        const header = layout.querySelector('.astryx-layout-header');
+        const footer = layout.querySelector('.astryx-layout-footer');
+        return [layout.id, {
+          middle: insets(middle), scrollport: insets(content), panel: panel && insets(panel),
+          padding: [css.paddingInlineStart, css.paddingInlineEnd],
+          scrolls: content.scrollHeight > content.clientHeight,
+          bands: [insets(header), insets(footer)],
+          cap: insets(header.firstElementChild),
+          borders: [getComputedStyle(header).borderBlockEndWidth, getComputedStyle(footer).borderBlockStartWidth],
+        }];
+      }));
+    })()`);
+    const panelFree = widths['layout-no-panels-width'];
+    assert.deepEqual(panelFree.scrollport, [0, 0], `${dir}: panel-free outer edges`);
+    assert.deepEqual(panelFree.padding, ['128px', '128px']);
+    assert.equal(panelFree.scrolls, true);
+    const startOnly = widths['layout-start-width'];
+    assert.deepEqual(startOnly.scrollport, [240, 0], `${dir}: start-panel open edge`);
+    assert.deepEqual(startOnly.panel, [120, 360], `${dir}: start panel aligned to the frame`);
+    assert.equal(startOnly.padding[1], '128px');
+    assert.equal(startOnly.scrolls, true);
+    const length = widths['layout-length-var'];
+    assert.deepEqual(length.scrollport, [0, 240], `${dir}: end-panel open edge`);
+    assert.deepEqual(length.panel, [360, 120], `${dir}: end panel aligned to the frame`);
+    assert.equal(length.padding[0], '128px');
+    assert.deepEqual(length.bands, [[0, 0], [0, 0]]);
+    assert.deepEqual(length.cap, [120, 120]);
+    assert.deepEqual(length.borders, ['1px', '1px']);
+    assert.equal(length.scrolls, true);
+    assert.deepEqual(widths['layout-both-width'].middle, [120, 120]);
+    assert.deepEqual(widths['layout-both-width'].scrollport, [240, 240]);
+    assert.deepEqual(widths['layout-percent-math'].middle, [120, 120]);
+    assert.deepEqual(widths['layout-percent-math'].scrollport, [120, 240]);
+    for (const id of ['layout-percent-width', 'layout-bare-var']) {
+      assert.deepEqual(widths[id].scrollport, [120, 120], `${dir}: ${id} stays constrained`);
+    }
+    const [start, end] = widths['layout-intrinsic-width'].scrollport;
+    assert.ok(start > 0 && Math.abs(start - end) < 1, `${dir}: intrinsic width is centered`);
+  }
+
+  assert.deepEqual(await evaluate(`(() => {
+    const layout = document.getElementById('layout-basic');
+    const header = layout.querySelector('.astryx-layout-header');
+    const footer = layout.querySelector('.astryx-layout-footer');
+    const content = layout.querySelector('.astryx-layout-content');
+    const top = header.getBoundingClientRect().top;
+    const bottom = footer.getBoundingClientRect().bottom;
+    content.scrollTop = 40;
+    return [content.scrollTop > 0, header.getBoundingClientRect().top === top,
+      footer.getBoundingClientRect().bottom === bottom];
+  })()`), [true, true, true], 'only the Basic Card body scrolls');
+  assert.equal(await evaluate(`document.querySelector('#layout-content-only :is(.astryx-layout-header, .astryx-layout-footer)') === null`), true);
+  assert.deepEqual(await evaluate(`(() => {
+    const content = document.querySelector('#layout-bleed .astryx-layout-content');
+    const table = content.querySelector('table');
+    const box = content.getBoundingClientRect();
+    const tableBox = table.getBoundingClientRect();
+    return [getComputedStyle(content).padding, tableBox.left - box.left, box.right - tableBox.right];
+  })()`), ['0px', 0, 0], 'the Full Bleed table spans the content region');
+
+  assert.deepEqual(await evaluate(`(() => {
+    const page = document.getElementById('layout-orders');
+    const main = page.closest('[role=main]');
+    const heading = page.querySelector('h1');
+    const panel = page.querySelector('.astryx-layout-panel--end');
+    const content = page.querySelector('.astryx-layout-content');
+    const pad = node => getComputedStyle(node).paddingInlineStart;
+    const box = page.getBoundingClientRect();
+    return [heading.textContent, pad(main), pad(content), pad(heading.parentElement),
+      box.left - main.getBoundingClientRect().left, box.right - panel.getBoundingClientRect().right];
+  })()`), ['Orders', '0px', '16px', '16px', 0, 0]);
+
   const {root} = await send('DOM.getDocument');
-  const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector: '#layout-nested-inset'});
-  const {nodes: [nested]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
-  assert.equal(nested.role?.value, 'region');
-  assert.equal(nested.name?.value, 'Nested workspace');
+  async function landmark(selector) {
+    const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector});
+    assert.ok(nodeId, selector);
+    const {nodes: [node]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
+    return [node.role?.value, node.name?.value];
+  }
+  assert.deepEqual(await landmark('#layout-nested-inset'), ['region', 'Nested workspace']);
+  assert.equal((await landmark('[role=main]:has(> #layout-orders)'))[0], 'main');
+  assert.deepEqual(await landmark('#layout-orders [role=complementary]'), ['complementary', 'Order details']);
   assert.deepEqual(exceptions, []);
-  console.log('Layout: arrangements, slot changes, geometry/insets and caller-owned Chrome AX landmark passed');
+  console.log('Layout: arrangements, live slots, height, width paths, nested insets and Chrome AX landmarks passed');
 });

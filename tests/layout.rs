@@ -28,6 +28,57 @@ fn slot_order_and_owned_root_metadata() {
 }
 
 #[test]
+fn explicit_empty_content_suppresses_shorthand_and_empty_regions_open_all_edges() {
+    let empty = render_element(rsx! { Layout {
+        content: rsx! { if false { "Hidden content" } },
+        "Shorthand must not appear"
+    } });
+    assert!(!empty.contains("Hidden content"), "{empty}");
+    assert!(!empty.contains("Shorthand must not appear"), "{empty}");
+
+    let shorthand = render_element(rsx! { Layout {
+        header: rsx! { if false { LayoutHeader { "Hidden header" } } },
+        end: rsx! {},
+        LayoutContent { "Shorthand content" }
+    } });
+    assert!(shorthand.contains("Shorthand content"), "{shorthand}");
+    assert!(!shorthand.contains("Hidden header"), "{shorthand}");
+    for edge in ["header", "start", "end", "footer"] {
+        assert!(
+            shorthand.contains(&format!("astryx-layout-content--open-{edge}")),
+            "{shorthand}"
+        );
+    }
+}
+
+#[test]
+fn outer_padding_uses_the_full_public_spacing_scale() {
+    for (padding, token) in [
+        (SpacingStep::Zero, "0"),
+        (SpacingStep::Half, "0-5"),
+        (SpacingStep::One, "1"),
+        (SpacingStep::OneAndHalf, "1-5"),
+        (SpacingStep::Two, "2"),
+        (SpacingStep::Three, "3"),
+        (SpacingStep::Four, "4"),
+        (SpacingStep::Five, "5"),
+        (SpacingStep::Six, "6"),
+        (SpacingStep::Eight, "8"),
+        (SpacingStep::Ten, "10"),
+    ] {
+        let html = render_element(rsx! { Layout { padding, LayoutContent { "Content" } } });
+        for axis in ["x", "y"] {
+            assert!(
+                html.contains(&format!(
+                    "--layout-padding-own-outer-{axis}:var(--spacing-{token});"
+                )),
+                "{html}"
+            );
+        }
+    }
+}
+
+#[test]
 fn empty_slots_width_fallback_and_divider_inheritance() {
     let html = render_element(
         rsx! { Layout { default_has_dividers: true, padding: SpacingStep::Zero,
@@ -97,6 +148,7 @@ fn content_width_serialization_and_alignment_paths() {
     for (width, css, should_align) in [
         (SizeValue::from(0), "0px", true),
         (SizeValue::from(" 0 "), "0px", true),
+        (SizeValue::from(517), "517px", true),
         (SizeValue::from("60ch"), "60ch", true),
         (
             SizeValue::from("calc(var(--frame))"),

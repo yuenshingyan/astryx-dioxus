@@ -68,6 +68,34 @@ fn OrdersPage() -> Element {
 }
 
 #[component]
+fn WidthProbes() -> Element {
+    rsx! {
+        details { id: "layout-width-probes",
+            summary { "Content-width geometry" }
+            for (id, width, has_start, has_end) in [
+                ("layout-no-panels-width", SizeValue::from(360), false, false),
+                ("layout-start-width", SizeValue::from(360), true, false),
+                ("layout-length-var", SizeValue::from("calc(var(--demo-frame))"), false, true),
+                ("layout-both-width", SizeValue::from(360), true, true),
+                ("layout-percent-width", SizeValue::from("60%"), false, false),
+                ("layout-percent-math", SizeValue::from("min(400px, 60%)"), false, true),
+                ("layout-bare-var", SizeValue::from("var(--demo-frame)"), false, false),
+                ("layout-intrinsic-width", SizeValue::from("fit-content"), false, false),
+            ] {
+                Layout { key: "{id}", id, style: "width:600px;height:180px;--demo-frame:360px",
+                    content_width: width, padding: SpacingStep::Two,
+                    header: rsx! { Band { title: "Title" } },
+                    footer: rsx! { LayoutFooter { has_divider: true, "Footer" } },
+                    start: rsx! { if has_start { LayoutPanel { width: SizeValue::from(120), "Start" } } },
+                    end: rsx! { if has_end { LayoutPanel { width: SizeValue::from(120), "End" } } },
+                    LayoutContent { div { style: "min-width:80px;height:340px", "Content" } }
+                }
+            }
+        }
+    }
+}
+
+#[component]
 fn GeometryProbes() -> Element {
     rsx! {
         h3 { "Geometry and inset boundaries" }
@@ -210,13 +238,16 @@ pub(super) fn LayoutExamples() -> Element {
                 }
             }
             h3 { "Slot changes" }
-            button { id: "layout-toggle-panel", onclick: move |_| has_panel.toggle(), "Toggle side panel" }
+            button { id: "layout-toggle-panel", onclick: move |_| has_panel.toggle(), "Toggle header, start and footer" }
             Layout { id: "layout-slot-changes", style: "width:600px;height:180px", content_width: SizeValue::from(360),
                 padding: SpacingStep::Two,
+                header: rsx! { if has_panel() { LayoutHeader { has_divider: true, "Header" } } },
                 start: rsx! { if has_panel() { LayoutPanel { id: "layout-test-panel", width: SizeValue::from(120), has_divider: true, "Start" } } },
+                footer: rsx! { if has_panel() { LayoutFooter { has_divider: true, "Footer" } } },
                 LayoutContent { id: "layout-test-content", div { style: "height:340px", "Content" } }
             }
             GeometryProbes {}
+            WidthProbes {}
         }
     }
 }
