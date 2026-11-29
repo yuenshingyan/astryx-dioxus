@@ -767,6 +767,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`ThumbnailRemovable`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Thumbnail/ThumbnailRemovable.doc.mjs) — “Thumbnail — Removable”: removable previews. Its metadata mentions APCA luminance detection; current English anatomy instead specifies fixed overlay scrim/on-dark icon. Do not infer an APCA prop/mode.
     - [ ] [`ThumbnailStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Thumbnail/ThumbnailStates.doc.mjs) — “Thumbnail — States”: image, placeholder, skeleton, upload overlay.
 
+  - [Port notes](docs/thumbnail-port.md): remaining verification covers the default and explicit prop values, all four lifecycle states, hover/focus/coarse-pointer reveal, tooltip and accessible naming, the debug warning and its exemptions, disabled activation and focus, and all five rendered examples against the pinned revision.
+
 - [ ] **[Timer](https://astryx.atmeta.com/components/Timer)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Timer/Timer.doc.mjs).
