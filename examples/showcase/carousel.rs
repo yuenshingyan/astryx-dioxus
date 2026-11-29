@@ -111,7 +111,19 @@ fn CarouselLoop() -> Element {
             }
             div { style: "width:220px;max-width:100%",
                 CarouselWithControls {
-                    carousel: CarouselProps::builder().slides(slides).padding(SpacingStep::Two).has_snap(true).build(),
+                    carousel: CarouselProps {
+                        label: "Carousel".to_owned(),
+                        slides,
+                        gap: SpacingStep::One,
+                        padding: Some(SpacingStep::Two),
+                        has_snap: true,
+                        has_buttons: true,
+                        has_edge_fade: true,
+                        previous_label: "Previous slides".to_owned(),
+                        next_label: "Next slides".to_owned(),
+                        slide_label: None,
+                        class: String::new(),
+                    },
                     has_loop: true,
                     on_ready: move |value| handle.set(Some(value)),
                 }
