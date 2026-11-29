@@ -12,6 +12,15 @@
     "agent-09",
     "agent-10"
   ],
+  "prepare": [
+    [
+      "python3",
+      "scripts/bundle_styles.py"
+    ]
+  ],
+  "generated": [
+    "assets/astryx.css"
+  ],
   "checks": [
     [
       "python3",

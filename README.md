@@ -368,11 +368,21 @@ version 2 plan support. For a local checkout with that support, run
 before using `/queue-run`, `/queue-status`, or `/queue-stop`.
 
 The [queue settings](.pi/agent-queues.json) list the checks. Each agent owns a
-file under [`.pi/agent-queues/`](.pi/agent-queues/). The runner records results
-in the assigned agent's file, not in the checklist. A new run skips results
-and holds. Review saved commits before making a failed assignment eligible
-again. Keep verification-only work in the checklist, not the queues.
+file under [`.pi/agent-queues/`](.pi/agent-queues/). The plans assign every open
+checklist entry and requirement. Regenerate and check coverage after changes:
 
-The [Astryx task index](.pi/astryx-batches.json) remains a record of checklist
-assignments. Run `python3 scripts/index_astryx_tasks.py` to refresh it. The
-runner does not read it.
+```sh
+python3 -B scripts/build_astryx_queues.py
+python3 -B scripts/build_astryx_queues.py --check
+```
+
+The runner dispatches disjoint file scopes in parallel. It waits to dispatch
+an overlapping scope until the previous assignment releases it. The integration
+worktree regenerates `assets/astryx.css` after combining stylesheet changes.
+Workers report verification-only requirements and blockers without closing the
+checklist. The runner records outcomes only in the assigned agent's file. A
+new run skips recorded results and holds. Review saved work and any remaining
+requirements before clearing a result.
+
+The [old task index](.pi/astryx-batches.json) supplies historical agent ownership
+to the generator. The runner does not read it.
