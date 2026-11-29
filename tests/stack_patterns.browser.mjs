@@ -52,8 +52,18 @@ await withTarget(async({send,evaluate,waitFor,pause,exceptions,browser})=>{
  }
  await writeFile(new URL('measurements.json',evidenceDir),JSON.stringify(report,null,2)+'\n');
  await evaluate(`(()=>{for(const id of ['st-directions','st-alignment','st-fill'])document.getElementById('stack-examples').append(document.getElementById(id));document.getElementById('actual-stage').remove()})()`);
- // Exact original Token usage is label-only: no invented interaction or tab stop.
- assert.equal(await evaluate(`document.querySelectorAll('#st-directions button,#st-directions a,#st-directions [tabindex]').length`),0);
+ // Directions follows the pinned wrapper layout, not the deployed wrap override.
+ assert.deepEqual(await evaluate(`(()=>{
+  const root=document.getElementById('st-directions');
+  return [root.dataset.direction,root.dataset.gap,root.hasAttribute('data-wrap'),[...root.children].map(group=>[
+   group.dataset.direction,group.dataset.gap,[...group.children].map(token=>[token.tagName,token.classList.contains('astryx-token'),token.textContent])
+  ])];
+ })()`),['horizontal','10',false,[
+  ['horizontal','2',Array.from({length:3},()=>['SPAN',true,'Horizontal'])],
+  ['vertical','2',Array.from({length:3},()=>['SPAN',true,'Vertical'])],
+ ]]);
+ assert.equal(await evaluate(`document.querySelectorAll('#st-directions button,#st-directions a,#st-directions [role=button],#st-directions [role=link],#st-directions [tabindex]').length`),0);
+ assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#st-fill > .astryx-stack'),row=>Array.from(row.children,item=>item.dataset.size))`),Array.from({length:3},()=>['static','fill','static']));
  assert.equal(await evaluate(`document.querySelectorAll('#st-fill img').length`),0);
  for(const [i,name]of ['Olivia Chen','Marcus Rivera','Aisha Patel'].entries()){
   await evaluate(`window.avatar=document.querySelectorAll('#st-fill .astryx-avatar')[${i}];avatar.scrollIntoView({block:'center'});avatar.focus()`);
@@ -69,6 +79,7 @@ await withTarget(async({send,evaluate,waitFor,pause,exceptions,browser})=>{
   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await waitFor(`!document.querySelector('[role=tooltip]:popover-open')`);
+  assert.equal(await evaluate(`document.activeElement===avatar`),true,'Escape preserves Avatar focus');
   const style=await evaluate(`(()=>{const s=getComputedStyle(avatar);return[s.outlineStyle,s.outlineWidth]})()`);assert.equal(style[0],'solid');assert.ok(parseFloat(style[1])>0);
  }
  // Native accessibility tree, mouse hover and hoverable tooltip persistence.
@@ -104,10 +115,13 @@ await withTarget(async({send,evaluate,waitFor,pause,exceptions,browser})=>{
  await waitFor(`Number(document.getElementById('st-pattern-action').dataset.count)===${before+1}`);
  await evaluate(`window.avatar=document.querySelector('#st-fill .astryx-avatar');avatar.focus()`);
  for(const modifiers of [8,0])for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Tab',code:'Tab',windowsVirtualKeyCode:9,modifiers});
- await waitFor(`!!document.querySelector('[role=tooltip]:popover-open')`);
+ await waitFor(`!!document.querySelector('#st-fill [role=tooltip]:popover-open')`);
+ const avatarTooltipIds=await evaluate(`Array.from(document.querySelectorAll('#st-fill [role=tooltip]'),tip=>tip.id)`);
+ assert.equal(new Set(avatarTooltipIds).size,3,'Each Avatar owns a tooltip');
+ assert.ok(avatarTooltipIds.every(Boolean),'Avatar tooltips have IDs');
  await evaluate(`document.getElementById('st-remove-patterns').click()`);
  await waitFor(`!document.getElementById('st-fill')&&!document.querySelector('[role=tooltip]:popover-open')`);
- assert.equal(await evaluate(`document.querySelectorAll('[id^="stack-avatar-"]').length`),0);
+ assert.equal(await evaluate(`${JSON.stringify(avatarTooltipIds)}.every(id=>!document.getElementById(id))`),true,'Avatar tooltips are removed on unmount');
  assert.equal(exceptions.length,0,JSON.stringify(exceptions));
  console.log('Actual Stack patterns: keyboard tooltips and demo messages passed; screenshot and intrinsic geometry/paint evidence recorded.');
 });

@@ -122,37 +122,47 @@ All originals and their `.doc.mjs` metadata are embedded with Git blob SHA1 in
 - **Stack — Directions / StackDirections**: horizontal outer gap 10, centered;
   a horizontal gap-2, cross-centered triple and vertical gap-2 triple. The
   showcase uses HStack and VStack as in the pinned TSX. Despite the `.doc.mjs`
-  metadata, the template uses **Token**, not Badge. The private
-  `src/token/pattern.rs` label-only md/default slice retains the nested isolated
-  label and noninteractive markup: no button, tab stop or tooltip. Public Token
-  integration and comparisons beyond the archived Neutral-dark environment remain open.
+  metadata, the template uses **Token**, not Badge. The showcase now uses the
+  public Token with only `label`, preserving its default medium treatment,
+  isolated label, and noninteractive markup. It leaves `wrap` unset like the
+  pinned template, unlike the published deployment's `wrap="wrap"`.
 - **Stack — Fill Item / StackFillItem**: max 300px, 100% width, vertical gap 3;
   three horizontal gap-3 cross-centered user rows (Olivia Chen / Engineering Lead,
   Marcus Rivera / Product Designer, Aisha Patel / Marketing Manager), named
   Avatar, filling gap-0 name/role column, small secondary View Button.
-  Rows are keyed by name, preserving each Avatar's tooltip identity if the order
-  changes. The template already uses the public StackItem for its static/fill/static
-  sequence. `src/avatar/pattern.rs` supplies the name-only md structure: 36px
-  circle, pseudo-element initials at .4 ratio, role=img/name, tab stop,
-  focus-visible outline and above-name hover/focus tooltip. Shared Tooltip owns
-  presentation/interest; `src/tooltip/pattern_tooltip.rs` is only its private
-  renderer-channel adapter. Public Avatar integration, StackItem's AR2 gate,
-  full published Toast presentation parity and exact Fill raster identity remain open.
+  Rows stay keyed by name and keep the public StackItem static/fill/static
+  sequence. The showcase now uses the public Avatar with `name` and medium size,
+  so Avatar derives initials, exposes the image name, and owns its default
+  hover/focus tooltip. Neither the pinned template nor the showcase supplies
+  profile images.
 
 The demo also covers defaults, every axis pair and spacing step, edge precedence,
 RTL, wrap, scroll, explicit/invalid alias precedence, nested local padding,
 CSS precedence, dynamic updates, native navigation root/events/ref and media.
 `examples/stack.rs` serves the focused offline fixture; `examples/showcase.rs`
 registers the same section. Existing older examples' native Stack framing is not
-silently rewritten. Supporting slices compile privately into the demo and SSR
-fixture via module paths; standalone owner migrations remain separate. The
-archived browser and raster results below predate the wrapper and key changes.
-Re-run the geometry, paint and raster comparisons for both updated patterns.
-Pinned templates have inert Buttons; later captured public code adds Toast callbacks. The follow-up [private Toast slice](stack-toast-port.md)
-now supplies the published demo overlay, timing, queue and announcement behavior;
-this is not a public Toast migration. Its actual open-Toast evidence supersedes
-older polite-status-only presentation limits. The actual-node follow-up below supersedes
-the earlier static-framing/isolated-layout limits for these exact patterns and mode.
+silently rewritten. Pinned templates have inert Buttons; later captured public
+code adds Toast callbacks. The [private Toast slice](stack-toast-port.md) supplies
+that demo overlay, timing, queue and announcement behavior; full published Toast
+presentation parity is not established.
+
+### Verification-only (Stack:10 and Stack:11)
+
+The archived comparisons below predate the wrapper composition, keyed rows and
+public Token and Avatar integration. Re-run the actual-node geometry, paint and
+raster comparison in the recorded Neutral-dark environment. Use a separate
+`STACK_EVIDENCE_DIR` to preserve the archive. Re-run the Avatar checks for named
+image semantics, keyboard and pointer tooltip, Escape, focus outline, and unmount
+cleanup. The updated browser suite inspects the wrapper layout and static/fill/static
+sequence as well. None of these rendered checks has been run for the updated examples.
+
+### Open gates and blockers
+
+Fresh rendered evidence is deferred to the coordinator; this assignment does not
+run a Rust build or browser. Comparisons outside the recorded environment and
+[StackItem's AR2 checks](stack-item-port.md#remaining-gates) remain open. The
+archive shows exact Directions pixels and a one-channel-level residual for Fill;
+that does not establish exact Fill raster identity or justify a paint adjustment.
 
 ## Verification and evidence limits
 
@@ -461,5 +471,6 @@ The full Cargo test suite, library check, Clippy, showcase wasm check, unrelated
 browser/contrast suites, pinned React build, original font binary comparison and new
 original light/mobile/other-browser captures were **not run in this follow-up**.
 Toast/action implementation and presentation remain outside this static visual task.
-Directions alone is pixel-identical in this captured environment; this is not a
-full catalog, public supporting-owner or cross-environment parity certificate.
+Only the archived Directions render is pixel-identical in this captured
+environment; this is not evidence for the updated examples or for
+cross-environment parity.
