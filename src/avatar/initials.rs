@@ -207,7 +207,11 @@ fn initial(word: &str) -> Option<&str> {
 }
 
 pub(super) fn initials(name: &str) -> String {
-    let mut words = name.split_whitespace().filter_map(initial);
+    // Match the pinned source's JavaScript `\s` word boundaries: it includes
+    // the byte-order mark but treats Next Line as part of a word.
+    let mut words = name
+        .split(|c: char| (c.is_whitespace() && c != '\u{0085}') || c == '\u{feff}')
+        .filter_map(initial);
     words
         .next()
         .into_iter()
@@ -215,4 +219,24 @@ pub(super) fn initials(name: &str) -> String {
         .flat_map(str::chars)
         .flat_map(char::to_uppercase)
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::initials;
+
+    #[test]
+    fn chooses_first_and_last_qualifying_words() {
+        for (name, expected) in [
+            ("  (Ada) - Byron (Lovelace) () ", "AL"),
+            ("...Alice", "A"),
+            (" — () / ", ""),
+            ("—7th 👩🏽‍💻", "7👩🏽‍💻"),
+            ("(🇭🇰) 2️⃣", "🇭🇰2️⃣"),
+            ("Ada\u{feff}Lovelace", "AL"),
+            ("Ada\u{0085}Lovelace", "A"),
+        ] {
+            assert_eq!(initials(name), expected, "{name:?}");
+        }
+    }
 }

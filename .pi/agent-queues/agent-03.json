@@ -135,7 +135,11 @@
       "Avatar:14",
       "Avatar:15",
       "Avatar:16"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b48a5c8d3c8623555c0e180206ffe24402b565d5"
+    }
   },
   {
     "id": "CheckboxInput",

@@ -32,6 +32,18 @@ Remaining:
 
 For this follow-up, the standalone Rust initials smoke check, rustfmt, CSS bundle freshness, JavaScript syntax, and Git whitespace checks passed. Cargo and browsers were not run. The migration checklist remains open.
 
+## Agent-03 checklist pass
+
+Rechecked `Avatar.tsx` and `Avatar.spec.md` against their pinned Git blobs, and read all nine catalog metadata/TSX pairs. All nine arrangements already exist in `examples/showcase/avatar.rs`; no template was duplicated. The showcase now uses the catalog's Initials, Fallback Chain, and Status Dot names, and its wrapped status demo exposes both circle and rounded placement while changing size and label.
+
+**Implemented — Avatar:03.** Initials now split words using the pinned source's whitespace rules (including U+FEFF but not U+0085). Focused cases cover punctuation-only names, skipped words, digits, flags, keycaps, and joined emoji.
+
+**Verification only — Avatar:01, :02, :04–:16 and the existing :03 fallback chain.** The size/shape resolution, tooltip modes, native and provider-backed roots, mounted wrapped status reporting, decorative initials, and group roving behavior were already present. Added SSR assertions for the size scale, shape defaults and selectors, router precedence and attributes, and tooltip naming and descriptions. Browser assertions cover fallback including the Photo example, wrapped status names and edge placement in both directions, Chrome AX names and descriptions, hover/focus tooltip behavior, explicit opt-out under HoverCard, and keyboard focus/activation. Group override and roving coverage remains in `tests/avatar_group.rs` and `tests/avatar_group.browser.mjs`. The existing development warning, full visual comparison of the examples, other browsers, and manual assistive technology still need live verification.
+
+**Blocked fidelity items.** Full Unicode grapheme and general-category parity (:03) needs approval for Unicode support; the dependency route requires `Cargo.toml` and `Cargo.lock`, both outside this assignment. Automatic status naming on the first render and before paint without a rerender (:06) still needs the status name gate decision above. Mounted label composition works through wrappers; `status_label` remains the explicit first-render option. Neither gap is a passing result.
+
+Local checks: rustfmt, JavaScript syntax, and Git whitespace only. The coordinator owns Rust and browser runs and CSS bundling; no browser, Rust build, or service was started here.
+
 ```sh
 SHOWCASE_URL=http://127.0.0.1:8139 node tests/avatar.browser.mjs
 ```
