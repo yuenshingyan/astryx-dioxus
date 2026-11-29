@@ -23,7 +23,11 @@
       "TreeList:09",
       "TreeList:10",
       "TreeList:11"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a2febefcd196ae4e7d0911a7e52114391708269f"
+    }
   },
   {
     "id": "NumberInput",

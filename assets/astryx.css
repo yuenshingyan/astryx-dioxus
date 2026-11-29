@@ -1793,7 +1793,12 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-tree-list__start, .astryx-tree-list__end { display: inline-flex; flex-shrink: 0; align-items: center; }
   .astryx-tree-list__end { margin-inline-start: auto; }
   .astryx-tree-list__destination { text-decoration: none; }
-  .astryx-tree-list__destination:any-link:hover { background: var(--color-overlay-hover); }
+  .astryx-tree-list__row:is([data-actionable], :any-link) { cursor: pointer; }
+  @media (hover: hover) {
+    .astryx-tree-list__row:is([data-actionable], :any-link):hover {
+      background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover));
+    }
+  }
   .astryx-date-time-input__segments { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
   .astryx-date-time-input__segment {
     --_date-time-height: var(--size-element-md);

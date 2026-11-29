@@ -60,6 +60,7 @@ pub(super) fn TreeListItem(
         href,
     } = options.cloned().unwrap_or_default();
     let destination = href.filter(|_| !has_children && item.onclick.is_none());
+    let is_actionable = !item.is_disabled && (has_children || item.onclick.is_some());
     let mut class = String::from("astryx-tree-list__row");
     if destination.is_some() {
         class.push_str(" astryx-tree-list__destination");
@@ -111,7 +112,7 @@ pub(super) fn TreeListItem(
             if let Some(href) = destination {
                 TreeListDestination { href, label, description_id: description_id.clone(), is_disabled: item.is_disabled, class, style, children: contents }
             } else {
-                div { class, style, onclick: move |event: MouseEvent| {
+                div { class, style, "data-actionable": is_actionable.then_some("true"), onclick: move |event: MouseEvent| {
                     if item.is_disabled { return; }
                     if let Some(handler) = item.onclick { handler.call(event.clone()); }
                     if has_children && event.default_action_enabled() {
