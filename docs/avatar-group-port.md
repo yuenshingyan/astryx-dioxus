@@ -8,7 +8,10 @@ The Showcase example renders five members, then passes a caller-sliced set of th
 
 ### Wrapped avatars
 
-For a `HoverCard` trigger, pass the Avatar as its child and set `tooltip: AvatarTooltip::None` to avoid two competing previews. The existing group context and negative inline margin apply to that nested trigger without the group inspecting its immediate children. This has not been checked in a browser for this follow-up. The public `Tooltip` still only accepts inline text, so an Avatar cannot be its trigger. Once Tooltip supports element triggers, verify both wrappers' overlap and confirm that only the wrapper's preview opens.
+The pinned AvatarGroup docs and FR3 specify that wrapped avatars keep their overlap, and callers disable the Avatar's built-in tooltip explicitly. The `HoverCard previews` showcase uses linked Avatar children with `tooltip: AvatarTooltip::None`, so the wrapper owns the preview and the links stay in the group's roving order.
+
+- **Verification only — HoverCard:** The existing `display: contents` trigger wrapper makes the Avatar a flex item, and the existing context, negative inline margin, and group start padding handle the overlap. No component or CSS change was needed. Added SSR coverage for inherited size and shape and the absence of the built-in tooltip, plus a browser regression for overlap before and after opening, pointer hover, and arrow-key focus. The coordinator still needs to run both regressions.
+- **Blocked — Tooltip:** The public `Tooltip` in `src/tooltip/component.rs` only accepts inline text. It needs element triggers before an Avatar can be its child. That file is outside this assignment; no workaround was added. Once the API supports element triggers, add a Tooltip-wrapped Avatar with `tooltip: AvatarTooltip::None` and verify its overlap and that only the wrapper tooltip opens.
 
 ### Interactive-only keyboard hint
 

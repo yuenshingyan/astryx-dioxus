@@ -1,7 +1,9 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{Avatar, AvatarGroup, AvatarGroupOverflow, AvatarShape, AvatarSize};
+use astryx_dioxus::{
+    Avatar, AvatarGroup, AvatarGroupOverflow, AvatarShape, AvatarSize, AvatarTooltip, HoverCard,
+};
 
 #[test]
 fn group_overrides_member_shape_and_size_without_adding_static_tab_stops() {
@@ -17,4 +19,22 @@ fn group_overrides_member_shape_and_size_without_adding_static_tab_stops() {
     assert!(!html.contains("tabindex="));
     assert!(html.contains("aria-describedby=\"reviewer-details\""));
     assert!(!html.contains("Move between reviewers"));
+}
+
+#[test]
+fn hover_card_avatar_keeps_group_size_and_shape_without_its_own_tooltip() {
+    let html = render_element(rsx! {
+        AvatarGroup { size: AvatarSize::Large, shape: AvatarShape::Rounded,
+            HoverCard { content: rsx! { p { "Engineering lead" } },
+                Avatar {
+                    name: "Alex", size: AvatarSize::Small, shape: AvatarShape::Square,
+                    tooltip: AvatarTooltip::None,
+                }
+            }
+        }
+    });
+    assert!(html.contains("aria-label=\"Alex\""));
+    assert!(html.contains("--_avatar-size:48px"));
+    assert_eq!(html.matches("data-shape=\"rounded\"").count(), 2);
+    assert!(!html.contains("role=\"tooltip\""));
 }

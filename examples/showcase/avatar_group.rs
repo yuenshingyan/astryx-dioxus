@@ -1,6 +1,8 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{Avatar, AvatarGroup, AvatarGroupOverflow, AvatarSize};
+use astryx_dioxus::{
+    Avatar, AvatarGroup, AvatarGroupOverflow, AvatarSize, AvatarTooltip, HoverCard,
+};
 
 const TEAM: [&str; 5] = [
     "Alex Daniels",
@@ -81,6 +83,14 @@ pub(super) fn AvatarGroupExamples() -> Element {
             AvatarGroup { id: "avatar-group-attendees", size: AvatarSize::Small, label: "Attendees",
                 for &name in visible { Avatar { key: "{name}", name } }
                 AvatarGroupOverflow { count: hidden_reviewers }
+            }
+            h3 { "HoverCard previews" }
+            AvatarGroup { id: "avatar-group-previews", size: AvatarSize::Large, label: "Reviewer previews",
+                for (&name, (slug, role)) in visible.iter().zip(PROFILE_DETAILS).take(2) {
+                    HoverCard { key: "{slug}", label: format!("{name} preview"), content: rsx! { p { "{role}" } },
+                        Avatar { name, href: format!("#avatar-group-profile-{slug}"), tooltip: AvatarTooltip::None }
+                    }
+                }
             }
             h4 { "Reviewer profiles" }
             for (&name, (slug, role)) in visible.iter().zip(PROFILE_DETAILS) {

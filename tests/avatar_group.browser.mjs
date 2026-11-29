@@ -49,6 +49,38 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${hint} === null && ${description} === '${callerId}'`);
   await evaluate(`${members}.forEach(member => { member.hidden = false; })`);
   await waitFor(`${hint}?.id === '${hintId}' && ${description} === ${JSON.stringify(combinedDescription)}`);
+  const previewGroup = `document.getElementById('avatar-group-previews')`;
+  const previewMembers = `${previewGroup}.querySelectorAll('a[data-avatar-item]')`;
+  const alexCard = `document.querySelector('[role="dialog"][aria-label="Alex Daniels preview"]')`;
+  const annCard = `document.querySelector('[role="dialog"][aria-label="Ann Smith preview"]')`;
+  await waitFor(`${alexCard} && ${annCard} && ${previewMembers}[1].tabIndex === -1`);
+  assert.deepEqual(await evaluate(`[...${previewMembers}].map(node => node.tabIndex)`), [0, -1]);
+  const previewGeometry = `(() => {
+    const [first, second] = [...${previewMembers}].map(node => node.getBoundingClientRect());
+    return [first.left - ${previewGroup}.getBoundingClientRect().left,
+      first.right - second.left, first.width, second.width];
+  })()`;
+  assert.deepEqual(await evaluate(previewGeometry), [0, 12, 52, 52]);
+  assert.equal(await evaluate(`${previewGroup}.querySelector('[role="tooltip"]') === null`), true);
+
+  await waitFor('document.hasFocus()');
+  await evaluate(`${previewGroup}.scrollIntoView({block: 'center'})`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1, y: 1});
+  const [x, y] = await evaluate(`(() => {
+    const rect = ${previewMembers}[0].getBoundingClientRect();
+    return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+  })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y});
+  await waitFor(`${alexCard}.matches(':popover-open')`);
+  assert.deepEqual(await evaluate(previewGeometry), [0, 12, 52, 52]);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1, y: 1});
+  await waitFor(`!${alexCard}.matches(':popover-open')`);
+
+  await evaluate(`${previewMembers}[0].focus()`);
+  await key('ArrowRight', 39);
+  await waitFor(`${annCard}.matches(':popover-open') && !${alexCard}.matches(':popover-open')`);
+  assert.deepEqual(await evaluate(`[...${previewMembers}].map(node => node.tabIndex)`), [-1, 0]);
+  assert.equal(await evaluate(`document.activeElement === ${previewMembers}[1]`), true);
   assert.deepEqual(exceptions, []);
-  console.log('AvatarGroup: shared geometry, static members, keyboard hint, RTL roving and caller cancellation passed');
+  console.log('AvatarGroup: geometry, roving focus, and HoverCard previews without built-in tooltips passed');
 });
