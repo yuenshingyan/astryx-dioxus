@@ -1,9 +1,10 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use crate::NavHeadingMenu;
+use crate::{NavHeadingMenu, use_size};
 
 /// Desktop context menu for a focusable region and caller-composed menu rows.
+/// Action rows inherit the surrounding `SizeProvider`, or medium by default.
 #[component]
 pub fn ContextMenu(
     label: String,
@@ -14,6 +15,7 @@ pub fn ContextMenu(
 ) -> Element {
     let id = use_hook(|| format!("astryx-context-menu-{}", current_scope_id().0));
     let mount_id = id.clone();
+    let size = use_size(None).as_str();
     let mut controller = use_signal(|| None::<document::Eval>);
     let notify = use_callback(move |open| {
         if let Some(handler) = on_open_change {
@@ -28,10 +30,13 @@ pub fn ContextMenu(
     rsx! {
         div { id: "{id}-trigger", tabindex: 0, "data-context-menu-disabled": is_disabled.to_string(), {children} }
         NavHeadingMenu { id: id.clone(), class: "astryx-context-menu", popover: "auto", tabindex: -1,
-            "aria-label": label,
+            "aria-label": label, "data-menu-row-size": size,
             onmounted: move |_: MountedEvent| {
                 if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(include_str!("context_menu.js"));
+                let mut eval = document::eval(concat!(
+                    include_str!("../dropdown_menu/menu_item_roles.js"),
+                    include_str!("context_menu.js"),
+                ));
                 let _ = eval.send(mount_id.clone());
                 controller.set(Some(eval));
                 spawn(async move {

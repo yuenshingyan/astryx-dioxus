@@ -240,6 +240,7 @@ pub fn DropdownMenu(
         tooltip: trigger_tooltip,
         end_content: None,
     });
+    let row_size = button.size.unwrap_or_default().as_str();
     let trigger_props = DropdownMenuTriggerProps {
         id: trigger_id.clone(),
         aria_haspopup: if has_dialog { "dialog" } else { "menu" },
@@ -305,13 +306,17 @@ pub fn DropdownMenu(
             "data-menu-list": menu_id,
             "data-menu-controlled": is_menu_open.map(|open| open.to_string()),
             "data-menu-presentation": requested,
+            "data-menu-row-size": row_size,
             "data-menu-regions": has_regions.to_string(),
             "data-menu-width": menu_width,
             "data-menu-max-height": menu_max_height.map(|height| format!("{height}px")),
             "data-placement": placement.as_str(), "data-alignment": alignment.as_str(),
             onmounted: move |_: MountedEvent| {
                 if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(include_str!("dropdown_menu.js"));
+                let mut eval = document::eval(concat!(
+                    include_str!("menu_item_roles.js"),
+                    include_str!("dropdown_menu.js"),
+                ));
                 let _ = eval.send(mount_id.clone());
                 controller.set(Some(eval));
                 spawn(async move {

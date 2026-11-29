@@ -2799,8 +2799,9 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Non-interactive label, icon (semantic or custom source-supported ReactNode), description, endContent; no nested focusable controls.
     - [ ] Parent owns menu keyboard navigation and size `sm`, `md` (fallback), `lg`; item ref/host attributes target owned role menuitem row, focus/hover/tab semantics retained.
   - **Templates**
-    - [ ] **ContextMenuItem — Basic** (`ContextMenuItemBasic.doc.mjs`): labels/secondary descriptions.
-    - [ ] **ContextMenuItem** (`ContextMenuItemShowcase.doc.mjs`): custom icon/description rows.
+    - [x] **ContextMenuItem — Basic** (`ContextMenuItemBasic.doc.mjs`): labels/secondary descriptions.
+    - [x] **ContextMenuItem** (`ContextMenuItemShowcase.doc.mjs`): custom icon/description rows.
+  - Remaining verification: disabled and retained-menu activation; native/LinkProvider anchor, target and row ref/host forwarding; modifier-preserving Enter/Space and native modified/middle navigation; passive slots and destructive paint; inherited `sm`/`md`/`lg`, hover focus-ring parity with upstream's last-input policy, Tab dismissal and focus return. The desktop examples have been source-compared, not run in a browser.
 
 - [ ] **[Alert Dialog](https://astryx.atmeta.com/components/AlertDialog)**
 
