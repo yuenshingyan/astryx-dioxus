@@ -48,7 +48,7 @@ pub type ToastDismissFn = Rc<dyn Fn()>;
 /// Shows a notification and returns its dismiss function.
 pub type ShowToastFn = Rc<dyn Fn(ToastOptions) -> ToastDismissFn>;
 
-/// Resolved content and settings passed to a custom hosted toast layout.
+/// Resolved content and settings passed to a custom toast layout.
 pub struct ToastContentRenderProps {
     pub body: Element,
     pub end_content: Option<Element>,
@@ -67,6 +67,8 @@ pub type ToastContentRenderFn = Rc<dyn Fn(ToastContentRenderProps) -> Element>;
 pub struct ToastOptions {
     pub body: Element,
     pub r#type: ToastType,
+    /// Set to `Some(false)` for unique information or actions that must remain
+    /// available. The application is responsible for meeting WCAG 2.2.1.
     pub is_auto_hide: Option<bool>,
     pub auto_hide_duration: Option<u32>,
     pub end_content: Option<Element>,
