@@ -2,10 +2,8 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use super::command_palette_input::PaletteCombobox;
-use super::{
-    CommandPaletteEmpty, CommandPaletteFooter, CommandPaletteInput, CommandPaletteItem,
-    CommandPaletteList,
-};
+use super::command_palette_list::{CommandPaletteListSurface, DEFAULT_LIST_LABEL};
+use super::{CommandPaletteEmpty, CommandPaletteFooter, CommandPaletteInput, CommandPaletteItem};
 use crate::{Dialog, LayoutFooter, SizeValue, SpacingStep};
 
 /// An entry in a local command source. Values are unique within the palette.
@@ -51,6 +49,7 @@ pub fn CommandPalette(
         .filter(|(_, option)| option.label.to_lowercase().contains(&needle))
         .collect();
     let count = matches.len();
+    let has_results = count > 0;
     let index = active().min(count.saturating_sub(1));
     let active_id = matches
         .get(index)
@@ -67,7 +66,7 @@ pub fn CommandPalette(
         Dialog { is_open, on_open_change, is_inline, label, width: SizeValue::from(640), max_height: SizeValue::from(480), padding: SpacingStep::Zero,
             PaletteCombobox {
                 CommandPaletteInput { label: input_label, value: current_query.clone(), has_auto_focus: !is_inline,
-                    listbox_id: (count > 0 && is_open).then(|| id.clone()), active_option_id: active_id,
+                    listbox_id: (has_results && is_open).then(|| id.clone()), active_option_id: active_id,
                     on_value_change: move |text| { query.set(text); active.set(0); },
                     onkeydown: move |event: KeyboardEvent| {
                         if !event.default_action_enabled() || event.is_composing() || count == 0 { return; }
@@ -82,18 +81,18 @@ pub fn CommandPalette(
                     },
                 }
             }
-            if count == 0 {
-                CommandPaletteEmpty { role: "status",
-                    if current_query.is_empty() { "Type to search" } else { "{empty_label}" }
-                }
-            } else {
-                CommandPaletteList { id: id.clone(),
+            CommandPaletteListSurface { id: id.clone(), label: has_results.then(|| DEFAULT_LIST_LABEL.to_owned()),
+                if has_results {
                     for (position, (source_index, option)) in matches.into_iter().enumerate() {
                         CommandPaletteItem { key: "{option.value}", id: "{id}-{source_index}", value: option.value.clone(),
                             is_highlighted: position == index, on_select: select,
                             attributes: vec![onmousedown(move |event: MouseEvent| event.prevent_default())],
                             "{option.label}"
                         }
+                    }
+                } else {
+                    CommandPaletteEmpty { role: "status",
+                        if current_query.is_empty() { "Type to search" } else { "{empty_label}" }
                     }
                 }
             }

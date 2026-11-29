@@ -22,6 +22,7 @@ fn modal_defaults_to_a_named_dialog_with_a_focusable_query() {
         "aria-expanded=\"true\"",
         "aria-activedescendant=",
         "role=\"listbox\"",
+        "aria-label=\"Commands\"",
         "aria-selected=\"false\"",
         "data-highlighted=",
         "Navigate",
@@ -41,6 +42,7 @@ fn empty_inline_bootstrap_has_no_modal_focus_or_listbox() {
     for fragment in [
         "role=\"combobox\"",
         "aria-expanded=\"false\"",
+        "class=\"astryx-command-palette-list\"",
         "role=\"status\"",
         "Type to search",
         "<em>Custom tip</em>",
@@ -53,6 +55,7 @@ fn empty_inline_bootstrap_has_no_modal_focus_or_listbox() {
         "aria-controls=",
         "aria-activedescendant=",
         "role=\"listbox\"",
+        "aria-label=\"Commands\"",
         "Navigate",
     ] {
         assert!(!html.contains(fragment), "unexpected {fragment}: {html}");

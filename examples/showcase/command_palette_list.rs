@@ -1,22 +1,49 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{CommandPaletteGroup, CommandPaletteList};
+use astryx_dioxus::{
+    CommandPaletteGroup, CommandPaletteItem, CommandPaletteList, ToastOptions, ToastViewport,
+    use_toast,
+};
 
 #[component]
-fn ResultPreview(
-    label: &'static str,
-    #[props(default)] is_selected: bool,
-    #[props(default)] is_highlighted: bool,
-    #[props(default)] is_disabled: bool,
-) -> Element {
-    let background = if is_highlighted || is_selected {
-        "var(--color-overlay-hover)"
-    } else {
-        "transparent"
+fn CommandLists() -> Element {
+    let show_toast = use_toast();
+    let on_select = move |value: String| {
+        let message = match value.as_str() {
+            "home" => "Demo: Home would open here",
+            "settings" => "Demo: settings would open here",
+            "profile" => "Demo: your profile would open here",
+            "new-file" => "Demo: a new file would be created here",
+            "search" => "Demo: file search would open here",
+            "save" => "Demo: all files would be saved here",
+            _ => return,
+        };
+        if let Some(show_toast) = &show_toast {
+            show_toast(ToastOptions::new(rsx! { "{message}" }));
+        }
     };
+    let on_select = EventHandler::new(on_select);
     rsx! {
-        div { role: "option", "aria-selected": is_selected.to_string(), "aria-disabled": is_disabled.then_some("true"),
-            style: "padding:8px 12px;border-radius:var(--radius-element);background:{background}", "{label}"
+        p { "Standalone result lists. Click an available command to preview its action." }
+        h3 { "CommandPaletteList — Item States" }
+        CommandPaletteList { id: "command-list-basic", style: "max-width:360px",
+            CommandPaletteItem { value: "home", on_select, "Go Home" }
+            CommandPaletteItem { value: "settings", on_select, is_highlighted: true, "Open Settings" }
+            CommandPaletteItem { value: "profile", on_select, is_selected: true, "View Profile" }
+            CommandPaletteItem { value: "help", is_disabled: true, "Help (unavailable)" }
+        }
+        h3 { "CommandPaletteList" }
+        CommandPaletteList { id: "command-list-grouped", label: "Grouped commands", style: "max-width:360px;max-height:160px",
+            CommandPaletteGroup { heading: "Navigation",
+                CommandPaletteItem { value: "home", on_select, "Go Home" }
+                CommandPaletteItem { value: "settings", on_select, "Open Settings" }
+                CommandPaletteItem { value: "profile", on_select, "View Profile" }
+            }
+            CommandPaletteGroup { heading: "Actions",
+                CommandPaletteItem { value: "new-file", on_select, "New File" }
+                CommandPaletteItem { value: "search", on_select, is_highlighted: true, "Search Files" }
+                CommandPaletteItem { value: "save", on_select, "Save All" }
+            }
         }
     }
 }
@@ -25,28 +52,8 @@ fn ResultPreview(
 pub(super) fn CommandPaletteListExamples() -> Element {
     rsx! {
         section { id: "command-palette-list-examples", "data-astryx-theme": "neutral",
-            h2 { "CommandPaletteList" }
-            p { "Static previews of command results. Search and keyboard selection require the parent palette." }
-            h3 { "Basic" }
-            CommandPaletteList { id: "command-list-basic", style: "max-width:360px",
-                ResultPreview { label: "Go Home" }
-                ResultPreview { label: "Open Settings", is_highlighted: true }
-                ResultPreview { label: "View Profile", is_selected: true }
-                ResultPreview { label: "Help (unavailable)", is_disabled: true }
-            }
-            h3 { "Showcase" }
-            CommandPaletteList { id: "command-list-grouped", label: "Grouped commands", style: "max-width:360px;max-height:160px",
-                CommandPaletteGroup { heading: "Navigation",
-                    ResultPreview { label: "Go Home" }
-                    ResultPreview { label: "Open Settings" }
-                    ResultPreview { label: "View Profile" }
-                }
-                CommandPaletteGroup { heading: "Actions",
-                    ResultPreview { label: "New File" }
-                    ResultPreview { label: "Search Files", is_highlighted: true }
-                    ResultPreview { label: "Save All" }
-                }
-            }
+            h2 { "Command Palette List" }
+            ToastViewport { CommandLists {} }
         }
     }
 }
