@@ -136,6 +136,21 @@
     text-align: start;
   }
   .astryx-code-block__pre code { display: block; font: inherit; inline-size: max-content; min-inline-size: 100%; }
+  .astryx-code-block__pre [data-syntax-base="variable"] { color: var(--color-syntax-variable, var(--color-text-primary)); }
+  .astryx-code-block__pre [data-syntax-base="punctuation"] { color: var(--color-syntax-punctuation, var(--color-text-secondary)); }
+  .astryx-code-block__pre [data-diff="header"] { color: var(--color-text-primary); }
+  .astryx-code-block__pre [data-syntax-token="keyword"] { color: var(--color-syntax-keyword, var(--color-text-accent)); }
+  .astryx-code-block__pre [data-syntax-token="string"] { color: var(--color-syntax-string, var(--color-text-green)); }
+  .astryx-code-block__pre [data-syntax-token="comment"] { color: var(--color-syntax-comment, var(--color-text-secondary)); }
+  .astryx-code-block__pre [data-syntax-token="number"] { color: var(--color-syntax-number, var(--color-text-orange)); }
+  .astryx-code-block__pre [data-syntax-token="function"] { color: var(--color-syntax-function, var(--color-text-blue)); }
+  .astryx-code-block__pre [data-syntax-token="type"] { color: var(--color-syntax-type, var(--color-text-purple)); }
+  .astryx-code-block__pre [data-syntax-token="operator"] { color: var(--color-syntax-operator, var(--color-text-cyan)); }
+  .astryx-code-block__pre [data-syntax-token="constant"] { color: var(--color-syntax-constant, var(--color-text-orange)); }
+  .astryx-code-block__pre [data-syntax-token="tag"] { color: var(--color-syntax-tag, var(--color-text-red)); }
+  .astryx-code-block__pre [data-syntax-token="attribute"] { color: var(--color-syntax-attribute, var(--color-text-teal)); }
+  .astryx-code-block__pre [data-syntax-token="property"] { color: var(--color-syntax-property, var(--color-text-cyan)); }
+  .astryx-code-block__pre [data-syntax-token="punctuation"] { color: var(--color-syntax-punctuation, var(--color-text-secondary)); }
   .astryx-code-block__pre[data-wrapped="true"] code { inline-size: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   .astryx-code-block__line { display: flex; min-block-size: 1lh; padding-inline: var(--spacing-4); }
   .astryx-code-block__line[data-diff="added"] { background-color: var(--color-syntax-added, color-mix(in srgb, var(--color-success-muted) 25%, transparent)); }

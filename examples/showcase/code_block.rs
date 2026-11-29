@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::CodeBlock;
+use astryx_dioxus::{CodeBlock, CodeBlockProps, CodeBlockWithLanguage};
 
 const SOURCE: &str = r#"import {useState, useEffect} from 'react';
 
@@ -16,13 +16,30 @@ export function useUser(id: string) {
   return user;
 }"#;
 
+const JSON_CONFIG: &str = r#"{
+  "name": "@astryxdesign/core",
+  "version": "0.0.5",
+  "dependencies": {
+    "@astryxdesign/theme-neutral": "^0.1.0",
+    "react": "^19.0.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest"
+  }
+}"#;
+
 #[component]
 pub(super) fn CodeBlockExamples() -> Element {
     let mut is_saved = use_signal(|| false);
     rsx! {
         section { id: "code-block-examples",
             h2 { "Code Block" }
-            CodeBlock { code: SOURCE, title: "useUser.ts".to_owned(), has_line_numbers: true, has_copy_button: true }
+            CodeBlockWithLanguage {
+                language: "typescript",
+                block: CodeBlockProps::builder().code(SOURCE).title("useUser.ts".to_owned())
+                    .has_line_numbers(true).has_copy_button(true).build(),
+            }
             div { id: "code-block-disclosure-example",
                 h3 { "Collapsible source" }
                 CodeBlock { code: SOURCE, title: "Source excerpt", is_collapsible: true, has_copy_button: true,
@@ -43,7 +60,17 @@ pub(super) fn CodeBlockExamples() -> Element {
             }
             div { id: "code-block-diff-example",
                 h3 { "Unified diff" }
-                CodeBlock { code: "--- a/settings.rs\n+++ b/settings.rs\n@@ -1,2 +1,2 @@\n-const RETRIES: u8 = 2;\n+const RETRIES: u8 = 3;\n const DELAY: u8 = 5;", is_diff: true, has_line_numbers: true, has_copy_button: true }
+                CodeBlockWithLanguage {
+                    language: "rust",
+                    block: CodeBlockProps::builder()
+                        .code("--- a/settings.rs\n+++ b/settings.rs\n@@ -1,2 +1,2 @@\n-const RETRIES: u8 = 2;\n+const RETRIES: u8 = 3;\n const DELAY: u8 = 5;")
+                        .is_diff(true).has_line_numbers(true).has_copy_button(true).build(),
+                }
+            }
+            CodeBlockWithLanguage {
+                language: "json",
+                block: CodeBlockProps::builder().code(JSON_CONFIG).title("package.json".to_owned())
+                    .has_line_numbers(true).has_copy_button(true).build(),
             }
         }
     }
