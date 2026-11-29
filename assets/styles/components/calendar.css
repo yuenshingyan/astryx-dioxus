@@ -10,5 +10,6 @@
   .astryx-calendar [aria-selected="true"] button { background: var(--color-accent); color: var(--color-on-accent); border-color: currentColor; }
   .astryx-calendar [aria-selected="true"] button:enabled:hover { background: var(--color-accent); }
   .astryx-calendar button:disabled { color: var(--color-text-secondary); }
+  .astryx-calendar button[data-outside] { opacity: 0.5; }
   .astryx-calendar:dir(rtl) .astryx-calendar__header button span { display: inline-block; transform: scaleX(-1); }
 }

@@ -52,7 +52,11 @@
       "Calendar:15",
       "Calendar:16",
       "Calendar:17"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3993ceaa064387cc87d708a12ae99dbac50b1b9a"
+    }
   },
   {
     "id": "DropdownMenu",
