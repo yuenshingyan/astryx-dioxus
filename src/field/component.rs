@@ -28,6 +28,8 @@ pub enum FieldStatusPlacement {
     Attached,
     /// Keep the message separate from the control.
     Detached,
+    /// The control owns the status tooltip; Field renders no message box.
+    Tooltip,
 }
 
 /// Composes a label, caller-owned control, and optional validation message.
@@ -89,15 +91,19 @@ pub fn Field(
     } };
     let variant = match status_variant {
         FieldStatusPlacement::Attached => FieldStatusVariant::ATTACHED,
-        FieldStatusPlacement::Detached => FieldStatusVariant::DETACHED,
+        FieldStatusPlacement::Detached | FieldStatusPlacement::Tooltip => {
+            FieldStatusVariant::DETACHED
+        }
     };
-    let message = status.and_then(|status| {
-        let message = status.message.filter(|message| !message.is_empty())?;
-        let id = status
-            .message_id
-            .unwrap_or_else(|| format!("{input_id}-status"));
-        Some(rsx! { FieldStatus { r#type: status.status_type, message, variant, id } })
-    });
+    let message = status
+        .filter(|_| status_variant != FieldStatusPlacement::Tooltip)
+        .and_then(|status| {
+            let message = status.message.filter(|message| !message.is_empty())?;
+            let id = status
+                .message_id
+                .unwrap_or_else(|| format!("{input_id}-status"));
+            Some(rsx! { FieldStatus { r#type: status.status_type, message, variant, id } })
+        });
     let style = if is_horizontal {
         style
     } else {

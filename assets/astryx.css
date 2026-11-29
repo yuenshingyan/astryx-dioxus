@@ -1845,27 +1845,83 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-date-time-input__control[data-empty]:not(:focus)::-webkit-datetime-edit { opacity: 0; }
   .astryx-date-time-input__loading { display: flex; flex: none; }
   .astryx-date-time-input, .astryx-date-input, .astryx-time-input, .astryx-number-input { display: flex; flex-direction: column; gap: var(--spacing-2); max-inline-size: 100%; }
-  .astryx-time-input__control {
-    min-inline-size: 0;
+  .astryx-time-input__entry {
+    --_time-input-height: var(--size-element-md);
+    --_time-input-border: var(--color-border-emphasized);
+    position: relative;
+    display: flex;
+    align-items: center;
     box-sizing: border-box;
-    padding: var(--spacing-2) var(--spacing-3);
-    border: var(--border-width) solid var(--color-border-emphasized);
-    border-radius: var(--radius-container);
+    min-inline-size: min(120px, 100%);
+    min-block-size: var(--_time-input-height);
+    gap: var(--spacing-1);
+    padding-inline: var(--spacing-2);
+    border: var(--border-width) solid var(--_time-input-border);
+    border-radius: var(--radius-element);
     background: var(--color-background-surface);
-    color: inherit;
-    font: inherit;
+    color: var(--color-text-primary);
   }
-  .astryx-time-input__control[data-status="error"] { border-color: var(--color-text-error); }
-  .astryx-time-input__control[data-status="warning"] { border-color: var(--color-text-warning); }
-  .astryx-time-input__control[data-status="success"] { border-color: var(--color-text-success); }
-  .astryx-time-input__control:disabled { color: var(--color-text-secondary); background: var(--color-background-muted); }
-  .astryx-time-input__control:focus-visible { outline: 2px solid var(--focus-outline-color); outline-offset: 2px; }
-  .astryx-time-input__entry:not([data-has-clear], [data-loading]) { display: contents; }
-  .astryx-time-input__entry[data-has-clear] { display: flex; align-items: center; gap: var(--spacing-1); }
-  .astryx-time-input__entry[data-has-clear] > .astryx-time-input__control { flex: 1 1 0; }
-  .astryx-time-input__entry[data-loading] { display: flex; align-items: center; gap: var(--spacing-1); }
-  .astryx-time-input__entry[data-loading] > .astryx-time-input__control { flex: 1 1 0; }
-  .astryx-time-input__entry[data-loading] > .astryx-spinner { flex: none; }
+  .astryx-time-input__entry[data-size="sm"] { --_time-input-height: var(--size-element-sm); }
+  .astryx-time-input__entry[data-size="lg"] { --_time-input-height: var(--size-element-lg); }
+  .astryx-time-input__entry[data-status="error"] { --_time-input-border: var(--color-text-error); }
+  .astryx-time-input__entry[data-status="warning"] { --_time-input-border: var(--color-text-warning); }
+  .astryx-time-input__entry[data-status="success"] { --_time-input-border: var(--color-text-success); }
+  .astryx-time-input__entry[data-disabled] { color: var(--color-text-disabled); background: var(--color-background-muted); }
+  .astryx-time-input__entry:focus-within { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); z-index: 1; }
+  .astryx-input-group > .astryx-time-input__entry:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
+  .astryx-input-group > .astryx-time-input__entry:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .astryx-time-input__slot { position: relative; display: flex; flex: 1 1 0; min-inline-size: 0; }
+  .astryx-time-input__control {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-family-body);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+  }
+  .astryx-time-input__control::placeholder { color: var(--color-text-secondary); }
+  @media (pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      .astryx-time-input__control { font-size: max(1rem, var(--text-body-size)); }
+    }
+  }
+  .astryx-time-input__control[type="time"]:is(:not(:focus), [aria-disabled="true"]) { color: transparent; }
+  .astryx-time-input__control[type="time"]:is(:not(:focus), [aria-disabled="true"])::-webkit-datetime-edit { opacity: 0; }
+  .astryx-time-input__control[type="time"]::-webkit-calendar-picker-indicator { visibility: hidden; }
+  .astryx-time-input__overlay { position: absolute; inset-inline: 0; inset-block-start: 50%; transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; font-size: var(--text-body-size); }
+  .astryx-time-input__control:focus:not([aria-disabled="true"]) + .astryx-time-input__overlay { display: none; }
+  .astryx-time-input__picker, .astryx-time-input__clock {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    color: var(--color-text-secondary);
+    background: transparent;
+  }
+  .astryx-time-input__picker:not([aria-disabled="true"]) { cursor: pointer; }
+  .astryx-time-input__status-icon { color: var(--_time-input-border); }
+  .astryx-time-input__status-tip { display: flex; position: relative; }
+  .astryx-time-input__disabled-tip, .astryx-time-input__tip-content {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    inline-size: max-content;
+    max-inline-size: min(18rem, 80vw);
+    padding: var(--spacing-1) var(--spacing-2);
+    border: var(--border-width) solid var(--color-border-emphasized);
+    border-radius: var(--radius-element);
+    color: var(--color-text-primary);
+    background: var(--color-background-surface);
+    visibility: hidden;
+  }
+  .astryx-time-input__entry:is(:hover, :focus-within) > .astryx-time-input__disabled-tip,
+  .astryx-time-input__status-tip:is(:hover, :focus-within, [data-pinned]) > .astryx-time-input__tip-content { visibility: visible; }
   .astryx-date-input__entry {
     --_date-input-height: var(--size-element-md);
     --_date-input-border: var(--color-border-emphasized);

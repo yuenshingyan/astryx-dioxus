@@ -1,4 +1,42 @@
-# Time Input: native picker checkpoint
+# Time Input
+
+## Typed and adaptive follow-up
+
+Compared the implementation and the five CLI template metadata/source pairs with
+revision `476a3153417dbf75c565f7df05b0784e94ddd59e`, including `TimeInput.tsx`,
+`useTypedTime.ts`, `TouchTimeField.tsx`, `utils/timeFormat.ts`,
+`utils/timeParser.ts` and `DateTimeInput/NativeTimeSegment.tsx`.
+
+- `text-input` and `popover` render the typed field. The default switches to the
+  OS picker on coarse pointers except with seconds or a custom increment.
+  Explicit `native` forces the native control, including seconds. The deprecated
+  selector maps to the requested presentations; explicit presentation wins.
+  Unlike the pinned source's legacy `always` exception, the Rust `Always` mapping
+  follows the requested forced-native mapping.
+- Typed text and native edits share bounds checks; typed drafts report unreadable
+  and out-of-range errors according to the explicit or inherited timing policy.
+  Native rejections display feedback but don't enter the typed-error callback.
+  The port retains its earlier overnight range behavior. Forms post ISO values.
+- Browser `Intl` resolves locale hour cycle (including `-u-hc-`), display digits,
+  separators, and day periods for the closed value, independently of the OS picker.
+  SSR uses a limited hour-cycle fallback and ASCII/English time text; complete
+  locale-parser parity (all edge literals, flexible day periods, alternate input
+  digit sets) remains open. The Rust async adapter uses a scoped task and optimistic
+  signal rather than a React transition.
+- The showcase has all five titles and arrangements. Constrained demonstrates
+  the same reservation window but uses the default adaptive-native surface rather
+  than the source's adaptive-bottom-sheet. The existing native form example remains
+  available alongside the named patterns.
+
+**Remaining implementation:** `bottom-sheet` and `adaptive-bottom-sheet` and their
+live hour/minute/second/day-period wheel behavior (including bounds and the Save
+close flow). The source uses `DateInput/Wheel` and `DateInput/datePickerTouch`'s
+`TimeWheels`; the Rust port has neither upstream-owned wheel primitive. They were
+not duplicated under TimeInput. The Constrained example's coarse-pointer sheet
+therefore also remains open. Existing Field status layout and tooltip behavior
+have not been compared visually. Rust builds, application/browser interactions,
+actual OS picker behavior, and screen-reader announcements were not run in this
+follow-up; the checklist remains open.
 
 ## Native range commit follow-up
 
