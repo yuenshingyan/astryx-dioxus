@@ -6,8 +6,9 @@ pub use component::{
 pub use config::{
     PowerSearchChange, PowerSearchChangeType, PowerSearchClause, PowerSearchConfig,
     PowerSearchConfiguredField, PowerSearchConfiguredOperator, PowerSearchCustomEditorProps,
-    PowerSearchEditorKind, PowerSearchEntity, PowerSearchFilterValue, PowerSearchNumberOptions,
-    PowerSearchOperatorLabel, PowerSearchStringSource,
+    PowerSearchDateRange, PowerSearchDateRangePreset, PowerSearchEditorKind, PowerSearchEntity,
+    PowerSearchFilterValue, PowerSearchNumberOptions, PowerSearchOperatorLabel,
+    PowerSearchRangePart, PowerSearchRelativeUnit, PowerSearchStringSource,
 };
 pub use configured::{
     PowerSearchHandle, PowerSearchPresentation, PowerSearchResultCount, PowerSearchStartIcon,
@@ -17,6 +18,10 @@ pub use configured::{
 mod component;
 mod config;
 mod configured;
+mod date_editor;
+mod date_zone;
 mod field_picker;
 mod filter_editor;
+mod nested_editor;
+mod use_power_search_config;
 mod value_editor;

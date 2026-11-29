@@ -4,7 +4,9 @@ use dioxus::prelude::*;
 use super::config::{
     PowerSearchCustomEditorProps, PowerSearchEditorKind, PowerSearchEntity, PowerSearchFilterValue,
 };
-use crate::{BaseTypeahead, BaseTypeaheadOption, TimeInput, Token, Tokenizer};
+use super::date_editor::{AbsoluteDateEditor, RelativeDateEditor, SearchDateRangeEditor};
+use super::date_zone::PowerSearchDateContext;
+use crate::{BaseTypeahead, BaseTypeaheadOption, TimeInput, Token, TokenizerWithOptions};
 
 #[component]
 pub(super) fn ValueEditor(
@@ -12,6 +14,8 @@ pub(super) fn ValueEditor(
     value: Option<PowerSearchFilterValue>,
     on_change: EventHandler<Option<PowerSearchFilterValue>>,
     limit: usize,
+    date_context: PowerSearchDateContext,
+    is_staged: bool,
 ) -> Element {
     let id = use_hook(|| format!("astryx-power-value-{}", current_scope_id().0));
     let mut number = use_signal(|| match &value {
@@ -19,8 +23,48 @@ pub(super) fn ValueEditor(
         Some(PowerSearchFilterValue::Float(value)) => value.to_string(),
         _ => String::new(),
     });
+    let (paste_regex, should_sort) = match &kind {
+        PowerSearchEditorKind::StringListWithTokenization {
+            paste_regex,
+            should_sort,
+            ..
+        }
+        | PowerSearchEditorKind::EntityListWithTokenization {
+            paste_regex,
+            should_sort,
+            ..
+        } => (paste_regex.clone(), *should_sort),
+        _ => (None, false),
+    };
     match kind {
-        PowerSearchEditorKind::Empty => rsx! {},
+        PowerSearchEditorKind::Empty | PowerSearchEditorKind::Nested => rsx! {},
+        PowerSearchEditorKind::DateAbsolute { is_date_only } => {
+            let seconds = match value {
+                Some(PowerSearchFilterValue::DateAbsolute { unix_seconds }) => Some(unix_seconds),
+                _ => None,
+            };
+            rsx! { AbsoluteDateEditor { context: date_context, is_date_only: is_date_only.unwrap_or(true), is_staged, seconds, on_change } }
+        }
+        PowerSearchEditorKind::DateRelative {
+            is_past_allowed,
+            is_future_allowed,
+        } => {
+            let value = match value {
+                Some(PowerSearchFilterValue::DateRelative(value)) => Some(value),
+                _ => None,
+            };
+            rsx! { RelativeDateEditor { is_past_allowed: is_past_allowed.unwrap_or(true), is_future_allowed: is_future_allowed.unwrap_or(true), value, on_change } }
+        }
+        PowerSearchEditorKind::DateRange {
+            interval_presets,
+            relative_presets,
+        } => {
+            let value = match value {
+                Some(PowerSearchFilterValue::DateRange(value)) => Some(value),
+                _ => None,
+            };
+            rsx! { SearchDateRangeEditor { context: date_context, is_staged, value, interval_presets, relative_presets, on_change } }
+        }
         PowerSearchEditorKind::String(source) => {
             let text = match value {
                 Some(PowerSearchFilterValue::String(value)) => value,
@@ -105,11 +149,12 @@ pub(super) fn ValueEditor(
                         on_change.call(selected.map(|choice| PowerSearchFilterValue::Enum(choice.value.clone())));
                     },
                     option { value: "", disabled: true, selected: selected.is_none(), "Select a value" }
-                    for (index, choice) in options.iter().enumerate() { option { key: "{index}", value: "{index}", "{choice.label}" } }
+                    for (index, choice) in options.iter().enumerate() { option { key: "{index}", value: "{index}", selected: selected == Some(index), "{choice.label}" } }
                 }
             }
         }
-        PowerSearchEditorKind::StringList(source) => {
+        PowerSearchEditorKind::StringList(source)
+        | PowerSearchEditorKind::StringListWithTokenization { source, .. } => {
             let values = match value {
                 Some(PowerSearchFilterValue::StringList(values)) => values,
                 _ => Vec::new(),
@@ -126,7 +171,7 @@ pub(super) fn ValueEditor(
                         .collect()
                 })
                 .unwrap_or_default();
-            rsx! { ListValues { options, values, is_arbitrary,
+            rsx! { ListValues { options, values, is_arbitrary, limit, paste_regex, should_sort,
                 on_change: move |values: Vec<String>| on_change.call((!values.is_empty()).then_some(PowerSearchFilterValue::StringList(values)))
             } }
         }
@@ -139,7 +184,7 @@ pub(super) fn ValueEditor(
                 .into_iter()
                 .map(|choice| option(choice.value, choice.label))
                 .collect();
-            rsx! { ListValues { options, values,
+            rsx! { ListValues { options, values, limit: usize::MAX,
                 on_change: move |values: Vec<String>| on_change.call((!values.is_empty()).then_some(PowerSearchFilterValue::EnumList(values)))
             } }
         }
@@ -147,12 +192,18 @@ pub(super) fn ValueEditor(
             entities,
             is_arbitrary_string_allowed,
             render_item,
+        }
+        | PowerSearchEditorKind::EntityListWithTokenization {
+            entities,
+            is_arbitrary_string_allowed,
+            render_item,
+            ..
         } => {
             let values = match value {
                 Some(PowerSearchFilterValue::EntityList(values)) => values,
                 _ => Vec::new(),
             };
-            rsx! { EntityValues { entities, values, is_arbitrary_string_allowed, render_item, limit,
+            rsx! { EntityValues { entities, values, is_arbitrary_string_allowed, render_item, limit, paste_regex, should_sort,
                 on_change: move |values: Vec<PowerSearchEntity>| on_change.call((!values.is_empty()).then_some(PowerSearchFilterValue::EntityList(values)))
             } }
         }
@@ -183,9 +234,11 @@ fn ListValues(
     options: Vec<BaseTypeaheadOption>,
     values: Vec<String>,
     on_change: EventHandler<Vec<String>>,
+    limit: usize,
     #[props(default)] is_arbitrary: bool,
+    #[props(default)] paste_regex: Option<String>,
+    #[props(default)] should_sort: bool,
 ) -> Element {
-    let mut text = use_signal(String::new);
     let tokens = values
         .iter()
         .map(|value| {
@@ -196,27 +249,36 @@ fn ListValues(
                 .unwrap_or_else(|| option(value.clone(), value.clone()))
         })
         .collect();
-    let available = options
-        .into_iter()
-        .filter(|item| !values.contains(&item.id))
-        .collect();
-    let mut add = move || {
-        let value = text.read().trim().to_owned();
-        if is_arbitrary && !value.is_empty() && !values.contains(&value) {
-            let mut next = values.clone();
-            next.push(value);
-            on_change.call(next);
-            text.set(String::new());
+    let publish = use_callback(move |mut next: Vec<String>| {
+        if should_sort {
+            next.sort();
+        }
+        on_change.call(next);
+    });
+    let suggestions = options.clone();
+    let paste = move |parts: Vec<String>| {
+        let mut next = values.clone();
+        for part in parts {
+            let id = suggestions
+                .iter()
+                .find(|item| item.id == part || item.label == part)
+                .map(|item| item.id.clone())
+                .or(is_arbitrary.then_some(part));
+            if let Some(id) = id
+                && !next.contains(&id)
+            {
+                next.push(id);
+            }
+        }
+        if next != values {
+            publish.call(next);
         }
     };
     rsx! {
-        Tokenizer { label: "Values", options: available, value: tokens, has_entries_on_focus: true,
-            on_change: move |(values, _): (Vec<BaseTypeaheadOption>, _)| on_change.call(values.into_iter().map(|value| value.id).collect()),
-        }
-        if is_arbitrary {
-            form { class: "astryx-power-search__value", onsubmit: move |event: FormEvent| { event.prevent_default(); add(); },
-                input { "aria-label": "New value", value: text(), oninput: move |event| text.set(event.value()) }
-                button { r#type: "submit", disabled: text.read().trim().is_empty(), "Add value" }
+        PasteValues { paste_regex, on_values: paste,
+            TokenizerWithOptions { label: "Values", options, value: tokens, has_entries_on_focus: true, has_create: is_arbitrary,
+                is_label_hidden: true, max_menu_items: limit,
+                on_change: move |(values, _): (Vec<BaseTypeaheadOption>, _)| publish.call(values.into_iter().map(|value| value.id).collect()),
             }
         }
     }
@@ -229,6 +291,8 @@ fn EntityValues(
     is_arbitrary_string_allowed: bool,
     render_item: Option<Callback<PowerSearchEntity, Element>>,
     limit: usize,
+    paste_regex: Option<String>,
+    should_sort: bool,
     on_change: EventHandler<Vec<PowerSearchEntity>>,
 ) -> Element {
     let mut query = use_signal(String::new);
@@ -244,40 +308,110 @@ fn EntityValues(
         .take(limit)
         .cloned()
         .collect::<Vec<_>>();
-    let add = use_callback(move |entity: PowerSearchEntity| {
-        if values.iter().any(|value| value.id == entity.id) {
-            return;
+    let publish = use_callback(move |mut next: Vec<PowerSearchEntity>| {
+        if should_sort {
+            next.sort_by(|left, right| left.label.cmp(&right.label));
         }
-        let mut next = values.clone();
-        next.push(entity);
         on_change.call(next);
-        query.set(String::new());
     });
+    let append = use_callback(move |items: Vec<PowerSearchEntity>| {
+        let mut next = values.clone();
+        for item in items {
+            if !next.iter().any(|value| value.id == item.id) {
+                next.push(item);
+            }
+        }
+        if next != values {
+            publish.call(next);
+            query.set(String::new());
+        }
+    });
+    let paste = move |parts: Vec<String>| {
+        let items = parts
+            .into_iter()
+            .filter_map(|part| {
+                entities
+                    .iter()
+                    .find(|entity| entity.id == part || entity.label == part)
+                    .cloned()
+                    .or_else(|| {
+                        is_arbitrary_string_allowed.then(|| PowerSearchEntity {
+                            id: part.clone(),
+                            label: part,
+                            photo: None,
+                        })
+                    })
+            })
+            .collect();
+        append.call(items);
+    };
     rsx! {
         div { class: "astryx-power-search__value",
             for (index, entity) in selected.iter().enumerate() {
                 {
                     let mut next = remaining.clone();
                     next.remove(index);
-                    rsx! { Token { key: "{entity.id}", label: entity.label.clone(), on_remove: move |_| on_change.call(next.clone()) } }
+                    rsx! { Token { key: "{entity.id}", label: entity.label.clone(), on_remove: move |_| publish.call(next.clone()) } }
                 }
             }
         }
-        input { "aria-label": "Search entities", value: query(), oninput: move |event| query.set(event.value()) }
+        PasteValues { paste_regex, on_values: paste,
+            input { "aria-label": "Search entities", value: query(), oninput: move |event| query.set(event.value()) }
+        }
         div { class: "astryx-power-search__result-list",
             for entity in matching {
                 {
                     let content = render_item.map_or_else(|| rsx! { "{entity.label}" }, |render| render.call(entity.clone()));
                     let label = entity.label.clone();
-                    rsx! { button { key: "{entity.id}", r#type: "button", "aria-label": label, onclick: move |_| add.call(entity.clone()), {content} } }
+                    rsx! { button { key: "{entity.id}", r#type: "button", "aria-label": label, onclick: move |_| append.call(vec![entity.clone()]), {content} } }
                 }
             }
             if is_arbitrary_string_allowed && !needle.is_empty() {
                 button { r#type: "button", onclick: move |_| {
                     let label = query.read().trim().to_owned();
-                    if !label.is_empty() { add.call(PowerSearchEntity { id: label.clone(), label, photo: None }); }
+                    if !label.is_empty() { append.call(vec![PowerSearchEntity { id: label.clone(), label, photo: None }]); }
                 }, "Add entered value" }
             }
         }
+    }
+}
+
+#[component]
+fn PasteValues(
+    paste_regex: Option<String>,
+    on_values: EventHandler<Vec<String>>,
+    children: Element,
+) -> Element {
+    if let Some(pattern) = paste_regex.filter(|pattern| !pattern.is_empty()) {
+        rsx! { PasteListener { key: "{pattern}", pattern, on_values, {children} } }
+    } else {
+        children
+    }
+}
+
+#[component]
+fn PasteListener(
+    pattern: String,
+    on_values: EventHandler<Vec<String>>,
+    children: Element,
+) -> Element {
+    let id = use_hook(|| format!("astryx-power-paste-{}", current_scope_id().0));
+    let mount_id = id.clone();
+    let mut controller = use_signal(|| None::<document::Eval>);
+    let publish = use_callback(move |values| on_values.call(values));
+    use_drop(move || {
+        if let Some(eval) = *controller.peek() {
+            let _ = eval.send(());
+        }
+    });
+    rsx! {
+        div { id, onmounted: move |_| {
+            let mut eval = document::eval(include_str!("list_paste.js"));
+            let _ = eval.send((&mount_id, &pattern));
+            controller.set(Some(eval));
+            spawn(async move {
+                while let Ok(values) = eval.recv::<Vec<String>>().await { publish.call(values); }
+            });
+        }, {children} }
     }
 }

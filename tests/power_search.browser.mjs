@@ -28,6 +28,47 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${text}.includes('Title contains release')`);
   await evaluate(`${control('Remove Status is Open')}.click()`);
   await waitFor(`!${text}.includes('Status is Open')`);
+
+  const books = "document.querySelector('#power-search-with-table')";
+  const directory = "document.querySelector('#power-search-directory')";
+  const booksInput = `${books}.querySelector('[role="combobox"]')`;
+  const count = `${books}.querySelector('[role="status"][aria-live="polite"]')`;
+  const findButton = (root, name) => `Array.from(${root}.querySelectorAll('button')).find(button => button.textContent.trim() === ${JSON.stringify(name)})`;
+  const findOption = (root, name) => `Array.from(${root}.querySelectorAll('[role="option"]')).find(option => option.textContent.trim() === ${JSON.stringify(name)})`;
+  await waitFor(`${booksInput} && ${directory}.querySelectorAll('tbody tr').length === 5`);
+  assert.equal(await evaluate(`${count}.textContent`), '5 results');
+  await evaluate(`${booksInput}.focus()`);
+  const title = findOption(books, 'Title');
+  await waitFor(`${title} && ${booksInput}.getAttribute('aria-expanded') === 'true'`);
+  await evaluate(`${title}.click()`);
+  const editor = "document.querySelector('.astryx-popover:popover-open')";
+  const editorInput = `${editor}?.querySelector('input[aria-label="Value"]')`;
+  await waitFor(editorInput);
+  await evaluate(`${editorInput}.value = 'dune'; ${editorInput}.dispatchEvent(new Event('input', {bubbles:true}))`);
+  await waitFor(`${findButton(editor, 'Apply')}?.disabled === false`);
+  await evaluate(`${findButton(editor, 'Apply')}.click()`);
+  await waitFor(`${count}.textContent === '1 results' && ${books}.querySelectorAll('tbody tr').length === 1`);
+  assert.equal(await evaluate(`${books}.querySelector('tbody tr td').textContent`), 'Dune');
+  assert.equal(await evaluate(`${directory}.querySelectorAll('tbody tr').length`), 5);
+
+  await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 800, deviceScaleFactor: 1, mobile: true});
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await waitFor("matchMedia('(width < 768px) and (pointer: coarse)').matches");
+  const trigger = `${books}.querySelector('button[aria-haspopup="dialog"]')`;
+  const fixed = `document.querySelector('[data-power-search-example="fixed-popover"]')`;
+  await waitFor(trigger);
+  assert.equal(await evaluate(`${fixed}.getAttribute('role')`), 'combobox');
+  await evaluate(`${trigger}.click()`);
+  const manager = "document.querySelector('dialog.astryx-bottom-sheet[aria-label=\"Filters\"][open]')";
+  const remove = findButton(manager, 'Remove');
+  await waitFor(`${manager} && ${remove}`);
+  await evaluate(`${remove}.click()`);
+  await waitFor(`${manager}.querySelector('ul').children.length === 0`);
+  assert.equal(await evaluate(`${count}.textContent`), '1 results');
+  assert.match(await evaluate(`${trigger}.textContent`), /Dune/i);
+  await evaluate(`${findButton(manager, 'Done')}.click()`);
+  await waitFor(`${count}.textContent === '5 results' && ${books}.querySelectorAll('tbody tr').length === 5`);
+
   assert.deepEqual(exceptions, []);
-  console.log('PowerSearch: named group, duplicate guard, typed enum and text filters, and removal passed');
+  console.log('PowerSearch: legacy edits, generated table filtering, fixed popover, and committed sheet drafts passed');
 });

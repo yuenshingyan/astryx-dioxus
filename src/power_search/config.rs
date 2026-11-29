@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
 use super::PowerSearchChoice;
+use super::date_zone::{PowerSearchDateContext, describe_relative_key};
 use crate::i18n::use_message;
 
 /// Named fields and an optional field for free-text submission.
@@ -102,17 +103,103 @@ pub struct PowerSearchCustomEditorProps {
     pub placeholder: String,
 }
 
+/// Unit for a relative endpoint. Positive offsets refer to the past.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PowerSearchRelativeUnit {
+    Second,
+    Minute,
+    Hour,
+    Day,
+    Week,
+    Month,
+    Year,
+}
+
+impl PowerSearchRelativeUnit {
+    pub(super) fn seconds(self) -> i64 {
+        match self {
+            Self::Second => 1,
+            Self::Minute => 60,
+            Self::Hour => 3_600,
+            Self::Day => 86_400,
+            Self::Week => 604_800,
+            Self::Month => 2_592_000,
+            Self::Year => 31_536_000,
+        }
+    }
+}
+
+/// The stored endpoint, retained as-is until the user changes the range.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PowerSearchRangePart {
+    Now,
+    Absolute {
+        unix_seconds: i64,
+    },
+    Relative {
+        back_value: i64,
+        unit: PowerSearchRelativeUnit,
+        anchor_key: Option<String>,
+    },
+}
+
+impl PowerSearchRangePart {
+    pub(super) fn resolve(&self, now: i64) -> i64 {
+        match self {
+            Self::Now => now,
+            Self::Absolute { unix_seconds } => *unix_seconds,
+            Self::Relative {
+                back_value, unit, ..
+            } => now.saturating_sub(back_value.saturating_mul(unit.seconds())),
+        }
+    }
+}
+
+/// A range preserves the caller's exact start and end discriminants.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PowerSearchDateRange {
+    pub start: PowerSearchRangePart,
+    pub end: PowerSearchRangePart,
+}
+
+/// A caller-labelled range preset, which may contain absolute or relative endpoints.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PowerSearchDateRangePreset {
+    pub label: String,
+    pub value: PowerSearchDateRange,
+}
+
 /// Local editors available in the configured field.
 #[derive(Clone, PartialEq)]
 pub enum PowerSearchEditorKind {
     Empty,
     String(Option<PowerSearchStringSource>),
     StringList(Option<PowerSearchStringSource>),
+    /// A string list with caller-defined regex separators and optional sorting.
+    StringListWithTokenization {
+        source: Option<PowerSearchStringSource>,
+        paste_regex: Option<String>,
+        should_sort: bool,
+    },
     Integer(PowerSearchNumberOptions<i64>),
     Float(PowerSearchNumberOptions<f64>),
     Time {
         min: Option<String>,
         max: Option<String>,
+    },
+    /// An unset `is_date_only` selects a calendar day rather than a date-time.
+    DateAbsolute {
+        is_date_only: Option<bool>,
+    },
+    /// Each direction is enabled unless explicitly set to false.
+    DateRelative {
+        is_past_allowed: Option<bool>,
+        is_future_allowed: Option<bool>,
+    },
+    /// Caller-provided calendar intervals and named relative ranges.
+    DateRange {
+        interval_presets: Vec<PowerSearchDateRangePreset>,
+        relative_presets: Vec<PowerSearchChoice>,
     },
     Enum(Vec<PowerSearchChoice>),
     EnumList(Vec<PowerSearchChoice>),
@@ -121,10 +208,20 @@ pub enum PowerSearchEditorKind {
         is_arbitrary_string_allowed: bool,
         render_item: Option<Callback<PowerSearchEntity, Element>>,
     },
+    /// An entity list with caller-defined regex separators and optional label sorting.
+    EntityListWithTokenization {
+        entities: Vec<PowerSearchEntity>,
+        is_arbitrary_string_allowed: bool,
+        render_item: Option<Callback<PowerSearchEntity, Element>>,
+        paste_regex: Option<String>,
+        should_sort: bool,
+    },
     Custom {
         editor: Callback<PowerSearchCustomEditorProps, Element>,
         get_string: Callback<String, String>,
     },
+    /// A tree of filters using the fields in the same configuration.
+    Nested,
 }
 
 /// Stored filter data, independent of how an editor is presented.
@@ -136,10 +233,48 @@ pub enum PowerSearchFilterValue {
     Integer(i64),
     Float(f64),
     Time(String),
+    DateAbsolute { unix_seconds: i64 },
+    DateRelative(String),
+    DateRange(PowerSearchDateRange),
     Enum(String),
     EnumList(Vec<String>),
     EntityList(Vec<PowerSearchEntity>),
     Custom(String),
+    Nested(Vec<PowerSearchClause>),
+}
+
+impl PowerSearchEditorKind {
+    pub(super) fn matches_value(&self, value: &PowerSearchFilterValue) -> bool {
+        matches!(
+            (self, value),
+            (Self::Empty, PowerSearchFilterValue::Empty)
+                | (Self::String(_), PowerSearchFilterValue::String(_))
+                | (
+                    Self::StringList(_) | Self::StringListWithTokenization { .. },
+                    PowerSearchFilterValue::StringList(_)
+                )
+                | (Self::Integer(_), PowerSearchFilterValue::Integer(_))
+                | (Self::Float(_), PowerSearchFilterValue::Float(_))
+                | (Self::Time { .. }, PowerSearchFilterValue::Time(_))
+                | (
+                    Self::DateAbsolute { .. },
+                    PowerSearchFilterValue::DateAbsolute { .. }
+                )
+                | (
+                    Self::DateRelative { .. },
+                    PowerSearchFilterValue::DateRelative(_)
+                )
+                | (Self::DateRange { .. }, PowerSearchFilterValue::DateRange(_))
+                | (Self::Enum(_), PowerSearchFilterValue::Enum(_))
+                | (Self::EnumList(_), PowerSearchFilterValue::EnumList(_))
+                | (
+                    Self::EntityList { .. } | Self::EntityListWithTokenization { .. },
+                    PowerSearchFilterValue::EntityList(_)
+                )
+                | (Self::Custom { .. }, PowerSearchFilterValue::Custom(_))
+                | (Self::Nested, PowerSearchFilterValue::Nested(_))
+        )
+    }
 }
 
 /// A caller-owned clause for the configured field.
@@ -171,6 +306,7 @@ pub(super) fn describe_filter(
     filter: &PowerSearchClause,
     config: &PowerSearchConfig,
     max_length: usize,
+    date_context: &PowerSearchDateContext,
 ) -> String {
     let field = config.fields.iter().find(|field| field.key == filter.field);
     let operator =
@@ -202,6 +338,18 @@ pub(super) fn describe_filter(
             .map(|value| value.label.as_str())
             .collect::<Vec<_>>()
             .join(", "),
+        PowerSearchFilterValue::DateAbsolute { unix_seconds } => {
+            let is_date_only = !matches!(
+                kind,
+                Some(PowerSearchEditorKind::DateAbsolute {
+                    is_date_only: Some(false)
+                })
+            );
+            date_context.describe(*unix_seconds, is_date_only)
+        }
+        PowerSearchFilterValue::DateRelative(value) => describe_relative_key(value),
+        PowerSearchFilterValue::DateRange(range) => date_context.describe_range(range),
+        PowerSearchFilterValue::Nested(filters) => format!("{} filters", filters.len()),
         PowerSearchFilterValue::Integer(value) => value.to_string(),
         PowerSearchFilterValue::Float(value) => value.to_string(),
         PowerSearchFilterValue::Custom(value) => match kind {

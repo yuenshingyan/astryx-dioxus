@@ -4,8 +4,8 @@ use astryx_dioxus::{
     PowerSearch, PowerSearchChange, PowerSearchChoice, PowerSearchClause, PowerSearchConfig,
     PowerSearchConfiguredField, PowerSearchConfiguredOperator, PowerSearchEditorKind,
     PowerSearchEntity, PowerSearchField, PowerSearchFilter, PowerSearchFilterValue,
-    PowerSearchOperator, PowerSearchOperatorLabel, PowerSearchPresentation, PowerSearchValue,
-    PowerSearchValueKind, PowerSearchWithConfig,
+    PowerSearchOperator, PowerSearchOperatorLabel, PowerSearchPresentation, PowerSearchResultCount,
+    PowerSearchValue, PowerSearchValueKind, PowerSearchWithConfig, Table,
 };
 
 #[component]
@@ -64,10 +64,13 @@ pub(super) fn PowerSearchExamples() -> Element {
                     on_change: move |next| filters.set(next), placeholder: "Search by status, title...",
                 }
             }
-            PowerSearchShowcase {}
+            KeepPopoverOnEveryDevice {}
             PowerSearchContentSearch {}
-            PowerSearchPresetFilters {}
             PowerSearchFullFeatured {}
+            PowerSearchPresetFilters {}
+            PowerSearchSearchWithTable {}
+            PowerSearchShowcase {}
+            UsePowerSearchConfigHookUsage {}
         }
     }
 }
@@ -196,10 +199,21 @@ fn PowerSearchShowcase() -> Element {
     });
     rsx! {
         h3 { "PowerSearch" }
-        p { "Keep the popover on every device" }
-        PowerSearchWithConfig { config: config(false, false), presentation: PowerSearchPresentation::Popover,
+        PowerSearchWithConfig { config: config(false, false),
             filters: filters(), on_change: move |change: PowerSearchChange| filters.set(change.filters),
             placeholder: "Search by status, title...",
+        }
+    }
+}
+
+#[component]
+fn KeepPopoverOnEveryDevice() -> Element {
+    let mut filters = use_signal(Vec::new);
+    rsx! {
+        h3 { "Keep the popover on every device" }
+        PowerSearchWithConfig { config: config(false, false), presentation: PowerSearchPresentation::Popover,
+            filters: filters(), on_change: move |change: PowerSearchChange| filters.set(change.filters),
+            "data-power-search-example": "fixed-popover",
         }
     }
 }
@@ -242,4 +256,195 @@ fn PowerSearchFullFeatured() -> Element {
             placeholder: "Search by status, title, priority or assignee...",
         }
     }
+}
+
+struct Book {
+    id: &'static str,
+    title: &'static str,
+    author: &'static str,
+    year: u16,
+    genre: &'static str,
+}
+
+const BOOKS: [Book; 5] = [
+    Book {
+        id: "1",
+        title: "Dune",
+        author: "Frank Herbert",
+        year: 1965,
+        genre: "sci-fi",
+    },
+    Book {
+        id: "2",
+        title: "Pride and Prejudice",
+        author: "Jane Austen",
+        year: 1813,
+        genre: "romance",
+    },
+    Book {
+        id: "3",
+        title: "1984",
+        author: "George Orwell",
+        year: 1949,
+        genre: "sci-fi",
+    },
+    Book {
+        id: "4",
+        title: "The Hobbit",
+        author: "J.R.R. Tolkien",
+        year: 1937,
+        genre: "fantasy",
+    },
+    Book {
+        id: "5",
+        title: "Sapiens",
+        author: "Yuval Noah Harari",
+        year: 2011,
+        genre: "non-fiction",
+    },
+];
+const GENRES: [(&str, &str); 5] = [
+    ("sci-fi", "Science Fiction"),
+    ("fantasy", "Fantasy"),
+    ("non-fiction", "Non-Fiction"),
+    ("romance", "Romance"),
+    ("mystery", "Mystery"),
+];
+
+#[component]
+fn PowerSearchSearchWithTable() -> Element {
+    let mut filters = use_signal(Vec::new);
+    let config = use_hook(|| {
+        PowerSearchConfig::for_table(
+            "Books",
+            [
+                PowerSearchConfiguredField::table_text("title", "Title"),
+                PowerSearchConfiguredField::table_text("author", "Author"),
+                PowerSearchConfiguredField::table_number("year", "Publication Year"),
+                PowerSearchConfiguredField::table_enum("genre", "Genre", choices(&GENRES)),
+            ],
+        )
+    });
+    let visible = config.apply_filters(&filters.read(), &BOOKS, |book, key| {
+        Some(match key {
+            "title" => PowerSearchFilterValue::String(book.title.into()),
+            "author" => PowerSearchFilterValue::String(book.author.into()),
+            "year" => PowerSearchFilterValue::Float(f64::from(book.year)),
+            "genre" => PowerSearchFilterValue::Enum(book.genre.into()),
+            _ => return None,
+        })
+    });
+    let count = visible.len();
+    rsx! {
+        div { id: "power-search-with-table", style: "max-inline-size:500px",
+            h3 { "PowerSearch — Search with Table" }
+            PowerSearchWithConfig { config, filters: filters(), on_change: move |change: PowerSearchChange| filters.set(change.filters),
+                placeholder: "Filter books by title, author, year, genre...", result_count: PowerSearchResultCount::Count(count),
+            }
+            Table { label: "Books", has_hover: true,
+                thead { tr { th { scope: "col", "Title" } th { scope: "col", "Author" } th { scope: "col", "Year" } th { scope: "col", "Genre" } } }
+                tbody { for book in visible { tr { key: "{book.id}", td { "{book.title}" } td { "{book.author}" } td { "{book.year}" } td { {choice_label(&GENRES, book.genre)} } } } }
+            }
+        }
+    }
+}
+
+struct Person {
+    id: &'static str,
+    name: &'static str,
+    status: &'static str,
+    start_seconds: i64,
+    start_label: &'static str,
+}
+
+const PEOPLE: [Person; 5] = [
+    Person {
+        id: "1",
+        name: "Alice Chen",
+        status: "active",
+        start_seconds: 1672531200,
+        start_label: "Jan 1, 2023",
+    },
+    Person {
+        id: "2",
+        name: "Bob Dylan",
+        status: "on-leave",
+        start_seconds: 1680307200,
+        start_label: "Apr 1, 2023",
+    },
+    Person {
+        id: "3",
+        name: "Charlie Kim",
+        status: "active",
+        start_seconds: 1688169600,
+        start_label: "Jul 1, 2023",
+    },
+    Person {
+        id: "4",
+        name: "Dana Scully",
+        status: "contractor",
+        start_seconds: 1696118400,
+        start_label: "Oct 1, 2023",
+    },
+    Person {
+        id: "5",
+        name: "Evan Wright",
+        status: "active",
+        start_seconds: 1704067200,
+        start_label: "Jan 1, 2024",
+    },
+];
+const DIRECTORY_STATUSES: [(&str, &str); 3] = [
+    ("active", "Active"),
+    ("on-leave", "On Leave"),
+    ("contractor", "Contractor"),
+];
+
+#[component]
+fn UsePowerSearchConfigHookUsage() -> Element {
+    let mut filters = use_signal(Vec::new);
+    let config = use_hook(|| {
+        PowerSearchConfig::for_table(
+            "PeopleDirectory",
+            [
+                PowerSearchConfiguredField::table_text("name", "Name"),
+                PowerSearchConfiguredField::table_enum(
+                    "status",
+                    "Status",
+                    choices(&DIRECTORY_STATUSES),
+                ),
+                PowerSearchConfiguredField::table_date("startDate", "Start date"),
+            ],
+        )
+    });
+    let visible = config.apply_filters(&filters.read(), &PEOPLE, |person, key| {
+        Some(match key {
+            "name" => PowerSearchFilterValue::String(person.name.into()),
+            "status" => PowerSearchFilterValue::Enum(person.status.into()),
+            "startDate" => PowerSearchFilterValue::DateAbsolute {
+                unix_seconds: person.start_seconds,
+            },
+            _ => return None,
+        })
+    });
+    let count = visible.len();
+    rsx! {
+        div { id: "power-search-directory",
+            h3 { "usePowerSearchConfig — Filtered Directory Table" }
+            PowerSearchWithConfig { config, filters: filters(), on_change: move |change: PowerSearchChange| filters.set(change.filters),
+                placeholder: "Filter directory by name, status, start date...", result_count: PowerSearchResultCount::Count(count),
+            }
+            Table { label: "People directory", has_hover: true,
+                thead { tr { th { scope: "col", "Name" } th { scope: "col", "Status" } th { scope: "col", "Start Date" } } }
+                tbody { for person in visible { tr { key: "{person.id}", td { "{person.name}" } td { {choice_label(&DIRECTORY_STATUSES, person.status)} } td { "{person.start_label}" } } } }
+            }
+        }
+    }
+}
+
+fn choice_label<'a>(choices: &[(&str, &'a str)], value: &'a str) -> &'a str {
+    choices
+        .iter()
+        .find_map(|(key, label)| (*key == value).then_some(*label))
+        .unwrap_or(value)
 }
