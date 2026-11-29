@@ -373,7 +373,6 @@ pub fn DateTimeInput(
                             "aria-busy": is_busy.then_some("true"), "aria-disabled": is_locked.then_some("true"),
                             "aria-invalid": date_invalid.then_some("true"),
                             "data-empty": date.is_empty().then_some("true"),
-                            ..date_attributes,
                             onmounted: move |event: MountedEvent| {
                                 date_node.set(Some(event.clone()));
                                 if let Some(handler) = onmounted { handler.call(event); }
@@ -405,6 +404,7 @@ pub fn DateTimeInput(
                                 edit_date.call(event.value());
                                 if let Some(handler) = onchange { handler.call(event); }
                             },
+                            ..date_attributes,
                         }
                         span { class: "astryx-date-time-input__placeholder", "aria-hidden": "true", "{placeholder}" }
                     }
