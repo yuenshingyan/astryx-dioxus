@@ -348,3 +348,17 @@ of passing contrast or accessibility compliance.
 
 Start with Button, then primitives such as inputs, labels, badges, and cards.
 Leave complex focus management (dialogs, menus, popovers) until primitives are stable.
+
+### Continue batches in Pi-Bolt
+
+The project-local extension in `.pi/extensions/astryx-loop.ts` is opt-in. In a
+trusted project session on a clean task branch, run `/reload` to load it, then
+`/astryx-loop` to start up to ten batches. Each batch can use up to ten agents.
+Pass a number to change the batch limit, for example `/astryx-loop 3`.
+
+When a batch settles, the extension queues another prompt only if it finds a
+new implementation commit on the same branch and the checklist still has open
+components. It stops on a dirty checkout, an abort, or lack of committed work.
+`/astryx-stop` stops scheduling without cancelling the current batch. Closing
+or reloading the session stops the loop. There is no background service or
+automatic push.
