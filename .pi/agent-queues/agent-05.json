@@ -23,7 +23,11 @@
       "Toolbar:09",
       "Toolbar:10",
       "Toolbar:11"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "39208023aa3e1076fc877a9deaf31cc161ce0fba"
+    }
   },
   {
     "id": "TextArea",
