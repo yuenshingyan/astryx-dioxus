@@ -15,3 +15,34 @@ SHOWCASE_URL=http://127.0.0.1:8136 node tests/token.browser.mjs
 The supplied `Token.tsx` and `Token.spec.md` were verified byte-for-byte against the pinned revision above (`Token.spec.md` Git blob `66dda03dd84f56365aa4f72c1438381adbdf25e1`). Under ORD1, a disabled destination yields to an inherited button role even without an explicit click callback. Token now renders its inner button with `aria-disabled="true"`, without removing its tab stop; an enabled destination still wins, and a disabled destination with no button role still renders as a focusable link without `href`.
 
 `tests/token.rs` covers the rendered enabled and disabled structures. This follow-up does not verify browser focus, activation, or assistive technology; the checklist stays open.
+
+## Follow-up: hidden labels, action descriptions, and interactive examples
+
+Compared `Token.tsx`, `TokenLink.tsx`, the English Token and Link API docs,
+`utils/textDirection.ts`, and the six Token templates and their metadata at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **Token:01–04:** Source comparison confirms the existing three sizes, eleven
+  tones, disabled opacity and action guards, root/inner control structures, safe
+  navigation rule, slot order, and isolated ellipsis label. A hidden label now
+  explicitly names the action, so trailing content does not become part of an
+  icon-only link's name. Wrapped actions receive caller naming and popup
+  attributes and the `description` prop on the focus target; the documented
+  root `aria-description` remains. Still to verify: runtime size/tone and
+  disabled rendering, keyboard and touch activation, accessible names and
+  descriptions with assistive technology, modified and provider-routed link
+  clicks, and ellipsis/character order in constrained RTL layouts.
+- **Token:05, 07–09:** Existing examples cover Default/Removable/Design,
+  eleven colors in both states, count/status badges, and category icons.
+  The combined showcase uses local glyphs and its own row spacing instead of
+  the original catalog layout. Rendered comparison with the catalog remains open.
+- **Token:06, 10:** The clickable example now shows category details; the
+  removable example dismisses active filters or selected recipients and lets
+  the user undo removals in reverse order. The pinned templates use no-op
+  callbacks for these actions; detail display and undo are local showcase
+  behavior. Browser checks for pointer/keyboard activation, details, removal,
+  undo, and rendered layout remain open.
+
+New SSR assertions cover hidden-link naming and wrapped action descriptions.
+Rust formatting, whitespace, and the CSS bundle check were run; Cargo builds,
+SSR tests, and browser checks were left to the coordinator.

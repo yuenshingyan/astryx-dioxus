@@ -31,6 +31,56 @@ fn disabled_link_and_remove_remain_separate_focusable_controls() {
 }
 
 #[test]
+fn hidden_link_label_names_the_link_without_including_end_content() {
+    let html = render_element(rsx! {
+        Token { label: "Inbox", href: "#inbox", is_label_hidden: true,
+            end_content: rsx! { span { "12 unread" } },
+        }
+    });
+    let (attributes, content) = html.split_once("<a ").unwrap().1.split_once('>').unwrap();
+    assert!(attributes.contains("aria-label=\"Inbox\""), "{html}");
+    assert!(
+        content.contains("Inbox") && content.contains("12 unread"),
+        "{html}"
+    );
+}
+
+#[test]
+fn wrapped_actions_expose_their_own_name_and_description() {
+    let html = render_element(rsx! {
+        Token { label: "@alice", is_label_hidden: true, description: "View profile",
+            on_click: |_| {},
+        }
+        Token { label: "C++", href: "#language", description: "View language",
+            aria_label: "C++ reference", on_remove: |_| {},
+        }
+    });
+    let button = html
+        .split_once("<button ")
+        .unwrap()
+        .1
+        .split_once('>')
+        .unwrap()
+        .0;
+    assert!(button.contains("aria-label=\"@alice\""), "{html}");
+    assert!(
+        button.contains("aria-description=\"View profile\""),
+        "{html}"
+    );
+    let link = html.split_once("<a ").unwrap().1.split_once('>').unwrap().0;
+    assert!(link.contains("aria-label=\"C++ reference\""), "{html}");
+    assert!(
+        link.contains("aria-description=\"View language\""),
+        "{html}"
+    );
+    assert_eq!(html.matches("aria-description=\"View profile\"").count(), 2);
+    assert_eq!(
+        html.matches("aria-description=\"View language\"").count(),
+        2
+    );
+}
+
+#[test]
 fn disabled_href_yields_to_the_inherited_button_role() {
     let html = render_element(rsx! {
         InteractiveRoleProvider { role: InteractiveRole::Button,

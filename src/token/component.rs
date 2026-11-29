@@ -129,7 +129,7 @@ pub fn Token(
     /// Root mounted callback.
     #[props(default)]
     onmounted: Option<EventHandler<MountedEvent>>,
-    /// Native attributes; naming and popup relationships are routed to a primary button.
+    /// Native attributes; naming and popup relationships follow the primary action.
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
@@ -185,10 +185,14 @@ pub fn Token(
             ) {
                 return None;
             }
-            if is_button
+            if has_surface
                 && matches!(
                     attr.name,
-                    "aria-labelledby" | "aria-describedby" | "aria-haspopup" | "aria-expanded"
+                    "aria-label"
+                        | "aria-labelledby"
+                        | "aria-describedby"
+                        | "aria-haspopup"
+                        | "aria-expanded"
                 )
             {
                 primary_attributes.push(attr);
@@ -210,6 +214,29 @@ pub fn Token(
         Attribute::new("data-astryx-token-id", id.clone(), None, false),
         Attribute::new("data-astryx-feedback-id", id, None, false),
     ]);
+    if is_label_hidden && (is_link || is_button) {
+        let naming_attributes = if has_surface {
+            &mut primary_attributes
+        } else {
+            &mut root_attributes
+        };
+        if !naming_attributes
+            .iter()
+            .any(|attr| attr.name == "aria-label")
+        {
+            naming_attributes.push(Attribute::new("aria-label", label.clone(), None, false));
+        }
+    }
+    // A span does not convey its description when focus is on its inner action.
+    // Keep the documented root attribute and describe that focus target as well.
+    if has_surface && let Some(description) = &description {
+        primary_attributes.push(Attribute::new(
+            "aria-description",
+            description.clone(),
+            None,
+            false,
+        ));
+    }
     for (key, value) in [
         ("style", (!style.is_empty()).then_some(style)),
         ("data-disabled", is_disabled.then(|| "disabled".into())),
@@ -265,21 +292,22 @@ pub fn Token(
     }
     let action = if is_link {
         if let Some(renderer) = renderer.filter(|_| destination.is_some()) {
+            primary_attributes.extend([
+                Attribute::new("class", "astryx-token__action", None, false),
+                Attribute::new("data-astryx-container-action", "true", None, false),
+            ]);
             renderer.call(LinkRenderProps {
                 href: destination,
                 target,
                 rel,
-                attributes: vec![
-                    Attribute::new("class", "astryx-token__action", None, false),
-                    Attribute::new("data-astryx-container-action", "true", None, false),
-                ],
+                attributes: primary_attributes,
                 onclick: click,
                 onkeydown: keydown,
                 onmounted: EventHandler::default(),
                 children: label_node,
             })
         } else {
-            rsx! { a { class: "astryx-token__action", "data-astryx-container-action": "true", href: destination, target, rel, role: is_blocked.then_some("link"), tabindex: is_blocked.then_some("0"), "aria-disabled": is_blocked.then_some("true"), onclick: click, onkeydown: keydown, {label_node} } }
+            rsx! { a { class: "astryx-token__action", "data-astryx-container-action": "true", href: destination, target, rel, role: is_blocked.then_some("link"), tabindex: is_blocked.then_some("0"), "aria-disabled": is_blocked.then_some("true"), onclick: click, onkeydown: keydown, ..primary_attributes, {label_node} } }
         }
     } else if is_button {
         rsx! { button { r#type: "button", class: "astryx-token__action", "data-astryx-container-action": "true", "aria-disabled": is_blocked.then_some("true"), onclick: click, onkeydown: keydown, ..primary_attributes, {label_node} } }
