@@ -1933,6 +1933,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Stepper](https://astryx.atmeta.com/components/Stepper)**
 
   - Source: [English family API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Stepper/Stepper.doc.mjs).
+  - [Implementation and remaining verification](docs/stepper-port.md#responsive-stepper-follow-up): both layouts, compact navigation, fill motion, and all seven named patterns are implemented; the checklist stays open pending runtime and visual comparison.
 
   - **Choices and controlled progress**
     - [ ] Required controlled zero-based `activeStep` and Step children; preceding steps complete. No uncontrolled defaultActiveStep documented.

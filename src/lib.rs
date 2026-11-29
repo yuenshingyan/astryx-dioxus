@@ -379,7 +379,9 @@ pub use status_dot::{
     InvalidStatusDotVariant, StatusDot, StatusDotError, StatusDotIcon, StatusDotVariant,
 };
 pub use stepper::{
-    Step, StepIndicatorPreset, StepProps, Stepper, StepperOrientation, StepperProps,
+    Step, StepIndicatorPreset, StepProps, StepStatus, Stepper, StepperCollapsedVariant,
+    StepperDensity, StepperHorizontalOptions, StepperIndicatorPosition, StepperOrientation,
+    StepperProps,
 };
 pub use switch::{
     Switch, SwitchChangeAction, SwitchLabelPosition, SwitchLabelSpacing, SwitchProps,
