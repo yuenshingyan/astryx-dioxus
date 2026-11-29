@@ -5,10 +5,12 @@ use std::collections::HashMap;
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::rc::Rc;
+use std::sync::{LazyLock, PoisonError, RwLock};
 
 use dioxus::prelude::*;
 
 use super::IconSize;
+use super::default_icons::default_icon;
 
 /// Size and optional application-defined variant supplied to registry artwork.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -26,6 +28,31 @@ pub enum IconEntry {
     Node(Element),
     /// Produce artwork for the requested size/variant.
     Renderer(Rc<dyn Fn(IconRequest) -> Element>),
+}
+
+/// Builds icon artwork on the calling thread from a resolved request.
+pub type IconFactory = fn(IconRequest) -> Element;
+
+static FACTORIES: LazyLock<RwLock<HashMap<String, IconFactory>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+impl IconEntry {
+    /// Register process-wide artwork factories at bootstrap, before rendering.
+    ///
+    /// Each factory builds artwork on the calling thread rather than sharing
+    /// virtual nodes across threads. UI-thread entries from [`register_icons`]
+    /// take precedence. Factories must be synchronous and side-effect free;
+    /// returning `VNode::empty()` suppresses the glyph instead of falling back.
+    pub fn register_factories(
+        icons: impl IntoIterator<Item = (String, IconFactory)>,
+    ) -> Result<(), InvalidIconName> {
+        let entries = validated_entries(icons)?;
+        FACTORIES
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .extend(entries);
+        Ok(())
+    }
 }
 
 /// A global icon key was empty or contained control characters.
@@ -52,15 +79,24 @@ thread_local! {
 pub fn register_icons(
     icons: impl IntoIterator<Item = (String, IconEntry)>,
 ) -> Result<(), InvalidIconName> {
-    let entries: Vec<_> = icons.into_iter().collect();
-    if entries
-        .iter()
-        .any(|(name, _)| name.is_empty() || name.chars().any(char::is_control))
-    {
-        return Err(InvalidIconName);
-    }
+    let entries = validated_entries(icons)?;
     REGISTRY.with(|registry| registry.borrow_mut().extend(entries));
     Ok(())
+}
+
+fn validated_entries<T>(
+    icons: impl IntoIterator<Item = (String, T)>,
+) -> Result<Vec<(String, T)>, InvalidIconName> {
+    icons
+        .into_iter()
+        .map(|(name, entry)| {
+            if name.is_empty() || name.chars().any(char::is_control) {
+                Err(InvalidIconName)
+            } else {
+                Ok((name, entry))
+            }
+        })
+        .collect()
 }
 
 /// Resolve a global extension at medium size, or use the caller's fallback.
@@ -77,12 +113,34 @@ pub fn get_extended_icon(name: &str, fallback: Element) -> Element {
 }
 
 pub(crate) fn resolve_icon(name: &str, request: IconRequest, fallback: Element) -> Element {
+    resolve_global(name, request).unwrap_or(fallback)
+}
+
+pub(super) fn resolve_named_icon(name: &str, size: IconSize) -> Element {
+    resolve_global(
+        name,
+        IconRequest {
+            size,
+            variant: None,
+        },
+    )
+    .unwrap_or_else(|| default_icon(name))
+}
+
+fn resolve_global(name: &str, request: IconRequest) -> Option<Element> {
     let entry = REGISTRY.with(|registry| registry.borrow().get(name).cloned());
-    match entry {
-        Some(IconEntry::Node(node)) => node,
-        Some(IconEntry::Renderer(renderer)) => renderer(request),
-        None => fallback,
+    if let Some(entry) = entry {
+        return Some(match entry {
+            IconEntry::Node(node) => node,
+            IconEntry::Renderer(renderer) => renderer(request),
+        });
     }
+    let factory = FACTORIES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(name)
+        .copied();
+    factory.map(|factory| factory(request))
 }
 
 #[cfg(test)]

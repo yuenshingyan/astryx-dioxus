@@ -200,7 +200,11 @@
       "Icon:12",
       "Icon:13",
       "Icon:14"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "bd49363cf683c6a66318e0277418a0f64aa75d6d"
+    }
   },
   {
     "id": "DateRangeInput",
