@@ -1,4 +1,4 @@
-# Segmented Control: controlled radio-group checkpoint
+# Segmented Control: controlled radio group, layout, and pointer motion
 
 `src/segmented_control/` keeps the group, item, and context together. The caller owns the selection. The selected item is the tab stop; Left/Right and Home/End move focus and request selection, skipping disabled items and mirroring horizontal movement in RTL. Up/Down leave focus, selection, and the browser's default action alone. Items support visible or icon-only labels, and a caller click handler can cancel selection. The group supports Hug and Fill layouts and inherits the shared control size.
 
@@ -13,4 +13,18 @@ still skip a disabled segment and request selection without changing the tab
 stop while the caller's value is unchanged. Browser integration was not rerun
 for this follow-up.
 
-At the original checkpoint, all five Rust checks and three Chrome suites passed. The focused suite verified radio naming, a single tab stop, keyboard selection in LTR and RTL, disabled skipping, and cancellation. Touch drag, expanded hit areas, disabled explanations, selection animation, remaining catalog arrangements, and visual parity remain open. Neither checklist entry is marked complete.
+At the original checkpoint, the focused Chrome suite verified radio naming, a single tab stop, keyboard selection in LTR and RTL, disabled skipping, and cancellation. That evidence predates the changes below.
+
+## Implementation against the pinned source
+
+- The group accepts the optional `disabled_message` and uses the shared tooltip controller. When the group is disabled, every radio references the same reason, and the selected radio remains the Tab stop. With an unmatched value, the fallback skips items disabled on their own when possible.
+- Hug now uses an explicit intrinsic inline size capped by the container (including a stretching VStack); Fill uses a definite group width and zero-basis equal shares. A truncated label's full text still supplies its radio name. Size-specific height, small text and padding, and icon geometry follow the pinned item's styles.
+- As in `useSegmentedSelectionMotion.ts`, the selection is painted on the radiogroup's pseudo-element, with a second pseudo-element for the reduced-motion crossfade. The DOM's controlled selection remains authoritative. Pointer capture tracks mouse, pen, and touch outside the track; release projects onto the horizontal span, including gaps and beyond the ends. Drag releases use the destination's existing cancelable click path. Escape, pointer cancellation, unavailable destinations, and a return to the current selection do not select a different value.
+- The pressed overlay uses the shared pressed color token without dimming enabled content. Mixed primary/secondary ink and an inset selected boundary differ from the pinned palette to improve contrast over the translucent track. Forced colors retain native Highlight/HighlightText and do not animate the surface.
+- The showcase contains all five pinned arrangements and **In a narrow card** from the pinned docs. The narrow card uses a 264px parent cap to visibly exercise ellipsis with local typography. The existing RTL/cancel example is retained.
+
+## Remaining evidence and differences
+
+Cargo and browser checks were not run for this change. Verify real pointer capture and click ordering (including off-track release, cancel and repeated touch, mouse and pen gestures), drag retargeting, programmatic/keyboard motion and reduced-motion crossfades, disabled tooltip visibility and descriptions, narrow Card truncation and the five templates in the showcase. Audit actual text, glyph, focus and selection-boundary contrast across supported themes and translucent-track backdrops; browser and assistive-technology evidence remains open.
+
+For strict upstream motion parity, coarse selection/lift and drag settling still need the pinned UIKit springs and velocity retention. The port uses theme duration/easing for settling and direct pointer tracking for the carried surface. The pinned expanded touch hit bands and keyboard hint are outside this follow-up; neither Segmented Control nor its separately assigned Item entry is marked complete.
