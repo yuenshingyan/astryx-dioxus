@@ -116,6 +116,12 @@ try {
   await send('Emulation.setDeviceMetricsOverride',{width:320,height:714,deviceScaleFactor:1,mobile:false});
   await evaluate('document.getElementById("tx-reference").remove();document.getElementById("tx-unbroken").scrollIntoView()');
   assert.equal(await evaluate('(()=>{const e=document.getElementById("tx-unbroken");return e.scrollWidth<=e.clientWidth})()'),true,'unbroken ordinary flow rewraps at 320px');
+  assert.equal(await evaluate(`(() => {
+    const row = document.getElementById('tx-unbroken-flex');
+    const text = document.getElementById('tx-unbroken-flex-child');
+    return text.clientWidth < row.clientWidth && row.scrollWidth <= row.clientWidth &&
+      text.scrollWidth <= text.clientWidth && text.clientHeight > parseFloat(getComputedStyle(text).lineHeight);
+  })()`), true, 'a Text flex child with min-width:0 shrinks beside its label and wraps the token');
   await evaluate('document.documentElement.style.fontSize="32px"');
   assert.equal(await evaluate('getComputedStyle(document.querySelector("#tx-showcase .astryx-text")).fontSize'),'28px');
   // Isolate keyboard modality from the pointer and touch checks above.
@@ -151,5 +157,5 @@ try {
   await click('kb-resize');
   await waitFor('!document.getElementById("kb-cut").hasAttribute("tabindex")');
   assert.deepEqual(page.errors, []);
-  console.log('Text browser checks passed: 31 original-pattern source-derived offline fixtures; placement, reactive and native behavior; AX and narrow/root-text reflow; conditional keyboard tab stop and Escape focus retention.');
+  console.log('Text browser checks passed: 31 original-pattern source-derived offline fixtures; placement, reactive and native behavior; AX and narrow ordinary/flex/root-text reflow; conditional keyboard tab stop and Escape focus retention.');
 } finally { await page.close(); }
