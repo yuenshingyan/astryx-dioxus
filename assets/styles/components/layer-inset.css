@@ -15,6 +15,24 @@
     overflow: auto;
   }
 
+  /* A local reservation adds to the Popover's safe-area gutters rather
+     than replacing them. Map the physical inline gutters to logical edges. */
+  .astryx-popover--component[data-layer-inset="true"] {
+    --_popover-gutter-start: var(--_popover-gutter-left);
+    --_popover-gutter-end: var(--_popover-gutter-right);
+    --_layer-block-start: calc(var(--_popover-gutter-top) + var(--_astryx-layer-inset-block-start, 0px));
+    --_layer-block-end: calc(var(--_popover-gutter-bottom) + var(--_astryx-layer-inset-block-end, 0px));
+    --_layer-inline-start: calc(var(--_popover-gutter-start) + var(--_astryx-layer-inset-inline-start, 0px));
+    --_layer-inline-end: calc(var(--_popover-gutter-end) + var(--_astryx-layer-inset-inline-end, 0px));
+    --_popover-inline-cap: max(0px, calc(100dvi - var(--_layer-inline-start) - var(--_layer-inline-end)));
+    max-block-size: max(0px, calc(100dvb - var(--_layer-block-start) - var(--_layer-block-end)));
+  }
+
+  .astryx-popover--component[data-layer-inset="true"]:dir(rtl) {
+    --_popover-gutter-start: var(--_popover-gutter-right);
+    --_popover-gutter-end: var(--_popover-gutter-left);
+  }
+
   @supports (inset-block-start: anchor(self-end)) and (justify-self: anchor-center) and (position-try-fallbacks: --astryx-layer-slide) {
     .astryx-popover[data-layer-inset="true"] {
       /* Keep the viewport as the positioning reference. A position-area

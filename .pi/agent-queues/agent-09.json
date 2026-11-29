@@ -66,7 +66,11 @@
       "Popover:18",
       "Popover:19",
       "Popover:20"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6091e1790769c8da5c7bfe03f77775636e14d1b1"
+    }
   },
   {
     "id": "Collapsible",
