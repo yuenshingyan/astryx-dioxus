@@ -274,7 +274,11 @@
       "BottomSheet:32",
       "BottomSheet:33",
       "BottomSheet:34"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3ec0b4177da09cd401c5650e98066e7cabd5b847"
+    }
   },
   {
     "id": "CommandPaletteFooter",

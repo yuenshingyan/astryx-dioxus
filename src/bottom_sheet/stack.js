@@ -30,15 +30,15 @@ function getSheetRegistry(doc) {
   const requestedMode = sheet => sheet.host.dataset.scrim === 'true' ? 'modal' : 'nonmodal';
 
   const isEligible = sheet => {
-    if (!isRequested(sheet) || sheet.host.hidden || sheet.host.style.display === 'none') return false;
-    for (let node = sheet.host.parentElement; node; node = node.parentElement) {
-      if (node.matches('[hidden]') || view.getComputedStyle(node).display === 'none' ||
-          view.getComputedStyle(node).contentVisibility === 'hidden') return false;
-      if (node.matches('dialog[data-astryx-sheet]')) {
-        if (node.dataset.open !== 'true') return false;
-      } else if (node.matches('dialog:not([open])') && !(typeof node.showPopover === 'function' && node.matches(':popover-open'))) {
-        return false;
-      }
+    if (!isRequested(sheet)) return false;
+    for (let node = sheet.host; node; node = node.parentElement) {
+      if (node.hasAttribute('hidden') || node.style.display === 'none') return false;
+      const isSheet = node.matches('dialog[data-astryx-sheet]');
+      if (isSheet && node.dataset.open !== 'true') return false;
+      // A requested sheet may still have the closed dialog's UA display rule.
+      // Detect visibility on its wrappers without treating that rule as a hidden ancestor.
+      const style = view.getComputedStyle(node);
+      if ((!isSheet && style.display === 'none') || style.contentVisibility === 'hidden') return false;
     }
     return true;
   };
@@ -86,7 +86,11 @@ function getSheetRegistry(doc) {
   const sync = () => {
     frame = 0;
     refreshModals();
-    const eligible = [...members].filter(isEligible).sort(compareTree);
+    const eligible = [...members].filter(isEligible).sort((a, b) => {
+      const aBatch = stateBatches.get(a.host) ?? mutationBatch;
+      const bBatch = stateBatches.get(b.host) ?? mutationBatch;
+      return aBatch - bBatch || compareTree(a, b);
+    });
     const oldModal = modal;
     const oldNonmodal = nonmodal;
     const modalOut = modal.filter(sheet => !eligible.includes(sheet) || requestedMode(sheet) !== 'modal');
@@ -141,12 +145,17 @@ function getSheetRegistry(doc) {
     }
     if (!modalIn.length && closedTop) {
       const revealed = modal.at(-1);
-      if (revealed && !unrelatedModal(revealed)) {
-        const candidate = finalTarget(closedTop);
-        if (candidate?.isConnected && revealed.host.contains(candidate)) focus(candidate);
-        if (doc.activeElement !== candidate || !revealed.host.contains(candidate)) focus(revealed.panel);
-      } else if (!revealed) {
+      const top = topNativeModal();
+      if (!revealed) {
         restoreFinal(modalOut[0]);
+      } else if (top && top !== revealed.host) {
+        // A Dialog above the revealed sheet still owns focus; don't try to
+        // reach through that dialog to the lower sheet.
+        if (top.contains(closedTop.opener)) focus(closedTop.opener);
+      } else {
+        const opener = closedTop.opener;
+        if (revealed.host.contains(opener)) focus(opener);
+        if (doc.activeElement !== opener || !revealed.host.contains(opener)) focus(revealed.panel);
       }
     } else if (closedNonmodal && !replaceNonmodal && !modalIn.length) {
       restoreFinal(closedNonmodal);
@@ -191,6 +200,7 @@ function getSheetRegistry(doc) {
     'data-open', 'data-scrim', 'data-height', 'data-snap-points', 'open', 'popover', 'hidden', 'class', 'style',
   ]});
   doc.addEventListener('toggle', schedule, {capture: true, signal: events.signal});
+  view.addEventListener('resize', schedule, {signal: events.signal});
   // Capture before a pointer or keyboard activation changes the controlling state.
   for (const type of ['pointerdown', 'click']) {
     doc.addEventListener(type, event => {

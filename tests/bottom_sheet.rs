@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::BottomSheet;
+use astryx_dioxus::{BottomSheet, BottomSheetHeight, DialogPurpose, SpacingStep};
 
 fn sheet(is_open: bool) -> Element {
     rsx! {
@@ -28,4 +28,41 @@ fn initially_open_standalone_sheet_renders_closed_on_the_server() {
         "{html}"
     );
     assert_eq!(html, render(&closed));
+}
+
+#[test]
+fn required_nonmodal_sheet_serializes_its_accessible_name_and_budgets() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            BottomSheet {
+                label: "Review terms",
+                purpose: DialogPurpose::Required,
+                has_scrim: false,
+                height: BottomSheetHeight::Custom("min(600px, 90dvh)".into()),
+                padding: Some(SpacingStep::Half),
+                final_focus_ref: Some("review-trigger".to_owned()),
+                snap_points: vec![0.5.into(), "96PX".into(), ".5%".into(), "1e2px".into(), "5rem".into(), 1.1.into()],
+                button { "Accept" }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for attribute in [
+        "role=\"alertdialog\"",
+        "aria-label=\"Review terms\"",
+        "data-purpose=\"required\"",
+        "data-scrim=\"false\"",
+        "data-height=\"custom\"",
+        "--_sheet-budget:min(600px, 90dvh)",
+        "--_sheet-padding:var(--spacing-0-5)",
+        "data-final-focus=\"review-trigger\"",
+        "data-snap-points=\"50% 96px .5%\"",
+    ] {
+        assert!(html.contains(attribute), "missing {attribute}: {html}");
+    }
+    assert!(
+        html.contains("role=\"region\" aria-label=\"Review terms\" tabindex=\"-1\""),
+        "{html}"
+    );
 }

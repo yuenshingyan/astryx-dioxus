@@ -1,18 +1,44 @@
 # Bottom Sheet
 
-`src/bottom_sheet/` owns the native dialog host, scrollable panel, pointer detents, and per-document sheet registry. The existing controlled `is_open` / `on_open_change` and deprecated `sheet_id` presentation are preserved. No native dialog is open in server markup. `final_focus_ref` is a DOM ID, resolved on close so an element remounted with the same ID can receive focus. `snap_points` accepts `BottomSheetSnapPoint::Fraction(0.5)` or lengths such as `"96px".into()` and `"50%".into()`; heights above the fully open budget do not create a new stop. `has_scrim: false` uses a manual popover with a native `show()` fallback.
+`src/bottom_sheet/` owns the native dialog host, scrollable panel, pointer and touch detents, and per-document registry. The controlled `is_open` / `on_open_change` and deprecated `sheet_id` paths remain available. Server markup does not present a native dialog. `final_focus_ref` identifies a DOM ID resolved at close time. `has_scrim: false` uses a manual popover where supported and otherwise `show()`.
 
 ## Pinned source comparison
 
-Compared the English docs, `BottomSheet.tsx`, `BottomSheetPanel.tsx`, `BottomSheetHostContext.ts`, `bottomSheetStack.ts`, `snapOffsets.ts`, `useSheetGestures.ts`, and all seven template metadata and TSX files at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The port uses the same 62/92-dvh budgets, spacing scale and surface tokens, 48px stop deduplication, quarter-height peek threshold, and bottom-owned scrim. It separates native presentation, scrolling and keyboard layout, drag, and per-document ordering within BottomSheet; it does not change Dialog, AlertDialog, Popover, or BottomSheetSwitcher ownership.
+Reference: Meta Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/BottomSheet), especially the English doc, `BottomSheet.tsx`, `BottomSheetPanel.tsx`, `bottomSheetStack.ts`, `snapOffsets.ts`, and `useSheetGestures.ts`. The port keeps the 62/92-dvh budgets, theme spacing and surface tokens, 48px stop deduplication, quarter-height peek threshold, and bottom-owned scrim. It does not change Dialog, AlertDialog, Popover, or switcher ownership.
 
-The showcase adds the height comparison, tall list, half and peek stops, share and notes variants, the live-page counter, protected comment and scrolling profile forms, two standalone notification flows, and both sibling and nested drill-ins. The orders deep-link opens three sheets in one update. These are Rust adaptations of the documented patterns, not visual replicas of the template artwork, copy, or all of its form fields.
+## Implementation follow-up
 
-## Remaining requirements and verification
+- **02–05:** The handle permits pinch zoom. Touch pulls can hand off from the scroll body at an edge or after native scrolling reaches it, without taking over a horizontal swipe or a nested scroller that can still scroll. Expanding from a working detent keeps the panel attached to the bottom. Extra stops use the pinned parser's decimal fractions, `%` and `px` grammar. A viewport-sized host gives CSS percentage budgets a definite basis. The floating grab band remains outside the padding a Section can escape.
+- **06–09:** The modal registry locks both the root and body. Nested scrollers and composites retain their body Tab stop. Autofocus skips disabled, hidden, inert and nested-layer targets. The tall panel reserves visual keyboard clearance inside the observed content so its last field can scroll into view.
+- **08, 10–13:** The registry restores focus after a native modal close, rather than replaying intermediate native openers when closing a stack. Newly eligible nested sheets no longer wait behind a requested ancestor's native closed display rule. Captured update order precedes tree order across separately observed mutations. A no-scrim sheet only handles close requests owned by its focus, not by a nested popover.
 
-- **01–06:** Verify the SSR and hydrated controlled states, legacy switcher, all dismissal policies (including platform close), percentage/custom budgets, theme and child bleed geometry, body lock, native containment, and the below-Popover fallback. Gestures currently start on the grab band; the upstream touch handoff from the scroll body and its inertial settle are not ported. The short-viewport cutoff is a local 420px CSS rule; compare it against the published surface. Only px and percent string detents are accepted, as in the pinned parser.
-- **07–09:** Verify forward/backward Tab delegation, nested scrollers and composite widgets, native autofocus priority and final-focus restoration, and tall-only visual viewport handling on iOS and Android. The implementation handles reported viewport overlap and retains the last edited field during keyboard dismissal, but does not implement the upstream keyboard animation compensation for device-specific delayed reports. Peek slides can leave body tab stops below the viewport. Native dialog focus events on close-all still need verification; the port orders native closes before its one explicit restore.
-- **10–14:** Verify native top-layer order, one scrim during handoffs, and covered sheet input/scroll retention. Verify hidden ancestors, nested host close/reopen, independent iframe documents, and Dialog/AlertDialog/Popover interop. Replacement requires the two `data-open` changes in the same DOM mutation batch, so newly mounted incoming steps or Dioxus commits split into multiple DOM batches may use ordinary presentation. Ordinary top-sheet closes do not yet animate an exit; deprecated switcher changes do not retain the old surface. Native modal ordering is observed rather than instrumented in other components, so exotic external dialog open/close timing remains unverified.
-- **15–34:** The named showcase patterns are implemented as functional adaptations in `examples/showcase/bottom_sheet.rs`. Verify rendered examples and behavior against the pinned examples and templates; visual comparison and assistive-technology checks remain open.
+## Named examples (15–34)
 
-Ran rustfmt on the changed Rust files, the CSS bundle generator and bundle check, `git diff --check`, and a Node syntax check of the composed async browser controller. Cargo builds/tests and browser suites were not run for this change. The earlier checkpoint’s browser results do not verify the new host.
+The functional adaptations live in `examples/showcase/bottom_sheet.rs`; they are not replicas of the upstream artwork or text. Several inline examples and complete templates share the same demo:
+
+| Checklist rows | Showcase |
+| --- | --- |
+| 15, 31 | Filters: **Open sheet** |
+| 16–18, 32 | Nearby places, half-height demo, Ferry Building directions |
+| 19–20 | Share actions and scrolling release notes |
+| 21, 33–34 | Guarded standalone Review/Confirm and three-height Set up notifications flows |
+| 22–24 | Order drill-in with close-all and deep link; nested Saved places detail |
+| 25, 29 | Tall comment form and scrolling Edit profile form |
+| 26, 30 | Place details with a live page counter |
+| 27 | Protected comment/profile forms |
+| 28 | Hug / capped / tall height comparison |
+
+## Verification only (not run in this assignment)
+
+- **01–08:** SSR/hydration, controlled refusal, final-focus ID, platform close, required-sheet safeguards, theme/bleed and short viewport geometry, native containment, below-Popover fallback and Tab behavior across engines. Added SSR assertions and browser scenarios for selected cases.
+- **10–14:** Native top-layer order, one dimmer, covered state retention, hidden ancestors, iframe isolation, blocked no-scrim presentation and Dialog/AlertDialog/Popover interop. The prepared browser scenarios cover deep link, close-all, a nested host reopening, and standalone replacement/autofocus. Older checkpoint results do not verify this host.
+- **15–34:** Browser walkthrough and matched visual and assistive-technology comparison against the pinned examples.
+
+## Remaining gaps and blocked verification
+
+- **02–04, 09:** The handoff does not reproduce the upstream inertial settling, routine exit motion, or device-specific delayed keyboard report compensation. Real iOS/Android hardware is needed to verify viewport transitions and touch handoff; a CDP mouse detent test is not a substitute. The short-viewport cutoff is still the local 420px rule.
+- **12:** Replacement classification still requires two controlled flips observed in the same DOM mutation batch. An incoming step first mounted later, or a Dioxus render split into separate DOM batches, can use ordinary push/pop. The named flows keep their steps mounted.
+- **06, 14:** Other layers are detected through native state rather than instrumented; unusual external top-layer timing and the old-engine fallback are unverified.
+- The coordinator must regenerate `assets/astryx.css` and run the shared Rust/browser checks; those were deliberately not run by agent-09. The checklist remains open.
+
+Local checks: Rust formatting for changed Rust files, Node syntax for the composed controller and both browser test scripts, a mock-DOM gesture smoke test (working and peek detents, expansion geometry, touch-edge handoff), and `git diff --check`.

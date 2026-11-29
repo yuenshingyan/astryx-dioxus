@@ -119,11 +119,22 @@ fn CommentSheet() -> Element {
         Button { label: "Write a comment", onclick: move |_| is_open.set(true) }
         BottomSheet { label: "Write a comment", height: BottomSheetHeight::Tall, purpose: DialogPurpose::Form,
             is_open: is_open(), on_open_change: move |next| is_open.set(next),
-            h3 { "Join the conversation" }
-            p { "This form stays open when you tap outside it. Close it explicitly or press Escape." }
-            TextArea { label: "Comment", value: draft(), on_change: move |value| draft.set(value) }
-            Button { label: "Cancel", onclick: move |_| is_open.set(false) }
-            Button { label: "Post", onclick: move |_| { draft.set(String::new()); is_open.set(false); } }
+            form { onsubmit: move |event| {
+                    event.prevent_default();
+                    draft.set(String::new());
+                    is_open.set(false);
+                },
+                h3 { "Join the conversation" }
+                p { "This form stays open when you tap outside it. Close it explicitly or press Escape." }
+                ol {
+                    for index in 1..=20 {
+                        li { key: "{index}", p { "Comment {index}: Thanks for sharing your neighborhood recommendations!" } }
+                    }
+                }
+                TextArea { label: "Comment", value: draft(), on_change: move |value| draft.set(value) }
+                Button { label: "Cancel", onclick: move |_| is_open.set(false) }
+                button { r#type: "submit", "Post" }
+            }
         }
     }
 }
@@ -194,7 +205,7 @@ fn ReviewFlow() -> Element {
             is_open: step() == Some(ReviewStep::Confirm), on_open_change: move |_| {
                 if step() == Some(ReviewStep::Confirm) { step.set(None); }
             },
-            h3 { "Confirm settings" }
+            h3 { tabindex: -1, "data-autofocus": "true", "Confirm settings" }
             p { "Your notification settings are ready to save." }
             Button { label: "Back", variant: ButtonVariant::Secondary, onclick: move |_| step.set(Some(ReviewStep::Review)) }
             Button { label: "Save", onclick: move |_| { is_saved.set(true); step.set(None); } }

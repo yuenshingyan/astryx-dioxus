@@ -240,14 +240,16 @@
     @keyframes astryx-popover-fade-in { from { opacity: 0; } }
     @keyframes astryx-popover-fade-out { to { opacity: 0; } }
   }
-  :root[data-astryx-sheet-lock] { overflow: hidden; }
+  :root[data-astryx-sheet-lock],
+  :root[data-astryx-sheet-lock] > body { overflow: hidden; overscroll-behavior: none; }
   .astryx-bottom-sheet {
     position: fixed;
-    inset: auto 0 0;
+    inset: 0;
     margin: 0;
     padding: 0;
     border: 0;
     inline-size: 100%;
+    block-size: 100dvh;
     max-inline-size: none;
     max-block-size: none;
     overflow: visible;
@@ -255,20 +257,25 @@
     color: var(--color-text-primary);
     pointer-events: none;
   }
+  .astryx-bottom-sheet:is([open], :popover-open) { display: flex; align-items: flex-end; }
   .astryx-bottom-sheet::backdrop { background: transparent; pointer-events: none; }
   .astryx-bottom-sheet:modal::backdrop { pointer-events: auto; }
   .astryx-bottom-sheet[data-sheet-dimmer]::backdrop {
     background: var(--color-overlay);
     opacity: var(--_sheet-scrim-opacity, 1);
   }
+  .astryx-bottom-sheet[data-sheet-exiting]::backdrop { pointer-events: none; }
   .astryx-bottom-sheet__panel {
     --_sheet-available: 100dvh;
+    --_sheet-scrim-opacity: initial;
+    position: relative;
     --_sheet-detent: initial;
     --_sheet-limit: min(var(--_sheet-budget), var(--_sheet-available));
     display: flex;
     flex-direction: column;
     overflow: hidden;
     box-sizing: border-box;
+    inline-size: 100%;
     block-size: var(--_sheet-detent, var(--_sheet-limit));
     border-start-start-radius: var(--radius-container);
     border-start-end-radius: var(--radius-container);
@@ -290,11 +297,20 @@
   .astryx-bottom-sheet[data-sheet-depth="2"] > .astryx-bottom-sheet__panel { scale: 0.92; margin-block-end: 16px; }
   .astryx-bottom-sheet[data-sheet-exiting] > .astryx-bottom-sheet__panel { pointer-events: none; }
   .astryx-bottom-sheet__handle {
-    flex: 0 0 var(--spacing-6);
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    block-size: var(--spacing-6);
     display: grid;
     place-items: center;
+    background-image: linear-gradient(to bottom, var(--color-background-surface) 60%, transparent);
+    pointer-events: none;
   }
-  .astryx-bottom-sheet:is([data-purpose="info"], :not([data-snap-points=""])) .astryx-bottom-sheet__handle { touch-action: none; cursor: grab; }
+  .astryx-bottom-sheet:is([data-purpose="info"], :not([data-snap-points=""])) > .astryx-bottom-sheet__panel > .astryx-bottom-sheet__handle {
+    pointer-events: auto;
+    touch-action: pinch-zoom;
+    cursor: grab;
+  }
   .astryx-bottom-sheet__handle::before {
     content: "";
     inline-size: var(--size-element-lg);
@@ -308,7 +324,9 @@
     min-block-size: 0;
     overflow: auto;
     overscroll-behavior: contain;
-    padding-block-end: calc(env(safe-area-inset-bottom, 0px) + var(--_sheet-keyboard, 0px));
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    scroll-padding-block-start: var(--spacing-6);
+    touch-action: pan-y pinch-zoom;
   }
   .astryx-bottom-sheet__content {
     --container-padding-inline-start: var(--_sheet-padding);
@@ -318,8 +336,15 @@
     display: flow-root;
     box-sizing: border-box;
     block-size: 100%;
+    min-block-size: fit-content;
     padding-inline: var(--container-padding-inline-start) var(--container-padding-inline-end);
-    padding-block: var(--container-padding-block-start) var(--container-padding-block-end);
+    padding-block: calc(var(--spacing-6) + var(--container-padding-block-start)) var(--container-padding-block-end);
+  }
+  .astryx-bottom-sheet__content::after {
+    content: "";
+    display: block;
+    block-size: var(--_sheet-keyboard, 0px);
+    pointer-events: none;
   }
   .astryx-bottom-sheet__content > :is(.astryx-section-wrapper:only-child, .astryx-table-scroll-wrapper) {
     margin-inline: calc(-1 * var(--container-padding-inline-start)) calc(-1 * var(--container-padding-inline-end));
