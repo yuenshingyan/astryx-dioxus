@@ -476,6 +476,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Avatar](https://astryx.atmeta.com/components/Avatar)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Avatar/Avatar.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Avatar).
+  - [Avatar follow-up](docs/avatar-port.md#pinned-source-follow-up): all nine patterns are present; Cargo/browser/visual verification is pending. Full Unicode grapheme initials and automatic status naming on first render/before paint remain open; `status_label` is the explicit first-render alternative.
 
   - **Choices and modes**
     - [ ] `size`: `xsm` (20px), `sm` (24px), `md` (36px, default), `lg` (48px), `xl` (128px); numeric alternatives `16`, `20`, `24`, `32`, `36`, `40`, `48`, `60`, `64`, `72`, `96`, `128`, `144`, `180`. Group size overrides child size.
