@@ -508,7 +508,11 @@
       "MobileNav:09",
       "MobileNav:10",
       "MobileNav:11"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9fb7b4b57216aa6db6d77759189a4d334b18a65d"
+    }
   },
   {
     "id": "TableBody",
