@@ -132,24 +132,50 @@ fn catalog_arrangements_render_panel_content_and_named_viewports() {
 fn native_viewport_owns_semantics_and_content_publishes_padding() {
     let html = render_element(rsx! { ScrollableArea {
         id: "viewport", label: "Files", role: ScrollableAreaRole::Region, axis: ScrollAxis::Both,
-        height: SizeValue::from(200), padding: SpacingStep::Two, padding_inline: SpacingStep::Four,
-        padding_inline_end: SpacingStep::Zero,
+        width: SizeValue::from("calc(100% - 2rem)"), height: SizeValue::from(200),
+        max_width: SizeValue::from("min(90vw, 42rem)"), min_height: SizeValue::from("var(--panel-min-height)"),
+        padding: SpacingStep::Two, padding_inline: SpacingStep::Four, padding_inline_end: SpacingStep::Zero,
+        padding_block: SpacingStep::Three, padding_block_start: SpacingStep::OneAndHalf,
         "aria-label": "Ignored", tabindex: "5", "Files go here"
     } });
+    let (viewport, content) = html.split_once('>').unwrap();
     for expected in [
         "role=\"region\"",
         "data-axis=\"both\"",
-        "height:200px",
+        "width:calc(100% - 2rem);",
+        "height:200px;",
+        "max-width:min(90vw, 42rem);",
+        "min-height:var(--panel-min-height);",
         "id=\"viewport\"",
-        "data-scroll-content",
-        "--container-padding-inline-start:var(--spacing-4)",
-        "--container-padding-inline-end:var(--spacing-0)",
-        "--container-padding-block-start:var(--spacing-2)",
     ] {
-        assert!(html.contains(expected), "{html}");
+        assert!(viewport.contains(expected), "{viewport}");
+    }
+    for expected in [
+        "data-scroll-content",
+        "--container-padding-inline-start:var(--spacing-4);",
+        "--container-padding-inline-end:var(--spacing-0);",
+        "--container-padding-block-start:var(--spacing-1-5);",
+        "--container-padding-block-end:var(--spacing-3);",
+        "Files go here",
+    ] {
+        assert!(content.contains(expected), "{content}");
     }
     assert_eq!(html.matches("<div").count(), 2);
-    assert!(!html.contains("aria-label") && !html.contains("tabindex"));
+    assert!(!viewport.contains("aria-label") && !viewport.contains("tabindex"));
+    assert!(!viewport.contains("--container-padding-"));
+}
+
+#[test]
+fn defaults_render_a_block_group_with_zero_insets_and_no_bleed() {
+    let html = render_element(rsx! { ScrollableArea { label: "Files" } });
+    let (viewport, content) = html.split_once('>').unwrap();
+    assert!(viewport.contains("role=\"group\""));
+    assert!(viewport.contains("data-scroll-axis=\"block\""));
+    assert!(!viewport.contains("full-bleed"));
+    assert!(!viewport.contains("aria-label") && !viewport.contains("tabindex"));
+    for edge in ["inline-start", "inline-end", "block-start", "block-end"] {
+        assert!(content.contains(&format!("--container-padding-{edge}:var(--spacing-0);")));
+    }
 }
 
 #[test]

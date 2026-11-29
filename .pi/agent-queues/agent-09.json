@@ -26,7 +26,11 @@
       "ScrollableArea:12",
       "ScrollableArea:13",
       "ScrollableArea:14"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "24cb1f2633c4c6934bf3226743970283d410bb85"
+    }
   },
   {
     "id": "Popover",
