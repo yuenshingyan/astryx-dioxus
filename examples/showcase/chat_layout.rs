@@ -66,7 +66,7 @@ fn EmptyChat() -> Element {
         div { style: "height:360px;display:flex;border:1px solid var(--color-border)",
             ChatLayout { id: "chat-layout-empty", density: ChatDensity::Spacious, scroll_button,
                 empty_state: rsx! { p { "No messages yet" } },
-                composer: rsx! { ChatComposer { on_submit: |_| has_message.set(true), placeholder: "Ask something..." } },
+                composer: rsx! { ChatComposer { on_submit: move |_| has_message.set(true), placeholder: "Ask something..." } },
                 if has_message() {
                     ChatMessageList {
                         ChatMessage { sender: ChatMessageSender::Assistant,
