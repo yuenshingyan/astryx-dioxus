@@ -1,9 +1,11 @@
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
     Field, FieldStatusInput, FieldStatusPlacement, FormLayout, FormLayoutDirection,
-    FormOptionality, InputStatusType,
+    FormOptionality, Icon, IconEntry, IconSize, InputStatusType, TextInput, register_icons,
 };
 
 #[test]
@@ -115,6 +117,13 @@ fn field_optionality_is_label_only_even_when_form_defaults_suppress_the_marker()
             None => render_element(field),
         };
         let (label, control) = html.split_once("<input").unwrap();
+        assert_eq!(
+            label.contains(
+                "data-field-diagnostic=\"is_optional and is_required are mutually exclusive;"
+            ),
+            cfg!(debug_assertions),
+            "{html}"
+        );
         assert!(label.contains("data-disabled=\"true\""), "{html}");
         assert!(label.contains(&format!("{expected}</span>")), "{html}");
         assert_eq!(
@@ -191,6 +200,60 @@ fn empty_description_or_status_has_no_target_even_with_an_explicit_id() {
             "{html}"
         );
     }
+}
+
+#[test]
+fn field_places_a_decorative_semantic_icon_before_label_text_and_help_after_the_label() {
+    let html = render_element(rsx! {
+        Field { label: "Project", input_id: "project", label_tooltip: "Pick one project.",
+            label_icon: rsx! { Icon { icon: "search", size: IconSize::Small } },
+            input { id: "project" }
+        }
+    });
+    let (label, after_label) = html.split_once("</label>").unwrap();
+    let icon_start = label.find("astryx-icon").expect("label icon");
+    assert!(
+        label[icon_start..].contains("aria-hidden=\"true\""),
+        "{html}"
+    );
+    let svg = label.find("<svg").expect("semantic search artwork");
+    let text = label.find("Project").expect("label text");
+    assert!(svg < text, "{html}");
+    let (help, control) = after_label.split_once("<input").unwrap();
+    assert!(help.contains("aria-label=\"About Project\""), "{html}");
+    assert!(control.contains("id=\"project\""), "{html}");
+}
+
+#[test]
+fn clear_uses_the_registered_close_glyph_at_small_size_without_renaming_the_button() {
+    let render_search = || {
+        render_element(rsx! { TextInput { label: "Search", value: "Projects", has_clear: true } })
+    };
+    let fallback = render_search();
+    assert!(fallback.contains("M6 6l12 12M6 18L18 6"), "{fallback}");
+    register_icons([(
+        "close".into(),
+        IconEntry::Renderer(Rc::new(|request| {
+            rsx! { svg { "data-clear-artwork-size": request.size.as_str() } }
+        })),
+    )])
+    .expect("valid thread-local icon registration");
+    let html = render_search();
+    let clear = html
+        .find("astryx-input-clear-button")
+        .expect("clear button");
+    let button_start = html[..clear].rfind("<button ").expect("native button");
+    let (button, _) = html[button_start..].split_once("</button>").unwrap();
+    for expected in [
+        "type=\"button\"",
+        "aria-label=\"Clear Search\"",
+        "class=\"astryx-icon astryx-input-clear-icon\"",
+        "aria-hidden=\"true\"",
+        "data-clear-artwork-size=\"sm\"",
+    ] {
+        assert!(button.contains(expected), "missing {expected}: {button}");
+    }
+    assert!(!button.contains("M6 6l12 12M6 18L18 6"), "{button}");
 }
 
 #[test]

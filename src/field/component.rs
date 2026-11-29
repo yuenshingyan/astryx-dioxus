@@ -48,7 +48,9 @@ pub fn Field(
     #[props(default)] is_optional: bool,
     #[props(default)] is_required: bool,
     #[props(default)] is_disabled: bool,
-    #[props(default)] label_icon: Option<Element>,
+    /// Leading artwork. For a semantic name, pass a decorative `Icon` element.
+    #[props(default)]
+    label_icon: Option<Element>,
     /// Short help revealed by a separate button next to the label.
     #[props(default)]
     label_tooltip: Option<String>,

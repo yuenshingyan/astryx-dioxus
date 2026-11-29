@@ -177,7 +177,11 @@
       "Field:18",
       "Field:19",
       "Field:20"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "18b7a88de71b2753267afce2ded0ea8a74b21c73"
+    }
   },
   {
     "id": "RichTextEditor",
