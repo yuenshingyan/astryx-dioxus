@@ -87,7 +87,7 @@ pub fn use_imperative_alert_dialog() -> ImperativeAlertDialog {
         Some(props) => rsx! {
             AlertDialog {
                 is_open,
-                on_open_change: move |is_open| { if !is_open { hide.call(()); } },
+                on_open_change: move |is_open: bool| { if !is_open { hide.call(()); } },
                 title: props.title,
                 description: props.description,
                 action_label: props.action_label,
