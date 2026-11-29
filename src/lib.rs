@@ -136,7 +136,8 @@ pub use banner::{
 };
 pub use blockquote::{Blockquote, BlockquoteCite};
 pub use bottom_sheet::{
-    BottomSheet, BottomSheetHeight, BottomSheetProps, BottomSheetSwitcher, BottomSheetSwitcherProps,
+    BottomSheet, BottomSheetHeight, BottomSheetProps, BottomSheetSnapPoint, BottomSheetSwitcher,
+    BottomSheetSwitcherProps,
 };
 pub use breadcrumbs::{
     BreadcrumbItem, BreadcrumbItemProps, Breadcrumbs, BreadcrumbsProps, BreadcrumbsVariant,
