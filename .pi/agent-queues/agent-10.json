@@ -394,7 +394,11 @@
       "Tooltip:08",
       "Tooltip:09",
       "Tooltip:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "39df7fd66e25e6e426b28d6bccb1f90489d1b4cf"
+    }
   },
   {
     "id": "VisuallyHidden",
