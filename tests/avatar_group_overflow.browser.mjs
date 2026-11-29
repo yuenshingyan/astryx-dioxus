@@ -16,7 +16,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['SPAN', '+4912', '4,912 more', 40, true],
     ['BUTTON', '+3', '3 more', 40, true],
   ]);
-  assert.equal(await evaluate(`document.querySelectorAll('#avatar-group-overflow-examples [aria-label="12 more"]').length`), 2);
+  assert.deepEqual(await evaluate(`Array.from(
+    document.querySelectorAll('#avatar-group-overflow-examples [aria-label="12 more"]'),
+    node => node.textContent.trim(),
+  )`), ['12+', '12+', '12+']);
   await evaluate(`document.getElementById('avatar-overflow-action').focus()`);
   await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
