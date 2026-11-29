@@ -49,8 +49,22 @@ pub type TimeInputChangeAction = Callback<Option<String>, Pin<Box<dyn Future<Out
 enum NativeRejection {
     #[default]
     None,
-    Held,
-    Shown,
+    Held(Time),
+    Shown(Time),
+}
+
+impl NativeRejection {
+    fn time(self) -> Option<Time> {
+        match self {
+            Self::None => None,
+            Self::Held(time) | Self::Shown(time) => Some(time),
+        }
+    }
+
+    fn is_shown(self, policy: EntryErrorBehavior) -> bool {
+        matches!(self, Self::Shown(_))
+            || (policy == EntryErrorBehavior::Complete && matches!(self, Self::Held(_)))
+    }
 }
 
 /// Controlled local time field. Values and bounds use `HH:MM` or `HH:MM:SS`.
@@ -235,41 +249,34 @@ pub fn TimeInput(
             }
         }
     });
-    let track_native = use_callback(move |text: String| {
+    let change_native = use_callback(move |text: String| {
         if is_disabled {
             return;
         }
-        let next = if text.is_empty()
-            || (is_valid_time(&text, has_seconds)
-                && Time::iso(&text).is_some_and(|time| time.is_in_range(min_time, max_time)))
-        {
-            NativeRejection::None
-        } else if policy == EntryErrorBehavior::Complete
-            || *native_rejection.peek() == NativeRejection::Shown
-        {
-            NativeRejection::Shown
-        } else {
-            NativeRejection::Held
-        };
-        if *native_rejection.peek() != next {
-            native_rejection.set(next);
-        }
-    });
-    let change_native = use_callback({
-        let (min, max) = (min.clone(), max.clone());
-        move |text: String| {
-            if is_disabled {
-                return;
+        match read_native(&text, has_seconds, min_time, max_time) {
+            Ok(next) => {
+                native_rejection.set(NativeRejection::None);
+                emit.call(next);
             }
-            track_native.call(text.clone());
-            report_time_change(text, has_seconds, min.as_deref(), max.as_deref(), |next| {
-                emit.call(next)
-            });
+            Err(NativeReadError::OutOfRange(time)) => {
+                let was_shown = native_rejection.peek().is_shown(policy);
+                let next = if policy == EntryErrorBehavior::Complete || was_shown {
+                    NativeRejection::Shown(time)
+                } else {
+                    NativeRejection::Held(time)
+                };
+                if *native_rejection.peek() != next {
+                    native_rejection.set(next);
+                    last_emitted.set(None);
+                }
+            }
+            Err(NativeReadError::Unreadable) => {}
         }
     });
     let commit_native = use_callback(move |()| {
-        if !is_disabled && *native_rejection.peek() == NativeRejection::Held {
-            native_rejection.set(NativeRejection::Shown);
+        let pending = *native_rejection.peek();
+        if !is_disabled && let NativeRejection::Held(time) = pending {
+            native_rejection.set(NativeRejection::Shown(time));
         }
     });
     let edit = use_callback(move |text: String| {
@@ -309,14 +316,14 @@ pub fn TimeInput(
             value.clone(),
             is_native,
             is_disabled,
-            min.clone(),
-            max.clone(),
+            min_time,
+            max_time,
             has_seconds,
             is_twelve_hour,
             policy,
             locale,
         ),
-        move |(value, is_native, is_disabled, _, _, _, _, _, _)| {
+        move |(value, is_native, is_disabled, min, max, has_seconds, _, _, _)| {
             let (previous_value, was_native) = previous.peek().clone();
             if was_native != is_native || is_disabled || previous_value != value {
                 previous.set((value.clone(), is_native));
@@ -327,6 +334,17 @@ pub fn TimeInput(
                 {
                     reset.call(());
                 }
+            }
+            let rejected_time = native_rejection.peek().time();
+            if is_native && rejected_time.is_some_and(|time| time.is_in_range(min, max)) {
+                native_rejection.set(NativeRejection::None);
+                // Relaxing a bound dismisses the error, but doesn't commit an old edit.
+                let committed = value
+                    .as_deref()
+                    .and_then(Time::iso)
+                    .map(|time| time.format(has_seconds))
+                    .unwrap_or_default();
+                restore_native(mounted, &committed);
             }
             if !is_native && let Some(text) = draft.peek().clone() {
                 reveal.call((text, *is_draft_committed.peek()));
@@ -339,12 +357,7 @@ pub fn TimeInput(
         .then(|| rejection())
         .flatten();
     let is_rejected = typed_error.is_some()
-        || (is_native
-            && is_current_surface
-            && !is_disabled
-            && (native_rejection() == NativeRejection::Shown
-                || (native_rejection() == NativeRejection::Held
-                    && policy == EntryErrorBehavior::Complete)));
+        || (is_native && is_current_surface && !is_disabled && native_rejection().is_shown(policy));
     use_effect(use_reactive(&typed_error, move |next| report.call(next)));
 
     let has_caller_error = status.as_ref().is_some_and(|feedback| {
@@ -567,7 +580,7 @@ pub fn TimeInput(
                         is_focused.set(false);
                         if is_native {
                             commit_native.call(());
-                            if *native_rejection.peek() != NativeRejection::None { restore_native(mounted, &restore_value); }
+                            if native_rejection.peek().time().is_some() { restore_native(mounted, &restore_value); }
                             last_emitted.set(None);
                         } else { commit.call(true); }
                         if let Some(handler) = onblur { handler.call(event); }
@@ -584,9 +597,9 @@ pub fn TimeInput(
                                 Key::Enter => commit.call(false),
                                 key @ (Key::ArrowUp | Key::ArrowDown) if !is_native && !is_disabled => {
                                     event.prevent_default();
-                                    let current = shown_time.unwrap_or_else(|| *now.peek());
+                                    let current = shown_time.unwrap_or_else(|| *now.peek()).with_precision(has_seconds);
                                     let delta = if key == Key::ArrowUp { increment } else { -increment };
-                                    if let Some(time) = current.shift(delta).filter(|time| time.is_in_range(min_time, max_time)) {
+                                    if optimistic.peek().is_none() && let Some(time) = current.shift(delta).filter(|time| time.is_in_range(min_time, max_time)) {
                                         reset.call(());
                                         emit.call(Some(time.format(has_seconds)));
                                         announce.call(clock.format(time, is_twelve_hour, has_seconds));
@@ -599,7 +612,7 @@ pub fn TimeInput(
                     },
                     ..attributes,
                 }
-                if is_native { span { class: "astryx-time-input__overlay", "aria-hidden": "true", "{overlay}" } }
+                if is_native { span { class: "astryx-time-input__overlay", "data-empty": shown_time.is_none().then_some("true"), "aria-hidden": "true", "{overlay}" } }
                 if is_busy { Spinner { size: SpinnerSize::Small, is_decorative: true } }
             }
             if let Some(name) = typed_name {
@@ -607,6 +620,7 @@ pub fn TimeInput(
             }
             if should_show_clear {
                 InputClearButton { label: clear_label, onclick: move |_| {
+                    if optimistic.peek().is_some() { return; }
                     reset.call(());
                     native_rejection.set(NativeRejection::None);
                     emit.call(None);
@@ -702,21 +716,28 @@ fn restore_native(mounted: Signal<Option<MountedEvent>>, value: &str) {
     let _ = (mounted, value);
 }
 
-fn report_time_change(
-    time: String,
+enum NativeReadError {
+    Unreadable,
+    OutOfRange(Time),
+}
+
+fn read_native(
+    text: &str,
     has_seconds: bool,
-    min: Option<&str>,
-    max: Option<&str>,
-    report: impl FnOnce(Option<String>),
-) {
-    if time.is_empty() {
-        report(None);
-    } else if is_valid_time(&time, has_seconds)
-        && let Some(time) = Time::iso(&time)
-            .filter(|time| time.is_in_range(min.and_then(Time::iso), max.and_then(Time::iso)))
-    {
-        report(Some(time.format(has_seconds)));
+    min: Option<Time>,
+    max: Option<Time>,
+) -> Result<Option<String>, NativeReadError> {
+    if text.is_empty() {
+        return Ok(None);
     }
+    let time = Time::iso(text).ok_or(NativeReadError::Unreadable)?;
+    if !time.is_in_range(min, max) {
+        return Err(NativeReadError::OutOfRange(time));
+    }
+    if !has_seconds && text.len() != 5 {
+        return Err(NativeReadError::Unreadable);
+    }
+    Ok(Some(time.format(has_seconds)))
 }
 
 pub(crate) fn is_valid_time(value: &str, has_seconds: bool) -> bool {
@@ -725,7 +746,7 @@ pub(crate) fn is_valid_time(value: &str, has_seconds: bool) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::report_time_change;
+    use super::{Time, read_native};
 
     fn assert_changes(
         min: Option<&str>,
@@ -734,11 +755,13 @@ mod tests {
         cases: &[(&str, &[Option<&str>])],
     ) {
         for &(time, expected) in cases {
-            let mut changes = Vec::new();
-            report_time_change(time.to_owned(), has_seconds, min, max, |value| {
-                changes.push(value);
-            });
-            let actual = changes.iter().map(Option::as_deref).collect::<Vec<_>>();
+            let change = read_native(
+                time,
+                has_seconds,
+                min.and_then(Time::iso),
+                max.and_then(Time::iso),
+            );
+            let actual = change.iter().map(Option::as_deref).collect::<Vec<_>>();
             assert_eq!(actual, expected, "native edit {time:?}, {min:?}..={max:?}");
         }
     }
