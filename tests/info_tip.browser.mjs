@@ -5,28 +5,131 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8196'});
-  const button = `document.querySelector('#info-tip-examples .astryx-info-tip')`;
+  const section = `document.querySelector('#info-tip-examples')`;
+  const button = `${section}.querySelector('button[data-testid="rolling-average-info-tip"]')`;
   const tip = `document.getElementById(${button}.getAttribute('aria-describedby'))`;
-  await waitFor(`!!document[Symbol.for('astryx.dioxus.button.runtime')]?.records.get(${button}) && !!${tip}`);
-  assert.equal(await evaluate(`document.querySelectorAll('#info-tip-examples button').length`), 6);
+  await waitFor(`!!${section} && !!${button} && !!document[Symbol.for('astryx.dioxus.button.runtime')]?.records.get(${button}) && !!${tip}`);
+  assert.deepEqual(await evaluate(`[...${section}.querySelectorAll('h2, h3')].map(node => node.textContent)`), [
+    'InfoTip', 'InfoTip — Metric Definitions', 'InfoTip — Permission Notes',
+  ]);
+  assert.deepEqual(await evaluate(`[...${section}.querySelectorAll('button')].map(button => [
+    button.previousElementSibling?.textContent,
+    button.parentElement.nextElementSibling?.textContent,
+    button.getAttribute('aria-label'),
+    document.getElementById(button.getAttribute('aria-describedby'))?.textContent,
+  ])`), [
+    ['Rolling average', '1,284', 'About this metric', '30-day rolling average, recomputed nightly.'],
+    ['Active users', '48,210', 'About active users', 'People who opened the app at least once in the last 28 days.'],
+    ['Retention', '62%', 'About retention', 'Share of last month’s active users who returned this month.'],
+    ['Median session', '6m 40s', 'About median session', 'Half of all sessions this week were shorter than this.'],
+    ['Owner', 'Design Systems', 'Who can change owner', 'Only admins can change the owner.'],
+    ['Visibility', 'Everyone in the workspace', 'Who can change visibility', 'Editors can change this field; viewers cannot.'],
+  ]);
+  assert.ok(await evaluate(`(() => {
+    const glyph = ${button}.querySelector('svg').getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return glyph.width === rem && glyph.height === rem;
+  })()`), 'the default icon is one rem square');
+
+  const isOpen = `${tip}.matches(':popover-open')`;
+  const isExpanded = `${button}.getAttribute('aria-expanded') === 'true'`;
+  const controlsTip = `${button}.getAttribute('aria-controls') === ${tip}.id`;
+  const preview = () => waitFor(`${isOpen} && !(${isExpanded}) && ${controlsTip}`);
+  const pinned = () => waitFor(`${isOpen} && ${isExpanded} && ${controlsTip}`);
+  const closed = () => waitFor(`!${isOpen} && ${button}.getAttribute('aria-expanded') === 'false' && !${button}.hasAttribute('aria-controls')`);
   const press = async (key, code, text) => {
     await send('Input.dispatchKeyEvent', {type: 'keyDown', key, windowsVirtualKeyCode: code, ...(text && {text})});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, windowsVirtualKeyCode: code});
   };
-  await evaluate(`(() => { const before = document.createElement('button'); ${button}.before(before); before.focus(); })()`);
-  await press('Tab', 9);
-  await waitFor(`${tip}.matches(':popover-open')`);
-  assert.equal(await evaluate(`${button}.getAttribute('aria-expanded')`), 'false');
-  await press('Enter', 13, '\r');
-  await waitFor(`${button}.getAttribute('aria-expanded') === 'true'`);
-  assert.ok(await evaluate(`${button}.getAttribute('aria-controls') === ${tip}.id`));
-  await press('Escape', 27);
-  await waitFor(`!${tip}.matches(':popover-open') && !${button}.hasAttribute('aria-controls')`);
+  const center = selector => evaluate(`(() => {
+    const box = ${selector}.getBoundingClientRect();
+    return {x: box.x + box.width / 2, y: box.y + box.height / 2};
+  })()`);
+  const move = point => send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...point});
+  const mousePress = point => send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', buttons: 1, clickCount: 1, ...point});
+  const mouseRelease = point => send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', buttons: 0, clickCount: 1, ...point});
+  const tap = async point => {
+    await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{...point, id: 1}]});
+    await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  };
+
+  await closed();
+  await evaluate(`(() => {
+    ${button}.scrollIntoView({block: 'center'});
+    const outside = document.createElement('div');
+    outside.style.cssText = 'position:fixed;inset:8px auto auto 8px;width:32px;height:32px;z-index:2147483647';
+    // Dismissal here must not depend on blur.
+    outside.addEventListener('pointerdown', event => event.preventDefault());
+    document.body.append(outside);
+    window.infoTipOutside = outside;
+    window.infoTipAnnouncements = [];
+    const channel = '[data-astryx-live-region="polite"]';
+    const help = ${tip}.textContent;
+    new MutationObserver(records => {
+      for (const record of records) {
+        if (!record.target.matches?.(channel)) continue;
+        for (const node of record.addedNodes) {
+          if (node.textContent.includes(help)) window.infoTipAnnouncements.push(node.textContent);
+        }
+      }
+    }).observe(document.body, {childList: true, subtree: true});
+    window.infoTipTransitions = [];
+    ${tip}.addEventListener('beforetoggle', event => window.infoTipTransitions.push(event.newState));
+  })()`);
+  const point = await center(button);
+  const outside = await center('window.infoTipOutside');
+  await move(point);
+  await preview();
+  assert.deepEqual(await evaluate('window.infoTipAnnouncements'), []);
+  await mousePress(point);
+  await preview();
+  await mouseRelease(point);
+  await pinned();
+  await waitFor('window.infoTipAnnouncements.length > 0');
+  await move(outside);
+  assert.deepEqual(await evaluate('window.infoTipTransitions'), ['open'], 'pin keeps the preview surface open');
+  assert.deepEqual(await evaluate('window.infoTipAnnouncements'), ['30-day rolling average, recomputed nightly.']);
   assert.ok(await evaluate(`document.activeElement === ${button}`));
-  await evaluate(`${button}.click()`);
-  await waitFor(`${button}.getAttribute('aria-expanded') === 'true'`);
-  await evaluate(`${button}.click()`);
-  await waitFor(`!${tip}.matches(':popover-open') && ${button}.getAttribute('aria-expanded') === 'false'`);
+  await mousePress(outside);
+  await closed();
+  assert.ok(await evaluate(`document.activeElement === ${button}`));
+  await mouseRelease(outside);
+
+  await evaluate(`(() => {
+    const before = document.createElement('button');
+    ${button}.before(before);
+    before.focus();
+  })()`);
+  await press('Tab', 9);
+  await preview();
+  assert.ok(await evaluate(`document.activeElement === ${button}`));
+  await press('Enter', 13, '\r');
+  await pinned();
+  await press('Escape', 27);
+  await closed();
+  assert.ok(await evaluate(`document.activeElement === ${button}`));
+  await press(' ', 32, ' ');
+  await pinned();
+  await press(' ', 32, ' ');
+  await closed();
+  await press('Enter', 13, '\r');
+  await pinned();
+  await press('Tab', 9);
+  await closed();
+  assert.ok(await evaluate(`document.activeElement !== ${button}`));
+
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await evaluate(`${button}.scrollIntoView({block: 'center'})`);
+  const touchPoint = await center(button);
+  await tap(touchPoint);
+  await pinned();
+  await tap(touchPoint);
+  await closed();
+  await tap(touchPoint);
+  await pinned();
+  await tap(outside);
+  await closed();
+
   assert.deepEqual(exceptions, []);
-  console.log('InfoTip: preview, pin, second activation, Escape and retained focus passed');
+  console.log('InfoTip: named examples, preview, pin, announcement DOM write and dismissal passed');
 });

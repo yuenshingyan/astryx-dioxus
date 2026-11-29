@@ -145,7 +145,11 @@
       "InfoTip:06",
       "InfoTip:07",
       "InfoTip:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7687593b882d7e5ee1773bdd3db9fdc82a462e64"
+    }
   },
   {
     "id": "MultiSelector",
