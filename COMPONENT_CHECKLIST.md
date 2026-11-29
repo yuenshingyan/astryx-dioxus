@@ -498,17 +498,17 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Avatar Group](https://astryx.atmeta.com/components/AvatarGroup)**
 
-  - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/AvatarGroup/AvatarGroup.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/AvatarGroup).
+  - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/AvatarGroup/AvatarGroup.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/AvatarGroup). [Port notes and verification limits](docs/avatar-group-port.md).
 
   - **Choices and composition**
-    - [ ] Group `size`: `xsm` (20px), `sm` (24px), `md` (36px, default), `lg` (48px), `xl` (128px), or `16`, `20`, `24`, `32`, `36`, `40`, `48`, `60`, `64`, `72`, `96`, `128`, `144`, `180`; always overrides child size, even when omitted.
-    - [ ] Group `shape`: `circle` (default), `rounded`, `square`; overrides avatars and overflow.
-    - [ ] Avatar children with their own status, callbacks, tooltips, optional final AvatarGroupOverflow; caller slices visible avatars and computes hidden count, group never slices.
+    - [x] Group `size`: `xsm` (20px), `sm` (24px), `md` (36px, default), `lg` (48px), `xl` (128px), or `16`, `20`, `24`, `32`, `36`, `40`, `48`, `60`, `64`, `72`, `96`, `128`, `144`, `180`; always overrides child size, even when omitted.
+    - [x] Group `shape`: `circle` (default), `rounded`, `square`; overrides avatars and overflow.
+    - [x] Avatar children with their own status, callbacks, tooltips, optional final AvatarGroupOverflow; caller slices visible avatars and computes hidden count, group never slices.
     - [ ] Wrapped Tooltip/HoverCard avatars still overlap; disable their built-in tooltip explicitly.
-    - [ ] Interactive group: roving tabindex, single Tab stop, arrow navigation through avatars and overflow button, announced keyboard hint.
+    - [x] Interactive group: roving tabindex, single Tab stop, arrow navigation through avatars and overflow button, announced keyboard hint.
   - **Templates**
-    - [ ] **AvatarGroup — Interactive** (`AvatarGroupInteractive.doc.mjs`): profile links, overflow opens full member list.
-    - [ ] **AvatarGroup** (`AvatarGroupShowcase.doc.mjs`): sliced facepile and server-side overflow count.
+    - [x] **AvatarGroup — Interactive** (`AvatarGroupInteractive.doc.mjs`): profile links, overflow opens full member list.
+    - [x] **AvatarGroup** (`AvatarGroupShowcase.doc.mjs`): sliced facepile and server-side overflow count.
 
 - [x] **[Blockquote](https://astryx.atmeta.com/components/Blockquote)**
 
