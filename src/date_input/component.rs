@@ -507,6 +507,7 @@ pub fn DateInput(
             )
         })
         .collect();
+    let media_owner = owner.clone();
     rsx! {
         Field { class: format!("astryx-date-input {class}"), style, label, input_id: id.clone(),
             is_label_hidden, is_disabled, is_required, is_optional, label_tooltip,
@@ -515,7 +516,7 @@ pub fn DateInput(
                 "data-status": severity.map(InputStatusType::as_str), "data-disabled": is_disabled.then_some("true"),
                 input { class: format!("astryx-date-input__control {control_class}"), style: control_style,
                     id: id.clone(), r#type: if is_native { "date" } else { "text" },
-                    name: if is_native && !is_disabled { html_name.clone() } else { None },
+                    name: if is_native && !is_disabled { html_name.as_deref() } else { None },
                     value: text, min: if is_native { min } else { None }, max: if is_native { max } else { None },
                     placeholder: (!is_native).then_some(placeholder), required: is_required,
                     readonly: is_locked || surface == Surface::Sheet,
@@ -527,14 +528,14 @@ pub fn DateInput(
                     "aria-required": is_required.then_some("true"),
                     "aria-describedby": (!described_by.is_empty()).then_some(described_by),
                     "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
-                    "data-date-input-owner": owner.clone(), "data-date-input-caller-error": caller_message,
+                    "data-date-input-owner": owner, "data-date-input-caller-error": caller_message,
                     "data-date-input-rejection": shown.is_some().then(|| rejection_revision().to_string()),
                     ..attributes,
                     onmounted: move |event: MountedEvent| {
                         input_node.set(Some(event.clone()));
                         if media.peek().is_none() {
                             let mut eval = document::eval(&format!("{}\n{}", ANNOUNCE_CONTROLLER, include_str!("media.js")));
-                            let _ = eval.send(owner.clone());
+                            let _ = eval.send(&media_owner);
                             media.set(Some(eval));
                             spawn(async move {
                                 if let Ok(date) = eval.recv::<String>().await { today.set(Some(date)); }
@@ -581,7 +582,7 @@ pub fn DateInput(
                     },
                 }
                 if !is_native && !is_disabled {
-                    input { r#type: "hidden", name: html_name, value: displayed.unwrap_or_default() }
+                    input { r#type: "hidden", name: html_name.as_deref(), value: displayed.unwrap_or_default() }
                 }
                 if is_busy { Spinner { size: SpinnerSize::Small, is_decorative: true } }
                 if !is_native && !is_busy {
@@ -613,7 +614,7 @@ pub fn DateInput(
                 }
             }
             if surface == Surface::Popover {
-                Popover { anchor_ref: id, content: calendar, label: "Choose a date", is_open: Some(is_open),
+                Popover { anchor_ref: id.clone(), content: calendar, label: "Choose a date", is_open: Some(is_open),
                     has_close_button: false, on_open_change: move |next: bool| open.set(next && !is_locked) }
             } else if surface == Surface::Sheet {
                 BottomSheet { label: "Choose a date", is_open, on_open_change: move |next: bool| {
