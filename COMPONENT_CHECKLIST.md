@@ -590,6 +590,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `EmptyStateContainer` — **EmptyState — Container**: Card-wrapped first-time/onboarding state.
     - [ ] `EmptyStateShowcase` — **EmptyState**: no-results icon, message, CTA.
 
+  - Implementation and remaining verification for layout, semantics, and all four named patterns: [EmptyState port](docs/empty-state-port.md).
+
 - [ ] **[Heading](https://astryx.atmeta.com/components/Heading)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Text/Heading.doc.mjs). Templates in `Heading/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
