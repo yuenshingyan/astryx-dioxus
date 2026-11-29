@@ -289,6 +289,8 @@ mod switch;
 mod syntax_theme;
 #[path = "showcase/tab.rs"]
 mod tab;
+#[path = "showcase/tab_list.rs"]
+mod tab_list;
 #[path = "showcase/tab_menu.rs"]
 mod tab_menu;
 #[path = "showcase/table.rs"]
@@ -497,6 +499,7 @@ use stepper::StepperExamples;
 use switch::SwitchExamples;
 use syntax_theme::SyntaxThemeExamples;
 use tab::TabExamples;
+use tab_list::TabListExamples;
 use tab_menu::TabMenuExamples;
 use table::TableExamples;
 use table_header::TableHeaderExamples;
@@ -1134,6 +1137,7 @@ fn App() -> Element {
             PaginationExamples {}
             InternationalizationProviderExamples {}
             TabExamples {}
+            TabListExamples {}
             TabMenuExamples {}
             ResizeHandleExamples {}
             GridSpanExamples {}

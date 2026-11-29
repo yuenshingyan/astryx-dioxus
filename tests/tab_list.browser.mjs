@@ -23,7 +23,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'tablist' && node.name?.value === 'Project views'));
   const host = "document.getElementById('overflow-tabs')";
-  const strip = `${host}.querySelector('nav')`;
+  const strip = `${host}.querySelector('.astryx-tab-strip')`;
   const first = `${strip}.querySelector('[data-tab-value=summary]')`;
   const last = `${strip}.querySelector('[data-tab-value=settings]')`;
   const hasFades = (left, right) => `(() => {
@@ -73,6 +73,141 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await expectFades(false, true);
   await evaluate(`${strip}.scrollLeft = 0`);
   await expectFades(true, false);
+
+  const named = label => `document.querySelector('#tab-list-examples nav[aria-label="${label}"]')`;
+  const fill = named('Fill layout');
+  assert.ok(await evaluate(`(() => {
+    const list = ${fill};
+    const widths = [...list.querySelectorAll('.astryx-tab')].map(tab => tab.getBoundingClientRect().width);
+    return widths.length === 3 && Math.max(...widths) - Math.min(...widths) < 1 &&
+      list.getBoundingClientRect().width === list.parentElement.getBoundingClientRect().width &&
+      getComputedStyle(list).borderBlockEndStyle === 'solid';
+  })()`), 'fill distributes width equally above a divider');
+  assert.ok(await evaluate(`(() => {
+    const list = ${named('Items')};
+    const tab = list.querySelector('.astryx-tab').getBoundingClientRect();
+    const action = list.querySelector('button[aria-label="Filter"]').getBoundingClientRect();
+    return Math.abs(tab.top - action.top) < 1 && Math.abs(tab.bottom - action.bottom) < 1 &&
+      action.left > list.querySelector('[data-tab-value=archived]').getBoundingClientRect().right;
+  })()`), 'same-size actions share the tab baseline and sit at the end');
+
+  for (const dir of ['ltr', 'rtl']) {
+    assert.ok(await evaluate(`(() => {
+      const header = document.querySelector('#tab-list-bleed .astryx-layout-header__inner');
+      header.dir = '${dir}';
+      const list = ${named('Full-bleed layout')};
+      const outer = header.getBoundingClientRect();
+      const rail = list.getBoundingClientRect();
+      const tabs = [...list.querySelectorAll('.astryx-tab')].map(tab => tab.getBoundingClientRect());
+      const inset = parseFloat(getComputedStyle(header).paddingInlineStart);
+      const stopPadding = parseFloat(getComputedStyle(list.querySelector('.astryx-tab')).paddingInlineStart);
+      return Math.abs(outer.left - rail.left) < 1 && Math.abs(outer.right - rail.right) < 1 &&
+        Math.abs(Math.min(...tabs.map(t => t.left)) + stopPadding - outer.left - inset) < 1 &&
+        Math.abs(Math.max(...tabs.map(t => t.right)) - stopPadding - outer.right + inset) < 1 &&
+        Math.abs(outer.bottom - rail.bottom - parseFloat(getComputedStyle(header).paddingBlockEnd)) < 1;
+    })()`), `full bleed cancels only inline insets in ${dir}`);
+  }
+
+  const modeStrip = "document.querySelector('#tab-list-overflow-modes .astryx-tab-strip')";
+  const toggleMode = "document.getElementById('tab-list-toggle-scroll')";
+  const modeRightArrow = "document.querySelector('#tab-list-overflow-modes [data-scroll-edge=right]')";
+  await waitFor(`getComputedStyle(${modeStrip}).overflowX === 'visible'`);
+  assert.ok(await evaluate(`${modeStrip}.scrollWidth > ${modeStrip}.clientWidth && !${modeRightArrow}`));
+  assert.equal(await evaluate(`${modeStrip}.scrollLeft = 100; ${modeStrip}.scrollLeft`), 0);
+  await evaluate(`${toggleMode}.click()`);
+  await waitFor(`${modeStrip}.hasAttribute('data-tab-overflow-right')`);
+  assert.equal(await evaluate(`getComputedStyle(${modeStrip}).overflowX`), 'auto');
+  assert.equal(await evaluate(`${modeRightArrow}.tabIndex`), -1);
+  assert.equal(await evaluate(`${modeRightArrow}.getAttribute('aria-hidden')`), 'true');
+  if (await evaluate(`matchMedia('(hover: hover)').matches`)) {
+    assert.equal(await evaluate(`getComputedStyle(${modeRightArrow}).display`), 'flex');
+    await evaluate(`${toggleMode}.focus(); ${modeRightArrow}.scrollIntoView({block: 'center'})`);
+    const point = await evaluate(`(() => {
+      const r = ${modeRightArrow}.getBoundingClientRect();
+      return {x: r.x + r.width / 2, y: r.y + r.height / 2};
+    })()`);
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', buttons: 1, clickCount: 1, ...point});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, ...point});
+    await waitFor(`${modeStrip}.scrollLeft > 0`);
+    assert.ok(await evaluate(`document.activeElement === ${toggleMode}`));
+  } else {
+    assert.equal(await evaluate(`getComputedStyle(${modeRightArrow}).display`), 'none');
+  }
+  await evaluate(`${toggleMode}.click()`);
+  await waitFor(`getComputedStyle(${modeStrip}).overflowX === 'visible' && !${modeStrip}.hasAttribute('data-tab-overflow-right')`);
+
+  const menu = named('Workspace with overflow menu');
+  const menuTrigger = `${menu}.querySelector('[aria-haspopup=menu]')`;
+  assert.equal(await evaluate(`${menu}.querySelectorAll('.astryx-tab-strip > .astryx-tab').length`), 3);
+  await evaluate(`${menuTrigger}.click()`);
+  await waitFor(`${menuTrigger}.getAttribute('aria-expanded') === 'true'`);
+  assert.deepEqual(await evaluate(`[...${menu}.querySelectorAll('[role=menuitemradio]')].map(item => item.getAttribute('aria-label'))`),
+    ['Analytics', 'Reports', 'Billing']);
+  await evaluate(`${menu}.querySelector('[aria-label="Reports"]').click()`);
+  await waitFor(`${menuTrigger}.getAttribute('aria-current') === 'true' && ${menuTrigger}.getAttribute('aria-expanded') === 'false'`);
+  assert.equal(await evaluate(`${menu}.querySelector('[data-tab-value=home]').getAttribute('aria-current')`), null);
+
+  const badge = named('Mail folders');
+  assert.deepEqual(await evaluate(`[...${badge}.querySelectorAll('.astryx-badge')].map(item => [item.dataset.variant, item.textContent.trim()])`),
+    [['error', '5'], ['neutral', '2']]);
+  const icons = named('Icon tabs');
+  assert.equal(await evaluate(`${icons}.querySelectorAll('.astryx-tab__icon[aria-hidden="true"] > svg').length`), 2);
+  const status = named('Environments');
+  assert.deepEqual(await evaluate(`[...${status}.querySelectorAll('.astryx-status-dot')].map(item => item.getAttribute('aria-label'))`),
+    ['Healthy', 'Degraded']);
+  for (const list of [badge, icons, status]) {
+    assert.equal(await evaluate(`${list}.querySelectorAll('.astryx-tab :is(button, a[href], [tabindex="0"])').length`), 0);
+  }
+
+  const basic = "document.getElementById('tab-list-basic')";
+  const rest = `${basic}.querySelector('[data-tab-value=projects]')`;
+  const current = `${basic}.querySelector('[aria-current=true]')`;
+  const contrast = tab => `(() => {
+    const ctx = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+    const rgba = color => {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      return [...ctx.getImageData(0, 0, 1, 1).data];
+    };
+    const style = getComputedStyle(${tab});
+    const ink = rgba(style.color);
+    const surface = rgba(getComputedStyle(${basic}).backgroundColor);
+    const overlay = rgba(style.backgroundColor);
+    const alpha = overlay[3] / 255;
+    const backdrop = surface.slice(0, 3).map((channel, i) => (1 - alpha) * channel + alpha * overlay[i]);
+    const luminance = rgb => rgb.slice(0, 3).map(channel => channel / 255)
+      .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+      .reduce((sum, channel, i) => sum + channel * [0.2126, 0.7152, 0.0722][i], 0);
+    const values = [luminance(ink), luminance(backdrop)];
+    return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05);
+  })()`;
+  const checkContrast = async (tab, state) => {
+    const ratio = await evaluate(contrast(tab));
+    assert.ok(ratio >= 4.5, `${state} tab label has ${ratio.toFixed(2)}:1 contrast`);
+  };
+  for (const scheme of ['light', 'dark']) {
+    await evaluate(`${basic}.style.colorScheme = '${scheme}'; ${basic}.scrollIntoView({block: 'center'})`);
+    await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 0, y: 0});
+    const restingBackground = await evaluate(`getComputedStyle(${rest}).backgroundColor`);
+    await checkContrast(rest, `${scheme} rest`);
+    await checkContrast(current, `${scheme} selected`);
+    const point = await evaluate(`(() => {
+      const r = ${rest}.getBoundingClientRect();
+      return {x: r.x + r.width / 2, y: r.y + r.height / 2};
+    })()`);
+    await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...point});
+    await waitFor(`${rest}.matches(':hover')`);
+    const hoveredBackground = await evaluate(`getComputedStyle(${rest}).backgroundColor`);
+    assert.notEqual(hoveredBackground, restingBackground);
+    await checkContrast(rest, `${scheme} hover`);
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', buttons: 1, clickCount: 1, ...point});
+    await waitFor(`${rest}.matches(':active')`);
+    assert.notEqual(await evaluate(`getComputedStyle(${rest}).backgroundColor`), hoveredBackground);
+    await checkContrast(rest, `${scheme} pressed`);
+    await send('Input.dispatchMouseEvent', {type: 'mouseMoved', buttons: 1, x: 0, y: 0});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', x: 0, y: 0, clickCount: 1});
+  }
   assert.deepEqual(exceptions, []);
-  console.log('TabList: roving focus, tab semantics, LTR/RTL fades, reveal, resize and forced colors passed');
+  console.log('TabList: semantics, geometry, overflow modes, curated menu and contrast passed');
 });

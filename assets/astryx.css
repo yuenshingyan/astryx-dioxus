@@ -3627,30 +3627,100 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     .astryx-banner:is([data-status="info"], [data-status="success"], [data-status="warning"], [data-status="error"]) { outline: 1px solid CanvasText; outline-offset: -1px; }
   }
 
-  .astryx-tab-list { display: flex; align-items: center; gap: var(--spacing-0-5); min-inline-size: 0; overflow-x: auto; padding: var(--spacing-1); scroll-padding-inline: var(--spacing-1); }
-  .astryx-tab-list[data-divider] { border-block-end: var(--border-width) solid var(--color-border); --_tab-indicator-bottom: calc(-1 * var(--spacing-1) - 1px); }
-  @media (forced-colors: none) {
-    .astryx-tab-list {
-      --_tab-fade-width: var(--spacing-8);
-      --_tab-fade-from-left: initial;
-      --_tab-fade-to-right: initial;
-      scroll-padding-inline: calc(var(--_tab-fade-width) + var(--spacing-1));
-    }
-    .astryx-tab-list[data-tab-overflow-left] { --_tab-fade-from-left: transparent, black min(var(--_tab-fade-width), 25%); }
-    .astryx-tab-list[data-tab-overflow-right] { --_tab-fade-to-right: black max(100% - var(--_tab-fade-width), 75%), transparent; }
-    .astryx-tab-list:is([data-tab-overflow-left], [data-tab-overflow-right]) {
-      --_tab-fade: linear-gradient(to right, var(--_tab-fade-from-left, black), var(--_tab-fade-to-right, black));
-      mask-image: var(--_tab-fade);
-    }
-    /* The rail belongs to the whole strip, not to the scrolling tabs. */
-    .astryx-tab-list[data-divider]:is([data-tab-overflow-left], [data-tab-overflow-right]) {
-      mask-image: var(--_tab-fade), linear-gradient(black, black);
-      mask-size: 100% 100%, 100% var(--border-width);
-      mask-position: center, bottom;
-      mask-repeat: no-repeat;
-    }
+  .astryx-tab-list {
+    --_tab-stop-padding: var(--spacing-3);
+    --_tab-indicator-bottom: -1px;
+    --_tab-arrow-size: var(--size-element-md);
+    position: relative;
+    display: flex;
+    gap: var(--spacing-0-5);
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
-  .astryx-tab { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: var(--spacing-1); min-block-size: var(--size-element-md); padding: 0 var(--spacing-3); border: 0; border-radius: var(--radius-element); background: transparent; color: var(--color-text-secondary); font: inherit; font-size: var(--text-label-size); line-height: var(--text-label-leading); text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .astryx-tab-list[data-size="sm"] { --_tab-arrow-size: var(--size-element-sm); }
+  .astryx-tab-list[data-size="lg"] { --_tab-arrow-size: var(--size-element-lg); }
+  .astryx-tab-list[data-layout="fill"] { inline-size: 100%; }
+  .astryx-tab-list[data-divider] {
+    --_tab-indicator-bottom: calc(-1 * (var(--spacing-1) + var(--border-width)));
+    padding-block-end: var(--spacing-1);
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+  .astryx-tab-list[data-full-bleed] {
+    --_tab-inline-start: var(--container-padding-inline-start, 0px);
+    --_tab-inline-end: var(--container-padding-inline-end, 0px);
+    margin-inline: calc(-1 * var(--_tab-inline-start)) calc(-1 * var(--_tab-inline-end));
+    inline-size: calc(100% + var(--_tab-inline-start) + var(--_tab-inline-end));
+    max-inline-size: none;
+  }
+  .astryx-tab-list > .astryx-tab-strip {
+    --_tab-pad-start: 0px;
+    --_tab-pad-end: 0px;
+    --_tab-ring-bleed: 0px;
+    display: flex;
+    align-items: stretch;
+    align-self: flex-start;
+    gap: inherit;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-inline-start: calc(var(--_tab-pad-start) + var(--_tab-ring-bleed));
+    padding-inline-end: calc(var(--_tab-pad-end) + var(--_tab-ring-bleed));
+  }
+  .astryx-tab-list[data-full-bleed] > .astryx-tab-strip {
+    --_tab-pad-start: max(0px, var(--_tab-inline-start) - var(--_tab-stop-padding));
+    --_tab-pad-end: max(0px, var(--_tab-inline-end) - var(--_tab-stop-padding));
+  }
+  .astryx-tab-list[data-layout="fill"] > .astryx-tab-strip > .astryx-tab { flex: 1 1 0; }
+  .astryx-tab-list[data-scroll] > .astryx-tab-strip {
+    --_tab-fade-width: var(--_tab-arrow-size);
+    --_tab-block-bleed: max(var(--_tab-ring-bleed), -1 * var(--_tab-indicator-bottom, -1px));
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-padding-inline: calc(var(--_tab-ring-bleed) + var(--_tab-fade-width));
+    /* The scrollport needs room for the ring and indicator without moving the tabs. */
+    padding-block: var(--_tab-ring-bleed) var(--_tab-block-bleed);
+    margin-block: calc(-1 * var(--_tab-ring-bleed)) calc(-1 * var(--_tab-block-bleed));
+    margin-inline: calc(-1 * var(--_tab-ring-bleed));
+  }
+  .astryx-tab-list[data-scroll] > .astryx-tab-strip:has(> :focus-visible) {
+    --_tab-ring-bleed: calc(var(--focus-outline-offset) + var(--focus-outline-width));
+  }
+  @media (forced-colors: none) {
+    .astryx-tab-strip:is([data-tab-overflow-left], [data-tab-overflow-right]) {
+      --_tab-fade-from-left: black;
+      --_tab-fade-to-right: black;
+      mask-image: linear-gradient(to right, var(--_tab-fade-from-left), var(--_tab-fade-to-right));
+    }
+    .astryx-tab-strip[data-tab-overflow-left] { --_tab-fade-from-left: transparent, black min(var(--_tab-fade-width), 25%); }
+    .astryx-tab-strip[data-tab-overflow-right] { --_tab-fade-to-right: black max(100% - var(--_tab-fade-width), 75%), transparent; }
+  }
+  .astryx-tab-scroll-button {
+    display: none;
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    inset-block-start: 0;
+    inline-size: var(--_tab-arrow-size);
+    block-size: var(--_tab-arrow-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-background-surface);
+    color: var(--color-text-secondary);
+    box-shadow: var(--shadow-low);
+    cursor: pointer;
+  }
+  .astryx-tab-scroll-button[data-scroll-edge="left"] { left: 0; }
+  .astryx-tab-scroll-button[data-scroll-edge="right"] { right: 0; }
+  .astryx-tab-scroll-button:hover { color: var(--color-text-primary); }
+  @media (hover: hover) {
+    .astryx-tab-list[data-scroll]:has(> .astryx-tab-strip[data-tab-overflow-left]) > [data-scroll-edge="left"],
+    .astryx-tab-list[data-scroll]:has(> .astryx-tab-strip[data-tab-overflow-right]) > [data-scroll-edge="right"] { display: flex; }
+  }
+  @media (forced-colors: active) {
+    .astryx-tab-scroll-button { border: var(--border-width) solid ButtonText; }
+  }
+  .astryx-tab { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: var(--spacing-1); min-block-size: var(--size-element-md); padding: 0 var(--_tab-stop-padding, var(--spacing-3)); border: 0; border-radius: var(--radius-element); background: transparent; color: var(--color-text-secondary); font: inherit; font-size: var(--text-label-size); line-height: var(--text-label-leading); text-decoration: none; white-space: nowrap; cursor: pointer; }
   .astryx-tab[data-size="sm"] { min-block-size: var(--size-element-sm); }
   .astryx-tab[data-size="lg"] { min-block-size: var(--size-element-lg); }
   .astryx-tab__icon, .astryx-tab__end { display: inline-flex; align-items: center; }
@@ -3664,8 +3734,6 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-tab:not([aria-disabled]):active { background: var(--color-overlay-pressed); }
   .astryx-tab[aria-disabled] { color: var(--color-text-disabled); cursor: default; }
   .astryx-tab:focus-visible { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
-  /* Keep the ring inside the scrollport even at either scroll limit. */
-  .astryx-tab-list .astryx-tab:focus-visible { outline-offset: min(var(--focus-outline-offset), var(--spacing-1) - var(--focus-outline-width)); }
   @media (forced-colors: active) {
     .astryx-tab:is([aria-current], [aria-selected="true"]) > .astryx-tab-indicator { border-block-end: 2px solid Highlight; }
     .astryx-tab[aria-disabled] { color: GrayText; }
@@ -6253,16 +6321,12 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-toolbar:not([data-center]) > .astryx-toolbar__end:only-child { margin-inline-start: auto; }
   .astryx-toolbar[data-center] > :is(.astryx-toolbar__start, .astryx-toolbar__end) { flex: 1 1 0; min-width: fit-content; flex-wrap: wrap; }
   .astryx-toolbar:not([data-center]) > :has(> .astryx-tab-list:only-child) { min-inline-size: 0; }
-  .astryx-toolbar > div > .astryx-tab-list { max-inline-size: 100%; }
-  /* Extend the scrollport to the Section rail without changing the lane's size. */
+  /* The TabList scrollport bleeds to the host's rail using the indicator offset. */
   .astryx-section--divider-bottom > .astryx-toolbar:not([data-astryx-toolbar-wrapped])
     > :not(.astryx-toolbar[aria-orientation="vertical"]:not([data-center]) > :not(:last-child))
     > .astryx-tab-list:not([data-divider]) {
-    --_toolbar-tab-extension: calc(var(--container-padding-block-end) + 1px);
-    --_tab-indicator-bottom: calc(-1 * (var(--spacing-1) + var(--_toolbar-tab-extension)));
-    padding-block-end: calc(var(--spacing-1) + var(--_toolbar-tab-extension));
-    margin-block-end: calc(-1 * var(--_toolbar-tab-extension));
-    scrollbar-width: none;
+    --_tab-indicator-bottom: calc(-1 * (var(--spacing-1) + var(--container-padding-block-end) + var(--border-width)));
+    padding-block-end: var(--spacing-1);
   }
 
   :is(.astryx-item, .astryx-dropdown-menu-item--link).astryx-dropdown-menu-item {
