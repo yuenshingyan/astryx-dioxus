@@ -428,7 +428,11 @@
       "ChatLayoutScrollButton:02",
       "ChatLayoutScrollButton:03",
       "ChatLayoutScrollButton:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "281ee2f455c72c6b44fb94fe2a82d7e1f820e599"
+    }
   },
   {
     "id": "CheckboxListItem",

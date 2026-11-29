@@ -3,7 +3,8 @@ use dioxus::prelude::*;
 
 use super::chat_layout_scroll_button::ChatLayoutScrollButton;
 use super::chat_message::ChatDensity;
-use super::use_chat_stream_scroll::use_chat_stream_scroll;
+use super::use_chat_stream_scroll::{ScrollButtonState, use_chat_stream_scroll};
+use crate::i18n::use_message;
 use crate::utils::is_renderable::is_renderable;
 
 /// Override the default scroll-to-bottom action.
@@ -44,7 +45,7 @@ pub fn ChatLayout(
 ) -> Element {
     let id = use_hook(|| current_scope_id().0.to_string());
     let is_external = scroll_ref.is_some();
-    let (is_scrolled_up, mount_scroll, scroll_to_end) =
+    let (button_state, mount_scroll, scroll_to_end) =
         use_chat_stream_scroll(id.clone(), scroll_ref);
     let density = match density {
         ChatDensity::Compact => "compact",
@@ -79,7 +80,14 @@ pub fn ChatLayout(
             }
             div { class: "astryx-chat-layout__dock",
                 match scroll_button {
-                    ChatLayoutScrollAction::Default => rsx! { ChatLayoutScrollButton { is_visible: is_scrolled_up, onclick: scroll_to_end } },
+                    ChatLayoutScrollAction::Default => rsx! {
+                         ChatLayoutScrollButton {
+                             is_visible: button_state != ScrollButtonState::Hidden,
+                             label: (button_state == ScrollButtonState::Unread)
+                                 .then(|| use_message("@astryx.chatLayout.newMessages", "New messages")),
+                             onclick: scroll_to_end,
+                         }
+                     },
                     ChatLayoutScrollAction::Hidden => rsx! {},
                     ChatLayoutScrollAction::Custom(button) => rsx! {
                         div { class: "astryx-chat-layout__custom-action", {button} }

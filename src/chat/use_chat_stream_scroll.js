@@ -8,6 +8,7 @@ const ownerKey = Symbol.for('astryx.dioxus.chatScrollOwners');
 const owners = doc[ownerKey] ??= new WeakMap();
 const lockThreshold = 10;
 const buttonThreshold = 100;
+const newMessages = trackChatNewMessages(area);
 
 const connect = ([mode, id]) => {
   const documentScroller = doc.scrollingElement;
@@ -34,10 +35,11 @@ const connect = ([mode, id]) => {
     else target.style.setProperty('overflow-anchor', anchorValue, anchorPriority);
   };
   const report = () => {
-    const isScrolledUp = distanceFromEnd() > buttonThreshold;
-    if (lastReported !== isScrolledUp) {
-      lastReported = isScrolledUp;
-      dioxus.send(isScrolledUp);
+    const state = newMessages.hasUnread ? 'unread'
+      : distanceFromEnd() > buttonThreshold ? 'scrolled-up' : 'hidden';
+    if (lastReported !== state) {
+      lastReported = state;
+      dioxus.send(state);
     }
   };
   const onScroll = () => {
@@ -62,6 +64,7 @@ const connect = ([mode, id]) => {
     }
   };
   const resize = () => {
+    newMessages.update(isPinned);
     updateDockRoom();
     if (isPinned) jump();
     else report();
@@ -79,6 +82,7 @@ const connect = ([mode, id]) => {
       if (dock.querySelector('.astryx-chat-layout-scroll-button')?.contains(doc.activeElement)) {
         (area.querySelector('[role="log"]') ?? root).focus({preventScroll: true});
       }
+      newMessages.dismiss();
       setPinned(true);
       jump();
     },
@@ -104,7 +108,7 @@ try {
     } else {
       connection?.disconnect();
       connection = connect(message);
-      if (!connection) dioxus.send(false);
+      if (!connection) dioxus.send('hidden');
     }
   }
 } finally {
