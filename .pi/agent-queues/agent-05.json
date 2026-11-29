@@ -143,7 +143,12 @@
       "ChatComposer:13",
       "ChatComposer:14",
       "ChatComposer:15"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "env CARGO_INCREMENTAL=0 failed: dioxus::ChatComposerStatusType`, `astryx_dioxus::use_chat_composer_context`\n --> examples/showcase/chat_composer.rs:4:74\n  |\n4 |     Button, ButtonSize, ButtonVariant, ChatComposer, ChatComposerDrawer, ChatComposerElevation,\n  |                                                                          ^^^^^^^^^^^^^^^^^^^^^ no `ChatComposerElevation` in the root\n5 |     ChatComposerInput, ChatComposerStatus, ChatComposerStatusPosition, ChatComposerStatusType,\n  |                        ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^ no `ChatComposerStatusType` in the root\n  |                        |                   |\n  |                        |                   no `ChatComposerStatusPosition` in the root\n  |                        no `ChatComposerStatus` in the root\n6 |     ChatDictationButton, ChatDictationState, ChatSendButton, DropdownMenu, DropdownMenuItem, Icon,\n7 |     ProgressBar, ProgressBarState, Token, use_chat_composer_context,\n  |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^ no `use_chat_composer_context` in the root\n  |\nhelp: a similar name exists in the module\n  |\n5 -     ChatComposerInput, ChatComposerStatus, ChatComposerStatusPosition, ChatComposerStatusType,\n5 +     ChatComposerInput, ChatComposerDrawer, ChatComposerStatusPosition, ChatComposerStatusType,\n  |\n\nFor more information about this error, try `rustc --explain E0432`.\nerror: could not compile `astryx-dioxus` (example \"showcase\") due to 1 previous error\nRepair stopped: The coordinator needs to re-export `ChatComposerContext`, `ChatComposerDensity`, `ChatComposerElevation`, `ChatComposerStatus`, `ChatComposerStatusPosition`, `ChatComposerStatusType`, and `use_chat_composer_context` from `src/lib.rs:156`. They are already exported by `src/chat/mod.rs` in the implementation commit (`865fb41`), but `src/lib.rs` is outside my assigned paths.",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-T0xVq1/agent-05-ChatComposer"
+    }
   },
   {
     "id": "Text",
