@@ -26,4 +26,10 @@ The five missing examples are mounted after the existing Project files and Citie
 
 Both focused `tree_list` SSR tests passed through `cargo-slot`, covering the new showcase markup and disabled and unsafe destinations. Focused formatting and the CSS bundle check also passed.
 
-Branch destinations, link target options, item descriptions/header, animation, density, and visual parity remain open. Browser, assistive-technology, and full-suite verification were not run for these additions. The checklist remains open.
+## Header and row descriptions
+
+`TreeListWithOptions` accepts an optional `header` and a `row_descriptions` map keyed by the same ID paths as `row_options`. Existing `TreeList`, `TreeListItemData`, `TreeListRowOptions`, and `row_options` callers need no changes. A renderable header is a sibling of the tree, linked by `aria-labelledby`; an omitted or empty slot keeps the `label` fallback. In grid or flex, wrap the two in a layout container when they should occupy one item. Descriptions use the supporting typography and sit below the label; the treeitem and any destination refer to the description with `aria-describedby`, leaving the label and typeahead text unchanged. The tree root, row activation, and retained collapse groups still use the existing focus controller. A showcase case adapts the pinned row-name fixture to exercise branch, plain, action, and destination rows.
+
+The source model is the pinned TreeList and TreeListItem implementation above, the English API (`23d49ef3c8293c7f617efdbd5ffd2c5e3d1e7964`), the core test (`048cc9fce91aeaff833451eff75672ad1d7280b3`), and the Chromium row-name fixture (`2b51f17e8da356868c9de0bb091cb17cbbdf3a06`). The blobs were checked against the pinned Git tree manifest.
+
+Open implementation gates: density, branch destinations and link targets, row style/class passthrough, chevron-column alignment in flat and mixed trees, and touch/layout animation. Open verification gates: integrated web build, browser focus/collapse and computed accessibility checks, manual assistive-technology review, and visual comparison against the pinned patterns. The checklist remains open.
