@@ -152,17 +152,17 @@ pub use carousel::{Carousel, CarouselHandle, CarouselProps, CarouselSlide, Carou
 pub use center::{Center, CenterAxis, CenterProps};
 pub use chat::{
     ChatComposer, ChatComposerDrawer, ChatComposerDrawerProps, ChatComposerInput,
-    ChatComposerInputProps, ChatComposerProps, ChatComposerToken, ChatComposerTokenElement,
-    ChatComposerTokenElementProps, ChatDensity, ChatDictationButton, ChatDictationButtonProps,
-    ChatDictationButtonSize, ChatDictationState, ChatLayout, ChatLayoutProps,
-    ChatLayoutScrollAction, ChatLayoutScrollButton, ChatLayoutScrollButtonProps,
+    ChatComposerInputHandle, ChatComposerInputProps, ChatComposerProps, ChatComposerToken,
+    ChatComposerTokenElement, ChatComposerTokenElementProps, ChatDensity, ChatDictationButton,
+    ChatDictationButtonProps, ChatDictationButtonSize, ChatDictationState, ChatLayout,
+    ChatLayoutProps, ChatLayoutScrollAction, ChatLayoutScrollButton, ChatLayoutScrollButtonProps,
     ChatLayoutScrollRef, ChatMessage, ChatMessageBubble, ChatMessageBubbleGroup,
     ChatMessageBubbleProps, ChatMessageBubbleVariant, ChatMessageList, ChatMessageListAlign,
     ChatMessageListProps, ChatMessageMetadata, ChatMessageMetadataProps, ChatMessageProps,
     ChatMessageSender, ChatMessageStatus, ChatSendButton, ChatSendButtonProps, ChatSendButtonSize,
     ChatSystemMessage, ChatSystemMessageProps, ChatSystemMessageVariant, ChatTokenizedText,
     ChatTokenizedTextProps, ChatToolCallItem, ChatToolCallStatus, ChatToolCalls,
-    ChatToolCallsProps,
+    ChatToolCallsProps, SpeechRecognition, use_chat_dictation, use_speech_recognition,
 };
 pub use checkbox_input::{
     CheckboxInput, CheckboxInputChangeAction, CheckboxInputLabelIcon, CheckboxInputProps,
