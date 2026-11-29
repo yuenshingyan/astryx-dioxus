@@ -203,6 +203,43 @@ fn GuideTree(label: String, variant: TreeListVariant) -> Element {
     }
 }
 
+// The pinned row-naming fixture exercises branch, plain, link, and action rows.
+#[component]
+fn DescribedResources() -> Element {
+    let selection = use_signal(|| "");
+    let items = vec![
+        branch(
+            "docs",
+            "Documents",
+            vec![TreeListItemData::new("budget", "Budget")],
+        ),
+        TreeListItemData::new("report", "Report"),
+        action("export", "Export", selection(), selection),
+    ];
+    rsx! {
+        div {
+            TreeListWithOptions {
+                label: "Resources",
+                header: rsx! { h4 { "Resource library" } },
+                items,
+                row_options: HashMap::from([
+                    (row_path(&["report"]), TreeListRowOptions {
+                        href: Some("#tree-list-report".into()),
+                        ..Default::default()
+                    }),
+                ]),
+                row_descriptions: HashMap::from([
+                    (row_path(&["docs"]), "Shared with the team".into()),
+                    (row_path(&["docs", "budget"]), "Updated yesterday".into()),
+                    (row_path(&["report"]), "Opens the report".into()),
+                    (row_path(&["export"]), "Selects the export row".into()),
+                ]),
+            }
+        }
+        p { id: "tree-list-report", "Report details" }
+    }
+}
+
 #[component]
 pub(super) fn TreeListCatalogExamples() -> Element {
     rsx! {
@@ -221,6 +258,7 @@ pub(super) fn TreeListCatalogExamples() -> Element {
                 GuideTree { label: "lineGuides (default)", variant: TreeListVariant::LineGuides }
                 GuideTree { label: "noGuides", variant: TreeListVariant::NoGuides }
             }
+            DescribedResources {}
         }
     }
 }
