@@ -356,7 +356,11 @@
       "TableSelectionToolbar:05",
       "TableSelectionToolbar:06",
       "TableSelectionToolbar:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "95891cc30c3bcb72b8c71d7fe78c014a2fa32f87"
+    }
   },
   {
     "id": "ChatLayoutScrollButton",
