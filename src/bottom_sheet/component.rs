@@ -52,8 +52,15 @@ impl BottomSheetSnapPoint {
                 let number = normalized
                     .strip_suffix("px")
                     .or_else(|| normalized.strip_suffix('%'))?;
+                let is_digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
+                let is_decimal = match number.split_once('.') {
+                    Some((whole, fraction)) => {
+                        is_digits(whole) && !fraction.is_empty() && is_digits(fraction)
+                    }
+                    None => !number.is_empty() && is_digits(number),
+                };
                 let amount = number.parse::<f64>().ok()?;
-                (amount.is_finite() && amount > 0.0).then_some(normalized)
+                (is_decimal && amount.is_finite() && amount > 0.0).then_some(normalized)
             }
             Self::Fraction(_) => None,
         }

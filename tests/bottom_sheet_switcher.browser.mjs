@@ -4,6 +4,7 @@ import {withTarget} from './card_metrics.mjs';
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8286'});
   const section = "document.getElementById('bottom-sheet-switcher-examples')";
   const dialogs = `${section}.querySelectorAll('dialog:modal')`;
@@ -31,6 +32,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await expectSheet('Confirm settings');
   await click('Save', active);
   await waitFor(`${dialogs}.length === 0 && ${section}.querySelector('output').textContent === 'Settings saved for this demo'`);
+  const standalone = "document.getElementById('bottom-sheet-examples')";
+  const opener = `[...${standalone}.querySelectorAll('button')].find(node => node.textContent.trim() === 'Review notification settings')`;
+  const from = `${standalone}.querySelector('dialog[aria-label="Review notification settings"]')`;
+  const to = `${standalone}.querySelector('dialog[aria-label="Confirm settings"]')`;
+  await evaluate(`${opener}.focus(); ${opener}.click()`);
+  await waitFor(`${from}.matches(':modal')`);
+  await click('Continue', from);
+  await waitFor(`${to}.matches(':modal') && ${from}.getAttribute('aria-hidden') === 'true' && ${from}.firstElementChild.inert`);
+  assert.equal(await evaluate(`${standalone}.querySelectorAll('[data-sheet-dimmer]').length`), 1);
+  assert.ok(await evaluate(`document.activeElement === ${to}.querySelector('[data-autofocus]')`));
+  await waitFor(`!${from}.open`);
+  assert.ok(await evaluate(`${to}.contains(document.activeElement)`));
+  await click('Save', to);
+  await waitFor(`!${to}.open && document.activeElement === ${opener}`);
+
   assert.deepEqual(exceptions, []);
-  console.log('BottomSheetSwitcher: forward and back, active modal focus, Escape and Save passed');
+  console.log('BottomSheet: compatibility switcher and standalone replacement, autofocus and flow return passed');
 });

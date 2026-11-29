@@ -30,14 +30,14 @@ const sheet = {
   updateStack: registry.syncStack,
   updateCloseWatcher() {
     const canWatch = typeof view.CloseWatcher === 'function' && sheet.presentation === 'nonmodal' &&
-      registry.isTopNonmodal(sheet) && doc.activeElement?.closest('dialog') === host;
+      registry.isTopNonmodal(sheet) && sheet.ownsFocus(doc.activeElement);
     if (canWatch && !closeWatcher) {
       closeWatcher = new view.CloseWatcher();
       closeWatcher.addEventListener('cancel', event => event.preventDefault());
       closeWatcher.addEventListener('close', () => { closeWatcher = undefined; });
       // Keep requests controlled even if the browser makes a close request noncancelable.
       closeWatcher.addEventListener('cancel', () => {
-        if (host.dataset.purpose !== 'required') sheet.requestClose();
+        if (host.dataset.purpose !== 'required' && sheet.ownsFocus(doc.activeElement)) sheet.requestClose();
       });
     } else if (!canWatch && closeWatcher) {
       closeWatcher.destroy();
@@ -49,12 +49,19 @@ const sheet = {
     if (sheet.presentation) sheet.hide();
     sheet.presentation = mode;
     if (mode === 'modal') {
+      // The registry owns focus return. Don't let native close() replay every
+      // intermediate opener when multiple sheets close in one update.
+      if (doc.activeElement !== doc.body) doc.activeElement?.blur?.();
       host.showModal();
       registry.markModal(host);
     } else if (mode === 'nonmodal' && typeof host.showPopover === 'function') {
       host.setAttribute('popover', 'manual');
       host.showPopover();
-    } else host.show();
+    } else {
+      const active = doc.activeElement;
+      host.show();
+      if (mode === 'blocked' && doc.activeElement !== active) active?.focus?.({preventScroll: true});
+    }
     sheet.measure();
     if (mode !== 'blocked') {
       sheet.focusInitial();
@@ -74,9 +81,13 @@ const sheet = {
     motion = undefined;
     sheet.presentation = null;
     sheet.updateCloseWatcher();
+    const active = doc.activeElement;
     if (host.open) host.close();
     registry.forgetModal(host);
     if (typeof host.hidePopover === 'function' && host.matches(':popover-open')) host.hidePopover();
+    if (active !== doc.body && !host.contains(active) && active?.isConnected && doc.activeElement !== active) {
+      active.focus({preventScroll: true});
+    }
     host.removeAttribute('popover');
     host.removeAttribute('data-sheet-exiting');
     panel.inert = false;
@@ -137,8 +148,8 @@ host.addEventListener('click', event => {
   beganOutside = false;
 }, {signal});
 doc.addEventListener('keydown', event => {
-  if (event.defaultPrevented || event.key !== 'Escape' || sheet.presentation !== 'nonmodal' || !registry.isTopNonmodal(sheet)) return;
-  if (!host.contains(event.target) || event.target.closest('dialog') !== host) return;
+  if (event.defaultPrevented || event.isComposing || event.key !== 'Escape' ||
+      sheet.presentation !== 'nonmodal' || !registry.isTopNonmodal(sheet) || !sheet.ownsFocus(event.target)) return;
   event.preventDefault();
   if (host.dataset.purpose !== 'required') sheet.requestClose();
 }, {signal});
