@@ -181,7 +181,11 @@
       "Citation:04",
       "Citation:05",
       "Citation:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "22dd58810df7c17eacfdeb660916eea114d84a5f"
+    }
   },
   {
     "id": "Thumbnail",

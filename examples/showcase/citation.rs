@@ -89,11 +89,11 @@ pub(super) fn CitationExamples() -> Element {
     rsx! {
         section { id: "citation-examples", "data-astryx-theme": "neutral",
             h2 { "Citation" }
-            h3 { "Inline Text" }
+            h3 { "Citation — Inline Text" }
             CitationInlineText {}
-            h3 { "Showcase" }
+            h3 { "Citation — Showcase" }
             CitationShowcase {}
-            h3 { "Source List" }
+            h3 { "Citation — Source List" }
             CitationSourceList {}
         }
     }
