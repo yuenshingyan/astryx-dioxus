@@ -332,7 +332,10 @@ pub use side_nav::{
 };
 pub use size_context::{ElementSize, SizeContext, SizeProvider, use_size};
 pub use skeleton::{Skeleton, SkeletonError, SkeletonLength, SkeletonRadius};
-pub use slider::{Slider, SliderMark, SliderOrientation, SliderProps, SliderValueDisplay};
+pub use slider::{
+    Slider, SliderMark, SliderOrientation, SliderProps, SliderRange, SliderRangeProps,
+    SliderValueDisplay, SliderWithOptions, SliderWithOptionsProps,
+};
 pub use spinner::{Spinner, SpinnerError, SpinnerShade, SpinnerSize};
 pub use stack::{
     Stack, StackAlignment, StackCrossAlignment, StackDirection, StackElement, StackItem,

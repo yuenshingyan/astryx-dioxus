@@ -1817,25 +1817,173 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-file-input__control[data-status="warning"]::file-selector-button { border-color: var(--color-text-warning); }
   .astryx-file-input__control[data-status="success"]::file-selector-button { border-color: var(--color-text-success); }
   .astryx-file-input__control:focus-visible { outline: 2px solid var(--focus-outline-color); outline-offset: 2px; }
-  .astryx-slider { display: flex; flex-direction: column; align-items: start; gap: var(--spacing-2); max-inline-size: 100%; }
-  .astryx-slider__input { margin: 0; inline-size: 100%; accent-color: var(--color-accent); }
-  .astryx-slider__input[data-vertical="true"] { writing-mode: vertical-lr; direction: rtl; inline-size: var(--spacing-32, 128px); }
-  .astryx-slider__input:focus-visible { outline: 2px solid var(--focus-outline-color); outline-offset: 2px; }
+  .astryx-slider { gap: var(--spacing-2); max-inline-size: 100%; }
   .astryx-slider__value-row { inline-size: 100%; }
   .astryx-slider__value-row[data-caption] { display: flex; align-items: start; gap: var(--spacing-3); }
-  .astryx-slider__value-row[data-caption] > .astryx-slider__scale { min-inline-size: 0; }
-  .astryx-slider__value { flex: none; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
-  .astryx-slider__scale { display: flex; flex-direction: column; inline-size: 100%; }
-  .astryx-slider__scale[data-vertical] { flex-direction: row; inline-size: auto; }
-  .astryx-slider__marks { position: relative; margin-inline: var(--spacing-2); block-size: 1.5em; pointer-events: none; }
-  .astryx-slider__mark { position: absolute; inset-inline-start: var(--_slider-mark-position); display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
-  .astryx-slider__mark:dir(rtl) { transform: translateX(50%); }
-  .astryx-slider__tick { inline-size: var(--border-width); block-size: var(--spacing-1); background: var(--color-border-emphasized); }
-  .astryx-slider__mark[data-filled] > .astryx-slider__tick { background: var(--color-accent); }
-  .astryx-slider__mark-label { font-size: var(--text-supporting-size); color: var(--color-text-secondary); white-space: nowrap; }
-  .astryx-slider__scale[data-vertical] > .astryx-slider__marks { margin-inline: 0; margin-block: var(--spacing-2); block-size: auto; }
-  .astryx-slider__scale[data-vertical] .astryx-slider__mark { inset-inline-start: 0; inset-block-end: var(--_slider-mark-position); flex-direction: row; gap: var(--spacing-1); transform: translateY(50%); }
-  .astryx-slider__scale[data-vertical] .astryx-slider__tick { inline-size: var(--spacing-1); block-size: var(--border-width); }
+  .astryx-slider__value { flex: none; font-size: var(--text-label-size); font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+  .astryx-slider__scale {
+    --_thumb-radius: 10px;
+    --_thumb-size: calc(2 * var(--_thumb-radius));
+    --_hit-size: var(--_thumb-size);
+    --_track-size: 4px;
+    --_track-paint: var(--color-track);
+    --_fill-paint: var(--color-accent);
+    --_thumb-paint: var(--color-accent);
+    /* Paired edges stay distinct from both the accent fill and the surface. */
+    --_thumb-outer: light-dark(var(--color-on-light), var(--color-on-dark));
+    --_thumb-inner: light-dark(var(--color-on-dark), var(--color-on-light));
+    --_center: -50%;
+    position: relative;
+    inline-size: 100%;
+    min-inline-size: var(--_thumb-size);
+    block-size: var(--_thumb-size);
+    cursor: pointer;
+    user-select: none;
+  }
+  .astryx-slider__scale:dir(rtl) { --_center: 50%; }
+  .astryx-slider__scale[data-vertical] { inline-size: var(--_thumb-size); block-size: 160px; }
+  .astryx-slider__scale[data-mark-labels]:not([data-vertical]) { margin-block-end: 1.5em; }
+  .astryx-slider__scale[data-mark-labels][data-vertical] { margin-inline-end: 4ch; }
+  .astryx-slider__scale[data-disabled] { cursor: default; --_track-paint: var(--color-border-emphasized); --_fill-paint: var(--color-text-secondary); --_thumb-paint: var(--color-background-muted); }
+  .astryx-slider__rail {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    block-size: var(--_track-size);
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--_track-paint);
+    pointer-events: none;
+  }
+  .astryx-slider__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--_fill-start) calc(100% - var(--_fill-end));
+    border-radius: inherit;
+    background: var(--_fill-paint);
+  }
+  .astryx-slider__scale[data-vertical] .astryx-slider__rail {
+    inset-inline: 50% auto;
+    inset-block: 0;
+    translate: var(--_center) 0;
+    inline-size: var(--_track-size);
+    block-size: auto;
+  }
+  .astryx-slider__scale[data-vertical] .astryx-slider__fill { inset-inline: 0; inset-block: calc(100% - var(--_fill-end)) var(--_fill-start); }
+  .astryx-slider__input, .astryx-slider__thumb, .astryx-slider__mark {
+    position: absolute;
+    inset-inline-start: var(--_position);
+    inset-block-start: 50%;
+    translate: var(--_center) -50%;
+  }
+  .astryx-slider__scale[data-vertical] :is(.astryx-slider__input, .astryx-slider__thumb, .astryx-slider__mark) {
+    inset-inline-start: 50%;
+    inset-block: auto var(--_position);
+    translate: var(--_center) 50%;
+  }
+  .astryx-slider__input {
+    z-index: 2;
+    box-sizing: border-box;
+    inline-size: var(--_hit-size);
+    block-size: var(--_hit-size);
+    margin: 0;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+  }
+  .astryx-slider__scale[data-vertical] .astryx-slider__input { touch-action: pan-x pinch-zoom; }
+  .astryx-slider__scale[data-disabled] .astryx-slider__input { cursor: default; touch-action: auto; }
+  .astryx-slider__thumb {
+    z-index: 1;
+    box-sizing: border-box;
+    inline-size: var(--_thumb-size);
+    block-size: var(--_thumb-size);
+    border: 1px solid var(--_thumb-outer);
+    border-radius: var(--radius-full);
+    box-shadow: inset 0 0 0 2px var(--_thumb-inner);
+    background: var(--_thumb-paint);
+    pointer-events: none;
+  }
+  .astryx-slider__input[data-pressed] { cursor: grabbing; }
+  .astryx-slider__input[data-pressed] + .astryx-slider__thumb {
+    z-index: 3;
+    background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed));
+  }
+  .astryx-slider__input:focus-visible + .astryx-slider__thumb {
+    z-index: 3;
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: 2px;
+  }
+  .astryx-slider__marks { position: absolute; inset: 0; pointer-events: none; }
+  .astryx-slider__mark { inline-size: 2px; block-size: 8px; }
+  .astryx-slider__tick { display: block; inline-size: 100%; block-size: 100%; border-radius: var(--radius-full); background: var(--_track-paint); pointer-events: auto; }
+  .astryx-slider__mark[data-filled] > .astryx-slider__tick { background: var(--_fill-paint); }
+  .astryx-slider__mark-label {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: calc(50% + var(--_thumb-radius) + var(--spacing-1));
+    translate: var(--_center) 0;
+    font-size: var(--text-supporting-size);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+  .astryx-slider__scale[data-vertical] .astryx-slider__mark { inline-size: 8px; block-size: 2px; }
+  .astryx-slider__scale[data-vertical] .astryx-slider__mark-label {
+    inset-inline-start: calc(50% + var(--_thumb-radius) + var(--spacing-1));
+    inset-block-start: 50%;
+    translate: 0 -50%;
+  }
+  .astryx-slider__bubble {
+    position: absolute;
+    z-index: 4;
+    inset-inline-start: 50%;
+    inset-block-end: calc(100% + var(--spacing-2));
+    translate: var(--_center) 0;
+    padding: var(--spacing-1) var(--spacing-2);
+    border-radius: var(--radius-element);
+    background: var(--color-background-inverted);
+    color: light-dark(var(--color-on-dark), var(--color-on-light));
+    font-size: var(--text-supporting-size);
+    inline-size: max-content;
+    max-inline-size: min(24ch, 80vw);
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .astryx-slider__scale[data-vertical] .astryx-slider__bubble {
+    inset-inline: auto calc(100% + var(--spacing-2));
+    inset-block: 50% auto;
+    translate: 0 -50%;
+  }
+  .astryx-slider__input:is(:focus-visible, [data-pressed]) + .astryx-slider__thumb > .astryx-slider__bubble,
+  .astryx-slider__scale:focus-within > .astryx-slider__reason { visibility: visible; }
+  @media (hover: hover) {
+    .astryx-slider__input:not([aria-disabled]):hover + .astryx-slider__thumb {
+      background-color: color-mix(in srgb, var(--_thumb-paint), var(--color-tint-hover) 15%);
+    }
+    .astryx-slider__scale:not(:has([data-pressed])) .astryx-slider__input:hover + .astryx-slider__thumb > .astryx-slider__bubble,
+    .astryx-slider__scale:hover > .astryx-slider__reason { visibility: visible; }
+  }
+  @media (any-pointer: coarse) {
+    .astryx-slider__scale { --_hit-size: 48px; min-block-size: 24px; }
+    .astryx-slider__scale[data-vertical] { min-inline-size: 24px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .astryx-slider__scale[data-tap] :is(.astryx-slider__input, .astryx-slider__thumb, .astryx-slider__fill) {
+      transition: inset-inline-start 360ms, inset-inline-end 360ms, inset-block-start 360ms, inset-block-end 360ms;
+      transition-timing-function: linear(0, .23 11%, .58 25%, .82 43%, .95 65%, 1);
+    }
+    .astryx-slider__thumb { transition: scale var(--duration-fast) var(--ease-standard); }
+    .astryx-slider__input[data-pressed="touch"] + .astryx-slider__thumb { scale: 1.3; }
+  }
+  @media (forced-colors: active) {
+    .astryx-slider__scale { --_track-paint: GrayText; --_fill-paint: Highlight; --_thumb-paint: ButtonFace; --_thumb-outer: ButtonText; --_thumb-inner: ButtonFace; }
+    .astryx-slider__rail, .astryx-slider__fill, .astryx-slider__thumb, .astryx-slider__tick { forced-color-adjust: none; }
+    .astryx-slider__input[data-pressed] + .astryx-slider__thumb { background: Highlight; border-color: HighlightText; }
+    .astryx-slider__bubble { border: 1px solid CanvasText; }
+  }
   .astryx-code-block {
     --_code-block-font-size: var(--text-code-size);
     inline-size: fit-content;
