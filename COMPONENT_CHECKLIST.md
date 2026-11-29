@@ -2030,6 +2030,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Bottom Sheet](https://astryx.atmeta.com/components/BottomSheet)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/BottomSheet/BottomSheet.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/BottomSheet).
+  - The standalone host, detents, scrolling body, stack, replacement, and named showcase adaptations are in place. See [remaining requirements and verification](docs/bottom-sheet-port.md#remaining-requirements-and-verification) before checking off individual rows.
 
   - **Presentation and state**
     - [ ] Fully controlled standalone `isOpen` / `onOpenChange`; required accessible `label`; optional `finalFocusRef`. Deprecated switcher-managed alternative uses `sheetId` and omits standalone state props.
