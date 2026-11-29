@@ -2643,6 +2643,7 @@ These changes are available for review. The table records focused evidence, not 
   - **Templates**
     - [ ] **CollapsibleGroup — Density** (`CollapsibleGroupAccordion.doc.mjs`): compact sidebar/balanced page/spacious primary content rows; hasDividers activates balanced.
     - [ ] **CollapsibleGroup** (`CollapsibleGroupShowcase.doc.mjs`): internally owned single-open state, one Card per child.
+  - [Remaining work](docs/collapsible-group-port.md#follow-up-against-the-pinned-source): chevron inheritance needs an API decision; live verification remains open.
 
 ### Command Palette, Menus, and Dialogs
 

@@ -15,4 +15,9 @@ The [group showcase](../examples/showcase/collapsible_group.rs) adds both pinned
 
 The template, API, and spec blobs were verified against the pinned tree. Focused SSR checks cover the Card composition, wrapper omission, all three divided densities, and the initial disclosure states. Browser interaction, visual comparison, and the full suite were not run for these arrangements; the checklist parent remains open.
 
-The group chevron default remains unported: the public `CollapsibleProps.chevron_position` is a concrete enum that resolves omission to `End`. The group cannot distinguish that omission from an explicit `End` override without changing the published prop contract. Upstream animated layout belongs to the individual Collapsible, not to a group mode.
+## Follow-up against the pinned source
+
+- **01–02:** The existing `CollapsibleGroupValue` encodes both mode and value. It defaults to `Single(None)`, which also represents the empty selection that upstream reports as an empty string. The controlled initial state and uncontrolled toggles have prior coverage; live verification that a controlled toggle emits `on_change` without changing selection until the caller updates `value` remains open.
+- **03–04:** `onmounted` is the Dioxus wrapper ref adapter and applies only with `has_dividers`, like `class`, `style`, and forwarded `data-testid`. The existing block-padding rules match upstream's spacing-1/2/3 scale. Live verification remains for wrapper-only forwarding, the default padding with and without dividers, and explicit density without dividers.
+- **05:** Shared chevron position is blocked by the existing `CollapsibleProps.chevron_position` API: both omission and an explicit `End` produce the same enum value. Preserving an explicit `End` override in a group with `Start` requires an API change that distinguishes omission from a concrete position. Existing logical RTL styles are unchanged.
+- **06–07:** Both existing examples match the pinned template structures. Live interaction and visual comparison remain open for the divided density comparison and the uncontrolled Card-per-item example.
