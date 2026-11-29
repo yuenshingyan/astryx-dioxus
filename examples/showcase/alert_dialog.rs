@@ -24,27 +24,31 @@ pub(super) fn AlertDialogExamples() -> Element {
 
 #[component]
 fn LoadingAlert() -> Element {
-    let mut is_open = use_signal(|| false);
-    let mut is_loading = use_signal(|| false);
+    let mut pending = use_signal(|| None::<document::Eval>);
+    use_drop(move || {
+        if let Some(eval) = *pending.peek() {
+            let _ = eval.send(());
+        }
+    });
     rsx! {
-        h3 { "AlertDialog — Loading" }
-        Button { label: "Review access revocation", onclick: move |_| is_open.set(true) }
-        AlertDialog {
-            is_open: is_open(),
-            on_open_change: move |next| { if !is_loading() { is_open.set(next); } },
-            title: "Revoke access?",
-            description: "This user will immediately lose access to all shared resources.",
-            action_label: "Revoke",
-            is_action_loading: is_loading(),
-            on_action: move |_| async move {
-                if is_loading() { return; }
-                is_loading.set(true);
-                let result = document::eval(
-                    "let timer; try { await Promise.race([new Promise(resolve => timer = setTimeout(resolve, 2000)), dioxus.recv()]); } finally { clearTimeout(timer); } return true;"
-                ).await;
-                is_loading.set(false);
-                if result.is_ok() { is_open.set(false); }
-            },
+        div { id: "alert-loading-example",
+            h3 { "AlertDialog — Loading" }
+            AlertDialog {
+                is_open: true, is_inline: true, on_open_change: |_| {},
+                title: "Revoke access?",
+                description: "This user will immediately lose access to all shared resources.",
+                action_label: "Revoke",
+                is_action_loading: pending().is_some(),
+                on_action: move |_| async move {
+                    if pending.peek().is_some() { return; }
+                    let eval = document::eval(
+                        "let timer; try { await Promise.race([new Promise(resolve => timer = setTimeout(resolve, 2000)), dioxus.recv()]); } finally { clearTimeout(timer); } return true;"
+                    );
+                    pending.set(Some(eval));
+                    let _ = eval.await;
+                    pending.set(None);
+                },
+            }
         }
     }
 }
@@ -54,23 +58,20 @@ fn DeleteAlert() -> Element {
     let alert = use_imperative_alert_dialog();
     let show = alert.show;
     let hide = alert.hide;
-    let mut is_deleted = use_signal(|| false);
-    let confirm = use_callback(move |()| {
-        is_deleted.set(true);
-        hide.call(());
-    });
+    let confirm = use_callback(move |()| hide.call(()));
+    let title = "Delete item?";
+    let description =
+        "This action cannot be undone. The item and all its data will be permanently removed.";
+    let action_label = "Delete";
     rsx! {
-        h3 { "AlertDialog — Delete" }
-        Button { label: "Delete item", onclick: move |_| {
-            is_deleted.set(false);
-            show.call(AlertDialogOptions::new(
-                "Delete item?",
-                "This action cannot be undone. The item and all its data will be permanently removed.",
-                "Delete",
-                confirm,
-            ));
-        } }
-        {alert.element}
-        output { if is_deleted() { "Item deleted" } }
+        div { id: "alert-delete-example",
+            h3 { "AlertDialog — Delete" }
+            AlertDialog {
+                is_open: true, is_inline: true, on_open_change: |_| {},
+                title, description, action_label,
+                on_action: move |_| show.call(AlertDialogOptions::new(title, description, action_label, confirm)),
+            }
+            {alert.element}
+        }
     }
 }

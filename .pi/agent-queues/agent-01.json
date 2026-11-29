@@ -533,7 +533,11 @@
       "AlertDialog:07",
       "AlertDialog:08",
       "AlertDialog:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "38478a5937eefd9dc2465e0824dcc54811383639"
+    }
   },
   {
     "id": "RadioIndicator",

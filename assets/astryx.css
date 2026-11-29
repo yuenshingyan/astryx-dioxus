@@ -6000,16 +6000,16 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
 
   .astryx-dialog.astryx-alert-dialog {
     --_alert-height: min(var(--_dialog-max-height), calc(100dvb - 2 * var(--spacing-4)));
-    max-inline-size: min(calc(100% - 2 * var(--spacing-4)), calc(100dvi - 2 * var(--spacing-4)));
+    max-inline-size: min(100%, max(0px, 100dvi - 2 * var(--spacing-4)));
     max-block-size: var(--_alert-height);
     overscroll-behavior: contain;
   }
   .astryx-alert-dialog__content {
     display: flex;
     flex-direction: column;
-    max-block-size: calc(var(--_alert-height) - 2 * var(--_dialog-padding));
+    max-block-size: max(0px, var(--_alert-height) - var(--container-padding-block-start) - var(--container-padding-block-end));
   }
-  .astryx-alert-dialog__body { min-block-size: 0; overflow: auto; overflow-wrap: anywhere; }
+  .astryx-alert-dialog__body { min-block-size: 0; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
   .astryx-alert-dialog__actions { flex: none; }
   .astryx-alert-dialog__actions > button { min-inline-size: 0; max-inline-size: 100%; }
   .astryx-alert-dialog__actions > button[data-astryx-action-highlight] { background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed)); }
@@ -6042,8 +6042,8 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     .astryx-alert-dialog[data-alert-motion="enter"]::backdrop { animation-duration: min(var(--duration-medium-max), 200ms); animation-timing-function: ease-in-out; }
     .astryx-alert-dialog[data-alert-motion="exit"]::backdrop { animation-duration: min(var(--duration-exit), 200ms); animation-timing-function: ease-in-out; }
   }
-  @keyframes astryx-alert-dialog-fade-in { from { opacity: 0; } }
-  @keyframes astryx-alert-dialog-fade-out { to { opacity: 0; } }
+  @keyframes astryx-alert-dialog-fade-in { from { opacity: var(--_alert-backdrop-from, 0); } }
+  @keyframes astryx-alert-dialog-fade-out { from { opacity: var(--_alert-backdrop-from, 1); } to { opacity: 0; } }
 }
 
 @layer astryx-base {

@@ -24,12 +24,17 @@ const stopMotion = () => {
   panel?.cancel();
   backdrop?.cancel();
   panel = backdrop = undefined;
-  if (dialog) delete dialog.dataset.alertMotion;
+  if (dialog) {
+    delete dialog.dataset.alertMotion;
+    dialog.style.removeProperty('--_alert-backdrop-from');
+  }
 };
 
 const play = (isOpening, isFromRest) => {
   const cycle = Number(dialog.dataset.alertCycle);
   const from = isFromRest ? 0 : Number(view.getComputedStyle(dialog).opacity);
+  const backdropOpacity = parseFloat(view.getComputedStyle(dialog, '::backdrop').opacity);
+  const backdropFrom = isFromRest ? 0 : Number.isFinite(backdropOpacity) ? backdropOpacity : 1;
   const scale = isFromRest
     ? Math.max(1, Math.min(1.2, dialog.ownerDocument.documentElement.clientWidth / dialog.offsetWidth))
     : view.getComputedStyle(dialog).scale;
@@ -52,7 +57,7 @@ const play = (isOpening, isFromRest) => {
   phase = isOpening ? 'enter' : 'exit';
   panel = dialog.animate(panelFrames, options);
   try {
-    backdrop = dialog.animate(frames, {...options, pseudoElement: '::backdrop'});
+    backdrop = dialog.animate([{opacity: backdropFrom}, frames[1]], {...options, pseudoElement: '::backdrop'});
     // Some engines accept the dictionary but ignore its pseudo-element key.
     if (backdrop.effect?.pseudoElement !== '::backdrop') {
       backdrop.cancel();
@@ -61,7 +66,10 @@ const play = (isOpening, isFromRest) => {
   } catch {
     backdrop = undefined;
   }
-  if (!backdrop) dialog.dataset.alertMotion = phase;
+  if (!backdrop) {
+    dialog.style.setProperty('--_alert-backdrop-from', backdropFrom);
+    dialog.dataset.alertMotion = phase;
+  }
   const animation = panel;
   const finish = () => {
     if (panel !== animation) return;
@@ -115,22 +123,37 @@ if (dialog) {
   const owns = event => event.target.closest?.('dialog') === dialog;
   const isEntrance = () => phase === 'enter';
   let blockedPointer;
+  let hasLegacyClickTail = false;
   const block = event => { event.preventDefault(); event.stopImmediatePropagation(); };
-  // Capture ahead of Button's document-level press handlers. Touch that began
-  // during entrance cannot generate a click just after the hold finishes.
+  // A press blocked here can still emit a click after the animation ends.
   view.addEventListener('pointerdown', event => {
-    if (!owns(event) || !isActionGroupPointer(event)) return;
-    blockedPointer = undefined;
-    if (isEntrance() || !wantsOpen()) {
-      blockedPointer = event.pointerId;
-      block(event);
+    if (!owns(event) || !dialog.open) return;
+    const shouldBlock = !wantsOpen() || (isEntrance() && isActionGroupPointer(event));
+    if (event.isPrimary) {
+      hasLegacyClickTail = shouldBlock;
+      if (shouldBlock || blockedPointer === event.pointerId) {
+        blockedPointer = shouldBlock ? event.pointerId : undefined;
+      }
     }
+    if (shouldBlock) block(event);
   }, {capture: true, signal});
   view.addEventListener('click', event => {
     if (!owns(event) || !dialog.open) return;
-    if (!wantsOpen() || (event.detail > 0 && isActionGroupPointer(event)
-      && (isEntrance() || (blockedPointer !== undefined && (!('pointerId' in event)
-        || blockedPointer === event.pointerId))))) block(event);
+    if (!wantsOpen()) {
+      block(event);
+    } else if (event.detail > 0) {
+      // Some browsers report a compatibility MouseEvent without a pointer ID.
+      // A new native mouse press clears that fallback; keyboard/AT clicks with
+      // no pointer press remain live during entry.
+      const isBlockedTail = 'pointerId' in event
+        ? event.pointerId === blockedPointer
+        : hasLegacyClickTail;
+      if (isBlockedTail || (isEntrance() && isActionGroupPointer(event))) block(event);
+      if (isBlockedTail) {
+        blockedPointer = undefined;
+        hasLegacyClickTail = false;
+      }
+    }
   }, {capture: true, signal});
   stopTracking = trackActionGroup(actions,
     () => coarse.matches && dialog.open && wantsOpen() && !isEntrance(), signal);
