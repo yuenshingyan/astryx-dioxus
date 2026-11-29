@@ -1,8 +1,11 @@
 use dioxus::prelude::*;
 
 use super::config::{
-    PowerSearchClause, PowerSearchConfiguredField, PowerSearchEditorKind, PowerSearchFilterValue,
+    PowerSearchClause, PowerSearchConfig, PowerSearchConfiguredField, PowerSearchEditorKind,
+    PowerSearchFilterValue,
 };
+use super::date_zone::PowerSearchDateContext;
+use super::nested_editor::NestedValues;
 use super::value_editor::ValueEditor;
 
 #[derive(Clone, PartialEq)]
@@ -15,6 +18,8 @@ pub(super) struct EditTarget {
 #[component]
 pub(super) fn FilterEditor(
     field: PowerSearchConfiguredField,
+    config: PowerSearchConfig,
+    date_context: PowerSearchDateContext,
     initial: Option<PowerSearchClause>,
     save_label: String,
     limit: usize,
@@ -43,7 +48,7 @@ pub(super) fn FilterEditor(
     let next_value = if is_empty {
         Some(PowerSearchFilterValue::Empty)
     } else {
-        value()
+        value().filter(|value| operator.is_some_and(|op| op.kind.matches_value(value)))
     };
     let filter = operator
         .zip(next_value)
@@ -66,8 +71,14 @@ pub(super) fn FilterEditor(
                 }
             }
             if is_value_step && let Some(operator) = operator {
-                ValueEditor { key: "{operator.key}", kind: operator.kind.clone(), value: value(), limit,
-                    on_change: move |next| value.set(next),
+                if operator.kind == PowerSearchEditorKind::Nested {
+                    NestedValues { key: "{operator.key}", config, date_context, value: value(), limit, is_staged,
+                        on_change: move |next| value.set(next),
+                    }
+                } else {
+                    ValueEditor { key: "{operator.key}", kind: operator.kind.clone(), value: value(), limit, date_context, is_staged,
+                        on_change: move |next| value.set(next),
+                    }
                 }
             }
             div { class: "astryx-power-search__actions",

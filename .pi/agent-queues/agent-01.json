@@ -205,7 +205,11 @@
       "PowerSearch:23",
       "PowerSearch:24",
       "PowerSearch:25"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "8a833cd89b7c526e51c4a11418ae2c42f3538f56"
+    }
   },
   {
     "id": "Grid",

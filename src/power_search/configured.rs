@@ -4,11 +4,15 @@ use dioxus::prelude::*;
 use super::config::{
     PowerSearchChange, PowerSearchChangeType, PowerSearchClause, PowerSearchConfig, describe_filter,
 };
+use super::date_zone::PowerSearchDateContext;
 use super::field_picker::{FieldPicker, FieldSelection};
 use super::filter_editor::{EditTarget, FilterEditor};
+use crate::hooks::use_announce::ANNOUNCE_CONTROLLER;
+use crate::i18n::use_locale;
 use crate::{
     AlertDialog, BottomSheet, ElementSize, Field, FieldStatusInput, FieldStatusPlacement,
-    InputStatusType, Popover, PopoverTriggerRenderProps, Token, TokenSize, get_extended_icon,
+    InputStatusType, Popover, PopoverTriggerRenderProps, Token, TokenSize,
+    TokenizerOverflowBehavior, get_extended_icon,
 };
 
 /// How the configured search field opens its editors.
@@ -102,7 +106,13 @@ pub fn PowerSearchWithConfig(
     #[props(default)] start_icon: Option<PowerSearchStartIcon>,
     #[props(default)] end_content: Option<Element>,
     #[props(default)] result_count: Option<PowerSearchResultCount>,
+    /// Time zone used for date wall times; an unset day picker uses UTC.
+    #[props(default)]
+    timezone_id: Option<String>,
     #[props(default)] menu_width: Option<u32>,
+    /// Token wrapping for the popover field. Unset keeps tokens wrapped in flow.
+    #[props(default)]
+    token_overflow_behavior: Option<TokenizerOverflowBehavior>,
     #[props(default = 40)] max_token_length: usize,
     #[props(default = 10)] max_operator_menu_items: usize,
     #[props(default = 10)] max_search_results: usize,
@@ -124,6 +134,11 @@ pub fn PowerSearchWithConfig(
                 PowerSearchPresentation::BottomSheet => true,
                 PowerSearchPresentation::Adaptive => compact() && edit.read().is_none(),
             });
+    let date_context = PowerSearchDateContext {
+        timezone_id,
+        locale: use_locale(),
+        has_mounted: has_mounted(),
+    };
     let is_blocked = is_disabled || is_read_only;
     let visible_filters = draft
         .read()
@@ -158,13 +173,24 @@ pub fn PowerSearchWithConfig(
         .into_iter()
         .filter(|attribute| attribute.name.starts_with("data-"))
         .collect();
+    let overflow = match token_overflow_behavior.unwrap_or_default() {
+        TokenizerOverflowBehavior::None => None,
+        TokenizerOverflowBehavior::UnfocusedInline => Some("inline"),
+        TokenizerOverflowBehavior::UnfocusedLayer => Some("layer"),
+    };
     let has_unusable_width = is_sheet && menu_width.is_some();
+    let has_unusable_overflow = is_sheet && token_overflow_behavior.is_some();
     use_effect(use_reactive(
-        (&has_unusable_width,),
-        move |(has_unusable_width,)| {
+        (&has_unusable_width, &has_unusable_overflow),
+        move |(has_unusable_width, has_unusable_overflow)| {
             if has_unusable_width && cfg!(debug_assertions) {
                 document::eval(
                     "console.warn('PowerSearch: menu_width has no surface in the bottom-sheet presentation.');",
+                );
+            }
+            if has_unusable_overflow && cfg!(debug_assertions) {
+                document::eval(
+                    "console.warn('PowerSearch: token_overflow_behavior has no surface in the bottom-sheet presentation.');",
                 );
             }
         },
@@ -306,24 +332,13 @@ pub fn PowerSearchWithConfig(
         }
         confirmation.set(None);
     });
-    let commit = move |_| {
-        // Indices refer to the opening snapshot. Do not replay against a changed caller state.
-        if !is_blocked
-            && let Some(draft) = draft()
-            && draft.baseline == filters
-        {
-            for change in draft.edits {
-                on_change.call(change);
-            }
-        }
-        close_flow.call(());
-    };
     let mut edit_signal = edit;
     let editor = edit().and_then(|target| {
         let field = config.fields.iter().find(|field| field.key == target.field)?.clone();
         let key = format!("{}:{:?}", target.field, target.index);
         Some(rsx! { FilterEditor { key: "{key}", field, initial: target.initial, is_staged: is_sheet, limit: max_operator_menu_items,
-            save_label: popover_save_button_label, on_save: save, on_cancel: move |()| edit_signal.set(None),
+            config: config.clone(), date_context: date_context.clone(), save_label: popover_save_button_label,
+            on_save: save, on_cancel: move |()| edit_signal.set(None),
         } })
     });
     let is_editing = editor.is_some() && !is_blocked;
@@ -333,17 +348,19 @@ pub fn PowerSearchWithConfig(
         ElementSize::Medium => TokenSize::Medium,
         ElementSize::Large => TokenSize::Large,
     };
-    let tokens = visible_filters.iter().enumerate().map(|(index, filter)| {
-        let summary = describe_filter(filter, &config, max_token_length);
+    // The trigger is a view of the committed filters, even while a sheet draft is open.
+    let tokens = filters.iter().enumerate().map(|(index, filter)| {
+        let summary = describe_filter(filter, &config, max_token_length, &date_context);
         let can_edit = !is_sheet && !is_blocked && !filter.is_read_only;
         let target = EditTarget { index: Some(index), field: filter.field.clone(), initial: Some(filter.clone()) };
-        rsx! { Token { key: "{index}", label: summary, size: token_size,
+        let token = rsx! { Token { label: summary, size: token_size,
             on_click: can_edit.then(|| Callback::new(move |_: MouseEvent| edit.set(Some(target.clone())))),
             on_remove: can_edit.then(|| Callback::new(move |_: MouseEvent| remove.call(index))),
-        } }
+        } };
+        rsx! { span { key: "{index}", class: (!is_sheet && overflow.is_some()).then_some("astryx-tokenizer__token"), {token} } }
     }).collect::<Vec<_>>();
     let rows = visible_filters.iter().enumerate().map(|(index, filter)| {
-        let summary = describe_filter(filter, &config, max_token_length);
+        let summary = describe_filter(filter, &config, max_token_length, &date_context);
         let is_locked = is_blocked || filter.is_read_only;
         let target = EditTarget { index: Some(index), field: filter.field.clone(), initial: Some(filter.clone()) };
         rsx! { li { key: "{index}", class: "astryx-power-search__row",
@@ -366,7 +383,20 @@ pub fn PowerSearchWithConfig(
         PowerSearchResultCount::Count(count) => format!("{count} results"),
         PowerSearchResultCount::Text(text) => text,
     });
+    let commit = move |_| {
+        // Indices refer to the opening snapshot. Do not replay against a changed caller state.
+        if !is_blocked
+            && let Some(draft) = draft()
+            && draft.baseline == filters
+        {
+            for change in draft.edits {
+                on_change.call(change);
+            }
+        }
+        close_flow.call(());
+    };
     let add_id = format!("{id}-add");
+    let add_button_id = format!("{id}-add-button");
     let is_open = draft.read().is_some();
     let show_add = is_adding() && !is_blocked;
     let trailing = rsx! {
@@ -385,15 +415,32 @@ pub fn PowerSearchWithConfig(
             {trailing}
         } }
     } else {
-        let field = rsx! { div { class: "astryx-power-search__field", "data-size": size.as_str(), "data-status": field_status,
+        let has_overflow = overflow.is_some();
+        let has_tokens = !tokens.is_empty();
+        let picker = rsx! { FieldPicker { id: id.clone(), label: label.clone(), placeholder, config: config.clone(), on_select: pick, limit: max_search_results,
+            is_disabled, is_read_only, described_by, is_invalid, has_disabled_message, menu_width, on_mount: register_node, attributes,
+        } };
+        let field = rsx! { div { class: if has_overflow { "astryx-power-search__field astryx-tokenizer__entry" } else { "astryx-power-search__field" },
+            "data-size": size.as_str(), "data-status": field_status,
             span { "aria-hidden": "true", {icon} }
-            for token in tokens { {token} }
-            FieldPicker { id: id.clone(), label: label.clone(), placeholder, config: config.clone(), on_select: pick, limit: max_search_results,
-                is_disabled, is_read_only, described_by, is_invalid, has_disabled_message, menu_width, on_mount: register_node, attributes,
+            if has_overflow {
+                div { class: "astryx-tokenizer__values",
+                    for token in tokens { {token} }
+                    if has_tokens { span { class: "astryx-tokenizer__overflow", hidden: true } }
+                    {picker}
+                }
+            } else {
+                for token in tokens { {token} }
+                {picker}
             }
             if can_clear { button { r#type: "button", onclick: move |_| clear.call(()), "Clear all" } }
             {trailing}
         } };
+        let field = if let Some(overflow) = overflow {
+            rsx! { OverflowField { id: id.clone(), overflow, size, {field} } }
+        } else {
+            field
+        };
         rsx! { Popover { label: "Filter editor", is_open: is_editing, content: editor.clone().unwrap_or_else(|| rsx! {}),
             on_open_change: move |open: bool| { if !open { edit.set(None); } },
             trigger: move |props: PopoverTriggerRenderProps| rsx! { div { id: props.anchor_id, tabindex: -1, {field.clone()} } },
@@ -403,26 +450,26 @@ pub fn PowerSearchWithConfig(
         if presentation == PowerSearchPresentation::Adaptive {
             CompactTouchObserver { on_change: move |value| compact.set(value) }
         }
-        Field { class: "astryx-power-search-config", label, input_id: id, is_label_hidden, is_disabled, status, status_variant,
+        Field { class: "astryx-power-search-config", label, input_id: id.clone(), is_label_hidden, is_disabled, status, status_variant,
             {control}
             if let Some(message) = disabled_message {
                 span { id: disabled_id, class: "astryx-power-search__disabled-reason", "{message}" }
             }
         }
         if is_sheet {
-            BottomSheet { label: "Filters", is_open,
+            BottomSheet { label: "Filters", is_open, final_focus_ref: id,
                 on_open_change: move |open: bool| { if !open { request_close.call(()); } },
                 h2 { "Filters" }
                 ul { class: "astryx-power-search__rows", for row in rows { {row} } }
                 div { class: "astryx-power-search__actions",
-                    button { r#type: "button", disabled: is_blocked, onclick: move |_| is_adding.set(true), "Add filter" }
+                    button { id: add_button_id.clone(), r#type: "button", disabled: is_blocked, onclick: move |_| is_adding.set(true), "Add filter" }
                     if can_clear {
                         button { r#type: "button", onclick: move |_| confirmation.set(Some(Confirmation::Clear)), "Clear all" }
                     }
                     button { r#type: "button", onclick: commit, "Done" }
                 }
             }
-            BottomSheet { label: "Add filter", is_open: show_add,
+            BottomSheet { label: "Add filter", is_open: show_add, final_focus_ref: add_button_id,
                 on_open_change: move |open: bool| { if !open { is_adding.set(false); } },
                 h2 { "Add filter" }
                 if show_add {
@@ -448,6 +495,36 @@ pub fn PowerSearchWithConfig(
                     None => {},
                 },
             }
+        }
+    }
+}
+
+// PowerSearch supplies its own picker; reuse Tokenizer's measurement and focus layout.
+#[component]
+fn OverflowField(
+    id: String,
+    overflow: &'static str,
+    size: ElementSize,
+    children: Element,
+) -> Element {
+    let root = format!("{id}-overflow");
+    let mount_root = root.clone();
+    let mut controller = use_signal(|| None::<document::Eval>);
+    use_drop(move || {
+        if let Some(eval) = *controller.peek() {
+            let _ = eval.send(());
+        }
+    });
+    rsx! {
+        div { id: root, class: "astryx-tokenizer--configured", "data-overflow": overflow, "data-size": size.as_str(),
+            onmounted: move |_| {
+                let script = format!("{ANNOUNCE_CONTROLLER}\n{}", include_str!("../tokenizer/inline.js"));
+                let mut eval = document::eval(&script);
+                let _ = eval.send((&mount_root, &id));
+                controller.set(Some(eval));
+                spawn(async move { while eval.recv::<String>().await.is_ok() {} });
+            },
+            {children}
         }
     }
 }
