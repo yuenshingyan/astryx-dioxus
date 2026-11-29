@@ -22,6 +22,7 @@ SETTINGS_CONTENT = {
         ["env", "CARGO_INCREMENTAL=0", "CARGO_BUILD_JOBS=2", "CARGO_PROFILE_DEV_DEBUG=0",
          "cargo", "check", "--locked", "--offline", "--target-dir", "target", "--target",
          "wasm32-unknown-unknown", "--examples"],
+        ["python3", "scripts/verify_queue_contribution.py"],
     ],
     "cleanup": [["cargo", "clean", "--target-dir", "target"]],
 }
@@ -152,7 +153,9 @@ def assignment(entry, paths):
         "Inspect existing code and saved work first. Do not reimplement behavior that already exists.",
         "Implement missing behavior and named examples. Record verification-only and blocked items separately.",
         "Keep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.",
-        "Do not start a browser or Rust build. The coordinator runs shared checks and regenerates assets/astryx.css.",
+        "Add or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.",
+        "Do not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.",
+        "Report what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.",
         "If a required file is outside your assigned paths, report the exact file. Do not edit it.",
     ]
     if ident in NOTES:

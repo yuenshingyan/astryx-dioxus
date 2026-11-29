@@ -379,6 +379,13 @@ python3 -B scripts/build_astryx_queues.py --check
 The runner dispatches disjoint file scopes in parallel. It waits to dispatch
 an overlapping scope until the previous assignment releases it. The integration
 worktree regenerates `assets/astryx.css` after combining stylesheet changes.
+Workers add focused regression tests for changed behavior. Before integration,
+`python3 scripts/verify_queue_contribution.py` selects suites from the staged
+changes and runs focused Rust tests and browser tests in the integration
+worktree. A JS or component CSS change needs a browser suite. Use `--list` to
+preview the selection without running tests. Browser checks require `dx`, Node,
+and Chrome. Set `CHROME_BIN` if Chrome is not in its standard location. The
+verifier uses the shared Chrome CDP lock and stops only processes it starts.
 Workers report verification-only requirements and blockers without closing the
 checklist. The runner records outcomes only in the assigned agent's file. A
 new run skips recorded results and holds. Review saved work and any remaining
