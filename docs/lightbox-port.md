@@ -8,12 +8,25 @@ Both entry points share the fullscreen native Dialog and its close request and f
 
 Compared with `packages/core/src/Lightbox/{Lightbox.doc.mjs,Lightbox.tsx,useZoomStage.ts,useLightbox.tsx}` and the five `Lightbox/` showcase templates at Meta Astryx revision `476a3153417dbf75c565f7df05b0784e94ddd59e`. The port follows the source's bounded navigation, defaults, RTL navigation versus physical panning, and separation of video controls from image interactions. The Rust keyboard implementation follows the checklist's +/- toggle wording; upstream uses + to zoom in and - to return to fit. The original caption disclosure and its two-line measurement remain in use. The disclosure still occupies a separate row instead of the upstream inline placement.
 
-The showcase keeps the original single-photo and long-caption examples, and adds the Gallery, Gallery Grid, Video, and Zoom presentations. Offline media are the pinned coastline image and resized JPEG/transcoded video copies of the templates' `apps/docsite/public/template-assets` files. The Gallery Grid uses a showcase-local hook with keyed, keyboard-operable trigger props and controlled visibility; adopting the public `useLightbox` counterpart remains part of that API's separate migration.
+The five templates are present in `examples/showcase/lightbox.rs`: `LightboxGallery`, `LightboxHookUsage`, `LightboxShowcase`, `LightboxVideo`, and `LightboxZoom`. Offline media are the pinned coastline image and resized JPEG/transcoded video copies of the templates' `apps/docsite/public/template-assets` files. The separate long-caption demo retains the original API as a compatibility example.
 
-## Remaining requirements and verification
+## Checklist follow-up (agent-02)
 
-- Lightbox:01–04: verify the configured component and RSX in the WASM build and exercise controlled versus uncontrolled navigation, defaults, caption/alt markup, native playback and autoplay in the browser.
-- Lightbox:05–08: verify outside taps, real touch drag and swipe, pinch/trackpad input, point and keyboard zoom, and pan bounds/momentum on desktop and touch devices. Native controls take precedence on the video itself; swipe gestures can start beside it. For :08, the configured API prevents interactive caption content by type. The legacy `LightboxMedia.caption: Option<Element>` still admits rich content for compatibility; enforcing plain text there requires an approved API change.
-- Lightbox:09 and :11–13: verify the named examples in the integrated showcase (including focus return and native video playback). The existing single-image checkpoint had passing Rust and Chrome checks; they were not rerun here.
-- Lightbox:10: verify the demo's trigger keys, selected index and visibility, and switch it to the standalone public hook when that separately tracked API lands.
-- Full upstream presentation parity is not claimed: the native Dialog adapter and existing caption geometry remain in place instead of the upstream layer stack, shared caption band, and animated pager/dismissal chrome. Cross-browser visual and assistive-technology verification remain open.
+### Implementation changes
+
+- **Lightbox:06:** Touch gallery swipes can start on the video picture as well as beside it. The bottom 48px are reserved for native controls as in the pinned source; ordinary taps remain native, and a recognized drag does not become a playback click.
+- **Lightbox:07–08:** After a pinch, the remaining finger can keep panning a zoomed photo and release with momentum. It cannot become a fitted-photo swipe or dismissal midway through the same gesture.
+- **Lightbox:10–11:** The showcase-local hook supplies the Gallery Grid's role, tab stop, popup type, visibility and click/keyboard handlers. The primary fullscreen example now demonstrates the configured API with a plain-text caption.
+
+### Verification only
+
+- **Lightbox:01–04:** Added SSR assertions for open/closed media, plain-text escaping, single vs. gallery mode, controlled index precedence, uncontrolled initial index, native video attributes, and zoom/autoplay defaults. Runtime uncontrolled navigation and autoplay policy still need verification.
+- **Lightbox:05–13:** Extended the Chrome integration script to cover gallery navigation, emulated touch swipe and dismissal, outside taps, Gallery Grid activation and focus return, native playback, and desktop and emulated touch zoom/pan. Physical phone/tablet and trackpad checks still need to verify video swipe versus control scrubbing, touch double-tap, pinch-to-pan and momentum.
+- The pinned implementation, docs, hook and five template files were matched against the pinned tree's blob hashes. Focused rustfmt, JS syntax and diff checks passed. An offline pointer-event mock verified the video control exclusion, swipe and native tap, pinch-to-pan continuation, momentum and teardown. It is not a browser or device test. Rust/SSR/WASM builds and browser execution were deferred to the coordinator.
+
+### Blocked or outside this assignment
+
+- **Lightbox:02, :08:** The configured API enforces plain-text captions. Enforcing the same on `LightboxMedia.caption: Option<Element>` would break the original `Lightbox` API and requires approval.
+- **Lightbox:10:** The example demonstrates the showcase-local hook. Adopting a standalone library `use_lightbox` is separately tracked; its library root re-export needs `src/lib.rs`, which is outside this assignment's paths.
+
+The checklist remains open. Full upstream presentation parity is not claimed: the native Dialog adapter and existing caption geometry remain in place instead of the upstream layer stack, shared caption band, and animated pager/dismissal chrome.

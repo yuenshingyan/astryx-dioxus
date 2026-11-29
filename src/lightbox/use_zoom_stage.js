@@ -5,7 +5,9 @@ if (!dialog) return;
 
 const taps = 280;
 const slop = 10;
-const controls = 'button, a, input, select, textarea, figcaption, video, [role="status"]';
+const controls = 'button, a, input, select, textarea, figcaption, [role="status"]';
+// Native video controls live in a closed UA shadow tree; preserve the bottom band.
+const videoControlsBand = 48;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const listeners = new AbortController();
 const pointers = new Map();
@@ -48,9 +50,10 @@ function paint() {
   y = clamp(y, Math.max(0, (height * scale - box.height) / 2));
   media.style.transform = scale === 1 && dragY === 0
     ? '' : `translate(${x}px, ${y + dragY}px) scale(${scale})`;
-  stage.dataset.zoomed = String(scale > 1);
-  if (zoomable()) stage.setAttribute('aria-pressed', String(scale > 1));
-  else stage.removeAttribute('aria-pressed');
+  if (zoomable()) {
+    stage.dataset.zoomed = String(scale > 1);
+    stage.setAttribute('aria-pressed', String(scale > 1));
+  }
 }
 
 function stopMomentum() {
@@ -138,23 +141,29 @@ function momentum(vx, vy) {
 }
 
 function down(event) {
-  if (event.button !== 0 || protectedTarget(event)) return;
+  if (event.button !== 0) return;
   const start = point(event);
+  const onMedia = overMedia(event);
+  const isProtected = protectedTarget(event);
   if (!pointers.size) {
-    backgroundDown = overMedia(event) ? undefined : start;
+    backgroundDown = onMedia || isProtected ? undefined : start;
     suppressClick = false;
   }
-  if (!stage.contains(event.target)) return;
+  if (isProtected || !stage.contains(event.target)) return;
   const isTouch = event.pointerType === 'touch';
-  const onPhoto = media instanceof HTMLImageElement && overMedia(event);
+  const onVideo = onMedia && media instanceof HTMLVideoElement;
+  const onPhoto = onMedia && media instanceof HTMLImageElement;
+  if (onVideo && (!isTouch || !gallery() ||
+      start.y >= media.getBoundingClientRect().bottom - videoControlsBand)) return;
   if (!isTouch && !onPhoto) return;
   stopMomentum();
   const capture = event.target;
-  capture.setPointerCapture(event.pointerId);
+  // Touch pointers already have implicit capture; leave video taps native.
+  if (!onVideo) capture.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, {...start, capture});
   if (pointers.size === 1) {
     gesture = {kind: 'pending', start, last: start, time: event.timeStamp, isTouch, onPhoto};
-  } else if (pointers.size === 2 && isTouch && zoomable()) {
+  } else if (pointers.size === 2 && isTouch && gesture?.isTouch && zoomable()) {
     const [a, b] = pointers.values();
     gesture = {kind: 'pinch', span: distance(a, b), center: midpoint(a, b)};
     dragY = 0;
@@ -183,9 +192,9 @@ function move(event) {
     return;
   }
   if (gesture.kind === 'ignored') return;
-  const dx = now.x - gesture.start.x;
-  const dy = now.y - gesture.start.y;
   if (gesture.kind === 'pending') {
+    const dx = now.x - gesture.start.x;
+    const dy = now.y - gesture.start.y;
     if (Math.hypot(dx, dy) < slop) return;
     suppressClick = true;
     lastTap = undefined;
@@ -206,7 +215,7 @@ function move(event) {
     gesture.last = now;
     gesture.time = event.timeStamp;
   } else if (gesture.kind === 'dismiss') {
-    dragY = Math.max(0, dy);
+    dragY = Math.max(0, now.y - gesture.start.y);
     paint();
   }
 }
@@ -219,7 +228,10 @@ function end(event) {
   if (event.type === 'pointerup') {
     const at = point(event);
     if (event.pointerType === 'touch') lastTouch = event.timeStamp;
-    if (ended.kind === 'pending' && ended.isTouch && ended.onPhoto && zoomable()) {
+    if (ended.kind === 'pinch' && gesture && scale > 1) {
+      const [{x, y}] = pointers.values();
+      gesture = {kind: 'pan', last: {x, y}, time: event.timeStamp, isTouch: true};
+    } else if (ended.kind === 'pending' && ended.isTouch && ended.onPhoto && zoomable()) {
       if (lastTap && event.timeStamp - lastTap.time < taps && distance(lastTap, at) < 28) {
         toggleZoom(at);
         suppressClick = true;
@@ -248,6 +260,13 @@ function click(event) {
   const start = backgroundDown;
   backgroundDown = undefined;
   if (protectedTarget(event)) return;
+  if (media instanceof HTMLVideoElement && media.contains(event.target)) {
+    if (suppressClick) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    return;
+  }
   if (event.detail === 0) {
     if (event.target === stage && zoomable()) toggleZoom(center());
     return;
@@ -281,8 +300,8 @@ function center() {
 
 const arrowPan = {ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60]};
 function keydown(event) {
-  if (event.altKey || event.metaKey || event.ctrlKey ||
-      event.target.closest('video, input, textarea, select, [contenteditable], figcaption') ||
+  if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey ||
+      !(event.target instanceof Element) || event.target.closest('video, input, textarea, select, [contenteditable], figcaption') ||
       event.target.closest('dialog') !== dialog) return;
   const key = event.key;
   if (zoomable() && (
@@ -315,7 +334,7 @@ dialog.addEventListener('pointermove', move, options);
 dialog.addEventListener('pointerup', end, options);
 dialog.addEventListener('pointercancel', end, options);
 dialog.addEventListener('lostpointercapture', end, options);
-dialog.addEventListener('click', click, options);
+dialog.addEventListener('click', click, {...options, capture: true});
 dialog.addEventListener('keydown', keydown, options);
 stage.addEventListener('dblclick', doubleClick, options);
 stage.addEventListener('load', paint, {...options, capture: true});
