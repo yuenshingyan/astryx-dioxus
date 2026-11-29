@@ -32,9 +32,13 @@ const key = event => {
     event.preventDefault();
     const rect = event.target.getBoundingClientRect();
     open(rect.left, rect.bottom, event.target);
-  } else if (isOpen() && menu.contains(event.target) && event.key === 'Tab') {
-    returnFocus?.focus({preventScroll: true});
-    menu.hidePopover();
+  } else if (isOpen() && event.target.closest?.('[role="menu"]') === menu) {
+    if (event.key === 'Tab') {
+      returnFocus?.focus({preventScroll: true});
+      menu.hidePopover();
+    } else if (isActivationKey(event) && event.target.matches(actionRowSelector)) {
+      activateActionRow(event.target, event);
+    }
   }
 };
 // Consume held activation keys before the shared menu's document listener.
@@ -45,12 +49,21 @@ const preventRepeatActivation = event => {
   }
 };
 const select = event => {
-  if (!isOpen() || event.defaultPrevented) return;
+  if (!isOpen()) return;
   const row = event.target.closest?.(selector);
-  if (row?.closest('[role="menu"]') === menu && !row.matches('[aria-disabled="true"],:disabled,[data-astryx-menu-keep-open]')) {
+  if (!row || row.closest('[role="menu"]') !== menu) return;
+  const isAction = row.matches(actionRowSelector);
+  if (event.type === 'auxclick') {
+    if (!isAction || event.button !== 1 || !row.matches('a[href]')) return;
+  } else if (event.button !== 0 || (!isAction && event.defaultPrevented)) return;
+  if (!row.matches('[aria-disabled="true"],:disabled,[data-astryx-menu-keep-open]')) {
     returnFocus?.focus({preventScroll: true});
     menu.hidePopover();
   }
+};
+const hover = event => {
+  const row = event.target.closest?.(actionRowSelector);
+  if (isOpen() && row?.closest('[role="menu"]') === menu) focusActionRowOnHover(row, event);
 };
 const beforeToggle = event => {
   if (event.newState === 'closed' && menu.contains(document.activeElement)) returnFocus?.focus({preventScroll: true});
@@ -64,6 +77,8 @@ menu.addEventListener('beforetoggle', beforeToggle);
 menu.addEventListener('toggle', toggle);
 document.addEventListener('keydown', key);
 document.addEventListener('click', select);
+document.addEventListener('auxclick', select);
+menu.addEventListener('pointermove', hover, true);
 try { await dioxus.recv(); }
 finally {
   observer.disconnect();
@@ -73,5 +88,7 @@ finally {
   menu.removeEventListener('toggle', toggle);
   document.removeEventListener('keydown', key);
   document.removeEventListener('click', select);
+  document.removeEventListener('auxclick', select);
+  menu.removeEventListener('pointermove', hover, true);
   if (isOpen()) menu.hidePopover();
 }

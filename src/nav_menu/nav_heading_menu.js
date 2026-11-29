@@ -17,6 +17,8 @@ const onKey = event => {
     case 'End': next = rows.length - 1; break;
     case 'Enter': case ' ':
       if (index < 0) return;
+      // ContextMenu owns modifier-preserving activation for its action/link rows.
+      if (root.matches('.astryx-context-menu') && rows[index].matches('.astryx-dropdown-menu-item--action[role="menuitem"]')) return;
       event.preventDefault();
       if (!rows[index].matches(':disabled,[aria-disabled="true"]')) rows[index].click();
       return;

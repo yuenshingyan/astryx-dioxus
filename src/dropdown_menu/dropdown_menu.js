@@ -256,22 +256,32 @@ function onClickCapture(event) {
 }
 
 function onClick(event) {
-  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.button !== 0) return;
   const control = trigger();
   if (control?.contains(event.target)) {
-    if (disabled(control)) return;
+    if (event.defaultPrevented || disabled(control)) return;
     request(!isOpen(), event.detail === 0 ? 'first' : 'pointer');
     return;
   }
   if (!isOpen() || !inside(event.target, event)) return;
   const row = rowOf(event.target);
-  if (disabled(row)) return;
+  if (disabled(row) || (event.defaultPrevented && !row.matches(actionRowSelector))) return;
   if (row.matches('[data-dropdown-back]')) returnFrom(levelOf(row));
   else if (row.matches(branchSelector)) openBranch(row);
   else if (!row.hasAttribute('data-astryx-menu-keep-open')) {
     // Do not replace or prevent the anchor's default navigation.
     request(false);
   }
+}
+
+function onAuxClick(event) {
+  if (!isOpen() || event.button !== 1 || !inside(event.target, event)) return;
+  const row = rowOf(event.target);
+  if (!disabled(row) && row.matches(actionRowSelector) && row.matches('a[href]:not([data-astryx-menu-keep-open])')) request(false);
+}
+
+function onActionHover(event) {
+  if (isOpen()) focusActionRowOnHover(event.target.closest?.(actionRowSelector), event);
 }
 
 function isInScroller(node) {
@@ -430,7 +440,11 @@ function onKey(event) {
     openBranch(row);
     return;
   }
-  if (key === 'Enter' || key === ' ') {
+  if (isActivationKey(event)) {
+    if (row?.matches(actionRowSelector)) {
+      activateActionRow(row, event);
+      return;
+    }
     if (key === 'Enter' && !event.repeat && row?.matches('a[href]') && !disabled(row)) return;
     event.preventDefault();
     if (!event.repeat && !disabled(row)) row.click();
@@ -467,6 +481,8 @@ observer.observe(surface, {attributes: true, attributeFilter: ['data-menu-contro
 listen(compact, 'change', sync);
 listen(doc, 'click', onClickCapture, {capture: true});
 listen(doc, 'click', onClick);
+listen(doc, 'auxclick', onAuxClick);
+listen(surface, 'pointermove', onActionHover, {capture: true});
 listen(doc, 'keydown', onKey);
 listen(doc, 'pointerdown', onDown);
 listen(doc, 'pointermove', onMove);

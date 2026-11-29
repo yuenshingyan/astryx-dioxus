@@ -1,9 +1,10 @@
 use dioxus::core::AttributeValue;
 use dioxus::html::PlatformEventData;
+use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 
 use crate::utils::safe_url::is_safe_url;
-use crate::{Item, ItemLabel, LinkRenderProps, use_link_component};
+use crate::{Icon, IconSize, Item, ItemLabel, LinkRenderProps, use_link_component};
 
 /// Browser target for a destination row.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -21,7 +22,9 @@ pub enum DropdownMenuItemVariant {
     Destructive,
 }
 
-/// An action row whose focus and keyboard activation are owned by its menu.
+/// An action or link row whose focus and keyboard activation are owned by its menu.
+/// Supply non-interactive content for the label, description, icon, and end slots.
+/// Use `onmounted` to obtain the row element itself.
 #[component]
 pub fn DropdownMenuItem(
     #[props(into)] label: ItemLabel,
@@ -106,12 +109,22 @@ pub fn DropdownMenuItem(
             false,
         ));
     }
+    let icon = icon.map(|icon| {
+        rsx! {
+            Icon { icon, size: IconSize::Small, color: "var(--_dropdown-menu-item-icon-color)" }
+        }
+    });
     let class = format!("astryx-dropdown-menu-item astryx-dropdown-menu-item--action {class}");
     if is_link {
         let content = rsx! { Item { label, description, start_content: icon, end_content } };
         let class = format!("astryx-dropdown-menu-item--link {class}");
-        let target = (target == DropdownMenuItemTarget::NewTab).then(|| "_blank".to_owned());
-        let rel = if target.is_some() {
+        let is_new_tab = target == DropdownMenuItemTarget::NewTab;
+        let target = href
+            .as_ref()
+            .map(|_| if is_new_tab { "_blank" } else { "_self" }.to_owned());
+        let rel = if target.is_none() {
+            None
+        } else if is_new_tab {
             let mut tokens: Vec<_> = rel
                 .as_deref()
                 .unwrap_or_default()
@@ -131,6 +144,9 @@ pub fn DropdownMenuItem(
             if is_disabled {
                 event.prevent_default();
             } else if event.modifiers().is_empty()
+                && event
+                    .trigger_button()
+                    .is_none_or(|button| button == MouseButton::Primary)
                 && let Some(callback) = onclick
             {
                 callback.call(event);
