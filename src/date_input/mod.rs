@@ -6,4 +6,5 @@ pub use component::{
 };
 
 mod component;
+mod native_date;
 mod typed_date;

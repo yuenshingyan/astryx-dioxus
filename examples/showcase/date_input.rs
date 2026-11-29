@@ -18,27 +18,38 @@ pub(super) fn DateInputExamples() -> Element {
     let mut validation =
         use_signal(|| ["2026-01-25", "2026-12-25", "2026-03-10"].map(|date| Some(date.to_owned())));
     let custom = use_callback(|iso: String| format!("Ship by {iso}"));
+    let selected = event_date().map_or_else(
+        || "No date selected".to_owned(),
+        |date| format!("Selected: {date}"),
+    );
+    let booked = booking().map_or_else(
+        || "Pick a date in the available range".to_owned(),
+        |date| format!("Booked: {date}"),
+    );
     rsx! {
         section { id: "date-input-examples",
             h2 { "Date Input" }
             div {
-                DateInput { label: "Start date", width: Some(320.into()), value: start(),
-                    on_change: move |value| start.set(value) }
+                DateInput { id: "date-input-start", label: "Start date", placeholder: "Select a date",
+                    has_clear: true, width: Some(320.into()), value: start(), on_change: move |value| start.set(value) }
             }
             div {
                 h3 { "Clearable" }
+                output { "{selected}" }
                 DateInput { label: "Event date", description: "Pick a date for your event", has_clear: true,
                     width: Some(320.into()), value: event_date(), on_change: move |value| event_date.set(value) }
             }
             div {
                 h3 { "Min/Max Constraints" }
-                DateInput { label: "Booking date", description: "Available dates: February 10 – 25, 2028",
+                output { id: "date-input-booked", "{booked}" }
+                DateInput { id: "date-input-booking", label: "Booking date", description: "Available dates: February 10 – 25, 2028",
                     placeholder: "Select a booking date", min: "2028-02-10", max: "2028-02-25",
                     presentation: DateInputPresentation::AdaptiveBottomSheet, width: Some(320.into()),
                     value: booking(), on_change: move |value| booking.set(value) }
             }
             div {
                 h3 { "Formats" }
+                p { "The same committed date, displayed with different formats." }
                 for (label, format) in [
                     ("Short month (date)", DateInputFormat::Date),
                     ("Long month (date_long, default)", DateInputFormat::DateLong),
@@ -53,13 +64,14 @@ pub(super) fn DateInputExamples() -> Element {
             }
             div {
                 h3 { "Description" }
-                DateInput { label: "Start date", description: "Your subscription begins on this date",
+                p { "Helper text explains what the field expects" }
+                DateInput { label: "Start date", description: "Your subscription begins on this date", placeholder: "Select a start date",
                     width: Some(320.into()), value: subscription(), on_change: move |value| subscription.set(value) }
             }
             div {
                 h3 { "Validation" }
                 for (index, (label, status_type, message)) in [
-                    ("Booking date", InputStatusType::Error, "This date is already booked"),
+                    ("Event date", InputStatusType::Error, "This date is already booked"),
                     ("Preferred date", InputStatusType::Warning, "This date falls on a holiday"),
                     ("Start date", InputStatusType::Success, "Date confirmed"),
                 ].into_iter().enumerate() {

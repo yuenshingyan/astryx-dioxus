@@ -7,19 +7,12 @@ use super::{DateInputEntryErrorKind, DateInputFormat};
 use wasm_bindgen::prelude::wasm_bindgen;
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(inline_js = r#"
-export function normalizeDateDigits(text) {
-  return text.replace(/\p{Decimal_Number}/gu, digit => {
-    const code = digit.codePointAt(0);
-    let start = code;
-    while (/\p{Decimal_Number}/u.test(String.fromCodePoint(start - 1))) start--;
-    return String((code - start) % 10);
-  });
-}
-"#)]
+#[wasm_bindgen(module = "/src/date_input/locale.js")]
 extern "C" {
-    #[wasm_bindgen(js_name = normalizeDateDigits)]
-    fn normalize_date_digits(text: &str) -> String;
+    #[wasm_bindgen(js_name = canonicalDateEntry)]
+    fn canonical_date_entry(text: &str, locale: &str) -> String;
+    #[wasm_bindgen(js_name = formatLocaleDate)]
+    fn format_locale_date(iso: &str, locale: &str, format: &str) -> String;
 }
 
 const MONTHS: [&str; 12] = [
@@ -38,7 +31,26 @@ const MONTHS: [&str; 12] = [
 ];
 const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-pub(super) fn format_date(iso: &str, format: DateInputFormat) -> String {
+pub(super) fn format_date(iso: &str, format: DateInputFormat, _locale: &str) -> String {
+    if let DateInputFormat::Custom(formatter) = format {
+        return formatter.call(iso.to_owned());
+    }
+    if format == DateInputFormat::SystemDate {
+        return iso.to_owned();
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let name = match format {
+            DateInputFormat::Date => "date",
+            DateInputFormat::DateLong => "date_long",
+            DateInputFormat::DateWeekday => "date_weekday",
+            _ => "",
+        };
+        let localized = format_locale_date(iso, _locale, name);
+        if !localized.is_empty() {
+            return localized;
+        }
+    }
     let (Ok(year), Ok(month), Ok(day)) = (
         iso[..4].parse::<usize>(),
         iso[5..7].parse::<usize>(),
@@ -64,10 +76,19 @@ pub(super) fn format_date(iso: &str, format: DateInputFormat) -> String {
     }
 }
 
-pub(super) fn parse(text: &str, is_commit: bool) -> Result<String, DateInputEntryErrorKind> {
+pub(super) fn parse(
+    text: &str,
+    is_commit: bool,
+    _locale: &str,
+) -> Result<String, DateInputEntryErrorKind> {
     #[cfg(target_arch = "wasm32")]
-    let text = normalize_date_digits(text);
+    let text = canonical_date_entry(text, _locale);
+    #[cfg(target_arch = "wasm32")]
+    let text = text.as_str();
+    parse_gregorian(text, is_commit)
+}
 
+fn parse_gregorian(text: &str, is_commit: bool) -> Result<String, DateInputEntryErrorKind> {
     let tokens: Vec<_> = text
         .split(|ch: char| ch.is_whitespace() || matches!(ch, '-' | '/' | '.' | ','))
         .filter(|token| !token.is_empty())
@@ -120,4 +141,29 @@ pub(super) fn parse(text: &str, is_commit: bool) -> Result<String, DateInputEntr
     }
     let date = format!("{year}-{month:02}-{day:02}");
     is_valid_date(&date).then_some(date).ok_or(Nonexistent)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Incomplete, Nonexistent, Unreadable, parse_gregorian};
+
+    #[test]
+    fn only_unambiguous_dates_complete_while_typing() {
+        assert_eq!(parse_gregorian("2028-02-2", false), Err(Incomplete));
+        assert_eq!(
+            parse_gregorian("2028-02-2", true).as_deref(),
+            Ok("2028-02-02")
+        );
+        assert_eq!(
+            parse_gregorian("Feb 29, 2028", false).as_deref(),
+            Ok("2028-02-29")
+        );
+    }
+
+    #[test]
+    fn rejected_text_distinguishes_partial_surfaces_from_impossible_days() {
+        assert_eq!(parse_gregorian("Feb 29, 202", true), Err(Incomplete));
+        assert_eq!(parse_gregorian("Ship by 2028-02-29", true), Err(Unreadable));
+        assert_eq!(parse_gregorian("2027-02-29", false), Err(Nonexistent));
+    }
 }

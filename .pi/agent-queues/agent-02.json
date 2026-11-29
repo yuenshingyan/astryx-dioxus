@@ -189,7 +189,11 @@
       "DateInput:20",
       "DateInput:21",
       "DateInput:22"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e701262078d48a8ec6d2f20a6f37cebd544c34a8"
+    }
   },
   {
     "id": "RichTextEditorAutoLinkPlugin",

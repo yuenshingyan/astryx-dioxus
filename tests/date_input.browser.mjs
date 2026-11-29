@@ -26,13 +26,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.ok(await evaluate(`${input}.validity.${flag}`));
     assert.equal(await evaluate(output), '2024-12-31');
   }
-  await changeDate('2024-02-29');
+  assert.equal(await evaluate(`${input}.getAttribute('aria-invalid')`), null, 'Native rejection waits for commit');
+  await evaluate(`${input}.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true, cancelable:true}))`);
+  await waitFor(`${input}.getAttribute('aria-invalid') === 'true' && ${input}.value === '2024-12-31'`);
+  await evaluate(`${input}.value = '2024-02-29'; ${input}.dispatchEvent(new Event('input', {bubbles:true}))`);
   await waitFor(`${output} === '2024-02-29'`);
   assert.deepEqual(await evaluate(`Array.from(new FormData(${input}.form))`), [['start', '2024-02-29']]);
   const clear = `${input}.form.querySelector('button[aria-label="Clear Start date"]')`;
   assert.equal(await evaluate(`${input}.form.querySelectorAll('.astryx-input-clear-button').length`), 1);
   const toggle = "document.getElementById('date-input-toggle-loading')";
-  const spinner = `${input}.parentElement.querySelector('.astryx-spinner[aria-hidden=true]')`;
+  const spinner = `${input}.closest('.astryx-date-input__entry').querySelector('.astryx-spinner[aria-hidden=true]')`;
   await evaluate(`${input}.focus(); ${toggle}.click()`);
   await waitFor(`${input}.getAttribute('aria-busy') === 'true' && ${spinner} && !${clear}`);
   assert.ok(await evaluate(`${input}.readOnly && !${input}.disabled && document.activeElement === ${input}`));
@@ -49,8 +52,33 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${review}.validity.valid && ${review}.getAttribute('aria-invalid') === 'true'`));
   assert.deepEqual(await evaluate(`${review}.getAttribute('aria-describedby').split(' ').map(id => document.getElementById(id).textContent.trim())`), ['Choose a working day.', 'This date falls on a weekend.']);
   assert.equal(await evaluate(`document.querySelector('#date-input-status-example .astryx-field-status').dataset.variant`), 'detached');
+  const start = "document.getElementById('date-input-start')";
+  const booking = "document.getElementById('date-input-booking')";
+  const type = (target, text) => evaluate(`${target}.value = ${JSON.stringify(text)}; ${target}.dispatchEvent(new Event('input', {bubbles:true}))`);
+  const key = (target, key, altKey = false) => evaluate(`${target}.dispatchEvent(new KeyboardEvent('keydown', ${JSON.stringify({key, altKey, bubbles:true, cancelable:true})}))`);
+  await evaluate(`${start}.focus()`);
+  await key(start, 'ArrowDown', true);
+  await waitFor(`${start}.getAttribute('aria-expanded') === 'true'`);
+  assert.ok(await evaluate(`document.activeElement === ${start}`));
+  await key(start, 'Escape');
+  await waitFor(`${start}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${start}`);
+
+  await evaluate(`${booking}.focus()`);
+  await type(booking, 'not a date');
+  assert.equal(await evaluate(`${booking}.getAttribute('aria-invalid')`), null);
+  await key(booking, 'Enter');
+  await waitFor(`${booking}.getAttribute('aria-invalid') === 'true'`);
+  await type(booking, '2028-02-29');
+  await waitFor(`document.getElementById('date-input-booking-status')?.textContent.includes('allowed range')`);
+  await type(booking, '٢٠٢٨-٠٢-١٠');
+  await waitFor(`document.getElementById('date-input-booked').textContent === 'Booked: 2028-02-10'`);
+  assert.equal(await evaluate(`${booking}.getAttribute('aria-invalid')`), null);
+  assert.equal(await evaluate(`${booking}.value`), '٢٠٢٨-٠٢-١٠', 'The acknowledged ISO value must not replace the active draft');
+  await key(booking, 'Enter');
+  await waitFor(`${booking}.value === 'February 10, 2028'`);
+
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.name?.value === 'Review date' && node.description?.value.includes('This date falls on a weekend.')));
   assert.deepEqual(exceptions, []);
-  console.log('DateInput: label, bounds, leap-day value, clearing and disabled form exclusion passed');
+  console.log('DateInput: native and typed entry, bounds, keyboard picker, clearing and disabled form exclusion passed');
 });

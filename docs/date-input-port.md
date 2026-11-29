@@ -1,19 +1,28 @@
 # Date Input
 
-## Gregorian typed entry and picker routing
+## Queue follow-up
+
+Reviewed DateInput, its native and touch surfaces, the typed-entry and presentation helpers, and the six examples at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+**Implemented in this follow-up:** `DateInput:04`, `:09`, `:11`–`:14`, and `:16` received targeted fixes. The browser uses the provider locale for Gregorian named formatting and for reading locale-ordered numeric and named dates. ISO and custom formatting remain separate. The native field paints the formatted committed value when unfocused and processes either `input` or `change`. Typed text survives a controlled acknowledgement until commitment; reporting clears on typed-surface unmount. ArrowDown opens without taking focus, Escape returns focus from the calendar, and base `name`/`form` attributes submit the committed ISO date. The six example groups already existed; the follow-up restores the upstream clearable Start date, selected/booked outputs, format and description copy, and validation labels (`:17`–`:22`). The booking window is intentionally fixed.
+
+**Verification only:** Existing sizes, status severities and attached/detached placements (`:01`); presentation and legacy mapping (`:02`–`:03`); FormLayout policy inheritance (`:07`); field defaults, label help, styling and disabled reason (`:08`, `:10`); and the existing optimistic and validation paths (`:09`, `:11`–`:13`) were reviewed, not reimplemented. Added SSR, parser, and browser regression cases. Rust formatting, diff whitespace checks, JS syntax checks, and a Node Intl smoke test passed; Rust builds/tests, browser/AT/OS picker checks, CSS regeneration, and visual comparisons were left to the coordinator. The checklist stays open.
+
+**Blocked by shared ownership:**
+
+- `:01` Tooltip is not a `FieldStatusPlacement` in `src/field/component.rs`. Changing the DateInput prop type instead would break its public API.
+- `:05`, `:11`, `:15` Single-date grid support for two months, week starts, and predicate-disabled cells belongs in `src/calendar/component.rs` and `src/calendar/calendar_focus.js`. The current DateInput picker already routes away from native for predicates and refuses invalid selections; it cannot mark individual predicate-rejected days unavailable in the grid. Month/week options are not exposed until the grid can honor them.
+- `:06`, `:14`, `:15` Complete non-Gregorian support, including calendar selection, era/leap-month reading, Temporal fallback, and native substitution/warnings, needs a calendar-aware shared grid (`src/calendar/component.rs`) and a provider calendar setting (`src/i18n/internationalization_context.rs`, `src/i18n/internationalization_provider.rs`). `src/lib.rs` would need to export any new public calendar API. The locale parser added here is Gregorian only; server rendering keeps the English Gregorian fallback.
+
+The browser adapter distinguishes a partial native edit from clear when the platform exposes `validity.badInput`; serialized form events have no validity data. Real OS picker behavior and the touch wheel design were not checked. The existing sheet uses a grid.
+
+## Gregorian typed entry and picker routing (previous checkpoint)
 
 Compared against `DateInput.tsx`, `DateInput.doc.mjs`, `useTypedDate.ts`, `useCalendarPresentation.ts`, the native and touch surfaces, and all six DateInput templates at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The port uses the existing `Calendar`, `Popover`, `BottomSheet`, `Field`, and `InputClearButton` without changing their APIs. The sheet uses a Gregorian grid rather than upstream’s touch wheel flow. Browser pointer media determines the adaptive surface after mount. The six example groups follow the published controls; the booking example uses a fixed February 2028 window for reproducibility.
 
 `DateInput` is controlled, with a Gregorian ISO value and `None` on clear. `change_action` starts after `on_change` and owns the optimistic value while it is pending. Typed fields submit the ISO date through a hidden input instead of submitting the draft or formatted date. `onmounted` receives the semantic input. The input remains focusable while disabled or busy, and the disabled reason is associated with that input. Complete typed edits can emit before blur; Enter or blur commits an unambiguous date or surfaces a retained rejection. Native range errors surface on Enter or blur and do not fire the typed-entry callback, as in the pinned source.
 
-Remaining implementation boundaries:
-
-- The existing shared `FieldStatusPlacement` offers Attached and Detached only; adding Tooltip without replacing DateInput's existing prop type requires a shared Field API change.
-- The existing Calendar owns the grid and only supports one Gregorian, Sunday-start month. DateInput applies its predicates to entry and selection but cannot disable predicate-rejected days in the grid, or set the month count or weekday rotation. Native-to-custom routing currently accounts for predicates, not the unavailable calendar options.
-- Named formatting and entry use English Gregorian month names/order. Browser text entry normalizes decimal digit alphabets, but locale order/month names, the calendar prop and provider calendar inheritance, eras, leap months, Temporal fallback, and native substitution and diagnostics for non-Gregorian calendars are not implemented. The existing internationalization context does not expose a calendar setting.
-- A presentation switch clears a reported typed rejection; full field unmount reporting remains open. Native segmented partial dates are not distinguished from empty input. Blur while a picker is open is suppressed; an outside dismissal does not separately commit the draft.
-
-The CSS bundle and source formatting were checked locally. Cargo checks, browser interactions (including OS pickers), assistive technology, and visual comparison were not run for this checkpoint. The checklist stays open.
+At that checkpoint the CSS bundle and source formatting were checked locally. Cargo checks, browser interactions (including OS pickers), assistive technology, and visual comparison were not run.
 
 ## Previous native picker checkpoint
 
