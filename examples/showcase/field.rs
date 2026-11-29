@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use astryx_dioxus::{
     Field, FieldStatusInput, FieldStatusPlacement, FormLayout, FormLayoutDirection, HStack, Icon,
     IconSize, InputStatusType, Selector, SelectorChoice, SpacingStep, StackCrossAlignment,
-    StackItem, StackItemSize, StackWrap, TextInput,
+    StackItem, StackItemSize, StackWrap, TextInput, TextInputType,
 };
 
 fn status(status_type: InputStatusType, message: &str) -> FieldStatusInput {
@@ -48,17 +48,10 @@ fn OrdersFilterBar() -> Element {
         HStack { id: "field-filter-bar", gap: SpacingStep::Two, wrap: StackWrap::Wrap,
             v_align: StackCrossAlignment::Center,
             StackItem { size: StackItemSize::Fill, style: "flex-basis:14rem;min-inline-size:0",
-                TextInput { label: "Search orders", is_label_hidden: true,
+                TextInput { id: "field-filter-query", label: "Search orders", is_label_hidden: true,
                     placeholder: "Search by order or customer", value: query(),
                     on_change: move |next| query.set(next),
-                    start_icon: rsx! {
-                        Icon { size: IconSize::Small, icon: rsx! {
-                            svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor",
-                                stroke_width: "1.5", stroke_linecap: "round", stroke_linejoin: "round",
-                                path { d: "m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.197 5.197a7.5 7.5 0 0 0 10.606 10.606Z" }
-                            }
-                        } }
-                    },
+                    start_icon: rsx! { Icon { size: IconSize::Small, icon: "search" } },
                 }
             }
             OrderFilter { label: "Status", initial: "Awaiting fulfillment",
@@ -85,7 +78,7 @@ fn FieldRequired() -> Element {
                 value: username(), on_change: move |next| username.set(next),
             }
             TextInput { id: "field-backup", label: "Backup email", is_optional: true,
-                style: "flex:1 1 12rem", placeholder: "you@example.com",
+                input_type: TextInputType::Email, style: "flex:1 1 12rem", placeholder: "you@example.com",
                 value: email(), on_change: move |next| email.set(next),
             }
         }
@@ -93,65 +86,92 @@ fn FieldRequired() -> Element {
 }
 
 #[component]
-pub(super) fn FieldExamples() -> Element {
+fn FieldShowcase() -> Element {
     let mut email = use_signal(String::new);
     let has_error = !email().is_empty() && !email().contains('@');
     rsx! {
+        Field { label: "Email", input_id: "field-email", width: Some("320px".into()), style: "max-width:100%",
+            description: "We will never share your email.", is_required: true,
+            status: has_error.then(|| status(InputStatusType::Error, "Enter a valid email address.")),
+            input { id: "field-email", "data-size": "md", style: "{CONTROL};{FIXED_HEIGHT}",
+                r#type: "email", placeholder: "you@example.com", required: true,
+                "aria-invalid": has_error.then_some("true"),
+                "aria-describedby": if has_error { "field-email-desc field-email-status" } else { "field-email-desc" },
+                oninput: move |event| email.set(event.value()),
+            }
+        }
+    }
+}
+
+#[component]
+fn FieldWithDescription() -> Element {
+    let mut email = use_signal(String::new);
+    let mut password = use_signal(String::new);
+    rsx! {
+        FormLayout { direction: FormLayoutDirection::HorizontalLabels,
+            TextInput { id: "field-contact", label: "Email", input_type: TextInputType::Email,
+                description: "We'll send a confirmation link to this address", placeholder: "you@example.com",
+                value: email(), on_change: move |next| email.set(next),
+            }
+            TextInput { id: "field-password", label: "Password", input_type: TextInputType::Password,
+                description: "At least 8 characters with one uppercase letter", placeholder: "Create a password",
+                label_tooltip: "Use a password you do not use for another account.",
+                value: password(), on_change: move |next| password.set(next),
+            }
+        }
+    }
+}
+
+#[component]
+fn FieldStatusVariants() -> Element {
+    let mut email = use_signal(|| "bad-email".to_owned());
+    let mut username = use_signal(|| "admin".to_owned());
+    let mut api_key = use_signal(|| "example-key".to_owned());
+    rsx! {
+        FormLayout {
+            TextInput { id: "field-work-email", label: "Email", input_type: TextInputType::Email,
+                description: "Enter your work email", value: email(), on_change: move |next| email.set(next),
+                status: status(InputStatusType::Error, "Please enter a valid email address"),
+            }
+            TextInput { id: "field-handle", label: "Username",
+                description: "Choose a unique username", value: username(), on_change: move |next| username.set(next),
+                status: status(InputStatusType::Warning, "This username is reserved for administrators"),
+            }
+            TextInput { id: "field-key", label: "API Key",
+                description: "Paste your API key", value: api_key(), on_change: move |next| api_key.set(next),
+                status: status(InputStatusType::Success, "API key is valid and active"),
+            }
+        }
+    }
+}
+
+#[component]
+pub(super) fn FieldExamples() -> Element {
+    rsx! {
         section { id: "field-examples", "data-astryx-theme": "neutral",
             h2 { "Field" }
-            h3 { "Showcase" }
-            Field { label: "Email", input_id: "field-email", width: Some("320px".into()), style: "max-width:100%",
-                description: "We will never share your email.", is_required: true,
-                status: has_error.then(|| status(InputStatusType::Error, "Enter a valid email address.")),
-                input { id: "field-email", "data-size": "md", style: "{CONTROL};{FIXED_HEIGHT}",
-                    r#type: "email", placeholder: "you@example.com", required: true,
-                    "aria-invalid": has_error.then_some("true"),
-                    "aria-describedby": if has_error { "field-email-desc field-email-status" } else { "field-email-desc" },
-                    oninput: move |event| email.set(event.value()),
-                }
-            }
-            h3 { "With description" }
-            FormLayout { direction: FormLayoutDirection::HorizontalLabels,
-                Field { label: "Email", input_id: "field-contact", description: "We'll send a confirmation link to this address",
-                    input { id: "field-contact", style: CONTROL, "aria-describedby": "field-contact-desc", placeholder: "you@example.com" }
-                }
-                Field { label: "Password", input_id: "field-password", description: "At least 8 characters with one uppercase letter",
-                    label_tooltip: "Use a password you do not use for another account.", label_tooltip_name: "About password requirements",
-                    input { id: "field-password", style: CONTROL, r#type: "password", "aria-describedby": "field-password-desc", placeholder: "Create a password" }
-                }
-            }
+            FieldShowcase {}
+            h3 { "Field — Description" }
+            FieldWithDescription {}
             h3 { "Field — Required & Optional" }
             FieldRequired {}
             h3 { "Filter bar" }
             OrdersFilterBar {}
             h3 { "Wrap a custom control" }
-            Field { label: "Volume", input_id: "field-volume", width: Some("320px".into()), style: "max-width:100%",
-                description: "Adjust the playback volume.", description_id: "field-volume-help",
+            Field { label: "Confidence", input_id: "confidence-slider", width: Some("320px".into()), style: "max-width:100%",
+                description: "Choose how strict the review should be.", description_id: "confidence-help",
                 status_variant: FieldStatusPlacement::Detached,
                 status: FieldStatusInput {
                     status_type: InputStatusType::Success,
-                    message: Some("Volume can be adjusted.".into()),
-                    message_id: Some("field-volume-feedback".into()),
+                    message: Some("Recommended default".into()),
+                    message_id: Some("confidence-feedback".into()),
                 },
-                input { id: "field-volume", r#type: "range", min: "0", max: "100",
-                    "aria-describedby": "field-volume-help field-volume-feedback",
+                input { id: "confidence-slider", r#type: "range", min: "0", max: "100", value: "60",
+                    "aria-describedby": "confidence-help confidence-feedback",
                 }
             }
-            h3 { "Status variants" }
-            FormLayout {
-                for (id, label, description, severity, message, placement) in [
-                    ("field-work-email", "Email", "Enter your work email", InputStatusType::Error, "This email address is already in use", FieldStatusPlacement::Attached),
-                    ("field-handle", "Username", "Choose a unique username", InputStatusType::Warning, "This username is similar to an existing one", FieldStatusPlacement::Detached),
-                    ("field-key", "API Key", "Paste your API key", InputStatusType::Success, "API key is valid and active", FieldStatusPlacement::Attached),
-                ] {
-                    Field { key: "{id}", label, input_id: id, description, status: status(severity, message), status_variant: placement,
-                        input { id, "data-size": "md", style: "{CONTROL};{FIXED_HEIGHT}",
-                            "aria-invalid": (severity == InputStatusType::Error).then_some("true"),
-                            "aria-describedby": "{id}-desc {id}-status",
-                        }
-                    }
-                }
-            }
+            h3 { "Field — Validation States" }
+            FieldStatusVariants {}
         }
     }
 }
