@@ -43,6 +43,25 @@ pub(super) fn reference(source: &str) -> Option<(String, usize)> {
     Some((value, end + 2))
 }
 
+/// Decodes named, decimal and hexadecimal character references that end in `;`.
+/// Unknown references stay literal; invalid Unicode values become `�`. Pass only
+/// the text you intend to decode, excluding code and backslash-escaped references.
+pub fn decode_markdown_character_references(source: &str) -> String {
+    let mut output = String::with_capacity(source.len());
+    let mut cursor = 0;
+    for (start, _) in source.match_indices('&') {
+        if start >= cursor
+            && let Some((value, len)) = reference(&source[start..])
+        {
+            output.push_str(&source[cursor..start]);
+            output.push_str(&value);
+            cursor = start + len;
+        }
+    }
+    output.push_str(&source[cursor..]);
+    output
+}
+
 pub(super) fn decode_literal(mut source: &str) -> String {
     let mut output = String::new();
     while let Some(character) = source.chars().next() {
