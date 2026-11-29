@@ -1,9 +1,21 @@
+use std::future::Future;
+use std::pin::Pin;
+
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::calendar::RangeCalendar;
 use crate::date_input::is_valid_date;
 use crate::field::input_clear_button::InputClearButton;
-use crate::{DateInput, FieldStatusInput, InputStatusType, SizeValue};
+use crate::field_status::status_icon;
+use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
+use crate::i18n::use_message;
+use crate::tooltip::use_tooltip::{TOOLTIP_CONTROLLER, tooltip_element};
+use crate::{
+    ElementSize, Field, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InfoTip,
+    InputStatusType, Popover, PopoverTriggerRenderProps, SizeValue, SpacingStep, Spinner,
+    SpinnerSize, VisuallyHidden, use_size,
+};
 
 /// An inclusive Gregorian date range. Both endpoints use `YYYY-MM-DD`.
 #[derive(Clone, PartialEq, Eq)]
@@ -14,8 +26,76 @@ pub struct DateRange {
     pub end: String,
 }
 
-/// Date range entry using two native Gregorian date controls.
-/// The caller owns the committed range; incomplete edits do not emit a range.
+/// Caller-supplied quick-select option.
+#[derive(Clone, PartialEq, Eq)]
+pub struct DateRangePreset {
+    /// Visible name of the option.
+    pub label: String,
+    /// Inclusive Gregorian range to apply.
+    pub range: DateRange,
+}
+
+/// Starts the week on the chosen day (Sunday by default).
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+#[repr(u8)]
+pub enum DateRangeWeekStart {
+    #[default]
+    Sunday,
+    Monday,
+    Tuesday,
+    Wednesday,
+    Thursday,
+    Friday,
+    Saturday,
+}
+
+impl From<u8> for DateRangeWeekStart {
+    fn from(day: u8) -> Self {
+        match day {
+            1 => Self::Monday,
+            2 => Self::Tuesday,
+            3 => Self::Wednesday,
+            4 => Self::Thursday,
+            5 => Self::Friday,
+            6 => Self::Saturday,
+            _ => Self::Sunday,
+        }
+    }
+}
+
+impl From<&str> for DateRangeWeekStart {
+    fn from(day: &str) -> Self {
+        match day.to_ascii_lowercase().as_str() {
+            "mon" => Self::Monday,
+            "tue" => Self::Tuesday,
+            "wed" => Self::Wednesday,
+            "thu" => Self::Thursday,
+            "fri" => Self::Friday,
+            "sat" => Self::Saturday,
+            _ => Self::Sunday,
+        }
+    }
+}
+
+/// Presentation of the range field's validation message.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub enum DateRangeStatusVariant {
+    /// Attach a message box to the field.
+    #[default]
+    Attached,
+    /// Space the message apart from the control.
+    Detached,
+    /// Reveal the message from a focusable help icon.
+    Tooltip,
+}
+
+/// Caller-owned async work run after a range change request.
+pub type DateRangeChangeAction = Callback<Option<DateRange>, Pin<Box<dyn Future<Output = ()>>>>;
+
+/// A rule returning `true` for an allowed Gregorian `YYYY-MM-DD` date.
+pub type DateRangeConstraint = Callback<String, bool>;
+
+/// Button-triggered, controlled date range picker. No text entry is exposed.
 #[component]
 pub fn DateRangeInput(
     label: String,
@@ -27,37 +107,77 @@ pub fn DateRangeInput(
     invalid_range_message: String,
     #[props(default)] min: Option<String>,
     #[props(default)] max: Option<String>,
-    /// Minimum span for new selections in calendar days, counting both endpoints.
+    /// Minimum inclusive span for new ranges (one day by default).
     #[props(default)]
     min_range_span: Option<u32>,
-    /// Maximum span for new selections in calendar days, counting both endpoints.
+    /// Maximum inclusive span for new ranges.
     #[props(default)]
     max_range_span: Option<u32>,
-    /// Message shown when an otherwise valid draft violates the span limits.
     #[props(default = "Choose a range within the allowed number of days.".to_owned())]
     invalid_span_message: String,
     #[props(default)] is_disabled: bool,
-    /// Locks both date controls while caller-owned work is in progress.
-    #[props(default)]
-    is_loading: bool,
-    /// Allow clearing a committed range. No action is shown for an incomplete draft.
-    #[props(default = true)]
-    has_clear: bool,
-    /// Accessible clear button name. Defaults to `Clear {label}`.
-    #[props(default)]
-    clear_label: Option<String>,
+    #[props(default)] is_loading: bool,
+    #[props(default = true)] has_clear: bool,
+    #[props(default)] clear_label: Option<String>,
     #[props(default)] width: Option<SizeValue>,
+    #[props(default)] size: Option<ElementSize>,
+    #[props(default)] description: Option<String>,
+    #[props(default)] label_tooltip: Option<String>,
+    #[props(default)] is_label_hidden: bool,
+    #[props(default)] is_optional: bool,
+    #[props(default)] is_required: bool,
+    #[props(default)] status: Option<FieldStatusInput>,
+    #[props(default)] status_variant: DateRangeStatusVariant,
+    #[props(default)] placeholder: Option<String>,
+    /// Number of visible months: one or two (default).
+    #[props(default = 2)]
+    number_of_months: usize,
+    #[props(default, into)] week_starts_on: DateRangeWeekStart,
+    #[props(default)] date_constraints: Vec<DateRangeConstraint>,
+    #[props(default)] presets: Vec<DateRangePreset>,
+    #[props(default)] change_action: Option<DateRangeChangeAction>,
+    #[props(default)] disabled_message: Option<String>,
+    #[props(default)] container_class: String,
+    #[props(default)] container_style: String,
+    #[props(default)] control_class: String,
+    #[props(default)] control_style: String,
+    #[props(default)] id: Option<String>,
+    #[props(default)] aria_label: Option<String>,
+    #[props(default)] aria_labelledby: Option<String>,
+    #[props(default)] aria_describedby: Option<String>,
+    #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
+    /// Mounted reference to the real trigger button.
+    #[props(default)]
+    onmounted: Option<EventHandler<MountedEvent>>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
-    let error_id = use_hook(|| format!("astryx-date-range-error-{}", current_scope_id().0));
-    let mut draft = use_signal(|| None::<Draft>);
-    let mut start_node = use_signal(|| None::<MountedEvent>);
-    use_effect(use_reactive((&value,), move |_| {
-        draft.set(None);
+    let owner = use_hook(|| format!("astryx-date-range-input-{}", current_scope_id().0));
+    let id = id.unwrap_or_else(|| owner.clone());
+    let mut draft_start = use_signal(|| None::<String>);
+    let mut optimistic = use_signal(|| None::<Option<DateRange>>);
+    let mut open = use_signal(|| false);
+    let mut trigger_node = use_signal(|| None::<MountedEvent>);
+    let mut tooltip_eval = use_signal(|| None::<document::Eval>);
+    use_drop(move || {
+        if let Some(eval) = *tooltip_eval.peek() {
+            let _ = eval.send(());
+        }
+    });
+    use_effect(use_reactive((&value,), move |_| draft_start.set(None)));
+    let is_busy = is_loading || optimistic().is_some();
+    let is_locked = is_disabled || is_busy;
+    let is_open = open() && !is_locked;
+    use_effect(use_reactive((&is_locked,), move |(locked,)| {
+        if locked {
+            open.set(false);
+            draft_start.set(None);
+        }
     }));
+
     if [&min, &max]
         .into_iter()
         .flatten()
-        .any(|date| !is_valid_date(date))
+        .any(|day| !is_valid_date(day))
         || min
             .as_ref()
             .zip(max.as_ref())
@@ -67,164 +187,265 @@ pub fn DateRangeInput(
         || min_range_span
             .zip(max_range_span)
             .is_some_and(|(min, max)| min > max)
-        || value.as_ref().is_some_and(|range| {
-            !is_valid_date(&range.start) || !is_valid_date(&range.end) || range.start > range.end
-        })
+        || value.as_ref().is_some_and(|range| !is_ordered_range(range))
+        || !matches!(number_of_months, 1 | 2)
     {
         return VNode::empty();
     }
-    let style = width
-        .map(|width| width.as_css().map(|width| format!("inline-size:{width}")))
-        .transpose()?;
-    let draft_endpoints = draft
-        .read()
-        .as_ref()
-        .filter(|draft| draft.base == value)
-        .map(|draft| (draft.start.clone(), draft.end.clone()));
-    let span_bounds = (min_range_span, max_range_span);
-    // Span limits constrain new selections, not the caller's committed value.
-    let displayed_span_bounds = if draft_endpoints.is_some() {
-        span_bounds
-    } else {
-        (None, None)
-    };
-    let (start, end) = draft_endpoints
-        .or_else(|| {
-            value
-                .as_ref()
-                .map(|range| (Some(range.start.clone()), Some(range.end.clone())))
-        })
-        .unwrap_or_default();
-    let message = start
-        .as_deref()
-        .zip(end.as_deref())
-        .and_then(|(start, end)| {
-            range_error(
-                start,
-                end,
-                min.as_deref(),
-                max.as_deref(),
-                displayed_span_bounds,
-            )
-            .map(|error| match error {
-                RangeError::Endpoints => invalid_range_message.as_str(),
-                RangeError::Span => invalid_span_message.as_str(),
-            })
-        });
-    let described_by = message
-        .filter(|text| !text.trim().is_empty())
-        .map(|_| error_id.clone());
-    let endpoint_status = message.is_some().then_some(FieldStatusInput {
-        status_type: InputStatusType::Error,
-        message: None,
-        message_id: None,
+    let size = use_size(size).as_str();
+    let displayed = optimistic().unwrap_or_else(|| value.clone());
+    let placeholder = placeholder
+        .unwrap_or_else(|| use_message("@astryx.dateRangeInput.placeholder", "Select date range"));
+    let has_value = displayed.is_some();
+    let display = displayed.as_ref().map_or(placeholder, |range| {
+        format!("{} – {}", range.start, range.end)
     });
-    let is_locked = is_disabled || is_loading;
-    let should_show_clear = has_clear && value.is_some() && !is_locked;
     let clear_label = clear_label
         .filter(|text| !text.trim().is_empty())
         .unwrap_or_else(|| format!("Clear {label}"));
-    let current_start = start.clone();
-    let current_end = end.clone();
-    let min_bound = min.clone();
-    let max_bound = max.clone();
-    let update = Callback::new(move |(start, end): (Option<String>, Option<String>)| {
-        if is_locked {
+    let trigger_name = aria_label.unwrap_or_else(|| format!("{label}: {display}"));
+    let name_id = format!("{owner}-name");
+    let labelled_by = aria_labelledby.map(|other| format!("{name_id} {other}"));
+    let required_id = is_required.then(|| format!("{owner}-required"));
+    let description_id = description
+        .as_ref()
+        .filter(|text| !text.is_empty())
+        .map(|_| format!("{owner}-description"));
+    let severity = status.as_ref().map(|status| status.status_type);
+    let status = status.map(|mut status| {
+        if status.message_id.is_none() {
+            status.message_id = Some(format!("{owner}-status"));
+        }
+        status
+    });
+    let status_text = status
+        .as_ref()
+        .and_then(|status| status.message.as_deref())
+        .filter(|message| !message.is_empty());
+    let status_id = status_text.and_then(|_| status.as_ref()?.message_id.clone());
+    let disabled_message =
+        disabled_message.filter(|message| is_disabled && !message.trim().is_empty());
+    let disabled_id = disabled_message
+        .as_ref()
+        .map(|_| format!("{owner}-tooltip"));
+    let described_by = [
+        description_id.as_deref(),
+        status_id.as_deref(),
+        required_id.as_deref(),
+        disabled_id.as_deref(),
+        aria_describedby.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(" ");
+    let is_status_tooltip = status_variant == DateRangeStatusVariant::Tooltip;
+    let tooltip_status = status_text.filter(|_| is_status_tooltip).map(str::to_owned);
+    let field_status = (!is_status_tooltip).then_some(status).flatten();
+    let field_variant = if status_variant == DateRangeStatusVariant::Attached {
+        FieldStatusPlacement::Attached
+    } else {
+        FieldStatusPlacement::Detached
+    };
+
+    let allows = {
+        let min = min.clone();
+        let max = max.clone();
+        Callback::new(move |day: String| {
+            is_valid_date(&day)
+                && min.as_ref().is_none_or(|min| &day >= min)
+                && max.as_ref().is_none_or(|max| &day <= max)
+                && date_constraints.iter().all(|rule| rule.call(day.clone()))
+        })
+    };
+    let spans = move |start: &str, end: &str| {
+        is_within_span(start, end, min_range_span.unwrap_or(1), max_range_span)
+    };
+    let start = draft_start().filter(|day| allows.call(day.clone()));
+    let rejection = {
+        let start = start.clone();
+        Callback::new(move |day: String| {
+            if !allows.call(day.clone()) {
+                return Some(invalid_range_message.clone());
+            }
+            start
+                .as_ref()
+                .filter(|start| *start != &day && !spans(start, &day))
+                .map(|_| invalid_span_message.clone())
+        })
+    };
+    let commit = Callback::new(move |next: Option<DateRange>| {
+        if is_locked || optimistic.peek().is_some() {
             return;
         }
-        let next = start
-            .as_deref()
-            .zip(end.as_deref())
-            .filter(|&(start, end)| {
-                range_error(
-                    start,
-                    end,
-                    min_bound.as_deref(),
-                    max_bound.as_deref(),
-                    span_bounds,
-                )
-                .is_none()
-            })
-            .map(|(start, end)| DateRange {
-                start: start.to_owned(),
-                end: end.to_owned(),
+        draft_start.set(None);
+        open.set(false);
+        on_change.call(next.clone());
+        if let Some(action) = change_action {
+            optimistic.set(Some(next.clone()));
+            spawn(async move {
+                action.call(next).await;
+                optimistic.set(None);
             });
-        draft.set(Some(Draft {
-            base: value.clone(),
-            start,
-            end,
-        }));
-        if let Some(next) = next {
-            if value.as_ref() != Some(&next) {
-                on_change.call(Some(next));
-            }
-        } else if value.is_some()
-            && draft
-                .peek()
-                .as_ref()
-                .is_some_and(|draft| draft.start.is_none() || draft.end.is_none())
-        {
-            on_change.call(None);
+        }
+        if let Some(trigger) = trigger_node.peek().clone() {
+            spawn(async move {
+                let _ = trigger.data().set_focus(true).await;
+            });
         }
     });
-    rsx! {
-        fieldset { class: "astryx-date-range-input", style, disabled: is_disabled,
-            legend { "{label}" }
-            div { class: "astryx-date-range-input__segments",
-                DateInput { label: start_label, value: start, min: min.clone(), max: max.clone(), is_disabled, is_loading,
-                    status: endpoint_status.clone(), described_by: described_by.clone(),
-                    onmounted: move |event| start_node.set(Some(event)),
-                    on_change: move |start| update.call((start, current_end.clone())), }
-                DateInput { label: end_label, value: end, min, max, is_disabled, is_loading,
-                    status: endpoint_status, described_by,
-                    on_change: move |end| update.call((current_start.clone(), end)), }
-                if should_show_clear {
-                    InputClearButton { label: clear_label, onclick: move |_| {
-                        let start = start_node.peek().clone();
-                        draft.set(None);
-                        on_change.call(None);
-                        if let Some(start) = start {
-                            spawn(async move { let _ = start.data().set_focus(true).await; });
+    let pick = Callback::new(move |day: String| {
+        if is_locked || rejection.call(day.clone()).is_some() {
+            return;
+        }
+        let Some(start) = draft_start
+            .peek()
+            .clone()
+            .filter(|start| allows.call(start.clone()))
+        else {
+            draft_start.set(Some(day));
+            return;
+        };
+        if spans(&start, &day) {
+            let (start, end) = if start <= day {
+                (start, day)
+            } else {
+                (day, start)
+            };
+            commit.call(Some(DateRange { start, end }));
+        } else if start == day {
+            draft_start.set(None);
+        }
+    });
+    let presets = presets
+        .into_iter()
+        .enumerate()
+        .map(|(index, preset)| {
+            let active = value.as_ref() == Some(&preset.range);
+            let disabled = is_locked
+                || !is_ordered_range(&preset.range)
+                || !allows.call(preset.range.start.clone())
+                || !allows.call(preset.range.end.clone())
+                || !spans(&preset.range.start, &preset.range.end);
+            (index, preset, active, disabled)
+        })
+        .collect::<Vec<_>>();
+    let content = rsx! {
+        if is_open {
+            div { class: "astryx-date-range-input__picker",
+                if !presets.is_empty() {
+                    div { class: "astryx-date-range-input__presets", role: "group", "aria-label": "Preset date ranges",
+                        for (index, preset, active, disabled) in presets {
+                            button { key: "{index}", class: "astryx-date-range-input__preset", r#type: "button",
+                                "aria-current": active.then_some("true"), "aria-disabled": disabled.then_some("true"),
+                                onclick: move |_| if !disabled { commit.call(Some(preset.range.clone())); }, "{preset.label}"
+                            }
                         }
-                    } }
+                    }
+                }
+                RangeCalendar { value: displayed, min, max, number_of_months, week_start: week_starts_on as usize,
+                    start_label, end_label, rejection, on_pick: pick, anchor: start,
+                    on_cancel: move |_| draft_start.set(None),
                 }
             }
-            div { id: error_id, role: "status", if let Some(message) = message { "{message}" } }
+        }
+    };
+    let input_id = id.clone();
+    let field_disabled = disabled_message.clone();
+    let field_owner = owner.clone();
+    let disabled_tip = tooltip_element(&owner, disabled_message.as_deref());
+    let mount = Callback::new(move |event: MountedEvent| {
+        trigger_node.set(Some(event.clone()));
+        if let Some(eval) = *tooltip_eval.peek() {
+            let _ = eval.send(());
+        }
+        let eval = document::eval(&format!(
+            "{TOOLTIP_CONTROLLER}\n{PRESS_FEEDBACK_CONTROLLER}\n{}",
+            include_str!("disabled_tooltip.js")
+        ));
+        let _ = eval.send(owner.clone());
+        tooltip_eval.set(Some(eval));
+        if let Some(handler) = onmounted {
+            handler.call(event);
+        }
+    });
+    let on_open_change = move |next| {
+        open.set(next && !is_locked);
+        draft_start.set(None);
+    };
+    let toggle = move |next| {
+        if !is_locked && optimistic.peek().is_none() {
+            open.set(next);
+            draft_start.set(None);
+        }
+    };
+    rsx! {
+        Field { label, input_id, description, description_id, label_tooltip, is_label_hidden, is_optional, is_required,
+            is_disabled: is_locked, status: field_status, status_variant: field_variant, width,
+            class: format!("astryx-date-range-input-field {container_class}"), style: container_style,
+            Popover { label: "Choose a date range", class: "astryx-date-range-input__popover", padding: SpacingStep::Zero,
+                is_open, on_open_change, content, close_button_label: "Close calendar",
+                trigger: move |props: PopoverTriggerRenderProps| {
+                    let disable_text = field_disabled.clone();
+                    let mut toggle = toggle;
+                    rsx! {
+                        div { id: props.anchor_id, class: "astryx-date-range-input {control_class}", style: control_style.clone(),
+                            "data-size": size, "data-status": severity.map(InputStatusType::as_str),
+                            "data-locked": is_locked.then_some("true"), "data-range-owner": field_owner.clone(),
+                            "data-disabled-message": disable_text,
+                            span { class: "astryx-date-range-input__calendar-icon", "aria-hidden": "true",
+                                svg { view_box: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", stroke_width: "1.5",
+                                    rect { x: "3", y: "5", width: "18", height: "16", rx: "2" }
+                                    path { d: "M3 10h18M8 3v4m8-4v4" }
+                                }
+                            }
+                            button { class: "astryx-date-range-input__trigger", r#type: "button", id: id.clone(), onmounted: mount,
+                                "data-placeholder": (!has_value).then_some("true"), "aria-label": trigger_name.clone(), "aria-labelledby": labelled_by.clone(),
+                                "aria-describedby": (!described_by.is_empty()).then(|| described_by.clone()),
+                                "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
+                                "aria-expanded": props.is_expanded.to_string(), "aria-haspopup": "dialog", "aria-controls": props.controls,
+                                "aria-disabled": is_locked.then_some("true"), "aria-busy": is_busy.then_some("true"),
+                                onclick: move |event| {
+                                    if !is_locked {
+                                        toggle(!props.is_expanded);
+                                        if let Some(handler) = onclick { handler.call(event); }
+                                    }
+                                },
+                                ..attributes.clone(),
+                                "{display}"
+                            }
+                            if labelled_by.is_some() { VisuallyHidden { id: name_id.clone(), "{trigger_name}" } }
+                            if has_clear && has_value && !is_locked {
+                                InputClearButton { label: clear_label.clone(), onclick: move |event: MouseEvent| { event.stop_propagation(); commit.call(None); } }
+                            }
+                            if is_busy { Spinner { size: SpinnerSize::Small, is_decorative: true } }
+                            if let Some(message) = tooltip_status.clone() {
+                                if !is_locked { InfoTip { content: message.clone(), label: "Validation status" } }
+                                VisuallyHidden { id: status_id.clone(), "{message}" }
+                            } else if let Some(severity) = severity {
+                                Icon { icon: status_icon(severity), size: IconSize::Small, color: "var(--_date-range-border)" }
+                            }
+                        }
+                    }
+                },
+            }
+            if let Some(id) = required_id { VisuallyHidden { id, "Required" } }
+            {disabled_tip}
         }
     }
 }
 
-struct Draft {
-    base: Option<DateRange>,
-    start: Option<String>,
-    end: Option<String>,
+fn is_ordered_range(range: &DateRange) -> bool {
+    is_valid_date(&range.start) && is_valid_date(&range.end) && range.start <= range.end
 }
 
-enum RangeError {
-    Endpoints,
-    Span,
-}
-
-fn range_error(
-    start: &str,
-    end: &str,
-    min: Option<&str>,
-    max: Option<&str>,
-    (min_span, max_span): (Option<u32>, Option<u32>),
-) -> Option<RangeError> {
-    if start > end || min.is_some_and(|min| start < min) || max.is_some_and(|max| end > max) {
-        return Some(RangeError::Endpoints);
-    }
-    if min_span.is_some() || max_span.is_some() {
-        let Some((start, end)) = day_ordinal(start).zip(day_ordinal(end)) else {
-            return Some(RangeError::Endpoints);
-        };
-        let span = end - start + 1;
-        if min_span.is_some_and(|min| span < min) || max_span.is_some_and(|max| span > max) {
-            return Some(RangeError::Span);
-        }
-    }
-    None
+fn is_within_span(start: &str, end: &str, min: u32, max: Option<u32>) -> bool {
+    day_ordinal(start)
+        .zip(day_ordinal(end))
+        .is_some_and(|(a, b)| {
+            let days = a.abs_diff(b) + 1;
+            days >= min && max.is_none_or(|max| days <= max)
+        })
 }
 
 // Count civil days without a time zone or daylight-saving transitions.
@@ -246,21 +467,14 @@ fn day_ordinal(date: &str) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
-    use super::{RangeError, range_error};
+    use super::is_within_span;
 
     #[test]
     fn span_counts_both_endpoints_across_leap_days_and_years() {
-        let exactly_three = (Some(3), Some(3));
         for (start, end) in [("2024-02-28", "2024-03-01"), ("2025-12-30", "2026-01-01")] {
-            assert!(range_error(start, end, None, None, exactly_three).is_none());
+            assert!(is_within_span(start, end, 3, Some(3)));
         }
-        assert!(matches!(
-            range_error("2100-02-28", "2100-03-01", None, None, exactly_three),
-            Some(RangeError::Span)
-        ));
-        assert!(matches!(
-            range_error("2024-02-28", "2024-03-02", None, None, exactly_three),
-            Some(RangeError::Span)
-        ));
+        assert!(!is_within_span("2100-02-28", "2100-03-01", 3, Some(3)));
+        assert!(!is_within_span("2024-02-28", "2024-03-02", 3, Some(3)));
     }
 }

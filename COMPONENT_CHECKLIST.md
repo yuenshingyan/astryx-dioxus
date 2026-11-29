@@ -1095,6 +1095,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **DateRangeInput** (`DateRangeInputShowcase.doc.mjs`): button, two-month calendar, presets.
     - [ ] **DateRangeInput — With Presets** (`DateRangeInputWithPresets.doc.mjs`): quick analytics/report ranges.
     - [ ] **DateRangeInput — Validation** (`DateRangeInputWithValidation.doc.mjs`): error/warning/success.
+  - [Implementation and remaining verification](docs/date-range-input-port.md): Gregorian picker and three templates are source-compared; calendar context/Temporal support, the tooltip severity glyph, and full trigger/styling parity remain open.
 
 - [ ] **[Date Time Input](https://astryx.atmeta.com/components/DateTimeInput)**
 

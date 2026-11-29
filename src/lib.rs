@@ -436,6 +436,11 @@ pub use visually_hidden::{
     VisuallyHidden, VisuallyHiddenElement, VisuallyHiddenProps, VisuallyHiddenRenderProps,
 };
 
+pub use date_range_input::{
+    DateRangeChangeAction, DateRangeConstraint, DateRangePreset, DateRangeStatusVariant,
+    DateRangeWeekStart,
+};
+
 // Compatibility spellings of provisional APIs. Core code uses upstream owners.
 pub use compatibility::{
     ButtonEnvironment, ButtonEnvironmentContext, ButtonEnvironmentProvider, use_button_environment,

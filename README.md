@@ -102,6 +102,10 @@ all four original Heading patterns plus TextHeadingLevels, and focused SSR/offli
 Chromium evidence. It shares Text’s retained tooltip lifecycle and opt-in animation
 callbacks and demand-loaded private presentation; remaining verification limits
 are documented in [Heading verification](docs/heading-port.md).
+[Date Range Input](docs/date-range-input-port.md) now replaces the native endpoints
+listed under Layout with a Gregorian calendar popover, controlled range selection,
+and caller-supplied presets. Calendar-system selection and source parity verification
+remain open.
 Publishing remains disabled until package metadata and licensing are confirmed.
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the upstream MIT license.
 

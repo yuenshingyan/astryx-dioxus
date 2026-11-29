@@ -26,15 +26,15 @@ fn span_limits_do_not_mark_committed_ranges_invalid() {
     dom.rebuild_in_place();
     let html = dioxus_ssr::render(&dom);
 
-    let inputs = html
-        .match_indices("<input ")
-        .map(|(start, _)| html[start..].split('>').next().expect("input tag"));
-    let dates = ["2026-04-10", "2026-04-11", "2026-05-10", "2026-05-18"];
-    assert_eq!(inputs.clone().count(), dates.len(), "{html}");
-    for (input, date) in inputs.zip(dates) {
-        assert!(input.contains(&format!("value=\"{date}\"")), "{input}");
-        assert!(!input.contains("aria-invalid"), "{input}");
-        assert!(!input.contains("aria-describedby"), "{input}");
+    assert!(!html.contains("<input "), "{html}");
+    for range in ["2026-04-10 – 2026-04-11", "2026-05-10 – 2026-05-18"] {
+        assert!(html.contains(range), "{html}");
     }
+    assert_eq!(
+        html.matches("aria-haspopup=\"dialog\"").count(),
+        2,
+        "{html}"
+    );
+    assert!(!html.contains("aria-invalid"), "{html}");
     assert!(!html.contains("Choose a range within"), "{html}");
 }
