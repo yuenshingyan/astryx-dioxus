@@ -210,7 +210,8 @@ pub use divider::{
     Divider, DividerLabel, DividerOrientation, DividerVariant, InvalidDividerVariant,
 };
 pub use drawer::{
-    Drawer, DrawerHeader, DrawerHeaderEdgeCompensation, DrawerHeaderProps, DrawerProps, DrawerSide,
+    Drawer, DrawerExperimental, DrawerHeader, DrawerHeaderEdgeCompensation, DrawerHeaderProps,
+    DrawerProps, DrawerSide,
 };
 pub use dropdown_menu::{
     DropdownMenu, DropdownMenuAlignment, DropdownMenuButton, DropdownMenuCheckboxItem,

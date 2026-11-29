@@ -202,11 +202,10 @@
     --_layout-flush-block-end: initial;
     --container-max-height: initial;
   }
-  /* The modal owns physical padding on its root. Publish that inset after
-     clearing the background's values so direct children can bleed locally. */
+  /* Publish each surface's physical inset where it is applied (the Dialog
+     root or the Drawer content area) so direct children can bleed locally. */
   .astryx-dialog { --_layout-modal-padding: var(--_dialog-padding); }
-  .astryx-drawer { --_layout-modal-padding: var(--_drawer-padding); }
-  :is(.astryx-dialog, .astryx-drawer) {
+  .astryx-dialog, .astryx-drawer__content {
     --container-padding-inline-start: var(--_layout-modal-padding, 0px);
     --container-padding-inline-end: var(--_layout-modal-padding, 0px);
     --container-padding-block-start: var(--_layout-modal-padding, 0px);

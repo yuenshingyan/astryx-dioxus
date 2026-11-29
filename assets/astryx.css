@@ -2853,11 +2853,10 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     --_layout-flush-block-end: initial;
     --container-max-height: initial;
   }
-  /* The modal owns physical padding on its root. Publish that inset after
-     clearing the background's values so direct children can bleed locally. */
+  /* Publish each surface's physical inset where it is applied (the Dialog
+     root or the Drawer content area) so direct children can bleed locally. */
   .astryx-dialog { --_layout-modal-padding: var(--_dialog-padding); }
-  .astryx-drawer { --_layout-modal-padding: var(--_drawer-padding); }
-  :is(.astryx-dialog, .astryx-drawer) {
+  .astryx-dialog, .astryx-drawer__content {
     --container-padding-inline-start: var(--_layout-modal-padding, 0px);
     --container-padding-inline-end: var(--_layout-modal-padding, 0px);
     --container-padding-block-start: var(--_layout-modal-padding, 0px);
@@ -4929,9 +4928,82 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   @media (prefers-reduced-motion: reduce) {
     .astryx-bottom-sheet__panel { transition: none; }
   }
-  .astryx-dialog::backdrop, .astryx-drawer::backdrop { background: var(--color-overlay); }
-  .astryx-drawer { position: fixed; inset-block: 0; inset-inline: auto 0; margin: 0; box-sizing: border-box; inline-size: min(var(--_drawer-width), 100%); block-size: 100%; max-inline-size: none; max-block-size: none; padding: var(--_drawer-padding); border: 0; border-inline-start: var(--border-width) solid var(--color-border); background: var(--color-background-surface); color: var(--color-text-primary); box-shadow: var(--shadow-high); overflow: auto; }
-  .astryx-drawer[data-side="start"] { inset-inline: 0 auto; border-inline-start: 0; border-inline-end: var(--border-width) solid var(--color-border); }
+  .astryx-dialog::backdrop { background: var(--color-overlay); }
+  html:has(.astryx-drawer[data-drawer-modal]),
+  body:has(.astryx-drawer[data-drawer-modal]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .astryx-drawer {
+    --_drawer-padding: initial;
+    --_drawer-offset: 100%;
+    position: fixed;
+    inset-block: 0;
+    inset-inline: auto 0;
+    margin: 0;
+    box-sizing: border-box;
+    inline-size: var(--_drawer-width);
+    max-inline-size: 100dvw;
+    block-size: 100dvh;
+    max-block-size: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    border-inline-start: var(--border-width) solid var(--color-border);
+    background: var(--color-background-surface);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-high);
+    overflow: clip;
+    display: none;
+    transform: translateX(var(--_drawer-offset));
+    transition: transform var(--duration-medium) var(--ease-standard);
+  }
+  .astryx-drawer[data-side="start"] {
+    inset-inline: 0 auto;
+    border-inline-start: 0;
+    border-inline-end: var(--border-width) solid var(--color-border);
+    --_drawer-offset: -100%;
+  }
+  .astryx-drawer[data-side="end"]:dir(rtl) { --_drawer-offset: -100%; }
+  .astryx-drawer[data-side="start"]:dir(rtl) { --_drawer-offset: 100%; }
+  .astryx-drawer[data-drawer-present] { display: flex; flex-direction: column; }
+  .astryx-drawer[data-drawer-entered] { transform: translateX(0); }
+  .astryx-drawer[data-drawer-modal]::backdrop {
+    background: var(--color-overlay);
+    opacity: 0;
+    transition: opacity var(--duration-medium) var(--ease-standard);
+  }
+  .astryx-drawer[data-drawer-modal][data-drawer-entered]::backdrop { opacity: 1; }
+  .astryx-drawer__content {
+    --_layout-modal-padding: var(--_drawer-padding, var(--astryx-drawer-padding, var(--spacing-4)));
+    box-sizing: border-box;
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    background: var(--color-background-surface);
+    outline: none;
+    padding-inline: var(--container-padding-inline-start) var(--container-padding-inline-end);
+    padding-block-start: var(--container-padding-block-start);
+    padding-block-end: calc(var(--container-padding-block-end) + env(safe-area-inset-bottom, 0px));
+  }
+  .astryx-drawer__content > .astryx-layout {
+    --layout-padding-outer-x: var(--container-padding-inline-start);
+    --layout-padding-outer-y: var(--container-padding-block-start);
+    --layout-padding-inner-x: var(--container-padding-inline-start);
+    --layout-padding-inner-y: var(--container-padding-block-start);
+  }
+  .astryx-drawer__content > .astryx-table-scroll-wrapper {
+    margin-inline: calc(-1 * var(--container-padding-inline-start)) calc(-1 * var(--container-padding-inline-end));
+  }
+  .astryx-drawer[data-drawer-hold], .astryx-drawer[data-drawer-hold] * { touch-action: none; }
+  @media (width <= 640px) {
+    .astryx-drawer { max-inline-size: max(0px, calc(100dvw - 56px)); }
+    .astryx-drawer[data-full-width] { inline-size: 100dvw; max-inline-size: 100dvw; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-drawer, .astryx-drawer[data-drawer-modal]::backdrop { transition: none; }
+  }
   .astryx-alert-dialog__description { color: var(--color-text-secondary); }
   .astryx-alert-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--spacing-2); margin-block-start: var(--spacing-4); }
   .astryx-dialog[data-variant="fullscreen"] { inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; border-radius: 0; }
