@@ -3449,6 +3449,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     justify-content: space-between;
     gap: var(--spacing-4);
   }
+  .astryx-pagination--transactions-demo { flex-direction: row-reverse; }
   .astryx-pagination--options[data-size="sm"] {
     --_pagination-size: var(--size-element-sm);
     --_pagination-label-size: var(--text-supporting-size);

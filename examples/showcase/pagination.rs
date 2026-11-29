@@ -98,7 +98,8 @@ fn PaginationPageSize() -> Element {
             div { style: "padding-block-start:var(--spacing-2)",
                 PaginationWithOptions { page: page(), total_items: 350, page_size: f64::from(page_size()),
                     page_size_options: vec![10, 25, 50, 100], variant: PaginationDisplay::Count,
-                    label: "Transaction pages", on_change: move |next| page.set(next),
+                    label: "Transaction pages", class: "astryx-pagination--transactions-demo",
+                    on_change: move |next| page.set(next),
                     on_page_size_change: move |next| page_size.set(next),
                 }
             }

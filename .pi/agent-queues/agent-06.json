@@ -53,7 +53,11 @@
       "Pagination:11",
       "Pagination:12",
       "Pagination:13"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "918d3caaf40c0d6f6f94e673301c141286a703f3"
+    }
   },
   {
     "id": "MoreMenu",

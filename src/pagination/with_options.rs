@@ -9,8 +9,8 @@ use super::component::{announce_page, entry_key, page_range, page_summary};
 use crate::i18n::use_message;
 use crate::utils::safe_url::is_safe_url;
 use crate::{
-    Button, ButtonSize, ButtonVariant, Icon, IconSize, LinkComponentType, Selector, SelectorChoice,
-    Spinner, SpinnerSize,
+    Button, ButtonSize, ButtonVariant, ElementSize, Icon, IconSize, LinkComponentType, Selector,
+    SelectorChoice, SizeProvider, Spinner, SpinnerSize,
 };
 
 /// What appears between the previous and next controls in [`PaginationWithOptions`].
@@ -50,6 +50,13 @@ impl PaginationSize {
         match self {
             Self::Small => ButtonSize::Small,
             Self::Medium => ButtonSize::Medium,
+        }
+    }
+
+    fn element_size(self) -> ElementSize {
+        match self {
+            Self::Small => ElementSize::Small,
+            Self::Medium => ElementSize::Medium,
         }
     }
 
@@ -167,9 +174,9 @@ pub fn PaginationWithOptions(
         let id = id.clone();
         let page_of_total = page_of_total.clone();
         let page_announce = page_announce.clone();
-        move |target: u32| {
+        move |(target, announcement_total): (u32, Option<u32>)| {
             on_change.call(target);
-            let message = total.map_or_else(
+            let message = announcement_total.map_or_else(
                 || page_announce.replace("{current}", &target.to_string()),
                 |total| page_summary(&page_of_total, target, total),
             );
@@ -183,9 +190,10 @@ pub fn PaginationWithOptions(
             }
         }
     });
+    let activate_page = use_callback(move |target: u32| commit.call((target, total)));
     let change_page = use_callback(move |target: u32| {
         if !is_disabled && target != current && (1..=total.unwrap_or(u32::MAX)).contains(&target) {
-            commit.call(target);
+            activate_page.call(target);
         }
     });
 
@@ -199,7 +207,11 @@ pub fn PaginationWithOptions(
             .filter(|_| !is_unavailable)
             .map(|resolver| resolver.call((target, href_size)));
         let is_rejected = href.as_deref().is_some_and(|href| !is_safe_url(href));
-        let change_page = if href.is_some() { commit } else { change_page };
+        let change_page = if href.is_some() {
+            activate_page
+        } else {
+            change_page
+        };
         rsx! { PageControl { target, disabled: is_unavailable || is_rejected, name, glyph, number, current, size, href, render_link, change_page } }
     };
     let indicator = match variant {
@@ -243,11 +255,13 @@ pub fn PaginationWithOptions(
         nav { id, class: "astryx-pagination astryx-pagination--options {class}", "aria-label": label,
             "data-size": size.as_str(), "aria-busy": is_pending.then_some("true"),
             if !page_size_options.is_empty() {
-                PageSizeSelector { page_size: size_value, options: page_size_options, is_disabled,
-                    on_change: move |size| {
-                        if is_disabled || size == size_value { return; }
-                        if let Some(handler) = on_page_size_change { handler.call(size); }
-                        commit.call(1);
+                PageSizeSelector { size, page_size: size_value, options: page_size_options, is_disabled,
+                    on_change: move |new_size: u32| {
+                        if is_disabled || new_size == size_value { return; }
+                        if let Some(handler) = on_page_size_change { handler.call(new_size); }
+                        // The reset belongs to the new range, not the range at the time of the click.
+                        let new_total = total_items.map(|items| items.div_ceil(new_size)).or(total_pages);
+                        commit.call((1, new_total));
                     },
                 }
             }
@@ -437,6 +451,7 @@ fn PageInput(
 
 #[component]
 fn PageSizeSelector(
+    size: PaginationSize,
     page_size: u32,
     options: Vec<u32>,
     is_disabled: bool,
@@ -457,10 +472,12 @@ fn PageSizeSelector(
         .collect();
     rsx! {
         div { class: "astryx-pagination__page-size",
-            Selector { label, is_label_hidden: true, value: value.clone(), placeholder: value, options, is_disabled,
-                on_change: move |text: String| {
-                    if let Ok(value) = text.parse() { on_change.call(value); }
-                },
+            SizeProvider { size: size.element_size(),
+                Selector { label, is_label_hidden: true, value: value.clone(), placeholder: value, options, is_disabled,
+                    on_change: move |text: String| {
+                        if let Ok(value) = text.parse() { on_change.call(value); }
+                    },
+                }
             }
         }
     }
