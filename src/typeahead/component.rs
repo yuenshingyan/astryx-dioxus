@@ -171,7 +171,7 @@ pub fn TypeaheadWithOptions(
     });
     let show_token = draft.read().is_none() && value.is_some();
     let is_dialog = menu.is_dialog();
-    let answer = search.answer();
+    let answer = (search.answer)();
     let is_busy = !is_disabled && !is_dialog && answer.phase == SearchPhase::Busy;
     let is_empty_search =
         !query.is_empty() && answer.phase == SearchPhase::Settled && answer.items.is_empty();
@@ -478,12 +478,12 @@ pub fn TypeaheadWithOptions(
                 span { class: "astryx-typeahead__status", "aria-hidden": "true", {status_icon(severity)} }
             }
             if is_dialog_open {
-                div { id: popup_id.clone(), key: "dialog", class: "astryx-typeahead__popup", role: "dialog", tabindex: "-1",
+                div { id: popup_id.clone(), key: "{popup_id}-dialog", class: "astryx-typeahead__popup", role: "dialog", tabindex: "-1",
                     "aria-label": label.clone(), "data-astryx-typeahead-dialog": "true", onmounted: move |_| send_to_bridge(bridge, "dialog"),
                     {popup}
                 }
             } else if is_open {
-                div { key: "listbox", class: "astryx-typeahead__popup", {popup} }
+                div { key: "{popup_id}-listbox", class: "astryx-typeahead__popup", {popup} }
             }
         }
         {tooltip_element(&id, disabled_message.as_deref())}
