@@ -49,10 +49,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await checkStatusPlacement('circle');
   await toggle();
   await waitFor(`${avatar}.getAttribute('aria-label') === 'Jane Doe, Away'`);
+  assert.equal((await ax('avatar-with-status')).name.value, 'Jane Doe, Away');
   assert.equal(await evaluate(`${avatar}.offsetWidth`), 128);
   await checkStatusPlacement('rounded');
   await toggle();
   await waitFor(`${avatar}.getAttribute('aria-label') === 'Jane Doe'`);
+  assert.equal((await ax('avatar-with-status')).name.value, 'Jane Doe');
+  await toggle();
+  await waitFor(`${avatar}.getAttribute('aria-label') === 'Jane Doe, Online'`);
+  assert.equal((await ax('avatar-with-status')).name.value, 'Jane Doe, Online');
   await waitFor(`document.querySelector('#avatar-fallback-image img')?.naturalWidth > 0`);
   await waitFor(`document.querySelector('#avatar-fallback-initials .astryx-avatar-fallback')`);
   await waitFor(`document.querySelector('#avatar-fallback-icon svg')`);

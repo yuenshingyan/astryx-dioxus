@@ -40,6 +40,22 @@ pub(super) fn AvatarStatusDotExamples() -> Element {
                     }
                 }
             }
+            h3 { "Built-in shapes at each size" }
+            HStack { id: "avatar-dot-shape-tiers", gap: SpacingStep::Four, v_align: StackCrossAlignment::Center,
+                for size in [AvatarSize::Medium, AvatarSize::Large, AvatarSize::ExtraLarge] {
+                    HStack { key: "{size.pixels()}", gap: SpacingStep::One, v_align: StackCrossAlignment::Center,
+                        Avatar { name: "Available", size,
+                            status: rsx! { AvatarStatusDot { label: "Online" } },
+                        }
+                        Avatar { name: "Idle", size,
+                            status: rsx! { AvatarStatusDot { label: "Away", variant: AvatarStatusDotVariant::NEUTRAL } },
+                        }
+                        Avatar { name: "Unavailable", size,
+                            status: rsx! { AvatarStatusDot { label: "Busy", variant: AvatarStatusDotVariant::ERROR } },
+                        }
+                    }
+                }
+            }
             p { "Standalone status dots use the 36px avatar size context by default." }
             HStack { gap: SpacingStep::Three, v_align: StackCrossAlignment::Center,
                 for (id, label, variant) in [
