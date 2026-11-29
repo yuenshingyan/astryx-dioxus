@@ -1,9 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Avatar, AvatarSize, Badge, BadgeVariant, Card, Carousel, CarouselSlide, Heading, HeadingLevel,
-    SizeValue, SpacingStep, Stack, StackAlignment, StackDirection, Text, TextColor, TextType,
-    TextWeight,
+    Avatar, AvatarSize, Badge, BadgeVariant, Card, Carousel, CarouselHandle, CarouselProps,
+    CarouselSlide, CarouselWithControls, Heading, HeadingLevel, SizeValue, SpacingStep, Stack,
+    StackAlignment, StackDirection, Text, TextColor, TextType, TextWeight,
 };
 
 #[component]
@@ -19,9 +19,11 @@ pub(super) fn CarouselExamples() -> Element {
     .map(|(title, body)| CarouselSlide {
         key: title.to_owned(),
         content: rsx! {
-            Card { padding: SpacingStep::Three, style: "width:200px",
-                Heading { level: HeadingLevel::Five, "{title}" }
-                p { "{body}" }
+            Card { padding: SpacingStep::Three, style: "min-width:200px",
+                Stack { direction: StackDirection::Vertical, gap: SpacingStep::One,
+                    Heading { level: HeadingLevel::Five, "{title}" }
+                    Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "{body}" }
+                }
             }
         },
     })
@@ -34,6 +36,7 @@ pub(super) fn CarouselExamples() -> Element {
             }
             CarouselCards {}
             CarouselSnap {}
+            CarouselLoop {}
             p { "Try Shift + mouse wheel over either row below. The first scrolls left to right; the second is right to left." }
             div { style: "width:220px;max-width:100%",
                 Carousel { label: "No fade example", slides: vec![CarouselSlide {
@@ -78,6 +81,41 @@ fn CarouselCards() -> Element {
             padding: SpacingStep::Two, max_width: SizeValue::from(520),
             Text { weight: TextWeight::Bold, "Browse features" }
             Carousel { label: "Feature cards", slides, gap: SpacingStep::Two, has_snap: true }
+        }
+    }
+}
+
+#[component]
+fn CarouselLoop() -> Element {
+    let mut handle = use_signal(|| None::<CarouselHandle>);
+    let slides = ["Spring", "Summer", "Autumn", "Winter"]
+        .into_iter()
+        .map(|name| CarouselSlide {
+            key: name.to_owned(),
+            content: rsx! { Card { width: SizeValue::from(200), "{name}" } },
+        })
+        .collect();
+    rsx! {
+        div { id: "carousel-loop-example",
+            h3 { "Looping carousel" }
+            p { "Use either arrow to wrap through the seasons, or jump directly to Summer." }
+            button {
+                r#type: "button",
+                disabled: handle.read().is_none(),
+                onclick: move |_| {
+                    if let Some(handle) = handle.read().as_ref() {
+                        handle.scroll_to(1);
+                    }
+                },
+                "Jump to Summer"
+            }
+            div { style: "width:220px;max-width:100%",
+                CarouselWithControls {
+                    carousel: CarouselProps::builder().slides(slides).padding(SpacingStep::Two).has_snap(true).build(),
+                    has_loop: true,
+                    on_ready: move |value| handle.set(Some(value)),
+                }
+            }
         }
     }
 }
