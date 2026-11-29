@@ -2,7 +2,7 @@
 
 `src/alert_dialog/` composes the native Dialog and shared Button components. The modal associates the visible title and consequence text with its `alertdialog` role and focuses Cancel on opening. Escape and Cancel request dismissal; backdrop clicks do not. Confirm invokes the caller's action without closing. The inline preview uses a group instead of claiming modal semantics.
 
-Pinned sources at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `AlertDialog/AlertDialog.tsx` (`1908a17c45312f923759b2f2b59c2be2f770d091`), its spec (`23746408f57df6d6f3950709c9e5ef3fd03d69e4`), and Delete Confirmation (`d8ff8dedfc161cea88815795de1959cc3813d740`). The sample uses caller-controlled state and logs a request instead of deleting data.
+Pinned sources at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `AlertDialog/AlertDialog.tsx` (`1908a17c45312f923759b2f2b59c2be2f770d091`), its spec (`23746408f57df6d6f3950709c9e5ef3fd03d69e4`), and Delete Confirmation (`d8ff8dedfc161cea88815795de1959cc3813d740`). The standalone controlled preview counts requests instead of deleting data.
 
 The naming follow-up verified both reference blobs against the pinned commit. For AR1, the visible title still names the modal through `aria-labelledby`; the `aria-label` fallback emitted by the Rust Dialog now uses that same title instead of generic “Dialog”. The consequence remains linked through `aria-describedby`. The focused SSR test in `tests/alert_dialog.rs` verifies the fallback, both ID references, and retention of the Form dismissal policy. Dialog, shared overlay behavior, and the inline preview are unchanged.
 
@@ -15,6 +15,21 @@ Compared against the same pinned revision's `AlertDialog.tsx`, `AlertDialog.doc.
 - The default width follows the pinned default compact definition (`width < 768px` or `height < 500px` under a coarse primary pointer). An explicit width wins. This port has no theme-specific compact breakpoint overrides. CSS clamps both inline previews and native modals, keeps the action row outside the scrolling body, and paints the stacked layout at 640px. A media listener also reorders the keyed buttons in the DOM for tab order.
 - The native Dialog continues to own the modal, focus restoration, and Escape. The alert retains the modal through its touch exit, with inert content and controlled close guards. Touch/pen tracking uses native events and exact button bounds. Mouse and keyboard do not enter that tracker. The mouse entrance uses the theme's timing and default vertical origin rather than deriving a direction from the trigger. Reduced-motion touch uses opacity only. Backdrop keyframes provide a fallback for engines without pseudo-element WAAPI.
 - The Rust `use_imperative_alert_dialog` returns `show`, `hide`, `is_open`, and an `element` to render. `AlertDialogOptions` delegates content, loading, styling choices, and callbacks to the regular AlertDialog. `show` replaces the options, and confirming does not auto-close.
-- The Loading example adapts the pinned inline revocation preview to an opened modal so it can show the two-second pending state and explicit close after success. Delete opens an imperative confirmation and reports a local result rather than deleting data.
+That follow-up ran formatting, generated CSS consistency, JavaScript syntax, and whitespace checks, but did not run Cargo compilation/tests or browser/device/AT checks.
 
-Rust formatting, generated CSS consistency, JavaScript syntax, and whitespace checks ran for this follow-up. Cargo compilation/tests and browser/device/AT checks were not run. Remaining checks: both width defaults and explicit widths with actual viewport/container clamping and body scroll; sizing, wrapping, and keyboard order at the 640px boundary; native focus and dismissal including rapid reopen; touch/pen drag, release outside, native click suppression and mouse/keyboard/AT regression; entrance/exit timing and activation gates with normal and reduced motion (including the backdrop fallback); both examples' live behavior and published appearance.
+## Queue agent-01: AlertDialog:05–09
+
+### Implementation
+
+- **05:** Preserve the requested width up to the container width and apply spacing gutters to the viewport cap. Subtract actual start/end padding from the body budget so a long consequence scrolls without pushing the actions out of view, even with asymmetric theme padding.
+- **09:** A touch or pen press blocked during entrance must not produce a click after settlement, including a compatibility mouse click with no pointer ID. Mouse and pointerless clicks still work during entrance. Start the backdrop fade from its own onscreen opacity on an interruption, including on the CSS fallback path.
+- **Named examples:** The Loading preview stays inline, shows a two-second busy action, then returns to idle; unmount cancels its timer. Delete uses the inline action to open the imperative modal, then closes on confirmation without deleting anything.
+
+### Verification-only / deferred
+
+- **06–08:** Keep existing native focus/dismissal, responsive DOM order, and the shared action-group tracker. Extend the Chrome suite to cover focus and accessibility, wrap and stack at 641/640px, and touch and pen release behavior alongside native mouse/keyboard and a pointerless click. The suite also covers default and constrained sizing, touch motion/input holds, reduced-motion keyframes, and both examples.
+- The coordinator runs Cargo/SSR and browser checks and regenerates `assets/astryx.css`. An actual AT/device pass (not emulated by `.click()`), rapid reopen and fallback backdrop behavior across engines, and a visual comparison with the published examples remain unverified.
+
+### Blocked items
+
+None identified in the assigned implementation paths. The checklist remains open.
