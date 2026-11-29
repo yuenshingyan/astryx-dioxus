@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use super::collapsible_group_context::CollapsibleGroupContext;
 
-pub(super) fn use_collapsible(
+pub(crate) fn use_collapsible(
     is_open: Option<bool>,
     default_is_open: bool,
     on_open_change: Option<EventHandler<bool>>,

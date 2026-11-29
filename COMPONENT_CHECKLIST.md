@@ -875,7 +875,7 @@ These changes are available for review. The table records focused evidence, not 
     - [x] **Banner — Statuses** (`BannerShowcase.doc.mjs`): stacked four statuses.
     - [x] **Banner — Statuses** (`BannerStatuses.doc.mjs`): separate four-status template.
     - [x] **Banner — Action** (`BannerWithActionButton.doc.mjs`).
-    - Template checks cover source-matched content and SSR composition; [browser and API gaps remain](docs/banner-port.md).
+    - The rich title, disclosure modes, and both new examples are implemented. The unchecked rows await the [remaining Banner checks and source comparisons](docs/banner-port.md#remaining-verification).
 
 - [ ] **[Info Tip](https://astryx.atmeta.com/components/InfoTip)**
 
