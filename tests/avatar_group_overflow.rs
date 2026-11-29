@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::AvatarGroupOverflow;
+use astryx_dioxus::{AvatarGroup, AvatarGroupOverflow, AvatarShape, AvatarSize};
 
 #[test]
 fn negative_count_is_clamped_and_owned_name_wins() {
@@ -20,6 +20,7 @@ fn negative_count_is_clamped_and_owned_name_wins() {
         assert!(html.contains(expected), "{html}");
     }
     assert!(!html.contains("Ignored"));
+    assert!(!html.contains("tabindex=") && !html.contains("data-avatar-item"));
 }
 
 #[test]
@@ -32,4 +33,27 @@ fn custom_content_keeps_count_name_and_caller_role() {
         "{html}"
     );
     assert!(!html.contains("+4912"));
+}
+
+#[test]
+fn custom_text_button_inherits_group_geometry_and_keeps_count_name() {
+    let html = render_element(rsx! {
+        AvatarGroup { size: AvatarSize::Small, shape: AvatarShape::Square,
+            AvatarGroupOverflow { count: 12, on_click: |_| {}, "aria-label": "Ignored", "12+" }
+        }
+    });
+    let (_, button) = html
+        .split_once("<button")
+        .expect("clickable overflow should render a button");
+    for expected in [
+        "type=\"button\"",
+        "data-avatar-item",
+        "data-size=\"sm\"",
+        "data-shape=\"square\"",
+        "aria-label=\"12 more\"",
+        "12+",
+    ] {
+        assert!(button.contains(expected), "{button}");
+    }
+    assert!(!button.contains("Ignored"));
 }
