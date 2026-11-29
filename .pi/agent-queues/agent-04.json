@@ -227,7 +227,11 @@
       "RadioList:10",
       "RadioList:11",
       "RadioList:12"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3e2653b4a7510e58b563f8b444400268060c37a5"
+    }
   },
   {
     "id": "Typeahead",

@@ -16,8 +16,16 @@ const scheduleSync = () => {
   clearTimeout(pending);
   pending = setTimeout(sync, 0);
 };
+const isFocusableDisabled = input => owns(input) && input.getAttribute('aria-disabled') === 'true';
+const onClick = event => {
+  // Cancel native activation before it can commit an aria-disabled selection.
+  if (isFocusableDisabled(event.target)) event.preventDefault();
+};
 const onChange = event => {
-  if (owns(event.target)) scheduleSync();
+  if (!owns(event.target)) return;
+  // A native keyboard path may change checkedness without a cancelable click.
+  if (isFocusableDisabled(event.target)) sync();
+  else scheduleSync();
 };
 const onReset = event => {
   // Reset restores defaultChecked without firing change. Let the native reset
@@ -26,13 +34,16 @@ const onReset = event => {
 };
 const observer = new MutationObserver(sync);
 observer.observe(group, {subtree: true, childList: true, attributes: true, attributeFilter: ['data-radio-checked']});
-group.addEventListener('change', onChange);
-form?.addEventListener('reset', onReset, {capture: true});
+const capture = {capture: true};
+group.addEventListener('click', onClick, capture);
+group.addEventListener('change', onChange, capture);
+form?.addEventListener('reset', onReset, capture);
 sync();
 try { await dioxus.recv(); }
 finally {
   clearTimeout(pending);
   observer.disconnect();
-  group.removeEventListener('change', onChange);
-  form?.removeEventListener('reset', onReset, {capture: true});
+  group.removeEventListener('click', onClick, capture);
+  group.removeEventListener('change', onChange, capture);
+  form?.removeEventListener('reset', onReset, capture);
 }

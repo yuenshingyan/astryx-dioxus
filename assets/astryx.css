@@ -3921,7 +3921,18 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-radio-list-item__control { position: relative; display: grid; place-items: center; flex: none; inline-size: 24px; block-size: 24px; border-radius: 50%; }
   .astryx-radio-list-item__control[data-size="sm"] { inline-size: 20px; block-size: 20px; }
   .astryx-radio-list-item__control > input { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; z-index: 1; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
-  .astryx-radio-list-item__control > input:disabled { cursor: default; }
+  .astryx-radio-list-item__control > input:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+  /* Keep the stronger edge local to the controls that depend on it. */
+  .astryx-radio-list-item .astryx-radio-list-item__control > .astryx-radio-indicator:not([data-disabled]):not([data-checked]) {
+    border-color: var(--color-text-secondary);
+  }
+  .astryx-radio-list-item:not([data-disabled]):active > .astryx-item__start > .astryx-radio-list-item__control > .astryx-radio-indicator:not([data-checked]) {
+    background-color: color-mix(in srgb, var(--color-background-surface), var(--color-tint-hover) 10%);
+  }
+  .astryx-radio-list-item:not([data-disabled]):active > .astryx-item__start > .astryx-radio-list-item__control > .astryx-radio-indicator[data-checked] {
+    background-color: color-mix(in srgb, var(--color-accent), var(--color-tint-hover) 20%);
+    border-color: color-mix(in srgb, var(--color-accent), var(--color-tint-hover) 20%);
+  }
   @media (pointer: coarse) {
     .astryx-radio-list-item__control > input { min-inline-size: 24px; min-block-size: 24px; }
   }
