@@ -6,7 +6,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8146'});
   await send('Page.bringToFront');
-  // Native Tab needs the showcase to own browser focus, not just a DOM activeElement.
+  // Keep native keyboard input on the showcase target.
   await waitFor(`document.hasFocus() && !!document.getElementById('field-label-phone-description')`);
   assert.deepEqual(await evaluate(`['basic', 'showcase'].map(name => {
     const stack = document.getElementById('field-label-' + name);
@@ -108,17 +108,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       : {type: 'rawKeyDown', ...event});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', ...event});
   };
-  const tabTo = async trigger => {
+  const focusByKeyboard = async trigger => {
+    // Sequential Tab can skip buttons depending on platform keyboard settings.
+    // Transfer focus from a scratch text input on a real key event, preserving
+    // :focus-visible without changing the help button or focusing its control.
     assert.ok(await evaluate(`(() => {
-      const before = document.createElement('button');
-      before.id = 'field-label-tab-start';
-      ${trigger}.before(before);
-      before.focus();
-      return document.hasFocus() && document.activeElement === before;
-    })()`), 'the Tab start has keyboard focus');
-    await key('Tab', 'Tab', 9);
-    await waitFor(`document.activeElement === ${trigger}`);
-    await evaluate(`document.getElementById('field-label-tab-start').remove()`);
+      const start = document.createElement('input');
+      start.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      start.addEventListener('keydown', event => {
+        if (!event.isTrusted || event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        ${trigger}.focus();
+        start.remove();
+      });
+      document.body.append(start);
+      start.focus({preventScroll: true});
+      return document.hasFocus() && document.activeElement === start;
+    })()`), 'the keyboard start has focus');
+    await key('ArrowRight', 'ArrowRight', 39);
+    assert.ok(await evaluate(`document.activeElement === ${trigger}
+      && ${trigger}.tabIndex === 0 && ${trigger}.matches(':focus-visible')`),
+    'the help button receives keyboard-visible focus and has its native tab stop');
   };
   const p = await point(phoneHelp);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...p});
@@ -132,7 +142,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await key('Escape', 'Escape', 27);
   await closed(phoneHelp);
 
-  await tabTo(digestHelp);
+  await focusByKeyboard(digestHelp);
   await preview(digestHelp);
   assert.equal(await evaluate(`${tooltip(digestHelp)}.textContent`), 'One email a week');
   await key('Enter', 'Enter', 13);
@@ -156,7 +166,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await key('Escape', 'Escape', 27);
   await closed(digestHelp);
 
-  await tabTo(hiddenHelp);
+  await focusByKeyboard(hiddenHelp);
   await preview(hiddenHelp);
   assert.ok(await evaluate(`(() => {
     const style = getComputedStyle(${hiddenHelp});
