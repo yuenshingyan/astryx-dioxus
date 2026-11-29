@@ -1,8 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    BaseTypeaheadOption, FieldStatusInput, FieldStatusPlacement, InputStatusType, TokenizerChange,
-    TokenizerWithClear,
+    BaseTypeaheadOption, Button, ButtonSize, FieldStatusInput, FieldStatusPlacement,
+    InputStatusType, TokenizerChange, TokenizerOverflowBehavior, TokenizerWithClear,
+    TokenizerWithOptions,
 };
 
 #[component]
@@ -51,6 +52,112 @@ pub(super) fn TokenizerExamples() -> Element {
                     p { id: "tokenizer-last-change", "Change {change_count}: {last_change}" }
                 }
             }
+            TokenizerOptionsExamples { }
         }
+    }
+}
+
+fn items(labels: &[&str]) -> Vec<BaseTypeaheadOption> {
+    labels
+        .iter()
+        .enumerate()
+        .map(|(index, label)| BaseTypeaheadOption {
+            id: (index + 1).to_string(),
+            label: (*label).into(),
+            description: None,
+        })
+        .collect()
+}
+
+#[component]
+fn TokenizerOptionsExamples() -> Element {
+    let users = items(&[
+        "Alice Johnson",
+        "Bob Smith",
+        "Charlie Brown",
+        "Diana Prince",
+        "Eve Williams",
+    ]);
+    let skills = items(&[
+        "React",
+        "TypeScript",
+        "GraphQL",
+        "Node.js",
+        "Python",
+        "Rust",
+        "Go",
+        "Swift",
+    ]);
+    let mut tags = use_signal(Vec::new);
+    let mut members = use_signal(Vec::new);
+    let mut action = use_signal(|| vec![users[0].clone(), users[2].clone()]);
+    let mut applied = use_signal(|| None::<usize>);
+    let mut icon_selection = use_signal(|| vec![users[0].clone(), users[2].clone()]);
+    let mut top_skills = use_signal(|| skills[..2].to_vec());
+    let remaining = 3_usize.saturating_sub(top_skills.read().len());
+    rsx! {
+        div { style: "display:grid;gap:1rem;max-width:400px",
+            h3 { "Tokenizer — Creatable" }
+            TokenizerWithOptions { label: "Tags", value: tags(), has_create: true, placeholder: "Type a tag and press Enter...", on_change: move |(next, _)| tags.set(next) }
+            TokenizerWithOptions { label: "Team Members", value: members(), options: users.clone(), has_create: true, has_entries_on_focus: true,
+                placeholder: "Search or type a new name...", on_change: move |(next, _)| members.set(next) }
+            h3 { "Tokenizer — End Content" }
+            TokenizerWithOptions { label: "Team Members", value: action(), options: users.clone(), placeholder: "Search people...",
+                on_change: move |(next, _)| action.set(next), end_content: rsx! {
+                    Button { label: "Apply", size: ButtonSize::Small, onclick: move |_| applied.set(Some(action.peek().len())) }
+                },
+            }
+            if let Some(count) = applied() { p { "Applied {count} team members" } }
+            h3 { "Tokenizer — Icon" }
+            TokenizerWithOptions { label: "Team Members", value: icon_selection(), options: users.clone(), placeholder: "Search people...",
+                on_change: move |(next, _)| icon_selection.set(next), start_icon: rsx! {
+                    svg { width: "16", height: "16", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", "aria-hidden": "true",
+                        circle { cx: "10", cy: "10", r: "6" }
+                        path { d: "m15 15 6 6" }
+                    }
+                },
+            }
+            h3 { "Tokenizer — Max Entries" }
+            p { "Limited to 3 selections — {remaining} remaining" }
+            TokenizerWithOptions { label: "Top Skills", value: top_skills(), options: skills, max_entries: 3_usize,
+                description: "Choose up to 3 skills", placeholder: "Search skills...", on_change: move |(next, _)| top_skills.set(next) }
+            h3 { "Tokenizer — Overflow" }
+            OverflowExample { label: "Inline Overflow", behavior: TokenizerOverflowBehavior::UnfocusedInline, users: users.clone() }
+            OverflowExample { label: "Layer Overflow", behavior: TokenizerOverflowBehavior::UnfocusedLayer, users: users.clone() }
+            h3 { "Tokenizer — States" }
+            TokenizerWithOptions { label: "Disabled field", value: vec![users[0].clone(), users[2].clone()], is_disabled: true, on_change: |_| {} }
+            StatusExample { label: "Error message", users: users.clone(), initial: vec![], severity: InputStatusType::Error, message: "At least one reviewer is required" }
+            StatusExample { label: "Warning message", users: users.clone(), initial: vec![users[0].clone()], severity: InputStatusType::Warning, message: "Consider adding at least 2 approvers" }
+            StatusExample { label: "Success message", initial: vec![users[1].clone(), users[3].clone()], users, severity: InputStatusType::Success, message: "All required reviewers added" }
+        }
+    }
+}
+
+#[component]
+fn OverflowExample(
+    label: String,
+    behavior: TokenizerOverflowBehavior,
+    users: Vec<BaseTypeaheadOption>,
+) -> Element {
+    let mut value = use_signal(|| users.clone());
+    rsx! {
+        TokenizerWithOptions { label, value: value(), options: users, token_overflow_behavior: behavior,
+            placeholder: "Add more...", on_change: move |(next, _)| value.set(next) }
+    }
+}
+
+#[component]
+fn StatusExample(
+    label: String,
+    users: Vec<BaseTypeaheadOption>,
+    initial: Vec<BaseTypeaheadOption>,
+    severity: InputStatusType,
+    message: String,
+) -> Element {
+    let mut value = use_signal(|| initial);
+    rsx! {
+        TokenizerWithOptions { label, value: value(), options: users, is_required: severity == InputStatusType::Error,
+            status: FieldStatusInput { status_type: severity, message: Some(message), message_id: None },
+            placeholder: "Search people...", on_change: move |(next, _)| value.set(next) }
     }
 }

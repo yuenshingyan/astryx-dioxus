@@ -412,7 +412,12 @@ pub use toggle_button::{
     ToggleButtonPressedChangeAction, ToggleButtonProps,
 };
 pub use token::{InvalidTokenColor, Token, TokenColor, TokenProps, TokenSize};
-pub use tokenizer::{Tokenizer, TokenizerChange, TokenizerProps, TokenizerWithClear};
+pub use tokenizer::{
+    Tokenizer, TokenizerChange, TokenizerEdit, TokenizerHandle, TokenizerListboxRenderProps,
+    TokenizerMenu, TokenizerOverflowBehavior, TokenizerProps, TokenizerSearchFuture,
+    TokenizerSearchRequest, TokenizerSearchSource, TokenizerStatusVariant,
+    TokenizerTokenRenderProps, TokenizerWithClear, TokenizerWithOptions, TokenizerWithOptionsProps,
+};
 pub use toolbar::{Toolbar, ToolbarOrientation, ToolbarProps};
 pub use tooltip::{Tooltip, TooltipProps};
 pub use top_nav::{
