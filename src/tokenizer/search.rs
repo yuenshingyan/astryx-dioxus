@@ -12,7 +12,7 @@ use crate::BaseTypeaheadOption;
 pub struct TokenizerSearchRequest {
     /// Text typed into the field.
     pub query: String,
-    /// Publish provisional matches. The returned results replace these matches.
+    /// Publish provisional matches. Later updates and the final return append unseen IDs.
     pub update: EventHandler<Vec<BaseTypeaheadOption>>,
 }
 
@@ -36,6 +36,43 @@ pub(super) fn unique(
         .into_iter()
         .filter(|item| !item.id.is_empty() && ids.insert(item.id.clone()))
         .collect()
+}
+
+pub(super) fn local_matches(
+    options: &[BaseTypeaheadOption],
+    query: &str,
+) -> Vec<BaseTypeaheadOption> {
+    let needle = query.trim().to_lowercase();
+    unique(
+        options
+            .iter()
+            .filter(|item| item.label.to_lowercase().contains(&needle))
+            .cloned(),
+    )
+}
+
+pub(super) fn create_candidate<'a>(
+    text: &str,
+    existing: impl IntoIterator<Item = &'a BaseTypeaheadOption>,
+) -> Option<BaseTypeaheadOption> {
+    let text = text.trim();
+    let normalized = text.to_lowercase();
+    if text.is_empty()
+        || existing
+            .into_iter()
+            .any(|item| item.id == text || item.label.to_lowercase() == normalized)
+    {
+        return None;
+    }
+    Some(BaseTypeaheadOption {
+        id: text.to_owned(),
+        label: text.to_owned(),
+        description: None,
+    })
+}
+
+fn append_matches(rows: &mut Vec<BaseTypeaheadOption>, matches: Vec<BaseTypeaheadOption>) {
+    *rows = unique(std::mem::take(rows).into_iter().chain(matches));
 }
 
 #[derive(Clone, Default, PartialEq)]
@@ -90,15 +127,13 @@ pub(super) fn use_tokenizer_search(
             });
             let update = EventHandler::new(move |new_rows: Vec<BaseTypeaheadOption>| {
                 if *generation.read() == ticket && results.peek().is_busy {
-                    let mut state = results.write();
-                    state.rows =
-                        unique(std::mem::take(&mut state.rows).into_iter().chain(new_rows));
+                    append_matches(&mut results.write().rows, new_rows);
                 }
             });
             let mut finish = move |rows| {
                 if *generation.read() == ticket {
                     let mut state = results.write();
-                    state.rows = unique(rows);
+                    append_matches(&mut state.rows, rows);
                     state.is_busy = false;
                 }
             };

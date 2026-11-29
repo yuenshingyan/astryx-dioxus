@@ -2,7 +2,8 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     BaseTypeaheadOption, Button, ButtonSize, FieldStatusInput, FieldStatusPlacement,
-    InputStatusType, TokenizerChange, TokenizerOverflowBehavior, TokenizerWithClear,
+    InputStatusType, SelectorPresentation, TokenizerChange, TokenizerEdit,
+    TokenizerOverflowBehavior, TokenizerSearchRequest, TokenizerSearchSource, TokenizerWithClear,
     TokenizerWithOptions,
 };
 
@@ -24,6 +25,18 @@ pub(super) fn TokenizerExamples() -> Element {
         description: None,
     })
     .collect();
+    let mut tags = use_signal(|| options[..2].to_vec());
+    let source = TokenizerSearchSource::Local(use_callback({
+        let options = options.clone();
+        move |request: TokenizerSearchRequest| {
+            let query = request.query.to_lowercase();
+            options
+                .iter()
+                .filter(|item| item.label.to_lowercase().contains(&query))
+                .cloned()
+                .collect()
+        }
+    }));
     let mut value = use_signal(|| options[..2].to_vec());
     let mut change_count = use_signal(|| 0);
     let mut last_change = use_signal(String::new);
@@ -35,7 +48,12 @@ pub(super) fn TokenizerExamples() -> Element {
     rsx! {
         section { id: "tokenizer-examples",
             h2 { "Tokenizer" }
-            form { onsubmit: move |event| event.prevent_default(),
+            TokenizerWithOptions { label: "Tags", id: "tokenizer-tags", search_source: source, value: tags(),
+                width: Some(400.into()), placeholder: "Search...", on_change: move |(next, _)| tags.set(next),
+            }
+            TokenizerOptionsExamples { }
+            h3 { "Tokenizer — Form Validation" }
+            form { id: "tokenizer-validation", onsubmit: move |event| event.prevent_default(),
                 TokenizerWithClear { label: "Tags", options, value: value(), placeholder: "Search...", html_name: "tags",
                     width: Some(400.into()), has_entries_on_focus: true,
                     description: "Choose tags for the project.", status, status_variant: FieldStatusPlacement::Detached,
@@ -52,7 +70,6 @@ pub(super) fn TokenizerExamples() -> Element {
                     p { id: "tokenizer-last-change", "Change {change_count}: {last_change}" }
                 }
             }
-            TokenizerOptionsExamples { }
         }
     }
 }
@@ -88,6 +105,9 @@ fn TokenizerOptionsExamples() -> Element {
         "Go",
         "Swift",
     ]);
+    let mut clear_inline = use_signal(|| users[..2].to_vec());
+    let mut clear_sheet = use_signal(|| users[..2].to_vec());
+    let mut sheet_saves = use_signal(|| 0);
     let mut tags = use_signal(Vec::new);
     let mut members = use_signal(Vec::new);
     let mut action = use_signal(|| vec![users[0].clone(), users[2].clone()]);
@@ -97,12 +117,29 @@ fn TokenizerOptionsExamples() -> Element {
     let remaining = 3_usize.saturating_sub(top_skills.read().len());
     rsx! {
         div { style: "display:grid;gap:1rem;max-width:400px",
+            h3 { "Tokenizer — Clear" }
+            p { "Clear selections inline or use the sheet’s Clear all and Save actions." }
+            TokenizerWithOptions { label: "Team Members (inline)", presentation: SelectorPresentation::Popover,
+                value: clear_inline(), options: users.clone(), has_clear: true, placeholder: "Search people...",
+                on_change: move |(next, _)| clear_inline.set(next),
+            }
+            form { id: "tokenizer-sheet-example", onsubmit: move |event| event.prevent_default(),
+                TokenizerWithOptions { label: "Team Members (sheet)", id: "tokenizer-clear-sheet", "data-example": "sheet-trigger",
+                    presentation: SelectorPresentation::BottomSheet, value: clear_sheet(), options: users.clone(),
+                    placeholder: "Search people...", html_name: "team", on_change: move |(next, _): (Vec<BaseTypeaheadOption>, TokenizerEdit)| {
+                        clear_sheet.set(next);
+                        sheet_saves += 1;
+                    },
+                }
+                p { id: "tokenizer-sheet-saves", "Saves: {sheet_saves}" }
+            }
             h3 { "Tokenizer — Creatable" }
             TokenizerWithOptions { label: "Tags", value: tags(), has_create: true, placeholder: "Type a tag and press Enter...", on_change: move |(next, _)| tags.set(next) }
-            TokenizerWithOptions { label: "Team Members", value: members(), options: users.clone(), has_create: true, has_entries_on_focus: true,
+            TokenizerWithOptions { label: "Team Members", value: members(), options: users.clone(), has_create: true,
                 placeholder: "Search or type a new name...", on_change: move |(next, _)| members.set(next) }
             h3 { "Tokenizer — End Content" }
             TokenizerWithOptions { label: "Team Members", value: action(), options: users.clone(), placeholder: "Search people...",
+                presentation: SelectorPresentation::Popover,
                 on_change: move |(next, _)| action.set(next), end_content: rsx! {
                     Button { label: "Apply", size: ButtonSize::Small, onclick: move |_| applied.set(Some(action.peek().len())) }
                 },
@@ -142,6 +179,7 @@ fn OverflowExample(
     let mut value = use_signal(|| users.clone());
     rsx! {
         TokenizerWithOptions { label, value: value(), options: users, token_overflow_behavior: behavior,
+            presentation: SelectorPresentation::Popover,
             placeholder: "Add more...", on_change: move |(next, _)| value.set(next) }
     }
 }

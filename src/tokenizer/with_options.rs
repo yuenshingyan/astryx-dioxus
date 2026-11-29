@@ -1,4 +1,4 @@
-use dioxus::core::current_scope_id;
+use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
 use crate::field::input_clear_button::InputClearButton;
@@ -12,10 +12,14 @@ use crate::input_group::input_group_internal_context::{
 use crate::tooltip::use_tooltip::tooltip_element;
 use crate::{
     BaseTypeaheadOption, ElementSize, Field, FieldStatusInput, FieldStatusPlacement, InfoTip,
-    InputStatusType, SizeValue, Token, TokenSize, TypeaheadItem, TypeaheadItemContent, use_size,
+    InputStatusType, SelectorPresentation, SizeValue, Token, TokenSize, TypeaheadItem,
+    TypeaheadItemContent, use_size,
 };
 
-use super::search::{TokenizerSearchSource, unique, use_tokenizer_search};
+use super::bottom_sheet::TokenizerBottomSheet;
+use super::search::{
+    TokenizerSearchSource, create_candidate, local_matches, unique, use_tokenizer_search,
+};
 
 /// Metadata from the configurable field. The original `TokenizerChange` remains unchanged.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -90,25 +94,25 @@ pub enum TokenizerMenu {
     Dialog(Callback<EventHandler<()>, Element>),
 }
 
-/// Imperative commands for the configurable inline field.
+/// Imperative commands for the configurable field.
 #[derive(Clone, Copy, PartialEq)]
 pub struct TokenizerHandle {
-    /// Focus the input, if present.
+    /// Focus the input or the sheet trigger.
     pub focus: EventHandler<()>,
     /// Blur any focused control within the field.
     pub blur: EventHandler<()>,
-    /// Request the results menu.
+    /// Request the inline results menu. Ignored in sheet mode.
     pub open: EventHandler<()>,
-    /// Dismiss the results menu.
+    /// Dismiss the inline results menu. Ignored in sheet mode.
     pub close: EventHandler<()>,
 }
 
-fn describe(ids: [Option<&str>; 3]) -> Option<String> {
+fn describe<const N: usize>(ids: [Option<&str>; N]) -> Option<String> {
     let joined = ids.into_iter().flatten().collect::<Vec<_>>().join(" ");
     (!joined.is_empty()).then_some(joined)
 }
 
-fn focus_control(id: &str) {
+pub(super) fn focus_control(id: &str) {
     let eval = document::eval(
         "document.getElementById(await dioxus.recv())?.focus({preventScroll:true});",
     );
@@ -122,7 +126,7 @@ fn blur_control(root_id: &str) {
     let _ = eval.send(root_id);
 }
 
-/// A controlled inline Tokenizer with local or asynchronous sources, custom slots, and creation.
+/// A controlled Tokenizer with inline suggestions or a staged touch sheet.
 /// This additive component preserves direct construction of the original `TokenizerProps`.
 #[component]
 pub fn TokenizerWithOptions(
@@ -132,6 +136,9 @@ pub fn TokenizerWithOptions(
     value: Vec<BaseTypeaheadOption>,
     /// Receives the next selection and the affected item.
     on_change: EventHandler<(Vec<BaseTypeaheadOption>, TokenizerEdit)>,
+    /// Choose an inline popover, a bottom sheet, or adapt to compact touch screens.
+    #[props(default = SelectorPresentation::Adaptive)]
+    presentation: SelectorPresentation,
     /// Local options, used when no search source is supplied.
     #[props(default)]
     options: Vec<BaseTypeaheadOption>,
@@ -231,9 +238,66 @@ pub fn TokenizerWithOptions(
     /// Receives commands for this mounted field.
     #[props(default)]
     on_handle: Option<EventHandler<TokenizerHandle>>,
+    /// Obtain a mounted reference to the input or sheet trigger button.
+    #[props(default)]
+    on_control_mounted: Option<EventHandler<MountedEvent>>,
+    /// Native control attributes, including `id`, `aria-*`, and `data-*`.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
-    let id = use_hook(|| format!("astryx-tokenizer-options-{}", current_scope_id().0));
-    let root_id = format!("{id}-root");
+    let owner = use_hook(|| format!("astryx-tokenizer-options-{}", current_scope_id().0));
+    let attr_text = |name| {
+        attributes.iter().find_map(|attr| match &attr.value {
+            AttributeValue::Text(text) if attr.name == name && !text.trim().is_empty() => {
+                Some(text.clone())
+            }
+            _ => None,
+        })
+    };
+    let id = attr_text("id").unwrap_or_else(|| owner.clone());
+    let aria_label = attr_text("aria-label").unwrap_or_else(|| label.clone());
+    let aria_described_by = attr_text("aria-describedby");
+    let attributes: Vec<_> = attributes
+        .into_iter()
+        .filter(|attr| {
+            !matches!(
+                attr.name,
+                "id" | "class"
+                    | "type"
+                    | "role"
+                    | "value"
+                    | "name"
+                    | "placeholder"
+                    | "disabled"
+                    | "readonly"
+                    | "onmounted"
+                    | "oninput"
+                    | "onkeydown"
+                    | "onclick"
+                    | "aria-label"
+                    | "aria-describedby"
+                    | "aria-required"
+                    | "aria-invalid"
+                    | "aria-disabled"
+                    | "aria-haspopup"
+                    | "aria-expanded"
+                    | "aria-controls"
+                    | "aria-autocomplete"
+                    | "aria-activedescendant"
+                    | "data-astryx-feedback-id"
+                    | "data-tokenizer-control"
+                    | "data-has-tokens"
+            )
+        })
+        .collect();
+    let root_id = format!("{owner}-root");
+    let is_adaptive = presentation == SelectorPresentation::Adaptive;
+    let mut compact_touch = use_signal(|| false);
+    let mut sheet_presented = use_signal(|| false);
+    let mut sheet_open = use_signal(|| false);
+    let is_sheet = sheet_presented()
+        || presentation == SelectorPresentation::BottomSheet
+        || (is_adaptive && compact_touch());
     let list_id = format!("{id}-list");
     let empty_id = format!("{id}-empty");
     let has_group = try_consume_context::<InputGroupInternalContext>().is_some();
@@ -254,7 +318,7 @@ pub fn TokenizerWithOptions(
     let trimmed = query.trim();
     let has_typed_query = !trimmed.is_empty();
     let can_search = !has_typed_query || trimmed.chars().count() >= min_query_length;
-    let can_open = !is_disabled && !is_at_cap && requested();
+    let can_open = !is_sheet && !is_disabled && !is_at_cap && requested();
     let is_dialog = matches!(&menu, TokenizerMenu::Dialog(_));
     let search_query = (can_open && can_search && !is_dialog).then(|| {
         if has_typed_query {
@@ -268,17 +332,13 @@ pub fn TokenizerWithOptions(
     let matches = if search_source.is_some() {
         remote
     } else if search_query.is_some() {
-        let needle = trimmed.to_lowercase();
-        unique(options)
-            .into_iter()
-            .filter(|item| item.label.to_lowercase().contains(&needle))
-            .collect()
+        local_matches(&options, trimmed)
     } else {
         Vec::new()
     };
-    let has_exact_match = matches
-        .iter()
-        .any(|item| item.label.eq_ignore_ascii_case(trimmed) || item.id == trimmed);
+    let create = (can_open && !is_dialog && has_create && !is_busy)
+        .then(|| create_candidate(trimmed, matches.iter().chain(&value)))
+        .flatten();
     let is_selected =
         |item: &BaseTypeaheadOption| value.iter().any(|selected| selected.id == item.id);
     let matches: Vec<_> = matches
@@ -286,19 +346,7 @@ pub fn TokenizerWithOptions(
         .filter(|item| !is_selected(item))
         .take(max_menu_items)
         .collect();
-    let create = (can_open
-        && !is_dialog
-        && has_create
-        && has_typed_query
-        && !has_exact_match
-        && !value
-            .iter()
-            .any(|item| item.label.eq_ignore_ascii_case(trimmed) || item.id == trimmed))
-    .then(|| BaseTypeaheadOption {
-        id: trimmed.to_owned(),
-        label: trimmed.to_owned(),
-        description: None,
-    });
+
     let count = matches.len() + usize::from(create.is_some());
     let is_empty_search = has_typed_query && search_query.is_some() && count == 0 && !is_busy;
     let shown = can_open && (is_dialog || count > 0 || is_empty_search || is_busy);
@@ -320,7 +368,7 @@ pub fn TokenizerWithOptions(
         active.set(None);
     });
     let open = use_callback(move |()| {
-        if !is_disabled && !is_at_cap {
+        if !is_sheet && !is_disabled && !is_at_cap {
             requested.set(true);
         }
     });
@@ -341,38 +389,82 @@ pub fn TokenizerWithOptions(
             blur_control(&root_id);
         }
     });
+    let handle_close = use_callback(move |()| {
+        if !is_sheet {
+            close.call(());
+        }
+    });
     use_effect(use_reactive((&on_handle,), move |(on_handle,)| {
         if let Some(handler) = on_handle {
             handler.call(TokenizerHandle {
                 focus,
                 blur,
                 open,
-                close,
+                close: handle_close,
             });
         }
     }));
     let mut prior_open = use_signal(|| false);
     use_effect(use_reactive(
-        (&shown, &on_open_change),
-        move |(shown, on_open_change)| {
+        (&shown, &is_sheet, &on_open_change),
+        move |(shown, is_sheet, on_open_change)| {
             if *prior_open.peek() != shown {
                 prior_open.set(shown);
-                if let Some(handler) = on_open_change {
+                if !is_sheet && let Some(handler) = on_open_change {
                     handler.call(shown);
                 }
             }
         },
     ));
     use_effect(use_reactive(
-        (&is_disabled, &is_at_cap),
-        move |(disabled, capped)| {
-            if disabled || capped {
+        (&is_disabled, &is_at_cap, &is_sheet),
+        move |(disabled, capped, is_sheet)| {
+            if disabled || capped || is_sheet {
                 close.call(());
+            }
+            if disabled {
+                sheet_open.set(false);
             }
         },
     ));
+    let ignored_in_sheet = (is_sheet && cfg!(debug_assertions)).then(|| {
+        [
+            (render_item.is_some(), "renderItem"),
+            (has_clear, "hasClear"),
+            (has_entries_on_focus, "hasEntriesOnFocus"),
+            (menu_width.is_some(), "menuWidth"),
+            (!matches!(&menu, TokenizerMenu::Results), "menu"),
+            (on_open_change.is_some(), "onOpenChange"),
+            (
+                token_overflow_behavior != TokenizerOverflowBehavior::None,
+                "tokenOverflowBehavior",
+            ),
+            (has_auto_focus, "hasAutoFocus"),
+        ]
+        .into_iter()
+        .filter_map(|(is_set, name)| is_set.then_some(name))
+        .collect::<Vec<_>>()
+        .join(", ")
+    });
+    let open_sheet = use_callback(move |()| {
+        if is_sheet && !is_disabled && !*sheet_presented.peek() {
+            sheet_presented.set(true);
+            sheet_open.set(true);
+        }
+    });
+    let close_sheet = use_callback(move |()| {
+        sheet_open.set(false);
+        text.set(String::new());
+    });
+    let update_text = use_callback(move |next: String| text.set(next));
+    let commit_sheet = use_callback(move |change| {
+        if !is_disabled {
+            on_change.call(change);
+        }
+    });
     let choose = use_callback({
         let value = value.clone();
+        let matches = matches.clone();
         move |(item, should_create): (BaseTypeaheadOption, bool)| {
             if is_disabled || is_at_cap || value.iter().any(|previous| previous.id == item.id) {
                 return;
@@ -380,8 +472,15 @@ pub fn TokenizerWithOptions(
             let mut next = value.clone();
             next.push(item.clone());
             text.set(String::new());
-            active.set(None);
-            requested.set(has_entries_on_focus && !has_typed_query);
+            let keep_bootstrap = has_entries_on_focus && !has_typed_query;
+            let next_index = keep_bootstrap
+                .then(|| {
+                    let position = matches.iter().position(|row| row.id == item.id)?;
+                    matches.len().checked_sub(2).map(|last| position.min(last))
+                })
+                .flatten();
+            active.set(next_index);
+            requested.set(keep_bootstrap);
             announce.call(added_message.replace("{label}", &item.label));
             let edit = if should_create {
                 TokenizerEdit::Create(item)
@@ -404,7 +503,9 @@ pub fn TokenizerWithOptions(
                 .collect();
             announce.call(removed_message.replace("{label}", &item.label));
             on_change.call((next, TokenizerEdit::Remove(item)));
-            focus.call(());
+            if !is_sheet {
+                focus.call(());
+            }
         }
     });
     let clear = use_callback({
@@ -437,7 +538,6 @@ pub fn TokenizerWithOptions(
     });
     let mount_root = {
         let root_id = root_id.clone();
-        let id = id.clone();
         move |_: MountedEvent| {
             if let Some(eval) = *runtime.peek() {
                 let _ = eval.send(false);
@@ -446,12 +546,15 @@ pub fn TokenizerWithOptions(
                 "{ANNOUNCE_CONTROLLER}\n{}",
                 include_str!("inline.js")
             ));
-            let _ = eval.send((root_id.clone(), id.clone()));
+            let _ = eval.send(root_id.clone());
             runtime.set(Some(eval));
             spawn(async move {
                 while let Ok(event) = eval.recv::<String>().await {
                     match event.as_str() {
                         "focus" => bootstrap.call(()),
+                        "compact" => compact_touch.set(true),
+                        "wide" => compact_touch.set(false),
+                        "sheet-closed" => sheet_presented.set(false),
                         "dismiss" => {
                             close.call(());
                             text.set(String::new());
@@ -487,18 +590,21 @@ pub fn TokenizerWithOptions(
         });
     let disabled_message =
         disabled_message.filter(|message| is_disabled && !message.trim().is_empty());
-    let overflow = match token_overflow_behavior {
-        TokenizerOverflowBehavior::None => None,
-        TokenizerOverflowBehavior::UnfocusedInline => Some("inline"),
-        TokenizerOverflowBehavior::UnfocusedLayer => Some("layer"),
+    let overflow = match (is_sheet, token_overflow_behavior) {
+        (true, _) | (_, TokenizerOverflowBehavior::None) => None,
+        (_, TokenizerOverflowBehavior::UnfocusedInline) => Some("inline"),
+        (_, TokenizerOverflowBehavior::UnfocusedLayer) => Some("layer"),
     };
     let is_native_disabled = is_disabled && overflow == Some("layer") && disabled_message.is_none();
     let disabled_id = disabled_message.as_ref().map(|_| format!("{id}-tooltip"));
     let is_status_tip = status_variant == TokenizerStatusVariant::Tooltip;
+    let token_summary_id = (is_sheet && !value.is_empty()).then(|| format!("{id}-selected"));
     let described_by = describe([
+        aria_described_by.as_deref(),
         description_id.as_deref(),
         status_id.as_deref(),
         disabled_id.as_deref(),
+        token_summary_id.as_deref(),
     ]);
     let status_tip = is_status_tip
         .then(|| status.as_ref().and_then(|status| status.message.clone()))
@@ -521,6 +627,21 @@ pub fn TokenizerWithOptions(
         false,
         disabled_message.is_some(),
     );
+    let status_tip_label = use_message("@astryx.tokenizer.validationMessage", "Validation message");
+    let token_summary = token_summary_id.as_ref().map(|_| {
+        let labels = value
+            .iter()
+            .map(|item| item.label.as_str())
+            .collect::<Vec<_>>()
+            .join(", ");
+        use_message(
+            "@astryx.tokenizer.selectedItems",
+            "{count} selected: {labels}",
+        )
+        .replace("{count}", &value.len().to_string())
+        .replace("{labels}", &labels)
+    });
+    let empty_query = query.clone();
     let keyboard_matches = matches.clone();
     let keyboard_create = create.clone();
     let last_item = value.last().cloned();
@@ -583,18 +704,41 @@ pub fn TokenizerWithOptions(
             status: field_status, status_variant: placement, is_disabled, is_label_hidden, is_required, is_optional,
             div { id: root_id, class: "astryx-tokenizer astryx-tokenizer--configured", "data-open": shown.to_string(),
                 "data-requested": can_open.to_string(), "data-size": size.as_str(), "data-status": status_name,
-                "data-disabled": is_disabled.then_some("true"), "data-overflow": overflow, onmounted: mount_root,
+                "data-disabled": is_disabled.then_some("true"), "data-overflow": overflow,
+                "data-presentation": if is_sheet { "bottom-sheet" } else { "popover" },
+                "data-tokenizer-adaptive": is_adaptive.to_string(), "data-tokenizer-sheet-warning": ignored_in_sheet,
+                "data-tokenizer-sheet-closing": (sheet_presented() && !sheet_open()).then_some("true"),
+                onmounted: mount_root,
                 div { class: "astryx-tokenizer__entry",
                     if let Some(icon) = start_icon { span { class: "astryx-tokenizer__start", {icon} } }
                     div { class: "astryx-tokenizer__values",
+                        if is_sheet {
+                            button { id: id.clone(), class: "astryx-tokenizer__trigger", r#type: "button",
+                                "data-tokenizer-control": "true", "data-astryx-feedback-id": id.clone(),
+                                "data-has-tokens": (!value.is_empty()).then_some("true"),
+                                "aria-label": aria_label.clone(), "aria-haspopup": "dialog", "aria-expanded": sheet_open().to_string(),
+                                "aria-controls": sheet_open().then(|| format!("{id}-sheet-body")), "aria-describedby": described_by.clone(), "aria-invalid": (status_name == Some("error")).then_some("true"),
+                                "aria-disabled": is_disabled.then_some("true"),
+                                onclick: move |_| open_sheet.call(()),
+                                onmounted: move |event: MountedEvent| {
+                                    mounted.call(event.clone());
+                                    if let Some(handler) = on_control_mounted { handler.call(event); }
+                                },
+                                ..attributes.clone(),
+                                if value.is_empty() { span { class: "astryx-tokenizer__placeholder", {placeholder.clone()} } }
+                            }
+                            if let Some(summary_id) = token_summary_id {
+                                span { id: summary_id, class: "astryx-tokenizer__sr-only", {token_summary} }
+                            }
+                        }
                         for (position, item) in value.iter().enumerate() {
                             {
                                 let item_to_remove = item.clone();
                                 let on_remove = (!is_disabled).then(|| Callback::new(move |_: MouseEvent| remove.call(item_to_remove.clone())));
                                 let content = if let Some(render) = render_token { render.call(TokenizerTokenRenderProps { item: item.clone(), on_remove }) }
-                                    else { rsx! { Token { label: item.label.clone(), size: token_size, is_disabled, on_remove } } };
+                                    else { rsx! { Token { label: item.label.clone(), size: token_size, is_disabled, on_remove: if is_sheet { None } else { on_remove } } } };
                                 rsx! { span { key: "{item.id}", class: "astryx-tokenizer__token", onkeydown: move |event: KeyboardEvent| {
-                                    if is_disabled || event.is_composing() || !event.modifiers().alt() { return; }
+                                    if is_sheet || is_disabled || event.is_composing() || !event.modifiers().alt() { return; }
                                     let to = match event.key() { Key::ArrowLeft => position.checked_sub(1), Key::ArrowRight => Some(position + 1), _ => None };
                                     if let Some(to) = to { event.prevent_default(); reorder.call((position, to)); }
                                 }, {content} } }
@@ -603,16 +747,20 @@ pub fn TokenizerWithOptions(
                         if overflow.is_some() && !value.is_empty() {
                             span { class: "astryx-tokenizer__overflow", hidden: true }
                         }
-                        if !is_at_cap {
+                        if !is_sheet && !is_at_cap {
                             input { id: id.clone(), class: "astryx-tokenizer__input", r#type: "text", role: "combobox", autocomplete: "off",
-                                "data-astryx-feedback-id": id.clone(), "aria-label": label, "aria-autocomplete": (!is_dialog).then_some("list"),
+                                "data-tokenizer-control": "true", "data-astryx-feedback-id": id.clone(), "aria-label": aria_label, "aria-autocomplete": (!is_dialog).then_some("list"),
                                 "aria-haspopup": is_dialog.then_some("dialog"), "aria-expanded": shown.to_string(),
                                 "aria-controls": shown.then_some(controls_id), "aria-activedescendant": active_id,
                                 "aria-describedby": described_by, "aria-required": is_required_in_context.then_some("true"),
                                 "aria-invalid": (status_name == Some("error")).then_some("true"), "aria-disabled": is_disabled.then_some("true"),
                                 disabled: is_native_disabled, readonly: is_disabled,
                                 placeholder: value.is_empty().then_some(placeholder).flatten(), value: query,
-                                onmounted: move |event| { mounted.call(event); if has_auto_focus { focus.call(()); } },
+                                onmounted: move |event: MountedEvent| {
+                                    mounted.call(event.clone());
+                                    if let Some(handler) = on_control_mounted { handler.call(event); }
+                                    if has_auto_focus { focus.call(()); }
+                                },
                                 oninput: move |event| { if !is_disabled { let next = event.value(); requested.set(!next.trim().is_empty() || has_entries_on_focus); text.set(next); active.set(None); } },
                                 onkeydown: move |event: KeyboardEvent| {
                                     if is_disabled || event.is_composing() || !event.default_action_enabled() { return; }
@@ -636,15 +784,16 @@ pub fn TokenizerWithOptions(
                                     }
                                     event.prevent_default();
                                 },
+                                ..attributes,
                             }
                         }
                     }
-                    if has_clear && !is_disabled && !value.is_empty() {
+                    if !is_sheet && has_clear && !is_disabled && !value.is_empty() {
                         InputClearButton { label: clear_label, onclick: move |_| clear.call(()) }
                     }
                     if let Some(message) = status_tip {
                         if let Some(id) = status_id { span { id, class: "astryx-tokenizer__sr-only", "{message}" } }
-                        InfoTip { content: message, label: "Validation message" }
+                        InfoTip { content: message, label: status_tip_label }
                     }
                     if let Some(content) = end_content { div { class: "astryx-tokenizer__end", {content} } }
                 }
@@ -653,8 +802,16 @@ pub fn TokenizerWithOptions(
                     div { class: "astryx-base-typeahead__popup astryx-tokenizer__menu", style: menu_style,
                         {menu}
                         if is_empty_search {
-                            div { id: empty_id, class: "astryx-base-typeahead__empty", "data-tokenizer-empty": "true", {empty_content} }
+                            div { id: empty_id, class: "astryx-base-typeahead__empty", "data-tokenizer-empty": "true", "data-tokenizer-empty-query": empty_query, {empty_content.clone()} }
                         }
+                    }
+                }
+                if sheet_presented() {
+                    TokenizerBottomSheet {
+                        label, trigger_id: id, is_open: sheet_open(), value: value.clone(),
+                        options, search_source, debounce_ms, min_query_length, max_menu_items, max_entries,
+                        empty_content, has_create, initial_query: text.peek().clone(),
+                        on_query_change: update_text, on_commit: commit_sheet, on_close: close_sheet,
                     }
                 }
                 if !is_disabled && let Some(name) = html_name {

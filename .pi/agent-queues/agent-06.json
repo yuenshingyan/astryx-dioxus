@@ -274,7 +274,11 @@
       "Tokenizer:21",
       "Tokenizer:22",
       "Tokenizer:23"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "de31cca3745236cb854b661c802da3bd30b1aad3"
+    }
   },
   {
     "id": "Stepper",
