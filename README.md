@@ -363,13 +363,16 @@ worker receives only that entry and its currently open requirements. It does
 not take an entry from a different queue. The runner skips completed entries
 and entries held for approval. Use `/astryx-loop 1` to run just one batch.
 
-The extension starts the workers together, each in a separate Git worktree.
-It waits for every result and checks the combined implementation on a separate
-integration worktree. It advances the task branch only after the formatting,
-CSS bundle, whitespace, and WASM example checks pass. It then reports the
-results and dispatches the next entries. A blocked assignment does not stop
-other queues. A failed integration check stops the run. It does not send chat prompts, run
-browser comparisons, or push to the remote.
+The extension starts workers together in separate Git worktrees. It checks
+one contribution at a time against the last passing integration commit. Checks
+cover formatting, the CSS bundle, whitespace, and WASM examples. When a check
+or merge fails, the same agent gets the diagnostic and up to two repair
+attempts. The runner preserves work that still fails and checks the other
+contributions. A failure on the starting commit stops the run.
+
+Only passing contributions advance the task branch. The extension then reports
+the results and dispatches the next entries. It does not send chat prompts,
+run browser comparisons, or push to the remote.
 
 `/astryx-stop` lets the current batch finish without starting another. Closing
 or reloading the session cancels the run. The extension preserves worktrees

@@ -8,6 +8,7 @@ const ORIGIN = /^(?:https:\/\/github\.com\/|git@github\.com:)yuenshingyan\/astry
 const PIN = "476a3153417dbf75c565f7df05b0784e94ddd59e";
 const PLAN = ".pi/astryx-batches.json";
 const WORKER_LIMIT = 10;
+const REPAIR_LIMIT = 2;
 const MIN_FREE_BYTES = 2 * 1024 ** 3;
 const BUNDLE = "assets/astryx.css";
 
@@ -96,7 +97,7 @@ function prompt(task: Task): string {
     "Keep existing APIs, dependencies, ownership, diagnostics, and CSS cascade order.",
     "Do not make unrelated fixes, cleanup changes, or test-only changes.",
     "Regenerate the CSS bundle if you edit CSS. Use rustfmt on changed Rust files.",
-    "Do not run Cargo builds or start browser sessions. The coordinator checks the combined batch.",
+    "Do not run Cargo builds or start browsers. The coordinator checks your commit separately.",
     "Keep incomplete checklist entries open. Document the exact remaining requirements.",
     "Commit substantive implementation locally. Do not push or merge.",
     "If blocked, make no placeholder commit. End with a short result and name the exact blocker.",
@@ -114,7 +115,7 @@ export default function (pi: ExtensionAPI) {
     const result = await exec(cwd, command, args, timeout, signal);
     if (result.code !== 0) {
       const detail = (result.stderr.trim() || result.stdout.trim()).slice(-1500);
-      throw new Error(`${command} ${args[0]} failed${detail ? `: ${detail}` : "."}`);
+      throw new Error(`${command === "env" ? "WASM example check" : `${command} ${args[0]}`} failed${detail ? `: ${detail}` : "."}`);
     }
     return result.stdout.trim();
   }
@@ -129,16 +130,20 @@ export default function (pi: ExtensionAPI) {
     }
   }
 
-  async function runWorker(worker: Worker, base: string, ctx: ExtensionContext, signal: AbortSignal) {
+  async function runWorker(worker: Worker, base: string, ctx: ExtensionContext, signal: AbortSignal, repair?: string) {
+    const previousTip = worker.tip;
+    worker.tip = undefined;
+    worker.reason = undefined;
     try {
       const result = await exec(worker.path, "pi-bolt", [
         "-p", "--no-session", "--no-extensions", "--no-mcp", "--no-skills", "--no-prompt-templates",
         ...(ctx.model ? ["--provider", ctx.model.provider, "--model", ctx.model.id] : []),
-        "--thinking", "medium", "--tools", "read,bash,edit,write,grep,find", prompt(worker.task),
+        "--thinking", "medium", "--tools", "read,bash,edit,write,grep,find",
+        prompt(worker.task) + (repair ? `\n\nRepair the following check failure in your existing implementation. Keep your original scope. Commit the repair. Do not merge the integration checkpoint into your worktree.\n${repair}` : ""),
       ], 20 * 60_000, signal);
       const tip = await git(worker.path, "rev-parse", "HEAD");
       if (result.code !== 0) throw new Error(`worker exited with code ${result.code}`);
-      if (tip === base) throw new Error(result.stdout.trim().slice(-350) || "no implementation committed");
+      if (tip === base || tip === previousTip) throw new Error(result.stdout.trim().slice(-350) || "no new implementation commit");
       if (await git(worker.path, "status", "--porcelain")) throw new Error("worker left uncommitted files");
       await git(worker.path, "merge-base", "--is-ancestor", base, tip);
       await git(worker.path, "diff", "--check", base, tip);
@@ -159,25 +164,54 @@ export default function (pi: ExtensionAPI) {
     }
   }
 
-  async function stage(path: string, workers: Worker[]) {
+  async function verify(path: string, signal: AbortSignal) {
+    signal.throwIfAborted();
+    await git(path, "diff", "--cached", "--check");
+    await checked(path, "python3", ["scripts/bundle_styles.py", "--check"], undefined, signal);
+    await checked(path, "cargo", ["fmt", "--check"], 60_000, signal);
+    await checked(path, "env", ["CARGO_INCREMENTAL=0", "CARGO_BUILD_JOBS=2", "CARGO_PROFILE_DEV_DEBUG=0", "cargo", "check",
+      "--locked", "--offline", "--target-dir", join(path, "target"), "--target", "wasm32-unknown-unknown", "--examples"], 8 * 60_000, signal);
+  }
+
+  async function stage(path: string, workers: Worker[], base: string, ctx: ExtensionContext, signal: AbortSignal) {
+    // Check the base first. Do not ask a worker to repair an existing build failure.
+    await verify(path, signal);
     const accepted: Worker[] = [];
     for (const worker of workers) {
-      if (!worker.tip) continue;
-      const merge = await exec(path, "git", ["merge", "--no-ff", "--no-commit", worker.tip]);
-      if (merge.code !== 0) {
-        const conflicts = await git(path, "diff", "--name-only", "--diff-filter=U");
-        if (conflicts === BUNDLE) {
-          // The source CSS merged. Rebuild the generated file from the merged sources.
-          await checked(path, "python3", ["scripts/bundle_styles.py"]);
-          await git(path, "add", BUNDLE);
-        } else {
+      for (let attempt = 0; worker.tip && attempt <= REPAIR_LIMIT; attempt++) {
+        signal.throwIfAborted();
+        const checkpoint = await git(path, "rev-parse", "HEAD");
+        ctx.ui.setStatus("astryx-loop", `Checking ${worker.task.agent} / ${worker.task.component} (${attempt + 1}/${REPAIR_LIMIT + 1})`);
+        const merge = await exec(path, "git", ["merge", "--no-ff", "--no-commit", worker.tip]);
+        // A merge that fails before MERGE_HEAD exists is not a recoverable worker error.
+        await git(path, "rev-parse", "--verify", "MERGE_HEAD");
+        try {
+          if (merge.code !== 0) {
+            const conflicts = await git(path, "diff", "--name-only", "--diff-filter=U");
+            if (conflicts !== BUNDLE) throw new Error(`Integration conflict: ${conflicts.replaceAll("\n", ", ") || merge.stderr.trim()}`);
+            // Regenerate the bundle only when all source files merged cleanly.
+            await checked(path, "python3", ["scripts/bundle_styles.py"], undefined, signal);
+            await git(path, "add", BUNDLE);
+          }
+          await verify(path, signal);
+        } catch (error) {
           await git(path, "merge", "--abort");
-          worker.reason = `integration conflict: ${conflicts.replaceAll("\n", ", ") || merge.stderr.trim()}`;
+          signal.throwIfAborted();
+          const reason = failure(error);
+          if (attempt < REPAIR_LIMIT) {
+            ctx.ui.setStatus("astryx-loop", `Repair ${attempt + 1}/${REPAIR_LIMIT}: ${worker.task.agent} / ${worker.task.component}`);
+            await runWorker(worker, base, ctx, signal, `Integration checkpoint: ${checkpoint}\n${reason}`);
+            if (!worker.tip) worker.reason = `${reason}\nRepair stopped: ${worker.reason}`;
+          } else {
+            worker.reason = `Check still fails after ${REPAIR_LIMIT} repair attempts: ${reason}`;
+          }
           continue;
         }
+        signal.throwIfAborted();
+        await git(path, "commit", "-m", `feat: integrate ${worker.task.component} migration`);
+        accepted.push(worker);
+        break;
       }
-      await git(path, "commit", "-m", `feat: integrate ${worker.task.component} migration`);
-      accepted.push(worker);
     }
     return accepted;
   }
@@ -199,7 +233,7 @@ export default function (pi: ExtensionAPI) {
     try {
       for (const task of tasks) {
         run.abort.signal.throwIfAborted();
-          const path = join(dir, `${task.agent}-${task.component}`);
+        const path = join(dir, `${task.agent}-${task.component}`);
         await git(root, "worktree", "add", "--detach", path, head);
         workers.push({ task, path });
       }
@@ -215,7 +249,7 @@ export default function (pi: ExtensionAPI) {
       }
       await checkCheckout(root, branch, head);
       await git(root, "worktree", "add", "--detach", integration, head);
-      const accepted = await stage(integration, workers);
+      const accepted = await stage(integration, workers, head, ctx, run.abort.signal);
       if (!accepted.length) {
         summary = "No commits could be integrated. Continue with the remaining queues.";
         return head;
@@ -224,12 +258,7 @@ export default function (pi: ExtensionAPI) {
       const before = await checklist(root, head);
       const after = await checklist(integration, tip);
       if ([...before.keys()].some((name) => !after.has(name))) throw new Error("The batch removed a component checklist entry.");
-      ctx.ui.setStatus("astryx-loop", `Astryx batch ${number}: checking integration`);
       await git(integration, "diff", "--check", head, tip);
-      await checked(integration, "python3", ["scripts/bundle_styles.py", "--check"]);
-      await checked(integration, "cargo", ["fmt", "--check"], 60_000, run.abort.signal);
-      await checked(integration, "env", ["CARGO_INCREMENTAL=0", "CARGO_BUILD_JOBS=2", "CARGO_PROFILE_DEV_DEBUG=0", "cargo", "check",
-        "--locked", "--offline", "--target-dir", join(integration, "target"), "--target", "wasm32-unknown-unknown", "--examples"], 8 * 60_000, run.abort.signal);
       if (await git(integration, "status", "--porcelain")) throw new Error("Integration checks changed the checkout.");
       const remoteOpen = openCount(await checklist(root, "origin/main"));
       const closed = [...before].filter(([name, entry]) => entry.kind === "component" && entry.open && after.get(name)?.open === false).map(([name]) => name);
@@ -238,7 +267,7 @@ export default function (pi: ExtensionAPI) {
       await checkCheckout(root, branch, head);
       await git(root, "merge", "--ff-only", tip);
       applied = true;
-      summary = `Applied ${short(tip)}. Checks passed: format, CSS bundle, whitespace, WASM examples. Browser review not run.\n` +
+      summary = `Applied ${short(tip)}. Accepted commits passed format, CSS bundle, whitespace, and WASM example checks. Browser review not run.\n` +
         `Checklist closures recorded: ${closed.join(", ") || "none"}. Open: ${openCount(after)} local, ${remoteOpen} on last fetched origin/main.`;
       return tip;
     } catch (error) {
