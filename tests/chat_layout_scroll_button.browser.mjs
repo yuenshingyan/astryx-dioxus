@@ -8,9 +8,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!!document.getElementById('chat-scroll-probe')`);
   const pill = `document.querySelector('#chat-scroll-probe .astryx-chat-layout-scroll-button')`;
   const button = `${pill}.querySelector('button')`;
+  assert.deepEqual(await evaluate(`Array.from(
+    document.querySelectorAll('#chat-scroll-states .astryx-chat-layout-scroll-button'),
+    pill => [pill.inert, getComputedStyle(pill).visibility, pill.querySelector('button').textContent.trim()]
+  )`), [[true, 'hidden', ''], [false, 'visible', ''], [false, 'visible', 'New messages']]);
+  assert.deepEqual(await evaluate(`Array.from(
+    document.querySelectorAll('#chat-scroll-labels button'),
+    button => [button.textContent.trim(), button.getAttribute('aria-label')]
+  )`), [['', 'Scroll to bottom'], ['New messages', null], ['3 unread replies', null]]);
   assert.deepEqual(await evaluate(`(() => {
     const collapsed = ${pill};
-    const expanded = document.querySelector('#chat-layout-scroll-button-examples [data-expanded]');
+    const expanded = document.querySelector('#chat-scroll-states [data-expanded]');
     const a = collapsed.getBoundingClientRect();
     const b = expanded.getBoundingClientRect();
     return [a.width, a.height, b.width > a.width, b.height === a.height];
@@ -31,5 +39,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`document.getElementById('chat-scroll-show').click()`);
   await waitFor(`!${pill}.inert && getComputedStyle(${pill}).visibility === 'visible'`);
   assert.deepEqual(exceptions, []);
-  console.log('ChatLayoutScrollButton: pill sizes, names, keyboard activation, inert exit, and reduced motion passed');
+  console.log('ChatLayoutScrollButton: named examples, pill sizes, names, keyboard activation, inert exit, and reduced motion passed');
 });
