@@ -33,7 +33,7 @@ pub(super) fn CollapsibleGroupExamples() -> Element {
             h2 { "CollapsibleGroup" }
             CollapsibleGroup {
                 default_value: CollapsibleGroupValue::Single(Some("shipping".into())),
-                Stack { gap: SpacingStep::Two, width: SizeValue::from("100%"), max_width: SizeValue::from(420),
+                Stack { id: "collapsible-group-cards", gap: SpacingStep::Two, width: SizeValue::from("100%"), max_width: SizeValue::from(420),
                     Card {
                         Collapsible { trigger: rsx! { "Shipping" }, value: "shipping",
                             Text { color: TextColor::SECONDARY,
@@ -58,17 +58,21 @@ pub(super) fn CollapsibleGroupExamples() -> Element {
                 }
             }
             h3 { "CollapsibleGroup — Density" }
-            Stack { gap: SpacingStep::Five, max_width: SizeValue::from(420),
+            Stack { id: "collapsible-group-densities", gap: SpacingStep::Five, max_width: SizeValue::from(420),
                 DensityExample { density: CollapsibleGroupDensity::Compact, label: "compact" }
-                DensityExample { density: CollapsibleGroupDensity::Balanced, label: "balanced — the default" }
+                DensityExample { label: "balanced — the default" }
                 DensityExample { density: CollapsibleGroupDensity::Spacious, label: "spacious" }
             }
+            ControlledGroupExample {}
         }
     }
 }
 
 #[component]
-fn DensityExample(density: CollapsibleGroupDensity, label: &'static str) -> Element {
+fn DensityExample(
+    #[props(default)] density: Option<CollapsibleGroupDensity>,
+    label: &'static str,
+) -> Element {
     rsx! {
         Stack { gap: SpacingStep::One,
             Text { text_type: TextType::SUPPORTING, "{label}" }
@@ -84,6 +88,35 @@ fn DensityExample(density: CollapsibleGroupDensity, label: &'static str) -> Elem
                         Text { text_type: TextType::BODY, color: TextColor::SECONDARY, "{body}" }
                     }
                 }
+            }
+        }
+    }
+}
+
+#[component]
+fn ControlledGroupExample() -> Element {
+    let mut value = use_signal(CollapsibleGroupValue::default);
+    let mut requested = use_signal(|| None::<CollapsibleGroupValue>);
+    rsx! {
+        div { id: "collapsible-group-controlled",
+            h3 { "Controlled group" }
+            CollapsibleGroup {
+                value: value(),
+                density: CollapsibleGroupDensity::Compact,
+                on_change: move |next| requested.set(Some(next)),
+                Collapsible { trigger: rsx! { "Privacy" }, value: "privacy",
+                    Text { "Manage profile visibility." }
+                }
+            }
+            button {
+                r#type: "button",
+                disabled: requested.read().is_none(),
+                onclick: move |_| {
+                    if let Some(next) = requested.take() {
+                        value.set(next);
+                    }
+                },
+                "Apply requested change"
             }
         }
     }

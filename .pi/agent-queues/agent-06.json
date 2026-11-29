@@ -22,7 +22,11 @@
       "CollapsibleGroup:05",
       "CollapsibleGroup:06",
       "CollapsibleGroup:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0508e5408b42f04045813c60b57844ac8688a484"
+    }
   },
   {
     "id": "Pagination",
