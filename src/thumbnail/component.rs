@@ -48,7 +48,8 @@ pub fn Thumbnail(
     /// Browser image source.
     #[props(default)]
     src: Option<String>,
-    /// Image description. Omit only when the image is decorative.
+    /// Image description. Omit only when the image is decorative. In development,
+    /// an image with no `alt`, `label`, or caller-supplied ARIA name warns once per mount.
     #[props(default)]
     alt: Option<String>,
     /// Attachment name shown in the tooltip and used to name the group.
@@ -140,7 +141,20 @@ pub fn Thumbnail(
             .iter()
             .any(|attr| attr.name == name && !matches!(attr.value, AttributeValue::None))
     };
-    let root_name = (!has_attr("aria-label") && !has_attr("aria-labelledby")).then_some(name);
+    let has_aria_name = has_attr("aria-label") || has_attr("aria-labelledby");
+    let root_name = (!has_aria_name).then_some(name);
+    let should_warn = src.is_some() && alt.is_none() && label.is_none() && !has_aria_name;
+    let mut has_warned = use_signal(|| false);
+    use_effect(use_reactive(&should_warn, move |should_warn| {
+        if cfg!(debug_assertions) && should_warn && !*has_warned.peek() {
+            has_warned.set(true);
+            document::eval(concat!(
+                "console.warn('Thumbnail: An image with src but no alt, label, or ARIA name ",
+                "is treated as decorative and the thumbnail uses a generic name. ",
+                "Provide alt to describe the image or label to name the thumbnail.');",
+            ));
+        }
+    }));
     // An overriding role such as img could hide the native actions from assistive technology.
     let attributes: Vec<_> = attributes
         .into_iter()
