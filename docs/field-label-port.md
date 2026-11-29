@@ -31,7 +31,7 @@ No component behavior needed reimplementation. These rows remain open for integr
 | :04 | The required Rust props drive the label text and native association. SSR checks leading icon, following help button, and separate description ID; the browser test checks the connected control's description does not enter its AX name. |
 | :05 | FieldLabel places the named InfoTip outside the native label. Browser checks assert the actual popover previews on hover and keyboard focus, pins on click, emulated tap, Enter and Space, and never sends focus, click, input, or change to the associated control. It also checks the hidden help re-enters layout above the input when reached by Tab. |
 
-Earlier Chrome evidence covered previous markup, not this revision. For this revision only focused `rustfmt`, `node --check tests/field_label.browser.mjs`, and `git diff --check` were run. The Rust tests, browser tests, build, generated CSS, and shared checks are deferred to the coordinator.
+Earlier Chrome evidence covered previous markup, not this revision. The coordinator's integration run passed all eight focused SSR tests, then timed out at the first browser Tab step. The browser test now brings the showcase tab to the foreground, checks that the starting button owns focus, and sends a native non-text Tab key event. No component behavior changed. For this repair only `node --check tests/field_label.browser.mjs` and `git diff --check` were run locally. The focused browser rerun, Rust build and tests, generated CSS, and shared checks are deferred to the coordinator.
 
 ## Integrator handoff
 

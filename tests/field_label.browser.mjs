@@ -5,7 +5,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8146'});
-  await waitFor(`!!document.getElementById('field-label-phone-description')`);
+  await send('Page.bringToFront');
+  // Native Tab needs the showcase to own browser focus, not just a DOM activeElement.
+  await waitFor(`document.hasFocus() && !!document.getElementById('field-label-phone-description')`);
   assert.deepEqual(await evaluate(`['basic', 'showcase'].map(name => {
     const stack = document.getElementById('field-label-' + name);
     return [stack.children.length, stack.querySelectorAll('input').length,
@@ -99,19 +101,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return {x: r.x + r.width / 2, y: r.y + r.height / 2};
   })()`);
   const key = async (key, code, windowsVirtualKeyCode) => {
-    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {
-      type, key, code, windowsVirtualKeyCode,
-      ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {}),
-      ...(type === 'keyDown' && key === ' ' ? {text: ' '} : {}),
-    });
+    const text = key === 'Enter' ? '\r' : key === ' ' ? ' ' : undefined;
+    const event = {key, code, windowsVirtualKeyCode};
+    await send('Input.dispatchKeyEvent', text
+      ? {type: 'keyDown', ...event, text}
+      : {type: 'rawKeyDown', ...event});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', ...event});
   };
   const tabTo = async trigger => {
-    await evaluate(`(() => {
+    assert.ok(await evaluate(`(() => {
       const before = document.createElement('button');
       before.id = 'field-label-tab-start';
       ${trigger}.before(before);
       before.focus();
-    })()`);
+      return document.hasFocus() && document.activeElement === before;
+    })()`), 'the Tab start has keyboard focus');
     await key('Tab', 'Tab', 9);
     await waitFor(`document.activeElement === ${trigger}`);
     await evaluate(`document.getElementById('field-label-tab-start').remove()`);
