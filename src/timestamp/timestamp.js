@@ -71,7 +71,8 @@ const formatEntries = (date, locale, zone, entries) => {
   return entries.map(([label, , format, copyable], index) => {
     const rowZone = zones[index];
     const longZone = zoneLabel(date, locale, rowZone);
-    const showZone = (format === 'time' || format === 'date_time') && (multiZone || rowZone != null);
+    // A lone viewer-zone row can still differ from a pinned trigger.
+    const showZone = (format === 'time' || format === 'date_time') && (multiZone || zone != null || rowZone != null);
     return [
       label || (multiZone ? longZone : null), longZone,
       formatInstant(date, format, locale, rowZone, showZone ? 'short' : undefined), copyable,

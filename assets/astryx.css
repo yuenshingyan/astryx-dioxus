@@ -5049,6 +5049,14 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   .astryx-hover-card { --_popover-padding: var(--spacing-3); border: 0; box-shadow: var(--shadow-med); inline-size: max-content; }
   .astryx-timestamp { display: inline; font: inherit; font-style: normal; color: inherit; }
+  .astryx-timestamp[tabindex="0"] {
+    text-decoration: underline dashed var(--color-border-emphasized);
+    text-underline-offset: var(--spacing-0-5);
+  }
+  .astryx-timestamp[tabindex="0"]:focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: var(--focus-outline-offset);
+  }
   .astryx-timestamp-details {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

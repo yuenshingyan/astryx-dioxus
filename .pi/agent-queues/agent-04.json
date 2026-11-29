@@ -193,7 +193,11 @@
       "Timestamp:15",
       "Timestamp:16",
       "Timestamp:17"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e1241cb28dbc06377bbf4f95e2863ddefcee7231"
+    }
   },
   {
     "id": "RadioList",
