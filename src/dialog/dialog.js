@@ -1,40 +1,119 @@
 const id = await dioxus.recv();
 const dialog = document.querySelector(`[data-astryx-dialog-owner="${CSS.escape(id)}"]`);
 if (!dialog) return;
-const sync = () => {
-  if (dialog.dataset.open === 'true' && dialog.isConnected && !dialog.open) {
-    dialog.showModal();
-    const target = [...dialog.querySelectorAll('[data-autofocus]')].find(node => node.closest('dialog') === dialog);
-    target?.focus({preventScroll: true});
-  } else if (dialog.dataset.open !== 'true' && dialog.open) dialog.close();
-};
-const cancel = event => {
-  event.preventDefault();
-  if (dialog.dataset.purpose !== 'required') dioxus.send(true);
-};
+const doc = dialog.ownerDocument;
+const view = doc.defaultView;
+const lifetime = new AbortController();
+const {signal} = lifetime;
+let opener;
+let isPointerInput = doc.activeElement?.matches(':focus:not(:focus-visible)') ?? false;
+let backdropPress;
+let lastPointerType;
+
+// Native modal focus can run before our title or explicit target is known.
+// Reapply the last-input ring without cycling focus on text-entry controls.
+function focusForLastInput(target) {
+  if (!target?.isConnected || target === doc.body || typeof target.focus !== 'function') return;
+  if (target.matches('input, textarea, select') || target.isContentEditable) {
+    target.focus({preventScroll: true});
+    return;
+  }
+  const focusVisible = !isPointerInput;
+  if (doc.activeElement === target && target.matches(':focus-visible') !== focusVisible) target.blur();
+  target.focus({preventScroll: true, focusVisible});
+}
+
+function focusInitialTarget() {
+  const explicit = dialog.querySelectorAll('[autofocus], [data-autofocus]:not([data-autofocus="dialog-title"])');
+  const titles = dialog.querySelectorAll('[data-autofocus="dialog-title"]:not([autofocus])');
+  for (const node of [...explicit, ...titles]) {
+    if (node.closest('dialog') !== dialog) continue;
+    const hiddenAncestor = node.closest('[hidden], [inert], [aria-hidden="true"]');
+    if (hiddenAncestor && dialog.contains(hiddenAncestor)) continue;
+    focusForLastInput(node);
+    if (doc.activeElement === node) return;
+  }
+  if (dialog.contains(doc.activeElement)) focusForLastInput(doc.activeElement);
+}
+
+function close() {
+  const active = doc.activeElement;
+  const shouldRestore = dialog.contains(active) || active === doc.body || !active?.isConnected;
+  if (dialog.open) dialog.close();
+  if (shouldRestore) focusForLastInput(opener);
+  opener = undefined;
+  backdropPress = undefined;
+  dialog.removeAttribute('data-dialog-entering');
+}
+
+function sync(settled = false) {
+  if (dialog.dataset.open !== 'true') {
+    if (opener || dialog.open) close();
+    return;
+  }
+  if (!dialog.isConnected || dialog.open) return;
+  opener = doc.activeElement;
+  // AlertDialog manages its own motion without changing this modal lifecycle.
+  if (!settled && !dialog.hasAttribute('data-alert-open')) {
+    if (opener && opener !== doc.body) {
+      const {left, top, width, height} = opener.getBoundingClientRect();
+      const x = left + (width - view.innerWidth) / 2;
+      const y = top + (height - view.innerHeight) / 2;
+      const distance = Math.hypot(x, y) || 1;
+      dialog.style.setProperty('--_dialog-enter-x', `${Math.round(16 * x / distance)}px`);
+      dialog.style.setProperty('--_dialog-enter-y', `${Math.round(16 * y / distance)}px`);
+    } else {
+      dialog.style.removeProperty('--_dialog-enter-x');
+      dialog.style.removeProperty('--_dialog-enter-y');
+    }
+    dialog.setAttribute('data-dialog-entering', lastPointerType ?? '');
+  }
+  dialog.showModal();
+  focusInitialTarget();
+}
+
 const outside = event => {
   if (event.target !== dialog) return false;
   const {left, right, top, bottom} = dialog.getBoundingClientRect();
   return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
 };
-let beganOutside = false;
-const down = event => { beganOutside = event.button === 0 && outside(event); };
-const click = event => {
-  if (beganOutside && outside(event) && dialog.dataset.purpose === 'info') dioxus.send(true);
-  beganOutside = false;
-};
-const observer = new MutationObserver(sync);
+doc.addEventListener('pointerdown', event => {
+  isPointerInput = true;
+  lastPointerType = event.pointerType;
+}, {signal, capture: true});
+doc.addEventListener('keydown', event => {
+  if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+      ['Alt', 'Control', 'Meta', 'Shift'].includes(event.key)) return;
+  isPointerInput = false;
+  lastPointerType = undefined;
+}, {signal, capture: true});
+dialog.addEventListener('cancel', event => {
+  if (event.target !== dialog) return; // A file picker can emit its own cancel.
+  event.preventDefault();
+  if (dialog.dataset.open === 'true' && dialog.dataset.purpose !== 'required') dioxus.send(true);
+}, {signal});
+dialog.addEventListener('pointerdown', event => {
+  backdropPress = event.button === 0 && outside(event) ? {id: event.pointerId, endedOutside: false} : undefined;
+}, {signal, capture: true});
+dialog.addEventListener('pointerup', event => {
+  if (backdropPress?.id === event.pointerId) backdropPress.endedOutside = outside(event);
+}, {signal, capture: true});
+dialog.addEventListener('pointercancel', event => {
+  if (backdropPress?.id === event.pointerId) backdropPress = undefined;
+}, {signal, capture: true});
+dialog.addEventListener('click', event => {
+  if (backdropPress?.endedOutside && outside(event) && !event.defaultPrevented &&
+      dialog.dataset.open === 'true' && dialog.dataset.purpose === 'info') dioxus.send(true);
+  backdropPress = undefined;
+}, {signal});
+
+const observer = new MutationObserver(() => sync());
 observer.observe(dialog, {attributes: true, attributeFilter: ['data-open']});
-dialog.addEventListener('cancel', cancel);
-dialog.addEventListener('pointerdown', down);
-dialog.addEventListener('click', click);
 try {
-  sync();
+  sync(true);
   await dioxus.recv();
 } finally {
+  lifetime.abort();
   observer.disconnect();
-  dialog.removeEventListener('cancel', cancel);
-  dialog.removeEventListener('pointerdown', down);
-  dialog.removeEventListener('click', click);
-  if (dialog.open) dialog.close();
+  close();
 }

@@ -5,31 +5,145 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8241'});
-  const open = id => `document.getElementById('${id}-dialog-preview-trigger')`;
-  const trigger = `document.getElementById('dialog-preview-trigger')`;
+  const byId = id => `document.getElementById(${JSON.stringify(id)})`;
+  const trigger = byId('dialog-preview-trigger');
+  const required = byId('required-dialog-preview-trigger');
   const modal = `document.querySelector('#dialog-examples dialog:modal')`;
-  const escape = async () => {
-    await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
-    await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
+  const key = async (key, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
+    }
   };
+  const escape = () => key('Escape', 27);
+  const clickAt = async (x, y) => {
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await send('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
+    }
+  };
+  const pointerOpen = async (element) => {
+    const [x, y] = await evaluate(`(() => {
+      const button = ${element};
+      button.scrollIntoView({block: 'center'});
+      const {x, y, width, height} = button.getBoundingClientRect();
+      return [x + width / 2, y + height / 2];
+    })()`);
+    await clickAt(x, y);
+    await waitFor(modal);
+  };
+  const open = async element => {
+    await evaluate(`${element}.focus(); ${element}.click()`);
+    await waitFor(modal);
+  };
+  const closeWith = async text => {
+    await evaluate(`[...${modal}.querySelectorAll('button')].find(button => button.textContent.trim() === ${JSON.stringify(text)}).click()`);
+    await waitFor(`!${modal}`);
+  };
+  const settle = () => waitFor(`${modal}?.getAnimations().every(animation => animation.playState !== 'running')`);
+
   await waitFor(trigger);
-  await evaluate(`${trigger}.focus(); ${trigger}.click()`);
+  const inline = `document.querySelector('#dialog-examples div.astryx-dialog')`;
+  assert.ok(await evaluate(`${inline} && !${inline}.hasAttribute('aria-modal') && !${inline}.contains(document.activeElement)`));
+  await evaluate(`${trigger}.focus()`);
+  await key('Enter', 13);
   await waitFor(`${modal} && document.activeElement.id === 'dialog-preview-title'`);
+  assert.ok(await evaluate(`document.activeElement.matches(':focus-visible')`));
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'dialog' && node.name?.value === 'Modal Title'));
+  await evaluate(`${required}.focus()`);
+  assert.equal(await evaluate(`document.activeElement.id`), 'dialog-preview-title', 'modal blocks focus outside');
   await escape();
   await waitFor(`!${modal} && document.activeElement === ${trigger}`);
-  await evaluate(`${trigger}.click()`);
-  await waitFor(modal);
-  await send('Input.dispatchMouseEvent', {type: 'mousePressed', x: 4, y: 4, button: 'left', clickCount: 1});
-  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x: 4, y: 4, button: 'left', clickCount: 1});
-  await waitFor(`!${modal}`);
-  await evaluate(`${open('required')}.focus(); ${open('required')}.click()`);
-  await waitFor(`${modal}?.getAttribute('role') === 'alertdialog'`);
+  assert.ok(await evaluate(`document.activeElement.matches(':focus-visible')`));
+
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  await pointerOpen(trigger);
+  assert.deepEqual(await evaluate(`[document.activeElement.id, document.activeElement.matches(':focus-visible'), getComputedStyle(${modal}).animationName]`),
+    ['dialog-preview-title', false, 'none']);
+  await clickAt(4, 4);
+  await waitFor(`!${modal} && document.activeElement === ${trigger}`);
+  assert.ok(await evaluate(`!document.activeElement.matches(':focus-visible')`));
+  await send('Emulation.setEmulatedMedia', {features: []});
+
+  await open(byId('dialog-form-trigger'));
+  assert.ok(await evaluate(`${modal}.dataset.purpose === 'form' && document.activeElement === ${modal}.querySelector('input')`));
+  await send('Input.insertText', {text: ' revised'});
+  await settle();
+  await clickAt(4, 4);
+  assert.ok(await evaluate(`${modal} !== null`), 'editing is not lost on backdrop click');
   await escape();
+  await waitFor(`!${modal}`);
+
+  await open(byId('dialog-confirmation-trigger'));
+  assert.ok(await evaluate(`${modal}.textContent.includes('This action cannot be undone')`));
+  await closeWith('Cancel');
+  await open(byId('dialog-confirmation-trigger'));
+  await closeWith('Delete');
+  assert.ok(await evaluate(`document.querySelector('#dialog-examples [role="status"]').textContent.includes('was deleted')`));
+
+  await open(byId('dialog-fullscreen-trigger'));
+  assert.equal(await evaluate(`getComputedStyle(${modal}).animationName`), 'astryx-dialog-fade');
+  await settle();
+  assert.ok(await evaluate(`(() => {
+    const {x, y, width, height} = ${modal}.getBoundingClientRect();
+    return x === 0 && y === 0 && width === innerWidth && height === innerHeight;
+  })()`));
+  await escape();
+  await waitFor(`!${modal}`);
+
+  await open(byId('dialog-scrollable-trigger'));
+  assert.ok(await evaluate(`(() => {
+    const body = ${modal}.querySelector('.astryx-layout-content');
+    return body.scrollHeight > body.clientHeight && ${modal}.offsetHeight <= innerHeight * 0.5;
+  })()`));
+  await closeWith('Decline');
+
+  await open(required);
+  assert.equal(await evaluate(`${modal}.getAttribute('role')`), 'alertdialog');
+  await settle();
+  await escape();
+  await clickAt(4, 4);
   assert.ok(await evaluate(`${modal} !== null`));
-  await evaluate(`${modal}.querySelector('button').click()`);
-  await waitFor(`!${modal} && document.activeElement === ${open('required')}`);
+  await closeWith('Transfer');
+  await waitFor(`document.activeElement === ${required}`);
+
+  const override = byId('dialog-presentation-override');
+  const adaptive = byId('dialog-adaptive-trigger');
+  const standard = 'dialog.astryx-dialog[data-variant="standard"]';
+  const fullscreen = 'dialog.astryx-dialog[data-variant="fullscreen"]';
+  const sheet = 'dialog.astryx-bottom-sheet';
+  const verifyAdaptive = async (value, selector) => {
+    await evaluate(`${override}.value = ${JSON.stringify(value)}; ${override}.dispatchEvent(new Event('change', {bubbles: true}))`);
+    const selection = `#dialog-adaptive-example ${selector}`;
+    await waitFor(`document.querySelector(${JSON.stringify(selection)})`);
+    await evaluate(`${adaptive}.click()`);
+    const surface = `document.querySelector(${JSON.stringify(selection + ':modal')})`;
+    await waitFor(surface);
+    await escape();
+    await waitFor(`!${surface}`);
+  };
+  await verifyAdaptive('auto', standard);
+  await verifyAdaptive('fullscreen', fullscreen);
+  await verifyAdaptive('bottom-sheet', sheet);
+  await verifyAdaptive('dialog', standard);
+
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await waitFor(`matchMedia('(pointer: coarse) and (hover: none)').matches`);
+  await verifyAdaptive('auto', standard);
+  await send('Emulation.setDeviceMetricsOverride', {width: 1024, height: 800, deviceScaleFactor: 1, mobile: false});
+  await verifyAdaptive('auto', sheet);
+  await verifyAdaptive('dialog', standard);
+
+  // The ordinary Dialog does not switch to a sheet on the same touch viewport.
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  await open(trigger);
+  assert.deepEqual(await evaluate(`(() => {
+    const style = getComputedStyle(${modal});
+    return [${modal}.dataset.variant, style.animationName, style.animationDuration, style.transform];
+  })()`), ['standard', 'astryx-dialog-fade', '0.2s', 'none']);
+  await escape();
+  await waitFor(`!${modal}`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+  await send('Emulation.setEmulatedMedia', {features: []});
   assert.deepEqual(exceptions, []);
-  console.log('Dialog: title focus, Escape, backdrop dismissal, required actions and restored focus passed');
+  console.log('Dialog: modal focus, dismissal, fullscreen sizing, scrolling and adaptive examples passed');
 });

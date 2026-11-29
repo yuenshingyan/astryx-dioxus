@@ -323,7 +323,11 @@
       "Dialog:12",
       "Dialog:13",
       "Dialog:14"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "838d70a33f3931c93d59866e87859c2fe10963ca"
+    }
   },
   {
     "id": "TableSelectionToolbar",
