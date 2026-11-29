@@ -252,7 +252,13 @@ pub fn TextInput(
                     "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),
                     "aria-describedby": (!descriptions.is_empty()).then_some(descriptions),
                     value: displayed,
-                    onmounted: move |event| input_node.set(Some(event)),
+                    onmounted: move |event: MountedEvent| {
+                        if has_auto_focus {
+                            // The native attribute may be ignored once another control has focus.
+                            focus_input(&event);
+                        }
+                        input_node.set(Some(event));
+                    },
                     oncompositionstart: move |_| is_composing.set(true),
                     oncompositionend: move |_| {
                         is_composing.set(false);
@@ -279,7 +285,7 @@ pub fn TextInput(
                         onclick: move |event: MouseEvent| {
                             let input = input_node.peek().clone();
                             request_change.call(event.map(|_| String::new()));
-                            if let Some(input) = input { focus_after_clear(input); }
+                            if let Some(input) = input { focus_input(&input); }
                         },
                     }
                 }
@@ -310,7 +316,7 @@ fn is_ime_key(event: &KeyboardEvent) -> bool {
     event.is_composing()
 }
 
-fn focus_after_clear(input: MountedEvent) {
+fn focus_input(input: &MountedEvent) {
     #[cfg(target_arch = "wasm32")]
     if let Some(element) = input
         .data()
@@ -324,7 +330,8 @@ fn focus_after_clear(input: MountedEvent) {
         let _ = element.focus_with_options(&options);
         return;
     }
+    let input = input.data();
     spawn(async move {
-        let _ = input.data().set_focus(true).await;
+        let _ = input.set_focus(true).await;
     });
 }

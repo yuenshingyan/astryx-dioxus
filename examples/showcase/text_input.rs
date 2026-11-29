@@ -1,3 +1,7 @@
+use std::future::Future;
+use std::pin::Pin;
+
+use dioxus::document::Eval;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
@@ -44,6 +48,11 @@ pub(super) fn TextInputExamples() -> Element {
                 TextInput { label: "Optional field", value: optional(), on_change: move |value| optional.set(value),
                     placeholder: "Enter your nickname", is_optional: true }
             }
+            Stack { direction: StackDirection::Vertical, gap: SpacingStep::Three, width: Some("300px".into()), max_width: Some("100%".into()),
+                p { "Additional states listed in the Types example metadata" }
+                TextInput { label: "Managed field", value: "Workspace default", is_disabled: true }
+                TextInput { label: "Checking availability", value: "sarahc", is_loading: true }
+            }
             h3 { "TextInput — Icon" }
             IconPattern {}
             h3 { "TextInput — Search" }
@@ -67,10 +76,78 @@ pub(super) fn TextInputExamples() -> Element {
             StatusVariantPattern {}
             h3 { "Additional field behavior" }
             form { id: "text-input-form",
-                TextInput { id: "disabled-text-input", label: "Disabled field", value: "Unavailable", is_disabled: true,
+                TextInput { id: "disabled-text-input", label: "Disabled field", value: "Unavailable", is_disabled: true, is_read_only: true,
                     disabled_message: "This field is managed by your workspace.", has_clear: true, html_name: "disabled" }
-                TextInput { label: "Read-only field", value: "Reference", is_read_only: true, has_clear: true, html_name: "reference" }
+                TextInput { id: "read-only-text-input", label: "Read-only field", value: "Reference", is_read_only: true, has_clear: true, html_name: "reference" }
             }
+            FilterBarPattern {}
+            ChangeActionPattern {}
+        }
+    }
+}
+
+#[component]
+fn FilterBarPattern() -> Element {
+    let mut filter = use_signal(String::new);
+    rsx! {
+        h3 { "Narrow filter bar" }
+        HStack { id: "text-input-filter-bar", gap: SpacingStep::Two, wrap: StackWrap::Wrap,
+            width: Some("220px".into()), max_width: Some("100%".into()),
+            TextInput { id: "narrow-filter", label: "Filter projects", is_label_hidden: true,
+                value: filter(), placeholder: "Filter projects…", on_change: move |value| filter.set(value) }
+            button { r#type: "button", style: "flex: none", onclick: move |_| filter.set(String::new()), "Reset filter" }
+        }
+    }
+}
+
+#[component]
+fn ChangeActionPattern() -> Element {
+    let mut requests = use_signal(Vec::<Eval>::new);
+    let mut events = use_signal(String::new);
+    let mut is_mounted = use_signal(|| false);
+    let mut should_cancel = use_signal(|| false);
+    let mut enters = use_signal(|| 0);
+    let mut keydowns = use_signal(|| 0);
+    use_drop(move || {
+        if let Ok(requests) = requests.try_peek() {
+            for request in requests.iter() {
+                let _ = request.send(false);
+            }
+        }
+    });
+    rsx! {
+        h3 { "Optimistic edit" }
+        p { "Edit the value, then finish the simulated requests to return to the saved text." }
+        button { id: "text-input-mount-editor", r#type: "button", onclick: move |_| is_mounted.set(true), "Open editor" }
+        if is_mounted() {
+            TextInput { id: "text-input-action", label: "Project name", value: "Saved project", has_clear: true, has_auto_focus: true,
+                on_change: move |_| events.write().push_str("change;"),
+                on_change_event: move |event: Event<String>| {
+                    if should_cancel() { event.prevent_default(); }
+                },
+                change_action: move |_| -> Pin<Box<dyn Future<Output = ()>>> {
+                    Box::pin(async move {
+                        let request = document::eval("await dioxus.recv();");
+                        requests.write().push(request);
+                        events.write().push_str("action;");
+                        let _ = request.await;
+                        events.write().push_str("settled;");
+                    })
+                },
+                on_enter: move |_| enters += 1,
+                onkeydown: move |_| keydowns += 1,
+            }
+            label { input { id: "text-input-cancel-action", r#type: "checkbox", checked: should_cancel(),
+                onchange: move |event| should_cancel.set(event.checked()) } "Cancel new requests" }
+            button { id: "text-input-finish-action", r#type: "button", disabled: requests.read().is_empty(),
+                onclick: move |_| {
+                    let mut requests = requests.write();
+                    if !requests.is_empty() { let _ = requests.remove(0).send(true); }
+                },
+                "Finish oldest request"
+            }
+            output { id: "text-input-action-events", "{events}" }
+            output { id: "text-input-key-events", "{enters}/{keydowns}" }
         }
     }
 }

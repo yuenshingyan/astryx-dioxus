@@ -200,7 +200,11 @@
       "TextInput:16",
       "TextInput:17",
       "TextInput:18"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "17f7ceeeffd74d3d637bf9f1372772119e784985"
+    }
   },
   {
     "id": "AppShell",
