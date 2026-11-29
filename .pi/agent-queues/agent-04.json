@@ -58,7 +58,11 @@
       "NumberInput:15",
       "NumberInput:16",
       "NumberInput:17"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "56344450bac774072103c5ead46594ceabeedffa"
+    }
   },
   {
     "id": "ChatLayout",

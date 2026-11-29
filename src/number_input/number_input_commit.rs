@@ -6,31 +6,37 @@ pub(super) struct Bounds {
     pub(super) max: Option<f64>,
 }
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Rejection {
     Unreadable,
     OutOfRange,
 }
 
+#[derive(Debug, PartialEq)]
+pub(super) enum Commit {
+    Empty,
+    Number { value: f64, was_clamped: bool },
+}
+
 impl Bounds {
-    pub(super) fn judge(
-        self,
-        draft: &str,
-        symbols: NumberSymbols,
-    ) -> Result<Option<f64>, Rejection> {
+    pub(super) fn judge(self, draft: &str, symbols: NumberSymbols) -> Result<Commit, Rejection> {
         if draft.trim().is_empty() {
-            return Ok(None);
+            return Ok(Commit::Empty);
         }
-        let value = parse_number(draft, symbols).ok_or(Rejection::Unreadable)?;
+        let parsed = parse_number(draft, symbols).ok_or(Rejection::Unreadable)?;
         if self.is_empty() {
             return Err(Rejection::OutOfRange);
         }
-        Ok(Some(self.clamp(value)))
+        let value = self.clamp(parsed);
+        Ok(Commit::Number {
+            value,
+            was_clamped: value != parsed,
+        })
     }
 
     pub(super) fn step(self, value: Option<f64>, step: f64, direction: f64) -> Option<f64> {
         if self.is_empty() {
-            return value;
+            return None;
         }
         let base = self.min.unwrap_or(0.0);
         let next = if let Some(value) = value {
@@ -78,4 +84,40 @@ fn decimal_places(value: f64) -> usize {
         .to_string()
         .split_once('.')
         .map_or(0, |(_, fraction)| fraction.len())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Bounds, Commit, NumberSymbols, Rejection};
+
+    #[test]
+    fn distinguishes_clamping_from_rejection_and_empty_entry() {
+        let symbols = NumberSymbols::default();
+        let bounds = Bounds {
+            min: Some(-2.5),
+            max: Some(10.0),
+        };
+        assert_eq!(
+            bounds.judge(" 1,234 ", symbols),
+            Ok(Commit::Number {
+                value: 10.0,
+                was_clamped: true,
+            })
+        );
+        assert_eq!(
+            bounds.judge("2.00", symbols),
+            Ok(Commit::Number {
+                value: 2.0,
+                was_clamped: false,
+            })
+        );
+        let empty_range = Bounds {
+            min: bounds.max,
+            max: bounds.min,
+        };
+        assert_eq!(empty_range.judge(" ", symbols), Ok(Commit::Empty));
+        assert_eq!(empty_range.judge("2", symbols), Err(Rejection::OutOfRange));
+        assert_eq!(empty_range.judge("-", symbols), Err(Rejection::Unreadable));
+        assert_eq!(empty_range.step(Some(5.0), 1.0, 1.0), None);
+    }
 }

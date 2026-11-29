@@ -5,6 +5,8 @@ use crate::field::input_clear_button::InputClearButton;
 use crate::field_status::status_icon;
 use crate::form_layout::form_layout_context::FormLayoutContext;
 use crate::hooks::use_resolved_required::use_resolved_required;
+#[cfg(target_arch = "wasm32")]
+use crate::i18n::use_locale;
 use crate::i18n::use_message;
 use crate::icon::{Icon, IconSize};
 use crate::{
@@ -14,8 +16,10 @@ use crate::{
 
 #[cfg(target_arch = "wasm32")]
 use super::native::{WheelListener, focus, input_element, symbols};
-use super::number_input_commit::{Bounds, Rejection};
-use super::number_parser::{NumberSymbols, parse_number};
+use super::number_input_commit::{Bounds, Commit, Rejection};
+#[cfg(not(target_arch = "wasm32"))]
+use super::number_parser::NumberSymbols;
+use super::number_parser::parse_number;
 
 #[derive(Clone, Default)]
 enum Entry {
@@ -92,9 +96,9 @@ pub fn NumberInput(
     let mut is_focused = use_signal(|| false);
     let mut input_node = use_signal(|| None::<MountedEvent>);
     #[cfg(target_arch = "wasm32")]
-    let mut number_symbols = use_signal(NumberSymbols::default);
+    let number_symbols = symbols(&use_locale()).unwrap_or_default();
     #[cfg(not(target_arch = "wasm32"))]
-    let number_symbols = use_signal(NumberSymbols::default);
+    let number_symbols = NumberSymbols::default();
     #[cfg(target_arch = "wasm32")]
     let mut wheel = use_signal(|| None::<WheelListener>);
     let bounds = Bounds { min, max };
@@ -105,8 +109,8 @@ pub fn NumberInput(
         .unwrap_or(EntryErrorBehavior::Complete);
 
     use_effect(use_reactive(
-        (&value, &bounds, &is_editable),
-        move |(value, bounds, is_editable)| {
+        (&value, &bounds, &is_editable, &number_symbols),
+        move |(value, bounds, is_editable, number_symbols)| {
             let has_value_changed = *previous_value.peek() != value;
             previous_value.set(value);
             let current = entry.peek().clone();
@@ -124,7 +128,7 @@ pub fn NumberInput(
                 has_blurred,
             } = current
             {
-                match bounds.judge(&text, number_symbols()) {
+                match bounds.judge(&text, number_symbols) {
                     Ok(_) if has_blurred => entry.set(Entry::Retained(text)),
                     Ok(_) => entry.set(Entry::Editing(text)),
                     Err(next) if reason != next => entry.set(Entry::Rejected {
@@ -147,12 +151,22 @@ pub fn NumberInput(
         // Neither policy can declare a number complete before Enter or blur.
         let decision = match entry_error_behavior {
             EntryErrorBehavior::Complete | EntryErrorBehavior::BlurOrEnter => {
-                bounds.judge(text, *number_symbols.peek())
+                bounds.judge(text, number_symbols)
             }
         };
         match decision {
-            Ok(next) => {
-                entry.set(Entry::Pristine);
+            Ok(decision) => {
+                let (next, was_clamped) = match decision {
+                    Commit::Empty => (None, false),
+                    Commit::Number { value, was_clamped } => (Some(value), was_clamped),
+                };
+                // A successful Enter leaves the user's spelling in place until blur,
+                // except when showing a clamp is needed to explain the changed number.
+                if has_blurred || was_clamped {
+                    entry.set(Entry::Pristine);
+                } else if !matches!(current, Entry::Editing(_)) {
+                    entry.set(Entry::Editing(text.to_owned()));
+                }
                 if next != value
                     && (next.is_some() || has_clear)
                     && let Some(handler) = on_change
@@ -175,20 +189,19 @@ pub fn NumberInput(
         let base = match current.text().map(str::trim) {
             None => value,
             Some("") => None,
-            Some(text) => parse_number(text, *number_symbols.peek())
+            Some(text) => parse_number(text, number_symbols)
                 .filter(|number| {
                     min.is_none_or(|min| *number >= min) && max.is_none_or(|max| *number <= max)
                 })
                 .or(value),
         };
         let next = bounds.step(base, step.unwrap_or(1.0), direction);
-        if next != base {
-            entry.set(Entry::Pristine);
-            if next != value
-                && let Some(handler) = on_change
-            {
-                handler.call(next);
-            }
+        let Some(next) = next else { return };
+        entry.set(Entry::Pristine);
+        if Some(next) != value
+            && let Some(handler) = on_change
+        {
+            handler.call(Some(next));
         }
     });
 
@@ -212,7 +225,7 @@ pub fn NumberInput(
         if is_focused()
             && let Some(value) = value
         {
-            number_symbols().editable(value)
+            number_symbols.editable(value)
         } else {
             committed_value.clone()
         }
@@ -292,7 +305,6 @@ pub fn NumberInput(
                     onmounted: move |event: MountedEvent| {
                         #[cfg(target_arch = "wasm32")]
                         if let Some(input) = input_element(&event) {
-                            if let Some(locale_symbols) = symbols(&input) { number_symbols.set(locale_symbols); }
                             wheel.set(Some(WheelListener::new(input, step_number)));
                         }
                         input_node.set(Some(event));
@@ -302,7 +314,7 @@ pub fn NumberInput(
                         let text = event.value();
                         let current = entry.peek().clone();
                         let next = if let Entry::Rejected { reason, .. } = current
-                            && bounds.judge(&text, *number_symbols.peek()).is_err() {
+                            && bounds.judge(&text, number_symbols).is_err() {
                             Entry::Rejected { text, reason, has_blurred: false }
                         } else { Entry::Editing(text) };
                         entry.set(next);
