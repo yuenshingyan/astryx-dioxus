@@ -10,7 +10,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const menu = id => `${byId(id)}.querySelector('[role="menu"]')`;
   const first = id => `${menu(id)}.querySelector('[role="menuitem"]')`;
   const trigger = id => `${byId(id)}.querySelector('[data-context-menu-disabled]')`;
-  const isOpen = id => `${menu(id)}.matches(':popover-open')`;
+  const isOpen = id => `${byId(id)}.querySelector('.astryx-context-menu').matches(':popover-open')`;
   const press = async (key, code, windowsVirtualKeyCode, modifiers = 0) => {
     for (const type of ['keyDown', 'keyUp']) {
       await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode, modifiers});
