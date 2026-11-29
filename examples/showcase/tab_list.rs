@@ -168,6 +168,7 @@ fn TabListTabsWithStatusDot() -> Element {
 fn TabListGeometryExamples() -> Element {
     let mut value = use_signal(|| "home".to_owned());
     let mut is_scrollable = use_signal(|| false);
+    let overflow = if is_scrollable() { "scroll" } else { "visible" };
     rsx! {
         LayoutHeader { id: "tab-list-bleed", padding: SpacingStep::Six,
             div { "Workspace" }
@@ -184,7 +185,7 @@ fn TabListGeometryExamples() -> Element {
         }
         div { id: "tab-list-overflow-modes", style: "inline-size: 16rem; max-inline-size: 100%;",
             TabList { label: "Overflow modes", value: value(), on_change: move |next| value.set(next),
-                overflow: if is_scrollable() { "scroll" } else { "visible" },
+                overflow,
                 Tab { value: "home", label: "Home" }
                 Tab { value: "milestones", label: "Milestones" }
                 Tab { value: "contributors", label: "Contributors" }
