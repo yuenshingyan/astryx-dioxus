@@ -172,7 +172,11 @@
       "Code:05",
       "Code:06",
       "Code:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fd026798320d4af16f16b66628ed4cdbe495cd1d"
+    }
   },
   {
     "id": "Banner",

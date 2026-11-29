@@ -1,7 +1,11 @@
 //! Offline Code patterns; prose frames belong to Text/Heading, not Code.
-use astryx_dioxus::{Code, CodeColor, CodeSize, STYLES, Text, TextType};
 use dioxus::events::onkeydown;
 use dioxus::prelude::*;
+
+use astryx_dioxus::{
+    Code, CodeColor, CodeSize, Heading, HeadingLevel, STYLES, SpacingStep, Stack, StackDirection,
+    Text, TextType, VStack,
+};
 
 const FIGTREE: Asset = asset!("/assets/fonts/Figtree-latin.woff2");
 
@@ -15,10 +19,13 @@ fn App() -> Element {
     let mut count = use_signal(|| 0);
     let mut is_mounted = use_signal(|| false);
     let mut key_count = use_signal(|| 0);
+    let mut should_match_parent = use_signal(|| false);
+    // The pinned template omits size; matching its parent requires an explicit opt-in.
+    let size = should_match_parent().then_some(CodeSize::Inherit);
     let fixture_style = r#"
           body { margin:0; background:var(--color-background-surface); color:var(--color-text-primary); font-family:var(--font-family-body); }
           main { padding:24px; max-width:680px; color-scheme:inherit; }
-          section { margin-block:24px; } p,h3 { margin-block:12px; } .stack { display:flex; flex-direction:column; gap:12px; }
+          section { margin-block:24px; } p { margin-block:12px; }
         "#;
     rsx! {
         document::Style { "{STYLES}" }
@@ -26,24 +33,40 @@ fn App() -> Element {
         document::Style { "{fixture_style}" }
         main { id:"code-patterns", style: if is_dark() { "color-scheme:dark;background:var(--color-background-surface)" } else { "color-scheme:light;background:var(--color-background-surface)" },
             button { id:"code-theme", onclick:move |_| is_dark.toggle(), "Toggle theme" }
-            section { id:"code-showcase", class:"stack",
-                Text { "Run " Code { "npm install @astryxdesign/core" } " to add the package." }
-                Text { "Use the " Code { "variant" } " prop to switch between " Code { "primary" } ", " Code { "secondary" } ", and " Code { "ghost" } " styles." }
-            }
-            section { id:"code-inline",
-                Text { style:"max-width:400px", "Use " Code { "useState" } "for local state and " Code { "useEffect" } "for side effects. If you need shared state across components, consider " Code { "useContext" } "or a state management library." }
-            }
-            section { id:"code-content", class:"stack",
-                for (label, content) in [("Variable", "const count = 0"), ("Terminal", "yarn build --watch"), ("CSS property", "border-radius: 8px"), ("File path", "packages/core/src/CodeBlock/Code.tsx"), ("Keyboard shortcut", "Ctrl+Shift+P")] {
-                    Text { "{label}: " Code { "{content}" } }
+            section { id:"code-showcase", aria_label:"Code",
+                Stack { direction:StackDirection::Vertical, gap:SpacingStep::Three,
+                    Text { "Run " Code { "npm install @astryxdesign/core" } " to add the package." }
+                    Text { "Use the " Code { "variant" } " prop to switch between " Code { "primary" } ", " Code { "secondary" } ", and " Code { "ghost" } " styles." }
                 }
             }
-            section { id:"code-sizes", class:"stack",
-                // Native heading frame until the independently owned Heading port integrates.
-                h3 { style:"font-size:var(--text-heading-3-size);line-height:var(--text-heading-3-leading);font-weight:var(--text-heading-3-weight)", "Heading with " Code { "inline code" } }
-                Text { "Body text with " Code { "inline code" } }
-                Text { text_type:TextType::SUPPORTING, "Supporting text with " Code { "inline code" } }
-                Text { text_type:TextType::LABEL, "Label text with " Code { "inline code" } }
+            section { id:"code-inline", aria_label:"Code — Inline",
+                Text { style:"max-width:400px", "Use " Code { "useState" } "for local state and " Code { "useEffect" } "for side effects. If you need shared state across components, consider " Code { "useContext" } "or a state management library." }
+            }
+            section { id:"code-content", aria_label:"Code — Content Types",
+                VStack { gap:SpacingStep::Three,
+                    for (label, content) in [("Variable", "const count = 0"), ("Terminal", "yarn build --watch"), ("CSS property", "border-radius: 8px"), ("File path", "packages/core/src/CodeBlock/Code.tsx"), ("Keyboard shortcut", "Ctrl+Shift+P")] {
+                        Text { "{label}: " Code { "{content}" } }
+                    }
+                }
+            }
+            section { id:"code-sizes", aria_label:"Code — Text Sizes",
+                VStack { gap:SpacingStep::Three,
+                    Heading { level:HeadingLevel::Three, "Heading with " Code { size, "inline code" } }
+                    Text { "Body text with " Code { size, "inline code" } }
+                    Text { text_type:TextType::SUPPORTING, "Supporting text with " Code { size, "inline code" } }
+                    Text { text_type:TextType::LABEL, "Label text with " Code { size, "inline code" } }
+                }
+                p {
+                    label {
+                        input {
+                            id:"code-match-parent-size",
+                            r#type:"checkbox",
+                            checked:should_match_parent(),
+                            onchange:move |event| should_match_parent.set(event.checked()),
+                        }
+                        " Match surrounding text size (otherwise use the Code type scale)"
+                    }
+                }
             }
             section { id:"code-extra",
                 p { id:"code-color-parent", style:"color:rgb(120,40,90);font-size:24px;line-height:36px",
