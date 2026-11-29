@@ -1,4 +1,21 @@
-# Date Input: native picker checkpoint
+# Date Input
+
+## Gregorian typed entry and picker routing
+
+Compared against `DateInput.tsx`, `DateInput.doc.mjs`, `useTypedDate.ts`, `useCalendarPresentation.ts`, the native and touch surfaces, and all six DateInput templates at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The port uses the existing `Calendar`, `Popover`, `BottomSheet`, `Field`, and `InputClearButton` without changing their APIs. The sheet uses a Gregorian grid rather than upstream’s touch wheel flow. Browser pointer media determines the adaptive surface after mount. The six example groups follow the published controls; the booking example uses a fixed February 2028 window for reproducibility.
+
+`DateInput` is controlled, with a Gregorian ISO value and `None` on clear. `change_action` starts after `on_change` and owns the optimistic value while it is pending. Typed fields submit the ISO date through a hidden input instead of submitting the draft or formatted date. `onmounted` receives the semantic input. The input remains focusable while disabled or busy, and the disabled reason is associated with that input. Complete typed edits can emit before blur; Enter or blur commits an unambiguous date or surfaces a retained rejection. Native range errors surface on Enter or blur and do not fire the typed-entry callback, as in the pinned source.
+
+Remaining implementation boundaries:
+
+- The existing shared `FieldStatusPlacement` offers Attached and Detached only; adding Tooltip without replacing DateInput's existing prop type requires a shared Field API change.
+- The existing Calendar owns the grid and only supports one Gregorian, Sunday-start month. DateInput applies its predicates to entry and selection but cannot disable predicate-rejected days in the grid, or set the month count or weekday rotation. Native-to-custom routing currently accounts for predicates, not the unavailable calendar options.
+- Named formatting and entry use English Gregorian month names/order. Browser text entry normalizes decimal digit alphabets, but locale order/month names, the calendar prop and provider calendar inheritance, eras, leap months, Temporal fallback, and native substitution and diagnostics for non-Gregorian calendars are not implemented. The existing internationalization context does not expose a calendar setting.
+- A presentation switch clears a reported typed rejection; full field unmount reporting remains open. Native segmented partial dates are not distinguished from empty input. Blur while a picker is open is suppressed; an outside dismissal does not separately commit the draft.
+
+The CSS bundle and source formatting were checked locally. Cargo checks, browser interactions (including OS pickers), assistive technology, and visual comparison were not run for this checkpoint. The checklist stays open.
+
+## Previous native picker checkpoint
 
 `src/date_input/` pairs Field with a native date input. Caller-owned status messages can appear attached or detached and are linked alongside the field description. Error feedback sets `aria-invalid` without changing native constraint validation. It accepts Gregorian `YYYY-MM-DD` values and bounds, rejects impossible dates and reversed bounds, and reports an empty value as `None`. The browser owns editing, picker presentation, and form constraint validation.
 

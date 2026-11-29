@@ -1070,6 +1070,9 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **DateInput — Description** (`DateInputWithDescription.doc.mjs`).
     - [ ] **DateInput — Validation** (`DateInputWithValidation.doc.mjs`): three status states.
 
+  - DateInput implementation checkpoint (agent-02): added Gregorian typed entry, picker routing and legacy mapping, size tokens, optimistic actions, focusable disabled state, retained rejections, and the six source-derived showcase patterns. Checks involving Cargo, browsers, and visual comparison are not claimed here.
+  - Still missing: tooltip status on the shared Field status placement API (01); locale/field-calendar named formatting (04); month count and week start on the shared Calendar (05); calendar selection, provider inheritance, era/leap-month entry, and Temporal fallback (06, 14); disabling predicate-rejected days in the shared grid and reporting on full field unmount (11); native incomplete segment handling and typed blur after leaving an open picker (12); routing for non-Gregorian calendars, explicit-native diagnostics for those calendars, and routing for month-count/week-start customization (15). See [implementation notes](docs/date-input-port.md).
+
 - [ ] **[Date Range Input](https://astryx.atmeta.com/components/DateRangeInput)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/DateRangeInput/DateRangeInput.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/DateRangeInput).

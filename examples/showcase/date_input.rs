@@ -1,23 +1,85 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{DateInput, FieldStatusInput, FieldStatusPlacement, InputStatusType};
+use astryx_dioxus::{
+    DateInput, DateInputFormat, DateInputPresentation, FieldStatusInput, FieldStatusPlacement,
+    InputStatusType,
+};
 
 #[component]
 pub(super) fn DateInputExamples() -> Element {
     let mut date = use_signal(|| None::<String>);
     let mut is_loading = use_signal(|| false);
     let display = date().unwrap_or_else(|| "No date selected".to_owned());
+    let mut start = use_signal(|| None::<String>);
+    let mut event_date = use_signal(|| Some("2026-04-06".to_owned()));
+    let mut booking = use_signal(|| None::<String>);
+    let mut subscription = use_signal(|| None::<String>);
+    let mut formatted = use_signal(|| Some("2026-03-21".to_owned()));
+    let mut validation =
+        use_signal(|| ["2026-01-25", "2026-12-25", "2026-03-10"].map(|date| Some(date.to_owned())));
+    let custom = use_callback(|iso: String| format!("Ship by {iso}"));
     rsx! {
         section { id: "date-input-examples",
             h2 { "Date Input" }
+            div {
+                DateInput { label: "Start date", width: Some(320.into()), value: start(),
+                    on_change: move |value| start.set(value) }
+            }
+            div {
+                h3 { "Clearable" }
+                DateInput { label: "Event date", description: "Pick a date for your event", has_clear: true,
+                    width: Some(320.into()), value: event_date(), on_change: move |value| event_date.set(value) }
+            }
+            div {
+                h3 { "Min/Max Constraints" }
+                DateInput { label: "Booking date", description: "Available dates: February 10 – 25, 2028",
+                    placeholder: "Select a booking date", min: "2028-02-10", max: "2028-02-25",
+                    presentation: DateInputPresentation::AdaptiveBottomSheet, width: Some(320.into()),
+                    value: booking(), on_change: move |value| booking.set(value) }
+            }
+            div {
+                h3 { "Formats" }
+                for (label, format) in [
+                    ("Short month (date)", DateInputFormat::Date),
+                    ("Long month (date_long, default)", DateInputFormat::DateLong),
+                    ("With weekday (date_weekday)", DateInputFormat::DateWeekday),
+                    ("ISO 8601 (system_date)", DateInputFormat::SystemDate),
+                    ("Custom function", DateInputFormat::Custom(custom)),
+                ] {
+                    DateInput { key: "{label}", label, format, width: Some(320.into()),
+                        presentation: DateInputPresentation::Popover,
+                        value: formatted(), on_change: move |value| formatted.set(value) }
+                }
+            }
+            div {
+                h3 { "Description" }
+                DateInput { label: "Start date", description: "Your subscription begins on this date",
+                    width: Some(320.into()), value: subscription(), on_change: move |value| subscription.set(value) }
+            }
+            div {
+                h3 { "Validation" }
+                for (index, (label, status_type, message)) in [
+                    ("Booking date", InputStatusType::Error, "This date is already booked"),
+                    ("Preferred date", InputStatusType::Warning, "This date falls on a holiday"),
+                    ("Start date", InputStatusType::Success, "Date confirmed"),
+                ].into_iter().enumerate() {
+                    DateInput { key: "{index}", label, width: Some(320.into()), value: validation()[index].clone(),
+                        status: FieldStatusInput { status_type, message: Some(message.to_owned()), message_id: None },
+                        on_change: move |value| validation.write()[index] = value }
+                }
+            }
+            h3 { "Native date field" }
             form { onsubmit: move |event| event.prevent_default(),
                 DateInput { label: "Start date", value: date(), html_name: "start", width: Some(320.into()),
                     min: "2024-01-01", max: "2024-12-31", is_required: true, has_clear: true, is_loading: is_loading(),
+                    presentation: DateInputPresentation::Native,
                     description: "Choose a date in 2024.", on_change: move |value| date.set(value),
                 }
                 output { id: "date-input-value", "{display}" }
                 button { id: "date-input-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
-                DateInput { label: "Unavailable date", value: "2024-03-01", is_disabled: true, has_clear: true, html_name: "unavailable" }
+                DateInput { label: "Unavailable date", value: "2024-03-01", is_disabled: true,
+                    disabled_message: "You do not have permission to change this date.",
+                    presentation: DateInputPresentation::Native, has_clear: true, html_name: "unavailable" }
             }
             div { id: "date-input-status-example",
                 DateInput { label: "Review date", value: "2024-10-12", width: Some(320.into()),

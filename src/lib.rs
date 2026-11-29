@@ -186,7 +186,11 @@ pub use command_palette::{
 };
 pub use complex_selector::{ComplexSelector, ComplexSelectorContent, ComplexSelectorProps};
 pub use context_menu::{ContextMenu, ContextMenuProps};
-pub use date_input::{DateInput, DateInputProps};
+pub use date_input::{
+    DateInput, DateInputChangeAction, DateInputConstraint, DateInputEntryError,
+    DateInputEntryErrorKind, DateInputFormat, DateInputNativePicker, DateInputPresentation,
+    DateInputProps,
+};
 pub use date_range_input::{DateRange, DateRangeInput, DateRangeInputProps};
 pub use date_time_input::{DateTimeInput, DateTimeInputProps};
 pub use dialog::{
