@@ -13,7 +13,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       getComputedStyle(stack).rowGap === getComputedStyle(stack).getPropertyValue('--spacing-4').trim()
         || getComputedStyle(stack).rowGap === '16px'];
   })`), [[2, 0, 'column', true], [4, 0, 'column', true]]);
-  assert.equal(await evaluate(`getComputedStyle(document.querySelector('label[for="field-label-disabled"]')).cursor`), 'default');
+  assert.deepEqual(await evaluate(`[
+    ...document.querySelectorAll('#field-label-examples h3')
+  ].map(heading => heading.textContent)`), ['FieldLabel — Basic', 'FieldLabel', 'Connected controls']);
+  assert.deepEqual(await evaluate(`(() => {
+    const disabled = document.querySelector('label[for="field-label-disabled"]');
+    const enabled = document.querySelector('label[for="field-label-showcase-email"]');
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--color-text-disabled)';
+    disabled.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return [getComputedStyle(disabled).cursor, getComputedStyle(enabled).cursor,
+      getComputedStyle(disabled).color === color, getComputedStyle(enabled).color !== color];
+  })()`), ['default', 'pointer', true, true]);
   await evaluate(`document.getElementById('field-label-phone-description').click()`);
   assert.equal(await evaluate(`document.activeElement.id`), 'field-label-phone');
   await evaluate(`document.querySelector('#field-label-digest-description a').click()`);
@@ -38,11 +51,47 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       getComputedStyle(label).position, getComputedStyle(description).position,
       label.control.id, label.textContent.trim(), group.tagName, group.textContent.includes('Optional')];
   })()`), ['contents', 'contents', 'absolute', 'absolute', 'field-label-search', 'Search', 'SPAN', true]);
-  const help = `document.querySelector('label[for="field-label-api-key"] + button')`;
-  const hiddenHelp = `document.querySelector('.astryx-field-label__row:has(> label[for="field-label-search"]) > .astryx-info-tip')`;
-  await waitFor(`!!document[Symbol.for('astryx.dioxus.button.runtime')]?.records.get(${help})`);
-  assert.equal(await evaluate(`${help}.getAttribute('aria-label')`), 'About API key');
-  const phoneHelp = `document.querySelector('label[for="field-label-phone"] + button')`;
+  const helpFor = id => `document.querySelector('label[for="field-label-${id}"] + button')`;
+  const phoneHelp = helpFor('phone');
+  const digestHelp = helpFor('digest');
+  const hiddenHelp = helpFor('search');
+  for (const [trigger, name] of [[helpFor('api-key'), 'API key'], [phoneHelp, 'Phone number'],
+    [digestHelp, 'Digest'], [hiddenHelp, 'Search']]) {
+    await waitFor(`!!document[Symbol.for('astryx.dioxus.button.runtime')]?.records.get(${trigger})`);
+    assert.equal(await evaluate(`${trigger}.getAttribute('aria-label')`), `About ${name}`);
+  }
+  const search = `document.getElementById('field-label-search')`;
+  const hiddenStack = `document.getElementById('field-label-hidden-stack')`;
+  assert.ok(await evaluate(`(() => {
+    const stack = ${hiddenStack}.getBoundingClientRect();
+    const input = ${search}.getBoundingClientRect();
+    return stack.height === input.height && stack.top === input.top
+      && [${search}.labels[0], document.getElementById('field-label-search-description'), ${hiddenHelp}]
+        .every(el => getComputedStyle(el).clip === 'rect(0px, 0px, 0px, 0px)');
+  })()`), 'the hidden label, description and resting help take no slot in the gapped stack');
+
+  // Track transient focus and activation, not just the final focused element and checked state.
+  await evaluate(`(() => {
+    document.activeElement.blur();
+    window.fieldLabelControlEvents = [];
+    for (const id of ['field-label-phone', 'field-label-digest', 'field-label-search']) {
+      const control = document.getElementById(id);
+      for (const type of ['focus', 'click', 'input', 'change']) {
+        control.addEventListener(type, () => window.fieldLabelControlEvents.push(id + ':' + type));
+      }
+    }
+  })()`);
+  const assertControlsUntouched = async () => {
+    assert.deepEqual(await evaluate('window.fieldLabelControlEvents'), []);
+    assert.equal(await evaluate(`document.getElementById('field-label-digest').checked`), false);
+  };
+  const tooltip = trigger => `document.getElementById(${trigger}.getAttribute('aria-describedby'))`;
+  const isOpen = trigger => `!!${tooltip(trigger)}?.matches(':popover-open')`;
+  const expanded = trigger => `${trigger}.getAttribute('aria-expanded') === 'true'`;
+  const controlsTip = trigger => `${trigger}.getAttribute('aria-controls') === ${tooltip(trigger)}?.id`;
+  const preview = trigger => waitFor(`${isOpen(trigger)} && !(${expanded(trigger)}) && ${controlsTip(trigger)}`);
+  const pinned = trigger => waitFor(`${isOpen(trigger)} && ${expanded(trigger)} && ${controlsTip(trigger)}`);
+  const closed = trigger => waitFor(`!(${isOpen(trigger)}) && !(${expanded(trigger)}) && !${trigger}.hasAttribute('aria-controls')`);
   const point = target => evaluate(`(() => {
     const el = ${target};
     el.scrollIntoView({block: 'center'});
@@ -53,44 +102,69 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {
       type, key, code, windowsVirtualKeyCode,
       ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {}),
+      ...(type === 'keyDown' && key === ' ' ? {text: ' '} : {}),
     });
+  };
+  const tabTo = async trigger => {
+    await evaluate(`(() => {
+      const before = document.createElement('button');
+      before.id = 'field-label-tab-start';
+      ${trigger}.before(before);
+      before.focus();
+    })()`);
+    await key('Tab', 'Tab', 9);
+    await waitFor(`document.activeElement === ${trigger}`);
+    await evaluate(`document.getElementById('field-label-tab-start').remove()`);
   };
   const p = await point(phoneHelp);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...p});
-  await waitFor(`${phoneHelp}.hasAttribute('aria-controls')`);
+  await preview(phoneHelp);
+  assert.equal(await evaluate(`${tooltip(phoneHelp)}.textContent`), 'Use a number where we can reach you');
   for (const type of ['mousePressed', 'mouseReleased']) {
-    await send('Input.dispatchMouseEvent', {type, ...p, button: 'left', clickCount: 1});
+    await send('Input.dispatchMouseEvent', {type, ...p, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1});
   }
-  await waitFor(`${phoneHelp}.getAttribute('aria-expanded') === 'true'`);
-  assert.notEqual(await evaluate(`document.activeElement.id`), 'field-label-phone');
+  await pinned(phoneHelp);
+  await assertControlsUntouched();
   await key('Escape', 'Escape', 27);
-  await waitFor(`${phoneHelp}.getAttribute('aria-expanded') !== 'true'`);
+  await closed(phoneHelp);
 
-  const digestHelp = `document.querySelector('label[for="field-label-digest"] + button')`;
-  await evaluate(`${digestHelp}.focus()`);
-  await waitFor(`${digestHelp}.hasAttribute('aria-controls')`);
+  await tabTo(digestHelp);
+  await preview(digestHelp);
+  assert.equal(await evaluate(`${tooltip(digestHelp)}.textContent`), 'One email a week');
   await key('Enter', 'Enter', 13);
-  await waitFor(`${digestHelp}.getAttribute('aria-expanded') === 'true'`);
+  await pinned(digestHelp);
+  await assertControlsUntouched();
+  await key('Escape', 'Escape', 27);
+  await closed(digestHelp);
   await key(' ', 'Space', 32);
-  await waitFor(`${digestHelp}.getAttribute('aria-expanded') !== 'true'`);
-  assert.equal(await evaluate(`document.getElementById('field-label-digest').checked`), false);
+  await pinned(digestHelp);
+  await key(' ', 'Space', 32);
+  await closed(digestHelp);
+  await assertControlsUntouched();
 
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
   const touchPoint = await point(digestHelp);
   await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{...touchPoint, id: 1}]});
   await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
-  await waitFor(`${digestHelp}.getAttribute('aria-expanded') === 'true'`);
-  assert.equal(await evaluate(`document.getElementById('field-label-digest').checked`), false);
-  assert.notEqual(await evaluate(`document.activeElement.id`), 'field-label-digest');
+  await pinned(digestHelp);
+  await assertControlsUntouched();
   await send('Emulation.setTouchEmulationEnabled', {enabled: false});
   await key('Escape', 'Escape', 27);
+  await closed(digestHelp);
 
-  assert.equal(await evaluate(`getComputedStyle(${hiddenHelp}).position`), 'absolute');
-  await evaluate(`(() => { const before = document.createElement('button'); ${hiddenHelp}.before(before); before.focus(); })()`);
-  await key('Tab', 'Tab', 9);
-  await waitFor(`document.activeElement === ${hiddenHelp} && getComputedStyle(${hiddenHelp}).position === 'relative'`);
+  await tabTo(hiddenHelp);
+  await preview(hiddenHelp);
+  assert.ok(await evaluate(`(() => {
+    const style = getComputedStyle(${hiddenHelp});
+    const box = ${hiddenHelp}.getBoundingClientRect();
+    return style.position === 'relative' && style.clip === 'auto' && box.height > 0
+      && box.bottom < ${search}.getBoundingClientRect().top;
+  })()`), 'keyboard focus reveals the help in flow above the input');
+  await assertControlsUntouched();
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.name?.value === 'Search' && node.description?.value === 'Search the catalog'));
+  assert.ok(nodes.some(node => !node.ignored && node.name?.value.startsWith('Phone number')
+    && !node.name.value.includes('Include country code') && node.description?.value === 'Include country code for international numbers'));
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value.includes('Notifications')));
   assert.deepEqual(exceptions, []);
   console.log('FieldLabel: native association, hidden name and description, optionality, safe description activation, and independent help passed');

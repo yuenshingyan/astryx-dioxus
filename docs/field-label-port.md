@@ -16,14 +16,22 @@ Read and checked Git blob IDs against the tree at `476a3153417dbf75c565f7df05b07
 
 Also checked `FieldLabel.test.tsx`, `useInputContainer.ts`, `useResolvedRequired.ts`, `Icon.tsx`, `Field.tsx`, and `packages/core/locales/en.json` for the ownership and fallback contracts.
 
-## Implementation and evidence
+## Named examples — FieldLabel:06–07
 
-- FieldLabel uses the existing plain-text locale scope for `@astryx.field.optional`, `@astryx.field.required`, and `@astryx.field.labelTooltip`. The fallback help name is now **About {label}**. `label_tooltip_name` still takes precedence. The existing marker props remain `String`s: the English default strings select the catalog entry; other values override it. Required/Optional precedence is unchanged: remove the form's matching default first, then pick Optional before Required.
-- Help remains a sibling [InfoTip](info-tip-port.md), not a child of the label. The description retains the shared input-container click path, which focuses text inputs or activates eligible click controls and skips interactive descendants. Its lifecycle is now scoped to the description node, so removing just the description disposes the delegation even if FieldLabel remains mounted. Explicit disabled styling and the native/ARIA-disabled cursor rule use the existing component layer and tokens.
-- Both pinned patterns are standalone label stacks with spacing step 4 and no inserted inputs. The Showcase's lock uses the shared small decorative Icon with the pinned artwork. DOM IDs are namespaced for the combined demonstration. The separate **Connected controls** examples exercise the actual association, hidden label with help, group label, and checkable input with a link in its description.
-- Earlier Chrome evidence covered the previous markup's native and hidden associations, optionality, description activation and nested link isolation, and keyboard access to the hidden help. It does not verify this revision. The focused SSR suite checks native and group markup, marker precedence and catalogs, inner label props and order, standalone patterns, and the default/localized/caller-named help paths.
+`examples/showcase/field_label.rs` exposes the existing source arrangements as `FieldLabelBasic` (**FieldLabel — Basic**) and `FieldLabelShowcase` (**FieldLabel**). Both use standalone label stacks with spacing step 4 and no inserted inputs, matching the pinned templates. The Showcase's lock uses the shared small decorative Icon with the pinned artwork. The separate **Connected controls** examples exercise actual input associations, including the hidden-label-and-help stack used to measure layout.
 
-Local checks passed: `cargo fmt --check`, `python3 scripts/bundle_styles.py --check`, `node --check tests/field_label.browser.mjs`, and `cargo test --locked --test field_label --test field` through the assigned cargo slot (11 tests). No browser, preview, full suite, all-target Clippy, or WASM build was run in this worktree.
+## Verification only — FieldLabel:02–05
+
+No component behavior needed reimplementation. These rows remain open for integrated evidence:
+
+| Row | Existing behavior and focused regression coverage |
+| --- | --- |
+| :02 | The default markup is visible. The hidden label and description keep their text and IDs, with neither suppressed from accessibility. The browser test checks clipped boxes, zero layout contribution in a gapped stack, and the hidden control's AX name and description. |
+| :03 | The disabled prop controls label presentation; the caller owns the control's disabled state. The browser test compares enabled and disabled cursor/paint. SSR covers no markers by default, localized labels, matching FormLayout default suppression in both directions, and conflict precedence. |
+| :04 | The required Rust props drive the label text and native association. SSR checks leading icon, following help button, and separate description ID; the browser test checks the connected control's description does not enter its AX name. |
+| :05 | FieldLabel places the named InfoTip outside the native label. Browser checks assert the actual popover previews on hover and keyboard focus, pins on click, emulated tap, Enter and Space, and never sends focus, click, input, or change to the associated control. It also checks the hidden help re-enters layout above the input when reached by Tab. |
+
+Earlier Chrome evidence covered previous markup, not this revision. For this revision only focused `rustfmt`, `node --check tests/field_label.browser.mjs`, and `git diff --check` were run. The Rust tests, browser tests, build, generated CSS, and shared checks are deferred to the coordinator.
 
 ## Integrator handoff
 
@@ -35,8 +43,9 @@ SHOWCASE_URL=http://127.0.0.1:8146 node tests/field_label.browser.mjs
 - Inspect real pointer independence (mouse, finger, pen), hover/focus preview, Enter/Space toggling, and Escape or outside dismissal on text and binary controls. Pressing help must not focus the text input or change the binary value. Emulated touch and an AX tree are not physical touch or spoken screen-reader evidence. Manually check spoken name/description and trigger reachability.
 - Compare Basic and Showcase against pinned references (light/dark, narrow, and RTL where applicable): stack gap, label/description block, optionality typography, lock and help spacing, disabled paint, and no added control boxes. SSR and source inspection verify the arrangement, not raster parity.
 
-## Remaining gates
+## Blocked strict-parity work outside this assignment
 
-- The parent **Field Label** stays open for integrator evidence and strict parity decisions. FR7/OQ1 is upstream human API work: keep Dioxus global attributes/events on the actual `label` or `span`; do not introduce a new root or element-specific public ref type without approval.
-- The shared input-container implementation uses a document listener to observe Dioxus cancellation before forwarding; unlike the pinned React local-handler implementation, it is not a literal PR1 no-global-listener match. Verify cleanup in the integrated runtime. Strict locality requires a shared hook/event-order decision, not moving description activation into FieldLabel.
-- Shared InfoTip/Tooltip owns trigger hit area, modality and presentation; fix any integrated failure there rather than proliferating a FieldLabel-specific controller. FormLayout and each control own inherited `aria-required` and validation coverage. The upstream both-flags development diagnostic is a `Field` concern; FieldLabel preserves FR4/ORD1 and does not add or suppress a diagnostic.
+- FR7/OQ1 is upstream human API work: keep Dioxus global attributes/events on the actual `label` or `span`; do not introduce a new root or element-specific public ref type without approval.
+- A literal PR1 no-global-listener port requires a shared event-order decision in `src/hooks/use_input_container.js`, which is outside the assigned paths. The current hook uses a document listener to observe Dioxus cancellation before forwarding. Verify cleanup in the integrated runtime; do not move activation into FieldLabel.
+
+Shared InfoTip/Tooltip owns trigger hit area, modality and presentation. FormLayout and each control own inherited `aria-required` and validation. The upstream both-flags development diagnostic is a `Field` concern, not a FieldLabel requirement. None of these strict-parity gates changes the scope of FieldLabel:02–07; the checklist stays open pending integrated evidence.

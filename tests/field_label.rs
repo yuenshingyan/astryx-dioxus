@@ -9,6 +9,45 @@ mod showcase;
 use showcase::FieldLabelExamples;
 
 #[test]
+fn plain_label_has_no_opt_in_markup() {
+    let html = render_element(rsx! { FieldLabel { label: "Search", input_id: "search" } });
+    assert!(
+        html.starts_with("<label ") && html.ends_with(">Search</label>"),
+        "{html}"
+    );
+    assert!(html.contains("for=\"search\""), "{html}");
+    for opt_in in [
+        "data-label-hidden",
+        "data-disabled",
+        "aria-hidden",
+        "Required",
+        "Optional",
+    ] {
+        assert!(!html.contains(opt_in), "{html}");
+    }
+}
+
+#[test]
+fn hidden_label_and_description_preserve_text_and_association() {
+    let html = render_element(rsx! { FieldLabel {
+        label: "Search", input_id: "search", is_label_hidden: true,
+        description: rsx! { "Search the catalog" }, description_id: "search-description",
+    } });
+    let (label, description) = html.split_once("</label>").expect("native label");
+    let (_, label) = label.split_once("<label ").expect("inner label");
+    assert!(
+        label.contains("for=\"search\"") && label.ends_with(">Search"),
+        "{html}"
+    );
+    assert!(description.contains("id=\"search-description\""), "{html}");
+    for text in [label, description] {
+        assert!(text.contains("data-label-hidden=\"true\""), "{text}");
+    }
+    assert!(description.contains(">Search the catalog</span>"), "{html}");
+    assert!(!html.contains("aria-hidden"), "{html}");
+}
+
+#[test]
 fn native_label_keeps_description_outside_its_accessible_name() {
     let html = render_element(rsx! { FieldLabel {
         label: "Email", input_id: "email", label_id: "email-label", description_id: "email-help",
@@ -34,6 +73,18 @@ fn group_labels_reflect_the_form_default_without_setting_native_required() {
     );
     assert!(!html.contains("unused") && !html.contains("Required") && !html.contains("required="));
     assert!(html.contains("Optional"));
+}
+
+#[test]
+fn optional_form_default_only_shows_the_required_exception() {
+    let html = render_element(rsx! {
+        FormLayout { default_optionality: FormOptionality::Optional,
+            FieldLabel { label: "Phone", input_id: "phone", is_optional: true }
+            FieldLabel { label: "Email", input_id: "email", is_required: true }
+        }
+    });
+    assert!(!html.contains("Optional"), "{html}");
+    assert_eq!(html.matches("Required").count(), 1, "{html}");
 }
 
 #[test]
@@ -125,11 +176,13 @@ fn catalog_messages_and_caller_overrides_keep_help_separate_from_the_label() {
 fn pinned_patterns_show_standalone_labels_in_source_order() {
     let html = render_element(rsx! { FieldLabelExamples {} });
     let (_, basic_and_rest) = html
-        .split_once("id=\"field-label-basic\"")
-        .expect("basic pattern");
+        .split_once("<h3>FieldLabel — Basic</h3>")
+        .expect("Basic heading");
     let (basic, showcase_and_rest) = basic_and_rest
-        .split_once("id=\"field-label-showcase\"")
-        .expect("showcase pattern");
+        .split_once("<h3>FieldLabel</h3>")
+        .expect("Showcase heading");
+    assert!(basic.contains("id=\"field-label-basic\""), "{basic}");
+    assert!(showcase_and_rest.contains("id=\"field-label-showcase\""));
     let showcase = showcase_and_rest
         .split_once("Connected controls")
         .expect("separate interactive example")
@@ -146,12 +199,19 @@ fn pinned_patterns_show_standalone_labels_in_source_order() {
             assert!(pattern.contains(text), "{pattern}");
         }
     }
+    let lock = showcase
+        .find("M7 11V7a5 5 0 0 1 10 0v4")
+        .expect("lock artwork");
+    let api_label = showcase.find(">API key</label>").expect("API key label");
     let help = showcase
         .find("aria-label=\"About API key\"")
         .expect("help name");
     let disabled = showcase.find("Disabled field").expect("disabled label");
     assert!(
-        help < disabled && showcase.contains("data-disabled=\"true\""),
+        lock < api_label
+            && api_label < help
+            && help < disabled
+            && showcase.contains("data-disabled=\"true\""),
         "{showcase}"
     );
 }
