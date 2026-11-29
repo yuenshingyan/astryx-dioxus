@@ -1,9 +1,10 @@
 use dioxus::prelude::*;
 
+use super::top_nav_render_context::{TopNavRenderMode, use_top_nav_render_mode};
 use crate::link::{LinkComponentType, render_navigation_anchor_with_click, use_link_component};
 use crate::utils::is_renderable::is_renderable;
 
-/// A desktop mega-menu tile. Without a destination or action it is static.
+/// A desktop mega-menu tile or compact drawer row. Without a destination or action it is static.
 #[component]
 pub fn TopNavMegaMenuItem(
     /// Primary item text.
@@ -36,6 +37,7 @@ pub fn TopNavMegaMenuItem(
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
+    let is_drawer = use_top_nav_render_mode() == TopNavRenderMode::Drawer;
     let renderer = use_link_component(render_link);
     let content = rsx! {
         if let Some(icon) = icon.filter(is_renderable) {
@@ -57,9 +59,14 @@ pub fn TopNavMegaMenuItem(
             )
         })
         .collect();
+    let mode_class = if is_drawer {
+        " astryx-top-nav-mega-menu-item--drawer"
+    } else {
+        ""
+    };
     attributes.push(Attribute::new(
         "class",
-        format!("astryx-top-nav-mega-menu-item {class}"),
+        format!("astryx-top-nav-mega-menu-item {class}{mode_class}"),
         None,
         false,
     ));

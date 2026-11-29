@@ -427,7 +427,7 @@ pub use top_nav::{
     TopNav, TopNavHeading, TopNavHeadingProps, TopNavItem, TopNavItemProps, TopNavMegaMenu,
     TopNavMegaMenuFeaturedCard, TopNavMegaMenuFeaturedCardProps, TopNavMegaMenuItem,
     TopNavMegaMenuItemProps, TopNavMegaMenuProps, TopNavMenu, TopNavMenuItemData, TopNavMenuProps,
-    TopNavProps,
+    TopNavProps, TopNavRenderMode, TopNavRenderProvider, TopNavRenderProviderProps,
 };
 pub use tree_list::{
     TreeList, TreeListDensity, TreeListItemData, TreeListProps, TreeListRowOptions,

@@ -89,9 +89,42 @@
     inline-size: min(anchor-size(inline, 100vi), calc(100vi - 2 * var(--spacing-4)));
     max-block-size: min(65dvh, calc(100% - var(--spacing-3)));
   }
-  .astryx-top-nav-mega-menu:popover-open { display: flex; flex-wrap: wrap; gap: var(--spacing-4); }
-  .astryx-top-nav-mega-menu__items { flex: 2 1 260px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: var(--spacing-2); }
-  .astryx-top-nav-mega-menu__featured { flex: 1 1 160px; }
+  .astryx-top-nav-mega-menu:popover-open { display: flex; flex-wrap: wrap; gap: var(--spacing-6); }
+  .astryx-top-nav-mega-menu__items { flex: 2 1 300px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-inline-size: 0; gap: var(--spacing-2); }
+  .astryx-top-nav-mega-menu__featured {
+    flex: 1 1 200px;
+    min-inline-size: 0;
+    border-radius: var(--radius-container);
+    background: var(--color-background-muted);
+    overflow: hidden;
+  }
+  .astryx-top-nav-mega-menu__drawer { display: flex; flex-direction: column; }
+  .astryx-top-nav-mega-menu__drawer .astryx-top-nav-mega-menu__trigger { justify-content: space-between; text-align: start; }
+  .astryx-top-nav-mega-menu__drawer-items {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--duration-medium) var(--ease-standard), overflow 0s var(--duration-medium) allow-discrete;
+  }
+  .astryx-top-nav-mega-menu__drawer-items[aria-hidden="true"] {
+    grid-template-rows: 0fr;
+    overflow: hidden;
+    transition-delay: 0s;
+  }
+  .astryx-top-nav-mega-menu__drawer-inner { min-block-size: 0; }
+  .astryx-top-nav-mega-menu__drawer .astryx-top-nav-mega-menu__featured {
+    margin-block-start: var(--spacing-2);
+    margin-inline-start: var(--spacing-6);
+  }
+  .astryx-top-nav-mega-menu__chevron {
+    inline-size: 1em;
+    block-size: 1em;
+    flex-shrink: 0;
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+  .astryx-top-nav-mega-menu__trigger[aria-expanded="true"] .astryx-top-nav-mega-menu__chevron { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-top-nav-mega-menu__drawer-items, .astryx-top-nav-mega-menu__chevron { transition: none; }
+  }
   .astryx-nav-heading-menu:is(.astryx-tab-menu, .astryx-top-nav-menu, .astryx-context-menu) {
     position: fixed;
     inset: auto;
