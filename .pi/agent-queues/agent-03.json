@@ -286,7 +286,11 @@
       "TopNavMegaMenuFeaturedCard:02",
       "TopNavMegaMenuFeaturedCard:03",
       "TopNavMegaMenuFeaturedCard:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "12a2047d30fef9a7ccfa84fb753c1f7ecd8af72d"
+    }
   },
   {
     "id": "Dialog",
