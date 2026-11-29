@@ -3,6 +3,8 @@ use dioxus::prelude::*;
 
 use super::{TypeaheadItem, TypeaheadItemContent};
 
+pub(super) mod search;
+
 /// One result in a local search source. IDs must be unique within the source.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BaseTypeaheadOption {

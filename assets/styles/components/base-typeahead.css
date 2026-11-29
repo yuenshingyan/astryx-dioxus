@@ -1,12 +1,71 @@
 
 @layer astryx-base {
   .astryx-typeahead__control {
+    --_typeahead-height: var(--size-element-md);
+    --_typeahead-border: var(--color-border-emphasized);
+    position: relative;
     display: flex;
     align-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--_typeahead-height);
     gap: var(--spacing-1);
+    padding: calc(var(--spacing-1) - var(--border-width)) var(--spacing-2);
+    border: var(--border-width) solid var(--_typeahead-border);
+    border-radius: var(--radius-element);
+    background: var(--color-background-surface);
+    color: var(--color-text-primary);
   }
-  .astryx-typeahead__control > .astryx-base-typeahead { flex: 1; }
-  .astryx-typeahead__control > .astryx-input-clear-button { flex: none; }
+  .astryx-typeahead__control[data-size="sm"] { --_typeahead-height: var(--size-element-sm); }
+  .astryx-typeahead__control[data-size="lg"] { --_typeahead-height: var(--size-element-lg); }
+  .astryx-typeahead__control[data-status="error"] { --_typeahead-border: var(--color-text-error); }
+  .astryx-typeahead__control[data-status="warning"] { --_typeahead-border: var(--color-text-warning); }
+  .astryx-typeahead__control[data-status="success"] { --_typeahead-border: var(--color-text-success); }
+  .astryx-typeahead__control[data-disabled] { background: var(--color-background-muted); color: var(--color-text-disabled); }
+  .astryx-typeahead__control:focus-within { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); }
+  .astryx-input-group > .astryx-typeahead__control { flex: 1; min-block-size: 100%; }
+  .astryx-input-group > .astryx-typeahead__control:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
+  .astryx-input-group > .astryx-typeahead__control:has(~ :not([popover])) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .astryx-input-group > .astryx-typeahead__control:focus-within { z-index: 2; }
+  .astryx-typeahead__value { position: relative; display: flex; align-items: center; flex: 1; min-inline-size: 0; }
+  .astryx-typeahead__value > input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-family-body);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+  }
+  .astryx-typeahead__value > input::placeholder { color: var(--color-text-secondary); }
+  .astryx-typeahead__value[data-token] > input { opacity: 0; }
+  .astryx-typeahead__token { position: absolute; inset-inline: 0; display: flex; pointer-events: none; }
+  .astryx-typeahead__token > .astryx-token { max-inline-size: 100%; }
+  .astryx-typeahead__icon, .astryx-typeahead__status { display: flex; flex: none; }
+  .astryx-typeahead__icon { color: var(--color-icon-secondary); }
+  .astryx-typeahead__status, .astryx-typeahead__control > .astryx-info-tip { color: var(--_typeahead-border); }
+  .astryx-typeahead__popup {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    inset-block-start: calc(100% + var(--spacing-1));
+    max-block-size: 40dvh;
+    overflow: auto;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-element);
+    background: var(--color-background-surface);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-low);
+  }
+  .astryx-typeahead__option { display: flex; align-items: center; gap: var(--spacing-1); padding: var(--spacing-2); cursor: pointer; }
+  .astryx-typeahead__option[data-highlighted] { background: var(--color-overlay-hover); }
+  .astryx-typeahead__option[aria-disabled="true"] { color: var(--color-text-disabled); cursor: default; }
+  .astryx-typeahead__option-content { flex: 1; min-inline-size: 0; }
+  .astryx-typeahead__heading, .astryx-typeahead__empty { padding: var(--spacing-2); color: var(--color-text-secondary); }
+  .astryx-typeahead__empty:empty { display: none; }
   .astryx-base-typeahead { position: relative; min-inline-size: 0; }
   .astryx-base-typeahead > input {
     box-sizing: border-box;

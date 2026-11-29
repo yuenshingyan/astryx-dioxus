@@ -1511,6 +1511,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Typeahead](https://astryx.atmeta.com/components/Typeahead)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Typeahead/Typeahead.doc.mjs).
+  - [Implementation and open verification](docs/typeahead-port.md): the expanded API is available through `TypeaheadWithOptions`. The browser-dependent contracts and template rendering remain unverified; Layer anchoring and the separate upstream selected-token focus target are not ported.
 
   - **Choices and state**
     - [ ] Single controlled selected item/null with onChange; no multi-select (Tokenizer owns that pattern).

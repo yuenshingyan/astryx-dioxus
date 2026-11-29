@@ -425,8 +425,11 @@ pub use tree_list::{
     TreeListRowStyle, TreeListVariant, TreeListWithOptions,
 };
 pub use typeahead::{
-    BaseTypeahead, BaseTypeaheadOption, BaseTypeaheadProps, Typeahead, TypeaheadItem,
-    TypeaheadItemContent, TypeaheadItemProps, TypeaheadProps,
+    BaseTypeahead, BaseTypeaheadOption, BaseTypeaheadProps, Typeahead, TypeaheadDialogRenderProps,
+    TypeaheadHandle, TypeaheadItem, TypeaheadItemContent, TypeaheadItemProps,
+    TypeaheadListboxRenderProps, TypeaheadMenu, TypeaheadOption, TypeaheadProps,
+    TypeaheadSearchContext, TypeaheadSearchResult, TypeaheadSearchSource, TypeaheadStatusPlacement,
+    TypeaheadWithOptions, TypeaheadWithOptionsProps,
 };
 
 pub use utils::types::{Elevation, SizeValue, SizeValueError, SpacingStep};
