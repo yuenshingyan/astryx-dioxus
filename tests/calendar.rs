@@ -69,7 +69,10 @@ fn automatic_opening_focus_uses_the_selected_date_or_closest_bound() {
         let active_count = html
             .split('<')
             .filter(|tag| tag.starts_with("button "))
-            .filter(|button| button.contains(&date) && button.contains("tabindex=\"0\""))
+            .filter(|button| {
+                // Dioxus SSR serializes integer attributes without quotes.
+                button.contains(&date) && button.split([' ', '>']).any(|attr| attr == "tabindex=0")
+            })
             .count();
         assert_eq!(active_count, 1, "{iso} should be the initial tab stop");
     }
@@ -105,7 +108,7 @@ fn the_default_grid_has_six_rows_with_disabled_unselected_outside_days() {
             .expect(&date);
         assert!(button.contains("data-outside=\"true\""));
         assert!(button.contains("disabled"));
-        assert!(button.contains("tabindex=\"-1\""));
+        assert!(button.split([' ', '>']).any(|attr| attr == "tabindex=-1"));
     }
     assert!(html.contains("aria-label=\"Thursday, February 29, 2024\""));
 }
