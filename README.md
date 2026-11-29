@@ -351,14 +351,19 @@ Leave complex focus management (dialogs, menus, popovers) until primitives are s
 
 ### Continue batches in Pi-Bolt
 
-The project-local extension in `.pi/extensions/astryx-loop.ts` is opt-in. In a
-trusted project session on a clean task branch, run `/reload` to load it, then
-`/astryx-loop` to start up to ten batches. Each batch can use up to ten agents.
-Pass a number to change the batch limit, for example `/astryx-loop 3`.
+In a trusted Pi-Bolt session on a clean task branch, run `/reload`, then
+`/astryx-loop`. The extension runs the committed [batch plan](.pi/astryx-batches.json).
+The plan specifies one assignment per component and up to ten workers per batch.
+Use `/astryx-loop 1` to run only the first batch.
 
-When a batch settles, the extension queues another prompt only if it finds a
-new implementation commit on the same branch and the checklist still has open
-components. It stops on a dirty checkout, an abort, or lack of committed work.
-`/astryx-stop` stops scheduling without cancelling the current batch. Closing
-or reloading the session stops the loop. There is no background service or
-automatic push.
+The extension starts the workers together, each in a separate Git worktree.
+It waits for every result and checks the combined implementation on a separate
+integration worktree. It advances the task branch only after the formatting,
+CSS bundle, whitespace, and WASM example checks pass. It then reports the
+results and starts the next planned batch. It does not send chat prompts, run
+browser comparisons, or push to the remote.
+
+`/astryx-stop` lets the current batch finish without starting another. Closing
+or reloading the session cancels the run. The extension preserves worktrees
+with unapplied changes and lists their paths in its report. It installs no
+background service.

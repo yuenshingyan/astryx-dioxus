@@ -1,0 +1,26 @@
+[
+  [
+    {"component":"Markdown","task":"Implement source-matched citation markers and source resolution. Add the pinned Cited Content example."},
+    {"component":"RichTextView","task":"Implement stored Markdown extension rendering through a compatible read-only extension interface. Keep the pinned source fallback."},
+    {"component":"Toast","task":"Implement missing hosted notification arrangements using the existing public queue. Do not invent modal outlet behavior."},
+    {"component":"TreeList","task":"Implement supported density choices and flat-tree marker alignment without breaking the existing props."},
+    {"component":"Toolbar","task":"Implement the missing density or arrangement requirements from the pinned Toolbar catalog. Do not duplicate existing examples."},
+    {"component":"CollapsibleGroup","task":"Implement an inherited chevron default only if existing child overrides remain distinguishable. Otherwise report the API blocker."},
+    {"component":"Outline","task":"Implement the missing click-scrolling controls and navigation lifecycle with compatible additive APIs."},
+    {"component":"CodeBlock","task":"Implement the pinned imported language descriptors and registration path without changing existing public props."},
+    {"component":"ScrollableArea","task":"Implement missing sticky passthrough behavior in the existing scroll controller. Preserve the native scrolling modes."},
+    {"component":"Carousel","task":"Implement loop wrapping and persistent navigation controls through a compatible opt-in API. Do not change current Carousel props."}
+  ],
+  [
+    {"component":"Markdown","task":"Implement the pinned GFM autolink mode. Keep code, existing links, and image alt text out of matching."},
+    {"component":"Calendar","task":"Implement configurable first weekday through a compatible additive API. Keep weekday headers and keyboard navigation consistent."},
+    {"component":"Pagination","task":"Implement a compatible entry point for the missing count and navigation-only variants. Preserve the existing enum and props."},
+    {"component":"NumberInput","task":"Implement missing opt-in wheel stepping using the existing step and controlled value rules."},
+    {"component":"TextArea","task":"Implement the soft character counter if the required grapheme behavior is possible with current dependencies. Do not substitute a code-unit count."},
+    {"component":"Slider","task":"Implement the pinned dual-thumb range through a compatible additive interface. Preserve the single-thumb API."},
+    {"component":"Switch","task":"Implement the missing drag interaction without duplicate native activation. Preserve controlled rollback."},
+    {"component":"Popover","task":"Implement a missing pinned supported presentation only if existing surface ownership permits it. Do not introduce a new layer runtime."},
+    {"component":"FileInput","task":"Implement a missing pinned file selection or drop behavior within the current API. Preserve native form submission."},
+    {"component":"BreadcrumbItem","task":"Implement the missing menu mode only through the shared menu owner. Do not create a second menu implementation."}
+  ]
+]
