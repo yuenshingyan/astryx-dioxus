@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{IndicatorSize, RadioList, RadioListItem, RadioListOrientation};
+use astryx_dioxus::{
+    FieldStatusInput, IndicatorSize, InputStatusType, RadioList, RadioListItem,
+    RadioListOrientation, Text, TextColor, TextType,
+};
 
 #[component]
 pub(super) fn RadioListExamples() -> Element {
@@ -8,13 +11,12 @@ pub(super) fn RadioListExamples() -> Element {
     rsx! {
         section { id: "radio-list-examples",
             h2 { "RadioList" }
-            p { "Notification preference uses caller-owned radios; Size uses controlled RadioListItem rows." }
-            RadioList { label: "Notification preference", id: "notification-radio-group",
-                description: "Choose one channel for alerts.",
-                for (index, label) in ["Email", "SMS", "Push notification"].into_iter().enumerate() {
-                    label { key: "{label}", input { r#type: "radio", name: "notification-channel", checked: index == 0 }, " {label}" }
-                }
-            }
+            RadioListShowcase {}
+            RadioListHorizontalLayout {}
+            RadioListPricingTier {}
+            RadioListWithDescriptions {}
+            RadioListWithValidation {}
+            RadioListDisabledReason {}
             form {
                 RadioList { label: "Size", id: "size-radio-group", orientation: RadioListOrientation::Horizontal,
                     value: size(), on_change: move |value| size.set(value), html_name: "radio-preview-size",
@@ -27,6 +29,110 @@ pub(super) fn RadioListExamples() -> Element {
             ShippingMethod { id: "radio-list-item-basic", title: "RadioListItem — Basic" }
             ShippingMethod { id: "radio-list-item-showcase", title: "RadioListItem", show_disabled: true }
             RadioListItemInteractions {}
+        }
+    }
+}
+
+#[component]
+fn RadioListShowcase() -> Element {
+    let mut selected = use_signal(String::new);
+    rsx! {
+        RadioList { label: "Notification preference", id: "notification-radio-group",
+            value: selected(), on_change: move |next| selected.set(next),
+            RadioListItem { label: "Email", value: "email" }
+            RadioListItem { label: "SMS", value: "sms" }
+            RadioListItem { label: "Push notification", value: "push" }
+        }
+    }
+}
+
+#[component]
+fn RadioListHorizontalLayout() -> Element {
+    let mut selected = use_signal(|| "md".to_owned());
+    rsx! {
+        section { id: "radio-list-horizontal-layout",
+            h3 { "RadioList — Horizontal Layout" }
+            RadioList { label: "Size", orientation: RadioListOrientation::Horizontal,
+                value: selected(), on_change: move |next| selected.set(next),
+                RadioListItem { label: "Small", value: "sm" }
+                RadioListItem { label: "Medium", value: "md" }
+                RadioListItem { label: "Large", value: "lg" }
+            }
+        }
+    }
+}
+
+#[component]
+fn RadioListPricingTier() -> Element {
+    let mut selected = use_signal(String::new);
+    rsx! {
+        section { id: "radio-list-pricing-tier",
+            h3 { "RadioList — Pricing Tier" }
+            RadioList { label: "Plan", value: selected(), on_change: move |next| selected.set(next),
+                for (label, value, price) in [("Free", "free", "$0/mo"), ("Pro", "pro", "$9/mo"), ("Enterprise", "enterprise", "Custom")] {
+                    RadioListItem { key: "{value}", label, value: value.to_owned(),
+                        end_content: rsx! { Text { text_type: TextType::BODY, color: TextColor::SECONDARY, "{price}" } },
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn RadioListWithDescriptions() -> Element {
+    let mut selected = use_signal(String::new);
+    rsx! {
+        section { id: "radio-list-with-descriptions",
+            h3 { "RadioList — With Descriptions" }
+            RadioList { label: "Notification preference", description: "Choose how you would like to be notified",
+                value: selected(), on_change: move |next| selected.set(next),
+                RadioListItem { label: "Email", value: "email", description: Some("Receive notifications via email".into()) }
+                RadioListItem { label: "SMS", value: "sms", description: Some("Standard messaging rates apply".into()) }
+                RadioListItem { label: "Push notification", value: "push", description: Some("Instant alerts on your device".into()) }
+            }
+        }
+    }
+}
+
+#[component]
+fn RadioListWithValidation() -> Element {
+    let mut selected = use_signal(String::new);
+    let status = selected.read().is_empty().then(|| FieldStatusInput {
+        status_type: InputStatusType::Error,
+        message: Some("Please select a notification method".into()),
+        message_id: None,
+    });
+    rsx! {
+        section { id: "radio-list-with-validation",
+            h3 { "RadioList — With Validation" }
+            RadioList { label: "Notification preference", is_required: true, status,
+                value: selected(), on_change: move |next| selected.set(next),
+                RadioListItem { label: "Email", value: "email" }
+                RadioListItem { label: "SMS", value: "sms" }
+                RadioListItem { label: "Push notification", value: "push" }
+            }
+        }
+    }
+}
+
+#[component]
+fn RadioListDisabledReason() -> Element {
+    let mut is_disabled = use_signal(|| true);
+    let mut selected = use_signal(|| "team".to_owned());
+    rsx! {
+        section { id: "radio-list-disabled-reason",
+            h3 { "RadioList — Disabled Reason" }
+            button { id: "radio-list-toggle-reason", onclick: move |_| is_disabled.toggle(), "Toggle plan availability" }
+            form {
+                RadioList { label: "Workspace plan", html_name: "workspace-plan", is_disabled: is_disabled(),
+                    disabled_message: "Only workspace owners can change this plan.",
+                    value: selected(), on_change: move |next| selected.set(next),
+                    RadioListItem { label: "Team", value: "team" }
+                    RadioListItem { label: "Business", value: "business", description: Some("For larger teams".into()) }
+                    RadioListItem { label: "Enterprise", value: "enterprise", is_disabled: true }
+                }
+            }
         }
     }
 }

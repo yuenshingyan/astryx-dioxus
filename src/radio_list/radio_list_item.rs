@@ -2,6 +2,7 @@ use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
 use super::radio_list_context::RadioListContext;
+use super::radio_list_reason_context::RadioListReasonContext;
 use crate::hooks::use_clickable_container::INTERACTIVE_SELECTORS;
 use crate::utils::is_renderable::is_renderable;
 use crate::{IndicatorSize, Item, ItemAlign, ItemLabel, RadioIndicator, RadioIndicatorState};
@@ -41,7 +42,14 @@ pub fn RadioListItem(
         ItemLabel::Rich(content) if is_renderable(&content) => Some(content),
         _ => None,
     });
-    let described_by = description.as_ref().map(|_| description_id.clone());
+    let group_reason =
+        try_consume_context::<RadioListReasonContext>().and_then(|reason| (reason.0)());
+    let keeps_focus = group_reason.is_some() && !is_disabled;
+    let described_by = match (description.is_some(), group_reason) {
+        (true, Some(reason)) => Some(format!("{description_id} {reason}")),
+        (true, None) => Some(description_id.clone()),
+        (false, reason) => reason,
+    };
     let description =
         description.map(|content| ItemLabel::Rich(rsx! { span { id: description_id, {content} } }));
     let is_checked = settings.value.as_deref() == Some(value.as_str());
@@ -87,7 +95,10 @@ pub fn RadioListItem(
             label: rsx! { span { id: label_id, {label} } },
             start_content: rsx! {
                 span { class: "astryx-radio-list-item__control", "data-size": size_name,
-                    input { id, r#type: "radio", name: settings.name, value, required: settings.is_required, disabled: is_disabled,
+                    input { id, r#type: "radio", name: settings.name, value, required: settings.is_required, disabled: is_disabled && !keeps_focus,
+                        // Keep the native group name but opt out of form submission when disabled.
+                        form: keeps_focus.then_some(""), "aria-disabled": keeps_focus.then_some("true"),
+                        "aria-invalid": settings.is_required.then(|| settings.is_invalid.to_string()),
                         onmounted: move |_| {
                             if let Some(eval) = *delegation.peek() { let _ = eval.send(()); }
                             let eval = document::eval(include_str!("delegate_radio_click.js"));

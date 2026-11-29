@@ -9,7 +9,9 @@ const group = new EventTarget();
 const radio = (owner, controlled, checked) => ({
   matches: () => controlled,
   closest: () => owner,
+  getAttribute(name) { return name === 'aria-disabled' && this.isDisabled ? 'true' : null; },
   dataset: {radioChecked: String(checked)},
+  isDisabled: true,
   checked,
 });
 const selected = radio(group, true, true);
@@ -49,6 +51,29 @@ assert.equal(selected.checked, false, 'does not run during reset dispatch');
 flush();
 assert.deepEqual([selected.checked, unselected.checked, unmanaged.checked, nested.checked], [true, false, true, true]);
 
+const dispatchFromRadio = (type, radio) => {
+  const event = new Event(type, {cancelable: true});
+  Object.defineProperty(event, 'target', {value: radio});
+  return group.dispatchEvent(event);
+};
+assert.equal(dispatchFromRadio('click', unselected), false, 'owned aria-disabled activation is canceled');
+assert.equal(dispatchFromRadio('click', unmanaged), true, 'unmanaged inputs are not guarded');
+assert.equal(dispatchFromRadio('click', nested), true, 'nested groups retain control');
+unselected.checked = true;
+selected.checked = false;
+dispatchFromRadio('change', unselected);
+assert.deepEqual([selected.checked, unselected.checked], [true, false], 'uncancelable change restores checkedness immediately');
+
+unselected.isDisabled = false;
+assert.equal(dispatchFromRadio('click', unselected), true, 'enabled radios keep native activation');
+unselected.checked = true;
+selected.checked = false;
+dispatchFromRadio('change', unselected);
+assert.equal(unselected.checked, true, 'enabled changes give the caller time to accept selection');
+flush();
+assert.deepEqual([selected.checked, unselected.checked], [true, false], 'a rejected selection is reconciled');
+unselected.isDisabled = true;
+
 form.dispatchEvent(new Event('reset'));
 assert.equal(timers.size, 1);
 dispose();
@@ -56,4 +81,5 @@ await done;
 assert.equal(timers.size, 0, 'unmount cancels queued reconciliation');
 form.dispatchEvent(new Event('reset'));
 assert.equal(timers.size, 0, 'unmount removes the reset listener');
-console.log('RadioList: deferred reset reconciliation, ownership boundaries, and cleanup passed');
+assert.equal(dispatchFromRadio('click', unselected), true, 'unmount removes the click guard');
+console.log('RadioList: disabled activation, deferred reset reconciliation, ownership boundaries, and cleanup passed');

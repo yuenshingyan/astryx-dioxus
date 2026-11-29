@@ -5,7 +5,7 @@ if (!row) return;
 
 const nestedControl = `${interactiveSelectors},summary,label,[contenteditable]:not([contenteditable="false"]),[tabindex]`;
 const delegate = event => {
-  if (radio.disabled || event.defaultPrevented || event.button !== 0) return;
+  if (radio.disabled || radio.getAttribute('aria-disabled') === 'true' || event.defaultPrevented || event.button !== 0) return;
   const selection = row.ownerDocument.getSelection();
   if (selection && !selection.isCollapsed && row.contains(selection.anchorNode)) return;
   for (const node of event.composedPath()) {
