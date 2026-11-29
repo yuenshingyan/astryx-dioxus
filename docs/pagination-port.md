@@ -41,7 +41,8 @@ to the corresponding cursors.
 
 A change in size calls `on_page_size_change` and then `on_change(1)`, including
 when already on page one. Navigate for the new size **only** in
-`on_page_size_change`, not in that following `on_change(1)`.
+`on_page_size_change`, not in that following `on_change(1)`. If the page count
+comes from an item total, the reset announcement uses the newly selected size.
 
 ## Page-change announcements (FR6)
 
@@ -72,15 +73,34 @@ None), and a sliced people table using Count/Small. The transactions template ha
 a four-row fixture and a simulated total of 350; the separate people example
 actually slices its rows. The examples use offline assets and children-mode Table.
 
-## Remaining work
+## Verification only
 
-- The shared destination filter rejects unsafe URLs before activation; the
-  existing Button link path additionally rejects schemes outside its allowlist.
-  Full Link-policy acceptance for custom schemes would require reconciling the
-  shared Button boundary or choosing a different link primitive. Modified clicks
-  leave local state alone; custom renderers that independently target other
-  browsing contexts must manage callback forwarding. Focus preservation when a
-  Button replaces its underlying anchor or button is not implemented here.
+- Pagination:01–08: `tests/pagination.rs` adds rendering checks for displays,
+  totals, sizing, labels, step targets, provider selection, and rejected URLs.
+  Actual link activation (including modified clicks), callback order, and lack
+  of double navigation still need browser verification.
+- Pagination:09–13: `tests/pagination.browser.mjs` exercises the showcase
+  landmark, dot keyboard navigation, the size reset and its updated announcement,
+  page entry, cursor bounds, and client-side table slicing. Run it against the
+  coordinator’s showcase via `SHOWCASE_URL`. Pending-action timing,
+  assistive-technology output (FR6), RTL and focus behavior, and published visual
+  comparison of the four templates (including responsive, disabled and
+  forced-color states) remain open. The Cargo and browser suites were not run
+  in this assignment.
+
+## Blocked
+
+- Pagination:07: Pagination rejects unsafe URLs through the shared filter, but
+  `src/button/button.rs` independently rejects allowed custom schemes such as
+  `app:results`. Full acceptance under the shared Link destination rule needs a
+  change to that out-of-scope Button file; ordinary relative and HTTP(S)
+  destinations still use Button links.
+
+## Known port differences
+
+- Modified clicks leave local state alone. Custom renderers that independently
+  open other browsing contexts must manage callback forwarding. Replacing an
+  anchor with a disabled Button does not preserve focus across the swap.
 - The page box uses a native text entry with an integer keyboard hint. It commits
   on Enter or blur, clamps valid integers, and discards malformed drafts instead
   of preserving them with upstream NumberInput’s inline error tooltip.
@@ -88,8 +108,3 @@ actually slices its rows. The examples use offline assets and children-mode Tabl
   immediately for successive activations to advance from the new page. The
   scoped async loading indicator tracks all supplied actions; it does not own or
   fetch the paginated content.
-- Run the coordinator’s Cargo checks. Browser and assistive-technology checks
-  remain open for all displays and sizes, keyboard/focus and RTL, navigation and
-  page-size callback ordering, input commits, pending actions and announcements.
-  Published visual comparison is also unrun for the four named patterns and
-  their responsive, disabled, and forced-color states.
