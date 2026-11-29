@@ -1728,6 +1728,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `LayoutShowcase` — **Layout**: badge/button/list composition.
     - [ ] `LayoutSidebarLayout` — **Layout — Sidebar Navigation**: settings sidebar, header/content/footer.
 
+  - [Layout handoff](docs/layout-port.md#remaining-verification): checked the existing slot, height, inset, and width logic against the pin; added the AppShell example and aligned the showcase with the named templates. Live geometry, landmarks, and the seven rendered comparisons remain open.
+
 - [ ] **[Resize Handle](https://astryx.atmeta.com/components/ResizeHandle)**
 
   - Sources: [Resizable family English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Resizable/Resizable.doc.mjs), [ResizeHandle.tsx](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Resizable/ResizeHandle.tsx), [resizeGesture.ts](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Resizable/resizeGesture.ts). No standalone doc or supplied templates.
