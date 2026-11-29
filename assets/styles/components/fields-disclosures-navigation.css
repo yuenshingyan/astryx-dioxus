@@ -372,9 +372,15 @@
   .astryx-switch-control > input[aria-disabled="true"] { cursor: default; }
   .astryx-switch-control > input[aria-busy="true"] { cursor: progress; }
   .astryx-switch-thumb:has(> .astryx-spinner) { display: grid; place-items: center; }
-  .astryx-switch { display: block; position: relative; box-sizing: border-box; border: 1px solid transparent; border-radius: var(--radius-full); background: var(--color-background-gray); }
+  .astryx-switch {
+    /* The shared gray fill is too faint against both the thumb and the field surface. */
+    --_switch-off-fill: color-mix(in srgb, var(--color-background-surface), var(--color-text-primary) 55%);
+    --_switch-track-fill: var(--_switch-off-fill);
+    display: block; position: relative; box-sizing: border-box; border: 1px solid transparent;
+    border-radius: var(--radius-full); background: var(--_switch-track-fill);
+  }
   .astryx-switch-thumb { position: absolute; inset-block: 0; margin-block: auto; inset-inline-start: var(--_switch-padding); inline-size: var(--_switch-thumb-size); block-size: var(--_switch-thumb-size); border-radius: var(--radius-full); background: var(--color-background-surface); translate: var(--_switch-drag-x, var(--_switch-thumb-x, 0px)) var(--_switch-lift, 0px); }
-  .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch { background: var(--color-accent); }
+  .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch { --_switch-track-fill: var(--color-accent); }
   .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])) + .astryx-switch > .astryx-switch-thumb:not(.astryx-switch-thumb--outgoing),
   .astryx-switch-thumb--outgoing[data-on="true"] { --_switch-thumb-x: calc(var(--_switch-travel) * var(--_switch-direction, 1)); }
   .astryx-switch-thumb--outgoing { --_switch-lift: 0px; pointer-events: none; }
@@ -385,13 +391,13 @@
     .astryx-switch-control > input[data-switch-preview] + .astryx-switch > .astryx-switch-thumb { transition: none; }
   }
   .astryx-switch-control > input:focus-visible + .astryx-switch { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
-  .astryx-switch-control > input[aria-disabled="true"] + .astryx-switch { opacity: .5; }
+  .astryx-switch-control > input[aria-disabled="true"] + .astryx-switch { --_switch-off-fill: var(--color-background-gray); opacity: .5; }
   @media (hover: hover) and (forced-colors: none) {
     .astryx-switch-field__row:hover > .astryx-switch-control > input:not([data-switch-preview="on"], :checked:not([data-switch-preview]), [aria-disabled="true"]) + .astryx-switch {
-      background-color: color-mix(in srgb, var(--color-background-gray), var(--color-tint-hover) 5%);
+      --_switch-track-fill: color-mix(in srgb, var(--_switch-off-fill), var(--color-tint-hover) 5%);
     }
     .astryx-switch-field__row:hover > .astryx-switch-control > input:is([data-switch-preview="on"], :checked:not([data-switch-preview])):not([aria-disabled="true"]) + .astryx-switch {
-      background-color: color-mix(in srgb, var(--color-accent), var(--color-tint-hover) 15%);
+      --_switch-track-fill: color-mix(in srgb, var(--color-accent), var(--color-tint-hover) 15%);
     }
   }
   @media (forced-colors: none) {

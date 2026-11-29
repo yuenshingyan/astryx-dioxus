@@ -58,8 +58,8 @@ const startPress = event => {
   const id = event.pointerId;
   const from = input.checked;
   const dir = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
-  const flipDistance = track.clientWidth - thumb.offsetWidth;
-  const travel = flipDistance - 2 * parseFloat(getComputedStyle(thumb).insetInlineStart);
+  const flipDistance = track.offsetWidth - thumb.offsetWidth;
+  const travel = track.clientWidth - thumb.offsetWidth - 2 * parseFloat(getComputedStyle(thumb).insetInlineStart);
   const isTouchTrack = event.pointerType === 'touch' && control.contains(event.target);
   const startX = event.clientX, startY = event.clientY;
   let isDragging = false, to = from;
