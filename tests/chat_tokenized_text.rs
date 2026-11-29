@@ -34,6 +34,72 @@ fn literal_matches_respect_order_and_last_duplicate_definition() {
 }
 
 #[test]
+fn structured_tokens_forward_badge_variants_and_default_to_neutral() {
+    let mut dom = VirtualDom::new(|| {
+        let tokens: Vec<_> = [
+            ("@default", None),
+            ("@neutral", Some(BadgeVariant::NEUTRAL)),
+            ("@info", Some(BadgeVariant::INFO)),
+            ("@success", Some(BadgeVariant::SUCCESS)),
+            ("@warning", Some(BadgeVariant::WARNING)),
+            ("@error", Some(BadgeVariant::ERROR)),
+            ("@blue", Some(BadgeVariant::BLUE)),
+            ("@cyan", Some(BadgeVariant::CYAN)),
+            ("@green", Some(BadgeVariant::GREEN)),
+            ("@orange", Some(BadgeVariant::ORANGE)),
+            ("@pink", Some(BadgeVariant::PINK)),
+            ("@purple", Some(BadgeVariant::PURPLE)),
+            ("@red", Some(BadgeVariant::RED)),
+            ("@teal", Some(BadgeVariant::TEAL)),
+            ("@yellow", Some(BadgeVariant::YELLOW)),
+        ]
+        .into_iter()
+        .map(|(value, variant)| ChatComposerToken::badge(value, value, variant, None))
+        .collect();
+        rsx! {
+            ChatTokenizedText {
+                tokens,
+                text: "@default @neutral @info @success @warning @error @blue @cyan @green @orange @pink @purple @red @teal @yellow",
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let variants = html
+        .split("data-variant=\"")
+        .skip(1)
+        .filter_map(|part| part.split_once('"').map(|(variant, _)| variant))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        variants,
+        [
+            "neutral", "neutral", "info", "success", "warning", "error", "blue", "cyan", "green",
+            "orange", "pink", "purple", "red", "teal", "yellow",
+        ],
+        "{html}"
+    );
+}
+
+#[test]
+fn unmatched_text_is_preserved_with_or_without_definitions() {
+    const TEXT: &str = "  @Alice\t🙂\n\nNext line.  ";
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            ChatTokenizedText { text: TEXT }
+            ChatTokenizedText { text: TEXT, tokens: vec![badge("", "Ignored")] }
+            ChatTokenizedText { text: TEXT, tokens: vec![badge("@alice", "Different case")] }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert_eq!(html.matches(TEXT).count(), 3, "{html}");
+    assert!(
+        !html.contains("astryx-chat-tokenized-text__token"),
+        "{html}"
+    );
+}
+
+#[test]
 fn repeated_custom_tokens_preserve_surrounding_text() {
     let mut dom = VirtualDom::new(|| {
         let tokens = vec![ChatComposerToken::Custom {
