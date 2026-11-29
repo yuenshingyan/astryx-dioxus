@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 use super::command_palette_input::PaletteCombobox;
 use super::command_palette_list::{CommandPaletteListSurface, DEFAULT_LIST_LABEL};
 use super::{CommandPaletteEmpty, CommandPaletteFooter, CommandPaletteInput, CommandPaletteItem};
+use crate::hooks::use_announce_rendered_text::use_announce_rendered_text;
 use crate::{Dialog, LayoutFooter, SizeValue, SpacingStep};
 
 /// An entry in a local command source. Values are unique within the palette.
@@ -25,9 +26,15 @@ pub fn CommandPalette(
     #[props(default)] is_inline: bool,
     #[props(default = "Command palette".to_owned())] label: String,
     #[props(default = "Search commands".to_owned())] input_label: String,
-    /// Message for an empty result set after the user types a query.
+    /// Plain-text fallback for an empty search result when `empty_search_text` is omitted.
     #[props(default = "No results".to_owned())]
     empty_label: String,
+    /// Content shown when there is no query and the command source is empty.
+    #[props(default)]
+    empty_bootstrap_text: Option<Element>,
+    /// Content shown when the entered query has no matching commands.
+    #[props(default)]
+    empty_search_text: Option<Element>,
     /// Replaces the built-in keyboard guidance. Omit this slot to show the default footer.
     #[props(default)]
     footer: Option<Element>,
@@ -50,6 +57,14 @@ pub fn CommandPalette(
         .collect();
     let count = matches.len();
     let has_results = count > 0;
+    let has_query = !current_query.is_empty();
+    let empty_id = format!("{id}-empty");
+    // Bootstrap guidance is ordinary content; only a settled search is announced.
+    let on_mounted = use_announce_rendered_text(
+        format!("#{empty_id}"),
+        is_open && has_query && !has_results,
+        String::new(),
+    );
     let index = active().min(count.saturating_sub(1));
     let active_id = matches
         .get(index)
@@ -67,6 +82,7 @@ pub fn CommandPalette(
             PaletteCombobox {
                 CommandPaletteInput { label: input_label, value: current_query.clone(), has_auto_focus: !is_inline,
                     listbox_id: (has_results && is_open).then(|| id.clone()), active_option_id: active_id,
+                    onmounted: on_mounted,
                     on_value_change: move |text| { query.set(text); active.set(0); },
                     onkeydown: move |event: KeyboardEvent| {
                         if !event.default_action_enabled() || event.is_composing() || count == 0 { return; }
@@ -91,8 +107,12 @@ pub fn CommandPalette(
                         }
                     }
                 } else {
-                    CommandPaletteEmpty { role: "status",
-                        if current_query.is_empty() { "Type to search" } else { "{empty_label}" }
+                    CommandPaletteEmpty { id: empty_id,
+                        if has_query {
+                            {empty_search_text.unwrap_or_else(|| rsx! { "{empty_label}" })}
+                        } else {
+                            {empty_bootstrap_text.unwrap_or_else(|| rsx! { "Type to search" })}
+                        }
                     }
                 }
             }

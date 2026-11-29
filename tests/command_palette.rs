@@ -52,7 +52,7 @@ fn empty_inline_bootstrap_has_no_modal_focus_or_listbox() {
         "role=\"combobox\"",
         "aria-expanded=\"false\"",
         "class=\"astryx-command-palette-list\"",
-        "role=\"status\"",
+        "class=\"astryx-command-palette-empty\"",
         "Type to search",
         "<em>Custom tip</em>",
     ] {
@@ -65,6 +65,8 @@ fn empty_inline_bootstrap_has_no_modal_focus_or_listbox() {
         "aria-activedescendant=",
         "role=\"listbox\"",
         "aria-label=\"Commands\"",
+        "role=\"status\"",
+        "aria-live=",
         "Navigate",
     ] {
         assert!(!html.contains(fragment), "unexpected {fragment}: {html}");
