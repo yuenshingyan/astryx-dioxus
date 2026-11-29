@@ -75,6 +75,7 @@ pub fn Breadcrumbs(
     #[props(default)]
     variant: BreadcrumbsVariant,
     /// Localizable landmark label, overridden by native ARIA naming attributes.
+    /// Give each trail a distinct name when the page contains more than one.
     #[props(default = "Breadcrumb".into())]
     label: String,
     /// Caller classes on the navigation landmark.

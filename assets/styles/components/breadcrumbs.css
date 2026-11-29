@@ -40,6 +40,11 @@
     .astryx-breadcrumb-item__link:hover:where(:not(:disabled, [aria-disabled="true"])) { text-decoration: underline; }
   }
   .astryx-breadcrumb-item__icon { display: flex; align-items: center; flex-shrink: 0; }
+  .astryx-breadcrumb-item__chevron {
+    flex-shrink: 0;
+    inline-size: var(--text-supporting-size);
+    block-size: var(--text-supporting-size);
+  }
   .astryx-breadcrumb-item__separator { color: var(--color-text-secondary); padding-block: var(--spacing-1); user-select: none; }
   .astryx-breadcrumb-item:first-child > .astryx-breadcrumb-item__separator { display: none; }
   .astryx-breadcrumb-item__separator:dir(rtl) > .astryx-breadcrumb-item__slash { transform: scaleX(-1); }
