@@ -1,3 +1,6 @@
+use std::future::Future;
+use std::pin::Pin;
+
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
@@ -37,6 +40,59 @@ pub(super) fn SwitchExamples() -> Element {
             SwitchSettingsPanel {}
             SwitchWithDescription {}
             SwitchWithStatus {}
+            SwitchAsyncExample {}
+        }
+    }
+}
+
+#[component]
+fn SwitchAsyncExample() -> Element {
+    let mut value = use_signal(|| false);
+    let mut requested = use_signal(|| None::<bool>);
+    let mut completion = use_signal(|| None::<document::Eval>);
+    let mut input = use_signal(|| None::<MountedEvent>);
+    let mut has_focus = use_signal(|| false);
+    use_drop(move || {
+        if let Some(eval) = *completion.peek() {
+            let _ = eval.send(false);
+        }
+    });
+    rsx! {
+        h3 { "Switch — Async change" }
+        form { id: "switch-async-form", "data-switch-has-focus": has_focus().to_string(),
+            div { style: "padding: 16px;", id: "switch-async-target",
+                Switch { id: "async-switch", label: "Sync preferences", html_name: "sync", value: value(),
+                    onmounted: move |event| input.set(Some(event)),
+                    onfocus: move |_| has_focus.set(true), onblur: move |_| has_focus.set(false),
+                    on_change: move |next| requested.set(Some(next)),
+                    change_action: move |next| -> Pin<Box<dyn Future<Output = ()>>> {
+                        let is_requested = *requested.peek() == Some(next);
+                        Box::pin(async move {
+                            // A local, manually settled result makes the pending state reproducible.
+                            let eval = document::eval("return await dioxus.recv();");
+                            completion.set(Some(eval));
+                            if matches!(eval.join::<bool>().await, Ok(true)) && is_requested {
+                                value.set(next);
+                            }
+                            completion.set(None);
+                        })
+                    },
+                }
+            }
+            button { id: "focus-async-switch", r#type: "button", onclick: move |_| {
+                let event = (*input.peek()).clone();
+                async move {
+                    if let Some(event) = event { let _ = event.data().set_focus(true).await; }
+                }
+            }, "Focus sync preferences" }
+            button { id: "accept-switch-action", r#type: "button", disabled: completion().is_none(),
+                onclick: move |_| { if let Some(eval) = *completion.peek() { let _ = eval.send(true); } },
+                "Save preference"
+            }
+            button { id: "decline-switch-action", r#type: "button", disabled: completion().is_none(),
+                onclick: move |_| { if let Some(eval) = *completion.peek() { let _ = eval.send(false); } },
+                "Keep previous preference"
+            }
         }
     }
 }

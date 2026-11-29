@@ -129,6 +129,7 @@ pub fn Switch(
             div { class: "astryx-switch-field__row", "data-position": position,
                 "data-spread": (label_spacing == SwitchLabelSpacing::Spread && !is_label_hidden).then_some("true"),
                 "data-label-hidden": is_label_hidden.then_some("true"),
+                "data-astryx-rendered-tooltip": disabled_message.is_some().then_some("true"),
                 span { class: "astryx-switch-control", "data-size": size,
                     input { id: id.clone(), r#type: "checkbox", role: "switch", checked: displayed,
                         name: if is_disabled { None } else { html_name },

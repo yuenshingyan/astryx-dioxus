@@ -58,7 +58,11 @@
       "Switch:11",
       "Switch:12",
       "Switch:13"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0ffcf5d089a873227e1fad5cb54f1371aa6bdcf2"
+    }
   },
   {
     "id": "ToggleButtonGroup",
