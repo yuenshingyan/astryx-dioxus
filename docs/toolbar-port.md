@@ -88,3 +88,40 @@ manual assistive-technology verification remain open.
 Checked changed Rust files with rustfmt, the regenerated CSS bundle with
 `bundle_styles.py --check`, and the list-focus script's syntax in an async
 wrapper. Cargo and browser checks were not run in this follow-up.
+
+## agent-05 checklist review
+
+Re-read the pinned Toolbar and Section sources and the six catalog templates at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` after inspecting the saved Toolbar
+branches. No Toolbar component behavior needed to be duplicated. The focused
+`toolbar_patterns` example now displays all six catalog names, and the main
+showcase's Three Slot example uses a heading in its center lane.
+
+### Verification only
+
+- **01–02:** SSR regressions cover all three inherited sizes across Button,
+  TextInput, TabList, and native Selector, the default size overriding an outer
+  provider, all eleven spacing tokens, and Section's three surfaces and four
+  divider edges. Browser checks for rendered heights and chrome are still open.
+- **03–04:** Browser coverage adds ArrowUp and wide-to-narrow lane geometry to
+  the existing accessible-name, roving focus, RTL, and Home/End checks. The
+  pinned implementation stacks two lanes in vertical orientation, but not three.
+- **05–11:** Setting `TOOLBAR_PATTERNS_URL` to a separately served
+  `toolbar_patterns` example extends `tests/toolbar.browser.mjs` to check all
+  six names, inherited button sizes, archive, card actions, tab selection, Save,
+  and the current Table Filter's native keyboard ownership, result count,
+  Clear all, end-folding/re-expansion, and column picker. The visual comparison,
+  manual assistive-technology pass, and full interactive keyboard sequences in
+  the filter popovers are still open.
+
+Only focused formatting, JavaScript syntax, and diff whitespace checks were run
+for this review. No Rust build, browser session, or CSS bundle regeneration was
+run. The checklist stays open.
+
+### Blocked by file scope
+
+- **09:** The existing native field-as-chip displays the field name or full
+  clause, but does not match the upstream custom trigger and per-clause clear
+  button. Adopting the existing `SelectorWithOptions` with `render_value` and
+  `has_clear` requires editing `examples/toolbar_patterns/table_filter.rs`,
+  which is outside this assignment. The existing native example was left intact.

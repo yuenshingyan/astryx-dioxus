@@ -22,17 +22,21 @@ fn App() -> Element {
         document::Style { "{STYLES}" }
         main { style: "display:grid;gap:var(--spacing-4);max-inline-size:500px;margin:auto",
             h1 { "Toolbar arrangements" }
+            h2 { "Toolbar — Tab Navigation" }
             TabNavigation {}
+            h2 { "Toolbar — Card Header" }
             HeaderActions { title: "Card title", label: "User list actions", size: ElementSize::Small, is_card_header: true }
+            h2 { "Toolbar — Sizes" }
             for (size, label) in [(ElementSize::Small, "Small"), (ElementSize::Medium, "Medium"), (ElementSize::Large, "Large")] {
                 HeaderActions { key: "{label}", title: label, label: format!("{label} toolbar"), size }
             }
+            h2 { "Toolbar — Bulk Actions" }
             BulkActions {}
         }
         section { style: "display:grid;gap:var(--spacing-4);max-inline-size:600px;margin:var(--spacing-4) auto",
-            h2 { "Three Slot" }
+            h2 { "Toolbar — Three Slot" }
             ToastViewport { ThreeSlot {} }
-            h2 { "Table Filter" }
+            h2 { "Toolbar — Table Filter" }
             TableFilter {}
         }
     }
