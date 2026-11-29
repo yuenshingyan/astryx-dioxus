@@ -176,9 +176,9 @@
   .astryx-section:has(> [data-container-corner]:last-child):not(:has(> * [data-container-corner])) {
     --_container-bleed-block-end: var(--container-padding-block-end);
   }
-  /* A layout or modal root has no ancestor inset to bleed into. BottomSheet
-     uses the Dialog root. Inset readers fall back without losing theme values. */
-  :where(.astryx-layout-root, .astryx-dialog, .astryx-drawer) {
+  /* A layout or overlay root has no ancestor inset to bleed into.
+     Inset readers fall back without losing theme values. */
+  :where(.astryx-layout-root, .astryx-dialog, .astryx-drawer, .astryx-bottom-sheet) {
     --container-padding-inline-start: 0px;
     --container-padding-inline-end: 0px;
     --container-padding-block-start: 0px;
