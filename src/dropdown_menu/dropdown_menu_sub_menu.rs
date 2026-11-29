@@ -108,9 +108,10 @@ pub fn DropdownMenuSubMenu(
         }
     });
     let mount_id = panel_id.clone();
+    let back_label = back.clone();
     let content = rsx! {
         button { class: "astryx-dropdown-menu-item", r#type: "button", role: "menuitem", tabindex: -1,
-            "data-dropdown-back": "", "data-back-label": back.clone(), "data-back-to": back_to, {back}
+            "data-dropdown-back": "", "data-back-label": back_label, "data-back-to": back_to, {back}
         }
         {children}
     };
