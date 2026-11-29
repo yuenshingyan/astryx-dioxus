@@ -3,6 +3,7 @@ mod chat_composer_drawer;
 mod chat_composer_input;
 mod chat_composer_token;
 mod chat_composer_token_element;
+mod chat_context;
 mod chat_dictation_button;
 mod chat_layout;
 mod chat_layout_scroll_button;

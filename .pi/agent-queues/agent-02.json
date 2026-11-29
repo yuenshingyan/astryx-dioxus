@@ -477,7 +477,11 @@
       "ChatSendButton:06",
       "ChatSendButton:07",
       "ChatSendButton:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "709b7a39e573f153b2ebe5f521c6dd7f1048ec05"
+    }
   },
   {
     "id": "CommandPaletteList",
