@@ -10,6 +10,7 @@ const MAX_DEPTH: usize = 100;
 pub(super) enum Block {
     Heading(u8, Vec<Inline>),
     Paragraph(Vec<Inline>),
+    Table(Table),
     Quote(Vec<Block>),
     List {
         start: Option<i32>,
@@ -20,6 +21,20 @@ pub(super) enum Block {
         is_diff: bool,
     },
     Rule,
+}
+
+pub(super) struct Table {
+    pub(super) header: Vec<Vec<Inline>>,
+    pub(super) alignments: Vec<CellAlignment>,
+    pub(super) rows: Vec<Vec<Vec<Inline>>>,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum CellAlignment {
+    Default,
+    Start,
+    Center,
+    End,
 }
 
 pub(super) struct Item {
@@ -86,11 +101,18 @@ fn blocks(mut lines: &[&str], depth: usize) -> Vec<Block> {
                 items,
             });
             lines = remaining;
+        } else if let Some((header, alignments)) = table_start(lines) {
+            let (table, remaining) = table_body(&lines[2..], header, alignments);
+            output.push(Block::Table(table));
+            lines = remaining;
         } else {
-            let length = 1 + rest
-                .iter()
-                .take_while(|line| !line.trim().is_empty() && !starts_block(line))
-                .count();
+            let length = (1..lines.len())
+                .find(|&i| {
+                    lines[i].trim().is_empty()
+                        || starts_block(lines[i])
+                        || table_start(&lines[i..]).is_some()
+                })
+                .unwrap_or(lines.len());
             output.push(Block::Paragraph(parse_inline(&lines[..length].join("\n"))));
             lines = &lines[length..];
         }
@@ -180,6 +202,94 @@ fn starts_block(line: &str) -> bool {
         || list_marker(line).is_some()
 }
 
+fn split_table_row(line: &str) -> (Vec<&str>, bool) {
+    let line = line.trim();
+    let (content, mut has_pipe) = line
+        .strip_prefix('|')
+        .map_or((line, false), |content| (content, true));
+    let mut cells = Vec::new();
+    let mut start = 0;
+    let mut is_escaped = false;
+    for (index, byte) in content.bytes().enumerate() {
+        if byte == b'|' && !is_escaped {
+            cells.push(content[start..index].trim());
+            start = index + 1;
+            has_pipe = true;
+        }
+        is_escaped = byte == b'\\' && !is_escaped;
+    }
+    // A closing pipe marks the end of the row, not an extra empty cell.
+    if start < content.len() || cells.is_empty() {
+        cells.push(content[start..].trim());
+    }
+    (cells, has_pipe)
+}
+
+fn table_start<'a>(lines: &[&'a str]) -> Option<(Vec<&'a str>, Vec<CellAlignment>)> {
+    let [header, separator, ..] = lines else {
+        return None;
+    };
+    if !header.contains('|') {
+        return None;
+    }
+    let (header, has_header_pipe) = split_table_row(header);
+    let (separator, _) = split_table_row(separator);
+    if !has_header_pipe || header.len() != separator.len() {
+        return None;
+    }
+    let alignments = separator
+        .into_iter()
+        .map(|cell| {
+            let start = cell.starts_with(':');
+            let end = cell.ends_with(':');
+            let dashes = cell.strip_prefix(':').unwrap_or(cell);
+            let dashes = dashes.strip_suffix(':').unwrap_or(dashes);
+            if dashes.is_empty() || !dashes.bytes().all(|b| b == b'-') {
+                return None;
+            }
+            Some(match (start, end) {
+                (true, true) => CellAlignment::Center,
+                (true, false) => CellAlignment::Start,
+                (false, true) => CellAlignment::End,
+                (false, false) => CellAlignment::Default,
+            })
+        })
+        .collect::<Option<Vec<_>>>()?;
+    Some((header, alignments))
+}
+
+fn table_body<'a, 'b>(
+    mut lines: &'a [&'b str],
+    header: Vec<&str>,
+    alignments: Vec<CellAlignment>,
+) -> (Table, &'a [&'b str]) {
+    let parse_cell = |cell| inline(cell, 0, true, InlineContext::TableCell);
+    let header: Vec<_> = header.into_iter().map(parse_cell).collect();
+    let mut rows = Vec::new();
+    while let Some((&line, rest)) = lines.split_first() {
+        if line.trim().is_empty() || starts_block(line) {
+            break;
+        }
+        let (cells, _) = split_table_row(line);
+        rows.push(
+            cells
+                .into_iter()
+                .take(header.len())
+                .map(parse_cell)
+                .collect(),
+        );
+        lines = rest;
+    }
+    (
+        Table {
+            header,
+            alignments,
+            rows,
+        },
+        lines,
+    )
+}
+
 fn list_items<'a, 'b>(
     mut lines: &'a [&'b str],
     first: ListMarker<'b>,
@@ -223,8 +333,14 @@ fn list_items<'a, 'b>(
     (items, lines)
 }
 
+#[derive(Clone, Copy)]
+enum InlineContext {
+    Prose,
+    TableCell,
+}
+
 pub(super) fn parse_inline(source: &str) -> Vec<Inline> {
-    inline(source, 0, true)
+    inline(source, 0, true, InlineContext::Prose)
 }
 
 #[derive(Default)]
@@ -335,7 +451,7 @@ fn push_text(nodes: &mut Vec<Inline>, text: &str) {
     }
 }
 
-fn inline(source: &str, depth: usize, can_link: bool) -> Vec<Inline> {
+fn inline(source: &str, depth: usize, can_link: bool, context: InlineContext) -> Vec<Inline> {
     if depth >= MAX_DEPTH {
         return vec![Inline::Text(source.to_owned())];
     }
@@ -359,7 +475,11 @@ fn inline(source: &str, depth: usize, can_link: bool) -> Vec<Inline> {
             b'`' => {
                 let count = tail.bytes().take_while(|&b| b == byte).count();
                 if let Some(&close) = index.ticks.get(&offset) {
-                    nodes.push(Inline::Code(source[offset + count..close].to_owned()));
+                    let code = &source[offset + count..close];
+                    nodes.push(Inline::Code(match context {
+                        InlineContext::Prose => code.to_owned(),
+                        InlineContext::TableCell => code.replace("\\|", "|"),
+                    }));
                     length = close + count - offset;
                 } else {
                     push_text(&mut nodes, &tail[..count]);
@@ -375,10 +495,12 @@ fn inline(source: &str, depth: usize, can_link: bool) -> Vec<Inline> {
                     let url = markdown_url(&decode_literal(raw));
                     match url {
                         Some(src) if is_image => {
-                            let alt = plain_text(&inline(label, depth + 1, false));
+                            let alt = plain_text(&inline(label, depth + 1, false, context));
                             nodes.push(Inline::Image { src, alt });
                         }
-                        Some(url) => nodes.push(Inline::Link(url, inline(label, depth + 1, false))),
+                        Some(url) => {
+                            nodes.push(Inline::Link(url, inline(label, depth + 1, false, context)))
+                        }
                         None => push_text(&mut nodes, &source[offset..end]),
                     }
                     length = end - offset;
@@ -442,6 +564,7 @@ fn inline(source: &str, depth: usize, can_link: bool) -> Vec<Inline> {
                         &tail[2..2 + end],
                         depth + 1,
                         can_link,
+                        context,
                     )));
                     length = end + 4;
                 } else {

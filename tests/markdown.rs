@@ -80,3 +80,86 @@ fn inline_rendering_escapes_html_and_refuses_unsafe_destinations() {
     assert!(html.contains("alt=\"alt\""));
     assert!(html.contains("<br"));
 }
+
+#[test]
+fn renders_table_semantics_alignment_and_ragged_rows() {
+    let html = render_element(rsx! {
+        Markdown { source: "Intro\nLeft | Middle | Right | Default\n:--- | :---: | ---: | ---\n**Prose** | `A \\| B` | [Docs](/guide) | fine | excess\n| short |\nplain row\n# After\n\n`A \\| B`" }
+    });
+    for needle in [
+        "Intro</div>",
+        "role=\"group\" aria-label=\"Table\"",
+        "<table",
+        "<thead",
+        "<tbody",
+        "data-dividers=\"grid\"",
+        "data-text-overflow=\"wrap\"",
+        "min-inline-size:6ch",
+        "Prose</strong>",
+        "A | B</code>",
+        "href=\"/guide\"",
+        "short</td>",
+        "plain row</td>",
+        "After</h1>",
+        "A \\| B</code>",
+    ] {
+        assert!(html.contains(needle), "missing {needle}: {html}");
+    }
+    assert_eq!(html.matches("<th ").count(), 4);
+    assert_eq!(html.matches("scope=\"col\"").count(), 4);
+    assert_eq!(html.matches("<td ").count(), 12);
+    for align in ["start", "center", "end"] {
+        assert_eq!(
+            html.matches(&format!("data-cell-align=\"{align}\""))
+                .count(),
+            4
+        );
+    }
+    assert_eq!(html.matches("data-astryx-scroll-viewport=").count(), 1);
+    assert!(!html.contains("excess"));
+}
+
+#[test]
+fn shields_table_syntax_and_uses_the_same_safe_inline_rendering() {
+    let source = r#"| A | B |
+| --- |
+
+| C | D |
+| --- | oops |
+
+```markdown
+| fenced |
+| --- |
+```
+
+> | Nested |
+> | --- |
+> | &copy; \| [blocked](data:text/plain,x) <i>raw</i> |
+
+| Header only |
+| --- |"#;
+    let html = render_element(rsx! { Markdown { source } });
+    assert_eq!(html.matches("<table ").count(), 2);
+    assert_eq!(html.matches("<tbody").count(), 1);
+    assert!(html.contains("| A | B |"));
+    assert!(html.contains("| C | D |"));
+    assert!(html.contains("| fenced |"));
+    let quote = html
+        .split_once("<blockquote")
+        .unwrap()
+        .1
+        .split_once("</blockquote>")
+        .unwrap()
+        .0;
+    assert!(quote.contains("Nested</th>"));
+    assert!(quote.contains("© | [blocked]"));
+    assert!(quote.contains("&#60;i&#62;raw&#60;/i&#62;"));
+    assert!(!quote.contains("href="));
+    assert!(html.contains("Header only</th>"));
+
+    let inline = render_element(
+        rsx! { Markdown { source: "| Cell |\n| --- |", display: TextDisplay::Inline } },
+    );
+    assert!(!inline.contains("<table"));
+    assert!(inline.contains("| Cell |"));
+}
