@@ -12,9 +12,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const toggle = root => select(root, 'button[aria-controls]');
   const region = button => `document.getElementById(${button}.getAttribute('aria-controls'))`;
   const click = async element => evaluate(`${element}.click()`);
-  const key = async (key, code, windowsVirtualKeyCode) => {
-    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode, ...(key === ' ' && {text: ' '})});
-    await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode});
+  const pressKey = async (key, code, windowsVirtualKeyCode, text) => {
+    const event = {key, code, windowsVirtualKeyCode};
+    // Chromium activates native buttons on the Enter keypress, not the keydown alone.
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', ...event, text});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', ...event});
   };
   const axHas = async name => {
     const {nodes} = await send('Accessibility.getFullAXTree');
@@ -30,7 +32,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(select(collapsible, 'button[aria-label="Remove deploy-log.txt"]'));
   await waitFor(`!${content}.textContent.includes('deploy-log.txt')`);
   await evaluate(`${disclosure}.focus()`);
-  await key(' ', 'Space', 32);
+  await pressKey(' ', 'Space', 32, ' ');
   await waitFor(`${content}.inert && ${disclosure}.getAttribute('aria-label') === 'Expand Files'`);
   assert.ok(await evaluate(`${content}.textContent.includes('design-spec.pdf')`));
   assert.equal(await evaluate(`${select(summary, '.astryx-badge')}.textContent.trim()`), '5');
@@ -40,8 +42,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(!(await axHas('Remove test-results.csv')));
   await evaluate(`${select(content, 'button[aria-label="Remove test-results.csv"]')}.focus()`);
   assert.ok(await evaluate(`document.activeElement === ${disclosure}`));
-  await key('Enter', 'Enter', 13);
-  await waitFor(`!${content}.inert && document.activeElement === ${disclosure}`);
+  await pressKey('Enter', 'Enter', 13, '\r');
+  await waitFor(`!${content}.inert && ${disclosure}.getAttribute('aria-expanded') === 'true' && document.activeElement === ${disclosure}`);
   assert.equal(await evaluate(`getComputedStyle(${summary}).opacity`), '0');
 
   const controlled = byId('chat-drawer-controlled');
