@@ -184,7 +184,7 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/popover/`: [Popover](docs/popover-port.md), with anchored dialog or caller-owned semantics, logical alignment, and explicit, automatic, or sibling triggers. Shared layer stacking and adaptive sheet presentation remain open.
 - `src/dialog/`: [Dialog](docs/dialog-port.md) and [DialogHeader](docs/dialog-header-port.md), with native modal dismissal and title focus. Nested-modal integration and transitions remain pending.
 - `src/alert_dialog/`: [AlertDialog](docs/alert-dialog-port.md), a confirmation dialog with initial Cancel focus and a caller-owned action.
-- `src/lightbox/`: [Lightbox](docs/lightbox-port.md), a fullscreen single-image viewer. Gallery, video, and zoom remain open.
+- `src/lightbox/`: [Lightbox](docs/lightbox-port.md), with the original fullscreen image API and a configured viewer for galleries, native video, and image zoom and pan. Browser and device verification remain open.
 - `src/bottom_sheet/`: [Bottom Sheet](docs/bottom-sheet-port.md), with modal and nonmodal presentation, drag detents, and standalone stack and replacement flows. Browser and device verification remain open. The [Bottom Sheet Switcher](docs/bottom-sheet-switcher-port.md) remains a compatibility API; prefer standalone sheets for new flows.
 - `src/drawer/`: [Drawer](docs/drawer-port.md) and [DrawerHeader](docs/drawer-header-port.md), with a controlled modal panel and optional caller-owned close action. Nonmodal presentation remains pending.
 - `src/nav_menu/`: [NavHeadingMenu](docs/nav-heading-menu-port.md) and [NavHeadingMenuItem](docs/nav-heading-menu-item-port.md), with inline keyboard navigation and link and action rows. Heading popover integration remains pending.
