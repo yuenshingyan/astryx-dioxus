@@ -232,7 +232,11 @@
       "DateRangeInput:12",
       "DateRangeInput:13",
       "DateRangeInput:14"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "58aa57628477bc099dd11616e705514f4d4879ca"
+    }
   },
   {
     "id": "Tokenizer",

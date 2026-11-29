@@ -34,11 +34,28 @@
   .astryx-date-range-input[data-status="error"] { --_date-range-border: var(--color-text-error); }
   .astryx-date-range-input[data-status="warning"] { --_date-range-border: var(--color-text-warning); }
   .astryx-date-range-input[data-status="success"] { --_date-range-border: var(--color-text-success); }
-  .astryx-date-range-input:has(.astryx-date-range-input__trigger:focus-visible) {
+  .astryx-date-range-input:has(:is(.astryx-date-range-input__trigger, .astryx-date-range-input__calendar-icon):focus-visible) {
     outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
   }
   .astryx-date-range-input[data-locked] { background: var(--color-background-muted); color: var(--color-text-disabled); }
-  .astryx-date-range-input__calendar-icon { display: flex; color: var(--color-icon-secondary); }
+  .astryx-date-range-input__calendar-icon,
+  .astryx-date-range-input__status-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+  }
+  .astryx-date-range-input__calendar-icon { order: -1; color: var(--color-icon-secondary); }
+  .astryx-date-range-input__calendar-icon[aria-disabled] { color: inherit; cursor: default; }
+  .astryx-date-range-input__status-button:focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: 2px;
+  }
   .astryx-date-range-input__trigger {
     flex: 1;
     align-self: stretch;
@@ -59,8 +76,9 @@
   .astryx-date-range-input__trigger[aria-disabled] { cursor: default; }
   .astryx-date-range-input__picker { display: flex; flex-wrap: wrap; overflow: clip; }
   .astryx-date-range-input__presets {
-    flex: 1 1 auto;
-    min-inline-size: 140px;
+    flex: 1 1 140px;
+    box-sizing: border-box;
+    min-inline-size: min(140px, 100%);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-1);
@@ -76,14 +94,24 @@
     border-radius: var(--radius-element);
     background: transparent;
     color: inherit;
-    font: inherit;
+    font-family: inherit;
+    font-size: var(--text-label-size);
+    line-height: var(--text-label-leading);
     text-align: start;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
   .astryx-date-range-input__preset:hover:not([aria-disabled]) { background: var(--color-overlay-hover); }
   .astryx-date-range-input__preset[aria-current] { background: var(--color-accent-muted); color: var(--color-text-accent); }
   .astryx-date-range-input__preset[aria-disabled], .astryx-date-range-input__calendar button[aria-disabled] { color: var(--color-text-disabled); cursor: default; }
-  .astryx-date-range-input__calendar { flex: 1000000 1 min-content; box-sizing: border-box; padding: var(--spacing-2); }
+  .astryx-date-range-input__preset[aria-disabled] { background: transparent; }
+  .astryx-date-range-input__presets + .astryx-date-range-input__calendar { margin-inline-start: var(--border-width); }
+  .astryx-date-range-input__calendar {
+    flex: 1000000 1 min-content;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    padding: var(--spacing-2);
+  }
   .astryx-date-range-input__months { display: flex; flex-wrap: wrap; gap: var(--spacing-2); justify-content: center; }
   .astryx-date-range-input__months caption { font-weight: var(--font-weight-semibold); }
   .astryx-date-range-input__months td[data-preview] { border-radius: var(--radius-element); background: var(--color-accent-muted); }
