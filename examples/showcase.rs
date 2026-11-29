@@ -171,6 +171,8 @@ mod h_stack;
 mod heading;
 #[path = "showcase/hover_card.rs"]
 mod hover_card;
+#[path = "showcase/icon.rs"]
+mod icon;
 #[path = "showcase/icon_button.rs"]
 mod icon_button;
 #[path = "showcase/info_tip.rs"]
@@ -436,6 +438,7 @@ use grid_span::GridSpanExamples;
 use h_stack::HStackExamples;
 use heading::HeadingExamples;
 use hover_card::HoverCardExamples;
+use icon::IconExamples;
 use icon_button::IconButtonExamples;
 use info_tip::InfoTipExamples;
 use input_group::InputGroupExamples;
@@ -999,6 +1002,7 @@ fn App() -> Element {
             ButtonContractExamples {}
             CarouselExamples {}
             ButtonGroupExamples {}
+            IconExamples {}
             IconButtonExamples {}
             LinkExamples {}
             LinkProviderExamples {}

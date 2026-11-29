@@ -1,8 +1,10 @@
 #[path = "icon.rs"]
 mod component;
+mod default_icons;
 pub(crate) mod global_icon_registry;
 mod icon_default_size_context;
 mod icon_size;
+mod svg_ref;
 pub use global_icon_registry::{
     IconEntry, IconRequest, InvalidIconName, get_extended_icon, register_icons,
 };
