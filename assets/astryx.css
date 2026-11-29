@@ -4555,12 +4555,28 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
 @layer astryx-base {
   .astryx-stepper-frame { inline-size: 100%; min-inline-size: 0; }
   .astryx-stepper, .astryx-stepper-summary {
-    --_step-padding: var(--spacing-2);
+    --_step-density-block: var(--spacing-2);
+    --_step-density-inline: var(--spacing-2);
     --_step-node: var(--spacing-4);
     --_step-rail: var(--spacing-1);
   }
-  :is(.astryx-stepper, .astryx-stepper-summary)[data-density="compact"] { --_step-padding: var(--spacing-1); }
-  :is(.astryx-stepper, .astryx-stepper-summary)[data-density="spacious"] { --_step-padding: var(--spacing-3); }
+  :is(.astryx-stepper, .astryx-stepper-summary)[data-density="compact"] { --_step-density-block: var(--spacing-1); }
+  :is(.astryx-stepper, .astryx-stepper-summary)[data-density="spacious"] {
+    --_step-density-block: var(--spacing-3); --_step-density-inline: var(--spacing-3);
+  }
+  :is(.astryx-stepper > .astryx-step, .astryx-stepper-summary__body) {
+    --_step-padding: var(--_step-density-block);
+    --_step-inline: var(--_step-density-inline);
+  }
+  :is(.astryx-stepper > .astryx-step[data-density="compact"], .astryx-stepper-summary__body:has(> [data-density="compact"])) {
+    --_step-padding: var(--spacing-1); --_step-inline: var(--spacing-2);
+  }
+  :is(.astryx-stepper > .astryx-step[data-density="balanced"], .astryx-stepper-summary__body:has(> [data-density="balanced"])) {
+    --_step-padding: var(--spacing-2); --_step-inline: var(--spacing-2);
+  }
+  :is(.astryx-stepper > .astryx-step[data-density="spacious"], .astryx-stepper-summary__body:has(> [data-density="spacious"])) {
+    --_step-padding: var(--spacing-3); --_step-inline: var(--spacing-3);
+  }
   .astryx-stepper {
     display: flex; gap: var(--_step-rail); inline-size: 100%; margin: 0; padding: 0; list-style: none;
     --_step-track: var(--color-border);
@@ -4570,7 +4586,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-stepper[data-orientation="vertical"] { flex-direction: column; }
   .astryx-stepper[data-orientation="horizontal"] { align-items: flex-start; }
   .astryx-stepper[data-orientation="horizontal"] > .astryx-step { flex: 1 1 0; }
-  .astryx-step { position: relative; min-inline-size: 0; padding: var(--_step-padding); }
+  .astryx-step { position: relative; min-inline-size: 0; padding: var(--_step-padding) var(--_step-inline); }
   .astryx-step__connector { position: absolute; pointer-events: none; background: var(--_step-track); }
   .astryx-step__connector::before {
     content: ""; position: absolute; inset: 0; background: var(--_step-fill);
@@ -4592,10 +4608,14 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-stepper[data-indicator-position="separated"] > .astryx-step > .astryx-step__connector { border-radius: var(--radius-full); overflow: hidden; }
   .astryx-stepper[data-orientation="horizontal"][data-indicator-position="separated"] > .astryx-step {
     padding-block-start: calc(var(--_step-rail) + var(--_step-padding));
+    padding-inline: 0;
+  }
+  .astryx-stepper[data-orientation="horizontal"][data-indicator-position="separated"] > .astryx-step > :is(.astryx-step__row, .astryx-step__description, .astryx-step__content) {
+    padding-inline: var(--_step-inline);
   }
   .astryx-stepper[data-orientation="horizontal"][data-indicator-position="separated"] > .astryx-step > .astryx-step__connector { inset: 0 0 auto; }
   .astryx-stepper[data-orientation="vertical"][data-indicator-position="separated"] > .astryx-step {
-    padding-inline-start: calc(var(--_step-rail) + var(--_step-padding));
+    padding-inline-start: calc(var(--_step-rail) + var(--_step-inline));
   }
   .astryx-stepper[data-orientation="vertical"][data-indicator-position="separated"] > .astryx-step > .astryx-step__connector {
     inset-block: 0; inset-inline-start: 0;
@@ -4619,7 +4639,10 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-stepper[data-indicator-position="on-track"] > .astryx-step:last-child > .astryx-step__connector { display: none; }
   .astryx-stepper[data-indicator-position="on-track"] > .astryx-step > .astryx-step__indicator { position: absolute; z-index: 1; }
   .astryx-stepper[data-orientation="horizontal"][data-indicator-position="on-track"] > .astryx-step {
-    padding-block-start: calc(2 * var(--_step-padding) + var(--_step-node));
+    /* A mixed-density row still needs one rail center and equal-width segments. */
+    --_step-center: calc(var(--_step-density-block) + var(--_step-node) / 2);
+    padding-block-start: calc(var(--_step-density-block) + var(--_step-padding) + var(--_step-node));
+    padding-inline: var(--_step-density-inline);
   }
   .astryx-stepper[data-orientation="horizontal"][data-indicator-position="on-track"] > .astryx-step > .astryx-step__connector {
     inset-block-start: var(--_step-center-to-edge); inset-inline-start: 50%; inline-size: 100%;
@@ -4629,7 +4652,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     clip-path: inset(0 var(--_step-start-cut) 0 var(--_step-end-cut));
   }
   .astryx-stepper[data-orientation="horizontal"][data-indicator-position="on-track"] > .astryx-step > .astryx-step__indicator {
-    inset-block-start: var(--_step-padding); inset-inline-start: calc(50% - var(--_step-node) / 2);
+    inset-block-start: var(--_step-density-block); inset-inline-start: calc(50% - var(--_step-node) / 2);
   }
   .astryx-stepper[data-orientation="horizontal"][data-indicator-position="on-track"] > .astryx-step > .astryx-step__row,
   .astryx-stepper[data-orientation="horizontal"][data-indicator-position="on-track"] > .astryx-step > .astryx-step__row > .astryx-step__summary {
@@ -4637,15 +4660,21 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   .astryx-stepper[data-orientation="horizontal"][data-indicator-position="on-track"] > .astryx-step > .astryx-step__description { text-align: center; }
   .astryx-stepper[data-orientation="vertical"][data-indicator-position="on-track"] > .astryx-step {
-    padding-inline-start: calc(2 * var(--_step-padding) + var(--_step-node));
+    --_step-next-padding: var(--_step-density-block);
+    padding-inline-start: calc(var(--_step-density-block) + var(--spacing-2) + var(--_step-node));
     min-block-size: var(--_step-node);
   }
+  .astryx-stepper[data-orientation="vertical"][data-indicator-position="on-track"] > .astryx-step:has(+ .astryx-step[data-density="compact"]) { --_step-next-padding: var(--spacing-1); }
+  .astryx-stepper[data-orientation="vertical"][data-indicator-position="on-track"] > .astryx-step:has(+ .astryx-step[data-density="balanced"]) { --_step-next-padding: var(--spacing-2); }
+  .astryx-stepper[data-orientation="vertical"][data-indicator-position="on-track"] > .astryx-step:has(+ .astryx-step[data-density="spacious"]) { --_step-next-padding: var(--spacing-3); }
   .astryx-stepper[data-orientation="vertical"][data-indicator-position="on-track"] > .astryx-step > .astryx-step__connector {
-    inset-inline-start: var(--_step-center-to-edge); inset-block-start: var(--_step-center); block-size: 100%;
+    inset-inline-start: calc(var(--_step-density-block) + (var(--_step-node) - var(--_step-rail)) / 2);
+    inset-block-start: var(--_step-center);
+    block-size: calc(100% + var(--_step-next-padding) - var(--_step-padding));
     clip-path: inset(var(--_step-start-cut) 0 var(--_step-end-cut) 0);
   }
   .astryx-stepper[data-orientation="vertical"][data-indicator-position="on-track"] > .astryx-step > .astryx-step__indicator {
-    inset-block-start: var(--_step-padding); inset-inline-start: var(--_step-padding);
+    inset-block-start: var(--_step-padding); inset-inline-start: var(--_step-density-block);
   }
 
   .astryx-stepper[data-collapsed][data-indicator-position="separated"] > .astryx-step { padding: 0; min-block-size: var(--_step-rail); }
@@ -4664,21 +4693,44 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-step__indicator {
     display: grid; place-items: center; flex: none; pointer-events: none;
     inline-size: var(--_step-node); block-size: var(--_step-node); border-radius: var(--radius-full);
-    background: var(--color-neutral); font-size: var(--text-supporting-size);
+    --_step-ink: var(--color-icon-secondary);
+    --_step-badge-fill: var(--color-background-muted);
+    --_step-badge-ink: var(--color-text-secondary);
+    color: var(--_step-ink);
   }
   .astryx-step__indicator > svg { inline-size: 100%; block-size: 100%; }
-  .astryx-step__indicator[data-current] { outline: 2px solid var(--color-accent); outline-offset: -1px; }
-  .astryx-step__indicator[data-status="accent"] { background: var(--color-accent); color: var(--color-on-accent); }
-  .astryx-step__indicator[data-status="success"] { background: var(--color-success); color: var(--color-on-success); }
-  .astryx-step__indicator[data-status="warning"] { background: var(--color-warning); color: var(--color-on-warning); }
-  .astryx-step__indicator[data-status="error"] { background: var(--color-error); color: var(--color-on-error); }
-  .astryx-step__indicator[data-disabled] { background: var(--color-neutral); color: var(--color-text-disabled); }
-  .astryx-step__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .astryx-step__indicator[data-indicator="number"] {
+    background: var(--_step-badge-fill); color: var(--_step-badge-ink);
+    font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold);
+  }
+  .astryx-step__indicator:is([data-reached], [data-status="accent"]) {
+    --_step-ink: var(--color-accent); --_step-badge-fill: var(--color-accent); --_step-badge-ink: var(--color-on-accent);
+  }
+  .astryx-step__indicator[data-status="success"] {
+    --_step-ink: var(--color-icon-success); --_step-badge-fill: var(--color-success); --_step-badge-ink: var(--color-on-success);
+  }
+  .astryx-step__indicator[data-status="warning"] {
+    --_step-ink: var(--color-icon-warning); --_step-badge-fill: var(--color-warning); --_step-badge-ink: var(--color-on-warning);
+  }
+  .astryx-step__indicator[data-status="error"] {
+    --_step-ink: var(--color-icon-error); --_step-badge-fill: var(--color-error); --_step-badge-ink: var(--color-on-error);
+  }
+  .astryx-step__indicator[data-disabled] {
+    --_step-ink: var(--color-icon-disabled); --_step-badge-fill: var(--color-background-muted); --_step-badge-ink: var(--color-text-disabled);
+    opacity: 0.5;
+  }
+  .astryx-step__label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .astryx-step[data-progress="current"] > .astryx-step__row .astryx-step__label,
+  .astryx-stepper-summary__body .astryx-step__label { font-weight: var(--font-weight-semibold); }
+  .astryx-step[data-progress="upcoming"] > .astryx-step__row .astryx-step__label { color: var(--color-text-secondary); }
   .astryx-step__optional { display: inline-flex; align-items: baseline; gap: var(--spacing-2); color: var(--color-text-secondary); font-size: var(--text-body-size); }
   .astryx-step__description { color: var(--color-text-secondary); font-size: var(--text-supporting-size); }
   .astryx-step__content:not(:empty):not([hidden]) { padding-block-start: var(--spacing-2); }
   .astryx-stepper[data-indicator-position="separated"] > .astryx-step[data-has-indicator] > :is(.astryx-step__description, .astryx-step__content) {
     padding-inline-start: calc(var(--_step-node) + var(--spacing-2));
+  }
+  .astryx-stepper[data-orientation="horizontal"][data-indicator-position="separated"] > .astryx-step[data-has-indicator] > :is(.astryx-step__description, .astryx-step__content) {
+    padding-inline-start: calc(var(--_step-inline) + var(--_step-node) + var(--spacing-2));
   }
   :is(.astryx-step[data-disabled="true"] > .astryx-step__row > .astryx-step__summary,
     .astryx-stepper-summary .astryx-step__summary[data-disabled="true"]) > .astryx-step__label { color: var(--color-text-disabled); }
@@ -4691,7 +4743,8 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   @media (forced-colors: active) {
     .astryx-stepper { --_step-track: GrayText; --_step-fill: Highlight; }
     .astryx-step__connector, .astryx-step__connector::before { forced-color-adjust: none; }
-    .astryx-step__indicator[data-current] { outline-color: Highlight; }
+    .astryx-step__indicator[data-indicator="number"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+    .astryx-step__indicator[data-indicator="completed"] > svg path { stroke: Canvas; }
   }
   .astryx-segmented-control {
     --_segmented-size: var(--size-element-md);

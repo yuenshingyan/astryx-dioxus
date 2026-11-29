@@ -633,7 +633,11 @@
       "Step:08",
       "Step:09",
       "Step:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "db646fda55c5d5f556621c639ce310ac222e24b7"
+    }
   },
   {
     "id": "useCalendarDays",

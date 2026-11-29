@@ -281,6 +281,8 @@ mod stack;
 mod stack_item;
 #[path = "showcase/status_dot.rs"]
 mod status_dot;
+#[path = "showcase/step.rs"]
+mod step;
 #[path = "showcase/stepper.rs"]
 mod stepper;
 #[path = "showcase/switch.rs"]
@@ -495,6 +497,7 @@ use spinner::SpinnerExamples;
 use stack::StackExamples;
 use stack_item::StackItemExamples;
 use status_dot::StatusDotExamples;
+use step::StepExamples;
 use stepper::StepperExamples;
 use switch::SwitchExamples;
 use syntax_theme::SyntaxThemeExamples;
@@ -865,6 +868,7 @@ fn App() -> Element {
                 " · "
                 a { href: "#segmented-control-examples", "Segmented Control examples" }
                 " · "
+                a { href: "#step-examples", "Step examples" }
                 a { href: "#stepper-examples", "Stepper examples" }
                 " · "
                 a { href: "#slider-examples", "Slider examples" }
@@ -1159,6 +1163,7 @@ fn App() -> Element {
             CheckboxInputExamples {}
             SwitchExamples {}
             SegmentedControlExamples {}
+            StepExamples {}
             StepperExamples {}
             SliderExamples {}
             CheckboxListExamples {}
