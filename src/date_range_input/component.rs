@@ -428,7 +428,7 @@ pub fn DateRangeInput(
     let field_owner = owner.clone();
     let disabled_tip = tooltip_element(&owner, disabled_message.as_deref());
     let mount = AttributeValue::listener(move |event: Event<PlatformEventData>| {
-        let mounted = event.clone().map(MountedData::from);
+        let mounted = event.clone().map(|data| MountedData::from(data));
         trigger_node.set(Some(mounted.clone()));
         replace_tooltip_controller(tooltip_eval, &owner, false);
         if let Some(handler) = onmounted {
@@ -474,7 +474,7 @@ pub fn DateRangeInput(
                         if !is_locked && optimistic.peek().is_none() {
                             toggle(!is_expanded);
                             if let Some(handler) = onclick {
-                                handler.call(event.clone().map(MouseData::from));
+                                handler.call(event.clone().map(|data| MouseData::from(data)));
                             }
                             for listener in &click_listeners {
                                 listener.call(event.clone().into_any());
