@@ -11,48 +11,86 @@ const WORKER_LIMIT = 10;
 const MIN_FREE_BYTES = 2 * 1024 ** 3;
 const BUNDLE = "assets/astryx.css";
 
-type Task = { component: string; task: string };
+type Requirement = { id: string; text: string };
+type Entry = { open: boolean; kind: "component" | "support"; tasks: Requirement[]; block: string };
+type Assignment = { id: string; hold?: string; tasks: Requirement[] };
+type Task = { agent: string; component: string; requirements: Requirement[] };
 type Worker = { task: Task; path: string; tip?: string; reason?: string };
 type Run = { stop: boolean; abort: AbortController; job?: Promise<void> };
 
-function parsePlan(text: string): Task[][] {
+function parsePlan(text: string, checklist: Map<string, Entry>): Map<string, Assignment[]> {
   const plan = JSON.parse(text);
-  if (!Array.isArray(plan) || plan.length < 1 || plan.length > 30) throw new Error("The plan needs 1–30 batches.");
-  return plan.map((batch) => {
-    if (!Array.isArray(batch) || batch.length < 1 || batch.length > WORKER_LIMIT) {
-      throw new Error(`Each batch needs 1–${WORKER_LIMIT} assignments.`);
-    }
-    const names = new Set<string>();
-    for (const item of batch) {
-      if (typeof item?.component !== "string" || !/^[A-Za-z][A-Za-z0-9]*$/.test(item.component) ||
-          typeof item.task !== "string" || !item.task.trim() || names.has(item.component)) {
-        throw new Error("Each assignment needs a unique checklist component ID and a nonempty task.");
+  const queues: Map<string, Assignment[]> = new Map();
+  if (plan.version !== 1 || plan.upstream !== PIN || !plan.agents || Object.keys(plan.agents).length !== WORKER_LIMIT) {
+    throw new Error("Invalid Astryx task index. Regenerate it from the checklist.");
+  }
+  const indexed = new Map<string, Assignment>();
+  for (let i = 1; i <= WORKER_LIMIT; i++) {
+    const agent = `agent-${String(i).padStart(2, "0")}`;
+    const queue = plan.agents[agent];
+    if (!Array.isArray(queue)) throw new Error(`Missing queue for ${agent}.`);
+    for (const entry of queue) {
+      if (!checklist.has(entry.id) || indexed.has(entry.id) || !Array.isArray(entry.tasks) ||
+          entry.tasks.some((task: Requirement) => typeof task?.text !== "string" || typeof task.id !== "string")) {
+        throw new Error(`Invalid assignment in ${agent}: ${entry.id}.`);
       }
-      names.add(item.component);
+      indexed.set(entry.id, entry);
     }
-    return batch;
-  });
+    queues.set(agent, queue);
+  }
+  for (const [id, entry] of checklist) {
+    const assigned = indexed.get(id);
+    if ((entry.open || entry.tasks.length) && (!assigned || entry.tasks.some((task) =>
+      !assigned.tasks.some((item) => item.id === task.id && item.text === task.text)))) {
+      throw new Error(`Task index is stale at ${id}. Regenerate and commit it before restarting.`);
+    }
+  }
+  return queues;
 }
 
-function components(text: string): Map<string, boolean> {
-  const boundary = text.indexOf("\n## Supporting Hooks");
-  if (boundary < 0) throw new Error("Could not locate the component checklist boundary.");
-  const entries = new Map<string, boolean>();
-  for (const match of text.slice(0, boundary).matchAll(/^- \[([ x])\] \*\*\[[^\n]+?\]\(https:\/\/astryx\.atmeta\.com\/components\/([A-Za-z0-9]+)\)/gm)) {
-    entries.set(match[2], match[1] === " ");
+function components(text: string): Map<string, Entry> {
+  if (!text.includes("\n## Supporting Hooks and Utilities")) throw new Error("Could not locate the component checklist boundary.");
+  const entries = new Map<string, Entry>();
+  let kind: Entry["kind"] = "component";
+  let current: Entry | undefined;
+  let id = "";
+  let ordinal = 0;
+  for (const line of text.split("\n")) {
+    if (line.startsWith("## ")) {
+      if (line === "## Supporting Hooks and Utilities") kind = "support";
+      current = undefined;
+    }
+    const parent = line.match(/^- \[([ x])\] \*\*\[[^\n]+?\]\(https:\/\/astryx\.atmeta\.com\/components\/([A-Za-z0-9]+)\)/);
+    if (parent) {
+      id = parent[2];
+      if (entries.has(id)) throw new Error(`Duplicate checklist entry: ${id}.`);
+      current = { open: parent[1] === " ", kind, tasks: [], block: "" };
+      entries.set(id, current);
+      ordinal = 0;
+    }
+    if (!current) continue;
+    current.block += `${line}\n`;
+    const task = line.match(/^\s+- \[([ x])\] (.+)$/);
+    if (task) {
+      ordinal++;
+      if (task[1] === " ") current.tasks.push({ id: `${id}:${String(ordinal).padStart(2, "0")}`, text: task[2] });
+    }
   }
   if (!entries.size) throw new Error("Could not read any component entries.");
   return entries;
 }
 
 const short = (sha: string) => sha.slice(0, 8);
-const openCount = (entries: Map<string, boolean>) => [...entries.values()].filter(Boolean).length;
+const openCount = (entries: Map<string, Entry>) => [...entries.values()].filter((entry) => entry.kind === "component" && entry.open).length;
 const failure = (error: unknown) => error instanceof Error ? error.message : String(error);
 
 function prompt(task: Task): string {
   return [
-    `Implement missing behavior for ${task.component} only.`, task.task,
-    "Read AGENTS.md, README.md, and the component entry in COMPONENT_CHECKLIST.md.",
+    `Your sub-agent ID is ${task.agent}. Implement missing behavior for ${task.component} only.`,
+    "Work only on the requirements below. Do not claim tasks from other IDs.",
+    ...task.requirements.map(({ id, text }) => `- ${id}: ${text}`),
+    "Read AGENTS.md, README.md, and your assigned entry in COMPONENT_CHECKLIST.md.",
+    "Do not change other checklist entries. Do not implement requirements that only need verification.",
     `Compare the implementation against upstream revision ${PIN}.`,
     "Work only in this worktree. Do not create other workers or worktrees.",
     "Keep existing APIs, dependencies, ownership, diagnostics, and CSS cascade order.",
@@ -104,6 +142,12 @@ export default function (pi: ExtensionAPI) {
       if (await git(worker.path, "status", "--porcelain")) throw new Error("worker left uncommitted files");
       await git(worker.path, "merge-base", "--is-ancestor", base, tip);
       await git(worker.path, "diff", "--check", base, tip);
+      const before = await checklist(worker.path, base);
+      const after = await checklist(worker.path, tip);
+      if (before.size !== after.size || [...before].some(([id, entry]) =>
+        !after.has(id) || (id !== worker.task.component && after.get(id)?.block !== entry.block))) {
+        throw new Error("worker changed checklist entries outside its assigned component");
+      }
       const files = (await git(worker.path, "diff", "--name-only", base, tip)).split("\n");
       if (!files.some((p) => /^(src|assets\/styles|examples)\//.test(p))) throw new Error("no implementation files changed");
       if (files.some((p) => !/^(src\/|tests\/|examples\/|docs\/|assets\/styles\/|assets\/astryx\.css$|README\.md$|THIRD_PARTY_NOTICES\.md$|COMPONENT_CHECKLIST\.md$)/.test(p) || p === "assets/styles/order.txt")) {
@@ -155,7 +199,7 @@ export default function (pi: ExtensionAPI) {
     try {
       for (const task of tasks) {
         run.abort.signal.throwIfAborted();
-        const path = join(dir, task.component);
+          const path = join(dir, `${task.agent}-${task.component}`);
         await git(root, "worktree", "add", "--detach", path, head);
         workers.push({ task, path });
       }
@@ -165,11 +209,17 @@ export default function (pi: ExtensionAPI) {
         ctx.ui.setStatus("astryx-loop", `Astryx batch ${number}: ${++workerCount}/${tasks.length} workers finished`);
       }));
       run.abort.signal.throwIfAborted();
-      if (!workers.some((w) => w.tip)) throw new Error("No worker produced an eligible commit.");
+      if (!workers.some((w) => w.tip)) {
+        summary = "No eligible commits. Continue with the remaining queues.";
+        return head;
+      }
       await checkCheckout(root, branch, head);
       await git(root, "worktree", "add", "--detach", integration, head);
       const accepted = await stage(integration, workers);
-      if (!accepted.length) throw new Error("No worker commit could be integrated.");
+      if (!accepted.length) {
+        summary = "No commits could be integrated. Continue with the remaining queues.";
+        return head;
+      }
       const tip = await git(integration, "rev-parse", "HEAD");
       const before = await checklist(root, head);
       const after = await checklist(integration, tip);
@@ -182,7 +232,7 @@ export default function (pi: ExtensionAPI) {
         "--locked", "--offline", "--target-dir", join(integration, "target"), "--target", "wasm32-unknown-unknown", "--examples"], 8 * 60_000, run.abort.signal);
       if (await git(integration, "status", "--porcelain")) throw new Error("Integration checks changed the checkout.");
       const remoteOpen = openCount(await checklist(root, "origin/main"));
-      const closed = [...before].filter(([name, open]) => open && after.get(name) === false).map(([name]) => name);
+      const closed = [...before].filter(([name, entry]) => entry.kind === "component" && entry.open && after.get(name)?.open === false).map(([name]) => name);
       run.abort.signal.throwIfAborted();
       if (!ctx.isIdle() || ctx.hasPendingMessages()) throw new Error("Another session turn is active. The batch was not applied.");
       await checkCheckout(root, branch, head);
@@ -193,7 +243,7 @@ export default function (pi: ExtensionAPI) {
       return tip;
     } catch (error) {
       summary = `Not applied: ${failure(error)}`;
-      return head;
+      return undefined;
     } finally {
       // Never force-remove a worktree. Preserve failed, conflicting, or uncommitted work.
       const retained: string[] = [];
@@ -209,7 +259,7 @@ export default function (pi: ExtensionAPI) {
         if (!applied || cleanup.code !== 0 || (await exec(root, "git", ["worktree", "remove", integration])).code !== 0) retained.push(integration);
       }
       await rmdir(dir).catch(() => {});
-      report(ctx, `Astryx batch ${number}\n${summary}\n${workers.map((w) => `- ${w.task.component}: ${w.reason ?? short(w.tip ?? head)}`).join("\n")}` +
+      report(ctx, `Astryx batch ${number}\n${summary}\n${workers.map((w) => `- ${w.task.agent} / ${w.task.component}: ${w.reason ?? short(w.tip ?? head)}`).join("\n")}` +
         (retained.length ? `\nPreserved worktrees: ${retained.join(", ")}` : ""));
     }
   }
@@ -222,17 +272,26 @@ export default function (pi: ExtensionAPI) {
       if (!branch || branch === "main" || branch === "master") throw new Error("Switch to a migration task branch first.");
       let head = await git(root, "rev-parse", "HEAD");
       await checkCheckout(root, branch, head);
-      const plan = parsePlan(await git(root, "show", `${head}:${PLAN}`));
-      const known = await checklist(root, head);
-      for (const task of plan.flat()) if (!known.has(task.component)) throw new Error(`Unknown checklist component: ${task.component}`);
-      for (const [index, tasks] of plan.slice(0, limit ?? plan.length).entries()) {
-        if (run.stop) break;
+      const queues = parsePlan(await git(root, "show", `${head}:${PLAN}`), await checklist(root, head));
+      const held = [...queues.values()].flat().filter((entry) => entry.hold);
+      if (held.length) report(ctx, `Not dispatched: ${held.map((entry) => `${entry.id}: ${entry.hold}`).join("; ")}`);
+      for (let number = 1; !run.stop && (limit === undefined || number <= limit); number++) {
         await checkCheckout(root, branch, head);
         const state = await checklist(root, head);
-        const remaining = tasks.filter((task) => state.get(task.component));
-        if (!remaining.length) continue;
-        const next = await batch(root, branch, head, remaining, index + 1, run, ctx);
-        if (next === head) break;
+        const tasks: Task[] = [];
+        for (const [agent, queue] of queues) {
+          while (queue.length) {
+            const assigned = queue.shift()!;
+            const entry = state.get(assigned.id);
+            if (!entry || assigned.hold || (!entry.open && !entry.tasks.length)) continue;
+            const requirements = assigned.tasks.filter((item) => entry.tasks.some((task) => task.id === item.id && task.text === item.text));
+            tasks.push({ agent, component: assigned.id, requirements });
+            break;
+          }
+        }
+        if (!tasks.length) break;
+        const next = await batch(root, branch, head, tasks, number, run, ctx);
+        if (next === undefined) break;
         head = next;
       }
     } catch (error) {

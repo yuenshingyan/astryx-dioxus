@@ -352,15 +352,23 @@ Leave complex focus management (dialogs, menus, popovers) until primitives are s
 ### Continue batches in Pi-Bolt
 
 In a trusted Pi-Bolt session on a clean task branch, run `/reload`, then
-`/astryx-loop`. The extension runs the committed [batch plan](.pi/astryx-batches.json).
-The plan specifies one assignment per component and up to ten workers per batch.
-Use `/astryx-loop 1` to run only the first batch.
+`/astryx-loop`. The extension reads the committed [task index](.pi/astryx-batches.json).
+It lists every open checklist entry and unchecked requirement under `agent-01`
+through `agent-10`. Each entry has one owner, including supporting APIs.
+Run `python3 scripts/index_astryx_tasks.py` after adding or changing requirements.
+Commit the updated index. Existing entries keep their owners when reindexed.
+
+Each batch dispatches the next eligible entry from each agent's own queue. A
+worker receives only that entry and its currently open requirements. It does
+not take an entry from a different queue. The runner skips completed entries
+and entries held for approval. Use `/astryx-loop 1` to run just one batch.
 
 The extension starts the workers together, each in a separate Git worktree.
 It waits for every result and checks the combined implementation on a separate
 integration worktree. It advances the task branch only after the formatting,
 CSS bundle, whitespace, and WASM example checks pass. It then reports the
-results and starts the next planned batch. It does not send chat prompts, run
+results and dispatches the next entries. A blocked assignment does not stop
+other queues. A failed integration check stops the run. It does not send chat prompts, run
 browser comparisons, or push to the remote.
 
 `/astryx-stop` lets the current batch finish without starting another. Closing
