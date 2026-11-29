@@ -204,6 +204,31 @@ untouched, and Text stays open on the checklist. The focused SSR test passed
 via `cargo-slot`, along with formatting and bundle verification. No browser,
 WASM, or full-suite checks were run for this follow-up.
 
+## Text checklist pass (agent-05)
+
+- **Added coverage (Text:09):** The Text showcase now contrasts an ordinary
+  long URL with the same URL in a flex child that sets `min-width:0`. The
+  browser suite checks that the child shrinks next to its label and wraps
+  without horizontal overflow at 320 CSS px. No Text behavior changed.
+- **Verification-only (Text:01–08, Text:10–18):** Source inspection at the pin
+  found the existing typography, theme extensions, clamping and measured
+  tooltip behavior and all nine named patterns. The Heading levels pattern is
+  already composed with public Heading h1–h6 in `examples/showcase/heading.rs`;
+  it is not duplicated in the Text showcase. Existing coverage includes
+  `tests/text.rs`, `tests/text_complete.rs`, `tests/text.browser.mjs`, and
+  `tests/heading.browser.mjs`. The API/source split for the implicit color of
+  `type="inherit"` is documented above; the port follows the checklist/API
+  default. The Colors example uses `accent`, not `active`.
+- **Blocked (Text:19):** The table, short and long paths, and one- and two-line
+  measurements already exist. The positioned, keyboard-visible Tooltip on the
+  measured span needs a public caller-owned-anchor API in
+  `src/tooltip/component.rs`, outside this assignment. The example still uses
+  its existing measured native hover fallback; that is not Tooltip parity.
+
+This pass ran only focused formatting, JavaScript syntax and diff checks. Rust
+builds and tests, browser suites, and shared verification remain for the
+coordinator. The checklist stays open.
+
 ## Verification
 
 Run from the project root with `CARGO_INCREMENTAL=0`; cargo checks used the

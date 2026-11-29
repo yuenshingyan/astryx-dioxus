@@ -197,7 +197,11 @@
       "Text:17",
       "Text:18",
       "Text:19"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "669b46bf4b4b6836d4f66395f6e469cadf2b65ca"
+    }
   },
   {
     "id": "Selector",

@@ -8,6 +8,7 @@ use dioxus::prelude::*;
 
 const LONG_TEXT: &str = "The design system provides a consistent set of typography tokens, spacing scales, and color palettes that ensure every surface in the product feels cohesive regardless of which team built it.";
 const VERTICAL: &str = "display:flex;flex-direction:column;gap:var(--spacing-3)";
+const LONG_URL: &str = "https://example.com/abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789";
 
 #[component]
 fn HookCell(id: String, text: String, max_lines: u32) -> Element {
@@ -184,7 +185,11 @@ pub fn TextExamples() -> Element {
             Text { id: "tx-override", text_type: TextType::CODE, size: TextSize::ExtraLarge, weight: TextWeight::Bold, "Override" }
             div { style: "text-align:end", Text { id: "tx-align", "Inherited start" } }
             div { dir: "rtl", Text { id: "tx-rtl", justify: TextJustify::End, "نص عربي" } }
-            Text { id: "tx-unbroken", display: TextDisplay::Block, "https://example.com/abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789" }
+            Text { id: "tx-unbroken", display: TextDisplay::Block, "{LONG_URL}" }
+            div { id: "tx-unbroken-flex", style: "display:flex;gap:var(--spacing-2)",
+                Text { text_type: TextType::LABEL, style: "flex-shrink:0", "URL" }
+                Text { id: "tx-unbroken-flex-child", style: "min-width:0", "{LONG_URL}" }
+            }
             button { id: "tx-focus-host", style: "width:150px",
                 Text { id: "tx-focus-text", max_lines: 1, "Keyboard focus can reach this clipped text through its caller-owned parent." }
             }
