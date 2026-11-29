@@ -3500,7 +3500,15 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-text-input[data-has-clear] > .astryx-text-input-control::-webkit-search-cancel-button { display: none; }
   .astryx-text-input__loading { display: flex; flex: none; margin-inline-end: var(--spacing-1); }
   .astryx-text-input > .astryx-input-clear-button { margin-inline-end: var(--spacing-1); }
-  .astryx-text-input > .astryx-text-input__status-icon { margin-inline-end: var(--spacing-2); }
+  .astryx-text-input > :is(.astryx-text-input__status-icon, .astryx-text-input__status-button) { flex: none; margin-inline-end: var(--spacing-2); }
+  .astryx-text-input__status-button {
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    border: 0; border-radius: var(--radius-full); background: transparent; color: inherit; cursor: pointer;
+  }
+  .astryx-text-input__status-button:focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: 2px;
+  }
 
   .astryx-text-area {
     /* Keep the native resize corner flush with the painted frame and above attached status. */

@@ -1419,6 +1419,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Text Input](https://astryx.atmeta.com/components/TextInput)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TextInput/TextInput.doc.mjs).
+  - [Implementation and verification boundaries](docs/text-input-port.md): tooltip status uses the additive `has_status_tooltip` prop to preserve the shared `FieldStatusPlacement` API. Build, live interaction, keyboard/IME device behavior, accessibility output, narrow-row layout, and all seven published-pattern comparisons remain unverified for this follow-up.
 
   - **Choices and state**
     - [ ] `type`: `text` (default), `password`, `email`, `search`, `tel`, `url`; `size`: `sm`, `md` (default), `lg`.

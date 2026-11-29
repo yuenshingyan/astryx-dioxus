@@ -384,7 +384,7 @@ pub use table::{
 };
 pub use text::{Text, TextTag, Truncation, use_truncation};
 pub use text_area::{TextArea, TextAreaProps};
-pub use text_input::{TextInput, TextInputProps, TextInputType};
+pub use text_input::{TextInput, TextInputChangeAction, TextInputProps, TextInputType};
 pub use theme::{
     InvalidSyntaxColor, InvalidThemeName, MediaTheme, MediaThemeFallback, MediaThemeMode,
     MediaThemeProps, SyntaxColor, SyntaxTheme, SyntaxThemeDefinition, SyntaxThemePreset,
