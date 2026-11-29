@@ -279,7 +279,11 @@
       "TimeInput:17",
       "TimeInput:18",
       "TimeInput:19"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3d45ea9937447e1fdf12eaf112f291021dda7ec4"
+    }
   },
   {
     "id": "Stack",

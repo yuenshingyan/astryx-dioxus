@@ -2,8 +2,15 @@ use dioxus::prelude::*;
 
 use super::typed_time::{Time, TimeInputHourFormat};
 
-// Hour cycle, digits, localized time templates, and accepted day-period names.
-type BrowserClock = (bool, Vec<String>, Vec<String>, Vec<(String, bool)>);
+// Hour cycle, digits, templates, day periods, numeric separators and edge words.
+type BrowserClock = (
+    bool,
+    Vec<String>,
+    Vec<String>,
+    Vec<(String, bool)>,
+    Vec<String>,
+    Vec<String>,
+);
 
 #[derive(Clone)]
 pub(super) struct LocaleClock {
@@ -62,10 +69,12 @@ impl LocaleClock {
         } else {
             format!("{display_hour:02}")
         };
-        if let Some(text) = self.with_data(|(_, digits, templates, _)| {
-            let index = usize::from(is_twelve_hour) * 4
-                + usize::from(has_seconds) * 2
-                + usize::from(hour >= 12);
+        if let Some(text) = self.with_data(|(_, digits, templates, ..)| {
+            let index = if is_twelve_hour {
+                2 + usize::from(has_seconds) * 24 + hour as usize
+            } else {
+                usize::from(has_seconds)
+            };
             let text = templates[index]
                 .replace('{', &hour_text)
                 .replace('|', &format!("{minute:02}"))
@@ -94,42 +103,114 @@ impl LocaleClock {
     }
 
     pub(super) fn normalize(&self, text: &str) -> String {
-        self.with_data(|(_, digits, templates, periods)| {
-            let mut text = text.to_lowercase();
+        let text = text
+            .chars()
+            .filter_map(|ch| match ch {
+                '\u{061c}' | '\u{200b}'..='\u{200f}' | '\u{2066}'..='\u{2069}' | '\u{feff}' => None,
+                '\u{00a0}' | '\u{2007}' | '\u{202f}' => Some(' '),
+                _ => Some(ch),
+            })
+            .collect::<String>();
+        self.with_data(|(_, digits, _, periods, separators, edges)| {
+            let mut folded = text.to_lowercase();
             for (index, digit) in digits.iter().enumerate() {
-                text = text.replace(digit, &index.to_string());
+                folded = folded.replace(digit, &index.to_string());
             }
-            // The browser templates provide the separator and any surrounding literals.
-            for template in templates {
-                if let Some((_, tail)) = template.split_once('{')
-                    && let Some((separator, _)) = tail.split_once('|')
-                    && !separator.is_empty()
-                    && separator != ":"
-                {
-                    text = text.replace(separator, ":");
-                }
-            }
-            let mut period = "";
-            for (word, is_pm) in periods {
-                if let Some(rest) = text
-                    .trim()
-                    .strip_prefix(word)
-                    .or_else(|| text.trim().strip_suffix(word))
-                {
-                    text = rest.trim().to_owned();
-                    period = if *is_pm { " pm" } else { " am" };
-                    break;
-                }
-            }
-            text.push_str(period);
-            text
+            normalize_literals(&folded, periods, separators, edges)
         })
-        .unwrap_or_else(|| text.to_owned())
+        .unwrap_or(text)
     }
 
     fn with_data<R>(&self, callback: impl FnOnce(&BrowserClock) -> R) -> Option<R> {
         let data = self.data.read();
         let (_, data) = data.as_ref().filter(|(locale, _)| *locale == self.locale)?;
         Some(callback(data))
+    }
+}
+
+fn normalize_literals(
+    text: &str,
+    periods: &[(String, bool)],
+    separators: &[String],
+    edges: &[String],
+) -> String {
+    let mut clock = text.trim();
+    let mut period = None;
+    loop {
+        if period.is_none()
+            && let Some((rest, is_pm)) = periods
+                .iter()
+                .find_map(|(word, is_pm)| strip_edge(clock, word).map(|rest| (rest, *is_pm)))
+        {
+            clock = rest;
+            period = Some(is_pm);
+        } else if let Some(rest) = edges.iter().find_map(|word| strip_edge(clock, word)) {
+            clock = rest;
+        } else {
+            break;
+        }
+    }
+
+    let mut clock = clock.to_owned();
+    for separator in separators {
+        let between_digits =
+            clock
+                .match_indices(separator.as_str())
+                .filter_map(|(start, separator)| {
+                    let end = start + separator.len();
+                    let left = clock[..start].trim_end().as_bytes().last()?;
+                    let right = clock[end..].trim_start().as_bytes().first()?;
+                    (left.is_ascii_digit() && right.is_ascii_digit()).then_some(start..end)
+                });
+        let ranges = between_digits.collect::<Vec<_>>();
+        for range in ranges.into_iter().rev() {
+            clock.replace_range(range, ":");
+        }
+    }
+    if let Some(is_pm) = period {
+        clock.push_str(if is_pm { " pm" } else { " am" });
+    }
+    clock
+}
+
+fn strip_edge<'a>(text: &'a str, word: &str) -> Option<&'a str> {
+    let is_boundary =
+        |ch: Option<char>| ch.is_none_or(|ch| ch.is_ascii_digit() || ch.is_whitespace());
+    text.strip_prefix(word)
+        .filter(|rest| is_boundary(rest.chars().next()))
+        .or_else(|| {
+            text.strip_suffix(word)
+                .filter(|rest| is_boundary(rest.chars().next_back()))
+        })
+        .map(str::trim)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::normalize_literals;
+
+    #[test]
+    fn normalizes_distinct_separators_and_trailing_units() {
+        let separators = ["min".to_owned(), "h".to_owned()];
+        let edges = ["s".to_owned()];
+        assert_eq!(
+            normalize_literals("14 h 30 min 05 s", &[], &separators, &edges),
+            "14 : 30 : 05"
+        );
+    }
+
+    #[test]
+    fn strips_locale_words_only_at_valid_edges() {
+        let periods = [("m".to_owned(), false)];
+        let separators = [".".to_owned()];
+        let edges = ["kl.".to_owned()];
+        assert_eq!(
+            normalize_literals("kl. 2.30 m", &periods, &separators, &edges),
+            "2:30 am"
+        );
+        assert_eq!(
+            normalize_literals("2.30 pm", &periods, &separators, &edges),
+            "2:30 pm"
+        );
     }
 }

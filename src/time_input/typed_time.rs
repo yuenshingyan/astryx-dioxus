@@ -20,7 +20,7 @@ pub struct TimeInputEntryError {
     pub value: Option<String>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Time(pub(super) u32);
 
 impl Time {
@@ -53,6 +53,14 @@ impl Time {
             format!("{hour:02}:{minute:02}:{second:02}")
         } else {
             format!("{hour:02}:{minute:02}")
+        }
+    }
+
+    pub(super) fn with_precision(self, has_seconds: bool) -> Self {
+        if has_seconds {
+            self
+        } else {
+            Self(self.0 / 60 * 60)
         }
     }
 
@@ -109,6 +117,8 @@ pub(super) fn read_draft(
             is_complete: false,
         };
     };
+    // Compare the same precision that the field will emit, not discarded seconds.
+    let time = time.with_precision(has_seconds);
     let value = time.format(has_seconds);
     DraftReading {
         result: if time.is_in_range(min, max) {
@@ -176,4 +186,56 @@ fn parse(text: &str, is_twelve_hour: bool, has_seconds: bool) -> Option<(Time, b
         None => hour,
     };
     Some((Time::from_parts(hour, minute, second)?, is_complete))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Time, TimeInputEntryErrorKind, read_draft};
+
+    #[test]
+    fn completeness_uses_a_period_or_an_unambiguous_hour_in_a_twelve_hour_field() {
+        for (text, is_complete) in [
+            ("8:30", false),
+            ("8:30 PM", true),
+            ("00:30", true),
+            ("20:30", true),
+            ("20:3", false),
+            ("noon-ish", false),
+        ] {
+            let draft = read_draft(text, text, true, false, Time::iso("23:00"), None);
+            assert_eq!(draft.is_complete, is_complete, "{text}");
+            let error = draft
+                .result
+                .expect_err("all drafts in this case are rejected");
+            let expected = if text == "noon-ish" {
+                TimeInputEntryErrorKind::Unreadable
+            } else {
+                TimeInputEntryErrorKind::OutOfRange
+            };
+            assert_eq!(error.kind, expected, "{text}");
+            assert_eq!(error.text, text);
+        }
+    }
+
+    #[test]
+    fn bounds_compare_at_the_precision_emitted_to_the_caller() {
+        let text = "09:00:45";
+        let min = Time::iso("09:00:30");
+        let minute = read_draft(text, text, false, false, min, None);
+        let error = minute.result.expect_err("09:00 is below 09:00:30");
+        assert_eq!(error.kind, TimeInputEntryErrorKind::OutOfRange);
+        assert_eq!(error.value.as_deref(), Some("09:00"));
+        let second = read_draft(text, text, false, true, min, None);
+        assert_eq!(second.result, Ok(Some("09:00:45".to_owned())));
+    }
+
+    #[test]
+    fn integer_steps_wrap_and_preserve_seconds() {
+        let time = Time::iso("23:55:45").expect("valid ISO time");
+        assert_eq!(
+            time.shift(15.0).map(|t| t.format(true)).as_deref(),
+            Some("00:10:45")
+        );
+        assert!(time.shift(1.5).is_none());
+    }
 }

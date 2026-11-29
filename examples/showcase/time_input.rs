@@ -16,37 +16,39 @@ pub(super) fn TimeInputExamples() -> Element {
     let mut twenty_four = use_signal(|| Some("14:30".to_owned()));
     let mut precise = use_signal(|| Some("14:30:45".to_owned()));
     let mut slot = use_signal(|| Some("09:00".to_owned()));
+    let mut default_time = use_signal(|| None::<String>);
     let mut error = use_signal(|| Some("22:00".to_owned()));
     let mut warning = use_signal(|| Some("07:00".to_owned()));
     let mut success = use_signal(|| Some("10:00".to_owned()));
     rsx! {
         section { id: "time-input-examples",
             h2 { "Time Input" }
-            TimeInput { label: "Time", value: adaptive(), width: Some(320.into()),
+            TimeInput { id: "time-input-showcase", label: "Time", value: adaptive(), width: Some(320.into()),
                 on_change: move |next| adaptive.set(next),
             }
             h3 { "TimeInput — Constrained" }
-            TimeInput { label: "Dinner reservation", min: "17:00", max: "22:00",
+            TimeInput { id: "time-input-constrained", label: "Dinner reservation", min: "17:00", max: "22:00",
                 description: "Evening seating: 5 PM – 10 PM", placeholder: "Select reservation time",
                 value: dinner(), has_clear: true, on_change: move |next| dinner.set(next),
             }
             h3 { "TimeInput — Formats" }
-            TimeInput { label: "12-hour", value: twelve(), hour_format: TimeInputHourFormat::TwelveHour,
+            p { "Format variations for different contexts" }
+            TimeInput { id: "time-input-12-hour", label: "12-hour", value: twelve(), hour_format: TimeInputHourFormat::TwelveHour,
                 on_change: move |next| twelve.set(next),
             }
-            TimeInput { label: "24-hour", value: twenty_four(), hour_format: TimeInputHourFormat::TwentyFourHour,
+            TimeInput { id: "time-input-24-hour", label: "24-hour", value: twenty_four(), hour_format: TimeInputHourFormat::TwentyFourHour,
                 on_change: move |next| twenty_four.set(next),
             }
             TimeInput { label: "With seconds", value: precise(), has_seconds: true,
                 on_change: move |next| precise.set(next),
             }
             h3 { "TimeInput — Increment" }
-            TimeInput { label: "Appointment slot", increment: 15.0, value: slot(), has_clear: true,
+            TimeInput { id: "time-input-increment", label: "Appointment slot", increment: 15.0, value: slot(), has_clear: true,
                 description: "Use arrow keys to change by 15 minutes", on_change: move |next| slot.set(next),
             }
             h3 { "TimeInput — States" }
-            TimeInput { label: "Default field" }
-            TimeInput { label: "Disabled field", value: "10:00", is_disabled: true,
+            TimeInput { label: "Default field", value: default_time(), on_change: move |next| default_time.set(next) }
+            TimeInput { id: "time-input-disabled", label: "Disabled field", value: "10:00", is_disabled: true,
                 disabled_message: "This time is set by the schedule.",
             }
             TimeInput { label: "Error message", value: error(), on_change: move |next| error.set(next),

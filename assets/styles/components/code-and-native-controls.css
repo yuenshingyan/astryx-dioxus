@@ -276,6 +276,7 @@
   .astryx-time-input__control[type="time"]:is(:not(:focus), [aria-disabled="true"])::-webkit-datetime-edit { opacity: 0; }
   .astryx-time-input__control[type="time"]::-webkit-calendar-picker-indicator { visibility: hidden; }
   .astryx-time-input__overlay { position: absolute; inset-inline: 0; inset-block-start: 50%; transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; font-size: var(--text-body-size); }
+  .astryx-time-input__entry:not([data-disabled]) .astryx-time-input__overlay[data-empty] { color: var(--color-text-secondary); }
   .astryx-time-input__control:focus:not([aria-disabled="true"]) + .astryx-time-input__overlay { display: none; }
   .astryx-time-input__picker, .astryx-time-input__clock {
     display: inline-flex;
