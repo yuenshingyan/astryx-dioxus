@@ -1,3 +1,5 @@
 mod component;
 
-pub use component::{CheckboxInput, CheckboxInputProps};
+pub use component::{
+    CheckboxInput, CheckboxInputChangeAction, CheckboxInputLabelIcon, CheckboxInputProps,
+};
