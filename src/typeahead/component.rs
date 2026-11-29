@@ -170,6 +170,7 @@ pub fn TypeaheadWithOptions(
             .unwrap_or_default()
     });
     let show_token = draft.read().is_none() && value.is_some();
+    let has_token_action = show_token && !is_disabled;
     let is_dialog = menu.is_dialog();
     let answer = (search.answer)();
     let is_busy = !is_disabled && !is_dialog && answer.phase == SearchPhase::Busy;
@@ -190,10 +191,10 @@ pub fn TypeaheadWithOptions(
 
     let run = use_callback(move |(query, delay): (Option<String>, u32)| {
         let source = search_source.clone();
-        if query
-            .as_ref()
-            .is_some_and(|query| query.is_empty() || query.chars().count() < min_query_length)
-        {
+        let query = query.filter(|query| !query.is_empty());
+        if query.as_ref().map_or(!has_entries_on_focus, |query| {
+            query.chars().count() < min_query_length
+        }) {
             search.cancel();
             should_open.set(false);
         } else {
@@ -213,9 +214,15 @@ pub fn TypeaheadWithOptions(
         }
     });
     let open = use_callback(move |()| {
-        if !is_disabled {
+        if !is_disabled && !*should_open.peek() {
+            send_to_bridge(bridge, "capture");
             should_open.set(true);
             should_load.set(true);
+        }
+    });
+    let reopen_listbox = use_callback(move |()| {
+        if !is_disabled && !is_dialog && !*should_open.peek() && !show_token {
+            open.call(());
         }
     });
     let on_outside = use_callback(move |()| {
@@ -258,7 +265,7 @@ pub fn TypeaheadWithOptions(
             if is_disabled {
                 close.call(());
                 draft.set(None);
-                if was_dialog {
+                if was_dialog && !is_dialog {
                     send_to_bridge(bridge, "restore");
                 }
                 return;
@@ -297,13 +304,13 @@ pub fn TypeaheadWithOptions(
     );
     let edit = use_callback(move |next: String| {
         draft.set(Some(next.clone()));
+        if let Some(callback) = on_change_query {
+            callback.call(next.clone());
+        }
         if is_dialog {
             active.set(None);
         } else {
-            run.call((Some(next.clone()), debounce_ms));
-        }
-        if let Some(callback) = on_change_query {
-            callback.call(next);
+            run.call((Some(next), debounce_ms));
         }
     });
     let committed_label = value.as_ref().map(|item| item.label.clone());
@@ -312,11 +319,8 @@ pub fn TypeaheadWithOptions(
             && draft.peek().is_none()
             && let Some(label) = &committed_label
         {
-            draft.set(Some(label.clone()));
+            edit.call(label.clone());
             send_to_bridge(bridge, "select");
-            if let Some(callback) = on_change_query {
-                callback.call(label.clone());
-            }
         }
     });
     let select = use_callback(move |item: TypeaheadOption| {
@@ -325,8 +329,8 @@ pub fn TypeaheadWithOptions(
         }
         close.call(());
         draft.set(None);
-        send_to_bridge(bridge, "input");
         on_change.call(Some(item));
+        send_to_bridge(bridge, "primary");
     });
     let clear = use_callback(move |()| {
         if is_disabled {
@@ -337,10 +341,11 @@ pub fn TypeaheadWithOptions(
         if had_query && let Some(callback) = on_change_query {
             callback.call(String::new());
         }
-        send_to_bridge(bridge, "input-without-open");
         on_change.call(None);
+        send_to_bridge(bridge, "primary");
     });
     let should_show_clear = value.is_some() && has_clear && !is_disabled;
+    let descriptions = (!descriptions.is_empty()).then_some(descriptions);
     let token_size = match size {
         ElementSize::Small => TokenSize::Small,
         ElementSize::Medium => TokenSize::Medium,
@@ -395,6 +400,7 @@ pub fn TypeaheadWithOptions(
     let clear_label = format!("Clear {label} selection");
     let control = rsx! {
         div { id: root_id.clone(), class: "astryx-typeahead__control", "data-size": size.as_str(),
+            "data-astryx-input-group-item": is_grouped.then_some(""),
             "data-status": status_type.map(InputStatusType::as_str), "data-disabled": is_disabled.then_some("true"),
             "data-menu": is_open.then_some(if is_dialog { "dialog" } else { "listbox" }),
             onmounted: move |_| {
@@ -412,7 +418,7 @@ pub fn TypeaheadWithOptions(
                 });
             },
             onkeydown: move |event: KeyboardEvent| {
-                if is_dialog_open && event.key() == Key::Escape && !event.is_composing() && event.default_action_enabled() {
+                if is_open && event.key() == Key::Escape && !event.is_composing() && event.default_action_enabled() {
                     event.prevent_default();
                     event.stop_propagation();
                     close.call(());
@@ -422,9 +428,28 @@ pub fn TypeaheadWithOptions(
                 span { class: "astryx-typeahead__icon", {icon} }
             }
             div { class: "astryx-typeahead__value", "data-token": show_token.then_some("true"),
+                onclick: move |_| { if show_token { start_edit.call(()); } },
                 if show_token && let Some(item) = &value {
-                    div { class: "astryx-typeahead__token", "aria-hidden": "true",
-                        Token { size: token_size, label: item.label.clone(), is_disabled }
+                    if has_token_action {
+                        div { class: "astryx-typeahead__token", "data-actionable": "true",
+                            onkeydown: move |event: KeyboardEvent| {
+                                if matches!(event.key(), Key::Backspace | Key::Delete)
+                                    && !event.is_composing() && event.default_action_enabled()
+                                {
+                                    event.prevent_default();
+                                    if has_clear { clear.call(()); }
+                                    else { start_edit.call(()); }
+                                }
+                            },
+                            Token { size: token_size, label: item.label.clone(),
+                                "aria-label": format!("{label}: {}", item.label), "aria-describedby": descriptions.clone(),
+                                on_click: move |_| start_edit.call(()),
+                            }
+                        }
+                    } else {
+                        div { class: "astryx-typeahead__token", "aria-hidden": "true",
+                            Token { size: token_size, label: item.label.clone(), is_disabled: true }
+                        }
                     }
                 }
                 input {
@@ -434,22 +459,30 @@ pub fn TypeaheadWithOptions(
                     "aria-activedescendant": active_id, "aria-disabled": is_disabled.then_some("true"),
                     "aria-required": is_effectively_required.then_some("true"),
                     "aria-invalid": (status_type == Some(InputStatusType::Error)).then_some("true"),
-                    "aria-describedby": (!descriptions.is_empty()).then_some(descriptions),
+                    "aria-describedby": descriptions, "aria-busy": is_busy.then_some("true"),
+                    tabindex: has_token_action.then_some("-1"),
                     "data-astryx-feedback-id": id.clone(), onmounted: tooltip_mounted,
                     "data-typeahead-autofocus": has_auto_focus.then_some("true"),
                     readonly: is_disabled, placeholder, value: display,
-                    onclick: move |_| start_edit.call(()),
+                    onclick: move |_| {
+                        if !show_token && has_entries_on_focus { reopen_listbox.call(()); }
+                    },
                     oninput: move |event| {
                         if !is_disabled { edit.call(event.value()); }
                     },
                     onkeydown: move |event: KeyboardEvent| {
                         if is_disabled || event.is_composing() || !event.default_action_enabled() { return; }
                         match event.key() {
+                            Key::Escape if is_open => close.call(()),
+                            Key::Escape if draft.peek().is_some() => {
+                                close.call(());
+                                draft.set(None);
+                                send_to_bridge(bridge, "primary");
+                            },
                             Key::Escape if *should_open.peek() => close.call(()),
-                            Key::Escape if draft.peek().is_some() => draft.set(None),
-                            Key::Backspace | Key::Delete if show_token && should_show_clear => clear.call(()),
                             Key::Enter if show_token && !is_open => start_edit.call(()),
-                            Key::ArrowDown | Key::ArrowUp if !is_open => open.call(()),
+                            Key::ArrowDown | Key::ArrowUp if !is_open && is_dialog => open.call(()),
+                            Key::ArrowDown | Key::ArrowUp if !is_open => reopen_listbox.call(()),
                             Key::ArrowDown | Key::ArrowUp if !is_dialog => {
                                 if let Some(next) = next_enabled(&answer.items, active_index, event.key() == Key::ArrowDown) {
                                     active.set(Some(next));
@@ -564,7 +597,7 @@ fn render_rows(
                     "aria-selected": is_selected.to_string(), "aria-disabled": is_disabled.then_some("true"),
                     "data-highlighted": (highlighted == Some(index)).then_some("true"),
                     onmousedown: move |event| event.prevent_default(),
-                    onmouseenter: move |_| { if !is_disabled { active.set(Some(index)); } },
+                    onmousemove: move |_| { if !is_disabled { active.set(Some(index)); } },
                     onclick: move |_| select.call(choice.clone()),
                     div { class: "astryx-typeahead__option-content", {content} }
                     if is_selected { span { "aria-hidden": "true", "✓" } }
