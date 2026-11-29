@@ -1,14 +1,44 @@
 use dioxus::prelude::*;
 
+use super::ResizableRegion;
+use super::resize_gesture::{Drag, DragStart, InertPanel, is_rtl};
+use crate::i18n::use_message;
+
 /// Axis along which the controlled region grows.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum ResizeDirection {
+    /// Resize along the inline axis.
     #[default]
     Horizontal,
+    /// Resize along the block axis.
     Vertical,
 }
 
-/// A keyboard-operable splitter for a caller-sized region.
+/// Splitter placement relative to the controlled panel.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub enum ResizeHandlePosition {
+    /// Participate in flex layout between panels.
+    #[default]
+    Inline,
+    /// Sit absolutely at the end edge inside a positioned, clipping panel.
+    Overlay,
+}
+
+/// Logical grip offset; the invisible grab zone remains centered.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub enum ResizePillPlacement {
+    /// Offset toward the logical start.
+    Start,
+    /// Offset toward the logical end.
+    End,
+    /// Center on the splitter.
+    Center,
+    /// Offset toward the controlled panel when expanded, away when collapsed.
+    #[default]
+    Auto,
+}
+
+/// A splitter for a caller-sized region with finite pixel bounds.
 #[component]
 pub fn ResizeHandle(
     /// Accessible name of the splitter.
@@ -25,7 +55,7 @@ pub fn ResizeHandle(
     /// Reverse which physical arrow grows the panel.
     #[props(default)]
     is_reversed: bool,
-    /// Mirror horizontal arrows for a right-to-left layout.
+    /// Force right-to-left mirroring on the horizontal axis.
     #[props(default)]
     is_rtl: bool,
     #[props(default)] is_disabled: bool,
@@ -33,46 +63,363 @@ pub fn ResizeHandle(
     #[props(default = true)] is_always_visible: bool,
     #[props(default)] children: Option<Element>,
 ) -> Element {
-    let has_valid_bounds = min <= max;
-    let is_disabled = is_disabled || !has_valid_bounds;
-    let current = if has_valid_bounds {
-        value.clamp(min, max)
+    let default_label = use_message("@astryx.resizable.handle.label", "Resize handle");
+    let label = if label == "Resize handle" {
+        default_label
     } else {
-        value
+        label
     };
-    let is_horizontal = direction == ResizeDirection::Horizontal;
-    let should_reverse = is_reversed ^ (is_horizontal && is_rtl);
-    rsx! {
-        div { class: "astryx-resize-handle", role: "separator", tabindex: if is_disabled { -1 } else { 0 },
-            "aria-label": label, "aria-controls": controls,
-            "aria-orientation": if is_horizontal { "vertical" } else { "horizontal" },
-            "aria-valuemin": has_valid_bounds.then(|| min.to_string()), "aria-valuemax": has_valid_bounds.then(|| max.to_string()),
-            "aria-valuenow": has_valid_bounds.then(|| current.to_string()), "aria-disabled": is_disabled.then_some("true"),
-            "data-divider": has_divider.then_some("true"), "data-auto-hide": (!is_always_visible).then_some("true"),
-            onkeydown: move |event| {
-                if is_disabled || event.modifiers().intersects(Modifiers::ALT | Modifiers::CONTROL | Modifiers::META) { return; }
-                let step = if event.modifiers().contains(Modifiers::SHIFT) { 50 } else { 10 };
-                let next = match (direction, event.key()) {
-                    (_, Key::Home) => min,
-                    (_, Key::End) => max,
-                    (ResizeDirection::Horizontal, Key::ArrowRight) | (ResizeDirection::Vertical, Key::ArrowDown) => stepped(current, step, should_reverse, min, max),
-                    (ResizeDirection::Horizontal, Key::ArrowLeft) | (ResizeDirection::Vertical, Key::ArrowUp) => stepped(current, step, !should_reverse, min, max),
-                    _ => return,
-                };
-                event.prevent_default();
-                if next != current { on_resize.call(next); }
-            },
-            if let Some(children) = children { {children} }
-            else { span { class: "astryx-resize-handle-pill", "aria-hidden": "true" } }
+    let source = HandleRegion::Controlled {
+        value,
+        min,
+        max,
+        on_resize,
+    };
+    let appearance = Appearance {
+        direction,
+        is_reversed,
+        is_rtl,
+        is_disabled,
+        has_divider,
+        is_always_visible,
+        position: ResizeHandlePosition::Inline,
+        pill_placement: ResizePillPlacement::Auto,
+    };
+    rsx! { ResizeSeparator { source, label, controls: Some(controls), appearance, children } }
+}
+
+/// A splitter with overlay and grip placement options, connected to a reactive region.
+/// The handle's direction must match the region's direction.
+#[component]
+pub fn ResizeHandleWithOptions(
+    /// ID of the controlled panel or, for overlays, its separate content element.
+    #[props(default, into)]
+    controls: Option<String>,
+    /// Region returned by `use_resizable`. Without a region the handle is decorative only.
+    #[props(default)]
+    resizable: Option<ResizableRegion>,
+    /// Accessible name; defaults to the translated “Resize handle”.
+    #[props(default, into)]
+    label: Option<String>,
+    #[props(default)] direction: ResizeDirection,
+    #[props(default)] position: ResizeHandlePosition,
+    #[props(default)] pill_placement: ResizePillPlacement,
+    #[props(default)] is_reversed: bool,
+    #[props(default)] is_rtl: bool,
+    #[props(default)] is_disabled: bool,
+    #[props(default)] has_divider: bool,
+    #[props(default = true)] is_always_visible: bool,
+    #[props(default)] children: Option<Element>,
+) -> Element {
+    let default_label = use_message("@astryx.resizable.handle.label", "Resize handle");
+    let source = HandleRegion::Reactive(resizable);
+    let appearance = Appearance {
+        direction,
+        is_reversed,
+        is_rtl,
+        is_disabled,
+        has_divider,
+        is_always_visible,
+        position,
+        pill_placement,
+    };
+    rsx! { ResizeSeparator { source, label: label.unwrap_or(default_label), controls, appearance, children } }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum HandleRegion {
+    Controlled {
+        value: u32,
+        min: u32,
+        max: u32,
+        on_resize: EventHandler<u32>,
+    },
+    Reactive(Option<ResizableRegion>),
+}
+
+#[derive(Clone, Copy, PartialEq)]
+struct Appearance {
+    direction: ResizeDirection,
+    position: ResizeHandlePosition,
+    pill_placement: ResizePillPlacement,
+    is_reversed: bool,
+    is_rtl: bool,
+    is_disabled: bool,
+    has_divider: bool,
+    is_always_visible: bool,
+}
+
+struct HandleValues {
+    size: f64,
+    min: f64,
+    aria_max: f64,
+    is_collapsed: bool,
+    is_collapsible: bool,
+}
+
+impl HandleRegion {
+    fn values(self) -> Option<HandleValues> {
+        match self {
+            Self::Controlled {
+                value, min, max, ..
+            } if min <= max => Some(HandleValues {
+                size: f64::from(value.clamp(min, max)),
+                min: f64::from(min),
+                aria_max: f64::from(max),
+                is_collapsed: false,
+                is_collapsible: false,
+            }),
+            Self::Reactive(Some(region)) => Some(region.with_state(|state| {
+                HandleValues {
+                    size: state.size,
+                    min: state.min,
+                    aria_max: state
+                        .max
+                        .unwrap_or_else(|| state.basis.max(state.min).max(state.size)),
+                    is_collapsed: state.is_collapsed,
+                    is_collapsible: state.collapsible,
+                }
+            })),
+            _ => None,
+        }
+    }
+
+    fn matches_direction(self, direction: ResizeDirection) -> bool {
+        match self {
+            Self::Reactive(Some(region)) => region.with_state(|state| state.direction == direction),
+            _ => true,
+        }
+    }
+
+    fn resize_controlled(self, target: f64) {
+        if let Self::Controlled {
+            value,
+            min,
+            max,
+            on_resize,
+        } = self
+            && min <= max
+        {
+            let next = target.round().clamp(f64::from(min), f64::from(max)) as u32;
+            if next != value.clamp(min, max) {
+                on_resize.call(next);
+            }
+        }
+    }
+
+    fn arrow(self, grows: bool, shifted: bool, value: f64) {
+        match self {
+            Self::Reactive(Some(region)) => region.arrow(grows, shifted),
+            _ => {
+                let step = if shifted { 50.0 } else { 10.0 };
+                self.resize_controlled(value + if grows { step } else { -step });
+            }
+        }
+    }
+
+    fn jump(self, is_end: bool) {
+        match self {
+            Self::Reactive(Some(region)) => region.jump(is_end),
+            Self::Controlled { min, max, .. } => {
+                self.resize_controlled(f64::from(if is_end { max } else { min }))
+            }
+            Self::Reactive(None) => {}
+        }
+    }
+
+    fn toggle(self) {
+        if let Self::Reactive(Some(region)) = self {
+            if region.is_collapsed() {
+                region.expand();
+            } else {
+                region.collapse();
+            }
+        }
+    }
+
+    fn drag(self, active: &Drag, event: &PointerEvent, is_release: bool) {
+        let Some(target) = active.target_size(event) else {
+            return;
+        };
+        match self {
+            Self::Reactive(Some(region)) => region.drag(
+                target,
+                active.start.size,
+                active.start.was_collapsed,
+                is_release,
+            ),
+            _ => self.resize_controlled(target),
         }
     }
 }
 
-fn stepped(current: u32, step: u32, should_shrink: bool, min: u32, max: u32) -> u32 {
-    (if should_shrink {
-        current.saturating_sub(step)
-    } else {
-        current.saturating_add(step)
-    })
-    .clamp(min, max)
+#[component]
+fn ResizeSeparator(
+    source: HandleRegion,
+    label: String,
+    controls: Option<String>,
+    appearance: Appearance,
+    children: Option<Element>,
+) -> Element {
+    let mut node = use_signal(|| None::<MountedEvent>);
+    let mut drag = use_signal(|| None::<Drag>);
+    let mut inert_panel = use_signal(|| None::<InertPanel>);
+    let values = source.values();
+    let matches_direction = source.matches_direction(appearance.direction);
+    let has_bounds = values.is_some();
+    let is_collapsed = values.as_ref().is_some_and(|values| values.is_collapsed);
+    let is_collapsible = values.as_ref().is_some_and(|values| values.is_collapsible);
+    let size = values.as_ref().map_or(0.0, |values| values.size);
+    let is_overlay = appearance.position == ResizeHandlePosition::Overlay;
+    let is_horizontal = appearance.direction == ResizeDirection::Horizontal;
+    let is_disabled = appearance.is_disabled
+        || !matches_direction
+        || matches!(source, HandleRegion::Controlled { .. }) && !has_bounds;
+    let can_resize = has_bounds && !is_disabled;
+    let collapsed_text = use_message("@astryx.resizable.collapsed", "Collapsed");
+
+    if cfg!(debug_assertions) {
+        use_effect(use_reactive(&matches_direction, move |matches_direction| {
+            if !matches_direction {
+                const MESSAGE: &str =
+                    "ResizeHandle: direction must match the use_resizable region axis.";
+                #[cfg(target_arch = "wasm32")]
+                document::eval(&format!("console.warn('{MESSAGE}');"));
+                #[cfg(not(target_arch = "wasm32"))]
+                eprintln!("{MESSAGE}");
+            }
+        }));
+    }
+
+    let region = match source {
+        HandleRegion::Reactive(region) => region,
+        _ => None,
+    };
+    // Invalidate a drag when its target or axis changes; controlled size updates
+    // alone must not break capture.
+    let drag_owner = (
+        region,
+        controls.clone(),
+        can_resize,
+        appearance.direction,
+        appearance.is_reversed,
+        appearance.is_rtl,
+    );
+    use_effect(use_reactive(&drag_owner, move |_| {
+        if drag.peek().is_some() {
+            drag.set(None);
+        }
+    }));
+    let panel_state = (
+        controls.clone(),
+        region,
+        is_collapsed,
+        appearance.is_reversed,
+        is_overlay,
+    );
+    use_effect(use_reactive(
+        &panel_state,
+        move |(controls, _, is_collapsed, is_reversed, is_overlay)| {
+            let node = node.read();
+            inert_panel.set(None);
+            if is_collapsed {
+                inert_panel.set(InertPanel::hold(
+                    node.as_ref(),
+                    controls.as_deref(),
+                    is_reversed,
+                    is_overlay,
+                ));
+            }
+        },
+    ));
+    use_drop(move || {
+        drag.set(None);
+        inert_panel.set(None);
+    });
+
+    let should_reverse = move || {
+        appearance.is_reversed
+            ^ (is_horizontal && (appearance.is_rtl || is_rtl(node.peek().as_ref())))
+    };
+    let cancel = use_callback(move |event: PointerEvent| {
+        if drag
+            .peek()
+            .as_ref()
+            .is_some_and(|active| active.owns(&event))
+        {
+            drag.set(None);
+        }
+    });
+    let pill_side = match appearance.pill_placement {
+        ResizePillPlacement::Start => "start",
+        ResizePillPlacement::End => "end",
+        ResizePillPlacement::Center => "center",
+        ResizePillPlacement::Auto if appearance.is_reversed ^ is_collapsed => "end",
+        ResizePillPlacement::Auto => "start",
+    };
+    let style = (can_resize && !is_collapsed && size > 0.0)
+        .then(|| format!("--astryx-resize-pane-size:{size}px"));
+    rsx! {
+        div { class: "astryx-resize-handle", role: "separator", tabindex: if matches!(source, HandleRegion::Controlled { .. }) && !has_bounds { -1 } else { 0 },
+            dir: appearance.is_rtl.then_some("rtl"), style,
+            "aria-label": label, "aria-controls": controls,
+            "aria-orientation": if is_horizontal { "vertical" } else { "horizontal" },
+            "aria-valuemin": values.as_ref().map(|v| v.min.to_string()),
+            "aria-valuemax": values.as_ref().map(|v| v.aria_max.to_string()),
+            "aria-valuenow": values.as_ref().map(|v| v.size.clamp(v.min, v.aria_max).to_string()),
+            "aria-valuetext": is_collapsed.then_some(collapsed_text),
+            "aria-disabled": is_disabled.then_some("true"),
+            "data-overlay": is_overlay.then_some("true"),
+            "data-divider": (appearance.has_divider && !is_overlay).then_some("true"),
+            "data-auto-hide": (!appearance.is_always_visible).then_some("true"),
+            "data-resizing": drag.read().is_some().then_some("true"),
+            "data-pill-side": pill_side,
+            onmounted: move |event| node.set(Some(event)),
+            onpointerdown: move |event| {
+                if !can_resize || drag.peek().is_some() { return; }
+                let start = DragStart { direction: appearance.direction, should_reverse: should_reverse(), size, was_collapsed: is_collapsed };
+                if let Some(active) = Drag::begin(&event, node.peek().as_ref(), start) {
+                    drag.set(Some(active));
+                }
+            },
+            onpointermove: move |event| {
+                if can_resize && let Some(active) = drag.peek().as_ref().filter(|active| active.owns(&event)) {
+                    source.drag(active, &event, false);
+                }
+            },
+            onpointerup: move |event| {
+                if drag.peek().as_ref().is_some_and(|active| active.owns(&event)) {
+                    let active = drag.write().take();
+                    if can_resize && let Some(active) = active {
+                        source.drag(&active, &event, true);
+                    }
+                }
+            },
+            onpointercancel: cancel, onlostpointercapture: cancel,
+            ondoubleclick: move |_| {
+                if can_resize && is_collapsible { source.toggle(); }
+            },
+            onkeydown: move |event| {
+                if !can_resize || event.modifiers().intersects(Modifiers::ALT | Modifiers::CONTROL | Modifiers::META) { return; }
+                match event.key() {
+                    Key::Home => source.jump(false),
+                    Key::End => source.jump(true),
+                    Key::Enter if is_collapsible => source.toggle(),
+                    Key::ArrowRight | Key::ArrowLeft if is_horizontal => {
+                        source.arrow((event.key() == Key::ArrowRight) ^ should_reverse(), event.modifiers().contains(Modifiers::SHIFT), size);
+                    }
+                    Key::ArrowDown | Key::ArrowUp if !is_horizontal => {
+                        source.arrow((event.key() == Key::ArrowDown) ^ should_reverse(), event.modifiers().contains(Modifiers::SHIFT), size);
+                    }
+                    _ => return,
+                }
+                event.prevent_default();
+            },
+            if can_resize { span { class: "astryx-resize-handle-grab", "aria-hidden": "true" } }
+            div { class: "astryx-resize-handle-grip",
+                if let Some(children) = children { {children} }
+                else { span { class: "astryx-resize-handle-pill", "aria-hidden": "true" } }
+            }
+        }
+    }
 }

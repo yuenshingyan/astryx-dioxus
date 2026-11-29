@@ -326,7 +326,11 @@ pub use progress_bar::{
 pub use radio_list::{
     RadioList, RadioListItem, RadioListItemProps, RadioListOrientation, RadioListProps,
 };
-pub use resizable::{ResizeDirection, ResizeHandle, ResizeHandleProps};
+pub use resizable::{
+    ResizableOptions, ResizableRegion, ResizeDirection, ResizeHandle, ResizeHandlePosition,
+    ResizeHandleProps, ResizeHandleWithOptions, ResizeHandleWithOptionsProps, ResizePercentLimit,
+    ResizePillPlacement, ResizeSize, percent, pixel, use_resizable,
+};
 pub use rich_text::{RichTextView, RichTextViewError, RichTextViewProps};
 pub use scrollable_area::{
     ScrollAxis, ScrollOverscroll, ScrollableArea, ScrollableAreaProps, ScrollableAreaRole,
