@@ -107,7 +107,7 @@ The implementations under `src/toast/`, `src/avatar/`, `src/token/`, `src/stack_
 - Hover Card follows the desktop preview in `HoverCard/HoverCard.tsx`, its spec, and the adapted Jane Doe showcase at the same pin. See `docs/hover-card-port.md`.
 - LayerProvider follows the viewport-inset context in `Layer/LayerProvider.tsx` and its spec at the same pin. See `docs/layer-provider-port.md`.
 - Popover follows the caller-rendered trigger path in `Popover/Popover.tsx`, its spec, and the adapted Settings showcase at the same pin. See `docs/popover-port.md`.
-- Lightbox follows the single-image presentation in `Lightbox/Lightbox.tsx`, its spec, and the adapted showcase with its pinned coastline image. See `docs/lightbox-port.md`.
+- Lightbox adapts `Lightbox/Lightbox.tsx` and its showcase templates. The offline showcase uses the pinned coastline image and resized/transcoded media from `apps/docsite/public/template-assets`. See `docs/lightbox-port.md`.
 - Bottom Sheet Switcher follows `BottomSheet/BottomSheetSwitcher.tsx`, its spec, and the adapted review flow at the same pin. See `docs/bottom-sheet-switcher-port.md`.
 - Bottom Sheet follows the standalone modal presentation in `BottomSheet/BottomSheet.tsx`, `BottomSheetPanel.tsx`, its spec, and the adapted Filters showcase at the same pin. See `docs/bottom-sheet-port.md`.
 - Drawer follows the modal presentation in `Drawer/Drawer.tsx`, its spec, and the adapted Details showcase at the same pin. See `docs/drawer-port.md`.

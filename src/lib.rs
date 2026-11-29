@@ -276,7 +276,10 @@ pub use layout::{
     Layout, LayoutContent, LayoutContentProps, LayoutFooter, LayoutFooterProps, LayoutHeader,
     LayoutHeaderProps, LayoutHeight, LayoutPanel, LayoutPanelProps, LayoutProps,
 };
-pub use lightbox::{Lightbox, LightboxMedia, LightboxProps};
+pub use lightbox::{
+    Lightbox, LightboxItem, LightboxMedia, LightboxMediaType, LightboxProps, LightboxSource,
+    LightboxWithOptions, LightboxWithOptionsProps,
+};
 pub use link::{
     Link, LinkComponentType, LinkDownload, LinkProvider, LinkRenderProps, LinkifyCaptures,
     LinkifyError, LinkifyMatch, LinkifyNode, LinkifyPattern, UseLinkifyOptions, linkify,

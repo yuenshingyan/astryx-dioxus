@@ -2211,6 +2211,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `LightboxVideo` — **Lightbox — Video**: native video controls, no zoom/pan.
     - [ ] `LightboxZoom` — **Lightbox — Zoom**: double-click zoom, drag pan, double-click resets; close exits viewer.
 
+  - Implementation checkpoint: [Lightbox port notes](docs/lightbox-port.md) record source comparisons, the compatibility caption boundary, and the remaining build, browser, and public-hook verification.
+
 - [ ] **[Overlay](https://astryx.atmeta.com/components/Overlay)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Overlay/Overlay.doc.mjs). Templates in `Overlay/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
