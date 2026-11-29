@@ -1,23 +1,26 @@
 use dioxus::prelude::*;
 
+use super::editor_extensions::{
+    RichTextMarkdownExtension, RichTextMarkdownSource, RichTextNode, RichTextNodeValue,
+};
 use super::json::{Json, Object, parse};
 use super::rich_text_view::RichTextViewError;
 use crate::utils::safe_url::sanitize_url;
-use crate::{ScrollAxis, ScrollableArea, ScrollableAreaRole};
+use crate::{CodeLanguage, ScrollAxis, ScrollableArea, ScrollableAreaRole, TextDisplay};
 
 #[derive(Clone, Copy)]
-enum Content {
+enum Content<'a> {
     Document,
     Inline,
     Link,
     List { is_check: bool },
     ListItem,
-    Table,
-    Row,
+    Row { floors: &'a [usize] },
+    TableCell { floor: Option<usize> },
     Cell,
 }
 
-use Content::{Cell, Document, Inline, Link, List, ListItem, Row, Table};
+use Content::{Cell, Document, Inline, Link, List, ListItem, Row, TableCell};
 use RichTextViewError::{InvalidDocument, InvalidJson, UnregisteredNode};
 
 type Rendered = Result<Element, RichTextViewError>;
@@ -25,10 +28,34 @@ type Rendered = Result<Element, RichTextViewError>;
 #[derive(Clone, PartialEq)]
 pub(super) struct CodeHeader {
     pub(super) language: Option<String>,
+    pub(super) label: Option<String>,
     pub(super) source: String,
 }
 
-pub(super) fn render(value: &str) -> Result<(Element, Vec<CodeHeader>), RichTextViewError> {
+#[derive(Clone, Copy)]
+struct Registry<'a> {
+    nodes: &'a [RichTextNode],
+    extensions: &'a [RichTextMarkdownExtension],
+    code_languages: &'a [CodeLanguage],
+}
+
+impl Registry<'_> {
+    fn contains(self, kind: &str) -> bool {
+        is_registered(kind) || self.nodes.iter().any(|entry| entry.kind == kind)
+    }
+}
+
+pub(super) fn render(
+    value: &str,
+    nodes: &[RichTextNode],
+    extensions: &[RichTextMarkdownExtension],
+    code_languages: &[CodeLanguage],
+) -> Result<(Element, Vec<CodeHeader>), RichTextViewError> {
+    let registry = Registry {
+        nodes,
+        extensions,
+        code_languages,
+    };
     let json = parse(value).ok_or(InvalidJson)?;
     let root = json
         .object()
@@ -41,7 +68,7 @@ pub(super) fn render(value: &str) -> Result<(Element, Vec<CodeHeader>), RichText
     let mut headers = Vec::new();
     let elements = child_nodes(root)?
         .iter()
-        .map(|child| render_node(child, Document, 0, Some(&mut headers)))
+        .map(|child| render_node(child, Document, 0, Some(&mut headers), registry))
         .collect::<Result<Vec<_>, _>>()?;
     Ok((rsx! { for element in elements { {element} } }, headers))
 }
@@ -64,11 +91,25 @@ fn child_nodes(node: &Object) -> Result<&[Json], RichTextViewError> {
         .ok_or(InvalidDocument)
 }
 
-fn render_children(node: &Object, content: Content, depth: usize) -> Rendered {
+fn render_children(
+    node: &Object,
+    content: Content<'_>,
+    depth: usize,
+    registry: Registry<'_>,
+) -> Rendered {
     let children = child_nodes(node)?;
     let elements = children
         .iter()
-        .map(|child| render_node(child, content, depth, None))
+        .enumerate()
+        .map(|(index, child)| {
+            let parent = match content {
+                Row { floors } => TableCell {
+                    floor: floors.get(index).copied(),
+                },
+                _ => content,
+            };
+            render_node(child, parent, depth, None, registry)
+        })
         .collect::<Result<Vec<_>, _>>()?;
     let needs_line_end = matches!(content, Inline)
         && children.last().is_none_or(|child| {
@@ -82,13 +123,14 @@ fn render_children(node: &Object, content: Content, depth: usize) -> Rendered {
 
 fn render_node(
     value: &Json,
-    parent: Content,
+    parent: Content<'_>,
     depth: usize,
     headers: Option<&mut Vec<CodeHeader>>,
+    registry: Registry<'_>,
 ) -> Rendered {
     let node = value.object().ok_or(InvalidDocument)?;
     let kind = text(node, "type").ok_or(InvalidDocument)?;
-    let children = |content| render_children(node, content, depth);
+    let children = |content| render_children(node, content, depth, registry);
     let is_block = matches!(parent, Document | Cell);
     let is_inline = matches!(parent, Inline | Link | ListItem);
     let align = text(node, "format")
@@ -123,14 +165,16 @@ fn render_node(
         "link" | "autolink" if matches!(parent, Inline | ListItem) => {
             render_link(node, kind, children(Link)?)?
         }
-        "list" if is_block || matches!(parent, ListItem) => render_list(node, depth)?,
+        "list" if is_block || matches!(parent, ListItem) => render_list(node, depth, registry)?,
         "listitem" => match parent {
             List { is_check } => {
-                let body = render_children(node, ListItem, depth + 1)?;
+                let body = render_children(node, ListItem, depth + 1, registry)?;
                 let value = integer(node, "value");
-                let checked = match node.get("checked") {
-                    Some(Json::Bool(checked)) if is_check => Some(*checked),
-                    _ => None,
+                let state = node.get("$").and_then(Json::object);
+                let checked = if state.is_some_and(|state| is_true(state, "astryxTask")) {
+                    Some(state.is_some_and(|state| is_true(state, "astryxTaskChecked")))
+                } else {
+                    is_check.then(|| is_true(node, "checked"))
                 };
                 rsx! {
                     li { value, "data-richtext-task": checked.map(|_| "true"),
@@ -144,9 +188,30 @@ fn render_node(
             _ => return Err(InvalidDocument),
         },
         "horizontalrule" if is_block => rsx! { hr {} },
-        "code" if is_block => render_code(node, headers)?,
+        "code" if is_block => render_code(node, headers, registry)?,
         "table" if is_block => {
-            let body = children(Table)?;
+            let rows = child_nodes(node)?;
+            let floors = if headers.is_some() {
+                table_column_floors(rows)
+            } else {
+                Vec::new()
+            };
+            let body = rows
+                .iter()
+                .enumerate()
+                .map(|(index, row)| {
+                    let row = row.object().ok_or(InvalidDocument)?;
+                    match text(row, "type") {
+                        Some("tablerow") => {
+                            let floors = if index == 0 { &floors[..] } else { &[] };
+                            let body = render_children(row, Row { floors }, depth, registry)?;
+                            Ok(rsx! { tr { {body} } })
+                        }
+                        Some(kind) if !registry.contains(kind) => Err(UnregisteredNode),
+                        _ => Err(InvalidDocument),
+                    }
+                })
+                .collect::<Result<Vec<_>, _>>()?;
             let widths = node.get("colWidths").and_then(Json::array).map(|widths| {
                 widths
                     .iter()
@@ -159,23 +224,27 @@ fn render_node(
                         if let Some(widths) = widths {
                             colgroup { for width in widths { col { width } } }
                         }
-                        tbody { {body} }
+                        tbody { for row in body { {row} } }
                     }
                 }
             }
         }
-        "tablerow" if matches!(parent, Table) => {
-            let body = children(Row)?;
-            rsx! { tr { {body} } }
-        }
-        "tablecell" if matches!(parent, Row) => {
+        "tablecell" => {
+            let TableCell { floor } = parent else {
+                return Err(InvalidDocument);
+            };
             let body = children(Cell)?;
             let rowspan = integer(node, "rowSpan").filter(|value| *value > 1);
             let colspan = integer(node, "colSpan").filter(|value| *value > 1);
-            let vertical_align = match text(node, "verticalAlign") {
-                Some("bottom") => Some("vertical-align:bottom;"),
-                _ => None,
+            let vertical_align = if text(node, "verticalAlign") == Some("bottom") {
+                "vertical-align:bottom;"
+            } else {
+                ""
             };
+            let style = floor.map_or_else(
+                || (!vertical_align.is_empty()).then(|| vertical_align.to_owned()),
+                |floor| Some(format!("{vertical_align}min-inline-size:{floor}ch;")),
+            );
             let header = integer(node, "headerState").unwrap_or_default();
             if header != 0 {
                 let scope = match header {
@@ -183,25 +252,154 @@ fn render_node(
                     2 => Some("row"),
                     _ => None,
                 };
-                rsx! { th { scope, rowspan, colspan, style: vertical_align, {body} } }
+                rsx! { th { scope, rowspan, colspan, style, {body} } }
             } else {
-                rsx! { td { rowspan, colspan, style: vertical_align, {body} } }
+                rsx! { td { rowspan, colspan, style, {body} } }
             }
         }
         "astryx-markdown-extension" => {
-            // Without the matching authoring extension, upstream exposes only source.
-            let source = text(node, "source").unwrap_or_default();
-            if text(node, "display") == Some("block") && (is_block || matches!(parent, ListItem)) {
-                rsx! { div { class: "astryx-rich-text__extension", "{source}" } }
-            } else if text(node, "display") != Some("block") && (is_inline || is_block) {
-                rsx! { span { "{source}" } }
+            let display = if text(node, "display") == Some("block") {
+                TextDisplay::Block
+            } else {
+                TextDisplay::Inline
+            };
+            if display == TextDisplay::Block && (is_block || matches!(parent, ListItem)) {
+                let body = render_extension(node, display, registry.extensions)?;
+                rsx! { div { class: "astryx-rich-text__extension", {body} } }
+            } else if display == TextDisplay::Inline && (is_inline || is_block) {
+                let body = render_extension(node, display, registry.extensions)?;
+                rsx! { span { {body} } }
             } else {
                 return Err(InvalidDocument);
             }
         }
         _ if is_registered(kind) => return Err(InvalidDocument),
-        _ => return Err(UnregisteredNode),
+        _ => return render_custom(value, node, kind, parent, depth, registry),
     })
+}
+
+fn table_column_floors(rows: &[Json]) -> Vec<usize> {
+    let mut lengths = rows.iter().map(|row| {
+        row.object()
+            .and_then(|row| child_nodes(row).ok())
+            .unwrap_or_default()
+            .iter()
+            .map(lexical_text_len)
+    });
+    let Some(header) = lengths.next() else {
+        return Vec::new();
+    };
+    let header: Vec<_> = header.collect();
+    let mut longest = header.clone();
+    for row in lengths {
+        for (max, length) in longest.iter_mut().zip(row) {
+            *max = (*max).max(length);
+        }
+    }
+    header
+        .into_iter()
+        .zip(longest)
+        .map(|(header, longest)| {
+            // Match the shared editor/Markdown rule: two lines, a capped single-line
+            // header, and a bounded floor so short columns can still fit.
+            longest.div_ceil(2).max(header.min(20)).clamp(4, 24)
+        })
+        .collect()
+}
+
+fn lexical_text_len(value: &Json) -> usize {
+    let Some(node) = value.object() else {
+        return 0;
+    };
+    match text(node, "type") {
+        Some("text" | "code-highlight") => text(node, "text")
+            .unwrap_or_default()
+            .encode_utf16()
+            .count(),
+        Some("tab" | "linebreak") => 1,
+        Some("astryx-markdown-extension") => text(node, "source")
+            .unwrap_or_default()
+            .encode_utf16()
+            .count(),
+        _ => child_nodes(node)
+            .unwrap_or_default()
+            .iter()
+            .map(lexical_text_len)
+            .sum(),
+    }
+}
+
+fn render_custom(
+    value: &Json,
+    node: &Object,
+    kind: &str,
+    parent: Content<'_>,
+    depth: usize,
+    registry: Registry<'_>,
+) -> Rendered {
+    let version = integer(node, "version");
+    let registration = registry
+        .nodes
+        .iter()
+        .find(|entry| entry.kind == kind && Some(entry.version) == version)
+        .ok_or_else(|| {
+            if registry.nodes.iter().any(|entry| entry.kind == kind) {
+                InvalidDocument
+            } else {
+                UnregisteredNode
+            }
+        })?;
+    if matches!(parent, List { .. } | Row { .. } | TableCell { .. }) {
+        return Err(InvalidDocument);
+    }
+    let children = if node.contains_key("children") {
+        let content = match registration.children_display {
+            TextDisplay::Inline => Inline,
+            TextDisplay::Block => Document,
+        };
+        render_children(node, content, depth, registry)?
+    } else {
+        rsx! {}
+    };
+    (registration.render)(RichTextNodeValue(value), children)
+        .map(Ok)
+        .map_err(|_| InvalidDocument)
+}
+
+fn render_extension(
+    node: &Object,
+    display: TextDisplay,
+    extensions: &[RichTextMarkdownExtension],
+) -> Rendered {
+    let source = text(node, "source").unwrap_or_default();
+    let facts = RichTextMarkdownSource {
+        name: text(node, "name").unwrap_or_default(),
+        display,
+        source,
+    };
+    let plugin = text(node, "plugin").unwrap_or_default();
+    let api_version = integer(node, "apiVersion").unwrap_or_default();
+    let mut body = extensions
+        .iter()
+        .find(|entry| entry.plugin == plugin && entry.api_version == api_version)
+        .and_then(|entry| (entry.render)(facts))
+        .unwrap_or_else(|| rsx! { "{source}" })
+        .map(Ok)
+        .map_err(|_| InvalidDocument)?;
+    if display == TextDisplay::Block {
+        return Ok(body);
+    }
+    let format = integer(node, "format").unwrap_or_default();
+    if format & 1 != 0 {
+        body = rsx! { strong { {body} } };
+    }
+    if format & 2 != 0 {
+        body = rsx! { em { {body} } };
+    }
+    if format & 4 != 0 {
+        body = rsx! { del { {body} } };
+    }
+    Ok(body)
 }
 
 fn is_registered(kind: &str) -> bool {
@@ -228,8 +426,20 @@ fn is_registered(kind: &str) -> bool {
     )
 }
 
-fn render_code(node: &Object, headers: Option<&mut Vec<CodeHeader>>) -> Rendered {
+fn render_code(
+    node: &Object,
+    headers: Option<&mut Vec<CodeHeader>>,
+    registry: Registry<'_>,
+) -> Rendered {
     let language = text(node, "language").filter(|name| !name.is_empty() && *name != "plaintext");
+    let label = language.map(|identifier| {
+        registry
+            .code_languages
+            .iter()
+            .rev()
+            .find(|language| language.identifiers().any(|alias| alias == identifier))
+            .map_or(identifier, CodeLanguage::name)
+    });
     let mut source = String::new();
     let mut needs_line_end = true;
     let elements = child_nodes(node)?
@@ -251,7 +461,7 @@ fn render_code(node: &Object, headers: Option<&mut Vec<CodeHeader>>) -> Rendered
                     needs_line_end = true;
                     Ok(rsx! { br {} })
                 }
-                kind if is_registered(kind) => Err(InvalidDocument),
+                kind if registry.contains(kind) => Err(InvalidDocument),
                 _ => Err(UnregisteredNode),
             }
         })
@@ -260,6 +470,7 @@ fn render_code(node: &Object, headers: Option<&mut Vec<CodeHeader>>) -> Rendered
         let index = headers.len();
         headers.push(CodeHeader {
             language: language.map(str::to_owned),
+            label: label.map(str::to_owned),
             source,
         });
         index.to_string()
@@ -268,8 +479,8 @@ fn render_code(node: &Object, headers: Option<&mut Vec<CodeHeader>>) -> Rendered
         div { class: "astryx-rich-text__code", "data-richtext-code": header_index,
             "data-language": language,
             if header_index.is_none() {
-                if let Some(language) = language {
-                    div { class: "astryx-rich-text__language", "{language}" }
+                if let Some(label) = label {
+                    div { class: "astryx-rich-text__language", "{label}" }
                 }
             }
             pre { code { "data-language": language,
@@ -280,7 +491,7 @@ fn render_code(node: &Object, headers: Option<&mut Vec<CodeHeader>>) -> Rendered
     })
 }
 
-fn render_list(node: &Object, depth: usize) -> Rendered {
+fn render_list(node: &Object, depth: usize, registry: Registry<'_>) -> Rendered {
     let kind = text(node, "listType").or_else(|| text(node, "tag"));
     let is_check = kind == Some("check");
     let marker = match (kind, depth % 3) {
@@ -292,7 +503,7 @@ fn render_list(node: &Object, depth: usize) -> Rendered {
         (Some("bullet" | "ul" | "check"), _) => "square",
         _ => return Err(InvalidDocument),
     };
-    let body = render_children(node, List { is_check }, depth)?;
+    let body = render_children(node, List { is_check }, depth, registry)?;
     if matches!(kind, Some("number" | "ol")) {
         let start = integer(node, "start").filter(|start| *start != 1);
         Ok(rsx! { ol { start, list_style_type: marker, {body} } })

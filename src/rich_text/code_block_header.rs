@@ -43,7 +43,11 @@ fn CodeBlockHeader(index: usize, header: CodeHeader) -> Element {
             let _ = eval.send(());
         }
     });
-    let CodeHeader { language, source } = header;
+    let CodeHeader {
+        language,
+        label,
+        source,
+    } = header;
     let language = language.as_deref();
     let copied = reset.read().is_some();
     let glyph = resolve_icon(
@@ -67,8 +71,8 @@ fn CodeBlockHeader(index: usize, header: CodeHeader) -> Element {
     rsx! {
         div { class: "astryx-rich-text__code-header", "data-richtext-code-header": index.to_string(),
             "data-language": language,
-            if let Some(language) = language {
-                span { class: "astryx-rich-text__language", "{language}" }
+            if let Some(label) = label {
+                span { class: "astryx-rich-text__language", "{label}" }
             }
             IconButton { variant: ButtonVariant::Ghost, size: ButtonSize::Small,
                 id: button_id.clone(), class: "astryx-rich-text__copy",
