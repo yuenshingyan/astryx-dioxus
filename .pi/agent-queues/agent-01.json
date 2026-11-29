@@ -290,7 +290,11 @@
       "TopNav:08",
       "TopNav:09",
       "TopNav:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7504accb8e4e74b806d7db3d77d852d6fc9073ff"
+    }
   },
   {
     "id": "HoverCard",

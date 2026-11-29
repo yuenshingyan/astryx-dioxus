@@ -82,10 +82,13 @@ fn PrimaryLinks(href: &'static str) -> Element {
 #[component]
 fn TopNavShowcase() -> Element {
     rsx! {
-        TopNav { id: "main-navigation-preview", label: "Main navigation", style: "width:600px;max-width:100%",
-            heading: rsx! { Brand {} },
-            start_content: rsx! { PrimaryLinks { href: "#top-nav-examples" } },
-            end_content: rsx! { Search {} Notifications {} Profile {} },
+        section { "aria-labelledby": "top-nav-showcase-title",
+            h3 { id: "top-nav-showcase-title", "Top Nav" }
+            TopNav { id: "main-navigation-preview", label: "Main navigation", style: "width:600px;max-width:100%",
+                heading: rsx! { Brand {} },
+                start_content: rsx! { PrimaryLinks { href: "#top-nav-examples" } },
+                end_content: rsx! { Search {} Notifications {} Profile {} },
+            }
         }
     }
 }
