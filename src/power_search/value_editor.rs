@@ -26,20 +26,23 @@ pub(super) fn ValueEditor(
                 Some(PowerSearchFilterValue::String(value)) => value,
                 _ => String::new(),
             };
-            if let Some(source) = source.filter(|source| !source.is_arbitrary_string_allowed) {
-                let options: Vec<_> = source
-                    .suggestions
-                    .into_iter()
-                    .map(|value| option(value.clone(), value))
-                    .collect();
-                let selected = options.iter().find(|item| item.id == text).cloned();
-                return rsx! { BaseTypeahead { label: "Value", options, value: selected,
-                    has_entries_on_focus: true, max_menu_items: limit,
-                    on_change: move |item: Option<BaseTypeaheadOption>| on_change.call(item.map(|item| PowerSearchFilterValue::String(item.id)))
-                } };
-            }
-            // Arbitrary input is valid even when it does not occur in the suggestions.
-            let suggestions = source.map(|source| source.suggestions).unwrap_or_default();
+            let suggestions = match source {
+                Some(source) if !source.is_arbitrary_string_allowed => {
+                    let options: Vec<_> = source
+                        .suggestions
+                        .into_iter()
+                        .map(|value| option(value.clone(), value))
+                        .collect();
+                    let selected = options.iter().find(|item| item.id == text).cloned();
+                    return rsx! { BaseTypeahead { label: "Value", options, value: selected,
+                        has_entries_on_focus: true, max_menu_items: limit,
+                        on_change: move |item: Option<BaseTypeaheadOption>| on_change.call(item.map(|item| PowerSearchFilterValue::String(item.id)))
+                    } };
+                }
+                // Arbitrary input is valid even when it does not occur in the suggestions.
+                Some(source) => source.suggestions,
+                None => Vec::new(),
+            };
             rsx! {
                 input { "aria-label": "Value", value: text, list: id.clone(), oninput: move |event| {
                     let text = event.value();
@@ -197,7 +200,7 @@ fn ListValues(
         .into_iter()
         .filter(|item| !values.contains(&item.id))
         .collect();
-    let add = move || {
+    let mut add = move || {
         let value = text.read().trim().to_owned();
         if is_arbitrary && !value.is_empty() && !values.contains(&value) {
             let mut next = values.clone();

@@ -395,7 +395,7 @@ pub fn PowerSearchWithConfig(
             {trailing}
         } };
         rsx! { Popover { label: "Filter editor", is_open: is_editing, content: editor.clone().unwrap_or_else(|| rsx! {}),
-            on_open_change: move |open| { if !open { edit.set(None); } },
+            on_open_change: move |open: bool| { if !open { edit.set(None); } },
             trigger: move |props: PopoverTriggerRenderProps| rsx! { div { id: props.anchor_id, tabindex: -1, {field.clone()} } },
         } }
     };
@@ -411,7 +411,7 @@ pub fn PowerSearchWithConfig(
         }
         if is_sheet {
             BottomSheet { label: "Filters", is_open,
-                on_open_change: move |open| { if !open { request_close.call(()); } },
+                on_open_change: move |open: bool| { if !open { request_close.call(()); } },
                 h2 { "Filters" }
                 ul { class: "astryx-power-search__rows", for row in rows { {row} } }
                 div { class: "astryx-power-search__actions",
@@ -423,7 +423,7 @@ pub fn PowerSearchWithConfig(
                 }
             }
             BottomSheet { label: "Add filter", is_open: show_add,
-                on_open_change: move |open| { if !open { is_adding.set(false); } },
+                on_open_change: move |open: bool| { if !open { is_adding.set(false); } },
                 h2 { "Add filter" }
                 if show_add {
                     FieldPicker { id: add_id, label: "Search filters", placeholder: "Search...", config, on_select: pick,
@@ -433,7 +433,7 @@ pub fn PowerSearchWithConfig(
                 button { r#type: "button", onclick: move |_| is_adding.set(false), "Back" }
             }
             BottomSheet { label: "Filter value", is_open: is_editing,
-                on_open_change: move |open| { if !open { edit.set(None); } },
+                on_open_change: move |open: bool| { if !open { edit.set(None); } },
                 h2 { "Filter value" }
                 {editor}
             }
@@ -441,7 +441,7 @@ pub fn PowerSearchWithConfig(
                 title: if show_confirm == Some(Confirmation::Clear) { "Clear all filters?" } else { "Discard filter changes?" },
                 description: if show_confirm == Some(Confirmation::Clear) { "Read-only filters will be kept." } else { "Your draft changes will not be applied." },
                 action_label: if show_confirm == Some(Confirmation::Clear) { "Clear all" } else { "Discard" },
-                on_open_change: move |open| { if !open { confirmation.set(None); } },
+                on_open_change: move |open: bool| { if !open { confirmation.set(None); } },
                 on_action: move |()| match show_confirm {
                     Some(Confirmation::Clear) => clear.call(()),
                     Some(Confirmation::Discard) => close_flow.call(()),
