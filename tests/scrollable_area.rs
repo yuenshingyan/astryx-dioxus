@@ -24,12 +24,12 @@ fn inline_rail_showcase_separates_viewport_bleed_from_content_insets() {
     for expected in [
         "id=\"scroll-area-inline\"",
         "role=\"region\"",
-        "aria-label=\"Recently opened files\"",
         "data-scroll-axis=\"inline\"",
     ] {
         assert!(viewport.contains(expected), "{viewport}");
     }
     assert!(!viewport.contains("--container-padding-"), "{viewport}");
+    assert!(!viewport.contains("aria-label"), "{viewport}");
     let (content_root, cards) = content.split_once('>').unwrap();
     for expected in [
         "data-scroll-content",
@@ -48,12 +48,11 @@ fn inline_rail_showcase_separates_viewport_bleed_from_content_insets() {
 fn catalog_arrangements_render_panel_content_and_named_viewports() {
     let html = render_element(rsx! { ScrollableAreaExamples {} });
     let mut rest = html.as_str();
-    for (title, viewport, axis, label, cards, viewports, sticky, detail) in [
+    for (title, viewport, axis, cards, viewports, sticky, detail) in [
         (
             "Sticky Section Labels",
             "sticky",
             "block",
-            "Workspace files",
             12,
             1,
             3,
@@ -63,7 +62,6 @@ fn catalog_arrangements_render_panel_content_and_named_viewports() {
             "Sticky Passthrough",
             "passthrough",
             "block",
-            "Workspace files",
             18,
             3,
             3,
@@ -73,7 +71,6 @@ fn catalog_arrangements_render_panel_content_and_named_viewports() {
             "Overscroll",
             "overscroll",
             "block",
-            "Workspace files",
             12,
             3,
             0,
@@ -83,7 +80,6 @@ fn catalog_arrangements_render_panel_content_and_named_viewports() {
             "Two-Axis Board",
             "board",
             "both",
-            "Workspace board",
             16,
             1,
             0,
@@ -99,13 +95,13 @@ fn catalog_arrangements_render_panel_content_and_named_viewports() {
         let (root, content) = viewport_tree.split_once('>').unwrap();
         for attribute in [
             format!("id=\"scroll-area-catalog-{viewport}\""),
-            format!("aria-label=\"{label}\""),
             format!("data-scroll-axis=\"{axis}\""),
             "role=\"region\"".to_owned(),
             "height:300px".to_owned(),
         ] {
             assert!(root.contains(&attribute), "{title}: {root}");
         }
+        assert!(!root.contains("aria-label"), "{title}: {root}");
         assert!(content.contains(detail), "{title}");
         assert_eq!(
             content.matches("data-variant=\"muted\"").count(),
@@ -142,7 +138,6 @@ fn native_viewport_owns_semantics_and_content_publishes_padding() {
     } });
     for expected in [
         "role=\"region\"",
-        "aria-label=\"Files\"",
         "data-axis=\"both\"",
         "height:200px",
         "id=\"viewport\"",
@@ -154,7 +149,7 @@ fn native_viewport_owns_semantics_and_content_publishes_padding() {
         assert!(html.contains(expected), "{html}");
     }
     assert_eq!(html.matches("<div").count(), 2);
-    assert!(!html.contains("Ignored") && !html.contains("tabindex"));
+    assert!(!html.contains("aria-label") && !html.contains("tabindex"));
 }
 
 #[test]
