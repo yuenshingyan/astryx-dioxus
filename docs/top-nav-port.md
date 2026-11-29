@@ -1,15 +1,21 @@
 # TopNav checkpoint
 
-`src/top_nav/component.rs` composes a named default-mode navigation landmark with heading, start, center, and end slots. An explicit start slot takes precedence over the children alias. The region layout wraps when constrained and centers the middle slot when all regions fit.
+Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/TopNav/{TopNav.tsx,TopNav.doc.mjs,TopNavContext.ts,TopNavMenu.tsx,TopNavMegaMenu.tsx}` and all seven `.doc.mjs` / `.tsx` pairs under `packages/cli/assets/templates/blocks/components/TopNav/`. The source files matched the pinned Git blob IDs.
 
-Compared against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/TopNav/TopNav.tsx` and `TopNav.doc.mjs`, the compact and mega-menu implementations, and the seven `.doc.mjs` / `.tsx` pairs under `packages/cli/assets/templates/blocks/components/TopNav/`. The port already used the upstream default-mode flex arrangement, the named landmark, and explicit-start precedence. The five-destination and shallow-menu recommendations are guidance, not enforced limits.
+## Implementation
 
-`examples/showcase/top_nav.rs` now includes all seven compositions: the basic bar, centered links, enterprise actions, rich hover menu, mega menu with a featured card, coordinated dropdowns, and linked logo/profile. The examples use local fragments, local outline glyphs, the bundled collaboration image, and Toast for utility action feedback. The previous RTL center-slot example remains available.
+- **01–03:** The existing default-mode navigation landmark accepts heading, start, optional center, and end content. Explicit start takes precedence over the children alias. The default name is `Top navigation`. Five or fewer primary destinations and a shallow optional More menu are guidance, not enforced limits. The ordinary end region now retains its fit-content width before the bar wraps, as in the pin; the balanced end region uses the pin's separate flex rules. The pinned layout centers the middle in the available width when the flanks can be equal; an intrinsic minimum can make the flanks unequal before they wrap.
+- **04–10:** All seven compositions were already present in `examples/showcase/top_nav.rs`; the basic example now also displays its catalog title, **Top Nav**. The centered, enterprise, rich hover, mega, multiple dropdown, and linked logo examples retain their existing content and behavior. The examples use local fragments, outline glyphs, the bundled collaboration image, and Toast for utility feedback.
+- Compact menus already preview on mouse hover without moving focus, move focus into the popup on activation, and close the previous compact popup on sibling switch. The mega panel has delayed hover from the separate Mega Menu checkpoint and anchors to its own bar, subject to viewport gutters.
 
-Inside TopNav, the compact popups preview on mouse hover without moving focus; an activation keeps the preview open and focuses its first item. Opening a sibling closes the previous compact popup. The mega panel anchors to the enclosing bar and spans its width subject to viewport gutters, with its existing click disclosure and featured region preserved.
+## Remaining evidence and scope
 
-### Remaining evidence and scope
+### Verification only
 
-- The previous checkpoint verified default naming and start-slot precedence in SSR, and landmark naming, RTL centering, and narrow wrapping in Chrome. Those suites were not rerun for this follow-up.
-- Verify the seven new compositions in the rendered showcase, especially symmetrical centering and wrapping, mouse transfer from trigger to panel, click and keyboard switching/focus, and mega panel alignment and width with multiple bars. Published visual comparison remains open. No Cargo builds or browsers were run for this follow-up.
-- The mega panel still opens on activation only; the pin also opens it on hover. Full mega-menu hover/focus parity, slot-specific dismissal, and mobile bar/drawer modes belong to separate integration work and are not claimed here.
+- **01–03:** The previous checkpoint verified alias precedence and default naming in SSR, and landmark naming, RTL centering, and narrow wrapping in Chrome. Added an SSR assertion for the custom landmark and ordered slot contents, and browser assertions for the centered example at wide and narrow widths.
+- **04–10:** Added browser assertions for all seven compositions, including hover transfer without stealing focus, switching from a keyboard-opened popup to a hovered sibling, full bar-width anchoring and promotion placement, and the linked logo/profile action. Published visual comparison is still open.
+- Cargo/SSR and browser checks were not run in this queue. The coordinator runs them and regenerates `assets/astryx.css`. The checklist remains open; its activation-only note predates the separate Mega Menu hover checkpoint.
+
+### Blocked items
+
+None in this assignment. Automatic mobile bar/drawer placement and full upstream menu focus/hover parity are separate integration work.
