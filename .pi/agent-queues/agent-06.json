@@ -423,7 +423,11 @@
       "ChatTokenizedText:04",
       "ChatTokenizedText:05",
       "ChatTokenizedText:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "537b405003f4f19227a6a9d4e6d7d566a6c77da7"
+    }
   },
   {
     "id": "CommandPaletteGroup",

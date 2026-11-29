@@ -8,9 +8,12 @@ use crate::Badge;
 /// Renders serialized message text with literal token replacements.
 #[component]
 pub fn ChatTokenizedText(
-    /// Serialized plain text; token values are matched literally.
+    /// Serialized plain text, passed as a string prop rather than element children.
     text: String,
-    #[props(default)] tokens: Vec<ChatComposerToken>,
+    /// Non-empty values match literally and render as a Badge or caller content.
+    /// Other text is left unchanged.
+    #[props(default)]
+    tokens: Vec<ChatComposerToken>,
     #[props(default)] class: String,
     #[props(default)] style: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
