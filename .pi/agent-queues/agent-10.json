@@ -413,7 +413,11 @@
     "requirements": [
       "VisuallyHidden:03",
       "VisuallyHidden:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d7008dd382aa07b2bfc5eeb656f3d54b203212bd"
+    }
   },
   {
     "id": "ChatComposerDrawer",

@@ -174,6 +174,23 @@ fn mount_and_click_listeners_are_registered_on_the_custom_root() {
 }
 
 #[test]
+fn live_region_example_renders_an_initial_polite_block_without_hiding_it_from_at() {
+    let html = render_element(rsx! { VisuallyHiddenExamples {} });
+    let (before_id, after_id) = html.split_once("id=\"vh-live\"").expect("task live region");
+    let (_, earlier_attributes) = before_id.rsplit_once('<').expect("live region root");
+    let (later_attributes, content) = after_id.split_once('>').expect("end of root tag");
+    let attributes = format!("{earlier_attributes}{later_attributes}");
+
+    assert!(attributes.starts_with("div "), "{attributes}");
+    assert!(attributes.contains("aria-live=\"polite\""), "{attributes}");
+    assert!(attributes.contains("clip:rect(0,0,0,0)"), "{attributes}");
+    for absent in [" aria-hidden=", " hidden=", " inert="] {
+        assert!(!attributes.contains(absent), "{attributes}");
+    }
+    assert!(content.starts_with("Task moved to Backlog</div>"), "{html}");
+}
+
+#[test]
 fn showcase_renders_a_hidden_label_and_separate_polite_result_count() {
     let html = render_element(rsx! { VisuallyHiddenExamples {} });
     let (before_button_id, after_button_id) =
