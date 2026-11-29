@@ -147,12 +147,13 @@ fn PopoverConfirmAction() -> Element {
 }
 
 const FILTERS: [&str; 4] = ["Active", "Archived", "Drafts", "Shared with me"];
+const DEFAULT_FILTERS: [bool; FILTERS.len()] = [true, false, true, false];
 
 #[component]
 fn PopoverFilterPanel() -> Element {
     let mut open = use_signal(|| false);
-    let mut filters = use_signal(|| [true, false, false, false]);
-    let mut applied = use_signal(|| filters());
+    let mut filters = use_signal(|| DEFAULT_FILTERS);
+    let mut applied = use_signal(|| DEFAULT_FILTERS);
     let summary = FILTERS
         .into_iter()
         .zip(applied())
@@ -173,7 +174,7 @@ fn PopoverFilterPanel() -> Element {
                 }
                 Button { label: "Apply", onclick: move |_| { applied.set(filters()); open.set(false); } }
                 Button { label: "Reset", variant: ButtonVariant::Secondary,
-                    onclick: move |_| filters.set([false; 4]) }
+                    onclick: move |_| filters.set(DEFAULT_FILTERS) }
             },
             Button { label: "Filter" }
         }

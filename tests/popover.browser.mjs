@@ -59,6 +59,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`!${panel}.matches(':popover-open')`);
   }
 
+  // With room on both sides, changing direction while open must mirror a
+  // logical side without losing centered alignment or closing the surface.
+  await evaluate(`
+    ${panel}.style.removeProperty('position-area');
+    ${panel}.dataset.placement = 'start';
+    ${panel}.dataset.alignment = 'center';
+    Object.assign(${trigger}.style, {position:'fixed', inset:'40vh auto auto 50vw'});
+    ${trigger}.click();
+  `);
+  await waitFor(`${panel}.matches(':popover-open')`);
+  const centeredGap = await evaluate(`(() => {
+    const anchor = ${trigger}.getBoundingClientRect();
+    const surface = ${panel}.getBoundingClientRect();
+    return {gap: anchor.left - surface.right, centerDelta: (anchor.top + anchor.bottom - surface.top - surface.bottom) / 2};
+  })()`);
+  assert.ok(Math.abs(centeredGap.gap - 4) < 1, 'inline start opens to the left in LTR');
+  assert.ok(Math.abs(centeredGap.centerDelta) < 1, 'center alignment shares the block-axis midpoint');
+  await evaluate(`document.getElementById('popover-examples').dir = 'rtl'`);
+  await waitFor(`${panel}.matches(':popover-open') && Math.abs(${panel}.getBoundingClientRect().left - ${trigger}.getBoundingClientRect().right - 4) < 1`);
+  await evaluate(`${trigger}.click(); document.getElementById('popover-examples').removeAttribute('dir')`);
+  await waitFor(`!${panel}.matches(':popover-open')`);
+
   const autoTrigger = `document.querySelector('#popover-auto-width-example [aria-haspopup=dialog]')`;
   const autoPanel = `document.getElementById(${autoTrigger}.getAttribute('aria-controls'))`;
   const rect = selector => `${selector}.getBoundingClientRect()`;
@@ -67,6 +89,46 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`Math.abs(${rect(autoPanel)}.width - ${rect(autoTrigger)}.width) < 1`));
   await evaluate(`Object.assign(${autoTrigger}.style, {position:'fixed', bottom:'4px', left:'35vw', inlineSize:'300px'})`);
   await waitFor(`${rect(autoPanel)}.bottom < ${rect(autoTrigger)}.top && Math.abs(${rect(autoPanel)}.width - 300) < 1`);
+  await evaluate(`${autoTrigger}.click()`);
+  await waitFor(`!${autoPanel}.matches(':popover-open')`);
+
+  const form = `document.querySelector('#popover-examples [aria-label="Save search"].astryx-popover')`;
+  const saveSearch = `document.querySelector('[aria-controls="' + ${form}.id + '"]')`;
+  await waitFor(saveSearch);
+  await evaluate(`${saveSearch}.scrollIntoView({block:'center'}); ${saveSearch}.focus(); ${saveSearch}.click()`);
+  await waitFor(`${form}.matches(':popover-open') && document.activeElement === ${form}.querySelector('input')`);
+  const close = `${form}.querySelector('.astryx-popover__close')`;
+  assert.equal(await evaluate(`getComputedStyle(${close}).clipPath`), 'inset(50%)');
+  const tab = async () => {
+    const key = {key:'Tab', code:'Tab', windowsVirtualKeyCode:9};
+    await send('Input.dispatchKeyEvent', {type:'keyDown', ...key});
+    await send('Input.dispatchKeyEvent', {type:'keyUp', ...key});
+  };
+  await tab();
+  await waitFor(`document.activeElement === ${form}.querySelector('[type="submit"]')`);
+  await tab();
+  await waitFor(`document.activeElement === ${close} && getComputedStyle(${close}).clipPath === 'none'`);
+  await tab();
+  await waitFor(`document.activeElement === ${form}.querySelector('input')`);
+  await evaluate(`${close}.focus(); ${close}.click()`);
+  await waitFor(`!${form}.matches(':popover-open') && document.activeElement === ${saveSearch}`);
+
+  const filter = `document.querySelector('#popover-examples [aria-label="Filter"].astryx-popover')`;
+  const filterTrigger = `document.querySelector('[aria-controls="' + ${filter}.id + '"]')`;
+  const filterInputs = `${filter}.querySelectorAll('input[type="checkbox"]')`;
+  const filterState = `[...${filterInputs}].map(input => input.checked)`;
+  await waitFor(filterTrigger);
+  await evaluate(`${filterTrigger}.scrollIntoView({block:'center'}); ${filterTrigger}.click()`);
+  await waitFor(`${filter}.matches(':popover-open')`);
+  assert.deepEqual(await evaluate(filterState), [true, false, true, false]);
+  await evaluate(`${filterInputs}[0].click()`);
+  await waitFor(`!${filterInputs}[0].checked`);
+  const action = label => `[...${filter}.querySelectorAll('button')].find(button => button.textContent.trim() === '${label}')`;
+  await evaluate(`${action('Reset')}.click()`);
+  await waitFor(`${filterInputs}[0].checked`);
+  await evaluate(`${action('Apply')}.click()`);
+  await waitFor(`!${filter}.matches(':popover-open')`);
+
   assert.deepEqual(exceptions, []);
-  console.log('Popover: anchor placement and flips, accessible name, Escape, outside click and focus return passed');
+  console.log('Popover: placement, flips, live RTL, accessible name, dismissal, focus entry and keyboard containment passed');
 });

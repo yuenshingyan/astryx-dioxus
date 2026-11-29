@@ -8,32 +8,41 @@ const options = {signal: lifecycle.signal};
 const data = panel.dataset;
 const isRequested = () => data.open === 'true';
 const buttonSelector = 'button,[role="button"]';
-const controlSelector = 'a[href],button,input:not([type="hidden"]),select,textarea,summary,[tabindex],[contenteditable]:not([contenteditable="false"])';
+const controlSelector = 'a[href],button,input:not([type="hidden"]),select,textarea,summary,iframe,audio[controls],video[controls],[tabindex],[contenteditable]:not([contenteditable="false"])';
 let anchor, button, opener, releaseTrigger;
 let closing = false;
 let generation = 0;
 
-function controls(includeClose) {
-  const candidates = [...panel.querySelectorAll(controlSelector)].filter(node =>
+function controls() {
+  return [...panel.querySelectorAll(controlSelector)].filter(node =>
     node.closest('.astryx-popover--component') === panel &&
-    !node.closest('[inert], [aria-hidden="true"], [aria-disabled="true"]') &&
+    !node.closest('[inert], [aria-hidden="true"]') &&
     !node.matches(':disabled') && node.getClientRects().length &&
-    view.getComputedStyle(node).visibility === 'visible' &&
-    (includeClose || !node.classList.contains('astryx-popover__close')));
-  const stops = candidates.filter(node => node.tabIndex >= 0);
+    view.getComputedStyle(node).visibility === 'visible');
+}
+
+function tabStops(candidates) {
   // Positive tabindex stops come first in the browser's sequential order.
-  stops.sort((a, b) => (a.tabIndex || Infinity) - (b.tabIndex || Infinity));
-  return includeClose || stops.length ? stops : candidates;
+  return candidates.filter(node => node.tabIndex >= 0)
+    .sort((a, b) => (a.tabIndex || Infinity) - (b.tabIndex || Infinity));
 }
 
 function focusContent() {
-  const candidates = controls(false);
-  const preferred = candidates.find(node => node.matches('[data-autofocus], [autofocus]'));
-  for (const node of [preferred, ...candidates]) {
-    node?.focus({preventScroll: !data.popoverFocusReturn});
+  const candidates = controls().filter(node =>
+    !node.classList.contains('astryx-popover__close') && !node.closest('[aria-disabled="true"]'));
+  // An explicit programmatic focus target can have tabindex=-1.
+  const preferred = candidates.filter(node => node.matches('[data-autofocus], [autofocus]'));
+  for (const node of new Set([...preferred, ...tabStops(candidates), ...candidates])) {
+    node.focus({preventScroll: !data.popoverFocusReturn});
     if (doc.activeElement === node) return;
   }
-  panel.focus({preventScroll: true});
+  if (isDialog()) panel.focus({preventScroll: true});
+}
+
+function syncDirection() {
+  // An external anchor can be in a different direction subtree.
+  const direction = anchor ? view.getComputedStyle(anchor).direction : '';
+  if (panel.dir !== direction) panel.dir = direction;
 }
 
 function setTriggerAria() {
@@ -99,7 +108,8 @@ if (typeof panel.showPopover !== 'function') return;
 function animate(phase) {
   delete data.popoverMotion;
   if (!view.matchMedia('(pointer: coarse)').matches || !anchor?.isConnected) return [];
-  if (!view.matchMedia('(prefers-reduced-motion: reduce)').matches && anchor?.isConnected) {
+  panel.style.removeProperty('--_popover-collapsed');
+  if (!view.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const from = anchor.getBoundingClientRect();
     const to = panel.getBoundingClientRect();
     if (to.width && to.height) {
@@ -131,9 +141,9 @@ function sync() {
     else opener = doc.activeElement;
     closing = false;
     panel.inert = false;
-    panel.dir = anchor ? view.getComputedStyle(anchor).direction : '';
+    syncDirection();
     if (!isShown()) panel.showPopover();
-    if (data.popoverAutofocus === 'true' && isDialog()) focusContent();
+    if (data.popoverAutofocus === 'true') focusContent();
     else if (panel.contains(doc.activeElement)) opener?.focus({preventScroll: true});
     animate('enter');
   } else if (!isRequested() && isShown() && !closing) {
@@ -164,7 +174,7 @@ function onKey(event) {
       dioxus.send(false);
     }
   } else if (event.key === 'Tab' && ownsFocus && isDialog()) {
-    const stops = controls(true);
+    const stops = tabStops(controls());
     const candidate = event.shiftKey ? stops.at(-1) : stops[0];
     const boundary = event.shiftKey ? stops[0] : stops.at(-1);
     if (!isInside || event.target === panel || !candidate || event.target === boundary) {
@@ -195,11 +205,19 @@ const observer = new MutationObserver(sync);
 observer.observe(panel, {attributes: true, attributeFilter: ['data-open', 'role',
   'data-popover-anchor', 'data-popover-trigger-mode']});
 // A conditional trigger can be replaced without remounting its popover.
-const triggerObserver = new MutationObserver(() => {
-  attachTrigger();
-  setTriggerAria();
+const triggerObserver = new MutationObserver(records => {
+  const previousAnchor = anchor;
+  if (records.some(record => record.type === 'childList')) {
+    attachTrigger();
+    setTriggerAria();
+  }
+  if (isShown() && (anchor !== previousAnchor ||
+      records.some(record => record.attributeName === 'dir' && record.target.contains(anchor)))) {
+    syncDirection();
+  }
 });
-triggerObserver.observe(doc.body, {childList: true, subtree: true});
+triggerObserver.observe(doc.documentElement, {childList: true, subtree: true, attributes: true,
+  attributeFilter: ['dir']});
 try {
   sync();
   await dioxus.recv();
