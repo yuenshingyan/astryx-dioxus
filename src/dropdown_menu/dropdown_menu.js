@@ -25,7 +25,6 @@ const listen = (node, event, callback, options) => node.addEventListener(event, 
 let pressed = null;
 let heldRow = null;
 let ignoreClickUntil = 0;
-let hoverTimer;
 let pendingOpen;
 let pendingFrame;
 let requestedClose = false;
@@ -35,7 +34,6 @@ let lastControlled;
 let lastDiagnostic;
 let anchor;
 let anchorName;
-const levels = [];
 const madeInert = [];
 
 function clearPressed() {
@@ -67,65 +65,7 @@ function engageModal() {
   }
 }
 
-function activeList() {
-  return levels.filter(level => level.drilled).at(-1)?.panel ?? root();
-}
-
-function closeLevels(depth = 0) {
-  clearTimeout(hoverTimer);
-  while (levels.length > depth) {
-    const {panel, branch, hidden, drilled} = levels.pop();
-    branch.setAttribute('aria-expanded', 'false');
-    if (drilled) {
-      panel.removeAttribute('data-dropdown-drilled');
-      for (const node of hidden) node.hidden = false;
-    } else if (panel.matches(':popover-open')) {
-      panel.hidePopover();
-    }
-  }
-}
-
-function openBranch(branch, shouldFocus = true) {
-  if (disabled(branch)) return;
-  const panel = doc.getElementById(branch.getAttribute('aria-controls'));
-  const parent = levelOf(branch);
-  if (!panel || !parent) return;
-  const depth = levels.findIndex(level => level.panel === parent) + 1;
-  if (levels[depth]?.panel === panel) {
-    if (shouldFocus) focusEntry(panel, 'first');
-    return;
-  }
-  closeLevels(depth);
-  const drilled = isSheet() || compact.matches;
-  const hidden = [];
-  if (drilled) {
-    // Hide peers, not their grouping ancestors: the child stays in the same
-    // surface and returning restores the caller's DOM and previously focused row.
-    for (let node = panel; node !== parent; node = node.parentElement) {
-      for (const sibling of node.parentElement.children) {
-        if (sibling !== node && sibling instanceof HTMLElement && !sibling.hidden) {
-          sibling.hidden = true;
-          hidden.push(sibling);
-        }
-      }
-    }
-    panel.setAttribute('data-dropdown-drilled', '');
-  } else {
-    panel.showPopover({source: branch});
-  }
-  levels.push({panel, branch, hidden, drilled});
-  branch.setAttribute('aria-expanded', 'true');
-  if (shouldFocus) focusEntry(panel, 'first');
-}
-
-function returnFrom(level) {
-  const depth = levels.findIndex(item => item.panel === level);
-  if (depth < 0) return false;
-  const {branch} = levels[depth];
-  closeLevels(depth);
-  focus(branch);
-  return true;
-}
+let submenus;
 
 function disclose() {
   const control = trigger();
@@ -137,6 +77,7 @@ function disclose() {
 
 function show(mode) {
   if (isOpen() || !trigger()) return;
+  submenus.menuOpened();
   surface.showPopover({source: trigger()});
   disclose();
   // A controlled menu that mounts open is a preview, not a focus request.
@@ -148,7 +89,7 @@ function show(mode) {
 function hide() {
   if (!isOpen()) return;
   const active = doc.activeElement;
-  closeLevels();
+  submenus.closeLevels();
   clearPressed();
   releaseModal();
   surface.hidePopover();
@@ -189,7 +130,7 @@ function sync() {
   const modal = sheet || data.menuRegions === 'true';
   const wasModal = isModal();
   const changedSurface = lastSheet !== undefined && lastSheet !== sheet;
-  if (changedSurface) closeLevels();
+  if (changedSurface) submenus.closeLevels();
   surface.toggleAttribute('data-menu-sheet', sheet);
   surface.setAttribute('role', modal ? 'dialog' : root() === surface ? 'menu' : 'none');
   if (modal) surface.setAttribute('aria-modal', 'true');
@@ -266,9 +207,8 @@ function onClick(event) {
   if (!isOpen() || !inside(event.target, event)) return;
   const row = rowOf(event.target);
   if (disabled(row) || (event.defaultPrevented && !row.matches(actionRowSelector))) return;
-  if (row.matches('[data-dropdown-back]')) returnFrom(levelOf(row));
-  else if (row.matches(branchSelector)) openBranch(row);
-  else if (!row.hasAttribute('data-astryx-menu-keep-open')) {
+  if (row.matches(branchSelector) || submenus.handleBack(row)) return;
+  if (!row.hasAttribute('data-astryx-menu-keep-open')) {
     // Do not replace or prevent the anchor's default navigation.
     request(false);
   }
@@ -378,26 +318,13 @@ function endPress(event) {
   clearPressed();
 }
 
-function onHover(event) {
-  if (!isOpen() || event.pointerType !== 'mouse' || compact.matches || isSheet()) return;
-  const row = rowOf(event.target);
-  if (!row || !surface.contains(row)) return;
-  clearTimeout(hoverTimer);
-  const depth = levels.findIndex(level => level.panel === levelOf(row)) + 1;
-  hoverTimer = setTimeout(() => {
-    if (!row.isConnected || !isOpen()) return;
-    if (row.matches(branchSelector) && !disabled(row)) openBranch(row, false);
-    else closeLevels(depth);
-  }, 120);
-}
-
 function tabWithin(event) {
   const controls = region => [...surface.querySelectorAll(`[data-menu-region="${region}"] :is(button,input,select,textarea,a[href],[tabindex],[contenteditable="true"])`)]
     .filter(node => node.tabIndex >= 0 && !disabled(node) && visible(node));
-  const stop = activeList();
+  const stop = submenus.activeList();
   const all = [...controls('header'), stop, ...controls('footer')];
   const index = levelOf(event.target) ? all.indexOf(stop) : all.indexOf(event.target);
-  if (levels.some(level => !level.drilled)) closeLevels();
+  submenus.closeFlyouts();
   const next = event.shiftKey ? (index < 0 ? all.length - 1 : (index + all.length - 1) % all.length) : (index + 1) % all.length;
   event.preventDefault();
   focus(all[next]);
@@ -415,18 +342,18 @@ function onKey(event) {
       if (event.repeat) return;
       const arrow = key.startsWith('Arrow');
       const mode = key === 'ArrowUp' ? 'last' : 'first';
-      if (isOpen() && arrow) focusEntry(activeList(), mode);
+      if (isOpen() && arrow) focusEntry(submenus.activeList(), mode);
       else request(!isOpen(), mode);
       return;
     }
   }
   if (!isOpen() || (!surface.contains(target) && !control?.contains(target))) return;
+  if (submenus.handleKey(event)) return;
   const level = levelOf(target);
   const row = rowOf(target);
-  const rtl = getComputedStyle(control).direction === 'rtl';
-  if (key === 'Escape' || (key === (rtl ? 'ArrowRight' : 'ArrowLeft') && level && level !== root())) {
+  if (key === 'Escape') {
     event.preventDefault();
-    if (!returnFrom(levels.at(-1)?.panel ?? level)) request(false);
+    request(false);
     return;
   }
   if (key === 'Tab') {
@@ -435,11 +362,6 @@ function onKey(event) {
     return;
   }
   if (!level) return;
-  if (key === (rtl ? 'ArrowLeft' : 'ArrowRight') && row?.matches(branchSelector)) {
-    event.preventDefault();
-    openBranch(row);
-    return;
-  }
   if (isActivationKey(event)) {
     if (row?.matches(actionRowSelector)) {
       activateActionRow(row, event);
@@ -480,6 +402,7 @@ const observer = new MutationObserver(sync);
 observer.observe(surface, {attributes: true, attributeFilter: ['data-menu-controlled', 'data-menu-list', 'data-menu-presentation', 'data-menu-regions', 'data-menu-width', 'data-menu-max-height', 'data-menu-diagnostic']});
 listen(compact, 'change', sync);
 listen(doc, 'click', onClickCapture, {capture: true});
+submenus = createSubMenus({surface, root, trigger, isOpen, listen});
 listen(doc, 'click', onClick);
 listen(doc, 'auxclick', onAuxClick);
 listen(surface, 'pointermove', onActionHover, {capture: true});
@@ -488,7 +411,6 @@ listen(doc, 'pointerdown', onDown);
 listen(doc, 'pointermove', onMove);
 listen(doc, 'pointerup', endPress);
 listen(doc, 'pointercancel', endPress);
-listen(doc, 'pointerover', onHover);
 listen(doc, 'touchmove', event => {
   if (pressed?.opened && !pressed.mouse && isOpen() && event.cancelable) event.preventDefault();
 }, {passive: false});
@@ -502,10 +424,9 @@ try {
 } finally {
   listeners.abort();
   observer.disconnect();
-  clearTimeout(hoverTimer);
   cancelAnimationFrame(pendingFrame);
   clearPressed();
-  closeLevels();
+  submenus.destroy();
   releaseModal();
   restoreAnchor();
 }

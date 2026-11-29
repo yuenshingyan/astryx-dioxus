@@ -9,3 +9,9 @@ pub(super) struct RadioGroupSettings {
 
 #[derive(Clone, Copy)]
 pub(super) struct DropdownMenuRadioGroupContext(pub(super) Signal<RadioGroupSettings>);
+
+#[derive(Clone, Copy)]
+pub(crate) enum SubMenuRegions {
+    Enabled,
+    Suppressed,
+}

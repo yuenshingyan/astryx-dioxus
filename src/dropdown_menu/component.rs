@@ -9,6 +9,8 @@ use crate::{
     LayerPlacement,
 };
 
+use super::dropdown_menu_context::SubMenuRegions;
+
 /// Requested menu surface. Compound rows always use the anchored surface.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DropdownMenuPresentation {
@@ -191,6 +193,7 @@ pub fn DropdownMenu(
     } else {
         None
     };
+    use_context_provider(|| SubMenuRegions::Enabled);
     let header = header.filter(is_renderable);
     let footer = footer.filter(is_renderable);
     let has_regions = header.is_some() || footer.is_some();
@@ -315,6 +318,7 @@ pub fn DropdownMenu(
                 if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
                 let mut eval = document::eval(concat!(
                     include_str!("menu_item_roles.js"),
+                    include_str!("dropdown_submenus.js"),
                     include_str!("dropdown_menu.js"),
                 ));
                 let _ = eval.send(mount_id.clone());

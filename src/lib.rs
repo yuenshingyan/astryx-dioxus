@@ -228,7 +228,7 @@ pub use dropdown_menu::{
     DropdownMenuRadioGroupProps as ContextMenuRadioGroupProps, DropdownMenuRadioItem,
     DropdownMenuRadioItem as ContextMenuRadioItem, DropdownMenuRadioItemProps,
     DropdownMenuRadioItemProps as ContextMenuRadioItemProps, DropdownMenuSubMenu,
-    DropdownMenuSubMenuProps, DropdownMenuTriggerProps,
+    DropdownMenuSubMenuPresentation, DropdownMenuSubMenuProps, DropdownMenuTriggerProps,
 };
 pub use empty_state::{EmptyState, EmptyStateProps};
 pub use field::{
