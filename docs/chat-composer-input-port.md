@@ -1,7 +1,19 @@
-# Chat Composer Input: plain-text checkpoint
+# Chat Composer Input: native editing checkpoint
 
-`src/chat/chat_composer_input.rs` provides a named native textarea with local or caller-owned text. Enter submits trimmed nonblank text when a submit callback is present, Shift+Enter inserts a newline, and composing Enter does not submit. Successful submission emits an empty draft without moving focus. The browser caps textarea growth where CSS `field-sizing` is supported. The standalone demo echoes text locally; it does not send messages over a network.
+`src/chat/chat_composer_input.rs` retains the native textarea and supports a local draft or caller-controlled `value`/`on_change`. `ChatComposer` uses the latter with its shared draft. The defaults are `Message input`, `Type a message...`, eight rows, enabled history, and the `send` keyboard hint. All seven keyboard hints use the shared `EnterKeyHint` type.
 
-Pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Chat/ChatComposerInput.tsx` (`3c26d5b0708ebd135a2f9b557bd2eebd6391b80f`), its spec (`d816d5a5334ca08b0f56843140cbf4539b018b2b`), and showcase (`7fca34d053883be56ce4b367b13924757df76850`). The local showcase retains the placeholder and width but substitutes a textarea for upstream rich editing.
+The browser bridge sends trimmed, nonblank text on unshifted Enter when a submit handler exists. The caller's `on_key_down` sees the key before built-in submit/recall; `prevent_default` claims the key. Shift+Enter retains the native newline path. Native composition state, including the legacy IME key code, blocks built-in submit. ArrowUp recalls at the start and ArrowDown advances at the end, selecting recalled entries for repeated traversal and restoring the draft when history ends. `on_paste` can claim plain text; otherwise it inserts at the selection. Pasted/dropped files use the renderer's `FileData` without passing file contents through the JS message bridge. `ChatComposerInputHandle` provides `insert_text`, `focus`, and `get_value`.
 
-All five Rust checks and the Chat Composer Input, Chat Composer Drawer, and showcase-navigation Chrome suites passed. The focused suite checked the accessible textbox name, blank submission guard, Shift+Enter, a synthetic composing key, trimmed submission, clearing, and retained focus. Native IME testing, token editing and trigger menus, history, file paste, parent composer integration, and visual parity remain open. The checklist remains open.
+`use_speech_recognition` reports support, listening, and partial transcripts and delivers finalized phrases only once per result slot. `use_chat_dictation` uses the internationalization provider's locale, keeps interim text out of the draft, and inserts final phrases through the input handle. The showcase has controlled, disabled, voice input and transcript patterns alongside the existing standalone example. The voice example previews interim text below the field; it does not display it at the caret.
+
+## Source comparison and remaining work
+
+Compared with Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/Chat/ChatComposerInput.tsx`, `ChatComposerInput.doc.mjs`, `useTriggerMenu.tsx`, `useChatPasteAsToken.ts`, `useChatDictation.ts`, `useSpeechRecognition.ts`, and the ChatComposerInput CLI templates. Upstream uses a contenteditable editor with portaled token children. The current textarea cannot host noneditable token children or position ghost content in its text flow. Remaining requirements:
+
+- Serialized token placeholders, token insertion/expansion and rich editor behavior (01, 07).
+- `@`/`/` trigger search and token selection (single-word and bounded multi-word queries, rich per-trigger empty states, debounce and async results, menu before caller key handling), plus Mentions, Multiple Triggers and Slash Commands patterns (02–04, 10, 11, 13).
+- Expandable long paste over 200 characters, the explicit inline opt-out, customizable threshold/label and the threshold-40/Pasted note pattern (06, 15).
+- Inline-at-caret partial dictation ghost (14). Adjacent preview, provider locale and one-shot final insertion are present.
+- The existing named showcase (12) is still a standalone textarea adapter, not the upstream composer shell; browser comparison is unrun.
+
+The previous plain-text checkpoint was checked in Chrome for textbox name, blank submission, Shift+Enter, synthetic composing Enter, trimming, clearing and focus retention. The new bridge and examples have not been run in a browser or built; native IME/device checks and visual parity remain open.

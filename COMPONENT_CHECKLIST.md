@@ -2554,19 +2554,20 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Trigger definitions (documented @ mentions and / commands): search source/onSelect token; `hasMultiWordQuery=true` extends query through spaces to line break/~64 characters; default query ends at first space; per-trigger ReactNode emptySearchText.
     - [ ] `debounceMs=150`; async suggestions. `hasHistory=true` default enables ArrowUp/Down recall; `isDisabled=false` default.
     - [ ] Enter without Shift submits, Shift+Enter does not use that submit path; IME composition never submits mid-composition. Custom onKeyDown runs after open trigger-menu handling but before Enter/history; preventDefault overrides submit, e.g. touch newline or Cmd/Ctrl+Enter.
-    - [ ] `enterKeyHint`: `enter`, `done`, `go`, `next`, `previous`, `search`, `send` (default); use enter when custom touch Return inserts newline.
+    - [x] `enterKeyHint`: `enter`, `done`, `go`, `next`, `previous`, `search`, `send` (default); use enter when custom touch Return inserts newline.
     - [ ] Plain paste onPaste can return true to take over; default >200-character paste becomes expandable token; `pasteAsToken=false` leaves all inline or hook customizes threshold/label.
     - [ ] `onFiles` handles pasted/dropped attachments. Handle methods: insertToken, expandToken, insertText, focus, getValue.
   - **Templates**
-    - [ ] **ChatComposerInput — Controlled** (`ChatComposerInputControlledInput.doc.mjs`): live value display.
-    - [ ] **ChatComposerInput — Disabled** (`ChatComposerInputDisabled.doc.mjs`).
+    - [x] **ChatComposerInput — Controlled** (`ChatComposerInputControlledInput.doc.mjs`): live value display.
+    - [x] **ChatComposerInput — Disabled** (`ChatComposerInputDisabled.doc.mjs`).
     - [ ] **ChatComposerInput — Mentions** (`ChatComposerInputMentionTrigger.doc.mjs`): @ selection to token.
     - [ ] **ChatComposerInput — Multiple Triggers** (`ChatComposerInputMultipleTriggers.doc.mjs`): @ and / with distinct token colors.
     - [ ] **ChatComposerInput** (`ChatComposerInputShowcase.doc.mjs`): named showcase; metadata has no further description.
     - [ ] **ChatComposerInput — Slash Commands** (`ChatComposerInputSlashCommands.doc.mjs`).
     - [ ] **useChatDictation — Voice input** (`useChatDictationHookUsage.doc.mjs`): provider locale, partial ghost text, finalized phrase inserted once; unsupported stays off.
     - [ ] **useChatPasteAsToken — Long paste** (`useChatPasteAsTokenHookUsage.doc.mjs`): threshold 40/Pasted note, short paste inline (example threshold, not fixed style).
-    - [ ] **useSpeechRecognition — Transcript** (`useSpeechRecognitionHookUsage.doc.mjs`): support/listening, partial words, finalized onResult.
+    - [x] **useSpeechRecognition — Transcript** (`useSpeechRecognitionHookUsage.doc.mjs`): support/listening, partial words, finalized onResult.
+  - Remaining: rich editing with serialized token placeholders and `insertToken`/`expandToken`; trigger matching, rich empty states, async debounce and menu-first key handling; expandable long paste, bypass/customization hook and its Threshold 40/Pasted note example; Mentions, Multiple Triggers and Slash Commands examples; inline-at-caret dictation ghost text (one-shot final insertion and adjacent interim preview exist). The existing named showcase and new behavior still need browser verification. See [port notes](docs/chat-composer-input-port.md).
 
 - [ ] **[Chat Composer Token Element](https://astryx.atmeta.com/components/ChatComposerTokenElement)**
 
