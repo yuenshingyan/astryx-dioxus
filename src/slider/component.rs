@@ -412,7 +412,7 @@ fn SliderControl(
                                         }
                                     },
                                 }
-                                span { key: "thumb-{index}", class: "astryx-slider__thumb", style: "--_position:{position}", aria_hidden: "true",
+                                span { class: "astryx-slider__thumb", style: "--_position:{position}", aria_hidden: "true",
                                     if value_display == SliderValueDisplay::Tooltip && disabled_reason.is_none() && !is_disabled {
                                         span { class: "astryx-slider__bubble", "{displays[index]}" }
                                     }
@@ -424,7 +424,7 @@ fn SliderControl(
                         span { class: "astryx-slider__bubble astryx-slider__reason", id: reason_id, role: "tooltip", "{reason}" }
                     }
                 }
-                if let Some(caption) = caption {
+                if let Some(caption) = caption.as_deref() {
                     span { class: "astryx-slider__value", aria_hidden: "true", "{caption}" }
                 }
             }
