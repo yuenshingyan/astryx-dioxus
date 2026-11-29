@@ -54,6 +54,37 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return measured;
   })()`);
   assert.deepEqual(centered, [1280, 80, 80]);
+  const settings = await evaluate(`(() => {
+    const host = document.querySelector('#section-settings-regions');
+    const form = host.querySelector('form');
+    const aside = host.querySelector('aside');
+    const sidebar = document.querySelector('#section-settings-sidebar');
+    const checkbox = form.elements.namedItem('email-summary');
+    const formSurface = document.querySelector('#section-settings-form > .astryx-section');
+    const sidebarSurface = sidebar.firstElementChild;
+    const label = checkbox.labels[0];
+    const wasChecked = checkbox.checked;
+    label.click();
+    const labelTogglesCheckbox = checkbox.checked !== wasChecked;
+    checkbox.checked = wasChecked;
+
+    host.style.width = '720px';
+    const wideForm = form.getBoundingClientRect();
+    const wideAside = aside.getBoundingClientRect();
+    const wide = [wideForm.top === wideAside.top, wideForm.right < wideAside.left,
+      sidebar.getBoundingClientRect().width];
+    host.style.width = '240px';
+    const narrowForm = form.getBoundingClientRect();
+    const narrowAside = aside.getBoundingClientRect();
+    const narrow = [narrowForm.left === narrowAside.left, narrowForm.bottom < narrowAside.top,
+      sidebar.getBoundingClientRect().width];
+    host.style.removeProperty('width');
+    return {wide, narrow, labelTogglesCheckbox,
+      distinctPaint: getComputedStyle(formSurface).backgroundColor !== getComputedStyle(sidebarSurface).backgroundColor};
+  })()`);
+  assert.deepEqual(settings, {
+    wide: [true, true, 320], narrow: [true, true, 240], labelTogglesCheckbox: true, distinctPaint: true,
+  }, 'settings sidebar caps its width alongside the form and follows it in a narrow column');
   const inheritedSize = await evaluate(`(() => {
     const wrapper = document.querySelector('#section-inherited-size');
     const {width, height} = wrapper.getBoundingClientRect();

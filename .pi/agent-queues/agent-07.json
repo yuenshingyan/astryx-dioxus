@@ -315,7 +315,11 @@
       "Section:01",
       "Section:04",
       "Section:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "51e68d70c04c3a6ff1c8900e2062feb1e348bc24"
+    }
   },
   {
     "id": "SideNav",

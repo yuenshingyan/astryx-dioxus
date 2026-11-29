@@ -25,6 +25,14 @@ PR #241's full CI and integrated Chrome run passed, including its version of `te
 
 The Section padding changes use the hash-checked Layout `container.stylex.ts` (`24d4dcc16a7893c50f3e46214eb9ae3e7c27453a`) and `containerBlockBleed.stylex.ts` (`ea8c69688f12c88ad3c8ae2583112e4e2e89be9c`). The existing port follows FR3 for explicit step 4 propagation; the pinned implementation sets its propagation class only for other explicit steps. This follow-up does not change that existing spec-led behavior.
 
+## Section queue scope (agent-07)
+
+**Implemented:** Added a settings form and muted sidebar to the showcase for Section:04. The caller owns the named form, labeled checkbox, named `aside` and responsive grid; the Sections supply the page surfaces. The sidebar uses a CSS percentage width and numeric maximum width rather than taking over the page's layout. The SSR regression checks the native markup and variant split. The browser regression checks label activation, distinct paint, and the sidebar's 320px cap alongside the form versus its 240px full width below the form.
+
+**Verification only:** Section:01's three variants and Section:04's sizing and child rendering were already present; the component and CSS are unchanged. The existing Section:06 comparison matches the pinned `SectionVariants.tsx` copy, order and nesting; SSR now also guards the example heading and each sample title. The existing browser assertions check the order, padding, gaps and light/dark token mapping. Only Rust formatting, JavaScript syntax and diff checks ran for this queue item; the coordinator still needs to run the focused SSR and browser suites.
+
+**Blocked:** No implementation blockers. Same-theme visual comparison with the pinned template and manual screen-reader verification remain open; a local token check is not a visual comparison. See the remaining evidence below.
+
 ## Remaining parent evidence
 
 - **Renderer (FR1/FR3–FR5/AR1):** Run the Section suite below. It measures sizing, Layout defaults vs. bleed, and theme/overlay precedence. The native fixture's mount handle must measure the 120px wrapper, not the shorter painted surface. Enter on the child and a click on the wrapper itself must reach the caller listener once each. Tab must visit the children in DOM order without stopping on Section; Chrome AX must expose only the caller-named region, not the inner surface or default wrapper.
