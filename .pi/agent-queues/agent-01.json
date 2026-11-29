@@ -428,7 +428,11 @@
       "ChatComposerTokenElement:01",
       "ChatComposerTokenElement:02",
       "ChatComposerTokenElement:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e6b3afb3d328f38badb923183f7ad28f13dbeb17"
+    }
   },
   {
     "id": "ChatMessageBubble",

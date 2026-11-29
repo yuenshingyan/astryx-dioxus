@@ -9,7 +9,7 @@ pub(super) fn ChatComposerTokenElementExamples() -> Element {
             h2 { "ChatComposerTokenElement" }
             div { contenteditable: "true", "aria-label": "Editable token example",
                 "Ask "
-                ChatComposerTokenElement { token: ChatComposerToken::Badge { value: "@ada".into(), label: "Ada".into(), variant: BadgeVariant::BLUE, icon: None } }
+                ChatComposerTokenElement { token: ChatComposerToken::badge("@ada", "Ada", Some(BadgeVariant::BLUE), None) }
                 " about "
                 ChatComposerTokenElement { token: ChatComposerToken::Custom { value: "#design".into(), render: Callback::new(|()| rsx! { strong { "Design" } }) } }
             }
