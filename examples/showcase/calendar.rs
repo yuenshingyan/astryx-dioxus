@@ -10,11 +10,14 @@ pub(super) fn CalendarExamples() -> Element {
     rsx! {
         section { id: "calendar-examples",
             h2 { "Calendar" }
-            Calendar { default_focused_date: "2026-04-15", value: selected(),
+            Calendar { value: selected(),
                 min: "2026-04-10", max: "2026-05-20",
                 on_change: move |date| selected.set(Some(date)),
             }
             CalendarSingleExample {}
+            div { id: "calendar-automatic", h3 { "Automatic opening with bounds" }
+                Calendar { min: "2024-02-10", max: "2024-02-20" }
+            }
             div { id: "calendar-leap-year", h3 { "Leap-year keyboard navigation" }
                 Calendar { default_focused_date: "2024-02-29" }
             }

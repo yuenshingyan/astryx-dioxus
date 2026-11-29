@@ -15,7 +15,7 @@ const move = event => {
   const isPage = event.key === 'PageUp' || event.key === 'PageDown';
   if (!iso || event.altKey || event.metaKey || event.ctrlKey || (event.shiftKey && !isPage)) return;
   if (event.key === 'Home' || event.key === 'End') {
-    // Use the rendered row so blank cells and disabled days cannot become targets.
+    // Use the rendered row so blank cells and disabled days (including spillover) are skipped.
     event.preventDefault();
     const days = event.target.closest('tr').querySelectorAll('button[data-date]:enabled');
     days[event.key === 'Home' ? 0 : days.length - 1]?.focus();
