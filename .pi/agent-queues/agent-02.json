@@ -1,0 +1,12 @@
+[
+  {
+    "id": "RichTextViewRecovery",
+    "instructions": "Do not implement this assignment until the blocker is resolved.",
+    "hold": "Review saved RichTextView commits and isolate eligible component changes before assigning new implementation."
+  },
+  {
+    "id": "CalendarWeekStart",
+    "instructions": "Do not implement this assignment until the blocker is resolved.",
+    "hold": "The current Calendar props cannot express the setting. Approve a compatible API before dispatch."
+  }
+]

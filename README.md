@@ -362,18 +362,17 @@ Leave complex focus management (dialogs, menus, popovers) until primitives are s
 
 ### Agent queues in Pi-Bolt
 
-Install [Pi Agent Queues](https://github.com/yuenshingyan/pi-agent-queues) for
-all your Pi-Bolt projects:
+Use [Pi Agent Queues](https://github.com/yuenshingyan/pi-agent-queues) with
+version 2 plan support. For a local checkout with that support, run
+`pi-bolt install /path/to/pi-agent-queues`. Run `/reload` in an existing session
+before using `/queue-run`, `/queue-status`, or `/queue-stop`.
 
-```sh
-pi-bolt install git:github.com/yuenshingyan/pi-agent-queues@5454ebba49ff08557e8073e6962b685e4fef24e5
-```
-
-Run `/reload` to load it in an existing session. The extension provides
-`/queue-run`, `/queue-status`, and `/queue-stop`.
+The [queue settings](.pi/agent-queues.json) list the checks. Each agent owns a
+file under [`.pi/agent-queues/`](.pi/agent-queues/). The runner records results
+in the assigned agent's file, not in the checklist. A new run skips results
+and holds. Review saved commits before making a failed assignment eligible
+again. Keep verification-only work in the checklist, not the queues.
 
 The [Astryx task index](.pi/astryx-batches.json) remains a record of checklist
-assignments. Run `python3 scripts/index_astryx_tasks.py` to refresh it.
-It is not a standalone queue plan. Before running `/queue-run`, prepare and
-commit `.pi/agent-queues.json` with the Astryx assignments and checks. Do not
-restart preserved work as new assignments without reviewing the saved commits.
+assignments. Run `python3 scripts/index_astryx_tasks.py` to refresh it. The
+runner does not read it.

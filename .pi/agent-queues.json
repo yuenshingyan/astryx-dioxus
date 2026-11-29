@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "agents": [
+    "agent-01",
+    "agent-02",
+    "agent-03",
+    "agent-04",
+    "agent-05",
+    "agent-06",
+    "agent-07",
+    "agent-08",
+    "agent-09",
+    "agent-10"
+  ],
+  "checks": [
+    [
+      "python3",
+      "scripts/bundle_styles.py",
+      "--check"
+    ],
+    [
+      "cargo",
+      "fmt",
+      "--check"
+    ],
+    [
+      "env",
+      "CARGO_INCREMENTAL=0",
+      "CARGO_BUILD_JOBS=2",
+      "CARGO_PROFILE_DEV_DEBUG=0",
+      "cargo",
+      "check",
+      "--locked",
+      "--offline",
+      "--target-dir",
+      "target",
+      "--target",
+      "wasm32-unknown-unknown",
+      "--examples"
+    ]
+  ],
+  "cleanup": [
+    [
+      "cargo",
+      "clean",
+      "--target-dir",
+      "target"
+    ]
+  ]
+}

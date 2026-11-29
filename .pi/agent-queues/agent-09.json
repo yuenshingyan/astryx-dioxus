@@ -1,0 +1,7 @@
+[
+  {
+    "id": "RichTextEditor",
+    "instructions": "Do not implement this assignment until the blocker is resolved.",
+    "hold": "The pinned Lexical runtime and Dioxus bridge need approval."
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {
+    "id": "CarouselSnapPaging",
+    "instructions": "Do not implement this assignment until the blocker is resolved.",
+    "hold": "Port the separately owned useSnapPaging hook and approve an attachment API before dispatch."
+  }
+]

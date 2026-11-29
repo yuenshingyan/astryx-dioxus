@@ -1,0 +1,18 @@
+[
+  {
+    "id": "CodeBlockOverflowFocus",
+    "instructions": "Use the pinned upstream source and the matching port notes. Implement only this requirement. Add focused coverage. Do not edit the checklist, the queue files, or shared APIs. Make Code Block scroll areas keyboard Tab stops only when they overflow. Update the focus eligibility when layout or code changes. Preserve focus if overflow disappears while the scroll area is focused.",
+    "paths": [
+      "src/code_block/",
+      "tests/code_block.rs",
+      "tests/code_block.browser.mjs",
+      "docs/code-block-port.md",
+      "examples/showcase/code_block.rs"
+    ]
+  },
+  {
+    "id": "BreadcrumbItemMenu",
+    "instructions": "Do not implement this assignment until the blocker is resolved.",
+    "hold": "Approve the shared More Menu trigger and row sizing changes before dispatch."
+  }
+]

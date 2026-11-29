@@ -1,0 +1,7 @@
+[
+  {
+    "id": "ToastModalRehosting",
+    "instructions": "Do not implement this assignment until the blocker is resolved.",
+    "hold": "The shared modal outlet registry must exist before Toast can rehost across nested modals."
+  }
+]

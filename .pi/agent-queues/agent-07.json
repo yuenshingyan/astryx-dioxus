@@ -1,0 +1,12 @@
+[
+  {
+    "id": "OutlineRecovery",
+    "instructions": "Do not implement this assignment until the blocker is resolved.",
+    "hold": "Review the saved Outline contribution before assigning more work."
+  },
+  {
+    "id": "SideNavSubmenu",
+    "instructions": "Do not implement this assignment until the blocker is resolved.",
+    "hold": "Resolve ownership of the submenu module and verify that it compiles before dispatching its consumers."
+  }
+]

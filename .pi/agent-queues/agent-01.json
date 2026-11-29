@@ -1,0 +1,11 @@
+[
+  {
+    "id": "MarkdownDelimiterRuns",
+    "instructions": "Use the pinned upstream source and the matching port notes. Implement only this requirement. Add focused coverage. Do not edit the checklist, the queue files, or shared APIs. Implement missing CommonMark emphasis and strong delimiter-run behavior from Markdown:07. Preserve intraword underscore rules, escaped delimiters, protected code spans and the current nesting limit.",
+    "paths": [
+      "src/markdown/",
+      "tests/markdown.rs",
+      "docs/markdown-port.md"
+    ]
+  }
+]
