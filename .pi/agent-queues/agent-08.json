@@ -266,7 +266,11 @@
       "TopNavMegaMenu:03",
       "TopNavMegaMenu:04",
       "TopNavMegaMenu:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2684c9bf1f9ddaaae5a73722120a62827cde5fa2"
+    }
   },
   {
     "id": "BottomSheetSwitcher",

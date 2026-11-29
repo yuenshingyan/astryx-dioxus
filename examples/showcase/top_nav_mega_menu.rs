@@ -44,6 +44,29 @@ fn Products(#[props(default)] has_featured: bool) -> Element {
 }
 
 #[component]
+fn CustomSlotsAndDelays() -> Element {
+    let mut transitions = use_signal(String::new);
+    rsx! {
+        section { id: "top-nav-mega-menu-custom-slots",
+            h3 { "Custom slots and hover delays" }
+            div { style: "max-inline-size:600px",
+                TopNav { label: "Custom slot navigation",
+                    start_content: rsx! {
+                        TopNavMegaMenu { label: "Resources", delay: 320, hide_delay: 420,
+                            items: rsx! { a { href: "#mega-docs", "Documentation index" } },
+                            featured: rsx! { aside { "Latest resources" } },
+                            on_open_change: move |is_open| transitions.write().push_str(if is_open { " open" } else { " closed" }),
+                        }
+                    },
+                }
+            }
+            p { "Hover: 320 ms to open, 420 ms to close." }
+            p { "Visibility changes:" output { "{transitions}" } }
+        }
+    }
+}
+
+#[component]
 pub(super) fn TopNavMegaMenuExamples() -> Element {
     let mut drawer_open = use_signal(|| false);
     rsx! {
@@ -67,6 +90,7 @@ pub(super) fn TopNavMegaMenuExamples() -> Element {
                     },
                 }
             }
+            CustomSlotsAndDelays {}
             h3 { "Drawer presentation" }
             button { r#type: "button", "aria-expanded": drawer_open().to_string(),
                 "aria-controls": "mega-menu-demo-drawer", onclick: move |_| drawer_open.set(true),
