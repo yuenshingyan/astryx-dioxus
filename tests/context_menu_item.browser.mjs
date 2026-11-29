@@ -7,10 +7,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8232'});
   await send('Page.bringToFront');
   const byId = id => `document.getElementById(${JSON.stringify(id)})`;
-  const menu = id => `${byId(id)}.querySelector('[role="menu"]')`;
+  const surface = id => `${byId(id)}.querySelector('.astryx-context-menu')`;
+  const menu = id => `${surface(id)}.querySelector('[role="menu"]')`;
   const first = id => `${menu(id)}.querySelector('[role="menuitem"]')`;
   const trigger = id => `${byId(id)}.querySelector('[data-context-menu-disabled]')`;
-  const isOpen = id => `${byId(id)}.querySelector('.astryx-context-menu').matches(':popover-open')`;
+  const isOpen = id => `${surface(id)}.matches(':popover-open')`;
   const press = async (key, code, windowsVirtualKeyCode, modifiers = 0) => {
     for (const type of ['keyDown', 'keyUp']) {
       await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode, modifiers});
@@ -149,7 +150,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const size of ['sm', 'md', 'lg']) {
     const id = `context-item-${size}`;
     await open(id);
-    assert.equal(await evaluate(`${menu(id)}.dataset.menuRowSize`), size);
+    assert.equal(await evaluate(`${surface(id)}.dataset.menuRowSize`), size);
     heights.push(await evaluate(`${first(id)}.getBoundingClientRect().height`));
     await press('Escape', 'Escape', 27);
     await waitFor(`!${isOpen(id)}`);
