@@ -210,9 +210,13 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     }
   };
   // A hold shares the preview surface and dismissal owner, not a second manager.
-  const show = record => {
+  const show = (record, { keepPreview = false } = {}) => {
     if (record.isPinned || record.isDisabled || record.element.closest('[inert],:disabled,[disabled],[aria-disabled="true"]')) return;
-    showTip(record, record.tooltip);
+    if (keepPreview && record.tip?.matches(':popover-open')) {
+      // A preview promoted to a hold must not close/reopen, or retain its hide timer.
+      cancelTimer(record, record.showTimer);
+      cancelTimer(record, record.hideTimer);
+    } else showTip(record, record.tooltip);
     if (!record.tip) return;
     record.isPinned = true;
     record.tooltipPolicy?.onShow(record);

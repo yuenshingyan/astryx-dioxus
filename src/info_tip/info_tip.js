@@ -4,7 +4,7 @@ const createInfoTipPolicy = ({ show, hide }) => ({
   update() {},
   dispose() {},
   isHoverOnly() { return false; },
-  isEnabled(record) { return !record.element.closest('[inert],:disabled'); },
+  isEnabled(record) { return !!record.tooltip?.trim() && !record.element.closest('[inert],:disabled'); },
   onShow(record) {
     record.element.setAttribute('aria-expanded', String(!!record.isPinned));
     record.element.setAttribute('aria-controls', record.tip.id);
@@ -16,7 +16,7 @@ const createInfoTipPolicy = ({ show, hide }) => ({
   command(record, command) {
     if (command !== 'toggle') return;
     if (record.isPinned) hide(record);
-    else show(record);
+    else show(record, { keepPreview: true });
   },
 });
 const [id, tooltip] = await dioxus.recv();
