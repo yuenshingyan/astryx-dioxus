@@ -2355,6 +2355,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `MetadataListMultiColumnMetadata` — **MetadataList — Multi-Column**: grid with token values.
     - [ ] `MetadataListShowcase` — **MetadataList**: metadata-list showcase.
 
+  - [Port and remaining verification](docs/metadata-list-port.md): the five templates match the pinned names and contents, including real tokens in Multi-Column. Build and rendered comparison, live-limit focus, cross-browser behavior, and manual assistive-technology checks remain open. The existing Dioxus children API does not enforce presence or component type.
+
 - [ ] **[Overflow List](https://astryx.atmeta.com/components/OverflowList)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/OverflowList/OverflowList.doc.mjs). Templates in `OverflowList/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
