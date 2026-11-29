@@ -299,8 +299,13 @@ pub use pagination::{
 };
 pub use popover::{Popover, PopoverProps, PopoverTriggerRenderProps};
 pub use power_search::{
-    PowerSearch, PowerSearchChoice, PowerSearchField, PowerSearchFilter, PowerSearchOperator,
-    PowerSearchProps, PowerSearchValue, PowerSearchValueKind,
+    PowerSearch, PowerSearchChange, PowerSearchChangeType, PowerSearchChoice, PowerSearchClause,
+    PowerSearchConfig, PowerSearchConfiguredField, PowerSearchConfiguredOperator,
+    PowerSearchCustomEditorProps, PowerSearchEditorKind, PowerSearchEntity, PowerSearchField,
+    PowerSearchFilter, PowerSearchFilterValue, PowerSearchHandle, PowerSearchNumberOptions,
+    PowerSearchOperator, PowerSearchOperatorLabel, PowerSearchPresentation, PowerSearchProps,
+    PowerSearchResultCount, PowerSearchStartIcon, PowerSearchStringSource, PowerSearchValue,
+    PowerSearchValueKind, PowerSearchWithConfig, PowerSearchWithConfigProps,
 };
 pub use progress_bar::{
     InvalidProgressBarVariant, ProgressBar, ProgressBarError, ProgressBarMark, ProgressBarState,
