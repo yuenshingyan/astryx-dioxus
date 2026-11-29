@@ -1,6 +1,8 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{Button, CommandPalette, CommandPaletteOption};
+use astryx_dioxus::{
+    Button, CommandPalette, CommandPaletteFooter, CommandPaletteOption, Kbd, Text, TextType,
+};
 
 fn options() -> Vec<CommandPaletteOption> {
     [
@@ -29,6 +31,26 @@ pub(super) fn CommandPaletteExamples() -> Element {
             Button { id: "command-palette-trigger", label: "Open command palette", onclick: move |_| open.set(true) }
             CommandPalette { is_open: open(), on_open_change: move |next| open.set(next), options: options(), on_select: move |value| selected.set(value) }
             output { "{selected()}" }
+            CustomFooter {}
+        }
+    }
+}
+
+#[component]
+fn CustomFooter() -> Element {
+    rsx! {
+        section { id: "command-palette-custom-footer",
+            h3 { "CommandPalette — Custom Footer" }
+            CommandPalette { is_inline: true, is_open: true, on_open_change: |_| {},
+                options: options().into_iter().take(2).collect::<Vec<_>>(), on_select: |_| {},
+                footer: rsx! { CommandPaletteFooter {
+                    Text { text_type: TextType::SUPPORTING,
+                        "Pro tip: use "
+                        Kbd { keys: "mod+k" }
+                        " to open anywhere"
+                    }
+                } },
+            }
         }
     }
 }

@@ -3,6 +3,15 @@ use dioxus::prelude::*;
 use crate::utils::is_renderable::is_renderable;
 use crate::{Icon, IconSize};
 
+#[derive(Clone, Copy)]
+struct PaletteComboboxContext;
+
+#[component]
+pub(super) fn PaletteCombobox(children: Element) -> Element {
+    use_context_provider(|| PaletteComboboxContext);
+    children
+}
+
 /// Search field for a command palette. Standalone use leaves result ownership to the caller.
 #[component]
 pub fn CommandPaletteInput(
@@ -30,7 +39,8 @@ pub fn CommandPaletteInput(
     } else {
         label
     };
-    let is_combobox = listbox_id.is_some();
+    let is_expanded = listbox_id.is_some();
+    let is_combobox = is_expanded || try_consume_context::<PaletteComboboxContext>().is_some();
     rsx! {
         div { class: format!("astryx-command-palette-input {class}"), style,
             span { class: "astryx-command-palette-input__icon", "aria-hidden": "true",
@@ -45,8 +55,8 @@ pub fn CommandPaletteInput(
                 "aria-label": label, placeholder, value, "enterkeyhint": "search", "autocorrect": "off",
                 "data-autofocus": has_auto_focus.then_some("true"), autofocus: has_auto_focus,
                 role: is_combobox.then_some("combobox"), "aria-autocomplete": is_combobox.then_some("list"),
-                "aria-expanded": is_combobox.then_some("true"), "aria-controls": listbox_id,
-                "aria-activedescendant": active_option_id.filter(|_| is_combobox),
+                "aria-expanded": is_combobox.then_some(if is_expanded { "true" } else { "false" }), "aria-controls": listbox_id,
+                "aria-activedescendant": active_option_id.filter(|_| is_expanded),
                 oninput: move |event| {
                     if let Some(handler) = on_value_change { handler.call(event.value()); }
                     if let Some(handler) = oninput { handler.call(event); }
