@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{ContextMenu, ContextMenuItem};
+use astryx_dioxus::{
+    ContextMenu, ContextMenuItem, DropdownMenuItemTarget, DropdownMenuItemVariant, ElementSize,
+    Icon, LinkProvider, LinkRenderProps, SizeProvider,
+};
 
 #[component]
 pub(super) fn ContextMenuItemExamples() -> Element {
@@ -54,6 +57,87 @@ pub(super) fn ContextMenuItemExamples() -> Element {
                 RightClickArea {}
             }
             output { "{icon_action}" }
+        }
+        ItemStates {}
+    }
+}
+
+#[component]
+fn ItemStates() -> Element {
+    let mut copies = use_signal(|| 0);
+    let mut result = use_signal(|| "No action yet");
+    let mut is_action_mounted = use_signal(|| false);
+    let mut is_link_mounted = use_signal(|| false);
+    let copy_label = if copies() == 0 {
+        "Copy title"
+    } else {
+        "Copied"
+    };
+    rsx! {
+        section { id: "context-menu-item-states",
+            h2 { "Context menu item states" }
+            LinkProvider { component: Callback::new(item_link),
+                ContextMenu { label: "File actions", menu_content: rsx! {
+                    ContextMenuItem { id: "context-item-copy", label: copy_label,
+                        has_close_on_select: false,
+                        onmounted: move |_| is_action_mounted.set(true),
+                        onclick: move |_| copies += 1,
+                        end_content: rsx! { span { "Title only" } },
+                    }
+                    ContextMenuItem { id: "context-item-disabled", label: "Unavailable details",
+                        is_disabled: true, href: "#context-item-destination".to_owned(),
+                        onclick: move |_| result.set("Disabled link acted"),
+                    }
+                    ContextMenuItem { id: "context-item-link", label: "View details",
+                        "data-row-purpose": "details",
+                        href: "#context-item-destination".to_owned(),
+                        onmounted: move |_| is_link_mounted.set(true),
+                        onclick: move |_| result.set("Details selected"),
+                    }
+                    ContextMenuItem { id: "context-item-new-tab", label: "Open details in a new tab",
+                        href: "#context-item-destination".to_owned(), target: DropdownMenuItemTarget::NewTab,
+                        onclick: move |_| result.set("New tab selected"),
+                    }
+                    ContextMenuItem { id: "context-item-delete", label: "Delete title",
+                        description: Some("This action cannot be undone".into()),
+                        icon: rsx! { Icon { icon: "check" } }, variant: DropdownMenuItemVariant::Destructive,
+                        onclick: move |_| result.set("Delete selected"),
+                    }
+                },
+                    RightClickArea {}
+                }
+            }
+            button { id: "context-item-after", r#type: "button", onclick: move |_| { copies.set(0); result.set("No action yet"); }, "Reset results" }
+            output { id: "context-item-copies", "{copies}" }
+            output { id: "context-item-action-result", "{result}" }
+            output { id: "context-item-mounted", "{is_action_mounted}/{is_link_mounted}" }
+            p { id: "context-item-destination", "File details" }
+        }
+        section { id: "context-menu-item-sizes",
+            h2 { "Context menu item sizes" }
+            SizeProvider { size: ElementSize::Small, DensityMenu { id: "context-item-sm", label: "Small items" } }
+            DensityMenu { id: "context-item-md", label: "Default items" }
+            SizeProvider { size: ElementSize::Large, DensityMenu { id: "context-item-lg", label: "Large items" } }
+        }
+    }
+}
+
+fn item_link(props: LinkRenderProps) -> Element {
+    rsx! {
+        a { href: props.href, target: props.target, rel: props.rel,
+            onclick: props.onclick, onkeydown: props.onkeydown, onmounted: props.onmounted,
+            "data-link-adapter": "example", ..props.attributes, {props.children}
+        }
+    }
+}
+
+#[component]
+fn DensityMenu(id: &'static str, label: &'static str) -> Element {
+    rsx! {
+        div { id,
+            ContextMenu { label: label.to_owned(), menu_content: rsx! { ContextMenuItem { label: "View details" } },
+                RightClickArea {}
+            }
         }
     }
 }
