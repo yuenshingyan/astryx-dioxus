@@ -2,7 +2,6 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::field::input_clear_button::InputClearButton;
-use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::{
     Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue, Spinner, SpinnerSize,
 };
@@ -58,7 +57,6 @@ pub fn DateInput(
     {
         return VNode::empty();
     }
-    let is_effectively_required = use_resolved_required(is_required, is_optional);
     let description = description.filter(|text| !text.is_empty());
     let description_id = description.as_ref().map(|_| format!("{id}-description"));
     let severity = status.as_ref().map(|status| status.status_type);
@@ -99,7 +97,6 @@ pub fn DateInput(
             input { class: "astryx-date-input__control", id, r#type: "date", name: html_name,
                 value: value.unwrap_or_default(), min: min.clone(), max: max.clone(),
                 required: is_required, disabled: is_disabled, readonly: is_loading,
-                "aria-required": is_effectively_required.then_some("true"),
                 "aria-busy": is_loading.then_some("true"), "aria-disabled": is_loading.then_some("true"),
                 "aria-describedby": (!described_by.is_empty()).then_some(described_by),
                 "aria-invalid": (severity == Some(InputStatusType::Error)).then_some("true"),

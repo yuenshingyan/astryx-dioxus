@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 
 use crate::date_input::is_valid_date;
 use crate::field::input_clear_button::InputClearButton;
-use crate::hooks::use_resolved_required::use_resolved_required;
 use crate::time_input::is_valid_time;
 use crate::{
     Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, SizeValue, Spinner, SpinnerSize,
@@ -88,7 +87,6 @@ pub fn DateTimeInput(
     {
         return VNode::empty();
     }
-    let is_effectively_required = use_resolved_required(is_required, false);
     let min_date = min_bound.as_ref().map(|(date, _)| date.clone());
     let max_date = max_bound.as_ref().map(|(date, _)| date.clone());
     let time_min = bound_time(min_bound.as_ref(), &date).map(str::to_owned);
@@ -127,7 +125,6 @@ pub fn DateTimeInput(
             div { class: "astryx-date-time-input__segments",
                 input { id: date_id, class: "astryx-date-input__control", r#type: "date", value: date.clone(), min: min_date, max: max_date,
                     required: is_required, disabled: is_disabled, readonly: is_loading, "aria-describedby": described_by.clone(),
-                    "aria-required": is_effectively_required.then_some("true"),
                     "aria-busy": is_loading.then_some("true"), "aria-disabled": is_loading.then_some("true"),
                     "aria-invalid": invalid, "data-status": severity.map(InputStatusType::as_str),
                     onchange: move |event| {
@@ -163,7 +160,6 @@ pub fn DateTimeInput(
                 input { id: time_id, class: "astryx-time-input__control", r#type: "time", value: time_value,
                     "aria-label": time_label, min: time_min, max: time_max, step: if has_seconds { "1" } else { "60" },
                     required: is_required, disabled: is_disabled, readonly: is_loading, "aria-describedby": described_by,
-                    "aria-required": is_effectively_required.then_some("true"),
                     "aria-busy": is_loading.then_some("true"), "aria-disabled": is_loading.then_some("true"),
                     "aria-invalid": invalid, "data-status": severity.map(InputStatusType::as_str),
                     onchange: move |event| {
