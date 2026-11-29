@@ -295,7 +295,11 @@
       "Breadcrumbs:08",
       "Breadcrumbs:09",
       "Breadcrumbs:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "20b4444cc77aa63cbca3b1ea6b56ea94139fa11f"
+    }
   },
   {
     "id": "CommandPalette",

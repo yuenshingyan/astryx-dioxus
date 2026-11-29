@@ -1,7 +1,10 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{BreadcrumbItem, Breadcrumbs, BreadcrumbsVariant, LayerContentBoundary};
+use astryx_dioxus::{
+    BreadcrumbItem, Breadcrumbs, BreadcrumbsVariant, DropdownMenuItemData, DropdownMenuOption,
+    LayerContentBoundary,
+};
 
 #[test]
 fn native_landmark_and_labelledby_override() {
@@ -65,6 +68,67 @@ fn custom_separator_is_decorative_without_hiding_crumb_content() {
     assert!(label.starts_with("Projects</a>"), "{html}");
     assert!(
         html.contains("aria-current=\"page\">Details</span>"),
+        "{html}"
+    );
+}
+
+#[test]
+fn current_crumb_can_control_a_menu_of_sibling_destinations() {
+    let mut design = DropdownMenuItemData::new("Design");
+    design.href = Some("/teams/design".into());
+    let menu = vec![
+        DropdownMenuOption::Item(design),
+        DropdownMenuOption::Divider,
+    ];
+    let html = render_element(rsx! {
+        Breadcrumbs { variant: BreadcrumbsVariant::SUPPORTING,
+            BreadcrumbItem { href: "/", "Home" }
+            BreadcrumbItem { is_current: true, href: "/teams", menu, "Teams" }
+        }
+    });
+
+    let button = html
+        .split_once("<button ")
+        .unwrap()
+        .1
+        .split_once('>')
+        .unwrap()
+        .0;
+    for attr in [
+        "type=\"button\"",
+        "aria-haspopup=\"menu\"",
+        "aria-expanded=\"false\"",
+        "aria-current=\"page\"",
+    ] {
+        assert!(button.contains(attr), "{html}");
+    }
+    let attr_value = |name| {
+        button
+            .split_once(name)
+            .unwrap()
+            .1
+            .split_once('"')
+            .unwrap()
+            .0
+    };
+    let trigger_id = attr_value(" id=\"");
+    let menu_id = attr_value("aria-controls=\"");
+    let surface = html
+        .split("<div ")
+        .filter_map(|tag| tag.split_once('>').map(|(attrs, _)| attrs))
+        .find(|attrs| attrs.contains(&format!("id=\"{menu_id}\"")))
+        .expect("controlled menu element");
+    assert!(surface.contains("role=\"menu\""), "{html}");
+    assert!(
+        surface.contains(&format!("aria-labelledby=\"{trigger_id}\"")),
+        "{html}"
+    );
+    assert!(
+        html.contains("role=\"menuitem\"") && html.contains("href=\"/teams/design\""),
+        "{html}"
+    );
+    assert!(
+        html.contains("role=\"separator\"") && !html.contains("href=\"/teams\""),
         "{html}"
     );
 }
