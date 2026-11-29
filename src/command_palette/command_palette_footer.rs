@@ -3,6 +3,9 @@ use dioxus::prelude::*;
 use crate::Kbd;
 
 /// Presents keyboard hints or caller-provided content without handling shortcuts.
+///
+/// `CommandPalette` renders this footer by default. Supply it in the palette's
+/// `footer` slot only to customize the guidance.
 #[component]
 pub fn CommandPaletteFooter(
     /// Replaces the default hints when supplied.
@@ -20,7 +23,7 @@ pub fn CommandPaletteFooter(
     /// Additional root classes.
     #[props(default)]
     class: String,
-    /// Inline root styles.
+    /// Inline root styles, including layout overrides for upstream `xstyle` use cases.
     #[props(default)]
     style: Option<String>,
     /// Native root attributes, including mount events.
