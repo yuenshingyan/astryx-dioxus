@@ -57,7 +57,11 @@
       "TextArea:14",
       "TextArea:15",
       "TextArea:16"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f20cb1319305d18638ddd6435f7811ca6ad6ae0b"
+    }
   },
   {
     "id": "ChatComposer",
