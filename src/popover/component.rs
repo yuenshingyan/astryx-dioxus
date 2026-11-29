@@ -55,7 +55,7 @@ pub struct PopoverTriggerRenderProps {
 #[component]
 pub fn Popover(
     /// Explicit trigger renderer. Ignored when using children or `anchor_ref`.
-    #[props(default)]
+    #[props(default = Callback::new(|_: PopoverTriggerRenderProps| VNode::empty()))]
     trigger: Callback<PopoverTriggerRenderProps, Element>,
     content: Element,
     #[props(default)] label: String,
