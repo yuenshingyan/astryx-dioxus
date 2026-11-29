@@ -1689,6 +1689,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `GridShowcase` — **Grid**: Card/Grid showcase; no further metadata description.
     - [ ] `GridWithGridSpan` — **Grid — Column Spanning**: featured multi-column/multi-row items.
 
+  - The pinned patterns now use their catalog titles, and the responsive examples demonstrate capped reflow and empty-track collapse. [Remaining Grid verification](docs/grid-port.md#remaining-verification) covers live layout and the five rendered comparisons.
+
 - [ ] **[Layout](https://astryx.atmeta.com/components/Layout)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/Layout.doc.mjs). Templates in `Layout/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
