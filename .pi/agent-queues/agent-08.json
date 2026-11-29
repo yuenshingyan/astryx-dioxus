@@ -118,7 +118,11 @@
       "EmptyState:06",
       "EmptyState:07",
       "EmptyState:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2f8ec0e6d5d62dd45471dab80a1136fcdecda639"
+    }
   },
   {
     "id": "InfoTip",
