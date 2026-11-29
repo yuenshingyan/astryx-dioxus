@@ -6,17 +6,39 @@ use astryx_dioxus::{DateTimeInput, FieldStatusInput, InputStatusType};
 pub(super) fn DateTimeInputExamples() -> Element {
     let mut meeting = use_signal(|| None::<String>);
     let mut is_loading = use_signal(|| false);
+    let mut booked = use_signal(|| Some("2026-01-25T09:00".to_owned()));
+    let mut preferred = use_signal(|| Some("2026-12-25T14:00".to_owned()));
+    let mut confirmed = use_signal(|| Some("2026-03-10T10:30".to_owned()));
     let display = meeting().unwrap_or_else(|| "No date and time selected".to_owned());
     rsx! {
         section { id: "date-time-input-examples",
             h2 { "Date and Time Input" }
             form { onsubmit: move |event| event.prevent_default(),
-                DateTimeInput { label: "Meeting time", value: meeting(), html_name: "meeting",
+                DateTimeInput { label: "Meeting time", time_label: "Time", value: meeting(), html_name: "meeting",
                     width: Some(320.into()), min: "2024-02-29T14:25", max: "2024-03-02T15:00", has_clear: true,
                     is_loading: is_loading(), on_change: move |next| meeting.set(next),
                 }
                 output { id: "date-time-input-value", "{display}" }
                 button { id: "date-time-input-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
+            }
+            h3 { "Scheduling validation" }
+            DateTimeInput {
+                label: "Meeting time", width: Some(400.into()), value: booked(),
+                on_change: move |next| booked.set(next),
+                status: FieldStatusInput { status_type: InputStatusType::Error,
+                    message: Some("This time slot is already booked".into()), message_id: None },
+            }
+            DateTimeInput {
+                label: "Preferred time", width: Some(400.into()), value: preferred(),
+                on_change: move |next| preferred.set(next),
+                status: FieldStatusInput { status_type: InputStatusType::Warning,
+                    message: Some("This falls outside business hours".into()), message_id: None },
+            }
+            DateTimeInput {
+                label: "Start time", width: Some(400.into()), value: confirmed(),
+                on_change: move |next| confirmed.set(next),
+                status: FieldStatusInput { status_type: InputStatusType::Success,
+                    message: Some("Time confirmed".into()), message_id: None },
             }
             div { id: "date-time-input-status-example",
                 DateTimeInput { label: "Review date", time_label: "Review time", value: "2026-04-29T12:00",

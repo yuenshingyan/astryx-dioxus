@@ -1,5 +1,46 @@
 # Date and Time Input: native picker checkpoint
 
+## Native follow-up
+
+Compared the existing port against `DateTimeInput.tsx`, `NativeDateSegment.tsx`,
+`NativeTimeSegment.tsx`, `TouchDateTimeField.tsx`, the English component doc,
+and both DateTimeInput templates at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The port still renders native date and time controls on all pointers. In the pinned
+source, that is the explicit `native` surface, **not** the default. The default
+is `adaptive-native`; the main showcase's description of a touch sheet does not
+change that default.
+
+The follow-up enforces bounds and caller availability rules before reporting a
+combined value. Date changes keep the existing boundary-day time adjustment.
+A refused native date becomes a field error at Enter or blur; a refused native
+time follows the explicit policy, nearest FormLayout default, or `Complete`.
+The date rejection takes precedence over the time message, and warnings and
+success cannot replace a rejection. Both controls expose the disabled reason as
+an accessible description. The date input receives the mounted callback, ID,
+and caller ARIA; control styles apply to the row. Asynchronous change actions run
+after the change callback and hold the optimistic datetime or clear while both
+segments are locked. The row wraps at 400px of available space, including when
+clear or loading is shown. Scheduling validation now presents the pinned
+booking error, outside-hours warning, and confirmation examples on native controls.
+
+**Remaining:** The Rust DateInput and TimeInput modules do not yet expose the
+upstream shared typed-entry hooks, and the provider has no locale/hour-cycle or
+calendar accessor. Without duplicating those owners, this slice does not implement
+presentation selection or deprecated `nativePicker` mapping/precedence; the
+fine-pointer typed calendar and time (including arrow cadence, preset list, two
+months, and configurable week start); the coordinated Date/Time sheet (one
+swipe-paged month and cadence-independent wheels); or adaptive per-segment
+fallbacks and explicit-native calendar warnings. Closed hour-format localization,
+calendar/Temporal conversion and parsing (decimal digits, eras, and leap months),
+and typed date/time rejection states, deduplicated date callback/clear on surface
+exit, and typed message retention/precedence remain open. The disabled reason is
+not a visible hover/focus tooltip. The pointer/sheet showcase still needs those
+surfaces. The existing bounded demo keeps its explicit `Time` accessible name;
+the scheduling examples use the new `<label> time` default. No Cargo build or
+browser was run for this follow-up.
+
+## Prior native checkpoints
+
 `src/date_time_input/` renders separate native date and time segments and reports one local ISO datetime, without a time zone. A time picked before a date is retained as a draft. Picking the date first uses the browser's current local time as a default. When named, the form submits one combined value rather than separate segments. The renderer does not read the clock until a date-first change needs a default.
 
 Pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `DateTimeInput/DateTimeInput.tsx` (`5c290d11c7c666ee828bc1403fcdeba00bfc882c`), its spec (`01567226dfc0172f9f8385030b4e72c1510198d6`), and the Meeting time showcase (`68102e9d323e001f71a53bb5c6771d9956df0db4`). The adapted showcase starts empty and omits the custom clear button.
