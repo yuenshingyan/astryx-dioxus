@@ -1,0 +1,66 @@
+use dioxus::prelude::*;
+
+use astryx_dioxus::{ContextMenu, DropdownMenu, DropdownMenuItem, DropdownMenuSubMenu};
+
+fn render(component: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(component);
+    dom.rebuild_in_place();
+    dioxus_ssr::render(&dom)
+}
+
+fn tag_with<'a>(html: &'a str, attribute: &str) -> &'a str {
+    html.split('<')
+        .find(|tag| tag.contains(attribute))
+        .expect("rendered tag")
+}
+
+#[test]
+fn default_submenu_discloses_a_collapsed_menu_with_hover_delays() {
+    let html = render(|| {
+        rsx! {
+            DropdownMenu { label: "Actions",
+                DropdownMenuSubMenu { label: "Move to",
+                    DropdownMenuItem { label: "Archive" }
+                }
+            }
+        }
+    });
+    let row = tag_with(&html, "data-dropdown-sub-menu-trigger=");
+    assert!(row.contains("aria-haspopup=\"menu\""));
+    assert!(row.contains("aria-expanded=\"false\""));
+    assert!(!row.contains("aria-disabled=") && !row.contains("aria-busy="));
+    assert!(html.contains("astryx-dropdown-sub-menu__chevron"));
+    let menu = tag_with(&html, "data-dropdown-sub-menu=\"adaptive\"");
+    assert!(menu.contains("data-sub-menu-delay=\"150\""));
+    assert!(menu.contains("data-sub-menu-hide-delay=\"200\""));
+    assert!(!menu.contains("data-sub-menu-width="));
+}
+
+#[test]
+fn slots_and_test_id_target_the_menu_inside_a_dialog_but_not_in_context_menu() {
+    fn branch() -> Element {
+        rsx! {
+            DropdownMenuSubMenu { id: "labels-row", label: "Labels", has_spinner: true,
+                menu_data_test_id: "labels-menu".to_owned(),
+                header: rsx! { input { "aria-label": "Filter labels" } },
+                footer: rsx! { button { "Manage labels" } },
+                DropdownMenuItem { label: "Design" }
+            }
+        }
+    }
+    let dropdown = render(|| rsx! { DropdownMenu { label: "Actions", {branch()} } });
+    let row = tag_with(&dropdown, "id=\"labels-row\"");
+    assert!(row.contains("aria-haspopup=\"dialog\"") && row.contains("aria-busy=\"true\""));
+    assert!(!dropdown.contains("astryx-dropdown-sub-menu__chevron"));
+    let menu = tag_with(&dropdown, "data-testid=\"labels-menu\"");
+    assert!(menu.contains("role=\"menu\"") && menu.contains("aria-labelledby=\"labels-row\""));
+    assert!(dropdown.contains("data-sub-menu-region=\"header\""));
+    assert!(dropdown.contains("data-sub-menu-region=\"footer\""));
+
+    let context =
+        render(|| rsx! { ContextMenu { label: "Actions", menu_content: branch(), "Right-click" } });
+    let row = tag_with(&context, "id=\"labels-row\"");
+    assert!(row.contains("aria-haspopup=\"menu\""));
+    assert!(!context.contains("Filter labels") && !context.contains("Manage labels"));
+    assert!(tag_with(&context, "data-testid=\"labels-menu\"").contains("role=\"menu\""));
+}

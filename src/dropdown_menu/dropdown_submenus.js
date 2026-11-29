@@ -9,7 +9,7 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
   const levelOf = node => node?.closest?.('[role="menu"]');
   const focus = node => node?.focus({preventScroll: true});
   const disabled = row => !row || row.matches(':disabled,[aria-disabled="true"]');
-  const visible = node => node.getClientRects().length && !node.closest('[hidden],[inert]') && getComputedStyle(node).visibility === 'visible';
+  const visible = node => node.getClientRects().length && !node.closest('[hidden],[inert],[aria-hidden="true"]') && getComputedStyle(node).visibility === 'visible';
   const rows = list => [...list.querySelectorAll(rowSelector)].filter(row => levelOf(row) === list && visible(row));
   const owns = node => node?.closest?.('[data-menu-list],.astryx-context-menu') === surface;
   const branchOf = node => owns(node) ? node.closest(branchSelector) : null;
@@ -23,7 +23,8 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
 
   const drill = panel => panel.dataset.dropdownSubMenu === 'drill-in' ||
     (panel.dataset.dropdownSubMenu === 'adaptive' && (isSheet() || isCoarse));
-  const listFor = panel => panel.getAttribute('role') === 'dialog' ? panel.querySelector(':scope > [role="menu"]') : panel;
+  const bodyFor = panel => panel.querySelector(':scope > .astryx-dropdown-sub-menu__body');
+  const listFor = panel => panel.getAttribute('role') === 'dialog' ? bodyFor(panel)?.querySelector(':scope > [role="menu"]') : panel;
   const forwardKey = node => getComputedStyle(node).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
   const inside = (level, node) => node instanceof Node && level.panel.contains(node);
   const hoveredWithin = (level, node) => node instanceof Node && (inside(level, node) || level.branch.contains(node));
@@ -33,6 +34,7 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
   };
   const clearHideTimer = level => {
     clearTimeout(level.hideTimer);
+    level.hideTimer = undefined;
     level.closeOnBlur = false;
   };
 
@@ -115,8 +117,8 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
     const current = levels[depth];
     if (current?.panel === panel) {
       if (mode !== 'hover') {
-        if (mode === 'first' || current.hoverOpened) {
-          current.hoverOpened = false;
+        if (mode === 'first' || (current.hoverOpenedAt !== undefined && performance.now() - current.hoverOpenedAt < 500)) {
+          current.hoverOpenedAt = undefined;
           focusEntry(current, true);
         } else closeLevel(current, true);
       }
@@ -127,9 +129,10 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
     const list = listFor(panel);
     if (!list) return;
     const drilled = drill(panel);
-    const level = {panel, list, branch, drilled, modal: list !== panel, hidden: [], inert: [], hoverOpened: mode === 'hover'};
+    const level = {panel, list, branch, drilled, modal: list !== panel, hidden: [], inert: [],
+      hoverOpenedAt: mode === 'hover' ? performance.now() : undefined};
     if (drilled) {
-      const back = list.querySelector(':scope > [data-dropdown-back]');
+      const back = (level.modal ? list : bodyFor(panel)).querySelector(':scope > [data-dropdown-back]');
       const label = accessibleLabel(parentLevel?.branch ?? trigger());
       back.textContent = label ? back.dataset.backTo.replaceAll('{parent}', () => label) : back.dataset.backLabel;
       // Hide peers rather than moving Dioxus-owned DOM or hiding grouping ancestors.
@@ -202,15 +205,16 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
   }
 
   function tabWithin(event, level, fromNested) {
-    const controls = region => [...level.panel.querySelectorAll(`:scope > [data-sub-menu-region="${region}"] :is(button,input,select,textarea,a[href],[tabindex],[contenteditable])`)]
+    const controls = region => [...bodyFor(level.panel).querySelectorAll(`:scope > [data-sub-menu-region="${region}"] :is(button,input,select,textarea,a[href],[tabindex],[contenteditable="true"])`)]
       .filter(node => node.tabIndex >= 0 && !disabled(node) && visible(node));
     const stops = [...controls('header'), level.list, ...controls('footer')];
-    const index = stops.indexOf(fromNested || level.list.contains(event.target) ? level.list : event.target);
-    const next = index < 0 ? (event.shiftKey ? stops.length - 1 : 0) :
-      (index + (event.shiftKey ? -1 : 1) + stops.length) % stops.length;
+    const index = fromNested || level.list.contains(event.target) ? stops.indexOf(level.list) :
+      stops.findIndex(node => node.contains(event.target));
+    const step = event.shiftKey ? -1 : 1;
+    const next = ((index < 0 ? stops.indexOf(level.list) : index) + step + stops.length) % stops.length;
     event.preventDefault();
-    if (stops[next] === level.list) focusEntry(level, true);
-    else focus(stops[next]);
+    if (stops.length === 1 && !fromNested && level.list.contains(doc.activeElement)) return;
+    focus(stops[next]);
   }
 
   function moveWithin(event, list, row) {
@@ -286,6 +290,13 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
   listen(doc, 'keydown', onBranchKey, {capture: true});
   listen(doc, 'pointerover', onHover);
   listen(doc, 'pointerout', onHover);
+  listen(surface, 'pointermove', event => {
+    if (isOpen()) focusActionRowOnHover(branchOf(event.target), event);
+  });
+  listen(surface, 'mousedown', event => {
+    const branch = branchOf(event.target);
+    if (branch && disabled(branch)) event.preventDefault();
+  });
   listen(surface, 'toggle', event => {
     if (event.newState !== 'closed') return;
     const level = levels.find(item => !item.drilled && item.panel === event.target);
