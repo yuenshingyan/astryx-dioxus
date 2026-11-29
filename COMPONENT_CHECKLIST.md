@@ -620,6 +620,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `HeadingShowcase` — **Heading**: showcase metadata, no additional described recipe.
     - [ ] `HeadingTruncation` — **Heading — Truncation**: single-/multi-line ellipsis.
 
+  - Implementation is present for the listed props and patterns. The responsive Card Grid adapts the pinned metadata (the pinned TSX renders one card with description-only truncation). Verify the grid's column reflow and one-/two-line ellipses, and see [Heading verification](docs/heading-port.md) for the remaining component and template checks.
+
 - [ ] **[Icon](https://astryx.atmeta.com/components/Icon)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Icon/Icon.doc.mjs). Templates in `Icon/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).

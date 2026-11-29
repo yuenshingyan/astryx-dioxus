@@ -14,6 +14,39 @@ const LEVELS: [HeadingLevel; 6] = [
     HeadingLevel::Six,
 ];
 
+#[component]
+fn HeadingCardGrid() -> Element {
+    let cards = [
+        (
+            "Quarterly planning and priorities for the product team",
+            "Review the proposed milestones, ownership changes, and delivery risks ahead of the next planning session with the product and design teams.",
+        ),
+        (
+            "Research findings from the latest onboarding interviews",
+            "Read the interview summaries and identify where new workspace members need clearer guidance when they set up their first project.",
+        ),
+        (
+            "Release readiness and changes for the next workspace update",
+            "Check the rollout schedule, known issues, and support notes before sharing the update with workspace administrators.",
+        ),
+    ];
+    rsx! {
+        section { id: "heading-card-grid", "aria-labelledby": "heading-card-grid-title",
+            Heading { id: "heading-card-grid-title", level: HeadingLevel::Two, "Heading — Card Grid" }
+            div { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 250px),1fr));gap:var(--spacing-4);margin-block-start:var(--spacing-4);max-inline-size:900px",
+                for (title, description) in cards {
+                    Card { key: "{title}", style: "min-inline-size:0",
+                        div { style: "display:flex;flex-direction:column;gap:var(--spacing-2)",
+                            Heading { level: HeadingLevel::Three, max_lines: 1, "{title}" }
+                            Text { display: TextDisplay::Block, max_lines: 2, "{description}" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// All four Heading patterns and Text's HeadingLevels cross-family pattern.
 #[component]
 pub fn HeadingExamples() -> Element {
@@ -41,6 +74,7 @@ pub fn HeadingExamples() -> Element {
                     Text { display: TextDisplay::Block, "• Project Alpha updated" br {} "• 3 new comments" br {} "• Task completed" }
                 }
             }
+            // The pinned TSX renders just one card; retain it for source comparison.
             section { id: "heading-card",
                 Card { width: SizeValue::Pixels(300.0),
                     div { style: "display:flex;flex-direction:column;gap:var(--spacing-2)",
@@ -52,6 +86,7 @@ pub fn HeadingExamples() -> Element {
                     }
                 }
             }
+            HeadingCardGrid {}
             section { id: "heading-truncation", style: "display:flex;flex-direction:column;gap:24px",
                 div { style: "box-sizing:border-box;width:300px;border:1px solid var(--color-border);padding:12px",
                     Heading { id: "heading-single", level: HeadingLevel::Two, max_lines: 1,

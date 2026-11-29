@@ -114,13 +114,17 @@ produce an illogical document hierarchy; callers own content/outline choices.
 ## Original patterns and offline evidence
 
 `examples/showcase/heading.rs` implements all four Heading templates plus Text's
-HeadingLevels pattern (18 principal heading roots), shared by the showcase and
-isolated `heading_patterns` preview. Layout/Stack are native div adapters with the
-original spacing, not public Layout/Stack port claims. CardGrid uses existing Card
-with its previously approved padding correction, not the source's known padding
-overshoot. No made-up replacement patterns. Additional probes cover display types,
-custom themes, explicit weight, outline, capsizing, wrap/decoration, placement,
-disabled measurement, native events, reactive clamp and uncontrolled descendants.
+HeadingLevels pattern, shared by the showcase and isolated `heading_patterns`
+preview. The pinned `HeadingCardGrid.tsx` renders a single fixed-width card with
+an unclamped title and a two-line description. The preview retains that card for
+source comparison and adds the responsive grid described in
+`HeadingCardGrid.doc.mjs`: cards reflow to one column when narrow, with one-line
+headings and two-line descriptions. Both use the existing Card and its approved
+padding correction. Layout/Stack in the source comparisons are native div
+adapters with the original spacing, not public Layout/Stack port claims.
+Additional probes cover display types, custom themes, explicit weight, outline,
+capsizing, wrap/decoration, placement, disabled measurement, native events,
+reactive clamp and uncontrolled descendants.
 
 `tests/fixtures/heading-source-reference.html` independently reconstructs the five
 pinned patterns from StyleX/default tokens. The browser compares all 18 heading
@@ -174,10 +178,14 @@ no inactive exemption is claimed. Core default levels/display types on page and
 surface in light/dark are modeled. Custom/inherit paint, arbitrary overrides and
 image backdrops are unmodeled. Source palette is preserved, not certified.
 
-Unrun: upstream React/StyleX execution; independent pixel/screenshot comparison;
-manual screen readers; real-device touch/pen; Firefox/WebKit; Windows High
-Contrast; iOS Dynamic Type; full existing browser regression suite; combined
-Heading/Code/final shared Tooltip integration. Parent owns final combined checks.
-The Heading port remains unchecked while shared fidelity work remains. The
-`accessibilityLevel` checklist row covers only the verified outline attribute
-contract.
+The responsive grid still needs a rendered narrow/wide check for column reflow,
+no horizontal overflow, and one-/two-line ellipses. Final component and template
+verification includes executing upstream React/StyleX for the unchanged pinned
+patterns and comparing rendered output independently; checking logical RTL
+alignment and all tooltip placements; and checking unclamped token wrapping in
+flex and in the supported `anywhere` containers. Manual screen readers, real-device
+touch/pen, Firefox/WebKit, Windows High Contrast, iOS Dynamic Type, the full
+existing browser regression suite, and combined Heading/Code/final shared Tooltip
+integration also remain unrun. The known source keyboard reachability gap remains
+unchanged. The `accessibilityLevel` checklist row covers only the verified outline
+attribute contract.
