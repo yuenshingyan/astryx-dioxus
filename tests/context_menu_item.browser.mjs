@@ -58,8 +58,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const remove = byId('context-item-delete');
   const after = byId('context-item-after');
   const result = `${byId('context-item-action-result')}.textContent`;
-  await waitFor(`${byId('context-item-mounted')}.textContent === 'true/true'`);
   await open(states);
+  // The showcase only reports success if both mounted events identify their owned menuitem roots.
+  await waitFor(`${byId('context-item-mounted')}.textContent === 'true/true'`);
   assert.deepEqual(await evaluate(`Array.from(${menu(states)}.querySelectorAll('[role=menuitem]'), row => [
     row.tagName, row.tabIndex, row.getAttribute('aria-disabled'), row.getAttribute('href'), row.getAttribute('target'),
   ])`), [

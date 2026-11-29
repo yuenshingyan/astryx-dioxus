@@ -80,7 +80,9 @@ fn ItemStates() -> Element {
                 ContextMenu { label: "File actions", menu_content: rsx! {
                     ContextMenuItem { id: "context-item-copy", label: copy_label,
                         has_close_on_select: false,
-                        onmounted: move |_| is_action_mounted.set(true),
+                        attributes: vec![onmounted(move |event| {
+                            is_action_mounted.set(is_mounted_row(event, "context-item-copy", "DIV"));
+                        })],
                         onclick: move |_| copies += 1,
                         end_content: rsx! { span { "Title only" } },
                     }
@@ -91,7 +93,9 @@ fn ItemStates() -> Element {
                     ContextMenuItem { id: "context-item-link", label: "View details",
                         "data-row-purpose": "details",
                         href: "#context-item-destination".to_owned(),
-                        onmounted: move |_| is_link_mounted.set(true),
+                        attributes: vec![onmounted(move |event| {
+                            is_link_mounted.set(is_mounted_row(event, "context-item-link", "A"));
+                        })],
                         onclick: move |_| result.set("Details selected"),
                     }
                     ContextMenuItem { id: "context-item-new-tab", label: "Open details in a new tab",
@@ -122,10 +126,31 @@ fn ItemStates() -> Element {
     }
 }
 
+fn is_mounted_row(event: MountedEvent, id: &str, tag: &str) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        event
+            .data()
+            .downcast::<web_sys::Element>()
+            .is_some_and(|row| {
+                row.id() == id
+                    && row.tag_name() == tag
+                    && row.get_attribute("role").as_deref() == Some("menuitem")
+            })
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = (event, id, tag);
+        false
+    }
+}
+
 fn item_link(props: LinkRenderProps) -> Element {
+    // DropdownMenuItem passes the host mount listener in attributes. A second
+    // listener on the anchor could mask that listener in Dioxus.
     rsx! {
         a { href: props.href, target: props.target, rel: props.rel,
-            onclick: props.onclick, onkeydown: props.onkeydown, onmounted: props.onmounted,
+            onclick: props.onclick, onkeydown: props.onkeydown,
             "data-link-adapter": "example", ..props.attributes, {props.children}
         }
     }
