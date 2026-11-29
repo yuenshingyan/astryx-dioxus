@@ -4,6 +4,8 @@ use dioxus::prelude::*;
 
 use crate::link::{LinkComponentType, render_navigation_anchor, use_link_component};
 
+use super::use_scroll_spy::use_scroll_spy;
+
 /// A heading destination in document order. IDs must be unique in the outline.
 #[derive(Clone, PartialEq, Eq)]
 pub struct OutlineItem {
@@ -20,7 +22,8 @@ pub enum OutlineDensity {
     Compact,
 }
 
-/// Table of contents with native fragment links and caller-owned current location.
+/// Table of contents with native fragment links and automatic current-location tracking.
+/// Supply `active_id` to own the current location and disable scroll tracking.
 #[component]
 pub fn Outline(
     items: Vec<OutlineItem>,
@@ -32,6 +35,17 @@ pub fn Outline(
 ) -> Element {
     let renderer = use_link_component(None);
     let is_compact = density == OutlineDensity::Compact;
+    let tracked_ids = if active_id.is_none() {
+        items
+            .iter()
+            .filter(|item| !item.id.is_empty())
+            .map(|item| item.id.clone())
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let (tracked_id, scroll_scope) = use_scroll_spy(tracked_ids);
+    let active_id = active_id.or(tracked_id);
     let active_row = active_id.as_deref().and_then(|id| {
         items
             .iter()
@@ -40,6 +54,7 @@ pub fn Outline(
     });
     rsx! {
         nav { class: "astryx-outline {class}", style, "aria-label": label, "data-density": if is_compact { "compact" } else { "default" },
+            "data-astryx-outline-spy": scroll_scope.map(|scope| scope.to_string()),
             div { class: "astryx-outline__track-area",
                 ul { class: "astryx-outline__list", role: "list",
                     for item in items.into_iter().filter(|item| !item.id.is_empty()) {

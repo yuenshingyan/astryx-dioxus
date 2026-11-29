@@ -30,6 +30,11 @@ const DENSITY: [(&str, &str, u8); 5] = [
     ("density-examples", "Examples", 3),
     ("density-faq", "FAQ", 2),
 ];
+const SCROLL_SPY: [(&str, &str, u8); 3] = [
+    ("spy-intro", "Introduction", 2),
+    ("spy-install", "Installation", 2),
+    ("spy-reference", "Reference", 2),
+];
 const CONTROLLED: [(&str, &str, u8); 4] = [
     ("ctrl-summary", "Summary", 2),
     ("ctrl-details", "Details", 2),
@@ -65,9 +70,32 @@ pub(super) fn OutlineExamples() -> Element {
                     }
                 }
             }
+            OutlineScrollSpyExample {}
             OutlineControlledExample {}
             for (id, label, _) in OVERVIEW.into_iter().chain(DEEP).chain(DENSITY).chain(CONTROLLED) {
                 h4 { key: "{id}", id, "{label}" }
+            }
+        }
+    }
+}
+
+#[component]
+fn OutlineScrollSpyExample() -> Element {
+    rsx! {
+        section {
+            h3 { "Outline — Basic scroll tracking" }
+            div {
+                style: "overflow:auto;max-block-size:16rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--spacing-4)",
+                div { style: "position:sticky;inset-block-start:0;align-self:start",
+                    Outline { items: items(&SCROLL_SPY), label: "Article contents" }
+                }
+                div {
+                    for (id, label, _) in SCROLL_SPY {
+                        section { key: "{id}", style: "min-block-size:12rem",
+                            h4 { id, style: "scroll-margin-top:var(--spacing-2)", "{label}" }
+                        }
+                    }
+                }
             }
         }
     }
