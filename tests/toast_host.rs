@@ -75,6 +75,8 @@ fn queue_overwrites_in_place_and_resurfaces_hidden_entries() {
     assert!(html.contains("--_astryx-layer-inset-inline-start:24px"));
     assert_eq!(html.matches("data-duration=\"5000\"").count(), 1);
     assert!(!html.contains("role=\"alert\""));
+    assert!(!html.contains("role=\"status\""));
+    assert!(!html.contains("aria-live="));
     replacement();
     let html = render(&mut dom);
     assert!(html.contains("Oldest"));
@@ -82,6 +84,31 @@ fn queue_overwrites_in_place_and_resurfaces_hidden_entries() {
     oldest();
     newest();
     assert!(!render(&mut dom).contains("role=\"region\""));
+}
+
+#[test]
+fn hosted_toasts_allow_timed_errors_and_persistent_info() {
+    let mut dom = VirtualDom::new(viewport);
+    dom.rebuild_in_place();
+    let show = SHOW.take().expect("viewport provides show");
+    show(ToastOptions {
+        is_auto_hide: Some(false),
+        ..options("Persistent info")
+    });
+    show(ToastOptions {
+        r#type: ToastType::Error,
+        is_auto_hide: Some(true),
+        auto_hide_duration: Some(1400),
+        ..options("Timed error")
+    });
+    let html = render(&mut dom);
+    let mut rows = html.split("class=\"astryx-toast-viewport__row\"");
+    let info = rows.find(|row| row.contains("Persistent info")).unwrap();
+    let error = rows.find(|row| row.contains("Timed error")).unwrap();
+    assert!(info.contains("data-type=\"info\""));
+    assert!(!info.contains("data-duration="));
+    assert!(error.contains("data-type=\"error\""));
+    assert!(error.contains("data-duration=\"1400\""));
 }
 
 fn default_host() -> Element {

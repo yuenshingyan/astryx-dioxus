@@ -61,7 +61,12 @@ pub fn Toast(
             attribute.name.starts_with("data-")
                 && !matches!(
                     attribute.name,
-                    "data-type" | "data-error" | "data-duration" | "data-dismissed"
+                    "data-type"
+                        | "data-error"
+                        | "data-duration"
+                        | "data-dismissed"
+                        | "data-theme"
+                        | "data-astryx-theme"
                 )
         })
         .collect::<Vec<_>>();
@@ -77,11 +82,13 @@ pub fn Toast(
         })
     } else {
         rsx! {
-            div { class: "astryx-toast-surface__body", role: if is_error { "alert" } else { "status" }, {body} }
-            div { class: "astryx-toast-surface__actions", {end_content}
-                Button { label: dismiss_label, variant: ButtonVariant::Ghost, size: ButtonSize::Small,
-                    is_icon_only: true, icon: rsx! { span { "aria-hidden": "true", "×" } },
-                    onclick: move |_| dismiss.call(ToastDismissReason::Manual),
+            div { class: "astryx-toast-surface__inner",
+                div { class: "astryx-toast-surface__body", role: if is_error { "alert" } else { "status" }, {body} }
+                div { class: "astryx-toast-surface__actions", {end_content}
+                    Button { label: dismiss_label, variant: ButtonVariant::Ghost, size: ButtonSize::Small,
+                        is_icon_only: true, icon: rsx! { span { "aria-hidden": "true", "×" } },
+                        onclick: move |_| dismiss.call(ToastDismissReason::Manual),
+                    }
                 }
             }
         }

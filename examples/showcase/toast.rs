@@ -12,7 +12,7 @@ use astryx_dioxus::{
 pub(super) fn ToastExamples() -> Element {
     rsx! {
         ToastViewport {
-            VStack { gap: SpacingStep::Three,
+            VStack { id: "toast-patterns", gap: SpacingStep::Three,
                 ToastShowcase {}
                 ToastAction {}
                 ToastDeduplication {}
@@ -150,12 +150,16 @@ fn ToastDismiss() -> Element {
             }
         }
         HStack { gap: SpacingStep::Three,
-            Button { label: "Show toast", variant: ButtonVariant::Secondary, size: ButtonSize::Small,
+            Button { id: "toast-show-upload", label: "Show toast", variant: ButtonVariant::Secondary, size: ButtonSize::Small,
                 onclick: move |_| {
                     if let Some(show) = &show {
                         dismiss_upload.set(Some(show(ToastOptions {
                             unique_id: Some("upload-operation".into()),
                             is_auto_hide: Some(false),
+                            on_hide: Some(Rc::new(move |_| {
+                                let mut dismiss_upload = dismiss_upload;
+                                dismiss_upload.set(None);
+                            })),
                             ..ToastOptions::new(rsx! { "Uploading file…" })
                         })));
                     }
@@ -186,7 +190,7 @@ fn ToastStacking() -> Element {
         for (message, kind) in STACK_MESSAGES {
             TypePreview { key: "{message}", message, kind }
         }
-        Button { label: "Show toast", variant: ButtonVariant::Secondary, size: ButtonSize::Small,
+        Button { id: "toast-show-next", label: "Show toast", variant: ButtonVariant::Secondary, size: ButtonSize::Small,
             onclick: move |_| {
                 if let Some(show) = &show {
                     let index = next();
@@ -246,11 +250,11 @@ fn UseToastHookUsage() -> Element {
         h3 { "useToast — Settings Saved" }
         Card { width: SizeValue::from(360), padding: SpacingStep::Four,
             VStack { gap: SpacingStep::Three,
-                TextInput { label: "Display name", value: name(), on_change: move |value| name.set(value) }
-                Switch { label: "Simulate a failed save", value: is_save_failing(),
+                TextInput { id: "toast-settings-name", label: "Display name", value: name(), on_change: move |value| name.set(value) }
+                Switch { id: "toast-settings-fail", label: "Simulate a failed save", value: is_save_failing(),
                     on_change: move |value| is_save_failing.set(value),
                 }
-                Button { label: "Save", variant: ButtonVariant::Primary,
+                Button { id: "toast-settings-save", label: "Save", variant: ButtonVariant::Primary,
                     onclick: move |_| {
                         let Some(show) = &show else { return; };
                         let unique_id = Some("settings-save".into());
