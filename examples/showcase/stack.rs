@@ -1,31 +1,24 @@
 use astryx_dioxus::{
-    Button, ButtonSize, ButtonVariant, Card, HStack, SizeValue, SpacingStep, Stack, StackAlignment,
-    StackCrossAlignment, StackDirection, StackItem, StackItemSize, StackMainAlignment,
-    StackRenderProps, StackWrap, Text, TextColor, TextType, TextWeight, VStack,
+    Avatar, AvatarSize, Button, ButtonSize, ButtonVariant, Card, HStack, SizeValue, SpacingStep,
+    Stack, StackAlignment, StackCrossAlignment, StackDirection, StackItem, StackItemSize,
+    StackMainAlignment, StackRenderProps, StackWrap, Text, TextColor, TextType, TextWeight, Token,
+    VStack,
 };
 use dioxus::events::{onclick, onkeydown, onmounted};
 use dioxus::prelude::*;
 
-#[path = "../../src/avatar/pattern.rs"]
-mod avatar;
-#[path = "../../src/tooltip/pattern_tooltip.rs"]
-mod pattern_tooltip;
 #[path = "../../src/toast/pattern.rs"]
 mod toast;
-#[path = "../../src/token/pattern.rs"]
-mod token;
 
-use avatar::PatternAvatar;
 use toast::{DemoToastViewport, use_demo_toasts};
-use token::PatternToken;
+
 const DEMO_CSS: &str = "
 .stack-frame { max-width:600px; padding:16px; }
 .stack-probe > span { display:block; flex:none; width:30px; height:20px; background:currentColor; }
 .stack-class-override { gap:13px; padding-inline-start:17px; }
 ";
 
-/// Standalone Stack patterns with private, upstream-owned supporting slices.
-/// The published action text is observable; no standalone supporting port is claimed.
+/// Standalone Stack patterns with caller-owned demo actions and a private Toast viewport.
 #[component]
 pub fn StackExamples() -> Element {
     let toasts = use_demo_toasts();
@@ -41,7 +34,7 @@ pub fn StackExamples() -> Element {
         document::Style { "{DEMO_CSS}" }
         section { id: "stack-examples", class: "stack-frame",
             h2 { "Stack" }
-            p { "One-dimensional layout with private Token and Avatar pattern slices and the public StackItem. Avatar names are focusable tooltips. Actions show the published demo messages in a private Toast slice; this is not a public Toast migration." }
+            p { "One-dimensional layout with label-only Tokens and a filling StackItem between each Avatar and View button. Avatar names are focusable tooltips. Actions show the published demo messages in a private Toast viewport." }
             h3 { "Stack — Alignment" }
             Stack { id: "st-alignment", gap: SpacingStep::Three, width: SizeValue::from("100%"), style: "max-width:500px",
                 for (label, value) in [("Start (left)", StackAlignment::Start), ("Center", StackAlignment::Center), ("End (right)", StackAlignment::End)] {
@@ -63,18 +56,18 @@ pub fn StackExamples() -> Element {
             h3 { "Stack — Directions" }
             HStack { id: "st-directions", gap: SpacingStep::Ten, h_align: StackMainAlignment::Center,
                 HStack { gap: SpacingStep::Two, v_align: StackCrossAlignment::Center,
-                    for _ in 0..3 { PatternToken { label: "Horizontal" } }
+                    for _ in 0..3 { Token { label: "Horizontal" } }
                 }
                 VStack { gap: SpacingStep::Two,
-                    for _ in 0..3 { PatternToken { label: "Vertical" } }
+                    for _ in 0..3 { Token { label: "Vertical" } }
                 }
             }
             h3 { "Stack — Fill Item" }
             Stack { id: "st-fill", gap: SpacingStep::Three, width: SizeValue::from("100%"), style: "max-width:300px",
-                for (name, role, initials) in [("Olivia Chen", "Engineering Lead", "OC"), ("Marcus Rivera", "Product Designer", "MR"), ("Aisha Patel", "Marketing Manager", "AP")] {
+                for (name, role) in [("Olivia Chen", "Engineering Lead"), ("Marcus Rivera", "Product Designer"), ("Aisha Patel", "Marketing Manager")] {
                     Stack { key: "{name}", direction: StackDirection::Horizontal, gap: SpacingStep::Three, v_align: StackAlignment::Center,
                         StackItem { size: StackItemSize::Static,
-                            PatternAvatar { name, initials }
+                            Avatar { name, size: AvatarSize::Medium }
                         }
                         StackItem { size: StackItemSize::Fill,
                             Stack { gap: SpacingStep::Zero,

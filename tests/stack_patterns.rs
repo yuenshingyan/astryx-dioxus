@@ -7,20 +7,36 @@ mod patterns;
 use patterns::StackExamples;
 
 #[test]
-fn original_patterns_have_real_named_avatar_and_static_token_semantics() {
+fn directions_has_three_noninteractive_tokens_per_axis() {
     let html = render_element(rsx! { StackExamples {} });
-    assert_eq!(html.matches("class=\"astryx-token\"").count(), 6);
-    assert_eq!(html.matches("class=\"astryx-stack-item\"").count(), 9);
-    assert_eq!(html.matches("class=\"astryx-avatar\"").count(), 3);
-    for name in ["Olivia Chen", "Marcus Rivera", "Aisha Patel"] {
-        assert!(html.contains(&format!("aria-label=\"{name}\"")));
+    let (_, patterns) = html.split_once("id=\"st-directions\"").unwrap();
+    let (directions, _) = patterns.split_once("Stack — Fill Item").unwrap();
+
+    assert_eq!(directions.matches("data-color=\"default\"").count(), 6);
+    assert_eq!(directions.matches("data-size=\"md\"").count(), 6);
+    for label in ["Horizontal", "Vertical"] {
+        assert_eq!(directions.matches(&format!(">{label}</span>")).count(), 3);
     }
-    assert_eq!(html.matches("role=\"img\"").count(), 3);
-    assert_eq!(html.matches("tabindex=\"0\"").count(), 3);
-    assert_eq!(html.matches("role=\"tooltip\"").count(), 3);
-    assert!(!html.contains("<img"));
-    assert!(!html.contains("aria-hidden=\"true\" class=\"astryx-avatar"));
-    assert!(!html.contains("aria-describedby"));
+    for unexpected in ["<button", "<a ", "tabindex=", "data-wrap="] {
+        assert!(!directions.contains(unexpected), "{directions}");
+    }
+}
+
+#[test]
+fn fill_item_has_named_focusable_avatars_without_redundant_descriptions() {
+    let html = render_element(rsx! { StackExamples {} });
+    let (_, patterns) = html.split_once("id=\"st-fill\"").unwrap();
+    let (fill, _) = patterns.split_once("id=\"st-pattern-action\"").unwrap();
+
+    assert_eq!(fill.matches("data-size=\"static\"").count(), 6);
+    assert_eq!(fill.matches("data-size=\"fill\"").count(), 3);
+    for name in ["Olivia Chen", "Marcus Rivera", "Aisha Patel"] {
+        assert!(fill.contains(&format!("aria-label=\"{name}\"")));
+    }
+    assert_eq!(fill.matches("role=\"img\"").count(), 3);
+    assert_eq!(fill.matches("tabindex=\"0\"").count(), 3);
+    assert_eq!(fill.matches("role=\"tooltip\"").count(), 3);
+    assert!(!fill.contains("<img"));
+    assert!(!fill.contains("aria-describedby"));
     assert!(html.contains("role=\"status\""));
-    assert!(!html.contains("stack-demo-token"));
 }
