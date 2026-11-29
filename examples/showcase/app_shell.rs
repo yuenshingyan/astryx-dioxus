@@ -4,7 +4,7 @@ use astryx_dioxus::{
     AppShell, AppShellMobileConfig, AppShellMobileNav, AppShellVariant, Banner, BannerContainer,
     BannerStatus, Button, ButtonVariant, Heading, HeadingLevel, NavIcon, Section, SideNav,
     SideNavHeading, SideNavItem, SideNavSection, SpacingStep, Text, TextType, TopNav,
-    TopNavHeading, TopNavItem, VStack, use_app_shell_mobile,
+    TopNavHeading, TopNavItem, TopNavMegaMenu, TopNavMegaMenuItem, VStack, use_app_shell_mobile,
 };
 
 const PREVIEW_HEIGHT: &str = "block-size:320px";
@@ -101,13 +101,39 @@ fn CustomMobileTrigger() -> Element {
 }
 
 #[component]
+fn CustomMobileTriggerExample() -> Element {
+    let mut is_open = use_signal(|| false);
+    let on_open_change = use_callback(move |next: bool| is_open.set(next));
+    rsx! {
+        AppShell {
+            class: "app-shell-custom-trigger-example", content_padding: SpacingStep::Six, style: PREVIEW_HEIGHT,
+            side_nav: rsx! { AppSideNav { identifies_product: true } },
+            mobile_nav: AppShellMobileNav::Config(AppShellMobileConfig {
+                has_toggle: false,
+                is_open: Some(is_open()),
+                on_open_change: Some(on_open_change),
+                ..AppShellMobileConfig::default()
+            }),
+            h1 { "Custom navigation" }
+            CustomMobileTrigger {}
+        }
+    }
+}
+
+#[component]
 pub(super) fn AppShellExamples() -> Element {
     rsx! {
         section { id: "app-shell-examples",
             h2 { "AppShell" }
             AppShell { variant: AppShellVariant::Section, content_padding: SpacingStep::Four,
                 style: PREVIEW_HEIGHT,
-                top_nav: rsx! { TopNav { heading: rsx! { TopNavHeading { heading: "Workspace" } } } },
+                top_nav: rsx! {
+                    TopNav { heading: rsx! { TopNavHeading { heading: "Workspace" } },
+                        TopNavMegaMenu { label: "Resources", items: rsx! {
+                            TopNavMegaMenuItem { title: "Workspace guide", href: "#app-shell-examples" }
+                        } }
+                    }
+                },
                 side_nav: rsx! {
                     SideNav {
                         SideNavItem { label: "Dashboard", href: "#app-shell-examples", is_selected: true }
@@ -115,6 +141,7 @@ pub(super) fn AppShellExamples() -> Element {
                     }
                 },
                 h1 { "Workspace overview" }
+                a { href: "#app-shell-inset-example", "Workspace layout notes" }
                 for index in 1..=16 { p { key: "{index}", "Project {index}" } }
             }
             h3 { "App Shell" }
@@ -125,12 +152,7 @@ pub(super) fn AppShellExamples() -> Element {
             h3 { "AppShell — Content Only" }
             AppShell { content_padding: SpacingStep::Six, style: PREVIEW_HEIGHT, PageContent {} }
             h3 { "useAppShellMobile — Custom Mobile Trigger" }
-            AppShell { content_padding: SpacingStep::Six, style: PREVIEW_HEIGHT,
-                side_nav: rsx! { AppSideNav { identifies_product: true } },
-                mobile_nav: AppShellMobileNav::Config(AppShellMobileConfig { has_toggle: false, ..AppShellMobileConfig::default() }),
-                h1 { "Custom navigation" }
-                CustomMobileTrigger {}
-            }
+            CustomMobileTriggerExample {}
             h3 { "AppShell — Side Nav Only" }
             AppShell { content_padding: SpacingStep::Six, style: PREVIEW_HEIGHT,
                 side_nav: rsx! { AppSideNav { identifies_product: true } },

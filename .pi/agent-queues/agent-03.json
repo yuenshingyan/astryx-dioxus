@@ -234,7 +234,11 @@
       "AppShell:14",
       "AppShell:15",
       "AppShell:16"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "af06962fd637780c505332a59491aadcfb01c959"
+    }
   },
   {
     "id": "TopNavMegaMenuFeaturedCard",

@@ -4240,7 +4240,8 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
 }
 
 @layer astryx-base {
-  .astryx-app-shell { position: relative; display: flex; flex-direction: column; overflow: clip; background: var(--color-background-body); }
+  /* A headerless nested shell must not inherit its outer shell's sticky offset. */
+  .astryx-app-shell { --_app-shell-header-height: 0px; position: relative; display: flex; flex-direction: column; overflow: clip; background: var(--color-background-body); }
   .astryx-app-shell[data-height="fill"] { block-size: 100dvh; }
   .astryx-app-shell[data-height="auto"] { min-block-size: 100dvh; }
   .astryx-app-shell:is([data-variant="surface"], [data-variant="section"]) { background: var(--color-background-surface); }
@@ -4298,7 +4299,18 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-app-shell-drawer-slots > .astryx-top-nav > .astryx-top-nav__leading > .astryx-top-nav__heading,
   .astryx-app-shell-drawer-slots > .astryx-top-nav > .astryx-top-nav__end { display: none; }
   .astryx-app-shell-drawer-slots > .astryx-top-nav,
-  .astryx-app-shell-drawer-slots > .astryx-top-nav > .astryx-top-nav__leading > .astryx-top-nav__start { flex-wrap: wrap; }
+  .astryx-app-shell-drawer-slots > .astryx-top-nav > .astryx-top-nav__leading,
+  .astryx-app-shell-drawer-slots > .astryx-top-nav > .astryx-top-nav__leading > .astryx-top-nav__start,
+  .astryx-app-shell-drawer-slots > .astryx-top-nav > .astryx-top-nav__center {
+    flex: none;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    min-inline-size: 0;
+    max-inline-size: none;
+  }
+  .astryx-app-shell-drawer-slots > .astryx-top-nav:has(:is(.astryx-top-nav__start, .astryx-top-nav__center)) + .astryx-side-nav {
+    border-block-start: 1px solid var(--color-border);
+  }
   .astryx-app-shell-drawer-slots > .astryx-side-nav { inline-size: 100%; block-size: auto; }
 
   .astryx-mobile-nav { position: fixed; inset: 0; margin: 0; padding: 0; border: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; overflow: clip; background: transparent; }

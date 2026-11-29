@@ -6,7 +6,7 @@ use crate::hooks::use_scroll_region_props::use_scroll_region;
 use crate::utils::is_renderable::is_renderable;
 use crate::{
     Layout, LayoutContent, LayoutHeader, LayoutHeight, LayoutPanel, MobileNav, MobileNavToggle,
-    SpacingStep,
+    SpacingStep, TopNavRenderMode, TopNavRenderProvider,
 };
 
 /// Navigation and content surface treatment.
@@ -203,7 +203,10 @@ pub fn AppShell(
                 let drawer_side = side_nav.clone();
                 rsx! {
                     MobileNav {
-                        div { class: "astryx-app-shell-drawer-slots", {drawer_top} {drawer_side} }
+                        div { class: "astryx-app-shell-drawer-slots",
+                            TopNavRenderProvider { mode: TopNavRenderMode::Drawer, {drawer_top} }
+                            {drawer_side}
+                        }
                     }
                 }
             }
@@ -221,7 +224,12 @@ pub fn AppShell(
                 div { class: "astryx-app-shell-top-bar", "data-auto-mobile": (is_mobile && mobile_enabled).then_some("true"),
                     if show_toggle { MobileNavToggle {} }
                     if let Some(top_nav) = top_nav {
-                        div { class: "astryx-app-shell-top-nav", {top_nav} }
+                        div { class: "astryx-app-shell-top-nav",
+                            TopNavRenderProvider {
+                                mode: if is_mobile && mobile_enabled { TopNavRenderMode::MobileBar } else { TopNavRenderMode::Default },
+                                {top_nav}
+                            }
+                        }
                     } else if let Some(identity) = mobile_identity {
                         div { class: "astryx-app-shell-mobile-identity", {identity} }
                     }
