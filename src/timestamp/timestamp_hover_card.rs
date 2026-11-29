@@ -18,7 +18,7 @@ pub(super) fn TimestampDetails(rows: Vec<TooltipRow>) -> Element {
             for (label, zone, value, is_copyable) in rows {
                 div { class: "astryx-timestamp-details__row",
                     dt { class: "astryx-timestamp-details__label", "data-visible": label.is_some().then_some("true"),
-                        if let Some(label) = label { "{label}" } else { VisuallyHidden { "{zone}" } }
+                        if let Some(ref label) = label { "{label}" } else { VisuallyHidden { "{zone}" } }
                     }
                     dd { class: "astryx-timestamp-details__value",
                         span { "{value}" }
