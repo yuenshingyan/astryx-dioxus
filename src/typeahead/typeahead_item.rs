@@ -11,6 +11,8 @@ pub struct TypeaheadItemContent {
 
 /// Displays a search result without adding option semantics or activation.
 /// The surrounding typeahead owns selection, focus, and disabled behavior.
+/// The compatibility attribute `"group"` is ignored; set `TypeaheadOption::group`
+/// on the source result to group it in `TypeaheadWithOptions` instead.
 #[component]
 pub fn TypeaheadItem(
     /// Result content.
@@ -44,7 +46,7 @@ pub fn TypeaheadItem(
     };
     let attributes: Vec<_> = attributes
         .into_iter()
-        .filter(|attr| attr.name != "data-disabled")
+        .filter(|attr| !matches!(attr.name, "data-disabled" | "group"))
         .collect();
     rsx! {
         div { class, style, "data-disabled": is_disabled.then_some("true"), ..attributes,
