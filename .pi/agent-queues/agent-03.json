@@ -164,7 +164,11 @@
       "CheckboxInput:09",
       "CheckboxInput:10",
       "CheckboxInput:11"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c176c7a8ccfbbfdfdb685e766aa7b4f3f0198671"
+    }
   },
   {
     "id": "TextInput",

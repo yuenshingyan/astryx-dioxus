@@ -13,7 +13,7 @@ use crate::utils::touch_hit_area::TOUCH_HIT_AREA_CONTROLLER;
 use crate::{
     CheckboxIndicator, CheckboxIndicatorState, FieldLabel, FieldStatus, FieldStatusInput,
     FieldStatusVariant, Icon, IndicatorSize, InputStatusType, SizeValue, Spinner, SpinnerShade,
-    SpinnerSize, get_extended_icon,
+    SpinnerSize,
 };
 
 /// Async work for a requested checkbox value and its native change event.
@@ -22,7 +22,7 @@ pub type CheckboxInputChangeAction = Callback<(bool, FormEvent), Pin<Box<dyn Fut
 /// Artwork preceding the checkbox label.
 #[derive(Clone, PartialEq)]
 pub enum CheckboxInputLabelIcon {
-    /// Name in the shared icon registry.
+    /// Built-in semantic icon name or registered extension key.
     Name(String),
     /// Custom noninteractive content.
     Content(Element),
@@ -100,10 +100,7 @@ pub fn CheckboxInput(
         .map(|_| format!("{owner}-tooltip"));
     let loading_message = use_message("@astryx.spinner.loading", "Loading");
     let label_icon = label_icon.map(|icon| match icon {
-        CheckboxInputLabelIcon::Name(name) => {
-            let glyph = get_extended_icon(&name, rsx! {});
-            rsx! { Icon { icon: glyph } }
-        }
+        CheckboxInputLabelIcon::Name(name) => rsx! { Icon { icon: name } },
         CheckboxInputLabelIcon::Content(content) => content,
     });
     let is_error = status
@@ -177,8 +174,10 @@ pub fn CheckboxInput(
                             if let Some(handler) = on_change_event { handler.call((checked, event.clone())); }
                             if let Some(action) = change_action && event.default_action_enabled() {
                                 pending.set(Some(if checked { CheckboxIndicatorState::Checked } else { CheckboxIndicatorState::Unchecked }));
+                                // The form event reads the live input; hand it off before the DOM can restore the controlled value.
+                                let future = action.call((checked, event));
                                 spawn(async move {
-                                    action.call((checked, event)).await;
+                                    future.await;
                                     pending.set(None);
                                 });
                             }
