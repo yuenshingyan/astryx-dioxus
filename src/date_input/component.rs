@@ -655,7 +655,7 @@ pub fn DateInput(
                     },
                     ..attributes,
                 }
-                if let Some(text) = native_display {
+                if let Some(ref text) = native_display {
                     span { class: "astryx-date-input__native-display", "aria-hidden": "true",
                         "data-placeholder": displayed.is_none().then_some("true"), "{text}" }
                 }
