@@ -892,6 +892,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `InfoTipMetricDefinitions` — **InfoTip — Metric Definitions**: info after each metric label.
     - [ ] `InfoTipPermissionNotes` — **InfoTip — Permission Notes**: who can change read-only settings.
     - [ ] `InfoTipShowcase` — **InfoTip**: compact info-tip showcase.
+    - See [InfoTip verification gaps](docs/info-tip-port.md) for the pending runtime, assistive-technology, and rendered-template checks.
 
 - [x] **[Progress Bar](https://astryx.atmeta.com/components/ProgressBar)**
 
