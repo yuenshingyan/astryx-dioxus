@@ -237,7 +237,11 @@
       "Grid:08",
       "Grid:09",
       "Grid:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0c6927665caa0dc17e95ead76bc59b4222812b06"
+    }
   },
   {
     "id": "TopNav",

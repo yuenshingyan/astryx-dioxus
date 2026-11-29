@@ -1,5 +1,6 @@
-use astryx_dioxus::{Grid, GridAlignment, GridColumns, GridRepeat, SizeValue, SpacingStep};
 use dioxus::prelude::*;
+
+use astryx_dioxus::{Grid, GridAlignment, GridColumns, GridRepeat, SizeValue, SpacingStep};
 
 fn render(component: fn() -> Element) -> String {
     let mut dom = VirtualDom::new(component);
@@ -79,6 +80,43 @@ fn responsive_cap_uses_column_gap_and_reflects_only_numeric_columns() {
         assert!(html.contains(expected), "{html}");
     }
     assert!(!html.contains("data-columns="));
+}
+
+const SPACING_CASES: [(SpacingStep, &str); 11] = [
+    (SpacingStep::Zero, "0"),
+    (SpacingStep::Half, "0-5"),
+    (SpacingStep::One, "1"),
+    (SpacingStep::OneAndHalf, "1-5"),
+    (SpacingStep::Two, "2"),
+    (SpacingStep::Three, "3"),
+    (SpacingStep::Four, "4"),
+    (SpacingStep::Five, "5"),
+    (SpacingStep::Six, "6"),
+    (SpacingStep::Eight, "8"),
+    (SpacingStep::Ten, "10"),
+];
+
+#[test]
+fn all_spacing_steps_work_for_uniform_and_axis_gaps() {
+    let html = render(|| {
+        rsx! {
+            for (step, token) in SPACING_CASES {
+                div { key: "{token}",
+                    Grid { gap: step }
+                    Grid { gap: SpacingStep::Zero, row_gap: step }
+                    Grid { gap: SpacingStep::Zero, column_gap: step }
+                }
+            }
+        }
+    });
+    for (_, token) in SPACING_CASES {
+        for (row, column) in [(token, token), (token, "0"), ("0", token)] {
+            let gaps = format!(
+                "--_grid-row-gap:var(--spacing-{row});--_grid-column-gap:var(--spacing-{column});"
+            );
+            assert!(html.contains(&gaps), "missing {gaps}: {html}");
+        }
+    }
 }
 
 #[test]

@@ -16,17 +16,22 @@ The showcase uses the five pinned template titles, card content, and span arrang
 
 Responsive Auto-Fit retains the six pinned teams and uses a native range input instead of the upstream Layout and ResizeHandle. The source only shows populated tracks at its supported widths. The Rust demo adds a “Show one team” checkbox so a wide panel visibly collapses the unoccupied second track and stretches the remaining card. The spanning examples use the public [GridSpan](grid-span-port.md) component. Upstream splitter fidelity remains outside this Grid change.
 
-SSR tests cover root semantics, DOM order, fixed and responsive declarations, caps, gap overrides, sizing, and invalid numeric inputs. The root composition case also checks that caller class, ARIA, and inline styles survive, while Grid retains ownership of reflected alignment and appends explicit sizing after caller declarations.
+### Queue follow-up
 
-The Chrome showcase test covers the five patterns, responsive resizing, full spans, RTL, and caller media CSS precedence. It now includes a separate alignment fixture for the pinned spec's FR5: all four explicit values and browser `normal`, with measured item offsets and sizes in LTR and RTL. It also checks that a caller media rule can override both axes without changing the reflected props. Live execution of the new geometry assertions is pending integrator verification. The test needs only a local showcase preview:
+- **Already implemented (Grid:01–05):** The public track, spacing, alignment, sizing, and GridSpan composition behavior matches the pinned source for the checklist inputs. No runtime or stylesheet changes were needed. The showcase adds a numeric `row_height` example: a direct child uses one row beside a three-row item, then a two-row item fills the remaining space.
+- **Already implemented (Grid:06–10):** `GridDashboardLayout`, `GridGalleryExample`, `GridResponsiveAutoFit`, `GridShowcase`, and `GridWithGridSpan` are presented under their pinned titles in `examples/showcase/grid.rs`. The native slider and sparse Auto-Fit state are the existing showcase adaptation described above.
+
+### Remaining verification
+
+- **Grid:01–05:** Run the SSR and browser suites. New coverage checks all eleven spacing tokens on each axis, fixed counts at narrow widths, fill versus fit with empty tracks, capped reflow below the minimum, measured spans and gaps in numeric rows, direct-child tab order in LTR and RTL, and media overrides of both track declarations. The existing alignment matrix checks both axes, including browser `normal`.
+- **Grid:06–10:** Run the browser suite for named pattern geometry, including dashboard and featured spans, consistent gallery card widths, and the Auto-Fit controls at the widest and narrowest settings. No live geometry results were obtained in this queue follow-up. The test needs a local showcase preview:
 
 ```sh
 SHOWCASE_URL=http://127.0.0.1:8112 node tests/grid.browser.mjs
 ```
 
-The original port passed the five standard Rust checks, including the full Cargo test suite and the WASM showcase build check. Those results predate the alignment fixture. No Cargo builds or browser checks were run for the showcase follow-up.
+The original port passed the five standard Rust checks, including the full Cargo test suite and the WASM showcase build check. Those results predate the new coverage. No Cargo builds, Rust tests, or browser checks were run for this follow-up.
 
-### Remaining verification
+### Blocked verification
 
-- **Grid:01–05:** Measure fixed counts at narrow widths, fill versus fit with empty tracks, capped reflow below the minimum, both-axis gap precedence, all alignment choices including browser `normal`, and explicit sizing and row-span geometry. Confirm direct children, keyboard/reading order in LTR and RTL, and that caller media rules can replace both track declarations.
-- **Grid:06–10:** Compare all five rendered patterns against the pinned templates. Specifically verify the dashboard widget and summary spans, the gallery's consistent widths at one and two columns, the Auto-Fit range and checkbox (including full-row stretch at wide and narrow settings), the fixed showcase’s three columns, and the featured row and full-width column spans.
+- **Grid:06–10:** Rendered appearance comparison still needs upstream captures of all five pinned templates at matching viewport, theme, and font settings. The pinned source comparison is not a rendered baseline.

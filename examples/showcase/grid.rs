@@ -103,6 +103,19 @@ pub(super) fn GridExamples() -> Element {
                     Card { variant: CardVariant::CYAN, GridLabel { title: "Community Showcase", detail: "See how teams are building with Astryx across the organization", is_spaced: true } }
                 }
             }
+            h3 { "Masonry-style rows" }
+            Grid { id: "grid-masonry", columns: GridColumns::Fixed(2), row_height: 40.0,
+                width: SizeValue::from("100%"), max_width: SizeValue::from(240),
+                height: SizeValue::from("auto"), min_height: SizeValue::from("7.5rem"),
+                gap: SpacingStep::Two, row_gap: SpacingStep::OneAndHalf, column_gap: SpacingStep::Zero,
+                GridSpan { id: "grid-masonry-tall", rows: 3,
+                    button { id: "grid-masonry-first", r#type: "button", "Three rows" }
+                }
+                button { id: "grid-masonry-second", r#type: "button", "One row" }
+                GridSpan { id: "grid-masonry-short", rows: 2,
+                    button { id: "grid-masonry-third", r#type: "button", "Two rows" }
+                }
+            }
             h3 { "Item alignment" }
             div { id: "grid-alignment-examples",
                 for (name, label, align, justify) in [
