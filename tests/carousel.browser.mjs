@@ -20,15 +20,61 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${noFade}.tabIndex === 0 && ${mask(scroller)}.startsWith('linear-gradient(to left')`);
   assert.match(await evaluate(mask(navScroll)), /^linear-gradient\(to right/);
   assert.equal(await evaluate(mask(noFade)), 'none');
+  assert.equal(await evaluate(`getComputedStyle(${noFade}).scrollSnapType`), 'none');
   await send('Emulation.setEmulatedMedia', {features: [{name:'forced-colors', value:'active'}, {name:'prefers-reduced-motion', value:'reduce'}]});
   await waitFor(`${mask(scroller)} === 'none'`);
   await send('Emulation.setEmulatedMedia', {features: [{name:'prefers-reduced-motion', value:'reduce'}]});
   await waitFor(`${mask(scroller)} !== 'none'`);
+  for (const [label, first, last] of [
+    ['Workflow steps', 'Design', 'Monitor'],
+    ['Feature cards', 'Design System', 'Contributing'],
+    ['Team members', 'Alice Chen', 'Gina Wilson'],
+  ]) {
+    const row = `document.querySelector('#carousel-examples [role="region"][aria-label="${label}"]')`;
+    const strip = `${row}.querySelector('.astryx-carousel__scroller')`;
+    assert.deepEqual(await evaluate(`Array.from(${strip}.children, item => item.getAttribute('aria-label'))`),
+      Array.from({length: 5}, (_, index) => `Slide ${index + 1} of 5`));
+    assert.ok((await evaluate(`${strip}.firstElementChild.textContent`)).includes(first));
+    assert.ok((await evaluate(`${strip}.lastElementChild.textContent`)).includes(last));
+    assert.equal(await evaluate(`getComputedStyle(${strip}).scrollSnapType`), 'inline mandatory');
+    assert.equal(await evaluate(`getComputedStyle(${strip}.firstElementChild).scrollSnapAlign`), 'start');
+    if (label !== 'Workflow steps') {
+      await waitFor(`!${row}.querySelector('[data-carousel-step=next]').hidden && ${mask(strip)} !== 'none'`);
+    }
+    if (label === 'Team members') {
+      const offset = `${strip}.children[1].getBoundingClientRect().left - ${strip}.getBoundingClientRect().left`;
+      await evaluate(`${strip}.scrollBy({left: ${offset} + 12, behavior: 'instant'})`);
+      await waitFor(`Math.abs(${offset}) <= 1`);
+    }
+  }
+
+  const loop = `document.querySelector('#carousel-loop-example [role="region"]')`;
+  const loopScroll = `${loop}.querySelector('.astryx-carousel__scroller')`;
+  const loopNext = `${loop}.querySelector('[data-carousel-step=next]')`;
+  const loopPrevious = `${loop}.querySelector('[data-carousel-step=previous]')`;
+  const jump = `document.querySelector('#carousel-loop-example > button')`;
+  await waitFor(`!${jump}.disabled && !${loopPrevious}.hidden && !${loopNext}.hidden`);
+  assert.equal(await evaluate(`getComputedStyle(${loopScroll}).columnGap`), '4px');
+  assert.equal(await evaluate(`getComputedStyle(${loopScroll}).paddingInlineStart`), '8px');
+  assert.equal(await evaluate(`getComputedStyle(${loopScroll}).scrollPaddingInlineStart`), '8px');
+  await evaluate(`${loopPrevious}.click()`);
+  await waitFor(`Math.abs(${loopScroll}.scrollWidth - ${loopScroll}.clientWidth - ${loopScroll}.scrollLeft) <= 1`);
+  assert.equal(await evaluate(`${loopPrevious}.hidden || ${loopNext}.hidden`), false);
+  await evaluate(`${loopNext}.click()`);
+  await waitFor(`Math.abs(${loopScroll}.scrollLeft) <= 1`);
+  await evaluate(`${jump}.click()`);
+  await waitFor(`Math.abs(${loopScroll}.children[1].getBoundingClientRect().left - ${loopScroll}.getBoundingClientRect().left - 8) <= 1`);
+  assert.equal(await evaluate(`${loopPrevious}.hidden || ${loopNext}.hidden`), false);
   const {nodes} = await send('Accessibility.getFullAXTree');
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'region' && node.name?.value === 'Carousel'));
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'region' && node.name?.value === 'Workflow steps'));
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === 'Slide 5 of 5'));
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
+  await evaluate(`${jump}.focus()`);
+  await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
+  await send('Input.dispatchKeyEvent', {type:'keyUp', key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
+  assert.equal(await evaluate(`document.activeElement === ${loopScroll}`), true);
   await evaluate(`${scroller}.focus()`);
   await send('Input.dispatchKeyEvent', {type:'keyDown', key:'ArrowRight', code:'ArrowRight', windowsVirtualKeyCode:39});
   await send('Input.dispatchKeyEvent', {type:'keyUp', key:'ArrowRight', code:'ArrowRight', windowsVirtualKeyCode:39});
@@ -45,5 +91,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${navScroll}.tabIndex === -1 && ${previous}.hidden && ${next}.hidden`);
   assert.equal(await evaluate(mask(navScroll)), 'none');
   assert.deepEqual(exceptions, []);
-  console.log('Carousel: named region and slides, keyboard scrolling, RTL edge controls, focus handoff, and resize passed');
+  console.log('Carousel: named arrangements, padded snap, looped and indexed navigation, keyboard access, RTL controls, fades and resize passed');
 });

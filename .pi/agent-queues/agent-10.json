@@ -23,7 +23,11 @@
       "Carousel:09",
       "Carousel:10",
       "Carousel:11"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "514a171e2aaf1d6b137f3b66d6293cd26688c2bd"
+    }
   },
   {
     "id": "Slider",

@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 
 const source = await readFile(new URL('../src/carousel/carousel_scroll.js', import.meta.url), 'utf8');
+const requestSource = await readFile(new URL('../src/carousel/carousel_request.js', import.meta.url), 'utf8');
 
 class Scroller extends EventTarget {
   clientWidth = 100;
@@ -25,6 +26,7 @@ class Scroller extends EventTarget {
     if (type === 'wheel') this.wheelOptions.push(options?.passive);
     super.addEventListener(type, listener, options);
   }
+  getBoundingClientRect() { return {left: 0, right: this.clientWidth}; }
   scrollBy({left, behavior}) { this.scrolls.push({left, behavior}); }
 }
 
@@ -36,10 +38,13 @@ let resize;
 let mutate;
 let receive;
 let prefersReducedMotion = false;
+let ready = false;
+const document = {getElementById: id => id === 'carousel' ? root : null};
+scroller.toggleAttribute('data-handle', true);
 const run = runInNewContext(`(async () => { ${source} })()`, {
-  dioxus: {recv: () => new Promise(resolve => { receive = resolve; })},
-  document: {getElementById: id => id === 'carousel' ? root : null},
-  getComputedStyle: node => ({direction: node.direction}),
+  dioxus: {recv: () => new Promise(resolve => { receive = resolve; }), send: value => { ready = value; }},
+  document,
+  getComputedStyle: node => ({direction: node.direction, paddingInlineStart: '8px'}),
   matchMedia: () => ({matches: prefersReducedMotion}),
   ResizeObserver: class {
     constructor(callback) { resize = callback; }
@@ -128,8 +133,60 @@ scroller.children = [{offsetWidth: 140}];
 prefersReducedMotion = true;
 assertButtonStep('previous', 140, 'instant');
 
+const request = (action, index = null) => runInNewContext(`(async () => { ${requestSource} })()`, {
+  dioxus: {recv: async () => ['carousel', action, index]},
+  document,
+  CustomEvent,
+});
+const assertRequested = async (action, left, index) => {
+  await request(action, index);
+  assert.deepEqual(scroller.scrolls.splice(0), [{left, behavior: 'instant'}]);
+};
+assert.equal(ready, true);
+for (const [direction, sign] of [['ltr', 1], ['rtl', -1]]) {
+  scroller.direction = direction;
+  scroller.scrollLeft = 0;
+  scroller.children = [
+    {offsetWidth: 40},
+    {getBoundingClientRect: () => sign === 1 ? {left: 56} : {right: 44}},
+  ];
+  assert.equal(await request('can-previous'), false);
+  assert.equal(await request('can-next'), true);
+  await assertRequested('next', 80 * sign);
+  await assertRequested('to', 48 * sign, 99);
+
+  scroller.toggleAttribute('data-loop', true);
+  mutate();
+  assert.equal(await request('can-previous'), true);
+  await assertRequested('previous', 300 * sign);
+  scroller.scrollLeft = 200 * sign;
+  assert.equal(await request('can-next'), true);
+  await assertRequested('next', -300 * sign);
+
+  scroller.toggleAttribute('data-loop', false);
+  assert.equal(await request('can-next'), false);
+  assert.equal(await request('can-previous'), true);
+  await assertRequested('previous', -80 * sign);
+}
+
+scroller.scrollWidth = 100;
+scroller.scrollLeft = 0;
+scroller.toggleAttribute('data-loop', true);
+resize();
+assert.equal(await request('can-next'), false);
+assert.equal(await request('can-previous'), false);
+await request('next');
+assert.deepEqual(scroller.scrolls.splice(0), []);
+assert.equal(scroller.hasAttribute('data-overflow-start'), false);
+assert.equal(scroller.hasAttribute('data-overflow-end'), false);
+
+scroller.scrollWidth = 300;
+resize();
 receive();
 await run;
 assertIgnored();
+assert.equal(await request('can-next'), false);
+await request('next');
+assert.deepEqual(scroller.scrolls.splice(0), []);
 
-console.log('Carousel scroll: wheel lifecycle, input filtering, edge and RTL deltas, and button steps passed');
+console.log('Carousel scroll: wheel lifecycle, button steps, wrapping, and imperative requests passed');
