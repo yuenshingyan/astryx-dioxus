@@ -797,6 +797,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Timestamp](https://astryx.atmeta.com/components/Timestamp)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Timestamp/Timestamp.doc.mjs).
+  - [Remaining requirements and verification](docs/timestamp-port.md#remaining-requirements-and-verification): native SSR IANA/locale formatting and zone diagnostics (06), provider calendar integration (08), and native/browser/rendered verification are open. The options API also differs on offsetless ISO date-times and does not preserve the trigger node across card attachment.
 
   - **Formats and typography**
     - [ ] `format`: `relative`, `relative_short`, `auto` (default), `date`, `date_long`, `date_weekday`, `date_time`, `time`, `system_date`, `system_date_time`, `system_time`, `unix_seconds`.
