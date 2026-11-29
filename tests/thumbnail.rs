@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::Thumbnail;
+use astryx_dioxus::{Thumbnail, ThumbnailRemoveVisibility};
 
 #[test]
 fn decorative_image_and_separate_disabled_actions() {
@@ -22,8 +22,20 @@ fn decorative_image_and_separate_disabled_actions() {
     ] {
         assert!(html.contains(expected), "{html}");
     }
+    let image = html
+        .split("<img")
+        .nth(1)
+        .unwrap()
+        .split('>')
+        .next()
+        .unwrap();
+    assert!(image.contains("aria-hidden=\"true\""), "{html}");
     assert_eq!(html.matches("<button").count(), 2);
     assert_eq!(html.matches("aria-disabled=\"true\"").count(), 2);
+    assert!(
+        !html.contains(" disabled=") && !html.contains(" disabled>"),
+        "{html}"
+    );
 }
 
 #[test]
@@ -65,5 +77,47 @@ fn upload_keeps_named_image_and_hides_spinner_semantics() {
     } });
     assert!(html.contains("aria-label=\"Receipt — A receipt\""));
     assert!(html.contains("alt=\"A receipt\"") && html.contains("astryx-thumbnail__upload"));
-    assert!(!html.contains("role=\"progressbar\""));
+    assert!(html.contains("astryx-spinner") && !html.contains("astryx-skeleton"));
+    assert!(!html.contains("role=\"presentation\"") && !html.contains("role=\"progressbar\""));
+}
+
+#[test]
+fn no_source_displays_placeholder_or_skeleton() {
+    let idle = render_element(rsx! { Thumbnail {} });
+    assert!(idle.contains("astryx-thumbnail__placeholder") && idle.contains("<svg"));
+    assert!(!idle.contains("astryx-skeleton") && !idle.contains("aria-disabled"));
+
+    let loading = render_element(rsx! { Thumbnail { is_loading: true } });
+    assert!(loading.contains("astryx-skeleton"));
+    for unexpected in [
+        "astryx-thumbnail__placeholder",
+        "astryx-thumbnail__upload",
+        "<img",
+    ] {
+        assert!(!loading.contains(unexpected), "{loading}");
+    }
+}
+
+#[test]
+fn remove_reveal_mode_requires_remove_action() {
+    let no_action = render_element(rsx! { Thumbnail {
+        src: "/image.png", alt: "A receipt", show_remove_on: ThumbnailRemoveVisibility::Always,
+    } });
+    assert!(!no_action.contains("<button") && !no_action.contains("data-reveal"));
+
+    let hover = render_element(rsx! { Thumbnail { on_remove: |_| {} } });
+    let explicit_hover = render_element(rsx! { Thumbnail {
+        on_remove: |_| {}, show_remove_on: ThumbnailRemoveVisibility::Hover,
+    } });
+    for html in [hover, explicit_hover] {
+        assert_eq!(html.matches("<button").count(), 1);
+        assert!(html.contains("data-reveal=\"hover\"") && !html.contains("aria-disabled"));
+    }
+
+    let always = render_element(rsx! { Thumbnail {
+        on_remove: |_| {}, show_remove_on: ThumbnailRemoveVisibility::Always,
+        is_loading: false, is_disabled: false,
+    } });
+    assert_eq!(always.matches("<button").count(), 1);
+    assert!(!always.contains("data-reveal") && !always.contains("aria-disabled"));
 }

@@ -59,13 +59,15 @@ fn AttachmentList(id: &'static str, #[props(default)] can_open: bool) -> Element
 pub(super) fn ThumbnailExamples() -> Element {
     let mut phase = use_signal(|| 0);
     let mut opens = use_signal(|| 0);
+    let mut removes = use_signal(|| 0);
+    let mut is_disabled = use_signal(|| false);
+    let mut show_warning_examples = use_signal(|| false);
     rsx! {
         section { id: "thumbnail-examples", "data-astryx-theme": "neutral",
             h2 { "Thumbnail" }
-            h3 { "Showcase" }
-            Thumbnail { src: PEAKS.to_string(), alt: "Snowy mountain peaks", label: "snowy-peaks.jpg" }
+            Thumbnail { id: "thumbnail-showcase", src: PEAKS.to_string(), alt: "Snowy mountain peaks", label: "snowy-peaks.jpg" }
             h3 { "Thumbnail — States" }
-            VStack { gap: SpacingStep::One,
+            VStack { id: "thumbnail-states", gap: SpacingStep::One,
                 Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "Lifecycle: empty → uploading → processing → loaded" }
                 HStack { gap: SpacingStep::Three, wrap: StackWrap::Wrap, v_align: StackCrossAlignment::End,
                     for (caption, label, is_loading, has_src) in [
@@ -89,7 +91,7 @@ pub(super) fn ThumbnailExamples() -> Element {
             h3 { "Thumbnail — Gallery" }
             AttachmentList { id: "thumbnail-gallery", can_open: true }
             h3 { "Thumbnail — Disabled" }
-            VStack { gap: SpacingStep::Four,
+            VStack { id: "thumbnail-disabled", gap: SpacingStep::Four,
                 for (caption, is_disabled, show_remove_on) in [
                     ("Enabled", false, ThumbnailRemoveVisibility::Always),
                     ("Disabled", true, ThumbnailRemoveVisibility::Hover),
@@ -104,12 +106,26 @@ pub(super) fn ThumbnailExamples() -> Element {
                     }
                 }
             }
-            h3 { "Source and upload changes" }
+            h3 { "Source, upload, and availability changes" }
             button { id: "thumbnail-cycle", onclick: move |_| phase.set((phase() + 1) % 3), "Change preview" }
+            button { id: "thumbnail-toggle-disabled", onclick: move |_| is_disabled.toggle(), "Toggle preview availability" }
             Thumbnail { id: "thumbnail-state", src: if phase() == 0 { "/missing-thumbnail.png".to_owned() } else { PEAKS.to_string() },
                 alt: "Snowy mountain peaks", label: "Test preview", is_loading: phase() == 2,
-                on_click: move |_| opens += 1, on_remove: |_| {}, }
+                is_disabled: is_disabled(), on_click: move |_| opens += 1, on_remove: move |_| removes += 1,
+            }
             output { id: "thumbnail-opens", "{opens}" }
+            output { id: "thumbnail-removes", "{removes}" }
+            button { id: "thumbnail-warnings", "data-debug": cfg!(debug_assertions).then_some("true"),
+                onclick: move |_| show_warning_examples.set(true), "Show development warning examples"
+            }
+            if show_warning_examples() {
+                Thumbnail { id: "thumbnail-unnamed", src: if phase() == 0 { FOREST.to_string() } else { PEAKS.to_string() } }
+                Thumbnail { src: PEAKS.to_string(), alt: "Snowy mountain peaks" }
+                Thumbnail { src: PEAKS.to_string(), label: "snowy-peaks.jpg" }
+                Thumbnail { src: PEAKS.to_string(), "aria-label": "Snowy peaks" }
+                Thumbnail { src: PEAKS.to_string(), "aria-labelledby": "thumbnail-warning-caption" }
+                span { id: "thumbnail-warning-caption", "Snowy peaks" }
+            }
         }
     }
 }
