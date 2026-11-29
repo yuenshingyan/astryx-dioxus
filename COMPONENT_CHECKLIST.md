@@ -1109,7 +1109,7 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Field](https://astryx.atmeta.com/components/Field)**
 
-  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Field/Field.doc.mjs). Templates in `Field/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
+  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Field/Field.doc.mjs). Templates in `Field/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components). See [Field follow-up and remaining gates](docs/field-port.md#field-follow-up).
 
   - **Label and validation states**
     - [ ] `isGroupLabel`: false (default native label) / true (span for group); `isLabelHidden`: false (default) / true; `isDisabled`: false (default) / true label styling.
