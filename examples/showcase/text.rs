@@ -148,7 +148,7 @@ pub fn TextExamples() -> Element {
                         ("tx-hook-bundle","bundle","reports/coverage/packages/core/src/components/Calendar/index.html",2),
                         ("tx-hook-readme","readme","README.md",1),
                     ] {
-                        TableRow { key: id,
+                        TableRow { key: "{id}",
                             TableCell { "{name}" }
                             TableCell { HookCell { id, text, max_lines } }
                         }
