@@ -319,7 +319,11 @@
       "CommandPaletteFooter:02",
       "CommandPaletteFooter:03",
       "CommandPaletteFooter:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ab1a5c85a39229a8238c7fa71c1d6c8afadcc4e0"
+    }
   },
   {
     "id": "ContextMenuItem",

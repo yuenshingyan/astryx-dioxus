@@ -4,6 +4,15 @@
 
 Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `CommandPalette/CommandPaletteFooter.tsx` (`1baab7185573326527fc382e9000b5903f9987f5`), its spec (`8273ed6bb1d6048c4b96e835eb00e1ce9fcc8312`), the parent `CommandPalette.tsx`, and both catalog templates.
 
-The parent now renders the default footer below results or empty content, inside the divided, zero-padding `LayoutFooter` band used upstream. Supply `footer` to replace that content rather than append to it. The existing CSS `class` and inline `style` props cover `xstyle` layout customization without a StyleX runtime. Both footer showcase patterns now use inline palettes with the pinned templates’ three file commands. Basic supplies a footer without children, as in the upstream template; the custom example supplies the supporting-text tip. The tip is illustrative and does not register a shortcut.
+## Verification-only checklist items
 
-The prior standalone checks covered default hints, caller-localized labels, replacement children, root attribute forwarding, and narrow LTR and RTL wrapping. The checklist remains open for verification of the parent’s omitted-slot default and replacement behavior, layout overrides inside the palette, and the two composed examples, including published visual and manual assistive-technology comparison. Builds and browser checks were not run for this change. Automatic translation-provider lookup is still not wired to the footer; existing label props remain available.
+- **01 — Content alternatives.** No footer variant or size enum. The existing default uses Kbd for Up, Down, Enter, and Esc; custom children replace all hints. The standalone SSR tests cover key names and order, caller-localized labels, and replacement content.
+- **02 — Parent slot and layout.** The parent already renders the footer below results or empty content, inside the divided, zero-padding `LayoutFooter` band used upstream. Omit `footer` for default guidance; supply it to replace, not append. CSS `class` and inline `style` cover the `xstyle` layout use case without a StyleX runtime. The composed SSR tests cover the omitted slot and a styled replacement.
+- **03 — Basic (`CommandPaletteFooterBasic.doc.mjs`).** The existing inline example supplies a footer without children, as in the pinned template, and shows the navigation hints below New File, Open Recent, and Save All.
+- **04 — Custom tip (`CommandPaletteFooterShowcase.doc.mjs`).** The existing inline example replaces the hints with the pinned supporting-text tip below the same three commands. The tip is illustrative and does not register a shortcut.
+
+The browser test covers the omitted-slot default, both composed examples, and narrow LTR and RTL wrapping. The SSR and browser tests were not run in this worktree; the checklist stays open pending coordinator verification and visual and manual assistive-technology comparison.
+
+## Blocked items
+
+None within this assignment. Automatic translation-provider lookup is outside the assigned checklist rows; the existing label props remain available.
