@@ -1,6 +1,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::i18n::use_message;
 use crate::{Item, ItemLabel};
 
 /// A desktop flyout within a DropdownMenu.
@@ -14,13 +15,7 @@ pub fn DropdownMenuSubMenu(
 ) -> Element {
     let id = use_hook(|| format!("astryx-dropdown-sub-menu-{}", current_scope_id().0));
     let trigger = format!("{id}-trigger");
-    let mount_id = id.clone();
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
+    let back_label = use_message("@astryx.dropdownMenu.back", "Back");
     rsx! {
         Item { id: trigger.clone(), label, description, start_content: icon,
             class: "astryx-dropdown-menu-item astryx-dropdown-sub-menu__trigger",
@@ -31,13 +26,10 @@ pub fn DropdownMenuSubMenu(
             end_content: rsx! { span { class: "astryx-dropdown-sub-menu__chevron", "aria-hidden": "true", "›" } },
         }
         div { id: id.clone(), class: "astryx-dropdown-menu astryx-dropdown-sub-menu", role: "menu", tabindex: -1,
-            popover: "auto", "aria-labelledby": trigger, "data-dropdown-sub-menu": "true", style: "position-anchor:--{id}",
-            onmounted: move |_| {
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let eval = document::eval(include_str!("dropdown_menu.js"));
-                let _ = eval.send(mount_id.clone());
-                controller.set(Some(eval));
-            },
+            popover: "manual", "aria-labelledby": trigger, "data-dropdown-sub-menu": "true", style: "position-anchor:--{id}",
+            button { class: "astryx-dropdown-menu-item", r#type: "button", role: "menuitem", tabindex: -1,
+                "data-dropdown-back": "", {back_label}
+            }
             {children}
         }
     }

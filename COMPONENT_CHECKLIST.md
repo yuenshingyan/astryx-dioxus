@@ -83,6 +83,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Dropdown Menu](https://astryx.atmeta.com/components/DropdownMenu)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/DropdownMenu/DropdownMenu.doc.mjs). Templates: [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components), directory `DropdownMenu/`.
+  - Status: [DropdownMenu follow-up](docs/dropdown-menu-port.md#remaining-parity-and-verification) records implementation, unrun browser checks, and remaining adaptive-breakpoint, sheet-chrome, positioning-fallback, and touch-input parity.
 
   - **Presentation and trigger**
     - [ ] `presentation`: `popover`, `bottom-sheet`, `adaptive`; omission is anchored but differs from explicit `popover` for touch press timing. Compound children support popover only.

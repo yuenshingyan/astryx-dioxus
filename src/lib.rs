@@ -197,21 +197,22 @@ pub use drawer::{
     Drawer, DrawerHeader, DrawerHeaderEdgeCompensation, DrawerHeaderProps, DrawerProps, DrawerSide,
 };
 pub use dropdown_menu::{
-    DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuCheckboxItem as ContextMenuCheckboxItem,
-    DropdownMenuCheckboxItemProps, DropdownMenuCheckboxItemProps as ContextMenuCheckboxItemProps,
-    DropdownMenuDivider, DropdownMenuDivider as BreadcrumbMenuDivider,
-    DropdownMenuDivider as ContextMenuDivider, DropdownMenuDividerProps,
-    DropdownMenuDividerProps as BreadcrumbMenuDividerProps,
+    DropdownMenu, DropdownMenuAlignment, DropdownMenuButton, DropdownMenuCheckboxItem,
+    DropdownMenuCheckboxItem as ContextMenuCheckboxItem, DropdownMenuCheckboxItemProps,
+    DropdownMenuCheckboxItemProps as ContextMenuCheckboxItemProps, DropdownMenuDivider,
+    DropdownMenuDivider as BreadcrumbMenuDivider, DropdownMenuDivider as ContextMenuDivider,
+    DropdownMenuDividerProps, DropdownMenuDividerProps as BreadcrumbMenuDividerProps,
     DropdownMenuDividerProps as ContextMenuDividerProps, DropdownMenuGroup,
     DropdownMenuGroup as ContextMenuGroup, DropdownMenuGroupProps,
     DropdownMenuGroupProps as ContextMenuGroupProps, DropdownMenuItem,
-    DropdownMenuItem as ContextMenuItem, DropdownMenuItemProps,
+    DropdownMenuItem as ContextMenuItem, DropdownMenuItemData, DropdownMenuItemProps,
     DropdownMenuItemProps as ContextMenuItemProps, DropdownMenuItemTarget, DropdownMenuItemVariant,
-    DropdownMenuProps, DropdownMenuRadioGroup, DropdownMenuRadioGroup as ContextMenuRadioGroup,
-    DropdownMenuRadioGroupProps, DropdownMenuRadioGroupProps as ContextMenuRadioGroupProps,
-    DropdownMenuRadioItem, DropdownMenuRadioItem as ContextMenuRadioItem,
-    DropdownMenuRadioItemProps, DropdownMenuRadioItemProps as ContextMenuRadioItemProps,
-    DropdownMenuSubMenu, DropdownMenuSubMenuProps,
+    DropdownMenuOption, DropdownMenuPresentation, DropdownMenuProps, DropdownMenuRadioGroup,
+    DropdownMenuRadioGroup as ContextMenuRadioGroup, DropdownMenuRadioGroupProps,
+    DropdownMenuRadioGroupProps as ContextMenuRadioGroupProps, DropdownMenuRadioItem,
+    DropdownMenuRadioItem as ContextMenuRadioItem, DropdownMenuRadioItemProps,
+    DropdownMenuRadioItemProps as ContextMenuRadioItemProps, DropdownMenuSubMenu,
+    DropdownMenuSubMenuProps, DropdownMenuTriggerProps,
 };
 pub use empty_state::{EmptyState, EmptyStateProps};
 pub use field::{
