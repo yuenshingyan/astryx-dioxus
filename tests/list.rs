@@ -70,6 +70,38 @@ fn ordered_list_composes_native_and_list_item_rows_without_taking_focus() {
 }
 
 #[test]
+fn list_defaults_are_unordered_balanced_padded_and_undivided() {
+    let html = dioxus_ssr::render_element(rsx! { List { ListItem { label: "Static row" } } });
+    assert!(html.starts_with("<ul "), "{html}");
+    for attribute in [
+        "role=\"list\"",
+        "data-density=\"balanced\"",
+        "data-list-style=\"none\"",
+        "data-edge=\"padded\"",
+    ] {
+        assert!(html.contains(attribute), "{html}");
+    }
+    assert!(!html.contains("data-dividers"), "{html}");
+    assert!(!html.contains("astryx-list-item__marker"), "{html}");
+}
+
+#[test]
+fn long_ordered_list_keeps_all_rows_and_a_signed_start() {
+    let html = dioxus_ssr::render_element(rsx! {
+        List { list_style: ListMarkerStyle::Decimal, start: -3,
+            for index in 0..105 {
+                ListItem { key: "{index}", label: index.to_string() }
+            }
+        }
+    });
+    assert!(html.starts_with("<ol "));
+    assert!(html.contains("start=-3"));
+    assert!(html.contains("counter-reset:astryx-list -4"));
+    assert_eq!(html.matches("<li ").count(), 105);
+    assert_eq!(html.matches("data-kind=\"decimal\"").count(), 105);
+}
+
+#[test]
 fn decimal_grid_spans_both_tracks_for_direct_native_rows() {
     let selector = ".astryx-list[data-list-style=\"decimal\"] > :is(li, .astryx-list-item)";
     let (_, rule) = STYLES.split_once(selector).expect("missing List row rule");
