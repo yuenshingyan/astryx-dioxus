@@ -27,3 +27,23 @@ Compared against the pinned component, English doc, and all four template docs a
 - `label_icon` accepts a registered semantic name or custom content. Required wins over optional when both flags are set. Width applies to the entire field. `onmounted`, `onfocus`, and `onblur` observe the native input.
 
 The implementation and examples still need coordinator Cargo/SSR/WASM checks and live verification: native click/Space and mixed restoration, event veto and async pending/settlement including busy announcements, coarse-pointer band geometry and live neighbor changes, read-only/disabled paint and disabled reason on hover and focus, form data and mount/focus/blur callbacks, label/status accessibility, and interaction/appearance of the four examples. No browser or screen-reader claims are made for this follow-up. Upstream press ownership, custom theme-indicator focus targets and unrestricted native attribute forwarding are not part of this change.
+
+## Agent-03 checklist follow-up
+
+Re-read `CheckboxInput.tsx`, `CheckboxInput.doc.mjs`, and the four template docs and TSX files at the pinned revision. The preceding controlled-change implementation was already integrated (`1b573c8`); it was not replaced.
+
+### Implemented
+
+- `CheckboxInput:05` — the action callback receives the same event during dispatch, after the change callbacks and veto check, before native state can be restored. Only its returned future is spawned. Use the reported boolean as the snapshot; the event can read the live input.
+- `CheckboxInput:06` — semantic label icons now use `Icon`'s named lookup, which covers both built-in glyphs and registered extensions. Custom content is unchanged.
+- `CheckboxInput:08` and `:11` — the selectable examples are now interactive. Status starts unchecked for error and checked for warning and success, with descriptions and associated messages. `:09` now follows the template's two initially checked choices and separates the group from Select all. `:10` keeps all three interactive initial states from the catalog description.
+- Added a manually settled async demo and test coverage for event veto, rejection and acceptance, native mount/focus/blur and form data, disabled tooltip and read-only behavior, and coarse-pointer expansion with a moving neighbor. The SSR regression covers a hidden label with a built-in icon and default attributes.
+
+### Verification-only
+
+- `CheckboxInput:01–04` and `:07` were already implemented: controlled values and event reporting, coarse-pointer geometry, default/optional/required flags, read-only and disabled guards, and native form/ref callbacks. The legacy boolean callback remains supported; the event-bearing callback is `on_change_event`.
+- Coordinator verification remains pending for `:01–11`: run the focused SSR and browser suites alongside the shared checks. Published visual comparison and manual assistive-technology verification remain open. No browser, Cargo, or generated stylesheet work was run in this queue.
+
+### Blocked items
+
+None within the assigned requirements. The checklist remains open.

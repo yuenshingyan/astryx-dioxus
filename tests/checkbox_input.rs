@@ -16,6 +16,7 @@ fn mixed_checkbox_renders_native_label_and_description_relationships() {
     dom.rebuild_in_place();
     let html = render(&dom);
     for expected in [
+        "data-size=\"md\"",
         "type=\"checkbox\"",
         "id=\"alerts\"",
         "for=\"alerts\"",
@@ -25,6 +26,44 @@ fn mixed_checkbox_renders_native_label_and_description_relationships() {
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
+    for unexpected in [
+        "data-label-hidden",
+        "aria-busy",
+        "aria-disabled",
+        "aria-readonly",
+        "aria-required",
+        "Optional",
+    ] {
+        assert!(
+            !html.contains(unexpected),
+            "unexpected {unexpected}: {html}"
+        );
+    }
+}
+
+#[test]
+fn hidden_label_stays_linked_and_semantic_icon_resolves() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            CheckboxInput { id: "schedule", label: "Schedule", description: "Starts next week",
+                value: CheckboxIndicatorState::Checked, is_label_hidden: true,
+                label_icon: CheckboxInputLabelIcon::Name("calendar".to_owned()),
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for expected in [
+        "for=\"schedule\" data-label-hidden=\"true\"",
+        "Schedule",
+        "aria-describedby=\"schedule-desc\"",
+        "id=\"schedule-desc\"",
+        "Starts next week",
+        "class=\"astryx-icon__glyph\" aria-hidden=\"true\"><svg",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+    assert!(!html.contains("data-hit-area"), "{html}");
 }
 
 #[test]
