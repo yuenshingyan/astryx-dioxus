@@ -1,7 +1,59 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{InteractiveRole, InteractiveRoleProvider, Token, TokenColor, TokenSize};
+use astryx_dioxus::{
+    InteractiveRole, InteractiveRoleProvider, LinkProvider, LinkRenderProps, Token, TokenColor,
+    TokenSize,
+};
+
+#[test]
+fn default_metadata_is_static_and_preserves_slot_order() {
+    let html = render_element(rsx! {
+        Token { label: "example.com", description: "Project domain",
+            icon: rsx! { span { "Domain icon" } },
+            end_content: rsx! { span { "12 results" } }, on_remove: |_| {},
+        }
+    });
+    assert!(html.starts_with("<span "), "{html}");
+    for attr in [
+        "data-size=\"md\"",
+        "data-color=\"default\"",
+        "aria-description=\"Project domain\"",
+        "dir=\"ltr\"",
+    ] {
+        assert!(html.contains(attr), "{html}");
+    }
+    assert!(!html.contains("data-disabled") && !html.contains("__label--hidden"));
+    assert_eq!(html.matches("<button ").count(), 1, "{html}");
+    let icon = html.find("Domain icon").expect(&html);
+    let label = html.find(">example.com</span>").expect(&html);
+    let end = html.find("12 results").expect(&html);
+    let remove = html.find("aria-label=\"Remove example.com\"").expect(&html);
+    assert!(icon < label && label < end && end < remove, "{html}");
+}
+
+#[test]
+fn link_provider_receives_only_enabled_safe_destinations() {
+    let html = render_element(rsx! {
+        LinkProvider { component: Callback::new(|props: LinkRenderProps| rsx! {
+            a { href: props.href, "data-router": "true", ..props.attributes, {props.children} }
+        }),
+            Token { label: "Reference", href: "/reference" }
+            Token { label: "Filters", href: "/filters", on_remove: |_| {} }
+            Token { label: "Disabled", href: "/disabled", is_disabled: true }
+            Token { label: "Blocked", href: "javascript:run()", on_remove: |_| {} }
+        }
+    });
+    assert_eq!(html.matches("data-router=\"true\"").count(), 2, "{html}");
+    assert!(
+        html.contains("href=\"/reference\"") && html.contains("href=\"/filters\""),
+        "{html}"
+    );
+    assert!(
+        !html.contains("/disabled") && !html.contains("javascript:"),
+        "{html}"
+    );
+}
 
 #[test]
 fn static_token_preserves_label_and_theme_identifiers() {

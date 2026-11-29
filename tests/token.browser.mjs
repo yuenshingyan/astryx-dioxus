@@ -25,7 +25,82 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${message} === 'Navigated' && location.hash === '#token-examples'`);
   await evaluate(`${token('link')}.querySelector('button').click()`);
   await waitFor(`${message} === 'Removed link'`);
-  assert.equal(await evaluate(`new Set([...document.querySelectorAll('#token-examples [data-color]')].map(node => node.dataset.color)).size`), 11);
+  const tones = ['default', 'red', 'orange', 'yellow', 'green', 'teal', 'cyan', 'blue', 'purple', 'pink', 'gray'];
+  const paint = await evaluate(`(() => {
+    const section = document.querySelector('#token-colors');
+    const probe = section.appendChild(document.createElement('span'));
+    try {
+      return [...section.querySelectorAll('.astryx-token')].map(node => {
+        const tone = node.dataset.color;
+        const style = getComputedStyle(node);
+        probe.style.backgroundColor = 'var(--color-' + (tone === 'default' ? 'neutral' : 'background-' + tone) + ')';
+        probe.style.color = 'var(--color-text-' + (tone === 'default' ? 'primary' : tone) + ')';
+        const expected = getComputedStyle(probe);
+        return [tone, style.opacity, style.pointerEvents, style.backgroundColor === expected.backgroundColor, style.color === expected.color];
+      });
+    } finally {
+      probe.remove();
+    }
+  })()`);
+  assert.deepEqual(paint, [
+    ...tones.map(tone => [tone, '1', 'auto', true, true]),
+    ...tones.map(tone => [tone, '0.5', 'none', true, true]),
+  ]);
+  assert.deepEqual(await evaluate(`(() => {
+    const sizes = document.querySelector('#token-sizes');
+    const probe = sizes.appendChild(document.createElement('span'));
+    try {
+      return [...sizes.querySelectorAll('.astryx-token')].map(node => {
+        probe.style.height = 'calc(var(--size-element-' + node.dataset.size + ') - 8px)';
+        return [node.dataset.size, getComputedStyle(node).height === getComputedStyle(probe).height];
+      });
+    } finally {
+      probe.remove();
+    }
+  })()`), [['sm', true], ['md', true], ['lg', true]]);
+
+  const {root} = await send('DOM.getDocument');
+  const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector: '#token-hidden > button'});
+  const {nodes: [ax]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
+  assert.equal(ax.role.value, 'button');
+  assert.equal(ax.name.value, 'Design');
+  assert.equal(ax.description.value, 'View design details');
+  assert.deepEqual(await evaluate(`(() => {
+    const labels = [...document.querySelectorAll('#token-direction .astryx-token__label')];
+    function inOrder(label, step, ltr) {
+      const text = label.firstChild;
+      const range = document.createRange();
+      const left = offset => {
+        range.setStart(text, offset);
+        range.setEnd(text, offset + 1);
+        return range.getBoundingClientRect().left;
+      };
+      return (left(step + 1) > left(step)) === ltr;
+    }
+    const clipped = document.querySelector('#token-overflow .astryx-token__label');
+    const hidden = document.querySelector('#token-hidden .astryx-token__label');
+    return [
+      ...labels.slice(0, 3).map(label => Array.from(label.textContent.slice(1), (_, i) => inOrder(label, i, true)).every(Boolean)),
+      inOrder(labels[3], 7, false),
+      clipped.scrollWidth > clipped.clientWidth && getComputedStyle(clipped).textOverflow === 'ellipsis',
+      getComputedStyle(hidden).clipPath === 'inset(50%)',
+    ];
+  })()`), [true, true, true, true, true, true]);
+
+  await evaluate(`document.querySelector('#token-clickable .astryx-token').click()`);
+  await waitFor(`document.querySelector('#token-clickable output').textContent.startsWith('Bug:')`);
+  const remove = label => `document.querySelector('#token-removable [aria-label="Remove ${label}"]')`;
+  const undo = `document.querySelector('#token-removable button:not(.astryx-token__remove)')`;
+  assert.equal(await evaluate(`${undo}.disabled`), true);
+  for (const label of ['Status: Open', 'Sarah Chen']) {
+    await evaluate(`${remove(label)}.click()`);
+    await waitFor(`!${remove(label)}`);
+  }
+  for (const label of ['Sarah Chen', 'Status: Open']) {
+    await evaluate(`${undo}.click()`);
+    await waitFor(remove(label));
+  }
+  assert.equal(await evaluate(`${undo}.disabled`), true);
   assert.deepEqual(exceptions, []);
-  console.log('Token: built-in tones, separate activation and removal, disabled focus, and link delegation passed');
+  console.log('Token: paint, sizes, hidden name and description, bidi and overflow, action contracts, details, and undo passed');
 });
