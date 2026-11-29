@@ -62,6 +62,9 @@ pub fn CollapsibleGroup(
     #[props(default)] density: Option<CollapsibleGroupDensity>,
     #[props(default)] class: String,
     #[props(default)] style: String,
+    /// Receives the mounted wrapper only when `has_dividers` is enabled.
+    #[props(default)]
+    onmounted: Option<EventHandler<MountedEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let mut internal = use_signal(|| default_value);
@@ -103,5 +106,18 @@ pub fn CollapsibleGroup(
     if !has_dividers {
         return children;
     }
-    rsx! { div { class: format!("astryx-collapsible-group {class}"), style, "data-density": density.map(CollapsibleGroupDensity::as_str), ..attributes, {children} } }
+    rsx! {
+        div {
+            class: format!("astryx-collapsible-group {class}"),
+            style,
+            "data-density": density.map(CollapsibleGroupDensity::as_str),
+            onmounted: move |event| {
+                if let Some(handler) = onmounted {
+                    handler.call(event);
+                }
+            },
+            ..attributes,
+            {children}
+        }
+    }
 }
