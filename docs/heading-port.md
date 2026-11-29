@@ -120,7 +120,9 @@ an unclamped title and a two-line description. The preview retains that card for
 source comparison and adds the responsive grid described in
 `HeadingCardGrid.doc.mjs`: cards reflow to one column when narrow, with one-line
 headings and two-line descriptions. Both use the existing Card and its approved
-padding correction. Layout/Stack in the source comparisons are native div
+padding correction. The three other Heading templates have their pinned names as
+accessible section labels. The original card and truncation frames keep their
+300px wide layout when space allows and can shrink at narrow widths. Layout/Stack in the source comparisons are native div
 adapters with the original spacing, not public Layout/Stack port claims.
 Additional probes cover display types, custom themes, explicit weight, outline,
 capsizing, wrap/decoration, placement, disabled measurement, native events,
@@ -178,14 +180,32 @@ no inactive exemption is claimed. Core default levels/display types on page and
 surface in light/dark are modeled. Custom/inherit paint, arbitrary overrides and
 image backdrops are unmodeled. Source palette is preserved, not certified.
 
-The responsive grid still needs a rendered narrow/wide check for column reflow,
-no horizontal overflow, and one-/two-line ellipses. Final component and template
-verification includes executing upstream React/StyleX for the unchanged pinned
-patterns and comparing rendered output independently; checking logical RTL
-alignment and all tooltip placements; and checking unclamped token wrapping in
-flex and in the supported `anywhere` containers. Manual screen readers, real-device
-touch/pen, Firefox/WebKit, Windows High Contrast, iOS Dynamic Type, the full
-existing browser regression suite, and combined Heading/Code/final shared Tooltip
-integration also remain unrun. The known source keyboard reachability gap remains
-unchanged. The `accessibilityLevel` checklist row covers only the verified outline
-attribute contract.
+### Verification-only for the Heading queue
+
+- **01, 02, 04–10:** Re-read the pinned Heading, shared Text styles and tokens.
+  The component already implements these props. Added SSR cases for all named
+  weights, colors and wrap modes, and browser cases for physical alignment in
+  LTR/RTL and all four explicit tooltip placements. Multiline clamp intentionally
+  uses a `-webkit-box` unless Capsize overrides it, as in the pinned source.
+- **11:** Required children and wrapping already exist. The browser cases now
+  cover ordinary flow, a caller flex row (including why `min-width: 0` is needed),
+  and actual propagation through Banner. The caller's `overflow-wrap: anywhere`
+  alone does not propagate to Heading.
+- **12–15:** The four examples already render. The browser cases now check their
+  names and the grid's narrow/wide layout, no horizontal scrolling, and actual
+  overflow of its one-line headings and two-line descriptions. The 18-root
+  comparison still uses the original layouts at desktop width.
+
+Only formatting, JavaScript syntax and diff whitespace were checked for this
+queue. New SSR and Chromium assertions are pending coordinator execution;
+prior evidence above is not evidence that the new assertions passed.
+
+### Blocked or outside the queue
+
+An independent upstream React/StyleX rendering comparison has not been run; the
+fixture is source-derived. Manual screen readers, real-device touch/pen,
+Firefox/WebKit, Windows High Contrast, iOS Dynamic Type and full shared Tooltip
+integration verification remain unrun. The pinned source's keyboard reachability
+gap remains unchanged; the separate `accessibilityLevel` checklist row covers
+only the verified outline attribute contract. No Heading implementation item is
+blocked on an edit outside the assigned paths.
