@@ -36,7 +36,7 @@ fn descriptions_are_linked_and_redundant_help_adds_no_tab_stop() {
         let (id, _) = description.split_once('"').unwrap();
         assert_eq!(html.matches(&format!("id=\"{id}\"")).count(), 1, "{html}");
         let (_, surface) = html.split_once(&format!("id=\"{id}\"")).unwrap();
-        let (surface, _) = surface.split_once("</div>").unwrap();
+        let (surface, _) = surface.split_once("</span>").unwrap();
         assert!(surface.contains("role=\"tooltip\""), "{surface}");
         assert!(surface.ends_with(&format!(">{content}")), "{surface}");
     }

@@ -137,6 +137,9 @@
   @media (hover: hover) { .astryx-info-tip:hover { color: var(--color-icon-primary); } }
   @media (prefers-reduced-motion: reduce) { .astryx-info-tip { transition: none; } }
 
+  .astryx-tooltip-anchor { display: contents; }
+  .astryx-tooltip-anchor[data-hover-indication] > :first-child,
+  [data-astryx-tooltip-indication],
   .astryx-tooltip-text[data-hover-indication] {
     text-decoration-line: underline;
     text-decoration-style: dashed;
@@ -144,6 +147,46 @@
     text-underline-offset: 2px;
   }
   .astryx-tooltip-text:focus-visible { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
+
+  .astryx-tooltip--component {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: var(--spacing-1) var(--spacing-2);
+    inline-size: max-content;
+    max-inline-size: min(300px, calc(100dvw - 2 * var(--spacing-2)));
+    border: 0;
+    border-radius: var(--radius-container);
+    background: var(--color-background-inverted);
+    color: var(--color-background-surface);
+    font: var(--text-body-size)/var(--text-body-leading) var(--font-family-body);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .astryx-tooltip--component:not(:popover-open) { display: none; }
+  /* self-* uses the surface's inherited direction, not the root containing block's. */
+  .astryx-tooltip--component[data-tooltip-native-position] {
+    position-area: var(--_tooltip-side) var(--_tooltip-cross, center);
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --astryx-tooltip-slide;
+  }
+  .astryx-tooltip--component[data-tooltip-native-position][data-placement="above"] { --_tooltip-side: self-block-start; margin-block-end: var(--spacing-1); }
+  .astryx-tooltip--component[data-tooltip-native-position][data-placement="below"] { --_tooltip-side: self-block-end; margin-block-start: var(--spacing-1); }
+  .astryx-tooltip--component[data-tooltip-native-position][data-placement="start"] { --_tooltip-side: self-inline-start; margin-inline-end: var(--spacing-1); }
+  .astryx-tooltip--component[data-tooltip-native-position][data-placement="end"] { --_tooltip-side: self-inline-end; margin-inline-start: var(--spacing-1); }
+  .astryx-tooltip--component[data-tooltip-native-position]:is([data-placement="above"], [data-placement="below"]) { justify-self: var(--_tooltip-align, center); }
+  .astryx-tooltip--component[data-tooltip-native-position]:is([data-placement="start"], [data-placement="end"]) { align-self: var(--_tooltip-align, center); }
+  .astryx-tooltip--component[data-alignment="start"] { --_tooltip-align: self-start; }
+  .astryx-tooltip--component[data-alignment="end"] { --_tooltip-align: self-end; }
+  .astryx-tooltip--component:is([data-placement="above"], [data-placement="below"])[data-alignment="start"] { --_tooltip-cross: span-self-inline-end; }
+  .astryx-tooltip--component:is([data-placement="above"], [data-placement="below"])[data-alignment="end"] { --_tooltip-cross: span-self-inline-start; }
+  .astryx-tooltip--component:is([data-placement="start"], [data-placement="end"])[data-alignment="start"] { --_tooltip-cross: span-self-block-end; }
+  .astryx-tooltip--component:is([data-placement="start"], [data-placement="end"])[data-alignment="end"] { --_tooltip-cross: span-self-block-start; }
+  @position-try --astryx-tooltip-slide {
+    position-area: none;
+    inset: var(--spacing-2);
+    place-self: anchor-center;
+    margin: 0;
+  }
 
   .astryx-toolbar { display: flex; align-items: center; justify-content: space-between; min-height: var(--size-element-sm); gap: var(--_toolbar-gap); }
   .astryx-toolbar[data-center] { flex-wrap: wrap; justify-content: normal; }
