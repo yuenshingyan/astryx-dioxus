@@ -2019,6 +2019,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Top Nav Menu](https://astryx.atmeta.com/components/TopNavMenu)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TopNav/TopNavMenu.doc.mjs).
+  - Desktop behavior and both named examples are in place. [Remaining verification](docs/top-nav-menu-port.md#remaining-verification): rich row rendering, hover timing and rejected destinations, input-specific dismissal and focus return (including keep-open actions), and visual comparison of both templates.
 
   - **Behavior and content**
     - [ ] No finite visual variants documented. Label trigger and rich item-array icon/title/optional description hover popover.
