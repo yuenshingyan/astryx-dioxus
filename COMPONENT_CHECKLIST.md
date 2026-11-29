@@ -2621,6 +2621,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **ChatMessageBubble** (`ChatMessageBubbleShowcase.doc.mjs`): filled user group/ghost agent.
     - [ ] **ChatMessageBubble — Variants** (`ChatMessageBubbleVariants.doc.mjs`): filled/ghost for user and assistant.
 
+  - Existing runtime behavior compared with the pinned source; all six showcase patterns are present. [Remaining verification](docs/chat-message-bubble-port.md#remaining-verification): coordinator Rust/WASM checks, rendered template comparison, 320 CSS px slot reflow, manual assistive technology, and light/dark contrast.
+
 - [ ] **[Chat Message List](https://astryx.atmeta.com/components/ChatMessageList)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Chat/ChatMessageList.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ChatMessageList).

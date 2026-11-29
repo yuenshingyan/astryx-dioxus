@@ -26,12 +26,20 @@ pub enum ChatMessageBubbleGroup {
 /// A message surface with optional sibling name and metadata aligned to its text.
 #[component]
 pub fn ChatMessageBubble(
+    /// Text, Markdown, or custom UI rendered inside the bubble.
     children: Element,
     #[props(default)] variant: ChatMessageBubbleVariant,
-    #[props(default)] name: Option<Element>,
-    #[props(default)] metadata: Option<Element>,
+    /// Put the name on the first bubble, or on `ChatMessage` if the first child is raw.
+    /// Empty slots omit the wrapper; text such as `"0"` is kept.
+    #[props(default)]
+    name: Option<Element>,
+    /// Put metadata on the last bubble, or on `ChatMessage` if the last child is raw.
+    /// Empty slots omit the wrapper; text such as `"0"` is kept.
+    #[props(default)]
+    metadata: Option<Element>,
     #[props(default)] group: Option<ChatMessageBubbleGroup>,
-    /// Replaces the default width cap.
+    /// Replaces the default `max(80%, 280px)` cap. Use `100%` with `Ghost`
+    /// for a full-column artifact or attachment.
     #[props(default)]
     width: Option<SizeValue>,
     #[props(default)] class: String,
