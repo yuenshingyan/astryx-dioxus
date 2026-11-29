@@ -149,7 +149,10 @@ pub use breadcrumbs::{
 };
 pub use button::{Button, ButtonAction, ButtonElevation, ButtonSize, ButtonType, ButtonVariant};
 pub use button_group::{ButtonGroup, ButtonGroupElevation, ButtonGroupOrientation};
-pub use calendar::{Calendar, CalendarProps};
+pub use calendar::{
+    Calendar, CalendarDay, CalendarDays, CalendarProps, CalendarSystem, PlainDate,
+    UseCalendarDaysError, UseCalendarDaysOptions, use_calendar_days,
+};
 pub use card::{Card, CardVariant, InvalidCardVariant};
 pub use carousel::{Carousel, CarouselHandle, CarouselProps, CarouselSlide, CarouselWithControls};
 pub use center::{Center, CenterAxis, CenterProps};
