@@ -1,21 +1,31 @@
 // Adapted from Astryx Markdown/Markdown.tsx. See THIRD_PARTY_NOTICES.md.
 
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+
 use dioxus::prelude::*;
 
 use crate::i18n::use_message;
 use crate::link::render_navigation_anchor_with_click;
 use crate::{
-    Blockquote, CheckboxIndicatorState, CheckboxInput, CheckboxList, CheckboxListItem, Code,
-    CodeBlockProps, CodeBlockWithLanguage, Heading, HeadingLevel, ItemLabel, LinkComponentType,
-    List, ListDensity, ListItem, ListMarkerStyle, SizeValue, Table, TableBody, TableCell,
-    TableCellScope, TableDividers, TableHeader, TableHeaderCell, TableRow, TableTextOverflow,
-    TextDisplay, use_link_component,
+    Blockquote, CheckboxIndicatorState, CheckboxInput, CheckboxList, CheckboxListItem, Citation,
+    CitationSource, CitationVariant, Code, CodeBlockProps, CodeBlockWithLanguage, Heading,
+    HeadingLevel, ItemLabel, LinkComponentType, List, ListDensity, ListItem, ListMarkerStyle,
+    SizeValue, Table, TableBody, TableCell, TableCellScope, TableDividers, TableHeader,
+    TableHeaderCell, TableRow, TableTextOverflow, TextDisplay, use_link_component,
 };
 
+use super::autolink::MarkdownAutolink;
 use super::parser::{
-    Block, CellAlignment, Inline, Item, Table as ParsedTable, parse_blocks, parse_inline,
-    plain_text,
+    Block, CellAlignment, Inline, Item, ParseOptions, Table as ParsedTable, parse_blocks,
+    parse_inline, plain_text,
 };
+use super::renderers::{
+    MarkdownCitationRenderProps, MarkdownCodeRenderProps, MarkdownComponents,
+    MarkdownHeadingRenderProps, MarkdownImageRenderProps, MarkdownLinkRenderProps,
+    MarkdownMathRenderProps,
+};
+use super::url::markdown_url;
 
 const TABLE_COLUMN_MIN_CH: usize = 4;
 const TABLE_COLUMN_MAX_CH: usize = 24;
@@ -55,6 +65,18 @@ pub fn Markdown(
     #[props(default = HeadingLevel::One)] heading_level_start: HeadingLevel,
     #[props(default = SizeValue::Pixels(680.0))] content_width: SizeValue,
     #[props(default)] content_align: MarkdownContentAlign,
+    /// Opt into literal URL and email recognition in prose.
+    #[props(default)]
+    autolink: Option<MarkdownAutolink>,
+    /// Resolvable citation IDs and their corresponding source metadata.
+    #[props(default)]
+    sources: HashMap<String, CitationSource>,
+    /// Label chips by default, or superscript citation numbers.
+    #[props(default)]
+    citation_style: CitationVariant,
+    /// Optional renderers for individual Markdown parts.
+    #[props(default)]
+    components: MarkdownComponents,
     /// Return `false` to cancel navigation. Rejected destinations never reach this callback.
     #[props(default)]
     on_link_click: Option<Callback<(String, MouseEvent), bool>>,
@@ -62,7 +84,17 @@ pub fn Markdown(
     #[props(default)] style: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
+    let citation_ids = sources.keys().map(String::as_str).collect::<HashSet<_>>();
+    let options = ParseOptions {
+        autolink,
+        citation_ids: &citation_ids,
+        has_math: components.math.is_some(),
+    };
     let renderer = RenderMarkdown {
+        sources: &sources,
+        citation_style,
+        citation_numbers: RefCell::default(),
+        components: &components,
         heading_level_start,
         link: use_link_component(None),
         on_link_click,
@@ -84,7 +116,7 @@ pub fn Markdown(
     if display == TextDisplay::Inline {
         return rsx! {
             span { class: "{class} astryx-markdown--inline", style, "data-density": density,
-                ..attributes, {renderer.inlines(&parse_inline(&source))}
+                ..attributes, {renderer.inlines(&parse_inline(&source, options))}
             }
         };
     }
@@ -96,27 +128,40 @@ pub fn Markdown(
     };
     rsx! {
         div { class, style: content_style, role: "document", "data-density": density, "data-content-align": align,
-            ..attributes, {renderer.blocks(&parse_blocks(&source), 0)}
+            ..attributes, {renderer.blocks(&parse_blocks(&source, options), 0)}
         }
     }
 }
 
-struct RenderMarkdown {
+struct RenderMarkdown<'a> {
+    sources: &'a HashMap<String, CitationSource>,
+    citation_style: CitationVariant,
+    citation_numbers: RefCell<HashMap<String, u32>>,
+    components: &'a MarkdownComponents,
     heading_level_start: HeadingLevel,
     link: Option<LinkComponentType>,
     on_link_click: Option<Callback<(String, MouseEvent), bool>>,
     task_list_label: String,
 }
 
-impl RenderMarkdown {
+impl RenderMarkdown<'_> {
     fn inlines(&self, nodes: &[Inline]) -> Element {
         rsx! { for node in nodes { {self.inline(node)} } }
     }
 
     fn inline(&self, node: &Inline) -> Element {
         match node {
-            Inline::Text(value) | Inline::Delimiter(value) => rsx! { "{value}" },
-            Inline::Code(value) => rsx! { Code { "{value}" } },
+            Inline::Text(value) | Inline::Literal(value) | Inline::Delimiter(value) => {
+                rsx! { "{value}" }
+            }
+            Inline::Code(value) => {
+                if let Some(render) = self.components.inline_code {
+                    return render.call(value.clone());
+                }
+                rsx! { Code { "{value}" } }
+            }
+            Inline::Math(value) => self.math(value, TextDisplay::Inline),
+            Inline::Citation { id, marker } => self.citation(id, marker),
             Inline::Emphasis(children) => rsx! { em { {self.inlines(children)} } },
             Inline::Strong(children) => {
                 rsx! { strong { class: "astryx-markdown__strong", {self.inlines(children)} } }
@@ -127,13 +172,59 @@ impl RenderMarkdown {
             Inline::Link(url, children) => self.link(url, self.inlines(children)),
             Inline::Image { src, alt } if src.is_empty() => rsx! { span { "[{alt}]" } },
             Inline::Image { src, alt } => {
+                if let Some(render) = self.components.image {
+                    return render.call(MarkdownImageRenderProps {
+                        src: src.clone(),
+                        alt: alt.clone(),
+                    });
+                }
                 rsx! { img { class: "astryx-markdown__image", src: src.clone(), alt: alt.clone() } }
             }
             Inline::Break => rsx! { br {} },
         }
     }
 
+    fn math(&self, value: &str, display: TextDisplay) -> Element {
+        let Some(render) = self.components.math else {
+            return rsx! {};
+        };
+        render.call(MarkdownMathRenderProps {
+            value: value.to_owned(),
+            display,
+        })
+    }
+
+    fn citation(&self, id: &str, marker: &str) -> Element {
+        let Some(mut source) = self.sources.get(id).cloned() else {
+            return rsx! { "{marker}" };
+        };
+        source.url = source.url.as_deref().and_then(markdown_url);
+        source.src = source.src.as_deref().and_then(markdown_url);
+        let number = {
+            let mut numbers = self.citation_numbers.borrow_mut();
+            let next = u32::try_from(numbers.len())
+                .unwrap_or(u32::MAX)
+                .saturating_add(1);
+            *numbers.entry(id.to_owned()).or_insert(next)
+        };
+        let variant = self.citation_style;
+        if let Some(render) = self.components.citation {
+            return render.call(MarkdownCitationRenderProps {
+                source,
+                number,
+                variant,
+            });
+        }
+        rsx! { Citation { source, number, variant } }
+    }
+
     fn link(&self, url: &str, children: Element) -> Element {
+        if let Some(render) = self.components.link {
+            return render.call(MarkdownLinkRenderProps {
+                href: url.to_owned(),
+                children,
+            });
+        }
         if url.is_empty() {
             return rsx! { span { {children} } };
         }
@@ -174,6 +265,12 @@ impl RenderMarkdown {
             Block::Heading(depth, nodes) => {
                 let level =
                     HeadingLevel::try_from((depth + self.heading_level_start.number() - 1).min(6))?;
+                if let Some(render) = self.components.heading {
+                    return render.call(MarkdownHeadingRenderProps {
+                        level,
+                        children: self.inlines(nodes),
+                    });
+                }
                 let class = if *depth <= 3 {
                     "astryx-markdown__heading--major"
                 } else {
@@ -184,19 +281,36 @@ impl RenderMarkdown {
             Block::Paragraph(nodes) if matches!(nodes.as_slice(), [Inline::Image { .. }]) => rsx! {
                 div { class: "astryx-markdown__block astryx-markdown__prose astryx-markdown__image-block", {self.inlines(nodes)} }
             },
-            Block::Paragraph(nodes) => rsx! {
-                div { class: "astryx-markdown__block astryx-markdown__prose", role: "paragraph", dir: "auto", {self.inlines(nodes)} }
-            },
-            Block::Quote(nodes) => rsx! {
-                Blockquote { class: "astryx-markdown__block astryx-markdown__prose astryx-markdown__quote", dir: "auto", {self.blocks(nodes, list_depth)} }
-            },
+            Block::Paragraph(nodes) => {
+                if let Some(render) = self.components.paragraph {
+                    return render.call(self.inlines(nodes));
+                }
+                rsx! {
+                    div { class: "astryx-markdown__block astryx-markdown__prose", role: "paragraph", dir: "auto", {self.inlines(nodes)} }
+                }
+            }
+            Block::Quote(nodes) => {
+                if let Some(render) = self.components.blockquote {
+                    return render.call(self.blocks(nodes, list_depth));
+                }
+                rsx! {
+                    Blockquote { class: "astryx-markdown__block astryx-markdown__prose astryx-markdown__quote", dir: "auto", {self.blocks(nodes, list_depth)} }
+                }
+            }
             Block::List { start, items } => self.list(*start, items, list_depth),
             Block::Table(table) => self.table(table),
             Block::Fence {
                 code,
                 language,
                 is_diff,
+                identifier,
             } => {
+                if let Some(render) = self.components.code {
+                    return render.call(MarkdownCodeRenderProps {
+                        code: code.clone(),
+                        language: identifier.clone(),
+                    });
+                }
                 let props = CodeBlockProps::builder()
                     .code(code.clone())
                     .is_diff(*is_diff)
@@ -210,7 +324,13 @@ impl RenderMarkdown {
                     }
                 }
             }
-            Block::Rule => rsx! { hr { class: "astryx-markdown__block astryx-markdown__rule" } },
+            Block::Math(value) => self.math(value, TextDisplay::Block),
+            Block::Rule => {
+                if let Some(render) = self.components.hr {
+                    return render.call(());
+                }
+                rsx! { hr { class: "astryx-markdown__block astryx-markdown__rule" } }
+            }
         }
     }
 

@@ -656,6 +656,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Markdown](https://astryx.atmeta.com/components/Markdown)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Markdown/Markdown.doc.mjs). Templates in `Markdown/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
+  - [Port status and remaining work](docs/markdown-port.md#remaining-markdown-checklist-work): citations, opt-in autolinks and math, renderer overrides, and the new examples await runtime verification.
 
   - **Rendering modes**
     - [ ] `display`: `block` (default), `inline`; `density`: `default` (default), `compact`.

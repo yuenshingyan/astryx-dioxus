@@ -1,11 +1,19 @@
 // Adapted from Astryx Markdown/parser.ts. See THIRD_PARTY_NOTICES.md.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
+use super::autolink::{MarkdownAutolink, angle, transform};
 use super::character_references::{decode_literal, reference};
 use super::url::markdown_url;
 
 const MAX_DEPTH: usize = 100;
+
+#[derive(Clone, Copy)]
+pub(super) struct ParseOptions<'a> {
+    pub(super) autolink: Option<MarkdownAutolink>,
+    pub(super) citation_ids: &'a HashSet<&'a str>,
+    pub(super) has_math: bool,
+}
 
 pub(super) enum Block {
     Heading(u8, Vec<Inline>),
@@ -20,7 +28,9 @@ pub(super) enum Block {
         code: String,
         language: String,
         is_diff: bool,
+        identifier: Option<String>,
     },
+    Math(String),
     Rule,
 }
 
@@ -45,8 +55,11 @@ pub(super) struct Item {
 
 pub(super) enum Inline {
     Text(String),
+    Literal(String),
     Delimiter(String),
     Code(String),
+    Math(String),
+    Citation { id: String, marker: String },
     Emphasis(Vec<Self>),
     Strong(Vec<Self>),
     Delete(Vec<Self>),
@@ -55,12 +68,12 @@ pub(super) enum Inline {
     Break,
 }
 
-pub(super) fn parse_blocks(source: &str) -> Vec<Block> {
+pub(super) fn parse_blocks(source: &str, options: ParseOptions<'_>) -> Vec<Block> {
     let lines: Vec<_> = source.split('\n').collect();
-    blocks(&lines, 0)
+    blocks(&lines, 0, options)
 }
 
-fn blocks(mut lines: &[&str], depth: usize) -> Vec<Block> {
+fn blocks(mut lines: &[&str], depth: usize, options: ParseOptions<'_>) -> Vec<Block> {
     let mut output = Vec::new();
     while let Some((&line, rest)) = lines.split_first() {
         if line.trim().is_empty() {
@@ -81,7 +94,8 @@ fn blocks(mut lines: &[&str], depth: usize) -> Vec<Block> {
                 .map(|line| &line[indentation(line).min(indent)..])
                 .collect::<Vec<_>>()
                 .join("\n");
-            let language = info.split_whitespace().next().unwrap_or_default();
+            let identifier = info.split_whitespace().next();
+            let language = identifier.unwrap_or_default();
             let is_diff = language == "diff" || language.starts_with("diff-");
             let language = if language == "diff" {
                 "plaintext"
@@ -92,10 +106,16 @@ fn blocks(mut lines: &[&str], depth: usize) -> Vec<Block> {
                 code,
                 language: language.to_owned(),
                 is_diff,
+                identifier: identifier.map(str::to_owned),
             });
             lines = close.map_or(&[], |index| &rest[index + 1..]);
+        } else if options.has_math
+            && let Some((value, length)) = display_math(lines)
+        {
+            output.push(Block::Math(value));
+            lines = &lines[length..];
         } else if let Some((level, text)) = heading(line) {
-            output.push(Block::Heading(level, parse_inline(text)));
+            output.push(Block::Heading(level, parse_inline(text, options)));
             lines = rest;
         } else if is_rule(line) {
             output.push(Block::Rule);
@@ -103,16 +123,16 @@ fn blocks(mut lines: &[&str], depth: usize) -> Vec<Block> {
         } else if quoted(line).is_some() {
             let content: Vec<_> = lines.iter().map_while(|line| quoted(line)).collect();
             lines = &lines[content.len()..];
-            output.push(Block::Quote(blocks(&content, depth + 1)));
+            output.push(Block::Quote(blocks(&content, depth + 1, options)));
         } else if let Some(first) = list_marker(line) {
-            let (items, remaining) = list_items(lines, first, depth);
+            let (items, remaining) = list_items(lines, first, depth, options);
             output.push(Block::List {
                 start: first.start,
                 items,
             });
             lines = remaining;
         } else if let Some((header, alignments)) = table_start(lines) {
-            let (table, remaining) = table_body(&lines[2..], header, alignments);
+            let (table, remaining) = table_body(&lines[2..], header, alignments, options);
             output.push(Block::Table(table));
             lines = remaining;
         } else {
@@ -120,14 +140,29 @@ fn blocks(mut lines: &[&str], depth: usize) -> Vec<Block> {
                 .find(|&i| {
                     lines[i].trim().is_empty()
                         || starts_block(lines[i])
+                        || (options.has_math && display_math(&lines[i..]).is_some())
                         || table_start(&lines[i..]).is_some()
                 })
                 .unwrap_or(lines.len());
-            output.push(Block::Paragraph(parse_inline(&lines[..length].join("\n"))));
+            output.push(Block::Paragraph(parse_inline(
+                &lines[..length].join("\n"),
+                options,
+            )));
             lines = &lines[length..];
         }
     }
     output
+}
+
+fn display_math(lines: &[&str]) -> Option<(String, usize)> {
+    let first = lines.first()?.trim();
+    if first == "$$" {
+        let end = lines[1..].iter().position(|line| line.trim() == "$$")? + 1;
+        let value = lines[1..end].join("\n");
+        return (!value.trim().is_empty()).then_some((value, end + 1));
+    }
+    let value = first.strip_prefix("$$")?.strip_suffix("$$")?;
+    (!value.trim().is_empty()).then(|| (value.to_owned(), 1))
 }
 
 fn indentation(line: &str) -> usize {
@@ -272,12 +307,16 @@ fn table_body<'a, 'b>(
     mut lines: &'a [&'b str],
     header: Vec<&str>,
     alignments: Vec<CellAlignment>,
+    options: ParseOptions<'_>,
 ) -> (Table, &'a [&'b str]) {
-    let parse_cell = |cell| inline(cell, 0, true, InlineContext::TableCell);
+    let parse_cell = |cell| parse_phrasing(cell, InlineContext::TableCell, options);
     let header: Vec<_> = header.into_iter().map(parse_cell).collect();
     let mut rows = Vec::new();
     while let Some((&line, rest)) = lines.split_first() {
-        if line.trim().is_empty() || starts_block(line) {
+        if line.trim().is_empty()
+            || starts_block(line)
+            || (options.has_math && display_math(lines).is_some())
+        {
             break;
         }
         let (cells, _) = split_table_row(line);
@@ -304,6 +343,7 @@ fn list_items<'a, 'b>(
     mut lines: &'a [&'b str],
     first: ListMarker<'b>,
     depth: usize,
+    options: ParseOptions<'_>,
 ) -> (Vec<Item>, &'a [&'b str]) {
     let mut items = Vec::new();
     while let Some(marker) = lines.first().and_then(|line| list_marker(line)) {
@@ -337,7 +377,7 @@ fn list_items<'a, 'b>(
         }
         items.push(Item {
             checked,
-            blocks: blocks(&content, depth + 1),
+            blocks: blocks(&content, depth + 1, options),
         });
     }
     (items, lines)
@@ -349,8 +389,17 @@ enum InlineContext {
     TableCell,
 }
 
-pub(super) fn parse_inline(source: &str) -> Vec<Inline> {
-    inline(source, 0, true, InlineContext::Prose)
+pub(super) fn parse_inline(source: &str, options: ParseOptions<'_>) -> Vec<Inline> {
+    parse_phrasing(source, InlineContext::Prose, options)
+}
+
+fn parse_phrasing(source: &str, context: InlineContext, options: ParseOptions<'_>) -> Vec<Inline> {
+    let nodes = inline(source, 0, true, context, options);
+    if options.autolink == Some(MarkdownAutolink::Gfm) {
+        transform(nodes)
+    } else {
+        nodes
+    }
 }
 
 #[derive(Default)]
@@ -358,12 +407,27 @@ struct Index {
     ticks: HashMap<usize, usize>,
     brackets: HashMap<usize, usize>,
     parens: HashMap<usize, usize>,
+    fullwidth_citations: HashMap<usize, usize>,
 }
 
 impl Index {
-    fn new(source: &str) -> Self {
+    fn new(source: &str, has_citations: bool) -> Self {
         let bytes = source.as_bytes();
         let mut result = Self::default();
+        if has_citations {
+            let mut close = None;
+            for (offset, ch) in source.char_indices().rev() {
+                match ch {
+                    '】' => close = Some(offset),
+                    '【' => {
+                        if let Some(end) = close {
+                            result.fullwidth_citations.insert(offset, end);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
         let mut last_ticks = HashMap::new();
         let mut offset = bytes.len();
         while offset > 0 {
@@ -423,6 +487,36 @@ impl Index {
         result
     }
 
+    fn citation(
+        &self,
+        source: &str,
+        offset: usize,
+        ids: &HashSet<&str>,
+        fullwidth: bool,
+    ) -> Option<(Inline, usize)> {
+        let (&close, width) = if fullwidth {
+            (self.fullwidth_citations.get(&offset)?, '【'.len_utf8())
+        } else {
+            let close = self.brackets.get(&offset)?;
+            if source.as_bytes().get(close + 1) == Some(&b'(') {
+                return None;
+            }
+            (close, 1)
+        };
+        let id = &source[offset + width..close];
+        if id.is_empty() || !ids.contains(id) {
+            return None;
+        }
+        let end = close + width;
+        Some((
+            Inline::Citation {
+                id: id.to_owned(),
+                marker: source[offset..end].to_owned(),
+            },
+            end - offset,
+        ))
+    }
+
     fn destination<'a>(
         &self,
         source: &'a str,
@@ -461,11 +555,18 @@ fn push_text(nodes: &mut Vec<Inline>, text: &str) {
     }
 }
 
-fn inline(source: &str, depth: usize, can_link: bool, context: InlineContext) -> Vec<Inline> {
+fn inline(
+    source: &str,
+    depth: usize,
+    can_link: bool,
+    context: InlineContext,
+    options: ParseOptions<'_>,
+) -> Vec<Inline> {
     if depth >= MAX_DEPTH {
-        return vec![Inline::Text(source.to_owned())];
+        return vec![Inline::Literal(source.to_owned())];
     }
-    let index = Index::new(source);
+    let has_citations = can_link && !options.citation_ids.is_empty();
+    let index = Index::new(source, has_citations);
     let bytes = source.as_bytes();
     let mut nodes = Vec::new();
     let mut openers = Vec::<Delimiter>::new();
@@ -473,7 +574,32 @@ fn inline(source: &str, depth: usize, can_link: bool, context: InlineContext) ->
     while let Some(&byte) = bytes.get(offset) {
         let tail = &source[offset..];
         let mut length = 1;
+        if has_citations
+            && (byte == b'[' || tail.starts_with('【'))
+            && let Some((citation, consumed)) =
+                index.citation(source, offset, options.citation_ids, byte != b'[')
+        {
+            nodes.push(citation);
+            offset += consumed;
+            continue;
+        }
         match byte {
+            b'<' if can_link && options.autolink == Some(MarkdownAutolink::Gfm) => {
+                if let Some((node, consumed)) = angle(tail) {
+                    nodes.push(node);
+                    length = consumed;
+                } else {
+                    push_text(&mut nodes, "<");
+                }
+            }
+            b'$' if options.has_math => {
+                if let Some(end) = inline_math_end(source, offset) {
+                    nodes.push(Inline::Math(source[offset + 1..end].to_owned()));
+                    length = end + 1 - offset;
+                } else {
+                    push_text(&mut nodes, "$");
+                }
+            }
             b'\\' if bytes.get(offset + 1) == Some(&b'\n') => {
                 nodes.push(Inline::Break);
                 length = 2;
@@ -505,13 +631,15 @@ fn inline(source: &str, depth: usize, can_link: bool, context: InlineContext) ->
                     let url = markdown_url(&decode_literal(raw));
                     match url {
                         Some(src) if is_image => {
-                            let alt = plain_text(&inline(label, depth + 1, false, context));
+                            let alt =
+                                plain_text(&inline(label, depth + 1, false, context, options));
                             nodes.push(Inline::Image { src, alt });
                         }
-                        Some(url) => {
-                            nodes.push(Inline::Link(url, inline(label, depth + 1, false, context)))
-                        }
-                        None => push_text(&mut nodes, &source[offset..end]),
+                        Some(url) => nodes.push(Inline::Link(
+                            url,
+                            inline(label, depth + 1, false, context, options),
+                        )),
+                        None => nodes.push(Inline::Literal(source[offset..end].to_owned())),
                     }
                     length = end - offset;
                 } else {
@@ -575,6 +703,7 @@ fn inline(source: &str, depth: usize, can_link: bool, context: InlineContext) ->
                         depth + 1,
                         can_link,
                         context,
+                        options,
                     )));
                     length = end + 4;
                 } else {
@@ -609,6 +738,35 @@ fn inline(source: &str, depth: usize, can_link: bool, context: InlineContext) ->
     nodes
 }
 
+fn inline_math_end(source: &str, start: usize) -> Option<usize> {
+    let before = source[..start].chars().next_back();
+    let content = &source[start + 1..];
+    if before.is_some_and(|ch| ch == '$' || ch.is_ascii_digit())
+        || content
+            .chars()
+            .next()
+            .is_none_or(|ch| ch == '$' || ch.is_whitespace())
+    {
+        return None;
+    }
+    let mut escaped = false;
+    for (offset, ch) in content.char_indices() {
+        if ch == '\n' {
+            return None;
+        }
+        if ch == '$' && !escaped {
+            let before = content[..offset].chars().next_back()?;
+            let after = content[offset + 1..].chars().next();
+            return (!before.is_whitespace()
+                && before != '$'
+                && !after.is_some_and(|ch| ch == '$' || ch.is_ascii_digit()))
+            .then_some(start + 1 + offset);
+        }
+        escaped = ch == '\\' && !escaped;
+    }
+    None
+}
+
 fn flanking(marker: u8, left: Option<char>, right: Option<char>) -> (bool, bool) {
     let whitespace = |c: Option<char>| c.is_none_or(char::is_whitespace);
     let punct = |c: Option<char>| {
@@ -634,6 +792,9 @@ pub(super) fn plain_text(nodes: &[Inline]) -> String {
     for node in nodes {
         match node {
             Inline::Text(value)
+            | Inline::Literal(value)
+            | Inline::Citation { marker: value, .. }
+            | Inline::Math(value)
             | Inline::Delimiter(value)
             | Inline::Code(value)
             | Inline::Image { alt: value, .. } => text.push_str(value),

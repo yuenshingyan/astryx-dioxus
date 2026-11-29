@@ -265,7 +265,12 @@ pub use link::{
     use_link_component, use_linkify,
 };
 pub use list::{List, ListDensity, ListEdge, ListItem, ListItemProps, ListMarkerStyle, ListProps};
-pub use markdown::{Markdown, MarkdownContentAlign, MarkdownDensity, MarkdownProps};
+pub use markdown::{
+    Markdown, MarkdownAutolink, MarkdownCitationRenderProps, MarkdownCodeRenderProps,
+    MarkdownComponents, MarkdownContentAlign, MarkdownDensity, MarkdownHeadingRenderProps,
+    MarkdownImageRenderProps, MarkdownLinkRenderProps, MarkdownMathRenderProps, MarkdownProps,
+    decode_markdown_character_references,
+};
 pub use metadata_list::{
     MetadataList, MetadataListColumns, MetadataListItem, MetadataListItemProps,
     MetadataListLabelConfig, MetadataListLabelPosition, MetadataListOrientation, MetadataListProps,
