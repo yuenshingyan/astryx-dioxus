@@ -242,7 +242,11 @@
       "ComplexSelector:13",
       "ComplexSelector:14",
       "ComplexSelector:15"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "797bd744c2f07dc69284c72ecb26c73fa18962e3"
+    }
   },
   {
     "id": "TimeInput",
