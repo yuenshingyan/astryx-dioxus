@@ -70,7 +70,7 @@ pub fn Citation(
             if has_icon {
                 span { class: "astryx-citation__icon", "aria-hidden": "true",
                     if let Some(icon) = source.icon { IconDefaultSizeProvider { size: IconSize::Small, {icon} } }
-                    else if let Some(src) = source.src { img { src, alt: "" } }
+                    else if let Some(src) = source.src { img { class: "astryx-citation__image", src, alt: "" } }
                 }
             }
             span { class: "astryx-citation__text", "{title}" }
