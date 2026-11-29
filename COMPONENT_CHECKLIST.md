@@ -227,6 +227,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Default icon/pressedIcon swap (pressed fallback to icon), label weight emphasis, pending spinner.
     - [ ] Label contrast 4.5:1; essential icon/spinner/focus outline 3:1; selected background/boundary 3:1 only if relied on to convey state/control; disabled excepted.
 
+  - Action and automatic icon-only tooltip behavior are implemented. [Contract verification and conditional contrast gaps](docs/toggle-button-port.md#verification-boundary) remain open; the original selected overlay falls below 3:1 when relied on alone.
+
   - **Named templates** ([pinned-source comparison and focused SSR](docs/toggle-button-port.md#named-showcase-patterns))
     - [x] [`ToggleButtonShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonShowcase.doc.mjs) — “ToggleButton” / “Toggle Button”.
     - [x] [`ToggleButtonColor`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonColor.doc.mjs) — “ToggleButton — Color”: accent formatting and caller-colored star/heart/bookmark reactions.

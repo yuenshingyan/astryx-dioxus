@@ -147,6 +147,7 @@ pub(super) fn ToggleButtonExamples() -> Element {
                         for is_icon_only in [false, true] {
                             ToggleButton { key: "{is_icon_only}", label: "Favorite", is_pressed, is_disabled, is_loading, is_icon_only,
                                 icon: artwork(STAR, false, None), pressed_icon: artwork(STAR, true, None),
+                                if !is_icon_only { "Favorite" }
                             }
                         }
                     }
