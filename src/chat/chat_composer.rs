@@ -1,6 +1,8 @@
 use dioxus::prelude::*;
 
-use super::{ChatComposerInput, ChatSendButton};
+use super::ChatComposerInput;
+use super::chat_context::{ChatComposerContext, ChatComposerSendState};
+use super::chat_send_button::ComposerSendButton;
 
 /// Plain-text composer with a shared draft for keyboard and button submission.
 #[component]
@@ -31,6 +33,27 @@ pub fn ChatComposer(
             change.call(text);
         }
     });
+    let submit = use_callback({
+        let draft = draft.clone();
+        move |()| {
+            if can_send {
+                on_submit.call(draft.trim().to_owned());
+                update.call(String::new());
+            }
+        }
+    });
+    let send_state = ChatComposerSendState {
+        can_send,
+        is_stop_shown,
+        on_stop,
+    };
+    let mut context = use_context_provider(|| ChatComposerContext {
+        send_state: Signal::new(send_state),
+        on_submit: submit,
+    });
+    if *context.send_state.peek() != send_state {
+        context.send_state.set(send_state);
+    }
     rsx! {
         div { class: "astryx-chat-composer",
             {drawer}
@@ -41,21 +64,14 @@ pub fn ChatComposer(
                         div { {header_context} }
                     }
                 }
-                ChatComposerInput { label: input_label, placeholder, value: draft.clone(), is_disabled,
+                ChatComposerInput { label: input_label, placeholder, value: draft, is_disabled,
                     on_change: update, on_submit,
                 }
                 div { class: "astryx-chat-composer__row",
                     div { {footer_actions} }
                     div { class: "astryx-chat-composer__send-actions",
                         {send_actions}
-                        ChatSendButton { is_stop_shown, is_disabled: !can_send, on_stop,
-                            on_send: move |_| {
-                                if can_send {
-                                    on_submit.call(draft.trim().to_owned());
-                                    update.call(String::new());
-                                }
-                            },
-                        }
+                        ComposerSendButton {}
                     }
                 }
             }
