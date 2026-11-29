@@ -62,3 +62,30 @@ The CSS bundle check, Rust formatting, JavaScript syntax, and whitespace checks
 passed. Cargo and browser checks were not run. The checklist remains open for
 live geometry, keyboard/assistive-technology behavior, native gesture chaining,
 sticky positioning, and visual comparison of the six templates.
+
+## Agent-09 checklist review
+
+Compared the current worktree and saved ScrollableArea branches against the
+pinned component, hook, contract and six catalog sources. All six named
+arrangements (`:09`–`:14`) and the component structure, options and live
+measurement (`:01`–`:08`) were already present. The existing internal hook also
+supports caller-owned boxes; the public standalone hook entry is out of scope.
+
+**Implementation:** The viewport now owns overscroll precedence (`:02`, `:06`).
+Previously a caller's viewport style could defeat `contain` or add containment
+on an inactive axis. Both axes default to `auto`; only an axis reported as
+requested and effective can opt into `contain`. The changing-content showcase
+probe now exercises this policy during overflow loss and writing-mode changes.
+
+**Verification only:** Added SSR assertions for default semantics and published
+insets, logical padding precedence, and viewport sizing. Extended the Chromium
+probe with native Tab and arrow-key scrolling, overscroll precedence and axis
+changes, section-label pinning and release, fitting sticky passthrough versus
+containment, and heading travel on both axes in the named board. These new
+assertions were not run here. Native wheel/touch chaining, platform scrollbar
+operability, assistive technology, cross-engine behavior, and rendered
+comparison of all six named arrangements still need verification.
+
+**Blocked items:** No implementation blockers or required out-of-scope file
+changes identified. The coordinator owns browser/Rust runs and regeneration of
+`assets/astryx.css`; the migration checklist remains open.

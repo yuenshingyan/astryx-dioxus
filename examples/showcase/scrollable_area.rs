@@ -351,6 +351,7 @@ pub(super) fn ScrollableAreaExamples() -> Element {
             h3 { "Changing content" }
             button { id: "scroll-area-toggle", onclick: move |_| is_tall.toggle(), "Toggle overflow" }
             ScrollableArea { id: "scroll-area-change", label: "Changing files", width: SizeValue::from(240), height: SizeValue::from(120),
+                overscroll: ScrollOverscroll::Contain,
                 div { style: if is_tall() { "height:240px" } else { "height:24px" }, "Files" }
             }
             h3 { "ScrollableArea — Sticky Section Labels" }
