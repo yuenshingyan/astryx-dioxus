@@ -48,7 +48,12 @@
       "Markdown:33",
       "Markdown:34",
       "Markdown:35"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-T0xVq1/agent-01-Markdown"
+    }
   },
   {
     "id": "ChatToolCalls",
