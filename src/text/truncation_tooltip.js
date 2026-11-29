@@ -3,9 +3,9 @@ const createTruncationInterest = ({ records, listen, mount, hover, leave, press,
   const wantedKey = Symbol.for('astryx.dioxus.truncation-interest');
   let isTouchInteraction = false;
   const answer = element => element[Symbol.for('astryx.dioxus.truncation')];
-  const isCut = record => answer(record.element)?.isTruncated ??
-    (record.element.scrollWidth > record.element.clientWidth || record.element.scrollHeight > record.element.clientHeight);
-  const text = record => answer(record.element)?.fullText ?? record.element.textContent ?? record.label;
+  // The first post-layout measurement, not attachment, decides overflow.
+  const isCut = record => answer(record.element)?.isTruncated === true;
+  const text = record => answer(record.element)?.fullText ?? '';
   const candidates = target => [...records.values()].filter(record => record.isTruncation && record.element.contains(target));
   const want = record => {
     if (!isCut(record)) return false;

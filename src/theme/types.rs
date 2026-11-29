@@ -92,12 +92,12 @@ impl TextType {
         }
     }
 
-    /// Upstream default color, including custom-type and inherit behavior.
+    /// Documented Text default color. Use `TextColor::INHERIT` to inherit ink.
     pub fn default_color(&self) -> TextColor {
-        match self.as_str() {
-            "supporting" => TextColor::SECONDARY,
-            "inherit" => TextColor::INHERIT,
-            _ => TextColor::PRIMARY,
+        if self == &Self::SUPPORTING {
+            TextColor::SECONDARY
+        } else {
+            TextColor::PRIMARY
         }
     }
 }
