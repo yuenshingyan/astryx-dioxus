@@ -4,6 +4,12 @@ import {withTarget} from './card_metrics.mjs';
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.addScriptToEvaluateOnNewDocument', {source: `
+    Object.defineProperty(navigator, 'clipboard', {value: {async writeText(text) {
+      if (window.rejectMetadataCopy) throw new Error('Clipboard denied');
+      window.copiedMetadataReply = text;
+    }}});
+  `});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8288'});
   await waitFor(`document.querySelectorAll('#chat-message-metadata-examples .astryx-chat-message-metadata').length === 12`);
   const state = await evaluate(`(() => {
@@ -22,11 +28,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return {isReversed, isMirrored, hasErrorColor, labels: [...new Set(statuses.map(s => s.textContent))].sort(), isPassive: !document.querySelector('#chat-message-metadata-examples :is(.astryx-chat-message-metadata, .astryx-chat-message-metadata__status):is([aria-live], [role], [tabindex])')};
   })()`);
   assert.deepEqual(state, {isReversed: true, isMirrored: true, hasErrorColor: true, labels: ['Delivered', 'Failed', 'Read', 'Sending', 'Sent'], isPassive: true});
-  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-message-metadata-examples time[data-format="system_time"]'), node => [node.dateTime, node.textContent])`), [
-    ['2026-03-15T14:30:00Z', '14:30:00'], ['2026-03-15T14:31:00Z', '14:31:00'],
-    ['2026-03-15T14:32:00Z', '14:32:00'], ['2026-04-29T14:30:00Z', '14:30:00'],
-    ...Array.from({length: 5}, () => ['2026-04-29T10:15:00Z', '10:15:00']),
-    ['2026-04-29T09:41:00Z', '09:41:00'], ['2026-04-29T09:42:00Z', '09:42:00'],
+  await waitFor(`document.querySelector('#chat-metadata-timestamps time[data-format="relative"]')`);
+  const groups = ['showcase', 'timestamps', 'status', 'footer'];
+  assert.deepEqual(await evaluate(`${JSON.stringify(groups)}.map(group =>
+    document.querySelectorAll('#chat-metadata-' + group + ' .astryx-chat-message-bubble__metadata .astryx-chat-message-metadata').length
+  )`), [3, 2, 5, 2]);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-message-metadata-examples time[data-format="time"]'), node => node.dateTime)`), [
+    '2026-03-15T14:30:00Z', '2026-03-15T14:31:00Z', '2026-03-15T14:32:00Z', '2026-04-29T14:30:00Z',
+    ...Array(5).fill('2026-04-29T10:15:00Z'), '2026-04-29T09:41:00Z', '2026-04-29T09:42:00Z',
+  ]);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-metadata-timestamps .astryx-chat-message-metadata'), row => ({
+    date: row.querySelector('time').dateTime, format: row.querySelector('time').dataset.format,
+    hasOtherContent: row.childElementCount !== 1 || row.textContent.includes('·') || !!row.querySelector('[data-status],button'),
+  }))`), [
+    {date: '2026-04-29T14:30:00Z', format: 'time', hasOtherContent: false},
+    {date: '2026-04-28T16:45:00Z', format: 'relative', hasOtherContent: false},
+  ]);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-metadata-status [data-status]'), status => [
+    status.dataset.status, !!status.querySelector('[aria-hidden="true"] svg'), status.title,
+  ])`), [
+    ['sending', true, 'Sending'], ['sent', true, 'Sent'], ['delivered', true, 'Delivered'],
+    ['read', true, 'Read'], ['error', true, 'Failed'],
   ]);
   const animation = `getComputedStyle(document.querySelector('#chat-message-metadata-examples [data-status="sending"]')).animationName`;
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
@@ -35,7 +57,38 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${animation} === 'none'`);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'StaticText' && node.name?.value === 'Failed'));
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Good response'));
+  const names = ['Copy', 'Retry', 'Good response', 'Bad response'];
+  for (const name of names) {
+    assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === name), name);
+  }
+  const footer = '#chat-metadata-footer .astryx-chat-message-metadata';
+  const showcase = '#chat-metadata-showcase article:last-child .astryx-chat-message-metadata';
+  for (const [scope, model] of [[footer, 'GPT-4o'], [showcase, 'Claude Opus 4.6']]) {
+    assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${scope} button'), button => button.getAttribute('aria-label'))`), names);
+    assert.ok(await evaluate(`Array.from(document.querySelectorAll('${scope}')).some(row => row.textContent.includes('${model}'))`), model);
+  }
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
+  const toast = '#chat-message-metadata-examples [data-toast-id]:not([data-exiting])';
+  const activate = async (scope, label, feedback) => {
+    await evaluate(`document.querySelector('${scope} button[aria-label="${label}"]').focus()`);
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+    await waitFor(`document.querySelector('${toast} [data-toast-announcement]')?.textContent === ${JSON.stringify(feedback)}`);
+    await evaluate(`document.querySelector('${toast} button[aria-label="Dismiss"]').click()`);
+    await waitFor(`!document.querySelector('${toast}')`);
+  };
+  const retry = 'Demo: the answer would be generated again here';
+  await activate('#chat-metadata-error', 'Retry', retry);
+  await activate(footer, 'Retry', retry);
+  await activate(footer, 'Good response', 'Demo: your thumbs-up would be sent here');
+  await activate(footer, 'Bad response', 'Demo: your thumbs-down would be sent here');
+  for (const scope of [showcase, footer]) {
+    await activate(scope, 'Copy', 'Copied');
+    assert.equal(await evaluate('window.copiedMetadataReply'), await evaluate(`document.querySelector('${scope} button[aria-label="Copy"]').closest('article').querySelector('.astryx-chat-message-bubble').textContent.trim()`));
+  }
+  await evaluate('window.rejectMetadataCopy = true');
+  await activate(footer, 'Copy', 'Could not copy');
   assert.deepEqual(exceptions, []);
-  console.log('ChatMessageMetadata: slot previews, status captions, sender order, RTL, and reduced motion passed');
+  console.log('ChatMessageMetadata: named previews, timed statuses, sender order, reduced motion, and footer actions passed');
 });

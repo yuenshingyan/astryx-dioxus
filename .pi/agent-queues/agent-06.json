@@ -159,7 +159,11 @@
       "ChatMessageMetadata:05",
       "ChatMessageMetadata:06",
       "ChatMessageMetadata:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b04ba7432b032f0bea6341a0cc73885b799e1127"
+    }
   },
   {
     "id": "Icon",
