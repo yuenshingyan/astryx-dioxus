@@ -84,6 +84,10 @@ HOLDS = {
     "RichTextEditorAutoLinkPlugin": "Requires the approved RichTextEditor runtime and composer.",
     "RichTextEditorToolbar": "Requires the approved RichTextEditor runtime and composer.",
 }
+# This sheet also references other components in cross-component selectors.
+# Reserve it for its owners, not every component it references.
+ITEM_TOOLBAR_CHAT_STYLE = "assets/styles/components/item-list-toolbar-chat.css"
+STYLE_OWNERS = {ITEM_TOOLBAR_CHAT_STYLE: {"chat", "item", "list", "toolbar"}}
 NOTES = {
     "RichTextView": "Review preserved RichTextView contributions before writing replacement code.",
     "Outline": "Review the preserved Outline contribution before writing replacement code.",
@@ -139,7 +143,11 @@ def scope(entry, tracked, styles):
         paths.add("examples/showcase.rs")
     selectors = {name.replace("_", "-") for name in (stem, family) if name not in ("hooks", "utils")}
     for path, content in styles.items():
-        if any(re.search(rf"\bastryx-{name}(?![a-z0-9])", content) for name in selectors):
+        if path in STYLE_OWNERS:
+            if stem in STYLE_OWNERS[path] or family in STYLE_OWNERS[path]:
+                paths.add(path)
+            continue
+        if any(re.search(rf"\.astryx-{name}(?=--|__|[^a-z0-9_-]|$)", content) for name in selectors):
             paths.add(path)
     return sorted(paths)
 

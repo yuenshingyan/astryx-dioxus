@@ -129,7 +129,6 @@
     "instructions": "Own Info Tip (InfoTip) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- InfoTip:01: `size`: `xsm` (12px), `sm` (default, 16px), `md` (20px), `lg` (24px).\n- InfoTip:02: Required concise non-interactive content; accessible button label defaults to translated `More information`, caller can specialize it.\n- InfoTip:03: Hover/focus previews; click/tap/Enter/Space pins open; second press, Escape, outside press, or focus leaving dismisses.\n- InfoTip:04: Real Tab-reachable button owns disclosure/name; aria-expanded true when pinned, help announced once on pin; host data attributes reach button.\n- InfoTip:05: No documented color/placement/style variants; metric definitions, permissions, and field help are content patterns, not fixed styles.\n- InfoTip:06: `InfoTipMetricDefinitions` — **InfoTip — Metric Definitions**: info after each metric label.\n- InfoTip:07: `InfoTipPermissionNotes` — **InfoTip — Permission Notes**: who can change read-only settings.\n- InfoTip:08: `InfoTipShowcase` — **InfoTip**: compact info-tip showcase.",
     "paths": [
       "assets/styles/components/base-typeahead.css",
-      "assets/styles/components/item-list-toolbar-chat.css",
       "docs/info-tip-port.md",
       "examples/showcase/info_tip.rs",
       "src/info_tip/",
@@ -229,7 +228,6 @@
     "paths": [
       "assets/styles/components/app-shell-mobile-nav.css",
       "assets/styles/components/modal-and-popover.css",
-      "assets/styles/components/nav-items-toggle-button.css",
       "assets/styles/components/navigation.css",
       "docs/top-nav-featured-card-port.md",
       "docs/top-nav-heading-port.md",
@@ -277,7 +275,7 @@
     "id": "BottomSheetSwitcher",
     "instructions": "Own Bottom Sheet Switcher (BottomSheetSwitcher) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- BottomSheetSwitcher:01: Deprecated but still functional; controlled `activeSheet` matches unique child `sheetId`, `null` closes; `onActiveSheetChange(null)` reports allowed dismissal.\n- BottomSheetSwitcher:02: `hasScrim=true` default: modal dialogs, focus containment, one scroll lock/backdrop across flow. `false`: non-modal show(), no backdrop; avoid transformed/contained/clipping ancestors.\n- BottomSheetSwitcher:03: Active child purpose `info`, `form`, `required` determines implicit dismissal; `onCancel` may prevent native Escape/platform cancellation independently.\n- BottomSheetSwitcher:04: Previous step can remain visible/inert, align down behind shorter new step, then fade; autofocus field honored, reduced motion honored, toasts remain above/pressable.\n- BottomSheetSwitcher:05: Whole modal switcher is one stack level: recedes/blocks when covered, shares one scrim, only top dismisses. Step change does not reorder level. Nested standalone sheet leaves with inactive step without rewriting isOpen.\n- BottomSheetSwitcher:06: Dialog ref follows active sheet, then exiting/last dialog; id/test-id apply only there. Open SSR carries identifiers on active dialog; closed SSR carries none until synchronous client update; other dialog props apply to every step dialog.\n- BottomSheetSwitcher:07: Inline **Replacement: the same three-step flow as standalone sheets**: one step value, guarded per-sheet onOpenChange, hug heights, Continue/Back/Done.\n- BottomSheetSwitcher:08: Migrate hasScrim to every step; no sheetId/wrapper. Standalone onOpenChange has no dismissal reason: an Escape-only veto has no equivalent; purpose is per-path policy.\n- BottomSheetSwitcher:09: Move naming to each sheet label. Standalone ref/base props target panel, not implementation dialog; query closest dialog if necessary; dialog-level styling has no equivalent.",
     "paths": [
-      "assets/styles/components/item-list-toolbar-chat.css",
+      "assets/styles/components/layout.css",
       "assets/styles/components/modal-and-popover.css",
       "docs/bottom-sheet-port.md",
       "docs/bottom-sheet-switcher-port.md",
@@ -372,6 +370,7 @@
       "src/chat/",
       "tests/chat_composer.browser.mjs",
       "tests/chat_composer_drawer.browser.mjs",
+      "tests/chat_composer_drawer.rs",
       "tests/chat_composer_input.browser.mjs",
       "tests/chat_composer_input.rs",
       "tests/chat_composer_token_element.browser.mjs",
@@ -423,7 +422,6 @@
     "id": "ContextMenu",
     "instructions": "Own Context Menu (ContextMenu) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- ContextMenu:01: `presentation`: `popover` (default, cursor anchored), `bottom-sheet`, `adaptive` (sheet on coarse primary pointer with viewport below theme md/default 768px or height below 500px).\n- ContextMenu:02: `size`: `sm`, `md` (default), `lg`; menuWidth default 160px, label default Context menu.\n- ContextMenu:03: `triggerAs`: `div` (default block), `span` (inline); children trigger region and triggerXstyle.\n- ContextMenu:04: Exactly one of data `items` or compound `menuContent`; item kinds action, `{type:\"divider\"}`, `{type:\"section\",title?,items}`.\n- ContextMenu:05: Action label/onClick/icon/isDisabled/variant/nested items; destructive variant error color; nested items fly out in popover, drill to new view in sheet.\n- ContextMenu:06: `isDisabled=false` default; true restores native browser context menu; onOpenChange reports open/closed.\n- ContextMenu:07: Right-click pointer and long-press touch with adaptive/sheet; supply visible alternate actions for keyboard-only users and important mobile actions.\n- ContextMenu:08: **ContextMenu — Basic** (`ContextMenuBasic.doc.mjs`): adaptive long-press sheet/right-click cursor menu.\n- ContextMenu:09: **ContextMenu — Bottom Sheet** (`ContextMenuBottomSheet.doc.mjs`): forced sheet and alternate visible trigger guidance.\n- ContextMenu:10: **ContextMenu** (`ContextMenuShowcase.doc.mjs`): adaptive context target.",
     "paths": [
-      "assets/styles/components/item-list-toolbar-chat.css",
       "assets/styles/components/modal-and-popover.css",
       "docs/context-menu-checkbox-item-port.md",
       "docs/context-menu-group-port.md",
@@ -440,6 +438,7 @@
       "tests/context_menu_checkbox_item.browser.mjs",
       "tests/context_menu_group.browser.mjs",
       "tests/context_menu_item.browser.mjs",
+      "tests/context_menu_item.rs",
       "tests/context_menu_radio_group.browser.mjs"
     ],
     "requirements": [
@@ -511,7 +510,6 @@
     "paths": [
       "assets/styles/components/app-shell-mobile-nav.css",
       "assets/styles/components/nav-items-toggle-button.css",
-      "assets/styles/components/navigation.css",
       "docs/side-nav-collapse-button-port.md",
       "docs/side-nav-heading-port.md",
       "docs/side-nav-item-port.md",
@@ -546,7 +544,6 @@
     "paths": [
       "assets/styles/components/app-shell-mobile-nav.css",
       "assets/styles/components/modal-and-popover.css",
-      "assets/styles/components/nav-items-toggle-button.css",
       "assets/styles/components/navigation.css",
       "docs/top-nav-featured-card-port.md",
       "docs/top-nav-heading-port.md",
@@ -590,7 +587,6 @@
     "instructions": "Own Selector Option (SelectorOption) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- SelectorOption:01: `layout`: `stacked` (default), `inline`; InputGroup forces inline. Selector trigger padding accommodates either layout.\n- SelectorOption:02: Required ReactNode label; optional semantic icon, ReactNode description, trailing `endContent`.\n- SelectorOption:03: Use through Selector `renderOption`, not direct Selector JSX children; selection/disabled interaction belongs to the owning row, not invented helper variants.\n- SelectorOption:04: [`SelectorOptionBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SelectorOption/SelectorOptionBasic.doc.mjs) — “SelectorOption — Basic”: secondary descriptions via renderOption.\n- SelectorOption:05: [`SelectorOptionShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SelectorOption/SelectorOptionShowcase.doc.mjs) — “SelectorOption” / “Selector Option”: icons and descriptions.",
     "paths": [
       "assets/styles/components/fields-disclosures-navigation.css",
-      "assets/styles/components/item-list-toolbar-chat.css",
       "assets/styles/components/selector.css",
       "docs/selector-option-port.md",
       "docs/selector-port.md",
@@ -729,7 +725,6 @@
     "instructions": "Own useTableGroupedRows (useTableGroupedRows) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useTableGroupedRows:01: Required flat `data`, `groupBy`, caller-controlled `collapsedGroups`, `onToggleGroup`; distinct group keys become sections, not finite visual variants.\n- useTableGroupedRows:02: Expanded shows members; collapsed hides data rows but retains full-width header with chevron, label, count. Disclosure ARIA belongs to chevron button, not native table row.\n- useTableGroupedRows:03: Default header content `<groupKey> (<count>)`, or custom `renderGroupHeader(groupKey,count,collapsed)` right of chevron.\n- useTableGroupedRows:04: `getRowKey` uses stable real-row key, positional fallback if omitted; `groupOrder` explicitly orders listed groups, unlisted follow first-seen order.\n- useTableGroupedRows:05: Return `{data,plugin,idKey}` for Table data/plugins/idKey.\n- useTableGroupedRows:06: Pipeline: filter → sort → slice → group; sort group key first, user sort keys second to keep sections contiguous.\n- useTableGroupedRows:07: Appending paginated results should extend bottom, not splice above reader; mid-section cut counts only loaded members. With full result set, carry cut to section end for complete sections/total counts.",
     "paths": [
       "assets/styles/components/markdown.css",
-      "assets/styles/components/modal-and-popover.css",
       "assets/styles/components/table.css",
       "docs/table-body-port.md",
       "docs/table-cell-port.md",
@@ -784,7 +779,6 @@
     "instructions": "Own useTableStickyColumns (useTableStickyColumns) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useTableStickyColumns:01: `startKeys`: contiguous run from first column through last listed key; logical inline-start (left LTR).\n- useTableStickyColumns:02: `endKeys`: contiguous run from first listed key through final column; logical inline-end (right LTR).\n- useTableStickyColumns:03: Start only, end only, or both supported; empty `{}` explicitly valid no-op pins nothing (not arbitrary noncontiguous pinning).\n- useTableStickyColumns:04: Cumulative offsets and soft scroll-aware shadow over scrolling content; no size/color/elevation enum or separate content slots.",
     "paths": [
       "assets/styles/components/markdown.css",
-      "assets/styles/components/modal-and-popover.css",
       "assets/styles/components/table.css",
       "docs/table-body-port.md",
       "docs/table-cell-port.md",
