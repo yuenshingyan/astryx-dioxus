@@ -520,7 +520,11 @@
       "CommandPaletteList:02",
       "CommandPaletteList:03",
       "CommandPaletteList:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b80bbdf780136c4c0ec6ef5d695d4609d26c8a6a"
+    }
   },
   {
     "id": "DropdownMenuDivider",

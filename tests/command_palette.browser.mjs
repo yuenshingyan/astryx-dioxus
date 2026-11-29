@@ -6,6 +6,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const trigger = "document.getElementById('command-palette-trigger')";
   const modal = "document.querySelector('#command-palette-examples dialog:modal')";
   const input = `${modal}?.querySelector('[role=combobox]')`;
+  const results = `${modal}?.querySelector('.astryx-command-palette-list')`;
   await waitFor(trigger);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
@@ -17,8 +18,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const press = async (key, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key, code:key, windowsVirtualKeyCode});
   };
-  const current = `document.getElementById((${input}).getAttribute('aria-activedescendant')).textContent`;
+  const current = `document.getElementById((${input})?.getAttribute('aria-activedescendant'))?.textContent`;
   assert.equal(await evaluate(current), 'Home');
+  assert.deepEqual(await evaluate(`[
+    ${results}.id === ${input}.getAttribute('aria-controls'),
+    ${results}.getAttribute('role'), ${results}.getAttribute('aria-label'),
+    ${results}.contains(document.getElementById(${input}.getAttribute('aria-activedescendant'))),
+  ]`), [true, 'listbox', 'Commands', true]);
+  await evaluate(`window.paletteResultsSurface = ${results}`);
   await press('ArrowDown', 40);
   await waitFor(`${current} === 'Settings'`);
   assert.equal(await evaluate(`document.activeElement === ${input}`), true);
@@ -40,8 +47,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${input}.getAttribute('aria-expanded')`), 'false');
   assert.equal(await evaluate(`${input}.hasAttribute('aria-controls') || ${input}.hasAttribute('aria-activedescendant')`), false);
   assert.equal(await evaluate(`${modal}.querySelector('[role=listbox]') === null`), true);
+  assert.deepEqual(await evaluate(`[
+    ${results} === window.paletteResultsSurface,
+    ${results}.getAttribute('role'), ${results}.getAttribute('aria-label'),
+    ${results}.querySelector('[role=status]')?.textContent,
+  ]`), [true, null, null, 'No results']);
   await press('Backspace', 8);
   await waitFor(`${current} === 'Help'`);
+  assert.deepEqual(await evaluate(`[
+    ${results} === window.paletteResultsSurface,
+    ${results}.id === ${input}.getAttribute('aria-controls'),
+    ${results}.getAttribute('role'), ${results}.getAttribute('aria-label'),
+  ]`), [true, true, 'listbox', 'Commands']);
   await press('Enter', 13);
   await waitFor(`!${modal} && document.activeElement === ${trigger} && document.querySelector('#command-palette-examples output').textContent === 'help'`);
   const inline = "document.querySelector('#command-palette-examples [role=combobox]')";
