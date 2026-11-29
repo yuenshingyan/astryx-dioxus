@@ -1,13 +1,149 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use crate::{Button, ButtonSize, ButtonVariant, LayerPlacement};
+use crate::i18n::use_message;
+use crate::utils::is_renderable::is_renderable;
+use crate::{
+    Button, ButtonSize, ButtonVariant, DropdownMenuDivider, DropdownMenuGroup, DropdownMenuItem,
+    DropdownMenuItemTarget, DropdownMenuItemVariant, DropdownMenuSubMenu, ItemLabel,
+    LayerPlacement,
+};
 
-/// Single-level menu with a native popover and caller-owned menu rows.
+/// Requested menu surface. Compound rows always use the anchored surface.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DropdownMenuPresentation {
+    Popover,
+    BottomSheet,
+    Adaptive,
+}
+
+/// Logical alignment along the edge shared with the anchor.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DropdownMenuAlignment {
+    #[default]
+    Start,
+    Center,
+    End,
+}
+
+impl DropdownMenuAlignment {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Start => "start",
+            Self::Center => "center",
+            Self::End => "end",
+        }
+    }
+}
+
+/// Configuration for the built-in menu button.
+#[derive(Clone, PartialEq)]
+pub struct DropdownMenuButton {
+    pub label: String,
+    pub icon: Option<Element>,
+    pub end_content: Option<Element>,
+    pub is_icon_only: bool,
+    pub is_disabled: bool,
+    pub variant: ButtonVariant,
+    pub size: Option<ButtonSize>,
+    pub tooltip: Option<String>,
+}
+
+impl Default for DropdownMenuButton {
+    fn default() -> Self {
+        Self {
+            label: "Menu".to_owned(),
+            icon: None,
+            end_content: None,
+            is_icon_only: false,
+            is_disabled: false,
+            variant: ButtonVariant::default(),
+            size: None,
+            tooltip: None,
+        }
+    }
+}
+
+/// Spread [`Self::attributes`] onto the interactive root of a custom trigger.
+/// The menu controller delegates press, click, and keyboard handling to that
+/// element by its ID, so the control may also have its own event callbacks.
+#[derive(Clone, PartialEq, Eq)]
+pub struct DropdownMenuTriggerProps {
+    pub id: String,
+    pub aria_haspopup: &'static str,
+    pub aria_expanded: bool,
+    pub aria_controls: String,
+}
+
+impl DropdownMenuTriggerProps {
+    /// Native attributes that connect the trigger and the menu controller.
+    pub fn attributes(self) -> Vec<Attribute> {
+        vec![
+            Attribute::new("id", self.id, None, false),
+            Attribute::new("aria-haspopup", self.aria_haspopup, None, false),
+            Attribute::new("aria-expanded", self.aria_expanded.to_string(), None, false),
+            Attribute::new("aria-controls", self.aria_controls, None, false),
+        ]
+    }
+}
+
+/// A menu action or destination. `items` makes it a submenu instead.
+#[derive(Clone, PartialEq)]
+pub struct DropdownMenuItemData {
+    /// Stable key when the data changes order; a leaf also exposes this DOM ID.
+    pub id: Option<String>,
+    pub label: ItemLabel,
+    pub description: Option<ItemLabel>,
+    pub icon: Option<Element>,
+    pub end_content: Option<Element>,
+    pub variant: DropdownMenuItemVariant,
+    pub is_disabled: bool,
+    pub has_close_on_select: bool,
+    pub onclick: Option<EventHandler<MouseEvent>>,
+    pub href: Option<String>,
+    pub target: DropdownMenuItemTarget,
+    pub rel: Option<String>,
+    pub items: Option<Vec<DropdownMenuOption>>,
+}
+
+impl DropdownMenuItemData {
+    /// An enabled action that closes the menu when selected.
+    pub fn new(label: impl Into<ItemLabel>) -> Self {
+        Self {
+            id: None,
+            label: label.into(),
+            description: None,
+            icon: None,
+            end_content: None,
+            variant: DropdownMenuItemVariant::Default,
+            is_disabled: false,
+            has_close_on_select: true,
+            onclick: None,
+            href: None,
+            target: DropdownMenuItemTarget::SameTab,
+            rel: None,
+            items: None,
+        }
+    }
+}
+
+/// Data-driven entries; entrances with custom state can instead use compound rows.
+#[derive(Clone, PartialEq)]
+pub enum DropdownMenuOption {
+    Item(DropdownMenuItemData),
+    Divider,
+    Section {
+        id: Option<String>,
+        title: Option<String>,
+        items: Vec<DropdownMenuOption>,
+    },
+}
+
+/// A menu with either data-driven items or caller-composed anchored rows.
 #[component]
 pub fn DropdownMenu(
-    label: String,
-    children: Element,
+    #[props(default)] label: String,
+    #[props(default = rsx! {})] children: Element,
     #[props(default = LayerPlacement::Below)] placement: LayerPlacement,
     #[props(default)] is_disabled: bool,
     /// Trigger icon, when supplied.
@@ -19,30 +155,208 @@ pub fn DropdownMenu(
     #[props(default)] trigger_variant: ButtonVariant,
     #[props(default)] trigger_size: Option<ButtonSize>,
     #[props(default)] trigger_tooltip: Option<String>,
+    #[props(default)] button: Option<DropdownMenuButton>,
+    #[props(default, into)] render_trigger: Option<Callback<DropdownMenuTriggerProps, Element>>,
+    #[props(default = true)] has_chevron: bool,
+    #[props(default)] items: Option<Vec<DropdownMenuOption>>,
+    #[props(default)] presentation: Option<DropdownMenuPresentation>,
+    #[props(default)] alignment: DropdownMenuAlignment,
+    #[props(default)] is_menu_open: Option<bool>,
+    #[props(default)] on_open_change: Option<EventHandler<bool>>,
+    /// Minimum width for lengths; intrinsic and CSS-wide keywords set the width itself.
+    #[props(default)]
+    menu_width: Option<String>,
+    /// Pixel cap for the anchored surface, further bounded by the viewport.
+    #[props(default)]
+    menu_max_height: Option<u32>,
+    #[props(default)] header: Option<Element>,
+    #[props(default)] footer: Option<Element>,
 ) -> Element {
     let id = use_hook(|| format!("astryx-dropdown-menu-{}", current_scope_id().0));
-    let trigger = format!("{id}-trigger");
-    let mount_id = id.clone();
+    let trigger_id = format!("{id}-trigger");
+    let default_label = use_message("@astryx.dropdownMenu.label", "Menu");
+    let issue = if !cfg!(debug_assertions) {
+        None
+    } else if render_trigger.is_some() && button.is_some() {
+        Some("button and render_trigger are mutually exclusive; render_trigger takes precedence")
+    } else if items.is_some() && is_renderable(&children) {
+        Some("items and children are mutually exclusive; items take precedence")
+    } else if items.is_none()
+        && matches!(
+            presentation,
+            Some(DropdownMenuPresentation::BottomSheet | DropdownMenuPresentation::Adaptive)
+        )
+    {
+        Some("compound children only support anchored presentation")
+    } else {
+        None
+    };
+    let header = header.filter(is_renderable);
+    let footer = footer.filter(is_renderable);
+    let has_regions = header.is_some() || footer.is_some();
+    let requested = match (items.is_some(), presentation) {
+        (true, Some(DropdownMenuPresentation::BottomSheet)) => "sheet",
+        (true, Some(DropdownMenuPresentation::Adaptive)) => "adaptive",
+        (_, Some(DropdownMenuPresentation::Popover)) => "popover",
+        _ => "default",
+    };
+    let has_frame = has_regions || matches!(requested, "sheet" | "adaptive");
+    let menu_id = if has_frame {
+        format!("{id}-rows")
+    } else {
+        id.clone()
+    };
+    let mut compact_sheet = use_signal(|| false);
+    let mut internal_open = use_signal(|| false);
+    let is_sheet = requested == "sheet" || (requested == "adaptive" && compact_sheet());
+    let has_dialog = is_sheet || has_regions;
+    let is_open = is_menu_open.unwrap_or_else(|| internal_open());
+    let is_controlled = is_menu_open.is_some();
+    let notify = use_callback(move |next| {
+        if !is_controlled {
+            internal_open.set(next);
+        }
+        if let Some(handler) = on_open_change {
+            handler.call(next);
+        }
+    });
     let mut controller = use_signal(|| None::<document::Eval>);
     use_drop(move || {
         if let Some(eval) = *controller.peek() {
             let _ = eval.send(());
         }
     });
-    rsx! {
-        Button { id: trigger.clone(), label, is_disabled, icon: trigger_icon,
-            is_icon_only: is_trigger_icon_only, variant: trigger_variant, size: trigger_size, tooltip: trigger_tooltip, "aria-haspopup": "menu", "aria-expanded": "false", "aria-controls": id.clone(),
-            style: "anchor-name:--{id}",
+    let button = button.unwrap_or(DropdownMenuButton {
+        label: if label.is_empty() {
+            default_label
+        } else {
+            label
+        },
+        icon: trigger_icon,
+        is_disabled,
+        is_icon_only: is_trigger_icon_only,
+        variant: trigger_variant,
+        size: trigger_size,
+        tooltip: trigger_tooltip,
+        end_content: None,
+    });
+    let trigger_props = DropdownMenuTriggerProps {
+        id: trigger_id.clone(),
+        aria_haspopup: if has_dialog { "dialog" } else { "menu" },
+        aria_expanded: is_open,
+        aria_controls: if has_dialog {
+            id.clone()
+        } else {
+            menu_id.clone()
+        },
+    };
+    let trigger = if let Some(render) = render_trigger {
+        render.call(trigger_props)
+    } else {
+        let chevron = has_chevron.then(|| rsx! {
+            svg { width: "12", height: "12", view_box: "0 0 12 12", "aria-hidden": "true",
+                path { d: "m3 4.5 3 3 3-3", fill: "none", stroke: "currentColor", stroke_linecap: "round", stroke_linejoin: "round" }
+            }
+        });
+        let mut icon = button.icon;
+        let end_content = button.end_content.or(chevron);
+        if button.is_icon_only && end_content.is_some() {
+            icon = Some(
+                rsx! { span { class: "astryx-dropdown-menu__trigger-icons", {icon} {end_content.clone()} } },
+            );
         }
-        div { id, class: "astryx-dropdown-menu", role: "menu", tabindex: -1, popover: "auto",
-            "aria-labelledby": trigger, "data-placement": placement.as_str(), style: "position-anchor:--{mount_id}",
-            onmounted: move |_| {
+        let end_content = if button.is_icon_only {
+            None
+        } else {
+            end_content
+        };
+        rsx! {
+            Button { label: button.label, icon, end_content, variant: button.variant,
+                is_icon_only: button.is_icon_only, is_disabled: button.is_disabled,
+                size: button.size, tooltip: if is_open { None } else { button.tooltip },
+                attributes: trigger_props.attributes(),
+            }
+        }
+    };
+    let rows = match items {
+        Some(items) => rsx! { MenuOptions { items } },
+        None => children,
+    };
+    let content = if has_frame {
+        rsx! {
+            if header.is_some() { div { class: "astryx-dropdown-menu__region", "data-menu-region": "header", {header} } }
+            div { id: menu_id.clone(), class: "astryx-dropdown-menu__rows", role: "menu", tabindex: -1,
+                "aria-labelledby": trigger_id.clone(), {rows}
+            }
+            if footer.is_some() { div { class: "astryx-dropdown-menu__region", "data-menu-region": "footer", {footer} } }
+        }
+    } else {
+        rows
+    };
+    let mount_id = id.clone();
+    rsx! {
+        {trigger}
+        div { id: id.clone(), class: "astryx-dropdown-menu", tabindex: -1, popover: "manual",
+            style: "position-anchor:--{id}",
+            "data-menu-diagnostic": issue,
+            role: if has_dialog { "dialog" } else if has_frame { "none" } else { "menu" },
+            "aria-modal": has_dialog.then_some("true"),
+            "aria-labelledby": trigger_id,
+            "data-menu-list": menu_id,
+            "data-menu-controlled": is_menu_open.map(|open| open.to_string()),
+            "data-menu-presentation": requested,
+            "data-menu-regions": has_regions.to_string(),
+            "data-menu-width": menu_width,
+            "data-menu-max-height": menu_max_height.map(|height| format!("{height}px")),
+            "data-placement": placement.as_str(), "data-alignment": alignment.as_str(),
+            onmounted: move |_: MountedEvent| {
                 if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let eval = document::eval(include_str!("dropdown_menu.js"));
+                let mut eval = document::eval(include_str!("dropdown_menu.js"));
                 let _ = eval.send(mount_id.clone());
                 controller.set(Some(eval));
+                spawn(async move {
+                    while let Ok((kind, value)) = eval.recv::<(String, bool)>().await {
+                        if kind == "sheet" {
+                            compact_sheet.set(value);
+                        } else {
+                            notify.call(value);
+                        }
+                    }
+                });
             },
-            {children}
+            {content}
         }
     }
+}
+
+#[component]
+fn MenuOptions(items: Vec<DropdownMenuOption>) -> Element {
+    let entries = items.into_iter().enumerate().map(|(index, entry)| match entry {
+        DropdownMenuOption::Divider => rsx! { DropdownMenuDivider { key: "divider-{index}" } },
+        DropdownMenuOption::Section { id, title, items } => {
+            let key = id.unwrap_or_else(|| format!("section-{index}"));
+            let title = title.map(|title| rsx! { "{title}" });
+            rsx! { DropdownMenuGroup { key: "{key}", title, MenuOptions { items } } }
+        }
+        DropdownMenuOption::Item(item) => {
+            let key = item.id.clone().unwrap_or_else(|| format!("item-{index}"));
+            if let Some(items) = item.items {
+                rsx! {
+                    DropdownMenuSubMenu { key: "{key}", label: item.label, description: item.description,
+                        icon: item.icon, is_disabled: item.is_disabled,
+                        MenuOptions { items }
+                    }
+                }
+            } else {
+                rsx! {
+                    DropdownMenuItem { key: "{key}", id: item.id, label: item.label, description: item.description,
+                        icon: item.icon, end_content: item.end_content, variant: item.variant,
+                        is_disabled: item.is_disabled, has_close_on_select: item.has_close_on_select,
+                        onclick: item.onclick, href: item.href, target: item.target, rel: item.rel,
+                    }
+                }
+            }
+        }
+    });
+    rsx! { {entries} }
 }

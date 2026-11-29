@@ -7,7 +7,7 @@ pub(super) fn DropdownSubMenuExamples() -> Element {
     let mut last_action = use_signal(String::new);
     rsx! {
         section { id: "dropdown-sub-menu-examples",
-            h2 { "Dropdown Menu with Submenu" }
+            h2 { "DropdownMenu — Submenu" }
             DropdownMenu { label: "Actions",
                 DropdownMenuItem { label: "Rename", onclick: move |_| last_action.set("Rename".to_owned()) }
                 DropdownMenuSubMenu { label: "Move to",
