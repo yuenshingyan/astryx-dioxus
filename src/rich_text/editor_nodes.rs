@@ -10,7 +10,6 @@ enum Content {
     Document,
     Inline,
     Link,
-    Code,
     List { is_check: bool },
     ListItem,
     Table,
@@ -18,12 +17,18 @@ enum Content {
     Cell,
 }
 
-use Content::{Cell, Code, Document, Inline, Link, List, ListItem, Row, Table};
+use Content::{Cell, Document, Inline, Link, List, ListItem, Row, Table};
 use RichTextViewError::{InvalidDocument, InvalidJson, UnregisteredNode};
 
 type Rendered = Result<Element, RichTextViewError>;
 
-pub(super) fn render(value: &str) -> Rendered {
+#[derive(Clone, PartialEq)]
+pub(super) struct CodeHeader {
+    pub(super) language: Option<String>,
+    pub(super) source: String,
+}
+
+pub(super) fn render(value: &str) -> Result<(Element, Vec<CodeHeader>), RichTextViewError> {
     let json = parse(value).ok_or(InvalidJson)?;
     let root = json
         .object()
@@ -33,7 +38,12 @@ pub(super) fn render(value: &str) -> Rendered {
     if text(root, "type") != Some("root") {
         return Err(InvalidDocument);
     }
-    render_children(root, Document, 0)
+    let mut headers = Vec::new();
+    let elements = child_nodes(root)?
+        .iter()
+        .map(|child| render_node(child, Document, 0, Some(&mut headers)))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok((rsx! { for element in elements { {element} } }, headers))
 }
 
 fn text<'a>(node: &'a Object, field: &str) -> Option<&'a str> {
@@ -48,16 +58,19 @@ fn is_true(node: &Object, field: &str) -> bool {
     matches!(node.get(field), Some(Json::Bool(true)))
 }
 
-fn render_children(node: &Object, content: Content, depth: usize) -> Rendered {
-    let children = node
-        .get("children")
+fn child_nodes(node: &Object) -> Result<&[Json], RichTextViewError> {
+    node.get("children")
         .and_then(Json::array)
-        .ok_or(InvalidDocument)?;
+        .ok_or(InvalidDocument)
+}
+
+fn render_children(node: &Object, content: Content, depth: usize) -> Rendered {
+    let children = child_nodes(node)?;
     let elements = children
         .iter()
-        .map(|child| render_node(child, content, depth))
+        .map(|child| render_node(child, content, depth, None))
         .collect::<Result<Vec<_>, _>>()?;
-    let needs_line_end = matches!(content, Inline | Code)
+    let needs_line_end = matches!(content, Inline)
         && children.last().is_none_or(|child| {
             child.object().and_then(|node| text(node, "type")) == Some("linebreak")
         });
@@ -67,7 +80,12 @@ fn render_children(node: &Object, content: Content, depth: usize) -> Rendered {
     })
 }
 
-fn render_node(value: &Json, parent: Content, depth: usize) -> Rendered {
+fn render_node(
+    value: &Json,
+    parent: Content,
+    depth: usize,
+    headers: Option<&mut Vec<CodeHeader>>,
+) -> Rendered {
     let node = value.object().ok_or(InvalidDocument)?;
     let kind = text(node, "type").ok_or(InvalidDocument)?;
     let children = |content| render_children(node, content, depth);
@@ -99,9 +117,9 @@ fn render_node(value: &Json, parent: Content, depth: usize) -> Rendered {
                 },
             }
         }
-        "text" if is_inline || matches!(parent, Code) => render_text(node)?,
-        "tab" if is_inline || matches!(parent, Code) => rsx! { "\t" },
-        "linebreak" if is_inline || matches!(parent, Code) => rsx! { br {} },
+        "text" if is_inline => render_text(node)?,
+        "tab" if is_inline => rsx! { "\t" },
+        "linebreak" if is_inline => rsx! { br {} },
         "link" | "autolink" if matches!(parent, Inline | ListItem) => {
             render_link(node, kind, children(Link)?)?
         }
@@ -126,20 +144,7 @@ fn render_node(value: &Json, parent: Content, depth: usize) -> Rendered {
             _ => return Err(InvalidDocument),
         },
         "horizontalrule" if is_block => rsx! { hr {} },
-        "code" if is_block => {
-            let body = children(Code)?;
-            let language =
-                text(node, "language").filter(|name| !name.is_empty() && *name != "plaintext");
-            rsx! {
-                div { class: "astryx-rich-text__code",
-                    if let Some(language) = language {
-                        div { class: "astryx-rich-text__language", "{language}" }
-                    }
-                    pre { code { "data-language": language, {body} } }
-                }
-            }
-        }
-        "code-highlight" if matches!(parent, Code) => render_text(node)?,
+        "code" if is_block => render_code(node, headers)?,
         "table" if is_block => {
             let body = children(Table)?;
             let widths = node.get("colWidths").and_then(Json::array).map(|widths| {
@@ -194,10 +199,84 @@ fn render_node(value: &Json, parent: Content, depth: usize) -> Rendered {
                 return Err(InvalidDocument);
             }
         }
-        "root" | "paragraph" | "heading" | "quote" | "text" | "tab" | "linebreak" | "link"
-        | "autolink" | "list" | "horizontalrule" | "code" | "code-highlight" | "table"
-        | "tablerow" | "tablecell" => return Err(InvalidDocument),
+        _ if is_registered(kind) => return Err(InvalidDocument),
         _ => return Err(UnregisteredNode),
+    })
+}
+
+fn is_registered(kind: &str) -> bool {
+    matches!(
+        kind,
+        "root"
+            | "paragraph"
+            | "heading"
+            | "quote"
+            | "text"
+            | "tab"
+            | "linebreak"
+            | "link"
+            | "autolink"
+            | "list"
+            | "listitem"
+            | "horizontalrule"
+            | "code"
+            | "code-highlight"
+            | "table"
+            | "tablerow"
+            | "tablecell"
+            | "astryx-markdown-extension"
+    )
+}
+
+fn render_code(node: &Object, headers: Option<&mut Vec<CodeHeader>>) -> Rendered {
+    let language = text(node, "language").filter(|name| !name.is_empty() && *name != "plaintext");
+    let mut source = String::new();
+    let mut needs_line_end = true;
+    let elements = child_nodes(node)?
+        .iter()
+        .map(|child| {
+            let leaf = child.object().ok_or(InvalidDocument)?;
+            needs_line_end = false;
+            match text(leaf, "type").ok_or(InvalidDocument)? {
+                "text" | "code-highlight" => {
+                    source.push_str(text(leaf, "text").ok_or(InvalidDocument)?);
+                    render_text(leaf)
+                }
+                "tab" => {
+                    source.push('\t');
+                    Ok(rsx! { "\t" })
+                }
+                "linebreak" => {
+                    source.push('\n');
+                    needs_line_end = true;
+                    Ok(rsx! { br {} })
+                }
+                kind if is_registered(kind) => Err(InvalidDocument),
+                _ => Err(UnregisteredNode),
+            }
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let header_index = headers.map(|headers| {
+        let index = headers.len();
+        headers.push(CodeHeader {
+            language: language.map(str::to_owned),
+            source,
+        });
+        index.to_string()
+    });
+    Ok(rsx! {
+        div { class: "astryx-rich-text__code", "data-richtext-code": header_index,
+            "data-language": language,
+            if header_index.is_none() {
+                if let Some(language) = language {
+                    div { class: "astryx-rich-text__language", "{language}" }
+                }
+            }
+            pre { code { "data-language": language,
+                for element in elements { {element} }
+                if needs_line_end { br {} }
+            } }
+        }
     })
 }
 

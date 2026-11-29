@@ -64,6 +64,30 @@ fn persisted_default_nodes_keep_document_semantics() {
 }
 
 #[test]
+fn stored_code_headers_follow_the_document_and_only_name_non_plain_languages() {
+    let html = view(document(
+        r#"
+        {"type":"code","children":[{"type":"tab","text":"\t"},{"type":"code-highlight","text":"<&>"},{"type":"linebreak"}]},
+        {"type":"code","language":"plaintext","children":[]},
+        {"type":"code","language":"Plaintext","children":[{"type":"text","text":"Case-sensitive"}]},
+        {"type":"paragraph","children":[{"type":"link","url":"/next","children":[{"type":"text","text":"Next"}]}]}
+        "#,
+    ));
+    let (content, headers) = html.split_once("astryx-rich-text__code-headers").unwrap();
+    assert!(
+        content.contains("&#60;&#38;&#62;<br/><br/></code>"),
+        "{content}"
+    );
+    assert!(content.contains("href=\"/next\""));
+    assert!(!content.contains("<button"));
+    assert_eq!(headers.matches("data-richtext-code-header=").count(), 3);
+    assert_eq!(headers.matches("aria-label=\"Copy code\"").count(), 3);
+    assert_eq!(headers.matches("astryx-rich-text__language").count(), 1);
+    assert!(headers.contains(">Plaintext</span>"), "{headers}");
+    assert!(!headers.contains("Case-sensitive"));
+}
+
+#[test]
 fn serialized_text_and_link_metadata_cannot_become_markup_or_executable_destinations() {
     let html = view(document(
         r##"{"type":"paragraph","version":1,"children":[
@@ -116,12 +140,13 @@ fn fallback_is_atomic_reports_once_after_commit_and_recovers() {
     assert_eq!(&*errors.borrow(), &[RichTextViewError::InvalidJson]);
 
     let mut value = state.get().expect("mounted signal");
-    value.set(document(r#"{"type":"paragraph","children":[{"type":"text","text":"Do not show"}]},{"type":"foreign","version":1}"#));
+    value.set(document(r#"{"type":"code","language":"rs","children":[{"type":"text","text":"Do not show"}]},{"type":"foreign","version":1}"#));
     dom.render_immediate_to_vec();
     dom.render_immediate_to_vec();
     let html = render(&dom);
     assert!(html.contains("Unavailable"));
     assert!(!html.contains("Do not show"));
+    assert!(!html.contains("Copy code"));
     assert_eq!(
         &*errors.borrow(),
         &[

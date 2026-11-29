@@ -23,6 +23,12 @@ by hashing the retrieved bytes as Git blobs:
 | `linkUtils.ts` | `3c67f9585ce88c30750439110bec8657d959547a` |
 | `RichTextEditor.test.tsx` | `2c96f7b699d72486d41ae41e627a2a46fefc4c58` |
 | `__tests__/RichTextView.a11y.chromium.spec.ts` | `4c8288eacb0c91bf836860616cf5ae3e135e22d3` |
+| `internal/CodeBlockHeaderPlugin.tsx` | `0c8a0820d81650f2471d4063df5a02e20f57a6b8` |
+| `internal/CodeBlockHeaderPlugin.test.tsx` | `7e916e86ca3bedb95e05f459b7aaf02661f94731` |
+| `internal/CodeSyntaxPlugin.tsx` | `742f69796a849f482592d5885f397814815af75c` |
+| Core `hooks/useClipboard.ts` | `de0b9d4c0cd8bde154ec28427fdbaad8deaf5eef` |
+| Core `Icon/defaultIcons.tsx` | `8bd4b70b6a505e3ace376cce5db8adc17477364b` |
+| Core `locales/en.json` | `ede562fbe4f7b1c84370724e108bd53a5c1e3cfa` |
 
 The default registry and view remain separate under `src/rich_text/`, with no
 changes to editor, toolbar, auto-link, Markdown, or CodeBlock ownership. The
@@ -32,14 +38,32 @@ plugin payloads as markup. Links follow the Lexical protocol allowlist and
 relative-reference policy; blocked destinations become `about:blank`. Tables
 use the existing scroll-region component.
 
-This is the default-node, read-only slice, not a Lexical runtime port. Custom
-node registration, composer plugins/namespace, matching Markdown extension
-execution, code-language highlighting, and upstream code-copy controls are
-outside this slice. A stored Markdown extension node shows its literal source.
-The standalone `rich_text_view` example exercises stored content and error
-recovery. No upstream named pattern is listed for this view. Focused native
-verification (`cargo test --locked --offline --test rich_text_view --example
-rich_text_view`) passed all four tests and compiled the example. The tests cover
-semantic node output, text and URL handling, atomic fallback, after-commit error
-reporting, and recovery. Browser visual, keyboard, and assistive-technology
-comparisons and the full CI matrix remain unrun; the checklist parent stays open.
+## Stored code
+
+Top-level stored code blocks use the rich-text header pattern: a named language
+and copy icon, or just an end-corner copy icon for an omitted, empty, or exactly
+`plaintext` language. The wrapped code reserves space for the overlay. Controls
+follow the document in DOM order and are outside the noneditable content. Copy
+uses the decoded code leaves (including tabs and actual line breaks), not DOM
+text, display-only final breaks, or the label. Successful writes transiently
+switch to the check glyph and announce `Copied`; failed writes leave feedback
+unchanged. The private browser bridge does not expose a shared clipboard API.
+The standalone `rich_text_view` example includes both header arrangements and
+invalid-state recovery. No upstream named pattern is listed for this view.
+
+## Remaining gates
+
+This is a default-node slice, not a Lexical runtime port. Shared code-language
+registry/labels and syntax paint, exact table/task behavior parity with the
+editor, custom node registration, composer plugins and namespace, and matching
+Markdown extension execution remain open. Stored Markdown extension nodes
+still show literal source. The view already validates and reports malformed
+and foreign stored trees and recovers on value change; the upstream composer
+and extension render-error path is not available in this slice.
+
+Focused native coverage includes document semantics, header output/order and
+language cases, text and URL handling, atomic fallback, after-commit error
+reporting, and recovery. Browser verification remains open for copy activation
+and permission fallback, exact clipboard bytes, resize/RTL geometry, visual
+parity, keyboard focus, and screen-reader announcements. The integrator owns
+web builds; the full CI matrix and checklist parent remain open.

@@ -2,6 +2,7 @@ use std::fmt;
 
 use dioxus::prelude::*;
 
+use super::code_block_header::CodeBlockHeaders;
 use super::editor_nodes::render;
 
 /// Why a persisted Lexical document could not be rendered. Does not include
@@ -60,8 +61,12 @@ pub fn RichTextView(
     rsx! {
         div { class: "astryx-rich-text-view {class}", style, ..attributes,
             match rendered {
-                Ok(content) => rsx! {
+                Ok((content, headers)) => rsx! {
                     div { class: "astryx-rich-text__document", contenteditable: "false", {content} }
+                    // Keep copy controls outside and after the document, as in the view plugin.
+                    if !headers.is_empty() {
+                        CodeBlockHeaders { headers }
+                    }
                 },
                 Err(_) => error_fallback,
             }
