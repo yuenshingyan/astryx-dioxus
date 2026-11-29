@@ -102,8 +102,11 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     content?.querySelectorAll('[aria-hidden="true"]').forEach(node => node.remove());
     return content?.textContent || '';
   };
+  // Avatar renders the tooltip text and description together so the name
+  // tooltip stays visual-only, even when alt or status changes the root name.
+  const rendersDescription = record => record.element.hasAttribute('data-astryx-rendered-tooltip');
   const syncDescription = record => {
-    if (record.tooltipPolicy || record.isTruncation) return;
+    if (record.tooltipPolicy || record.isTruncation || rendersDescription(record)) return;
     const id = `${record.id}-tooltip`;
     const ids = new Set((record.element.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
     const name = record.tooltip ? accessibleName(record.element) : null;
@@ -133,7 +136,7 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     tip.setAttribute('role', 'tooltip');
     tip.setAttribute('popover', 'manual');
     if (record.truncationPresentation) record.truncationPresentation.update(text);
-    else tip.textContent = text;
+    else if (!existing || !rendersDescription(record)) tip.textContent = text;
     // Copy inherited theme/typography onto the top-layer surface, not body defaults.
     const css = getComputedStyle(record.element);
     ['--color-background-inverted', '--color-background-surface', '--radius-container', '--text-label-size', '--text-label-leading'].forEach(name => tip.style.setProperty(name, css.getPropertyValue(name)));
@@ -170,7 +173,7 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     if (!isClosed) record.tip = tip;
     record.isAutomatic = automatic;
     const name = accessibleName(record.element);
-    if (!automatic && !record.tooltipPolicy && (name === null || name.trim() !== text.trim())) {
+    if (!automatic && !record.tooltipPolicy && !rendersDescription(record) && (name === null || name.trim() !== text.trim())) {
       const ids = new Set((record.element.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
       ids.add(tip.id);
       record.element.setAttribute('aria-describedby', [...ids].join(' '));
@@ -398,7 +401,7 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
       record.layerAbort?.abort();
       record.ownedTip?.remove();
       record.pinAnnouncer?.dispose(); record.pinAnnouncer = null;
-      if (!record.tooltipPolicy && !record.isTruncation) {
+      if (!record.tooltipPolicy && !record.isTruncation && !rendersDescription(record)) {
         const ids = (record.element.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== `${record.id}-tooltip`);
         if (ids.length) record.element.setAttribute('aria-describedby', ids.join(' '));
         else record.element.removeAttribute('aria-describedby');

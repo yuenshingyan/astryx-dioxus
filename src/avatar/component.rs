@@ -7,9 +7,11 @@ use dioxus::prelude::*;
 
 use super::avatar_size_context::AvatarSizeContext;
 use super::avatar_status_label_context::AvatarStatusLabelContext;
+use super::initials::initials;
 use crate::avatar_group::avatar_group_context::avatar_group_settings;
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
 use crate::link::{LinkComponentType, LinkRenderProps, use_link_component};
+use crate::tooltip::use_tooltip::tooltip_element;
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::is_renderable::is_renderable;
 use crate::utils::safe_url::is_safe_url;
@@ -107,21 +109,9 @@ pub enum AvatarTooltip {
     Name,
     /// Show a custom description.
     Text(String),
-    /// Suppress the tooltip.
+    /// Suppress the tooltip. Use this when a caller-owned Tooltip or HoverCard
+    /// already describes the avatar.
     None,
-}
-
-fn initials(name: &str) -> String {
-    let mut letters = name.split_whitespace().filter_map(|word| {
-        word.chars()
-            .find(|c| c.is_alphanumeric() || matches!(*c as u32, 0x1f000..=0x1faff))
-    });
-    letters
-        .next()
-        .into_iter()
-        .chain(letters.next_back())
-        .flat_map(char::to_uppercase)
-        .collect()
 }
 
 #[component]
@@ -243,12 +233,13 @@ pub fn Avatar(
         (None, status) => status,
     };
     let is_custom = matches!(tooltip, AvatarTooltip::Text(_));
-    let tooltip = match tooltip {
-        AvatarTooltip::Name => name.clone(),
-        AvatarTooltip::Text(text) => Some(text),
+    let tooltip = match &tooltip {
+        AvatarTooltip::Name => name.as_deref(),
+        AvatarTooltip::Text(text) => Some(text.as_str()),
         AvatarTooltip::None => None,
     }
-    .filter(|text| !text.trim().is_empty());
+    .map(str::trim)
+    .filter(|text| !text.is_empty());
     let id = format!("avatar-{}", current_scope_id().0);
     let renderer = use_link_component(render_link);
     let is_link = href.is_some();
@@ -258,12 +249,8 @@ pub fn Avatar(
     let feedback = use_feedback_controller(
         PressFeedbackConfig {
             id: id.clone(),
-            label: if is_custom {
-                accessible_name.clone().unwrap_or_default()
-            } else {
-                tooltip.clone().unwrap_or_default()
-            },
-            tooltip,
+            label: accessible_name.clone().unwrap_or_default(),
+            tooltip: tooltip.map(str::to_owned),
             is_icon_only: false,
             is_loading: false,
             is_disabled: is_blocked,
@@ -282,11 +269,47 @@ pub fn Avatar(
             .iter()
             .any(|attr| attr.name == key && !matches!(attr.value, AttributeValue::None))
     };
+    if cfg!(debug_assertions) {
+        let has_caller_name = attributes.iter().any(|attr| {
+            matches!(attr.name, "aria-label" | "aria-labelledby")
+                && matches!(&attr.value, AttributeValue::Text(text) if !text.trim().is_empty())
+        });
+        let should_warn = (is_link || is_button) && identity.is_none() && !has_caller_name;
+        let mut has_warned = use_signal(|| false);
+        use_effect(use_reactive(&should_warn, move |should_warn| {
+            if should_warn && !*has_warned.peek() {
+                has_warned.set(true);
+                #[cfg(target_arch = "wasm32")]
+                document::eval(
+                    "console.warn('Avatar: an interactive avatar needs a meaningful accessible name. Pass alt or name.');",
+                );
+                #[cfg(not(target_arch = "wasm32"))]
+                eprintln!(
+                    "Avatar: an interactive avatar needs a meaningful accessible name. Pass alt or name."
+                );
+            }
+        }));
+    }
     let has_name = attr_present("aria-label") || attr_present("aria-labelledby");
     let has_derived_name = has_name || accessible_name.is_some();
     let has_role = attr_present("role");
     let has_hidden = attr_present("aria-hidden");
     let has_tabindex = attr_present("tabindex");
+    let description = (is_custom && has_tooltip).then(|| {
+        let id = format!("{id}-tooltip");
+        let caller = attributes.iter().find_map(|attr| match &attr.value {
+            AttributeValue::Text(value) if attr.name == "aria-describedby" => Some(value.as_str()),
+            _ => None,
+        });
+        let mut ids: Vec<_> = caller
+            .unwrap_or_default()
+            .split_ascii_whitespace()
+            .collect();
+        if !ids.contains(&id.as_str()) {
+            ids.push(&id);
+        }
+        ids.join(" ")
+    });
     let mut attrs: Vec<_> = attributes
         .into_iter()
         .filter(|attr| {
@@ -298,9 +321,11 @@ pub fn Avatar(
                     | "data-size"
                     | "data-shape"
                     | "data-astryx-feedback-id"
+                    | "data-astryx-rendered-tooltip"
                     | "data-avatar-item"
                     | "data-astryx-avatar-group-member"
             ) && !matches!(attr.value, AttributeValue::None)
+                && !(attr.name == "aria-describedby" && description.is_some())
         })
         .collect();
     let shape_name = shape.selector();
@@ -327,8 +352,12 @@ pub fn Avatar(
         ),
         Attribute::new("data-size", size_name.clone(), None, false),
         Attribute::new("data-shape", shape_name, None, false),
-        Attribute::new("data-astryx-feedback-id", id, None, false),
+        Attribute::new("data-astryx-feedback-id", id.clone(), None, false),
+        Attribute::new("data-astryx-rendered-tooltip", "", None, false),
     ]);
+    if let Some(description) = description {
+        attrs.push(Attribute::new("aria-describedby", description, None, false));
+    }
     if is_link || is_button {
         attrs.push(Attribute::new("data-avatar-item", "", None, false));
         if let Some(owner) = group.owner {
@@ -375,9 +404,9 @@ pub fn Avatar(
             callback.call(event);
         }
     });
-    if is_link {
+    let root = if is_link {
         if let Some(renderer) = renderer.filter(|_| !is_blocked) {
-            return renderer.call(LinkRenderProps {
+            renderer.call(LinkRenderProps {
                 href,
                 target,
                 rel,
@@ -386,13 +415,15 @@ pub fn Avatar(
                 onkeydown: EventHandler::default(),
                 onmounted: mounted,
                 children: visual,
-            });
+            })
+        } else {
+            rsx! { a { href: href.filter(|_| !is_blocked), target, rel, role: is_blocked.then_some("link"), "aria-disabled": is_blocked.then_some("true"), tabindex: is_blocked.then_some("0"), onclick: click,
+            onkeydown: move |event| { if is_blocked { cancel_disabled_key(&event); } }, onmounted: mounted, ..attrs, {visual} } }
         }
-        return rsx! { a { href: href.filter(|_| !is_blocked), target, rel, role: is_blocked.then_some("link"), "aria-disabled": is_blocked.then_some("true"), tabindex: is_blocked.then_some("0"), onclick: click,
-        onkeydown: move |event| { if is_blocked { cancel_disabled_key(&event); } }, onmounted: mounted, ..attrs, {visual} } };
-    }
-    if is_button {
-        return rsx! { button { r#type: "button", onclick: click, onmounted: mounted, ..attrs, {visual} } };
-    }
-    rsx! { div { onmounted: mounted, ..attrs, {visual} } }
+    } else if is_button {
+        rsx! { button { r#type: "button", onclick: click, onmounted: mounted, ..attrs, {visual} } }
+    } else {
+        rsx! { div { onmounted: mounted, ..attrs, {visual} } }
+    };
+    rsx! { {root} {tooltip_element(&id, tooltip)} }
 }
