@@ -22,14 +22,13 @@ pub(super) fn EmptyStateExamples() -> Element {
     rsx! {
         section { id: "empty-state-examples", "data-astryx-theme": "neutral",
             h2 { "EmptyState" }
-            h3 { "Showcase" }
             EmptyState {
                 title: "No results found", description: "Try adjusting your search or filters to find what you need.",
                 icon: rsx! { Illustration { path: SEARCH } },
                 actions: rsx! { Button { label: "Clear filters", variant: ButtonVariant::Secondary, onclick: move |_| message.set("Demo: your filters would be cleared here") } },
             }
-            h3 { "Actions" }
-            EmptyState {
+            h3 { "EmptyState — Actions" }
+            EmptyState { heading_level: HeadingLevel::Four,
                 title: "No results found", description: "Try adjusting your search terms or clearing filters to see more results.",
                 icon: rsx! { Illustration { path: SEARCH } },
                 actions: rsx! {
@@ -37,17 +36,25 @@ pub(super) fn EmptyStateExamples() -> Element {
                     Button { label: "Clear filters", variant: ButtonVariant::Primary, onclick: move |_| message.set("Demo: your filters would be cleared here") }
                 },
             }
-            h3 { "Compact" }
-            EmptyState { id: "empty-state-compact", is_compact: true,
-                title: "No notifications", description: "You're all caught up. New notifications will appear here.",
-                icon: rsx! { Illustration { path: INBOX } },
-                actions: rsx! { HStack { gap: SpacingStep::Two,
-                    Button { label: "Settings", variant: ButtonVariant::Secondary, size: ButtonSize::Small, onclick: move |_| message.set("Demo: notification settings would open here") }
-                    Button { label: "Refresh", variant: ButtonVariant::Primary, size: ButtonSize::Small, onclick: move |_| message.set("Demo: notifications would be checked again here") }
-                } },
+            h3 { "EmptyState — Compact" }
+            Card { style: "max-inline-size: 18rem;",
+                EmptyState { id: "empty-state-compact", heading_level: HeadingLevel::Four, is_compact: true,
+                    title: "No notifications", description: "You're all caught up. New notifications will appear here.",
+                    icon: rsx! { Illustration { path: INBOX } },
+                    actions: rsx! { HStack { gap: SpacingStep::Two,
+                        Button { label: "Settings", variant: ButtonVariant::Secondary, size: ButtonSize::Small, onclick: move |_| message.set("Demo: notification settings would open here") }
+                        Button { label: "Refresh", variant: ButtonVariant::Primary, size: ButtonSize::Small, onclick: move |_| message.set("Demo: notifications would be checked again here") }
+                    } },
+                }
             }
-            h3 { "Inside a container" }
-            Card { EmptyState {
+            h3 { "Empty list" }
+            EmptyState { heading_level: HeadingLevel::Four,
+                title: "No recent projects",
+                description: "Projects you open will appear here. Create a project to get started.",
+                actions: rsx! { Button { label: "Go to project setup", href: "#empty-state-container" } },
+            }
+            h3 { id: "empty-state-container", "EmptyState — Container" }
+            Card { EmptyState { heading_level: HeadingLevel::Four,
                 title: "No projects yet", description: "Create your first project to start organizing your work. You can invite team members after.",
                 icon: rsx! { Illustration { path: FOLDER } },
                 actions: rsx! {
