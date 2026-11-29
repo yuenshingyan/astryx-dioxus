@@ -135,7 +135,11 @@
       "ChatLayout:05",
       "ChatLayout:06",
       "ChatLayout:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "df7f55744652ee0397dbb4f6c8f06a1ed0c91eb0"
+    }
   },
   {
     "id": "AvatarGroup",

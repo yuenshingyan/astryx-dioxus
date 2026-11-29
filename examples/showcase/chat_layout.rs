@@ -1,17 +1,39 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    BadgeVariant, Button, ChatComposer, ChatComposerToken, ChatDensity, ChatLayout, ChatMessage,
-    ChatMessageBubble, ChatMessageBubbleVariant, ChatMessageList, ChatMessageSender,
-    ChatSystemMessage, ChatSystemMessageVariant, ChatTokenizedText, Markdown, MarkdownDensity,
+    BadgeVariant, Button, ChatComposer, ChatComposerToken, ChatDensity, ChatLayout,
+    ChatLayoutScrollAction, ChatLayoutScrollRef, ChatMessage, ChatMessageBubble,
+    ChatMessageBubbleVariant, ChatMessageList, ChatMessageSender, ChatSystemMessage,
+    ChatSystemMessageVariant, ChatTokenizedText, Markdown, MarkdownDensity,
 };
+
+const TRANSCRIPT_HOST: &str = "chat-layout-transcript-host";
 
 #[component]
 fn GrowingTranscript() -> Element {
     let mut count = use_signal(|| 12);
+    let mut scroll_ref = use_signal(|| None::<ChatLayoutScrollRef>);
+    let (mode, host_style) = match scroll_ref() {
+        None => ("root", "height:360px;display:flex"),
+        Some(ChatLayoutScrollRef::ElementId(_)) => ("ancestor", "height:360px;overflow:auto"),
+        Some(ChatLayoutScrollRef::Document) => ("document", ""),
+    };
     rsx! {
-        div { style: "height:360px;display:flex;border:1px solid var(--color-border)",
-            ChatLayout { id: "chat-layout-main",
+        label {
+            "Scroll target "
+            select { id: "chat-layout-scroll-target", value: mode,
+                onchange: move |event| scroll_ref.set(match event.value().as_str() {
+                    "ancestor" => Some(ChatLayoutScrollRef::ElementId(TRANSCRIPT_HOST.into())),
+                    "document" => Some(ChatLayoutScrollRef::Document),
+                    _ => None,
+                }),
+                option { value: "root", "Layout root" }
+                option { value: "ancestor", "Parent panel" }
+                option { value: "document", "Document" }
+            }
+        }
+        div { id: TRANSCRIPT_HOST, style: "{host_style};border:1px solid var(--color-border)",
+            ChatLayout { id: "chat-layout-main", scroll_ref: scroll_ref(),
                 composer: rsx! {
                     div { style: "display:flex;gap:8px;align-items:center;background:var(--color-background-surface)",
                         input { "aria-label": "Message draft", placeholder: "Write a message" }
@@ -22,6 +44,33 @@ fn GrowingTranscript() -> Element {
                     for index in 1..=count() {
                         ChatMessage { key: "{index}", sender: if index % 2 == 0 { ChatMessageSender::User } else { ChatMessageSender::Assistant },
                             ChatMessageBubble { "Demo message {index}" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn EmptyChat() -> Element {
+    let mut has_message = use_signal(|| false);
+    let scroll_button = if has_message() {
+        ChatLayoutScrollAction::Hidden
+    } else {
+        ChatLayoutScrollAction::Custom(rsx! {
+            Button { id: "chat-layout-start", label: "Start conversation", onclick: move |_| has_message.set(true) }
+        })
+    };
+    rsx! {
+        div { style: "height:360px;display:flex;border:1px solid var(--color-border)",
+            ChatLayout { id: "chat-layout-empty", density: ChatDensity::Spacious, scroll_button,
+                empty_state: rsx! { p { "No messages yet" } },
+                composer: rsx! { ChatComposer { on_submit: move |_| has_message.set(true), placeholder: "Ask something..." } },
+                if has_message() {
+                    ChatMessageList {
+                        ChatMessage { sender: ChatMessageSender::Assistant,
+                            ChatMessageBubble { "How can I help?" }
                         }
                     }
                 }
@@ -64,7 +113,7 @@ fn PanelChat() -> Element {
 fn LayoutShowcase() -> Element {
     rsx! {
         div { style: "display:flex;flex-direction:column;width:450px;max-width:100%;height:100dvh",
-            ChatLayout {
+            ChatLayout { id: "chat-layout-showcase",
                 composer: rsx! { ChatComposer { on_submit: |_| {}, placeholder: "Ask something..." } },
                 ChatMessageList {
                     ChatMessage { sender: ChatMessageSender::User,
@@ -94,6 +143,8 @@ pub(super) fn ChatLayoutExamples() -> Element {
             h2 { "ChatLayout" }
             h3 { "Growing transcript" }
             GrowingTranscript {}
+            h3 { "Empty chat with a custom action" }
+            EmptyChat {}
             h3 { "ChatLayout — Panel View" }
             PanelChat {}
             h3 { "Chat Layout" }

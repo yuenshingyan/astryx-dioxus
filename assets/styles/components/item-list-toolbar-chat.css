@@ -214,7 +214,8 @@
     --_chat-dock-inline: var(--spacing-3); --_chat-dock-end: var(--spacing-3);
     --_chat-dock-cap: 100%; --_chat-blur-height: 100px; --_chat-blur-fade: 36px;
   }
-  .astryx-chat-layout[data-scroll-external] { overflow: visible; }
+  /* Size containment on the root can capture fixed descendants instead of the viewport. */
+  .astryx-chat-layout[data-scroll-external] { container-type: normal; overflow: visible; }
   .astryx-chat-layout[data-density="compact"] {
     --_chat-dock-inline: var(--spacing-2); --_chat-dock-end: var(--spacing-2);
     --_chat-blur-height: 80px; --_chat-blur-fade: 24px;
@@ -233,6 +234,7 @@
   .astryx-chat-layout__empty { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 200px; }
   .astryx-chat-layout__dock { position: sticky; inset-block-end: 0; z-index: 0; isolation: isolate; pointer-events: none; flex-shrink: 0; }
   .astryx-chat-layout[data-scroll-external] > .astryx-chat-layout__dock { position: fixed; inset-inline: 0; }
+  .astryx-chat-layout__custom-action { display: contents; pointer-events: auto; }
   .astryx-chat-layout__blur {
     position: absolute; inset-block-end: 0; inset-inline: 0; pointer-events: none;
     backdrop-filter: blur(12px); height: var(--_chat-blur-height);
