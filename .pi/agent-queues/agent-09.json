@@ -408,7 +408,11 @@
       "DropdownMenuSubMenu:07",
       "DropdownMenuSubMenu:08",
       "DropdownMenuSubMenu:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "330692b37d5ff5d539e1b43692b500de0c539ee3"
+    }
   },
   {
     "id": "VStack",

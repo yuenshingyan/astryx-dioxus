@@ -161,7 +161,7 @@ pub fn DropdownMenuSubMenu(
                     while let Ok(open) = eval.recv::<bool>().await { notify.call(open); }
                 });
             },
-            {rows}
+            div { class: "astryx-dropdown-sub-menu__body", {rows} }
         }
     }
 }

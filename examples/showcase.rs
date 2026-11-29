@@ -147,6 +147,8 @@ mod dropdown_menu_group;
 mod dropdown_menu_item;
 #[path = "showcase/dropdown_menu_radio_group.rs"]
 mod dropdown_menu_radio_group;
+#[path = "showcase/dropdown_menu_sub_menu.rs"]
+mod dropdown_menu_sub_menu;
 #[path = "showcase/dropdown_sub_menu.rs"]
 mod dropdown_sub_menu;
 #[path = "showcase/empty_state.rs"]
@@ -430,6 +432,7 @@ use dropdown_menu_checkbox_item::DropdownMenuCheckboxItemExamples;
 use dropdown_menu_group::DropdownMenuGroupExamples;
 use dropdown_menu_item::DropdownMenuItemExamples;
 use dropdown_menu_radio_group::DropdownMenuRadioGroupExamples;
+use dropdown_menu_sub_menu::DropdownSubMenuStates;
 use dropdown_sub_menu::DropdownSubMenuExamples;
 use empty_state::EmptyStateExamples;
 use field::FieldExamples;
@@ -1058,6 +1061,7 @@ fn App() -> Element {
             DropdownMenuCheckboxItemExamples {}
             DropdownMenuExamples {}
             DropdownSubMenuExamples {}
+            DropdownSubMenuStates {}
             MoreMenuExamples {}
             DropdownMenuItemExamples {}
             ContextMenuExamples {}

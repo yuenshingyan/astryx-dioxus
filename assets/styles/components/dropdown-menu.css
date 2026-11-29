@@ -60,15 +60,41 @@
   .astryx-dropdown-menu[data-placement="start"][data-alignment="end"] { position-area: inline-start span-block-start; align-self: end; }
   .astryx-dropdown-menu[data-placement="end"][data-alignment="end"] { position-area: inline-end span-block-start; align-self: end; }
   .astryx-dropdown-menu.astryx-dropdown-sub-menu {
-    position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block;
+    position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block, --astryx-sub-menu-fit-viewport;
+    max-inline-size: none;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  @position-try --astryx-sub-menu-fit-viewport {
+    position-area: none;
+    inset: var(--spacing-2);
+    margin: 0;
+    justify-self: center;
+    align-self: center;
+  }
+  /* Capping the anchor-positioned box directly can prevent Chromium from
+     trying flip-inline. Shrink-wrap the viewport-capped body instead. */
+  .astryx-dropdown-sub-menu:popover-open > .astryx-dropdown-sub-menu__body {
+    box-sizing: border-box;
     inline-size: var(--_sub-menu-inline-size, max-content);
     min-inline-size: min(var(--_sub-menu-width, 160px), var(--_menu-viewport-inline));
+    max-inline-size: var(--_menu-viewport-inline);
+    max-block-size: min(var(--_menu-max-height, 300px), var(--_menu-viewport-block));
+    overflow: auto;
+    padding: var(--spacing-1);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: inherit;
+    background: var(--color-background-surface);
+    box-shadow: var(--shadow-high);
   }
-  .astryx-dropdown-sub-menu:popover-open[aria-modal="true"] {
+  .astryx-dropdown-sub-menu:popover-open[aria-modal="true"] > .astryx-dropdown-sub-menu__body {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
   }
-  .astryx-dropdown-sub-menu > [data-sub-menu-region] { flex-shrink: 0; }
-  .astryx-dropdown-sub-menu > .astryx-dropdown-menu__rows { min-block-size: 0; }
   .astryx-dropdown-sub-menu__trigger[aria-expanded="true"] { background: var(--color-overlay-hover); }
   .astryx-dropdown-menu[data-menu-list][data-menu-sheet] {
     position-area: none;
@@ -111,13 +137,13 @@
     border: 0;
     box-shadow: none;
   }
-  .astryx-dropdown-sub-menu[data-dropdown-drilled][aria-modal="true"] {
+  .astryx-dropdown-sub-menu[data-dropdown-drilled][aria-modal="true"] > .astryx-dropdown-sub-menu__body {
     display: flex;
     flex-direction: column;
     max-block-size: min(var(--_menu-max-height, 300px), var(--_menu-viewport-block));
   }
-  .astryx-dropdown-sub-menu[data-dropdown-drilled] > [data-dropdown-back]:not([hidden]),
-  .astryx-dropdown-sub-menu[data-dropdown-drilled] > .astryx-dropdown-menu__rows > [data-dropdown-back]:not([hidden]) {
+  .astryx-dropdown-sub-menu[data-dropdown-drilled] > .astryx-dropdown-sub-menu__body > [data-dropdown-back]:not([hidden]),
+  .astryx-dropdown-sub-menu[data-dropdown-drilled] > .astryx-dropdown-sub-menu__body > .astryx-dropdown-menu__rows > [data-dropdown-back]:not([hidden]) {
     display: block;
     inline-size: 100%;
     text-align: start;
