@@ -396,7 +396,11 @@
       "AvatarGroupOverflow:06",
       "AvatarGroupOverflow:07",
       "AvatarGroupOverflow:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "406de7ff9e7bd8fe88d94329d2b763985366ee6b"
+    }
   },
   {
     "id": "ChatSendButton",
