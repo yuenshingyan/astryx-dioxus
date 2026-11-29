@@ -30,7 +30,7 @@ pub(super) fn CarouselExamples() -> Element {
         section { id: "carousel-examples",
             h2 { "Carousel" }
             div { style: "max-width:500px",
-                Carousel { label: "Workflow steps", slides, has_snap: true, has_buttons: false }
+                Carousel { label: "Workflow steps", slides, gap: SpacingStep::Two, has_snap: true, has_buttons: false }
             }
             CarouselCards {}
             CarouselSnap {}

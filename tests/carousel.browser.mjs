@@ -26,7 +26,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${mask(scroller)} !== 'none'`);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'region' && node.name?.value === 'Workflow steps'));
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === '5 of 5'));
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === 'Slide 5 of 5'));
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   await evaluate(`${scroller}.focus()`);
