@@ -24,7 +24,7 @@ pub fn TopNavMegaMenu(
         }
         div { id: id.clone(), class: "astryx-top-nav-mega-menu", popover: "manual", tabindex: -1,
             role: "group", "aria-labelledby": trigger_id, "data-open": is_open.to_string(),
-            style: "position-anchor:--{id}", onmounted,
+            style: "position-anchor:var(--_top-nav-mega-menu-anchor, --{id})", onmounted,
             if let Some(items) = items { div { class: "astryx-top-nav-mega-menu__items", {items} } }
             if let Some(featured) = featured { div { class: "astryx-top-nav-mega-menu__featured", {featured} } }
         }

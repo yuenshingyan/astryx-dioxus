@@ -49,7 +49,7 @@ pub fn TopNavMenu(label: String, items: Vec<TopNavMenuItemData>) -> Element {
                 let _ = eval.send(focus_id.clone());
                 controller.set(Some(eval));
                 spawn(async move {
-                    while eval.recv::<bool>().await.is_ok() { request.call(false); }
+                    while let Ok(next) = eval.recv::<bool>().await { request.call(next); }
                 });
                 mount_popover.call(event);
             },
