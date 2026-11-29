@@ -236,7 +236,11 @@
     "requirements": [
       "Divider:08",
       "Divider:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "79be224db96e759d2074554b5ad5907ca4343ccc"
+    }
   },
   {
     "id": "Layout",
