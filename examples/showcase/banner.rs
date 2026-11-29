@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Banner, BannerCollapsible, BannerContainer, BannerStatus, Button, ButtonSize, ButtonVariant,
-    Elevation, List, ListDensity, ListItem, SpacingStep, Text, TextColor, TextType, VStack,
+    Elevation, Icon, List, ListDensity, ListItem, SpacingStep, Text, TextColor, TextType, VStack,
     use_announce,
 };
 
@@ -78,10 +78,12 @@ pub(super) fn BannerExamples() -> Element {
             h3 { "Banner — Collapsible" }
             VStack { id: "banner-collapsible", gap: SpacingStep::Three,
                 h4 { "Starts open" }
-                ConfigurationBanner { initial_disclosure: BannerCollapsible::Uncontrolled { default_is_open: true } }
+                ConfigurationBanner { id: "banner-starts-open", initial_disclosure: BannerCollapsible::Uncontrolled { default_is_open: true } }
                 h4 { "Always visible (no toggle)" }
-                ConfigurationBanner { initial_disclosure: BannerCollapsible::Disabled }
+                ConfigurationBanner { id: "banner-always-visible", initial_disclosure: BannerCollapsible::Disabled }
             }
+            h3 { "Banner — Controlled disclosure" }
+            ControlledBanner {}
             h3 { "Announce an async outcome from its transition handler" }
             SaveSettings {}
             h3 { "Urgent message with retry" }
@@ -91,9 +93,10 @@ pub(super) fn BannerExamples() -> Element {
 }
 
 #[component]
-fn ConfigurationBanner(initial_disclosure: BannerCollapsible) -> Element {
+fn ConfigurationBanner(id: &'static str, initial_disclosure: BannerCollapsible) -> Element {
     rsx! {
         Banner {
+            id,
             status: BannerStatus::WARNING,
             title: "Configuration changes detected",
             description: rsx! { "Review the changes before they take effect." },
@@ -107,6 +110,41 @@ fn ConfigurationBanner(initial_disclosure: BannerCollapsible) -> Element {
                     ListItem { label: "Rate limits modified" }
                 }
             }
+        }
+    }
+}
+
+#[component]
+fn ControlledBanner() -> Element {
+    let mut is_open = use_signal(|| false);
+    let mut should_apply = use_signal(|| false);
+    let mut request_count = use_signal(|| 0);
+    let mut dismiss_count = use_signal(|| 0);
+    let on_open_change = use_callback(move |requested_open| {
+        request_count += 1;
+        if should_apply() {
+            is_open.set(requested_open);
+        }
+    });
+    rsx! {
+        VStack { gap: SpacingStep::Two,
+            label {
+                input { id: "banner-apply-toggle", r#type: "checkbox", checked: should_apply(), onchange: move |event| should_apply.set(event.checked()) }
+                " Apply disclosure requests"
+            }
+            Banner {
+                id: "banner-controlled",
+                status: BannerStatus::INFO,
+                title_content: rsx! { strong { "Review sync settings" } },
+                icon: rsx! { Icon { icon: "check" } },
+                collapsible: BannerCollapsible::Controlled { is_open: is_open(), on_open_change },
+                is_dismissable: true,
+                dismiss_label: "Hide sync notice",
+                on_dismiss: move |_| dismiss_count += 1,
+                p { "Sync runs automatically every hour." }
+            }
+            p { id: "banner-request-count", "Disclosure requests: {request_count}" }
+            p { id: "banner-dismiss-count", "Dismissals: {dismiss_count}" }
         }
     }
 }
@@ -160,6 +198,7 @@ fn UrgentBanner() -> Element {
         Banner { id: "payment-banner", status: BannerStatus::ERROR, title: "Payment failed.", is_urgent: true, is_dismissable: true,
             description: rsx! { "Check your payment details." },
             end_content: rsx! { Button { label: "Retry", variant: ButtonVariant::Ghost, onclick: move |_| retried.set(true) } },
+            p { "Retrying will not charge you twice." }
         }
         output { id: "banner-demo-result", if retried() { "Retry requested" } }
     }

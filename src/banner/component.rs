@@ -199,7 +199,7 @@ pub fn Banner(
     };
     rsx! {
         div { class: format!("astryx-banner-root {class}"), style, "data-elevation": elevation.as_str(), "data-container": container.as_str(), onmounted: mount, ..root_attributes,
-            div { class: "astryx-banner", "data-status": status.as_str(), "data-centered": should_center.then_some("true"), "data-has-action": has_action.then_some("true"), "data-has-content": show_content.then_some("true"),
+            div { class: "astryx-banner", "data-container": container.as_str(), "data-status": status.as_str(), "data-centered": should_center.then_some("true"), "data-has-action": has_action.then_some("true"), "data-has-content": show_content.then_some("true"),
                 if let Some(icon) = icon {
                     span { class: "astryx-banner-icon", "aria-hidden": "true", {icon} }
                 }
@@ -223,7 +223,7 @@ pub fn Banner(
                                 "aria-controls": show_content.then(|| content_id.clone()),
                                 icon: rsx! {
                                     span { class: "astryx-banner-chevron",
-                                        {glyph("M6 9l6 6 6-6", false, IconSize::Small)}
+                                        Icon { icon: "chevronDown", size: IconSize::Small }
                                     }
                                 },
                                 onclick: move |_| toggle(),
@@ -231,7 +231,7 @@ pub fn Banner(
                         }
                         if is_dismissable {
                             Button { class: "astryx-banner-dismiss", label: dismiss_label, tooltip: dismiss_tooltip, size: ButtonSize::Small, variant: ButtonVariant::Ghost, is_icon_only: true,
-                                icon: glyph("M6 6l12 12M18 6L6 18", false, IconSize::Small),
+                                icon: rsx! { Icon { icon: "close", size: IconSize::Small } },
                                 onclick: dismiss,
                             }
                         }
@@ -256,20 +256,9 @@ fn is_alert_role(attribute: &Attribute) -> bool {
 }
 
 fn status_icon(status: &BannerStatus) -> Option<Element> {
-    let path = match status.as_str() {
-        "info" => "M12 11v5m0-8v.1",
-        "warning" | "error" => "M12 8v5m0 3v.1",
-        "success" => "m8 12 3 3 5-6",
+    let name = match status.as_str() {
+        name @ ("info" | "warning" | "error" | "success") => name.to_owned(),
         _ => return None,
     };
-    Some(glyph(path, true, IconSize::Medium))
-}
-
-fn glyph(path: &'static str, has_circle: bool, size: IconSize) -> Element {
-    rsx! { Icon { size, icon: rsx! {
-        svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5", stroke_linecap: "round", stroke_linejoin: "round",
-            if has_circle { circle { cx: "12", cy: "12", r: "9" } }
-            path { d: path }
-        }
-    } } }
+    Some(rsx! { Icon { icon: name, size: IconSize::Medium } })
 }

@@ -198,7 +198,11 @@
       "Banner:06",
       "Banner:07",
       "Banner:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4258063c2a56b6dcf0d508578c2cda91730cef34"
+    }
   },
   {
     "id": "DateTimeInput",
