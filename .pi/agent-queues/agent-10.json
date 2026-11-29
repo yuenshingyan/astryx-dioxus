@@ -535,7 +535,11 @@
       "CommandPaletteEmpty:01",
       "CommandPaletteEmpty:02",
       "CommandPaletteEmpty:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "65762ea60cd26799ba8cc401a324e0c634d427e3"
+    }
   },
   {
     "id": "CommandPaletteInput",

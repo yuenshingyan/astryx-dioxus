@@ -7,7 +7,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const modal = "document.querySelector('#command-palette-examples dialog:modal')";
   const input = `${modal}?.querySelector('[role=combobox]')`;
   const results = `${modal}?.querySelector('.astryx-command-palette-list')`;
-  await waitFor(trigger);
+  await waitFor(`${trigger} && document.readyState === 'complete'`);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   await evaluate(`${trigger}.focus(); ${trigger}.click()`);
@@ -43,15 +43,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${input}.selectionStart`), 3);
   assert.equal(await evaluate(current), 'Help');
   await send('Input.insertText', {text:'X'});
-  await waitFor(`${modal}?.querySelector('[role=status]')?.textContent === 'No results'`);
+  await waitFor(`${results}?.querySelector('.astryx-command-palette-empty')?.textContent === 'No results'`);
+  await waitFor(`${modal}?.querySelector('[data-astryx-modal-live-region=polite]')?.textContent === 'No results'`);
+  assert.equal(await evaluate(`document.activeElement === ${input}`), true);
   assert.equal(await evaluate(`${input}.getAttribute('aria-expanded')`), 'false');
   assert.equal(await evaluate(`${input}.hasAttribute('aria-controls') || ${input}.hasAttribute('aria-activedescendant')`), false);
   assert.equal(await evaluate(`${modal}.querySelector('[role=listbox]') === null`), true);
   assert.deepEqual(await evaluate(`[
     ${results} === window.paletteResultsSurface,
     ${results}.getAttribute('role'), ${results}.getAttribute('aria-label'),
-    ${results}.querySelector('[role=status]')?.textContent,
-  ]`), [true, null, null, 'No results']);
+    ${results}.querySelector('[role=status], [aria-live]') === null,
+  ]`), [true, null, null, true]);
   await press('Backspace', 8);
   await waitFor(`${current} === 'Help'`);
   assert.deepEqual(await evaluate(`[
