@@ -13,11 +13,22 @@ async function waitFor(expression){const end=Date.now()+10000;while(Date.now()<e
 const click=async id=>{await evaluate(`document.getElementById(${JSON.stringify(id)}).click()`);await wait(60)};
 const reference=JSON.parse(await readFile(new URL('./fixtures/divider-neutral-reference.json',import.meta.url),'utf8'));
 function compare(actual,expected,path='root'){
- if(typeof expected==='number'){assert.ok(Math.abs(actual-expected)<=1/64+1e-6,`${path}: ${actual} != ${expected}`);return}
+ if(typeof expected==='number'){assert.ok(Number.isFinite(actual)&&Math.abs(actual-expected)<=1/64+1e-6,`${path}: ${actual} != ${expected}`);return}
  if(expected&&typeof expected==='object'){assert.deepEqual(Object.keys(actual),Object.keys(expected),`${path} keys`);for(const key of Object.keys(expected))compare(actual[key],expected[key],`${path}/${key}`);return}
  assert.equal(actual,expected,path);
 }
 const edges=e=>{const parent=e.parentElement.getBoundingClientRect(),box=e.getBoundingClientRect(),s=getComputedStyle(e);return {left:box.left-parent.left,right:parent.right-box.right,top:box.top-parent.top,bottom:parent.bottom-box.bottom,width:box.width,height:box.height,start:s.marginInlineStart,end:s.marginInlineEnd,blockStart:s.marginBlockStart,blockEnd:s.marginBlockEnd}};
+async function assertSeparatorAX(rootId,selector,name,orientation){
+ const {nodeId}=await send('DOM.querySelector',{nodeId:rootId,selector});
+ assert.ok(nodeId,`${selector} exists`);
+ const {node:{backendNodeId}}=await send('DOM.describeNode',{nodeId});
+ const {nodes}=await send('Accessibility.getPartialAXTree',{backendNodeId,fetchRelatives:false});
+ const root=nodes.find(n=>n.backendDOMNodeId===backendNodeId);
+ assert.ok(root&&!root.ignored,`${selector} is exposed`);
+ assert.equal(root.role?.value,'separator',selector);
+ assert.equal(root.name?.value??'',name,`${selector} AX name`);
+ assert.equal(root.properties?.find(p=>p.name==='orientation')?.value.value,orientation,`${selector} AX orientation`);
+}
 try {
  await send('Page.enable');await send('Runtime.enable');await send('Accessibility.enable');await send('Emulation.setDeviceMetricsOverride',{width:1200,height:1600,deviceScaleFactor:1,mobile:false});
  await send('Page.navigate',{url:process.env.SHOWCASE_URL??'http://127.0.0.1:8080'});await waitFor('Boolean(document.getElementById("dv-zero"))');await evaluate('document.fonts.ready.then(()=>true)');
@@ -35,14 +46,21 @@ try {
   assert.deepEqual(supportingPaint.actual,Array(4).fill(supportingPaint.expected),'pinned supporting copy uses secondary ink');
  }
  await click('dv-theme');
- let tree=await send('Accessibility.getFullAXTree');
- for(const name of ['or','0','Rich label','Caller name','External reference','73','Numeric reference','Native root','Stable label'])assert.ok(tree.nodes.some(n=>!n.ignored&&n.role?.value==='separator'&&n.name?.value===name),`AX separator name ${name}`);
- assert.ok(tree.nodes.some(n=>!n.ignored&&n.role?.value==='separator'&&n.properties?.some(p=>p.name==='orientation'&&p.value.value==='vertical')),'vertical AX separator');
+ const {root:{nodeId:rootId}}=await send('DOM.getDocument');
+ for(const [selector,name,orientation='horizontal'] of [
+  ['[data-divider-named="card-label"]','or'],
+  ['[data-divider-named="full-items"]',''],
+  ['[data-divider-named="vertical-revenue"]','','vertical'],
+  ['#dv-zero','0'],['#dv-rich','Rich label'],['#dv-named','Caller name'],
+  ['#dv-referenced','External reference'],['#dv-numeric-name','73'],
+  ['#dv-numeric-reference','Numeric reference'],['#dv-native','Native root'],
+  ['#dv-changing','Stable label'],['#dv-vertical-strong','Between','vertical'],
+ ])await assertSeparatorAX(rootId,selector,name,orientation);
  assert.equal(await evaluate('document.getElementById("dv-zero").children.length'),3);
  for(const id of ['dv-empty','dv-false','dv-true'])assert.deepEqual(await evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(id)});return [e.children.length,e.hasAttribute('aria-labelledby')]})()`),[1,false]);
  assert.equal(await evaluate('document.getElementById("dv-named").hasAttribute("aria-labelledby")'),false);
  assert.equal(await evaluate('document.getElementById("dv-referenced").getAttribute("aria-labelledby")'),'dv-external-name');
- assert.equal(await evaluate('document.getElementById("dv-numeric-name").hasAttribute("aria-labelledby")'),false);
+ assert.deepEqual(await evaluate('(()=>{const e=document.getElementById("dv-numeric-name");return [e.getAttribute("aria-label"),e.hasAttribute("aria-labelledby")]})()'),['73',false]);
  assert.equal(await evaluate('document.getElementById("dv-numeric-reference").getAttribute("aria-labelledby")'),'42873');
  assert.deepEqual(await evaluate('(()=>{const e=document.getElementById("dv-overridden");return [e.getAttribute("role"),e.getAttribute("aria-orientation"),e.dataset.orientation,e.dataset.variant]})()'),['note','vertical','horizontal','subtle'],'explicit caller semantics follow authoritative FR2/FR6, not the source implementation bug');
  assert.equal(await evaluate('document.querySelectorAll("#divider-examples .astryx-divider[tabindex],#divider-examples .astryx-divider[aria-live]").length'),0);
@@ -52,6 +70,7 @@ try {
  await waitFor('document.getElementById("dv-mounted-roots").textContent === "Mounted roots: spread: dv-native, prop: dv-native"');
  assert.equal(await evaluate('document.getElementById("dv-events").textContent'),'Native events: 1');
  await click('dv-native');assert.equal(await evaluate('document.getElementById("dv-events").textContent'),'Native events: 2');
+ assert.equal(await evaluate('document.getElementById("dv-mounted-roots").textContent'),'Mounted roots: spread: dv-native, prop: dv-native','click does not replay either mount callback');
  assert.deepEqual(await evaluate('(()=>{const e=document.getElementById("dv-native");return [e.tagName,e.lang,e.dataset.testid,e.getAttribute("aria-describedby")]})()'),['DIV','fr','divider-native','dv-native-note']);
  await evaluate('window.__dividerRoot=document.getElementById("dv-changing");window.__dividerLabel=window.__dividerRoot.getAttribute("aria-labelledby")');
  await click('dv-toggle-label');assert.equal(await evaluate('document.getElementById("dv-changing")===window.__dividerRoot&&!window.__dividerRoot.hasAttribute("aria-labelledby")&&window.__dividerRoot.children.length===1'),true);
@@ -64,13 +83,33 @@ try {
  }
  assert.equal(await evaluate('document.querySelector("#dv-zero-inset .astryx-divider").getBoundingClientRect().width'),200);
  assert.equal(await evaluate('document.querySelector("#dv-zero-block .astryx-divider").getBoundingClientRect().height'),90);
- const cardInline=await evaluate(`(${edges.toString()})(document.querySelector('#dv-card-horizontal > .astryx-divider'))`);
- const cardBlock=await evaluate(`(${edges.toString()})(document.querySelector('#dv-card-vertical > .astryx-divider'))`);
- compare([cardInline.left,cardInline.right,cardInline.width],[2,2,236],'real Card inline bleed meets the padding edges');
- assert.deepEqual([cardInline.start,cardInline.end],['-18px','-6px']);
- compare([cardBlock.top,cardBlock.bottom,cardBlock.height],[2,2,92],'real Card block bleed meets the padding edges');
- assert.deepEqual([cardBlock.blockStart,cardBlock.blockEnd],['-4px','-8px']);
- for(const axis of ['horizontal','vertical'])assert.equal(await evaluate(`(()=>{const e=document.getElementById('dv-card-${axis}');return e.clientWidth===e.scrollWidth&&e.clientHeight===e.scrollHeight})()`),true,'corrected Card bleed adds no scroll extent');
+ for(const [axis,expectedPadding] of [['horizontal',[18,6]],['vertical',[4,8]]]){
+  const actual=await evaluate(`(()=>{
+   const card=document.querySelector('#dv-card-${axis}.astryx-card');
+   const divider=card.querySelector(':scope > .astryx-divider');
+   const c=card.getBoundingClientRect(),d=divider.getBoundingClientRect();
+   const r=divider.firstElementChild.getBoundingClientRect();
+   const cs=getComputedStyle(card),ds=getComputedStyle(divider);
+   const horizontal=${axis==='horizontal'};
+   const px=parseFloat;
+   return {
+    direction:cs.direction,
+    border:(horizontal?[cs.borderLeftWidth,cs.borderRightWidth]:[cs.borderTopWidth,cs.borderBottomWidth]).map(px),
+    padding:(horizontal?[cs.paddingInlineStart,cs.paddingInlineEnd]:[cs.paddingBlockStart,cs.paddingBlockEnd]).map(px),
+    margin:(horizontal?[ds.marginInlineStart,ds.marginInlineEnd]:[ds.marginBlockStart,ds.marginBlockEnd]).map(px),
+    root:horizontal?[d.left-c.left,c.right-d.right]:[d.top-c.top,c.bottom-d.bottom],
+    rule:horizontal?[r.left-c.left,c.right-r.right]:[r.top-c.top,c.bottom-r.bottom],
+    overflow:[card.scrollWidth-card.clientWidth,card.scrollHeight-card.clientHeight],
+   };
+  })()`);
+  assert.equal(actual.direction,'rtl');
+  compare(actual.border,[2,2],`${axis} Card border`);
+  compare(actual.padding,expectedPadding,`${axis} actual Card padding`);
+  compare(actual.margin,actual.padding.map(value=>-value),`${axis} margins cancel Card padding`);
+  compare(actual.root,actual.border,`${axis} root meets Card padding edges`);
+  compare(actual.rule,actual.border,`${axis} rule meets Card padding edges`);
+  compare(actual.overflow,[0,0],`${axis} Card has no added scroll extent`);
+ }
  await evaluate('(()=>{const p=document.getElementById("dv-bleed-rtl");p.style.paddingInlineStart="21px";p.style.setProperty("--container-padding-inline-start","21px")})()');
  const updated=await evaluate(`(${edges.toString()})(document.querySelector('#dv-bleed-rtl .astryx-divider'))`);compare(updated.left,0);compare(updated.right,0);assert.equal(updated.start,'-21px');assert.equal(updated.width,320,'CSS inset change needs no component measurement');
  for(const axis of ['horizontal','vertical'])for(const weight of ['subtle','strong']){
@@ -85,7 +124,7 @@ try {
  await send('Emulation.setDeviceMetricsOverride',{width:402,height:714,deviceScaleFactor:1,mobile:true});
  const mobile=await evaluate('Array.from(document.querySelectorAll("[data-divider-named=full-items],[data-divider-named=full-tax]")).map(e=>{const a=e.getBoundingClientRect(),c=e.closest(".demo-divider-card").getBoundingClientRect();return [a.left-c.left,c.right-a.right]})');for(const pair of mobile)pair.forEach(value=>compare(value,0,'mobile full bleed meets Card edges'));
  await send('Emulation.setEmulatedMedia',{features:[{name:'forced-colors',value:'active'}]});
- tree=await send('Accessibility.getFullAXTree');assert.ok(tree.nodes.some(n=>!n.ignored&&n.role?.value==='separator'&&n.name?.value==='Rich label'),'forced colors retain separator semantics and full label');
+ await assertSeparatorAX(rootId,'#dv-rich','Rich label','horizontal');
  assert.deepEqual(errors,[]);
  console.log('Divider browser checks passed: all nine original controls/light-dark native frame metrics, rule/label anatomy and AX names, caller semantic precedence, native refs/events, stable label updates, both logical full-bleed axes in LTR/RTL, absent/changed insets, custom-variant source gap, theme thickness/paint, narrow layouts and forced-color semantics.');
 }finally{ws.close();await fetch(`${endpoint}/json/close/${target.id}`)}
