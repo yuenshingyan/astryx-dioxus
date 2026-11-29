@@ -236,7 +236,11 @@
       "DateTimeInput:18",
       "DateTimeInput:19",
       "DateTimeInput:20"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "29f6c06e85ffd2863e1f6d37f501d2010106dd82"
+    }
   },
   {
     "id": "TypeaheadItem",

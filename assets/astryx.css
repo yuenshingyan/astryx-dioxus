@@ -1852,7 +1852,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-date-time-input__segments[data-locked] > .astryx-date-time-input__segment { color: var(--color-text-disabled); background: var(--color-background-muted); }
   .astryx-date-time-input__segment:focus-within { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); }
   .astryx-date-time-input__entry { display: grid; flex: 1; min-inline-size: 0; }
-  .astryx-date-time-input__control, .astryx-date-time-input__placeholder { grid-area: 1 / 1; min-inline-size: 0; align-self: center; }
+  .astryx-date-time-input__control, .astryx-date-time-input__display { grid-area: 1 / 1; min-inline-size: 0; align-self: center; }
   .astryx-date-time-input__control {
     box-sizing: border-box;
     inline-size: 100%;
@@ -1864,18 +1864,18 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     background: transparent;
     font: inherit;
   }
-  .astryx-date-time-input__placeholder {
+  .astryx-date-time-input__display {
     display: none;
     margin-inline-end: 2em;
     overflow: hidden;
     pointer-events: none;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--color-text-secondary);
   }
-  .astryx-date-time-input__control[data-empty]:not(:focus) { color: transparent; }
-  .astryx-date-time-input__control[data-empty]:not(:focus) + .astryx-date-time-input__placeholder { display: block; }
-  .astryx-date-time-input__control[data-empty]:not(:focus)::-webkit-datetime-edit { opacity: 0; }
+  .astryx-date-time-input__control[data-empty] + .astryx-date-time-input__display { color: var(--color-text-secondary); }
+  .astryx-date-time-input__control:is([data-empty], [data-has-display]):is(:not(:focus), [aria-disabled="true"]) { color: transparent; }
+  .astryx-date-time-input__control:is([data-empty], [data-has-display]):is(:not(:focus), [aria-disabled="true"]) + .astryx-date-time-input__display { display: block; }
+  .astryx-date-time-input__control:is([data-empty], [data-has-display]):is(:not(:focus), [aria-disabled="true"])::-webkit-datetime-edit { opacity: 0; }
   .astryx-date-time-input__loading { display: flex; flex: none; }
   .astryx-date-time-input, .astryx-date-input, .astryx-time-input, .astryx-number-input { display: flex; flex-direction: column; gap: var(--spacing-2); max-inline-size: 100%; }
   .astryx-time-input__entry {
