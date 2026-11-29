@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 
 use crate::date_input::is_valid_date;
 
-const MONTHS: [&str; 12] = [
+pub(super) const MONTHS: [&str; 12] = [
     "January",
     "February",
     "March",
@@ -17,7 +17,7 @@ const MONTHS: [&str; 12] = [
     "November",
     "December",
 ];
-const WEEKDAYS: [(&str, &str); 7] = [
+pub(super) const WEEKDAYS: [(&str, &str); 7] = [
     ("Sun", "Sunday"),
     ("Mon", "Monday"),
     ("Tue", "Tuesday"),
@@ -150,7 +150,7 @@ pub fn Calendar(
     }
 }
 
-fn parse_date(date: &str) -> Option<(usize, usize, usize)> {
+pub(super) fn parse_date(date: &str) -> Option<(usize, usize, usize)> {
     if !is_valid_date(date) {
         return None;
     }
@@ -161,11 +161,11 @@ fn parse_date(date: &str) -> Option<(usize, usize, usize)> {
     ))
 }
 
-fn month_index((year, month, _): (usize, usize, usize)) -> usize {
+pub(super) fn month_index((year, month, _): (usize, usize, usize)) -> usize {
     (year - 1) * 12 + month - 1
 }
 
-fn first_weekday(year: usize, month: usize) -> usize {
+pub(super) fn first_weekday(year: usize, month: usize) -> usize {
     // January 1 of Gregorian year 1 was a Monday.
     let completed = year - 1;
     let before_year = 365 * completed + completed / 4 - completed / 100 + completed / 400;
