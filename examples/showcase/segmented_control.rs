@@ -30,6 +30,9 @@ pub(super) fn SegmentedControlExamples() -> Element {
                     SegmentedControlItem { value: "list", label: "List", onclick: move |event: MouseEvent| event.prevent_default() }
                 }
             }
+            button { id: "segmented-control-reset-board", r#type: "button",
+                onclick: move |_| board.set("board".to_owned()), "Reset board view"
+            }
         }
     }
 }
