@@ -1,7 +1,10 @@
 mod app_shell_mobile_context;
 mod component;
 
-pub use component::{AppShell, AppShellProps, AppShellVariant};
+pub use component::{
+    AppShell, AppShellBreakpoint, AppShellMobileConfig, AppShellMobileContent, AppShellMobileNav,
+    AppShellProps, AppShellVariant,
+};
 
 pub use app_shell_mobile_context::{
     AppShellMobileContext, AppShellMobileProvider, AppShellMobileProviderProps,
