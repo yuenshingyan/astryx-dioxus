@@ -1,5 +1,5 @@
 // The root owns the open path; submenu panels and their rows stay mounted.
-function createSubMenus({surface, root, trigger, isOpen, listen}) {
+function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, listen}) {
   const doc = surface.ownerDocument;
   const coarse = doc.defaultView.matchMedia('(pointer: coarse)');
   const panelSelector = '[data-dropdown-sub-menu]';
@@ -22,7 +22,7 @@ function createSubMenus({surface, root, trigger, isOpen, listen}) {
   let blurTimer;
 
   const drill = panel => panel.dataset.dropdownSubMenu === 'drill-in' ||
-    (panel.dataset.dropdownSubMenu === 'adaptive' && isCoarse);
+    (panel.dataset.dropdownSubMenu === 'adaptive' && (isSheet() || isCoarse));
   const listFor = panel => panel.getAttribute('role') === 'dialog' ? panel.querySelector(':scope > [role="menu"]') : panel;
   const forwardKey = node => getComputedStyle(node).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
   const inside = (level, node) => node instanceof Node && level.panel.contains(node);

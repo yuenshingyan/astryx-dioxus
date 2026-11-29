@@ -14,8 +14,8 @@ const rowSelector = '[role="menuitem"],[role="menuitemcheckbox"],[role="menuitem
 const branchSelector = '[data-dropdown-sub-menu-trigger]';
 const disabled = node => !node || node.matches(':disabled,[aria-disabled="true"]');
 const levelOf = node => node?.closest?.('[role="menu"]');
-const rowOf = node => node?.closest?.(rowSelector);
-const visible = node => node.getClientRects().length && getComputedStyle(node).visibility === 'visible';
+const rowOf = node => node?.closest?.('[data-menu-list],.astryx-context-menu') === surface ? node.closest(rowSelector) : null;
+const visible = node => node.getClientRects().length && !node.closest('[hidden],[inert],[aria-hidden="true"]') && getComputedStyle(node).visibility === 'visible';
 const rows = level => [...level.querySelectorAll(rowSelector)].filter(row => levelOf(row) === level && visible(row));
 const focus = node => node?.focus({preventScroll: true});
 const entry = (level, mode) => (mode === 'pointer' ? null : rows(level).filter(row => !disabled(row)).at(mode === 'last' ? -1 : 0)) ?? level;
@@ -30,6 +30,7 @@ let pendingFrame;
 let requestedClose = false;
 let initialized = false;
 let lastSheet;
+let lastPresentation;
 let lastControlled;
 let lastDiagnostic;
 let anchor;
@@ -78,10 +79,19 @@ function disclose() {
 function show(mode) {
   if (isOpen() || !trigger()) return;
   submenus.menuOpened();
+  const active = doc.activeElement;
   surface.showPopover({source: trigger()});
   disclose();
-  // A controlled menu that mounts open is a preview, not a focus request.
-  if (mode === 'none') return;
+  // A preview must preserve focus even if native showPopover honors an
+  // autofocus control in a slot.
+  if (mode === 'none') {
+    if (doc.activeElement !== active) {
+      releaseModal();
+      if (active === doc.body) doc.activeElement.blur();
+      else focus(active);
+    }
+    return;
+  }
   focusEntry(root(), mode);
   engageModal();
 }
@@ -90,7 +100,9 @@ function hide() {
   if (!isOpen()) return;
   const active = doc.activeElement;
   submenus.closeLevels();
-  clearPressed();
+  // A controlled close can commit before the mouse is released. Its pending
+  // click still belongs to that close, not to the now-closed trigger.
+  if (!pressed?.closing) clearPressed();
   releaseModal();
   surface.hidePopover();
   disclose();
@@ -140,8 +152,11 @@ function sync() {
     if (changedSurface) focusEntry(root(), 'first');
     engageModal();
   }
-  if (lastSheet !== sheet && data.menuPresentation === 'adaptive') dioxus.send(['sheet', sheet]);
+  if (data.menuPresentation === 'adaptive' && (lastSheet !== sheet || lastPresentation !== 'adaptive')) {
+    dioxus.send(['sheet', sheet]);
+  }
   lastSheet = sheet;
+  lastPresentation = data.menuPresentation;
   const width = data.menuWidth?.trim();
   surface.style.removeProperty('inline-size');
   surface.style.removeProperty('--_menu-width');
@@ -189,11 +204,11 @@ function inside(node, event) {
 
 function onClickCapture(event) {
   if (event.detail <= 0 || performance.now() > ignoreClickUntil) return;
-  if (trigger()?.contains(event.target) || surface.contains(event.target)) {
-    ignoreClickUntil = 0;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }
+  // After a drag that dismissed the menu, the browser can retarget the click
+  // to content beneath it. The next pointerdown disarms this guard.
+  ignoreClickUntil = 0;
+  event.preventDefault();
+  event.stopImmediatePropagation();
 }
 
 function onClick(event) {
@@ -221,7 +236,8 @@ function onAuxClick(event) {
 }
 
 function onActionHover(event) {
-  if (isOpen()) focusActionRowOnHover(event.target.closest?.(actionRowSelector), event);
+  const row = rowOf(event.target);
+  if (!pressed && isOpen() && row?.matches(actionRowSelector)) focusActionRowOnHover(row, event);
 }
 
 function isInScroller(node) {
@@ -234,9 +250,12 @@ function isInScroller(node) {
 }
 
 function onDown(event) {
-  if (!event.isPrimary || event.button !== 0) return;
+  if (!event.isPrimary) {
+    if (pressed?.id !== event.pointerId) clearPressed();
+    return;
+  }
+  if (event.button !== 0) return;
   clearPressed();
-  ignoreClickUntil = 0;
   pendingOpen = undefined;
   requestedClose = false;
   const control = trigger();
@@ -248,7 +267,7 @@ function onDown(event) {
       request(false);
     } else if (!event.defaultPrevented && mouse && !modified && rowOf(event.target)) {
       const row = rowOf(event.target);
-      pressed = {id: event.pointerId, mouse, opened: true, startRow: row};
+      pressed = {id: event.pointerId, mouse, opened: true, tracking: true, startRow: row};
       lightRow(disabled(row) ? null : row);
     }
     return;
@@ -277,7 +296,7 @@ function onDown(event) {
 
 const hit = event => doc.elementFromPoint(event.clientX, event.clientY);
 const drift = event => Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y);
-const pickable = () => pressed.mouse || pressed.tracking || (pressed.pointerModel && performance.now() - pressed.openedAt >= 300);
+const pickable = () => pressed.tracking || ((pressed.mouse || pressed.pointerModel) && performance.now() - pressed.openedAt >= 300);
 function onMove(event) {
   if (pressed?.id !== event.pointerId || pressed.closing) return;
   if (!pressed.opened) {
@@ -285,14 +304,18 @@ function onMove(event) {
     return;
   }
   const node = hit(event);
-  if (pressed.pointerModel) pressed.tracking ||= inside(node, event);
-  else if (!pressed.mouse) {
+  if (pressed.mouse || pressed.pointerModel) pressed.tracking ||= inside(node, event);
+  else {
     // UIMenu measures from the first position delivered after the open.
     pressed.handoff ??= {x: event.clientX, y: event.clientY};
     pressed.tracking ||= Math.hypot(event.clientX - pressed.handoff.x, event.clientY - pressed.handoff.y) >= 10;
   }
-  const row = surface.contains(node) ? rowOf(node) : null;
-  if (isOpen() && pickable()) lightRow(!disabled(row) ? row : null);
+  const row = rowOf(node);
+  if (isOpen() && pressed.tracking) {
+    const enabled = disabled(row) ? null : row;
+    lightRow(enabled);
+    focus(enabled ?? submenus.activeList());
+  }
 }
 
 function endPress(event) {
@@ -300,19 +323,24 @@ function endPress(event) {
   if (pressed.closing && event.type === 'pointerup') ignoreClickUntil = performance.now() + 500;
   if (pressed.opened && event.type === 'pointerup') {
     const node = hit(event);
-    const row = surface.contains(node) ? rowOf(node) : null;
+    const row = rowOf(node);
     if (pressed.startRow && row === pressed.startRow) {
       // Let a normal row click keep its browser activation and event data.
       clearPressed();
       return;
     }
     const outside = !inside(node, event) && !pointWithin(trigger(), event);
-    const canPick = isOpen() && pickable() && !disabled(row);
+    const canPick = isOpen() && pickable();
     const mouse = pressed.mouse;
     clearPressed();
-    if (canPick) row.click();
-    else if (mouse && outside) request(false);
     ignoreClickUntil = performance.now() + 500;
+    if (canPick && !disabled(row)) {
+      const {button, clientX, clientY, screenX, screenY, ctrlKey, shiftKey, altKey, metaKey} = event;
+      row.dispatchEvent(new MouseEvent('click', {
+        bubbles: true, cancelable: true, composed: true,
+        button, clientX, clientY, screenX, screenY, ctrlKey, shiftKey, altKey, metaKey,
+      }));
+    } else if (canPick && mouse && outside) request(false);
     return;
   }
   clearPressed();
@@ -323,11 +351,15 @@ function tabWithin(event) {
     .filter(node => node.tabIndex >= 0 && !disabled(node) && visible(node));
   const stop = submenus.activeList();
   const all = [...controls('header'), stop, ...controls('footer')];
-  const index = levelOf(event.target) ? all.indexOf(stop) : all.indexOf(event.target);
-  submenus.closeFlyouts();
-  const next = event.shiftKey ? (index < 0 ? all.length - 1 : (index + all.length - 1) % all.length) : (index + 1) % all.length;
+  const isFromMenu = root().contains(event.target);
+  const active = isFromMenu ? stop : all.find(node => node.contains(event.target));
+  const index = all.indexOf(active ?? stop);
   event.preventDefault();
-  focus(all[next]);
+  submenus.closeFlyouts();
+  if (all.length === 1 && stop.contains(doc.activeElement)) return;
+  const step = event.shiftKey ? -1 : 1;
+  focus(all[(index + step + all.length) % all.length]);
+  if (!surface.contains(doc.activeElement)) focus(stop);
 }
 
 function onKey(event) {
@@ -361,7 +393,7 @@ function onKey(event) {
     else request(false);
     return;
   }
-  if (!level) return;
+  if (!level || level.closest('[data-menu-list],.astryx-context-menu') !== surface) return;
   if (isActivationKey(event)) {
     if (row?.matches(actionRowSelector)) {
       activateActionRow(row, event);
@@ -402,15 +434,17 @@ const observer = new MutationObserver(sync);
 observer.observe(surface, {attributes: true, attributeFilter: ['data-menu-controlled', 'data-menu-list', 'data-menu-presentation', 'data-menu-regions', 'data-menu-width', 'data-menu-max-height', 'data-menu-diagnostic']});
 listen(compact, 'change', sync);
 listen(doc, 'click', onClickCapture, {capture: true});
-submenus = createSubMenus({surface, root, trigger, isOpen, listen});
+submenus = createSubMenus({surface, root, trigger, isOpen, isSheet, listen});
 listen(doc, 'click', onClick);
 listen(doc, 'auxclick', onAuxClick);
 listen(surface, 'pointermove', onActionHover, {capture: true});
 listen(doc, 'keydown', onKey);
+listen(doc, 'pointerdown', () => { ignoreClickUntil = 0; }, {capture: true});
 listen(doc, 'pointerdown', onDown);
 listen(doc, 'pointermove', onMove);
 listen(doc, 'pointerup', endPress);
 listen(doc, 'pointercancel', endPress);
+listen(win, 'blur', clearPressed);
 listen(doc, 'touchmove', event => {
   if (pressed?.opened && !pressed.mouse && isOpen() && event.cancelable) event.preventDefault();
 }, {passive: false});
