@@ -265,13 +265,14 @@ pub(super) fn TokenizerBottomSheet(
             }
         }
     });
+    let empty_query = is_empty.then(|| query_text.clone());
     rsx! {
         BottomSheet {
             label: label.clone(), is_open, on_open_change: request_dismiss,
             height: BottomSheetHeight::Tall, padding: SpacingStep::Zero, final_focus_ref: trigger_id,
             div { id: body_id, class: "astryx-tokenizer__sheet",
                 input { id: search_id, class: "astryx-tokenizer__sheet-search", r#type: "search",
-                    "aria-label": search_label, placeholder: search_placeholder, autocomplete: "off", value: query_text.clone(),
+                    "aria-label": search_label, placeholder: search_placeholder, autocomplete: "off", value: query_text,
                     oninput: move |event| set_query.call(event.value()),
                 }
                 div { class: "astryx-tokenizer__sheet-list", "aria-busy": is_busy.then_some("true"),
@@ -290,8 +291,8 @@ pub(super) fn TokenizerBottomSheet(
                     if is_busy {
                         div { class: "astryx-base-typeahead__empty", "data-tokenizer-busy": "true", "{loading_label}" }
                     }
-                    if is_empty {
-                        div { class: "astryx-base-typeahead__empty", "data-tokenizer-empty": "true", "data-tokenizer-empty-query": query_text, {empty_content} }
+                    if let Some(empty_query) = empty_query {
+                        div { class: "astryx-base-typeahead__empty", "data-tokenizer-empty": "true", "data-tokenizer-empty-query": empty_query, {empty_content} }
                     }
                     if !rows.is_empty() {
                         div { role: "list",
@@ -387,7 +388,7 @@ fn SheetConfirmation(
     });
     rsx! {
         Dialog { is_open: true, role: "alertdialog", label: title.clone(), "aria-describedby": description_id.clone(),
-            on_open_change: move |open| { if !open { on_cancel.call(()); } },
+            on_open_change: move |is_open: bool| { if !is_open { on_cancel.call(()); } },
             div { class: "astryx-tokenizer__confirmation",
                 h2 { "{title}" }
                 p { id: description_id, {description.replace("{label}", &label)} }
