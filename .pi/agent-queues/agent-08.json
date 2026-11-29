@@ -412,7 +412,12 @@
       "ChatComposerInput:13",
       "ChatComposerInput:14",
       "ChatComposerInput:15"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed: Compiling astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration)\n    Finished `test` profile [unoptimized] target(s) in 29.69s\n     Running tests/chat_composer_input.rs (target/debug/deps/chat_composer_input-e197aa09c26d7208)\nerror: test failed, to rerun pass `--test chat_composer_input`\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration/scripts/verify_queue_contribution.py\", line 188, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration/scripts/verify_queue_contribution.py\", line 176, in main\n    subprocess.run([\"cargo\", \"test\", \"--locked\", \"--offline\", *(\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        arg for name in rust for arg in (\"--test\", name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )], check=True, env=env)\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['cargo', 'test', '--locked', '--offline', '--test', 'chat_composer_input']' returned non-zero exit status 101.",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/agent-08-ChatComposerInput"
+    }
   },
   {
     "id": "ContextMenu",
