@@ -54,7 +54,7 @@ introducing React's present-interest context or remounting children.
 | children | `Element`, required; rich children stay mounted across clamp changes |
 | type | `text_type: TextType`, body; built-ins body/large/label/supporting/code/display-1/2/3/inherit; custom names use body baseline |
 | size | `Option<TextSize>`, none; all eleven 4xs through 4xl options, source `xsm` spelling retained; only size changes |
-| color | `Option<TextColor>`, supporting→secondary, inherit→inherit, otherwise primary; custom colors use primary baseline |
+| color | `Option<TextColor>`, supporting→secondary, otherwise primary per the pinned API docs; the pinned implementation instead implicitly inherits ink for `type="inherit"`. Use explicit `TextColor::INHERIT` to inherit ink. Custom colors use the primary baseline. |
 | weight | `Option<TextWeight>`, none; normal/medium/semibold/bold |
 | display | `TextDisplay`, inline; clamp/capsize precedence retained |
 | maxLines | `max_lines: u32`, 0; typed nonnegative integer, not JS fractions/NaN |
@@ -108,10 +108,17 @@ Pinned `packages/cli/assets/templates/blocks/components/Text/`:
   `examples/showcase/text.rs` using native vertical frames instead of claiming
   a Stack port. 31 principal Text roots are compared in light/dark using
   `tests/fixtures/text-source-reference.html` and the bundled Figtree font.
-- TextHeadingLevels: six headings, owned by Heading; not duplicated in Text.
-- useTruncationHookUsage: original three file paths and one-/two-line hook use
-  appear in a native table adapter. The original Tooltip/Table composition is
-  **not** faithfully ported here because neither public component is complete.
+- TextColors retains its published name and uses `accent`, matching the source
+  template and API even though the template metadata says `active`.
+- TextHeadingLevels: six headings in `examples/showcase/heading.rs`, using
+  Heading rather than display Text. It is not duplicated in Text.
+- useTruncationHookUsage: the three pinned file paths and their one-/two-line
+  clamps use the public Table family. The hook supplies the full text to a
+  native hover tooltip only when measured clipped. Public Tooltip is inline
+  text only: it cannot attach to the caller-owned span that `use_truncation`
+  measures. The remaining template requirement is the positioned `above`
+  Tooltip on that span, including keyboard visual recovery. Native `title`
+  does not implement either contract.
 
 The checked-in HTML fixture reconstructs the original Text-only templates and
 StyleX/default-token declarations directly from the pin; it is **not an
@@ -168,6 +175,20 @@ completion. Full public Layer/Tooltip APIs, software-keyboard clearance, theme
 compiler equivalence and independently executed upstream React comparison are
 not claimed. See [presentation verification](tooltip-presentation.md) for exact
 scope, source hashes, offline network/browser evidence and regression results.
+
+## Measured-tooltip follow-up
+
+Compared `Text.tsx`, `text.stylex.ts`, `Text.doc.mjs`, `useTruncation.ts`, and
+all ten paired template source/metadata files at the pin. Text now waits for
+an affirmative hook measurement before enabling tooltip interest. Text also
+skips measurement when capsize removes a multiline clamp; optical trim alone
+is not clipping. The pin still invokes the hook for that combination. The
+ordinary one-line capsize clamp and public props are unchanged. The template
+updates preserve the source sample content and expose the pinned names.
+
+Rustfmt, JavaScript syntax and the CSS bundle consistency check were run. Cargo
+builds/tests, the browser suites, and visual comparison of these changes were
+not run in this implementation pass.
 
 ## Native semantics follow-up
 

@@ -30,7 +30,7 @@ try {
   await send('Page.navigate',{url:process.env.TEXT_URL ?? 'http://127.0.0.1:8085'});
   await waitFor('document.querySelectorAll("[data-text-pattern]").length === 31 && document.getElementById("tx-events")?.textContent === "1"');
   await evaluate('document.fonts.ready.then(()=>true)');
-  await waitFor('document.getElementById("tx-hook-build").nextElementSibling?.dataset.hookState === "true"');
+  await waitFor('document.getElementById("tx-hook-build").dataset.hookState === "true"');
   // Reference fixture is reconstructed directly from the authority, not a
   // published-catalog capture or independently executed React/StyleX build.
   await evaluate(`(()=>{const iframe=document.createElement('iframe');iframe.id='tx-reference';iframe.style.cssText='position:absolute;left:-10000px;top:0;border:0;width:'+(document.getElementById('text-examples').clientWidth-48)+'px;height:5000px';iframe.srcdoc=${JSON.stringify(fixture.replace('</head>', `<style>${fontStyle}</style></head>`))};document.body.append(iframe);return true})()`);
@@ -46,8 +46,9 @@ try {
   await click('tx-theme');
   await waitFor('!!document[Symbol.for("astryx.dioxus.truncation-presentation.v1")]?.loaded');
   assert.equal(await evaluate('performance.getEntriesByType("resource").filter(entry=>/\\/assets\\/truncation_presentation-.*\\.js$/.test(new URL(entry.name).pathname)).length'),2,'Dioxus requests separate Tooltip and Layer asset modules');
-  assert.deepEqual(await evaluate('["tx-hook-build","tx-hook-bundle","tx-hook-readme"].map(id=>document.getElementById(id).nextElementSibling.dataset.hookState)'), ['true','true','false']);
-  assert.equal(await evaluate('document.querySelectorAll("#text-examples [title],#text-examples [role=tooltip],#text-examples .astryx-text[aria-describedby]").length'),0,'no eager layers/title/duplicate descriptions');
+  assert.deepEqual(await evaluate('["tx-hook-build","tx-hook-bundle","tx-hook-readme"].map(id=>document.getElementById(id).dataset.hookState)'), ['true','true','false']);
+  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll("#tx-hook span[data-astryx-truncation-id]"), el => [el.hasAttribute("tabindex"), el.getAttribute("title") === el.textContent])'), [[true,true],[true,true],[false,false]], 'only measured clipped hook anchors get native recovery');
+  assert.equal(await evaluate('document.querySelectorAll("#text-examples .astryx-text[title],#text-examples [role=tooltip],#text-examples .astryx-text[aria-describedby]").length'),0,'Text adds no eager layers/title/duplicate descriptions');
   for (const direction of ['ltr','rtl']) {
     await evaluate(`document.getElementById('text-examples').dir=${JSON.stringify(direction)}`);
     for (const placement of ['above','below','start','end']) {
@@ -80,6 +81,7 @@ try {
   assert.equal(await evaluate('keptField===document.getElementById("tx-kept-field") && keptField.value==="Typed value" && document.activeElement===keptField'),true,'clamp updates preserve native input, focus and uncontrolled value');
   assert.deepEqual(await evaluate('(()=>{const s=getComputedStyle(document.getElementById("tx-override"));return [s.fontSize,s.fontWeight,s.lineHeight,s.fontFamily]})()'),['20px','700','28.572px','"SF Mono", Monaco, Consolas, monospace']);
   assert.equal(await evaluate('getComputedStyle(document.getElementById("tx-capsize")).display'),'block');
+  assert.equal(await evaluate('document[Symbol.for("astryx.dioxus.sharedResizeObserver")].callbacks.has(document.getElementById("tx-capsize"))'),false,'capsize without a multiline clamp does not measure tooltip overflow');
   assert.equal(await evaluate('getComputedStyle(document.getElementById("tx-align")).textAlign'),'end');
   assert.equal(await evaluate('getComputedStyle(document.getElementById("tx-rtl")).textAlign'),'end');
   assert.equal(await evaluate('getComputedStyle(document.querySelector("#tx-nested a")).display'),'inline');

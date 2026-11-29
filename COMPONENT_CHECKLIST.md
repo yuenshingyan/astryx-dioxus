@@ -742,6 +742,12 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TextWrap`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Text/TextWrap.doc.mjs) — “Text — Wrap”: four wrap modes.
     - [ ] [`useTruncationHookUsage`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Text/useTruncationHookUsage.doc.mjs) — “useTruncation — Tooltip on Cut-Off Text”: short/long table paths and two-line clamp.
 
+  The hook demo now uses Table with measured native hover recovery. The remaining
+  implementation is the upstream `above` Tooltip with keyboard visual recovery on
+  the measured span: the public Tooltip cannot take a caller-owned trigger. See
+  [Text verification](docs/text-port.md) for the pin comparison and outstanding
+  runtime checks.
+
 - [ ] **[Thumbnail](https://astryx.atmeta.com/components/Thumbnail)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Thumbnail/Thumbnail.doc.mjs).

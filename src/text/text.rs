@@ -47,9 +47,10 @@ pub enum TextTag {
 ///
 /// Clamping is CSS-only when `has_truncate_tooltip` is false: no controller or
 /// layout measurement is installed. Otherwise Text measures overflow after layout;
-/// the shared Tooltip bridge reveals it on hover, tap or keyboard interest without
-/// adding a tab stop or duplicate description. That bridge has known pin-fidelity
-/// gaps documented in `docs/text-port.md`; this is not a complete Tooltip port.
+/// the shared Tooltip bridge reveals measured overflow on hover, tap or keyboard
+/// interest. Plain clipped text can receive a tab stop for keyboard access.
+/// For long tokens in a flex row, set `min-width: 0` on the flex child so it
+/// can shrink. Use `Heading` for document headings.
 /// Animation callbacks are opt-in: omitted callbacks install no native listener.
 /// `onmounted` supplies native MountedData instead of ref.
 /// `truncate_tooltip_placement` supplies the source placement alternative without
@@ -160,15 +161,14 @@ pub fn Text(
 ) -> Element {
     let is_in_clamped_text = use_text_clamp_context();
     let is_clamped = max_lines == 1 || (max_lines > 1 && !has_capsize);
+    // Optical trimming can reduce the measured height even though capsize
+    // removes the multiline clamp. Do not treat optical trim as lost text.
+    let should_measure = has_truncate_tooltip && is_clamped;
     let tooltip_id = use_hook(|| format!("astryx-text-{}", current_scope_id().0));
-    let mounted = use_truncation_tooltip(
-        tooltip_id.clone(),
-        String::new(),
-        has_truncate_tooltip && max_lines > 0,
-    );
+    let mounted = use_truncation_tooltip(tooltip_id.clone(), String::new(), should_measure);
     let (truncation, is_plain_overflow) = use_truncation_measurement(
         tooltip_id.clone(),
-        if has_truncate_tooltip { max_lines } else { 0 },
+        if should_measure { max_lines } else { 0 },
         false,
     );
     let handle_mounted = move |event: MountedEvent| {
@@ -208,8 +208,7 @@ pub fn Text(
         .collect();
     // Keep caller tabindex (including -1) authoritative; the generated stop
     // belongs to the same spread so ownership can change without duplicate attrs.
-    if has_truncate_tooltip
-        && is_clamped
+    if should_measure
         && is_plain_overflow()
         && !attributes.iter().any(|attribute| {
             attribute.name == "tabindex" && !matches!(attribute.value, AttributeValue::None)

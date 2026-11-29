@@ -77,7 +77,7 @@ fn defaults_and_theme_color_resolution() {
 
     for (text_type, color) in [
         (TextType::SUPPORTING, "secondary"),
-        (TextType::INHERIT, "inherit"),
+        (TextType::INHERIT, "primary"),
         (TextType::new("caption").unwrap(), "primary"),
     ] {
         let html = render_element(move || rsx! { Text { text_type, "content" } });
