@@ -6455,7 +6455,7 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     color: var(--color-text-error);
     --_item-label-color: var(--color-text-error);
     --_item-description-color: var(--color-text-error);
-    --_dropdown-menu-item-icon-color: var(--color-text-error);
+    --_dropdown-menu-item-icon-color: var(--color-icon-error);
   }
   @media (hover: hover) {
     .astryx-dropdown-menu-item--action:active:not([aria-disabled]) { background-color: var(--color-overlay-pressed); }
