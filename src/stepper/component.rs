@@ -26,6 +26,16 @@ pub enum StepperDensity {
     Spacious,
 }
 
+impl StepperDensity {
+    pub(super) fn as_str(self) -> &'static str {
+        match self {
+            Self::Compact => "compact",
+            Self::Balanced => "balanced",
+            Self::Spacious => "spacious",
+        }
+    }
+}
+
 /// Location of the indicators relative to the connector.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum StepperIndicatorPosition {
@@ -138,11 +148,7 @@ pub fn Stepper(
         StepperIndicatorPosition::Separated => "separated",
         StepperIndicatorPosition::OnTrack => "on-track",
     };
-    let density = match density {
-        StepperDensity::Compact => "compact",
-        StepperDensity::Balanced => "balanced",
-        StepperDensity::Spacious => "spacious",
-    };
+    let density = density.as_str();
     let list = rsx! {
         ol { class: "astryx-stepper", role: "list", "aria-label": label,
             "data-orientation": direction, "data-indicator-position": placement, "data-density": density,

@@ -3,15 +3,16 @@ use std::cmp::Ordering;
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use super::component::StepperIndicatorPosition;
+use super::component::{StepperDensity, StepperIndicatorPosition};
 use super::stepper_context::{Registration, StepperContext, StepperInternalContext};
-use crate::VisuallyHidden;
 use crate::i18n::use_message;
+use crate::{Icon, IconSize, VisuallyHidden};
 
 /// Built-in visual indicator for a step.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum StepIndicatorPreset {
-    /// Show a check for a completed step, otherwise its number.
+    /// Show a number for an upcoming step, a ring for the current step, and
+    /// a check for a completed step. A semantic glyph can replace a non-current mark.
     #[default]
     Auto,
     /// Always show the step number.
@@ -59,6 +60,9 @@ pub fn Step(
     /// Styles the indicator and exposes semantic outcomes as text.
     #[props(default)]
     status: Option<StepStatus>,
+    /// Overrides the parent Stepper's density for this step.
+    #[props(default)]
+    density: Option<StepperDensity>,
 ) -> Element {
     let (Some(ctx), Some(internal)) = (
         try_consume_context::<StepperContext>(),
@@ -91,6 +95,7 @@ pub fn Step(
         indicator,
         custom_indicator,
         status,
+        density,
     };
     let is_on_track = settings.indicator_position == StepperIndicatorPosition::OnTrack;
     let is_collapsed = (internal.is_collapsed)();
@@ -124,6 +129,7 @@ pub fn Step(
     rsx! {
         li { class: "astryx-step", "data-progress": phase,
             "data-status": status.map(StepStatus::as_str),
+            "data-density": density.map(StepperDensity::as_str),
             "data-has-indicator": has_indicator.then_some(""),
             "data-disabled": is_disabled.then_some("true"),
             "aria-current": (progress == Ordering::Equal).then_some("step"),
@@ -171,6 +177,48 @@ pub(super) struct StepPresentation {
     indicator: StepIndicatorPreset,
     custom_indicator: Option<Element>,
     status: Option<StepStatus>,
+    density: Option<StepperDensity>,
+}
+
+enum Indicator {
+    Number(usize),
+    Current,
+    Completed,
+    Status(StepStatus),
+    Custom(Element),
+}
+
+impl Indicator {
+    fn as_str(&self) -> &'static str {
+        match self {
+            Self::Number(_) => "number",
+            Self::Current => "current",
+            Self::Completed => "completed",
+            Self::Status(_) => "status",
+            Self::Custom(_) => "custom",
+        }
+    }
+
+    fn render(self) -> Element {
+        match self {
+            Self::Number(number) => rsx! { "{number}" },
+            Self::Current => rsx! {
+                svg { view_box: "0 0 16 16", fill: "none",
+                    circle { cx: "8", cy: "8", r: "7", stroke: "currentColor", stroke_width: "2" }
+                    circle { cx: "8", cy: "8", r: "4", fill: "currentColor" }
+                }
+            },
+            Self::Completed => rsx! {
+                svg { view_box: "0 0 16 16", fill: "none",
+                    circle { cx: "8", cy: "8", r: "8", fill: "currentColor" }
+                    path { d: "M4.75 8.25 7 10.5l4.25-4.5", stroke: "var(--color-background-surface)",
+                        stroke_width: "1.75", stroke_linecap: "round", stroke_linejoin: "round" }
+                }
+            },
+            Self::Status(status) => rsx! { Icon { icon: status.as_str(), size: IconSize::Small } },
+            Self::Custom(node) => node,
+        }
+    }
 }
 
 impl StepPresentation {
@@ -187,32 +235,35 @@ impl StepPresentation {
     }
 
     fn render_indicator(&self, step: usize, progress: Ordering, is_disabled: bool) -> Element {
-        if self.indicator == StepIndicatorPreset::None {
-            return VNode::empty();
-        }
-        let glyph = (self.indicator == StepIndicatorPreset::Auto && progress != Ordering::Equal)
-            .then_some(self.status)
-            .flatten();
-        let marker = match glyph {
-            Some(StepStatus::Success) => "✓".to_owned(),
-            Some(StepStatus::Warning) => "!".to_owned(),
-            Some(StepStatus::Error) => "×".to_owned(),
-            _ if progress == Ordering::Less && self.indicator == StepIndicatorPreset::Auto => {
-                "✓".to_owned()
-            }
-            _ => step.saturating_add(1).to_string(),
+        let number = step.saturating_add(1);
+        let indicator = match (
+            self.indicator,
+            &self.custom_indicator,
+            progress,
+            self.status,
+        ) {
+            (StepIndicatorPreset::None, _, _, _) => return VNode::empty(),
+            (_, Some(custom), _, _) => Indicator::Custom(custom.clone()),
+            (StepIndicatorPreset::Number, _, _, _) => Indicator::Number(number),
+            (_, _, Ordering::Equal, _) => Indicator::Current,
+            (
+                _,
+                _,
+                _,
+                Some(status @ (StepStatus::Success | StepStatus::Warning | StepStatus::Error)),
+            ) => Indicator::Status(status),
+            (_, _, Ordering::Less, _) => Indicator::Completed,
+            _ => Indicator::Number(number),
         };
-        let semantic_tint = if self.custom_indicator.is_some() || progress != Ordering::Greater {
-            self.status
-        } else {
-            glyph.filter(|status| *status != StepStatus::Accent)
-        };
+        let kind = indicator.as_str();
+        let marker = indicator.render();
         rsx! {
             span { class: "astryx-step__indicator", "aria-hidden": "true",
-                "data-status": semantic_tint.map(StepStatus::as_str),
-                "data-current": (progress == Ordering::Equal).then_some(""),
+                "data-indicator": kind,
+                "data-status": self.status.map(StepStatus::as_str),
+                "data-reached": (progress != Ordering::Greater).then_some(""),
                 "data-disabled": is_disabled.then_some(""),
-                if let Some(custom) = self.custom_indicator.clone() { {custom} } else { "{marker}" }
+                {marker}
             }
         }
     }
@@ -225,6 +276,7 @@ impl StepPresentation {
     ) -> Element {
         rsx! {
             div { class: "astryx-step__summary", "data-disabled": is_disabled.then_some("true"),
+                "data-density": self.density.map(StepperDensity::as_str),
                 if position == StepperIndicatorPosition::Separated {
                     {self.render_indicator(step, Ordering::Equal, is_disabled)}
                 }

@@ -6,10 +6,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8260'});
   const checkout = `document.querySelector('#stepper-examples ol[aria-label="Checkout progress"]')`;
-  const setup = `document.querySelector('#stepper-examples ol[aria-label="Setup progress"]')`;
-  const current = `${checkout}.querySelector('[aria-current="step"] button').textContent.trim()`;
+  const setup = `document.querySelector('#step-examples ol[aria-label="Setup progress"]')`;
+  const current = `${checkout}.querySelector('[aria-current="step"] .astryx-step__label').textContent`;
   await waitFor(checkout);
-  assert.equal(await evaluate(current), '3Payment');
+  assert.equal(await evaluate(current), 'Payment');
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'list' && node.name?.value === 'Checkout progress'));
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && /Shipping.*Completed/.test(node.name?.value ?? '')));
@@ -20,11 +20,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${review}.focus()`);
   await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Enter', code:'Enter', windowsVirtualKeyCode:13, text:'\r'});
   await send('Input.dispatchKeyEvent', {type:'keyUp', key:'Enter', code:'Enter', windowsVirtualKeyCode:13});
-  await waitFor(`${current} === '4Review•Optional'`);
+  await waitFor(`${current} === 'Review'`);
   const disabled = `${checkout}.querySelectorAll('button')[4]`;
   assert.equal(await evaluate(`${disabled}.getAttribute('aria-disabled')`), 'true');
   await evaluate(`${disabled}.focus(); ${disabled}.click()`);
-  assert.equal(await evaluate(current), '4Review•Optional');
+  assert.equal(await evaluate(current), 'Review');
   assert.equal(await evaluate(`document.activeElement === ${disabled}`), true);
   assert.equal(await evaluate(`${checkout}.querySelectorAll('[aria-current=step]').length`), 1);
   assert.equal(await evaluate(`getComputedStyle(${setup}).flexDirection`), 'column');
@@ -87,7 +87,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const modes = `(${panel('Indicator Modes')})`;
   const indicator = mode => `${modes}.querySelector('ol[aria-label="${mode}"] .astryx-step__indicator')`;
   assert.equal(await evaluate(`!!${indicator('None')}`), false);
-  assert.equal(await evaluate(`${indicator('Auto')}.textContent`), '✓');
+  assert.equal(await evaluate(`!!${indicator('Auto')}.querySelector('svg path')`), true);
   assert.equal(await evaluate(`${indicator('Number')}.textContent`), '1');
   assert.equal(await evaluate(`!!${indicator('Custom icon')}.querySelector('svg')`), true);
   const status = list('Validation Status');

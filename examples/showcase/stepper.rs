@@ -29,14 +29,6 @@ pub(super) fn StepperExamples() -> Element {
                     Step { step: 4_usize, label: "Confirm", is_disabled: true }
                 }
             }
-            div { style: "max-width:380px",
-                Stepper { label: "Setup progress", active_step: 1_usize, orientation: StepperOrientation::Vertical,
-                    Step { step: 1_usize, label: "Connect a repository", is_optional: true,
-                        description: "Astryx reads your build settings from the default branch",
-                        end_content: rsx! { span { "2 min" } },
-                    }
-                }
-            }
         }
     }
 }
