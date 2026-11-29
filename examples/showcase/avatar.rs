@@ -1,9 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Avatar, AvatarGroup, AvatarGroupOverflow, AvatarSize, AvatarStatusDot, AvatarStatusDotVariant,
-    AvatarTooltip, HStack, HoverCard, SpacingStep, StackCrossAlignment, Text, TextColor, TextType,
-    TextWeight, ToastOptions, ToastViewport, VStack, use_toast,
+    Avatar, AvatarGroup, AvatarGroupOverflow, AvatarShape, AvatarSize, AvatarStatusDot,
+    AvatarStatusDotVariant, AvatarTooltip, HStack, HoverCard, SpacingStep, StackCrossAlignment,
+    Text, TextColor, TextType, TextWeight, ToastOptions, ToastViewport, VStack, use_toast,
 };
 
 const AMI: Asset = asset!("/tests/fixtures/avatar/DATA-Ami-Pena.png");
@@ -55,8 +55,8 @@ pub(super) fn AvatarExamples() -> Element {
                 }
             }
             Text { text_type: TextType::SUPPORTING, "Photo load failure" }
-            Avatar { name: "Ami Pena", src: "/missing-avatar-primary.png", size: AvatarSize::Small }
-            h3 { "Initials fallback" }
+            Avatar { id: "avatar-photo-failure", name: "Ami Pena", src: "/missing-avatar-primary.png", size: AvatarSize::Small }
+            h3 { "Initials" }
             HStack { gap: SpacingStep::Six, v_align: StackCrossAlignment::Center,
                 for (name, note) in [("John Doe", "First + last"), ("Alice", "Single name"), ("Bob Smith Johnson", "Multi-word"), ("Dr. Sarah Connor", "Prefixed")] {
                     VStack { key: "{name}", gap: SpacingStep::Two, h_align: StackCrossAlignment::Center,
@@ -65,7 +65,7 @@ pub(super) fn AvatarExamples() -> Element {
                     }
                 }
             }
-            h3 { "Fallback chain" }
+            h3 { "Fallback Chain" }
             VStack { gap: SpacingStep::Four,
                 HStack { gap: SpacingStep::Three, v_align: StackCrossAlignment::Center,
                     Avatar { name: "Daniela Gimenez", src: DANIELA.to_string(), size: AvatarSize::Large }
@@ -98,7 +98,7 @@ pub(super) fn AvatarExamples() -> Element {
                     }
                 }
             }
-            h3 { "With status" }
+            h3 { "Status Dot" }
             div { style: ROW,
                 for (name, asset, label, variant) in [("Itai Jordaan", ITAI, "Online", AvatarStatusDotVariant::SUCCESS), ("Margot Schroder", MARGOT, "Offline", AvatarStatusDotVariant::NEUTRAL), ("Pablo Morales", PABLO, "Busy", AvatarStatusDotVariant::ERROR)] {
                     Avatar { key: "{name}", name, src: asset.to_string(), size: AvatarSize::ExtraLarge,
@@ -113,9 +113,9 @@ pub(super) fn AvatarExamples() -> Element {
                 VStack { gap: SpacingStep::Two,
                     Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "Hover or focus to reveal each name" }
                     div { style: ROW,
-                        for (name, asset) in [("Ana Thomas", ANA), ("Drew Young", DREW), ("Jihoo Song", JIHOO)] {
-                            Avatar { key: "{name}", name, src: asset.to_string(), size: AvatarSize::ExtraLarge }
-                        }
+                        Avatar { id: "avatar-tooltip-name", name: "Ana Thomas", src: ANA.to_string(), size: AvatarSize::ExtraLarge }
+                        Avatar { name: "Drew Young", src: DREW.to_string(), size: AvatarSize::ExtraLarge }
+                        Avatar { name: "Jihoo Song", src: JIHOO.to_string(), size: AvatarSize::ExtraLarge }
                     }
                 }
                 VStack { gap: SpacingStep::Two, h_align: StackCrossAlignment::Start,
@@ -125,8 +125,8 @@ pub(super) fn AvatarExamples() -> Element {
                 VStack { gap: SpacingStep::Two, h_align: StackCrossAlignment::Start,
                     Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "Automatic tooltip disabled for a custom preview" }
                     HoverCard { label: "Profile preview", content: rsx! { Text { "Margot Schroder · Product Designer" } },
-                        Avatar { name: "Margot Schroder", src: MARGOT.to_string(), size: AvatarSize::ExtraLarge,
-                            tabindex: "0", tooltip: AvatarTooltip::None,
+                        Avatar { id: "avatar-tooltip-disabled", name: "Margot Schroder", src: MARGOT.to_string(),
+                            size: AvatarSize::ExtraLarge, tabindex: "0", tooltip: AvatarTooltip::None,
                         }
                     }
                 }
@@ -153,6 +153,7 @@ pub(super) fn AvatarExamples() -> Element {
             button { id: "avatar-status-toggle", onclick: move |_| status.set((status() + 1) % 3), "Change status" }
             Avatar { id: "avatar-with-status", name: "Jane Doe", tooltip: AvatarTooltip::None,
                 size: if status() == 0 { AvatarSize::Medium } else { AvatarSize::ExtraLarge },
+                shape: if status() == 0 { AvatarShape::Circle } else { AvatarShape::Rounded },
                 status: rsx! { if status() != 2 {
                     WrappedStatus { label: if status() == 0 { "Online" } else { "Away" }, variant: AvatarStatusDotVariant::SUCCESS }
                 } }
@@ -167,7 +168,7 @@ fn AvatarInteractive() -> Element {
     rsx! {
         HStack { gap: SpacingStep::Six, v_align: StackCrossAlignment::Start,
             VStack { gap: SpacingStep::Two, h_align: StackCrossAlignment::Center,
-                Avatar { name: "Itai Jordaan", src: ITAI.to_string(), size: AvatarSize::ExtraLarge, href: "https://example.com/people/itai-jordaan", target: "_blank", rel: "noopener noreferrer" }
+                Avatar { id: "avatar-profile-link", name: "Itai Jordaan", src: ITAI.to_string(), size: AvatarSize::ExtraLarge, href: "https://example.com/people/itai-jordaan", target: "_blank", rel: "noopener noreferrer" }
                 Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "Link (href)" }
             }
             VStack { gap: SpacingStep::Two, h_align: StackCrossAlignment::Center,
