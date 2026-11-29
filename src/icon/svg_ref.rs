@@ -62,7 +62,7 @@ pub(super) fn use_svg_ref(
     Attribute::new(
         "onmounted",
         AttributeValue::listener(move |event: Event<PlatformEventData>| {
-            let mounted = event.map(MountedData::from);
+            let mounted = event.map(|data| MountedData::from(data));
             wrapper.set(mounted.data().downcast::<IconSvgElement>().cloned());
         }),
         None,
