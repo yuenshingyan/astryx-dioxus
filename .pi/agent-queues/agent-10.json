@@ -55,7 +55,11 @@
       "Slider:12",
       "Slider:13",
       "Slider:14"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "89ec5dd305fca1408c253fa49b1b61d4fdcdb2ac"
+    }
   },
   {
     "id": "ToggleButton",
