@@ -4,32 +4,139 @@ import {withTarget} from './card_metrics.mjs';
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.addScriptToEvaluateOnNewDocument', {source: `
+    window.thumbnailWarnings = [];
+    const warn = console.warn;
+    console.warn = (...args) => {
+      if (String(args[0]).startsWith('Thumbnail:')) window.thumbnailWarnings.push(args[0]);
+      warn.apply(console, args);
+    };
+  `});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8131'});
-  const root = `document.getElementById('thumbnail-state')`;
-  const gallery = `document.getElementById('thumbnail-gallery')`;
-  const open = `${root}.querySelector('.astryx-thumbnail__open')`;
-  const cycle = () => evaluate(`document.getElementById('thumbnail-cycle').click()`);
+  const query = selector => `document.querySelector(${JSON.stringify(selector)})`;
+  const root = query('#thumbnail-state');
+  const gallery = query('#thumbnail-gallery');
+  const open = query('#thumbnail-state .astryx-thumbnail__open');
+  const remove = query('#thumbnail-state .astryx-thumbnail__remove button');
+  const reveal = `getComputedStyle(${remove}.parentElement).opacity`;
+  const disabledToggle = query('#thumbnail-toggle-disabled');
+  const cycle = () => evaluate(`${query('#thumbnail-cycle')}.click()`);
+  const key = async (key, code, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode});
+    }
+  };
+  const move = (x, y) => send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y});
+  const hover = async element => {
+    const [x, y] = await evaluate(`(() => {
+      const element = ${element};
+      element.scrollIntoView({block: 'center', behavior: 'instant'});
+      const {left, top, width, height} = element.getBoundingClientRect();
+      return [left + width / 2, top + height / 2];
+    })()`);
+    await move(x, y);
+  };
   await waitFor(`${root}?.querySelector('.astryx-thumbnail__placeholder')`);
   await cycle();
   await waitFor(`${root}.querySelector('img')?.naturalWidth === 64`);
   assert.deepEqual(await evaluate(`[${root}.offsetWidth, ${root}.offsetHeight, ${root}.getAttribute('aria-label')]`), [64, 64, 'Test preview — Snowy mountain peaks']);
-  await evaluate(`${open}.focus(); ${open}.click()`);
+  assert.equal(await evaluate(`matchMedia('(hover: hover) and (pointer: fine)').matches`), true);
+  await move(0, 0);
+  assert.equal(await evaluate(reveal), '0');
+  await hover(open);
+  await waitFor(`${reveal} === '1'`);
+  const overlay = `getComputedStyle(${open}.parentElement, '::after').backgroundColor`;
+  await waitFor(`${overlay} !== 'rgba(0, 0, 0, 0)'`);
+  await move(0, 0);
+  await waitFor(`${reveal} === '0' && ${overlay} === 'rgba(0, 0, 0, 0)'`);
+  await evaluate(`${disabledToggle}.focus()`);
+  await key('Tab', 'Tab', 9);
+  assert.equal(await evaluate(`document.activeElement === ${open}`), true);
+  assert.equal(await evaluate(reveal), '1');
+  await key('Enter', 'Enter', 13);
   await waitFor(`document.getElementById('thumbnail-opens').textContent === '1'`);
-  assert.equal(await evaluate(`getComputedStyle(${root}.querySelector('.astryx-thumbnail__remove')).opacity`), '1');
-  await evaluate(`${root}.querySelector('button').focus(); window.thumbnailOpen = ${open}`);
+  await evaluate(`window.thumbnailOpen = ${open}`);
   await cycle();
   await waitFor(`${open}.getAttribute('aria-disabled') === 'true'`);
   assert.equal(await evaluate(`${open} === window.thumbnailOpen && document.activeElement === window.thumbnailOpen`), true);
-  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
-  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  await key('Enter', 'Enter', 13);
   assert.equal(await evaluate(`document.getElementById('thumbnail-opens').textContent`), '1');
   await waitFor(`document.querySelector('[data-astryx-live-region="polite"]')?.textContent.includes('Loading')`);
   assert.equal(await evaluate(`!!${root}.querySelector('[role=progressbar]')`), false);
+  await cycle();
+  await waitFor(`!${open}.hasAttribute('aria-disabled')`);
+  await evaluate(`${disabledToggle}.click(); ${disabledToggle}.focus()`);
+  await waitFor(`${open}.getAttribute('aria-disabled') === 'true' && ${remove}.getAttribute('aria-disabled') === 'true'`);
+  await send('Accessibility.enable');
+  const {root: {nodeId}} = await send('DOM.getDocument');
+  for (const [selector, name, element] of [
+    ['.astryx-thumbnail__open', 'Open Test preview — Snowy mountain peaks', open],
+    ['.astryx-thumbnail__remove button', 'Remove Test preview — Snowy mountain peaks', remove],
+  ]) {
+    const node = await send('DOM.querySelector', {nodeId, selector: `#thumbnail-state ${selector}`});
+    const {nodes: [ax]} = await send('Accessibility.getPartialAXTree', {nodeId: node.nodeId, fetchRelatives: false});
+    assert.deepEqual([ax.role.value, ax.name.value], ['button', name]);
+    assert.equal(ax.properties.find(property => property.name === 'disabled')?.value.value, true);
+    await key('Tab', 'Tab', 9);
+    assert.equal(await evaluate(`document.activeElement === ${element}`), true);
+    assert.equal(await evaluate(reveal), '1');
+    await key('Enter', 'Enter', 13);
+    await key(' ', 'Space', 32);
+    await evaluate(`${element}.click()`);
+  }
+  assert.deepEqual(await evaluate(`['opens', 'removes'].map(action => document.getElementById('thumbnail-' + action).textContent)`), ['1', '0']);
+  await evaluate(`${disabledToggle}.click(); document.activeElement.blur()`);
+  await waitFor(`!${remove}.hasAttribute('aria-disabled')`);
+  assert.equal(await evaluate(reveal), '0');
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await waitFor(`matchMedia('(pointer: coarse)').matches && ${reveal} === '1'`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+  await waitFor(`matchMedia('(pointer: fine)').matches && ${reveal} === '0'`);
+
+  const sample = query('#thumbnail-showcase img');
+  await waitFor(`${sample}?.naturalWidth === 64`);
+  assert.deepEqual(await evaluate(`[${sample}.alt, getComputedStyle(${sample}).objectFit, ${sample}.offsetWidth, ${sample}.offsetHeight]`), ['Snowy mountain peaks', 'cover', 64, 64]);
+  await hover(sample);
+  await waitFor(`[...document.querySelectorAll('[role=tooltip]')].some(tip => tip.textContent === 'snowy-peaks.jpg' && tip.getClientRects().length > 0)`);
+  await move(0, 0);
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#thumbnail-states .astryx-thumbnail')].map(root => [
+    !!root.querySelector('img'), !!root.querySelector('.astryx-thumbnail__placeholder'),
+    !!root.querySelector('.astryx-skeleton'), !!root.querySelector('.astryx-thumbnail__upload .astryx-spinner__rotor'),
+  ])`), [[false, true, false, false], [false, false, true, false], [true, false, false, true], [true, false, false, false]]);
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#thumbnail-disabled .astryx-thumbnail')].map(root => [
+    root.dataset.disabled ?? null, root.querySelector('button').getAttribute('aria-disabled'),
+    getComputedStyle(root.querySelector('.astryx-thumbnail__remove')).opacity,
+  ])`), [[null, null, '1'], [null, null, '1'], ['true', 'true', '0'], ['true', 'true', '0']]);
+  const removable = query('#thumbnail-removable');
+  assert.deepEqual(await evaluate(`[...${removable}.querySelectorAll('.astryx-thumbnail__remove')].map(node => getComputedStyle(node).opacity)`), ['1', '1', '1', '1']);
+  assert.equal(await evaluate(`!!${removable}.querySelector('.astryx-thumbnail__open')`), false);
+  assert.equal(await evaluate(`new Set([...${removable}.querySelectorAll('button')].map(button => {
+    const style = getComputedStyle(button);
+    return style.backgroundColor + ' / ' + style.color;
+  })).size`), 1);
+  for (let remaining = 3; remaining >= 0; remaining--) {
+    await evaluate(`${removable}.querySelector('button').click()`);
+    await waitFor(`${removable}.querySelectorAll('.astryx-thumbnail').length === ${remaining}`);
+  }
+  assert.equal(await evaluate(`${removable}.textContent.trim()`), 'All removed.');
+
   await evaluate(`${gallery}.querySelector('.astryx-thumbnail__open').click()`);
   await waitFor(`${gallery}.textContent.includes('Selected: forest-night.jpg')`);
   await evaluate(`${gallery}.querySelector('.astryx-thumbnail__remove button').click()`);
   await waitFor(`${gallery}.querySelectorAll('.astryx-thumbnail').length === 3`);
   assert.equal(await evaluate(`${gallery}.textContent.trim()`), 'Selected: forest-night.jpg');
+  const warnings = query('#thumbnail-warnings');
+  assert.deepEqual(await evaluate('window.thumbnailWarnings'), []);
+  const isDebug = await evaluate(`${warnings}.dataset.debug === 'true'`);
+  await evaluate(`${warnings}.click()`);
+  const unnamed = query('#thumbnail-unnamed img');
+  await waitFor(`${unnamed}?.naturalWidth === 64`);
+  if (isDebug) await waitFor('window.thumbnailWarnings.length >= 1');
+  assert.deepEqual(await evaluate(`[${unnamed}.alt, ${unnamed}.getAttribute('aria-hidden')]`), ['', 'true']);
+  const originalSrc = await evaluate(`${unnamed}.src`);
+  await cycle();
+  await waitFor(`${unnamed}?.naturalWidth === 64 && ${unnamed}.src !== ${JSON.stringify(originalSrc)}`);
+  assert.equal(await evaluate('window.thumbnailWarnings.length'), isDebug ? 1 : 0);
   assert.deepEqual(exceptions, []);
-  console.log('Thumbnail: offline imagery, error recovery, upload announcement, focus retention, and separate actions passed');
+  console.log('Thumbnail: catalog examples, imagery, pointer reveal, tooltip, focus and separate actions passed');
 });

@@ -209,7 +209,11 @@
       "Thumbnail:08",
       "Thumbnail:09",
       "Thumbnail:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2d2a0851eca0d66bbbd8ab086c8f11544bdda04f"
+    }
   },
   {
     "id": "ComplexSelector",
