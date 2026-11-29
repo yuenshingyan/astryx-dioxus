@@ -770,6 +770,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TimerInline`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Timer/TimerInline.doc.mjs) — “Timer — Inline”: inherited status copy.
     - [ ] [`TimerTypography`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Timer/TimerTypography.doc.mjs) — “Timer — Typography”: default versus emphasis.
 
+  - [Remaining verification](docs/timer-port.md#named-examples-follow-up): no known implementation gaps in Timer:01–14. Live format, origin, cadence, and typography checks and rendered comparisons of the five inline examples and four templates remain open.
+
 - [ ] **[Timestamp](https://astryx.atmeta.com/components/Timestamp)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Timestamp/Timestamp.doc.mjs).

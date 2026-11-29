@@ -12,7 +12,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     window.ownedText = ownedTime.firstChild;
     return [ownedTime.tagName, ownedTime.dateTime, getComputedStyle(ownedTime).fontVariantNumeric,
       document.querySelectorAll('#timer-examples time').length, ownedTime.closest('[aria-live]') === null];
-  })()`), ['TIME', 'PT3720S', 'tabular-nums', 8, true]);
+  })()`), ['TIME', 'PT3720S', 'tabular-nums', 13, true]);
   await evaluate(`document.getElementById('timer-toggle-format').click()`);
   await waitFor(`/^1:02:\\d{2}$/.test(${timer}.textContent)`);
   const duration = await evaluate(`${timer}.dateTime`);
