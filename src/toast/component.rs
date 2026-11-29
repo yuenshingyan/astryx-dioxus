@@ -90,7 +90,6 @@ pub fn Toast(
         div { id, class: "astryx-toast astryx-toast-surface", "data-error": is_error.then_some("true"),
             "data-type": if is_error { "error" } else { "info" },
             role: has_custom_content.then_some(if is_error { "alert" } else { "status" }),
-            ..data_attributes,
             "data-duration": (is_auto_hide && !dismissed()).then(|| auto_hide_duration.to_string()),
             "data-dismissed": dismissed().then_some("true"),
             onmounted: move |_| {
@@ -106,6 +105,7 @@ pub fn Toast(
                     }
                 });
             },
+            ..data_attributes,
             {content}
         }
     }
