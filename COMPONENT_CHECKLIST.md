@@ -2504,6 +2504,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **AvatarGroupOverflow — Default Count** (`AvatarGroupOverflowDefault.doc.mjs`).
     - [ ] **AvatarGroupOverflow** (`AvatarGroupOverflowShowcase.doc.mjs`): default and custom counts.
 
+  - [Source comparison and remaining verification](docs/avatar-group-overflow-port.md): the existing indicator behavior and all five example arrangements are present. Build and rendered comparison of the updated examples, hover/focus and inherited geometry across browsers, touch behavior, and manual assistive-technology checks remain open.
+
 - [ ] **[Avatar Status Dot](https://astryx.atmeta.com/components/AvatarStatusDot)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Avatar/AvatarStatusDot.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/AvatarStatusDot).

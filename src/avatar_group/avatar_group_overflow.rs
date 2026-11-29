@@ -21,15 +21,16 @@ fn count_label(count: u64) -> String {
 /// Shows the number of additional avatars, optionally as a native button.
 #[component]
 pub fn AvatarGroupOverflow(
-    /// Overflow count. Negative counts display as zero.
+    /// Number of hidden avatars. Drives the generated accessible name even
+    /// when custom children are shown. Negative counts are treated as zero.
     count: i64,
     /// Optional activation callback; the caller owns what opens.
     #[props(default)]
     on_click: Option<EventHandler<()>>,
-    /// Custom visible content instead of `+N`.
+    /// Short custom count text instead of `+N`. Keep it consistent with `count`.
     #[props(default)]
     children: Option<Element>,
-    /// Full localized accessible name, if supplied.
+    /// Full localized accessible name, if supplied. It must describe `count`.
     #[props(default)]
     label: Option<String>,
     /// Classes on the root.
