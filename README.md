@@ -360,31 +360,15 @@ of passing contrast or accessibility compliance.
 Start with Button, then primitives such as inputs, labels, badges, and cards.
 Leave complex focus management (dialogs, menus, popovers) until primitives are stable.
 
-### Continue batches in Pi-Bolt
+### Agent queues in Pi-Bolt
 
-In a trusted Pi-Bolt session on a clean task branch, run `/reload`, then
-`/astryx-loop`. The extension reads the committed [task index](.pi/astryx-batches.json).
-It lists every open checklist entry and unchecked requirement under `agent-01`
-through `agent-10`. Each entry has one owner, including supporting APIs.
-Run `python3 scripts/index_astryx_tasks.py` after adding or changing requirements.
-Commit the updated index. Existing entries keep their owners when reindexed.
+[Project settings](.pi/settings.json) pin the standalone
+[Pi Agent Queues extension](https://github.com/yuenshingyan/pi-agent-queues).
+In a trusted project session, run `/reload` to load it. The extension provides
+`/queue-run`, `/queue-status`, and `/queue-stop`.
 
-Each agent works through its own queue independently. It submits a contribution
-as soon as it is ready. When that contribution passes or is set aside, the agent
-starts its next eligible entry without waiting for the other agents. The runner
-skips completed entries and entries held for approval. Use `/astryx-loop 1` to
-limit the run to one assignment per agent.
-
-Workers use separate Git worktrees. A single integration queue checks each
-contribution against the current passing commit before advancing the task
-branch. Checks cover formatting, the CSS bundle, whitespace, and WASM examples.
-If a merge or check fails, the same agent receives the diagnostic and can make
-up to two repairs. Other contributions can be checked during those repairs.
-The runner preserves work that still fails. If a chat turn is active, it keeps
-the checked commit and waits before updating the branch. A failed starting
-check stops the run. The extension sends no chat prompts, runs no browser
-comparisons, and never pushes to the remote.
-
-`/astryx-stop` lets active assignments finish without starting new ones. Closing
-or reloading the session cancels the run. The extension reports the paths of
-worktrees with unapplied changes. It installs no background service.
+The [Astryx task index](.pi/astryx-batches.json) remains a record of checklist
+assignments. Run `python3 scripts/index_astryx_tasks.py` to refresh it.
+It is not a standalone queue plan. Before running `/queue-run`, prepare and
+commit `.pi/agent-queues.json` with the Astryx assignments and checks. Do not
+restart preserved work as new assignments without reviewing the saved commits.

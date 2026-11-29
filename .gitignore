@@ -1,3 +1,4 @@
 /target/
 /dist/
+/.pi/git/
 .DS_Store
