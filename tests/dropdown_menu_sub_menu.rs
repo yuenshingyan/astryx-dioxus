@@ -9,9 +9,16 @@ fn render(component: fn() -> Element) -> String {
 }
 
 fn tag_with<'a>(html: &'a str, attribute: &str) -> &'a str {
-    html.split('<')
+    html.split(['<', '>'])
         .find(|tag| tag.contains(attribute))
         .expect("rendered tag")
+}
+
+fn numeric_attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
+    // Dioxus SSR serializes integers as valid unquoted HTML attributes.
+    tag.split_ascii_whitespace()
+        .filter_map(|token| token.split_once('='))
+        .find_map(|(key, value)| (key == name).then(|| value.trim_matches('"')))
 }
 
 #[test]
@@ -31,8 +38,11 @@ fn default_submenu_discloses_a_collapsed_menu_with_hover_delays() {
     assert!(!row.contains("aria-disabled=") && !row.contains("aria-busy="));
     assert!(html.contains("astryx-dropdown-sub-menu__chevron"));
     let menu = tag_with(&html, "data-dropdown-sub-menu=\"adaptive\"");
-    assert!(menu.contains("data-sub-menu-delay=\"150\""));
-    assert!(menu.contains("data-sub-menu-hide-delay=\"200\""));
+    assert_eq!(numeric_attribute(menu, "data-sub-menu-delay"), Some("150"));
+    assert_eq!(
+        numeric_attribute(menu, "data-sub-menu-hide-delay"),
+        Some("200")
+    );
     assert!(!menu.contains("data-sub-menu-width="));
 }
 
