@@ -366,7 +366,11 @@
       "Lightbox:11",
       "Lightbox:12",
       "Lightbox:13"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "14f2399bc22e69338b39f3129dc2b2dadf60bf7c"
+    }
   },
   {
     "id": "AvatarGroupOverflow",

@@ -51,12 +51,8 @@ fn LightboxShowcase() -> Element {
     rsx! {
         div {
             Button { id: "lightbox-trigger", label: "View image", onclick: move |_| open.set(true) }
-            Lightbox { is_open: open(), on_open_change: move |next| open.set(next),
-                media: LightboxMedia {
-                    src: COAST.to_string(),
-                    alt: COAST_ALT.into(),
-                    caption: Some(rsx! { "{COAST_CAPTION}" }),
-                },
+            LightboxWithOptions { is_open: open(), on_open_change: move |next| open.set(next),
+                media: photo(COAST, COAST_ALT, COAST_CAPTION),
             }
             Button { id: "lightbox-long-caption-trigger", label: "View image with a long caption",
                 onclick: move |_| long_caption_open.set(true),
@@ -104,7 +100,7 @@ fn LightboxGallery() -> Element {
         ),
     ];
     rsx! {
-        Grid { columns: GridColumns::Fixed(2), gap: SpacingStep::Two, width: SizeValue::from(136),
+        Grid { id: "lightbox-gallery-grid", columns: GridColumns::Fixed(2), gap: SpacingStep::Two, width: SizeValue::from(136),
             for (i, item) in photos.iter().enumerate() {
                 Thumbnail { key: "{item.alt}", src: item.src.clone(), alt: item.alt.clone(),
                     on_click: move |_| { index.set(i); is_open.set(true); },
@@ -125,6 +121,9 @@ struct GalleryHandle {
 
 #[derive(Clone, PartialEq)]
 struct GalleryTrigger {
+    role: &'static str,
+    tab_index: i32,
+    has_popup: &'static str,
     is_expanded: bool,
     onclick: EventHandler<MouseEvent>,
     onkeydown: EventHandler<KeyboardEvent>,
@@ -140,6 +139,9 @@ impl GalleryHandle {
             }
         });
         GalleryTrigger {
+            role: "button",
+            tab_index: 0,
+            has_popup: "dialog",
             is_expanded: (self.is_open)() && (self.index)() == index,
             onclick,
             onkeydown,
@@ -191,7 +193,7 @@ fn LightboxHookUsage() -> Element {
     ];
     let viewer = gallery.render(photos.clone());
     rsx! {
-        Grid { columns: GridColumns::Fixed(3), gap: SpacingStep::Two,
+        Grid { id: "lightbox-hook-grid", columns: GridColumns::Fixed(3), gap: SpacingStep::Two,
             width: SizeValue::from(304), max_width: SizeValue::from("100%"),
             for (i, item) in photos.into_iter().enumerate() {
                 GalleryImage { key: "{item.alt}", item, trigger: gallery.trigger_props(i) }
@@ -205,8 +207,9 @@ fn LightboxHookUsage() -> Element {
 fn GalleryImage(item: LightboxItem, trigger: GalleryTrigger) -> Element {
     rsx! {
         img { src: item.src, alt: item.alt, width: 96, height: 96,
-            style: "max-width:100%;object-fit:cover;cursor:pointer", role: "button", tabindex: 0,
-            "aria-haspopup": "dialog", "aria-expanded": trigger.is_expanded.to_string(),
+            style: "max-width:100%;object-fit:cover;cursor:pointer",
+            role: trigger.role, tabindex: trigger.tab_index,
+            "aria-haspopup": trigger.has_popup, "aria-expanded": trigger.is_expanded.to_string(),
             onclick: trigger.onclick, onkeydown: trigger.onkeydown,
         }
     }
@@ -216,7 +219,7 @@ fn GalleryImage(item: LightboxItem, trigger: GalleryTrigger) -> Element {
 fn LightboxVideo() -> Element {
     let mut is_open = use_signal(|| false);
     rsx! {
-        Button { label: "Play video", onclick: move |_| is_open.set(true) }
+        Button { id: "lightbox-video-trigger", label: "Play video", onclick: move |_| is_open.set(true) }
         LightboxWithOptions { is_open: is_open(), on_open_change: move |next| is_open.set(next),
             media: LightboxItem {
                 src: FLOWER.to_string(),
@@ -232,7 +235,9 @@ fn LightboxVideo() -> Element {
 fn LightboxZoom() -> Element {
     let mut is_open = use_signal(|| false);
     rsx! {
-        Thumbnail { src: COAST.to_string(), alt: COAST_ALT.to_owned(), on_click: move |_| is_open.set(true) }
+        Thumbnail { id: "lightbox-zoom-thumbnail", src: COAST.to_string(), alt: COAST_ALT.to_owned(),
+            on_click: move |_| is_open.set(true),
+        }
         LightboxWithOptions { is_open: is_open(), on_open_change: move |next| is_open.set(next),
             media: photo(COAST, COAST_ALT, "A scenic coastline. Double-click to zoom in and drag to pan."),
             has_zoom: true,

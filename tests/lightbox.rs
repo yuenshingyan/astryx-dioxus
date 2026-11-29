@@ -1,6 +1,9 @@
-use astryx_dioxus::{Lightbox, LightboxMedia};
 use dioxus::prelude::*;
 use dioxus_ssr::render;
+
+use astryx_dioxus::{
+    Lightbox, LightboxItem, LightboxMedia, LightboxMediaType, LightboxWithOptions,
+};
 
 #[test]
 fn caption_starts_clamped_and_describes_the_viewer_before_measurement() {
@@ -49,4 +52,124 @@ fn viewer_without_caption_has_no_description_or_disclosure() {
     assert!(!html.contains("aria-describedby"), "{html}");
     assert!(!html.contains("figcaption"), "{html}");
     assert!(!html.contains("aria-expanded"), "{html}");
+}
+
+fn render_viewer(root: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(root);
+    dom.rebuild_in_place();
+    render(&dom)
+}
+
+fn gallery() -> [LightboxItem; 3] {
+    [
+        LightboxItem::image("/coast.png", "Coast"),
+        LightboxItem::image("/beach.png", "Beach"),
+        LightboxItem::image("/headland.png", "Headland"),
+    ]
+}
+
+#[test]
+fn open_configured_image_renders_plain_caption_and_does_not_zoom_by_default() {
+    let html = render_viewer(|| {
+        let media = LightboxItem {
+            caption: Some("<a href='/more'>Tide pools</a>".into()),
+            ..LightboxItem::image("/coast.png", "Coast")
+        };
+        rsx! { LightboxWithOptions { is_open: true, on_open_change: |_| {}, media } }
+    });
+    assert!(html.contains("src=\"/coast.png\""), "{html}");
+    assert!(html.contains("alt=\"Coast\""), "{html}");
+    assert!(html.contains("&lt;a href="), "{html}");
+    assert!(!html.contains("<a href='/more'>"), "{html}");
+    assert!(html.contains("data-zoom=\"false\""), "{html}");
+    assert!(!html.contains("astryx-lightbox__navigation"), "{html}");
+}
+
+#[test]
+fn gallery_uses_the_controlled_index_instead_of_its_initial_uncontrolled_index() {
+    let html = render_viewer(|| {
+        rsx! {
+            LightboxWithOptions { is_open: true, on_open_change: |_| {},
+                media: gallery(), index: 1usize, default_index: 2, has_zoom: true,
+            }
+        }
+    });
+    for expected in [
+        "alt=\"Beach\"",
+        "2 / 3",
+        "Previous",
+        "Next",
+        "data-zoom=\"true\"",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+    assert!(!html.contains("alt=\"Headland\""), "{html}");
+}
+
+#[test]
+fn uncontrolled_gallery_starts_at_zero_or_the_supplied_default() {
+    let first = render_viewer(|| {
+        rsx! { LightboxWithOptions { is_open: true, on_open_change: |_| {}, media: gallery() } }
+    });
+    let last = render_viewer(|| {
+        rsx! {
+            LightboxWithOptions { is_open: true, on_open_change: |_| {},
+                media: gallery(), default_index: 2,
+            }
+        }
+    });
+    assert!(
+        first.contains("alt=\"Coast\"") && first.contains("1 / 3"),
+        "{first}"
+    );
+    assert!(
+        last.contains("alt=\"Headland\"") && last.contains("3 / 3"),
+        "{last}"
+    );
+}
+
+#[test]
+fn video_retains_native_controls_even_when_zoom_is_requested() {
+    fn video() -> LightboxItem {
+        LightboxItem {
+            media_type: LightboxMediaType::Video,
+            ..LightboxItem::image("/flower.mp4", "Blooming flower")
+        }
+    }
+
+    let default = render_viewer(|| {
+        rsx! {
+            LightboxWithOptions { is_open: true, on_open_change: |_| {}, media: video(), has_zoom: true }
+        }
+    });
+    let autoplay = render_viewer(|| {
+        rsx! {
+            LightboxWithOptions { is_open: true, on_open_change: |_| {}, media: video(), has_auto_play: true }
+        }
+    });
+    for html in [&default, &autoplay] {
+        assert!(html.contains("data-zoom=\"false\""), "{html}");
+        let video = html
+            .split_once("<video")
+            .and_then(|(_, tail)| tail.split_once('>'));
+        let (attributes, _) = video.expect("native video element");
+        for expected in [
+            "controls",
+            "src=\"/flower.mp4\"",
+            "aria-label=\"Blooming flower\"",
+        ] {
+            assert!(attributes.contains(expected), "missing {expected}: {html}");
+        }
+    }
+    assert!(!default.contains(" autoplay"), "{default}");
+    assert!(autoplay.contains(" autoplay"), "{autoplay}");
+}
+
+#[test]
+fn closed_configured_viewer_does_not_mount_media() {
+    let html = render_viewer(|| {
+        rsx! { LightboxWithOptions { is_open: false, on_open_change: |_| {}, media: gallery() } }
+    });
+    assert!(!html.contains("<img"), "{html}");
+    assert!(!html.contains("astryx-lightbox__navigation"), "{html}");
 }
