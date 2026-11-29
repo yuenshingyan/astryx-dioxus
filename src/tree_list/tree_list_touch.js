@@ -7,7 +7,7 @@ const createTreeTouchMotion = (root, owned) => {
   const groupSelector = ':scope > .astryx-tree-list__group';
   const running = new Map();
   let previous = new Map();
-  const canMove = () => touch.matches && !reducedMotion.matches && typeof root.animate === 'function';
+  const canAnimate = () => touch.matches && typeof root.animate === 'function';
   const currentValue = (element, fallback) => {
     const motion = running.get(element);
     if (!motion) return fallback;
@@ -16,11 +16,14 @@ const createTreeTouchMotion = (root, owned) => {
   };
   const measure = () => {
     const rows = new Map();
-    if (!canMove() || !root.getClientRects().length) return rows;
+    if (!canAnimate() || !root.getClientRects().length) return rows;
     const origin = root.getBoundingClientRect().top;
     for (const row of root.querySelectorAll('.astryx-tree-list__row')) {
       const item = row.parentElement;
-      if (!owned(item) || row.closest('[hidden],[inert]') || !row.getClientRects().length) continue;
+      // After a reopen commits, an exiting group's leftover inert flag is
+      // cleared below. Measure its now-open descendants in this snapshot.
+      if (!owned(item) || row.closest('[hidden],[inert]:not([data-tree-list-exiting])') ||
+          !row.getClientRects().length) continue;
       const group = item.querySelector(groupSelector);
       const top = row.getBoundingClientRect().top - origin - currentValue(row, 0);
       rows.set(row, { top, group, isOpen: group != null && !group.hidden });
@@ -61,21 +64,27 @@ const createTreeTouchMotion = (root, owned) => {
     const beforeRows = previous;
     previous = next;
     if (!changed.length) return;
-    const timing = readThemeTimingTokens(root, '--duration-medium', '--ease-move', {
-      duration: '410ms', easing: view.getComputedStyle(root).getPropertyValue('--ease-standard').trim(),
-    });
+    const shouldGlide = !reducedMotion.matches;
+    const timing = shouldGlide
+      ? readThemeTimingTokens(root, '--duration-medium', '--ease-move', {
+          duration: '410ms', easing: view.getComputedStyle(root).getPropertyValue('--ease-standard').trim(),
+        })
+      // The pinned touch cross-fade is opacity-only and capped at 200 ms.
+      : { duration: 200, easing: 'ease-in-out' };
     if (!timing.duration) return;
 
-    for (const [row, after] of next) {
-      const before = beforeRows.get(row);
-      if (!before || before.top === after.top) continue;
-      const delta = before.top + currentValue(row, 0) - after.top;
-      stop(row);
-      if (delta) play(row, value => ({ translate: `0 ${value}px`, composite: 'add' }), delta, 0, timing);
+    if (shouldGlide) {
+      for (const [row, after] of next) {
+        const before = beforeRows.get(row);
+        if (!before || before.top === after.top) continue;
+        const delta = before.top + currentValue(row, 0) - after.top;
+        stop(row);
+        if (delta) play(row, value => ({ translate: `0 ${value}px`, composite: 'add' }), delta, 0, timing);
+      }
     }
     for (const { row, group, isOpen } of changed) {
       const chevron = row.querySelector(':scope > .astryx-tree-list__marker > svg');
-      if (chevron) {
+      if (shouldGlide && chevron) {
         const angle = currentValue(chevron, isOpen ? 0 : 90);
         stop(chevron);
         play(chevron, value => ({ transform: `rotate(${value}deg)` }), angle, isOpen ? 90 : 0, timing);

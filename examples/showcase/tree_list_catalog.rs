@@ -244,13 +244,13 @@ fn DescribedResources() -> Element {
 pub(super) fn TreeListCatalogExamples() -> Element {
     rsx! {
         section { id: "tree-list-catalog-examples", "aria-label": "Tree List catalog patterns",
-            h3 { "Tree List — Interactive Settings" }
+            h3 { "TreeList — Interactive Settings" }
             InteractiveSettings {}
-            h3 { "Tree List — File Tree With Icons" }
+            h3 { "TreeList — File Tree With Icons" }
             FileTreeWithIcons {}
-            h3 { "Tree List — Mailbox Tree" }
+            h3 { "TreeList — Mailbox Tree" }
             MailboxTree {}
-            h3 { "Tree List — Navigation Tree" }
+            h3 { "TreeList — Navigation Tree" }
             NavigationTree {}
             h3 { "Tree List — Variants" }
             Stack { direction: StackDirection::Horizontal, gap: SpacingStep::Six, h_align: StackAlignment::Start,
