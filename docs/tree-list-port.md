@@ -10,4 +10,20 @@ The initial Tab entry follow-up adapts `findInitialTabbableId` in the pinned `Tr
 
 The collapse focus return follow-up adapts the pinned AR2 behavior for retained groups. An `items` update can change a branch's `is_expanded` until that branch is toggled locally, at which point its local override takes precedence as upstream. If a collapse hides the focused row, the existing tree controller moves focus to the outermost visible collapsing ancestor. An enabled destination takes the Tab stop; a disabled destination receives focus without taking the stop from a visible enabled row. Focus elsewhere is left alone. The focused browser regression covers collapse from an `items` update and the outside-focus case; it was not run for this change.
 
-Link rows, item slots and header naming, animated exits and coordinated layout, density and guide variants, flat-tree chevron alignment, and named examples and visual parity remain open. This does not complete the checklist.
+## Catalog patterns
+
+The five missing examples are mounted after the existing Project files and Cities examples. The pinned `packages/cli/assets/templates/blocks/components/TreeList/` template and metadata blobs were verified against the Git tree for `476a3153417dbf75c565f7df05b0784e94ddd59e`:
+
+| Pattern | TSX blob |
+| --- | --- |
+| Interactive Settings | `8d6c41a6b17c222028d113fe7f267c204d9a9b9e` |
+| File Tree With Icons | `ab069797787890beccb19f272e629caa0781faf2` |
+| Mailbox Tree | `bd44d2528a588f4dab4f825205d87bfebfbe4029` |
+| Navigation Tree | `3f148cc6c82f3231fbf366acd57e81608cbaf22c` |
+| Variants | `b1fc12882e1875529735fec65becef74f90539a7` |
+
+`TreeListWithOptions` preserves the existing `TreeList` and `TreeListItemData` signatures. It associates slots and destinations by ID path and offers `LineGuides` and `NoGuides`; both retain the existing indentation. Leaf destinations use the shared Link renderer with a native anchor by default. The treeitem remains the roving focus target, and disabled or unsafe destinations have no `href`. Destination rows accept noninteractive slot content. The settings link has a local fragment target, the icons use inline SVG, and the catalog's no-op actions show caller-owned selection in the Rust showcase.
+
+Both focused `tree_list` SSR tests passed through `cargo-slot`, covering the new showcase markup and disabled and unsafe destinations. Focused formatting and the CSS bundle check also passed.
+
+Branch destinations, link target options, item descriptions/header, animation, density, and visual parity remain open. Browser, assistive-technology, and full-suite verification were not run for these additions. The checklist remains open.

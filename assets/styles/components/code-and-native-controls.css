@@ -25,6 +25,11 @@
   .astryx-tree-list__group { margin-inline-start: var(--spacing-4); border-inline-start: var(--border-width) solid var(--color-border); }
   .astryx-tree-list__marker { flex: 0 0 var(--spacing-4); text-align: center; }
   .astryx-tree-list__item[aria-expanded="false"] > .astryx-tree-list__row > .astryx-tree-list__marker:dir(rtl) { transform: scaleX(-1); }
+  .astryx-tree-list__group--no-guides { border-inline-start-color: transparent; }
+  .astryx-tree-list__start, .astryx-tree-list__end { display: inline-flex; flex-shrink: 0; align-items: center; }
+  .astryx-tree-list__end { margin-inline-start: auto; }
+  .astryx-tree-list__destination { text-decoration: none; }
+  .astryx-tree-list__destination:any-link:hover { background: var(--color-overlay-hover); }
   .astryx-date-time-input__segments { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
   .astryx-date-time-input__segments > input { flex: 1 1 auto; }
   .astryx-date-time-input__segments > .astryx-input-clear-button, .astryx-date-time-input__loading { align-self: center; }
