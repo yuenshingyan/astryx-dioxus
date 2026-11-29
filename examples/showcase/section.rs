@@ -61,6 +61,32 @@ pub(super) fn SectionExamples() -> Element {
                     }
                 }
             }
+            h3 { "Section — Settings form and sidebar" }
+            div { id: "section-settings-regions",
+                style: "display:grid;gap:var(--spacing-4);grid-template-columns:repeat(auto-fit,minmax(min(100%, 16rem),1fr));",
+                form { aria_labelledby: "section-settings-form-title", onsubmit: move |event| event.prevent_default(),
+                    Section { id: "section-settings-form",
+                        VStack { gap: SpacingStep::Three,
+                            Heading { id: "section-settings-form-title", level: HeadingLevel::Four, "Email preferences" }
+                            label { r#for: "section-settings-summary",
+                                input { id: "section-settings-summary", r#type: "checkbox", name: "email-summary",
+                                    style: "margin-inline-end:var(--spacing-2);",
+                                }
+                                "Send a weekly email summary"
+                            }
+                        }
+                    }
+                }
+                aside { aria_labelledby: "section-settings-sidebar-title",
+                    Section { id: "section-settings-sidebar", variant: SectionVariant::MUTED,
+                        width: SizeValue::from("100%"), max_width: SizeValue::from(320),
+                        VStack { gap: SpacingStep::One,
+                            Heading { id: "section-settings-sidebar-title", level: HeadingLevel::Four, "About summaries" }
+                            Text { "Weekly summaries group updates into one email." }
+                        }
+                    }
+                }
+            }
             h3 { "Section — Sizing regression cases" }
             div { style: "box-sizing:border-box;width:240px;max-width:260px;height:96px;min-height:80px;padding-inline:10px;",
                 Section { id: "section-inherited-size",
