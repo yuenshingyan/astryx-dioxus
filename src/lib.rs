@@ -184,7 +184,11 @@ pub use command_palette::{
     CommandPaletteInputProps, CommandPaletteItem, CommandPaletteItemProps, CommandPaletteList,
     CommandPaletteListProps, CommandPaletteOption, CommandPaletteProps,
 };
-pub use complex_selector::{ComplexSelector, ComplexSelectorContent, ComplexSelectorProps};
+pub use complex_selector::{
+    ComplexSelector, ComplexSelectorChangeAction, ComplexSelectorContent, ComplexSelectorHandle,
+    ComplexSelectorProps, ComplexSelectorRenderContent, ComplexSelectorRenderState,
+    ComplexSelectorStartIcon, ComplexSelectorTriggerProps, ComplexSelectorVariant,
+};
 pub use context_menu::{ContextMenu, ContextMenuProps};
 pub use date_input::{DateInput, DateInputProps};
 pub use date_range_input::{DateRange, DateRangeInput, DateRangeInputProps};

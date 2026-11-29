@@ -30,7 +30,7 @@ function focusContent() {
   const candidates = controls(false);
   const preferred = candidates.find(node => node.matches('[data-autofocus], [autofocus]'));
   for (const node of [preferred, ...candidates]) {
-    node?.focus({preventScroll: true});
+    node?.focus({preventScroll: !data.popoverFocusReturn});
     if (doc.activeElement === node) return;
   }
   panel.focus({preventScroll: true});
@@ -111,9 +111,11 @@ function animate(phase) {
 }
 
 function finishClose(restore) {
-  const target = opener?.isConnected && opener !== doc.body ? opener : button;
+  const focusReturn = data.popoverFocusReturn && doc.getElementById(data.popoverFocusReturn);
+  const target = focusReturn || (opener?.isConnected && opener !== doc.body ? opener : button);
   if (isShown()) panel.hidePopover();
-  if (restore && (doc.activeElement === doc.body || panel.contains(doc.activeElement))) {
+  if (restore && (data.popoverRestoreAlways === 'true' ||
+      doc.activeElement === doc.body || panel.contains(doc.activeElement))) {
     target?.focus({preventScroll: true});
   }
   closing = false;
@@ -136,7 +138,8 @@ function sync() {
     animate('enter');
   } else if (!isRequested() && isShown() && !closing) {
     closing = true;
-    const restore = panel.contains(doc.activeElement);
+    const restore = data.popoverRestoreAlways === 'true' || panel.contains(doc.activeElement) ||
+      (data.popoverFocusReturn && doc.activeElement === doc.body);
     const animations = animate('exit');
     if (animations.length) {
       const current = ++generation;

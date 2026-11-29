@@ -8,7 +8,7 @@ pub(crate) fn use_popover(
     use_popover_runtime(id, is_open, on_open_change, false)
 }
 
-pub(super) fn use_popover_runtime(
+pub(crate) fn use_popover_runtime(
     id: String,
     is_open: Option<bool>,
     on_open_change: Option<EventHandler<bool>>,

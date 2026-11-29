@@ -1,3 +1,7 @@
-pub use component::{ComplexSelector, ComplexSelectorContent, ComplexSelectorProps};
+pub use component::{
+    ComplexSelector, ComplexSelectorChangeAction, ComplexSelectorContent, ComplexSelectorHandle,
+    ComplexSelectorProps, ComplexSelectorRenderContent, ComplexSelectorRenderState,
+    ComplexSelectorStartIcon, ComplexSelectorTriggerProps, ComplexSelectorVariant,
+};
 
 mod component;
