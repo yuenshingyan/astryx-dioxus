@@ -2,7 +2,7 @@ use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::layout::padding::spacing_step_css;
-use crate::{LayerContentBoundary, SizeValue, SpacingStep};
+use crate::{LayerContentBoundary, SizeValue, SizeValueError, SpacingStep};
 
 /// Which automatic dismissal methods a dialog allows.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -10,7 +10,7 @@ pub enum DialogPurpose {
     /// Escape and backdrop clicks request dismissal.
     #[default]
     Info,
-    /// Only Escape requests dismissal.
+    /// Escape requests dismissal; backdrop clicks cannot discard the form.
     Form,
     /// No implicit dismissal. The caller supplies explicit actions.
     Required,
@@ -23,6 +23,43 @@ pub enum DialogVariant {
     Standard,
     Fullscreen,
 }
+
+/// Static offsets for a standard modal. Omit the position to center the dialog.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct DialogPosition {
+    /// Logical inline-start offset, in pixels or as a CSS value.
+    pub start: Option<SizeValue>,
+    /// Logical inline-end offset, in pixels or as a CSS value.
+    pub end: Option<SizeValue>,
+    /// Logical block-start offset, in pixels or as a CSS value.
+    pub top: Option<SizeValue>,
+    /// Logical block-end offset, in pixels or as a CSS value.
+    pub bottom: Option<SizeValue>,
+}
+
+impl DialogPosition {
+    fn css(&self) -> Result<String, SizeValueError> {
+        let mut css = String::from(";margin:0");
+        for (property, value) in [
+            ("inset-inline-start", &self.start),
+            ("inset-inline-end", &self.end),
+            ("inset-block-start", &self.top),
+            ("inset-block-end", &self.bottom),
+        ] {
+            let value = match value {
+                None => "auto".into(),
+                // Unlike dimensions, offsets also accept finite negative pixels.
+                Some(SizeValue::Pixels(px)) if px.is_finite() => format!("{px}px"),
+                Some(value) => value.as_css()?,
+            };
+            css.push_str(&format!(";{property}:{value}"));
+        }
+        Ok(css)
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct DialogFocusOwner;
 
 /// A caller-controlled native modal dialog, or a nonmodal inline preview.
 #[component]
@@ -38,9 +75,13 @@ pub fn Dialog(
     #[props(default)] width: Option<SizeValue>,
     #[props(default)] max_height: Option<SizeValue>,
     #[props(default)] padding: Option<SpacingStep>,
+    /// Offsets for a standard modal; ignored for fullscreen and inline previews.
+    #[props(default)]
+    position: Option<DialogPosition>,
     #[props(default)] class: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
+    use_context_provider(|| DialogFocusOwner);
     let owner = use_hook(|| format!("astryx-dialog-{}", current_scope_id().0));
     let mount_owner = owner.clone();
     let request_close = use_callback(move |()| on_open_change.call(false));
@@ -50,6 +91,11 @@ pub fn Dialog(
             let _ = eval.send(());
         }
     });
+    use_effect(use_reactive((&is_inline,), move |(is_inline,)| {
+        if is_inline && let Some(eval) = controller.take() {
+            let _ = eval.send(());
+        }
+    }));
     let width = width
         .as_ref()
         .map(SizeValue::as_css)
@@ -60,10 +106,19 @@ pub fn Dialog(
         .map(SizeValue::as_css)
         .transpose()?
         .unwrap_or_else(|| "75dvh".into());
-    let padding = padding.map_or("var(--spacing-4)", spacing_step_css);
-    let style = format!(
-        "--_dialog-width:{width};--_dialog-max-height:{max_height};--_dialog-padding:{padding}"
-    );
+    let mut style = format!("--_dialog-width:{width};--_dialog-max-height:{max_height}");
+    if let Some(padding) = padding {
+        style.push_str(&format!(
+            ";--_dialog-explicit-padding:{}",
+            spacing_step_css(padding)
+        ));
+    }
+    if !is_inline
+        && variant == DialogVariant::Standard
+        && let Some(position) = position
+    {
+        style.push_str(&position.css()?);
+    }
     let variant = if variant == DialogVariant::Fullscreen {
         "fullscreen"
     } else {
@@ -83,6 +138,7 @@ pub fn Dialog(
                     | "data-purpose"
                     | "data-open"
                     | "data-astryx-dialog-owner"
+                    | "data-dialog-entering"
                     | "onmounted"
                     | "onclick"
                     | "aria-labelledby"
@@ -118,6 +174,44 @@ pub fn Dialog(
             },
             ..attributes,
             LayerContentBoundary { {children} }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{SizeValue, SizeValueError};
+
+    use super::DialogPosition;
+
+    #[test]
+    fn offsets_preserve_logical_axes_and_accept_pixels_or_css() {
+        let position = DialogPosition {
+            start: Some(SizeValue::from(16)),
+            end: Some(SizeValue::from("var(--edge)")),
+            top: Some(SizeValue::from(-2)),
+            bottom: None,
+        };
+        assert_eq!(
+            position.css().expect("valid offsets"),
+            ";margin:0;inset-inline-start:16px;inset-inline-end:var(--edge);inset-block-start:-2px;inset-block-end:auto"
+        );
+    }
+
+    #[test]
+    fn offsets_reject_nonfinite_pixels_and_unisolated_css() {
+        for (offset, error) in [
+            (SizeValue::Pixels(f64::NAN), SizeValueError::NonFinitePixels),
+            (
+                SizeValue::from("5px;margin:20px"),
+                SizeValueError::InvalidCss,
+            ),
+        ] {
+            let position = DialogPosition {
+                bottom: Some(offset),
+                ..DialogPosition::default()
+            };
+            assert_eq!(position.css(), Err(error));
         }
     }
 }
