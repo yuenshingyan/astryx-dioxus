@@ -8,8 +8,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!!document.getElementById('chat-scroll-probe')`);
   const pill = `document.querySelector('#chat-scroll-probe .astryx-chat-layout-scroll-button')`;
   const button = `${pill}.querySelector('button')`;
+  const states = `document.querySelectorAll('#chat-scroll-states .astryx-chat-layout-scroll-button')`;
+  // DOM presence alone does not mean the showcase styles and visibility transition have settled.
+  await waitFor(`(() => {
+    const [hidden] = ${states};
+    return !!hidden && getComputedStyle(hidden).visibility === 'hidden';
+  })()`);
   assert.deepEqual(await evaluate(`Array.from(
-    document.querySelectorAll('#chat-scroll-states .astryx-chat-layout-scroll-button'),
+    ${states},
     pill => [pill.inert, getComputedStyle(pill).visibility, pill.querySelector('button').textContent.trim()]
   )`), [[true, 'hidden', ''], [false, 'visible', ''], [false, 'visible', 'New messages']]);
   assert.deepEqual(await evaluate(`Array.from(
@@ -34,6 +40,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${pill}.inert && !${pill}.hasAttribute('data-visible')`);
   await evaluate(`${button}.focus()`);
   await waitFor(`document.activeElement !== ${button}`);
+  await waitFor(`getComputedStyle(${pill}).visibility === 'hidden' && getComputedStyle(${pill}).opacity === '0'`);
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
   await waitFor(`getComputedStyle(${pill}).transitionDuration.split(',').every(value => value.trim() === '0s')`);
   await evaluate(`document.getElementById('chat-scroll-show').click()`);

@@ -12,7 +12,8 @@ Source checked: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Chat/{C
 ## Verification only
 
 - Focused `rustfmt`, Node syntax checks for the browser suites, and `git diff --check` passed. A mocked Node run of the controller exercised compact visibility, streaming resize, unread expansion and dismissal, pinned append, and listener cleanup; it did not verify browser behavior.
-- Browser tests were prepared, not run. The scroll-button suite covers both named examples, pill geometry, accessible names, Enter activation, inert exit, and reduced motion. The layout suite covers unread labeling after an append while scrolled up (root, ancestor, and document targets), the threshold override, dismissal and focus handoff on activation, and no unread indicator after pinned append or resize of the same message. Existing SSR tests cover default, custom, and omitted slots; Cargo was not run.
+- The coordinator’s first run passed both focused SSR suites and the ChatLayout browser suite. Those check the layout slots and unread behavior across root, ancestor, and document scroll targets, including the threshold override, dismissal and focus handoff, and no unread indicator after a pinned append or a resize of the same message.
+- The first scroll-button browser run read the hidden example’s computed visibility before it settled. The repaired test waits for the hidden style before asserting both named examples. After Enter activation it checks inertness and lost focus, then waits for the visual exit to settle. It still checks pill geometry, accessible names, and reduced motion. The repaired suite awaits the coordinator’s rerun.
 - Manual screen-reader verification and a rendered comparison with the upstream examples remain open, including fade/expansion timing and focus-ring appearance.
 
 ## Blocked items
