@@ -263,7 +263,11 @@
       "TypeaheadItem:02",
       "TypeaheadItem:03",
       "TypeaheadItem:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9d59fb3b8e1662d002400404a5089f27c05d15b0"
+    }
   },
   {
     "id": "RichTextEditorToolbar",
