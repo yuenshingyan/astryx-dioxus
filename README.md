@@ -63,6 +63,9 @@ native CSS anchors, source body typography and reduced-motion/exit semantics;
 see [presentation verification](docs/tooltip-presentation.md) for the tested internal
 subset and remaining full Tooltip/Layer limits. Text is not marked complete.
 See [Text verification](docs/text-port.md).
+[TokenizerWithOptions](docs/tokenizer-port.md#configurable-inline-field) extends the
+original local-search Tokenizer with a configurable inline field, async sources,
+creation, overflow, and custom menus. Touch-sheet presentation remains open.
 Blockquote adds semantic quotes with shallow author/source attribution, logical
 RTL rules, and all three original patterns including existing Card testimonials;
 see [Blockquote verification](docs/blockquote-port.md) for source-derived offline

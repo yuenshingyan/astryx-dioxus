@@ -1511,6 +1511,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TokenizerOverflow`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Tokenizer/TokenizerOverflow.doc.mjs) — “Tokenizer — Overflow”: unfocused inline/layer.
     - [ ] [`TokenizerStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Tokenizer/TokenizerStates.doc.mjs) — “Tokenizer — States”: disabled/error/warning/success.
 
+  - Implementation checkpoint: `TokenizerWithOptions` adds inline behavior without changing the released `TokenizerProps` or `TokenizerChange`. Still missing: :02 adaptive/explicit sheet selection, :13 staged modal UI and confirmations, :14 sheet trigger and control-attribute/ref forwarding, :15 sheet-only warnings and ignored handles, and the sheet half of :17. Inline layout, focus, announcements, source updates and showcase parity remain to be verified; see [Tokenizer notes](docs/tokenizer-port.md).
+
 - [ ] **[Typeahead](https://astryx.atmeta.com/components/Typeahead)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Typeahead/Typeahead.doc.mjs).
