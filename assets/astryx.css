@@ -6483,10 +6483,12 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   .astryx-chat-composer-input:focus-visible { outline: 2px solid var(--focus-outline-color); outline-offset: 2px; }
   .astryx-chat-composer-drawer { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: var(--spacing-3) var(--spacing-4) calc(var(--spacing-3) + var(--radius-chat)); margin-block-end: calc(-1 * var(--radius-chat)); border-start-start-radius: var(--radius-chat); border-start-end-radius: var(--radius-chat); background: linear-gradient(var(--color-background-muted), var(--color-background-muted)), var(--color-background-surface); }
+  .astryx-chat-composer-drawer__toggle-row { display: grid; }
+  .astryx-chat-composer-drawer__toggle, .astryx-chat-composer-drawer__summary { grid-area: 1 / 1; }
   .astryx-chat-composer-drawer__toggle { display: grid; min-block-size: var(--spacing-5); padding: 0; border: 0; background: transparent; color: var(--color-text-secondary); font: inherit; cursor: pointer; }
   .astryx-chat-composer-drawer__toggle:focus-visible { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); }
-  .astryx-chat-composer-drawer__summary, .astryx-chat-composer-drawer__grip { grid-area: 1 / 1; transition: opacity var(--duration-fast) var(--ease-standard); }
-  .astryx-chat-composer-drawer__summary { display: inline-flex; align-items: center; justify-self: start; gap: var(--spacing-2); opacity: 0; }
+  .astryx-chat-composer-drawer__summary, .astryx-chat-composer-drawer__grip { transition: opacity var(--duration-fast) var(--ease-standard); }
+  .astryx-chat-composer-drawer__summary { display: inline-flex; align-items: center; justify-self: start; gap: var(--spacing-2); opacity: 0; pointer-events: none; }
   .astryx-chat-composer-drawer__grip { justify-self: center; align-self: start; inline-size: var(--spacing-5); block-size: var(--spacing-0-5); border-radius: var(--radius-full); background: currentColor; }
   .astryx-chat-composer-drawer[data-collapsed] .astryx-chat-composer-drawer__summary { opacity: 1; }
   .astryx-chat-composer-drawer[data-collapsed] .astryx-chat-composer-drawer__grip { opacity: 0; }

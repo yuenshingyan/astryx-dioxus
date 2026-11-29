@@ -494,7 +494,11 @@
       "ChatComposerDrawer:07",
       "ChatComposerDrawer:08",
       "ChatComposerDrawer:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5b795d3f2104fea4527f53339fe7ae564cbcfeb0"
+    }
   },
   {
     "id": "CommandPaletteEmpty",
