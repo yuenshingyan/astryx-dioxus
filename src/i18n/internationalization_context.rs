@@ -1,12 +1,16 @@
 use dioxus::prelude::*;
 
+use super::get_locale_direction::TextDirection;
 use super::internationalization_provider::MessagesByLocale;
+use crate::CalendarSystem;
 
 #[derive(Clone, PartialEq, Eq)]
 pub(super) struct LocaleSettings {
     candidates: Vec<String>,
     messages: MessagesByLocale,
     overrides: MessagesByLocale,
+    pub(super) direction: TextDirection,
+    pub(super) calendar: CalendarSystem<'static>,
 }
 
 impl LocaleSettings {
@@ -14,6 +18,8 @@ impl LocaleSettings {
         locale: &str,
         messages: MessagesByLocale,
         overrides: MessagesByLocale,
+        direction: TextDirection,
+        calendar: CalendarSystem<'static>,
     ) -> Self {
         let locale = locale.to_ascii_lowercase();
         let mut candidates = Vec::new();
@@ -38,6 +44,8 @@ impl LocaleSettings {
             candidates,
             messages: normalize(messages),
             overrides: normalize(overrides),
+            direction,
+            calendar,
         }
     }
 
