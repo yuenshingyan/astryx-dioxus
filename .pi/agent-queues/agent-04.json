@@ -838,7 +838,11 @@
       "useDevWarning:01",
       "useDevWarning:02",
       "useDevWarning:03"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useIndicatorFocusRing",
