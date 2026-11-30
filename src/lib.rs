@@ -261,6 +261,9 @@ pub use heading::{Heading, HeadingLevel, HeadingProps, HeadingType, InvalidHeadi
 pub use hooks::use_announce::use_announce;
 pub use hooks::use_clipboard::{UseClipboard, UseClipboardOptions, use_clipboard};
 pub use hooks::use_focus_trap::{UseFocusTrap, UseFocusTrapOptions, use_focus_trap};
+pub use hooks::use_image_mode::{
+    ImageMode, ImageSampleRegion, UseImageModeOptions, use_image_mode,
+};
 pub use hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
 pub use hooks::use_list_focus::{
     ListFocusItem, ListFocusOrientation, UseListFocus, UseListFocusOptions, use_list_focus,

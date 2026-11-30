@@ -960,7 +960,11 @@
       "useImageMode:03",
       "useImageMode:04",
       "useImageMode:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "98ec5b0eca2c191a3b2958a3f689b8be04335b4e"
+    }
   },
   {
     "id": "useMediaQuery",

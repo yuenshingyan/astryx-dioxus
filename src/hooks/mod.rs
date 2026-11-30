@@ -4,6 +4,7 @@ pub(crate) mod use_auto_media_mode;
 pub(crate) mod use_clickable_container;
 pub(crate) mod use_clipboard;
 pub(crate) mod use_focus_trap;
+pub(crate) mod use_image_mode;
 pub(crate) mod use_input_container;
 pub(crate) mod use_interactive_role;
 pub(crate) mod use_list_focus;
