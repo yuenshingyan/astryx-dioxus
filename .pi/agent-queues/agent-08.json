@@ -486,7 +486,11 @@
       "InputGroup:08",
       "InputGroup:09",
       "InputGroup:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7bf89822ab94b832e18d3352e42d4162fe2b69eb"
+    }
   },
   {
     "id": "MetadataListItem",

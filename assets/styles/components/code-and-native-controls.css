@@ -251,8 +251,6 @@
   .astryx-time-input__entry[data-status="success"] { --_time-input-border: var(--color-text-success); }
   .astryx-time-input__entry[data-disabled] { color: var(--color-text-disabled); background: var(--color-background-muted); }
   .astryx-time-input__entry:focus-within { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); z-index: 1; }
-  .astryx-input-group > .astryx-time-input__entry:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
-  .astryx-input-group > .astryx-time-input__entry:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
   .astryx-time-input__slot { position: relative; display: flex; flex: 1 1 0; min-inline-size: 0; }
   .astryx-time-input__control {
     flex: 1 1 0;
