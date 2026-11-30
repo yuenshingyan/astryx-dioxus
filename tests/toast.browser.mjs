@@ -22,7 +22,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(`${root}.querySelector('.astryx-toast-surface__actions button:not([aria-label=Dismiss])')`);
   await waitFor(`Boolean(${showcaseToast})`);
   await waitFor(`document.querySelector('[data-astryx-live-region=polite]')?.textContent.includes('Document saved successfully')`);
-  assert.equal(await evaluate(`Boolean(${showcaseToast}.querySelector('[role=status],[role=alert],[aria-live]'))`), false);
+  // Ignore the dismiss Button's independent loading status, not any toast live region.
+  assert.equal(await evaluate(`(() => {
+    const row = ${showcaseToast};
+    const live = ':is([role=status],[role=alert],[aria-live]):not(.astryx-button__status)';
+    return row.matches(live) || Boolean(row.querySelector(live));
+  })()`), false);
   await dismissRow('Document saved successfully');
   await click(`${info}.closest('.astryx-toast-surface').querySelector('[aria-label=Dismiss]')`);
   await waitFor(`!${info}`);

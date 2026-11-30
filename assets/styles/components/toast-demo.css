@@ -64,6 +64,10 @@
   }
   .astryx-demo-toast-inner { display: flex; align-items: flex-start; flex-wrap: nowrap; gap: var(--spacing-3); width: 100%; }
   .astryx-demo-toast-body { flex: 1; min-width: 0; overflow-wrap: anywhere; --_astryx-text-overflow-wrap: anywhere; }
+  .astryx-toast-demo__sync-layout {
+    display: grid;
+    gap: var(--spacing-2);
+  }
   .astryx-demo-toast-end {
     flex-shrink: 0;
     display: flex;

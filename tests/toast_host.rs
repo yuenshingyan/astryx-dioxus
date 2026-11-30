@@ -74,9 +74,19 @@ fn queue_overwrites_in_place_and_resurfaces_hidden_entries() {
     assert!(html.contains("--_astryx-layer-inset-block-end:52px"));
     assert!(html.contains("--_astryx-layer-inset-inline-start:24px"));
     assert_eq!(html.matches("data-duration=\"5000\"").count(), 1);
-    assert!(!html.contains("role=\"alert\""));
-    assert!(!html.contains("role=\"status\""));
-    assert!(!html.contains("aria-live="));
+    // The viewport owns announcements; the dismiss Button's loading status is independent.
+    for tag in html
+        .split('<')
+        .filter_map(|fragment| fragment.split_once('>').map(|(tag, _)| tag))
+        .filter(|tag| !tag.contains("class=\"astryx-button__status\""))
+    {
+        for attribute in ["role=\"alert\"", "role=\"status\"", "aria-live="] {
+            assert!(
+                !tag.contains(attribute),
+                "unexpected {attribute} on <{tag}>"
+            );
+        }
+    }
     replacement();
     let html = render(&mut dom);
     assert!(html.contains("Oldest"));
@@ -124,6 +134,7 @@ fn nested_layer_provider_uses_one_host_and_custom_content_gets_resolved_settings
     let record_calls = calls.clone();
     let (dismiss, removed_before_render) = {
         let render_content = Rc::new(|props: ToastContentRenderProps| {
+            assert_eq!(props.r#type, ToastType::Error);
             assert!(!props.is_auto_hide);
             assert_eq!(props.auto_hide_duration, 5000);
             rsx! { article { {props.body} {props.end_content} } }
