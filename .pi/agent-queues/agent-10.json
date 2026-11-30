@@ -583,7 +583,11 @@
       "CommandPaletteInput:04",
       "CommandPaletteInput:05",
       "CommandPaletteInput:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5ad10e635f3ebfaaeab3873f624a93ec5aa5e20f"
+    }
   },
   {
     "id": "DropdownMenuGroup",

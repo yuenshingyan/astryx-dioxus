@@ -1,7 +1,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
-use super::command_palette_input::PaletteCombobox;
+use super::command_palette_context::{CommandPaletteState, use_command_palette_provider};
 use super::command_palette_list::{CommandPaletteListSurface, DEFAULT_LIST_LABEL};
 use super::{CommandPaletteEmpty, CommandPaletteFooter, CommandPaletteInput, CommandPaletteItem};
 use crate::hooks::use_announce_rendered_text::use_announce_rendered_text;
@@ -25,7 +25,16 @@ pub fn CommandPalette(
     on_select: EventHandler<String>,
     #[props(default)] is_inline: bool,
     #[props(default = "Command palette".to_owned())] label: String,
-    #[props(default = "Search commands".to_owned())] input_label: String,
+    /// Overrides the accessible name of the default input.
+    #[props(default)]
+    input_label: String,
+    /// Replaces the default query field. A `CommandPaletteInput` in this slot reads and writes
+    /// the palette query unless its value or change handler is provided explicitly.
+    #[props(default)]
+    input: Option<Element>,
+    /// Shows a pending indicator in the query field while caller-owned options are loading.
+    #[props(default)]
+    is_busy: bool,
     /// Plain-text fallback for an empty search result when `empty_search_text` is omitted.
     #[props(default = "No results".to_owned())]
     empty_label: String,
@@ -60,9 +69,9 @@ pub fn CommandPalette(
     let has_query = !current_query.is_empty();
     let empty_id = format!("{id}-empty");
     // Bootstrap guidance is ordinary content; only a settled search is announced.
-    let on_mounted = use_announce_rendered_text(
+    let on_results_mounted = use_announce_rendered_text(
         format!("#{empty_id}"),
-        is_open && has_query && !has_results,
+        is_open && has_query && !has_results && !is_busy,
         String::new(),
     );
     let index = active().min(count.saturating_sub(1));
@@ -76,28 +85,44 @@ pub fn CommandPalette(
             on_open_change.call(false);
         }
     });
+    let set_query = use_callback(move |text: String| {
+        query.set(text);
+        active.set(0);
+    });
+    let handle_key = use_callback(move |event: KeyboardEvent| {
+        if !event.default_action_enabled() || event.is_composing() || count == 0 {
+            return;
+        }
+        match event.key() {
+            Key::ArrowDown => active.set((index + 1) % count),
+            Key::ArrowUp => active.set((index + count - 1) % count),
+            Key::Enter => {
+                if let Some(value) = &active_value {
+                    select.call(value.clone());
+                }
+            }
+            // Home and End keep their native caret behavior.
+            _ => return,
+        }
+        event.prevent_default();
+    });
+    use_command_palette_provider(CommandPaletteState {
+        query: current_query,
+        set_query,
+        handle_key,
+        listbox_id: (has_results && is_open).then(|| id.clone()),
+        active_option_id: active_id,
+        is_inline,
+        is_busy: is_open && is_busy,
+    });
+    let input = input.unwrap_or_else(|| rsx! { CommandPaletteInput { label: input_label } });
     let footer = footer.unwrap_or_else(|| rsx! { CommandPaletteFooter {} });
     rsx! {
         Dialog { is_open, on_open_change, is_inline, label, width: SizeValue::from(640), max_height: SizeValue::from(480), padding: SpacingStep::Zero,
-            PaletteCombobox {
-                CommandPaletteInput { label: input_label, value: current_query.clone(), has_auto_focus: !is_inline,
-                    listbox_id: (has_results && is_open).then(|| id.clone()), active_option_id: active_id,
-                    onmounted: on_mounted,
-                    on_value_change: move |text| { query.set(text); active.set(0); },
-                    onkeydown: move |event: KeyboardEvent| {
-                        if !event.default_action_enabled() || event.is_composing() || count == 0 { return; }
-                        match event.key() {
-                            Key::ArrowDown => active.set((index + 1) % count),
-                            Key::ArrowUp => active.set((index + count - 1) % count),
-                            Key::Enter => if let Some(value) = &active_value { select.call(value.clone()); },
-                            // Home and End keep their native caret behavior.
-                            _ => return,
-                        }
-                        event.prevent_default();
-                    },
-                }
-            }
+            {input}
             CommandPaletteListSurface { id: id.clone(), label: has_results.then(|| DEFAULT_LIST_LABEL.to_owned()),
+                attributes: vec![onmounted(move |event: MountedEvent| on_results_mounted.call(event))],
+                "aria-busy": (is_open && is_busy).then_some("true"),
                 if has_results {
                     for (position, (source_index, option)) in matches.into_iter().enumerate() {
                         CommandPaletteItem { key: "{option.value}", id: "{id}-{source_index}", value: option.value.clone(),

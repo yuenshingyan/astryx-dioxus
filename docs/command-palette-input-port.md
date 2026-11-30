@@ -1,7 +1,21 @@
 # CommandPaletteInput checkpoint
 
-The standalone input renders a native textbox with a decorative search icon, an accessible name independent of the placeholder, and optional trailing content. It exposes value changes and native input and keyboard events. Autofocus is enabled by default; the showcase opts out so it does not steal focus on page load.
+Compared `packages/core/src/CommandPalette/{CommandPaletteInput.tsx,CommandPaletteInput.doc.mjs,CommandPaletteContext.ts,CommandPalette.tsx}` and the Basic and Showcase `.doc.mjs` and `.tsx` files in `packages/cli/assets/templates/blocks/components/CommandPaletteInput/` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The input uses the existing Icon, Spinner, Kbd and locale provider; row spacing uses the shared tokens.
 
-Pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `CommandPaletteInput.tsx` (`8cf14dfc6d48917a13203d3bc6a7a5c69f6ef754`), its spec (`2f6ff1a1231c66d2fc442f0434fd73ba80c9d038`), and `CommandPaletteShowcase.tsx` (`bb61dcb0ccaf25d37295e1d816699ccde0f0b97d`). The preview isolates the query field rather than simulating an opening palette; the trailing keycap is illustrative.
+## Implemented
 
-All five Rust checks and three Chrome suites passed. SSR verified the independent name, default autofocus markup, and absence of popup state. Chrome verified editing, accessible textbox naming, the autofocus opt-out, and focus retention. Palette-owned search, busy state, result navigation, and published visual parity remain open.
+- **01:** `CommandPalette` has an `input` slot. Within the palette, omitted `value` and `on_value_change` read and write the query independently; each explicit prop overrides only its side of the binding. The palette owns the combobox relationships and keyboard navigation. A standalone input without a popup now exposes the `searchbox` role.
+- **02:** The input itself suppresses autofocus under an inline palette, including in a custom slot. Standalone default focus also runs on DOM mount; the native modal still manages its own initial focus and restoration.
+- **03:** An omitted or blank `label` uses `@astryx.commandPalette.input.label` with the English fallback `Search commands`. An explicit nonblank label wins. The placeholder remains `Search…` by default and is never used as the name.
+- **04:** The local palette's optional, caller-owned `is_busy` shows a delayed, decorative small Spinner before `end_content` in the same trailing row. The result surface exposes `aria-busy` while pending. No size or color variants were added to the input.
+- **05, 06:** Both named inline examples use the four pinned commands, custom placeholder and display-only Mod+K badge. Standalone and explicitly controlled examples exercise the other documented modes.
+
+## Existing behavior / verification only
+
+The standalone control already supported explicit values and callbacks, a native text input with no popup relationships, an accessible name independent of the placeholder, trailing content, and default autofocus markup. The default palette already filtered local results, dropped stale popup ARIA when empty, and disabled autofocus in inline mode. The existing palette browser suite should be rerun for modal focus/restoration, query navigation and settled result announcements after the input wiring changed.
+
+`tests/command_palette_input.rs` covers rendered roles, English and catalog names, label/placeholder independence, focus markup, the controlled value, and spinner/slot order. `tests/command_palette_input.browser.mjs` covers accessibility-tree naming, real focus and editing, inline examples, context filtering versus controlled callbacks, popup relationship cleanup, and pending-indicator placement and delay styling. Rust formatting, JavaScript syntax and whitespace were checked locally. No Rust build, Rust tests, browser, or asset regeneration was run; these checks are deferred to the coordinator. The checklist remains open. Visual comparison against the pinned examples, real screen-reader speech, and short versus sustained loading (including reduced motion) are still open.
+
+## Blocked integration
+
+This is a local-options palette. Automatic pending state from the saved source-backed palette is not integrated, and the pinned busy-start/outcome announcement timing is not verified. The source-backed integration needs `src/lib.rs`, `src/typeahead/base_typeahead.rs`, `src/typeahead/base_typeahead/search.rs`, `src/typeahead/mod.rs`, and `src/typeahead/types.rs`, which are outside this assignment. The caller-owned busy indicator does not run or manage requests.
