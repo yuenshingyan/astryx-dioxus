@@ -45,10 +45,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const input = `${issueLabels}.querySelector('[role=combobox]')`;
   const options = `${issueLabels}.querySelectorAll('[role=option]')`;
   const active = `document.getElementById(${input}.getAttribute('aria-activedescendant'))`;
-  const removeDocs = `${issueLabels}.querySelector('button[aria-label="Remove Documentation"]')`;
-  const key = async (key, windowsVirtualKeyCode) => {
-    const event = {key, code: key, windowsVirtualKeyCode};
-    await send('Input.dispatchKeyEvent', {type: 'keyDown', ...event});
+  const removeLabel = label => `${issueLabels}.querySelector('button[aria-label="Remove ${label}"]')`;
+  const removeDocs = removeLabel('Documentation');
+  const key = async (key, windowsVirtualKeyCode, {code = key, text} = {}) => {
+    const event = {key, code, windowsVirtualKeyCode};
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', ...event, text});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', ...event});
   };
   await waitFor(input);
@@ -79,8 +80,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await key('Escape', 27);
   await waitFor(`${input}.getAttribute('aria-expanded') === 'false'`);
   await evaluate(`${removeDocs}.focus()`);
-  await key('Enter', 13);
-  await waitFor(`!${removeDocs} && document.activeElement === ${input}`);
+  assert.ok(await evaluate(`document.activeElement === ${removeDocs}`));
+  // Chromium activates a native button from Enter's character event, not just keydown.
+  await key('Enter', 13, {text: '\r'});
+  await waitFor(`!${removeDocs}`);
+  await waitFor(`document.activeElement === ${input}`);
+
+  const removeBug = removeLabel('Bug');
+  await evaluate(`${removeBug}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${removeBug}`));
+  await key(' ', 32, {code: 'Space', text: ' '});
+  await waitFor(`!${removeBug}`);
+  await waitFor(`document.activeElement === ${input}`);
+  assert.ok(await evaluate(`${input}.value === 'doc' && ${input}.getAttribute('aria-expanded') === 'false'`));
   assert.deepEqual(exceptions, []);
   console.log('MultiSelector: native selection and Issue Labels interaction passed');
 });

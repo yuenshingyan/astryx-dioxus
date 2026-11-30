@@ -317,7 +317,10 @@ pub use mobile_nav::{
     MobileNav, MobileNavProps, MobileNavSide, MobileNavToggle, MobileNavToggleProps,
 };
 pub use more_menu::{MoreMenu, MoreMenuProps};
-pub use multi_selector::{MultiSelector, MultiSelectorProps};
+pub use multi_selector::{
+    MultiComboboxCell, MultiSelector, MultiSelectorProps, UseMultiCombobox,
+    UseMultiComboboxOptions, use_multi_combobox,
+};
 pub use nav_icon::{NavIcon, NavIconProps};
 pub use nav_menu::{
     NavHeadingMenu, NavHeadingMenuItem, NavHeadingMenuItemProps, NavHeadingMenuProps,

@@ -1,5 +1,9 @@
 # Multi Selector: native listbox checkpoint
 
+The Issue Labels example now uses the public hook; see the
+[useMultiCombobox follow-up](use-multi-combobox-port.md) for its separate status.
+The agent-08 notes below describe the earlier checkpoint.
+
 ## agent-08 checklist follow-up
 
 Reviewed the pinned `MultiSelector.tsx`, `MultiSelector.doc.mjs`, `hooks.ts`, and

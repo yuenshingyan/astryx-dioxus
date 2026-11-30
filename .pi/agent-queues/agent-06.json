@@ -788,7 +788,11 @@
       "useMultiCombobox:11",
       "useMultiCombobox:12",
       "useMultiCombobox:13"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b010af51aac3b80f506078c1dcadaca02e3e993a"
+    }
   },
   {
     "id": "useTableSelectionState",
