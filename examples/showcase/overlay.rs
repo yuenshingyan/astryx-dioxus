@@ -79,7 +79,7 @@ fn OverlayControlledExample() -> Element {
         Overlay {
             attributes: vec![
                 onmounted(move |event| is_root_mounted.set(is_controlled_root(event))),
-                onclick(move |event| {
+                onclick(move |event: MouseEvent| {
                     click_count += 1;
                     event.prevent_default();
                 }),
