@@ -3,6 +3,11 @@ use dioxus::prelude::*;
 
 use super::component::{StackElement, StackRenderProps};
 use crate::hooks::use_scroll_region_props::use_scroll_region;
+use crate::i18n::use_message;
+
+// NUL is not valid HTML attribute text. Reserve it for omission without changing
+// the public String prop or treating an explicitly supplied "Content" as a key.
+const CATALOG_SCROLL_LABEL: &str = "\0";
 
 /// Flex sizing for an item.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,8 +58,9 @@ pub fn StackItem(
     /// Native or caller-rendered root.
     #[props(default)]
     root: StackItemRoot,
-    /// Localized fallback name for an overflowing item with no caller label.
-    #[props(default = "Content".into())]
+    /// Override the fallback for an overflowing item with no caller label.
+    /// When omitted, use the active locale's scroll-region name (English: "Content").
+    #[props(default = CATALOG_SCROLL_LABEL.into())]
     scroll_label: String,
     /// Caller CSS classes.
     #[props(default)]
@@ -118,7 +124,12 @@ pub fn StackItem(
     if is_group {
         attrs.push(Attribute::new("role", "group", None, false));
         if !has_label {
-            attrs.push(Attribute::new("aria-label", scroll_label, None, false));
+            let label = if scroll_label == CATALOG_SCROLL_LABEL {
+                use_message("@astryx.scrollRegion.label", "Content")
+            } else {
+                scroll_label
+            };
+            attrs.push(Attribute::new("aria-label", label, None, false));
         }
     }
     attrs.extend(attributes.into_iter().filter(|attr| {
