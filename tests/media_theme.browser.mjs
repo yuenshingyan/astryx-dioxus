@@ -11,9 +11,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${probe}?.firstElementChild?.dataset.astryxMedia === 'dark' && [...document.querySelectorAll('#media-theme-examples img')].every(img => img.naturalWidth > 0)`);
 
   const examples = [
-    ['MediaThemeShowcase', 'Media Overlay', 'dark', 'rgb(255, 255, 255)', ['Primary', 'Secondary', 'Ghost']],
-    ['MediaThemeImageOverlay', 'Image Overlay', 'dark', 'rgb(255, 255, 255)', ['Watch', 'Details']],
-    ['MediaThemeLightScrim', 'Light Scrim', 'light', 'rgb(17, 17, 17)', ['Open']],
+    ['MediaThemeShowcase', 'Media Overlay', 'dark', 'rgb(255, 255, 255)',
+      [['Primary', 'primary'], ['Secondary', 'secondary'], ['Ghost', 'ghost']]],
+    ['MediaThemeImageOverlay', 'Image Overlay', 'dark', 'rgb(255, 255, 255)',
+      [['Watch', 'secondary'], ['Details', 'secondary']]],
+    ['MediaThemeLightScrim', 'Light Scrim', 'light', 'rgb(17, 17, 17)', [['Open', 'ghost']]],
   ];
   for (const [id, title, scheme, foreground, actions] of examples) {
     assert.deepEqual(await evaluate(`(() => {
@@ -21,8 +23,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const media = example.querySelector('.astryx-media-theme');
       const css = getComputedStyle(media);
       return [example.previousElementSibling.textContent, css.display, css.colorScheme, css.color,
-        css.backgroundColor, css.backgroundImage, [...media.querySelectorAll('button')].map(button => button.textContent.trim())];
-    })()`), [`MediaTheme — ${title}`, 'contents', scheme, foreground, 'rgba(0, 0, 0, 0)', 'none', actions]);
+        css.backgroundColor, css.backgroundImage, [...media.querySelectorAll('button')]
+          .map(button => [button.textContent.trim(), button.dataset.variant])];
+    })()`), [`MediaTheme — ${title}`, 'contents', scheme, foreground, 'rgba(0, 0, 0, 0)', 'none', actions], id);
   }
 
   assert.deepEqual(await evaluate(`(() => {
@@ -30,10 +33,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const icon = overlay.querySelector('.astryx-icon');
     return [icon.getAttribute('aria-hidden'), getComputedStyle(icon).color, !!icon.querySelector('svg'),
       overlay.querySelector('.astryx-badge').textContent.trim(),
-      ...['primary', 'secondary', 'ghost'].map(variant => !!overlay.querySelector('.astryx-button--' + variant)),
       getComputedStyle(overlay).backgroundImage.includes('url(')];
-  })()`), ['true', 'rgb(255, 255, 255)', true, 'Live', true, true, true, true]);
-  assert.equal(await evaluate(`!!document.querySelector('#MediaThemeLightScrim .astryx-button--ghost')`), true);
+  })()`), ['true', 'rgb(255, 255, 255)', true, 'Live', true], 'Media Overlay content and backdrop');
 
   for (const [side, ambientScheme, ink, border] of [
     ['dark', 'light', 'rgb(219, 234, 254)', '1px'],

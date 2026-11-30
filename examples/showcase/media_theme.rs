@@ -40,7 +40,7 @@ fn MediaThemeShowcase() -> Element {
                     }
                     Text { text_type: TextType::SUPPORTING, "Text, icons, badges, and button variants inherit legible colors on top of the dark image treatment." }
                     HStack { gap: SpacingStep::Two, wrap: StackWrap::Wrap,
-                        Button { label: "Primary", size: ButtonSize::Small }
+                        Button { label: "Primary", size: ButtonSize::Small, variant: ButtonVariant::Primary }
                         Button { label: "Secondary", size: ButtonSize::Small, variant: ButtonVariant::Secondary }
                         Button { label: "Ghost", size: ButtonSize::Small, variant: ButtonVariant::Ghost }
                     }

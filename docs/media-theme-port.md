@@ -13,7 +13,7 @@ Source audit: Meta Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://g
 - **03:** The existing browser hook measures the parent rather than the wrapper, composites translucent CSS backgrounds over an opaque ancestor, leaves ambient colors alone at 3:1 or better, and otherwise picks the more readable on-color. The browser case exercises both sides of the threshold on the same white backdrop, and checks a dark backdrop selects light ink. The 3:1 threshold selects a context; it is not an accessibility certification.
 - **04–05:** The wrapper already uses `display: contents`, paints no background, and sets local tokens and `color-scheme`. The browser case checks transparency, wrapper/child identity and the retained input value, child token inheritance, component overrides, and that the document's theme attribute does not change.
 
-The original checkpoint reported passing Rust and Chrome checks. That does not cover this follow-up. The new SSR and browser assertions were not run in this queue; the coordinator runs them:
+The coordinator's focused SSR tests passed. Its browser run found that the Media Overlay's Primary action was using Button's default secondary variant. The example now selects Primary explicitly, and the browser test checks each named action's rendered variant. The browser repair still needs the coordinator's rerun:
 
 ```sh
 cargo test --locked --test media_theme
