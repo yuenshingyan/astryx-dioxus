@@ -1,11 +1,28 @@
 # MediaTheme checkpoint
 
-`src/theme/media_theme.rs` provides explicit dark and light surfaces, automatic mode, and an off mode. The wrapper uses `display: contents` and stays mounted across mode changes. The browser hook measures the parent, composites translucent CSS backgrounds over the first opaque ancestor, and keeps ambient colors when they meet the upstream selection threshold. Image and gradient backdrops use the configured fallback; the hook does not sample image pixels. The server renders the configured fallback for automatic mode.
+Source audit: Meta Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e): `theme/MediaTheme.tsx`, `theme/MediaTheme.doc.mjs`, `hooks/useAutoMediaMode.ts`, `hooks/mediaSide.ts`, `hooks/useImageMode.ts`, `theme/onMediaTokens.ts`, `theme/generateThemeRules.ts`, and the three MediaTheme catalog templates and their metadata.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `theme/MediaTheme.tsx` (`2a702ea52be10b9ef44dd0ae41ed67a356b75b4e`), `hooks/useAutoMediaMode.ts` (`2cdb6fb4c662959252f9ef30bc5f0c68e15256b1`), `onMediaTokens.ts`, `mediaSide.ts`, and three catalog templates. The showcase uses their pinned offline images; the media overlay omits the source icon. Theme generation and component-specific on-media theme overrides are outside this checkpoint. The private Toast measurement path is unchanged.
+## Implemented in this follow-up
 
-All five standard Rust checks and the MediaTheme and showcase navigation Chrome suites passed. Chrome verified explicit tokens, automatic ambient suppression, gradient fallback, offline images, and preservation of child identity. Color measurement uses clamped sRGB canvas values, and the selection threshold is not an accessibility certification. Published screenshot parity, other browsers, and manual assistive technology were not verified. The checklist remains open.
+- **06–08:** Named `MediaThemeImageOverlay`, `MediaThemeLightScrim`, and `MediaThemeShowcase` in the existing showcase section, with the catalog titles and pinned offline images. Kept the existing dark gradient and light scrim; restored the Media Overlay's decorative info icon and horizontal title/badge row. The icon uses the Rust library's built-in info glyph.
+- **05 (stylesheet-backed themes):** Added a demonstration of the existing `onDark`/`onLight` styling equivalent: CSS scoped to a `ThemeName` targets each media side, overrides its inherited text token and ghost button border, and retains a shared theme radius. The examples force opposite ambient `ThemeMode`s to show that inversion is local. See [Theme](theme-port.md#media-surface-overrides) for the stylesheet contract.
+
+## Existing behavior — verification only
+
+- **01–02:** Required dark/light/auto/off mode and auto-only dark (default) or light fallback are already implemented. The expanded SSR cases assert both auto fallbacks and that explicit modes ignore them. The browser case now covers an explicit light fallback on an unknown gradient and on a real image, including recovery to measured mode when the backdrop becomes a solid color.
+- **03:** The existing browser hook measures the parent rather than the wrapper, composites translucent CSS backgrounds over an opaque ancestor, leaves ambient colors alone at 3:1 or better, and otherwise picks the more readable on-color. The browser case exercises both sides of the threshold on the same white backdrop, and checks a dark backdrop selects light ink. The 3:1 threshold selects a context; it is not an accessibility certification.
+- **04–05:** The wrapper already uses `display: contents`, paints no background, and sets local tokens and `color-scheme`. The browser case checks transparency, wrapper/child identity and the retained input value, child token inheritance, component overrides, and that the document's theme attribute does not change.
+
+The coordinator's focused SSR tests passed. Its browser run found that the Media Overlay's Primary action was using Button's default secondary variant. The example now selects Primary explicitly, and the browser test checks each named action's rendered variant. The browser repair still needs the coordinator's rerun:
 
 ```sh
+cargo test --locked --test media_theme
 SHOWCASE_URL=http://127.0.0.1:8147 node tests/media_theme.browser.mjs
 ```
+
+Published screenshot comparisons, keyboard/focus visibility over the images, manual assistive-technology checks, other browser engines, and visual confirmation of the first client frame remain open. The checklist remains open.
+
+## Blocked / separately owned
+
+- **03 (image pixels):** Core MediaTheme is not supposed to sample CSS background images. Upstream's separate `useImageMode` samples a caller-provided image URL, then the caller can pass the resulting side as an explicit mode. There is no Rust port of that hook in this baseline. Adding it would need `src/hooks/use_image_mode.rs`, `src/hooks/mod.rs`, and `src/lib.rs` (all outside this assignment). The MediaTheme fallback for CSS images stays in place; no hook was moved into the theme module.
+- **05 (theme generation):** The stylesheet-backed equivalent does not provide the upstream `defineTheme({ onDark, onLight })` authoring and CSS generation API. The general Theme builder remains separate; this queue did not add a parallel runtime CSS generator to MediaTheme.
