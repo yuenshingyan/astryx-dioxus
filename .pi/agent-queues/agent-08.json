@@ -621,7 +621,11 @@
       "SelectorOption:03",
       "SelectorOption:04",
       "SelectorOption:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "cf42d3096f4c8fb4be0478a00721ed64e64407d3"
+    }
   },
   {
     "id": "LinkProvider",

@@ -18,6 +18,7 @@ use crate::{
 };
 
 use super::navigation::{Typeahead, key_time, step};
+use super::selector_row_layout_context::InlineSelectorValue;
 use super::{
     SelectorEntry, SelectorIndicatorPosition, SelectorOption, SelectorOptionData,
     SelectorPresentation, SelectorStatusVariant, SelectorVariant,
@@ -489,7 +490,13 @@ pub fn SelectorWithOptions(
                 },
                 onkeydown: on_trigger_key,
                 {start_icon}
-                span { id: value_id, class: "astryx-rich-selector__value", {selected_content} }
+                span { id: value_id, class: "astryx-rich-selector__value",
+                    if is_grouped {
+                        InlineSelectorValue { {selected_content} }
+                    } else {
+                        {selected_content}
+                    }
+                }
                 if is_loading { Spinner { size: SpinnerSize::Small, is_decorative: true } }
                 if let Some(severity) = status_indicator {
                     Icon { size: IconSize::Small, color: "var(--_selector-status)", icon: status_icon(severity) }

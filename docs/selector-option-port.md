@@ -1,7 +1,20 @@
 # SelectorOption checkpoint
 
-SelectorOption composes the static Item row without adding a wrapper, tab stop, or selection semantics. The row has no default inset or radius and can shrink in a narrow host. Callers supply the label, optional description, leading artwork, and trailing content.
+Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Selector/SelectorOption.tsx`, `SelectorRowLayoutContext.ts`, the trigger sizing and renderer code in `Selector.tsx`, the SelectorOption spec, and the `SelectorOptionBasic` and `SelectorOptionShowcase` templates and metadata.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Selector/SelectorOption.tsx` (`756ef9631c19b6becd3c76f12b5604d3d8de5f6e`), its spec (`43b75021ddb74c8c9b58f452cf0cb9fd3c6f0b76`), and the three catalog templates. The previews show row content, not a Selector popup. Host-enforced inline layout, selected-value integration, semantic icon lookup, and supported DOM/ref passthrough remain open.
+## Implemented
 
-All five Rust checks and three Chrome suites passed. SSR verified the single Item root and slot order. Chrome checked zero inset, stacked and inline layout, description ellipsis, trailing content, and Item/showcase regressions. Published visual parity and manual assistive technology were not verified. The checklist remains open.
+- **SelectorOption:01:** The stacked default and explicit inline layout already came from Item. InputGroup now forces inline through a Selector-owned context scoped to the selected value, so the popup rows still honor the caller's layout. Standalone padding centers a single label line at the size token and lets the content add height for a stacked description; grouped triggers use the group's height without block padding.
+- **SelectorOption:02:** `icon_name` resolves through the shared Icon as small, decorative, secondary artwork. Existing caller-rendered `icon` takes precedence. The required rich/text label, optional rich/text description, and trailing content still flow through the same Item.
+- **SelectorOption:04–05:** “SelectorOption — Basic” and “Selector Option” (catalog name `SelectorOption`) are now controlled role pickers in `examples/showcase/selector_option.rs`. Both use `render_option` for secondary descriptions; the latter also shows user icons. Both initially select Editor and keep the closed trigger's default one-line value, as upstream does.
+
+## Verification only
+
+- **SelectorOption:03:** The rich `SelectorWithOptions` already calls `render_option` inside its owning option row. That row owns selection and disabled interaction; the helper remains passive. The legacy native `Selector` is unchanged.
+- `tests/selector_option.rs` covers rich slot order and passivity, semantic Icon presentation and artwork precedence, grouped trigger layout, and selection/disabled attributes on the owning popup rows rather than the helper.
+- `tests/selector_option.browser.mjs` covers the passive row's zero inset, truncation and trailing slot, one-line vs. stacked trigger height, InputGroup height and inline ellipsis, and keyboard selection through both named examples. Browser and Rust tests were not run in this worktree; the coordinator runs them and regenerates `assets/astryx.css`.
+- Manual comparison with the published examples (including RTL icon placement and truncation) and manual assistive-technology checks remain open.
+
+## Blocked
+
+No implementation blockers for the assigned requirements. The checklist remains open pending verification.

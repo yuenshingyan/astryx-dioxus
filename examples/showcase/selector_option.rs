@@ -1,12 +1,14 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{Badge, Icon, IconSize, ItemLayout, SelectorOption};
+use astryx_dioxus::{
+    Badge, Icon, IconSize, ItemLayout, SelectorOption, SelectorOptionData, SelectorWithOptions,
+};
 
-const ROLES: [(&str, &str); 4] = [
-    ("Admin", "Full access to all resources"),
-    ("Editor", "Can edit and publish content"),
-    ("Viewer", "Read-only access"),
-    ("Billing", "Manage plans and payments"),
+const ROLES: [(&str, &str, &str); 4] = [
+    ("admin", "Admin", "Full access to all resources"),
+    ("editor", "Editor", "Can edit and publish content"),
+    ("viewer", "Viewer", "Read-only access"),
+    ("billing", "Billing", "Manage plans and payments"),
 ];
 
 fn role_icon() -> Element {
@@ -21,24 +23,50 @@ fn role_icon() -> Element {
 }
 
 #[component]
+fn RoleSelector(has_icon: bool) -> Element {
+    let mut value = use_signal(|| Some("editor".to_owned()));
+    let count = if has_icon {
+        ROLES.len()
+    } else {
+        ROLES.len() - 1
+    };
+    let options = ROLES
+        .into_iter()
+        .take(count)
+        .map(|(value, label, description)| {
+            SelectorOptionData {
+                description: Some(description.to_owned()),
+                ..SelectorOptionData::new(value, label)
+            }
+            .into()
+        })
+        .collect();
+
+    rsx! {
+        SelectorWithOptions { label: "Role", options, value: value(), on_change: move |next| value.set(next),
+            width: Some(300.into()), placeholder: "Assign a role...",
+            render_option: move |option: SelectorOptionData| rsx! {
+                SelectorOption { label: option.label, description: option.description.map(Into::into),
+                    icon: has_icon.then(role_icon), }
+            },
+        }
+    }
+}
+
+#[component]
 pub(super) fn SelectorOptionExamples() -> Element {
     rsx! {
         section { id: "selector-option-examples",
             h2 { "SelectorOption" }
-            p { "These previews show row content without a Selector trigger or popup." }
-            h3 { "Showcase" }
-            div { style: "max-width:300px",
-                for (label, description) in ROLES {
-                    SelectorOption { key: "{label}", label, description: Some(description.into()), icon: role_icon() }
-                }
+            div { id: "selector-option-showcase",
+                h3 { "Selector Option" }
+                RoleSelector { has_icon: true }
             }
-            h3 { "Basic" }
-            div { style: "max-width:300px",
-                for (label, description) in ROLES.into_iter().take(3) {
-                    SelectorOption { key: "{label}", label, description: Some(description.into()) }
-                }
+            div { id: "selector-option-basic",
+                h3 { "SelectorOption — Basic" }
+                RoleSelector { has_icon: false }
             }
-            h3 { "Descriptions" }
+            h3 { "Layout and content slots" }
             div { id: "selector-option-descriptions", style: "max-width:200px",
                 SelectorOption { label: "Private" }
                 SelectorOption { label: "Private", description: Some("Only members can access this space and its content.".into()) }
