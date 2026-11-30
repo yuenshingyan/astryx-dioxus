@@ -8,6 +8,12 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   await waitFor('!!document.getElementById("check-slot")');
   assert.equal(await evaluate('document.getElementById("check-absent") === null'), true);
   assert.equal(await evaluate('!!document.querySelector("#check-mark.astryx-icon.example-check svg")'), true);
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#check-indicator-examples a')].map(link => {
+    const target = document.getElementById(link.hash.slice(1));
+    return [link.hash, !!target];
+  })`), [['#ci-restyle', true], ['#ci-star', true], ['#radio-unchecked', true]]);
+  assert.match(await evaluate(`document.querySelector('#check-indicator-examples pre code').textContent`),
+    /defineTheme\(\{.*indicators:\s*\{\s*check:\s*RadioIndicator/);
   for (const scheme of ['light', 'dark']) {
     await evaluate(`document.getElementById('check-indicator-examples').style.colorScheme = ${JSON.stringify(scheme)}`);
     const roots = await evaluate(`['check-mark','check-disabled','check-slot'].map(id => {
@@ -26,7 +32,7 @@ await withTarget(async ({send, evaluate, waitFor}) => {
     await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
   };
-  await waitFor(`${mark}?.matches('.astryx-icon[aria-hidden="true"]')`);
+  await waitFor(`${mark}?.matches('.astryx-icon[aria-hidden="true"][data-size="sm"]')`);
   await evaluate(`${host}.focus()`);
   await press_enter();
   await waitFor(`${host}.getAttribute('aria-pressed') === 'false' && !${mark}`);
@@ -36,11 +42,15 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   await waitFor(`${host}.getAttribute('aria-busy') === 'true' && !!${mark}?.querySelector('.astryx-spinner')`);
   assert.equal(await evaluate(`${mark}.matches('span[aria-hidden="true"]:not(.astryx-icon)')`), true);
   assert.equal(await evaluate(`${host}.getAttribute('aria-pressed')`), 'false');
+  await evaluate(`${pending}.click()`);
+  await waitFor(`${host}.getAttribute('aria-busy') === 'false' && ${host}.getAttribute('aria-pressed') === 'false' && !${mark}`);
+  await evaluate(`${pending}.click()`);
+  await waitFor(`${host}.getAttribute('aria-busy') === 'true' && !!${mark}?.querySelector('.astryx-spinner')`);
   await evaluate(`${host}.focus()`);
   await press_enter();
   await waitFor(`${host}.getAttribute('aria-pressed') === 'true' && !!${mark}?.querySelector('.astryx-spinner')`);
   await evaluate(`${pending}.click()`);
   await waitFor(`${host}.getAttribute('aria-busy') === 'false' && ${mark}?.matches('.astryx-icon')`);
   assert.equal(await evaluate(`document.activeElement === ${host}`), true);
-  console.log('CheckIndicator: decorative roots, geometry, Neutral colors and host selection/busy transitions passed');
+  console.log('CheckIndicator: family recipe links, source example, geometry, colors and host selection/busy transitions passed');
 });

@@ -555,7 +555,11 @@
       "CheckIndicator:07",
       "CheckIndicator:08",
       "CheckIndicator:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b0b9496dadc1b7fd98c498603f226481fda3d0ff"
+    }
   },
   {
     "id": "StackItem",
