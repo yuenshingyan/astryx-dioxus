@@ -22,6 +22,10 @@ pub use plugins::selection::{
     TableSelectionProperties, TableSelectionState, TableSelectionUpdate, UseTableSelectionConfig,
     UseTableSelectionStateConfig, UseTableSelectionStateResult, use_table_selection_state,
 };
+pub use plugins::tree::{
+    TableTreeData, TableTreeExpandAllControl, TableTreeExpansion, TableTreeIndent,
+    TableTreeRowMeta, UseTableTreeDataConfig, use_table_tree_data,
+};
 pub use table_body::{TableBody, TableBodyProps};
 pub use table_cell::{TableCell, TableCellProps, TableCellScope};
 pub use table_footer::{TableFooter, TableFooterProps};

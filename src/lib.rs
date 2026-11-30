@@ -419,9 +419,11 @@ pub use table::{
     TableHeaderProps, TableInfiniteScroll, TableLoadFailed, TablePlugins, TableProps, TableRow,
     TableRowModel, TableRowProps, TableSelectionIdKey, TableSelectionPredicate,
     TableSelectionProperties, TableSelectionState, TableSelectionSummary, TableSelectionToolbar,
-    TableSelectionToolbarProps, TableSelectionUpdate, TableTextOverflow, TableVerticalAlign,
-    UseTableSelectionConfig, UseTableSelectionStateConfig, UseTableSelectionStateResult,
-    use_table_infinite_scroll, use_table_selection_state,
+    TableSelectionToolbarProps, TableSelectionUpdate, TableTextOverflow, TableTreeData,
+    TableTreeExpandAllControl, TableTreeExpansion, TableTreeIndent, TableTreeRowMeta,
+    TableVerticalAlign, UseTableSelectionConfig, UseTableSelectionStateConfig,
+    UseTableSelectionStateResult, UseTableTreeDataConfig, use_table_infinite_scroll,
+    use_table_selection_state, use_table_tree_data,
 };
 pub use text::{Text, TextTag, Truncation, use_truncation};
 pub use text_area::{TextArea, TextAreaProps};

@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import {withTarget} from './card_metrics.mjs';
+
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  const table = `document.getElementById('file-tree-table')`;
+  const head = `${table}.tHead.querySelector('button')`;
+  const root = `${table}.tBodies[0].rows[0]`;
+  const cell = `${root}.cells[0]`;
+  const disclosure = `${root}.querySelector('button')`;
+  const rootName = `${cell}.querySelector('.astryx-table-tree__cell > span:last-child')`;
+  const rowCount = `${table}.tBodies[0].rows.length`;
+  const isOpen = button => `${button}.getAttribute('aria-expanded') === 'true'`;
+  const nameOf = button => `${button}.getAttribute('aria-label')`;
+  const controlsOf = button => `(${button}.getAttribute('aria-controls') ?? '').split(' ').filter(Boolean).map(id => document.getElementById(id)?.cells[0].textContent)`;
+  const pointerClick = target => `${target}.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, detail: 1}))`;
+
+  await waitFor(`!!${table}?.tBodies[0]?.rows.length`);
+  assert.equal(await evaluate(rowCount), 4);
+  assert.equal(await evaluate(nameOf(disclosure)), 'Collapse src');
+  assert.equal(await evaluate(nameOf(head)), 'Expand all rows', 'mixed state offers expansion');
+  assert.deepEqual(await evaluate(controlsOf(disclosure)), ['components', 'lib.rs']);
+  const {nodes} = await send('Accessibility.getFullAXTree');
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Collapse src'));
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'table' && node.name?.value === 'Files'));
+  assert.equal(await evaluate(`${table}.querySelectorAll('[aria-level], tr[aria-expanded], [role=treegrid]').length`), 0);
+
+  assert.deepEqual(await evaluate(`(() => {
+    const branch = ${table}.tBodies[0].rows[1].querySelector('.astryx-table-tree__cell');
+    const leaf = ${table}.tBodies[0].rows[2].querySelector('.astryx-table-tree__cell');
+    const spacing = node => parseFloat(getComputedStyle(node).paddingInlineStart);
+    const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const ltr = [spacing(branch), spacing(leaf), branch.firstElementChild.getBoundingClientRect().width,
+      leaf.firstElementChild.getBoundingClientRect().width];
+    ${table}.dir = 'rtl';
+    const rtl = [parseFloat(getComputedStyle(branch).paddingRight), parseFloat(getComputedStyle(branch).paddingLeft)];
+    ${table}.removeAttribute('dir');
+    return [ltr[0] / rootSize, ltr[1] / rootSize, ...ltr.slice(2), rtl[0] / rootSize, rtl[1]];
+  })()`), [1, 1, 24, 24, 1, 0]);
+
+  await evaluate(pointerClick(cell));
+  assert.equal(await evaluate(isOpen(disclosure)), true, 'row clicks are off by default');
+  await evaluate(`${disclosure}.focus()`);
+  for (const type of ['keyDown', 'keyUp']) {
+    await send('Input.dispatchKeyEvent', {type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  }
+  await waitFor(`${rowCount} === 2 && !(${isOpen(disclosure)})`);
+  assert.equal(await evaluate(`${disclosure}.hasAttribute('aria-controls')`), false);
+  assert.equal(await evaluate(`document.activeElement === ${disclosure}`), true);
+  assert.equal(await evaluate(nameOf(disclosure)), 'Expand src');
+
+  await evaluate(`${head}.click()`);
+  await waitFor(`${rowCount} === 6 && ${isOpen(head)}`);
+  assert.equal(await evaluate(nameOf(head)), 'Collapse all rows');
+  assert.deepEqual(await evaluate(controlsOf(disclosure)), ['components', 'lib.rs']);
+  assert.deepEqual(await evaluate(controlsOf(`${table}.tBodies[0].rows[1].querySelector('button')`)), ['button.rs', 'table.rs']);
+  await evaluate(`${head}.click()`);
+  await waitFor(`${rowCount} === 2 && !(${isOpen(head)})`);
+  assert.equal(await evaluate(nameOf(head)), 'Expand all rows');
+
+  const preference = `document.getElementById('file-tree-row-click')`;
+  await evaluate(`${preference}.click()`);
+  await waitFor(`${root}.matches('.astryx-table-tree__clickable-row')`);
+  await evaluate(`${rootName}.click()`);
+  assert.equal(await evaluate(isOpen(disclosure)), false, 'detail-zero activation is not a pointer click');
+  await evaluate(pointerClick(rootName));
+  await waitFor(`${rowCount} === 4 && ${isOpen(disclosure)}`);
+  await evaluate(pointerClick(`${table}.tBodies[0].rows[2].cells[0]`));
+  assert.equal(await evaluate(rowCount), 4, 'leaf rows are inert');
+
+  for (const tag of ['button', 'a', 'input', 'div']) {
+    await evaluate(`(() => {
+      const target = document.createElement('${tag}');
+      if (target.localName === 'div') target.contentEditable = 'true';
+      const child = target.localName === 'input' ? target : target.appendChild(document.createElement('span'));
+      ${root}.cells[1].append(target);
+      ${pointerClick('child')};
+      target.remove();
+    })()`);
+    assert.equal(await evaluate(isOpen(disclosure)), true, `${tag} does not toggle its owning row`);
+  }
+  await evaluate(`(() => {
+    const selection = getSelection();
+    selection.selectAllChildren(${rootName});
+    ${pointerClick(rootName)};
+    selection.removeAllRanges();
+  })()`);
+  assert.equal(await evaluate(isOpen(disclosure)), true, 'selected text does not toggle its owning row');
+  await evaluate(pointerClick(disclosure));
+  await waitFor(`${rowCount} === 2 && !(${isOpen(disclosure)})`);
+  assert.deepEqual(exceptions, []);
+});
