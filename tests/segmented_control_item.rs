@@ -8,6 +8,16 @@ mod showcase;
 
 use showcase::SegmentedControlItemExamples;
 
+fn tab_index(attributes: &str) -> Option<i32> {
+    // Dioxus SSR emits integer attributes without quotes; check the HTML value.
+    attributes
+        .split_ascii_whitespace()
+        .find_map(|attribute| attribute.strip_prefix("tabindex="))?
+        .trim_matches('"')
+        .parse()
+        .ok()
+}
+
 #[test]
 fn individually_disabled_selected_item_still_renders_as_the_tab_stop() {
     let mut dom = VirtualDom::new(|| {
@@ -27,11 +37,13 @@ fn individually_disabled_selected_item_still_renders_as_the_tab_stop() {
         .collect();
     assert_eq!(buttons.len(), 2);
     let board = buttons[0];
-    assert!(board.contains("aria-checked=\"false\"") && board.contains("tabindex=\"-1\""));
+    assert!(board.contains("aria-checked=\"false\""), "{board}");
+    assert_eq!(tab_index(board), Some(-1), "{board}");
     assert!(!board.contains("aria-disabled=") && !board.contains("aria-label="));
     let chart = buttons[1];
     assert!(chart.contains("role=\"radio\"") && chart.contains("data-value=\"chart\""));
-    assert!(chart.contains("aria-checked=\"true\"") && chart.contains("tabindex=\"0\""));
+    assert!(chart.contains("aria-checked=\"true\""), "{chart}");
+    assert_eq!(tab_index(chart), Some(0), "{chart}");
     assert!(chart.contains("aria-disabled=\"true\""));
     assert!(
         !chart
