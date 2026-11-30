@@ -7,7 +7,7 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8266'});
   await send('Page.bringToFront');
   const entity = "document.getElementById('hover-card-entity-example')";
-  const card = `${entity}?.querySelector('.project-preview')`;
+  const card = `${entity}.querySelector('.project-preview')`;
   const trigger = `${entity}.querySelector('[id$="-interaction"]')`;
   const position = `${entity}.querySelector('[id$="-position"]')`;
   const control = name => `document.getElementById('entity-summary-${name}')`;
@@ -16,7 +16,7 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   const pointer = (target, kind) => `${target}.dispatchEvent(new PointerEvent('pointer${kind}', {pointerType:'mouse'}))`;
   const setMode = value => evaluate(`${control('mode')}.value = '${value}';
     ${control('mode')}.dispatchEvent(new Event('change', {bubbles:true}));`);
-  await waitFor(`document.hasFocus() && ${card} && ${position}.style.getPropertyValue('anchor-name')`);
+  await waitFor(`document.hasFocus() && ${entity} && ${card} && ${position}.style.getPropertyValue('anchor-name')`);
 
   assert.ok(await evaluate(`!${visible}`));
   assert.equal(await evaluate(`${trigger}.getAttribute('aria-describedby')`),
