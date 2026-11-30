@@ -34,10 +34,18 @@ impl ResolvedTheme {
 }
 
 impl ThemeName {
-    /// Reads the nearest provider's active name, updating when its theme changes.
+    /// Reads only the active theme name, without resolving tokens or color mode.
+    ///
+    /// Uses the nearest [`Theme`](super::Theme) provider, otherwise follows
+    /// `<html data-astryx-theme>` once mounted. `None` means no name is available,
+    /// not a theme named `default`. Without a provider, SSR returns `None`.
     pub fn use_theme_name() -> Option<String> {
-        let context = try_consume_context::<ThemeContext>()?;
-        Some(context.0.read().theme.as_str().into())
+        let context = try_consume_context::<ThemeContext>();
+        let root_name = use_root_theme_name(context.is_none());
+        match context {
+            Some(context) => Some(context.0.read().theme.as_str().into()),
+            None => root_name,
+        }
     }
 
     /// Reads the nearest provider's declared runtime values for the effective mode.
@@ -68,6 +76,31 @@ impl ThemeName {
             is_dark,
         })
     }
+}
+
+fn use_root_theme_name(should_watch: bool) -> Option<String> {
+    let mut name = use_signal(|| None);
+    let mut controller = use_signal(|| None::<document::Eval>);
+    use_effect(move || {
+        if !should_watch {
+            return;
+        }
+        let mut eval = document::eval(include_str!("root_theme_name.js"));
+        controller.set(Some(eval));
+        spawn(async move {
+            while let Ok(next) = eval.recv::<Option<String>>().await {
+                if *name.peek() != next {
+                    name.set(next);
+                }
+            }
+        });
+    });
+    use_drop(move || {
+        if let Some(eval) = *controller.peek() {
+            let _ = eval.send(());
+        }
+    });
+    if should_watch { name() } else { None }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
