@@ -188,6 +188,10 @@ pub use code_block::{
     CodeBlockWithOptions, CodeBlockWithOptionsProps, CodeLanguage, CodeToken, CodeTokenKind,
     CodeTokenizer, create_code_language,
 };
+pub use collapsible::use_collapsible::{
+    CollapsibleBehavior, CollapsibleConfig, UseCollapsibleOptions, UseCollapsibleReturn,
+    use_collapsible,
+};
 pub use collapsible::{
     Collapsible, CollapsibleChevronPosition, CollapsibleGroup, CollapsibleGroupDensity,
     CollapsibleGroupProps, CollapsibleGroupValue, CollapsibleProps,

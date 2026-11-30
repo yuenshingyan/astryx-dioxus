@@ -8,14 +8,15 @@ Source at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Collapsible.t
 
 SSR covers the trigger-to-panel relationship and retained hidden content. The existing Chrome suite covers keyboard toggle, retained input state, controlled focus return, disabled behavior, RTL, reduced motion, and accessibility-tree exposure. It now includes regression cases for owner-set close when a child stops `focusin` or `focusout` from bubbling, and for preserving outside focus on open. The new cases were not run in a browser for this follow-up. Published visual parity and spoken output remain unverified; the checklist remains open.
 
-## Named examples restored from saved work
+## Named examples
 
-Compared the component, its group and state hook, the spec and English docs, and all seven template sources and `.doc.mjs` files at the pin. The [showcase](../examples/showcase/collapsible.rs) restores these arrangements from `5db681d`, without changing the component state machine or replacing the prior interaction fixtures:
+Compared the component, its group and state hook, the spec and English docs, and all seven template sources and `.doc.mjs` files at the pin. The [showcase](../examples/showcase/collapsible.rs) combines six arrangements restored from `5db681d` with the custom disclosure added alongside the public hook. The prior interaction fixtures remain in place:
 
 | Item | Pattern |
 | --- | --- |
 | 05 | **Controlled:** parent-owned Profile/Security/Billing selection, with Previous/Next and a step indicator. Like upstream, the owner refuses requests to clear the current step. |
 | 06 | **FAQ:** four billing rows with built-in dividers and default balanced density, and body-semibold question labels. |
+| 07 | **useCollapsible — Custom Disclosure:** a release checklist that composes a Card, Button, and conditional details region with the [public headless hook](use-collapsible-port.md). Browser and visual checks remain open. |
 | 08 | **Multiple Mode:** three Cards with independent disclosure; Features and Pricing start open. |
 | 09 | **Collapsible:** three single-mode rows sharing one Card; Notifications starts open. |
 | 10 | **Single Mode:** one disclosure trigger per Section, using the trigger's default heading typography; General starts open. |
@@ -32,6 +33,5 @@ Compared the component, its group and state hook, the spec and English docs, and
 
 - **03 (group inheritance):** Dioxus currently resolves both omission and explicit `End` to `CollapsibleChevronPosition::End` before rendering. Distinguishing them requires an approved public prop change (such as `Option<CollapsibleChevronPosition>`) so that a child can still explicitly override a group's `Start`. The group presentation context would then supply the default and continue resetting inside children.
 - **04 (animated layout):** No shared `AnimatedLayout` handle or commit-time measurement protocol exists in the port. The upstream owners are the shared `hooks/useAnimatedLayout` and `motion/animatedLayout` modules, not Collapsible. The corresponding out-of-scope Rust work is `src/hooks/use_animated_layout.rs`, `src/hooks/mod.rs`, `src/motion/animated_layout.rs`, `src/motion/layout_change_snapshot.rs` (or a renderer-specific commit adapter), and `src/lib.rs`. A local height transition would not meet the shared layout contract.
-- **07 (Custom Disclosure):** The existing `use_collapsible` hook is crate-private. A headless example using the actual hook requires a public API and a re-export in the out-of-scope `src/lib.rs`. No alternate state machine was added to the example.
 
 Targeted rustfmt, JavaScript syntax, and whitespace checks only. No Rust build, SSR execution, browser run, visual review, or CSS bundle regeneration was performed in this queue.

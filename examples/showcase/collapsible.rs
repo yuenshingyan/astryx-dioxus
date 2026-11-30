@@ -1,12 +1,14 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 // Catalog examples adapted from Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e.
 
+use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Button, ButtonSize, ButtonVariant, Card, Collapsible, CollapsibleChevronPosition,
-    CollapsibleGroup, CollapsibleGroupValue, Divider, HStack, Link, Section, SizeValue,
-    SpacingStep, Stack, StackCrossAlignment, Text, TextColor, TextType, TextWeight,
+    Button, ButtonSize, ButtonVariant, Card, Collapsible, CollapsibleBehavior,
+    CollapsibleChevronPosition, CollapsibleConfig, CollapsibleGroup, CollapsibleGroupValue,
+    Divider, HStack, Link, Section, SizeValue, SpacingStep, Stack, StackCrossAlignment, Text,
+    TextColor, TextType, TextWeight, UseCollapsibleOptions, use_collapsible,
 };
 
 #[component]
@@ -82,6 +84,43 @@ pub(super) fn CollapsibleExamples() -> Element {
                     is_open: is_open(), on_open_change: move |next| is_open.set(next),
                     input { "aria-label": "Deployment reference" }
                     button { onclick: move |_| is_open.set(false), "Close details" }
+                }
+            }
+            h3 { "useCollapsible — Custom Disclosure" }
+            CollapsibleHookUsage {}
+        }
+    }
+}
+
+#[component]
+fn CollapsibleHookUsage() -> Element {
+    let details_id = use_hook(|| format!("astryx-release-checklist-{}", current_scope_id().0));
+    let disclosure = use_collapsible(UseCollapsibleOptions {
+        is_collapsible: CollapsibleBehavior::Config(CollapsibleConfig::Uncontrolled {
+            default_is_open: true,
+            on_open_change: None,
+        }),
+        value: Some("release-notes".into()),
+    });
+    rsx! {
+        Card { id: "collapsible-catalog-hook", width: SizeValue::from(360), padding: SpacingStep::Four,
+            Stack { gap: SpacingStep::Three,
+                Text { text_type: TextType::BODY, weight: TextWeight::Bold, "Release checklist" }
+                if disclosure.is_enabled {
+                    Button {
+                        label: if disclosure.is_open { "Hide details" } else { "Show details" },
+                        variant: ButtonVariant::Secondary,
+                        "aria-controls": details_id.clone(),
+                        "aria-expanded": disclosure.is_open.to_string(),
+                        onclick: move |_| disclosure.toggle.call(()),
+                    }
+                }
+                if disclosure.is_open {
+                    div { id: details_id, role: "region", "aria-label": "Release checklist details",
+                        Text { text_type: TextType::BODY, color: TextColor::SECONDARY,
+                            "Review docs, run visual checks, and confirm keyboard behavior before shipping the component update."
+                        }
+                    }
                 }
             }
         }
