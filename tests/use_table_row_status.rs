@@ -276,9 +276,17 @@ fn GroupedJobs() -> Element {
 #[test]
 fn group_headers_span_the_added_column() {
     let html = render_element(rsx! { GroupedJobs {} });
+    let group_cell = html
+        .split("<td ")
+        .skip(1)
+        .filter_map(|cell| cell.split_once('>').map(|(attributes, _)| attributes))
+        .find(|attributes| attributes.contains("class=\"astryx-table-grouped-row__cell\""))
+        .expect("group header cell");
     assert!(
-        html.contains("astryx-table-grouped-row__cell\" colspan=\"2\""),
-        "{html}"
+        group_cell
+            .split_ascii_whitespace()
+            .any(|attribute| matches!(attribute, "colspan=2" | "colspan=\"2\"")),
+        "{group_cell}"
     );
     assert!(leading_cell(&html, "job").contains("astryx-table-row-status"));
 }
