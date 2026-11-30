@@ -1024,6 +1024,10 @@
       "useThemeName:01",
       "useThemeName:02",
       "useThemeName:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b9e0aad63daf37fe1618f3a8716c843e56113ffe"
+    }
   }
 ]

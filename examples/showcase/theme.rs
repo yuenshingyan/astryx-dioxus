@@ -1,7 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Card, Theme, ThemeMode, ThemeName,
+    Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Card, Icon, SizeValue, SpacingStep,
+    Text, Theme, ThemeMode, ThemeName,
 };
 
 // The Apply example links a stylesheet-backed theme; no runtime tokens are needed.
@@ -120,8 +121,15 @@ pub(super) fn ThemeExamples() -> Element {
             section { id: "theme-active-name",
                 h3 { "useThemeName — Active theme" }
                 Theme { theme: harbor,
-                    Card { ActiveThemeName {} }
+                    Card { width: SizeValue::from(280), padding: SpacingStep::Four,
+                        ActiveThemeName {}
+                    }
                 }
+            }
+            section { id: "theme-name-identity",
+                h3 { "useThemeName — Semantic icon selection" }
+                p { "Outside a Theme provider, the Saved icon reads the name on the document root." }
+                SavedStatus {}
             }
             Theme { theme: ThemeName::NEUTRAL, mode: ThemeMode::Dark,
                 Theme { theme: ThemeName::CORE,
@@ -229,5 +237,18 @@ fn ThemeChart() -> Element {
 #[component]
 fn ActiveThemeName() -> Element {
     let name = ThemeName::use_theme_name();
-    rsx! { p { id: "theme-name-value", {name.as_deref().unwrap_or("No theme")} } }
+    rsx! { Text { id: "theme-name-value", {name.as_deref().unwrap_or("No theme")} } }
+}
+
+#[component]
+fn SavedStatus() -> Element {
+    let name = ThemeName::use_theme_name();
+    let icon = match name.as_deref() {
+        Some("harbor") => "success",
+        _ => "check",
+    };
+    rsx! {
+        p { id: "theme-name-saved", Icon { icon } " Saved" }
+        p { "Document theme: " span { id: "theme-name-root", {name.as_deref().unwrap_or("No theme")} } }
+    }
 }
