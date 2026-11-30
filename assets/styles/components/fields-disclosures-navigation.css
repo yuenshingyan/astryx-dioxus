@@ -656,8 +656,20 @@
   .astryx-checkbox-input__control[data-size="sm"] { inline-size: 20px; block-size: 20px; }
   .astryx-checkbox-input__control > input { position: absolute; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
   .astryx-checkbox-input__control > input:is([aria-disabled], [aria-readonly]) { cursor: default; }
-  .astryx-checkbox-input__control > .astryx-checkbox-indicator { pointer-events: none; }
-  .astryx-checkbox-input__control > input:focus-visible + .astryx-checkbox-indicator { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
+  /* The indicator is the single sibling after the native input. Its own radius shapes the ring. */
+  .astryx-checkbox-input__control > input[type="checkbox"] + * { pointer-events: none; }
+  .astryx-checkbox-input__control > input[type="checkbox"]:focus-visible + * { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
+  @media (pointer: fine) {
+    /* Label and box presses share the same overlay; list items keep their own press paint. */
+    .astryx-checkbox-input__row[data-astryx-indicator-scope]:active:not(:where(.astryx-checkbox-list-item > .astryx-item__start > .astryx-checkbox-input > *)) > .astryx-checkbox-input__control::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-inner);
+      background-color: var(--color-overlay-pressed);
+      pointer-events: none;
+    }
+  }
   .astryx-field-label__group { display: flex; flex-direction: column; }
   .astryx-field-label__row { display: inline-flex; align-items: center; vertical-align: top; gap: var(--spacing-1); }
   .astryx-field-label__row[data-label-hidden] { display: contents; }

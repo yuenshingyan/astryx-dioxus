@@ -84,11 +84,20 @@ fn replacement_keeps_the_box_and_removes_both_marks() {
 #[test]
 fn showcase_keeps_the_checkbox_label_on_the_native_owner_and_renders_the_source_examples() {
     let html = render_element(rsx! { CheckboxIndicatorExamples {} });
-    assert_eq!(html.matches("type=\"checkbox\"").count(), 1);
-    assert!(html.contains("for=\"ci-native-owner\""), "{html}");
+    assert_eq!(html.matches("type=\"checkbox\"").count(), 3);
+    for owner in [
+        "ci-native-owner",
+        "ci-brand-owner",
+        "ci-brand-disabled-owner",
+    ] {
+        assert!(html.contains(&format!("for=\"{owner}\"")), "{html}");
+    }
     assert!(html.contains("Show completed tasks"));
     assert!(html.contains("id=\"ci-mixed\""));
     assert!(html.contains("id=\"ci-brand-disabled\""));
+    assert!(html.contains("data-astryx-theme=\"ci-brand\""));
+    assert!(html.contains("id=\"ci-brand-radio\""));
+    assert_eq!(html.matches("type=\"radio\"").count(), 2);
     assert_eq!(html.matches('★').count(), 1);
     assert_eq!(html.matches("data-shade=\"inherit\"").count(), 2);
 }

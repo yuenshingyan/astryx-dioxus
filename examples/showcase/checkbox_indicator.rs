@@ -2,21 +2,24 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     CheckIndicator, CheckIndicatorState, CheckboxIndicator, CheckboxIndicatorState, CheckboxInput,
-    HStack, IndicatorSize, RadioIndicator, SpacingStep, Spinner, SpinnerShade, SpinnerSize,
+    HStack, IndicatorSize, RadioIndicator, RadioList, RadioListItem, SpacingStep, Spinner,
+    SpinnerShade, SpinnerSize,
 };
 
-const RESTYLE_CHECKBOX: &str = r#"
-#ci-restyle .astryx-checkbox-indicator {
+const RESTYLE_INDICATORS: &str = r#"
+[data-astryx-theme="ci-brand"] .astryx-checkbox-indicator {
   border-radius: var(--radius-full);
   border-width: 2px;
 }
-#ci-restyle .astryx-checkbox-indicator[data-checked="checked"] {
+[data-astryx-theme="ci-brand"] .astryx-checkbox-indicator[data-checked="checked"] {
   background-color: var(--color-accent);
   border-color: var(--color-accent);
 }
-#ci-restyle .astryx-checkbox-indicator[data-checked="checked"][data-disabled] {
+[data-astryx-theme="ci-brand"] .astryx-checkbox-indicator[data-checked="checked"][data-disabled] {
   background-color: var(--color-background-muted);
 }
+[data-astryx-theme="ci-brand"] .astryx-radio-indicator { border-width: 2px; }
+[data-astryx-theme="ci-brand"] .astryx-radio-indicator-dot { border-radius: 2px; }
 "#;
 
 #[component]
@@ -37,12 +40,8 @@ pub(super) fn CheckboxIndicatorExamples() -> Element {
             }
             NativeOwnerExample {}
             h3 { "Restyle an indicator (the common path)" }
-            style { {RESTYLE_CHECKBOX} }
-            HStack { id: "ci-restyle", gap: SpacingStep::Two,
-                CheckboxIndicator { id: "ci-brand-unchecked", state: CheckboxIndicatorState::Unchecked }
-                CheckboxIndicator { id: "ci-brand-checked", state: CheckboxIndicatorState::Checked }
-                CheckboxIndicator { id: "ci-brand-disabled", state: CheckboxIndicatorState::Checked, is_disabled: true }
-            }
+            p { "One stylesheet theme scope styles the same targets on standalone visuals and inside their controls." }
+            RestyledIndicators {}
             h3 { "Replace an indicator with your own component" }
             p { "Compose BrandCheckbox directly. Pending content takes precedence over the star." }
             HStack { gap: SpacingStep::Two,
@@ -58,6 +57,39 @@ pub(super) fn CheckboxIndicatorExamples() -> Element {
                 span { "Radio" }
                 RadioIndicator { state: CheckIndicatorState::Unchecked }
                 RadioIndicator { state: CheckIndicatorState::Checked }
+            }
+        }
+    }
+}
+
+#[component]
+fn RestyledIndicators() -> Element {
+    let mut include_archived = use_signal(|| CheckboxIndicatorState::Checked);
+    let mut delivery = use_signal(|| "email".to_owned());
+    rsx! {
+        style { {RESTYLE_INDICATORS} }
+        div { id: "ci-restyle", "data-astryx-theme": "ci-brand",
+            HStack { gap: SpacingStep::Two,
+                CheckboxIndicator { id: "ci-brand-unchecked", state: CheckboxIndicatorState::Unchecked }
+                CheckboxIndicator { id: "ci-brand-checked", state: CheckboxIndicatorState::Checked }
+                CheckboxIndicator { id: "ci-brand-disabled", state: CheckboxIndicatorState::Checked, is_disabled: true }
+            }
+            CheckboxInput {
+                id: "ci-brand-owner", label: "Include archived tasks", value: include_archived(),
+                on_change: move |is_checked| include_archived.set(if is_checked {
+                    CheckboxIndicatorState::Checked
+                } else {
+                    CheckboxIndicatorState::Unchecked
+                }),
+            }
+            CheckboxInput {
+                id: "ci-brand-disabled-owner", label: "Include assigned tasks",
+                value: CheckboxIndicatorState::Checked, is_disabled: true,
+            }
+            RadioList { id: "ci-brand-radio", label: "Notification method", value: delivery(),
+                on_change: move |value| delivery.set(value),
+                RadioListItem { label: "Email", value: "email" }
+                RadioListItem { label: "SMS", value: "sms" }
             }
         }
     }
