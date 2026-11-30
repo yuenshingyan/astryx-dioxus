@@ -1,9 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Button, ButtonVariant, DialogPurpose, Drawer, DrawerHeader, DrawerSide, HStack, Layout,
-    LayoutContent, LayoutFooter, SizeValue, SpacingStep, StackMainAlignment, StackWrap, TextInput,
-    VStack,
+    Button, ButtonVariant, DialogPurpose, Drawer, DrawerExperimental, DrawerHeader, DrawerSide,
+    HStack, Layout, LayoutContent, LayoutFooter, SizeValue, SpacingStep, StackMainAlignment,
+    StackWrap, TextInput, VStack,
 };
 
 #[component]
@@ -46,9 +46,10 @@ pub(super) fn DrawerExamples() -> Element {
 fn DrawerScrimExample() -> Element {
     let mut open_modal = use_signal(|| false);
     let mut open_panel = use_signal(|| false);
+    let mut open_required = use_signal(|| false);
     let mut page_actions = use_signal(|| 0);
     rsx! {
-        section {
+        section { id: "drawer-scrim-example",
             h3 { "Modal or non-modal (hasScrim)" }
             HStack { gap: SpacingStep::Two, wrap: StackWrap::Wrap,
                 Button { label: "Open modal drawer", onclick: move |_| open_modal.set(true) }
@@ -59,7 +60,16 @@ fn DrawerScrimExample() -> Element {
             Drawer { is_open: open_modal(), on_open_change: move |next| open_modal.set(next), label: "Edit details",
                 Layout {
                     header: rsx! { DrawerHeader { title: rsx! { "Edit details" }, on_open_change: move |next| open_modal.set(next) } },
-                    LayoutContent { "The scrim blocks the page behind this modal drawer." }
+                    LayoutContent {
+                        p { "The scrim blocks the page behind this modal drawer." }
+                        Button { label: "Open required drawer", onclick: move |_| open_required.set(true) }
+                    }
+                }
+            }
+            Drawer { is_open: open_required(), on_open_change: move |next| open_required.set(next), label: "Confirm details", purpose: DialogPurpose::Required,
+                Layout {
+                    header: rsx! { DrawerHeader { title: rsx! { "Confirm details" }, on_open_change: move |next| open_required.set(next) } },
+                    LayoutContent { "This is a sibling drawer. Escape and the scrim do not dismiss it; use Close to go back." }
                 }
             }
             Drawer { is_open: open_panel(), on_open_change: move |next| open_panel.set(next), label: "Inspector", has_scrim: false,
@@ -80,7 +90,7 @@ fn DrawerFormExample() -> Element {
     let mut owner = use_signal(String::new);
     let (saved_name, saved_owner) = saved();
     rsx! {
-        section {
+        section { id: "drawer-form-example",
             h3 { "Edit form with footer actions" }
             Button { label: "Edit host", onclick: move |_| {
                 let (host, team) = saved();
@@ -144,6 +154,7 @@ fn DrawerStartExample() -> Element {
 fn DrawerWidthsExample() -> Element {
     let mut open = use_signal(|| false);
     let mut selected = use_signal(|| 0);
+    let mut is_full_width = use_signal(|| false);
     let widths = ["320px", "32rem", "50%"];
     let width = match selected() {
         0 => SizeValue::from(320),
@@ -157,14 +168,27 @@ fn DrawerWidthsExample() -> Element {
                 for (index, label) in widths.into_iter().enumerate() {
                     Button { key: "{label}", label, onclick: move |_| {
                         selected.set(index);
+                        is_full_width.set(false);
                         open.set(true);
                     } }
                 }
+                Button { label: "Full-width on mobile (experimental)", onclick: move |_| {
+                    selected.set(0);
+                    is_full_width.set(true);
+                    open.set(true);
+                } }
             }
             Drawer { is_open: open(), on_open_change: move |next| open.set(next), label: "Width budget", width: Some(width),
+                experimental: Some(DrawerExperimental { is_full_width_on_mobile: is_full_width() }),
                 Layout {
                     header: rsx! { DrawerHeader { title: rsx! { "Width budget" }, on_open_change: move |next| open.set(next) } },
-                    LayoutContent { "Width: {width_label}. The budget also caps the drawer on mobile." }
+                    LayoutContent {
+                        if is_full_width() {
+                            "Width: {width_label}. On mobile, the experimental option fills the viewport instead."
+                        } else {
+                            "Width: {width_label}. The budget also caps the drawer on mobile."
+                        }
+                    }
                 }
             }
         }

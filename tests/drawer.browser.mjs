@@ -18,13 +18,263 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`(() => { const rect = ${drawer}.getBoundingClientRect(); return [rect.left, rect.top, rect.width, rect.height === innerHeight]; })()`), [0, 0, 360, true]);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'dialog' && node.name?.value === 'Details'));
-  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
-  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
+  const press = async (key, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {
+        type, key, code: key, windowsVirtualKeyCode,
+        // Chromium needs the Enter character event to activate a native button.
+        ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {}),
+      });
+    }
+  };
+  const escape = () => press('Escape', 27);
+  const frames = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  const mouse = (type, point) => send('Input.dispatchMouseEvent', {
+    type, ...point, ...(type !== 'mouseMoved' && {button: 'left', clickCount: 1}),
+  });
+  const clickAt = async point => {
+    await mouse('mousePressed', point);
+    await mouse('mouseReleased', point);
+  };
+  const pointOf = expression => evaluate(`(() => {
+    const {x, y, width, height} = ${expression}.getBoundingClientRect();
+    return {x: Math.round(x + width / 2), y: Math.round(y + height / 2)};
+  })()`);
+  const launch = async expression => evaluate(`${expression}.focus(); ${expression}.click()`);
+  const button = (label, scope = 'document') =>
+    `[...${scope}.querySelectorAll('button')].find(button => button.textContent.trim() === ${JSON.stringify(label)})`;
+  const surface = label => `document.querySelector('dialog.astryx-drawer[aria-label="${label}"]')`;
+  const content = surface => `${surface}.querySelector('.astryx-drawer__content')`;
+  const closeButton = surface => `${surface}.querySelector('button[aria-label="Close"]')`;
+  const motion = surface => `${surface}.getAnimations().find(a => a.transitionProperty === 'transform')`;
+  const settled = surface => waitFor(`${surface} && !${motion(surface)}`);
+  const viewport = (width, height) => send('Emulation.setDeviceMetricsOverride', {
+    width, height, deviceScaleFactor: 1, mobile: false,
+  });
+  await escape();
   await waitFor(`!${drawer} && document.activeElement === ${trigger}`);
   await evaluate(`${editTrigger}.focus(); ${editTrigger}.click()`);
   await waitFor(`${drawer} && document.activeElement === ${drawer}.querySelector('#drawer-workspace-name')`);
   await evaluate(`${drawer}.querySelector('button[aria-label="Close"]').click()`);
   await waitFor(`!${drawer} && document.activeElement === ${editTrigger}`);
+
+  await launch(trigger);
+  await settled(drawer);
+  const rtlScrim = {x: 1100, y: 140};
+  const rtlPanel = {x: 250, y: 140};
+  for (const [from, to] of [[rtlScrim, rtlPanel], [rtlPanel, rtlScrim]]) {
+    await mouse('mousePressed', from);
+    await mouse('mouseReleased', to);
+    await frames();
+    assert.equal(await evaluate(`${drawer}.dataset.open`), 'true', 'crossing the edge is not a scrim press');
+  }
+  await clickAt(rtlScrim);
+  await waitFor(`!${drawer} && document.activeElement === ${trigger}`);
+
+  const start = surface('Navigation');
+  await launch(button('Open start drawer'));
+  await waitFor(`${start}.matches(':modal')`);
+  await settled(start);
+  assert.equal(await evaluate(`${start}.getBoundingClientRect().left`), 0);
+  assert.equal(await evaluate(`${start}.offsetWidth`), 400);
+  await escape();
+  await waitFor(`!${start}.open`);
+
+  const form = surface('Edit host');
+  const formLauncher = button('Edit host');
+  await launch(formLauncher);
+  await waitFor(`${form}.matches(':modal')`);
+  await settled(form);
+  await clickAt({x: 20, y: 140});
+  await frames();
+  assert.equal(await evaluate(`${form}.dataset.open`), 'true', 'form ignores the scrim');
+  assert.equal(await evaluate(`getComputedStyle(document.documentElement).overflowY`), 'hidden');
+  const pageAction = button('Use page action');
+  assert.equal(await evaluate(`${pageAction}.focus(); ${form}.contains(document.activeElement)`), true);
+  const body = `${form}.querySelector('.astryx-layout-content')`;
+  const footer = `${form}.querySelector('.astryx-layout-footer')`;
+  assert.deepEqual(await evaluate(`[
+    getComputedStyle(${content(form)}).paddingInlineStart, getComputedStyle(${body}).paddingInlineStart,
+    getComputedStyle(${footer}.firstElementChild).paddingInlineStart
+  ]`), ['16px', '16px', '16px']);
+  assert.equal(await evaluate(`(() => {
+    const filler = document.createElement('div');
+    filler.style.height = '250vh';
+    ${body}.append(filler);
+    const footerY = ${footer}.getBoundingClientRect().top;
+    ${body}.scrollTop = 150;
+    return ${body}.scrollTop === 150 && ${content(form)}.scrollTop === 0 &&
+      ${footer}.getBoundingClientRect().top === footerY && ${footer}.getBoundingClientRect().bottom <= innerHeight;
+  })()`), true, 'scrolls the body without moving the footer');
+  await escape();
+  await waitFor(`!${form}.open && document.activeElement === ${formLauncher}`);
+
+  const inspector = surface('Inspector');
+  const inspectorLauncher = button('Open non-modal drawer');
+  await launch(inspectorLauncher);
+  await waitFor(`${inspector}.matches('[popover="manual"]:popover-open')`);
+  await settled(inspector);
+  assert.equal(await evaluate(`${inspector}.hasAttribute('aria-modal')`), false);
+  assert.notEqual(await evaluate('getComputedStyle(document.documentElement).overflowY'), 'hidden');
+  await evaluate(`${pageAction}.scrollIntoView({block: 'center'}); ${pageAction}.focus()`);
+  assert.equal(await evaluate(`document.activeElement === ${pageAction}`), true);
+  await clickAt(await pointOf(pageAction));
+  const pageActions = `document.querySelector('#drawer-scrim-example > p').textContent.trim()`;
+  await waitFor(`${pageActions} === 'Page actions: 1' && ${inspector}.matches(':popover-open')`);
+  await escape();
+  await waitFor(`!${inspector}.matches(':popover-open') && document.activeElement === ${inspectorLauncher}`);
+
+  const modal = surface('Edit details');
+  const modalLauncher = button('Open modal drawer');
+  const required = surface('Confirm details');
+  const requiredLauncher = button('Open required drawer', modal);
+  // Stretch transitions so presses can be delivered deterministically while exiting/entering.
+  await evaluate(`window.slowDrawer = document.createElement('style');
+    slowDrawer.textContent = '@media (prefers-reduced-motion: no-preference) { dialog.astryx-drawer { transition-duration: 60s !important; } }';
+    document.head.append(slowDrawer)`);
+  const finish = async surface => {
+    await waitFor(motion(surface));
+    await evaluate(`${motion(surface)}.finish()`);
+  };
+  await launch(modalLauncher);
+  await finish(modal);
+  await launch(requiredLauncher);
+  await finish(required);
+  const alertTree = await send('Accessibility.getFullAXTree');
+  assert.ok(alertTree.nodes.some(node => !node.ignored && node.role?.value === 'alertdialog' && node.name?.value === 'Confirm details'));
+  await escape();
+  await clickAt({x: 20, y: 140});
+  await frames();
+  assert.equal(await evaluate(`${required}.dataset.open === 'true' && ${modal}.dataset.open === 'true'`), true);
+  const retained = `${required}.querySelector('.astryx-layout-content').textContent`;
+  const selectedContent = await evaluate(retained);
+  await launch(closeButton(required));
+  await waitFor(`${required}.dataset.open === 'false' && ${required}.matches(':modal')`);
+  assert.equal(await evaluate(retained), selectedContent, 'selected content remains mounted in the exit');
+  await escape();
+  await frames();
+  assert.equal(await evaluate(`${modal}.dataset.open`), 'true', 'Escape cannot fall through an exiting drawer');
+  await finish(required);
+  await waitFor(`!${required}.open && document.activeElement === ${requiredLauncher}`);
+  await escape();
+  await finish(modal);
+  await waitFor(`!${modal}.open && document.activeElement === ${modalLauncher}`);
+
+  // Reversing an exit under a newer sibling renews both paint and dismissal order.
+  await launch(modalLauncher);
+  await finish(modal);
+  await escape();
+  await waitFor(`${modal}.dataset.open === 'false' && ${motion(modal)}`);
+  await evaluate(`${motion(modal)}.pause(); ${motion(modal)}.currentTime = 30000`);
+  await launch(requiredLauncher);
+  await finish(required);
+  await evaluate(`${modalLauncher}.click()`);
+  await waitFor(`${modal}.dataset.open === 'true' && ${modal}.contains(document.activeElement)`);
+  await finish(modal);
+  assert.equal(await evaluate(`${modal}.contains(document.elementFromPoint(innerWidth - 20, 140))`), true);
+  await escape();
+  await finish(modal);
+  await waitFor(`!${modal}.open && ${required}.open`);
+  await launch(closeButton(required));
+  await finish(required);
+  await waitFor(`!${required}.open`);
+
+  await viewport(420, 800);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await waitFor("matchMedia('(pointer: coarse)').matches");
+  const touch = (type, point) => send('Input.dispatchTouchEvent', {
+    type, touchPoints: point ? [{...point, id: 1}] : [],
+  });
+  const tap = async point => {
+    await touch('touchStart', point);
+    await touch('touchEnd');
+  };
+  await evaluate(`${inspectorLauncher}.scrollIntoView({block: 'center'});
+    window.testPageAction = document.createElement('button');
+    testPageAction.textContent = 'Page tap probe';
+    testPageAction.style = 'position: fixed; left: 2px; top: 80px; width: 48px; z-index: 1000;';
+    testPageAction.onclick = () => window.pageTaps = (window.pageTaps || 0) + 1;
+    document.body.append(testPageAction)`);
+  await launch(inspectorLauncher);
+  await waitFor(`${inspector}.hasAttribute('data-drawer-hold')`);
+  await evaluate(`${motion(inspector)}.pause(); ${motion(inspector)}.currentTime = 59000`);
+  const inspectorClose = closeButton(inspector);
+  const inspectorBody = `${inspector}.querySelector('.astryx-layout-content')`;
+  await evaluate(`(() => {
+    const filler = document.createElement('div');
+    filler.style.height = '250vh';
+    ${inspectorBody}.append(filler);
+  })()`);
+  const panelPoint = {x: 180, y: 410};
+  await touch('touchStart', panelPoint);
+  await touch('touchMove', {...panelPoint, y: 250});
+  await touch('touchEnd');
+  assert.equal(await evaluate(`${inspectorBody}.scrollTop`), 0);
+  await tap(await pointOf('testPageAction'));
+  await waitFor('window.pageTaps === 1');
+  const closePoint = await pointOf(inspectorClose);
+  await touch('touchStart', closePoint);
+  await finish(inspector);
+  await waitFor(`!${inspector}.hasAttribute('data-drawer-hold')`);
+  await touch('touchEnd');
+  await frames();
+  assert.equal(await evaluate(`${inspector}.dataset.open`), 'true', 'lifting after entrance does not activate the held press');
+  await tap(await pointOf(inspectorClose));
+  await finish(inspector);
+  await waitFor(`!${inspector}.matches(':popover-open')`);
+  await evaluate('testPageAction.remove()');
+
+  await launch(inspectorLauncher);
+  await waitFor(`${inspector}.hasAttribute('data-drawer-hold')`);
+  await evaluate(`${motion(inspector)}.pause(); ${motion(inspector)}.currentTime = 59000`);
+  const mouseClose = await pointOf(inspectorClose);
+  // A compatibility MouseEvent does not carry the pointer id. It still
+  // belongs to the swallowed press, unlike an AT/keyboard click (detail 0).
+  assert.equal(await evaluate(`(() => {
+    const target = ${inspectorClose};
+    const pointer = {pointerId: 23, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true};
+    target.dispatchEvent(new PointerEvent('pointerdown', pointer));
+    target.dispatchEvent(new PointerEvent('pointerup', pointer));
+    return target.dispatchEvent(new MouseEvent('click', {detail: 1, bubbles: true, cancelable: true}));
+  })()`), false);
+  await clickAt(mouseClose);
+  await frames();
+  assert.equal(await evaluate(`${inspector}.dataset.open`), 'true', 'no button-free mouse movement since the last touch');
+  await mouse('mouseMoved', {...mouseClose, x: mouseClose.x - 2});
+  await clickAt(mouseClose);
+  await waitFor(`${inspector}.dataset.open === 'false'`);
+  await finish(inspector);
+  await waitFor(`!${inspector}.matches(':popover-open')`);
+
+  await launch(inspectorLauncher);
+  await waitFor(`${inspector}.hasAttribute('data-drawer-hold')`);
+  // Reverse near the end of entry so the exit lasts long enough to finish explicitly.
+  await evaluate(`${motion(inspector)}.pause(); ${motion(inspector)}.currentTime = 59000;
+    ${inspectorClose}.focus({preventScroll: true})`);
+  assert.equal(await evaluate(`document.activeElement === ${inspectorClose} &&
+    ${inspector}.hasAttribute('data-drawer-hold')`), true, 'Close remains focusable during the input hold');
+  await press('Enter', 13);
+  await waitFor(`${inspector}.dataset.open === 'false'`);
+  await finish(inspector);
+  await waitFor(`!${inspector}.matches(':popover-open')`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  const widths = surface('Width budget');
+  for (const [width, budget, expected] of [
+    [1200, '320px', '320'], [1200, '32rem', '32 * parseFloat(getComputedStyle(document.documentElement).fontSize)'],
+    [1200, '50%', 'innerWidth / 2'], [420, '32rem', 'innerWidth - 56'], [420, '320px', '320'],
+    [420, '50%', 'innerWidth / 2'], [420, 'Full-width on mobile (experimental)', 'innerWidth'],
+    [640, 'Full-width on mobile (experimental)', 'innerWidth'], [641, 'Full-width on mobile (experimental)', '320'],
+  ]) {
+    await viewport(width, 800);
+    await launch(button(budget));
+    await waitFor(`${widths}.open`);
+    assert.equal(await evaluate(`${widths}.offsetWidth === ${expected} && !${motion(widths)}`), true, `${width}px, ${budget}`);
+    await escape();
+    await waitFor(`!${widths}.open && document.activeElement === ${button(budget)}`);
+  }
+  await evaluate('slowDrawer.remove()');
   assert.deepEqual(exceptions, []);
-  console.log('Drawer: RTL edge, modal name, fallback and caller-marked focus, Escape, close action and restored focus passed');
+  console.log('Drawer: placement, sizing, focus, scrim, sibling ordering, footer pinning, touch/hybrid input, and reduced motion passed');
 });

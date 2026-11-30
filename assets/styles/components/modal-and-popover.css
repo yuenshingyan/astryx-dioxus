@@ -487,6 +487,7 @@
     min-block-size: 0;
     overflow: hidden auto;
     overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
     background: var(--color-background-surface);
     outline: none;
     padding-inline: var(--container-padding-inline-start) var(--container-padding-inline-end);
@@ -502,7 +503,7 @@
   .astryx-drawer__content > .astryx-table-scroll-wrapper {
     margin-inline: calc(-1 * var(--container-padding-inline-start)) calc(-1 * var(--container-padding-inline-end));
   }
-  .astryx-drawer[data-drawer-hold], .astryx-drawer[data-drawer-hold] * { touch-action: none; }
+  .astryx-drawer[data-drawer-hold], .astryx-drawer[data-drawer-hold] * { touch-action: pinch-zoom; }
   @media (width <= 640px) {
     .astryx-drawer { max-inline-size: max(0px, calc(100dvw - 56px)); }
     .astryx-drawer[data-full-width] { inline-size: 100dvw; max-inline-size: 100dvw; }

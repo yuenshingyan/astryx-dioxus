@@ -323,7 +323,11 @@
       "Drawer:17",
       "Drawer:18",
       "Drawer:19"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "19c698acf6ddfc62932f5b2cf83e7aa61fb24876"
+    }
   },
   {
     "id": "ChatDictationButton",
