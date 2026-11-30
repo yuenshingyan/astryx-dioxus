@@ -1,11 +1,27 @@
-use astryx_dioxus::{Card, INTERACTION_OVERLAY_CSS, SizeValue, SpacingStep, use_press_feedback};
+use dioxus::events::{onclick, onkeydown};
 use dioxus::prelude::*;
+
+use astryx_dioxus::{Card, INTERACTION_OVERLAY_CSS, SizeValue, SpacingStep, use_press_feedback};
 
 #[component]
 pub fn UsePressFeedbackExamples() -> Element {
     let press = use_press_feedback();
     let mut is_face_up = use_signal(|| true);
     let is_face_up_now = is_face_up();
+
+    // Card forwards these attributes to its paint-owning root.
+    let mut attributes = press.attributes;
+    attributes.extend([
+        onclick(move |_: MouseEvent| is_face_up.toggle()),
+        onkeydown(move |event: KeyboardEvent| {
+            if event.key() == Key::Enter
+                || matches!(event.key(), Key::Character(ref key) if key == " ")
+            {
+                event.prevent_default();
+                is_face_up.toggle();
+            }
+        }),
+    ]);
 
     rsx! {
         section { id: "use-press-feedback-examples",
@@ -28,14 +44,7 @@ pub fn UsePressFeedbackExamples() -> Element {
                 tabindex: "0",
                 "aria-label": "Flip card",
                 "aria-pressed": if is_face_up_now { "false" } else { "true" },
-                onclick: move |_| is_face_up.toggle(),
-                onkeydown: move |event: KeyboardEvent| {
-                    if event.key() == Key::Enter || matches!(event.key(), Key::Character(ref key) if key == " ") {
-                        event.prevent_default();
-                        is_face_up.toggle();
-                    }
-                },
-                ..press.attributes,
+                attributes,
                 span { "aria-hidden": "true", style: "display:grid;place-items:center;aspect-ratio:2 / 3;",
                     if is_face_up_now {
                         span { style: "font-size: 2rem; color: var(--color-text-error);", "Q ♥" }

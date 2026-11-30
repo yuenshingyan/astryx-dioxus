@@ -1,5 +1,7 @@
-use astryx_dioxus::use_press_feedback;
+use dioxus::core::Mutation;
 use dioxus::prelude::*;
+
+use astryx_dioxus::use_press_feedback;
 
 #[path = "../examples/showcase/use_press_feedback.rs"]
 mod example;
@@ -55,4 +57,34 @@ fn pressable_card_names_the_action_and_marks_the_paint_owner() {
         assert!(card.contains(token), "Card root is missing {token}");
     }
     assert!(html.contains("Q ♥"));
+}
+
+#[test]
+fn pressable_card_mount_and_activation_listeners_target_the_paint_owner() {
+    let mut dom = VirtualDom::new(UsePressFeedbackExamples);
+    let mutations = dom.rebuild_to_vec();
+    let card = mutations
+        .edits
+        .iter()
+        .find_map(|edit| match edit {
+            Mutation::SetAttribute {
+                name: "data-astryx-local-press-id",
+                id,
+                ..
+            } => Some(*id),
+            _ => None,
+        })
+        .expect("Card root with local press binding");
+
+    for event in ["mounted", "click", "keydown"] {
+        let targets: Vec<_> = mutations
+            .edits
+            .iter()
+            .filter_map(|edit| match edit {
+                Mutation::NewEventListener { name, id } if name == event => Some(*id),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(targets, [card], "{event} must target the marked Card root");
+    }
 }

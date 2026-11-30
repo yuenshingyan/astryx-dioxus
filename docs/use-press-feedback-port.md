@@ -18,7 +18,7 @@ Source pin: [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://github.com/meta
 
 ## Verification-only / open
 
-- `tests/use_press_feedback.rs`: SSR marker and distinct binding IDs, unmodified native semantics, and the named Card's paint-owner attributes and initial toggle state.
+- `tests/use_press_feedback.rs`: SSR marker and distinct binding IDs, unmodified native semantics, and the named Card's paint-owner attributes and initial toggle state. A virtual DOM test checks that the marked Card root receives all three listeners (mount, click, and keydown).
 - `tests/use_press_feedback.browser.mjs`: real DOM layout/computed styles, fine mouse `:active`, coarse mouse and Space, caller-cancelled Space, immediate touch, scroller lift flash and hold, fade interpolation, cancellation and no flick paint, nested ownership, and shared install/dispose via the production JS bridge. The test supplies the renderer channel and touch events; it does not exercise real hardware momentum or the WASM mount path.
 - Built-in Button already carries its marker; ClickableCard already uses its dedicated container-press marker. Their existing paint rules were left alone. The Rust and browser tests are pending coordinator execution. Manual checks remain for the named example (click/tap/Enter/Space flip, keyboard focus visibility, side-by-side art and theme appearance), native iOS/Android scrolling/flicks, and a physical mouse or trackpad on a coarse-primary device.
 
