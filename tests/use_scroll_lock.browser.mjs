@@ -22,12 +22,6 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
       '.fixed { position: fixed }' +
       '</style>';
     document.body.innerHTML = '<header></header><main>Page content</main>';
-    if (window.innerWidth === document.documentElement.clientWidth) {
-      // Give platforms with overlay scrollbars a layout-taking scrollbar.
-      document.querySelector('style').textContent +=
-        '::-webkit-scrollbar { width: 20px; height: 20px; background: #ddd }' +
-        '::-webkit-scrollbar-thumb { background: #666 }';
-    }
     window.root = document.documentElement;
     window.boxes = () => ['main', 'header'].map(selector => {
       const {left, right} = document.querySelector(selector).getBoundingClientRect();
@@ -50,9 +44,15 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   };
 
   const gutterWidth = await evaluate('innerWidth - root.clientWidth');
-  assert.ok(gutterWidth > 0, 'fixture has a layout-taking scrollbar');
-  const trackX = await evaluate('innerWidth') - gutterWidth / 2;
-  for (const input of [wheel, pageDown, () => trackClick(trackX)]) {
+  if (process.env.REQUIRE_CLASSIC_SCROLLBAR === '1') {
+    assert.ok(gutterWidth > 0, 'the browser must use native classic scrollbars for this run');
+  }
+  const desktopInputs = [wheel, pageDown];
+  if (gutterWidth > 0) {
+    const trackX = await evaluate('innerWidth') - gutterWidth / 2;
+    desktopInputs.push(() => trackClick(trackX));
+  }
+  for (const input of desktopInputs) {
     await evaluate('scrollTo(0, 400)');
     await input();
     await waitFor('scrollY > 400');
@@ -73,12 +73,12 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
     const overflow = await evaluate('[getComputedStyle(root).overflowY, getComputedStyle(document.body).overflowY]');
     assert.deepEqual(overflow, owner === 'root' ? ['hidden', 'visible'] : ['visible', 'hidden']);
     assert.deepEqual(await evaluate('[root.style.overscrollBehaviorY, document.body.style.overscrollBehaviorY, root.style.scrollbarGutter]'),
-      ['none', 'none', 'stable']);
+      ['none', 'none', gutterWidth > 0 ? 'stable' : '']);
     assert.equal(await evaluate('scrollY'), 400, `${owner}: locking preserves scroll offset`);
     assert.deepEqual(await evaluate('boxes()'), before, `${owner}: content and fixed chrome preserve their widths`);
 
     await evaluate('releaseFirst()');
-    for (const input of [wheel, pageDown, () => trackClick(trackX)]) {
+    for (const input of desktopInputs) {
       await input();
       await pause(350);
       assert.equal(await evaluate('scrollY'), 400, `${owner}: the remaining owner blocks page input`);
@@ -96,6 +96,33 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   await wheel();
   await waitFor('scrollY > 400');
   await pause(350);
+
+  if (gutterWidth === 0) {
+    console.log('Native overlay scrollbars: classic gutter geometry requires a classic-scrollbar run');
+    // A legacy pseudo-scrollbar gives us a clickable track on macOS, but
+    // Chromium's overlay theme does not reserve its width via scrollbar-gutter.
+    await evaluate(`(() => {
+      root.removeAttribute('style');
+      document.body.removeAttribute('style');
+      const style = document.createElement('style');
+      style.id = 'classic-track';
+      style.textContent = '::-webkit-scrollbar { width: 20px; background: #ddd }' +
+        '::-webkit-scrollbar-thumb { background: #666 }';
+      document.head.append(style);
+      scrollTo(0, 400);
+    })()`);
+    const customWidth = await evaluate('innerWidth - root.clientWidth');
+    assert.ok(customWidth > 0, 'the track fixture has a clickable scrollbar');
+    const trackX = await evaluate('innerWidth') - customWidth / 2;
+    await trackClick(trackX);
+    await waitFor('scrollY > 400');
+    await pause(350);
+    await evaluate('scrollTo(0, 400); window.releaseTrack = acquire();');
+    await trackClick(trackX);
+    await pause(350);
+    assert.equal(await evaluate('scrollY'), 400, 'locking disables scrollbar track input');
+    await evaluate("releaseTrack().then(() => document.querySelector('#classic-track').remove())");
+  }
 
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 2});
