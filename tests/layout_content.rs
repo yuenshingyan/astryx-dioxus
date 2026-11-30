@@ -10,8 +10,14 @@ use showcase::LayoutContentExamples;
 
 #[test]
 fn default_adds_one_scroll_owner_without_landmark_or_tab_stop() {
-    let html = render_element(rsx! { LayoutContent { "Body" } });
+    let html = render_element(rsx! {
+        LayoutContent { "Intro" span { "Body" } button { "Continue" } }
+    });
     assert_eq!(html.matches("<div").count(), 1);
+    assert!(
+        html.contains(">Intro<span>Body</span><button>Continue</button></div>"),
+        "{html}"
+    );
     assert!(html.contains("astryx-layout-content--scrollable"));
     assert!(html.contains("data-astryx-content-scroll="));
     for absent in ["role=", "aria-label=", "tabindex="] {
@@ -87,6 +93,9 @@ fn every_explicit_spacing_step_publishes_a_local_override() {
 #[test]
 fn showcase_patterns_render_named_native_roots_and_real_layout_slots() {
     let html = render_element(rsx! { LayoutContentExamples {} });
+    for title in ["LayoutContent — Basic", "LayoutContent"] {
+        assert!(html.contains(&format!("<h3>{title}</h3>")), "{html}");
+    }
     for (id, label) in [("basic", "Main Content"), ("showcase", "Main Content Area")] {
         let id_attr = format!("id=\"layout-content-{id}\"");
         let root = html

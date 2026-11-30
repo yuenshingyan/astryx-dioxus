@@ -6,7 +6,10 @@ use dioxus::prelude::*;
 use super::layout_slots_context::layout_slots;
 use super::padding::spacing_step_css;
 use crate::hooks::use_scroll_region_props::use_scroll_region;
+use crate::i18n::use_message;
 use crate::utils::types::SpacingStep;
+
+const DEFAULT_SCROLL_LABEL: &str = "Content";
 
 /// A Layout content region that owns padding and optionally scrolls its children.
 #[component]
@@ -20,8 +23,9 @@ pub fn LayoutContent(
     /// Caller-provided accessible name.
     #[props(default)]
     label: Option<String>,
-    /// Localizable fallback name for an unnamed overflowing region.
-    #[props(default = "Content".into())]
+    /// Fallback name for an unnamed overflowing region. The default, `Content`,
+    /// resolves via `@astryx.scrollRegion.label` in the active locale catalog.
+    #[props(default = DEFAULT_SCROLL_LABEL.into())]
     scroll_label: String,
     /// Caller classes on the region.
     #[props(default)]
@@ -50,7 +54,15 @@ pub fn LayoutContent(
     let label = if has_label {
         None
     } else {
-        label.or_else(|| is_group.then_some(scroll_label))
+        label.or_else(|| {
+            is_group.then(|| {
+                if scroll_label == DEFAULT_SCROLL_LABEL {
+                    use_message("@astryx.scrollRegion.label", DEFAULT_SCROLL_LABEL)
+                } else {
+                    scroll_label
+                }
+            })
+        })
     };
     let mut classes = "astryx-layout-content".to_owned();
     for (name, enabled) in [
