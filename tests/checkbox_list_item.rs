@@ -89,17 +89,21 @@ fn aria_label_replaces_rich_label_reference_without_naming_the_row() {
 
 #[test]
 fn empty_collection_rejects_a_row_without_identity() {
-    let html = render_item(|| {
+    let mut dom = VirtualDom::new(|| {
         rsx! {
-            CheckboxList { label: "Delivery", value: Vec::<String>::new(),
-                ErrorBoundary { handle_error: |_| rsx! { output { "Missing item identity" } },
+            ErrorBoundary {
+                CheckboxList { label: "Delivery", value: Vec::<String>::new(),
                     CheckboxListItem { label: "Email" }
                 }
             }
         }
     });
+    dom.rebuild_in_place();
+    // The child reports its error after the boundary's initial render.
+    dom.render_immediate_to_vec();
+    let html = render(&dom);
     assert!(
-        html.contains("<output>Missing item identity</output>"),
+        html.contains("CheckboxListItem requires a value inside a CheckboxList with a value array"),
         "{html}"
     );
     assert!(!html.contains("<input "), "{html}");
