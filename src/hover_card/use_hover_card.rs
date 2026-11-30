@@ -85,30 +85,103 @@ impl Default for HoverCardOptions {
     }
 }
 
+/// Optional notifications for actual visibility changes, including controlled updates.
+/// Use [`HoverCardOptions::on_open_change`] for controlled dismissal requests.
+#[derive(Clone, Copy, Default, PartialEq)]
+pub struct HoverCardEvents {
+    /// Called after the surface becomes visible, including on initial open.
+    pub on_show: Option<EventHandler<()>>,
+    /// Called after the surface becomes hidden.
+    pub on_hide: Option<EventHandler<()>>,
+}
+
+/// Per-surface overrides. Positioning always uses the hover card's CSS anchor.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct HoverCardRenderProps {
+    /// Override the hook's logical placement for this surface.
+    pub placement: Option<LayerPlacement>,
+    /// Override the hook's cross-axis alignment for this surface.
+    pub alignment: Option<PopoverAlignment>,
+    /// Additional classes on the themed surface.
+    pub class: Option<String>,
+    /// Extra inline CSS declarations for styling the surface, not positioning it.
+    pub style: Option<String>,
+}
+
 /// Bind a caller-rendered trigger and surface to one preview.
+#[derive(Clone)]
 pub struct HoverCardHandle {
     /// Assign this ID to the trigger element.
     pub trigger_id: String,
     /// The surface ID, useful for caller-owned ARIA relationships.
     pub id: String,
+    /// CSS anchor name (including `--`) for manually positioning the preview.
+    pub anchor_id: String,
     /// Whether the card is currently requested open.
     pub is_open: bool,
     options: HoverCardOptions,
     mount: EventHandler<MountedEvent>,
+    command: EventHandler<bool>,
 }
 
 impl HoverCardHandle {
+    /// ID binding for a single element that both anchors and triggers the preview.
+    pub fn r#ref(&self) -> &str {
+        &self.trigger_id
+    }
+
+    /// ID binding for a separate positioning anchor, without interaction listeners.
+    pub fn position_ref(&self) -> String {
+        format!("{}-position", self.id)
+    }
+
+    /// ID binding for a separate hover, focus and touch trigger.
+    /// Bind the anchor with [`Self::position_ref`] or set `anchor-name` manually
+    /// using [`Self::anchor_id`].
+    pub fn interaction_ref(&self) -> String {
+        format!("{}-interaction", self.id)
+    }
+
+    /// ID to compose into the caller's `aria-describedby` ID list.
+    pub fn described_by(&self) -> &str {
+        &self.id
+    }
+
+    /// Show immediately regardless of trigger settings. Controlled visibility is unchanged.
+    pub fn show(&self) {
+        self.command.call(true);
+    }
+
+    /// Hide immediately, cancelling pending hover intent. Controlled visibility is unchanged.
+    pub fn hide(&self) {
+        self.command.call(false);
+    }
+
     /// Render the anchored surface once alongside the trigger in a block context
     /// when possible. Supply supplementary content, not a required workflow.
     pub fn render_hover_card(&self, content: Element) -> Element {
-        self.render_surface(content, false)
+        self.render_hover_card_with_props(content, HoverCardRenderProps::default())
+    }
+
+    /// Render rich content with per-surface placement, alignment or styling overrides.
+    pub fn render_hover_card_with_props(
+        &self,
+        content: Element,
+        props: HoverCardRenderProps,
+    ) -> Element {
+        self.render_surface(content, props, false)
     }
 
     pub(super) fn render_wrapped(&self, content: Element) -> Element {
-        self.render_surface(content, true)
+        self.render_surface(content, HoverCardRenderProps::default(), true)
     }
 
-    fn render_surface(&self, content: Element, is_wrapped: bool) -> Element {
+    fn render_surface(
+        &self,
+        content: Element,
+        props: HoverCardRenderProps,
+        is_wrapped: bool,
+    ) -> Element {
         let id = &self.id;
         let label = self
             .options
@@ -116,11 +189,8 @@ impl HoverCardHandle {
             .as_deref()
             .filter(|label| !label.trim().is_empty());
         let role = if label.is_some() { "dialog" } else { "group" };
-        let alignment = match self.options.alignment {
-            PopoverAlignment::Start => "start",
-            PopoverAlignment::Center => "center",
-            PopoverAlignment::End => "end",
-        };
+        let placement = props.placement.unwrap_or(self.options.placement);
+        let alignment = props.alignment.unwrap_or(self.options.alignment).as_str();
         let focus = match self.options.focus_trigger {
             HoverCardFocusTrigger::Auto => "auto",
             HoverCardFocusTrigger::Always => "always",
@@ -132,14 +202,23 @@ impl HoverCardHandle {
             HoverCardTouchTrigger::None => "none",
         };
         let mount = self.mount;
+        let base_class = "astryx-popover astryx-hover-card";
+        let class = match props.class.filter(|value| !value.trim().is_empty()) {
+            Some(value) => format!("{base_class} {value}"),
+            None => base_class.to_owned(),
+        };
+        let style = match props.style.filter(|value| !value.trim().is_empty()) {
+            Some(value) => format!("{value};position-anchor:{}", self.anchor_id),
+            None => format!("position-anchor:{}", self.anchor_id),
+        };
         let surface = rsx! {
             div {
                 id: id.clone(),
-                class: "astryx-popover astryx-hover-card",
+                class,
                 popover: "manual", tabindex: -1,
                 role, "aria-label": label,
                 "data-open": self.is_open.to_string(),
-                "data-placement": self.options.placement.as_str(),
+                "data-placement": placement.as_str(),
                 "data-alignment": alignment,
                 "data-hover-focus": focus,
                 "data-hover-touch": touch,
@@ -147,7 +226,7 @@ impl HoverCardHandle {
                 "data-hover-controlled": self.options.is_open.is_some().then_some("true"),
                 "data-hover-delay": self.options.delay.to_string(),
                 "data-hide-delay": self.options.hide_delay.to_string(),
-                style: "position-anchor:--{id}",
+                style,
                 {content}
             }
         };
@@ -167,9 +246,18 @@ impl HoverCardHandle {
 }
 
 /// Build one supplementary preview per component without wrapping the trigger.
-/// Apply [`HoverCardHandle::trigger_id`] and call
-/// [`HoverCardHandle::render_hover_card`] in the same renderer root.
+/// Bind a combined trigger with [`HoverCardHandle::trigger_id`], or bind both
+/// [`HoverCardHandle::position_ref`] and [`HoverCardHandle::interaction_ref`].
+/// Render the surface in the same renderer root as the trigger.
 pub fn use_hover_card(options: HoverCardOptions) -> HoverCardHandle {
+    use_hover_card_with_events(options, HoverCardEvents::default())
+}
+
+/// Build a supplementary preview with separate visibility notifications.
+pub fn use_hover_card_with_events(
+    options: HoverCardOptions,
+    events: HoverCardEvents,
+) -> HoverCardHandle {
     let id = use_hook(|| format!("astryx-hover-card-{}", current_scope_id().0));
     let trigger_id = format!("{id}-trigger");
     let mut local = use_signal(|| options.is_default_open);
@@ -187,31 +275,61 @@ pub fn use_hover_card(options: HoverCardOptions) -> HoverCardHandle {
             notify.call(next);
         }
     });
+    let report = use_callback(move |is_visible: bool| {
+        let handler = if is_visible {
+            events.on_show
+        } else {
+            events.on_hide
+        };
+        if let Some(handler) = handler {
+            handler.call(());
+        }
+    });
     let mut controller = use_signal(|| None::<document::Eval>);
+    let command = use_callback(move |next: bool| {
+        if controlled.is_some() {
+            return;
+        }
+        if let Some(eval) = *controller.peek() {
+            let _ = eval.send(if next { "show" } else { "hide" });
+        } else {
+            request.call(next);
+        }
+    });
     use_drop(move || {
         if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
+            let _ = eval.send("dispose");
         }
     });
     let mount_id = id.clone();
     let mount = use_callback(move |_: MountedEvent| {
         if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
+            let _ = eval.send("dispose");
         }
         let mut eval = document::eval(CONTROLLER);
-        let _ = eval.send(mount_id.clone());
+        if eval.send(&mount_id).is_err() {
+            return;
+        }
         controller.set(Some(eval));
         spawn(async move {
-            while let Ok(next) = eval.recv::<bool>().await {
-                request.call(next);
+            while let Ok(message) = eval.recv::<String>().await {
+                match message.as_str() {
+                    "show" => request.call(true),
+                    "hide" => request.call(false),
+                    "shown" => report.call(true),
+                    "hidden" => report.call(false),
+                    _ => (),
+                }
             }
         });
     });
     HoverCardHandle {
         trigger_id,
+        anchor_id: format!("--{id}"),
         id,
         is_open,
         options,
         mount,
+        command,
     }
 }

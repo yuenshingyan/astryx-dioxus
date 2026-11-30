@@ -2,7 +2,8 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Avatar, AvatarSize, Button, ButtonVariant, ControlledHoverCard, Heading, HeadingLevel,
-    HoverCard, HoverCardOptions, HoverCardWithOptions, LayerPlacement, use_hover_card,
+    HoverCard, HoverCardEvents, HoverCardOptions, HoverCardRenderProps, HoverCardWithOptions,
+    LayerPlacement, PopoverAlignment, use_hover_card, use_hover_card_with_events,
 };
 
 #[component]
@@ -20,6 +21,8 @@ pub(super) fn HoverCardExamples() -> Element {
             h2 { "HoverCard" }
             HoverCardShowcase {}
             HoverCardHookUsage {}
+            HoverCardEntitySummary {}
+            HoverCardHookLinkPreview {}
             HoverCardInlineTextHoverCard {}
             HoverCardInteractiveContent {}
             HoverCardProfileHoverCard {}
@@ -85,16 +88,108 @@ fn HoverCardHookUsage() -> Element {
         div { style: "min-block-size:220px",
             h3 { "useHoverCard — Profile Preview" }
             button {
-                id: card.trigger_id.clone(),
+                id: card.r#ref().to_owned(),
                 "aria-haspopup": "dialog",
                 "aria-controls": card.is_open.then(|| card.id.clone()),
                 "aria-expanded": card.is_open.to_string(),
                 "Hover profile"
             }
-            {card.render_hover_card(rsx! {
+            {card.render_hover_card_with_props(rsx! {
                 strong { "Alex Morgan" }
                 div { "Staff designer · Product systems" }
                 div { "Owns interaction patterns for overlays and navigation." }
+            }, HoverCardRenderProps {
+                placement: Some(LayerPlacement::Below),
+                alignment: Some(PopoverAlignment::Center),
+                ..Default::default()
+            })}
+        }
+    }
+}
+
+#[component]
+fn HoverCardEntitySummary() -> Element {
+    let mut is_open = use_signal(|| None);
+    let mut shows = use_signal(|| 0);
+    let mut hides = use_signal(|| 0);
+    let card = use_hover_card_with_events(
+        HoverCardOptions {
+            delay: 650,
+            hide_delay: 400,
+            is_open: is_open(),
+            ..Default::default()
+        },
+        HoverCardEvents {
+            on_show: Some(EventHandler::new(move |()| shows += 1)),
+            on_hide: Some(EventHandler::new(move |()| hides += 1)),
+        },
+    );
+    let show = card.clone();
+    let hide = card.clone();
+    let description = format!("entity-summary-hint {}", card.described_by());
+    rsx! {
+        div { id: "hover-card-entity-example",
+            h3 { "useHoverCard — Entity Summary" }
+            p { id: "entity-summary-hint", "Preview supplementary project information." }
+            div { style: "display:flex;align-items:center;gap:var(--spacing-4)",
+                span { id: card.position_ref(), dir: "rtl", "Project Orion" }
+                div { id: card.interaction_ref(), role: "group", tabindex: 0,
+                    "aria-describedby": description,
+                    span { "Preview project" }
+                }
+            }
+            {card.render_hover_card_with_props(rsx! {
+                strong { "Project Orion" }
+                dl {
+                    dt { "Status" }
+                    dd { "In review" }
+                    dt { "Milestone" }
+                    dd { "Design handoff" }
+                }
+            }, HoverCardRenderProps {
+                placement: Some(LayerPlacement::Start),
+                alignment: Some(PopoverAlignment::Start),
+                class: Some("project-preview".to_owned()),
+                style: Some("min-inline-size:12rem".to_owned()),
+            })}
+            button { id: "entity-summary-show", onclick: move |_| show.show(), "Show now" }
+            button { id: "entity-summary-hide", onclick: move |_| hide.hide(), "Hide now" }
+            label {
+                "Visibility mode "
+                select { id: "entity-summary-mode", onchange: move |event| {
+                        is_open.set(match event.value().as_str() {
+                            "open" => Some(true),
+                            "closed" => Some(false),
+                            _ => None,
+                        });
+                    },
+                    option { value: "auto", "Automatic" }
+                    option { value: "open", "Hold open" }
+                    option { value: "closed", "Hold closed" }
+                }
+            }
+            output { id: "entity-summary-events", "Shown: {shows}; hidden: {hides}" }
+        }
+    }
+}
+
+#[component]
+fn HoverCardHookLinkPreview() -> Element {
+    let card = use_hover_card(HoverCardOptions {
+        placement: LayerPlacement::Below,
+        ..Default::default()
+    });
+    let style = format!("anchor-name:{}", card.anchor_id);
+    rsx! {
+        div { id: "hover-card-hook-link-example",
+            h3 { "useHoverCard — Link Preview" }
+            a { id: card.interaction_ref(), style, href: "#hover-card-examples",
+                "aria-describedby": card.described_by().to_owned(),
+                "Project documentation"
+            }
+            {card.render_hover_card(rsx! {
+                strong { "Project documentation" }
+                p { "Browse team practices, release notes, and onboarding resources." }
             })}
         }
     }
