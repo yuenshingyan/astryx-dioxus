@@ -65,11 +65,23 @@ pub(super) fn InputGroupTextExamples() -> Element {
                         DemoInput { label: "Website domain name", placeholder: "example" }
                         InputGroupText { ".com" }
                     }
+                    InputGroup { id: "input-group-text-rtl-protocol", label: "الموقع الإلكتروني", lang: "ar",
+                        InputGroupText { "https://" }
+                        DemoInput { label: "اسم نطاق الموقع", placeholder: "example" }
+                        InputGroupText { ".com" }
+                    }
                     InputGroup { id: "input-group-text-rtl", label: "السعر", lang: "ar",
                         InputGroupText { "السعر" }
                         DemoInput { label: "المبلغ بالدولار الأمريكي", placeholder: "0.00" }
                         InputGroupText { "USD" }
                     }
+                }
+                h3 { "Mixed-direction content" }
+                InputGroup { id: "input-group-text-mixed", dir: "rtl", lang: "ar", label: "الخطة",
+                    InputGroupText {
+                        span { dir: "rtl", "الخطة ", bdi { dir: "ltr", "+3 seats" } }
+                    }
+                    DemoInput { label: "عدد المقاعد الإضافية", placeholder: "0" }
                 }
                 h3 { "Decorative icon and unit" }
                 InputGroup { id: "input-group-text-weight", label: "Package",

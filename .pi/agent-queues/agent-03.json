@@ -516,7 +516,11 @@
     "requirements": [
       "InputGroupText:02",
       "InputGroupText:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2ead184e80f106744c247fe19116cc84257be424"
+    }
   },
   {
     "id": "Center",
