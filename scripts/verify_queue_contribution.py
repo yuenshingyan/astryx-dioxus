@@ -72,8 +72,8 @@ def probe(url):
         return False
 
 
-def wait_for(process, url, log, marker=None):
-    deadline = time.monotonic() + 240
+def wait_for(process, url, log, marker=None, timeout=240):
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline and process.poll() is None:
         if (marker is None or marker in log.read_text(errors="replace")) and probe(url):
             return
@@ -107,21 +107,17 @@ def preview(example, suites, env, temp):
         try:
             wait_for(server, url, log, "Build completed")
             for name, variable in suites:
-                print(f"Browser: {name} ({example})", flush=True)
-                subprocess.run(["node", f"tests/{name}.browser.mjs"], check=True, timeout=75,
-                               env={**env, variable: url, "CDP_URL": "http://127.0.0.1:9222"})
+                run_browser_suite(name, example, {**env, variable: url}, temp)
         finally:
             stop(server)
 
 
-def run_browser(suites, env):
-    endpoint = "http://127.0.0.1:9222/json/version"
-    groups = {}
-    for name in suites:
-        example, variable = BROWSER_TARGETS.get(name, ("showcase", "SHOWCASE_URL"))
-        groups.setdefault(example, []).append((name, variable))
-    with open("/tmp/astryx-cdp-9222.lock", "a") as lock, tempfile.TemporaryDirectory() as directory:
-        deadline = time.monotonic() + 30
+def run_browser_suite(name, example, env, temp):
+    cdp = "http://127.0.0.1:9222"
+    endpoint = f"{cdp}/json/version"
+    # Acquire the shared lock only after the preview build completes.
+    with open("/tmp/astryx-cdp-9222.lock", "a") as lock:
+        deadline = time.monotonic() + 120
         while True:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -130,7 +126,6 @@ def run_browser(suites, env):
                 if time.monotonic() >= deadline:
                     raise RuntimeError("Chrome CDP is in use by another verification run.")
                 time.sleep(1)
-        temp = Path(directory)
         chrome = None
         try:
             if not probe(endpoint):
@@ -144,12 +139,23 @@ def run_browser(suites, env):
                          "--remote-debugging-port=9222", f"--user-data-dir={temp / 'chrome'}", "about:blank"],
                         stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
                     )
-                    wait_for(chrome, endpoint, log)
-            for example, tests in groups.items():
-                preview(example, tests, env, temp)
+                    wait_for(chrome, endpoint, log, timeout=30)
+            print(f"Browser: {name} ({example})", flush=True)
+            subprocess.run(["node", f"tests/{name}.browser.mjs"], check=True, timeout=75,
+                           env={**env, "CDP_URL": cdp})
         finally:
             if chrome is not None:
                 stop(chrome)
+
+
+def run_browser(suites, env):
+    groups = {}
+    for name in suites:
+        example, variable = BROWSER_TARGETS.get(name, ("showcase", "SHOWCASE_URL"))
+        groups.setdefault(example, []).append((name, variable))
+    with tempfile.TemporaryDirectory() as directory:
+        for example, tests in groups.items():
+            preview(example, tests, env, Path(directory))
 
 
 def git_paths(*args):
@@ -171,7 +177,8 @@ def main():
     if args.list:
         return
     env = {**os.environ, "CARGO_INCREMENTAL": "0", "CARGO_BUILD_JOBS": "2",
-           "CARGO_PROFILE_DEV_DEBUG": "0", "CARGO_PROFILE_TEST_DEBUG": "0"}
+           "CARGO_PROFILE_DEV_DEBUG": "0", "CARGO_PROFILE_TEST_DEBUG": "0",
+           "CARGO_TARGET_DIR": str(Path.cwd() / "target")}
     if rust:
         subprocess.run(["cargo", "test", "--locked", "--offline", *(
             arg for name in rust for arg in ("--test", name)

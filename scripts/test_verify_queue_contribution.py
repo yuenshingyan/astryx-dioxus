@@ -1,6 +1,9 @@
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
 
-from verify_queue_contribution import selection
+from verify_queue_contribution import preview, selection
 
 
 class SelectionTests(unittest.TestCase):
@@ -31,6 +34,23 @@ class SelectionTests(unittest.TestCase):
         suite = "tests/chat_composer.rs"
         self.assertEqual(selection({"src/lib.rs", suite}, {suite}),
                          (True, False, ["chat_composer"], []))
+
+
+class PreviewTests(unittest.TestCase):
+    def test_waits_for_preview_before_starting_browser_checks(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                patch("verify_queue_contribution.subprocess.Popen") as server, \
+                patch("verify_queue_contribution.wait_for") as wait, \
+                patch("verify_queue_contribution.run_browser_suite") as suite, \
+                patch("verify_queue_contribution.stop") as stop:
+            calls = Mock()
+            for name, mock in (("server", server), ("wait", wait), ("suite", suite), ("stop", stop)):
+                calls.attach_mock(mock, name)
+            preview("showcase", [("section", "SHOWCASE_URL")], {}, Path(directory))
+            self.assertEqual([call[0] for call in calls.mock_calls], ["server", "wait", "suite", "stop"])
+            self.assertEqual(wait.call_args.args[-1], "Build completed")
+            self.assertEqual(suite.call_args.args[0:2], ("section", "showcase"))
+            self.assertTrue(suite.call_args.args[2]["SHOWCASE_URL"].startswith("http://127.0.0.1:"))
 
 
 if __name__ == "__main__":

@@ -367,7 +367,9 @@ version 2 plan support. For a local checkout with that support, run
 `pi-bolt install /path/to/pi-agent-queues`. Run `/reload` in an existing session
 before using `/queue-run`, `/queue-status`, or `/queue-stop`.
 
-The [queue settings](.pi/agent-queues.json) list the checks. Each agent owns a
+The [queue settings](.pi/agent-queues.json) allow two concurrent checks in
+separate worktrees. Only one contribution updates the task branch at a time.
+Each agent owns a
 file under [`.pi/agent-queues/`](.pi/agent-queues/). The plans assign every open
 checklist entry and requirement. Regenerate and check coverage after changes:
 
@@ -385,7 +387,8 @@ changes and runs focused Rust tests and browser tests in the integration
 worktree. A JS or component CSS change needs a browser suite. Use `--list` to
 preview the selection without running tests. Browser checks require `dx`, Node,
 and Chrome. Set `CHROME_BIN` if Chrome is not in its standard location. The
-verifier uses the shared Chrome CDP lock and stops only processes it starts.
+verifier builds each preview before taking the shared Chrome CDP lock for each
+browser suite. It stops only processes it starts.
 Workers report verification-only requirements and blockers without closing the
 checklist. The runner records outcomes only in the assigned agent's file. A
 new run skips recorded results and holds. Review saved work and any remaining
