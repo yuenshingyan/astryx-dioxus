@@ -41,8 +41,8 @@ pub(super) fn LinkProviderExamples() -> Element {
     };
     rsx! {
         section { id: "link-provider-examples",
-            h2 { "LinkProvider" }
-            h3 { "Custom Link Component" }
+            h2 { "Link Provider" }
+            h3 { "Link Provider — Custom Link Component" }
             LinkProvider { component: router,
                 Link { href: "/dashboard", is_standalone: true, "Go to dashboard" }
             }
