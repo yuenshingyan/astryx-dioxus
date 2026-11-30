@@ -863,7 +863,11 @@
       "useIndicatorFocusRing:02",
       "useIndicatorFocusRing:03",
       "useIndicatorFocusRing:04"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useLocale",
