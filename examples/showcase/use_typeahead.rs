@@ -5,8 +5,8 @@ use wasm_bindgen::JsCast;
 use web_sys::{Element as DomElement, FocusEvent as NativeFocusEvent, window};
 
 use astryx_dioxus::{
-    Button, ButtonVariant, ListFocusItem, SpacingStep, StackCrossAlignment, Text, TextType,
-    UseListFocusOptions, UseTypeaheadOptions, VStack, use_list_focus, use_typeahead,
+    Button, ButtonVariant, ListFocusItem, SpacingStep, StackCrossAlignment, StackRenderProps, Text,
+    TextType, UseListFocusOptions, UseTypeaheadOptions, VStack, use_list_focus, use_typeahead,
 };
 
 const COUNTRIES: [&str; 8] = [
@@ -41,25 +41,35 @@ pub(super) fn UseTypeaheadExamples() -> Element {
     options.get_current_index = Some(use_callback(move |()| current_index(&current.get_items())));
     let typeahead = use_typeahead(options);
     let status = selected().unwrap_or("none");
+    let list_ref = focus.list_ref;
+    let handle_focus = focus.handle_focus;
+    let handle_key_down = focus.handle_key_down;
 
     rsx! {
         section { id: "use-typeahead-examples",
             h2 { "useTypeahead — Type to Focus a Country" }
             VStack { gap: SpacingStep::Three, h_align: StackCrossAlignment::Start,
                 VStack {
-                    id: "use-typeahead-countries", role: "group", aria_label: "Country",
                     h_align: StackCrossAlignment::Start,
-                    onmounted: focus.list_ref, onfocusin: focus.handle_focus,
-                    onfocusout: move |event| {
-                        if !stays_in_group(&event) {
-                            typeahead.reset();
-                        }
-                    },
-                    onkeydown: move |event| {
-                        if typeahead.on_key_down(&event) {
-                            event.prevent_default();
-                        } else {
-                            focus.handle_key_down.call(event);
+                    // GlobalAttributes omits bubbling focus events; attach them to the native root.
+                    as_element: move |props: StackRenderProps| rsx! {
+                        div {
+                            id: "use-typeahead-countries", role: "group", aria_label: "Country",
+                            onmounted: list_ref, onfocusin: handle_focus,
+                            onfocusout: move |event| {
+                                if !stays_in_group(&event) {
+                                    typeahead.reset();
+                                }
+                            },
+                            onkeydown: move |event| {
+                                if typeahead.on_key_down(&event) {
+                                    event.prevent_default();
+                                } else {
+                                    handle_key_down.call(event);
+                                }
+                            },
+                            ..props.attributes,
+                            {props.children}
                         }
                     },
                     for country in COUNTRIES {

@@ -144,6 +144,10 @@ if (!process.argv.includes('--logic-only')) {
     if (process.env.USE_TYPEAHEAD_SHOWCASE_URL) {
       await send('Page.navigate', {url: process.env.USE_TYPEAHEAD_SHOWCASE_URL});
       await waitFor(`document.querySelector('#use-typeahead-countries button[tabindex="0"]') !== null`);
+      await evaluate(`document.querySelectorAll('#use-typeahead-countries button')[2].focus()`);
+      await waitFor(`document.activeElement.textContent.trim() === 'Bulgaria' &&
+        document.activeElement.tabIndex === 0 &&
+        document.querySelectorAll('#use-typeahead-countries button[tabindex="0"]').length === 1`);
       await evaluate(`document.querySelector('#use-typeahead-countries button').focus()`);
       const key = async (value, expected) => {
         assert.deepEqual(await evaluate(`(() => {
@@ -157,15 +161,15 @@ if (!process.argv.includes('--logic-only')) {
       await key('b', 'Belgium');
       await key('ArrowDown', 'Brazil');
       await evaluate(`(() => {
+        const press = key => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+          key, bubbles: true, cancelable: true,
+        }));
+        press('b');
         const outside = document.createElement('button');
         document.body.appendChild(outside);
         outside.focus();
         document.querySelector('#use-typeahead-countries button').focus();
-      })()`);
-      await evaluate(`(() => {
-        for (const key of 'can') document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
-          key, bubbles: true, cancelable: true,
-        }));
+        for (const key of 'can') press(key);
       })()`);
       assert.equal(await evaluate(`document.activeElement.textContent.trim()`), 'Canada');
       assert.equal(await evaluate(`document.querySelector('#use-typeahead-selection').textContent.trim()`), 'Selected: none');

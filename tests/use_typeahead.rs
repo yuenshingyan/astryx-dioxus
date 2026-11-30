@@ -35,8 +35,15 @@ fn country_example_keeps_dom_order_and_separates_focus_from_selection() {
         html.contains("useTypeahead — Type to Focus a Country"),
         "{html}"
     );
-    assert!(html.contains("role=\"group\""), "{html}");
-    assert!(html.contains("aria-label=\"Country\""), "{html}");
+    let group = html
+        .split('<')
+        .filter_map(|tag| tag.split_once('>').map(|(opening, _)| opening))
+        .find(|tag| tag.contains("id=\"use-typeahead-countries\""))
+        .unwrap_or_else(|| panic!("country group missing: {html}"));
+    assert!(group.starts_with("div "), "{group}");
+    assert!(group.contains("role=\"group\""), "{group}");
+    assert!(group.contains("aria-label=\"Country\""), "{group}");
+    assert!(group.contains("data-direction=\"vertical\""), "{group}");
     assert!(html.contains("Selected: none"), "{html}");
     assert_eq!(html.matches("<button").count(), 8, "{html}");
     assert_eq!(html.matches("aria-pressed=\"false\"").count(), 8, "{html}");
