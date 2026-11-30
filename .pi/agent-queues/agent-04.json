@@ -787,7 +787,11 @@
       "useTableSortable:02",
       "useTableSortable:03",
       "useTableSortable:04"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useAnimator",
