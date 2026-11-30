@@ -235,9 +235,11 @@ function onAuxClick(event) {
   if (!disabled(row) && row.matches(actionRowSelector) && row.matches('a[href]:not([data-astryx-menu-keep-open])')) request(false);
 }
 
-function onActionHover(event) {
+function onRowHover(event) {
   const row = rowOf(event.target);
-  if (!pressed && isOpen() && row?.matches(actionRowSelector)) focusActionRowOnHover(row, event);
+  if (!pressed && isOpen() && row?.matches(`${actionRowSelector},[role="menuitemcheckbox"]`)) {
+    focusActionRowOnHover(row, event);
+  }
 }
 
 function isInScroller(node) {
@@ -437,7 +439,7 @@ listen(doc, 'click', onClickCapture, {capture: true});
 submenus = createSubMenus({surface, root, trigger, isOpen, isSheet, listen});
 listen(doc, 'click', onClick);
 listen(doc, 'auxclick', onAuxClick);
-listen(surface, 'pointermove', onActionHover, {capture: true});
+listen(surface, 'pointermove', onRowHover, {capture: true});
 listen(doc, 'keydown', onKey);
 listen(doc, 'pointerdown', () => { ignoreClickUntil = 0; }, {capture: true});
 listen(doc, 'pointerdown', onDown);

@@ -5,6 +5,8 @@ use dioxus::prelude::*;
 use crate::{CheckboxIndicator, CheckboxIndicatorState, IndicatorSize, Item, ItemLabel};
 
 /// Controlled checkbox row. The enclosing menu owns keyboard navigation.
+/// Supply non-interactive content for the label, description, icon, and end slots.
+/// Use `onmounted` to obtain the row element itself.
 #[component]
 pub fn DropdownMenuCheckboxItem(
     /// Whether the row is checked.
@@ -14,6 +16,9 @@ pub fn DropdownMenuCheckboxItem(
     #[props(default)] icon: Option<Element>,
     #[props(default)] end_content: Option<Element>,
     #[props(default)] is_disabled: bool,
+    /// Close the enclosing menu after activation. By default, keep it open.
+    #[props(default)]
+    has_close_on_select: bool,
     /// Requests the opposite value when an enabled row is activated.
     #[props(default)]
     on_change: Option<EventHandler<bool>>,
@@ -32,7 +37,12 @@ pub fn DropdownMenuCheckboxItem(
         .filter(|attr| {
             !matches!(
                 attr.name,
-                "role" | "tabindex" | "aria-checked" | "aria-disabled" | "onclick"
+                "role"
+                    | "tabindex"
+                    | "aria-checked"
+                    | "aria-disabled"
+                    | "onclick"
+                    | "data-astryx-menu-keep-open"
             ) && !(is_disabled && attr.name == "onmousedown")
         })
         .collect::<Vec<_>>();
@@ -41,6 +51,14 @@ pub fn DropdownMenuCheckboxItem(
         Attribute::new("tabindex", "-1", None, false),
         Attribute::new("aria-checked", value.to_string(), None, false),
     ]);
+    if !has_close_on_select {
+        attributes.push(Attribute::new(
+            "data-astryx-menu-keep-open",
+            "true",
+            None,
+            false,
+        ));
+    }
     if is_disabled {
         attributes.push(Attribute::new("aria-disabled", "true", None, false));
         attributes.push(Attribute::new(

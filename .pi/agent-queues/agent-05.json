@@ -482,7 +482,11 @@
       "DropdownMenuCheckboxItem:03",
       "DropdownMenuCheckboxItem:04",
       "DropdownMenuCheckboxItem:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "abfa2a27ed7152a6453cc41e57ed4dbd8d0e6faa"
+    }
   },
   {
     "id": "DropdownMenuRadioItem",
