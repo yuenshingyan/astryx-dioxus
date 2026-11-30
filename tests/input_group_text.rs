@@ -17,6 +17,10 @@ fn plain_text_isolated_without_changing_cell_direction() {
         "{html}"
     );
     assert!(html.contains("<span dir=\"ltr\">https://</span>"), "{html}");
+    assert!(
+        !html.contains("role=") && !html.contains("tabindex="),
+        "{html}"
+    );
 }
 
 #[test]
@@ -25,6 +29,19 @@ fn rich_and_rtl_content_keep_their_direction() {
         render_element(rsx! { InputGroupText { strong { "USD" } } InputGroupText { "السعر" } });
     assert!(
         html.contains("<strong>USD</strong>") && html.contains("السعر") && !html.contains("dir="),
+        "{html}"
+    );
+}
+
+#[test]
+fn rich_addon_preserves_caller_direction_markup() {
+    let html = render_element(rsx! {
+        InputGroupText {
+            span { dir: "rtl", "الخطة ", bdi { dir: "ltr", "+3 seats" } }
+        }
+    });
+    assert!(
+        html.contains("><span dir=\"rtl\">الخطة <bdi dir=\"ltr\">+3 seats</bdi></span></div>"),
         "{html}"
     );
 }
@@ -44,6 +61,12 @@ fn showcase_places_static_addons_around_independently_named_inputs() {
             "input-group-text-rtl-url",
             ">https://</span>",
             "Website domain name",
+            ">.com</span>",
+        ),
+        (
+            "input-group-text-rtl-protocol",
+            ">https://</span>",
+            "اسم نطاق الموقع",
             ">.com</span>",
         ),
         (
