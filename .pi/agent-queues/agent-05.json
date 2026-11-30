@@ -1011,7 +1011,11 @@
       "useLongPress:03",
       "useLongPress:04",
       "useLongPress:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "57fdab323cc472a64e103bd0092b9433bcc52fd1"
+    }
   },
   {
     "id": "useScrollLock",
