@@ -5,6 +5,7 @@ use dioxus::prelude::*;
 
 use super::plugins::grouped_rows::TableGroupedRows;
 use super::plugins::row_index::{PreparedRowIndex, RowIndexHeader};
+use super::plugins::row_status::{RowStatusHeader, TableRowStatusPlugin};
 use super::plugins::tree::PreparedTree;
 use super::{TableBody, TableCell, TableRow};
 
@@ -97,11 +98,19 @@ impl TableData {
         self,
         mut tree: Option<PreparedTree<'_>>,
         row_index: Option<PreparedRowIndex>,
+        row_status: Option<&TableRowStatusPlugin>,
         grouped: Option<&TableGroupedRows>,
     ) -> Element {
-        let header = self.header.map(|header| match &row_index {
-            Some(row_index) => rsx! { RowIndexHeader { label: row_index.label(), {header} } },
-            None => header,
+        let header = self.header.map(|header| {
+            let header = match &row_index {
+                Some(row_index) => rsx! { RowIndexHeader { label: row_index.label(), {header} } },
+                None => header,
+            };
+            if row_status.is_some() {
+                rsx! { RowStatusHeader { {header} } }
+            } else {
+                header
+            }
         });
         let mut ids = HashSet::with_capacity(self.rows.len());
         let rows = self.rows.into_iter().enumerate().map(|(index, mut row)| {
@@ -110,11 +119,13 @@ impl TableData {
             } else {
                 format!("id:{}", row.id)
             };
+            let status_cell = row_status.map(|plugin| plugin.cell(&row));
             let tree_row = tree
                 .as_mut()
                 .and_then(|tree| tree.decorate(index, &mut row));
             let index_cell = row_index.as_ref().map(|row_index| row_index.cell(index));
             let cells = rsx! {
+                {status_cell}
                 {index_cell}
                 for (index, cell) in row.cells.into_iter().enumerate() {
                     TableCell { key: "{index}", {cell} }
@@ -127,7 +138,9 @@ impl TableData {
         });
         let body = match grouped {
             Some(plugin) => {
-                let rows = plugin.with_headers(rows).into_iter();
+                let rows = plugin
+                    .with_headers(rows, usize::from(row_status.is_some()))
+                    .into_iter();
                 rsx! { TableBody { {rows} } }
             }
             None => rsx! { TableBody { {rows} } },

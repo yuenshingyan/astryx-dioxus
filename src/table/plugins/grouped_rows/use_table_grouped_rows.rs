@@ -133,10 +133,11 @@ impl TableGroupedRows {
     pub(in crate::table) fn with_headers(
         &self,
         mut rows: impl Iterator<Item = Element>,
+        extra_column_count: usize,
     ) -> Vec<Element> {
         let mut elements = Vec::new();
         let on_toggle_group = self.on_toggle_group;
-        let column_count = self.column_count;
+        let column_count = (self.column_count + extra_column_count).min(1000);
         for group in &self.sections {
             elements.push(rsx! {
                 GroupHeader { key: "group:{group.key}", group: group.clone(), column_count, on_toggle_group }

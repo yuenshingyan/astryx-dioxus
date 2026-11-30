@@ -5331,6 +5331,24 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   .astryx-table-infinite-scroll__sentinel { block-size: 1px; inline-size: 100%; flex-shrink: 0; }
   .astryx-table-infinite-scroll__command { position: sticky; inset-inline: 0; }
+  .astryx-table > :is(thead, tbody) > tr > .astryx-table-row-status {
+    inline-size: 28px;
+    min-inline-size: 28px;
+    max-inline-size: 28px;
+    padding-inline: 0;
+  }
+  .astryx-table-row-status__anchor { display: block; }
+  .astryx-table-row-status__marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .astryx-table-row-status__dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
   .astryx-table > :is(thead, tbody) > tr > .astryx-table-row-index {
     width: 48px;
     max-width: none;

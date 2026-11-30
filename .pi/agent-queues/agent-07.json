@@ -887,7 +887,11 @@
       "useTableRowStatus:05",
       "useTableRowStatus:06",
       "useTableRowStatus:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e6e479b921eefcd661c98aa42b62b5cb52302d8d"
+    }
   },
   {
     "id": "createAnimator",
