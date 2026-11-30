@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{OverflowCollapseFrom, OverflowItem, OverflowList, SpacingStep};
 
@@ -17,18 +17,24 @@ fn items(count: usize) -> Vec<Element> {
 
 #[test]
 fn default_gap_and_uncapped_items_with_no_visible_indicator() {
-    let html = render_element(rsx! {
-        OverflowList {
-            items: items(7),
-            overflow_renderer: Callback::new(|_: Vec<OverflowItem>| rsx! { span { "Hidden items" } }),
+    // Construct the callback during the root render, when Dioxus has a runtime.
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            OverflowList {
+                items: items(7),
+                overflow_renderer: Callback::new(|_: Vec<OverflowItem>| rsx! { span { "Hidden items" } }),
+            }
         }
     });
+    dom.rebuild_in_place();
+    let html = render(&dom);
     let row = visible_row(&html);
     assert!(html.contains("--_overflow-gap:var(--spacing-2)"), "{html}");
     assert!(html.contains("aria-hidden=\"true\"") && html.contains("inert"));
     for index in 0..7 {
         assert!(row.contains(&format!("Item {index}")), "{row}");
     }
+    assert!(html.contains("Hidden items"), "missing sizing copy: {html}");
     assert!(!row.contains("Hidden items"), "{row}");
 }
 
