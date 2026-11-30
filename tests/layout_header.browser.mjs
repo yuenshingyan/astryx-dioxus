@@ -7,9 +7,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8124'});
   await waitFor('document.getElementById("layout-header-contract")?.dataset.rootMounted === "true"');
 
-  for (const [id, actions, extraSlots] of [
-    ['layout-header-showcase', ['Export', 'New Item'], 1],
-    ['layout-header-actions', ['New Item'], 0],
+  for (const [id, title, actions, extraSlots] of [
+    ['layout-header-showcase', 'LayoutHeader', [['Export', false], ['New Item', true]], 1],
+    ['layout-header-actions', 'LayoutHeader — With Actions', [['New Item', true]], 0],
   ]) {
     const observed = await evaluate(`(() => {
       const header = document.getElementById(${JSON.stringify(id)});
@@ -20,6 +20,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const footer = middle.nextElementSibling;
       const y = node => node.getBoundingClientRect().top;
       const start = y(header);
+      const footerStart = footer && y(footer);
       const content = port.firstElementChild;
       const hasMutedSlots = [content, panel?.firstElementChild, footer?.firstElementChild?.firstElementChild]
         .filter(Boolean).every(node => node.dataset.variant === 'muted');
@@ -29,16 +30,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       port.append(overflow);
       const contentStart = y(content);
       port.scrollTop = 30;
-      const isPinned = y(header) === start && port.scrollTop > 0 && y(content) < contentStart;
+      const isPinned = y(header) === start && (!footer || y(footer) === footerStart)
+        && port.scrollTop > 0 && y(content) < contentStart;
       overflow.remove();
       return {
+        title: document.getElementById(header.id + '-title')?.textContent,
         data: [header.dataset.divider, header.getAttribute('role'), header.querySelector('h4')?.textContent,
-          [...header.querySelectorAll('button')].map(button => button.textContent.trim())],
+          [...header.querySelectorAll('button')].map(button => [button.textContent.trim(),
+            button.classList.contains('astryx-button--primary')])],
         slots: [Number(!!panel), Number(footer?.matches('.astryx-layout-footer') ?? false)],
         panelWidth: panel ? getComputedStyle(panel).width : null,
         width: inner.getBoundingClientRect().width, hasMutedSlots, isPinned,
       };
     })()`);
+    assert.equal(observed.title, title, id);
     assert.deepEqual(observed.data, ['true', null, 'Dashboard', actions], id);
     assert.deepEqual(observed.slots, [extraSlots, extraSlots], id);
     assert.equal(observed.panelWidth, extraSlots ? '140px' : null, id);
@@ -52,7 +57,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['layout-header-actions', 0, 'Demo: a new item form would open here'],
   ]) {
     const trigger = `document.querySelectorAll('#${id} button')[${index}]`;
-    const viewport = '#layout-header-examples .astryx-demo-toast-viewport';
+    const viewport = '#layout-header-examples .astryx-toast-viewport';
     const key = async (key, code) => {
       for (const type of ['keyDown', 'keyUp']) {
         await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode: code,
@@ -61,13 +66,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     };
     await evaluate(`${trigger}.focus()`);
     await key('Enter', 13);
-    await waitFor(`document.querySelector('${viewport}:popover-open .astryx-demo-toast-body')?.textContent === ${JSON.stringify(message)}`);
+    await waitFor(`document.querySelector('${viewport}:popover-open .astryx-hosted-toast__body')?.textContent === ${JSON.stringify(message)}`);
     assert.ok(await evaluate(`document.activeElement === ${trigger}`));
     await key('F6', 117);
     assert.ok(await evaluate(`document.activeElement.matches('${viewport} button[aria-label="Dismiss notification"]')`));
     await key('Enter', 13);
-    await waitFor(`!document.querySelector('${viewport}:popover-open')`);
-    assert.ok(await evaluate(`document.activeElement === ${trigger}`));
+    await waitFor(`!document.querySelector('${viewport}:popover-open') && document.activeElement === ${trigger}`);
   }
 
   await send('Accessibility.enable');
@@ -120,7 +124,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     };
     return {
       cases: Object.fromEntries(['contract', 'nested', 'layer', 'edge-zero', 'full-bleed'].map(name => [name, measure(name)])),
+      spacing: Array.from({length: 11}, (_, index) => measure('spacing-' + index)),
       inheritedHeight: getComputedStyle(get('height-keyword')).height,
+      customHeight: getComputedStyle(get('custom-content')).height,
       rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
     };
   })()`);
@@ -145,7 +151,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(cases.contract.bleedEnd, 1.5 * rem);
   assert.equal(cases['edge-zero'].bleedEnd, 0);
   assert.equal(cases['edge-zero'].gapAtBorder, 0);
+  const steps = [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10];
+  for (const [index, step] of steps.entries()) {
+    const override = steps[(index + 1) % steps.length];
+    const measured = geometry.spacing[index];
+    const expected = [step, step, step, override].map(step => step * rem / 4);
+    const context = `padding ${step}, block-end ${override}`;
+    assert.deepEqual(measured.applied, expected, context);
+    assert.deepEqual(measured.published, expected, context);
+    assert.ok(Math.abs(measured.gapAtBorder - expected[3]) < 0.02, context);
+  }
   assert.equal(geometry.inheritedHeight, '72px');
+  assert.equal(geometry.customHeight, '176px');
+  assert.deepEqual(await ax('#layout-header-custom-content .astryx-layout-header__inner > nav'),
+    ['navigation', 'App navigation']);
+  assert.deepEqual(await ax('#layout-header-custom-content [role="toolbar"]'), ['toolbar', 'Dashboard tools']);
 
   const padding = id => evaluate(`parseFloat(getComputedStyle(document.getElementById('layout-header-${id}')).paddingBlockStart)`);
   assert.equal(await padding('neighbor'), 1.5 * rem);
