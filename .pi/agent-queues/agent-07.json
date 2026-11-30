@@ -996,7 +996,11 @@
       "usePressFeedback:04",
       "usePressFeedback:05",
       "usePressFeedback:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "19fc196a7e16497f0017870ed852024da264d5b4"
+    }
   },
   {
     "id": "useThemeName",
