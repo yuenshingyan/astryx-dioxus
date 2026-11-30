@@ -6,6 +6,17 @@ The existing `ChatDictationButton` API is unchanged. It takes a state and toggle
 
 Both templates now use `ChatComposer.send_actions` and the metered adapter for upstream `useChatDictation`, and append final transcript segments to an ordinary controlled draft. Basic uses the default medium button. Showcase adds audio cues, speaking and volume feedback, and an unsupported-browser notice. The separate, microphone-free preview demonstrates the small button and the visible-disabled fallback. The textarea port previews interim text below the composer rather than inserting upstream's ghost text through a content-editable input handle. Upstream's additional hook options and full composer-input integration are not part of this button port.
 
-## Remaining verification
+## Assignment coverage
 
-The previous fixed-sample preview had SSR and browser coverage; that does not verify the new live path. Verify both sizes in composer send actions, the custom and state-derived accessible names, and typed submission when the default button is hidden or the explicit disabled fallback is shown. In a supporting browser verify permission grant/denial, keyboard and pointer start/stop, real speech and meter movement, interim/final draft behavior, and cleanup on stop and unmount. Check both templates and compare rendered geometry to the pinned source. A Node smoke check with mocked browser APIs covered feature detection, recognition start/stop, live meter samples, interim and final results, permission errors, and late-stream cleanup. No Cargo builds or browsers were run for this implementation pass.
+- **01–04:** The existing size mapping, send-action placement, hook-owned activation/meter state, unsupported fallback, and label logic were already implemented. The idle button now uses the shared named `microphone` icon, as upstream does. The small preview shows a custom name that remains stable while its meter is active.
+- **05–06:** Both named examples were already wired to the live metered hook. They remain live; the fixed-sample preview remains separate and microphone-free.
+
+## Verification only — open
+
+- `tests/chat_dictation_button.rs` covers SSR defaults, hidden/disabled unsupported output, the small decorative microphone and custom name, and listening output.
+- `tests/chat_dictation_button.browser.mjs` exercises both named examples through the browser API boundary, using mocks for speech and audio. It checks both meter sizes and slot placement, keyboard activation and focus, reduced motion, accessible names, typing and sending without browser speech support, listening feedback, interim/final draft behavior, graceful stop with track release, and a simulated permission error. These Rust and browser tests were not run in this worktree.
+- Manually compare the render of both sizes and both named examples to the pinned source. In a supporting browser, confirm real permission grant and denial, keyboard and pointer start/stop, audio cues, real speech and meter response, interim/final draft behavior, and capture cleanup on stop and unmount.
+
+## Blocked items
+
+None for the assigned button behavior. Inline ghost text and the full upstream dictation hook API are not claimed by this port.
