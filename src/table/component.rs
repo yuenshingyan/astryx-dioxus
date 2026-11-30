@@ -1,6 +1,9 @@
 use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
+use super::data::TableData;
+use super::plugins::TablePlugins;
+use super::plugins::infinite_scroll::{AdmissionFailure, InfiniteScrollSurface};
 use crate::hooks::use_scrollable_area::use_scrollable_area;
 
 /// Padding density for table cells.
@@ -39,11 +42,18 @@ pub enum TableTextOverflow {
     Truncate,
 }
 
-/// A styled native table for caller-supplied sections and rows.
+/// A styled native table for caller-supplied sections or flat data rows.
 #[component]
 pub fn Table(
-    /// Caption and table sections in native HTML order.
+    /// Caption and table sections in native HTML order in children mode.
+    #[props(default = VNode::empty())]
     children: Element,
+    /// Use data mode instead of `children` when supplied.
+    #[props(default)]
+    data: Option<TableData>,
+    /// Optional behavior for this Table.
+    #[props(default)]
+    plugins: TablePlugins,
     /// Accessible label for the table and, when `labelled_by` is absent, its scroll region.
     #[props(default)]
     label: Option<String>,
@@ -112,6 +122,20 @@ pub fn Table(
         .then(|| label.as_deref().unwrap_or("Table"));
     let viewport_id = format!("scrollable-area-{}", current_scope_id().0);
     let mounted = use_scrollable_area(viewport_id.clone(), ("inline", false, true));
+    let (infinite_scroll, diagnostic) = match (plugins.infinite_scroll, &data) {
+        (Some(plugin), None) => (None, Some((plugin, AdmissionFailure::Children))),
+        (Some(plugin), Some(data)) if !data.is_flat() => {
+            (None, Some((plugin, AdmissionFailure::RowModel)))
+        }
+        (plugin, _) => (plugin, None),
+    };
+    use_effect(use_reactive(&diagnostic, move |diagnostic| {
+        if let Some((plugin, reason)) = diagnostic {
+            plugin.diagnose(reason);
+        }
+    }));
+    let sections = data.map_or(children, TableData::into_sections);
+    let infinite_scroll = infinite_scroll.map(|plugin| (plugin, viewport_id.clone()));
     rsx! {
         div {
             class: "astryx-scrollable-area astryx-table-scroll-wrapper",
@@ -126,7 +150,10 @@ pub fn Table(
                         --container-padding-block-end:var(--spacing-0);",
                 table { class: "astryx-table {class}", style, "aria-label": label, "aria-labelledby": labelled_by,
                     "data-density": density, "data-dividers": dividers, "data-vertical-align": align, "data-text-overflow": overflow,
-                    "data-striped": is_striped.then_some("true"), "data-hover": has_hover.then_some("true"), ..attributes, {children}
+                    "data-striped": is_striped.then_some("true"), "data-hover": has_hover.then_some("true"), ..attributes, {sections}
+                }
+                if let Some((plugin, surface_viewport_id)) = infinite_scroll {
+                    InfiniteScrollSurface { plugin, viewport_id: surface_viewport_id }
                 }
             }
         }

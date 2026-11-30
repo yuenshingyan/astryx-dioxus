@@ -810,7 +810,11 @@
       "useTableInfiniteScroll:07",
       "useTableInfiniteScroll:08",
       "useTableInfiniteScroll:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ba3c6d682c143d8d6fd1e420857087d397272a15"
+    }
   },
   {
     "id": "createPanGesture",
