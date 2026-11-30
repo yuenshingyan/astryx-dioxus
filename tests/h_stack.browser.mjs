@@ -6,8 +6,10 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8116'});
   await waitFor('!!document.getElementById("h-stack-between")');
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#h-stack-examples > h3')]
+    .slice(0, 3).map(heading => heading.textContent)`), ['HStack — Basic', 'HStack', 'Source example']);
   for (const dir of ['ltr','rtl']) {
-    const rows = await evaluate(`['basic','start','center','between'].map(id => {
+    const rows = await evaluate(`['basic','start','center','between','source-example'].map(id => {
       const root = document.getElementById('h-stack-'+id);
       root.dir = '${dir}';
       const s = getComputedStyle(root);
@@ -21,7 +23,15 @@ await withTarget(async ({send, evaluate, waitFor}) => {
       ['flex','row','normal','normal','8px',['React','TypeScript','Node.js'],true],
       ['flex','row','center','normal','16px',['Design','Engineering','Product'],true],
       ['flex','row','space-between','normal','8px',['Start','Middle','End'],true],
+      ['flex','row','normal','normal','8px',['Item 1','Item 2'],true],
     ]);
+    const gaps = await evaluate(`(() => {
+      const [first, second, third] = [...document.querySelectorAll('#h-stack-basic > *')]
+        .map(child => child.getBoundingClientRect());
+      return [[first, second], [second, third]].map(([a, b]) =>
+        Math.max(a.left, b.left) - Math.min(a.right, b.right));
+    })()`);
+    for (const gap of gaps) assert.ok(Math.abs(gap - 8) < 0.1, `Basic ${dir} gap: ${gap}`);
   }
   const frame = await evaluate(`(() => {
     const root = document.getElementById('h-stack-showcase');
@@ -46,6 +56,49 @@ await withTarget(async ({send, evaluate, waitFor}) => {
     ],
   });
 
+  await evaluate(`document.getElementById('h-stack-layout-probes').open = true`);
+  for (const dir of ['ltr', 'rtl']) {
+    const padding = await evaluate(`(() => {
+      const root = document.getElementById('h-stack-padding');
+      root.dir = '${dir}';
+      const s = getComputedStyle(root);
+      return [s.paddingInlineStart, s.paddingInlineEnd, s.paddingBlockStart, s.paddingBlockEnd,
+        s.paddingLeft, s.paddingRight];
+    })()`);
+    assert.deepEqual(padding, ['0px', '6px', '16px', '2px',
+      ...(dir === 'ltr' ? ['0px', '6px'] : ['6px', '0px'])]);
+  }
+
+  const flow = await evaluate(`['default', 'nowrap', 'wrap', 'wrap-reverse', 'scroll'].map(mode => {
+    const root = document.getElementById('h-stack-flow-' + mode);
+    root.dir = 'ltr';
+    const s = getComputedStyle(root);
+    const top = [...root.children].map(child => child.getBoundingClientRect().top);
+    root.scrollLeft = 12;
+    return [s.flexWrap, s.overflowX, Math.sign(top[2] - top[0]), root.scrollLeft > 0];
+  })`);
+  assert.deepEqual(flow, [
+    ['nowrap', 'visible', 0, false],
+    ['nowrap', 'visible', 0, false],
+    ['wrap', 'visible', 1, false],
+    ['wrap-reverse', 'visible', -1, false],
+    ['nowrap', 'auto', 0, true],
+  ]);
+
+  const fill = await evaluate(`(() => {
+    const root = document.getElementById('h-stack-fill');
+    const {width, height, maxWidth, minHeight} = root.style;
+    const box = element => {
+      const rect = element.getBoundingClientRect();
+      return [rect.width, rect.height];
+    };
+    return {dimensions: [width, height, maxWidth, minHeight], boxes: [root, ...root.children].map(box)};
+  })()`);
+  assert.deepEqual(fill, {
+    dimensions: ['240px', '32px', '200px', '40px'],
+    boxes: [[200, 40], [48, 40], [144, 40]],
+  });
+
   await waitFor(`document.getElementById('h-stack-native-root')?.dataset.rootMounted === 'true'`);
   assert.deepEqual(await evaluate(`(() => {
     const root = document.getElementById('h-stack-native-root');
@@ -63,5 +116,5 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
   await waitFor(`location.hash === '#h-stack-showcase' && document.getElementById('h-stack-native-root').dataset.clicks === '1'`);
-  console.log('HStack: catalog frames, RTL order, native root mounting and keyboard activation passed');
+  console.log('HStack: examples, RTL order and padding, wrapping, scrolling, dimensions, fill, and native root activation passed');
 });
