@@ -107,7 +107,27 @@ pub struct SyntaxThemeDefinition {
 }
 
 impl SyntaxThemeDefinition {
-    pub(super) fn declarations(&self) -> String {
+    /// Defines a custom theme with all fourteen semantic colors and default diff colors.
+    /// Use [`SyntaxTokenValue::LightDark`] for a color that follows the scheme.
+    pub fn new(name: impl Into<String>, colors: [SyntaxTokenValue; 14]) -> Self {
+        Self {
+            name: name.into(),
+            colors,
+            diff_colors: [None, None, None, None, None],
+        }
+    }
+
+    /// Looks up a semantic color by its CSS suffix, such as `keyword`.
+    /// An unset diff override or an unknown key returns `None`.
+    pub fn token(&self, role: &str) -> Option<&SyntaxTokenValue> {
+        if let Some(index) = COLOR_KEYS.iter().position(|key| *key == role) {
+            return Some(&self.colors[index]);
+        }
+        let index = DIFF_KEYS.iter().position(|key| *key == role)?;
+        self.diff_colors[index].as_ref()
+    }
+
+    pub(crate) fn declarations(&self) -> String {
         let mut style = String::new();
         for (key, color) in COLOR_KEYS.into_iter().zip(&self.colors) {
             let _ = write!(style, "--color-syntax-{key}:{color};");

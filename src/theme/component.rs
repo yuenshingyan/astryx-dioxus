@@ -3,17 +3,29 @@ use std::fmt::{Display, Formatter};
 
 use dioxus::prelude::*;
 
-/// Name of a theme supplied by the application stylesheet.
+use super::syntax::SyntaxThemeDefinition;
+
+/// Name of a theme supplied by the application stylesheet, with optional syntax colors.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ThemeName(Cow<'static, str>);
+pub struct ThemeName {
+    name: Cow<'static, str>,
+    syntax: Option<Box<SyntaxThemeDefinition>>,
+}
 
 impl ThemeName {
     /// Core token defaults.
-    pub const CORE: Self = Self(Cow::Borrowed("core"));
+    pub const CORE: Self = Self::builtin("core");
     /// Astryx brand overrides.
-    pub const ASTRYX: Self = Self(Cow::Borrowed("astryx"));
+    pub const ASTRYX: Self = Self::builtin("astryx");
     /// Neutral palette overrides.
-    pub const NEUTRAL: Self = Self(Cow::Borrowed("neutral"));
+    pub const NEUTRAL: Self = Self::builtin("neutral");
+
+    const fn builtin(name: &'static str) -> Self {
+        Self {
+            name: Cow::Borrowed(name),
+            syntax: None,
+        }
+    }
 
     /// Validates a theme identifier without rewriting it.
     pub fn new(name: impl Into<String>) -> Result<Self, InvalidThemeName> {
@@ -25,12 +37,22 @@ impl ThemeName {
         {
             return Err(InvalidThemeName);
         }
-        Ok(Self(Cow::Owned(name)))
+        Ok(Self {
+            name: Cow::Owned(name),
+            syntax: None,
+        })
+    }
+
+    /// Sets the default syntax colors for the entire [`Theme`] scope.
+    /// A closer [`SyntaxTheme`](super::SyntaxTheme) or per-block override takes precedence.
+    pub fn with_syntax(mut self, syntax: SyntaxThemeDefinition) -> Self {
+        self.syntax = Some(Box::new(syntax));
+        self
     }
 
     /// The name reflected on the theme scope.
     pub fn as_str(&self) -> &str {
-        &self.0
+        &self.name
     }
 }
 
@@ -70,9 +92,17 @@ pub fn Theme(theme: ThemeName, children: Element, #[props(default)] mode: ThemeM
         }
         ThemeMode::System => (None, None),
     };
+    let style = match (scheme, &theme.syntax) {
+        (Some(scheme), Some(syntax)) => {
+            Some(format!("color-scheme:{scheme};{}", syntax.declarations()))
+        }
+        (Some(scheme), None) => Some(format!("color-scheme:{scheme}")),
+        (None, Some(syntax)) => Some(syntax.declarations()),
+        (None, None) => None,
+    };
     rsx! {
         div { class: "astryx-theme", "data-astryx-theme": theme.as_str(), "data-theme": data_mode,
-            style: scheme.map(|scheme| format!("color-scheme:{scheme}")),
+            style,
             ThemeScope { mode, {children} }
         }
     }
