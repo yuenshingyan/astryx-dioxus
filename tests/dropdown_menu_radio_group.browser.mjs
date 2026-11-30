@@ -19,7 +19,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await press('ArrowDown', 'ArrowDown', 40);
     await waitFor(open(trigger));
   };
-  await waitFor(`${group}?.dataset.mounted === 'true'`);
+  await waitFor(`${group}?.dataset.mountedRoot === 'sort-options'`);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   await openWithKeyboard(sortTrigger);

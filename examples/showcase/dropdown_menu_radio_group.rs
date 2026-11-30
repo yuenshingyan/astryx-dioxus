@@ -1,3 +1,4 @@
+use dioxus::events::onmounted;
 use dioxus::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
@@ -16,12 +17,12 @@ pub(super) fn DropdownMenuRadioGroupExamples() -> Element {
                 DropdownMenuRadioGroup {
                     id: "sort-options", label: "Sort by", "aria-labelledby": "sort-options-heading",
                     value: sort(), on_change: move |value| sort.set(Some(value)),
-                    onmounted: move |_event: MountedEvent| {
+                    attributes: vec![onmounted(move |_event: MountedEvent| {
                         #[cfg(target_arch = "wasm32")]
                         if let Some(element) = _event.data().downcast::<WebElement>() {
-                            element.set_attribute("data-mounted", "true").expect("valid mount marker");
+                            element.set_attribute("data-mounted-root", &element.id()).expect("valid mount marker");
                         }
-                    },
+                    })],
                     DropdownMenuRadioItem { id: "sort-newest", value: "newest", label: "Newest first" }
                     DropdownMenuRadioItem { id: "sort-oldest", value: "oldest", label: "Oldest first", description: Some("Earlier reports first".into()) }
                     DropdownMenuRadioItem { id: "sort-name", value: "name", label: "Name", is_disabled: true }

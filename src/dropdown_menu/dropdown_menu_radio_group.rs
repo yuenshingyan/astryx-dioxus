@@ -20,7 +20,8 @@ pub fn DropdownMenuRadioGroup(
     children: Element,
     #[props(default)] class: String,
     #[props(default)] style: String,
-    /// Root attributes and events. Use `onmounted` to access the group element.
+    /// Root attributes and events. Pass `dioxus::events::onmounted(handler)` in
+    /// `attributes` to access the group element.
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
