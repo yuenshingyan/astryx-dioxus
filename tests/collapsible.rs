@@ -37,10 +37,21 @@ fn renders_closed_content_without_unmounting_it() {
         .and_then(|rest| rest.split('"').next())
         .expect("controls ID");
     assert!(html.contains(&format!("id=\"{panel_id}\"")), "{html}");
+    let trigger = html
+        .split_once("<button ")
+        .and_then(|(_, rest)| rest.split_once('>'))
+        .map(|(attributes, _)| attributes)
+        .expect("trigger opening tag");
+    // Dioxus SSR can serialize numeric attributes without quotes.
+    assert!(
+        trigger
+            .split_ascii_whitespace()
+            .any(|attr| matches!(attr, "tabindex=-1" | "tabindex=\"-1\"")),
+        "expected the disabled trigger to be out of the tab order: {trigger}"
+    );
     for attribute in [
         "aria-expanded=\"false\"",
         "aria-disabled=\"true\"",
-        "tabindex=\"-1\"",
         " hidden",
         "Retained",
     ] {

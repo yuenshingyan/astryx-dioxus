@@ -10,7 +10,7 @@ use web_sys::{Element as DomElement, HtmlElement};
 use super::collapsible_group_context::{
     CollapsibleGroupDensity, CollapsibleGroupPresentationContext, GroupPresentation,
 };
-use super::use_collapsible::use_collapsible;
+use super::use_collapsible::use_collapsible_from_props;
 use crate::{Icon, IconSize};
 
 /// Logical placement of the disclosure indicator.
@@ -42,7 +42,7 @@ pub fn Collapsible(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let (is_expanded, mut toggle) =
-        use_collapsible(is_open, default_is_open, on_open_change, value);
+        use_collapsible_from_props(is_open, default_is_open, on_open_change, value);
     let presentation = try_consume_context::<CollapsibleGroupPresentationContext>()
         .and_then(|context| (context.0)());
     let density = presentation

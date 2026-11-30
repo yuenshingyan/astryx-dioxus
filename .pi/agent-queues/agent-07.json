@@ -729,7 +729,11 @@
       "useCollapsible:02",
       "useCollapsible:03",
       "useCollapsible:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f4cb4d27a797e96fb2cee9046004e21b28521f50"
+    }
   },
   {
     "id": "useOutlineFromMarkdown",
