@@ -6,12 +6,14 @@ use dioxus::prelude::*;
 use crate::utils::is_renderable::is_renderable;
 
 /// Groups related menu rows, optionally naming the group from a visible title.
+/// Data-mode sections use the same heading treatment. The enclosing menu
+/// handles arrow navigation and typeahead without including the heading.
 #[component]
 pub fn DropdownMenuGroup(
-    /// Noninteractive heading content for the group.
+    /// Noninteractive heading content. Put controls in the menu header or footer.
     #[props(default)]
     title: Option<Element>,
-    /// Menu rows belonging to this group.
+    /// Action rows, checkbox rows, radio groups, or submenus belonging to this group.
     #[props(default = rsx! {})]
     children: Element,
     /// Classes on the group root.
@@ -21,6 +23,7 @@ pub fn DropdownMenuGroup(
     #[props(default)]
     style: String,
     /// Native root attributes and callbacks. A visible title owns `aria-labelledby`.
+    /// Pass `dioxus::events::onmounted(handler)` here to access the group element.
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
