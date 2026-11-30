@@ -12,11 +12,12 @@ let host;
 let opener;
 let phase = 'closed';
 let cycle = 0;
-let beganOnScrim = false;
-let endedOnScrim = false;
+let scrimPress;
 let lastPointer;
-let mouseIsLive = false;
 const heldPresses = new Set();
+const heldTouches = new Set();
+let heldRelease;
+const compatibilityClickMs = 800;
 
 const moving = () => panel.getAnimations?.().filter(animation => animation.transitionProperty === 'transform') ?? [];
 const afterMotion = (animations, done) => {
@@ -27,34 +28,49 @@ const afterMotion = (animations, done) => {
   });
 };
 
+function presentHost() {
+  if (host === 'modal') {
+    panel.showModal();
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('data-drawer-modal', '');
+  } else if (host === 'popover') {
+    panel.setAttribute('popover', 'manual');
+    panel.showPopover();
+  } else panel.show();
+  panel.dataset.drawerOrder = String(lastOrder() + 1);
+  const target = Array.from(panel.querySelectorAll('[data-autofocus]'))
+    .find(node => node.closest('dialog') === panel);
+  // The wrapper is also the native dialog fallback; manual popovers may
+  // leave focus on the trigger if not explicitly directed inside.
+  panel.querySelector('.astryx-drawer__content')?.focus({preventScroll: true});
+  target?.focus({preventScroll: true});
+}
+
+function releaseHost() {
+  if (host === 'popover') {
+    if (panel.matches(':popover-open')) panel.hidePopover();
+    panel.removeAttribute('popover');
+  } else if (panel.open) panel.close();
+}
+
 function show(settled) {
   if (phase === 'closed') {
     opener = document.activeElement;
     host = panel.dataset.hasScrim === 'true' ? 'modal'
       : typeof panel.showPopover === 'function' ? 'popover' : 'dialog';
     panel.setAttribute('data-drawer-present', '');
-    if (host === 'modal') {
-      panel.showModal();
-      panel.setAttribute('aria-modal', 'true');
-      panel.setAttribute('data-drawer-modal', '');
-    } else if (host === 'popover') {
-      panel.setAttribute('popover', 'manual');
-      panel.showPopover();
-    } else panel.show();
-    panel.dataset.drawerOrder = String(lastOrder() + 1);
-    const target = Array.from(panel.querySelectorAll('[data-autofocus]'))
-      .find(node => node.closest('dialog') === panel);
-    // The wrapper is also the native dialog fallback; manual popovers may
-    // leave focus on the trigger if not explicitly directed inside.
-    panel.querySelector('.astryx-drawer__content')?.focus({preventScroll: true});
-    target?.focus({preventScroll: true});
+    presentHost();
     if (!settled) getComputedStyle(panel).transform;
+  } else if (!isTop()) {
+    // Reversing an exit beneath a newer drawer must also renew native paint
+    // order. A stack counter alone would send Escape to a covered panel.
+    releaseHost();
+    presentHost();
   }
   phase = 'opening';
   panel.setAttribute('data-drawer-entered', '');
   const animations = moving();
   if (animations.length && matchMedia('(pointer: coarse)').matches) {
-    mouseIsLive = lastPointer === 'mouse';
     panel.setAttribute('data-drawer-hold', '');
   }
   afterMotion(animations, () => {
@@ -72,10 +88,7 @@ function hide() {
     panel.removeAttribute(`data-drawer-${name}`);
   }
   panel.removeAttribute('aria-modal');
-  if (host === 'popover') {
-    if (panel.matches(':popover-open')) panel.hidePopover();
-    panel.removeAttribute('popover');
-  } else if (panel.open) panel.close();
+  releaseHost();
   phase = 'closed';
   host = undefined;
   if (restore && opener?.isConnected && (panel.isConnected ||
@@ -91,7 +104,7 @@ function sync(settled = false) {
     phase = 'closing';
     panel.removeAttribute('data-drawer-hold');
     panel.removeAttribute('data-drawer-entered');
-    beganOnScrim = endedOnScrim = false;
+    scrimPress = undefined;
     afterMotion(moving(), hide);
   }
 }
@@ -117,15 +130,21 @@ function onScrim(event) {
   return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
 }
 panel.addEventListener('pointerdown', event => {
-  beganOnScrim = event.button === 0 && onScrim(event);
-  endedOnScrim = false;
-}, {signal});
-panel.addEventListener('pointerup', event => { endedOnScrim = onScrim(event); }, {signal});
-panel.addEventListener('pointercancel', () => { beganOnScrim = endedOnScrim = false; }, {signal});
+  if (event.isPrimary) {
+    scrimPress = event.button === 0 && onScrim(event) ? {id: event.pointerId, endedOnScrim: false} : undefined;
+  }
+}, {signal, capture: true});
+panel.addEventListener('pointerup', event => {
+  if (scrimPress?.id === event.pointerId) scrimPress.endedOnScrim = onScrim(event);
+}, {signal, capture: true});
+panel.addEventListener('pointercancel', event => {
+  if (scrimPress?.id === event.pointerId) scrimPress = undefined;
+}, {signal, capture: true});
 panel.addEventListener('click', event => {
-  if (!event.defaultPrevented && beganOnScrim && endedOnScrim && onScrim(event) &&
+  if (!event.defaultPrevented && event.detail > 0 && scrimPress?.endedOnScrim &&
+      (!event.pointerType || scrimPress.id === event.pointerId) && onScrim(event) &&
       isTop() && requested() && panel.dataset.purpose === 'info') dioxus.send(true);
-  beganOnScrim = endedOnScrim = false;
+  scrimPress = undefined;
 }, {signal});
 
 // Track hardware rather than the media query's primary pointer alone. Do not
@@ -136,31 +155,64 @@ function consume(event) {
   event.preventDefault();
   event.stopImmediatePropagation();
 }
+const holdsAt = target => panel.hasAttribute('data-drawer-hold') && isTop() &&
+  (host === 'modal' || panel.contains(target));
 window.addEventListener('pointerdown', event => {
   heldPresses.delete(event.pointerId);
-  lastPointer = event.pointerType;
-  if (lastPointer !== 'mouse') mouseIsLive = false;
-  if (!panel.hasAttribute('data-drawer-hold') || !isTop() || !panel.contains(event.target)) return;
-  if (lastPointer === 'mouse' && mouseIsLive) return;
+  heldRelease = undefined;
+  const isMouse = event.pointerType === 'mouse';
+  if (!isMouse) lastPointer = event.pointerType;
+  if (!holdsAt(event.target) || (isMouse && lastPointer === 'mouse')) {
+    if (isMouse) lastPointer = 'mouse';
+    return;
+  }
   heldPresses.add(event.pointerId);
+  scrimPress = undefined;
   consume(event);
 }, capture);
 window.addEventListener('pointermove', event => {
-  if (event.pointerType !== 'mouse' || !event.buttons) {
-    lastPointer = event.pointerType;
-    mouseIsLive = lastPointer === 'mouse';
+  if (event.pointerType !== 'mouse' || !event.buttons) lastPointer = event.pointerType;
+  if (heldPresses.has(event.pointerId)) consume(event);
+}, capture);
+for (const type of ['pointerup', 'pointercancel']) {
+  window.addEventListener(type, event => {
+    if (!heldPresses.delete(event.pointerId)) return;
+    heldRelease = {id: event.pointerId, until: performance.now() + compatibilityClickMs};
+    consume(event);
+  }, capture);
+}
+window.addEventListener('touchstart', event => {
+  // A touch's original target remains stable even when the panel moves.
+  // Keep tracking it after entrance finishes so lifting cannot activate it.
+  let isHeld = false;
+  for (const touch of event.changedTouches) {
+    heldTouches.delete(touch.identifier);
+    if (holdsAt(touch.target)) {
+      heldTouches.add(touch.identifier);
+      isHeld = true;
+    }
   }
-  if (heldPresses.has(event.pointerId)) consume(event);
+  if (isHeld) event.stopImmediatePropagation();
 }, capture);
-window.addEventListener('pointerup', event => {
-  if (heldPresses.has(event.pointerId)) consume(event);
-}, capture);
-window.addEventListener('pointercancel', event => {
-  if (heldPresses.delete(event.pointerId)) consume(event);
-}, capture);
+for (const type of ['touchmove', 'touchend', 'touchcancel']) {
+  window.addEventListener(type, event => {
+    if (!Array.from(event.changedTouches).some(touch => heldTouches.has(touch.identifier))) return;
+    if (type !== 'touchmove') {
+      for (const touch of event.changedTouches) heldTouches.delete(touch.identifier);
+      heldRelease = {id: heldRelease?.id, until: performance.now() + compatibilityClickMs};
+    }
+    // Preserve pinch zoom; only suppress a single held finger's pan.
+    if (type === 'touchend' || (type === 'touchmove' && event.touches.length === 1)) consume(event);
+    else event.stopImmediatePropagation();
+  }, capture);
+}
 window.addEventListener('click', event => {
-  if (event.detail === 0) return;
-  if (heldPresses.delete(event.pointerId)) consume(event);
+  // Older engines deliver a touch click as MouseEvent without a pointer id.
+  // Do not swallow a keyboard or assistive-technology click.
+  if (event.detail === 0 || !heldRelease || performance.now() > heldRelease.until ||
+      (event.pointerType && event.pointerId !== heldRelease.id)) return;
+  heldRelease = undefined;
+  consume(event);
 }, capture);
 
 const observer = new MutationObserver(() => sync());

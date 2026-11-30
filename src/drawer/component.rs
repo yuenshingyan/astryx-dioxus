@@ -30,10 +30,16 @@ pub fn Drawer(
     children: Element,
     #[props(default)] side: DrawerSide,
     #[props(default)] purpose: DialogPurpose,
-    #[props(default = "Drawer".to_owned())] label: String,
+    /// Accessible name. Supply a descriptive label; the default is for compatibility.
+    #[props(default = "Drawer".to_owned())]
+    label: String,
     #[props(default)] labelled_by: Option<String>,
-    #[props(default)] width: Option<SizeValue>,
-    #[props(default)] padding: Option<SpacingStep>,
+    /// Desktop width budget, capped to leave a 56px reveal at or below 640px.
+    #[props(default)]
+    width: Option<SizeValue>,
+    /// Content inset; omit to use the Drawer theme's padding, or pass zero for full bleed.
+    #[props(default)]
+    padding: Option<SpacingStep>,
     /// Use a modal dialog with a scrim. Disable for a non-modal manual popover.
     #[props(default = true)]
     has_scrim: bool,

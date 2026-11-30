@@ -1,18 +1,30 @@
 # Drawer
 
-Compared against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Drawer/Drawer.tsx`, `Drawer/useDrawerDialogPresence.ts`, `Drawer/Drawer.doc.mjs`, `docs/specs/components/Drawer/Drawer.spec.md`, and the five `Drawer*.tsx` / `Drawer*.doc.mjs` template pairs.
+Checked against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/Drawer/Drawer.tsx`, `useDrawerDialogPresence.ts`, `Drawer.doc.mjs`, the Drawer spec and touch browser test, `packages/core/src/Layer/{holdEntranceInput,inputHold}.ts`, and the five Drawer template pairs.
 
-`Drawer` remains controlled. It uses `showModal()` by default (with native modal focus containment and a document scroll lock), or a manual popover with `has_scrim: false`. Set the presentation before opening rather than switching it in place. `DialogPurpose::Form` ignores the scrim; `Required` also consumes Escape, and uses `alertdialog` only with a scrim. Supply a descriptive `label` and a visible exit, e.g. `DrawerHeader` with `on_open_change`. A caller can still omit `label` and get the existing `"Drawer"` fallback for API compatibility; making that prop required would be a breaking change.
+## Implementation and regression coverage
 
-The 400px default and caller width budgets are capped by the viewport, with a 56px reveal at and below 640px. `experimental: DrawerExperimental { is_full_width_on_mobile: true }` overrides the budget there and is not patch-stable. The scrolling content owns its padding, reads the `--astryx-drawer-padding` theme override, and publishes the inset for Section, Table, Divider, and direct Layout composition. The bottom safe area is applied separately. Layout can pin its footer while the body scrolls.
+- **Drawer:08:** A Drawer that reverses its exit beneath a newer sibling renews its native top-layer position as well as its Escape order. `tests/drawer.browser.mjs` checks required modal semantics, frontmost Escape ownership, ownership during exit, reopening beneath a newer modal, and focus return in normal sibling close order.
+- **Drawer:09:** An entering Drawer follows a blocked touch through lift/cancel even if entrance has already finished, and discards its compatibility click when the browser emits a plain `MouseEvent`. The hold permits pinch zoom, keeps keyboard/AT activation available, and scopes a non-modal hold to the panel. A mouse still needs to be the last pointer or move with no button pressed. The browser test exercises panel touch panning, a live background tap, lift across the entrance boundary, compatibility click suppression, mouse movement, keyboard activation, and reduced motion.
+- **Drawer:04:** Scrim dismissal now pairs down and up by primary pointer. The browser test checks both panel/scrim crossing directions, an info scrim click, and no scrim dismissal for form or required.
+- **Drawer:10–19:** The five named patterns already existed and were retained. The scrim example now lets users open a required modal sibling; the widths example additionally exposes the patch-unstable full-mobile-width option.
 
-The Drawer browser bridge retains the native host through the slide-out, latches the logical exit edge, and restores focus after release. Keep the last-selected item rendered: Drawer keeps the content region mounted but does not cache old caller children. It routes Escape to the latest presented Drawer, including while that Drawer exits. Under a coarse primary pointer it guards presses and panning on the entering panel without making the panel inert or disabling keyboard activation. The showcase adapts all five source patterns; the Basic section retains the RTL and explicit autofocus examples from the prior checkpoint.
+| Showcase | Pinned template metadata |
+| --- | --- |
+| Basic: controlled details with Layout and DrawerHeader | `DrawerShowcase.doc.mjs` |
+| Modal or non-modal (hasScrim): modal details and live-page inspector | `DrawerScrim.doc.mjs` |
+| Edit form with footer actions: form purpose with pinned Cancel/Save | `DrawerForm.doc.mjs` |
+| Slide in from the start edge: logical navigation | `DrawerStart.doc.mjs` |
+| Width budget: pixels or any CSS length (320px, 32rem, 50%) | `DrawerWidths.doc.mjs` |
 
-## Remaining requirements and verification
+## Verification only
 
-- **Drawer:01:** Compile-time required `label` needs approval to remove the existing compatibility default. The caller is responsible for supplying a meaningful name and visible exit.
-- **Drawer:08:** The local Drawer ordering does not change other overlay families. A non-modal sibling opened above an existing modal may paint above it but remains subject to the native modal's inert background. Fully interactive mixed-mode sibling stacks need a shared hosting decision; nesting drawers is not supported.
-- **Drawer:02–09:** Verify in browsers: logical edges and mirrored motion, purpose-specific dismissal and real scrim gestures, modal focus confinement/scroll lock versus interactive non-modal scrolling, width at the breakpoint and safe-area sizing, Layout/Section/Table/Divider insets and footer pinning, focus return and sibling close/reopen order, reduced motion, touch/pen gesture suppression, and hybrid mouse movement. The Basic browser check verifies focus entry separately and waits for the entrance transform to settle before measuring RTL geometry.
-- **Drawer:10–19:** All five named arrangements are in the showcase; browser interaction and visual comparisons with their pinned templates are still open.
+- **Drawer:01–03, 05–07:** No changes needed for controlled state/consumer-provided exit, logical placement, native modal/popover presentation, padding, or content retention. The SSR test checks no built-in button, modal-only `alertdialog`, width and padding lowering, and caller autofocus markup. The browser test exercises RTL end and LTR start, modal versus manual popover focus and scroll-lock state, responsive budgets through the inclusive 640px breakpoint, default Layout padding and footer pinning, and retention of caller children during exit. Keep the last-selected item rendered on close; Drawer does not cache old caller children.
+- **Still open:** Run the focused SSR/browser tests against rebuilt CSS. Manually compare all five showcase patterns with their pinned templates, including RTL motion, narrow widths, and a real safe-area inset (also at zero padding). Check lone Section and Table/Divider bleed, physical touch/pen and hybrid mouse behavior (including pinch zoom), actual backdrop/page scroll and iOS scroll locking, full Tab traversal, and spoken AT behavior. Synthetic browser input is not hardware or spoken AT evidence.
 
-No Cargo build/tests or browser runs were performed for this change.
+## Blocked
+
+- **Drawer:01:** A compile-time required label needs approval to remove the existing `"Drawer"` default in `src/drawer/component.rs`. Callers should already supply a descriptive name and a visible exit.
+- **Drawer:08:** Native `showModal()` makes DOM siblings inert. A non-modal sibling can paint above an existing modal but cannot remain interactive there; making it interactive would require a shared hosting decision rather than nesting Drawer instances. Drawer ordering does not change other overlay families.
+
+No Cargo builds/tests, browser runs, or stylesheet regeneration were performed for this follow-up. The migration checklist remains open.
