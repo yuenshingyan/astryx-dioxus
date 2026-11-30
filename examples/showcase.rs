@@ -259,6 +259,8 @@ mod scrollable_area;
 mod section;
 #[path = "showcase/segmented_control.rs"]
 mod segmented_control;
+#[path = "showcase/segmented_control_item.rs"]
+mod segmented_control_item;
 #[path = "showcase/selectable_card.rs"]
 mod selectable_card;
 #[path = "showcase/selector.rs"]
@@ -492,6 +494,7 @@ use resize_handle::ResizeHandleExamples;
 use scrollable_area::ScrollableAreaExamples;
 use section::SectionExamples;
 use segmented_control::SegmentedControlExamples;
+use segmented_control_item::SegmentedControlItemExamples;
 use selectable_card::SelectableCardExamples;
 use selector::SelectorExamples;
 use selector_option::SelectorOptionExamples;
@@ -1174,6 +1177,7 @@ fn App() -> Element {
             CheckboxInputExamples {}
             SwitchExamples {}
             SegmentedControlExamples {}
+            SegmentedControlItemExamples {}
             StepExamples {}
             StepperExamples {}
             SliderExamples {}

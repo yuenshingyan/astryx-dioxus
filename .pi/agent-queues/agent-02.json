@@ -752,7 +752,11 @@
       "SegmentedControlItem:04",
       "SegmentedControlItem:05",
       "SegmentedControlItem:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "380259a2f195fd39f78174584591ef8c9db08220"
+    }
   },
   {
     "id": "BaseTypeahead",
