@@ -669,7 +669,11 @@
       "TableCell:01",
       "TableCell:02",
       "TableCell:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6b6e134fb939194cf73689a5eac0af063d3673e5"
+    }
   },
   {
     "id": "LayerProvider",
