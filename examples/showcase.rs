@@ -225,6 +225,8 @@ mod mobile_nav_toggle;
 mod more_menu;
 #[path = "showcase/multi_selector.rs"]
 mod multi_selector;
+#[path = "showcase/nav_heading_menu.rs"]
+mod nav_heading_menu;
 #[path = "showcase/nav_heading_menu_item.rs"]
 mod nav_heading_menu_item;
 #[path = "showcase/nav_icon.rs"]
@@ -473,6 +475,7 @@ use mobile_nav::MobileNavExamples;
 use mobile_nav_toggle::MobileNavToggleExamples;
 use more_menu::MoreMenuExamples;
 use multi_selector::MultiSelectorExamples;
+use nav_heading_menu::NavHeadingMenuShowcase;
 use nav_heading_menu_item::NavHeadingMenuItemExamples;
 use nav_icon::NavIconExamples;
 use number_input::NumberInputExamples;
@@ -917,6 +920,7 @@ fn App() -> Element {
                 " · "
                 a { href: "#nav-icon-examples", "NavIcon examples" }
                 " · "
+                a { href: "#nav-heading-menu-examples", "NavHeadingMenu examples" }
                 a { href: "#nav-heading-menu-item-examples", "NavHeadingMenuItem examples" }
                 " · "
                 a { href: "#overflow-list-examples", "Overflow List examples" }
@@ -1193,6 +1197,7 @@ fn App() -> Element {
             TopNavFeaturedCardExamples {}
             TopNavMegaMenuItemExamples {}
             NavIconExamples {}
+            NavHeadingMenuShowcase {}
             NavHeadingMenuItemExamples {}
             OverflowListExamples {}
             ScrollableAreaExamples {}
