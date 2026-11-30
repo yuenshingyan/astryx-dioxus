@@ -237,7 +237,7 @@ function onAuxClick(event) {
 
 function onRowHover(event) {
   const row = rowOf(event.target);
-  if (!pressed && isOpen() && row?.matches(`${actionRowSelector},[role="menuitemcheckbox"]`)) {
+  if (!pressed && isOpen() && row?.matches(`${actionRowSelector},[role="menuitemcheckbox"],[role="menuitemradio"]`)) {
     focusActionRowOnHover(row, event);
   }
 }
