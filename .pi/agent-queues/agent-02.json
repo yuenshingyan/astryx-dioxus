@@ -566,7 +566,11 @@
       "DropdownMenuDivider:03",
       "DropdownMenuDivider:04",
       "DropdownMenuDivider:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b18ec0e0230b2ae989baa28e7d8c3ed74bd95eb3"
+    }
   },
   {
     "id": "DropdownMenuRadioGroup",

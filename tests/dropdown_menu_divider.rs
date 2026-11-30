@@ -7,7 +7,8 @@ use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
-    BreadcrumbMenuDivider, ContextMenuDivider, DropdownMenu, DropdownMenuDivider, DropdownMenuItem,
+    BreadcrumbItem, BreadcrumbMenuDivider, ContextMenuDivider, DropdownMenu, DropdownMenuDivider,
+    DropdownMenuItem, DropdownMenuItemData, DropdownMenuOption, DropdownMenuPresentation,
 };
 
 #[test]
@@ -49,6 +50,34 @@ fn divider_sits_between_real_compound_menu_rows() {
     );
     assert_eq!(html.matches("role=\"menuitem\"").count(), 2, "{html}");
     assert_eq!(html.matches("role=\"separator\"").count(), 1, "{html}");
+}
+
+#[test]
+fn pointer_data_uses_the_compound_separator_in_dropdown_and_breadcrumb_menus() {
+    let compound = render_element(rsx! { DropdownMenuDivider {} });
+    let items = || {
+        vec![
+            DropdownMenuOption::Item(DropdownMenuItemData::new("Edit")),
+            DropdownMenuOption::Divider,
+            DropdownMenuOption::Item(DropdownMenuItemData::new("Delete")),
+        ]
+    };
+    let dropdown = render_element(rsx! {
+        DropdownMenu { label: "Actions", items: items(), presentation: DropdownMenuPresentation::Popover }
+    });
+    let breadcrumb = render_element(rsx! { BreadcrumbItem { menu: items(), "Actions" } });
+
+    for html in [dropdown, breadcrumb] {
+        let (before, after) = html
+            .split_once(&compound)
+            .expect("compound separator markup");
+        assert!(
+            before.contains("role=\"menu\"") && before.contains(">Edit<"),
+            "{html}"
+        );
+        assert!(after.contains(">Delete<"), "{html}");
+        assert_eq!(html.matches("role=\"separator\"").count(), 1, "{html}");
+    }
 }
 
 #[test]
