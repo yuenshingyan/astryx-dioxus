@@ -696,7 +696,11 @@
       "TableRow:01",
       "TableRow:02",
       "TableRow:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e1b005a3762f5e7508ea5f55216564656195c86f"
+    }
   },
   {
     "id": "Theme",

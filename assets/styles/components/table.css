@@ -27,7 +27,10 @@
   .astryx-table:is([data-dividers="columns"], [data-dividers="grid"]) > :is(thead, tbody, tfoot) > tr > :is(.astryx-table-cell, .astryx-table-header-cell):not(:last-child) {
     border-inline-end: var(--border-width) solid var(--color-border);
   }
-  .astryx-table[data-striped] > tbody > .astryx-table-row:nth-child(even) { background-color: var(--color-background-muted); }
+  /* Skip detail rows when counting stripes, and let hover override the stripe. */
+  .astryx-table[data-striped] > tbody > .astryx-table-row:where(:nth-child(even of :not([data-expansion-panel]))) {
+    background-color: var(--color-background-muted);
+  }
   .astryx-scrollable-area__content:has(> .astryx-table-infinite-scroll:not([hidden])) { display: grid; }
   .astryx-table-infinite-scroll:not([hidden]) {
     display: flex;
@@ -39,6 +42,13 @@
   .astryx-table-infinite-scroll__sentinel { block-size: 1px; inline-size: 100%; flex-shrink: 0; }
   .astryx-table-infinite-scroll__command { position: sticky; inset-inline: 0; }
   @media (hover: hover) {
-    .astryx-table[data-hover] > tbody > .astryx-table-row:hover { background-color: var(--color-overlay-hover); }
+    .astryx-table[data-hover] > tbody > .astryx-table-row:hover:where(:not(:disabled, [aria-disabled="true"])) {
+      background-color: var(--color-overlay-hover);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .astryx-table[data-hover] > tbody > .astryx-table-row {
+      transition: background-color var(--duration-fast) var(--ease-standard);
+    }
   }
 }
