@@ -67,7 +67,7 @@ Additional cases demonstrate color/type options, disabled/native/custom forms, m
 
 `linkify` returns validated descriptors; `use_linkify` returns a memoized renderable fragment containing real Link components. Never turn descriptor destinations into unchecked raw anchors.
 
-Rust has no built-in regex engine and no dependency was added. Custom patterns accept an application-owned matcher returning UTF-8 byte ranges/captures, followed by href/label callbacks. Retain the pattern/options across renders for memoization. Invalid, empty, reversed, out-of-bounds, or split-codepoint matches/captures return LinkifyError before builders run. Arbitrary matcher callbacks must terminate; the library does not own their cancellation.
+Custom patterns accept an application-owned matcher returning UTF-8 byte ranges/captures, followed by href/label callbacks. Retain the pattern/options across renders for memoization. Invalid, empty, reversed, out-of-bounds, or split-codepoint matches/captures return LinkifyError before builders run. Arbitrary matcher callbacks must terminate; the library does not own their cancellation. On WebAssembly, `LinkifyPattern::from_regex` also accepts a global ECMAScript regex without adding a dependency. See [useLinkify port notes](use-linkify-port.md).
 
 Builtin URL and ASCII email scans are linear and follow the pinned regex boundaries, not a new punctuation/DNS heuristic. Custom matches precede builtins at equal starts; stable start ordering discards overlaps, keeps adjacent matches, and preserves Unicode surrounding text. Email, issue, and HTTP(S) links all go through Link's routing/safety boundary.
 

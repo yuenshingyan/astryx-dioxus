@@ -292,6 +292,8 @@ pub use lightbox::{
     Lightbox, LightboxItem, LightboxMedia, LightboxMediaType, LightboxProps, LightboxSource,
     LightboxWithOptions, LightboxWithOptionsProps,
 };
+#[cfg(target_arch = "wasm32")]
+pub use link::LinkifyRegexError;
 pub use link::{
     Link, LinkComponentType, LinkDownload, LinkProvider, LinkRenderProps, LinkifyCaptures,
     LinkifyError, LinkifyMatch, LinkifyNode, LinkifyPattern, UseLinkifyOptions, linkify,
