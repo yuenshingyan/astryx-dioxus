@@ -923,7 +923,11 @@
       "useGridFocus:07",
       "useGridFocus:08",
       "useGridFocus:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a9fcb85e2ceef245b01af5af22d11833e9804c3b"
+    }
   },
   {
     "id": "useMergedRefs",
