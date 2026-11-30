@@ -39,7 +39,8 @@ fn bindings_are_inert_without_a_mounted_browser_tree() {
     dom.rebuild_in_place();
     let html = render(&dom);
     assert_eq!(html.matches("tabindex=").count(), 1, "{html}");
-    assert!(html.contains("tabindex=\"0\""), "{html}");
+    // Dioxus SSR emits integer attributes without quotes.
+    assert!(html.contains(" tabindex=0>Seed</li>"), "{html}");
 }
 
 #[test]
@@ -60,6 +61,7 @@ fn custom_tree_example_starts_collapsed_with_a_named_tree_and_a_seed() {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
     assert_eq!(html.matches("role=\"treeitem\"").count(), 2, "{html}");
-    assert_eq!(html.matches("tabindex=\"0\"").count(), 1, "{html}");
+    assert_eq!(html.matches(" tabindex=0>").count(), 1, "{html}");
+    assert!(html.contains(" tabindex=0>Café notes</li>"), "{html}");
     assert!(!html.contains("Design brief"), "{html}");
 }
