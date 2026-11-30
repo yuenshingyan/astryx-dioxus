@@ -1,5 +1,7 @@
 use std::rc::Rc;
 
+#[cfg(target_arch = "wasm32")]
+use astryx_dioxus::LinkifyRegexError;
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 
@@ -147,6 +149,31 @@ fn Comment(text: String) -> Element {
     rsx! { Text { color: TextColor::SECONDARY, {nodes} } }
 }
 
+#[cfg(target_arch = "wasm32")]
+#[component]
+fn TicketActivity() -> Element {
+    let options = use_hook(|| {
+        let ticket = LinkifyPattern::from_regex(r"\bT(\d+)\b", "g", |m| {
+            format!("/tickets/{}", m.get(1).unwrap_or_default())
+        })?
+        .with_label(|m| format!("Ticket {}", m.get(1).unwrap_or_default()));
+        Ok::<_, LinkifyRegexError>(UseLinkifyOptions {
+            patterns: vec![ticket],
+            has_builtins: false,
+        })
+    })?;
+    let nodes = use_linkify(
+        "Update: T1234 and T5678. See https://example.com/spec or support@example.com.",
+        options,
+    )?;
+    rsx! {
+        h3 { "useLinkify — Ticket References" }
+        LinkProvider { component: router_root,
+            Text { id: "ln-ticket-activity", color: TextColor::SECONDARY, {nodes} }
+        }
+    }
+}
+
 #[component]
 pub fn LinkExamples() -> Element {
     let route = use_context_provider(|| RouteLocation(Signal::new("/".to_string())));
@@ -156,6 +183,10 @@ pub fn LinkExamples() -> Element {
     let mut is_disabled = use_signal(|| false);
     let mut has_dynamic = use_signal(|| true);
     let mut is_wide = use_signal(|| false);
+    #[cfg(target_arch = "wasm32")]
+    let ticket_activity = rsx! { TicketActivity {} };
+    #[cfg(not(target_arch = "wasm32"))]
+    let ticket_activity = rsx! {};
     let colors = [
         TextColor::PRIMARY,
         TextColor::SECONDARY,
@@ -204,10 +235,13 @@ pub fn LinkExamples() -> Element {
             }
             h2 { "useLinkify — Links in a Comment Thread" }
             div { id: "ln-comments", style: "display:flex;flex-direction:column;gap:var(--spacing-3);width:100%;max-width:360px",
-                Comment { text: "See https://example.com/spec or email support@example.com." }
-                Comment { text: "Fixed by #123, tracking the regression in #456." }
-                Comment { text: "No links here, just a plain note." }
+                LinkProvider { component: router_root,
+                    Comment { text: "See https://example.com/spec or email support@example.com." }
+                    Comment { text: "Fixed by #123, tracking the regression in #456." }
+                    Comment { text: "No links here, just a plain note." }
+                }
             }
+            {ticket_activity}
             h3 { "Typography, colors, and native integration" }
             div { class: "showcase-row",
                 {colors.iter().map(|color| rsx! { Link { id: "ln-color-{color}", href: "#ln-destination", color: color.clone(), "{color} link" } })}

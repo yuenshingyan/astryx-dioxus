@@ -705,7 +705,11 @@
       "useLinkify:04",
       "useLinkify:05",
       "useLinkify:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "01c61ef8e8b013e10f568fccf5546a3c258df988"
+    }
   },
   {
     "id": "useTooltip",

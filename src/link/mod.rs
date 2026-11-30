@@ -14,6 +14,8 @@ pub use use_link_component::use_link_component;
 pub(crate) use use_link_component::{
     render_navigation_anchor, render_navigation_anchor_with_click,
 };
+#[cfg(target_arch = "wasm32")]
+pub use use_linkify::LinkifyRegexError;
 pub use use_linkify::{
     LinkifyCaptures, LinkifyError, LinkifyMatch, LinkifyNode, LinkifyPattern, UseLinkifyOptions,
     linkify, use_linkify,

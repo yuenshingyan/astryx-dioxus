@@ -10,6 +10,11 @@ use dioxus::prelude::*;
 
 use crate::link::Link;
 
+#[cfg(target_arch = "wasm32")]
+mod regex;
+#[cfg(target_arch = "wasm32")]
+pub use regex::LinkifyRegexError;
+
 /// A match supplied by an application scanner. All offsets are UTF-8 byte offsets.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LinkifyMatch {
@@ -30,10 +35,15 @@ impl LinkifyCaptures {
     }
 }
 
-type Matcher = Rc<dyn Fn(&str) -> Vec<LinkifyMatch>>;
+struct CapturedMatch {
+    range: Range<usize>,
+    groups: Vec<Option<String>>,
+}
+
+type Matcher = Rc<dyn Fn(&str, usize) -> Result<Vec<CapturedMatch>, LinkifyError>>;
 type Builder = Rc<dyn Fn(&LinkifyCaptures) -> String>;
 
-/// An application-owned matcher; no regex engine or dependency is imposed.
+/// A custom link pattern with destination and optional label builders.
 #[derive(Clone)]
 pub struct LinkifyPattern {
     matcher: Matcher,
@@ -53,11 +63,33 @@ impl LinkifyPattern {
         href: impl Fn(&LinkifyCaptures) -> String + 'static,
     ) -> Self {
         Self {
-            matcher: Rc::new(matcher),
+            matcher: Rc::new(move |text, pattern| capture_ranges(text, pattern, matcher(text))),
             href: Rc::new(href),
             label: None,
             is_external: false,
         }
+    }
+
+    /// Compile an ECMAScript regex for WebAssembly, using a source and flags
+    /// without delimiter slashes. The flags must include `g`.
+    ///
+    /// Builders receive group zero and numbered capture groups. Empty matches
+    /// and matches that split a Unicode scalar do not produce links. Use `u`
+    /// (or `v`) when matching Unicode code points. For native/SSR environments,
+    /// use [`Self::new`] with an application-owned scanner.
+    #[cfg(target_arch = "wasm32")]
+    pub fn from_regex(
+        source: &str,
+        flags: &str,
+        href: impl Fn(&LinkifyCaptures) -> String + 'static,
+    ) -> Result<Self, LinkifyRegexError> {
+        let regex = regex::compile(source, flags)?;
+        Ok(Self {
+            matcher: Rc::new(move |text, _| Ok(regex.scan(text))),
+            href: Rc::new(href),
+            label: None,
+            is_external: false,
+        })
     }
 
     /// Override the displayed text (otherwise the full match is used).
@@ -169,6 +201,50 @@ fn is_valid_range(text: &str, range: &Range<usize>) -> bool {
     range.start <= range.end && text.get(range.clone()).is_some()
 }
 
+fn capture_ranges(
+    text: &str,
+    pattern: usize,
+    matches: Vec<LinkifyMatch>,
+) -> Result<Vec<CapturedMatch>, LinkifyError> {
+    matches
+        .into_iter()
+        .enumerate()
+        .map(|(match_index, item)| {
+            if item.range.is_empty() || !is_valid_range(text, &item.range) {
+                return Err(LinkifyError::InvalidMatchRange {
+                    pattern,
+                    match_index,
+                });
+            }
+            let groups = item
+                .captures
+                .into_iter()
+                .enumerate()
+                .map(|(index, capture)| {
+                    let Some(range) = capture else {
+                        return Ok(None);
+                    };
+                    if !is_valid_range(text, &range)
+                        || range.start < item.range.start
+                        || range.end > item.range.end
+                    {
+                        return Err(LinkifyError::InvalidCaptureRange {
+                            pattern,
+                            match_index,
+                            capture: index + 1,
+                        });
+                    }
+                    Ok(Some(text[range].to_owned()))
+                })
+                .collect::<Result<_, _>>()?;
+            Ok(CapturedMatch {
+                range: item.range,
+                groups,
+            })
+        })
+        .collect()
+}
+
 /// Scan without hooks. Earliest start wins; stable ties follow pattern/output order.
 /// Invalid custom ranges return an error, never partially linkified output.
 pub fn linkify(text: &str, options: &UseLinkifyOptions) -> Result<Vec<LinkifyNode>, LinkifyError> {
@@ -177,41 +253,20 @@ pub fn linkify(text: &str, options: &UseLinkifyOptions) -> Result<Vec<LinkifyNod
     }
     let mut matches = Vec::new();
     // Validate all custom results before invoking href/label callbacks.
-    let custom: Vec<_> = options.patterns.iter().map(|p| (p.matcher)(text)).collect();
-    for (pattern, found) in custom.iter().enumerate() {
-        for (match_index, item) in found.iter().enumerate() {
-            if item.range.is_empty() || !is_valid_range(text, &item.range) {
-                return Err(LinkifyError::InvalidMatchRange {
-                    pattern,
-                    match_index,
-                });
-            }
-            for (index, capture) in item.captures.iter().enumerate() {
-                if let Some(range) = capture
-                    && (!is_valid_range(text, range)
-                        || range.start < item.range.start
-                        || range.end > item.range.end)
-                {
-                    return Err(LinkifyError::InvalidCaptureRange {
-                        pattern,
-                        match_index,
-                        capture: index + 1,
-                    });
-                }
-            }
-        }
-    }
+    let custom = options
+        .patterns
+        .iter()
+        .enumerate()
+        .map(|(index, pattern)| (pattern.matcher)(text, index))
+        .collect::<Result<Vec<_>, _>>()?;
     for (p, found) in options.patterns.iter().zip(custom) {
         for item in found {
             let full = text[item.range.clone()].to_owned();
-            let captures =
-                LinkifyCaptures(
-                    std::iter::once(Some(full.clone()))
-                        .chain(item.captures.iter().map(|range| {
-                            range.as_ref().map(|range| text[range.clone()].to_owned())
-                        }))
-                        .collect(),
-                );
+            let captures = LinkifyCaptures(
+                std::iter::once(Some(full.clone()))
+                    .chain(item.groups)
+                    .collect(),
+            );
             matches.push(ResolvedMatch {
                 range: item.range,
                 node: LinkifyNode::Link {
