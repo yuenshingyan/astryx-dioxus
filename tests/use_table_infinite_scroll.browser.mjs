@@ -36,6 +36,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const table = `document.getElementById('infinite-scroll-products')`;
   const view = viewport('infinite-scroll-products');
   await waitFor(`productObservation.length > 0`);
+  const [viewportId, surfaceId] = await evaluate(`[
+    ${view}.dataset.astryxScrollViewport,
+    ${view}.querySelector('[data-astryx-table-infinite-scroll]').dataset.astryxTableInfiniteScroll
+  ]`);
+  assert.ok(viewportId, 'Table exposes its viewport ID');
+  assert.equal(surfaceId, viewportId, 'the observer surface uses its own Table viewport ID');
   assert.equal(await evaluate(`${table}.tBodies[0].rows.length`), 4, 'does not preload offscreen batches');
   assert.deepEqual(await evaluate('productObservation[0]'), ['observe', true, '0px 0px 0px 0px', [0]]);
   await evaluate(`(() => {

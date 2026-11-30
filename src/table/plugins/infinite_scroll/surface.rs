@@ -31,7 +31,7 @@ pub(in crate::table) fn InfiniteScrollSurface(
                 if let Some(old) = *controller.peek() {
                     let _ = old.send(false);
                 }
-                let eval = document::eval(include_str!("surface.js"));
+                let mut eval = document::eval(include_str!("surface.js"));
                 if eval.send(&viewport_id).is_ok() {
                     controller.set(Some(eval));
                     spawn(async move {

@@ -135,6 +135,7 @@ pub fn Table(
         }
     }));
     let sections = data.map_or(children, TableData::into_sections);
+    let infinite_scroll = infinite_scroll.map(|plugin| (plugin, viewport_id.clone()));
     rsx! {
         div {
             class: "astryx-scrollable-area astryx-table-scroll-wrapper",
@@ -151,8 +152,8 @@ pub fn Table(
                     "data-density": density, "data-dividers": dividers, "data-vertical-align": align, "data-text-overflow": overflow,
                     "data-striped": is_striped.then_some("true"), "data-hover": has_hover.then_some("true"), ..attributes, {sections}
                 }
-                if let Some(plugin) = infinite_scroll {
-                    InfiniteScrollSurface { plugin, viewport_id }
+                if let Some((plugin, surface_viewport_id)) = infinite_scroll {
+                    InfiniteScrollSurface { plugin, viewport_id: surface_viewport_id }
                 }
             }
         }
