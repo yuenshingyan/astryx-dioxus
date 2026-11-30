@@ -1,7 +1,8 @@
 pub use component::{Calendar, CalendarProps};
 pub use hooks::{
-    CalendarDay, CalendarDays, CalendarSystem, PlainDate, UseCalendarDaysError,
-    UseCalendarDaysOptions, use_calendar_days,
+    CalendarConstraintDate, CalendarConstraints, CalendarDay, CalendarDays, CalendarSystem,
+    PlainDate, UseCalendarConstraintsError, UseCalendarConstraintsOptions, UseCalendarDaysError,
+    UseCalendarDaysOptions, use_calendar_constraints, use_calendar_days,
 };
 
 pub(crate) use range_calendar::RangeCalendar;
