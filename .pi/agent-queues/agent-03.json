@@ -601,7 +601,11 @@
       "LayoutPanel:06",
       "LayoutPanel:08",
       "LayoutPanel:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "eb240503f78e27f769f3127120ccdfed26b127a7"
+    }
   },
   {
     "id": "SideNavItem",

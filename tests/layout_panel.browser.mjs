@@ -20,6 +20,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   assert.deepEqual(await ax('layout-panel-scroll'), ['group', 'Scrollable panel example']);
   assert.deepEqual(await ax('layout-panel-divider'), ['complementary', 'Inspector']);
+  const translated = `document.getElementById('layout-panel-translated')`;
+  const explicit = `document.getElementById('layout-panel-explicit-scroll-label')`;
+  await waitFor(`${translated}?.getAttribute('aria-label') === 'Content' && ${explicit}?.getAttribute('role') === 'group'`);
+  await evaluate(`document.getElementById('layout-panel-switch-locale').click()`);
+  await waitFor(`${translated}.getAttribute('aria-label') === 'Contenu'`);
+  assert.deepEqual(await ax('layout-panel-translated'), ['group', 'Contenu']);
+  assert.deepEqual(await ax('layout-panel-explicit-scroll-label'), ['group', 'Content']);
   await evaluate(`document.getElementById('layout-panel-toggle-width').click()`);
   await waitFor(`${panel}.offsetWidth === 0 && !${panel}.hasAttribute('role')`);
   assert.deepEqual(await evaluate(`(() => {
@@ -77,18 +84,66 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       {width: 112, inset: [0, 0, 0, 0], margins: [0, 0], physicalBorder: ['0px', '0px'], dividerPaint: false, bleedAligned: true},
     ], `${dir}: automatic and explicit insets, divider, and child bleed`);
   }
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#layout-panel-examples > h3')]
+    .slice(0, 2).map(heading => heading.textContent)`), ['LayoutPanel — Navigation', 'LayoutPanel']);
   assert.deepEqual(await evaluate(`['navigation','showcase'].map(example => {
     const node = document.getElementById('layout-panel-' + example);
+    const layout = node.closest('.astryx-layout');
+    const css = getComputedStyle(node);
+    const ltrBorders = [css.borderLeftWidth, css.borderRightWidth];
     node.dir = 'rtl';
     node.style.setProperty('--layout-padding-own-outer-x', '20px');
     node.style.setProperty('--layout-padding-inner-x', '8px');
-    const css = getComputedStyle(node);
-    return [node.getAttribute('role'), node.offsetWidth, css.borderLeftWidth, css.borderRightWidth, css.paddingRight, css.paddingLeft,
-      [...node.querySelectorAll('li')].map(item => item.textContent.trim())];
+    return {
+      role: node.getAttribute('role'), width: node.offsetWidth,
+      ltrBorders, rtlBorders: [css.borderLeftWidth, css.borderRightWidth],
+      rtlPadding: [css.paddingRight, css.paddingLeft],
+      rows: [...node.querySelectorAll('li')].map(item => item.textContent.trim()),
+      current: node.querySelector('li[aria-current="page"]')?.textContent.trim(),
+      hasContent: !!node.nextElementSibling?.querySelector('.astryx-layout-content'),
+      hasHeader: !!layout.querySelector('.astryx-layout-header'),
+      hasFooter: !!layout.querySelector('.astryx-layout-footer'),
+    };
   })`), [
-    ['navigation', 140, '1px', '0px', '20px', '8px', ['Overview','Analytics','Settings']],
-    ['navigation', 140, '1px', '0px', '20px', '8px', ['Overview','Analytics','Reports','Settings']],
+    {role: 'navigation', width: 140, ltrBorders: ['0px', '1px'], rtlBorders: ['1px', '0px'], rtlPadding: ['20px', '8px'],
+      rows: ['Overview','Analytics','Settings'], current: 'Overview', hasContent: true, hasHeader: false, hasFooter: false},
+    {role: 'navigation', width: 140, ltrBorders: ['0px', '1px'], rtlBorders: ['1px', '0px'], rtlPadding: ['20px', '8px'],
+      rows: ['Overview','Analytics','Reports','Settings'], current: 'Overview', hasContent: true, hasHeader: true, hasFooter: true},
   ]);
+
+  const key = async (name, code) => {
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key: name, code: name, windowsVirtualKeyCode: code});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code});
+  };
+  for (const [id, name, orientation, initial, keyName, keyCode, collapseId] of [
+    ['layout-panel-resizable', 'Resize sidebar panel', 'vertical', 150, 'ArrowRight', 39, 'layout-panel-collapse-sidebar'],
+    ['layout-panel-region-width', 'Resize detail panel', 'horizontal', 120, 'ArrowDown', 40, 'layout-panel-collapse-detail'],
+  ]) {
+    const pane = `document.getElementById('${id}')`;
+    const action = `${pane}.querySelector('button')`;
+    const handle = `document.querySelector('[role="separator"][aria-label="${name}"]')`;
+    await waitFor(`${pane}?.offsetWidth === ${initial} && !!${handle}`);
+    assert.deepEqual(await evaluate(`(() => {
+      const css = getComputedStyle(${pane});
+      return [${handle}.getAttribute('aria-orientation'), ${handle}.hasAttribute('data-divider'),
+        css.borderInlineStartWidth, css.borderInlineEndWidth];
+    })()`), [orientation, true, '0px', '0px'], 'only the handle draws a line');
+    await evaluate(`${handle}.focus()`);
+    await key(keyName, keyCode);
+    await waitFor(`${pane}.offsetWidth === ${initial + 10}`);
+    await evaluate(`${action}.focus()`);
+    assert.ok(await evaluate(`document.activeElement === ${action}`));
+    // A programmatic click leaves focus inside the panel until the collapse.
+    await evaluate(`document.getElementById('${collapseId}').click()`);
+    await waitFor(`${pane}.offsetWidth === 0 && ${pane}.inert`);
+    assert.ok(await evaluate(`document.activeElement === ${handle}`), `${name}: focus transfers before the panel becomes inert`);
+    await evaluate(`${action}.focus()`);
+    assert.ok(await evaluate(`document.activeElement === ${handle}`), `${name}: an inert panel cannot take focus back`);
+    await key('Enter', 13);
+    await waitFor(`${pane}.offsetWidth === ${initial + 10} && !${pane}.inert`);
+    await evaluate(`${action}.focus()`);
+    assert.ok(await evaluate(`document.activeElement === ${action}`), `${name}: panel action can receive focus again`);
+  }
   assert.deepEqual(exceptions, []);
-  console.log('LayoutPanel: arrangements, LTR/RTL geometry, computed divider paint, child bleed, AX naming, and zero-width clipping passed');
+  console.log('LayoutPanel: arrangements, LTR/RTL geometry, AX naming, fixed and reactive width, and collapse focus handoff passed');
 });

@@ -1,7 +1,9 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{Layout, LayoutPanel, SizeValue, SpacingStep};
+use astryx_dioxus::{
+    Layout, LayoutPanel, ResizableOptions, SizeValue, SpacingStep, pixel, use_resizable,
+};
 
 #[test]
 fn default_panel_scrolls_without_inventing_a_landmark() {
@@ -9,9 +11,27 @@ fn default_panel_scrolls_without_inventing_a_landmark() {
     assert_eq!(html.matches("<div").count(), 1);
     assert!(html.contains("astryx-layout-panel--scrollable"));
     assert!(html.contains("data-astryx-panel-scroll"));
-    for absent in ["role=", "aria-label=", "tabindex="] {
+    for absent in ["role=", "aria-label=", "tabindex=", "--divider"] {
         assert!(!html.contains(absent), "{html}");
     }
+}
+
+#[test]
+fn hook_owned_size_replaces_the_fixed_width() {
+    #[component]
+    fn Fixture() -> Element {
+        let region = use_resizable(ResizableOptions {
+            default_size: pixel(172.5),
+            ..ResizableOptions::default()
+        });
+        rsx! {
+            LayoutPanel { resizable: region, width: SizeValue::from("calc(20% + 10px)"), "Panel content" }
+        }
+    }
+
+    let html = render_element(rsx! { Fixture {} });
+    assert!(html.contains("width:172.5px;"), "{html}");
+    assert!(!html.contains("calc(20% + 10px)"), "{html}");
 }
 
 #[test]
