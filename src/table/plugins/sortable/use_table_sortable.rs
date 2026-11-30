@@ -1,3 +1,4 @@
+use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
 use crate::i18n::use_message;
