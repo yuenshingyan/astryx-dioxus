@@ -104,7 +104,9 @@ fn menu_has_one_named_menu_and_a_separate_chevron_after_end_content() {
     );
     assert_eq!(panel.matches("role=\"menu\"").count(), 1, "{html}");
     assert!(
-        panel.contains("aria-label=\"Analytics\"") && panel.contains("role=\"menuitem\""),
+        panel.contains("aria-label=\"Analytics\"")
+            && panel.contains("aria-label=\"Analytics, Close menu\"")
+            && panel.contains("role=\"menuitem\""),
         "{html}"
     );
 }

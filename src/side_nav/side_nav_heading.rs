@@ -195,10 +195,11 @@ fn HeadingMenu(
             on_open_change: move |next| is_open.set(next),
             trigger: move |props: PopoverTriggerRenderProps| rsx! {
                 div { id: props.anchor_id, class: "astryx-side-nav-heading__menu-anchor",
-                    div { "data-has-menu": "true", ..attributes.clone(),
+                    div { "data-has-menu": "true",
                         onmounted: move |event| {
                             if let Some(handler) = onmounted { handler.call(event); }
                         },
+                        ..attributes.clone(),
                         {content.clone()}
                         if let Some(end) = &end { span { class: "astryx-side-nav-heading__end", {end.clone()} } }
                         button { r#type: "button", class: "astryx-side-nav-heading__chevron",
@@ -216,7 +217,7 @@ fn HeadingMenu(
                     "{heading}"
                     Icon { icon: "chevronDown", size: IconSize::Small }
                 }
-                NavHeadingMenu { "aria-label": heading, tabindex: -1, "data-autofocus": "true", {menu} }
+                NavHeadingMenu { "aria-label": "{heading}", tabindex: -1, "data-autofocus": "true", {menu} }
             },
         }
     }
