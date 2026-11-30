@@ -11,7 +11,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const title = document.getElementById(root.getAttribute('aria-labelledby'));
     const css = getComputedStyle(title);
     return [title === root.firstElementChild, title.tabIndex, css.paddingBlockStart, css.paddingInlineStart,
-      [...document.querySelectorAll('#dropdown-menu-group-examples [role=group]')].map(group =>
+      [...document.querySelectorAll('#dropdown-menu-group-examples [role=group]:not(#run-settings-model)')].map(group =>
         document.getElementById(group.getAttribute('aria-labelledby')).textContent.trim())];
   })()`), [true, -1, '4px', '8px', ['Version history', 'Add to message', 'Model', 'On completion']]);
   const {nodes} = await send('Accessibility.getFullAXTree');

@@ -612,7 +612,11 @@
       "DropdownMenuRadioGroup:03",
       "DropdownMenuRadioGroup:04",
       "DropdownMenuRadioGroup:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d7c7642a8ca07788883956035dfd437eb23804e5"
+    }
   },
   {
     "id": "CheckboxIndicator",

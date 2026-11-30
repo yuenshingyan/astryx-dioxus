@@ -47,7 +47,12 @@ pub fn DropdownMenuRadioItem(
         .filter(|attr| {
             !matches!(
                 attr.name,
-                "role" | "tabindex" | "aria-checked" | "aria-disabled" | "onclick"
+                "role"
+                    | "tabindex"
+                    | "aria-checked"
+                    | "aria-disabled"
+                    | "onclick"
+                    | "data-astryx-menu-keep-open"
             ) && !(is_disabled && attr.name == "onmousedown")
         })
         .collect::<Vec<_>>();
@@ -56,6 +61,14 @@ pub fn DropdownMenuRadioItem(
         Attribute::new("tabindex", "-1", None, false),
         Attribute::new("aria-checked", is_checked.to_string(), None, false),
     ]);
+    if !settings.has_close_on_select {
+        attributes.push(Attribute::new(
+            "data-astryx-menu-keep-open",
+            "true",
+            None,
+            false,
+        ));
+    }
     if is_disabled {
         attributes.push(Attribute::new("aria-disabled", "true", None, false));
         attributes.push(Attribute::new(
