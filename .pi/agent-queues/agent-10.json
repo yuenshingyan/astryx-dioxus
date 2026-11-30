@@ -808,7 +808,11 @@
       "TableFooter:01",
       "TableFooter:02",
       "TableFooter:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d98436d52d1e0fc3f0f31e4dc2db409ef43ee036"
+    }
   },
   {
     "id": "MediaTheme",
