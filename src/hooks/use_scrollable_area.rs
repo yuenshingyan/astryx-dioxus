@@ -1,5 +1,20 @@
 use dioxus::prelude::*;
 
+mod standalone;
+
+pub use standalone::{
+    ScrollAxisState, ScrollKeyboardAccess, ScrollableAreaState, UseScrollableArea,
+    UseScrollableAreaOptions, use_scrollable_area as use_standalone_scrollable_area,
+};
+
+const CONTROLLER: &str = concat!(
+    include_str!("scroll_owner_registry.js"),
+    "\n",
+    include_str!("scroll_keyboard_delegation.js"),
+    "\n",
+    include_str!("use_scrollable_area.js"),
+);
+
 pub(crate) fn use_scrollable_area(
     id: String,
     config: (&'static str, bool, bool),
@@ -36,7 +51,7 @@ fn use_scrollable_area_controller(
         if let Some(eval) = *controller.peek() {
             let _ = eval.send(false);
         }
-        let eval = document::eval(include_str!("use_scrollable_area.js"));
+        let eval = document::eval(CONTROLLER);
         let _ = eval.send((&id, &config));
         controller.set(Some(eval));
     })

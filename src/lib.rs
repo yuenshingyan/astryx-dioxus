@@ -273,6 +273,10 @@ pub use hooks::use_long_press::{
 };
 pub use hooks::use_media_query::use_media_query;
 pub use hooks::use_scroll_lock::use_scroll_lock;
+pub use hooks::use_scrollable_area::{
+    ScrollAxisState, ScrollKeyboardAccess, ScrollableAreaState, UseScrollableArea,
+    UseScrollableAreaOptions, use_standalone_scrollable_area as use_scrollable_area,
+};
 pub use hooks::use_tree_focus::{TreeFocusItem, UseTreeFocus, UseTreeFocusOptions, use_tree_focus};
 pub use hover_card::{
     ControlledHoverCard, ControlledHoverCardProps, HoverCard, HoverCardFocusTrigger,

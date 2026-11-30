@@ -1,24 +1,31 @@
 // Native Tab entry can delegate to a plain first action without stealing focus
 // from forms, composite widgets or nested scrollers.
-function attachScrollKeyboardDelegation(viewport, signal) {
+const SCROLL_OVERFLOW_TOLERANCE = 1;
+const isRegisteredScrollOwner = node => globalThis[Symbol.for('astryx.scroll-owners.v1')]?.has(node);
+
+function attachScrollKeyboardDelegation(viewport, signal, content = viewport) {
   const document = viewport.ownerDocument;
   const window = document.defaultView;
   const passiveRoles = new Set('article banner complementary contentinfo definition directory document figure form generic group heading list listitem main navigation none note paragraph presentation region section status table term'.split(' '));
-  const scrolls = (size, client, overflow) => /^(auto|scroll|overlay)$/.test(overflow) && size - client > 1;
+  const scrolls = (size, client, overflow) => /^(auto|scroll|overlay)$/.test(overflow) && size - client > SCROLL_OVERFLOW_TOLERANCE;
+  const focusable = 'a[href], button, input, select, textarea, summary, iframe, area[href], audio[controls], video[controls], [tabindex], [contenteditable]';
+  const isSequential = node => node.tabIndex >= 0 && !node.matches(':disabled')
+    && !node.closest('[inert], [hidden]') && node.getClientRects().length > 0
+    && !/^(hidden|collapse)$/.test(window.getComputedStyle(node).visibility);
   const firstAction = () => {
-    let first;
-    for (const node of viewport.querySelectorAll('a[href], button, input, select, textarea, summary, iframe, area[href], audio[controls], video[controls], [tabindex], [contenteditable]')) {
-      if (node.tabIndex < 0 || node.matches(':disabled') || node.closest('[inert], [hidden]') || !node.getClientRects().length) continue;
-      if (/^(hidden|collapse)$/.test(window.getComputedStyle(node).visibility)) continue;
+    let first = content !== viewport && content.matches(focusable) && isSequential(content) ? content : null;
+    if (first?.tabIndex > 0) return null;
+    for (const node of content.querySelectorAll(focusable)) {
+      if ((first && node.tabIndex <= 0) || !isSequential(node)) continue;
       if (node.tabIndex > 0) return null;
       first ??= node;
     }
-    if (!first?.matches('a[href], button') || first.closest('[aria-hidden="true"]') || first.matches('[aria-disabled="true"], [aria-haspopup]:not([aria-haspopup="false"])')) return null;
+    if (!(first instanceof window.HTMLElement) || !first.matches('a[href], button') || first.closest('[aria-hidden="true"]') || first.matches('[aria-disabled="true"], [aria-haspopup]:not([aria-haspopup="false"])')) return null;
     for (let node = first; node && node !== viewport; node = node.parentElement) {
       const role = node.getAttribute('role')?.trim().toLowerCase();
       const expected = first.localName === 'a' ? 'link' : 'button';
       if (role && (node === first ? role !== expected : !passiveRoles.has(role))) return null;
-      if (node.isContentEditable || node.matches('[aria-activedescendant], [data-astryx-scroll-viewport], [data-astryx-shell]')) return null;
+      if (node.isContentEditable || node.matches('[contenteditable]:not([contenteditable="false"]), [aria-activedescendant], [data-astryx-scroll-viewport], [data-astryx-shell]') || isRegisteredScrollOwner(node)) return null;
       const style = window.getComputedStyle(node);
       if (scrolls(node.scrollWidth, node.clientWidth, style.overflowX) || scrolls(node.scrollHeight, node.clientHeight, style.overflowY)) return null;
     }
@@ -28,7 +35,8 @@ function attachScrollKeyboardDelegation(viewport, signal) {
   const reset = () => {
     entry = undefined;
     window.clearTimeout(timer);
-    if (restore && viewport.matches('.astryx-layout-content--scrollable[tabindex="-1"]')) viewport.tabIndex = 0;
+    if (restore && viewport.getAttribute('tabindex') === '-1'
+      && (content !== viewport || viewport.matches('.astryx-layout-content--scrollable'))) viewport.tabIndex = 0;
     restore = false;
   };
   document.addEventListener('keydown', event => {
