@@ -39,8 +39,14 @@ const syncPress = () => {
     press = document[runtimeKey].attach(row, {id});
   }
 };
-const observer = new MutationObserver(syncPress);
+const observer = new MutationObserver(records => {
+  if (records.some(record => record.target === row)) syncPress();
+  if (records.some(record => record.target === input) && row.hasAttribute('data-astryx-checkbox-list-input')) {
+    input.dispatchEvent(new Event('astryx-checkbox-list-option-change', {bubbles: true}));
+  }
+});
 observer.observe(row, {attributes: true, attributeFilter: ['data-astryx-checkbox-delegates']});
+observer.observe(input, {attributes: true, attributeFilter: ['data-checked', 'aria-disabled', 'readonly', 'disabled']});
 coarse.addEventListener('change', syncPress);
 syncPress();
 try { await dioxus.recv(); }

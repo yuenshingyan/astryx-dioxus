@@ -1,12 +1,18 @@
 use dioxus::prelude::*;
 
 use super::component::CheckboxListChangeAction;
+use crate::ListDensity;
 
 #[derive(Clone, PartialEq)]
 pub(super) struct CheckboxListSettings {
     pub(super) value: Option<Vec<String>>,
     pub(super) on_change: Option<EventHandler<Vec<String>>>,
     pub(super) change_action: Option<CheckboxListChangeAction>,
+    pub(super) density: ListDensity,
+    pub(super) is_disabled: bool,
+    pub(super) disabled_reason_id: Option<String>,
+    pub(super) is_read_only: bool,
+    pub(super) is_invalid: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -32,6 +38,9 @@ pub(super) fn use_checkbox_list_context(settings: CheckboxListSettings) {
             value: Some(value),
             on_change,
             change_action,
+            is_disabled: false,
+            is_read_only: false,
+            ..
         } = current.peek().clone()
         else {
             return;

@@ -432,7 +432,11 @@
       "CheckboxList:08",
       "CheckboxList:09",
       "CheckboxList:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ba77396c4846a41264f81f1c39a9b9b1df48556f"
+    }
   },
   {
     "id": "DropdownMenuCheckboxItem",
