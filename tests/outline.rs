@@ -115,8 +115,17 @@ fn showcase_renders_pinned_patterns_with_matching_fragment_targets() {
         ("density-configuration", 2),
         ("ctrl-details", 1),
     ] {
-        assert_eq!(html.matches(&format!("href=\"#{id}\"")).count(), count);
-        assert_eq!(html.matches(&format!("id=\"{id}\"")).count(), 1);
+        assert_eq!(
+            html.matches(&format!(" href=\"#{id}\"")).count(),
+            count,
+            "links to #{id}"
+        );
+        // Match the id attribute, not the link's data-astryx-outline-id.
+        assert_eq!(
+            html.matches(&format!(" id=\"{id}\"")).count(),
+            1,
+            "fragment targets for #{id}"
+        );
     }
     for text in [
         "Outline — Deep Nesting",
