@@ -900,7 +900,11 @@
       "useListFocus:08",
       "useListFocus:09",
       "useListFocus:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2bc7cf46b9bacaca0976cf39fe750498ff8705b0"
+    }
   },
   {
     "id": "useTranslator",

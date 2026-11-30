@@ -258,6 +258,9 @@ pub use h_stack::{HStack, HStackProps};
 pub use heading::{Heading, HeadingLevel, HeadingProps, HeadingType, InvalidHeadingLevel};
 pub use hooks::use_announce::use_announce;
 pub use hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
+pub use hooks::use_list_focus::{
+    ListFocusItem, ListFocusOrientation, UseListFocus, UseListFocusOptions, use_list_focus,
+};
 pub use hover_card::{
     ControlledHoverCard, ControlledHoverCardProps, HoverCard, HoverCardFocusTrigger,
     HoverCardHandle, HoverCardIndication, HoverCardOptions, HoverCardProps, HoverCardTouchTrigger,
