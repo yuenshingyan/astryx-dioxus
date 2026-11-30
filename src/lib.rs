@@ -283,6 +283,9 @@ pub use hooks::use_long_press::{
     LongPressPoint, UseLongPress, UseLongPressOptions, use_long_press,
 };
 pub use hooks::use_media_query::use_media_query;
+pub use hooks::use_press_feedback::{
+    INTERACTION_OVERLAY_CSS, UsePressFeedback, use_local_press_feedback as use_press_feedback,
+};
 pub use hooks::use_scroll_lock::use_scroll_lock;
 pub use hooks::use_scroll_overflow::{UseScrollOverflow, use_scroll_overflow};
 pub use hooks::use_scrollable_area::{
