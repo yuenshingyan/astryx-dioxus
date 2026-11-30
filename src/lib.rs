@@ -113,6 +113,8 @@ mod tooltip;
 mod top_nav;
 mod tree_list;
 mod typeahead;
+#[path = "utils/use_typeahead.rs"]
+mod use_typeahead_hook;
 mod utils;
 mod v_stack;
 mod visually_hidden;
@@ -484,6 +486,7 @@ pub use typeahead::{
     TypeaheadWithOptions, TypeaheadWithOptionsProps,
 };
 
+pub use use_typeahead_hook::{UseTypeahead, UseTypeaheadOptions, use_typeahead};
 pub use utils::types::{Elevation, SizeValue, SizeValueError, SpacingStep};
 pub use v_stack::{VStack, VStackProps};
 pub use visually_hidden::{

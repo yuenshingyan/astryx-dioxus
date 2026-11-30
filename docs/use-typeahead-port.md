@@ -1,0 +1,22 @@
+# useTypeahead port
+
+Compared against Astryx revision `476a3153417dbf75c565f7df05b0784e94ddd59e`: [hook](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useTypeahead.ts), [contract](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useTypeahead.doc.mjs), [shared matcher](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/utils/typeaheadMatch.ts), and [country template](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Hooks/useTypeaheadHookUsage.tsx).
+
+## Implementation
+
+- `useTypeahead:01–04`: The public `use_typeahead` hook takes required live DOM-order labels (`None` stands in for null/undefined) and `on_match`. Disabled and unmatchable slots are skipped without changing the index mapping. The optional current item advances single-character searches but remains eligible for longer prefixes. The default is no current item; the default reset boundary is 750 ms. A monotonic deadline replaces the upstream timer, so unmount leaves nothing scheduled. `reset()` still clears the prefix immediately when a mounted collection closes.
+- `useTypeahead:05–06`: Call `on_key_down` with the Dioxus event, or `on_native_key_down` with the browser's `KeyboardEvent`. The JS controller also reads `nativeEvent.isComposing` on React-shaped events. Call typeahead before arrow navigation, prevent default on `true` if appropriate, and delegate only on `false`. Bare Space, shortcuts, navigation and IME keys are left to the caller. Typeahead does not read or move focus, modify markup, or own selection. It is for collections, not text inputs. It has no tokens or style variants.
+- **useTypeahead — Type to Focus a Country** is in `examples/showcase/use_typeahead.rs`: arrows and typed prefixes delegate to `useListFocus`, repeated `b` cycles, `e` finds Éire, and only button activation changes the selection. Leaving the group resets the query.
+
+## Verification-only / preserved work
+
+- The existing `src/utils/typeahead_match.js` supplies case, accent, stroked-letter and Turkish-I folding and exact-match preference. This assignment reuses it without altering TreeList, its focus policy, or the editable Typeahead component.
+- Passed: `node tests/use_typeahead.browser.mjs --logic-only` (live ordering, preserved slots, defaults, disabled skipping, timing/reset, no-match consumption, key exclusions and Space, exact/folded Unicode matching).
+- Not run: `cargo test --locked --test use_typeahead` (public defaults and SSR semantics for the country example), Wasm compilation, and `node tests/use_typeahead.browser.mjs` (native keyboard events, actual focus delegation, cycling/wrapping, arrow fallback and Space). With `USE_TYPEAHEAD_SHOWCASE_URL` set after registration, the browser suite also checks the Dioxus event bridge, country prefix search, blur reset and activation.
+- Manual checks still open: native dead-key/Option and IME behavior across Firefox/Safari, screen-reader focus versus pressed-state announcements, and the example’s focus ring and layout compared with the pinned template.
+
+## Blocked integration
+
+- `examples/showcase.rs` is outside the assignment. Register `examples/showcase/use_typeahead.rs` there and render `UseTypeaheadExamples {}` to expose the example and enable the live bridge check.
+- The assigned files place the standalone hook in `src/utils/use_typeahead.rs`, explicitly registered by `src/lib.rs`. To keep the Rust source under the upstream hook directory instead, `src/hooks/use_typeahead.rs` and `src/hooks/mod.rs` must be in scope.
+- The controller compiles the bundled, static matcher source once because the existing matcher is a classic script, not an importable module. This inherits the dynamic-script CSP restriction of the current TreeList implementation; no event or label data is evaluated. Removing that restriction without duplicating the matcher requires coordinating edits to `src/utils/typeahead_match.js` and its existing embedding site, `src/tree_list/component.rs`, both outside this assignment.
