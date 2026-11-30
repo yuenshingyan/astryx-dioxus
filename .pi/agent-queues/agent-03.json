@@ -533,7 +533,11 @@
       "tests/center.browser.mjs",
       "tests/center.rs"
     ],
-    "requirements": []
+    "requirements": [],
+    "result": {
+      "state": "applied",
+      "commit": "5e751c92f6bd6c8fb9a038c685a1c715293628d8"
+    }
   },
   {
     "id": "GridSpan",
