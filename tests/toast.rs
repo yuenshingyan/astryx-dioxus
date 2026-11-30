@@ -21,8 +21,17 @@ fn inline_toast_resolves_type_and_timing_defaults_and_overrides() {
     });
     assert_eq!(html.matches("data-type=\"info\"").count(), 2, "{html}");
     assert_eq!(html.matches("data-type=\"error\"").count(), 2, "{html}");
-    assert_eq!(html.matches("role=\"status\"").count(), 2, "{html}");
-    assert_eq!(html.matches("role=\"alert\"").count(), 2, "{html}");
+    // The dismiss Buttons have their own loading status; check the toast bodies.
+    for (message, role) in [
+        ("Saved", "status"),
+        ("Failed", "alert"),
+        ("Read later", "status"),
+        ("Sample error", "alert"),
+    ] {
+        let body =
+            format!("<div class=\"astryx-toast-surface__body\" role=\"{role}\">{message}</div>");
+        assert!(html.contains(&body), "missing {body}: {html}");
+    }
     assert_eq!(html.matches("data-duration=").count(), 2, "{html}");
     assert!(html.contains("data-duration=\"5000\""), "{html}");
     assert!(html.contains("data-duration=\"1200\""), "{html}");
@@ -55,8 +64,7 @@ fn inline_toast_accepts_rich_content_but_owns_its_root_semantics() {
         "astryx-toast astryx-toast-surface",
         "data-testid=\"report-toast\"",
         "data-type=\"info\"",
-        "role=\"status\"",
-        "<strong>Your report is ready</strong>",
+        "class=\"astryx-toast-surface__body\" role=\"status\"><strong>Your report is ready</strong>",
         "href=\"#report\"",
         "aria-label=\"Close notification\"",
     ] {
