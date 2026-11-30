@@ -20,7 +20,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'dialog' && node.name?.value === 'Details'));
   const press = async (key, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) {
-      await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
+      await send('Input.dispatchKeyEvent', {
+        type, key, code: key, windowsVirtualKeyCode,
+        // Chromium needs the Enter character event to activate a native button.
+        ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {}),
+      });
     }
   };
   const escape = () => press('Escape', 27);
@@ -244,7 +248,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   await launch(inspectorLauncher);
   await waitFor(`${inspector}.hasAttribute('data-drawer-hold')`);
-  await evaluate(`${inspectorClose}.focus()`);
+  // Reverse near the end of entry so the exit lasts long enough to finish explicitly.
+  await evaluate(`${motion(inspector)}.pause(); ${motion(inspector)}.currentTime = 59000;
+    ${inspectorClose}.focus({preventScroll: true})`);
+  assert.equal(await evaluate(`document.activeElement === ${inspectorClose} &&
+    ${inspector}.hasAttribute('data-drawer-hold')`), true, 'Close remains focusable during the input hold');
   await press('Enter', 13);
   await waitFor(`${inspector}.dataset.open === 'false'`);
   await finish(inspector);
