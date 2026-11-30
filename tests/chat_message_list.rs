@@ -62,6 +62,31 @@ fn empty_state_only_replaces_top_level_empty_children() {
 }
 
 #[test]
+fn a_placeholder_does_not_hide_other_children() {
+    let html = render_element(rsx! {
+        ChatMessageList { empty_state: rsx! { "No messages" },
+            if false { "Hidden message" }
+            if true { "Visible message" }
+        }
+    });
+    assert!(html.contains("Visible message"), "{html}");
+    assert!(!html.contains("No messages"), "{html}");
+}
+
+#[component]
+fn EmptyMessage() -> Element {
+    VNode::empty()
+}
+
+#[test]
+fn a_message_component_counts_as_content_even_if_it_renders_nothing() {
+    let html = render_element(rsx! {
+        ChatMessageList { empty_state: rsx! { "No messages" }, EmptyMessage {} }
+    });
+    assert!(!html.contains("No messages"), "{html}");
+}
+
+#[test]
 fn every_supported_gap_overrides_the_density_default() {
     for (gap, suffix) in [
         (SpacingStep::Zero, "0"),

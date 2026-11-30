@@ -1,7 +1,7 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use dioxus::core::{DynamicNode, TemplateNode, current_scope_id};
+use dioxus::core::{DynamicNode, current_scope_id};
 use dioxus::prelude::*;
 
 use super::chat_context::ChatLayoutContext;
@@ -92,17 +92,19 @@ pub fn ChatMessageList(
 }
 
 fn has_children(children: &Element) -> bool {
-    // Only examine the top-level nodes. A component or fragment supplied by
-    // the caller remains content even if its descendants render nothing.
-    children.as_ref().map_or(true, |node| {
-        node.template.roots.iter().any(|root| match root {
-            TemplateNode::Dynamic { id } => match node.dynamic_root(*id) {
-                Some(DynamicNode::Placeholder(_)) | None => false,
-                Some(DynamicNode::Fragment(nodes)) => !nodes.is_empty(),
-                _ => true,
-            },
+    let Ok(node) = children else {
+        return true;
+    };
+    (0..node.template.roots.len()).any(|index| match node.dynamic_root(index) {
+        Some(DynamicNode::Placeholder(_)) => false,
+        Some(DynamicNode::Fragment(nodes)) => match nodes.as_slice() {
+            [] => false,
+            // RSX wraps the placeholder for an untaken `if` in a singleton
+            // fragment. Other fragments count as content without inspecting descendants.
+            [child] => *child != VNode::placeholder(),
             _ => true,
-        })
+        },
+        _ => true,
     })
 }
 
