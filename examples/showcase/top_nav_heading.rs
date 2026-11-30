@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{Badge, Icon, NavIcon, SpacingStep, TopNav, TopNavHeading, TopNavItem, VStack};
+use astryx_dioxus::{
+    Badge, Icon, NavHeadingMenuItem, NavIcon, SpacingStep, TopNav, TopNavHeading, TopNavItem,
+    VStack,
+};
 
 #[component]
 fn AppIcon() -> Element {
@@ -59,6 +62,29 @@ pub(super) fn TopNavHeadingExamples() -> Element {
             }
             p { id: "top-nav-workspace-suite", "Acme Workspace Suite" }
             p { id: "top-nav-production-account", "Production Account" }
+            h3 { "Product menus" }
+            TopNav { label: "Product switcher example", heading: rsx! {
+                TopNavHeading { id: "top-nav-heading-whole-menu",
+                    heading: "Acme Console", superheading: "Acme Suite", subheading: "Production",
+                    logo: rsx! { NavIcon { icon: rsx! { AppIcon {} } } },
+                    header_end_content: rsx! { Badge { label: "Beta" } },
+                    menu: rsx! {
+                        NavHeadingMenuItem { label: rsx! { "Workspace suite" }, href: "#top-nav-workspace-suite" }
+                        NavHeadingMenuItem { label: rsx! { "Production account" }, href: "#top-nav-production-account" }
+                    },
+                }
+            } }
+            TopNav { label: "Linked product switcher example", heading: rsx! {
+                TopNavHeading { id: "top-nav-heading-linked-menu",
+                    logo: rsx! { AppIcon {} }, logo_label: "Acme product home",
+                    heading: "Acme Platform", heading_href: "#top-nav-heading-crowded",
+                    superheading: "Suite", superheading_href: "#top-nav-workspace-suite",
+                    subheading: "Account", subheading_href: "#top-nav-production-account",
+                    menu: rsx! {
+                        NavHeadingMenuItem { label: rsx! { "Workspace suite" }, href: "#top-nav-workspace-suite" }
+                    },
+                }
+            } }
             h3 { "Logo link" }
             TopNavHeading { id: "top-nav-logo-only", logo: rsx! { AppIcon {} }, logo_label: "Acme home", heading_href: "#top-nav-heading-examples", style: "width:max-content" }
             h3 { "Narrow heading" }

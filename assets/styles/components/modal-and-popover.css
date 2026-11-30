@@ -265,6 +265,11 @@
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --astryx-popover-slide;
   }
   .astryx-popover--component:popover-open { display: block; }
+  .astryx-popover--component.astryx-top-nav-heading__popover {
+    min-inline-size: min(calc(anchor-size(inline, 0px) + var(--spacing-4)), var(--_popover-inline-cap));
+    margin-block-start: calc(-1 * (anchor-size(block, 0px) + var(--spacing-2)));
+    margin-inline-start: calc(-1 * var(--spacing-2));
+  }
   .astryx-popover--component:focus-visible { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); }
   .astryx-popover--component[data-placement="below"]:where([data-alignment="start"]) { position-area: block-end span-inline-end; justify-self: start; }
   .astryx-popover--component[data-placement="below"]:where([data-alignment="center"]) { position-area: block-end center; justify-self: center; }
