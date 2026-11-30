@@ -444,7 +444,11 @@
       "VStack:18",
       "VStack:19",
       "VStack:20"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "db0ab091684ff74f98b63cea3730afb7e84f61bc"
+    }
   },
   {
     "id": "TabMenu",
