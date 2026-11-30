@@ -643,7 +643,11 @@
       "SideNavItem:06",
       "SideNavItem:07",
       "SideNavItem:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b527875b5f9cfab8136e8659af9e1012de9138b3"
+    }
   },
   {
     "id": "TableHeader",
