@@ -1,6 +1,7 @@
 // Adapted from the pinned Astryx Icon catalog templates. See THIRD_PARTY_NOTICES.md.
 use astryx_dioxus::{
     HStack, Icon, IconSize, SpacingStep, StackCrossAlignment, StackWrap, Text, TextType, VStack,
+    use_icon,
 };
 use dioxus::prelude::*;
 
@@ -66,6 +67,19 @@ pub fn IconExamples() -> Element {
                     }
                 }
             }
+            UseIconRawGlyph {}
+        }
+    }
+}
+
+#[component]
+fn UseIconRawGlyph() -> Element {
+    let success = use_icon("success");
+    rsx! {
+        div { id: "use-icon-raw-glyph",
+            h2 { "useIcon — Raw Glyph" }
+            p { id: "use-icon-inherited-glyph", {success} " Passed" }
+            Icon { icon: "success", size: IconSize::Large, color: "success", label: "Deployment succeeded" }
         }
     }
 }
