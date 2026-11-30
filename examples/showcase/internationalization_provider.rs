@@ -157,34 +157,37 @@ fn UseDirectionHookUsage() -> Element {
 #[component]
 fn Sparkline() -> Element {
     let direction = InternationalizationProviderProps::use_direction().as_str();
+    // A direction change updates the existing canvas; it does not mount it again.
+    use_effect(use_reactive!(|direction| draw_sparkline(direction)));
     rsx! {
-        canvas { key: "{direction}", id: "i18n-sparkline-canvas", width: "200", height: "60",
+        canvas { id: "i18n-sparkline-canvas", width: "200", height: "60",
             role: "img", "aria-label": "Sparkline rising from 10 to 75", "data-direction": direction,
-            onmounted: move |_| {
-                let _ = document::eval(r#"
-                    const canvas = document.getElementById('i18n-sparkline-canvas');
-                    const ctx = canvas?.getContext('2d');
-                    if (!ctx) return;
-                    const values = [10, 25, 18, 40, 32, 60, 48, 75];
-                    const rtl = canvas.dataset.direction === 'rtl';
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    ctx.beginPath();
-                    ctx.strokeStyle = ctx.fillStyle = '#0064e0';
-                    ctx.lineWidth = 2;
-                    let x, y;
-                    for (const [index, value] of values.entries()) {
-                        const progress = index / (values.length - 1);
-                        x = 4 + (rtl ? 1 - progress : progress) * (canvas.width - 8);
-                        y = canvas.height - 5 - ((value - 10) / 65) * (canvas.height - 10);
-                        if (index === 0) ctx.moveTo(x, y);
-                        else ctx.lineTo(x, y);
-                    }
-                    ctx.stroke();
-                    ctx.beginPath();
-                    ctx.arc(x, y, 4, 0, Math.PI * 2);
-                    ctx.fill();
-                "#);
-            },
         }
     }
+}
+
+fn draw_sparkline(direction: &str) {
+    let draw = r#"
+        const canvas = document.getElementById('i18n-sparkline-canvas');
+        const ctx = canvas?.getContext('2d');
+        if (!ctx) return;
+        const values = [10, 25, 18, 40, 32, 60, 48, 75];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+        ctx.strokeStyle = ctx.fillStyle = '#0064e0';
+        ctx.lineWidth = 2;
+        let x, y;
+        for (const [index, value] of values.entries()) {
+            const progress = index / (values.length - 1);
+            x = 4 + (rtl ? 1 - progress : progress) * (canvas.width - 8);
+            y = canvas.height - 5 - ((value - 10) / 65) * (canvas.height - 10);
+            if (index === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+    "#;
+    let _ = document::eval(&format!("const rtl = {};\n{draw}", direction == "rtl"));
 }

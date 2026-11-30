@@ -47,19 +47,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${rtl}.querySelector('[aria-current=page]').textContent.trim()`), '3');
 
   const hook = `document.getElementById('i18n-direction-hook')`;
-  const dotOnSide = (direction, latest, opposite) => `(() => {
-    const canvas = ${hook}?.querySelector('canvas');
-    if (!canvas || canvas.dataset.direction !== '${direction}' ||
-        getComputedStyle(canvas).direction !== '${direction}') return false;
-    const context = canvas.getContext('2d');
-    return context.getImageData(${latest}, 5, 1, 1).data[3] === 255 &&
-      context.getImageData(${opposite}, 5, 1, 1).data[3] === 0;
-  })()`;
-  await waitFor(dotOnSide('ltr', 196, 4));
+  const canvas = `${hook}?.querySelector('canvas')`;
+  const checkSparkline = async (direction, latest, opposite) => {
+    await waitFor(`${canvas}?.dataset.direction === '${direction}' && getComputedStyle(${canvas}).direction === '${direction}'`);
+    await waitFor(`(() => {
+      const context = ${canvas}.getContext('2d');
+      return context.getImageData(${latest}, 5, 1, 1).data[3] === 255 &&
+        context.getImageData(${opposite}, 5, 1, 1).data[3] === 0;
+    })()`);
+  };
+  await checkSparkline('ltr', 196, 4);
+  await evaluate(`void (window.i18nTestCanvas = ${canvas})`);
   await evaluate(`${hook}.querySelector('[data-value="ar"]').click()`);
-  await waitFor(dotOnSide('rtl', 4, 196));
+  await checkSparkline('rtl', 4, 196);
+  assert.equal(await evaluate(`${canvas} === window.i18nTestCanvas`), true);
   await evaluate(`${hook}.querySelector('[data-value="en"]').click()`);
-  await waitFor(dotOnSide('ltr', 196, 4));
+  await checkSparkline('ltr', 196, 4);
+  assert.equal(await evaluate(`${canvas} === window.i18nTestCanvas`), true);
 
   assert.deepEqual(exceptions, []);
   console.log('InternationalizationProvider: shipped/local catalogs, sparse overrides, layout direction and canvas drawing passed');
