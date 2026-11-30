@@ -22,7 +22,7 @@ pub(super) fn GridSpanExamples() -> Element {
     rsx! {
         section { id: "grid-span-examples", "data-astryx-theme": "neutral",
             h2 { "GridSpan — original patterns" }
-            h3 { "Showcase" }
+            h3 { "GridSpan" }
             Grid { id: "grid-span-showcase", columns: GridColumns::Fixed(4), gap: SpacingStep::Three, width: SizeValue::from(400),
                 GridSpan { columns: GridSpanColumns::Count(3), SpanCard { label: "Spans 3 columns" } }
                 SpanCard { label: "1 col" }
@@ -31,7 +31,7 @@ pub(super) fn GridSpanExamples() -> Element {
                 SpanCard { label: "1 col" }
                 GridSpan { columns: GridSpanColumns::Count(2), SpanCard { label: "Spans 2 columns" } }
             }
-            h3 { "Columns" }
+            h3 { "GridSpan — Columns" }
             Grid { id: "grid-span-columns", columns: GridColumns::Fixed(3), gap: SpacingStep::Three, width: SizeValue::from(400),
                 GridSpan { columns: GridSpanColumns::Count(2), SpanCard { label: "Spans 2 columns" } }
                 SpanCard { label: "1 col" }
