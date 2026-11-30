@@ -271,6 +271,7 @@ pub use hooks::use_list_focus::{
 pub use hooks::use_long_press::{
     LongPressPoint, UseLongPress, UseLongPressOptions, use_long_press,
 };
+pub use hooks::use_media_query::use_media_query;
 pub use hooks::use_scroll_lock::use_scroll_lock;
 pub use hooks::use_tree_focus::{TreeFocusItem, UseTreeFocus, UseTreeFocusOptions, use_tree_focus};
 pub use hover_card::{
