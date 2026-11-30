@@ -12,13 +12,22 @@ use crate::{IndicatorSize, Item, ItemAlign, ItemLabel, RadioIndicator, RadioIndi
 pub fn RadioListItem(
     /// Value submitted and reported to the enclosing group.
     value: String,
-    #[props(into)] label: ItemLabel,
-    /// Replaces the visible label as the radio's name. Include any visible label words.
+    /// Visible text or rich content that names the radio by default.
+    #[props(into)]
+    label: ItemLabel,
+    /// Names the native radio for a textless label or extends its visible words.
+    /// This takes precedence over the `aria-label` attribute when both are supplied.
     #[props(default)]
     accessible_label: Option<String>,
-    #[props(default)] description: Option<ItemLabel>,
-    #[props(default)] start_content: Option<Element>,
-    #[props(default)] end_content: Option<Element>,
+    /// Supporting content. Nested links and buttons retain their own actions.
+    #[props(default)]
+    description: Option<ItemLabel>,
+    /// Content before the radio circle.
+    #[props(default)]
+    start_content: Option<Element>,
+    /// Content after the label and description.
+    #[props(default)]
+    end_content: Option<Element>,
     #[props(default)] align: ItemAlign,
     #[props(default)] is_disabled: bool,
     #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
@@ -32,6 +41,20 @@ pub fn RadioListItem(
     let id = use_hook(|| format!("astryx-radio-list-item-{}", current_scope_id().0));
     let label_id = format!("{id}-label");
     let description_id = format!("{id}-desc");
+    let accessible_label = accessible_label
+        .filter(|label| !label.trim().is_empty())
+        .or_else(|| {
+            attributes
+                .iter()
+                .find_map(|attribute| match &attribute.value {
+                    AttributeValue::Text(text)
+                        if attribute.name == "aria-label" && !text.trim().is_empty() =>
+                    {
+                        Some(text.clone())
+                    }
+                    _ => None,
+                })
+        });
     let labelled_by = accessible_label.is_none().then(|| label_id.clone());
     let label = match label {
         ItemLabel::Text(text) => rsx! { "{text}" },
@@ -74,6 +97,7 @@ pub fn RadioListItem(
         }
     });
     let mut attributes = attributes;
+    attributes.retain(|attribute| attribute.name != "aria-label");
     for (name, value) in [
         ("data-size", Some(size_name)),
         ("data-selected", is_checked.then_some("selected")),
@@ -94,6 +118,7 @@ pub fn RadioListItem(
         Item { class: format!("astryx-radio-list-item {class}"), style, align, attributes, description, end_content,
             label: rsx! { span { id: label_id, {label} } },
             start_content: rsx! {
+                {start_content.filter(is_renderable)}
                 span { class: "astryx-radio-list-item__control", "data-size": size_name,
                     input { id, r#type: "radio", name: settings.name, value, required: settings.is_required, disabled: is_disabled && !keeps_focus,
                         // Keep the native group name but opt out of form submission when disabled.
@@ -115,7 +140,6 @@ pub fn RadioListItem(
                     }
                     RadioIndicator { state, size, is_disabled }
                 }
-                {start_content}
             },
         }
     }

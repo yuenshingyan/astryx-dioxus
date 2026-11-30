@@ -26,8 +26,8 @@ pub(super) fn RadioListExamples() -> Element {
                 }
                 button { r#type: "reset", "Reset native form" }
             }
-            ShippingMethod { id: "radio-list-item-basic", title: "RadioListItem — Basic" }
-            ShippingMethod { id: "radio-list-item-showcase", title: "RadioListItem", show_disabled: true }
+            RadioListItemBasic {}
+            RadioListItemShowcase {}
             RadioListItemInteractions {}
         }
     }
@@ -138,6 +138,16 @@ fn RadioListDisabledReason() -> Element {
 }
 
 #[component]
+fn RadioListItemBasic() -> Element {
+    rsx! { ShippingMethod { id: "radio-list-item-basic", title: "RadioListItem — Basic" } }
+}
+
+#[component]
+fn RadioListItemShowcase() -> Element {
+    rsx! { ShippingMethod { id: "radio-list-item-showcase", title: "RadioListItem", show_disabled: true } }
+}
+
+#[component]
 fn ShippingMethod(
     id: &'static str,
     title: &'static str,
@@ -173,10 +183,21 @@ fn RadioListItemInteractions() -> Element {
             RadioList { label: "Delivery options", value: value(), size: IndicatorSize::Small, is_disabled: is_disabled(),
                 on_change: move |next| { changes += 1; value.set(next); },
                 RadioListItem { value: "standard", label: "Standard" }
-                RadioListItem { id: "radio-list-item-rich", value: "express", accessible_label: "Express delivery",
+                RadioListItem { id: "radio-list-item-rich", value: "express", "aria-label": "Express delivery",
                     label: rsx! { strong { "Express" } },
-                    description: Some(rsx! { span { "Two days ", a { href: "#radio-list-item-interactions", onclick: move |event| { event.prevent_default(); nested += 1; }, "See details" } } }.into()),
+                    start_content: rsx! { span { id: "radio-list-item-leading", "aria-hidden": "true", "★" } },
+                    end_content: rsx! { span { id: "radio-list-item-trailing", "$9" } },
+                    description: Some(rsx! {
+                        span { id: "radio-list-item-description-text", "Two days" }
+                        " "
+                        a { href: "#radio-list-item-interactions", onclick: move |event| { event.prevent_default(); nested += 1; }, "See details" }
+                        " "
+                        button { r#type: "button", onclick: move |_| nested += 1, "Delivery terms" }
+                    }.into()),
                     onclick: move |_| clicks += 1,
+                }
+                RadioListItem { value: "pickup", "aria-label": "Pick up in store",
+                    label: rsx! { span { "aria-hidden": "true", "↗" } },
                 }
                 RadioListItem { id: "radio-list-item-disabled", value: "unavailable", label: "Unavailable", is_disabled: true,
                     onclick: move |_| clicks += 1,

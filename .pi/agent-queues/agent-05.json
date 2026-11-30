@@ -692,7 +692,11 @@
       "RadioListItem:05",
       "RadioListItem:06",
       "RadioListItem:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "27ba18f002ca4a1b02bd6a26d7564bb18a3eadf8"
+    }
   },
   {
     "id": "InternationalizationProvider",
