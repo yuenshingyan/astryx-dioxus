@@ -6,7 +6,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const trigger = `document.querySelector('#dropdown-menu-radio-group-examples [aria-haspopup=menu]')`;
   const menuIsOpen = `${trigger}.getAttribute('aria-expanded') === 'true'`;
   const rows = `Array.from(document.querySelectorAll('#sort-options [role="menuitemradio"]'))`;
-  await waitFor(`document.getElementById('sort-options')?.dataset.mounted === 'true'`);
+  await waitFor(`document.getElementById('sort-options')?.dataset.mountedRoot === 'sort-options'`);
   await evaluate(`${trigger}.scrollIntoView({block:'center'}); ${trigger}.click()`);
   await waitFor(menuIsOpen);
   const state = `${rows}.map(row => [row.getAttribute('aria-checked'), row.tabIndex, row.getAttribute('aria-disabled')])`;
