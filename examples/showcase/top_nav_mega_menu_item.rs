@@ -1,6 +1,10 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::TopNavMegaMenuItem;
+use astryx_dioxus::{
+    AppShellMobileProvider, AppShellMobileState, Grid, GridColumns, LinkRenderProps, MobileNav,
+    SpacingStep, TopNav, TopNavMegaMenu, TopNavMegaMenuItem, TopNavRenderMode,
+    TopNavRenderProvider,
+};
 
 const BOLT: &str = "m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z";
 const CUBE: &str =
@@ -31,20 +35,86 @@ fn Tiles(#[props(default)] is_showcase: bool) -> Element {
 }
 
 #[component]
+fn TopNavMegaMenuItemBasic() -> Element {
+    rsx! {
+        Grid { id: "mega-item-basic", style: "max-inline-size:600px",
+            columns: GridColumns::Fixed(2), gap: SpacingStep::Two,
+            Tiles {}
+        }
+    }
+}
+
+#[component]
+fn TopNavMegaMenuItemShowcase() -> Element {
+    rsx! {
+        TopNav { id: "mega-item-showcase", label: "Top Nav Mega Menu Item", style: "max-inline-size:600px",
+            TopNavMegaMenu { label: "Products", items: rsx! { Tiles { is_showcase: true } } }
+        }
+    }
+}
+
+fn router_link(props: LinkRenderProps) -> Element {
+    rsx! {
+        a { "data-demo-link": "custom", href: props.href, target: props.target, rel: props.rel,
+            onclick: props.onclick, onkeydown: props.onkeydown, onmounted: props.onmounted,
+            ..props.attributes, {props.children}
+        }
+    }
+}
+
+#[component]
+fn SelectionActions() -> Element {
+    let mut refreshes = use_signal(|| 0);
+    let mut saves = use_signal(|| 0);
+    rsx! {
+        TopNav { id: "mega-item-actions", label: "Selection actions", style: "max-inline-size:600px",
+            TopNavMegaMenu { label: "Workspace", items: rsx! {
+                TopNavMegaMenuItem { id: "mega-item-action", title: "Refresh", onclick: move |_| refreshes += 1 }
+                TopNavMegaMenuItem { id: "mega-item-save", title: "Save here", description: "Saved: {saves}",
+                    has_close_on_select: false, onclick: move |_| saves += 1 }
+                TopNavMegaMenuItem { id: "mega-item-custom", title: "Storage settings", href: "#storage", render_link: router_link }
+                TopNavMegaMenuItem { id: "mega-item-static", title: "Updates: {refreshes}" }
+            } }
+        }
+    }
+}
+
+#[component]
+fn DrawerPresentation() -> Element {
+    let mut is_open = use_signal(|| false);
+    let state = AppShellMobileState {
+        is_mobile: true,
+        is_mobile_nav_enabled: true,
+        is_mobile_nav_open: is_open(),
+        mobile_nav_id: Some("mega-item-drawer".to_owned()),
+        toggle_mobile_nav: Some(EventHandler::new(move |()| is_open.toggle())),
+    };
+    rsx! {
+        AppShellMobileProvider { state,
+            button { id: "mega-item-drawer-toggle", r#type: "button", "aria-controls": "mega-item-drawer",
+                "aria-expanded": is_open().to_string(), onclick: move |_| is_open.set(true), "Open products drawer" }
+            MobileNav { label: "Products navigation",
+                TopNavRenderProvider { mode: TopNavRenderMode::Drawer,
+                    TopNavMegaMenu { label: "Products", items: rsx! { Tiles {} } }
+                }
+            }
+        }
+    }
+}
+
+#[component]
 pub(super) fn TopNavMegaMenuItemExamples() -> Element {
-    let mut count = use_signal(|| 0);
     rsx! {
         section { id: "top-nav-mega-menu-item-examples", "data-astryx-theme": "neutral",
-            h2 { "TopNavMegaMenuItem" }
-            h3 { "Basic" }
-            div { id: "mega-item-basic", style: "max-width:360px", Tiles {} }
-            h3 { "Showcase" }
-            div { id: "mega-item-showcase", style: "max-width:360px", Tiles { is_showcase: true } }
-            h3 { "Action and static tile" }
-            div { style: "max-width:360px",
-                TopNavMegaMenuItem { id: "mega-item-action", title: "Refresh", onclick: move |_| count += 1 }
-                TopNavMegaMenuItem { id: "mega-item-static", title: "Updates: {count}" }
-            }
+            h2 { "Top Nav Mega Menu Item" }
+            h3 { "TopNavMegaMenuItem — Basic" }
+            TopNavMegaMenuItemBasic {}
+            h3 { "TopNavMegaMenuItem" }
+            TopNavMegaMenuItemShowcase {}
+            h3 { "Selection actions" }
+            SelectionActions {}
+            h3 { "Drawer presentation" }
+            DrawerPresentation {}
         }
     }
 }
