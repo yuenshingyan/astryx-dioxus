@@ -909,7 +909,11 @@
       "useLightbox:05",
       "useLightbox:06",
       "useLightbox:07"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useTableFiltering",
