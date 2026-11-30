@@ -1,6 +1,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use dioxus::core::consume_context_from_scope;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
