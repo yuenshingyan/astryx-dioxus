@@ -29,12 +29,12 @@ pub fn UseLongPressExamples() -> Element {
             div {
                 id: "long-press-note",
                 style: "padding: var(--spacing-4); border: 1px solid var(--color-border-emphasized);",
-                ..press.attributes(),
                 oncontextmenu: move |event| {
                     event.prevent_default();
                     let point = event.client_coordinates();
                     origin.set(Some(DetailsOrigin::Point(LongPressPoint { x: point.x, y: point.y })));
                 },
+                ..press.attributes(),
                 "Quarterly report"
             }
             button {
