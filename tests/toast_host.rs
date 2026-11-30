@@ -124,6 +124,7 @@ fn nested_layer_provider_uses_one_host_and_custom_content_gets_resolved_settings
     let record_calls = calls.clone();
     let (dismiss, removed_before_render) = {
         let render_content = Rc::new(|props: ToastContentRenderProps| {
+            assert_eq!(props.r#type, ToastType::Error);
             assert!(!props.is_auto_hide);
             assert_eq!(props.auto_hide_duration, 5000);
             rsx! { article { {props.body} {props.end_content} } }

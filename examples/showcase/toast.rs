@@ -8,6 +8,11 @@ use astryx_dioxus::{
     ToastViewport, VStack, use_toast,
 };
 
+#[path = "use_toast.rs"]
+mod use_toast_examples;
+
+use self::use_toast_examples::SharedToastLayout;
+
 #[component]
 pub(super) fn ToastExamples() -> Element {
     rsx! {
@@ -20,6 +25,7 @@ pub(super) fn ToastExamples() -> Element {
                 ToastStacking {}
                 ToastTypes {}
                 UseToastHookUsage {}
+                SharedToastLayout {}
             }
         }
     }

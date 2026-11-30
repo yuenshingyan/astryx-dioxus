@@ -80,9 +80,13 @@ function bindToastGesture(card, interactive, signal, {direction, isEnabled, paus
     begin(event, point, 'touch', point.identifier);
   }, {passive: true});
   on('touchmove', event => {
+    // A second contact outside this card may not have sent us a touchstart.
+    // Leave pinch zoom and other multi-touch gestures to the browser.
+    if (gesture?.source === 'touch' && event.touches.length !== 1) { reset(); return; }
     for (const point of event.changedTouches) move(event, point, 'touch', point.identifier);
   }, {passive: false});
   on('touchend', event => {
+    if (gesture?.source === 'touch' && event.touches.length > 0) { reset(); return; }
     for (const point of event.changedTouches) end(event, point, 'touch', point.identifier);
   });
   on('touchcancel', reset);
