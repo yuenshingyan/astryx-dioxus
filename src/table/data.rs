@@ -3,6 +3,7 @@ use std::rc::Rc;
 
 use dioxus::prelude::*;
 
+use super::plugins::grouped_rows::TableGroupedRows;
 use super::plugins::row_index::{PreparedRowIndex, RowIndexHeader};
 use super::plugins::tree::PreparedTree;
 use super::{TableBody, TableCell, TableRow};
@@ -96,6 +97,7 @@ impl TableData {
         self,
         mut tree: Option<PreparedTree<'_>>,
         row_index: Option<PreparedRowIndex>,
+        grouped: Option<&TableGroupedRows>,
     ) -> Element {
         let header = self.header.map(|header| match &row_index {
             Some(row_index) => rsx! { RowIndexHeader { label: row_index.label(), {header} } },
@@ -123,7 +125,13 @@ impl TableData {
                 None => rsx! { TableRow { key: "{key}", {cells} } },
             }
         });
-        let body = rsx! { TableBody { {rows} } };
+        let body = match grouped {
+            Some(plugin) => {
+                let rows = plugin.with_headers(rows).into_iter();
+                rsx! { TableBody { {rows} } }
+            }
+            None => rsx! { TableBody { {rows} } },
+        };
         let body = match self.body_modifier {
             Some(modifier) => modifier.render.call(body),
             None => body,

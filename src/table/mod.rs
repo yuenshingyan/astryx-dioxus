@@ -21,6 +21,9 @@ pub use plugins::column_settings::{
 pub use plugins::filtering::{
     TableFilterState, TableFilterValue, UseTableFilterStateResult, use_table_filter_state,
 };
+pub use plugins::grouped_rows::{
+    TableGroupedRows, UseTableGroupedRowsConfig, UseTableGroupedRowsResult, use_table_grouped_rows,
+};
 pub use plugins::infinite_scroll::{
     TableInfiniteScroll, TableLoadFailed, use_table_infinite_scroll,
 };
