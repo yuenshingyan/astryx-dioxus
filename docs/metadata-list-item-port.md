@@ -23,9 +23,18 @@ Checked the following Git blob hashes against the supplied tree for Meta Astryx
 | `MetadataListItemBasic.tsx` / `.doc.mjs` | `8820c3946e913cf2114e09ed3f1b6814ebe66e16` / `529f88baeab9e1a9772406939e5ccf62d052472a` |
 | `MetadataListItemShowcase.tsx` / `.doc.mjs` | `f507d6466a3754a6f506c56c7aaff4f06ccd339d` / `e3f5fb92b7d739af471f3dcd2bae5a401e3093b3` |
 
-Both named patterns use the public parent and the pinned plain-text titles,
-row order, badges, and link destinations. The showcase heading and the separate
-layout probe are demo framing, not part of the templates.
+## Named examples (MetadataListItem:05–06)
+
+- **Implemented:** `examples/showcase/metadata_list_item.rs` gives the Showcase
+  its own **MetadataListItem** heading, alongside **MetadataListItem — Basic**.
+  These headings frame the examples; the lists retain their plain-text record
+  titles, **Deployment** and **Project Details**. The layout probe is separate.
+- **Verification only:** The existing lists already match the pinned templates'
+  rows, Badge variants, and link destinations. The browser regression now checks
+  the two headings, native list markup, and exact variants and destinations in
+  row order. It has not been run for this change. Matched visual comparison and
+  manual assistive-technology checks remain open.
+- **Blocked:** None. The checklist remains open.
 
 ## Caller target
 
@@ -54,7 +63,7 @@ shared layer/context change is needed for this adapter. If exact React ref
 cleanup semantics or a StyleX-compatible API is required, that would need a
 separate public API decision, not a prerequisite for checking this target.
 
-## Verification and integrator handoff
+## Prior verification and integrator handoff
 
 All six tests in `cargo test --locked --test metadata_list_item --test metadata_list`
 passed. The item tests cover standalone fallback, leading icon order and empty

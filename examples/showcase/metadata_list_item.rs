@@ -16,7 +16,7 @@ fn mark_mounted_item(_event: MountedEvent) {
 pub(super) fn MetadataListItemExamples() -> Element {
     rsx! {
         section { id: "metadata-list-item-examples", "data-astryx-theme": "neutral",
-            h2 { "MetadataListItem" }
+            h2 { "MetadataListItem examples" }
             h3 { "MetadataListItem — Basic" }
             MetadataList { id: "metadata-deployment",
                 title: rsx! { "Deployment" },
@@ -25,6 +25,7 @@ pub(super) fn MetadataListItemExamples() -> Element {
                 MetadataListItem { label: "Version", "v2.14.0" }
                 MetadataListItem { label: "Last deployed", "June 12, 2026" }
             }
+            h3 { "MetadataListItem" }
             MetadataList { id: "metadata-project",
                 title: rsx! { "Project Details" },
                 MetadataListItem { label: "Name", "Design System v2" }
