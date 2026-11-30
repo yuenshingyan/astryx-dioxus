@@ -387,7 +387,11 @@
       "Overlay:06",
       "Overlay:07",
       "Overlay:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0cd48c259db214e88c9233c5f915fafeb7cc9cc7"
+    }
   },
   {
     "id": "OverflowList",

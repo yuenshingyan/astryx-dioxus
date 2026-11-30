@@ -5127,11 +5127,18 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-overlay-scrim[data-scrim="dark"] { background-color: var(--color-overlay); }
   .astryx-overlay-scrim[data-scrim="light"] { background-color: color-mix(in srgb, white 60%, transparent); }
   .astryx-overlay-scrim[data-reveal="open"],
-  .astryx-overlay:focus-within > .astryx-overlay-scrim:is([data-reveal="focus"], [data-reveal="hover"]) {
+  .astryx-overlay:focus-within > .astryx-overlay-scrim[data-reveal="focus"] {
     opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0);
   }
   @media (hover: hover) {
-    .astryx-overlay:hover > .astryx-overlay-scrim[data-reveal="hover"] {
+    .astryx-overlay:is(:hover, :focus-within) > .astryx-overlay-scrim[data-reveal="hover"] {
+      opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0);
+    }
+  }
+  @media (hover: none) {
+    /* A tap should not leave the scrim open just because it moved focus. */
+    .astryx-overlay-scrim[data-reveal="hover"][data-touch-open],
+    .astryx-overlay:is(:focus-visible, :has(:focus-visible)) > .astryx-overlay-scrim[data-reveal="hover"] {
       opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0);
     }
   }
