@@ -1049,7 +1049,11 @@
       "createDragToSnapPoints:05",
       "createDragToSnapPoints:06",
       "createDragToSnapPoints:07"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useContainerReveal",
