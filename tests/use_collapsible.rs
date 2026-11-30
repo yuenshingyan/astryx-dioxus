@@ -182,10 +182,13 @@ fn group_owns_value_bound_items_and_ignores_standalone_configuration() {
         }
         .mount();
         assert!(!probe.disclosure().is_open);
-        probe.toggle(&mut dom);
-        assert!(probe.disclosure().is_open);
-        probe.toggle(&mut dom);
-        assert!(!probe.disclosure().is_open);
+        // The first pass renders the group; the second delivers its context
+        // signal update to the disclosure probe.
+        for expected_open in [true, false] {
+            probe.toggle(&mut dom);
+            dom.render_immediate_to_vec();
+            assert_eq!(probe.disclosure().is_open, expected_open);
+        }
         assert!(probe.changes.borrow().is_empty());
         assert!(
             matches!(&probe.group_changes.borrow()[..], [CollapsibleGroupValue::Single(Some(value)), CollapsibleGroupValue::Single(None)] if value == "item")

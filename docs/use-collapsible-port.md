@@ -10,7 +10,7 @@ Compared [the hook](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df
 
 ## Verification only
 
-- **02, 03:** Group precedence, owner-only controlled state, and uncontrolled updates plus optional notification were already present. `tests/use_collapsible.rs` exercises these paths directly, including declined controlled requests, one-time defaults, standalone values, and group-only notifications with conflicting local configuration. It also checks boolean enablement and the fallback when group ownership is removed.
+- **02, 03:** Group precedence, owner-only controlled state, and uncontrolled updates plus optional notification were already present. `tests/use_collapsible.rs` exercises these paths directly, including declined controlled requests, one-time defaults, standalone values, and group-only notifications with conflicting local configuration. It also checks boolean enablement and the fallback when group ownership is removed. The group regression drives both render passes: the provider publishes the new selection, then the subscribed probe renders it.
 - **04:** The pinned hook doc mentions Card/Section internals, but the pinned `Card/Card.tsx` and `Section/Section.tsx` do not call the hook or take disclosure props. The existing Card/Section showcases compose disclosure children, including grouped accordions. No changes are needed to `src/card/card.rs` or `src/section/component.rs` for the pinned source.
 
 ## Blocked or open verification
