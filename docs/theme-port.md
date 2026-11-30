@@ -1,12 +1,34 @@
-# Theme: stylesheet-backed scopes
+# Theme
 
-`src/theme/component.rs` adds a `display: contents` theme scope with a validated stylesheet name and System, Light, or Dark mode. A System scope inherits the surrounding scheme unless its nearest Theme forces a scheme, in which case it follows the browser preference. This checkpoint does not modify the document root.
+Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/src/theme/{Theme.tsx,Theme.doc.mjs,defineTheme.ts,useTheme.ts,motionKnobs.ts,themeMotion.ts,tokens.stylex.ts}` and the six `packages/cli/assets/templates/blocks/components/Theme/` examples.
 
-Pinned Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `theme/Theme.tsx` (`635f16a1b35db51464f6b8975aaee4fca10f23a2`), its spec (`0c09d627cb4521e7c153ed5c6a33fb7f70e2446c`), and the Warm and Forest showcase (`90697dc4055f1c83a4d45c31bd3ca2d9e10d9b6e`). The preview supplies the pinned palette values through local CSS instead of `defineTheme`.
+## Usage
 
-`ThemeName::with_syntax` is the Rust equivalent of the syntax field in `defineTheme({ syntax: ... })` for these scopes. It applies a `SyntaxThemeDefinition` as inherited custom properties on the `Theme` itself. A regional `SyntaxTheme` or `CodeBlockOptions::syntax_theme` can override them for a smaller subtree. See [SyntaxTheme port notes](syntax-theme-port.md) for coverage and visual checks.
+`Theme` is a `display: contents` wrapper. Place it around the app tree to theme that tree, or around a region to theme just that subtree. Light and Dark force a scheme. The existing System default inherits the surrounding scheme, so `:root { color-scheme: light dark; }` follows the reader and a host's single-scheme root overrides it. As upstream, a System scope directly below a forcing Theme resets to the reader preference instead.
 
-The original scope checkpoint passed the five Rust checks and three Chrome suites; that did not cover the syntax addition. The new SSR case checks where the syntax declarations are emitted and the SyntaxTheme browser case checks actual computed colors. Neither new test was run by this queue. The general `defineTheme` builder, stylesheet registration and injection, root and portal synchronization, cross-theme selector isolation, and published visual parity remain open.
+For a static production theme, upstream's `astryx theme build` produces a built theme object and CSS; load the CSS for first paint and SSR. In this port, an application can emit token CSS ahead of time with `ThemeName::token_css()`, load that CSS with the core CSS, and use `ThemeName::new` with the generated rule's name. For prototyping or state-driven themes, `ThemeName::define_theme` supplies custom properties on the provider at render time, including SSR. It does not inject a global stylesheet. Fixed strings work for properties such as radius and spacing; `[light, dark]` is emitted as `light-dark()` for properties that support it, such as color. Names are validated `--`-prefixed custom properties, not a fixed palette.
+
+```rust
+let ocean = ThemeName::define_theme(
+    "ocean",
+    [
+        ("--color-accent", ["#0077B6", "#48CAE4"].into()),
+        ("--color-background-surface", ["#F0F8FF", "#0A1628"].into()),
+        ("--color-text-primary", ["#0A1317", "#FFFFFF"].into()),
+        ("--radius-container", "16px".into()),
+    ],
+)?;
+```
+
+`ocean` is example data. `with_motion("expressive".parse()?, 1.17)` sets a character (`crisp`, `standard`, or `expressive`) and a continuous duration multiplier clamped to 0.75–1.5. The character sets entrance and move easing, not exit easing. Explicit tokens override generated tokens. `ThemeName::with_syntax` still writes a `SyntaxThemeDefinition` to the same scope; a closer `SyntaxTheme` or per-block override takes precedence. See [SyntaxTheme port notes](syntax-theme-port.md).
+
+## Assignment coverage
+
+- Implemented: runtime and ahead-of-time token declarations (Theme:02, 04), CSS motion tokens (Theme:03), Ocean (Theme:05), Apply (Theme:06), Nested (Theme:07), Distinct (Theme:08), and state-driven Switch Themes (Theme:09). The Distinct example reuses the existing shared card content and scheme switch.
+- Implemented for provider-scoped consumers: `ThemeName::use_theme` selects literal token values for the effective scheme and renders them into SVG; `ThemeName::use_theme_name` reads the active provider name (Theme:10–11). The token hook does not evaluate CSS references or read stylesheet-only defaults, and neither hook falls back to a detached document-root provider.
+- Verification-only: existing forced and default System wrapper behavior (Theme:01), built-in stylesheet themes, and syntax scope behavior were retained. The browser test supplies the page scheme and checks host override, preference changes, and the nested System reset. It also checks layout neutrality, static and runtime inheritance, isolation, state-driven selection, fixed radius, and the SVG and name readouts. Rust cases cover static vs. runtime output, declaration validation, forced-mode token and name resolution, and motion tempo, easing and precedence.
+- Blocked/shared integration: `assets/styles/theme/tokens.css` needs a root `color-scheme: light dark` default for reader preference without host configuration. Named Rust type re-exports belong in `src/lib.rs`. The upstream `astryx theme build` JS/TypeScript artifact pipeline is not part of this Rust project; `token_css()` covers token CSS only. Document-root/portal synchronization, generated component rules, and motion behavior beyond the emitted CSS tokens are not ported here.
+- Open verification: coordinator still needs to run the focused Rust and browser tests. Visually compare all six named examples against the pinned templates in both schemes, including narrow layouts, keyboard operation of the switcher, and motion in a consuming component with reduced motion on and off. Only targeted Rust formatting, JS syntax checks, and whitespace checks were run in this queue.
 
 ## Media surface overrides
 
