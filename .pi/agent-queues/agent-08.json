@@ -594,7 +594,11 @@
       "TopNavHeading:04",
       "TopNavHeading:05",
       "TopNavHeading:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d2b25b6bb999021e36b7d82ed3a92dad2511f181"
+    }
   },
   {
     "id": "SelectorOption",
