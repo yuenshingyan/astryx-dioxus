@@ -30,6 +30,10 @@ pub use plugins::infinite_scroll::{
 pub use plugins::row_index::{
     TableRowIndex, TableRowIndexKey, UseTableRowIndexConfig, use_table_row_index,
 };
+pub use plugins::row_status::{
+    TableRowStatus, TableRowStatusColor, TableRowStatusGetter, TableRowStatusPlugin,
+    TableSemanticRowStatus, UseTableRowStatusConfig, use_table_row_status,
+};
 pub use plugins::selection::{
     InvalidTableSelectionData, TableSelectionIdKey, TableSelectionPredicate,
     TableSelectionProperties, TableSelectionState, TableSelectionUpdate, UseTableSelectionConfig,
