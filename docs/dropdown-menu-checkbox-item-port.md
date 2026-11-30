@@ -1,7 +1,46 @@
-# DropdownMenuCheckboxItem checkpoint
+# DropdownMenuCheckboxItem port
 
-The row composes Item with a decorative CheckboxIndicator. It reflects the caller's boolean value and requests its inverse before calling the consumer click handler. Disabled rows remain exposed as unavailable but do not activate. The row adds no sequential tab stop; navigation belongs to the enclosing menu.
+Reviewed Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`:
+`DropdownMenu/DropdownMenuCheckboxItem.tsx`, `DropdownMenuCheckboxItem.doc.mjs`,
+`menuItemHover.ts`, and the `DropdownMenuGroupWithSelectable` family template.
+The checkbox item has no standalone named upstream example.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `DropdownMenu/DropdownMenuCheckboxItem.tsx` (`74832db7bfb4cbc9a83f746f1d49f3ef87fb74d7`) and its spec (`6c8c13f2ca160ca4d953723abc853a85545837e9`). The inline pointer preview is a local example. Popup navigation, hover focus, inherited menu size, configurable close-on-select, and shared press behavior remain open.
+## Implementation and example
 
-All five standard Rust checks and three Chrome suites passed. SSR verified checked and disabled markup and the tab-stop policy. Chrome verified independent toggles, disabled activation, accessibility-tree semantics, and radio-row and showcase regressions. Touch behavior, published visual parity, and manual assistive technology were not verified. The checklist remains open.
+- **02**: Enabled checkbox rows now participate in the popup's mouse-hover
+  focus. The existing disabled guard skips unavailable rows on hover without
+  excluding them from keyboard navigation.
+- **03**: `has_close_on_select` uses the menu's existing selection policy.
+  By default a toggle keeps the menu open; an opted-in enabled row closes it.
+- Replaced the inline preview with a titled **Canvas display** group in a
+  dropdown. It shows independent grid and label toggles, a disabled row, a
+  close-on-select row, and an Icon/description/Badge example. The already
+  ported **DropdownMenuGroup — Selectable rows** family template is unchanged.
+
+## Verification-only behavior
+
+- **01**: The caller already owns the boolean value. Activation requests its
+  inverse without touching sibling values.
+- **02**: Existing `aria-disabled`, blocked activation, and arrow/typeahead
+  reachability are covered without reimplementing them.
+- **04**: Item already renders the label, description, leading Icon, and end
+  content. Existing attribute forwarding delivers Dioxus `onmounted` to the
+  row root as the equivalent of the upstream ref.
+- **05**: The row already owns `menuitemcheckbox` and `aria-checked`; the shared
+  CheckboxIndicator supplies decorative paint, not a second control.
+
+## Regression coverage and open verification
+
+`tests/dropdown_menu_checkbox_item.rs` asserts SSR semantics and keeps the
+DOM close-policy flag under component control. The browser suite exercises
+mouse and keyboard toggles, both close policies and trigger focus return,
+disabled keyboard reachability and pointer skipping, grouped accessibility,
+slot markup, and the mounted row root. No Rust or browser tests were run in
+this worktree; focused execution is left to the coordinator.
+
+Manual screen-reader checks, touch/pen and cross-browser interaction, and
+published visual comparisons remain open. The checklist remains open.
+
+## Blocked implementation
+
+None for the assigned checkbox-item requirements.
