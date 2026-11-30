@@ -75,8 +75,13 @@ fn rich_content_names_and_describes_input_unless_a_name_is_overridden() {
                     start_content: rsx! { span { "Start accessory" } }, end_content: rsx! { button { "End accessory" } },
                 }
                 RadioListItem { label: rsx! { strong { "Express" } }, value: "express",
-                    accessible_label: "Express delivery", description: Some(rsx! {}.into()),
+                    accessible_label: "Express delivery", "aria-label": "Express backup name",
+                    description: Some(rsx! {}.into()),
                 }
+                RadioListItem { id: "pickup-row", label: rsx! { span { "aria-hidden": "true", "★" } },
+                    value: "pickup", "aria-label": "Pick up in store",
+                }
+                RadioListItem { label: "Overnight", value: "overnight", "aria-label": " " }
             }
         }
     });
@@ -88,6 +93,8 @@ fn rich_content_names_and_describes_input_unless_a_name_is_overridden() {
         .map(|rest| rest.split('>').next().unwrap());
     let standard = inputs.next().unwrap();
     let express = inputs.next().unwrap();
+    let pickup = inputs.next().unwrap();
+    let overnight = inputs.next().unwrap();
     let label_id = attribute(standard, "aria-labelledby").unwrap();
     let description_id = attribute(standard, "aria-describedby").unwrap();
     assert!(
@@ -100,11 +107,18 @@ fn rich_content_names_and_describes_input_unless_a_name_is_overridden() {
         )),
         "{html}"
     );
-    assert!(html.find("<input ").unwrap() < html.find("Start accessory").unwrap());
-    assert!(html.find("Start accessory").unwrap() < html.find("<strong>Standard").unwrap());
+    assert!(html.find("Start accessory").unwrap() < html.find("<input ").unwrap());
+    assert!(html.find("<input ").unwrap() < html.find("<strong>Standard").unwrap());
     assert!(html.find("Delivery details").unwrap() < html.find("<button>End accessory").unwrap());
     assert_eq!(attribute(express, "aria-label"), Some("Express delivery"));
     assert_eq!(attribute(express, "aria-labelledby"), None);
     assert_eq!(attribute(express, "aria-describedby"), None);
     assert_eq!(html.matches("aria-label=\"Express delivery\"").count(), 1);
+    assert!(!html.contains("Express backup name"));
+    assert_eq!(attribute(pickup, "aria-label"), Some("Pick up in store"));
+    assert_eq!(attribute(pickup, "aria-labelledby"), None);
+    assert_eq!(html.matches("aria-label=\"Pick up in store\"").count(), 1);
+    assert_eq!(attribute(overnight, "aria-label"), None);
+    let overnight_label_id = attribute(overnight, "aria-labelledby").unwrap();
+    assert!(html.contains(&format!("id=\"{overnight_label_id}\">Overnight</span>")));
 }
