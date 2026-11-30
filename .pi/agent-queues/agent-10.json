@@ -1021,7 +1021,11 @@
       "useTableRowsVirtualization:04",
       "useTableRowsVirtualization:05",
       "useTableRowsVirtualization:06"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "createDragToSnapPoints",
