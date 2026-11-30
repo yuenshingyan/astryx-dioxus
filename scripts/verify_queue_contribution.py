@@ -2,7 +2,6 @@
 """Run focused tests against the staged queue contribution."""
 
 import argparse
-import fcntl
 import os
 import shutil
 import signal
@@ -10,6 +9,7 @@ import socket
 import subprocess
 import tempfile
 import time
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from urllib.error import URLError
 from urllib.request import urlopen
@@ -92,7 +92,8 @@ def stop(process):
         process.wait()
 
 
-def preview(example, suites, env, temp):
+@contextmanager
+def preview(example, env, temp):
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
@@ -106,46 +107,54 @@ def preview(example, suites, env, temp):
         )
         try:
             wait_for(server, url, log, "Build completed")
-            for name, variable in suites:
-                run_browser_suite(name, example, {**env, variable: url}, temp)
+            yield url
         finally:
             stop(server)
 
 
-def run_browser_suite(name, example, env, temp):
-    cdp = "http://127.0.0.1:9222"
-    endpoint = f"{cdp}/json/version"
-    # Acquire the shared lock only after the preview build completes.
-    with open("/tmp/astryx-cdp-9222.lock", "a") as lock:
-        deadline = time.monotonic() + 120
-        while True:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                if time.monotonic() >= deadline:
-                    raise RuntimeError("Chrome CDP is in use by another verification run.")
-                time.sleep(1)
-        chrome = None
+def wait_for_chrome(process, profile, log, timeout=30):
+    active_port = profile / "DevToolsActivePort"
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline and process.poll() is None:
         try:
-            if not probe(endpoint):
-                executable = os.environ.get("CHROME_BIN") or shutil.which("google-chrome") or (
-                    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-                )
-                log = temp / "chrome.log"
-                with log.open("w") as output:
-                    chrome = subprocess.Popen(
-                        [executable, "--headless=new", "--remote-debugging-address=127.0.0.1",
-                         "--remote-debugging-port=9222", f"--user-data-dir={temp / 'chrome'}", "about:blank"],
-                        stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
-                    )
-                    wait_for(chrome, endpoint, log, timeout=30)
-            print(f"Browser: {name} ({example})", flush=True)
-            subprocess.run(["node", f"tests/{name}.browser.mjs"], check=True, timeout=75,
-                           env={**env, "CDP_URL": cdp})
+            port_line, newline, _ = active_port.read_bytes().partition(b"\n")
+        except FileNotFoundError:
+            pass
+        else:
+            # An incomplete write must not send the probe to a partial port number.
+            port = int(port_line) if newline and port_line.isdigit() else 0
+            if 0 < port <= 65535:
+                cdp_url = f"http://127.0.0.1:{port}"
+                if probe(f"{cdp_url}/json/version"):
+                    return cdp_url
+        time.sleep(0.1)
+    raise RuntimeError(
+        f"Chrome CDP did not become ready via {active_port}\n{log.read_text(errors='replace')[-4000:]}"
+    )
+
+
+@contextmanager
+def launch_chrome(temp, env):
+    executable = env.get("CHROME_BIN") or shutil.which("google-chrome") or (
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    )
+    profile = temp / "chrome"
+    log = temp / "chrome.log"
+    with log.open("w") as output:
+        chrome = subprocess.Popen(
+            [executable, "--headless=new", "--remote-debugging-address=127.0.0.1",
+             "--remote-debugging-port=0", f"--user-data-dir={profile}", "about:blank"],
+            stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
+        )
+        try:
+            yield wait_for_chrome(chrome, profile, log)
         finally:
-            if chrome is not None:
-                stop(chrome)
+            stop(chrome)
+
+
+def run_browser_suite(name, example, env):
+    print(f"Browser: {name} ({example})", flush=True)
+    subprocess.run(["node", f"tests/{name}.browser.mjs"], check=True, timeout=75, env=env)
 
 
 def run_browser(suites, env):
@@ -153,9 +162,15 @@ def run_browser(suites, env):
     for name in suites:
         example, variable = BROWSER_TARGETS.get(name, ("showcase", "SHOWCASE_URL"))
         groups.setdefault(example, []).append((name, variable))
-    with tempfile.TemporaryDirectory() as directory:
+    with tempfile.TemporaryDirectory() as directory, ExitStack() as browser_stack:
+        temp = Path(directory)
+        cdp_url = None
         for example, tests in groups.items():
-            preview(example, tests, env, Path(directory))
+            with preview(example, env, temp) as url:
+                if cdp_url is None:
+                    cdp_url = browser_stack.enter_context(launch_chrome(temp, env))
+                for name, variable in tests:
+                    run_browser_suite(name, example, {**env, variable: url, "CDP_URL": cdp_url})
 
 
 def git_paths(*args):

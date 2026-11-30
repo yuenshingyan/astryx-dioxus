@@ -387,8 +387,14 @@ changes and runs focused Rust tests and browser tests in the integration
 worktree. A JS or component CSS change needs a browser suite. Use `--list` to
 preview the selection without running tests. Browser checks require `dx`, Node,
 and Chrome. Set `CHROME_BIN` if Chrome is not in its standard location. The
-verifier builds each preview before taking the shared Chrome CDP lock for each
-browser suite. It stops only processes it starts.
+verifier starts its own headless Chrome after the first preview is ready and
+reuses it for that run's browser suites. Each run has a temporary Chrome profile
+and a Chrome-assigned loopback CDP port, so concurrent checks need no shared
+browser lock. The verifier reads `DevToolsActivePort` from the profile, passes the
+endpoint as `CDP_URL`, and stops only processes it starts. When running Chrome
+suites manually, set `CDP_URL` to use a custom endpoint; otherwise they default
+to `http://127.0.0.1:9222`.
+`stack_published` and `tooltip_safari` remain manual-only suites.
 Workers report verification-only requirements and blockers without closing the
 checklist. The runner records outcomes only in the assigned agent's file. A
 new run skips recorded results and holds. Review saved work and any remaining
