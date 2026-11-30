@@ -907,7 +907,11 @@
       "useAnimatedLayout:02",
       "useAnimatedLayout:03",
       "useAnimatedLayout:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "19c179c26fd524671a1e066a7109dad8f2eeafd0"
+    }
   },
   {
     "id": "useClickableContainer",
