@@ -546,7 +546,11 @@
       "SideNavCollapseButton:03",
       "SideNavCollapseButton:05",
       "SideNavCollapseButton:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9636292cc0b52f74d5a0a310b53ddadc3de3f9bd"
+    }
   },
   {
     "id": "TopNavHeading",

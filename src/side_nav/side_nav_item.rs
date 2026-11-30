@@ -1,11 +1,12 @@
 use dioxus::prelude::*;
 
+use super::side_nav_collapse_context::use_side_nav_collapse;
 use crate::link::{LinkComponentType, render_navigation_anchor_with_click, use_link_component};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::is_renderable::is_renderable;
 use crate::{ElementSize, use_size};
 
-/// An expanded-rail leaf link or action. End content must not contain controls.
+/// A rail leaf link or action. End content must not contain controls.
 #[component]
 pub fn SideNavItem(
     label: String,
@@ -26,11 +27,17 @@ pub fn SideNavItem(
     let icon = selected_icon
         .filter(|icon| is_selected && is_renderable(icon))
         .or_else(|| icon.filter(is_renderable));
+    let is_rail_collapsed = use_side_nav_collapse().is_some_and(|state| state.is_collapsed);
+    if is_rail_collapsed && icon.is_none() {
+        return VNode::empty();
+    }
     let content = rsx! {
         if let Some(icon) = icon { span { class: "astryx-side-nav-item__icon", "aria-hidden": "true", {icon} } }
-        span { class: "astryx-side-nav-item__label", "{label}" }
-        if let Some(end_content) = end_content.filter(is_renderable) {
-            span { class: "astryx-side-nav-item__end", {end_content} }
+        if !is_rail_collapsed {
+            span { class: "astryx-side-nav-item__label", "{label}" }
+            if let Some(end_content) = end_content.filter(is_renderable) {
+                span { class: "astryx-side-nav-item__end", {end_content} }
+            }
         }
     };
     let mut attributes = vec![
@@ -42,6 +49,10 @@ pub fn SideNavItem(
         ),
         Attribute::new("data-size", size, None, false),
     ];
+    if is_rail_collapsed {
+        attributes.push(Attribute::new("data-rail-item", "true", None, false));
+        attributes.push(Attribute::new("aria-label", label, None, false));
+    }
     if !style.is_empty() {
         attributes.push(Attribute::new("style", style, None, false));
     }

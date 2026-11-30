@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
 
+use super::side_nav_collapse_context::use_side_nav_collapse;
+use super::{SideNavCollapseHandle, SideNavCollapsibleConfig};
 use crate::i18n::use_message;
 use crate::{Button, ButtonSize, ButtonVariant, Icon, IconSize, use_app_shell_mobile};
 
@@ -12,15 +14,39 @@ pub struct SideNavControlledCollapsible {
     pub on_collapsed_change: EventHandler<bool>,
 }
 
-/// Icon-only ghost button for a caller-controlled navigation rail.
-/// `label` overrides the accessible action name; `children` replaces the chevron.
-/// The button is hidden without controlled state or in an AppShell mobile scope.
+impl SideNavControlledCollapsible {
+    /// Add optional rail settings to the binding before passing it to both components.
+    pub fn with_options(
+        self,
+        configure: impl FnOnce(&mut SideNavCollapsibleConfig),
+    ) -> SideNavCollapsibleConfig {
+        let mut config = self.into();
+        configure(&mut config);
+        config
+    }
+}
+
+/// Icon-only ghost button for toggling a navigation rail.
+///
+/// Inside a `SideNav`, omit `collapsible` to read its context. Outside, pass
+/// the same controlled configuration as the rail. The button does not render
+/// without a collapse binding or in an AppShell mobile scope.
 #[component]
 pub fn SideNavCollapseButton(
-    #[props(default)] collapsible: Option<SideNavControlledCollapsible>,
-    #[props(default)] label: Option<String>,
+    /// External controlled state. Default and built-in button settings apply only to the rail.
+    #[props(default, into)]
+    collapsible: Option<SideNavCollapsibleConfig>,
+    /// Deprecated imperative alternative: pass the same `handle_ref` signal to the rail.
+    /// Prefer sharing a controlled `collapsible` configuration instead.
+    #[props(default)]
+    handle_ref: Option<Signal<Option<SideNavCollapseHandle>>>,
+    /// Overrides the accessible action name; it does not produce visible text.
+    #[props(default)]
+    label: Option<String>,
     #[props(default)] size: Option<ButtonSize>,
-    #[props(default)] children: Option<Element>,
+    /// Replaces the chevron glyph only; it does not change the accessible name.
+    #[props(default)]
+    children: Option<Element>,
     #[props(default)] class: String,
     #[props(default)] style: String,
     #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
@@ -28,7 +54,13 @@ pub fn SideNavCollapseButton(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let mobile = use_app_shell_mobile();
-    let Some(state) = collapsible.filter(|_| !mobile.is_mobile) else {
+    let inherited = use_side_nav_collapse();
+    let state = match (collapsible, handle_ref) {
+        (Some(config), _) => config.controlled_binding(),
+        (None, Some(handle)) => handle(),
+        (None, None) => inherited,
+    };
+    let Some(state) = state.filter(|_| !mobile.is_mobile) else {
         return VNode::empty();
     };
     let SideNavControlledCollapsible {
