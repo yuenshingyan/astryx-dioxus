@@ -3,6 +3,7 @@ pub use component::{Selector, SelectorChoice, SelectorProps};
 mod component;
 mod navigation;
 mod selector_option;
+mod selector_row_layout_context;
 mod types;
 mod with_options;
 

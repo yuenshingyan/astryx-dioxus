@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Button, ButtonVariant, FieldStatusInput, FieldStatusPlacement, InputGroup, InputStatusType,
-    Selector, SelectorChoice, SelectorEntry, SelectorOption, SelectorOptionData,
+    ItemLayout, Selector, SelectorChoice, SelectorEntry, SelectorOption, SelectorOptionData,
     SelectorPresentation, SelectorStatusVariant, SelectorVariant, SelectorWithOptions,
 };
 
@@ -71,6 +71,7 @@ fn RichSelectorPatterns() -> Element {
     let mut density = use_signal(|| Some("Comfortable".to_owned()));
     let mut condensed = use_signal(|| Some("private".to_owned()));
     let mut full = use_signal(|| Some("private".to_owned()));
+    let mut inline = use_signal(|| Some("private".to_owned()));
     let mut grouped = use_signal(|| Some("private".to_owned()));
     let mut role_error = use_signal(|| None::<String>);
     let mut role_warning = use_signal(|| Some("Viewer".to_owned()));
@@ -139,14 +140,22 @@ fn RichSelectorPatterns() -> Element {
             Button { label: "Export", variant: ButtonVariant::Ghost, onclick: move |_| action.set("Demo: an export would start here".into()) }
         }
         h3 { "Selector — Option descriptions" }
-        SelectorWithOptions { label: "Visibility", width: Some(320.into()), description: "Default trigger: one line at the size token.",
-            options: visibility.clone(), value: condensed(), on_change: move |next| condensed.set(next), }
-        SelectorWithOptions { label: "Visibility", width: Some(320.into()), description: "A stacked SelectorOption adds a line.",
-            options: visibility.clone(), value: full(), on_change: move |next| full.set(next), render_value: visibility_value, }
-        InputGroup { label: "Visibility",
-            SelectorWithOptions { label: "Visibility", width: Some(290.into()), is_label_hidden: true,
-                options: visibility, value: grouped(), on_change: move |next| grouped.set(next), render_value: visibility_value, }
-            Button { label: "Save", onclick: move |_| action.set("Demo: your choice would be saved here".into()) }
+        div { id: "selector-visibility-layouts",
+            SelectorWithOptions { label: "Visibility", width: Some(320.into()), description: "Default trigger: one line at the size token.",
+                options: visibility.clone(), value: condensed(), on_change: move |next| condensed.set(next), }
+            SelectorWithOptions { label: "Visibility", width: Some(320.into()), description: "A stacked SelectorOption adds a line.",
+                options: visibility.clone(), value: full(), on_change: move |next| full.set(next), render_value: visibility_value, }
+            SelectorWithOptions { label: "Visibility", width: Some(320.into()), description: "An inline SelectorOption stays on one line.",
+                options: visibility.clone(), value: inline(), on_change: move |next| inline.set(next),
+                render_value: |option: SelectorOptionData| rsx! {
+                    SelectorOption { label: option.label, description: option.description.map(Into::into), layout: ItemLayout::Inline }
+                },
+            }
+            InputGroup { label: "Visibility",
+                SelectorWithOptions { label: "Visibility", width: Some(290.into()), is_label_hidden: true,
+                    options: visibility, value: grouped(), on_change: move |next| grouped.set(next), render_value: visibility_value, }
+                Button { label: "Save", onclick: move |_| action.set("Demo: your choice would be saved here".into()) }
+            }
         }
         p { role: "status", "{action}" }
         h3 { "Selector — Grouped Sections" }

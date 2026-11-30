@@ -1,9 +1,12 @@
 use dioxus::prelude::*;
 
-use crate::{Item, ItemLabel, ItemLayout};
+use crate::{Icon, IconSize, Item, ItemLabel, ItemLayout};
+
+use super::selector_row_layout_context::SelectorRowLayout;
 
 /// Presentational content for a selector option or selected value.
-/// The selector, not this row, owns selection and keyboard interaction.
+/// Return it from `SelectorWithOptions`'s `render_option` or `render_value`;
+/// the selector owns selection, disabled state, and keyboard interaction.
 #[component]
 pub fn SelectorOption(
     /// Primary option text or rich inline content.
@@ -15,7 +18,11 @@ pub fn SelectorOption(
     /// Caller-rendered leading artwork.
     #[props(default)]
     icon: Option<Element>,
-    /// Arrangement of the label and description.
+    /// Semantic Icon name, rendered as a small, secondary decorative icon.
+    /// Caller-rendered `icon` takes precedence when both are supplied.
+    #[props(default)]
+    icon_name: Option<String>,
+    /// Arrangement of the label and description. An InputGroup trigger forces inline.
     #[props(default)]
     layout: ItemLayout,
     /// Caller-rendered trailing content.
@@ -28,6 +35,16 @@ pub fn SelectorOption(
     #[props(default)]
     style: String,
 ) -> Element {
+    let layout = if try_consume_context::<SelectorRowLayout>().is_some() {
+        ItemLayout::Inline
+    } else {
+        layout
+    };
+    let icon = icon.or_else(|| {
+        let name = icon_name
+            .filter(|name| !name.trim().is_empty() && !name.chars().any(char::is_control))?;
+        Some(rsx! { Icon { icon: name, size: IconSize::Small, color: "secondary" } })
+    });
     rsx! {
         Item { label, description, start_content: icon, layout, end_content,
             class: format!("astryx-selector-option {class}"), style,
