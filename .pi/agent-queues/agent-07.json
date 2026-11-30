@@ -940,7 +940,11 @@
       "useDirection:01",
       "useDirection:02",
       "useDirection:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "490a7c8946ef9ff27a29aa32c1ba5d87cb9dbac2"
+    }
   },
   {
     "id": "useInputStatusIcon",

@@ -296,7 +296,10 @@ pub use hover_card::{
     HoverCardRenderProps, HoverCardTouchTrigger, HoverCardWithOptions, HoverCardWithOptionsProps,
     use_hover_card, use_hover_card_with_events,
 };
-pub use i18n::{InternationalizationProvider, InternationalizationProviderProps, MessagesByLocale};
+pub use i18n::{
+    InternationalizationProvider, InternationalizationProviderProps, MessagesByLocale,
+    TextDirection, use_direction,
+};
 pub use icon::{
     Icon, IconDefaultSizeContext, IconDefaultSizeProvider, IconEntry, IconRequest, IconSize,
     InvalidIconName, get_extended_icon, register_icons, use_icon, use_icon_size,
