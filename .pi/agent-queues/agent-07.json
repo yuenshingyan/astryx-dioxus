@@ -600,7 +600,11 @@
       "DropdownMenuItem:07",
       "DropdownMenuItem:08",
       "DropdownMenuItem:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c31a3a56dbe68246f0f1943ee621177ed89b7aba"
+    }
   },
   {
     "id": "Item",

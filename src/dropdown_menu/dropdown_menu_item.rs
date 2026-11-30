@@ -24,7 +24,8 @@ pub enum DropdownMenuItemVariant {
 
 /// An action or link row whose focus and keyboard activation are owned by its menu.
 /// Supply non-interactive content for the label, description, icon, and end slots.
-/// Use `onmounted` to obtain the row element itself.
+/// Pass an `onmounted` host attribute to obtain the row element itself.
+/// Custom link renderers must spread the host attributes on the anchor root.
 #[component]
 pub fn DropdownMenuItem(
     #[props(into)] label: ItemLabel,
@@ -51,6 +52,7 @@ pub fn DropdownMenuItem(
     let href = href.filter(|url| !is_disabled && is_safe_url(url));
     let is_disabled = is_disabled || (is_link && href.is_none());
     let mut mouse_down_handlers = Vec::new();
+    let mut aux_click_handlers = Vec::new();
     let mut attributes = attributes
         .into_iter()
         .filter_map(|attr| match attr.name {
@@ -64,9 +66,13 @@ pub fn DropdownMenuItem(
             | "target"
             | "rel"
             | "draggable" => None,
-            "onmousedown" if is_disabled => {
+            "onmousedown" | "onauxclick" if is_disabled => {
                 if let AttributeValue::Listener(callback) = attr.value {
-                    mouse_down_handlers.push(callback);
+                    if attr.name == "onmousedown" {
+                        mouse_down_handlers.push(callback);
+                    } else {
+                        aux_click_handlers.push(callback);
+                    }
                 }
                 None
             }
@@ -104,6 +110,18 @@ pub fn DropdownMenuItem(
                     callback.call(event.clone().into_any());
                 }
                 event.prevent_default();
+            }),
+            None,
+            false,
+        ));
+        attributes.push(Attribute::new(
+            "onauxclick",
+            AttributeValue::listener(move |event: Event<PlatformEventData>| {
+                // Keep a disabled row inert, but still notify the host of the auxiliary click.
+                event.prevent_default();
+                for callback in &aux_click_handlers {
+                    callback.call(event.clone().into_any());
+                }
             }),
             None,
             false,
