@@ -4160,6 +4160,16 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-checkbox-list-item--selected { background-color: var(--color-accent-muted); }
   .astryx-checkbox-list-item--disabled > .astryx-item__content > :where(.astryx-item__label, .astryx-item__description) { color: var(--color-text-disabled); }
   .astryx-checkbox-list-item__description { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .astryx-checkbox-list-item[data-astryx-checkbox-delegates] { cursor: pointer; }
+  .astryx-checkbox-list-item[data-astryx-container-press][data-astryx-press],
+  .astryx-checkbox-list-item[data-astryx-container-press][data-astryx-press] > .astryx-item__start > .astryx-checkbox-input > .astryx-checkbox-input__row > .astryx-checkbox-input__control > .astryx-checkbox-indicator {
+    background-image: var(--_press-paint-image);
+  }
+  @media (pointer: fine) {
+    .astryx-checkbox-list-item > .astryx-item__start > .astryx-checkbox-input > .astryx-checkbox-input__row > .astryx-checkbox-input__control > input:active:not([aria-disabled], [aria-busy]) + .astryx-checkbox-indicator {
+      background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed));
+    }
+  }
   .astryx-checkbox-input__row { display: flex; align-items: center; gap: var(--spacing-2); }
   .astryx-checkbox-input__row[data-label-hidden] { gap: 0; }
   @media (pointer: coarse) {

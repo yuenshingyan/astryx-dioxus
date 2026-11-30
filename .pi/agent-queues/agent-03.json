@@ -459,7 +459,11 @@
       "CheckboxListItem:06",
       "CheckboxListItem:07",
       "CheckboxListItem:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "81b58584257d14ff10b640b98056d6ef6e21ed32"
+    }
   },
   {
     "id": "DialogHeader",

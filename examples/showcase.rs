@@ -89,6 +89,8 @@ mod checkbox_indicator;
 mod checkbox_input;
 #[path = "showcase/checkbox_list.rs"]
 mod checkbox_list;
+#[path = "showcase/checkbox_list_item.rs"]
+mod checkbox_list_item;
 #[path = "showcase/citation.rs"]
 mod citation;
 #[path = "showcase/clickable_card.rs"]
@@ -403,6 +405,7 @@ use check_indicator::CheckIndicatorExamples;
 use checkbox_indicator::CheckboxIndicatorExamples;
 use checkbox_input::CheckboxInputExamples;
 use checkbox_list::CheckboxListExamples;
+use checkbox_list_item::CheckboxListItemExamples;
 use citation::CitationExamples;
 use clickable_card::ClickableCardExamples;
 use code_block::CodeBlockExamples;
@@ -1171,6 +1174,7 @@ fn App() -> Element {
             StepperExamples {}
             SliderExamples {}
             CheckboxListExamples {}
+            CheckboxListItemExamples {}
             RadioListExamples {}
             SectionExamples {}
             SideNavHeadingExamples {}

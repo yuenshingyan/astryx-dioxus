@@ -35,7 +35,7 @@ pub(super) fn CheckboxListExamples() -> Element {
                     on_check: move |_| disabled_requests += 1,
                 }
                 CheckboxListItem { label: rsx! { span { "Pro plan " Badge { label: "Recommended" } } },
-                    accessible_label: "Pro plan Recommended option".to_owned(),
+                    "aria-label": "Pro plan Recommended option",
                 }
             }
             p { id: "checkbox-list-disabled-requests", "Guest access change requests: {disabled_requests}" }

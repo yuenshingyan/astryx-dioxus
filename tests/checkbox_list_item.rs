@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::{CheckboxIndicatorState, CheckboxListItem, ItemAlign, List};
+use astryx_dioxus::{CheckboxIndicatorState, CheckboxList, CheckboxListItem, ItemAlign, List};
 
 fn render_item(app: fn() -> Element) -> String {
     let mut dom = VirtualDom::new(app);
@@ -59,17 +59,18 @@ fn visible_rich_label_names_the_native_checkbox_and_description_stays_separate()
 }
 
 #[test]
-fn explicit_name_replaces_rich_label_reference_without_moving_the_visible_label() {
+fn aria_label_replaces_rich_label_reference_without_naming_the_row() {
     let html = render_item(|| {
         rsx! {
             List {
                 CheckboxListItem { label: rsx! { strong { "Pro plan Recommended" } },
-                    accessible_label: "Pro plan Recommended option".to_owned(), description: Some("".into()),
+                    "aria-label": "Pro plan Recommended option", description: Some("".into()),
                 }
             }
         }
     });
     let input = opening_tag(&html, "input");
+    assert_eq!(attribute(opening_tag(&html, "li"), "aria-label"), None);
     assert_eq!(attribute(input, "aria-labelledby"), None);
     assert_eq!(attribute(input, "aria-describedby"), None);
     assert_eq!(
@@ -84,6 +85,83 @@ fn explicit_name_replaces_rich_label_reference_without_moving_the_visible_label(
         html.contains("<strong>Pro plan Recommended</strong>"),
         "{html}"
     );
+}
+
+#[test]
+fn empty_collection_rejects_a_row_without_identity() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            ErrorBoundary {
+                CheckboxList { label: "Delivery", value: Vec::<String>::new(),
+                    CheckboxListItem { label: "Email" }
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    // The child reports its error after the boundary's initial render.
+    dom.render_immediate_to_vec();
+    let html = render(&dom);
+    assert!(
+        html.contains("CheckboxListItem requires a value inside a CheckboxList with a value array"),
+        "{html}"
+    );
+    assert!(!html.contains("<input "), "{html}");
+}
+
+#[test]
+fn collection_membership_overrides_standalone_state() {
+    for (selection, standalone, expected) in [
+        (
+            vec![String::from("email")],
+            CheckboxIndicatorState::Unchecked,
+            "true",
+        ),
+        (vec![], CheckboxIndicatorState::Indeterminate, "false"),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |(selection, standalone)| {
+                rsx! {
+                    CheckboxList { label: "Delivery", value: selection,
+                        CheckboxListItem { label: "Email", value: "email", is_checked: standalone }
+                    }
+                }
+            },
+            (selection, standalone),
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let input = opening_tag(&html, "input");
+        assert_eq!(attribute(input, "data-checked"), Some(expected));
+        assert_eq!(attribute(input, "aria-checked"), None);
+        assert_eq!(attribute(input, "aria-busy"), None);
+        assert_eq!(attribute(input, "aria-disabled"), None);
+        assert_eq!(
+            attribute(opening_tag(&html, "li"), "data-align"),
+            Some("center")
+        );
+    }
+}
+
+#[test]
+fn standalone_loading_keeps_its_state_and_renders_a_decorative_spinner() {
+    let html = render_item(|| {
+        rsx! {
+            List {
+                CheckboxListItem { label: "Email", is_loading: true, align: ItemAlign::Start,
+                    is_checked: CheckboxIndicatorState::Checked,
+                }
+            }
+        }
+    });
+    let row = opening_tag(&html, "li");
+    let input = opening_tag(&html, "input");
+    assert_eq!(attribute(row, "aria-busy"), Some("true"));
+    assert_eq!(attribute(row, "data-align"), Some("start"));
+    assert_eq!(attribute(input, "aria-busy"), Some("true"));
+    assert_eq!(attribute(input, "data-checked"), Some("true"));
+    assert!(html.contains("astryx-spinner__rotor"), "{html}");
+    assert!(!html.contains("role=\"progressbar\""), "{html}");
 }
 
 #[test]
