@@ -54,7 +54,7 @@ impl InternationalizationProviderProps {
     }
 
     /// Read the direction of the nearest provider, or LTR outside a provider.
-    /// Call during component render. Prefer logical CSS for ordinary layout.
+    /// See [`use_direction`] for when to use this during render.
     pub fn use_direction() -> TextDirection {
         use_direction()
     }
