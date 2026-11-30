@@ -1,7 +1,16 @@
 # TableBody checkpoint
 
-`src/table/table_body.rs` renders one native `tbody` with the `astryx-table-body` styling target. It forwards native attributes and events, adds no default styles or ARIA roles, and leaves rows and cells to the caller.
+Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/src/Table/{TableBody.tsx,TableBody.doc.mjs,BaseTable.tsx,Table.doc.mjs}` and `docs/specs/components/Table/TableBody.spec.md`.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Table/TableBody.tsx` (`b4505f84d07d8478f2c6ab01f7c5dab33a057eb6`) and its spec (`d3f195abadf47f09e5476b32884004dbd5a932e2`). There is no standalone upstream template. The showcase pairs TableBody with TableHeader and TableFooter in native tables. Parent Table integration remains pending.
+## Verification only
 
-All five standard Rust checks passed. SSR verified native markup, sibling body sections, and attribute forwarding. Chrome verified section and row order and body row headers in the accessibility tree. TableHeader, TableFooter, and showcase navigation regressions passed. Published visual parity and manual assistive technology were not verified; the migration checklist remains open.
+- **TableBody:01–02.** `src/table/table_body.rs` already renders a native `tbody` with the `astryx-table-body` target and no independent variants, styles, or roles. The caller supplies it in children mode; `src/table/data.rs` builds it around the generated rows in data mode. Either route renders the section explicitly instead of depending on the HTML parser to insert it around bare rows. Table owns appearance: the port uses ancestor-scoped Table selectors to style rows and cells through the body, rather than defining body variants.
+- **TableBody:03.** The pinned API and template tree have no named TableBody examples. The existing Table family examples cover composition; the focused browser check reuses the compact grid (children mode) and request-recovery products table (data mode), alongside the native Project hours showcase. No new showcase is needed for this assignment.
+
+## Blocked
+
+- **TableBody:01, caller style composition.** CSS classes and inline declarations are the port's counterparts to `xstyle`. Basic `class` and `style` props already target the `tbody`, but combining the `style` prop with a forwarded Dioxus CSS property (e.g. `background_color`) emits two `style` attributes in SSR. The HTML parser drops the second instead of applying the forwarded declaration. Preserving both requires changing `src/table/table_body.rs`, which is outside the assigned paths.
+
+## Checks
+
+The added SSR assertion compares explicit body nesting and row order in both Table modes; existing assertions cover sibling sections, caller attributes, and absence of default styles and roles. The browser test checks native section order, direct row parenting, Table-owned cell padding, and accessible row headers. The coordinator still needs to run `cargo test --locked --test table_body` and `node tests/table_body.browser.mjs` against the showcase. The browser test exercises client rendering, not SSR hydration. Hydration, published visual comparison, and manual assistive-technology checks remain open, as does the checklist.

@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::TableBody;
+use astryx_dioxus::{Table, TableBody, TableCell, TableData, TableDataRow, TableRow};
 
 #[test]
 fn native_body_keeps_rows_and_forwards_attributes() {
@@ -21,6 +21,46 @@ fn native_body_keeps_rows_and_forwards_attributes() {
         "<tr><th scope=\"row\">Review</th><td>4</td></tr></tbody><tbody class=\"astryx-table-body\"><tr><td>Other</td></tr></tbody>",
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+}
+
+#[test]
+fn table_emits_an_explicit_body_in_both_composition_modes() {
+    let children = render_element(rsx! {
+        Table {
+            TableBody {
+                TableRow { TableCell { "Documentation" } }
+                TableRow { TableCell { "Review" } }
+            }
+        }
+    });
+    let data = render_element(rsx! {
+        Table {
+            data: TableData {
+                rows: vec![
+                    TableDataRow { id: "docs".into(), cells: vec![rsx! { "Documentation" }] },
+                    TableDataRow { id: "review".into(), cells: vec![rsx! { "Review" }] },
+                ],
+                ..TableData::default()
+            },
+        }
+    });
+    for html in [children, data] {
+        let contents = html
+            .split_once("<table ")
+            .and_then(|(_, table)| table.split_once('>'))
+            .and_then(|(_, table)| table.split_once("</table>"))
+            .expect("native table")
+            .0;
+        assert_eq!(
+            contents,
+            concat!(
+                "<tbody class=\"astryx-table-body\">",
+                "<tr class=\"astryx-table-row\"><td class=\"astryx-table-cell\">Documentation</td></tr>",
+                "<tr class=\"astryx-table-row\"><td class=\"astryx-table-cell\">Review</td></tr>",
+                "</tbody>",
+            )
+        );
     }
 }
 

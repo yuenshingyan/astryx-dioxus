@@ -535,7 +535,11 @@
       "TableBody:01",
       "TableBody:02",
       "TableBody:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b2b110f4710278c97aab124490254a3d7c041375"
+    }
   },
   {
     "id": "Tab",
