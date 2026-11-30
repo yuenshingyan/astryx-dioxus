@@ -1,4 +1,6 @@
-use astryx_dioxus::{Button, LinkComponentType, LinkProvider, LinkRenderProps, use_link_component};
+use astryx_dioxus::{
+    Button, Link, LinkComponentType, LinkProvider, LinkRenderProps, use_link_component,
+};
 use dioxus::prelude::*;
 
 fn render_link(props: LinkRenderProps, marker: &'static str) -> Element {
@@ -49,4 +51,45 @@ fn shared_link_provider_supports_native_fallback_nearest_provider_and_explicit_o
     assert!(!html.contains("href=\"/disabled\""), "{html}");
     assert!(html.contains("data-has-renderer=\"false\""), "{html}");
     assert!(html.contains("data-has-renderer=\"true\""), "{html}");
+}
+
+#[test]
+fn link_uses_the_nearest_provider_unless_overridden_or_disabled() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            LinkProvider { component: outer,
+                LinkProvider { component: inner,
+                    Link { id: "nested", href: "/nested", "Nested" }
+                    Link { id: "override", href: "/override", render_link: outer, "Override" }
+                    Link { id: "disabled", href: "/disabled", is_disabled: true, "Disabled" }
+                }
+                Link { id: "sibling", href: "/sibling", "Sibling" }
+            }
+            Link { id: "native", href: "/native", "Native" }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    for (id, adapter, has_href) in [
+        ("nested", Some("inner"), true),
+        ("override", Some("outer"), true),
+        ("disabled", None, false),
+        ("sibling", Some("outer"), true),
+        ("native", None, true),
+    ] {
+        let root = html
+            .split('<')
+            .filter_map(|part| part.split_once('>').map(|(tag, _)| tag))
+            .find(|tag| tag.starts_with("a ") && tag.contains(&format!(" id=\"{id}\"")))
+            .unwrap_or_else(|| panic!("missing anchor {id}: {html}"));
+        assert_eq!(root.contains(" href="), has_href, "{root}");
+        if let Some(adapter) = adapter {
+            assert!(
+                root.contains(&format!(" data-adapter=\"{adapter}\"")),
+                "{root}"
+            );
+        } else {
+            assert!(!root.contains(" data-adapter="), "{root}");
+        }
+    }
 }
