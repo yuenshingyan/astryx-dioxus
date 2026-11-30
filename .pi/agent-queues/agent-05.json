@@ -727,7 +727,11 @@
       "InternationalizationProvider:16",
       "InternationalizationProvider:17",
       "InternationalizationProvider:18"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4e5cde622ab5c4e089970c6ce1f2fe47364781be"
+    }
   },
   {
     "id": "useToast",
