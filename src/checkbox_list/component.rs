@@ -1,14 +1,30 @@
+use std::future::Future;
+use std::pin::Pin;
+
 use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
+use super::checkbox_list_context::{CheckboxListSettings, use_checkbox_list_context};
 use crate::{Field, FieldStatusInput, FieldStatusPlacement, List, ListDensity, SizeValue};
 
-/// A named checkbox group with caller-owned rows and selection.
+/// Async work for a proposed collection selection.
+pub type CheckboxListChangeAction = Callback<Vec<String>, Pin<Box<dyn Future<Output = ()>>>>;
+
+/// A named checkbox group with standalone rows or a controlled collection.
 #[component]
 pub fn CheckboxList(
     label: String,
     /// List rows containing checkbox controls.
     children: Element,
+    /// Selected item identities. Even an empty vector enables collection mode.
+    #[props(default)]
+    value: Option<Vec<String>>,
+    /// Receives the full proposed selection in collection mode.
+    #[props(default)]
+    on_change: Option<EventHandler<Vec<String>>>,
+    /// Shows the proposed selection and marks the toggled item busy while work is pending.
+    #[props(default)]
+    change_action: Option<CheckboxListChangeAction>,
     #[props(default)] description: Option<String>,
     #[props(default)] status: Option<FieldStatusInput>,
     #[props(default)] is_label_hidden: bool,
@@ -22,6 +38,11 @@ pub fn CheckboxList(
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
+    use_checkbox_list_context(CheckboxListSettings {
+        value,
+        on_change,
+        change_action,
+    });
     let id = use_hook(|| format!("astryx-checkbox-list-{}", current_scope_id().0));
     let label_id = format!("{id}-label");
     let description = description.filter(|text| !text.is_empty());
