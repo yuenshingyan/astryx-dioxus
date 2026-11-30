@@ -703,7 +703,11 @@
       "LayoutContent:03",
       "LayoutContent:05",
       "LayoutContent:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7b3e80b593ee56c22bc0a9f57b3d54dfb59445c6"
+    }
   },
   {
     "id": "MobileNavToggle",

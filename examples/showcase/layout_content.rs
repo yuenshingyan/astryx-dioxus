@@ -1,8 +1,10 @@
+use dioxus::events::onmounted;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Card, CardVariant, Center, Heading, HeadingLevel, LayerContentBoundary, Layout, LayoutContent,
-    LayoutFooter, LayoutHeader, LayoutPanel, SizeValue, SpacingStep, Text, TextColor, VStack,
+    Card, CardVariant, Center, Heading, HeadingLevel, InternationalizationProvider,
+    LayerContentBoundary, Layout, LayoutContent, LayoutFooter, LayoutHeader, LayoutPanel,
+    MessagesByLocale, SizeValue, SpacingStep, Text, TextColor, VStack,
 };
 
 #[component]
@@ -37,6 +39,22 @@ fn ContentPattern(id: &'static str, #[props(default)] is_full: bool) -> Element 
 }
 
 #[component]
+fn LayoutContentBasic() -> Element {
+    rsx! {
+        h3 { "LayoutContent — Basic" }
+        ContentPattern { id: "layout-content-basic" }
+    }
+}
+
+#[component]
+fn LayoutContentShowcase() -> Element {
+    rsx! {
+        h3 { "LayoutContent" }
+        ContentPattern { id: "layout-content-showcase", is_full: true }
+    }
+}
+
+#[component]
 fn InsetExample(
     id: &'static str,
     #[props(default)] has_start: bool,
@@ -45,16 +63,20 @@ fn InsetExample(
     #[props(default = SpacingStep::Two)] layout_padding: SpacingStep,
     #[props(default)] padding: Option<SpacingStep>,
     #[props(default = "ltr")] direction: &'static str,
+    #[props(default = true)] is_scrollable: bool,
     children: Element,
 ) -> Element {
     rsx! {
         div { dir: direction, style: "width:600px;height:160px;--layout-padding-inner-x:20px;--layout-padding-inner-y:12px",
-            Layout { content_width: SizeValue::from(360), padding: layout_padding,
+            Layout { content_width: SizeValue::from("calc(400px - 40px)"), padding: layout_padding,
                 header: rsx! { LayoutHeader { has_divider: has_dividers, padding: SpacingStep::Zero, style: "box-sizing:border-box;height:20px", "Header" } },
                 footer: rsx! { LayoutFooter { has_divider: has_dividers, padding: SpacingStep::Zero, style: "box-sizing:border-box;height:20px", "Footer" } },
                 start: rsx! { if has_start { LayoutPanel { width: SizeValue::from(100), has_divider: true, "Start" } } },
                 end: rsx! { if has_end { LayoutPanel { width: SizeValue::from(100), has_divider: true, "End" } } },
-                LayoutContent { id, padding, is_scrollable: false, {children} }
+                LayoutContent { id, padding, is_scrollable,
+                    {children}
+                    div { style: "height:240px", "Overflow probe" }
+                }
             }
         }
     }
@@ -84,27 +106,80 @@ fn InsetBoundaryExamples() -> Element {
         InsetExample { id: "layout-content-explicit", padding: SpacingStep::Three,
             div { "Explicit inset" }
         }
-        InsetExample { id: "layout-content-bleed", padding: SpacingStep::Zero,
-            div { style: "height:240px", "Clipped full bleed" }
+        InsetExample { id: "layout-content-bleed", padding: SpacingStep::Zero, is_scrollable: false,
+            div { "Clipped full bleed" }
+        }
+    }
+}
+
+fn is_native_root(event: MountedEvent) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        event
+            .data()
+            .downcast::<web_sys::Element>()
+            .is_some_and(|node| node.tag_name() == "DIV" && node.id() == "layout-content-localized")
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        drop(event);
+        false
+    }
+}
+
+#[component]
+fn OverflowExamples() -> Element {
+    let mut is_tall = use_signal(|| true);
+    let mut is_french = use_signal(|| true);
+    let mut is_root_mounted = use_signal(|| false);
+    let messages: MessagesByLocale = [("fr", "Contenu"), ("es", "Contenido")]
+        .into_iter()
+        .map(|(locale, name)| {
+            (
+                locale.to_owned(),
+                [("@astryx.scrollRegion.label".to_owned(), name.to_owned())].into(),
+            )
+        })
+        .collect();
+    let body_style = if is_tall() {
+        "height:240px"
+    } else {
+        "height:24px"
+    };
+    rsx! {
+        h3 { "Overflow naming" }
+        button { id: "layout-content-toggle", onclick: move |_| is_tall.toggle(), "Toggle overflow" }
+        button { id: "layout-content-locale", onclick: move |_| is_french.toggle(), "Switch region locale" }
+        LayoutContent { id: "layout-content-default-name", style: "height:96px",
+            div { style: body_style, "Content" }
+        }
+        InternationalizationProvider { locale: if is_french() { "fr" } else { "es" }, messages,
+            LayoutContent { id: "layout-content-localized", style: "height:96px",
+                attributes: vec![onmounted(move |event| is_root_mounted.set(is_native_root(event)))],
+                "data-root-mounted": "{is_root_mounted}",
+                div { style: body_style, "Content" }
+            }
+            LayoutContent { id: "layout-content-scroll", style: "height:96px", scroll_label: "Scrollable example",
+                div { style: body_style, "Content" }
+            }
+            LayoutContent { id: "layout-content-explicit-name", style: "height:96px", label: "Caller label",
+                div { style: body_style, "Content" }
+            }
+            LayoutContent { id: "layout-content-explicit-role", style: "height:96px", role: "navigation",
+                div { style: body_style, "Content" }
+            }
         }
     }
 }
 
 #[component]
 pub(super) fn LayoutContentExamples() -> Element {
-    let mut is_tall = use_signal(|| true);
     rsx! {
         section { id: "layout-content-examples", "data-astryx-theme": "neutral",
             h2 { "LayoutContent — original arrangements" }
-            h3 { "Basic" }
-            ContentPattern { id: "layout-content-basic" }
-            h3 { "Showcase" }
-            ContentPattern { id: "layout-content-showcase", is_full: true }
-            h3 { "Overflow naming" }
-            button { id: "layout-content-toggle", onclick: move |_| is_tall.toggle(), "Toggle overflow" }
-            LayoutContent { id: "layout-content-scroll", style: "height:96px", scroll_label: "Scrollable example",
-                div { style: if is_tall() { "height:240px" } else { "height:24px" }, "Content" }
-            }
+            LayoutContentBasic {}
+            LayoutContentShowcase {}
+            OverflowExamples {}
             h3 { "Inset boundaries" }
             InsetBoundaryExamples {}
         }

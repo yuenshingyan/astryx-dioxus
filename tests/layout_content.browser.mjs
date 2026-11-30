@@ -5,28 +5,49 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8126'});
-  await waitFor('document.getElementById("layout-content-scroll")?.getAttribute("role") === "group"');
+  const hasName = (id, name) => `document.getElementById('layout-content-${id}')?.getAttribute('aria-label') === ${JSON.stringify(name)}`;
+  await waitFor([
+    hasName('scroll', 'Scrollable example'),
+    hasName('localized', 'Contenu'),
+    hasName('default-name', 'Content'),
+    `document.getElementById('layout-content-explicit-name')?.getAttribute('role') === 'group'`,
+    `document.getElementById('layout-content-localized')?.dataset.rootMounted === 'true'`,
+  ].join(' && '));
 
   await send('Accessibility.enable');
   const {root: document} = await send('DOM.getDocument');
   async function ax(id) {
     const {nodeId} = await send('DOM.querySelector', {nodeId: document.nodeId, selector: `#layout-content-${id}`});
     const {nodes: [node]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
-    return [node.role?.value, node.name?.value];
+    return [node.role?.value, node.name?.value ?? ''];
   }
   assert.deepEqual(await ax('basic'), ['region', 'Main Content']);
   assert.deepEqual(await ax('showcase'), ['region', 'Main Content Area']);
+  assert.deepEqual(await ax('default-name'), ['group', 'Content']);
+  assert.deepEqual(await ax('localized'), ['group', 'Contenu']);
   assert.deepEqual(await ax('scroll'), ['group', 'Scrollable example']);
+  assert.deepEqual(await ax('explicit-name'), ['group', 'Caller label']);
+  assert.deepEqual(await ax('explicit-role'), ['navigation', '']);
+  await evaluate('document.getElementById("layout-content-locale").click()');
+  await waitFor(hasName('localized', 'Contenido'));
+  assert.deepEqual(await ax('localized'), ['group', 'Contenido']);
+  assert.deepEqual(await ax('scroll'), ['group', 'Scrollable example']);
+  assert.deepEqual(await ax('explicit-name'), ['group', 'Caller label']);
   assert.equal(await evaluate(`(() => {
     const root = document.getElementById('layout-content-scroll');
     root.scrollTop = 30;
     return root.scrollTop === 30 && !root.hasAttribute('tabindex');
   })()`), true);
   await evaluate('document.getElementById("layout-content-toggle").click()');
-  await waitFor(`!document.getElementById('layout-content-scroll').hasAttribute('role') && !document.getElementById('layout-content-scroll').hasAttribute('aria-label')`);
-  const [fittingRole, fittingName] = await ax('scroll');
-  assert.notEqual(fittingRole, 'group');
-  assert.ok(!fittingName);
+  for (const id of ['scroll', 'localized', 'default-name']) {
+    await waitFor(`!document.getElementById('layout-content-${id}').hasAttribute('role') && !document.getElementById('layout-content-${id}').hasAttribute('aria-label')`);
+    const [fittingRole, fittingName] = await ax(id);
+    assert.notEqual(fittingRole, 'group');
+    assert.ok(!fittingName);
+  }
+  await waitFor(`!document.getElementById('layout-content-explicit-name').hasAttribute('role')`);
+  assert.equal(await evaluate(hasName('explicit-name', 'Caller label')), true);
+  assert.deepEqual(await ax('explicit-role'), ['navigation', '']);
 
   // The bands and panel are siblings of the scrollport, not scrolling descendants.
   for (const id of ['basic', 'showcase']) {
@@ -60,12 +81,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const box = root.getBoundingClientRect();
       const layout = root.closest('.astryx-layout').getBoundingClientRect();
       const child = root.firstElementChild?.getBoundingClientRect();
+      // Measure child insets relative to the client box, excluding any classic scrollbar.
+      const clientLeft = box.left + root.clientLeft;
+      const clientRight = clientLeft + root.clientWidth;
       root.scrollTop = 10;
       return [id, {
         padding: edges.map(edge => parseFloat(css.getPropertyValue('padding-' + edge))), published,
         physical: [parseFloat(css.paddingLeft), parseFloat(css.paddingRight)],
         box: [box.left - layout.left, layout.right - box.right, box.height],
-        child: child && [child.left - box.left, box.right - child.right],
+        child: child && [child.left - clientLeft, clientRight - child.right],
         overflow: css.overflow, scrollTop: root.scrollTop, overflows: root.scrollHeight > root.clientHeight,
       }];
     });
@@ -88,6 +112,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const physical = id === 'end-panel' ? [padding[1], padding[0]] : padding.slice(0, 2);
     assert.deepEqual(cases[id].physical, physical, id);
     assert.deepEqual(cases[id].child, physical, id);
+    if (id !== 'bleed') {
+      assert.equal(cases[id].overflow, 'auto', id);
+      assert.equal(cases[id].overflows, true, id);
+      assert.equal(cases[id].scrollTop, 10, id);
+    }
   }
   assert.deepEqual(cases.descendant.padding, [outer, outer, 0, 0], 'descendant does not repeat the alignment gutter');
   assert.deepEqual(cases['nested-layout'].padding, [rem, rem, 12, 12], 'nested Layout resets the outer collapse and edge override');
@@ -96,5 +125,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(cases.bleed.overflows, true);
   assert.equal(cases.bleed.scrollTop, 0);
   assert.deepEqual(exceptions, []);
-  console.log('LayoutContent: scroll ownership, Chrome AX, and logical inset geometry passed');
+  console.log('LayoutContent: translated names, root ref, scroll ownership, and logical inset geometry passed');
 });
