@@ -146,9 +146,15 @@ await withTarget(async page => {
     assert.equal(await evaluate(`!${bars} && !${find(root)}.textContent.includes('Interim:')`), true);
   }
   const button = find(`${showcase} ${dictation} button`);
+  // The composer's buttons have their own nested status regions for loading.
+  const status = find(`${showcase} > [role="status"]`);
+  assert.equal(await evaluate(`${status} === null`), true);
   await evaluate(`dictationMock.denyNext = true; ${button}.click()`);
-  await waitFor(`${button}.getAttribute('aria-label') === 'Start dictation' && ${find(`${showcase} [role="status"]`)}?.textContent.includes('You can still type')`);
-  assert.equal(await evaluate('dictationMock.aborts'), 1);
+  await waitFor(`${status}?.textContent.includes('You can still type')`);
+  assert.deepEqual(await evaluate(`[
+    ${button}.getAttribute('aria-label'), !!${find(`${showcase} ${meter}`)},
+    dictationMock.starts, dictationMock.aborts, dictationMock.releases,
+  ]`), ['Start dictation', false, 3, 1, 2]);
   assert.deepEqual(exceptions, []);
   console.log('ChatDictationButton: both live templates, mocked microphone samples, transcripts, stop and error recovery passed');
 });
