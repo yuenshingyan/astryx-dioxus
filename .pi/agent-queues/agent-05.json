@@ -533,7 +533,11 @@
       "DropdownMenuRadioItem:02",
       "DropdownMenuRadioItem:03",
       "DropdownMenuRadioItem:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fedfe2b052c2a19529b6ab68d3f67770d90b1eec"
+    }
   },
   {
     "id": "CheckIndicator",

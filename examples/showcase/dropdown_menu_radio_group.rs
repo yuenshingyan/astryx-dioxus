@@ -4,7 +4,9 @@ use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
 use web_sys::Element as WebElement;
 
-use astryx_dioxus::{DropdownMenu, DropdownMenuRadioGroup, DropdownMenuRadioItem};
+use astryx_dioxus::{
+    Badge, DropdownMenu, DropdownMenuRadioGroup, DropdownMenuRadioItem, Icon, IconSize,
+};
 
 #[component]
 pub(super) fn DropdownMenuRadioGroupExamples() -> Element {
@@ -24,7 +26,18 @@ pub(super) fn DropdownMenuRadioGroupExamples() -> Element {
                         }
                     })],
                     DropdownMenuRadioItem { id: "sort-newest", value: "newest", label: "Newest first" }
-                    DropdownMenuRadioItem { id: "sort-oldest", value: "oldest", label: "Oldest first", description: Some("Earlier reports first".into()) }
+                    DropdownMenuRadioItem {
+                        id: "sort-oldest", value: "oldest", label: "Oldest first",
+                        description: Some("Earlier reports first".into()),
+                        icon: rsx! { Icon { icon: "clock", size: IconSize::Small, color: "var(--color-icon-secondary)" } },
+                        end_content: rsx! { Badge { label: "History" } },
+                        attributes: vec![onmounted(move |_event: MountedEvent| {
+                            #[cfg(target_arch = "wasm32")]
+                            if let Some(element) = _event.data().downcast::<WebElement>() {
+                                let _ = element.set_attribute("data-mounted-root", &element.id());
+                            }
+                        })],
+                    }
                     DropdownMenuRadioItem { id: "sort-name", value: "name", label: "Name", is_disabled: true }
                 }
             }
