@@ -959,7 +959,11 @@
       "useClipboard:03",
       "useClipboard:04",
       "useClipboard:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b57dfcbdeb98ad1e4cccfbe9443d8ef4bd5e8dd3"
+    }
   },
   {
     "id": "useInputContainer",
