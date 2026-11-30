@@ -36,6 +36,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await expectOrder('customer ascending, then total ascending', 1045, 1048, 1043, 1044, 1047, 1046, 1042);
   assert.equal(await evaluate(sort(customer)), 'ascending');
   assert.equal(await evaluate(sort(total)), 'ascending');
+  const priorityIds = await evaluate(`[${customer}, ${total}].map(button => button.getAttribute('aria-describedby'))`);
+  assert.ok(priorityIds.every(Boolean));
+  assert.notEqual(...priorityIds);
+  for (const [index, id] of priorityIds.entries()) {
+    const target = `document.getElementById(${JSON.stringify(id)})`;
+    assert.equal(await evaluate(`${target}.hidden`), true);
+    assert.equal(await evaluate(`${target}.textContent`), `Sort priority ${index + 1} of 2`);
+  }
   const {nodes} = await send('Accessibility.getFullAXTree');
   for (const [label, rank] of [['Customer', 1], ['Total ($)', 2]]) {
     assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' &&
@@ -48,7 +56,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(total, true);
   await expectOrder('customer ascending', 1043, 1045, 1048, 1044, 1047, 1042, 1046);
   assert.equal(await evaluate(sort(total)), null);
-  assert.equal(await evaluate(`${customer}.hasAttribute('aria-describedby')`), false);
+  assert.deepEqual(await evaluate(`[${customer}, ${total}].map(button => button.getAttribute('aria-describedby'))`), [null, null]);
+  assert.ok(await evaluate(`${JSON.stringify(priorityIds)}.every(id => !document.getElementById(id))`));
   await click(total, false);
   await expectOrder('total ascending', 1046, 1045, 1044, 1048, 1042, 1043, 1047);
   assert.equal(await evaluate(sort(customer)), null);

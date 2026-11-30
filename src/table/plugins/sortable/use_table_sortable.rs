@@ -156,6 +156,7 @@ pub fn TableSortHeaderCell(
     if sort_key.trim().is_empty() {
         return rsx! { TableHeaderCell { scope: TableCellScope::Column, style, {children} } };
     }
+    let described_by = rank.map(|_| id.clone());
     rsx! {
         TableHeaderCell { scope: TableCellScope::Column, style, aria_sort: direction.map(TableSortDirection::as_str),
             button {
@@ -163,7 +164,7 @@ pub fn TableSortHeaderCell(
                 class: "astryx-table-sort__button",
                 "data-align-end": is_end_aligned.then_some(""),
                 "data-sorted": direction.map(TableSortDirection::as_str),
-                aria_describedby: rank.map(|_| id.clone()),
+                aria_describedby: described_by,
                 onclick: move |event| sortable.request_sort(&sort_key, event.modifiers().contains(Modifiers::SHIFT)),
                 span { class: "astryx-table-sort__label", {children} }
                 span { class: "astryx-table-sort__icon", aria_hidden: "true", Icon { icon, size: IconSize::ExtraSmall } }
