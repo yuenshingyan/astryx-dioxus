@@ -4,18 +4,48 @@ use astryx_dioxus::{ElementSize, NavHeadingMenu, NavHeadingMenuItem};
 
 #[component]
 pub(super) fn NavHeadingMenuItemExamples() -> Element {
-    let mut selected = use_signal(|| false);
+    let mut selected = use_signal(|| 0);
+    let mut captured = use_signal(|| 0);
+    let mut bubbled = use_signal(|| 0);
+    let mut mounted_id = use_signal(String::new);
     rsx! {
         section { id: "nav-heading-menu-item-examples", "data-astryx-theme": "neutral",
             h2 { "NavHeadingMenuItem" }
-            p { "Inline product menu preview. Focus the menu to try arrow keys or type a letter." }
+            p { "Focus the inline menu to try arrow keys or type a letter. This preview cancels A in capture and D in bubble." }
             NavHeadingMenu { id: "heading-menu-products", tabindex: "0", "aria-label": "Products", size: ElementSize::Small, style: "max-width:240px",
+                onmounted: move |event: MountedEvent| {
+                    #[cfg(target_arch = "wasm32")]
+                    if let Some(root) = event.data().downcast::<web_sys::Element>() {
+                        mounted_id.set(root.id());
+                    }
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        let _ = event;
+                        mounted_id.set(String::new());
+                    }
+                },
+                onkeydown_capture: move |event: KeyboardEvent| {
+                    if event.key() == Key::Character("a".into()) {
+                        captured += 1;
+                        event.prevent_default();
+                    }
+                },
+                onkeydown: move |event: KeyboardEvent| {
+                    if event.key() == Key::Character("d".into()) {
+                        bubbled += 1;
+                        event.prevent_default();
+                    }
+                },
                 NavHeadingMenuItem { id: "heading-menu-dashboard", label: rsx! { "Dashboard" }, href: "#nav-heading-menu-item-examples" }
                 NavHeadingMenuItem { label: rsx! { "Analytics" }, href: "#nav-heading-menu-item-examples" }
-                NavHeadingMenuItem { id: "heading-menu-settings", label: rsx! { "Settings" }, description: rsx! { "Manage this workspace" }, on_select: move |_| selected.set(true) }
+                div { id: "heading-menu-divider", role: "separator", style: "height: 1px" }
+                NavHeadingMenuItem { id: "heading-menu-settings", label: rsx! { "Settings" }, description: rsx! { "Manage this workspace" }, on_select: move |_| selected += 1 }
                 NavHeadingMenuItem { id: "heading-menu-disabled", label: rsx! { "Unavailable" }, href: "#unavailable", is_disabled: true }
             }
-            if selected() { p { id: "heading-menu-selection", "Settings selected" } }
+            output { id: "heading-menu-host-events", hidden: true,
+                "data-captured": "{captured}", "data-bubbled": "{bubbled}", "data-mounted-id": "{mounted_id}"
+            }
+            if selected() > 0 { p { id: "heading-menu-selection", "data-selection-count": "{selected}", "Settings selected" } }
         }
     }
 }
