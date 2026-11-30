@@ -1,5 +1,8 @@
 // Adapted from Astryx hooks/useTreeFocus.ts. See THIRD_PARTY_NOTICES.md.
-const createTreeTypeahead = () => {
+const createTreeTypeahead = ({
+  isDisabled = item => item.getAttribute('aria-disabled') === 'true',
+  getLabel = item => item.getAttribute('aria-label') ?? '',
+} = {}) => {
   let buffer = '';
   let lastKeyAt = -Infinity;
   return (event, items, index) => {
@@ -11,7 +14,7 @@ const createTreeTypeahead = () => {
     lastKeyAt = now;
     const start = index < 0 ? 0 : index + Number(query.length === 1);
     const ordered = [...items.slice(start), ...items.slice(0, start)]
-      .filter(item => item.getAttribute('aria-disabled') !== 'true');
-    return findTypeaheadMatch(ordered, item => item.getAttribute('aria-label') ?? '', query);
+      .filter(item => !isDisabled(item));
+    return findTypeaheadMatch(ordered, getLabel, query);
   };
 };
