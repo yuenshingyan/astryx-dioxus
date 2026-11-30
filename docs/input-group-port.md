@@ -31,6 +31,10 @@ Both reference files were compared byte-for-byte against the pinned commit. The 
 
 SSR regressions cover size inheritance, default and explicit label markers, label help, and all three status attributes without messages. The browser regression checks named row contents, focus stacking, row/control geometry, ordered description/status references, separate label help, and action activation. The agent did not run a browser or build Rust. The coordinator runs the suites and regenerates `assets/astryx.css`. Manual screen-reader announcement order and visual comparison with upstream (including focus-ring paint, joined edges, themes and RTL) remain open.
 
+### TimeInput cascade repair
+
+The coordinator's browser run found that the native-control `astryx` layer won over the grouped `astryx-base` rules, leaving a 36px TimeInput in a 28px row with an unjoined start edge and the standalone focus layer. InputGroup now applies its direct-child geometry in `astryx`, without changing standalone TimeInput or the bundle order. The browser regression retains the fixed-height, seam, and focus checks and distinguishes a rounded end before trailing layer markers from a joined end when a visible suffix is inserted. Rerunning the browser suite and regenerating `assets/astryx.css` are deferred to the coordinator.
+
 ### Earlier checkpoint verification
 
 All five standard Rust checks passed. SSR covered naming, nested disabled propagation, size inheritance, and explicit message IDs. Chrome verified row geometry, descriptions in the accessibility tree, and direct addon focus stacking. InputGroupText (including the LTR URL within an RTL layout), Field, and showcase navigation regressions passed. These browser and broader Rust checks were not rerun for the description follow-up.

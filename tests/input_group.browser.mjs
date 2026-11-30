@@ -86,20 +86,39 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`(() => {
     const row = document.getElementById('input-group-time');
     const control = row.querySelector('.astryx-time-input__entry');
+    const [prefix] = row.children;
+    const suffix = document.createElement('span');
+    suffix.className = 'astryx-input-group-text';
+    suffix.textContent = 'UTC';
     const markers = [document.createElement('template'), document.createElement('dialog'), document.createElement('div')];
     markers[2].setAttribute('popover', 'manual');
     row.append(...markers);
-    document.getElementById('input-group-time-control').focus();
     try {
-      const [prefix] = row.children;
+      document.getElementById('input-group-time-control').focus();
       const style = getComputedStyle(control);
-      return [row.dataset.size, control.dataset.size, row.offsetHeight, control.offsetHeight,
-        style.borderStartStartRadius, style.borderStartEndRadius === getComputedStyle(prefix).borderStartStartRadius,
-        style.zIndex, Math.round(prefix.getBoundingClientRect().right - control.getBoundingClientRect().left)];
+      const outerRadius = getComputedStyle(prefix).borderStartStartRadius;
+      const layout = {
+        groupSize: row.dataset.size,
+        controlSize: control.dataset.size,
+        groupHeight: row.offsetHeight,
+        controlHeight: control.offsetHeight,
+        prefixOverlap: Math.round(prefix.getBoundingClientRect().right - control.getBoundingClientRect().left),
+        joinedStart: style.borderStartStartRadius === '0px' && style.borderEndStartRadius === '0px',
+        roundedEnd: outerRadius !== '0px' && style.borderStartEndRadius === outerRadius
+          && style.borderEndEndRadius === outerRadius,
+        focusedLayer: style.zIndex,
+      };
+      // A visible follower still joins the control, even with layer markers after it.
+      row.insertBefore(suffix, markers[0]);
+      return {...layout, joinedEnd: style.borderStartEndRadius === '0px' && style.borderEndEndRadius === '0px'};
     } finally {
+      suffix.remove();
       markers.forEach(marker => marker.remove());
     }
-  })()`), ['sm', 'lg', 28, 28, '0px', true, '2', 1]);
+  })()`), {
+    groupSize: 'sm', controlSize: 'lg', groupHeight: 28, controlHeight: 28, prefixOverlap: 1,
+    joinedStart: true, roundedEnd: true, focusedLayer: '2', joinedEnd: true,
+  });
 
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === 'Search'
