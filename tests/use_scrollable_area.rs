@@ -81,7 +81,14 @@ fn content_owner_preserves_integration_attributes() {
     assert!(html.contains("data-scroll-axis=\"inline\""));
     assert!(html.contains("role=\"list\""));
     assert!(html.contains("aria-labelledby=\"caller-name\""));
-    assert!(html.contains("tabindex=\"-1\""));
+    // SSR can render integer attributes without quotes; the HTML value is the same.
+    let viewport = html.split_once('>').expect("viewport opening tag").0;
+    assert!(
+        viewport
+            .split_ascii_whitespace()
+            .any(|attr| matches!(attr, "tabindex=-1" | "tabindex=\"-1\"")),
+        "expected the caller's tabindex on the viewport: {viewport}"
+    );
 }
 
 #[test]
