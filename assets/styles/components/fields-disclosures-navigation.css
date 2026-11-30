@@ -191,6 +191,10 @@
   .astryx-tab:is([aria-current], [aria-selected="true"]) { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
   .astryx-tab-indicator { position: absolute; inset-inline: var(--spacing-3); inset-block-end: var(--_tab-indicator-bottom, -1px); block-size: 2px; border-radius: var(--radius-full); pointer-events: none; }
   .astryx-tab:is([aria-current], [aria-selected="true"]) > .astryx-tab-indicator { background: var(--color-accent); }
+  /* Best-effort theme example: affect this editor strip, not all nested tabs. */
+  [data-astryx-theme="full-width-tab-indicator"] > .astryx-tab-list > .astryx-tab-strip > .astryx-tab > .astryx-tab-indicator {
+    inset-inline: 0;
+  }
   @media (hover: hover) { .astryx-tab:not([aria-disabled]):hover { background: var(--color-overlay-hover); } }
   .astryx-tab:not([aria-disabled]):active { background: var(--color-overlay-pressed); }
   .astryx-tab[aria-disabled] { color: var(--color-text-disabled); cursor: default; }
