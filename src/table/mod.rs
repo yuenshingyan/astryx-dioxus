@@ -28,6 +28,12 @@ pub use plugins::selection::{
     TableSelectionProperties, TableSelectionState, TableSelectionUpdate, UseTableSelectionConfig,
     UseTableSelectionStateConfig, UseTableSelectionStateResult, use_table_selection_state,
 };
+pub use plugins::sortable::{
+    TableSortComparator, TableSortDirection, TableSortEntry, TableSortHeaderCell,
+    TableSortHeaderCellProps, TableSortOwnership, TableSortState, TableSortValue, TableSortable,
+    UseTableSortableConfig, UseTableSortableStateConfig, UseTableSortableStateResult,
+    use_table_sortable, use_table_sortable_state,
+};
 pub use plugins::tree::{
     TableTreeData, TableTreeExpandAllControl, TableTreeExpansion, TableTreeIndent,
     TableTreeRowMeta, UseTableTreeDataConfig, use_table_tree_data,

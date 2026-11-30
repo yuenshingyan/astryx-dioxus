@@ -53,6 +53,33 @@
     font-variant-numeric: tabular-nums;
     color: var(--color-text-secondary);
   }
+  .astryx-table-sort__button {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+  .astryx-table-sort__button[data-align-end] { justify-content: end; }
+  .astryx-table-sort__button:focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: var(--focus-outline-offset);
+  }
+  .astryx-table-sort__label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+  .astryx-table-sort__icon { display: inline-flex; align-items: center; block-size: 0; flex: none; }
+  .astryx-table-sort__button:not([data-sorted]) .astryx-table-sort__icon { opacity: 0.35; }
+  th:hover > .astryx-table-sort__button .astryx-table-sort__icon,
+  .astryx-table-sort__button:focus-visible .astryx-table-sort__icon { opacity: 1; }
+  .astryx-table-sort__button[data-sorted] .astryx-table-sort__icon,
+  .astryx-table-sort__rank { color: var(--color-text-accent); }
+  .astryx-table-sort__rank { font-size: 10px; line-height: 1; }
   .astryx-table-tree__cell,
   .astryx-table-tree__header { align-items: center; gap: var(--spacing-1); }
   .astryx-table-tree__cell { display: flex; }
