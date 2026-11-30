@@ -1,4 +1,6 @@
 mod component;
+mod data;
+mod plugins;
 mod table_body;
 mod table_cell;
 mod table_footer;
@@ -9,6 +11,11 @@ mod table_selection_toolbar;
 
 pub use component::{
     Table, TableDensity, TableDividers, TableProps, TableTextOverflow, TableVerticalAlign,
+};
+pub use data::{TableBodyModifier, TableData, TableDataRow, TableRowModel};
+pub use plugins::TablePlugins;
+pub use plugins::infinite_scroll::{
+    TableInfiniteScroll, TableLoadFailed, use_table_infinite_scroll,
 };
 pub use table_body::{TableBody, TableBodyProps};
 pub use table_cell::{TableCell, TableCellProps, TableCellScope};

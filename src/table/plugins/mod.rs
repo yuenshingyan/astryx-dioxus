@@ -1,0 +1,10 @@
+pub(super) mod infinite_scroll;
+
+use self::infinite_scroll::TableInfiniteScroll;
+
+/// Opt-in Table behavior. Plugins never own the application's rows.
+#[derive(Clone, Copy, Default, PartialEq)]
+pub struct TablePlugins {
+    /// Incremental loading for a flat data-mode Table.
+    pub infinite_scroll: Option<TableInfiniteScroll>,
+}

@@ -1,0 +1,24 @@
+# useTableInfiniteScroll port
+
+Compared with [upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e): `Table/plugins/infiniteScroll/useTableInfiniteScroll.tsx`, `Table/useTableInfiniteScroll.doc.mjs`, the module spec, Table wrapper/admission, and `InfiniteScrollHookUsage` template and metadata. This ports the opt-in loading lifecycle, not the complete Table data/plugin/virtualization pipeline.
+
+## Implemented
+
+- **01, 08:** `use_table_infinite_scroll(has_more, is_loading, on_load_more)` returns one stable `TableInfiniteScroll` for `TablePlugins::infinite_scroll`. The caller returns a `'static` future, appends rows, maintains its cursor, and handles product errors and stale responses. Key the owner of both hook and Table for a new dataset; remounting the Table alone doesn't reset the hook. The future runs in the Dioxus root scope, not either component's scope; unmount doesn't cancel caller work, and old settlement cannot write to a new hook owner.
+- **02–04, 06:** Table places the localized shared Button and hidden-from-AT sentinel after the native table. The outstanding latch is set before calling the current callback and released only when a post-settlement commit sees controlled loading false. Native observation is reacquired from fresh geometry and queues a task, so a visible short batch can request again without an exit/re-entry. Exhaustion removes both command and sentinel; only owned command focus transfers to the shared scroll viewport, using `preventScroll`. Button owns the only progress announcement. An empty terminal batch must also clear `has_more`.
+- **05:** The native observer has zero root margin. It uses the browser viewport for inline-only Tables and the Table-owned viewport if the parent declares block scrolling. There is no ancestor discovery or observer requirement for manual loading.
+- **07:** Rust's `Result<(), TableLoadFailed>` represents fulfillment/rejection; a non-future is rejected at compile time. A synchronous or poll-time unwind is treated as failure where panic unwinding is supported. Callback replacement, Table-only remounting, and `has_more` changes do not reset the latch or failure pause. Manual success resumes automatic loading. Use `Err(TableLoadFailed)` for recoverable errors, not panic.
+- **09:** The existing Table previously only accepted native children. The narrow `TableData` seam constructs native keyed rows and admits flat data only; a body override must explicitly declare `TableRowModel::Flat`. Other modes still render, without loading chrome or requests, and warn per reason per hook in debug builds. No style variants or public root/lookahead overrides.
+- **Named example:** **useTableInfiniteScroll - Load More Products** shows four initial products and appends to 20 in batches of four, then removes the command. The pinned template spells its plugin slot `loading`; this port follows the documented `infiniteScroll` contract. The adjacent recovery example demonstrates failure, manual retry, and an empty terminal batch.
+
+## Verification only — not run in this worktree
+
+- Hook unit tests: stale pre-settlement commits, controlled busy gating, stale observer epochs, and pause across exhaustion and controlled updates.
+- `tests/use_table_infinite_scroll.rs`: native section placement, localized command, initial busy status ownership, exhaustion, mode admission and flat declaration.
+- `tests/use_table_infinite_scroll.browser.mjs`: native offscreen observation, zero-margin browser root, repeated visible appends, observer cleanup, failure pause across callback replacement, retry, no-observer fallback, latch/controlled loading, pointer and key blocking while busy, command identity, and focused/unrelated-focus exhaustion.
+- Still open: compare the rendered example with the upstream appearance (including narrow, wide/RTL, zoom, touch, and reduced motion), verify spoken timing with assistive technology, and exercise diagnostic deduplication and dataset remount isolation at runtime. The coordinator runs Rust/browser checks and regenerates `assets/astryx.css`.
+
+## Blocked
+
+- **05 (row-windowed integration):** Table currently only owns an inline scroll area. Actual row windowing and its bounded shared block viewport are the separate Table/row-virtualization work. The observer selects a parent-declared block viewport, but the real windowed Table path cannot be exercised yet. Parent integration belongs in `src/table/component.rs` and the future Table row-windowing implementation.
+- **07 (abort-only panic):** A Rust panic with `panic=abort` (including default browser Wasm) cannot become a retryable failure; there is no JS exception boundary to translate it. Recoverable caller failures must return `Err(TableLoadFailed)`.

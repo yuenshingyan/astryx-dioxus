@@ -407,11 +407,12 @@ pub use tab_list::{
     TabProps,
 };
 pub use table::{
-    Table, TableBody, TableBodyProps, TableCell, TableCellProps, TableCellScope, TableDensity,
-    TableDividers, TableFooter, TableFooterProps, TableHeader, TableHeaderCell,
-    TableHeaderCellProps, TableHeaderProps, TableProps, TableRow, TableRowProps,
+    Table, TableBody, TableBodyModifier, TableBodyProps, TableCell, TableCellProps, TableCellScope,
+    TableData, TableDataRow, TableDensity, TableDividers, TableFooter, TableFooterProps,
+    TableHeader, TableHeaderCell, TableHeaderCellProps, TableHeaderProps, TableInfiniteScroll,
+    TableLoadFailed, TablePlugins, TableProps, TableRow, TableRowModel, TableRowProps,
     TableSelectionSummary, TableSelectionToolbar, TableSelectionToolbarProps, TableTextOverflow,
-    TableVerticalAlign,
+    TableVerticalAlign, use_table_infinite_scroll,
 };
 pub use text::{Text, TextTag, Truncation, use_truncation};
 pub use text_area::{TextArea, TextAreaProps};

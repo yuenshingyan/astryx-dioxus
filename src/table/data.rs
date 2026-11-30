@@ -1,0 +1,81 @@
+use std::collections::HashSet;
+
+use dioxus::prelude::*;
+
+use super::{TableBody, TableCell, TableRow};
+
+/// The row structure a body modifier produces, used to admit flat-only plugins.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum TableRowModel {
+    /// One native row per data item in source order.
+    Flat,
+    /// A tree of hierarchical rows.
+    Tree,
+    /// Rows interspersed with group headers.
+    Grouped,
+    /// Rows with additional detail rows.
+    Detail,
+    /// An application-specific row structure.
+    Custom,
+}
+
+/// A caller-owned transformation of the generated Table body.
+#[derive(Clone, PartialEq)]
+pub struct TableBodyModifier {
+    /// Declare `Flat` to compose with flat-only plugins. Undeclared models are not admitted.
+    pub row_model: Option<TableRowModel>,
+    /// Receives the generated native body and returns its replacement.
+    pub render: Callback<Element, Element>,
+}
+
+/// A data item with a stable identifier and ordered cell contents.
+#[derive(Clone, PartialEq)]
+pub struct TableDataRow {
+    /// Use a unique, nonblank identifier that survives appends and reordering.
+    pub id: String,
+    /// Contents for this row's native data cells.
+    pub cells: Vec<Element>,
+}
+
+/// Table data mode: Table owns native body, row, and cell construction.
+#[derive(Clone, Default, PartialEq)]
+pub struct TableData {
+    /// Optional native header section, normally `TableHeader`.
+    pub header: Option<Element>,
+    /// Accumulated rows in display order.
+    pub rows: Vec<TableDataRow>,
+    /// Optional body transformation and its row-model declaration.
+    pub body_modifier: Option<TableBodyModifier>,
+}
+
+impl TableData {
+    pub(super) fn is_flat(&self) -> bool {
+        self.body_modifier
+            .as_ref()
+            .is_none_or(|modifier| modifier.row_model == Some(TableRowModel::Flat))
+    }
+
+    pub(super) fn into_sections(self) -> Element {
+        let mut ids = HashSet::with_capacity(self.rows.len());
+        let rows = self.rows.into_iter().enumerate().map(|(index, row)| {
+            let key = if row.id.trim().is_empty() || !ids.insert(row.id.clone()) {
+                format!("index:{index}")
+            } else {
+                format!("id:{}", row.id)
+            };
+            rsx! {
+                TableRow { key: "{key}",
+                    for (index, cell) in row.cells.into_iter().enumerate() {
+                        TableCell { key: "{index}", {cell} }
+                    }
+                }
+            }
+        });
+        let body = rsx! { TableBody { {rows} } };
+        let body = match self.body_modifier {
+            Some(modifier) => modifier.render.call(body),
+            None => body,
+        };
+        rsx! { {self.header} {body} }
+    }
+}
