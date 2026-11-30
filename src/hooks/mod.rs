@@ -11,5 +11,6 @@ pub(crate) mod use_long_press;
 pub(crate) mod use_overflow;
 pub(crate) mod use_press_feedback;
 pub(crate) mod use_resolved_required;
+pub(crate) mod use_scroll_lock;
 pub(crate) mod use_scroll_region_props;
 pub(crate) mod use_scrollable_area;

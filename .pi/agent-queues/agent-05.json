@@ -1036,7 +1036,11 @@
       "useScrollLock:02",
       "useScrollLock:03",
       "useScrollLock:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "75b5863b9806cdccc3d31124c6723516dbb14994"
+    }
   },
   {
     "id": "useTreeFocus",

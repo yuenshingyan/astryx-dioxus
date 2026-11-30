@@ -268,6 +268,7 @@ pub use hooks::use_list_focus::{
 pub use hooks::use_long_press::{
     LongPressPoint, UseLongPress, UseLongPressOptions, use_long_press,
 };
+pub use hooks::use_scroll_lock::use_scroll_lock;
 pub use hover_card::{
     ControlledHoverCard, ControlledHoverCardProps, HoverCard, HoverCardFocusTrigger,
     HoverCardHandle, HoverCardIndication, HoverCardOptions, HoverCardProps, HoverCardTouchTrigger,
