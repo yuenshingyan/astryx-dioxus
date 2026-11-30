@@ -546,7 +546,11 @@
       "CommandPaletteItem:04",
       "CommandPaletteItem:05",
       "CommandPaletteItem:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "58fd64ce83acb66751e0159bafc8d28b1a2f1f72"
+    }
   },
   {
     "id": "DropdownMenuItem",
