@@ -6,7 +6,7 @@ use astryx_dioxus::{
 };
 
 #[component]
-fn DictationComposer(is_showcase: bool) -> Element {
+fn DictationComposer(id: &'static str, is_showcase: bool) -> Element {
     let mut draft = use_signal(String::new);
     let mut submitted = use_signal(|| 0u32);
     let mut has_error = use_signal(|| false);
@@ -28,7 +28,7 @@ fn DictationComposer(is_showcase: bool) -> Element {
     });
     let toggle = dictation.toggle;
     rsx! {
-        div { style: "inline-size:450px;max-inline-size:100%",
+        div { id, style: "inline-size:450px;max-inline-size:100%",
             if is_showcase {
                 p { "Click the microphone to start dictating. Speech is transcribed into the input." }
             }
@@ -78,6 +78,7 @@ fn DictationComposer(is_showcase: bool) -> Element {
 #[component]
 fn DictationMeterPreview() -> Element {
     let mut is_listening = use_signal(|| false);
+    let mut submitted = use_signal(|| 0u32);
     let dictation = if is_listening() {
         ChatDictationState::Listening {
             bands: [0.0, 0.02, 0.12, 0.2, 0.06],
@@ -87,21 +88,27 @@ fn DictationMeterPreview() -> Element {
         ChatDictationState::Idle
     };
     rsx! {
-        ChatComposer {
-            on_submit: |_| {},
-            send_actions: rsx! {
-                ChatDictationButton {
-                    id: "dictation-basic",
-                    size: ChatDictationButtonSize::Small,
-                    dictation, on_toggle: move |_| is_listening.toggle(),
-                }
-                ChatDictationButton {
-                    id: "dictation-unsupported",
-                    dictation: ChatDictationState::Unsupported,
-                    is_hidden_when_unsupported: false,
-                    on_toggle: |_| {},
-                }
-            },
+        div { id: "dictation-meter-preview",
+            ChatComposer {
+                on_submit: move |_| submitted += 1,
+                send_actions: rsx! {
+                    ChatDictationButton {
+                        id: "dictation-basic",
+                        size: ChatDictationButtonSize::Small,
+                        label: "Toggle microphone preview",
+                        dictation, on_toggle: move |_| is_listening.toggle(),
+                    }
+                    ChatDictationButton {
+                        id: "dictation-unsupported",
+                        dictation: ChatDictationState::Unsupported,
+                        is_hidden_when_unsupported: false,
+                        on_toggle: |_| {},
+                    }
+                },
+            }
+            if submitted() > 0 {
+                output { "Messages sent: {submitted()}" }
+            }
         }
     }
 }
@@ -112,9 +119,9 @@ pub(super) fn ChatDictationButtonExamples() -> Element {
         section { id: "chat-dictation-button-examples",
             h2 { "Chat Dictation Button" }
             h3 { "ChatDictationButton — Basic" }
-            DictationComposer { is_showcase: false }
+            DictationComposer { id: "dictation-live-basic", is_showcase: false }
             h3 { "ChatDictationButton" }
-            DictationComposer { is_showcase: true }
+            DictationComposer { id: "dictation-live-showcase", is_showcase: true }
             h3 { "Meter and unsupported states" }
             p { "This preview uses fixed meter samples without accessing your microphone." }
             DictationMeterPreview {}

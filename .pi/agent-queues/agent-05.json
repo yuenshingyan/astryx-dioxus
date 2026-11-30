@@ -401,7 +401,11 @@
       "ChatDictationButton:04",
       "ChatDictationButton:05",
       "ChatDictationButton:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0ede8e8f00c0dfdf78f2cf712409763885560d2d"
+    }
   },
   {
     "id": "CheckboxList",
