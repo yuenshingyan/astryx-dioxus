@@ -794,7 +794,12 @@
       "BaseTypeahead:12",
       "BaseTypeahead:13",
       "BaseTypeahead:14"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: base_typeahead, tokenizer, typeahead; browser: base_typeahead, tokenizer, typeahead\nstderr (tail):\nelled_by: \"legacy-name\",\n56 +         }\n57 +     }, rsx! {\n58 +         BaseTypeahead { label: \"Framework\", value: None, on_change: |_| {},\n59 +             id: \"native\", tabindex: \"3\", name: \"search\",\n60 +             \"aria-describedby\": \"native-hint\", \"aria-labelledby\": \"native-name\",\n61 +             input_id: \"legacy\", input_tab_index: -1,\n62 +             aria_described_by: \"legacy-hint\", aria_labelled_by: \"legacy-name\",\n63 +         }\n64 ~     }));\n   |\n\nFor more information about this error, try `rustc --explain E0034`.\nerror: could not compile `astryx-dioxus` (test \"base_typeahead\") due to 2 previous errors\nwarning: build failed, waiting for other jobs to finish...\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 183, in main\n    subprocess.run([\"cargo\", \"test\", \"--locked\", \"--offline\", *(\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        arg for name in rust for arg in (\"--test\", name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )], check=True, env=env)\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['cargo', 'test', '--locked', '--offline', '--test', 'base_typeahead', '--test', 'tokenizer', '--test', 'typeahead']' returned non-zero exit status 101.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-21W8G0/check.log",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-02-BaseTypeahead"
+    }
   },
   {
     "id": "useOverlay",
