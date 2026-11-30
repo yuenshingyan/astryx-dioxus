@@ -259,6 +259,7 @@ pub use grid::{
 pub use h_stack::{HStack, HStackProps};
 pub use heading::{Heading, HeadingLevel, HeadingProps, HeadingType, InvalidHeadingLevel};
 pub use hooks::use_announce::use_announce;
+pub use hooks::use_clipboard::{UseClipboard, UseClipboardOptions, use_clipboard};
 pub use hooks::use_focus_trap::{UseFocusTrap, UseFocusTrapOptions, use_focus_trap};
 pub use hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
 pub use hooks::use_list_focus::{
