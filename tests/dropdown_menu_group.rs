@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
     DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuGroup, DropdownMenuItem,
@@ -49,20 +49,25 @@ fn empty_title_does_not_override_the_caller_name() {
 
 #[test]
 fn titled_group_can_contain_all_compound_row_types() {
-    let html = render_element(rsx! {
-        DropdownMenu { label: "Actions",
-            DropdownMenuGroup { id: "settings", title: rsx! { "Settings" },
-                DropdownMenuItem { label: "Restore" }
-                DropdownMenuCheckboxItem { label: "Notify me", value: true, on_change: |_| {} }
-                DropdownMenuRadioGroup { label: "Model", value: "fast", on_change: |_| {},
-                    DropdownMenuRadioItem { label: "Fast", value: "fast" }
-                }
-                DropdownMenuSubMenu { label: "More actions",
-                    DropdownMenuItem { label: "Archive" }
+    // Build the row callbacks inside the Dioxus runtime owned by the DOM.
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            DropdownMenu { label: "Actions",
+                DropdownMenuGroup { id: "settings", title: rsx! { "Settings" },
+                    DropdownMenuItem { label: "Restore" }
+                    DropdownMenuCheckboxItem { label: "Notify me", value: true, on_change: |_| {} }
+                    DropdownMenuRadioGroup { label: "Model", value: "fast", on_change: |_| {},
+                        DropdownMenuRadioItem { label: "Fast", value: "fast" }
+                    }
+                    DropdownMenuSubMenu { label: "More actions",
+                        DropdownMenuItem { label: "Archive" }
+                    }
                 }
             }
         }
     });
+    dom.rebuild_in_place();
+    let html = render(&dom);
     let (_, mut rows) = html.split_once("id=\"settings\"").unwrap();
     assert!(rows.contains("data-dropdown-sub-menu-trigger=\"true\""));
     for (role, label) in [
