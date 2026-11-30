@@ -4,20 +4,90 @@ import {withTarget} from './card_metrics.mjs';
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8219'});
-  const nav = `document.querySelector('#top-nav-item-examples nav')`;
-  await waitFor(`${nav}?.querySelector('[aria-current=page]')`);
-  assert.equal(await evaluate(`${nav}.querySelector('[aria-current=page]').textContent.trim()`), 'Dashboard');
-  const disabled = `${nav}.querySelector('[aria-disabled=true]')`;
-  assert.deepEqual(await evaluate(`[${disabled}.hasAttribute('href'), ${disabled}.tabIndex]`), [false, 0]);
-  const action = `${nav}.querySelector('button')`;
+  const query = selector => `document.querySelector(${JSON.stringify(selector)})`;
+  const basic = '#top-nav-item-basic';
+  const showcase = '#top-nav-item-showcase';
+  const fixture = '#top-nav-item-interactions';
+  await waitFor(`!!${query(`${fixture} button`)}`);
+  assert.deepEqual(await evaluate(`(() => {
+    const items = section => [...document.querySelectorAll(section + ' .astryx-top-nav__start > a')];
+    return [${query(`${basic} h3`)}.textContent, ${query(`${showcase} h3`)}.textContent,
+      items('${basic}').map(node => [node.textContent.trim(), node.getAttribute('aria-current')]),
+      items('${showcase}').map(node => [node.textContent.trim(), node.getAttribute('aria-current'),
+        !!node.querySelector('svg'), node.getAttribute('aria-disabled')])];
+  })()`), [
+    'TopNavItem — Basic', 'Top Nav Item',
+    [['Dashboard', 'page'], ['Projects', null], ['Reports', null]],
+    [['Dashboard', 'page', true, null], ['Projects', null, false, null],
+      ['Reports', null, false, null], ['Archived', null, false, 'true']],
+  ]);
+
+  const iconOnly = query(`${fixture} [aria-label="Open Basic example"]`);
+  const replacement = query(`${fixture} a[href="${showcase}"]`);
+  assert.ok(await evaluate(`(() => {
+    const item = ${iconOnly};
+    const box = item.getBoundingClientRect();
+    const glyph = item.querySelector('svg').getBoundingClientRect();
+    return item.textContent.trim() === '' && box.width > 0 && Math.abs(box.width - box.height) < 0.1 &&
+      Math.abs(box.left + box.width / 2 - glyph.left - glyph.width / 2) < 0.1 &&
+      Math.abs(box.top + box.height / 2 - glyph.top - glyph.height / 2) < 0.1;
+  })()`), 'icon-only item must be square with centered artwork and no visible label');
+  assert.equal(await evaluate(`${replacement}.textContent.trim()`), 'All projects');
+
+  const selected = query(`${showcase} [aria-current=page]`);
+  const ordinary = query(`${showcase} .astryx-top-nav__start > a:nth-child(2)`);
+  const archived = query(`${showcase} [aria-disabled=true]`);
+  const background = node => evaluate(`getComputedStyle(${node}).backgroundColor`);
+  const selectedFill = await background(selected);
+  const normalFill = await background(ordinary);
+  const disabledFill = await background(archived);
+  assert.notEqual(selectedFill, normalFill);
+  const hoverFill = await evaluate(`(() => {
+    const probe = document.createElement('span');
+    probe.style.backgroundColor = 'var(--color-overlay-hover)';
+    ${ordinary}.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  })()`);
+  assert.notEqual(hoverFill, normalFill);
+  for (const [node, fill] of [[ordinary, hoverFill], [selected, selectedFill], [archived, disabledFill]]) {
+    const {x, y} = await evaluate(`(() => {
+      ${node}.scrollIntoView({block: 'center', behavior: 'instant'});
+      const rect = ${node}.getBoundingClientRect();
+      return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+    })()`);
+    await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y});
+    await waitFor(`${node}.matches(':hover')`);
+    assert.equal(await background(node), fill);
+  }
+
+  const disabled = query(`${fixture} [aria-disabled=true]`);
+  const action = query(`${fixture} button`);
+  const count = `${query('#top-nav-item-count')}.textContent.trim()`;
+  assert.deepEqual(await evaluate(`[${disabled}.hasAttribute('href'), ${disabled}.hasAttribute('target'), ${disabled}.tabIndex]`), [false, false, 0]);
+  assert.equal(await evaluate(`${disabled}.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}))`), false);
+  async function press(key, code, windowsVirtualKeyCode, text) {
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode, text});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode});
+  }
+  await evaluate(`${disabled}.focus()`);
+  await press('Enter', 'Enter', 13, '\r');
+  await press(' ', 'Space', 32, ' ');
+  assert.equal(await evaluate(count), '0');
+  assert.equal(await evaluate('location.hash'), '');
   await evaluate(`${action}.focus()`);
-  await send('Input.dispatchKeyEvent', {type:'keyDown', key:' ', code:'Space', windowsVirtualKeyCode:32, text:' '});
-  await send('Input.dispatchKeyEvent', {type:'keyUp', key:' ', code:'Space', windowsVirtualKeyCode:32});
-  await waitFor(`document.getElementById('top-nav-item-count').textContent === '1'`);
+  await press(' ', 'Space', 32, ' ');
+  await waitFor(`${count} === '1'`);
   assert.ok(await evaluate(`document.activeElement === ${action}`));
+
   const {nodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'link' && node.name?.value === 'Archived' && node.properties?.some(property => property.name === 'disabled' && property.value.value === true)));
+  const linksNamed = name => nodes.filter(node => !node.ignored && node.role?.value === 'link' && node.name?.value === name);
+  assert.ok(linksNamed('Open Basic example').length);
+  assert.ok(linksNamed('All projects').length);
+  assert.ok(linksNamed('Archived').some(node => node.properties?.some(property => property.name === 'disabled' && property.value.value === true)));
   assert.deepEqual(exceptions, []);
-  console.log('TopNavItem: current and disabled links, keyboard action, and focus passed');
+  console.log('TopNavItem: named examples, icon-only layout, accessible names, hover, and disabled activation passed');
 });
