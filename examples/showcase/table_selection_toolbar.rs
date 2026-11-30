@@ -8,6 +8,11 @@ use astryx_dioxus::{
     TableRow, TableSelectionSummary, TableSelectionToolbar,
 };
 
+#[path = "use_table_selection_state.rs"]
+mod use_table_selection_state;
+
+use self::use_table_selection_state::ControlledSelectionExample;
+
 const REPORT_QUERY: &str = "status=open";
 const MATCHING_COUNT: usize = 12;
 const PAGE_SIZE: usize = 3;
@@ -20,6 +25,7 @@ pub(super) fn TableSelectionToolbarExamples() -> Element {
             LocalBulkActions { is_floating: false }
             LocalBulkActions { is_floating: true }
             MatchingReports {}
+            ControlledSelectionExample {}
         }
     }
 }

@@ -1,4 +1,5 @@
 pub(super) mod infinite_scroll;
+pub(super) mod selection;
 
 use self::infinite_scroll::TableInfiniteScroll;
 

@@ -51,24 +51,30 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const floating = byId('floating-bulk-actions-region');
   const floatingToolbar = byId('floating-bulk-actions');
   const floatingSurface = `${floatingToolbar}.closest('.astryx-section-wrapper')`;
-  const tableTop = `${floating}.querySelector('table').getBoundingClientRect().top`;
-  const unselectedTableTop = await evaluate(tableTop);
+  // Measure inside the scrollport so page scrolling or layout above the example
+  // cannot look like a jump caused by the floating toolbar.
+  const topInScrollport = element =>
+    `(${element}.getBoundingClientRect().top - ${floating}.getBoundingClientRect().top)`;
+  const tableTop = topInScrollport(`${floating}.querySelector('table')`);
+  const unselectedTableTop = await evaluate(`${tableTop} + ${floating}.scrollTop`);
   await click(`${checkboxes(floating)}[1]`);
   await waitFor(matches(floatingToolbar, '1 selected'));
   assert.equal(await evaluate(`${floatingSurface}.nextElementSibling === ${floating}.querySelector('.astryx-table-scroll-wrapper')`), true);
   assert.equal(await evaluate(`getComputedStyle(${floatingSurface}).position`), 'sticky');
   const floatingGeometry = `[
-    ${floatingSurface}.getBoundingClientRect().top,
+    ${topInScrollport(floatingSurface)},
     ${tableTop},
     ${floating}.scrollTop
   ]`;
-  const [beforeBar, beforeTable] = await evaluate(floatingGeometry);
-  assert.ok(Math.abs(unselectedTableTop - beforeTable) < 1, `${unselectedTableTop} → ${beforeTable}`);
-  await evaluate(`${floating}.scrollTop = 80`);
-  await waitFor(`${floating}.scrollTop >= 80`);
-  const [afterBar, afterTable, scroll] = await evaluate(floatingGeometry);
+  const [beforeBar, beforeTable, beforeScroll] = await evaluate(floatingGeometry);
+  const selectedTableTop = beforeTable + beforeScroll;
+  assert.ok(Math.abs(unselectedTableTop - selectedTableTop) < 1, `${unselectedTableTop} → ${selectedTableTop}`);
+  await evaluate(`${floating}.scrollTop = ${beforeScroll + 80}`);
+  await waitFor(`${floating}.scrollTop >= ${beforeScroll + 80}`);
+  const [afterBar, afterTable, afterScroll] = await evaluate(floatingGeometry);
+  const scrollDelta = afterScroll - beforeScroll;
   assert.ok(Math.abs(afterBar - beforeBar) < 1, `${beforeBar} → ${afterBar}`);
-  assert.ok(Math.abs((beforeTable - afterTable) - scroll) < 1, `${beforeTable} → ${afterTable}; scroll ${scroll}`);
+  assert.ok(Math.abs((beforeTable - afterTable) - scrollDelta) < 1, `${beforeTable} → ${afterTable}; scroll delta ${scrollDelta}`);
 
   const matching = byId('matching-reports-example');
   const actions = byId('matching-reports-actions');

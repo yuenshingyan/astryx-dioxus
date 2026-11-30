@@ -17,7 +17,7 @@ Source reviewed at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `pack
 
 ## Blocked shared API
 
-**02–03:** Rust currently exposes `TableSelectionSummary`, not the shared `TableSelectionState` (`selected_keys`, `selected_count`, `has_selection`, `clear_selection`), and Table takes caller-provided children rather than a plugin configuration. The showcases use explicit checkbox cells; they cannot demonstrate the real `selection_config` → Table plugin and `selection_state` → toolbar pairing. That port needs changes outside this assignment: `src/table/table_selection_toolbar.rs`, `src/table/component.rs`, `src/table/mod.rs`, and `src/lib.rs`, plus upstream-owned modules at `src/table/plugins/mod.rs`, `src/table/plugins/selection/mod.rs`, `src/table/plugins/selection/use_table_selection_state.rs`, and `src/table/plugins/selection/use_table_selection.rs`. Preserve compatibility with existing `TableSelectionSummary` consumers or obtain approval before breaking the API.
+**02–03:** [`use_table_selection_state`](use-table-selection-state-port.md) now supplies shared `TableSelectionState`; the toolbar accepts its summary through `TableSelectionSummary::from(state)` without changing the existing prop. The showcases still render explicit checkbox cells: the separate Table selection behavior plugin is not ported, so the `selection_config` → Table plugin path remains open.
 
 ## Verification pending
 

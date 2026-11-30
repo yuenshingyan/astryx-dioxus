@@ -842,7 +842,11 @@
       "useTableSelectionState:01",
       "useTableSelectionState:02",
       "useTableSelectionState:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "44327da04e76dce88b6865c9ebbf52983b51f6fe"
+    }
   },
   {
     "id": "useTableTreeData",
