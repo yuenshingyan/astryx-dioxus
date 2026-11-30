@@ -5,9 +5,12 @@ use astryx_dioxus::{
 };
 
 use self::use_calendar_days::UseCalendarDaysMonthGrid;
+use self::use_calendar_navigation::UseCalendarNavigationMonthPager;
 
 #[path = "use_calendar_days.rs"]
 mod use_calendar_days;
+#[path = "use_calendar_navigation.rs"]
+mod use_calendar_navigation;
 
 #[component]
 pub(super) fn CalendarExamples() -> Element {
@@ -21,6 +24,7 @@ pub(super) fn CalendarExamples() -> Element {
             }
             CalendarSingleExample {}
             UseCalendarDaysMonthGrid {}
+            UseCalendarNavigationMonthPager {}
             div { id: "calendar-automatic", h3 { "Automatic opening with bounds" }
                 Calendar { min: "2024-02-10", max: "2024-02-20" }
             }

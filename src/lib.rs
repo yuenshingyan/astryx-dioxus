@@ -153,9 +153,10 @@ pub use button::{Button, ButtonAction, ButtonElevation, ButtonSize, ButtonType, 
 pub use button_group::{ButtonGroup, ButtonGroupElevation, ButtonGroupOrientation};
 pub use calendar::{
     Calendar, CalendarConstraintDate, CalendarConstraints, CalendarDay, CalendarDays,
-    CalendarProps, CalendarSystem, PlainDate, UseCalendarConstraintsError,
-    UseCalendarConstraintsOptions, UseCalendarDaysError, UseCalendarDaysOptions,
-    use_calendar_constraints, use_calendar_days,
+    CalendarMonthCount, CalendarNavigation, CalendarProps, CalendarSystem, CalendarYearMonth,
+    PlainDate, UseCalendarConstraintsError, UseCalendarConstraintsOptions, UseCalendarDaysError,
+    UseCalendarDaysOptions, UseCalendarNavigationError, UseCalendarNavigationOptions,
+    use_calendar_constraints, use_calendar_days, use_calendar_navigation,
 };
 pub use card::{Card, CardVariant, InvalidCardVariant};
 pub use carousel::{Carousel, CarouselHandle, CarouselProps, CarouselSlide, CarouselWithControls};
