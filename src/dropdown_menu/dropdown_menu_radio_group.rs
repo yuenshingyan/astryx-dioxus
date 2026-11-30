@@ -7,7 +7,8 @@ use super::dropdown_menu_context::{DropdownMenuRadioGroupContext, RadioGroupSett
 pub fn DropdownMenuRadioGroup(
     /// Accessible fallback name. A caller may reference visible text with `aria-labelledby`.
     label: String,
-    /// Current selected value; `None` represents no selection.
+    /// Caller-owned selected value. `None` leaves all rows unchecked; rows
+    /// reflect this prop, not the last value requested through `on_change`.
     #[props(default)]
     value: Option<String>,
     /// Receives the value requested by a descendant radio item.
@@ -15,10 +16,13 @@ pub fn DropdownMenuRadioGroup(
     /// Whether the menu should close after selecting a radio item.
     #[props(default = true)]
     has_close_on_select: bool,
+    /// The `DropdownMenuRadioItem` choices in this group.
     children: Element,
     #[props(default)] class: String,
     #[props(default)] style: String,
-    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    /// Root attributes and events. Use `onmounted` to access the group element.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let settings = RadioGroupSettings {
         value,
