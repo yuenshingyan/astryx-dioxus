@@ -9,7 +9,7 @@ use super::{ListFocusItem, ListFocusOrientation, UseListFocus, UseListFocusOptio
 
 #[wasm_bindgen(module = "/src/hooks/list_focus_dom.js")]
 extern "C" {
-    type ListFocusController;
+    pub(super) type ListFocusController;
 
     #[wasm_bindgen(constructor)]
     fn new(root: &DomElement) -> ListFocusController;
