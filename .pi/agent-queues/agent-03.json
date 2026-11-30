@@ -821,7 +821,11 @@
       "useTableColumnSettings:02",
       "useTableColumnSettings:03",
       "useTableColumnSettings:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ac66d19fb1a90abfa84d7a59f2e35ec837491534"
+    }
   },
   {
     "id": "useTableRowExpansion",

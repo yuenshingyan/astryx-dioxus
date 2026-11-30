@@ -1,3 +1,5 @@
+#[path = "use_table_column_settings.rs"]
+mod use_table_column_settings;
 #[path = "use_table_filter_state.rs"]
 mod use_table_filter_state;
 #[path = "use_table_infinite_scroll.rs"]
@@ -16,6 +18,7 @@ use astryx_dioxus::{
     TableHeaderCell, TableRow,
 };
 
+use self::use_table_column_settings::TableColumnSettingsTable;
 use self::use_table_filter_state::TableFilterStateExamples;
 use self::use_table_infinite_scroll::{InfiniteScrollHookUsage, InfiniteScrollRecovery};
 use self::use_table_row_index::TableRowIndexTable;
@@ -63,6 +66,7 @@ pub(super) fn TableExamples() -> Element {
                     }
                 }
             }
+            TableColumnSettingsTable {}
             InfiniteScrollHookUsage {}
             InfiniteScrollRecovery {}
             FileTreeWithExpandableFolders {}
