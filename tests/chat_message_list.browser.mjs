@@ -43,24 +43,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const templates = await evaluate(`(() => {
     const basic = document.getElementById('chat-list-showcase');
     const full = document.getElementById('chat-list-full-featured');
+    const metadataTimes = root => Array.from(root.querySelectorAll('.astryx-chat-message-metadata time[data-format="time"]'), node => node.dateTime);
     return {
       basicSenders: Array.from(basic.querySelectorAll('article'), node => node.dataset.sender),
       basicDivider: basic.querySelector('.astryx-chat-system-message[data-variant="divider"]').textContent.trim(),
+      basicTimes: metadataTimes(basic),
       fullRows: Array.from(full.querySelectorAll('.astryx-chat-system-message'), node => node.textContent.trim()),
       groups: Array.from(full.querySelectorAll('[data-group]'), node => node.dataset.group),
       richText: full.querySelector('strong')?.textContent,
       ghostCode: full.querySelector('[data-variant="ghost"] code')?.textContent.includes('useReducer'),
-      timestamps: full.querySelectorAll('time').length,
+      fullTimes: metadataTimes(full),
     };
   })()`);
   assert.deepEqual(templates, {
     basicSenders: ['user', 'assistant', 'user'],
     basicDivider: 'March 15, 2026',
+    basicTimes: ['2026-03-15T14:30:00Z', '2026-03-15T14:30:15Z', '2026-03-15T14:31:00Z'],
     fullRows: ['Today', 'Agent shared a code snippet'],
     groups: ['first', 'last', 'middle'],
     richText: 'useReducer.ts',
     ghostCode: true,
-    timestamps: 3,
+    fullTimes: ['2026-03-15T14:30:00Z', '2026-03-15T14:30:30Z', '2026-03-15T14:31:00Z'],
   });
 
   const layout = `document.getElementById('chat-list-history-layout')`;

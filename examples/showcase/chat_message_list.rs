@@ -12,10 +12,10 @@ use astryx_dioxus::{
 };
 
 const REPORT_CODE: &str = "const [state, dispatch] = useReducer(\n  (state, action) => ({\n    ...state,\n    [action.field]: action.value,\n  }),\n  { name: '', email: '' }\n);";
-const FIRST_MESSAGE_TIME: i64 = 1_773_585_000_000;
+const FIRST_MESSAGE_UNIX_SECONDS: i64 = 1_773_585_000;
 
-fn message_time(seconds: i64, status: Option<ChatMessageStatus>) -> Element {
-    let value = FIRST_MESSAGE_TIME + seconds * 1_000;
+fn message_time(offset_seconds: i64, status: Option<ChatMessageStatus>) -> Element {
+    let value = FIRST_MESSAGE_UNIX_SECONDS + offset_seconds;
     rsx! { ChatMessageMetadata { timestamp: rsx! { Timestamp { value, format: TimestampFormat::Time } }, status } }
 }
 
