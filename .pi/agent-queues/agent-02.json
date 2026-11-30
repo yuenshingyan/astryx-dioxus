@@ -650,7 +650,11 @@
       "CheckboxIndicator:06",
       "CheckboxIndicator:07",
       "CheckboxIndicator:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e4ded262c1729258aa33ba3505c1100fa5dfc2e3"
+    }
   },
   {
     "id": "LayoutHeader",

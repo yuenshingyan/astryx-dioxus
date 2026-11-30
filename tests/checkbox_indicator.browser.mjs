@@ -25,7 +25,7 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   })`), [['true', 0, true, false], ['true', 0, true, false]]);
   assert.equal(await evaluate('document.getElementById("ci-star").textContent.trim()'), '★');
 
-  await waitFor(`!![...document.styleSheets].some(sheet => [...sheet.cssRules].some(rule => rule.selectorText === '#ci-restyle .astryx-checkbox-indicator'))`);
+  await waitFor(`!![...document.styleSheets].some(sheet => [...sheet.cssRules].some(rule => rule.selectorText === '[data-astryx-theme="ci-brand"] .astryx-checkbox-indicator'))`);
   await evaluate('document.getElementById("ci-brand-checked").scrollIntoView({block:"center"})');
   await waitFor(`getComputedStyle(document.getElementById('ci-brand-checked')).backgroundColor !== 'rgba(0, 0, 0, 0)'`);
   const brand = await evaluate(`['unchecked', 'checked', 'disabled'].map(state => {
@@ -38,6 +38,18 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   }
   assert.notEqual(brand[1].fill, brand[0].fill);
   assert.notEqual(brand[1].fill, brand[2].fill);
+  const hostedCheckboxes = await evaluate(`['ci-brand-owner', 'ci-brand-disabled-owner'].map(id => {
+    const css = getComputedStyle(document.getElementById(id).nextElementSibling);
+    return {width: css.borderTopWidth, radius: css.borderTopLeftRadius, fill: css.backgroundColor};
+  })`);
+  assert.deepEqual(hostedCheckboxes, brand.slice(1));
+  assert.deepEqual(await evaluate(`(() => {
+    const group = document.getElementById('ci-brand-radio');
+    return [...group.querySelectorAll('.astryx-radio-indicator')].map(box => {
+      const dot = box.querySelector('.astryx-radio-indicator-dot');
+      return [getComputedStyle(box).borderTopWidth, dot ? getComputedStyle(dot).borderTopLeftRadius : null];
+    });
+  })()`), [['2px', '2px'], ['2px', null]]);
 
   const owner = `document.getElementById('ci-native-owner')`;
   await send('Page.bringToFront');
@@ -45,6 +57,23 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   await evaluate(`${owner}.focus()`);
   assert.equal(await evaluate(`${owner} === document.activeElement && ${owner}.labels[0].textContent.trim() === 'Show completed tasks'`), true);
   assert.equal(await evaluate(`getComputedStyle(${owner}.nextElementSibling).outlineStyle`), 'solid');
+  // Exercise the host's CSS contract independently of theme installation.
+  assert.deepEqual(await evaluate(`(() => {
+    const builtin = ${owner}.nextElementSibling;
+    const replacement = document.getElementById('ci-star').cloneNode(true);
+    replacement.removeAttribute('id');
+    replacement.style.borderRadius = '50%';
+    builtin.replaceWith(replacement);
+    try {
+      const css = getComputedStyle(replacement);
+      return [css.outlineStyle, css.borderTopLeftRadius, css.pointerEvents,
+        getComputedStyle(replacement.firstElementChild).outlineStyle,
+        getComputedStyle(${owner}.parentElement).outlineStyle,
+        replacement.getAttribute('aria-hidden'), ${owner} === document.activeElement];
+    } finally {
+      replacement.replaceWith(builtin);
+    }
+  })()`), ['solid', '50%', 'none', 'none', 'none', 'true', true]);
   for (const type of ['keyDown', 'keyUp']) {
     await send('Input.dispatchKeyEvent', {type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32});
   }
@@ -52,6 +81,32 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   await send('Emulation.setEmulatedMedia', {features: [{name:'prefers-reduced-motion', value:'reduce'}]});
   const paint = id => evaluate(`getComputedStyle(document.getElementById('${id}')).backgroundColor`);
   assert.equal(await evaluate(`getComputedStyle(document.getElementById('ci-checked')).transitionDuration`), '0s');
+
+  const control = `${owner}.parentElement`;
+  const ownerPaint = `getComputedStyle(${owner}.nextElementSibling).backgroundColor`;
+  const pressPaint = `getComputedStyle(${control}, '::after').content`;
+  const ownerBaseline = await evaluate(ownerPaint);
+  assert.equal(await evaluate(`${control}.parentElement.hasAttribute('data-astryx-indicator-scope')`), true);
+  assert.equal(await evaluate(`document.getElementById('ci-brand-disabled-owner').parentElement.parentElement.hasAttribute('data-astryx-indicator-scope')`), false);
+  assert.equal(await evaluate('matchMedia("(pointer: fine)").matches'), true);
+  const labelPoint = await evaluate(`(() => {
+    const label = ${owner}.labels[0];
+    label.scrollIntoView({block: 'center'});
+    const rect = label.getBoundingClientRect();
+    return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+  })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...labelPoint});
+  await waitFor(`${ownerPaint} !== ${JSON.stringify(ownerBaseline)}`);
+  assert.equal(await evaluate(pressPaint), 'none');
+  await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', buttons: 1, clickCount: 1, ...labelPoint});
+  assert.equal(await evaluate(pressPaint), '""');
+  assert.notEqual(await evaluate(`getComputedStyle(${control}, '::after').backgroundColor`), 'rgba(0, 0, 0, 0)');
+  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', buttons: 0, clickCount: 1, ...labelPoint});
+  await waitFor(`!${owner}.checked && !${owner}.nextElementSibling.hasAttribute('data-checked')`);
+  assert.equal(await evaluate(pressPaint), 'none');
+  await evaluate(`${owner}.blur()`);
+  assert.equal(await evaluate(`getComputedStyle(${owner}.nextElementSibling).outlineStyle`), 'none');
+
   const baseline = await paint('ci-checked');
   assert.equal(await evaluate('matchMedia("(hover:hover)").matches'), true);
   const point = await evaluate(`(() => {const item=document.getElementById('ci-checked');item.scrollIntoView({block:'center'});const r=item.getBoundingClientRect();return {x:r.x+10,y:r.y+10};})()`);
@@ -63,5 +118,5 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   for (const [id, selector, property] of [['ci-checked','svg','color'],['ci-mixed','.astryx-checkbox-indicator-dash','backgroundColor']]) {
     assert.equal(await evaluate(`(() => {const box=document.getElementById('${id}');return getComputedStyle(box).backgroundColor !== getComputedStyle(box.querySelector('${selector}')).${property};})()`), true, id);
   }
-  console.log('CheckboxIndicator: state geometry, native focus/activation, customization, scoped hover, reduced motion and forced colors passed');
+  console.log('CheckboxIndicator: state geometry, cross-host restyle, native focus/activation, replacement-root outline, hover/press, reduced motion and forced colors passed');
 });
