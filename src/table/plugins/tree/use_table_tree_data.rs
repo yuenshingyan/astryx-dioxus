@@ -370,11 +370,11 @@ impl TreeRowProps {
             let row_id = id.clone();
             rsx! {
                 TableRow { key: "{key}", id, class: "astryx-table-tree__clickable-row",
-                    onclick: move |event| {
+                    attributes: vec![onclick(move |event: MouseEvent| {
                         if allows_row_click(&event, &row_id) {
                             on_row_click.toggle();
                         }
-                    },
+                    })],
                     {cells}
                 }
             }

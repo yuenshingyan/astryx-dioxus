@@ -67,6 +67,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(isOpen(disclosure)), false, 'detail-zero activation is not a pointer click');
   await evaluate(pointerClick(rootName));
   await waitFor(`${rowCount} === 4 && ${isOpen(disclosure)}`);
+  assert.deepEqual(await evaluate(controlsOf(disclosure)), ['components', 'lib.rs'], 'clickable child rows retain their controlled IDs');
   await evaluate(pointerClick(`${table}.tBodies[0].rows[2].cells[0]`));
   assert.equal(await evaluate(rowCount), 4, 'leaf rows are inert');
 
@@ -90,5 +91,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(isOpen(disclosure)), true, 'selected text does not toggle its owning row');
   await evaluate(pointerClick(disclosure));
   await waitFor(`${rowCount} === 2 && !(${isOpen(disclosure)})`);
+
+  await evaluate(`${preference}.click()`);
+  await waitFor(`!${root}.matches('.astryx-table-tree__clickable-row')`);
+  await evaluate(pointerClick(rootName));
+  assert.equal(await evaluate(isOpen(disclosure)), false, 'disabling row clicks removes pointer activation');
   assert.deepEqual(exceptions, []);
 });
