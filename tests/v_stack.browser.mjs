@@ -58,20 +58,30 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   const native = await evaluate(`(() => {
     const root = document.getElementById('v-stack-native-root');
     const style = getComputedStyle(root);
-    const padding = () => [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft];
-    root.dir = 'ltr';
-    const ltr = padding();
-    root.dir = 'rtl';
-    const rtl = padding();
+    const children = [...root.children];
+    // Engines can serialize flex-end as flow-end. Check the used position instead.
+    const insets = ['ltr', 'rtl'].map(dir => {
+      root.dir = dir;
+      const padding = [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft];
+      const box = root.getBoundingClientRect();
+      const end = dir === 'ltr'
+        ? box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight)
+        : box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+      const isAtInlineEnd = children.every(child => {
+        const childBox = child.getBoundingClientRect();
+        return Math.abs((dir === 'ltr' ? childBox.right : childBox.left) - end) < 1/64;
+      });
+      return {padding, isAtInlineEnd};
+    });
     const probe = document.createElement('div');
     probe.style.height = 'calc(40px + 40px)';
     const result = {
       tag: root.tagName, parent: root.parentElement.id, label: root.getAttribute('aria-label'),
-      children: [...root.children].map(el => el.tagName),
-      layout: [style.alignItems, style.justifyContent, style.flexWrap, style.overflow],
+      children: children.map(el => el.tagName),
+      layout: [style.justifyContent, style.flexWrap, style.overflow],
       theme: [root.classList.contains('astryx-stack'), root.classList.contains('v-stack-caller'),
         root.dataset.direction, root.dataset.gap, root.dataset.wrap],
-      padding: [ltr, rtl], gaps: [style.rowGap, style.columnGap],
+      insets, gaps: [style.rowGap, style.columnGap],
       sizing: [root.style.width, root.style.height === probe.style.height,
         style.maxWidth, style.minHeight, style.width, style.height],
       hasExtraSemantics: root.hasAttribute('role') || root.hasAttribute('tabindex'),
@@ -85,9 +95,12 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   })()`);
   assert.deepEqual(native, {
     tag: 'NAV', parent: 'v-stack-layout-checks', label: 'VStack example pages', children: ['A', 'A'],
-    layout: ['flex-end', 'space-between', 'nowrap', 'visible'],
+    layout: ['space-between', 'nowrap', 'visible'],
     theme: [true, true, 'vertical', '1.5', 'nowrap'],
-    padding: [['16px', '8px', '2px', '0px'], ['16px', '0px', '2px', '8px']],
+    insets: [
+      {padding: ['16px', '8px', '2px', '0px'], isAtInlineEnd: true},
+      {padding: ['16px', '0px', '2px', '8px'], isAtInlineEnd: true},
+    ],
     gaps: ['6px', '6px'], sizing: ['160px', true, '144px', '90px', '144px', '90px'],
     hasExtraSemantics: false, customGap: '10px',
   });
@@ -114,12 +127,17 @@ await withTarget(async ({send, evaluate, waitFor}) => {
     const fixed = document.getElementById('v-stack-static');
     const fill = document.getElementById('v-stack-fill');
     const root = document.getElementById('v-stack-overflow');
+    const frame = document.getElementById('v-stack-scroll-frame');
+    frame.dir = 'ltr';
     root.scrollTop = 60;
-    return [fixed.offsetHeight, getComputedStyle(fixed).alignSelf,
+    const fixedBox = fixed.getBoundingClientRect();
+    const frameBox = frame.getBoundingClientRect();
+    const fixedAtEnd = Math.abs(fixedBox.right - frameBox.right) < 1/64 && fixedBox.width < frameBox.width;
+    return [fixed.offsetHeight, fixedAtEnd,
       fill.offsetHeight, getComputedStyle(fill).minHeight, fill.scrollHeight === fill.clientHeight,
       getComputedStyle(root).overflow, root.clientHeight, root.scrollHeight, root.scrollTop];
   })()`);
-  assert.deepEqual(scroll, [24, 'flex-end', 56, '0px', true, 'auto', 56, 180, 60]);
+  assert.deepEqual(scroll, [24, true, 56, '0px', true, 'auto', 56, 180, 60]);
 
   await evaluate(`document.querySelector('#v-stack-native-root > a').focus()`);
   assert.equal(await evaluate('document.activeElement.textContent'), 'Gap examples');
