@@ -629,7 +629,11 @@
       "useOutlineFromDOM:02",
       "useOutlineFromDOM:03",
       "useOutlineFromDOM:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "96128a24f356ee62b7961e9e4f2e5c6b0ed8a61a"
+    }
   },
   {
     "id": "useCombobox",

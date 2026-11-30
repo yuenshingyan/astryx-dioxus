@@ -2,14 +2,8 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Button, ButtonSize, ButtonVariant, HStack, Outline, OutlineDensity, OutlineItem, SpacingStep,
-    StackCrossAlignment, StackWrap, Text, TextColor, TextType, VStack,
+    StackCrossAlignment, StackWrap, Text, TextColor, TextType, VStack, use_outline_from_dom,
 };
-
-// Use the Outline-owned hook until the crate root can re-export it.
-#[path = "../../src/outline/use_outline_from_dom.rs"]
-mod use_outline_from_dom;
-
-use use_outline_from_dom::use_outline_from_dom;
 
 const OVERVIEW: [(&str, &str, u8); 5] = [
     ("outline-overview", "Overview", 2),
@@ -214,16 +208,15 @@ fn OutlineScopedExample() -> Element {
 
 #[component]
 fn OutlineFromDomExample() -> Element {
-    const PANEL: &str = "outline-dom-article";
-    let headings = use_outline_from_dom(Some(PANEL.into()));
     let mut pane = use_signal(|| None::<MountedEvent>);
-    let scroll_container_ref = use_hook(move || ReadSignal::from(pane));
+    let article_ref = use_hook(move || ReadSignal::from(pane));
+    let headings = use_outline_from_dom(article_ref);
     let mut extra = use_signal(|| 0_u32);
     rsx! {
         section { id: "outline-dom-example",
             h3 { "useOutlineFromDOM — Article" }
             div { style: "display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--spacing-6)",
-                article { id: PANEL, "aria-label": "Article", style: "block-size:320px;overflow:auto",
+                article { "aria-label": "Article", style: "block-size:320px;overflow:auto",
                     onmounted: move |event| pane.set(Some(event)),
                     for (id, title) in ARTICLE {
                         section { key: "{id}",
@@ -239,7 +232,7 @@ fn OutlineFromDomExample() -> Element {
                     }
                 }
                 VStack { gap: SpacingStep::Three, style: "inline-size:220px;max-inline-size:100%",
-                    Outline { items: headings, scroll_container_ref, offset: 8.0 }
+                    Outline { items: headings, scroll_container_ref: article_ref, offset: 8.0 }
                     Button { label: "Add section", variant: ButtonVariant::Secondary, size: ButtonSize::Small,
                         onclick: move |_| { let count = extra() + 1; extra.set(count); },
                     }
