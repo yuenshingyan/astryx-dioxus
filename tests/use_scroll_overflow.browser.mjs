@@ -145,6 +145,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       window.mask = () => getComputedStyle(stripElement()).maskImage;`);
     await waitFor(`stripElement()?.querySelectorAll('.astryx-token').length === 2`);
     assert.equal(await evaluate('mask()'), 'none');
+    assert.equal(await evaluate('stripElement().tabIndex'), -1);
     const add = `document.getElementById('scroll-overflow-add-filter').click()`;
     for (let count = 3; count <= 7; count++) {
       await evaluate(add);
@@ -165,7 +166,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await evaluate(`stripElement().querySelector('.astryx-token__remove').click()`);
       await waitFor(`stripElement().querySelectorAll('.astryx-token').length === ${count}`);
     }
-    await waitFor(`mask() === 'none' && !next() && !previous()`);
+    await waitFor(`mask() === 'none' && !next() && !previous() && stripElement().tabIndex === -1`);
+    // The same Rust callback must keep publishing after returning to a fitting strip.
+    for (let count = 2; count <= 7; count++) {
+      await evaluate(add);
+      await waitFor(`stripElement().querySelectorAll('.astryx-token').length === ${count}`);
+    }
+    await waitFor(`next() && !previous() && mask().includes('to right') && stripElement().tabIndex === 0`);
   }
 
   assert.deepEqual(exceptions, []);

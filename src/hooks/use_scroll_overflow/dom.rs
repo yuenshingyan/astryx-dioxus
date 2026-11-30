@@ -10,8 +10,10 @@ extern "C" {
     type ScrollOverflowObserver;
 
     #[wasm_bindgen(constructor)]
-    fn new(root: &DomElement, report: &Closure<dyn Fn(bool, bool, bool)>)
-    -> ScrollOverflowObserver;
+    fn new(
+        root: &DomElement,
+        report: &Closure<dyn FnMut(bool, bool, bool)>,
+    ) -> ScrollOverflowObserver;
     #[wasm_bindgen(method)]
     fn disconnect(this: &ScrollOverflowObserver);
 }
@@ -27,7 +29,7 @@ fn disconnect(binding: &RefCell<Option<ScrollOverflowObserver>>) {
 pub(super) fn use_controller() -> (EventHandler<MountedEvent>, EdgeState) {
     let mut edges = use_signal(|| [false; 3]);
     let bridge = use_hook(|| {
-        Rc::new(Closure::<dyn Fn(bool, bool, bool)>::new(
+        Rc::new(Closure::<dyn FnMut(bool, bool, bool)>::new(
             move |start, end, has_overflow| {
                 let next = [start, end, has_overflow];
                 if *edges.peek() != next {
