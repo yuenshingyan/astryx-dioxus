@@ -14,7 +14,7 @@ const isControlled = () => data.hoverControlled === 'true';
 const canReveal = () => !isControlled() && data.hoverEnabled === 'true';
 const isTapPointer = event => event.pointerType === 'touch' || event.pointerType === 'pen';
 
-let trigger, releaseTrigger, lastFocused, timer;
+let trigger, position, releaseTrigger, releasePosition, lastFocused, timer;
 let isHoveringTrigger = false;
 let isHoveringCard = false;
 let isFocusCounted = false;
@@ -26,7 +26,7 @@ const contains = node => card.contains(node) || !!trigger?.contains(node);
 function request(open) {
   clearTimeout(timer);
   if (!open) isTapOpen = false;
-  dioxus.send(open);
+  dioxus.send(open ? 'show' : 'hide');
 }
 
 function schedule(open) {
@@ -65,19 +65,21 @@ function closeSurface() {
     if (doc.activeElement !== trigger) fallback?.focus?.({ preventScroll: true });
   }
   isRestoringFocus = false;
+  if (!isOpen()) dioxus.send('hidden');
 }
 
 function syncDirection() {
-  if (!trigger) return;
-  const direction = view.getComputedStyle(trigger).direction;
+  const source = position ?? trigger;
+  const direction = source ? view.getComputedStyle(source).direction : '';
   if (card.dir !== direction) card.dir = direction;
 }
 
 function sync() {
-  const shouldShow = data.open === 'true' && !!trigger;
+  const shouldShow = data.open === 'true' && !!(trigger || position);
   if (shouldShow && !isOpen()) {
     syncDirection();
     card.showPopover();
+    if (isOpen()) dioxus.send('shown');
   } else if (!shouldShow && isOpen()) {
     closeSurface();
   }
@@ -103,10 +105,7 @@ const tap = createTruncationTapRecognizer({ listen, onTap: (_, event) => {
   request(show);
 } });
 
-function bindTrigger() {
-  const anchor = doc.getElementById(marker.dataset.hoverAnchor);
-  const next = marker.dataset.hoverWrapped && anchor?.dataset.hoverText !== 'true'
-    ? anchor?.firstElementChild : anchor;
+function bindTrigger(next) {
   if (next === trigger) return;
   releaseTrigger?.();
   releaseTrigger = undefined;
@@ -119,20 +118,7 @@ function bindTrigger() {
   const element = trigger;
   const listeners = new AbortController();
   const on = (type, callback) => element.addEventListener(type, callback, { signal: listeners.signal });
-  const name = element.style.getPropertyValue('anchor-name');
-  const priority = element.style.getPropertyPriority('anchor-name');
-  element.style.setProperty('anchor-name', [name === 'none' ? '' : name, `--${id}`].filter(Boolean).join(', '));
-  // The corrective portal and direct hook can put the surface outside the
-  // trigger's direction scope. Track inherited direction while it is open.
-  const direction = new MutationObserver(() => { if (isOpen()) syncDirection(); });
-  for (let node = element; node; node = node.parentElement) {
-    direction.observe(node, { attributes: true, attributeFilter: ['dir', 'class', 'style'] });
-  }
-  releaseTrigger = () => {
-    listeners.abort();
-    direction.disconnect();
-    element.style.setProperty('anchor-name', name, priority);
-  };
+  releaseTrigger = () => listeners.abort();
   on('pointerenter', event => {
     if (event.pointerType === 'touch') return;
     isTouchInteraction = false;
@@ -154,7 +140,41 @@ function bindTrigger() {
     if (isFocusCounted && !contains(event.relatedTarget)) schedule(false);
     isFocusCounted = false;
   });
-  if (isOpen()) syncDirection();
+}
+
+function bindPosition(next) {
+  if (next === position) return;
+  releasePosition?.();
+  releasePosition = undefined;
+  position = next;
+  if (!position) return;
+  const element = position;
+  const name = element.style.getPropertyValue('anchor-name');
+  const priority = element.style.getPropertyPriority('anchor-name');
+  element.style.setProperty('anchor-name', [name === 'none' ? '' : name, `--${id}`].filter(Boolean).join(', '), priority);
+  releasePosition = () => element.style.setProperty('anchor-name', name, priority);
+}
+
+// The corrective portal and split refs can put the card outside the anchor's
+// direction scope. Use the positioning element even when interaction is elsewhere.
+const direction = new MutationObserver(() => { if (isOpen()) syncDirection(); });
+let directionSource;
+function bindRefs() {
+  const anchor = doc.getElementById(marker.dataset.hoverAnchor);
+  const combined = marker.dataset.hoverWrapped && anchor?.dataset.hoverText !== 'true'
+    ? anchor?.firstElementChild : anchor;
+  bindTrigger(doc.getElementById(`${id}-interaction`) ?? combined);
+  bindPosition(doc.getElementById(`${id}-position`) ?? combined);
+  const source = position ?? trigger;
+  if (source !== directionSource) {
+    directionSource = source;
+    direction.disconnect();
+    for (let node = source; node; node = node.parentElement) {
+      direction.observe(node, { attributes: true, attributeFilter: ['dir', 'class', 'style'] });
+    }
+    if (isOpen()) syncDirection();
+  }
+  sync();
 }
 
 listen(doc, 'pointerdown', event => {
@@ -198,25 +218,30 @@ listen(card, 'focusout', event => {
 
 const state = new MutationObserver(sync);
 state.observe(card, { attributes: true, attributeFilter: ['data-open'] });
-const triggers = new MutationObserver(() => { bindTrigger(); sync(); });
-const anchor = doc.getElementById(marker.dataset.hoverAnchor);
-if (marker.dataset.hoverWrapped && anchor) {
-  triggers.observe(anchor, { childList: true, attributes: true, attributeFilter: ['data-hover-text'] });
-} else if (anchor?.parentElement) {
-  triggers.observe(anchor.parentElement, { childList: true });
+const refs = new MutationObserver(bindRefs);
+const wrapper = marker.dataset.hoverWrapped && doc.getElementById(marker.dataset.hoverAnchor);
+if (wrapper) {
+  refs.observe(wrapper, { childList: true, attributes: true, attributeFilter: ['data-hover-text'] });
+} else {
+  // Ref elements may be siblings in unrelated branches or mount after the card.
+  refs.observe(doc, { childList: true, subtree: true, attributes: true, attributeFilter: ['id'] });
+  refs.observe(marker, { attributes: true, attributeFilter: ['data-hover-anchor'] });
 }
 
 try {
   mountSurface();
-  bindTrigger();
-  sync();
-  await dioxus.recv();
+  bindRefs();
+  for (let command; (command = await dioxus.recv()) !== 'dispose';) {
+    if (!isControlled() && (command === 'show' || command === 'hide')) request(command === 'show');
+  }
 } finally {
   clearTimeout(timer);
   lifecycle.abort();
   state.disconnect();
-  triggers.disconnect();
+  refs.disconnect();
+  direction.disconnect();
   releaseTrigger?.();
+  releasePosition?.();
   if (isOpen()) card.hidePopover();
   card.remove();
 }

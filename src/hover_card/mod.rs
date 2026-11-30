@@ -3,7 +3,8 @@ pub use component::{
     HoverCardWithOptions, HoverCardWithOptionsProps,
 };
 pub use use_hover_card::{
-    HoverCardFocusTrigger, HoverCardHandle, HoverCardOptions, HoverCardTouchTrigger, use_hover_card,
+    HoverCardEvents, HoverCardFocusTrigger, HoverCardHandle, HoverCardOptions,
+    HoverCardRenderProps, HoverCardTouchTrigger, use_hover_card, use_hover_card_with_events,
 };
 
 mod component;

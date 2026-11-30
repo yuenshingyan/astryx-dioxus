@@ -719,7 +719,11 @@
       "useHoverCard:10",
       "useHoverCard:11",
       "useHoverCard:12"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2ef65e747dbf0192f4a0f4e3296e73547e61072e"
+    }
   },
   {
     "id": "usePowerSearchConfig",

@@ -281,9 +281,10 @@ pub use hooks::use_scrollable_area::{
 };
 pub use hooks::use_tree_focus::{TreeFocusItem, UseTreeFocus, UseTreeFocusOptions, use_tree_focus};
 pub use hover_card::{
-    ControlledHoverCard, ControlledHoverCardProps, HoverCard, HoverCardFocusTrigger,
-    HoverCardHandle, HoverCardIndication, HoverCardOptions, HoverCardProps, HoverCardTouchTrigger,
-    HoverCardWithOptions, HoverCardWithOptionsProps, use_hover_card,
+    ControlledHoverCard, ControlledHoverCardProps, HoverCard, HoverCardEvents,
+    HoverCardFocusTrigger, HoverCardHandle, HoverCardIndication, HoverCardOptions, HoverCardProps,
+    HoverCardRenderProps, HoverCardTouchTrigger, HoverCardWithOptions, HoverCardWithOptionsProps,
+    use_hover_card, use_hover_card_with_events,
 };
 pub use i18n::{InternationalizationProvider, InternationalizationProviderProps, MessagesByLocale};
 pub use icon::{

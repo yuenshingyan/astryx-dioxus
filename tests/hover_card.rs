@@ -108,7 +108,13 @@ fn renders_text_indication_and_places_rich_content_in_an_inert_host() {
     assert_eq!(openings.len(), 3, "{html}");
     assert!(openings[0].contains("data-hover-indication=\"true\""));
     for opening in &openings[0..2] {
-        assert!(opening.contains("tabindex=\"0\""), "{opening}");
+        // SSR can omit quotes around integer attributes without changing their value.
+        assert!(
+            opening
+                .split_ascii_whitespace()
+                .any(|attr| matches!(attr, "tabindex=0" | "tabindex=\"0\"")),
+            "{opening}"
+        );
     }
     assert!(!openings[1].contains("data-hover-indication"));
     assert!(!openings[2].contains("data-hover-indication"));
