@@ -3,7 +3,7 @@ use dioxus_ssr::render;
 
 use astryx_dioxus::{
     AppShellMobileProvider, AppShellMobileState, ButtonSize, InternationalizationProvider,
-    MessagesByLocale, SideNavCollapseButton, SideNavControlledCollapsible,
+    MessagesByLocale, SideNav, SideNavCollapseButton, SideNavControlledCollapsible,
 };
 
 #[path = "../examples/showcase/side_nav_collapse_button.rs"]
@@ -45,6 +45,7 @@ fn controlled_state_renders_custom_named_icon_only_button() {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
     assert!(!html.contains("__chevron"), "{html}");
+    assert!(!html.contains(">Toggle navigation<"), "{html}");
 }
 
 #[test]
@@ -117,6 +118,30 @@ fn app_shell_mobile_scope_hides_the_control() {
     });
     assert!(!html.contains("id=\"mobile\""), "{html}");
     assert!(html.contains("id=\"desktop\""), "{html}");
+}
+
+#[test]
+fn configured_default_collapses_the_rail_and_names_its_built_in_button() {
+    let html = render_app(|| {
+        let config = SideNavControlledCollapsible {
+            is_collapsed: false,
+            on_collapsed_change: EventHandler::new(|_| {}),
+        }
+        .with_options(|config| {
+            *config = Default::default();
+            config.default_is_collapsed = Some(true);
+            config.button_label = Some("Toggle rail".into());
+        });
+        rsx! {
+            SideNav { collapsible: config, "Items" }
+            SideNav { footer_icons: rsx! { SideNavCollapseButton {} }, "Fixed" }
+        }
+    });
+    let (rail, _) = html.split_once('>').unwrap();
+    assert!(rail.contains("data-collapsed=\"true\""), "{rail}");
+    assert_eq!(html.matches("<button").count(), 1, "{html}");
+    assert!(html.contains("aria-label=\"Toggle rail\""), "{html}");
+    assert!(html.contains("data-size=\"sm\""), "{html}");
 }
 
 #[test]

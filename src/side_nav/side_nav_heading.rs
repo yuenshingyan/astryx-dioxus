@@ -2,6 +2,7 @@
 
 use dioxus::prelude::*;
 
+use super::side_nav_collapse_context::use_side_nav_collapse;
 use crate::link::{Link, LinkComponentType, render_navigation_anchor, use_link_component};
 use crate::popover::{Popover, PopoverRole, PopoverTriggerRenderProps};
 use crate::theme::{TextColor, TextSize, TextWeight};
@@ -59,6 +60,11 @@ pub fn SideNavHeading(
     attributes: Vec<Attribute>,
 ) -> Element {
     let renderer = use_link_component(render_link);
+    let is_rail_collapsed = use_side_nav_collapse().is_some_and(|state| state.is_collapsed);
+    let icon = icon.filter(is_renderable);
+    if is_rail_collapsed && icon.is_none() {
+        return VNode::empty();
+    }
     // Upstream treats empty hrefs as absent. Leave nonempty values untouched for
     // the shared destination policy and the caller's router.
     let heading_href = heading_href.filter(|href| !href.is_empty());
@@ -84,7 +90,17 @@ pub fn SideNavHeading(
     if !style.is_empty() {
         attributes.push(Attribute::new("style", style, None, false));
     }
-    let icon = icon.filter(is_renderable).map(|icon| {
+    if is_rail_collapsed && !has_menu {
+        let content = rsx! { span { class: "astryx-side-nav-heading__icon", {icon} } };
+        if let Some(href) = heading_href {
+            attributes.push(Attribute::new("aria-label", heading, None, false));
+            return render_navigation_anchor(href, renderer, attributes, content, onmounted);
+        }
+        return rsx! {
+            div { onmounted: move |event| { if let Some(handler) = onmounted { handler.call(event); } }, ..attributes, {content} }
+        };
+    }
+    let icon = icon.map(|icon| {
         if let Some(href) = heading_href.clone().filter(|_| !is_whole_link) {
             render_navigation_anchor(
                 href,

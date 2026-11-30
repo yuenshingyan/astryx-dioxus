@@ -8,6 +8,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8152'});
   const button = `document.getElementById('collapse-workspace')`;
   await waitFor(`${button}?.getAttribute('aria-label') === 'Collapse sidebar'`);
+  const rail = `${button}.closest('nav')`;
+  const action = (selector) => `${selector}.getAttribute('aria-label')`;
+  const isCollapsed = (selector) => `${selector}.hasAttribute('data-collapsed')`;
+  const width = () => evaluate(`${rail}.getBoundingClientRect().width`);
+  const expandedWidth = await width();
+  assert.equal(await evaluate(`${rail}.querySelectorAll('button').length`), 1, 'manual footer suppresses the built-in control');
   const direction = () => evaluate(`(() => {
     const path = ${button}.querySelector('svg path');
     const matrix = path.getScreenCTM();
@@ -16,12 +22,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return tip.x < tail.x ? 'left' : 'right';
   })()`);
   assert.equal(await direction(), 'left', 'LTR collapse points left');
-  await evaluate(`document.getElementById('collapse-cancel').click(); ${button}.click()`);
-  assert.equal(await evaluate(`${button}.getAttribute('aria-label')`), 'Collapse sidebar');
-  await evaluate(`document.getElementById('collapse-cancel').click(); ${button}.focus()`);
+  const cancel = `document.getElementById('collapse-cancel')`;
+  await evaluate(`${cancel}.click()`);
+  await waitFor(`${cancel}.getAttribute('aria-pressed') === 'true'`);
+  await evaluate(`${button}.click()`);
+  assert.equal(await evaluate(isCollapsed(rail)), false, 'cancelled click must not collapse the rail');
+  await evaluate(`${cancel}.click()`);
+  await waitFor(`${cancel}.getAttribute('aria-pressed') === 'false'`);
+  await evaluate(`${button}.focus()`);
   await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
-  await waitFor(`${button}.getAttribute('aria-label') === 'Expand sidebar'`);
+  await waitFor(`${action(button)} === 'Expand sidebar' && ${isCollapsed(rail)}`);
+  assert.ok(await width() < expandedWidth, 'keyboard activation collapses the actual rail');
+  assert.deepEqual(await evaluate(`[
+    ${rail}.querySelector('a[aria-current="page"]').getAttribute('aria-label'),
+    ${rail}.querySelector('.astryx-side-nav-item__label') === null,
+    ${rail}.querySelector('.astryx-side-nav-heading') === null,
+    ${rail}.querySelectorAll('button').length,
+  ]`), ['Home', true, true, 1]);
   assert.deepEqual(await evaluate(`(() => {
     const button = ${button};
     const mirror = button.querySelector('.astryx-side-nav-collapse-button__mirror');
@@ -36,8 +54,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Expand sidebar'));
   await evaluate(`${button}.click()`);
-  await waitFor(`${button}.getAttribute('aria-label') === 'Collapse sidebar'`);
+  await waitFor(`${action(button)} === 'Collapse sidebar' && !${isCollapsed(rail)}`);
+  assert.equal(await width(), expandedWidth, 'expansion restores rail width');
   assert.equal(await direction(), 'right', 'RTL collapse points right');
+
+  const external = `document.getElementById('collapse-external')`;
+  const legacy = `document.getElementById('collapse-legacy')`;
+  const externalRail = `document.getElementById('collapse-external-rail')`;
+  const builtIn = `${externalRail}.querySelector('button')`;
+  await waitFor(`${legacy} != null && ${action(external)} === 'Collapse sidebar'`);
+  assert.equal(await evaluate(action(builtIn)), 'Toggle project navigation');
+  await evaluate(`${external}.click()`);
+  await waitFor(`${isCollapsed(externalRail)} && ${action(external)} === 'Expand sidebar'`);
+  await waitFor(`${isCollapsed(legacy)}`);
+  await evaluate(`${legacy}.click()`);
+  await waitFor(`!${isCollapsed(externalRail)} && ${action(external)} === 'Collapse sidebar'`);
+  await evaluate(`${builtIn}.click()`);
+  await waitFor(`${isCollapsed(externalRail)} && ${action(external)} === 'Expand sidebar'`);
+  await evaluate(`${external}.click()`);
+  await waitFor(`!${isCollapsed(externalRail)} && ${action(external)} === 'Collapse sidebar'`);
   assert.deepEqual(exceptions, []);
-  console.log('SideNavCollapseButton: keyboard toggle, cancellation, state names, RTL transform, and reduced motion passed');
+  console.log('SideNavCollapseButton: context, controlled and legacy toggles, rail geometry, cancellation, keyboard/focus, RTL, and reduced motion passed');
 });
