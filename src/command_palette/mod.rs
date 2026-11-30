@@ -1,3 +1,4 @@
+mod command_palette_context;
 mod command_palette_empty;
 mod command_palette_footer;
 mod command_palette_group;
