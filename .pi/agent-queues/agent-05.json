@@ -1064,6 +1064,10 @@
       "useTreeFocus:05",
       "useTreeFocus:06",
       "useTreeFocus:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0d3d208e3d43bcc4573c9b12dcbd320718db5471"
+    }
   }
 ]
