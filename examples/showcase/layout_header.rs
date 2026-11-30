@@ -5,22 +5,31 @@ use astryx_dioxus::{
     Button, ButtonVariant, Card, CardVariant, Center, HStack, Heading, HeadingLevel,
     LayerContentBoundary, Layout, LayoutContent, LayoutFooter, LayoutHeader, LayoutHeight,
     LayoutPanel, Section, SizeValue, SpacingStep, StackCrossAlignment, StackMainAlignment,
+    ToastOptions, ToastViewport, Toolbar, TopNav, use_toast,
 };
-
-#[path = "../../src/toast/pattern.rs"]
-mod toast;
-
-use toast::{DemoToastViewport, DemoToasts, use_demo_toasts};
 
 const EXPORT_MESSAGE: &str = "Demo: an export would start here";
 const NEW_ITEM_MESSAGE: &str = "Demo: a new item form would open here";
 
 #[component]
-fn HeaderPattern(
-    id: &'static str,
-    toasts: DemoToasts,
-    #[props(default)] has_export: bool,
-) -> Element {
+fn LayoutHeaderShowcase() -> Element {
+    rsx! {
+        h3 { id: "layout-header-showcase-title", "LayoutHeader" }
+        HeaderPattern { id: "layout-header-showcase", has_export: true }
+    }
+}
+
+#[component]
+fn LayoutHeaderWithActions() -> Element {
+    rsx! {
+        h3 { id: "layout-header-actions-title", "LayoutHeader — With Actions" }
+        HeaderPattern { id: "layout-header-actions" }
+    }
+}
+
+#[component]
+fn HeaderPattern(id: &'static str, #[props(default)] has_export: bool) -> Element {
+    let show_export = use_toast();
     rsx! {
         Center { width: SizeValue::from(400), max_width: SizeValue::from("100%"),
             // The standalone showcase supplies the catalog's 16:9 preview frame.
@@ -33,13 +42,16 @@ fn HeaderPattern(
                                 if has_export {
                                     HStack { gap: SpacingStep::Two,
                                         Button { label: "Export", variant: ButtonVariant::Secondary,
-                                            onclick: move |_| toasts.show(EXPORT_MESSAGE) }
-                                        Button { label: "New Item", variant: ButtonVariant::Primary,
-                                            onclick: move |_| toasts.show(NEW_ITEM_MESSAGE) }
+                                            onclick: move |_| {
+                                                if let Some(show) = &show_export {
+                                                    show(ToastOptions::new(rsx! { "{EXPORT_MESSAGE}" }));
+                                                }
+                                            }
+                                        }
+                                        HeaderNewItemAction {}
                                     }
                                 } else {
-                                    Button { label: "New Item", variant: ButtonVariant::Primary,
-                                        onclick: move |_| toasts.show(NEW_ITEM_MESSAGE) }
+                                    HeaderNewItemAction {}
                                 }
                             }
                         }
@@ -54,6 +66,34 @@ fn HeaderPattern(
         }
     }
 }
+
+#[component]
+fn HeaderNewItemAction() -> Element {
+    let show = use_toast();
+    rsx! {
+        Button { label: "New Item", variant: ButtonVariant::Primary,
+            onclick: move |_| {
+                if let Some(show) = &show {
+                    show(ToastOptions::new(rsx! { "{NEW_ITEM_MESSAGE}" }));
+                }
+            }
+        }
+    }
+}
+
+const HEADER_PADDING_STEPS: [SpacingStep; 11] = [
+    SpacingStep::Zero,
+    SpacingStep::Half,
+    SpacingStep::One,
+    SpacingStep::OneAndHalf,
+    SpacingStep::Two,
+    SpacingStep::Three,
+    SpacingStep::Four,
+    SpacingStep::Five,
+    SpacingStep::Six,
+    SpacingStep::Eight,
+    SpacingStep::Ten,
+];
 
 #[component]
 fn HeaderProbes() -> Element {
@@ -89,6 +129,21 @@ fn HeaderProbes() -> Element {
         div { style: "height:72px",
             LayoutHeader { id: "layout-header-height-keyword", height: SizeValue::from("/* caller */ INHERIT"), padding: SpacingStep::Zero, "Inherited height" }
         }
+        div { style: "height:200px",
+            LayoutHeader { id: "layout-header-custom-content", height: SizeValue::from("calc(100% - 24px)"), padding: SpacingStep::Zero,
+                TopNav { label: "App navigation", a { href: "#layout-header-examples", "Workspace" } }
+                Toolbar { label: "Dashboard tools", start_content: rsx! { Button { label: "Filter" } } }
+            }
+        }
+        div { style: "position:fixed;inset:0 auto auto 0;visibility:hidden", "aria-hidden": "true",
+            for (index, padding) in HEADER_PADDING_STEPS.into_iter().enumerate() {
+                LayoutHeader {
+                    key: "{index}", id: "layout-header-spacing-{index}", has_divider: true, padding,
+                    padding_block_end: HEADER_PADDING_STEPS[(index + 1) % HEADER_PADDING_STEPS.len()],
+                    div { "data-container-corner": "", "Spacing probe" }
+                }
+            }
+        }
     }
 }
 
@@ -109,15 +164,13 @@ fn is_native_root(event: MountedEvent) -> bool {
 
 #[component]
 pub(super) fn LayoutHeaderExamples() -> Element {
-    let toasts = use_demo_toasts();
     rsx! {
         section { id: "layout-header-examples", "data-astryx-theme": "neutral",
             h2 { "LayoutHeader — original patterns" }
-            h3 { "Showcase" }
-            HeaderPattern { id: "layout-header-showcase", has_export: true, toasts }
-            h3 { "With Actions" }
-            HeaderPattern { id: "layout-header-actions", toasts }
-            DemoToastViewport { toasts, label: "Notifications", dismiss_label: "Dismiss notification" }
+            ToastViewport { dismiss_label: "Dismiss notification",
+                LayoutHeaderShowcase {}
+                LayoutHeaderWithActions {}
+            }
             HeaderProbes {}
         }
     }

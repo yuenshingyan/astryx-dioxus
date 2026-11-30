@@ -690,7 +690,11 @@
       "LayoutHeader:03",
       "LayoutHeader:04",
       "LayoutHeader:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a2781b21a7f98f233d4e25744074a8bdcc0990b0"
+    }
   },
   {
     "id": "NavHeadingMenu",
