@@ -102,6 +102,115 @@ fn native_root_keeps_logical_padding_and_sizing_order() {
 }
 
 #[test]
+fn explicit_axes_and_aliases_accept_every_documented_alignment() {
+    for (value, name) in [
+        (StackCrossAlignment::Start, "start"),
+        (StackCrossAlignment::Center, "center"),
+        (StackCrossAlignment::End, "end"),
+        (StackCrossAlignment::Stretch, "stretch"),
+    ] {
+        for html in [
+            render_element(rsx! { VStack { h_align: value } }),
+            render_element(rsx! { VStack { align: value } }),
+        ] {
+            assert!(
+                html.contains(&format!("astryx-stack--align-{name}")),
+                "{html}"
+            );
+            assert!(!html.contains("astryx-stack--justify-"), "{html}");
+        }
+    }
+    for (value, name) in [
+        (StackMainAlignment::Start, "start"),
+        (StackMainAlignment::Center, "center"),
+        (StackMainAlignment::End, "end"),
+        (StackMainAlignment::Between, "between"),
+        (StackMainAlignment::Around, "around"),
+        (StackMainAlignment::Evenly, "evenly"),
+    ] {
+        for html in [
+            render_element(rsx! { VStack { v_align: value } }),
+            render_element(rsx! { VStack { justify: value } }),
+        ] {
+            assert!(
+                html.contains(&format!("astryx-stack--justify-{name}")),
+                "{html}"
+            );
+            assert!(!html.contains("astryx-stack--align-"), "{html}");
+        }
+    }
+}
+
+#[test]
+fn gap_and_every_padding_prop_accept_the_full_spacing_scale() {
+    let edges = ["inline-start", "inline-end", "block-start", "block-end"];
+    for (step, name) in [
+        (SpacingStep::Zero, "0"),
+        (SpacingStep::Half, "0.5"),
+        (SpacingStep::One, "1"),
+        (SpacingStep::OneAndHalf, "1.5"),
+        (SpacingStep::Two, "2"),
+        (SpacingStep::Three, "3"),
+        (SpacingStep::Four, "4"),
+        (SpacingStep::Five, "5"),
+        (SpacingStep::Six, "6"),
+        (SpacingStep::Eight, "8"),
+        (SpacingStep::Ten, "10"),
+    ] {
+        let token = name.replace('.', "-");
+        let gap = render_element(rsx! { VStack { gap: step } });
+        assert!(gap.contains(&format!("data-gap=\"{name}\"")), "{gap}");
+        assert!(
+            gap.contains(&format!("--_stack-gap:var(--spacing-{token});")),
+            "{gap}"
+        );
+
+        for (html, expected_edges) in [
+            (
+                render_element(rsx! { VStack { padding: step } }),
+                &edges[..],
+            ),
+            (
+                render_element(rsx! { VStack { padding_inline: step } }),
+                &edges[..2],
+            ),
+            (
+                render_element(rsx! { VStack { padding_block: step } }),
+                &edges[2..],
+            ),
+            (
+                render_element(rsx! { VStack { padding_inline_start: step } }),
+                &edges[0..1],
+            ),
+            (
+                render_element(rsx! { VStack { padding_inline_end: step } }),
+                &edges[1..2],
+            ),
+            (
+                render_element(rsx! { VStack { padding_block_start: step } }),
+                &edges[2..3],
+            ),
+            (
+                render_element(rsx! { VStack { padding_block_end: step } }),
+                &edges[3..4],
+            ),
+        ] {
+            assert_eq!(
+                html.matches("--_stack-padding-").count(),
+                expected_edges.len(),
+                "{html}"
+            );
+            for edge in expected_edges {
+                assert!(
+                    html.contains(&format!("--_stack-padding-{edge}:var(--spacing-{token});")),
+                    "{html}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn showcase_includes_pinned_card_playground_and_item_composition() {
     let html = render_element(rsx! { VStackExamples {} });
     let composition = |id| {

@@ -10,10 +10,10 @@ use crate::utils::types::{SizeValue, SpacingStep};
 /// Arranges children along the block axis using the Stack layout contract.
 #[component]
 pub fn VStack(
-    /// Physical horizontal alignment; takes precedence over the matching alias.
+    /// Cross-axis alignment; overrides `align`. With neither set, flex items stretch.
     #[props(default)]
     h_align: Option<StackCrossAlignment>,
-    /// Physical vertical alignment; takes precedence over the matching alias.
+    /// Main-axis alignment; overrides `justify`.
     #[props(default)]
     v_align: Option<StackMainAlignment>,
     /// Main-axis alias, applied only when the corresponding physical prop is absent.
@@ -47,6 +47,7 @@ pub fn VStack(
     #[props(default)]
     padding_block_end: Option<SpacingStep>,
     /// Enable overflow auto; no implicit role, name, tabindex or flex minimum reset.
+    /// In a constrained parent stack, use a fill, scrollable StackItem to allow shrinking.
     #[props(default)]
     is_scrollable: bool,
     /// Optional width; numbers become pixels, strings remain CSS dimensions.
