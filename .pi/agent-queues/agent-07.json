@@ -916,7 +916,11 @@
       "createAnimator:06",
       "createAnimator:07",
       "createAnimator:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "de15c045ddbeafeb199401c0fa2c3831063218e8"
+    }
   },
   {
     "id": "useDirection",
