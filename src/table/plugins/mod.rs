@@ -1,3 +1,4 @@
+pub(super) mod filtering;
 pub(super) mod infinite_scroll;
 pub(super) mod selection;
 pub(super) mod tree;

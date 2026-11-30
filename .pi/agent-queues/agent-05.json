@@ -818,7 +818,11 @@
     "requirements": [
       "useTableFilterState:01",
       "useTableFilterState:02"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "358bb797ca063b178e87ff76db530083e1bde3c1"
+    }
   },
   {
     "id": "useTableRowIndex",

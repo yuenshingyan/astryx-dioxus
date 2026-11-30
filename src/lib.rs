@@ -418,15 +418,16 @@ pub use tab_list::{
 pub use table::{
     InvalidTableSelectionData, Table, TableBody, TableBodyModifier, TableBodyProps, TableCell,
     TableCellProps, TableCellScope, TableData, TableDataRow, TableDensity, TableDividers,
-    TableFooter, TableFooterProps, TableHeader, TableHeaderCell, TableHeaderCellProps,
-    TableHeaderProps, TableInfiniteScroll, TableLoadFailed, TablePlugins, TableProps, TableRow,
-    TableRowModel, TableRowProps, TableSelectionIdKey, TableSelectionPredicate,
-    TableSelectionProperties, TableSelectionState, TableSelectionSummary, TableSelectionToolbar,
-    TableSelectionToolbarProps, TableSelectionUpdate, TableTextOverflow, TableTreeData,
-    TableTreeExpandAllControl, TableTreeExpansion, TableTreeIndent, TableTreeRowMeta,
-    TableVerticalAlign, UseTableSelectionConfig, UseTableSelectionStateConfig,
-    UseTableSelectionStateResult, UseTableTreeDataConfig, use_table_infinite_scroll,
-    use_table_selection_state, use_table_tree_data,
+    TableFilterState, TableFilterValue, TableFooter, TableFooterProps, TableHeader,
+    TableHeaderCell, TableHeaderCellProps, TableHeaderProps, TableInfiniteScroll, TableLoadFailed,
+    TablePlugins, TableProps, TableRow, TableRowModel, TableRowProps, TableSelectionIdKey,
+    TableSelectionPredicate, TableSelectionProperties, TableSelectionState, TableSelectionSummary,
+    TableSelectionToolbar, TableSelectionToolbarProps, TableSelectionUpdate, TableTextOverflow,
+    TableTreeData, TableTreeExpandAllControl, TableTreeExpansion, TableTreeIndent,
+    TableTreeRowMeta, TableVerticalAlign, UseTableFilterStateResult, UseTableSelectionConfig,
+    UseTableSelectionStateConfig, UseTableSelectionStateResult, UseTableTreeDataConfig,
+    use_table_filter_state, use_table_infinite_scroll, use_table_selection_state,
+    use_table_tree_data,
 };
 pub use text::{Text, TextTag, Truncation, use_truncation};
 pub use text_area::{TextArea, TextAreaProps};
