@@ -761,7 +761,11 @@
       "useOutlineFromMarkdown:04",
       "useOutlineFromMarkdown:05",
       "useOutlineFromMarkdown:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9f07e7938802d3952d730baed5559316e180ea64"
+    }
   },
   {
     "id": "useIcon",
