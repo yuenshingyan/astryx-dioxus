@@ -45,7 +45,8 @@ impl ThemeName {
     pub fn use_theme() -> Option<ResolvedTheme> {
         let context = try_consume_context::<ThemeContext>();
         let source = use_memo(move || {
-            let state = context?.0.read();
+            let context = context?;
+            let state = context.0.read();
             match state.mode {
                 ThemeMode::Light | ThemeMode::Dark => None,
                 ThemeMode::System if state.follows_preference => Some(SystemSource::Preference),
@@ -53,7 +54,8 @@ impl ThemeName {
             }
         });
         let browser = use_system_scheme(source);
-        let state = context?.0.read();
+        let context = context?;
+        let state = context.0.read();
         let is_dark = match state.mode {
             ThemeMode::Light => false,
             ThemeMode::Dark => true,
@@ -78,7 +80,8 @@ fn use_system_scheme(source: Memo<Option<SystemSource>>) -> Option<(SystemSource
     let mut browser = use_signal(|| None);
     let mut controller = use_signal(|| None::<document::Eval>);
     use_effect(move || {
-        if let Some(eval) = *controller.peek() {
+        let previous = *controller.peek();
+        if let Some(eval) = previous {
             let _ = eval.send(());
             controller.set(None);
         }
