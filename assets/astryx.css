@@ -7429,6 +7429,12 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-calendar button:disabled { color: var(--color-text-secondary); }
   .astryx-calendar button[data-outside] { opacity: 0.5; }
   .astryx-calendar:dir(rtl) .astryx-calendar__header button span { display: inline-block; transform: scaleX(-1); }
+
+  .astryx-calendar-month-pager { inline-size: 280px; max-inline-size: 100%; }
+  .astryx-calendar-month-pager table { inline-size: 100%; table-layout: fixed; text-align: center; }
+  .astryx-calendar-month-pager td button { inline-size: var(--spacing-8); max-inline-size: 100%; block-size: var(--spacing-8); border: 0; border-radius: var(--radius-container); padding: 0; background: transparent; cursor: pointer; }
+  .astryx-calendar-month-pager td button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .astryx-calendar-month-pager td button:focus-visible { outline: 2px solid var(--focus-outline-color); outline-offset: 1px; }
 }
 
 /* Grid tracks remain class-level so caller CSS, including media rules, can win. */

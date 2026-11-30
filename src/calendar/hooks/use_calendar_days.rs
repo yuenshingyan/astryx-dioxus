@@ -85,7 +85,7 @@ pub struct PlainDate {
 }
 
 impl PlainDate {
-    fn iso(self) -> String {
+    pub(super) fn iso(self) -> String {
         let Self { year, month, day } = self;
         if (0..=9999).contains(&year) {
             format!("{year:04}-{month:02}-{day:02}")
@@ -311,11 +311,9 @@ fn resolve_month(
         calendar: CalendarSystem(calendar),
         ..
     } = options;
-    let year_offset = match calendar {
-        "gregory" | "iso8601" | "japanese" => 0,
-        "buddhist" => -543,
-        "roc" => 1911,
-        _ => {
+    let year_offset = match calendar_year_offset(calendar) {
+        Some(offset) => -offset,
+        None => {
             #[cfg(target_arch = "wasm32")]
             {
                 let parts = temporal_month(calendar, year, month)
@@ -355,6 +353,15 @@ fn resolve_month(
         usize::from(first.month_length()),
         DayNumbering::Gregorian,
     ))
+}
+
+pub(super) fn calendar_year_offset(calendar: &str) -> Option<i32> {
+    match calendar {
+        "gregory" | "iso8601" | "japanese" => Some(0),
+        "buddhist" => Some(543),
+        "roc" => Some(-1911),
+        _ => None,
+    }
 }
 
 #[cfg(debug_assertions)]

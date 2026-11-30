@@ -599,7 +599,11 @@
       "useCalendarNavigation:03",
       "useCalendarNavigation:04",
       "useCalendarNavigation:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "65af211725cdc943cb5935d862de6f077889e29a"
+    }
   },
   {
     "id": "useOutlineFromDOM",
