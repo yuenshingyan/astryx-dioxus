@@ -413,12 +413,15 @@ pub use tab_list::{
     TabProps,
 };
 pub use table::{
-    Table, TableBody, TableBodyModifier, TableBodyProps, TableCell, TableCellProps, TableCellScope,
-    TableData, TableDataRow, TableDensity, TableDividers, TableFooter, TableFooterProps,
-    TableHeader, TableHeaderCell, TableHeaderCellProps, TableHeaderProps, TableInfiniteScroll,
-    TableLoadFailed, TablePlugins, TableProps, TableRow, TableRowModel, TableRowProps,
-    TableSelectionSummary, TableSelectionToolbar, TableSelectionToolbarProps, TableTextOverflow,
-    TableVerticalAlign, use_table_infinite_scroll,
+    InvalidTableSelectionData, Table, TableBody, TableBodyModifier, TableBodyProps, TableCell,
+    TableCellProps, TableCellScope, TableData, TableDataRow, TableDensity, TableDividers,
+    TableFooter, TableFooterProps, TableHeader, TableHeaderCell, TableHeaderCellProps,
+    TableHeaderProps, TableInfiniteScroll, TableLoadFailed, TablePlugins, TableProps, TableRow,
+    TableRowModel, TableRowProps, TableSelectionIdKey, TableSelectionPredicate,
+    TableSelectionProperties, TableSelectionState, TableSelectionSummary, TableSelectionToolbar,
+    TableSelectionToolbarProps, TableSelectionUpdate, TableTextOverflow, TableVerticalAlign,
+    UseTableSelectionConfig, UseTableSelectionStateConfig, UseTableSelectionStateResult,
+    use_table_infinite_scroll, use_table_selection_state,
 };
 pub use text::{Text, TextTag, Truncation, use_truncation};
 pub use text_area::{TextArea, TextAreaProps};

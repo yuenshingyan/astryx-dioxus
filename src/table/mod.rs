@@ -17,6 +17,11 @@ pub use plugins::TablePlugins;
 pub use plugins::infinite_scroll::{
     TableInfiniteScroll, TableLoadFailed, use_table_infinite_scroll,
 };
+pub use plugins::selection::{
+    InvalidTableSelectionData, TableSelectionIdKey, TableSelectionPredicate,
+    TableSelectionProperties, TableSelectionState, TableSelectionUpdate, UseTableSelectionConfig,
+    UseTableSelectionStateConfig, UseTableSelectionStateResult, use_table_selection_state,
+};
 pub use table_body::{TableBody, TableBodyProps};
 pub use table_cell::{TableCell, TableCellProps, TableCellScope};
 pub use table_footer::{TableFooter, TableFooterProps};
