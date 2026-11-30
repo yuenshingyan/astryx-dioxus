@@ -801,7 +801,11 @@
       "useIcon:03",
       "useIcon:04",
       "useIcon:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0a329466054df3bca29d5faffe1387c85daf35d8"
+    }
   },
   {
     "id": "useTruncation",

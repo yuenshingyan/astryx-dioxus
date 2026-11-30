@@ -299,7 +299,7 @@ pub use hover_card::{
 pub use i18n::{InternationalizationProvider, InternationalizationProviderProps, MessagesByLocale};
 pub use icon::{
     Icon, IconDefaultSizeContext, IconDefaultSizeProvider, IconEntry, IconRequest, IconSize,
-    InvalidIconName, get_extended_icon, register_icons, use_icon_size,
+    InvalidIconName, get_extended_icon, register_icons, use_icon, use_icon_size,
 };
 pub use icon_button::IconButton;
 pub use indicator::{
