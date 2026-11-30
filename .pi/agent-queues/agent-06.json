@@ -678,7 +678,11 @@
       "TableHeaderCell:01",
       "TableHeaderCell:02",
       "TableHeaderCell:03"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fd6246447e96829d1154c92a700974a7df015a83"
+    }
   },
   {
     "id": "SyntaxTheme",

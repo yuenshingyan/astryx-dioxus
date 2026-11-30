@@ -6,12 +6,52 @@ use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{TableCellScope, TableHeaderCell};
+use astryx_dioxus::{
+    Table, TableCellScope, TableDensity, TableDividers, TableHeader, TableHeaderCell, TableRow,
+};
 
 #[test]
 fn standalone_header_cell_adds_only_its_theme_target() {
     let html = render_element(rsx! { TableHeaderCell { "Hours" } });
     assert_eq!(html, "<th class=\"astryx-table-header-cell\">Hours</th>");
+}
+
+#[test]
+fn parent_appearance_choices_preserve_native_header_content() {
+    for (density, density_name) in [
+        (TableDensity::Compact, "compact"),
+        (TableDensity::Balanced, "balanced"),
+        (TableDensity::Spacious, "spacious"),
+    ] {
+        for (dividers, divider_name) in [
+            (TableDividers::Rows, "rows"),
+            (TableDividers::Columns, "columns"),
+            (TableDividers::Grid, "grid"),
+            (TableDividers::None, "none"),
+        ] {
+            let html = render_element(rsx! {
+                Table { density, dividers,
+                    TableHeader {
+                        TableRow {
+                            TableHeaderCell { scope: TableCellScope::Column, span { "Hours" } }
+                        }
+                    }
+                }
+            });
+            let (_, table) = html.split_once("<table ").expect("native table");
+            let (table_attrs, sections) = table.split_once('>').expect("table opening tag");
+            assert!(table_attrs.contains(&format!("data-density=\"{density_name}\"")));
+            assert!(table_attrs.contains(&format!("data-dividers=\"{divider_name}\"")));
+            let (_, header) = sections.split_once("<th ").expect("native header cell");
+            let (cell_attrs, children) = header.split_once('>').expect("th opening tag");
+            assert!(cell_attrs.contains("scope=\"col\""), "{html}");
+            assert!(!cell_attrs.contains("role="), "{html}");
+            assert!(
+                children.starts_with("<span>Hours</span></th></tr></thead>"),
+                "{html}"
+            );
+        }
+    }
 }
 
 #[test]
