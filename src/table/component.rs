@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 use super::data::TableData;
 use super::plugins::TablePlugins;
 use super::plugins::infinite_scroll::{AdmissionFailure, InfiniteScrollSurface};
+use super::plugins::tree::{TableTreeData, provide_tree_header};
 use crate::hooks::use_scrollable_area::use_scrollable_area;
 
 /// Padding density for table cells.
@@ -42,7 +43,7 @@ pub enum TableTextOverflow {
     Truncate,
 }
 
-/// A styled native table for caller-supplied sections or flat data rows.
+/// A styled native table for caller-supplied sections or data rows.
 #[component]
 pub fn Table(
     /// Caption and table sections in native HTML order in children mode.
@@ -54,6 +55,9 @@ pub fn Table(
     /// Optional behavior for this Table.
     #[props(default)]
     plugins: TablePlugins,
+    /// Optional disclosure plugin for visible, preflattened data rows.
+    #[props(default)]
+    tree: Option<TableTreeData>,
     /// Accessible label for the table and, when `labelled_by` is absent, its scroll region.
     #[props(default)]
     label: Option<String>,
@@ -122,9 +126,10 @@ pub fn Table(
         .then(|| label.as_deref().unwrap_or("Table"));
     let viewport_id = format!("scrollable-area-{}", current_scope_id().0);
     let mounted = use_scrollable_area(viewport_id.clone(), ("inline", false, true));
+    let tree = tree.as_ref().filter(|tree| tree.is_active());
     let (infinite_scroll, diagnostic) = match (plugins.infinite_scroll, &data) {
         (Some(plugin), None) => (None, Some((plugin, AdmissionFailure::Children))),
-        (Some(plugin), Some(data)) if !data.is_flat() => {
+        (Some(plugin), Some(data)) if tree.is_some() || !data.is_flat() => {
             (None, Some((plugin, AdmissionFailure::RowModel)))
         }
         (plugin, _) => (plugin, None),
@@ -134,7 +139,12 @@ pub fn Table(
             plugin.diagnose(reason);
         }
     }));
-    let sections = data.map_or(children, TableData::into_sections);
+    let prepared_tree = data
+        .as_ref()
+        .zip(tree)
+        .map(|(data, tree)| tree.prepare(&data.rows, &viewport_id));
+    provide_tree_header(prepared_tree.as_ref());
+    let sections = data.map_or(children, |data| data.into_sections(prepared_tree));
     let infinite_scroll = infinite_scroll.map(|plugin| (plugin, viewport_id.clone()));
     rsx! {
         div {

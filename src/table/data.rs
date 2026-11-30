@@ -2,6 +2,7 @@ use std::collections::HashSet;
 
 use dioxus::prelude::*;
 
+use super::plugins::tree::PreparedTree;
 use super::{TableBody, TableCell, TableRow};
 
 /// The row structure a body modifier produces, used to admit flat-only plugins.
@@ -55,20 +56,25 @@ impl TableData {
             .is_none_or(|modifier| modifier.row_model == Some(TableRowModel::Flat))
     }
 
-    pub(super) fn into_sections(self) -> Element {
+    pub(super) fn into_sections(self, mut tree: Option<PreparedTree<'_>>) -> Element {
         let mut ids = HashSet::with_capacity(self.rows.len());
-        let rows = self.rows.into_iter().enumerate().map(|(index, row)| {
+        let rows = self.rows.into_iter().enumerate().map(|(index, mut row)| {
             let key = if row.id.trim().is_empty() || !ids.insert(row.id.clone()) {
                 format!("index:{index}")
             } else {
                 format!("id:{}", row.id)
             };
-            rsx! {
-                TableRow { key: "{key}",
-                    for (index, cell) in row.cells.into_iter().enumerate() {
-                        TableCell { key: "{index}", {cell} }
-                    }
+            let tree_row = tree
+                .as_mut()
+                .and_then(|tree| tree.decorate(index, &mut row));
+            let cells = rsx! {
+                for (index, cell) in row.cells.into_iter().enumerate() {
+                    TableCell { key: "{index}", {cell} }
                 }
+            };
+            match tree_row {
+                Some(tree_row) => tree_row.render(key, cells),
+                None => rsx! { TableRow { key: "{key}", {cells} } },
             }
         });
         let body = rsx! { TableBody { {rows} } };

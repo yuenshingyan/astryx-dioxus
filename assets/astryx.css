@@ -5291,7 +5291,42 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   }
   .astryx-table-infinite-scroll__sentinel { block-size: 1px; inline-size: 100%; flex-shrink: 0; }
   .astryx-table-infinite-scroll__command { position: sticky; inset-inline: 0; }
+  .astryx-table-tree__cell,
+  .astryx-table-tree__header { align-items: center; gap: var(--spacing-1); }
+  .astryx-table-tree__cell { display: flex; }
+  .astryx-table-tree__header { display: inline-flex; min-inline-size: 0; }
+  .astryx-table-tree__spacer,
+  .astryx-table-tree__disclosure { inline-size: 24px; block-size: 24px; flex: none; }
+  .astryx-table-tree__disclosure {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: transparent;
+    color: var(--color-icon-secondary);
+  }
+  .astryx-table-tree__disclosure,
+  .astryx-table-tree__clickable-row { cursor: pointer; }
+  .astryx-table-tree__disclosure:focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: var(--focus-outline-offset);
+  }
+  .astryx-table[data-density="compact"] .astryx-table-tree__disclosure:focus-visible {
+    outline-offset: calc(-1 * var(--focus-outline-width));
+  }
+  .astryx-table-tree__chevron:dir(rtl) { scale: -1 1; }
+  .astryx-table-tree__disclosure[aria-expanded="true"] .astryx-table-tree__chevron { rotate: 90deg; }
+  @media (prefers-reduced-motion: no-preference) {
+    .astryx-table-tree__disclosure { transition: color 150ms, background-color 150ms; }
+    .astryx-table-tree__chevron { transition: rotate 150ms; }
+  }
   @media (hover: hover) {
+    .astryx-table-tree__disclosure:hover {
+      background-color: var(--color-overlay-hover);
+      color: var(--color-icon-primary);
+    }
     .astryx-table[data-hover] > tbody > .astryx-table-row:hover:where(:not(:disabled, [aria-disabled="true"])) {
       background-color: var(--color-overlay-hover);
     }

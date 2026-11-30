@@ -1,6 +1,7 @@
 use dioxus::core::AttributeValue;
 use dioxus::prelude::*;
 
+use super::plugins::tree::render_tree_header;
 use super::table_cell::TableCellScope;
 
 /// Native header cell. The standalone cell adds no styling or ARIA role.
@@ -18,7 +19,8 @@ pub fn TableHeaderCell(
     /// Inline declarations on the header cell.
     #[props(default)]
     style: Option<String>,
-    /// Native attributes and events on the `th`.
+    /// Native attributes and events on the `th`. In data mode, `data-column-key`
+    /// identifies the header for the optional tree expand-all control.
     #[props(extends = th, extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
@@ -61,5 +63,15 @@ pub fn TableHeaderCell(
             _ => Some(attr),
         })
         .collect();
+    let column_key = attributes
+        .iter()
+        .find_map(|attr| match (attr.name, &attr.value) {
+            ("data-column-key", AttributeValue::Text(key)) => Some(key.as_str()),
+            _ => None,
+        });
+    let children = match column_key {
+        Some(key) => render_tree_header(key, children),
+        None => children,
+    };
     rsx! { th { class, style, scope: scope.map(TableCellScope::as_str), ..attributes, {children} } }
 }
