@@ -1015,6 +1015,10 @@
       "useScrollableArea:08",
       "useScrollableArea:09",
       "useScrollableArea:10"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "325a53aed293d6452b611a42f0df876335b971c8"
+    }
   }
 ]
