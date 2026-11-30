@@ -3,7 +3,7 @@ use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
     CheckboxIndicatorState, CheckboxList, CheckboxListItem, FieldStatusInput, FormLayout,
-    FormOptionality, InputStatusType, ListDensity,
+    FormLayoutDirection, FormOptionality, InputStatusType, ListDensity, SizeValue,
 };
 
 fn attribute<'a>(html: &'a str, name: &str) -> Option<&'a str> {
@@ -122,4 +122,143 @@ fn form_optionality_marks_the_group_label_without_requiring_rows() {
             "{html}"
         );
     }
+}
+
+#[test]
+fn required_marker_respects_layout_and_conflicting_optionality() {
+    for (default_optionality, is_optional, marker) in [
+        (FormOptionality::Optional, false, Some("Required")),
+        (FormOptionality::Required, false, None),
+        (FormOptionality::Required, true, Some("Optional")),
+    ] {
+        let html = render_element(rsx! {
+            FormLayout { default_optionality,
+                CheckboxList { label: "Notifications", is_required: true, is_optional,
+                    CheckboxListItem { label: "Email" }
+                }
+            }
+        });
+        assert_eq!(html.contains("field-label__marker"), marker.is_some());
+        if let Some(marker) = marker {
+            assert!(html.contains(marker), "{html}");
+        }
+        // No per-row required prop or unsupported `aria-required` on the group.
+        assert!(!html.contains(" aria-required="), "{html}");
+    }
+}
+
+#[test]
+fn group_availability_and_status_reach_each_checkbox() {
+    let html = render_element(rsx! {
+        CheckboxList { label: "Notifications", is_disabled: true, disabled_message: "Managed by your administrator",
+            description: "Choose channels", "aria-describedby": "caller", "aria-disabled": "false",
+            status: FieldStatusInput { status_type: InputStatusType::Error, message: Some("Select a channel".into()), message_id: Some("error".into()) },
+            CheckboxListItem { label: "Email", description: Some("Weekly updates".into()) }
+            CheckboxListItem { label: "SMS" }
+        }
+    });
+    let group = html
+        .split_once(" role=\"group\"")
+        .unwrap()
+        .1
+        .split('>')
+        .next()
+        .unwrap();
+    assert_eq!(attribute(group, "aria-disabled"), Some("true"));
+    let ids: Vec<_> = attribute(group, "aria-describedby")
+        .unwrap()
+        .split_whitespace()
+        .collect();
+    assert_eq!(ids.len(), 4);
+    assert_eq!((ids[0], ids[2]), ("caller", "error"));
+    assert!(html.contains(&format!("id=\"{}\"", ids[3])));
+    assert_eq!(html.matches("role=\"tooltip\"").count(), 1);
+    for (index, input) in html.split("<input").skip(1).enumerate() {
+        let input = input.split('>').next().unwrap();
+        assert_eq!(attribute(input, "aria-disabled"), Some("true"));
+        assert_eq!(attribute(input, "aria-invalid"), Some("true"));
+        let described: Vec<_> = attribute(input, "aria-describedby")
+            .unwrap()
+            .split_whitespace()
+            .collect();
+        assert_eq!(described.len(), if index == 0 { 2 } else { 1 });
+        assert_eq!(described.last(), Some(&ids[3]));
+        assert!(!input.contains(" disabled"), "{input}");
+    }
+    let html = render_element(rsx! {
+        CheckboxList { label: "Notifications", is_read_only: true, disabled_message: "Unused reason",
+            CheckboxListItem { label: "Email", is_checked: CheckboxIndicatorState::Checked }
+        }
+    });
+    let input = html
+        .split_once("<input")
+        .unwrap()
+        .1
+        .split('>')
+        .next()
+        .unwrap();
+    assert_eq!(attribute(input, "aria-readonly"), Some("true"));
+    assert_eq!(attribute(input, "data-checked"), Some("true"));
+    assert!(
+        !html.contains("aria-disabled") && !html.contains("Unused reason"),
+        "{html}"
+    );
+}
+
+#[test]
+fn density_and_style_slots_target_the_field_and_visual_control() {
+    let defaults = render_element(
+        rsx! { CheckboxList { label: "Default", CheckboxListItem { label: "Email" } } },
+    );
+    assert!(defaults.contains("data-density=\"balanced\"") && !defaults.contains("data-dividers="));
+    for (density, expected_density, expected_size) in [
+        (ListDensity::Compact, "compact", "sm"),
+        (ListDensity::Spacious, "spacious", "md"),
+    ] {
+        let html = render_element(rsx! {
+            CheckboxList { label: "Notifications", density, has_dividers: true, width: SizeValue::Pixels(320.0),
+                container_class: "outer-slot", container_style: "--outer-test:1",
+                control_class: "visual-slot", control_style: "--control-test:1",
+                CheckboxListItem { label: "Email" }
+            }
+        });
+        let field = html.split('>').next().unwrap();
+        assert!(attribute(field, "class").unwrap().contains("outer-slot"));
+        assert_eq!(
+            attribute(field, "style"),
+            Some("width:320px;--outer-test:1")
+        );
+        let control = html
+            .split("<div")
+            .find(|tag| tag.contains("astryx-checkbox-list__group"))
+            .unwrap()
+            .split('>')
+            .next()
+            .unwrap();
+        assert!(attribute(control, "class").unwrap().contains("visual-slot"));
+        assert_eq!(attribute(control, "style"), Some("--control-test:1"));
+        let input = html
+            .split_once("<input")
+            .unwrap()
+            .1
+            .split('>')
+            .next()
+            .unwrap();
+        assert!(attribute(input, "style").is_none());
+        assert!(
+            html.contains(&format!("data-density=\"{expected_density}\""))
+                && html.contains("data-dividers=\"true\"")
+        );
+        assert!(html.contains(&format!(
+            "astryx-checkbox-input__control\" data-size=\"{expected_size}\""
+        )));
+    }
+    let horizontal = render_element(rsx! {
+        FormLayout { direction: FormLayoutDirection::HorizontalLabels,
+            CheckboxList { label: "Notifications", container_class: "unused-slot", control_class: "visual-slot",
+                CheckboxListItem { label: "Email" }
+            }
+        }
+    });
+    assert!(!horizontal.contains("unused-slot") && horizontal.contains("visual-slot"));
 }

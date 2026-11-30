@@ -7,7 +7,10 @@ use crate::hooks::use_press_feedback::PRESS_FEEDBACK_CONTROLLER;
 use crate::i18n::use_message;
 use crate::tooltip::use_tooltip::TOOLTIP_CONTROLLER;
 use crate::utils::is_renderable::is_renderable;
-use crate::{CheckboxIndicatorState, CheckboxInput, ItemAlign, ItemLabel, ListItem};
+use crate::{
+    CheckboxIndicatorState, CheckboxInput, FieldStatusInput, IndicatorSize, InputStatusType,
+    ItemAlign, ItemLabel, ListDensity, ListItem,
+};
 
 /// A checkbox option in a List or CheckboxList, controlled by the collection or the row caller.
 #[component]
@@ -39,7 +42,35 @@ pub fn CheckboxListItem(
 ) -> Element {
     let id = use_hook(|| format!("astryx-checkbox-list-item-{}", current_scope_id().0));
     let context = try_consume_context::<CheckboxListContext>();
-    let collection = context.filter(|context| context.settings.read().value.is_some());
+    let settings = context.as_ref().map(|context| context.settings.read());
+    let selection = settings
+        .as_ref()
+        .and_then(|settings| settings.value.as_ref());
+    let collection = context.filter(|_| selection.is_some());
+    let is_disabled = is_disabled
+        || settings
+            .as_ref()
+            .is_some_and(|settings| settings.is_disabled);
+    let is_read_only = is_read_only
+        || settings
+            .as_ref()
+            .is_some_and(|settings| settings.is_read_only);
+    let status = settings
+        .as_ref()
+        .filter(|settings| settings.is_invalid)
+        .map(|_| FieldStatusInput {
+            status_type: InputStatusType::Error,
+            message: None,
+            message_id: None,
+        });
+    let size = if settings
+        .as_ref()
+        .is_some_and(|settings| settings.density == ListDensity::Compact)
+    {
+        IndicatorSize::Small
+    } else {
+        IndicatorSize::Medium
+    };
     let mut is_busy = is_loading;
     let (is_checked, identity) = match collection {
         Some(context) => {
@@ -48,15 +79,11 @@ pub fn CheckboxListItem(
                     "CheckboxListItem requires a value inside a CheckboxList with a value array",
                 )
             })?;
-            let settings = context.settings.read();
             let pending = context.pending.read();
             is_busy |= pending
                 .as_ref()
                 .is_some_and(|changes| changes.identities.contains(&identity));
-            let selection = pending
-                .as_ref()
-                .map(|changes| &changes.value)
-                .or(settings.value.as_ref());
+            let selection = pending.as_ref().map(|changes| &changes.value).or(selection);
             let state = if selection.is_some_and(|value| value.contains(&identity)) {
                 CheckboxIndicatorState::Checked
             } else {
@@ -112,7 +139,14 @@ pub fn CheckboxListItem(
         ItemLabel::Rich(content) if is_renderable(&content) => Some(rsx! { span { id: description_id.clone(), {content} } }),
         _ => None,
     });
-    let described_by = description.as_ref().map(|_| description_id);
+    let description_id = description.as_ref().map(|_| description_id);
+    let reason_id = settings
+        .as_ref()
+        .and_then(|settings| settings.disabled_reason_id.as_deref());
+    let described_by = match (description_id, reason_id) {
+        (Some(id), Some(reason)) => Some(format!("{id} {reason}")),
+        (id, reason) => id.or_else(|| reason.map(str::to_owned)),
+    };
     let description = description.map(ItemLabel::Rich);
     let is_selected =
         is_checked == CheckboxIndicatorState::Checked && !is_disabled && !is_read_only;
@@ -124,9 +158,14 @@ pub fn CheckboxListItem(
         ""
     };
     // Theme state follows the fill, not the checkbox's raw value.
+    let input_id = format!("{id}-input");
     let mut attributes = attributes;
     attributes.retain(|attribute| attribute.name != "aria-label");
     for (name, value) in [
+        (
+            "data-astryx-checkbox-list-input",
+            context.is_some().then_some(input_id.as_str()),
+        ),
         ("data-selected", is_selected.then_some("selected")),
         ("aria-busy", is_busy.then_some("true")),
         (
@@ -137,14 +176,13 @@ pub fn CheckboxListItem(
         attributes.retain(|attribute| attribute.name != name);
         attributes.push(Attribute::new(name, value, None, false));
     }
-    let input_id = format!("{id}-input");
     let mount_id = input_id.clone();
     rsx! {
         ListItem { label, description, end_content, align, style, attributes,
             class: format!("astryx-checkbox-list-item {state_class} {class}"),
             start_content: rsx! {
                 CheckboxInput { id: input_id, label: input_label, labelled_by, described_by, value: is_checked,
-                    is_label_hidden: true, is_disabled, is_read_only, is_loading: is_busy, on_change,
+                    is_label_hidden: true, is_disabled, is_read_only, is_loading: is_busy, size, status, on_change,
                     onmounted: move |_| {
                         if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
                         let eval = document::eval(&format!("{}\n{}\n{}", TOOLTIP_CONTROLLER, PRESS_FEEDBACK_CONTROLLER,

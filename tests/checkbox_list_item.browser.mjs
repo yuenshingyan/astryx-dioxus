@@ -59,9 +59,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       ['Beta program', false, 'true', 'Currently closed to new members'],
     ]],
   ]);
-  const valueLessItem = '#notification-preferences li:nth-child(2)';
+  const valueLessItem = '#checkbox-list-select-all li:nth-child(3)';
   assert.equal(await evaluate(checked(`${valueLessItem} input`)), false);
-  await click(description(valueLessItem));
+  await click(label(valueLessItem));
   await waitFor(checked(`${valueLessItem} input`));
 
   const product = `${id('basic')} li:first-child`;
