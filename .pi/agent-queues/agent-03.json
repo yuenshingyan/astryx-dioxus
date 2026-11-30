@@ -557,7 +557,11 @@
     "requirements": [
       "GridSpan:04",
       "GridSpan:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "23f98b244961bb85e9a3ac84076018d60d354119"
+    }
   },
   {
     "id": "LayoutPanel",

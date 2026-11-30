@@ -31,4 +31,10 @@ Upstream `BaseProps`, `mergeProps`, `themeProps` and `stableClassName` were also
 - **Template appearance still open.** The cached GridSpan fixtures are source-only. The missing comparison input is a rendered upstream baseline for each pinned template (`GridSpanColumns` and `GridSpanShowcase`). The integrator needs paired upstream and Dioxus captures with matching theme, font, viewport, and device pixel ratio, including shared Grid/Card/Text output. Standalone Grid and Text remain open; resolve any discrepancy with its owner rather than compensating in GridSpan.
 - **Parent still open.** Verify the layouts in a non-Chromium engine and manually verify reading order and reachability with a screen reader (including the long link’s full label, then the next button, without a new wrapper stop). No non-Chrome, visual or manual AT result was obtained.
 
-This follow-up changed tests and notes only. No browser, preview, WASM build, or full test suite was run locally.
+## Queue follow-up: GridSpan:04 and GridSpan:05
+
+The existing examples retain their pinned compositions and now show the pinned catalog titles: **GridSpan — Columns** (`#grid-span-columns`) and **GridSpan** (`#grid-span-showcase`). No GridSpan runtime or CSS changes were needed.
+
+**Verification only.** The focused SSR test now pairs each heading with the matching grid and its original Card/Text composition. The browser test retains both LTR/RTL geometry checks and now also asserts that the masonry grid uses `grid-auto-rows: auto`. The Chrome evidence above predates these changes. Neither the updated SSR nor the browser suite was run in this follow-up.
+
+**Blocked appearance comparison.** Capture the actual rendered `GridSpanColumns` and `GridSpanShowcase` templates from the pinned upstream revision and compare them with the corresponding Dioxus grids, excluding the showcase headings on both sides. Match the theme and color mode, font and root font size, viewport, device pixel ratio, and direction. Compare the tracks and gutters, Card surfaces and padding, and Text color, size, and placement, including the unsized two-row Card. No rendered upstream baseline was available for either example; source and geometry evidence do not close this gate.

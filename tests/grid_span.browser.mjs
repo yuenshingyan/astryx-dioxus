@@ -26,6 +26,7 @@ await withTarget(async ({send, evaluate, waitFor}) => {
       const [column1, column2, column3] = tracks(columns);
       return {
         showcase: showcase.children.length === 6 && tracks(showcase).length === 4 &&
+          getComputedStyle(showcase).gridAutoRows === 'auto' &&
           box(wide).width > box(single).width && box(wide)[edge] === box(showcase)[edge] &&
           box(wide).top === box(single).top && box(tall)[edge] === box(showcase)[edge] &&
           box(tall).top === box(adjacent).top && box(tall).bottom === box(finalSingle).bottom &&
