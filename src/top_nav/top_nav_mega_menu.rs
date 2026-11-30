@@ -1,6 +1,11 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use web_sys::{FocusOptions, HtmlElement, window};
 
+use super::top_nav_context::TopNavMegaMenuCloseContext;
 use super::top_nav_render_context::{TopNavRenderMode, use_top_nav_render_mode};
 use crate::popover::use_popover;
 use crate::utils::is_renderable::is_renderable;
@@ -52,6 +57,14 @@ fn DesktopMegaMenu(
     let id = use_hook(|| format!("astryx-top-nav-mega-menu-{}", current_scope_id().0));
     let (is_open, request, mount_popover) = use_popover(id.clone(), None, on_open_change);
     let trigger_id = format!("{id}-trigger");
+    let close_trigger_id = trigger_id.clone();
+    let close_on_pick = use_callback(move |()| {
+        if is_open {
+            request.call(false);
+            focus_trigger(&close_trigger_id);
+        }
+    });
+    use_context_provider(|| TopNavMegaMenuCloseContext(close_on_pick));
     let hover_id = id.clone();
     let mut controller = use_signal(|| None::<document::Eval>);
     use_drop(move || {
@@ -85,6 +98,22 @@ fn DesktopMegaMenu(
             if let Some(featured) = featured { div { class: "astryx-top-nav-mega-menu__featured", {featured} } }
         }
     }
+}
+
+fn focus_trigger(id: &str) {
+    // A touch or pen pick need not have moved focus into the panel, so the
+    // shared popover's conditional focus restoration does not cover every pick.
+    #[cfg(target_arch = "wasm32")]
+    if let Some(trigger) = window()
+        .and_then(|window| window.document())
+        .and_then(|document| document.get_element_by_id(id))
+        .and_then(|element| element.dyn_into::<HtmlElement>().ok())
+    {
+        let options = FocusOptions::new();
+        options.set_prevent_scroll(true);
+        let _ = trigger.focus_with_options(&options);
+    }
+    let _ = id;
 }
 
 #[component]
