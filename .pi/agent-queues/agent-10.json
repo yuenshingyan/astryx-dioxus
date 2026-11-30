@@ -964,7 +964,11 @@
       "useTableFiltering:02",
       "useTableFiltering:03",
       "useTableFiltering:04"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useTableRowsVirtualization",
