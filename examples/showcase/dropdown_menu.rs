@@ -6,7 +6,7 @@ use web_sys::Element as WebElement;
 use astryx_dioxus::{
     ButtonVariant, DropdownMenu, DropdownMenuButton, DropdownMenuDivider, DropdownMenuItem,
     DropdownMenuItemData, DropdownMenuItemTarget, DropdownMenuItemVariant, DropdownMenuOption,
-    DropdownMenuPresentation, DropdownMenuTriggerProps, IconButton,
+    DropdownMenuPresentation, DropdownMenuTriggerProps, IconButton, LinkProvider, LinkRenderProps,
 };
 
 #[component]
@@ -14,6 +14,7 @@ pub(super) fn DropdownMenuExamples() -> Element {
     let mut action = use_signal(|| "No action selected");
     let mut divider_clicks = use_signal(|| 0);
     let mut is_pinned = use_signal(|| false);
+    let mut selected_before_navigation = use_signal(|| false);
     rsx! {
         section { id: "dropdown-menu-examples",
             h2 { "Dropdown Menu" }
@@ -34,7 +35,7 @@ pub(super) fn DropdownMenuExamples() -> Element {
                     onclick: move |_| action.set("Delete"),
                 }
             }
-            output { "data-divider-clicks": "{divider_clicks()}", "{action()}" }
+            output { "data-divider-clicks": "{divider_clicks()}", "data-selection-before-navigation": "{selected_before_navigation()}", "{action()}" }
             button { r#type: "button", id: "dropdown-menu-after", "After menu" }
             div { id: "dropdown-menu-keep-open",
                 DropdownMenu { label: "Preview options",
@@ -45,17 +46,62 @@ pub(super) fn DropdownMenuExamples() -> Element {
                 }
             }
             div { id: "dropdown-menu-link-rows",
-                DropdownMenu { label: "Destinations",
-                    DropdownMenuItem { label: "Calendar examples", href: "#calendar-examples", onclick: move |_| action.set("Opened calendar") }
-                    DropdownMenuItem { label: "Unavailable destination", href: "#calendar-examples", is_disabled: true }
-                    DropdownMenuItem { label: "Blocked destination", href: "javascript:void(0)" }
-                    DropdownMenuItem { label: "Carousel in a new tab", href: "#carousel-examples", target: DropdownMenuItemTarget::NewTab }
+                LinkProvider { component: destination_link,
+                    DropdownMenu { label: "Destinations",
+                        DropdownMenuItem { label: "Calendar examples", href: "#calendar-examples",
+                            id: "dropdown-menu-calendar-link", class: "calendar-destination", style: "font-weight: 600",
+                            "data-row-purpose": "examples", "aria-current": "false",
+                            end_content: rsx! { span { "On this page" } },
+                            attributes: vec![onmounted(mark_mounted_destination)],
+                            onclick: move |_| {
+                                selected_before_navigation.set(is_before_calendar_navigation());
+                                action.set("Opened calendar");
+                            },
+                        }
+                        DropdownMenuItem { label: "Unavailable destination", href: "#calendar-examples", is_disabled: true,
+                            onclick: move |_| action.set("Unavailable destination selected"),
+                        }
+                        DropdownMenuItem { label: "Blocked destination", href: "javascript:void(0)" }
+                        DropdownMenuItem { label: "Carousel in a new tab", href: "#carousel-examples", target: DropdownMenuItemTarget::NewTab,
+                            rel: "external NoOpener opener", onclick: move |_| action.set("Opened carousel"),
+                        }
+                    }
                 }
             }
             DropdownMenuDataExamples {}
             DropdownMenuRegionsExample {}
         }
     }
+}
+
+fn destination_link(props: LinkRenderProps) -> Element {
+    rsx! {
+        a { href: props.href, target: props.target, rel: props.rel, onclick: props.onclick,
+            "data-link-adapter": "example", ..props.attributes, {props.children}
+        }
+    }
+}
+
+fn mark_mounted_destination(event: MountedEvent) {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(row) = event.data().downcast::<WebElement>()
+        && row.get_attribute("role").as_deref() == Some("menuitem")
+    {
+        let _ = row.set_attribute("data-mounted", "true");
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = event;
+}
+
+fn is_before_calendar_navigation() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window()
+            .and_then(|window| window.location().hash().ok())
+            .is_some_and(|hash| hash != "#calendar-examples")
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    false
 }
 
 fn action(label: &'static str, mut last_action: Signal<&'static str>) -> DropdownMenuItemData {
