@@ -568,7 +568,11 @@
       "Tab:05",
       "Tab:06",
       "Tab:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "24b8b359142728f12f004f6fbc7e0a5258fe1d1e"
+    }
   },
   {
     "id": "useCalendarNavigation",

@@ -1,7 +1,20 @@
 # Tab checkpoint
 
-`src/tab_list/tab.rs` renders an individual tab with caller-owned selection. Navigation mode uses a link or button and `aria-current`; panel mode uses a button with `role="tab"`, `aria-selected`, and a panel reference. Disabled items block activation, and unsafe destinations bypass custom link rendering. The strip owner remains responsible for panel visibility and roving focus.
+Sources at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/TabList/Tab.tsx` and `Tab.doc.mjs`, `docs/specs/components/TabList/Tab.spec.md`, and the CLI `TabShowcase` and `TabWithSelectedIcon` templates.
 
-Sources at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `TabList/Tab.tsx` (`93dda9d33b8da1750c82b48e63655ae111876e5e`), its spec (`5e91ee87324f5a65435d9fc31cc3b8e1f00029cd`), and `TabShowcase.tsx` (`9e64cf572380522f9863c53ef467ec1dbef85aac`). The adapted showcase uses individually tabbable buttons rather than simulating a TabList.
+## Implemented
 
-All five Rust checks and three Chrome suites passed. SSR verified panel markup and suppression of the navigation destination in panel mode. Chrome verified caller-controlled selection, Enter activation, focus retention, and the disabled state. [TabList](tab-list-port.md) supplies grouped selection and arrow-key focus. Touch feedback and published visual parity remain open.
+- **Tab:01:** `is_label_hidden` uses `label` as the accessible name and omits visible label text even when no icon is rendered. The default still renders a visible label.
+- **Tab:02:** `panel_id` links caller-owned tabpanels. In navigation mode it has no effect and warns once per mount in development. Standalone `TabMode::Panel` and the legacy `TabMode::Panel { panel_id }` spelling still work; an owning `TabList` decides the pattern.
+- **Tab:04–05:** “Underline the whole tab in one strip” uses a nested stylesheet theme for the editor navigation strip. It inherits the showcase's colors and uses a scoped `inset-inline: 0` override, not an API guarantee for the indicator target. “Describe a tab with help text” anchors the sibling Tooltip to the tab's DOM element using the existing `TooltipHandle` trigger ID (the Dioxus equivalent of the example's React ref). The strip holds only tabs, the info icon is decorative, and each tab points to its panel.
+- **Tab:06–07:** The Tab showcase puts its Inbox badge in a controlled list with default icon/status examples. “Tab — Selected Icon” uses the upstream outlined/filled star and Favorites/Recent states.
+
+## Verification-only and open checks
+
+- **Tab:01–03:** Matching `value` against the owning list, button/anchor/custom link rendering, suppressing links in the tabs pattern, selected-icon fallback, and passive end slots were already implemented. Keep interactive content out of `end_content`.
+- `tests/tab.rs` covers controlled selection over local flags, default and hidden labels (including no icon), native/custom anchors, panel-button semantics and link suppression, and fallback icon/end content. `tests/tab.browser.mjs` checks keyboard activation and disabled behavior, icon swapping, scoped underline geometry and color-scheme inheritance, the external tooltip and its accessible description, and panel switching.
+- Coordinator verification remains open: Rust tests, browser checks, and regenerated CSS. Manually confirm the navigation diagnostic in a development build, tooltip announcements in assistive technology, and visual parity of the indicators, star and tooltip in light/dark themes. Touch feedback remains outside this assignment.
+
+## Blocked
+
+No in-scope behavior is blocked. The examples use the port's existing stylesheet theme and external DOM anchor APIs rather than introducing StyleX or React refs.
