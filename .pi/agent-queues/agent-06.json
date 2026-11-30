@@ -1004,6 +1004,10 @@
       "useTypeahead:04",
       "useTypeahead:05",
       "useTypeahead:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3749dc58368bacd36d3c66b4a888da01e287e0a3"
+    }
   }
 ]
