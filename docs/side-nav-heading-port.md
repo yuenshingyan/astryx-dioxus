@@ -18,7 +18,8 @@ The focused SSR follow-up verifies the expanded header composition, the source's
 
 - `tests/side_nav_heading.rs` adds checks for one named menu, no dialog or modal semantics, menu/links and end-slot order, and an empty menu's whole-link fallback.
 - `tests/side_nav_heading.browser.mjs` retains the non-menu AX and keyboard checks and adds the named template composition, native pointer hits on passive text, links and the end action, keyboard menu entry and Escape/focus return, and end-slot geometry and tab order under the collapse marker. It sets that marker on the DOM fixture because this base has only expanded SideNav. Run the actual collapse/expand interaction after integrating the saved SideNav rail implementation.
-- Browser and Rust tests were not run in this worktree. The coordinator must regenerate `assets/astryx.css` and run the tests. Source-comparative layout, RTL, focus and paint, raster parity, touch behavior, and manual screen-reader speech remain open.
+- The coordinator's integration check passed all seven focused SideNavHeading SSR tests, but the browser run timed out after the menu-only popup's close click. The follow-up samples pointer coordinates after layout, checks the actual hit target, and keeps the viewport fixed between opening and clicking Close or clicking outside. It also checks the closed trigger's `aria-expanded` state. The repaired test has not been run; the coordinator owns browser and Rust runs and regeneration of `assets/astryx.css`.
+- Source-comparative layout, RTL, focus and paint, raster parity, touch behavior, and manual screen-reader speech remain open.
 
 ## Blocked parity
 

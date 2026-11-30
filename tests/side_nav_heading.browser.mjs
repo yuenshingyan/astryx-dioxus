@@ -56,20 +56,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['Side navigation with a heading, superheading and subheading', '20', ['Acme Corp', 'Analytics', 'Production']],
   ]);
 
-  const menuButton = id => `document.querySelector('#${id} .astryx-side-nav-heading__chevron')`;
+  const chevron = id => `#${id} .astryx-side-nav-heading__chevron`;
+  const menuButton = id => `document.querySelector(${JSON.stringify(chevron(id))})`;
   const panel = id => `document.getElementById(${menuButton(id)}.getAttribute('aria-controls'))`;
   const isOpen = id => `${panel(id)}.matches(':popover-open')`;
   const menuOnly = 'side-nav-heading-menu-only';
   const mixed = 'side-nav-heading-mixed';
   const endAction = '#side-nav-heading-mixed .astryx-side-nav-heading__end button';
   const titleLink = '#side-nav-heading-mixed .astryx-side-nav-heading__menu-title-link';
-  const click = async selector => {
-    const {x, y} = await evaluate(`(() => {
-      const node = document.querySelector(${JSON.stringify(selector)});
-      node.scrollIntoView({block: 'center'});
-      const rect = node.getBoundingClientRect();
-      return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
-    })()`);
+  const click = async (selector, {scroll = true, target = selector} = {}) => {
+    if (scroll) {
+      await evaluate(`document.querySelector(${JSON.stringify(selector)})
+        .scrollIntoView({block: 'center', behavior: 'instant'})`);
+    }
+    // Let the rendered scroll and anchor positions settle before sampling the hit point.
+    const {x, y, hitsTarget, hit} = await evaluate(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+      const rect = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const node = document.elementFromPoint(x, y);
+      resolve({x, y, hitsTarget: !!node?.closest(${JSON.stringify(target)}), hit: node?.outerHTML.slice(0, 160)});
+    })))`);
+    assert.ok(hitsTarget, `${selector}: expected pointer hit on ${target} at (${x}, ${y}), got ${hit}`);
     await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y});
     await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, x, y});
     await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, x, y});
@@ -77,10 +85,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   // A click in the passive identity opens the menu, but neither an actual
   // anchor hit nor the end action hit should land on the stretched button.
-  await click(`#${menuOnly} .astryx-side-nav-heading__title`);
+  await click(`#${menuOnly} .astryx-side-nav-heading__title`, {target: chevron(menuOnly)});
   await waitFor(isOpen(menuOnly));
-  await click('.astryx-side-nav-heading__popover:popover-open .astryx-side-nav-heading__close-menu');
-  await waitFor(`!${isOpen(menuOnly)}`);
+  // The anchor was centered before opening. Scrolling an open anchored panel
+  // into view can move the anchor (and hence the button) during the gesture.
+  const closeButton = `#${await evaluate(`${panel(menuOnly)}.id`)} .astryx-side-nav-heading__close-menu`;
+  await click(closeButton, {scroll: false});
+  await waitFor(`!${isOpen(menuOnly)} && ${menuButton(menuOnly)}.getAttribute('aria-expanded') === 'false'`);
   await click(titleLink);
   await waitFor(`location.hash === '#side-nav-heading-menu-destination'`);
   assert.equal(await evaluate(isOpen(mixed)), false);
@@ -90,9 +101,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(endAction);
   await waitFor(`document.getElementById('side-nav-heading-manage-count').textContent === '1'`);
   assert.equal(await evaluate(isOpen(mixed)), false);
-  await click(`#${mixed} .astryx-side-nav-heading__secondary`);
+  await click(`#${mixed} .astryx-side-nav-heading__secondary`, {target: chevron(mixed)});
   await waitFor(isOpen(mixed));
-  await click('#side-nav-heading-menu-destination');
+  await click('#side-nav-heading-menu-destination', {scroll: false});
   await waitFor(`!${isOpen(mixed)}`);
 
   await evaluate(`document.querySelector(${JSON.stringify(endAction)}).focus()`);
