@@ -893,7 +893,11 @@
       "useAnnounce:04",
       "useAnnounce:05",
       "useAnnounce:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3fef6d02cc89e678c54b197c93ec8637d0165208"
+    }
   },
   {
     "id": "useGridFocus",
