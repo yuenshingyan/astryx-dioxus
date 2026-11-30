@@ -14,6 +14,10 @@ pub use component::{
 };
 pub use data::{TableBodyModifier, TableData, TableDataRow, TableRowModel, TableSharedData};
 pub use plugins::TablePlugins;
+pub use plugins::column_settings::{
+    ColumnSettingsOption, TableColumnSettings, UseTableColumnSettingsConfig,
+    use_table_column_settings,
+};
 pub use plugins::filtering::{
     TableFilterState, TableFilterValue, UseTableFilterStateResult, use_table_filter_state,
 };
