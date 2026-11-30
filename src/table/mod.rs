@@ -41,6 +41,9 @@ pub use plugins::sortable::{
     UseTableSortableConfig, UseTableSortableStateConfig, UseTableSortableStateResult,
     use_table_sortable, use_table_sortable_state,
 };
+pub use plugins::sticky_columns::{
+    TableStickyColumns, UseTableStickyColumnsConfig, use_table_sticky_columns,
+};
 pub use plugins::tree::{
     TableTreeData, TableTreeExpandAllControl, TableTreeExpansion, TableTreeIndent,
     TableTreeRowMeta, UseTableTreeDataConfig, use_table_tree_data,

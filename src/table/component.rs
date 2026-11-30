@@ -6,6 +6,7 @@ use super::plugins::TablePlugins;
 use super::plugins::grouped_rows::TableGroupedRows;
 use super::plugins::infinite_scroll::{AdmissionFailure, InfiniteScrollSurface};
 use super::plugins::row_index::{TableRowIndex, provide_row_index_header};
+use super::plugins::sticky_columns::{TableStickyColumns, use_sticky_columns_controller};
 use super::plugins::tree::{TableTreeData, provide_tree_header};
 use crate::hooks::use_scrollable_area::use_scrollable_area;
 
@@ -70,6 +71,9 @@ pub fn Table(
     /// Takes precedence over tree and row numbering.
     #[props(default)]
     grouped: Option<TableGroupedRows>,
+    /// Optional contiguous inline-start and inline-end column pinning.
+    #[props(default)]
+    sticky_columns: Option<TableStickyColumns>,
     /// Accessible label for the table and, when `labelled_by` is absent, its scroll region.
     #[props(default)]
     label: Option<String>,
@@ -138,6 +142,7 @@ pub fn Table(
         .then(|| label.as_deref().unwrap_or("Table"));
     let viewport_id = format!("scrollable-area-{}", current_scope_id().0);
     let mounted = use_scrollable_area(viewport_id.clone(), ("inline", false, true));
+    let mount_sticky_columns = use_sticky_columns_controller(viewport_id.clone(), sticky_columns);
     // A nested Table must not inherit an outer data header's index cell.
     provide_row_index_header(None);
     let grouped = grouped.as_ref().filter(|plugin| {
@@ -191,7 +196,10 @@ pub fn Table(
             class: "astryx-scrollable-area astryx-table-scroll-wrapper",
             role: "group", "aria-label": viewport_label, "aria-labelledby": labelled_by.clone(),
             "data-axis": "inline", "data-scroll-axis": "inline", "data-astryx-scroll-viewport": viewport_id,
-            onmounted: mounted,
+            onmounted: move |event: MountedEvent| {
+                mounted.call(event.clone());
+                mount_sticky_columns.call(event);
+            },
             div {
                 class: "astryx-scrollable-area__content", "data-scroll-content": "",
                 style: "--container-padding-inline-start:var(--spacing-0);\

@@ -10,6 +10,8 @@ mod use_table_infinite_scroll;
 mod use_table_row_index;
 #[path = "use_table_sortable_state.rs"]
 mod use_table_sortable_state;
+#[path = "use_table_sticky_columns.rs"]
+mod use_table_sticky_columns;
 #[path = "use_table_tree_data.rs"]
 mod use_table_tree_data;
 
@@ -26,6 +28,7 @@ use self::use_table_grouped_rows::TableGroupedRowsTable;
 use self::use_table_infinite_scroll::{InfiniteScrollHookUsage, InfiniteScrollRecovery};
 use self::use_table_row_index::TableRowIndexTable;
 use self::use_table_sortable_state::{LocaleSortableExample, MultiSortOrders};
+use self::use_table_sticky_columns::StickyColumnsHookUsage;
 use self::use_table_tree_data::FileTreeWithExpandableFolders;
 
 #[component]
@@ -69,6 +72,7 @@ pub(super) fn TableExamples() -> Element {
                     }
                 }
             }
+            StickyColumnsHookUsage {}
             TableColumnSettingsTable {}
             InfiniteScrollHookUsage {}
             InfiniteScrollRecovery {}

@@ -5,6 +5,7 @@ pub(super) mod infinite_scroll;
 pub(super) mod row_index;
 pub(super) mod selection;
 pub(super) mod sortable;
+pub(super) mod sticky_columns;
 pub(super) mod tree;
 
 use self::infinite_scroll::TableInfiniteScroll;

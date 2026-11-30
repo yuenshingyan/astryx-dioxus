@@ -866,7 +866,11 @@
       "useTableStickyColumns:02",
       "useTableStickyColumns:03",
       "useTableStickyColumns:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "64395014ba26e0d5339069917d2e4c2d5daa4dfa"
+    }
   },
   {
     "id": "useAnnounce",
