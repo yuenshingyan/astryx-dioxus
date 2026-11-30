@@ -177,17 +177,44 @@ def git_paths(*args):
     return set(subprocess.check_output(["git", *args, "-z"], text=True).split("\0")) - {""}
 
 
+def verify_selection(changed, tracked, name="staged contribution"):
+    implementation, browser_required, rust, browser = selection(changed, tracked)
+    if browser_required and not browser:
+        raise ValueError(f"No focused browser suite selected for JS or CSS changes in {name}. Add a browser regression test.")
+    if implementation and not rust and not browser:
+        raise ValueError(f"No focused suite selected for {name}. Add a Rust or browser regression test.")
+    return rust, browser
+
+
+def git_text(*args):
+    return subprocess.check_output(["git", *args], text=True).strip()
+
+
+def verify_batch_coverage(tracked):
+    merge_head = Path(git_text("rev-parse", "--git-path", "MERGE_HEAD"))
+    if not merge_head.is_file():
+        return
+    tips = merge_head.read_text().splitlines()
+    if len(tips) < 2:
+        return
+    # A neighbor's test must not make an untested assignment eligible.
+    for tip in tips:
+        base = git_text("merge-base", "HEAD", tip)
+        changed = git_paths("diff", "--no-renames", "--name-only", base, tip)
+        verify_selection(changed, tracked, f"batch contribution {tip[:8]}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="List selected suites without running them.")
     args = parser.parse_args()
     changed = git_paths("diff", "--cached", "--no-renames", "--name-only")
     tracked = git_paths("ls-files", "tests")
-    implementation, browser_required, rust, browser = selection(changed, tracked)
-    if browser_required and not browser:
-        parser.exit(1, "No focused browser suite selected for the staged JS or CSS changes. Add a browser regression test.\n")
-    if implementation and not rust and not browser:
-        parser.exit(1, "No focused suite selected for this contribution. Add a Rust or browser regression test.\n")
+    try:
+        verify_batch_coverage(tracked)
+        rust, browser = verify_selection(changed, tracked)
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")
     print(f"Focused Rust: {', '.join(rust) or 'none'}; browser: {', '.join(browser) or 'none'}", flush=True)
     if args.list:
         return

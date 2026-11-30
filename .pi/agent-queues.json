@@ -1,6 +1,7 @@
 {
   "version": 2,
   "checkConcurrency": 2,
+  "integrationBatchSize": 2,
   "agents": [
     "agent-01",
     "agent-02",

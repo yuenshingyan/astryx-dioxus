@@ -368,7 +368,9 @@ version 2 plan support. For a local checkout with that support, run
 before using `/queue-run`, `/queue-status`, or `/queue-stop`.
 
 The [queue settings](.pi/agent-queues.json) allow two concurrent checks in
-separate worktrees. Only one contribution updates the task branch at a time.
+separate worktrees and batch up to two ready contributions per check. Each
+contribution must still have focused test coverage. Only one verified batch
+updates the task branch at a time.
 Each agent owns a
 file under [`.pi/agent-queues/`](.pi/agent-queues/). The plans assign every open
 checklist entry and requirement. Regenerate and check coverage after changes:

@@ -14,6 +14,7 @@ SETTINGS = ROOT / ".pi/agent-queues.json"
 SETTINGS_CONTENT = {
     "version": 2,
     "checkConcurrency": 2,
+    "integrationBatchSize": 2,
     "agents": AGENTS,
     "prepare": [["python3", "scripts/bundle_styles.py"]],
     "generated": ["assets/astryx.css"],

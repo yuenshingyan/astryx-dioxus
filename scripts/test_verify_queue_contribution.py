@@ -3,7 +3,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
-from verify_queue_contribution import launch_chrome, run_browser, selection, wait_for_chrome
+from verify_queue_contribution import (
+    launch_chrome, run_browser, selection, verify_batch_coverage, wait_for_chrome,
+)
 
 
 class SelectionTests(unittest.TestCase):
@@ -34,6 +36,19 @@ class SelectionTests(unittest.TestCase):
         suite = "tests/chat_composer.rs"
         self.assertEqual(selection({"src/lib.rs", suite}, {suite}),
                          (True, False, ["chat_composer"], []))
+
+
+class BatchTests(unittest.TestCase):
+    def test_a_neighboring_browser_test_does_not_cover_an_unrelated_script(self):
+        with tempfile.TemporaryDirectory() as directory:
+            merge_head = Path(directory) / "MERGE_HEAD"
+            merge_head.write_text("aaaaaaaa\nbbbbbbbb\n")
+            with patch("verify_queue_contribution.git_text", side_effect=[str(merge_head), "base", "base"]), \
+                    patch("verify_queue_contribution.git_paths", side_effect=[
+                        {"src/popover/popover.js"}, {"src/unique_client/behavior.js"},
+                    ]):
+                with self.assertRaisesRegex(ValueError, "batch contribution bbbbbbbb"):
+                    verify_batch_coverage({"tests/popover.browser.mjs"})
 
 
 class BrowserTests(unittest.TestCase):
