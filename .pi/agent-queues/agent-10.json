@@ -635,7 +635,11 @@
       "DropdownMenuGroup:04",
       "DropdownMenuGroup:05",
       "DropdownMenuGroup:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "023093708bd509b13268c522c6f4ad0fa6f2cfc6"
+    }
   },
   {
     "id": "FieldStatus",
