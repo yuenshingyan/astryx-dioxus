@@ -811,7 +811,11 @@
       "useTableGroupedRows:05",
       "useTableGroupedRows:06",
       "useTableGroupedRows:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "66f11ffd0f8bef6058d981a1af7164565c333096"
+    }
   },
   {
     "id": "useTableStickyColumns",

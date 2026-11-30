@@ -2,6 +2,8 @@
 mod use_table_column_settings;
 #[path = "use_table_filter_state.rs"]
 mod use_table_filter_state;
+#[path = "use_table_grouped_rows.rs"]
+mod use_table_grouped_rows;
 #[path = "use_table_infinite_scroll.rs"]
 mod use_table_infinite_scroll;
 #[path = "use_table_row_index.rs"]
@@ -20,6 +22,7 @@ use astryx_dioxus::{
 
 use self::use_table_column_settings::TableColumnSettingsTable;
 use self::use_table_filter_state::TableFilterStateExamples;
+use self::use_table_grouped_rows::TableGroupedRowsTable;
 use self::use_table_infinite_scroll::{InfiniteScrollHookUsage, InfiniteScrollRecovery};
 use self::use_table_row_index::TableRowIndexTable;
 use self::use_table_sortable_state::{LocaleSortableExample, MultiSortOrders};
@@ -70,6 +73,7 @@ pub(super) fn TableExamples() -> Element {
             InfiniteScrollHookUsage {}
             InfiniteScrollRecovery {}
             FileTreeWithExpandableFolders {}
+            TableGroupedRowsTable {}
             TableFilterStateExamples {}
             TableRowIndexTable {}
             MultiSortOrders {}

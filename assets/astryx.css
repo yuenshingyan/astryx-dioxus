@@ -5330,6 +5330,59 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-table-sort__button[data-sorted] .astryx-table-sort__icon,
   .astryx-table-sort__rank { color: var(--color-text-accent); }
   .astryx-table-sort__rank { font-size: 10px; line-height: 1; }
+  .astryx-table-grouped-row {
+    background: var(--color-background-muted);
+    border-block-end: var(--border-width) solid var(--color-border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .astryx-table-grouped-row__cell {
+    padding-block: var(--spacing-2);
+    padding-inline: 0 var(--spacing-3);
+    font-size: var(--text-body-size);
+  }
+  .astryx-table-grouped-row__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    padding-inline-start: var(--spacing-1);
+  }
+  .astryx-table-grouped-row__inner:not([data-custom-header]) {
+    position: sticky;
+    inset-inline-start: 0;
+    width: fit-content;
+  }
+  .astryx-table-grouped-row__inner[data-custom-header] > .astryx-table-grouped-row__disclosure {
+    position: sticky;
+    inset-inline-start: var(--spacing-1);
+    z-index: 1;
+  }
+  .astryx-table-grouped-row__disclosure {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-icon-secondary);
+    cursor: pointer;
+  }
+  .astryx-table-grouped-row__disclosure:focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: var(--focus-outline-offset);
+  }
+  .astryx-table-grouped-row__chevron:dir(rtl) { scale: -1 1; }
+  .astryx-table-grouped-row__disclosure[aria-expanded="true"] > .astryx-table-grouped-row__chevron { rotate: 90deg; }
+  .astryx-table-grouped-row__label { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+  .astryx-table-grouped-row__count { font-weight: var(--font-weight-normal); color: var(--color-text-secondary); }
+  @media (prefers-reduced-motion: no-preference) {
+    .astryx-table-grouped-row__chevron { transition: rotate 150ms; }
+  }
+  @media (hover: hover) {
+    .astryx-table-grouped-row__disclosure:hover { color: var(--color-icon-primary); }
+  }
   .astryx-table-tree__cell,
   .astryx-table-tree__header { align-items: center; gap: var(--spacing-1); }
   .astryx-table-tree__cell { display: flex; }
