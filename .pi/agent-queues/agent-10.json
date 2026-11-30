@@ -875,7 +875,11 @@
       "useImperativeAlertDialog:10",
       "useImperativeAlertDialog:11",
       "useImperativeAlertDialog:12"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useLightbox",
