@@ -60,7 +60,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(errorTrigger);
   await waitFor(`document.querySelector('#use-toast-test-modal [data-astryx-modal-live-region=assertive]')
     ?.textContent.includes('Could not sync files')`);
-  assert.equal(await evaluate(`Boolean((${error}).querySelector('[role=alert],[role=status],[aria-live]'))`), false);
+  // The custom close Button has its own empty loading status, unrelated to toast announcements.
+  assert.equal(await evaluate(`(() => {
+    const row = ${error};
+    const live = ':is([role=alert],[role=status],[aria-live]):not(button > .astryx-button__status:empty)';
+    return row.matches(live) || Boolean(row.querySelector(live));
+  })()`), false, 'the hosted toast must leave announcements to the viewport');
   await evaluate(`${byId('use-toast-test-modal')}.close(); ${byId('use-toast-test-modal')}.remove()`);
 
   // Explicitly inspect cancelability and position while driving the real DOM
