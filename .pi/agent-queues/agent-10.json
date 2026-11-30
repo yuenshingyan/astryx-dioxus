@@ -662,7 +662,11 @@
       "FieldStatus:04",
       "FieldStatus:05",
       "FieldStatus:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "df86e6753d4edd398d512aec2490b599e1a99e4e"
+    }
   },
   {
     "id": "LayoutContent",
