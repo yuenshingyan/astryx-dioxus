@@ -681,7 +681,11 @@
       "useCalendarConstraints:03",
       "useCalendarConstraints:04",
       "useCalendarConstraints:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b2ca4171cc5de8713232396780d66f5f23d4cd41"
+    }
   },
   {
     "id": "useHoverCard",

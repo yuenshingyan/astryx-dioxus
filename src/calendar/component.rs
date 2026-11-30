@@ -247,9 +247,13 @@ pub(super) fn month_index((year, month, _): (usize, usize, usize)) -> usize {
 
 pub(super) fn first_weekday(year: usize, month: usize) -> usize {
     // January 1 of Gregorian year 1 was a Monday.
-    let completed = year - 1;
+    ((1 + gregorian_day_index(year, month, 1)) % 7) as usize
+}
+
+pub(super) fn gregorian_day_index(year: usize, month: usize, day: usize) -> u64 {
+    let completed = year as u64 - 1;
     let before_year = 365 * completed + completed / 4 - completed / 100 + completed / 400;
     let before_month = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][month - 1];
     let leap_day = month > 2 && is_leap_year(year);
-    (1 + before_year + before_month + usize::from(leap_day)) % 7
+    before_year + before_month + u64::from(leap_day) + day as u64 - 1
 }
