@@ -66,10 +66,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return {x: left + width / 2, y: top + height / 2};
   })()`);
   assert.ok(await evaluate(`${divider}.contains(document.elementFromPoint(${point.x}, ${point.y}))`));
-  for (const type of ['mousePressed', 'mouseReleased']) {
-    await send('Input.dispatchMouseEvent', {type, ...point, button: 'left', clickCount: 1});
-  }
+  assert.equal(await evaluate(`${output}.dataset.dividerClicks`), '0');
+  await send('Input.dispatchMouseEvent', {type: 'mousePressed', ...point, button: 'left', buttons: 1, clickCount: 1});
+  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', ...point, button: 'left', clickCount: 1});
   await waitFor(`${output}.dataset.dividerClicks === '1'`);
+  await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  assert.equal(await evaluate(`${output}.dataset.dividerClicks`), '1');
   assert.ok(await evaluate(`${menu}.matches(':popover-open') && ${output}.textContent === 'No action selected' && document.activeElement !== ${divider}`));
   await evaluate(`${divider}.previousElementSibling.focus()`);
   await press('End', 'End', 35);
