@@ -42,11 +42,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   await evaluate(pointerClick(cell));
   assert.equal(await evaluate(isOpen(disclosure)), true, 'row clicks are off by default');
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
   await evaluate(`${disclosure}.focus()`);
-  for (const type of ['keyDown', 'keyUp']) {
-    await send('Input.dispatchKeyEvent', {type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
-  }
-  await waitFor(`${rowCount} === 2 && !(${isOpen(disclosure)})`);
+  assert.equal(await evaluate(`document.activeElement === ${disclosure}`), true);
+  // Include the character so Chromium runs the native button activation, not just key listeners.
+  const enter = {key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13};
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', ...enter, text: '\r'});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', ...enter});
+  await waitFor(`${rowCount} === 2 && ${disclosure}.getAttribute('aria-expanded') === 'false'`);
   assert.equal(await evaluate(`${disclosure}.hasAttribute('aria-controls')`), false);
   assert.equal(await evaluate(`document.activeElement === ${disclosure}`), true);
   assert.equal(await evaluate(nameOf(disclosure)), 'Expand src');
@@ -96,5 +100,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${root}.matches('.astryx-table-tree__clickable-row')`);
   await evaluate(pointerClick(rootName));
   assert.equal(await evaluate(isOpen(disclosure)), false, 'disabling row clicks removes pointer activation');
+
+  await evaluate(`${disclosure}.focus()`);
+  const space = {key: ' ', code: 'Space', windowsVirtualKeyCode: 32};
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', ...space, text: ' '});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', ...space});
+  await waitFor(`${rowCount} === 4 && ${isOpen(disclosure)}`);
+  assert.equal(await evaluate(`document.activeElement === ${disclosure}`), true);
+  assert.deepEqual(await evaluate(controlsOf(disclosure)), ['components', 'lib.rs']);
   assert.deepEqual(exceptions, []);
 });

@@ -13,7 +13,7 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/s
 
 - **09:** The tree wrapper does not provide a truncate tooltip. The current Rust Table only styles overflow and does not provide general table-cell truncate tooltips either.
 - `tests/use_table_tree_data.rs`: inactive markup equality, direct child IDs and escaped-ID collisions, omitted/blank/localized names, spacing tokens, column placement, and the three aggregate header states.
-- `tests/use_table_tree_data.browser.mjs`: actual disclosure and native table roles, indentation and RTL placement, keyboard/focus, branching and aggregate commands, and pointer click exclusions. Rust and browser tests are pending coordinator execution. Manual screen-reader verification and visual comparison with the pinned tree (including compact focus ring and chevron motion) remain open.
+- `tests/use_table_tree_data.browser.mjs`: actual disclosure and native table roles, indentation and RTL placement, native Enter/Space activation with focus retention, branching and aggregate commands, and pointer click exclusions. The coordinator's focused Rust tests passed; the browser run timed out at Enter activation before the CDP key dispatch repair. A browser rerun is pending. Manual screen-reader verification and visual comparison with the pinned tree (including compact focus ring and chevron motion) remain open.
 
 ## Blocked integration
 
