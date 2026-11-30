@@ -708,7 +708,11 @@
       "SyntaxTheme:07",
       "SyntaxTheme:08",
       "SyntaxTheme:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "424aa47122844366a9abad597bd2fdf63f6381ca"
+    }
   },
   {
     "id": "useImperativeDialog",
