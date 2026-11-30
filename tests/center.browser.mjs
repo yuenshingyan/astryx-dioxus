@@ -7,7 +7,53 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8114'});
   await waitFor('!!document.getElementById("center-showcase")');
   await evaluate('document.fonts.ready.then(() => true)');
-  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#center-formatting button'), e => e.getAttribute('aria-label'))`), ['Bold','Italic','Underline','List','Link','Image']);
+  const formattingLabels = ['Bold', 'Italic', 'Underline', 'List', 'Link', 'Image'];
+  const formattingButtons = '#center-formatting button';
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${formattingButtons}'), e => e.getAttribute('aria-label'))`), formattingLabels);
+
+  const {root: {nodeId: documentId}} = await send('DOM.getDocument');
+  const {nodeId: centerId} = await send('DOM.querySelector', {nodeId: documentId, selector: '#center-formatting'});
+  const {nodeIds: buttonIds} = await send('DOM.querySelectorAll', {nodeId: documentId, selector: formattingButtons});
+  const axNode = async nodeId => {
+    const {nodes: [node]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
+    assert.ok(node, 'expected an AX node for the requested DOM node');
+    return node;
+  };
+  const centerAx = await axNode(centerId);
+  assert.ok(centerAx.ignored || centerAx.role?.value === 'generic', 'Center must not add a semantic role');
+  assert.equal(centerAx.name?.value ?? '', '', 'Center must not add an accessible name');
+  assert.ok(!centerAx.properties?.some(({name, value}) => name === 'focusable' && value.value));
+  const buttonAx = await Promise.all(buttonIds.map(axNode));
+  assert.deepEqual(buttonAx.map(node => [node.ignored, node.role?.value, node.name?.value]),
+    formattingLabels.map(label => [false, 'button', label]));
+
+  // Bracket the group without changing Center or its children, then use real Tab navigation.
+  await evaluate(`(() => {
+    const center = document.getElementById('center-formatting');
+    const start = document.createElement('button'), end = document.createElement('button');
+    start.id = 'center-tab-start'; end.id = 'center-tab-end';
+    start.textContent = 'Before formatting controls'; end.textContent = 'After formatting controls';
+    center.before(start); center.after(end);
+    start.focus();
+  })()`);
+  try {
+    assert.equal(await evaluate('document.activeElement.id'), 'center-tab-start');
+    const tab = async () => {
+      for (const type of ['keyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', {type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
+      }
+    };
+    for (const [index, label] of formattingLabels.entries()) {
+      await tab();
+      assert.equal(await evaluate(`document.activeElement === document.querySelectorAll('${formattingButtons}')[${index}]`),
+        true, `expected ${label} to be the next Tab stop`);
+    }
+    await tab();
+    assert.equal(await evaluate('document.activeElement.id'), 'center-tab-end', 'no extra Tab stops inside Center');
+  } finally {
+    await evaluate(`document.querySelectorAll('#center-tab-start, #center-tab-end').forEach(node => node.remove())`);
+  }
+  console.log('Center: passive root, formatting button AX names and native Tab order passed');
   const cases = await evaluate(`['center-formatting','center-empty-state','center-showcase'].map(id => {
     const actual = document.getElementById(id);
     const reference = actual.cloneNode(true);
