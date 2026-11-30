@@ -1,41 +1,31 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    AppShellMobileProvider, AppShellMobileState, Icon, MobileNavToggle, SideNavSection,
+    AppShellMobileProvider, AppShellMobileState, HStack, Icon, MobileNav, MobileNavToggle,
+    SideNavItem, SideNavSection, SpacingStep, StackCrossAlignment, Text, TextWeight,
 };
 
 #[component]
-fn ToggleExample(is_custom: bool) -> Element {
+fn ToggleDrawer(id: &'static str, children: Element) -> Element {
     let mut is_open = use_signal(|| false);
-    let id = if is_custom {
-        "mobile-nav-basic-panel"
-    } else {
-        "mobile-nav-showcase-panel"
-    };
+    let toggle_mobile_nav = use_callback(move |()| is_open.toggle());
     let state = AppShellMobileState {
         is_mobile: true,
         is_mobile_nav_enabled: true,
         is_mobile_nav_open: is_open(),
         mobile_nav_id: Some(id.into()),
-        toggle_mobile_nav: Some(EventHandler::new(move |_| is_open.toggle())),
+        toggle_mobile_nav: Some(toggle_mobile_nav),
     };
     rsx! {
         AppShellMobileProvider { state,
-            div { style: "display:flex;align-items:center;gap:12px",
-                if is_custom {
-                    MobileNavToggle { label: "Open menu",
-                        Icon { icon: rsx! { svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5",
-                            rect { x: "3", y: "4.5", width: "18", height: "15", rx: "1.125" }
-                            path { d: "M9 4.5v15m6-15v15" }
-                        } } }
-                    }
-                } else { MobileNavToggle {} }
-                strong { "Page title" }
+            HStack { gap: SpacingStep::Three, v_align: StackCrossAlignment::Center,
+                {children}
+                Text { weight: TextWeight::Bold, "Page title" }
             }
-            nav { id, hidden: !is_open(), "aria-label": "Navigation",
+            MobileNav { header_text: "Navigation",
                 SideNavSection { title: "Pages",
-                    a { href: "#mobile-nav-toggle-examples", "aria-current": "page", "Home" }
-                    a { href: "#mobile-nav-toggle-examples", "Settings" }
+                    SideNavItem { label: "Home", href: "#mobile-nav-toggle-examples", is_selected: true }
+                    SideNavItem { label: "Settings", href: "#mobile-nav-toggle-examples" }
                 }
             }
         }
@@ -43,15 +33,32 @@ fn ToggleExample(is_custom: bool) -> Element {
 }
 
 #[component]
+fn MobileNavToggleBasic() -> Element {
+    rsx! {
+        h3 { "MobileNavToggle — Basic" }
+        ToggleDrawer { id: "mobile-nav-basic-panel",
+            MobileNavToggle { label: "Open menu",
+                Icon { icon: "viewColumns", class: "custom-toggle-icon" }
+            }
+        }
+    }
+}
+
+#[component]
+fn MobileNavToggleShowcase() -> Element {
+    rsx! {
+        h3 { "MobileNavToggle" }
+        ToggleDrawer { id: "mobile-nav-showcase-panel", MobileNavToggle {} }
+    }
+}
+
+#[component]
 pub(super) fn MobileNavToggleExamples() -> Element {
     rsx! {
         section { id: "mobile-nav-toggle-examples", "data-astryx-theme": "neutral",
-            h2 { "MobileNavToggle" }
-            p { "These examples use an inline navigation panel in place of a drawer." }
-            h3 { "Basic" }
-            ToggleExample { is_custom: true }
-            h3 { "Showcase" }
-            ToggleExample { is_custom: false }
+            h2 { "Mobile Nav Toggle examples" }
+            MobileNavToggleBasic {}
+            MobileNavToggleShowcase {}
         }
     }
 }

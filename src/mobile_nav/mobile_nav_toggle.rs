@@ -1,15 +1,20 @@
 use dioxus::core::AttributeValue;
 use dioxus::prelude::*;
 
+use crate::i18n::use_message;
 use crate::{Button, ButtonVariant, Icon, use_app_shell_mobile};
+
+// NUL is not valid HTML label text. Reserve it to distinguish an omitted label
+// from an explicitly empty one without changing the public String prop.
+const DEFAULT_LABEL_MARKER: &str = "\0";
 
 /// Opens or closes the navigation surface owned by the mobile shell.
 ///
-/// `label` defaults to "Open navigation". Pass an empty `label` to use a
-/// caller-supplied `aria-label` instead.
+/// An omitted `label` uses the scoped translation of "Open navigation". Pass
+/// an empty `label` to use a caller-supplied `aria-label` instead.
 #[component]
 pub fn MobileNavToggle(
-    #[props(default = "Open navigation".to_owned())] label: String,
+    #[props(default = DEFAULT_LABEL_MARKER.to_owned())] label: String,
     #[props(default)] children: Option<Element>,
     #[props(default)] class: String,
     #[props(default)] style: String,
@@ -48,7 +53,9 @@ pub fn MobileNavToggle(
     }
     // The pinned Button leaves the host aria-label in place for an empty label.
     // The Rust Button derives its icon-only name from label, so pass the fallback there.
-    let label = if label.is_empty() {
+    let label = if label == DEFAULT_LABEL_MARKER {
+        use_message("@astryx.mobileNav.toggle.open", "Open navigation")
+    } else if label.is_empty() {
         attributes
             .iter()
             .find_map(|attr| match &attr.value {
@@ -59,9 +66,7 @@ pub fn MobileNavToggle(
     } else {
         label
     };
-    let icon = children.unwrap_or_else(|| rsx! {
-        Icon { icon: rsx! { svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2", stroke_linecap: "round", path { d: "M4 6h16M4 12h16M4 18h16" } } } }
-    });
+    let icon = children.unwrap_or_else(|| rsx! { Icon { icon: "menu", color: "inherit" } });
     let toggle = state.toggle_mobile_nav;
     rsx! {
         Button { variant: ButtonVariant::Ghost, is_icon_only: true, label, icon, class, style, attributes, onmounted,
