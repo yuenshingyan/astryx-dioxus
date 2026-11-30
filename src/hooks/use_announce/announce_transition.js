@@ -1,14 +1,18 @@
 const anchor = document.getElementById(await dioxus.recv());
 if (!anchor) return;
-const announcer = installAnnounce().createAnnouncer();
+const routing = modalDeliveryFor(anchor);
+const announcer = installAnnounce().createAnnouncer(routing.deliveryFor);
 try {
   // Mount an empty region before the caller has an outcome to report.
-  announcer.prepare(anchor);
+  announcer.prepare(anchor, 'polite');
+  announcer.prepare(anchor, 'assertive');
   while (true) {
-    const message = await dioxus.recv();
-    if (message === false) break;
-    announcer.announce(anchor, message, () => anchor.isConnected);
+    const request = await dioxus.recv();
+    if (request === false) break;
+    const [message, priority, hasReplace] = request;
+    announcer.announce(anchor, message, () => true, priority, hasReplace);
   }
 } finally {
+  routing.disconnect();
   announcer.dispose();
 }
