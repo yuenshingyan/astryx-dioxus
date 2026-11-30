@@ -44,7 +44,8 @@ fn focus_is_inert_without_a_mounted_browser_grid() {
     dom.rebuild_in_place();
     let html = render(&dom);
     assert_eq!(html.matches("tabindex=").count(), 1, "{html}");
-    assert!(html.contains("tabindex=\"3\""), "{html}");
+    // Dioxus SSR emits integer attributes without quotes.
+    assert!(html.contains("tabindex=3>First</button>"), "{html}");
 }
 
 #[test]
@@ -58,11 +59,12 @@ fn examples_render_named_patterns_with_a_calendar_seed_and_accessible_labels() {
         "aria-label=\"Number grid\"",
         "aria-label=\"Calendar month\"",
         "role=\"gridcell\"",
-        "aria-label=\"2026-04-01\"",
+        "aria-label=\"2026-04-01\" tabindex=0>",
         "2026-04</caption>",
-        "tabindex=\"-1\"",
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
-    assert_eq!(html.matches("tabindex=\"0\"").count(), 1, "{html}");
+    assert_eq!(html.matches("tabindex=0>").count(), 1, "{html}");
+    assert_eq!(html.matches("tabindex=-1>").count(), 29, "{html}");
+    assert_eq!(html.matches("tabindex=").count(), 30, "{html}");
 }
