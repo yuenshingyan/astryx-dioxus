@@ -17,12 +17,14 @@ fn title_reference(group: &str) -> &str {
 }
 
 #[test]
-fn catalog_examples_nest_named_groups_and_current_links_in_the_rail() {
+fn catalog_examples_nest_titled_groups_and_icon_links_in_the_rail() {
     let html = render_element(rsx! { SideNavSectionExamples {} });
+    assert!(html.contains("<h3>SideNavSection — Basic</h3>"));
+    assert!(html.contains("<h3>Side Nav Section</h3>"));
     let mut ids = Vec::new();
-    for (label, has_settings) in [
-        ("Basic navigation groups", false),
-        ("Navigation groups showcase", true),
+    for (label, account_items) in [
+        ("Basic navigation groups", &["Profile"][..]),
+        ("Navigation groups showcase", &["Profile", "Settings"][..]),
     ] {
         let nav = html
             .split("<nav ")
@@ -32,9 +34,9 @@ fn catalog_examples_nest_named_groups_and_current_links_in_the_rail() {
             .expect("named rail landmark");
         let groups: Vec<_> = nav.split("role=\"group\"").skip(1).collect();
         assert_eq!(groups.len(), 2, "{nav}");
-        for (group, title, item) in [
-            (groups[0], "Overview", "Dashboard"),
-            (groups[1], "Account", "Profile"),
+        for (group, title, expected_items) in [
+            (groups[0], "Overview", &["Dashboard", "Analytics"][..]),
+            (groups[1], "Account", account_items),
         ] {
             let id = title_reference(group);
             assert!(!ids.contains(&id), "duplicate title ID {id}");
@@ -42,19 +44,29 @@ fn catalog_examples_nest_named_groups_and_current_links_in_the_rail() {
             let (_, title_and_items) = group
                 .split_once(&format!("id=\"{id}\""))
                 .expect("title target inside group");
-            let (title_markup, items) = title_and_items
-                .split_once("<a ")
-                .expect("items follow the title");
+            let mut parts = title_and_items.split("<a ");
+            let title_markup = parts.next().expect("title before items");
             assert!(title_markup.contains(&format!(">{title}</span>")));
-            let (first_link, _) = items.split_once("</a>").expect("first item link");
-            assert!(first_link.contains(&format!(">{item}</span>")));
-            assert_eq!(
-                first_link.contains("aria-current=\"page\""),
-                item == "Dashboard"
-            );
+            let links: Vec<_> = parts.collect();
+            assert_eq!(links.len(), expected_items.len());
+            for (link, item) in links.into_iter().zip(expected_items.iter().copied()) {
+                let (link, _) = link.split_once("</a>").expect("item link");
+                assert!(link.contains(&format!(">{item}</span>")), "{link}");
+                assert!(
+                    link.contains("href=\"#side-nav-section-examples\""),
+                    "{link}"
+                );
+                assert_eq!(link.contains("aria-current=\"page\""), item == "Dashboard");
+                let (icon, _) = link.split_once("</svg>").expect("decorative item glyph");
+                assert!(icon.contains("aria-hidden=\"true\"") && icon.contains("<path "));
+            }
         }
         assert_eq!(nav.matches("aria-current=\"page\"").count(), 1);
-        assert_eq!(groups[1].contains(">Settings</span>"), has_settings);
+        assert_eq!(
+            nav.matches("class=\"astryx-side-nav-section__header\"")
+                .count(),
+            2
+        );
         assert!(!nav.contains("clip:rect(0,0,0,0)"), "{nav}");
     }
 }

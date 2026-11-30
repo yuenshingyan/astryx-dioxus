@@ -661,7 +661,11 @@
       "SideNavSection:02",
       "SideNavSection:03",
       "SideNavSection:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d2d63907d9b67451c3fcf821242033c50ed2a354"
+    }
   },
   {
     "id": "RadioListItem",
