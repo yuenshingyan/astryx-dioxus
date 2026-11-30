@@ -195,7 +195,8 @@ pub fn use_multi_combobox(options: UseMultiComboboxOptions) -> UseMultiCombobox 
     let on_key_down = use_callback(move |event| {
         handle_key(&keyboard_options, navigation, typeahead, event);
     });
-    let on_hover = use_callback(move |(is_disabled, index, cell)| {
+    let on_hover = use_callback(move |hover: (bool, usize, MultiComboboxCell)| {
+        let (is_disabled, index, cell) = hover;
         if options.is_disabled || !options.is_open {
             return;
         }
