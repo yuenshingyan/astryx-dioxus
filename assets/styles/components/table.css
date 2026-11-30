@@ -41,6 +41,18 @@
   }
   .astryx-table-infinite-scroll__sentinel { block-size: 1px; inline-size: 100%; flex-shrink: 0; }
   .astryx-table-infinite-scroll__command { position: sticky; inset-inline: 0; }
+  .astryx-table > :is(thead, tbody) > tr > .astryx-table-row-index {
+    width: 48px;
+    max-width: none;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .astryx-table-row-index__number {
+    font-family: var(--font-family-code);
+    font-size: var(--text-supporting-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+  }
   .astryx-table-tree__cell,
   .astryx-table-tree__header { align-items: center; gap: var(--spacing-1); }
   .astryx-table-tree__cell { display: flex; }

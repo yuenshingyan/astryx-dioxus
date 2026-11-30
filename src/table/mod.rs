@@ -12,13 +12,16 @@ mod table_selection_toolbar;
 pub use component::{
     Table, TableDensity, TableDividers, TableProps, TableTextOverflow, TableVerticalAlign,
 };
-pub use data::{TableBodyModifier, TableData, TableDataRow, TableRowModel};
+pub use data::{TableBodyModifier, TableData, TableDataRow, TableRowModel, TableSharedData};
 pub use plugins::TablePlugins;
 pub use plugins::filtering::{
     TableFilterState, TableFilterValue, UseTableFilterStateResult, use_table_filter_state,
 };
 pub use plugins::infinite_scroll::{
     TableInfiniteScroll, TableLoadFailed, use_table_infinite_scroll,
+};
+pub use plugins::row_index::{
+    TableRowIndex, TableRowIndexKey, UseTableRowIndexConfig, use_table_row_index,
 };
 pub use plugins::selection::{
     InvalidTableSelectionData, TableSelectionIdKey, TableSelectionPredicate,

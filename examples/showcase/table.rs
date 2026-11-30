@@ -2,6 +2,8 @@
 mod use_table_filter_state;
 #[path = "use_table_infinite_scroll.rs"]
 mod use_table_infinite_scroll;
+#[path = "use_table_row_index.rs"]
+mod use_table_row_index;
 #[path = "use_table_tree_data.rs"]
 mod use_table_tree_data;
 
@@ -14,6 +16,7 @@ use astryx_dioxus::{
 
 use self::use_table_filter_state::TableFilterStateExamples;
 use self::use_table_infinite_scroll::{InfiniteScrollHookUsage, InfiniteScrollRecovery};
+use self::use_table_row_index::TableRowIndexTable;
 use self::use_table_tree_data::FileTreeWithExpandableFolders;
 
 #[component]
@@ -61,6 +64,7 @@ pub(super) fn TableExamples() -> Element {
             InfiniteScrollRecovery {}
             FileTreeWithExpandableFolders {}
             TableFilterStateExamples {}
+            TableRowIndexTable {}
         }
     }
 }
