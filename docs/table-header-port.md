@@ -6,4 +6,14 @@ Compared against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `TableH
 
 Focused native checks passed: `cargo test --offline --locked --test table_header --test table --test table_header_cell --example showcase` (11 tests and showcase compilation), `cargo fmt --check`, and `python3 scripts/bundle_styles.py --check`. SSR verifies the native sections, class and style composition, and caller attribute forwarding.
 
-The remaining checklist requirement is owned by Table: data mode must resolve columns and render a `TableHeader` containing the generated row and cells when columns exist, omit the header when no columns resolve, and keep generated body rows inside `TableBody`. The existing public Table API accepts children only. Browser hydration, visual parity, and current assistive-technology checks were not run for this change.
+## TableHeader:03 — verification only
+
+At the pin, `packages/core/src/Table/BaseTable.tsx` resolves explicit columns first, otherwise infers columns from data via `columnUtils.ts`, then applies column plugins. It generates a `TableHeader` with one row of header cells only when the resolved columns are nonempty, independently of whether body rows exist. The pinned TableHeader spec assigns data mode to Table, not to the `thead` wrapper.
+
+The Rust Table now has a flat data mode. `tests/table_footer.rs` covers an explicitly supplied header followed by the generated body, and `tests/table_body.rs` covers data with no supplied header. Neither verifies column-driven generation. The existing `tests/table_header.rs` and `tests/table_header.browser.mjs` check caller-supplied header markup and native DOM/accessibility semantics, not generation. There is no named TableHeader example to add.
+
+## TableHeader:03 — blocked
+
+`src/table/data.rs` owns data-mode section construction and is outside the assigned paths. `TableData` has positional cell contents and an optional caller-rendered `header`, but no column definitions or field keys. It forwards that header unchanged; positional cells alone cannot supply the upstream column labels. The Table-owned data API needs a column input and must generate the native section there; a showcase that manually supplies a header would not satisfy this item.
+
+Once implemented, focused SSR coverage should check ordered column headers, a header with columns but no body rows, and omission when no columns resolve. No Rust or browser checks were run for this audit. Browser hydration, visual parity, and manual screen-reader checks remain open, as does the checklist item.
