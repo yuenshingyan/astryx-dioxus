@@ -25,7 +25,8 @@ pub enum OverflowCollapseFrom {
 }
 
 /// Single-row list that collapses items as available width changes.
-/// Items and the indicator are also rendered in an inert measurement row.
+/// Supply one element per item, with a unique, stable root key for dynamic items.
+/// Items and a sizing copy of the indicator are also rendered in an inert row.
 #[component]
 pub fn OverflowList(
     items: Vec<Element>,
@@ -33,7 +34,10 @@ pub fn OverflowList(
     #[props(default)] min_visible_items: usize,
     #[props(default)] max_visible_items: Option<usize>,
     #[props(default)] collapse_from: OverflowCollapseFrom,
-    #[props(default)] overflow_renderer: Option<Callback<Vec<OverflowItem>, Element>>,
+    /// Renders the indicator from collapsed items in input order. For sizing,
+    /// the same renderer is also called with all items in the inert row.
+    #[props(default)]
+    overflow_renderer: Option<Callback<Vec<OverflowItem>, Element>>,
 ) -> Element {
     render_overflow_list(
         OverflowListProps {
@@ -132,10 +136,7 @@ fn render_overflow_list(
     // measured, even if the visible count did not change.
     let revision = on_overflow_change.map(|_| {
         report.borrow_mut().revision_for(MeasurementInputs {
-            keys: items
-                .iter()
-                .map(|item| item.as_ref().ok().and_then(|node| node.key.clone()))
-                .collect(),
+            keys: items.iter().map(|item| root_key(item).cloned()).collect(),
             gap,
             floor,
             cap,
@@ -166,6 +167,14 @@ fn render_overflow_list(
     let indicator = (!overflow.is_empty()).then(|| render(overflow)).flatten();
     let measure_indicator = (len > floor).then(|| render(0..len)).flatten();
     let gap_css = spacing_step_css(gap);
+    let item_keys = items
+        .iter()
+        .enumerate()
+        .map(|(index, child)| match root_key(child) {
+            Some(key) => format!("item:{key}"),
+            None => format!("index:{index}"),
+        })
+        .collect::<Vec<_>>();
     rsx! {
         div { id, class: "astryx-overflow-list", style: "--_overflow-gap:{gap_css}",
             "data-min": floor.to_string(), "data-max": cap.to_string(), "data-collapse": collapse,
@@ -173,7 +182,7 @@ fn render_overflow_list(
             onmounted,
             div { class: "astryx-overflow-list__measure", inert: true, "aria-hidden": "true",
                 for (index, child) in items.iter().enumerate() {
-                    div { key: "{index}", {child.clone()} }
+                    div { key: "{item_keys[index]}", {child.clone()} }
                 }
                 if let Some(indicator) = measure_indicator {
                     div { "data-overflow-indicator": "", {indicator} }
@@ -182,12 +191,16 @@ fn render_overflow_list(
             div { class: "astryx-overflow-list__row",
                 if collapse_from == OverflowCollapseFrom::Start { {indicator.clone()} }
                 for index in visible {
-                    div { key: "{index}", {items[index].clone()} }
+                    div { key: "{item_keys[index]}", {items[index].clone()} }
                 }
                 if collapse_from == OverflowCollapseFrom::End { {indicator} }
             }
         }
     }
+}
+
+fn root_key(item: &Element) -> Option<&String> {
+    item.as_ref().ok().and_then(|node| node.key.as_ref())
 }
 
 fn collect_items(items: &[Element], indices: Range<usize>) -> Vec<OverflowItem> {
