@@ -249,6 +249,7 @@
     "instructions": "Own Typeahead Item (TypeaheadItem) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- TypeaheadItem:01: No finite visual variants documented. Required SearchableItem, optional icon/avatar and description; `isDisabled`: false (default), true (visual disabled state).\n- TypeaheadItem:02: Default renderer versus custom renderItem reuse. `group` prop has no effect; item.auxiliaryData.group groups source results in Typeahead/BaseTypeahead instead.\n- TypeaheadItem:03: [`TypeaheadItemBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TypeaheadItem/TypeaheadItemBasic.doc.mjs) — “TypeaheadItem — Basic”: secondary result descriptions.\n- TypeaheadItem:04: [`TypeaheadItemShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TypeaheadItem/TypeaheadItemShowcase.doc.mjs) — “TypeaheadItem” / “Typeahead Item”: avatars/descriptions.",
     "paths": [
       "assets/styles/components/base-typeahead.css",
+      "assets/styles/components/citation-input-group.css",
       "assets/styles/components/typeahead-item-overlay.css",
       "docs/typeahead-item-port.md",
       "docs/typeahead-port.md",
@@ -551,11 +552,13 @@
       "docs/dropdown-menu-port.md",
       "docs/dropdown-menu-radio-group-port.md",
       "docs/dropdown-menu-radio-item-port.md",
+      "docs/dropdown-menu-sub-menu-port.md",
       "examples/showcase/dropdown_menu.rs",
       "examples/showcase/dropdown_menu_checkbox_item.rs",
       "examples/showcase/dropdown_menu_group.rs",
       "examples/showcase/dropdown_menu_item.rs",
       "examples/showcase/dropdown_menu_radio_group.rs",
+      "examples/showcase/dropdown_menu_sub_menu.rs",
       "src/dropdown_menu/",
       "tests/dropdown_menu.browser.mjs",
       "tests/dropdown_menu.rs",
@@ -569,8 +572,11 @@
       "tests/dropdown_menu_item.rs",
       "tests/dropdown_menu_link_rows.browser.mjs",
       "tests/dropdown_menu_radio_group.browser.mjs",
+      "tests/dropdown_menu_radio_group.rs",
       "tests/dropdown_menu_radio_item.browser.mjs",
-      "tests/dropdown_menu_radio_item.rs"
+      "tests/dropdown_menu_radio_item.rs",
+      "tests/dropdown_menu_sub_menu.browser.mjs",
+      "tests/dropdown_menu_sub_menu.rs"
     ],
     "requirements": [
       "DropdownMenuItem:01",
@@ -728,6 +734,7 @@
     "instructions": "Own useIcon (useIcon) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useIcon:01: Semantic names: `close`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronsLeft`, `chevronsRight`, `check`, `success`, `error`, `warning`, `info`, `calendar`, `clock`, `externalLink`, `menu`, `moreHorizontal`, `search`, `upload`, `arrowUp`, `arrowDown`, `arrowsUpDown`, `funnel`, `eyeSlash`, `viewColumns`, `copy`, `checkDouble`, `wrench`, `stop`, `microphone`.\n- useIcon:02: Namespaced extension key (documented example `richtext:bold`): application/library-registered open vocabulary, not a closed style list; unregistered namespaced glyph renders nothing.\n- useIcon:03: Resolve nearest Theme icons; outside Theme use the registered theme named by document root; then `registerIcons()` override; finally built-in default.\n- useIcon:04: Return raw React node without size/color wrapper; built-ins are `1em` squares in `currentColor`; function entries are evaluated at `{size: 'md'}` and may intentionally return `null`.\n- useIcon:05: No hook size/color/label modes: use `<Icon icon={name}>` for another size, color, or accessible label. Theme-aware semantic success/warning/error glyphs are the documented custom-component pattern.",
     "paths": [
       "assets/styles/components/button-states-group-icon.css",
+      "assets/styles/components/navigation.css",
       "assets/styles/components/selector.css",
       "docs/icon-button-port.md",
       "docs/icon-port.md",

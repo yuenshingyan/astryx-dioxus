@@ -253,6 +253,7 @@
     "id": "TimeInput",
     "instructions": "Own Time Input (TimeInput) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- TimeInput:01: `presentation`: `text-input`, `popover` (same typed surface, no distinct popover), `bottom-sheet`, `native`, `adaptive-bottom-sheet`, `adaptive-native` (default).\n- TimeInput:02: Adaptive-native: typed on fine pointer, OS time picker on coarse, except seconds/custom increment retain typed field; native always OS without Astryx fallback. Adaptive-bottom-sheet: typed on fine, sheet wheels on coarse; bottom-sheet always wheels.\n- TimeInput:03: Deprecated `nativePicker`: `touch` (default → adaptive-native), `always` (native), `never` (text-input); explicit presentation wins.\n- TimeInput:04: `hourFormat`: `12h`, `24h`, or locale hour cycle (default). Provider locale preference tag controls user preference; native open picker follows device locale even when closed value is fixed-format.\n- TimeInput:05: `size`: `sm`, `md` (default), `lg`; `hasSeconds`, `hasClear`: false (default), true. Controlled ISO value HH:MM / HH:MM:SS; clearing reports undefined.\n- TimeInput:06: `increment` default 1 whole minute; arrows adjust by configured integer minutes, fractional increment leaves value unchanged; optional min/max reject out-of-range values, including native commit.\n- TimeInput:07: `isLabelHidden`, `isOptional`, `isRequired`, `isDisabled`, `isLoading` default false; required/optional mutually exclusive; disabled remains focusable/aria-disabled, disabledMessage explains on hover/focus.\n- TimeInput:08: onChange then transition-wrapped changeAction for optimistic pending spinner; clock icon, clear, status icon and spinner content. InputGroup can supply prefix/suffix/timezone marker.\n- TimeInput:09: Status `warning`, `error`, `success`, optional message; `statusVariant`: `attached` (default), `detached`, `tooltip`.\n- TimeInput:10: `entryErrorBehavior`: `complete` (nearest FormLayout default else this fallback), `blur-or-enter`; own prop wins provider. Complete rejects complete out-of-range time immediately, other wrong text on Enter/blur; blur-or-enter defers message, invalid styling/aria-invalid, announcement and callback together.\n- TimeInput:11: Entry errors: `unreadable`, `outOfRange`; rejected text retained, accepted/empty edit clears immediately; under blur-or-enter a still-wrong edit retains shown error until next commit. 12h completeness includes day period unless hour 0 or 13–23.\n- TimeInput:12: onEntryErrorChange reports changed rejection and null on clearing/unmount; constraints/value/disable changes can update it, duplicate reports suppressed. Native/sheet do not report typed errors; native bounds rejection still has own error presentation.\n- TimeInput:13: Caller error status message can replace own rejection message, but rejection still announced; warning/success never override rejection.\n- TimeInput:14: Placeholder default `Select a time`, replaced by format hint while focused/empty. Required accessible label, optional description/labelTooltip. Base ref/id/aria/data/events target focused input; DOM handlers run after built-in handling and cannot cancel it.\n- TimeInput:15: [`TimeInputShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TimeInput/TimeInputShowcase.doc.mjs) — “TimeInput” / “Time Input”: touch OS picker, fine-pointer typing.\n- TimeInput:16: [`TimeInputConstrained`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TimeInput/TimeInputConstrained.doc.mjs) — “TimeInput — Constrained”: min/max windows.\n- TimeInput:17: [`TimeInputFormats`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TimeInput/TimeInputFormats.doc.mjs) — “TimeInput — Formats”: 12h, 24h, seconds.\n- TimeInput:18: [`TimeInputIncrement`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TimeInput/TimeInputIncrement.doc.mjs) — “TimeInput — Increment”: custom arrow cadence.\n- TimeInput:19: [`TimeInputStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TimeInput/TimeInputStates.doc.mjs) — “TimeInput — States”: default, disabled, error, warning, success.",
     "paths": [
+      "assets/styles/components/citation-input-group.css",
       "assets/styles/components/code-and-native-controls.css",
       "docs/time-input-port.md",
       "examples/showcase/time_input.rs",
@@ -601,11 +602,13 @@
       "docs/dropdown-menu-port.md",
       "docs/dropdown-menu-radio-group-port.md",
       "docs/dropdown-menu-radio-item-port.md",
+      "docs/dropdown-menu-sub-menu-port.md",
       "examples/showcase/dropdown_menu.rs",
       "examples/showcase/dropdown_menu_checkbox_item.rs",
       "examples/showcase/dropdown_menu_group.rs",
       "examples/showcase/dropdown_menu_item.rs",
       "examples/showcase/dropdown_menu_radio_group.rs",
+      "examples/showcase/dropdown_menu_sub_menu.rs",
       "src/dropdown_menu/",
       "tests/dropdown_menu.browser.mjs",
       "tests/dropdown_menu.rs",
@@ -619,8 +622,11 @@
       "tests/dropdown_menu_item.rs",
       "tests/dropdown_menu_link_rows.browser.mjs",
       "tests/dropdown_menu_radio_group.browser.mjs",
+      "tests/dropdown_menu_radio_group.rs",
       "tests/dropdown_menu_radio_item.browser.mjs",
-      "tests/dropdown_menu_radio_item.rs"
+      "tests/dropdown_menu_radio_item.rs",
+      "tests/dropdown_menu_sub_menu.browser.mjs",
+      "tests/dropdown_menu_sub_menu.rs"
     ],
     "requirements": [
       "DropdownMenuGroup:01",
@@ -702,6 +708,7 @@
       "examples/showcase/mobile_nav_toggle.rs",
       "src/mobile_nav/",
       "tests/mobile_nav.browser.mjs",
+      "tests/mobile_nav.rs",
       "tests/mobile_nav_controller.mjs",
       "tests/mobile_nav_toggle.browser.mjs",
       "tests/mobile_nav_toggle.rs"

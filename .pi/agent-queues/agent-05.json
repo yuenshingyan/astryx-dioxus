@@ -410,9 +410,11 @@
       "docs/checkbox-list-item-port.md",
       "docs/checkbox-list-port.md",
       "examples/showcase/checkbox_list.rs",
+      "examples/showcase/checkbox_list_item.rs",
       "src/checkbox_list/",
       "tests/checkbox_list.browser.mjs",
       "tests/checkbox_list.rs",
+      "tests/checkbox_list_item.browser.mjs",
       "tests/checkbox_list_item.rs"
     ],
     "requirements": [
@@ -440,11 +442,13 @@
       "docs/dropdown-menu-port.md",
       "docs/dropdown-menu-radio-group-port.md",
       "docs/dropdown-menu-radio-item-port.md",
+      "docs/dropdown-menu-sub-menu-port.md",
       "examples/showcase/dropdown_menu.rs",
       "examples/showcase/dropdown_menu_checkbox_item.rs",
       "examples/showcase/dropdown_menu_group.rs",
       "examples/showcase/dropdown_menu_item.rs",
       "examples/showcase/dropdown_menu_radio_group.rs",
+      "examples/showcase/dropdown_menu_sub_menu.rs",
       "src/dropdown_menu/",
       "tests/dropdown_menu.browser.mjs",
       "tests/dropdown_menu.rs",
@@ -458,8 +462,11 @@
       "tests/dropdown_menu_item.rs",
       "tests/dropdown_menu_link_rows.browser.mjs",
       "tests/dropdown_menu_radio_group.browser.mjs",
+      "tests/dropdown_menu_radio_group.rs",
       "tests/dropdown_menu_radio_item.browser.mjs",
-      "tests/dropdown_menu_radio_item.rs"
+      "tests/dropdown_menu_radio_item.rs",
+      "tests/dropdown_menu_sub_menu.browser.mjs",
+      "tests/dropdown_menu_sub_menu.rs"
     ],
     "requirements": [
       "DropdownMenuCheckboxItem:01",
@@ -481,6 +488,7 @@
       "docs/dropdown-menu-port.md",
       "docs/dropdown-menu-radio-group-port.md",
       "docs/dropdown-menu-radio-item-port.md",
+      "docs/dropdown-menu-sub-menu-port.md",
       "examples/showcase.rs",
       "examples/showcase/dropdown_menu.rs",
       "examples/showcase/dropdown_menu_checkbox_item.rs",
@@ -488,6 +496,7 @@
       "examples/showcase/dropdown_menu_item.rs",
       "examples/showcase/dropdown_menu_radio_group.rs",
       "examples/showcase/dropdown_menu_radio_item.rs",
+      "examples/showcase/dropdown_menu_sub_menu.rs",
       "src/dropdown_menu/",
       "tests/dropdown_menu.browser.mjs",
       "tests/dropdown_menu.rs",
@@ -501,8 +510,11 @@
       "tests/dropdown_menu_item.rs",
       "tests/dropdown_menu_link_rows.browser.mjs",
       "tests/dropdown_menu_radio_group.browser.mjs",
+      "tests/dropdown_menu_radio_group.rs",
       "tests/dropdown_menu_radio_item.browser.mjs",
-      "tests/dropdown_menu_radio_item.rs"
+      "tests/dropdown_menu_radio_item.rs",
+      "tests/dropdown_menu_sub_menu.browser.mjs",
+      "tests/dropdown_menu_sub_menu.rs"
     ],
     "requirements": [
       "DropdownMenuRadioItem:01",

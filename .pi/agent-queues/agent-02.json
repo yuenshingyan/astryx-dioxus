@@ -70,11 +70,13 @@
       "docs/dropdown-menu-port.md",
       "docs/dropdown-menu-radio-group-port.md",
       "docs/dropdown-menu-radio-item-port.md",
+      "docs/dropdown-menu-sub-menu-port.md",
       "examples/showcase/dropdown_menu.rs",
       "examples/showcase/dropdown_menu_checkbox_item.rs",
       "examples/showcase/dropdown_menu_group.rs",
       "examples/showcase/dropdown_menu_item.rs",
       "examples/showcase/dropdown_menu_radio_group.rs",
+      "examples/showcase/dropdown_menu_sub_menu.rs",
       "src/dropdown_menu/",
       "tests/dropdown_menu.browser.mjs",
       "tests/dropdown_menu.rs",
@@ -88,8 +90,11 @@
       "tests/dropdown_menu_item.rs",
       "tests/dropdown_menu_link_rows.browser.mjs",
       "tests/dropdown_menu_radio_group.browser.mjs",
+      "tests/dropdown_menu_radio_group.rs",
       "tests/dropdown_menu_radio_item.browser.mjs",
-      "tests/dropdown_menu_radio_item.rs"
+      "tests/dropdown_menu_radio_item.rs",
+      "tests/dropdown_menu_sub_menu.browser.mjs",
+      "tests/dropdown_menu_sub_menu.rs"
     ],
     "requirements": [
       "DropdownMenu:01",
@@ -539,6 +544,7 @@
       "docs/dropdown-menu-port.md",
       "docs/dropdown-menu-radio-group-port.md",
       "docs/dropdown-menu-radio-item-port.md",
+      "docs/dropdown-menu-sub-menu-port.md",
       "examples/showcase.rs",
       "examples/showcase/dropdown_menu.rs",
       "examples/showcase/dropdown_menu_checkbox_item.rs",
@@ -546,6 +552,7 @@
       "examples/showcase/dropdown_menu_group.rs",
       "examples/showcase/dropdown_menu_item.rs",
       "examples/showcase/dropdown_menu_radio_group.rs",
+      "examples/showcase/dropdown_menu_sub_menu.rs",
       "src/dropdown_menu/",
       "tests/dropdown_menu.browser.mjs",
       "tests/dropdown_menu.rs",
@@ -559,8 +566,11 @@
       "tests/dropdown_menu_item.rs",
       "tests/dropdown_menu_link_rows.browser.mjs",
       "tests/dropdown_menu_radio_group.browser.mjs",
+      "tests/dropdown_menu_radio_group.rs",
       "tests/dropdown_menu_radio_item.browser.mjs",
-      "tests/dropdown_menu_radio_item.rs"
+      "tests/dropdown_menu_radio_item.rs",
+      "tests/dropdown_menu_sub_menu.browser.mjs",
+      "tests/dropdown_menu_sub_menu.rs"
     ],
     "requirements": [
       "DropdownMenuDivider:03",
@@ -584,11 +594,13 @@
       "docs/dropdown-menu-port.md",
       "docs/dropdown-menu-radio-group-port.md",
       "docs/dropdown-menu-radio-item-port.md",
+      "docs/dropdown-menu-sub-menu-port.md",
       "examples/showcase/dropdown_menu.rs",
       "examples/showcase/dropdown_menu_checkbox_item.rs",
       "examples/showcase/dropdown_menu_group.rs",
       "examples/showcase/dropdown_menu_item.rs",
       "examples/showcase/dropdown_menu_radio_group.rs",
+      "examples/showcase/dropdown_menu_sub_menu.rs",
       "src/dropdown_menu/",
       "tests/dropdown_menu.browser.mjs",
       "tests/dropdown_menu.rs",
@@ -604,7 +616,9 @@
       "tests/dropdown_menu_radio_group.browser.mjs",
       "tests/dropdown_menu_radio_group.rs",
       "tests/dropdown_menu_radio_item.browser.mjs",
-      "tests/dropdown_menu_radio_item.rs"
+      "tests/dropdown_menu_radio_item.rs",
+      "tests/dropdown_menu_sub_menu.browser.mjs",
+      "tests/dropdown_menu_sub_menu.rs"
     ],
     "requirements": [
       "DropdownMenuRadioGroup:01",
@@ -733,6 +747,7 @@
     "instructions": "Own Base Typeahead (BaseTypeahead) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- BaseTypeahead:01: Bare combobox engine, no wrapper/border/selected-value token; caller supplies named input chrome and focus treatment.\n- BaseTypeahead:02: `size`: `sm`, `md` (default), `lg` for result padding; controlled selected `value: T|null` / `onChange` and query/open notifications.\n- BaseTypeahead:03: `menu.role`: `listbox` (default) with optional surrounding render content, or labelled focus-taking `dialog` with custom render. Interactive listbox actions stay results for arrow reachability.\n- BaseTypeahead:04: Open state is internal, not controlled: `handleRef.open()` / `close()`, `onOpenChange` reporting. Listbox-to-dialog switch can keep menu open by calling open from onChange.\n- BaseTypeahead:05: `hasEntriesOnFocus=false` default; bootstrap results when enabled. `minQueryLength=1`, `maxMenuItems=10`, `debounceMs=150`; zero debounce for synchronous or self-debouncing progressive source.\n- BaseTypeahead:06: SearchSource search/bootstrap; `context.update(items)` supplies early matches, returned list is final; later lists preserve shown-row ordering and append new rows.\n- BaseTypeahead:07: `emptySearchText` default `No results found`; ReactNode/link/create row supported; null/undefined fall back, empty string suppresses visible text. DOM text is politely announced, excluding aria-hidden content.\n- BaseTypeahead:08: `isDisabled=false`, `isFocusableDisabled=false`, `hasAutoFocus=false` defaults; focusable-disabled uses aria-disabled/readOnly, blocks entry/open/selection including already-open results; Escape/Tab can still close.\n- BaseTypeahead:09: `onKeyDown` runs before internal navigation; preventDefault suppresses internal handling. Dialog Escape/outside/close restores pre-open focus.\n- BaseTypeahead:10: Custom result rendering; default placeholder `Search…`; custom anchorRef and requested menuWidth (viewport-clamped).\n- BaseTypeahead:11: Legacy input aliases `inputTabIndex`, `inputId`, `ariaDescribedBy`, `ariaLabelledBy` override corresponding native attributes when supplied.\n- BaseTypeahead:12: **BaseTypeahead — Custom Search Bar** (`BaseTypeaheadCustomSearch.doc.mjs`): own chrome/icon, wrapper anchor.\n- BaseTypeahead:13: **BaseTypeahead — Menu** (`BaseTypeaheadMenu.doc.mjs`): listbox field picker becomes value-editing dialog; imperative reopen and Escape return.\n- BaseTypeahead:14: **BaseTypeahead** (`BaseTypeaheadShowcase.doc.mjs`): metadata-rich renderer with option semantics/keyboard retained.",
     "paths": [
       "assets/styles/components/base-typeahead.css",
+      "assets/styles/components/citation-input-group.css",
       "assets/styles/components/tokenizer.css",
       "docs/base-typeahead-port.md",
       "docs/typeahead-item-port.md",
