@@ -265,6 +265,9 @@ pub use hooks::use_announce::{
 };
 pub use hooks::use_clipboard::{UseClipboard, UseClipboardOptions, use_clipboard};
 pub use hooks::use_focus_trap::{UseFocusTrap, UseFocusTrapOptions, use_focus_trap};
+pub use hooks::use_grid_focus::{
+    GridFocusElement, GridFocusNavigation, UseGridFocus, UseGridFocusOptions, use_grid_focus,
+};
 pub use hooks::use_image_mode::{
     ImageMode, ImageSampleRegion, UseImageModeOptions, use_image_mode,
 };
