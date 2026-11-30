@@ -27,9 +27,49 @@
   .astryx-table:is([data-dividers="columns"], [data-dividers="grid"]) > :is(thead, tbody, tfoot) > tr > :is(.astryx-table-cell, .astryx-table-header-cell):not(:last-child) {
     border-inline-end: var(--border-width) solid var(--color-border);
   }
+  .astryx-table-scroll-wrapper {
+    --_table-sticky-start-shadow: 0;
+    --_table-sticky-end-shadow: 0;
+  }
+  .astryx-table-scroll-wrapper[data-scrollable-inline]:not([data-scroll-inline-start]) { --_table-sticky-start-shadow: 1; }
+  .astryx-table-scroll-wrapper[data-scrollable-inline]:not([data-scroll-inline-end]) { --_table-sticky-end-shadow: 1; }
+  .astryx-table { --_table-sticky-overlay: transparent; }
+  .astryx-table-scroll-wrapper[data-scrollable-inline] > [data-scroll-content] > .astryx-table > :is(thead, tbody, tfoot) > tr > [data-astryx-table-pin] {
+    position: sticky;
+    z-index: 1;
+    background-color: var(--table-sticky-background, var(--color-background-card));
+    background-image: linear-gradient(var(--_table-sticky-overlay), var(--_table-sticky-overlay));
+  }
+  .astryx-table-scroll-wrapper[data-scrollable-inline] > [data-scroll-content] > .astryx-table > thead > tr > [data-astryx-table-pin] { z-index: 3; }
+  .astryx-table > :is(thead, tbody, tfoot) > tr > [data-astryx-table-pin="start"] { inset-inline-start: var(--_table-sticky-inset); }
+  .astryx-table > :is(thead, tbody, tfoot) > tr > [data-astryx-table-pin="end"] { inset-inline-end: var(--_table-sticky-inset); }
+  /* Collapsed tables don't reliably paint cell box shadows. Draw the fade at
+     the seam, not between neighboring pinned cells. */
+  .astryx-table-scroll-wrapper[data-scrollable-inline] > [data-scroll-content] > .astryx-table > :is(thead, tbody, tfoot) > tr > [data-astryx-table-pin-seam] { overflow: visible; }
+  .astryx-table-scroll-wrapper[data-scrollable-inline] > [data-scroll-content] > .astryx-table > :is(thead, tbody, tfoot) > tr > [data-astryx-table-pin-seam]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inline-size: 6px;
+    pointer-events: none;
+    /* Use the upstream base value until the shared palette exports the token. */
+    background-image: linear-gradient(to var(--_table-sticky-fade), var(--color-shadow, light-dark(#0536591a, #0000004d)), transparent);
+  }
+  .astryx-table [data-astryx-table-pin="start"][data-astryx-table-pin-seam]::after {
+    inset-inline-start: 100%;
+    opacity: var(--_table-sticky-start-shadow);
+  }
+  .astryx-table [data-astryx-table-pin="end"][data-astryx-table-pin-seam]::after {
+    inset-inline-end: 100%;
+    opacity: var(--_table-sticky-end-shadow);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .astryx-table [data-astryx-table-pin-seam]::after { transition: opacity var(--duration-fast) var(--ease-standard); }
+  }
   /* Skip detail rows when counting stripes, and let hover override the stripe. */
   .astryx-table[data-striped] > tbody > .astryx-table-row:where(:nth-child(even of :not([data-expansion-panel]))) {
     background-color: var(--color-background-muted);
+    --_table-sticky-overlay: var(--color-background-muted);
   }
   .astryx-scrollable-area__content:has(> .astryx-table-infinite-scroll:not([hidden])) { display: grid; }
   .astryx-table-infinite-scroll:not([hidden]) {
@@ -171,6 +211,7 @@
     }
     .astryx-table[data-hover] > tbody > .astryx-table-row:hover:where(:not(:disabled, [aria-disabled="true"])) {
       background-color: var(--color-overlay-hover);
+      --_table-sticky-overlay: var(--color-overlay-hover);
     }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
