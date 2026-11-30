@@ -14,6 +14,9 @@ pub use component::{
 };
 pub use data::{TableBodyModifier, TableData, TableDataRow, TableRowModel};
 pub use plugins::TablePlugins;
+pub use plugins::filtering::{
+    TableFilterState, TableFilterValue, UseTableFilterStateResult, use_table_filter_state,
+};
 pub use plugins::infinite_scroll::{
     TableInfiniteScroll, TableLoadFailed, use_table_infinite_scroll,
 };
