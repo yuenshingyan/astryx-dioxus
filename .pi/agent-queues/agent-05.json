@@ -603,7 +603,11 @@
       "StackItem:04",
       "StackItem:06",
       "StackItem:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1a5a88ebcd88c456d02e3de1f87cb7c55d2ff019"
+    }
   },
   {
     "id": "NavIcon",

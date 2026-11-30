@@ -24,6 +24,7 @@ fn defaults_to_one_nonsemantic_static_item() {
     for absent in [
         "role=",
         "aria-",
+        "astryx-stack-item--scrollable",
         "tabindex=",
         "data-size=",
         "data-astryx-item-scroll",
@@ -79,6 +80,20 @@ fn overflow_semantics_are_deferred_without_losing_the_caller_label() {
         !html.contains("role=") && !html.contains("tabindex="),
         "{html}"
     );
+}
+
+#[test]
+fn localized_and_explicit_fallbacks_wait_for_browser_overflow() {
+    let html = render(StackItemExamples);
+    for id in ["stack-item-scroll", "stack-item-scroll-explicit"] {
+        let id_start = html.find(&format!("id=\"{id}\"")).unwrap();
+        let tag_start = html[..id_start].rfind('<').unwrap();
+        let opening_tag = html[tag_start..].split_once('>').unwrap().0;
+        assert!(opening_tag.starts_with("<div "), "{opening_tag}");
+        assert!(opening_tag.contains("data-astryx-item-scroll="));
+        assert!(!opening_tag.contains("role=") && !opening_tag.contains("aria-label="));
+        assert!(!opening_tag.contains('\0'));
+    }
 }
 
 #[test]
