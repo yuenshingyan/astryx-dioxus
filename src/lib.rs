@@ -363,7 +363,7 @@ pub use nav_menu::{
     NavHeadingMenu, NavHeadingMenuItem, NavHeadingMenuItemProps, NavHeadingMenuProps,
 };
 pub use number_input::{NumberInput, NumberInputProps};
-pub use outline::{Outline, OutlineDensity, OutlineItem, OutlineProps};
+pub use outline::{Outline, OutlineDensity, OutlineItem, OutlineProps, use_outline_from_dom};
 pub use overflow_list::{
     OverflowCollapseFrom, OverflowItem, OverflowList, OverflowListProps,
     OverflowListWithNotifications, OverflowListWithNotificationsProps,
