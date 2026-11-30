@@ -420,14 +420,15 @@ pub use table::{
     TableCellProps, TableCellScope, TableData, TableDataRow, TableDensity, TableDividers,
     TableFilterState, TableFilterValue, TableFooter, TableFooterProps, TableHeader,
     TableHeaderCell, TableHeaderCellProps, TableHeaderProps, TableInfiniteScroll, TableLoadFailed,
-    TablePlugins, TableProps, TableRow, TableRowModel, TableRowProps, TableSelectionIdKey,
-    TableSelectionPredicate, TableSelectionProperties, TableSelectionState, TableSelectionSummary,
-    TableSelectionToolbar, TableSelectionToolbarProps, TableSelectionUpdate, TableTextOverflow,
-    TableTreeData, TableTreeExpandAllControl, TableTreeExpansion, TableTreeIndent,
-    TableTreeRowMeta, TableVerticalAlign, UseTableFilterStateResult, UseTableSelectionConfig,
+    TablePlugins, TableProps, TableRow, TableRowIndex, TableRowIndexKey, TableRowModel,
+    TableRowProps, TableSelectionIdKey, TableSelectionPredicate, TableSelectionProperties,
+    TableSelectionState, TableSelectionSummary, TableSelectionToolbar, TableSelectionToolbarProps,
+    TableSelectionUpdate, TableSharedData, TableTextOverflow, TableTreeData,
+    TableTreeExpandAllControl, TableTreeExpansion, TableTreeIndent, TableTreeRowMeta,
+    TableVerticalAlign, UseTableFilterStateResult, UseTableRowIndexConfig, UseTableSelectionConfig,
     UseTableSelectionStateConfig, UseTableSelectionStateResult, UseTableTreeDataConfig,
-    use_table_filter_state, use_table_infinite_scroll, use_table_selection_state,
-    use_table_tree_data,
+    use_table_filter_state, use_table_infinite_scroll, use_table_row_index,
+    use_table_selection_state, use_table_tree_data,
 };
 pub use text::{Text, TextTag, Truncation, use_truncation};
 pub use text_area::{TextArea, TextAreaProps};

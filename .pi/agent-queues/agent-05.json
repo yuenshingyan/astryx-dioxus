@@ -873,7 +873,11 @@
       "useTableRowIndex:02",
       "useTableRowIndex:03",
       "useTableRowIndex:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b253c35d564f2f13e9474e60ccab0a12277be997"
+    }
   },
   {
     "id": "useTableSortableState",
