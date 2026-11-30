@@ -29,7 +29,11 @@ fn active_trap_leaves_dialog_markup_and_tab_order_to_the_caller_in_ssr() {
     assert!(html.contains("role=\"dialog\""), "{html}");
     assert!(html.contains("aria-label=\"Edit\""), "{html}");
     assert_eq!(html.matches("tabindex=").count(), 1, "{html}");
-    assert!(html.contains("tabindex=\"0\""), "{html}");
+    assert!(
+        html.contains("<button tabindex=0>First</button>")
+            || html.contains("<button tabindex=\"0\">First</button>"),
+        "{html}"
+    );
 }
 
 #[test]
