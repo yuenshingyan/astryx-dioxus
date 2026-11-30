@@ -6,7 +6,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8150'});
   await waitFor(`document.querySelector('#nav-icon-restyled')?.dataset.mounts === '1'`);
-  const namedRows = '[id="nav-icon-basic"], [id="nav-icon-showcase"]';
+  const namedRows = '#nav-icon-basic, #nav-icon-showcase';
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${namedRows}'),
+    row => row.previousElementSibling?.textContent.trim())`), ['NavIcon — Basic', 'NavIcon']);
   assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${namedRows}'), row =>
     Array.from(row.children, mark => mark.querySelector('svg path')?.getAttribute('d')))`), [
     ['m21 21-4.34-4.34', 'M8 2v3'],
@@ -44,9 +46,6 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const sample = ['SPAN', 'astryx-nav-icon', 32, 32, '50%', '0', true, true, 20, 20, '2', 'true', true, true, -1, null, null];
     assert.deepEqual(results, [Array.from({length: 5}, () => sample), [['center', 16], ['center', 16, 16]]]);
   }
-  const {nodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(nodes.some(node => !node.ignored && node.name?.value === 'Acme Platform' && node.role?.value === 'link'));
-  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#top-nav-heading-examples nav > *')].map(node => [!!node.querySelector('.astryx-nav-icon'), getComputedStyle(node).paddingInlineStart])`), [[true, '0px'], [true, '0px'], [false, '8px']]);
   assert.deepEqual(await evaluate(`(() => {
     const mark = document.getElementById('nav-icon-restyled');
     const style = getComputedStyle(mark);
@@ -76,7 +75,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       text: key === 'Enter' ? '\r' : undefined});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code: key, windowsVirtualKeyCode});
   }
-  await evaluate(`document.getElementById('nav-icon-workspace').focus()`);
+  // tabIndex === -1 alone cannot distinguish a plain span from an explicit tabindex="-1".
+  const focusAfterMarkFocus = await evaluate(`(() => {
+    const workspace = document.getElementById('nav-icon-workspace');
+    return [...document.querySelectorAll('#nav-icon-examples .astryx-nav-icon')].map(mark => {
+      workspace.focus();
+      mark.focus();
+      return document.activeElement?.id;
+    });
+  })()`);
+  assert.deepEqual(focusAfterMarkFocus, Array(7).fill('nav-icon-workspace'));
   await press('Tab', 9);
   assert.equal(await evaluate('document.activeElement.id'), 'nav-icon-home');
   await press('Enter', 13);

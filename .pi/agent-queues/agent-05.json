@@ -624,7 +624,11 @@
       "NavIcon:02",
       "NavIcon:03",
       "NavIcon:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "8bc7d0598b21f270a66fd71f355ed66908f25f31"
+    }
   },
   {
     "id": "SideNavSection",
