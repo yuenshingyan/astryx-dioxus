@@ -508,7 +508,11 @@
     "requirements": [
       "MetadataListItem:05",
       "MetadataListItem:06"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5c01822724b92d9bfb694b29ee3ed56b476c78c3"
+    }
   },
   {
     "id": "SideNavCollapseButton",

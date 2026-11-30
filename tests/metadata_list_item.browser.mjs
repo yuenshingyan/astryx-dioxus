@@ -7,25 +7,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8134'});
   await waitFor(`!!document.querySelector('#metadata-project > dl > dd a')`);
   assert.deepEqual(await evaluate(`['metadata-deployment','metadata-project'].map(id => {
-    const [title, list] = document.getElementById(id).children;
-    return [title.textContent, title.childElementCount, [...list.children].map(node => [
-      node.tagName, node.textContent.trim(),
-      node.querySelector('a')?.getAttribute('href') ?? (node.querySelector('.astryx-badge') ? 'badge' : null),
-    ])];
+    const example = document.getElementById(id);
+    const heading = example.previousElementSibling;
+    const [title, list] = example.children;
+    return [heading?.tagName, heading?.textContent, title.textContent, title.childElementCount,
+      list.tagName, [...list.children].map(node => [
+        node.tagName, node.textContent.trim(),
+        node.querySelector('a')?.getAttribute('href') ?? null,
+        node.querySelector('.astryx-badge')?.dataset.variant ?? null,
+      ])];
   })`), [
-    ['Deployment', 0, [
-      ['DT', 'Environment', null], ['DD', 'Production', null],
-      ['DT', 'Status', null], ['DD', 'Healthy', 'badge'],
-      ['DT', 'Version', null], ['DD', 'v2.14.0', null],
-      ['DT', 'Last deployed', null], ['DD', 'June 12, 2026', null],
+    ['H3', 'MetadataListItem — Basic', 'Deployment', 0, 'DL', [
+      ['DT', 'Environment', null, null], ['DD', 'Production', null, null],
+      ['DT', 'Status', null, null], ['DD', 'Healthy', null, 'green'],
+      ['DT', 'Version', null, null], ['DD', 'v2.14.0', null, null],
+      ['DT', 'Last deployed', null, null], ['DD', 'June 12, 2026', null, null],
     ]],
-    ['Project Details', 0, [
-      ['DT', 'Name', null], ['DD', 'Design System v2', null],
-      ['DT', 'Status', null], ['DD', 'Active', 'badge'],
-      ['DT', 'Owner', null], ['DD', 'Alice Johnson', '#'],
-      ['DT', 'Created', null], ['DD', 'January 15, 2025', null],
-      ['DT', 'Priority', null], ['DD', 'High', 'badge'],
-      ['DT', 'Repository', null], ['DD', 'github.com/org/design-system', '#'],
+    ['H3', 'MetadataListItem', 'Project Details', 0, 'DL', [
+      ['DT', 'Name', null, null], ['DD', 'Design System v2', null, null],
+      ['DT', 'Status', null, null], ['DD', 'Active', null, 'green'],
+      ['DT', 'Owner', null, null], ['DD', 'Alice Johnson', '#', null],
+      ['DT', 'Created', null, null], ['DD', 'January 15, 2025', null, null],
+      ['DT', 'Priority', null, null], ['DD', 'High', null, 'red'],
+      ['DT', 'Repository', null, null], ['DD', 'github.com/org/design-system', '#', null],
     ]],
   ]);
   assert.deepEqual(await evaluate(`(() => {
