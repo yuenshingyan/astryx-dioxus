@@ -1,7 +1,21 @@
-# CommandPaletteItem standalone checkpoint
+# CommandPaletteItem checkpoint
 
-`src/command_palette/command_palette_item.rs` renders a caller-controlled option with independent highlight, selection, and disabled states. Enabled items report their value on click after the caller's click handler, unless that handler cancels the event. Disabled items do not activate. The component does not add a tab stop or implement composite keyboard navigation.
+Compared the pinned Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e` `CommandPaletteItem.tsx`, its English API documentation, `CommandPaletteContext.ts`, the parent item renderer, and both `CommandPaletteItem` catalog templates and implementations. The checklist remains open.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `CommandPalette/CommandPaletteItem.tsx` (`1f8fb6e8d8ee53b393f595bd8d8c2425e37cdccc`), its spec (`d90a5a937f01f172e01aee70e96ead59c8958cb6`), and both catalog templates. The showcase uses the ported CommandPaletteList, Kbd, and inline feedback instead of the parent palette, search source, and Toast. Parent-owned selection, keyboard navigation, dismissal, highlight scrolling, and the shared press-feedback lifecycle remain pending.
+## Implemented
 
-All five standard Rust checks passed. SSR verified option semantics and state reflection. Chrome verified click selection, disabled suppression, and the disabled option in the accessibility tree. CommandPaletteList and showcase navigation regressions passed. Published visual parity and manual assistive technology were not verified; the checklist remains open.
+- **01 (documentation):** Documented all three `false` defaults and the distinction between highlight and picker selection. The item API also documents unique values, presentational children, and who owns keyboard selection.
+- **05:** Named the existing manual composition **CommandPaletteItem — Basic**. It shows the four pinned rows, including highlighted Open Recent and disabled Publish.
+
+## Existing behavior / verification only
+
+- **01 (standalone defaults), 02:** SSR covers the emitted option semantics, value, explicit independent states, and omitted defaults. Values must be unique within the list; callers supply non-interactive children.
+- **02–03 (pointer and standalone):** The item browser regression checks the Basic heading and rows, standalone tab indices, real pointer activation by value, suppression with a handler supplied on the disabled row, and the disabled option in the accessibility tree. The existing standalone shortcut rows still exercise presentational key hints and selection without highlight; they are not the named inline showcase.
+- **03–04 (local palette):** The existing parent browser test covers query focus, listbox ownership and `aria-activedescendant`, arrow movement, and Enter reaching the local parent's `on_select` prop. The local item has no independent keyboard model. That legacy parent callback is not the source-backed `on_value_change` API.
+
+## Blocked
+
+- **01 (context-derived state):** The current local parent passes highlight explicitly and has no picker value. The item uses public `bool` fields in `CommandPaletteItemProps`; changing them to optional booleans to distinguish omission from explicit `false` requires approval for the public API change.
+- **03 (`on_value_change`), 06 (inline `render_item` showcase):** The saved source-backed parent at `0109c0f` has the parent callback and rendering hook, but is not integrated. Its reusable API requires changes outside this assignment: `src/lib.rs`, `src/typeahead/base_typeahead.rs`, `src/typeahead/base_typeahead/search.rs`, `src/typeahead/mod.rs`, and `src/typeahead/types.rs`. The saved parent still passes item state explicitly; its integration would not by itself complete **01**.
+
+Rust tests/builds, browser execution, and bundle generation were deferred to the coordinator. Manual screen-reader checks (announcements of active, chosen, and disabled options) and visual comparison of row states against upstream remain open; the inline example needs those checks after integration.
