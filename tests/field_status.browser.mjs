@@ -103,6 +103,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`document.getElementById('${name}').value = 'Ada'`);
   await submit();
   await waitFor(`!document.getElementById('${name}-error') && document.getElementById('${city}-error')`);
+  assert.deepEqual(await evaluate(`[${JSON.stringify(name)}, ${JSON.stringify(city)}].map(id => {
+    const field = document.getElementById(id);
+    return [field.getAttribute('aria-invalid'), field.getAttribute('aria-describedby')];
+  })`), [[null, null], ['true', `${city}-error`]]);
   await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   assert.deepEqual(await takeWrites(), []);
   await submit();

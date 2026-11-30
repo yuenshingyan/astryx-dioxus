@@ -137,11 +137,12 @@ fn ValidationInput(
     onmounted: EventHandler<MountedEvent>,
 ) -> Element {
     let error_id = format!("{id}-error");
+    let described_by = error.map(|_| error_id.clone());
     rsx! {
         div {
             label { r#for: id, "{label}" }
             input { id, name, required: true, onmounted,
-                "aria-describedby": error.map(|_| error_id.clone()),
+                "aria-describedby": described_by,
                 "aria-invalid": error.map(|_| "true") }
             if let Some(message) = error {
                 FieldStatus { id: error_id, r#type: InputStatusType::Error, variant: FieldStatusVariant::DETACHED, message }
