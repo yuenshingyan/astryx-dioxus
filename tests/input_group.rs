@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 use dioxus_ssr::render;
 
 use astryx_dioxus::{
-    Button, ElementSize, FieldStatusInput, InputGroup, InputStatusType, SizeProvider,
+    Button, ElementSize, FieldStatusInput, InputGroup, InputStatusType, SizeProvider, TextInput,
 };
 
 #[test]
@@ -39,6 +39,86 @@ fn group_owns_name_and_state_and_inherits_size() {
     assert_eq!(html.matches("aria-disabled=\"true\"").count(), 4, "{html}");
     assert_eq!(html.matches("data-size=\"lg\"").count(), 4, "{html}");
     assert!(!html.contains("Not the group name"));
+}
+
+#[test]
+fn group_provides_default_and_explicit_sizes_to_size_aware_inputs() {
+    for (size, expected) in [
+        (None, "md"),
+        (Some(ElementSize::Small), "sm"),
+        (Some(ElementSize::Large), "lg"),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |size: Option<ElementSize>| {
+                rsx! {
+                    InputGroup { id: "size-row", label: "Price", size,
+                        TextInput { label: "Amount", value: "", is_label_hidden: true }
+                    }
+                }
+            },
+            size,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        for marker in ["id=\"size-row\"", "class=\"astryx-text-input\""] {
+            let tag = html
+                .split('<')
+                .filter_map(|part| part.split_once('>').map(|(tag, _)| tag))
+                .find(|tag| tag.contains(marker))
+                .unwrap_or_else(|| panic!("missing {marker}: {html}"));
+            assert!(tag.contains(&format!("data-size=\"{expected}\"")), "{html}");
+        }
+    }
+}
+
+#[test]
+fn group_passes_optionality_and_help_to_the_label() {
+    for (is_optional, is_required) in [(false, false), (true, false), (false, true)] {
+        let mut dom = VirtualDom::new_with_props(
+            |(is_optional, is_required): (bool, bool)| {
+                rsx! {
+                    InputGroup { label: "Price", is_optional, is_required, label_tooltip: "Before tax",
+                        Button { label: "Calculate" }
+                    }
+                }
+            },
+            (is_optional, is_required),
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert_eq!(html.contains("Optional</span>"), is_optional, "{html}");
+        assert_eq!(html.contains("Required</span>"), is_required, "{html}");
+        assert!(!html.contains("data-label-hidden"), "{html}");
+        assert!(!html.contains("aria-disabled=\"true\""), "{html}");
+        assert!(html.contains("aria-label=\"About Price\""), "{html}");
+        assert!(html.contains("Before tax"), "{html}");
+    }
+}
+
+#[test]
+fn group_exposes_each_status_without_requiring_a_message() {
+    for (severity, name) in [
+        (InputStatusType::Warning, "warning"),
+        (InputStatusType::Error, "error"),
+        (InputStatusType::Success, "success"),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |status_type: InputStatusType| {
+                rsx! {
+                    InputGroup { label: "Price", status: FieldStatusInput { status_type, message: None, message_id: None },
+                        Button { label: "Calculate" }
+                    }
+                }
+            },
+            severity,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let attribute = format!("data-status=\"{name}\"");
+        assert_eq!(html.matches(&attribute).count(), 1, "{html}");
+        assert!(!html.contains("aria-describedby"), "{html}");
+        assert!(!html.contains("data-variant=\"detached\""), "{html}");
+    }
 }
 
 #[test]
