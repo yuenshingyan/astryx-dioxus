@@ -814,7 +814,11 @@
       "useAnimator:04",
       "useAnimator:05",
       "useAnimator:06"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useDevWarning",
