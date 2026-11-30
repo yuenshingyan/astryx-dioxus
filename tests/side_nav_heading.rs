@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{LinkProvider, LinkRenderProps, SideNav, SideNavHeading};
+use astryx_dioxus::{LinkProvider, LinkRenderProps, NavHeadingMenuItem, SideNav, SideNavHeading};
 
 #[test]
 fn static_and_whole_link_use_native_roots() {
@@ -73,6 +73,55 @@ fn separate_destinations_do_not_nest_links() {
         assert!(!segment.contains("<button"), "{html}");
     }
     assert!(html.contains("aria-label=\"Analytics\">Mark</a>"), "{html}");
+}
+
+#[test]
+fn menu_has_one_named_menu_and_a_separate_chevron_after_end_content() {
+    let html = render_element(rsx! {
+        SideNavHeading { heading: "Analytics", id: "analytics", heading_href: "/analytics",
+            superheading: "Suite", superheading_href: "/suite", icon: rsx! { "Mark" },
+            header_end_content: rsx! { button { "Manage" } },
+            menu: rsx! { NavHeadingMenuItem { label: rsx! { "Reports" }, href: "/reports" } },
+        }
+    });
+    let (row, panel) = html.split_once("popover=\"manual\"").unwrap();
+    assert!(
+        row.contains("id=\"analytics\"") && row.contains("aria-expanded=\"false\""),
+        "{html}"
+    );
+    assert!(
+        row.contains("aria-label=\"Analytics, Open menu\""),
+        "{html}"
+    );
+    let text = row.find("astryx-side-nav-heading__text").unwrap();
+    let end = row.find("astryx-side-nav-heading__end").unwrap();
+    let chevron = row.find("astryx-side-nav-heading__chevron").unwrap();
+    assert!(text < end && end < chevron, "{html}");
+    assert_eq!(row.matches("<a ").count(), 3, "{html}");
+    assert!(
+        !html.contains("role=\"dialog\"") && !html.contains("aria-modal"),
+        "{html}"
+    );
+    assert_eq!(panel.matches("role=\"menu\"").count(), 1, "{html}");
+    assert!(
+        panel.contains("aria-label=\"Analytics\"")
+            && panel.contains("aria-label=\"Analytics, Close menu\"")
+            && panel.contains("role=\"menuitem\""),
+        "{html}"
+    );
+}
+
+#[test]
+fn empty_menu_preserves_the_whole_heading_link() {
+    let html = render_element(rsx! {
+        SideNavHeading { heading: "Analytics", heading_href: "/analytics",
+            menu: rsx! { if false { NavHeadingMenuItem { label: rsx! { "Reports" } } } },
+        }
+    });
+    assert!(
+        html.starts_with("<a ") && html.ends_with("</a>") && !html.contains("popover"),
+        "{html}"
+    );
 }
 
 #[test]

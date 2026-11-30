@@ -601,7 +601,11 @@
       "SideNavHeading:02",
       "SideNavHeading:03",
       "SideNavHeading:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0eef8674e79b2bf1c801cd69f8bb9a5250c23c6f"
+    }
   },
   {
     "id": "TopNavItem",
