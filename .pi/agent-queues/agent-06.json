@@ -929,7 +929,11 @@
       "useFocusTrap:03",
       "useFocusTrap:04",
       "useFocusTrap:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "78c905c4d624d5b9b8b19ba68ed2975db998f586"
+    }
   },
   {
     "id": "useLayer",
