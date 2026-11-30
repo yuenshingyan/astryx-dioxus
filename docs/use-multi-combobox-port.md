@@ -42,7 +42,10 @@ navigation and popup bindings. The native `MultiSelector` is unchanged.
   keys, paging and result announcements; LTR/RTL grid arrows, action and
   option IDs, focus retention, keyboard scrolling versus pointer highlight,
   Tab dismissal and closed clearing. `tests/multi_selector.browser.mjs`
-  retains its Issue Labels click and token-removal coverage.
+  checks Issue Labels option clicks and native Enter/Space token removal,
+  including focus restoration and preserving the query when the last token
+  is removed. Chromium needs the Enter character in the CDP key dispatch to
+  activate the native remove button.
 - The coordinator should run the Rust tests, the showcase WASM build and both
   browser suites. No Rust build or browser was started here. Manual checks
   remain open for spoken result counts and action/selection feedback with
