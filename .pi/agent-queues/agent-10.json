@@ -1076,7 +1076,11 @@
       "useContainerReveal:04",
       "useContainerReveal:05",
       "useContainerReveal:06"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useKeyboardHint",
