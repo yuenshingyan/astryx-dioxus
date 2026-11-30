@@ -917,6 +917,10 @@
       "usePanGesture:08",
       "usePanGesture:09",
       "usePanGesture:10"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   }
 ]
