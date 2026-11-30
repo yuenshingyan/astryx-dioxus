@@ -933,7 +933,11 @@
       "useTableSortableState:07",
       "useTableSortableState:08",
       "useTableSortableState:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2141509928ce2506f1afb456a1c1face505e843c"
+    }
   },
   {
     "id": "useClipboard",

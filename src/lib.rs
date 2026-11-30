@@ -423,12 +423,15 @@ pub use table::{
     TablePlugins, TableProps, TableRow, TableRowIndex, TableRowIndexKey, TableRowModel,
     TableRowProps, TableSelectionIdKey, TableSelectionPredicate, TableSelectionProperties,
     TableSelectionState, TableSelectionSummary, TableSelectionToolbar, TableSelectionToolbarProps,
-    TableSelectionUpdate, TableSharedData, TableTextOverflow, TableTreeData,
-    TableTreeExpandAllControl, TableTreeExpansion, TableTreeIndent, TableTreeRowMeta,
-    TableVerticalAlign, UseTableFilterStateResult, UseTableRowIndexConfig, UseTableSelectionConfig,
-    UseTableSelectionStateConfig, UseTableSelectionStateResult, UseTableTreeDataConfig,
+    TableSelectionUpdate, TableSharedData, TableSortComparator, TableSortDirection, TableSortEntry,
+    TableSortHeaderCell, TableSortHeaderCellProps, TableSortOwnership, TableSortState,
+    TableSortValue, TableSortable, TableTextOverflow, TableTreeData, TableTreeExpandAllControl,
+    TableTreeExpansion, TableTreeIndent, TableTreeRowMeta, TableVerticalAlign,
+    UseTableFilterStateResult, UseTableRowIndexConfig, UseTableSelectionConfig,
+    UseTableSelectionStateConfig, UseTableSelectionStateResult, UseTableSortableConfig,
+    UseTableSortableStateConfig, UseTableSortableStateResult, UseTableTreeDataConfig,
     use_table_filter_state, use_table_infinite_scroll, use_table_row_index,
-    use_table_selection_state, use_table_tree_data,
+    use_table_selection_state, use_table_sortable, use_table_sortable_state, use_table_tree_data,
 };
 pub use text::{Text, TextTag, Truncation, use_truncation};
 pub use text_area::{TextArea, TextAreaProps};
