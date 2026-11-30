@@ -498,7 +498,11 @@
       "ChatMessageList:06",
       "ChatMessageList:07",
       "ChatMessageList:08"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5df86c456a695136cd81d4021460edd242e21254"
+    }
   },
   {
     "id": "CommandPaletteItem",

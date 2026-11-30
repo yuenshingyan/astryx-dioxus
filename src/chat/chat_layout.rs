@@ -1,6 +1,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use super::chat_context::ChatLayoutContext;
 use super::chat_layout_scroll_button::ChatLayoutScrollButton;
 use super::chat_message::ChatDensity;
 use super::use_chat_stream_scroll::{ScrollButtonState, use_chat_stream_scroll};
@@ -45,6 +46,14 @@ pub fn ChatLayout(
 ) -> Element {
     let id = use_hook(|| current_scope_id().0.to_string());
     let is_external = scroll_ref.is_some();
+    let mut layout_scroll_ref = use_signal(|| scroll_ref.clone());
+    use_context_provider(|| ChatLayoutContext {
+        id: id.clone(),
+        scroll_ref: layout_scroll_ref.into(),
+    });
+    if *layout_scroll_ref.peek() != scroll_ref {
+        layout_scroll_ref.set(scroll_ref.clone());
+    }
     let (button_state, mount_scroll, scroll_to_end) =
         use_chat_stream_scroll(id.clone(), scroll_ref);
     let density = match density {
