@@ -828,7 +828,12 @@
       "useTruncation:04",
       "useTruncation:05",
       "useTruncation:06"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: use_truncation; browser: use_truncation\n\nrunning 1 test\ntest caller_supplies_clamp_but_no_tooltip_before_layout ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: use_truncation (showcase)\nstderr (tail):\n v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_truncation.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-Jc01Dl/check.log",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-07-useTruncation"
+    }
   },
   {
     "id": "useTableRowStatus",
