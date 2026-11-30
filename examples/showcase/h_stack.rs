@@ -1,37 +1,91 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Badge, HStack, SizeValue, SpacingStep, StackCrossAlignment, StackMainAlignment,
-    StackRenderProps, Text, TextColor, TextType, VStack,
+    Badge, HStack, SizeValue, SpacingStep, StackCrossAlignment, StackItem, StackItemSize,
+    StackMainAlignment, StackRenderProps, StackWrap, Text, TextColor, TextType, VStack,
 };
 
 #[component]
 pub(super) fn HStackExamples() -> Element {
     rsx! {
         section { id: "h-stack-examples", "data-astryx-theme": "neutral",
-            h2 { "HStack — original patterns" }
-            h3 { "Basic" }
-            HStack { id: "h-stack-basic", gap: SpacingStep::Two, v_align: StackCrossAlignment::Center,
-                Badge { label: "React" }
-                Badge { label: "TypeScript" }
-                Badge { label: "Node.js" }
+            h2 { "H Stack" }
+            h3 { "HStack — Basic" }
+            HStackBasic {}
+            h3 { "HStack" }
+            HStackShowcase {}
+            h3 { "Source example" }
+            HStack { id: "h-stack-source-example", gap: SpacingStep::Two,
+                span { "Item 1" }
+                span { "Item 2" }
             }
-            h3 { "Showcase" }
-            VStack { id: "h-stack-showcase", width: SizeValue::from("100%"), style: "max-width:400px", gap: SpacingStep::Six,
-                for (id, label, alignment, gap, items) in [
-                    ("h-stack-start", "HAlign: start", None, SpacingStep::Two, ["React", "TypeScript", "Node.js"]),
-                    ("h-stack-center", "HAlign: center", Some(StackMainAlignment::Center), SpacingStep::Four, ["Design", "Engineering", "Product"]),
-                    ("h-stack-between", "HAlign: between", Some(StackMainAlignment::Between), SpacingStep::Two, ["Start", "Middle", "End"]),
-                ] {
-                    VStack { key: "{id}", gap: SpacingStep::Two,
-                        Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "{label}" }
-                        HStack { id, h_align: alignment, gap,
-                            for label in items { Badge { key: "{label}", label } }
-                        }
+            HStackNativeRoot {}
+            HStackLayoutProbes {}
+        }
+    }
+}
+
+#[component]
+fn HStackBasic() -> Element {
+    rsx! {
+        HStack { id: "h-stack-basic", gap: SpacingStep::Two, v_align: StackCrossAlignment::Center,
+            Badge { label: "React" }
+            Badge { label: "TypeScript" }
+            Badge { label: "Node.js" }
+        }
+    }
+}
+
+#[component]
+fn HStackShowcase() -> Element {
+    rsx! {
+        VStack { id: "h-stack-showcase", width: SizeValue::from("100%"), style: "max-width:400px", gap: SpacingStep::Six,
+            for (id, label, alignment, gap, items) in [
+                ("h-stack-start", "HAlign: start", None, SpacingStep::Two, ["React", "TypeScript", "Node.js"]),
+                ("h-stack-center", "HAlign: center", Some(StackMainAlignment::Center), SpacingStep::Four, ["Design", "Engineering", "Product"]),
+                ("h-stack-between", "HAlign: between", Some(StackMainAlignment::Between), SpacingStep::Two, ["Start", "Middle", "End"]),
+            ] {
+                VStack { key: "{id}", gap: SpacingStep::Two,
+                    Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "{label}" }
+                    HStack { id, h_align: alignment, gap,
+                        for label in items { Badge { key: "{label}", label } }
                     }
                 }
             }
-            HStackNativeRoot {}
+        }
+    }
+}
+
+#[component]
+fn HStackLayoutProbes() -> Element {
+    rsx! {
+        details { id: "h-stack-layout-probes",
+            summary { "Layout verification" }
+            HStack { id: "h-stack-padding", padding: SpacingStep::Four,
+                padding_inline: SpacingStep::OneAndHalf, padding_inline_start: SpacingStep::Zero,
+                padding_block_end: SpacingStep::Half, "Logical padding"
+            }
+            for (name, wrap, is_scrollable) in [
+                ("default", None, false),
+                ("nowrap", Some(StackWrap::Nowrap), false),
+                ("wrap", Some(StackWrap::Wrap), false),
+                ("wrap-reverse", Some(StackWrap::WrapReverse), false),
+                ("scroll", None, true),
+            ] {
+                HStack { key: "{name}", id: "h-stack-flow-{name}", wrap, is_scrollable,
+                    width: SizeValue::from(72), height: SizeValue::from(64),
+                    for label in ["A", "B", "C"] {
+                        span { key: "{label}", style: "flex:0 0 32px;height:16px", "{label}" }
+                    }
+                }
+            }
+            HStack { id: "h-stack-fill", gap: SpacingStep::Two,
+                style: "width:10px;height:20px;max-width:30px;min-height:5px",
+                width: SizeValue::from(240), height: SizeValue::from("32px"),
+                max_width: SizeValue::from(200), min_height: SizeValue::from(40),
+                StackItem { size: StackItemSize::Static, style: "width:48px", "Fixed" }
+                StackItem { size: StackItemSize::Fill, "Fill" }
+            }
         }
     }
 }

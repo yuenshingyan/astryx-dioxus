@@ -78,8 +78,99 @@ fn default_root_is_a_plain_div_with_no_implicit_gap_or_wrap() {
         html.contains("><span>First</span><span>Second</span></div>"),
         "{html}"
     );
-    for absent in ["role=", "tabindex=", "aria-", "data-gap=", "data-wrap="] {
+    for absent in [
+        "role=",
+        "tabindex=",
+        "aria-",
+        "data-gap=",
+        "data-wrap=",
+        "--_stack-gap:",
+        "astryx-stack--scrollable",
+    ] {
         assert!(!html.contains(absent), "{html}");
+    }
+}
+
+#[test]
+fn both_spellings_accept_every_axis_value() {
+    for (value, name) in [
+        (StackMainAlignment::Start, "start"),
+        (StackMainAlignment::Center, "center"),
+        (StackMainAlignment::End, "end"),
+        (StackMainAlignment::Between, "between"),
+        (StackMainAlignment::Around, "around"),
+        (StackMainAlignment::Evenly, "evenly"),
+    ] {
+        let explicit = render_element(rsx! { HStack { h_align: value } });
+        let alias = render_element(rsx! { HStack { justify: value } });
+        assert!(
+            explicit.contains(&format!("astryx-stack--justify-{name}")),
+            "{explicit}"
+        );
+        assert_eq!(explicit, alias);
+    }
+    for (value, name) in [
+        (StackCrossAlignment::Start, "start"),
+        (StackCrossAlignment::Center, "center"),
+        (StackCrossAlignment::End, "end"),
+        (StackCrossAlignment::Stretch, "stretch"),
+    ] {
+        let explicit = render_element(rsx! { HStack { v_align: value } });
+        let alias = render_element(rsx! { HStack { align: value } });
+        assert!(
+            explicit.contains(&format!("astryx-stack--align-{name}")),
+            "{explicit}"
+        );
+        assert_eq!(explicit, alias);
+    }
+}
+
+#[test]
+fn all_spacing_steps_reach_gap_and_each_padding_tier() {
+    for (step, numeric, token) in [
+        (SpacingStep::Zero, "0", "0"),
+        (SpacingStep::Half, "0.5", "0-5"),
+        (SpacingStep::One, "1", "1"),
+        (SpacingStep::OneAndHalf, "1.5", "1-5"),
+        (SpacingStep::Two, "2", "2"),
+        (SpacingStep::Three, "3", "3"),
+        (SpacingStep::Four, "4", "4"),
+        (SpacingStep::Five, "5", "5"),
+        (SpacingStep::Six, "6", "6"),
+        (SpacingStep::Eight, "8", "8"),
+        (SpacingStep::Ten, "10", "10"),
+    ] {
+        let fallback = if step == SpacingStep::Ten {
+            SpacingStep::Two
+        } else {
+            SpacingStep::Ten
+        };
+        let broad = render_element(rsx! { HStack { gap: step, padding: step } });
+        let axes = render_element(rsx! {
+            HStack { padding: fallback, padding_inline: step, padding_block: step }
+        });
+        let edges = render_element(rsx! {
+            HStack { padding: fallback, padding_inline: fallback, padding_block: fallback,
+                padding_inline_start: step, padding_inline_end: step,
+                padding_block_start: step, padding_block_end: step,
+            }
+        });
+        assert!(
+            broad.contains(&format!("data-gap=\"{numeric}\"")),
+            "{broad}"
+        );
+        assert!(
+            broad.contains(&format!("--_stack-gap:var(--spacing-{token});")),
+            "{broad}"
+        );
+        for html in [broad, axes, edges] {
+            for edge in ["inline-start", "inline-end", "block-start", "block-end"] {
+                assert!(
+                    html.contains(&format!("--_stack-padding-{edge}:var(--spacing-{token});")),
+                    "{html}"
+                );
+            }
+        }
     }
 }
 

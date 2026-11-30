@@ -563,7 +563,11 @@
       "HStack:07",
       "HStack:08",
       "HStack:09"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b9dd5a8353645289c8d3b000f9c6f443e88f00bc"
+    }
   },
   {
     "id": "SideNavHeading",
