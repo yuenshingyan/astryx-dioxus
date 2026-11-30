@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {withTarget} from './card_metrics.mjs';
+
+const moduleSource = await readFile(new URL('../src/hooks/list_focus_dom.js', import.meta.url));
+const moduleUrl = `data:text/javascript;base64,${moduleSource.toString('base64')}`;
+
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await evaluate(`(async () => {
+    const {ListFocusController} = await import(${JSON.stringify(moduleUrl)});
+    window.roots = new Map();
+    window.el = id => document.getElementById(id);
+    window.fixture = html => {
+      for (const controller of roots.values()) controller.disconnect();
+      roots.clear();
+      document.body.innerHTML = html;
+    };
+    window.attach = (id, {
+      orientation = 'vertical', wrap = true, homeEnd = true, paging = false,
+      caret = false, items = '[role="menuitem"]', boundary, roving = false, escape,
+    } = {}) => {
+      const root = el(id);
+      const controller = new ListFocusController(root);
+      controller.setNavigation(orientation, wrap, homeEnd, paging, caret);
+      controller.setItems(items, boundary, roving);
+      roots.set(id, controller);
+      root.onkeydown = event => {
+        if (controller.handleKeyDown(event, !!escape) && event.key === 'Escape') escape();
+      };
+      root.addEventListener('focusin', () => controller.handleFocus());
+      return controller;
+    };
+    window.active = () => document.activeElement.id;
+    window.key = (value, target = document.activeElement, modifiers = {}) =>
+      !target.dispatchEvent(new KeyboardEvent('keydown', {
+        key: value, bubbles: true, cancelable: true, ...modifiers,
+      }));
+    window.tabs = id => [...el(id).querySelectorAll('button')].map(b => b.getAttribute('tabindex'));
+  })()`);
+  const press = async (key, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
+    }
+  };
+  const checkKey = async (key, expected, consumed = true) => {
+    assert.deepEqual(await evaluate(`[key(${JSON.stringify(key)}), active()]`), [consumed, expected], key);
+  };
+
+  // Default vertical navigation, skipping disabled targets; tab stops belong to the caller.
+  await evaluate(`fixture('<div id="menu"><button id="a" role="menuitem" tabindex="-1">A</button>' +
+    '<button id="b" role="menuitem" aria-disabled="true">B</button><button id="c" role="menuitem">C</button></div>');
+    attach('menu'); el('a').focus()`);
+  await checkKey('ArrowRight', 'a', false);
+  await checkKey('PageDown', 'a', false);
+  await checkKey('ArrowDown', 'c');
+  await checkKey('ArrowDown', 'a');
+  await checkKey('ArrowUp', 'c');
+  await checkKey('Home', 'a');
+  await checkKey('End', 'c');
+  assert.deepEqual(await evaluate(`tabs('menu')`), ['-1', null, null]);
+  assert.deepEqual(await evaluate(`(() => {
+    const menu = roots.get('menu');
+    menu.focusItem(-12); const low = active();
+    menu.focusItem(100); const high = active();
+    menu.focusItem(1); const indexed = active();
+    return [low, high, indexed, menu.focusFirst(), active(), menu.focusLast(), active()];
+  })()`), ['a', 'c', 'b', true, 'a', true, 'c']);
+
+  await evaluate(`el('menu').dir = 'rtl';
+    roots.get('menu').setNavigation('horizontal', false, false, false, false)`);
+  await checkKey('ArrowUp', 'c', false);
+  await checkKey('Home', 'c', false);
+  await checkKey('End', 'c', false);
+  await checkKey('ArrowLeft', 'c');
+  await checkKey('ArrowRight', 'a');
+  await checkKey('ArrowRight', 'a');
+  assert.equal(await evaluate(`key('ArrowLeft', el('a'), {ctrlKey: true})`), false);
+  await evaluate(`roots.get('menu').setNavigation('both', true, true, false, false)`);
+  await checkKey('ArrowLeft', 'c');
+  await checkKey('ArrowRight', 'a');
+  await checkKey('ArrowDown', 'c');
+  await checkKey('ArrowUp', 'a');
+
+  // Only the nearest menu level owns its items and bubbled consumer keys.
+  assert.deepEqual(await evaluate(`(() => {
+    fixture('<div id="layer"><div id="outer" role="menu"><button role="menuitem" id="first">First</button>' +
+      '<div id="inner" role="menu"><button role="menuitem" id="nested">Nested</button></div>' +
+      '<div inert><button role="menuitem">Inert</button></div><button role="menuitem" hidden>Hidden</button>' +
+      '<button role="menuitem" id="last"><span id="label">Last</span></button></div></div>');
+    const outer = attach('outer', {boundary: '[role="menu"]'});
+    let n = 0;
+    const inner = attach('inner', {boundary: '[role="menu"]', escape: () => ++n});
+    const hostSaw = [];
+    el('layer').addEventListener('keydown', event => {
+      if (event.key === 'Escape') hostSaw.push(event.defaultPrevented);
+    });
+    const consumer = [];
+    for (const [id, controller] of [['outer', outer], ['inner', inner]]) {
+      el(id).addEventListener('keydown', event => {
+        if (['Enter', ' ', 'l'].includes(event.key) && controller.ownsEvent(event)) consumer.push(id + ':' + event.key);
+      });
+    }
+    el('first').focus(); key('ArrowDown'); const fromFirst = active();
+    el('nested').focus(); key('ArrowDown'); const fromNested = active();
+    key('Enter'); key(' '); key('l'); key('l', el('label'));
+    key('Escape'); key('Escape', el('first'));
+    const outerIds = outer.getItems().map(item => item.id);
+    outer.setItems('[role="menuitem"]', '[', false);
+    return [fromFirst, fromNested, consumer, hostSaw, n, inner.getItems().map(item => item.id),
+      outerIds, outer.getItems().length, key('ArrowDown', el('first'))];
+  })()`), [
+    'last', 'nested', ['inner:Enter', 'inner: ', 'inner:l', 'outer:l'], [true, false], 1,
+    ['nested'], ['first', 'last'], 0, false,
+  ]);
+
+  // Real layout: a bordered 100px viewport contains three full 30px rows and one partial row.
+  await evaluate(`fixture('<div id="page" role="listbox" style="height:100px;overflow:auto;border:3px solid;width:180px;scroll-behavior:smooth">' +
+    Array.from({length: 10}, (_, i) => '<button role="option" id="p' + (i+1) + '" ' +
+      (i === 2 || i === 9 ? 'disabled' : '') + ' style="display:block;height:30px;width:100%">' + i + '</button>').join('') + '</div>');
+    attach('page', {items: '[role=option]', paging: true, homeEnd: false}); el('p1').focus()`);
+  await checkKey('PageDown', 'p2');
+  assert.equal(await evaluate(`el('page').scrollTop`), 0);
+  await checkKey('PageDown', 'p6');
+  assert.equal(await evaluate(`el('page').scrollTop`), 100);
+  await checkKey('PageUp', 'p5');
+  await checkKey('PageUp', 'p1');
+  await checkKey('PageUp', 'p1');
+  await checkKey('PageDown', 'p2');
+  await checkKey('PageDown', 'p6');
+  await checkKey('PageDown', 'p9');
+  await checkKey('PageDown', 'p9');
+  await evaluate(`el('page').style.height = 'auto'`);
+  await checkKey('PageUp', 'p1');
+  await checkKey('PageDown', 'p9');
+
+  // Single tab stop, programmatic focus, dynamic mutation repair and cleanup.
+  await evaluate(`fixture('<button id="before">Before</button><div id="roving">' +
+    '<button id="a">A</button><button id="b" tabindex="0">B</button><button id="c">C</button></div>' +
+    '<button id="after">After</button>'); attach('roving', {items: 'button', roving: true}); el('before').focus()`);
+  assert.deepEqual(await evaluate(`tabs('roving')`), ['-1', '0', '-1']);
+  await press('Tab', 9);
+  assert.equal(await evaluate(`active()`), 'b');
+  await press('Tab', 9);
+  assert.equal(await evaluate(`active()`), 'after');
+  await evaluate(`el('c').focus()`);
+  assert.deepEqual(await evaluate(`tabs('roving')`), ['-1', '-1', '0']);
+  await evaluate(`el('c').setAttribute('aria-disabled', 'true'); el('a').disabled = true`);
+  await waitFor(`tabs('roving').join() === '-1,0,-1'`);
+  await evaluate(`window.removed = el('b'); removed.remove()`);
+  await waitFor(`tabs('roving').join() === '-1,-1' && removed.getAttribute('tabindex') === '0'`);
+  assert.deepEqual(await evaluate(`[roots.get('roving').focusFirst(), roots.get('roving').focusLast()]`), [false, false]);
+  await evaluate(`el('roving').insertAdjacentHTML('beforeend', '<button id="fresh">Fresh</button>')`);
+  await waitFor(`el('fresh').getAttribute('tabindex') === '0'`);
+  await evaluate(`roots.get('roving').disconnect(); el('a').disabled = false`);
+  assert.deepEqual(await evaluate(`tabs('roving')`), [null, null, null]);
+
+  // Real native caret behavior, including a selection, direction and an empty editor.
+  await evaluate(`fixture('<div id="editors"><button id="previous">Previous</button>' +
+    '<input id="input" value="abcd"><textarea id="textarea">abc&#10;d</textarea>' +
+    '<div contenteditable="true" id="editable"></div><button id="next">Next</button></div>');
+    attach('editors', {items: 'button, input, textarea, [contenteditable]', orientation: 'both', caret: true, roving: true});
+    el('input').focus(); el('input').setSelectionRange(1, 1)`);
+  await press('ArrowRight', 39);
+  assert.deepEqual(await evaluate(`[active(), el('input').selectionStart]`), ['input', 2]);
+  await evaluate(`el('input').setSelectionRange(0, 4)`);
+  await checkKey('ArrowRight', 'input', false);
+  assert.deepEqual(await evaluate(`[el('input').selectionStart, el('input').selectionEnd]`), [0, 4]);
+  await evaluate(`el('input').setSelectionRange(4, 4)`);
+  await checkKey('ArrowRight', 'textarea');
+  await evaluate(`el('textarea').setSelectionRange(1, 1)`);
+  await checkKey('ArrowDown', 'textarea', false);
+  await evaluate(`el('textarea').setSelectionRange(5, 5)`);
+  await checkKey('ArrowDown', 'editable');
+  await checkKey('ArrowDown', 'editable', false);
+  await evaluate(`el('editable').innerHTML = '<span id="editor-child">Draft</span>'`);
+  assert.equal(await evaluate(`key('ArrowRight', el('editor-child'))`), false);
+  await evaluate(`el('editors').dir = 'rtl'; el('input').focus(); el('input').setSelectionRange(4, 4)`);
+  await checkKey('ArrowLeft', 'textarea');
+  await evaluate(`roots.get('editors').setNavigation('both', true, true, false, false);
+    el('input').focus(); el('input').setSelectionRange(1, 1)`);
+  await checkKey('ArrowLeft', 'textarea');
+
+  // When wired into the shared showcase, also exercise the Rust/Dioxus event bridge.
+  if (process.env.USE_LIST_FOCUS_SHOWCASE_URL) {
+    await send('Page.navigate', {url: process.env.USE_LIST_FOCUS_SHOWCASE_URL});
+    await waitFor(`document.getElementById('list-focus-search')?.getAttribute('tabindex') === '-1'`);
+    await evaluate(`document.getElementById('list-focus-menu-trigger').click()`);
+    await waitFor(`document.activeElement.id === 'list-focus-rename'`);
+    await press('ArrowDown', 40);
+    await waitFor(`document.activeElement.id === 'list-focus-export'`);
+    await press('Escape', 27);
+    await waitFor(`document.activeElement.id === 'list-focus-menu-trigger' && document.getElementById('list-focus-menu').hidden`);
+    await evaluate(`document.getElementById('list-focus-search').focus()`);
+    await waitFor(`document.getElementById('list-focus-search').tabIndex === 0`);
+  }
+  assert.deepEqual(exceptions, []);
+  console.log('useListFocus: key ownership, focus targeting, paging geometry, tab stops and caret behavior');
+});
