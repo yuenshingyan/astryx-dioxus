@@ -9,6 +9,7 @@ pub(crate) mod use_input_container;
 pub(crate) mod use_interactive_role;
 pub(crate) mod use_list_focus;
 pub(crate) mod use_long_press;
+pub(crate) mod use_media_query;
 pub(crate) mod use_overflow;
 pub(crate) mod use_press_feedback;
 pub(crate) mod use_resolved_required;
