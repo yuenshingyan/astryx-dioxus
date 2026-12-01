@@ -8,6 +8,7 @@ pub(crate) mod use_focus_trap;
 pub(crate) mod use_grid_focus;
 pub(crate) mod use_image_mode;
 pub(crate) mod use_input_container;
+pub(crate) mod use_input_status_icon;
 pub(crate) mod use_interactive_role;
 pub(crate) mod use_list_focus;
 pub(crate) mod use_long_press;

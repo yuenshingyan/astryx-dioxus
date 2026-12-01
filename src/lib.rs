@@ -286,6 +286,9 @@ pub use hooks::use_grid_focus::{
 pub use hooks::use_image_mode::{
     ImageMode, ImageSampleRegion, UseImageModeOptions, use_image_mode,
 };
+pub use hooks::use_input_status_icon::{
+    InputStatusVariant, UseInputStatusIcon, UseInputStatusIconOptions, use_input_status_icon,
+};
 pub use hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
 pub use hooks::use_list_focus::{
     ListFocusItem, ListFocusOrientation, UseListFocus, UseListFocusOptions, use_list_focus,

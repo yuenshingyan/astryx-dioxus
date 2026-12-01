@@ -365,6 +365,10 @@ mod typeahead;
 mod typeahead_item;
 #[path = "showcase/typography_animation.rs"]
 mod typography_animation;
+#[path = "showcase/use_input_status_icon.rs"]
+mod use_input_status_icon;
+#[path = "showcase/use_interactive_role.rs"]
+mod use_interactive_role;
 #[path = "showcase/v_stack.rs"]
 mod v_stack;
 #[path = "showcase/visually_hidden.rs"]
@@ -548,6 +552,8 @@ use tree_list::TreeListExamples;
 use tree_list_catalog::TreeListCatalogExamples;
 use typeahead::TypeaheadExamples;
 use typeahead_item::TypeaheadItemExamples;
+use use_input_status_icon::UseInputStatusIconExamples;
+use use_interactive_role::UseInteractiveRoleHookUsage;
 use v_stack::VStackExamples;
 use visually_hidden::VisuallyHiddenExamples;
 
@@ -1103,6 +1109,7 @@ fn App() -> Element {
             DateRangeInputExamples {}
             InputGroupTextExamples {}
             InputGroupExamples {}
+            UseInputStatusIconExamples {}
             FormLayoutExamples {}
             KbdExamples {}
             SkeletonExamples {}
@@ -1150,6 +1157,7 @@ fn App() -> Element {
             ChatComposerTokenElementExamples {}
             ChatToolCallsExamples {}
             ClickableCardExamples {}
+            UseInteractiveRoleHookUsage {}
             SelectableCardExamples {}
             AspectRatioExamples {}
             StackExamples {}

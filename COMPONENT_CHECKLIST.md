@@ -4637,10 +4637,10 @@ These changes are available for review. The table records focused evidence, not 
   - Sources: [English hook doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useInputStatusIcon.doc.mjs), [status types](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/FieldStatus/FieldStatus.doc.mjs), [icon sizes](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Icon/Icon.doc.mjs).
 
   - **Status and presentation choices**
-    - [ ] `status`: type `error`, `warning`, or `success` plus message; undefined means no status.
-    - [ ] `statusVariant`: `attached` (default, plain glyph and separate message box), `detached` (no on-field icon; message box owns icon), `tooltip` (focusable info-tip button and message tooltip).
-    - [ ] `isInGroup`: `false` (default) / `true` (InputGroup owns status rendering); allow hook to return no icon.
-    - [ ] `size`: `xsm`, `sm`, `md` (default), `lg`.
+    - [x] `status`: type `error`, `warning`, or `success` plus message; undefined means no status.
+    - [x] `statusVariant`: `attached` (default, plain glyph and separate message box), `detached` (no on-field icon; message box owns icon), `tooltip` (focusable info-tip button and message tooltip).
+    - [x] `isInGroup`: `false` (default) / `true` (InputGroup owns status rendering); allow hook to return no icon.
+    - [x] `size`: `xsm`, `sm`, `md` (default), `lg`. See [focused Rust and Chrome evidence](docs/use-input-status-icon-port.md#tests-and-open-checks).
   - **Accessibility and output**
     - [ ] Render `statusIcon` inside bordered input; tooltip works by keyboard, pointer, touch, and AT.
     - [ ] Merge `describedBy` into input `aria-describedby`; supplied exactly while tooltip DOM exists, avoiding dangling IDs.
@@ -4651,8 +4651,8 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useInteractiveRole.doc.mjs).
 
   - **Semantic resolution**
-    - [ ] Return alternatives: `link` (anchor), `button`, `inert` (noninteractive span/div).
-    - [ ] Precedence: `href` → `onClick` → parent interactive-trigger context → inert.
+    - [x] Return alternatives: `link` (anchor), `button`, `inert` (noninteractive span/div).
+    - [x] Precedence: `href` → `onClick` → parent interactive-trigger context → inert. See [focused Rust and Chrome evidence](docs/use-interactive-role-port.md#added-coverage).
     - [ ] `isDisabled`: `false` (default) / `true` (ignore href, then use click/context/inert resolution; do not create disabled navigation).
     - [ ] Native link rendering preserves keyboard/middle-click behavior; trigger contexts include Popover/DropdownMenu; documented consumers Token, Thumbnail, Item, ClickableCard. No independent size/color variants.
 
