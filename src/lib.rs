@@ -303,8 +303,10 @@ pub use hover_card::{
     use_hover_card, use_hover_card_with_events,
 };
 pub use i18n::{
-    InternationalizationProvider, InternationalizationProviderProps, MessagesByLocale,
-    TextDirection, use_direction,
+    Collator, CollatorCaseFirst, CollatorError, CollatorLocaleMatcher, CollatorOptions,
+    CollatorSensitivity, CollatorUsage, InternationalizationProvider,
+    InternationalizationProviderProps, MessagesByLocale, TextDirection, use_collator,
+    use_direction,
 };
 pub use icon::{
     Icon, IconDefaultSizeContext, IconDefaultSizeProvider, IconEntry, IconRequest, IconSize,

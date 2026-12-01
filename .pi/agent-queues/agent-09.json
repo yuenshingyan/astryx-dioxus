@@ -773,7 +773,11 @@
       "useCollator:02",
       "useCollator:03",
       "useCollator:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "24d1e631d9a38e4947e112954544738b888b5bf9"
+    }
   },
   {
     "id": "useHotkeys",
