@@ -689,7 +689,12 @@
       "useTablePagination:05",
       "useTablePagination:06",
       "useTablePagination:07"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "env CARGO_INCREMENTAL=0 failed (exit 101).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration)\nerror[E0063]: missing field `pagination` in initializer of `TablePlugins`\n  --> examples/showcase/use_table_infinite_scroll.rs:48:45\n   |\n48 |             data: products(count), plugins: TablePlugins { infinite_scroll: Some(plugin) },\n   |                                             ^^^^^^^^^^^^ missing `pagination`\n\nerror[E0063]: missing field `pagination` in initializer of `TablePlugins`\n   --> examples/showcase/use_table_infinite_scroll.rs:108:41\n    |\n108 |             data: products(1), plugins: TablePlugins { infinite_scroll: Some(plugin) },\n    |                                         ^^^^^^^^^^^^ missing `pagination`\n\nFor more information about this error, try `rustc --explain E0063`.\nerror: could not compile `astryx-dioxus` (example \"showcase\") due to 2 previous errors\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-hN1hOB/check.log\nRepair stopped: The compile fix requires edits to `examples/showcase/use_table_infinite_scroll.rs` and `tests/use_table_infinite_scroll.rs`, both outside agent-09’s assigned paths.",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-09-useTablePagination"
+    }
   },
   {
     "id": "useTableTreeState",
