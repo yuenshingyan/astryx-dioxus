@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
-use dioxus::prelude::EventHandler;
-
 use crate::SelectorChoice;
+
+pub use super::use_table_column_settings_state::UseTableColumnSettingsStateConfig as UseTableColumnSettingsConfig;
 
 /// Metadata for an available column, independent of its header and cell rendering.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -27,19 +27,6 @@ impl ColumnSettingsOption {
             group: None,
         }
     }
-}
-
-/// Controlled configuration for the column settings plugin.
-#[derive(Clone, PartialEq)]
-pub struct UseTableColumnSettingsConfig {
-    /// All available columns, in the order used by the picker and the fallback reset.
-    pub columns: Vec<ColumnSettingsOption>,
-    /// Currently visible keys, in display order. Include essential keys here to render them.
-    pub active_column_keys: Vec<String>,
-    /// Reports the requested order and visibility; the caller decides whether to apply it.
-    pub on_change_active_column_keys: EventHandler<Vec<String>>,
-    /// Optional reset order and selection. Omit to reset to all available columns.
-    pub default_column_keys: Option<Vec<String>>,
 }
 
 /// Headless transform and picker helpers for caller-owned table columns.
@@ -85,7 +72,7 @@ impl TableColumnSettings {
 
     /// Whether the caller currently includes `key` in the visible order.
     pub fn is_column_active(&self, key: &str) -> bool {
-        self.active_column_keys().iter().any(|active| active == key)
+        self.0.is_column_active(key)
     }
 
     /// Whether `key` refers to a known, nonessential column.
@@ -100,13 +87,7 @@ impl TableColumnSettings {
         if !self.is_column_toggleable(key) {
             return;
         }
-        let mut next = self.active_column_keys().to_vec();
-        if self.is_column_active(key) {
-            next.retain(|active| active != key);
-        } else {
-            next.push(key.to_owned());
-        }
-        self.set_active_column_keys(next);
+        self.set_active_column_keys(self.0.toggled_keys(key));
     }
 
     /// Request an ordered set from a picker or a reorder control.
@@ -120,28 +101,15 @@ impl TableColumnSettings {
     pub fn reset_to_default(&self) {
         match &self.0.default_column_keys {
             Some(keys) => self.request_keys(keys.iter().map(String::as_str)),
-            None => self.request_keys(self.columns().iter().map(|column| column.key.as_str())),
+            None => self.request_keys(self.0.column_keys()),
         }
     }
 
     fn request_keys<'a>(&'a self, keys: impl Iterator<Item = &'a str>) {
-        let available: HashSet<_> = self
-            .columns()
-            .iter()
-            .map(|column| column.key.as_str())
-            .collect();
-        let essential = self
-            .columns()
-            .iter()
-            .filter(|column| column.is_always_visible)
-            .map(|column| column.key.as_str());
-        let mut seen = HashSet::new();
-        let next = keys
-            .filter(|key| available.contains(key))
-            .chain(essential)
-            .filter(|key| seen.insert(*key))
-            .map(str::to_owned)
-            .collect();
+        let available: HashSet<_> = self.0.column_keys().collect();
+        let next = self
+            .0
+            .include_always_visible(keys.filter(|key| available.contains(key)));
         self.0.on_change_active_column_keys.call(next);
     }
 }

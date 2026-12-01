@@ -19,8 +19,9 @@ pub use plugins::column_resize::{
     UseTableColumnResizeConfig, use_table_column_resize,
 };
 pub use plugins::column_settings::{
-    ColumnSettingsOption, TableColumnSettings, UseTableColumnSettingsConfig,
-    use_table_column_settings,
+    ColumnSettingsOption, TableColumnSettings, TableColumnSettingsState,
+    UseTableColumnSettingsConfig, UseTableColumnSettingsStateConfig, use_table_column_settings,
+    use_table_column_settings_state,
 };
 pub use plugins::filtering::{
     TableFilterState, TableFilterValue, UseTableFilterStateResult, use_table_filter_state,

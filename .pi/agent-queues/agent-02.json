@@ -917,7 +917,11 @@
       "useTableColumnSettingsState:03",
       "useTableColumnSettingsState:04",
       "useTableColumnSettingsState:05"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "04ff5a1b4ee1888f6aff16cdeb37767087363b08"
+    }
   },
   {
     "id": "useTableSelection",
