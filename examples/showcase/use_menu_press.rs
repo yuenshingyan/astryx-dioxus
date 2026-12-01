@@ -123,14 +123,14 @@ fn CustomListbox() -> Element {
             aria_activedescendant: active_id,
             onclick: move |_| {
                 click_press.cancel();
-                active.set((!is_open()).then(|| selection()));
+                active.set((!is_open()).then(&*selection));
                 is_open.toggle();
             },
             onkeydown: move |event: KeyboardEvent| {
                 let key = event.key();
                 match key {
                     Key::ArrowDown | Key::ArrowUp => {
-                        let index = active().unwrap_or_else(|| selection());
+                        let index = active().unwrap_or_else(&*selection);
                         let count = LABELS.len();
                         let step = if key == Key::ArrowDown { 1 } else { count - 1 };
                         active.set(Some(if is_open() { (index + step) % count } else { index }));
