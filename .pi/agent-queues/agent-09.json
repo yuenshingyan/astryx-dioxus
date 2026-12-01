@@ -858,6 +858,10 @@
       "useTheme:03",
       "useTheme:04",
       "useTheme:05"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   }
 ]
