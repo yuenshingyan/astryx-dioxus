@@ -828,7 +828,11 @@
       "useOverflow:03",
       "useOverflow:04",
       "useOverflow:05"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useTheme",
