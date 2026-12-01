@@ -1028,7 +1028,11 @@
       "useEntryAnimation:02",
       "useEntryAnimation:03",
       "useEntryAnimation:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1ea7d49b77df8e4268f0f3c12acf975bbf8d30ae"
+    }
   },
   {
     "id": "useInteractiveRole",

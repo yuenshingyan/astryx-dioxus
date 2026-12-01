@@ -276,6 +276,9 @@ pub use hooks::use_announce::{
     AnnouncePoliteness, UseAnnounce, UseAnnounceOptions, use_announce, use_announce_with_options,
 };
 pub use hooks::use_clipboard::{UseClipboard, UseClipboardOptions, use_clipboard};
+pub use hooks::use_entry_animation::{
+    EntryAnimationPreset, EntryAnimationStyle, use_entry_animation, use_entry_animation_scope,
+};
 pub use hooks::use_focus_trap::{UseFocusTrap, UseFocusTrapOptions, use_focus_trap};
 pub use hooks::use_grid_focus::{
     GridFocusElement, GridFocusNavigation, UseGridFocus, UseGridFocusOptions, use_grid_focus,
