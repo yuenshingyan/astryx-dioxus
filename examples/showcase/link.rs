@@ -7,9 +7,9 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Button, IconEntry, InteractiveRole, InteractiveRoleProvider, InvalidIconName,
-    LayerContentBoundary, Link, LinkComponentType, LinkDownload, LinkProvider, LinkRenderProps,
+    LayerContentBoundary, Link, LinkComponent, LinkDownload, LinkProvider, LinkRenderProps,
     LinkifyMatch, LinkifyPattern, Text, TextColor, TextSize, TextType, TextWeight,
-    UseLinkifyOptions, register_icons, use_link_component, use_linkify,
+    UseLinkifyOptions, register_icons, use_linkify, use_safe_link_component,
 };
 
 /// Neutral's externalLink alias is Lucide; core keeps its own fallback artwork.
@@ -31,18 +31,11 @@ pub fn register_neutral_icons() -> Result<(), InvalidIconName> {
 #[derive(Clone, Copy)]
 struct RouteLocation(Signal<String>);
 
-fn native_root(props: LinkRenderProps) -> Element {
-    rsx! { a { href: props.href, target: props.target, rel: props.rel,
-        onclick: props.onclick, onkeydown: props.onkeydown, onmounted: props.onmounted,
-        "data-adapter": "native", ..props.attributes, {props.children}
-    } }
-}
-
-fn router_root(props: LinkRenderProps) -> Element {
+fn router_root(mut props: LinkRenderProps) -> Element {
     // A callback renderer has no independent component scope. Stateful adapters
     // should return their own Dioxus component; this one only consumes a signal.
     let route = try_consume_context::<RouteLocation>();
-    let destination = props.href.clone();
+    let destination = props.take_to();
     let has_destination = destination.is_some();
     let should_route = props
         .target
@@ -55,7 +48,8 @@ fn router_root(props: LinkRenderProps) -> Element {
             .attributes
             .iter()
             .any(|attribute| attribute.name == "download");
-    rsx! { a { href: props.href, target: props.target, rel: props.rel,
+    let href = destination.clone();
+    rsx! { a { href, target: props.target, rel: props.rel,
         onclick: move |event: MouseEvent| {
             props.onclick.call(event.clone());
             if should_route && event.default_action_enabled() && event.modifiers().is_empty()
@@ -78,24 +72,31 @@ fn ArticleCard(
     href: String,
     resolved_by: String,
     id: String,
-    #[props(default)] component: Option<LinkComponentType>,
+    #[props(default)] component: Option<LinkComponent>,
+    #[props(default)] to: Option<String>,
+    #[props(default)] download: Option<String>,
 ) -> Element {
-    let renderer = use_link_component(component);
+    let renderer = use_safe_link_component(component);
+    let mut attributes = vec![Attribute::new("id", id, None, false)];
+    if let Some(filename) = download {
+        attributes.push(Attribute::new("download", filename, None, false));
+    }
     let props = LinkRenderProps {
         href: Some(href),
         target: None,
         rel: None,
-        attributes: vec![Attribute::new("id", id, None, false)],
+        attributes,
         onclick: EventHandler::new(|_| {}),
         onkeydown: EventHandler::new(|_| {}),
         onmounted: EventHandler::new(|_| {}),
         children: rsx! { "{title}" },
     };
-    let heading = if let Some(renderer) = renderer {
-        renderer.call(props)
+    let props = if let Some(to) = to {
+        props.with_to(to)
     } else {
-        native_root(props)
+        props
     };
+    let heading = renderer.render(props);
     rsx! { article { class: "demo-link-card", style: "box-sizing:border-box;min-width:0;overflow:clip;border:var(--border-width) solid var(--color-border);padding:calc(var(--spacing-3) - var(--border-width));border-radius:var(--radius-container);background:var(--color-background-card)",
         div { style: "display:flex;flex-direction:column;gap:var(--spacing-1)",
             Text { weight: TextWeight::Bold, {heading} }
@@ -183,6 +184,7 @@ pub fn LinkExamples() -> Element {
     let mut is_disabled = use_signal(|| false);
     let mut has_dynamic = use_signal(|| true);
     let mut is_wide = use_signal(|| false);
+    let mut is_route_updated = use_signal(|| false);
     #[cfg(target_arch = "wasm32")]
     let ticket_activity = rsx! { TicketActivity {} };
     #[cfg(not(target_arch = "wasm32"))]
@@ -229,10 +231,21 @@ pub fn LinkExamples() -> Element {
                 Text { id: "ln-route", "Router location: {route.0}" }
                 LinkProvider { component: router_root,
                     ArticleCard { id: "ln-article-router", title: "Getting started", href: "/articles/getting-started", resolved_by: "LinkProvider: the router's link, no page load" }
-                    ArticleCard { id: "ln-article-native", title: "Style guide (PDF)", href: "#style-guide", resolved_by: "as=\"a\": a native anchor, even inside the provider", component: native_root }
+                    ArticleCard { id: "ln-article-native", title: "Style guide (PDF)", href: "#style-guide", resolved_by: "as=\"a\": a native anchor, even inside the provider", component: LinkComponent::Native }
                 }
                 ArticleCard { id: "ln-article-fallback", title: "Release notes", href: "#release-notes", resolved_by: "Outside the provider: the app's LinkProvider, or a native anchor" }
             }
+            h3 { "Custom link destinations" }
+            LinkProvider { component: router_root,
+                ArticleCard { id: "ln-article-explicit-to", title: "Next article", href: "/articles/default",
+                    to: if is_route_updated() { "/articles/updated" } else { "/articles/next" },
+                    resolved_by: "The router uses the explicit route" }
+                ArticleCard { id: "ln-article-rejected-to", title: "Rejected route", href: "/articles/default", to: "data: text/html,invalid",
+                    resolved_by: "A rejected route does not fall back to the safe href" }
+                ArticleCard { id: "ln-article-download", title: "Download notes", href: "data:text/plain,Notes", download: "notes.txt",
+                    component: LinkComponent::Native, resolved_by: "Downloads opt out of the router" }
+            }
+            button { id: "ln-update-article-route", onclick: move |_| is_route_updated.toggle(), "Update article route" }
             h2 { "useLinkify — Links in a Comment Thread" }
             div { id: "ln-comments", style: "display:flex;flex-direction:column;gap:var(--spacing-3);width:100%;max-width:360px",
                 LinkProvider { component: router_root,
