@@ -115,9 +115,11 @@ def source_scope(entry, tracked):
         return f"src/{SUPPORT_OWNERS[ident]}/"
     if any(path.startswith(local) for path in tracked):
         return local
-    for owner, family in FAMILIES.items():
-        if any(ident.startswith(member) for member in family.split()):
-            return f"src/{owner}/"
+    matches = [(member, owner) for owner, family in FAMILIES.items()
+               for member in family.split() if ident.startswith(member)]
+    if matches:
+        _, owner = max(matches, key=lambda match: len(match[0]))
+        return f"src/{owner}/"
     if entry["kind"] == "support":
         return "src/hooks/"
     return local
@@ -188,6 +190,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check coverage without writing files.")
     args = parser.parse_args()
+    if SETTINGS.exists() and json.loads(SETTINGS.read_text()).get("planPurpose") == "component-closure":
+        parser.exit(1, "Closure plans are active. Use python3 -B scripts/build_astryx_closure_queues.py.\n")
     entries = inventory((ROOT / "COMPONENT_CHECKLIST.md").read_text())
     old_index = json.loads(PLAN.read_text())["agents"]
     previous = {

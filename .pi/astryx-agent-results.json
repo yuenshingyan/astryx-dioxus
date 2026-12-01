@@ -1,0 +1,1855 @@
+{
+  "source": "f8e2af3084dc5cf820d73b6f300644979d4c2bbb",
+  "results": {
+    "agent-01": [
+      {
+        "id": "Markdown",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-T0xVq1/agent-01-Markdown"
+        }
+      },
+      {
+        "id": "ChatToolCalls",
+        "result": {
+          "state": "applied",
+          "commit": "6f11bf524b9db79fc50d0c5c1df66fe7993be881"
+        }
+      },
+      {
+        "id": "Timer",
+        "result": {
+          "state": "applied",
+          "commit": "1fcc298117c13008a2631e2d669ba9a5980f58de"
+        }
+      },
+      {
+        "id": "PowerSearch",
+        "result": {
+          "state": "applied",
+          "commit": "8a833cd89b7c526e51c4a11418ae2c42f3538f56"
+        }
+      },
+      {
+        "id": "Grid",
+        "result": {
+          "state": "applied",
+          "commit": "0c6927665caa0dc17e95ead76bc59b4222812b06"
+        }
+      },
+      {
+        "id": "TopNav",
+        "result": {
+          "state": "applied",
+          "commit": "7504accb8e4e74b806d7db3d77d852d6fc9073ff"
+        }
+      },
+      {
+        "id": "HoverCard",
+        "result": {
+          "state": "applied",
+          "commit": "a91c600b27d3383ad65bd23716cd1feae7be2f16"
+        }
+      },
+      {
+        "id": "AvatarStatusDot",
+        "result": {
+          "state": "applied",
+          "commit": "4ecf3792720d36879de5b7be08bb9cadcb0b0c1a"
+        }
+      },
+      {
+        "id": "ChatComposerTokenElement",
+        "result": {
+          "state": "applied",
+          "commit": "e6b3afb3d328f38badb923183f7ad28f13dbeb17"
+        }
+      },
+      {
+        "id": "ChatMessageBubble",
+        "result": {
+          "state": "applied",
+          "commit": "f8b3e6473cf03ef8ab49e015abf67e81bec5811b"
+        }
+      },
+      {
+        "id": "AlertDialog",
+        "result": {
+          "state": "applied",
+          "commit": "38478a5937eefd9dc2465e0824dcc54811383639"
+        }
+      },
+      {
+        "id": "RadioIndicator",
+        "result": {
+          "state": "applied",
+          "commit": "6e862a7cc19c2fa3be787049bd87d7e40c290f13"
+        }
+      },
+      {
+        "id": "ListItem",
+        "result": {
+          "state": "applied",
+          "commit": "e0454060621466ba65eef68634403b3900a5868d"
+        }
+      },
+      {
+        "id": "Step",
+        "result": {
+          "state": "applied",
+          "commit": "db646fda55c5d5f556621c639ce310ac222e24b7"
+        }
+      },
+      {
+        "id": "useCalendarDays",
+        "result": {
+          "state": "applied",
+          "commit": "a1ca747cdab57ed3b13c149bbb91f11a894f23ed"
+        }
+      },
+      {
+        "id": "useLinkify",
+        "result": {
+          "state": "applied",
+          "commit": "01c61ef8e8b013e10f568fccf5546a3c258df988"
+        }
+      },
+      {
+        "id": "useTooltip",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: tooltip, use_tooltip; browser: tooltip, use_tooltip\n\nrunning 4 tests\ntest external_anchor_keeps_caller_markup_and_configures_its_sibling ... ok\ntest default_open_and_controlled_open_are_separate_options ... ok\ntest disabled_inline_help_adds_neither_indication_nor_a_tab_stop ... ok\ntest wrapped_trigger_keeps_native_semantics_and_accepts_rich_help ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest combined_hook_publishes_description_and_preserves_default_position ... ok\ntest split_hook_accepts_layout_overrides_without_reusing_another_hooks_ids ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: tooltip (showcase)\nTooltip: controlled requests, RTL geometry, hook commands, and touch policies passed\nBrowser: use_tooltip (showcase)\nstderr (tail):\nvar/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-0lVsHA/integration/tests/use_tooltip.browser.mjs:4:1 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-0lVsHA/integration/scripts/verify_queue_contribution.py\", line 188, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-0lVsHA/integration/scripts/verify_queue_contribution.py\", line 180, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-0lVsHA/integration/scripts/verify_queue_contribution.py\", line 149, in run_browser\n    preview(example, tests, env, temp)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-0lVsHA/integration/scripts/verify_queue_contribution.py\", line 111, in preview\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, variable: url, \"CDP_URL\": \"http://127.0.0.1:9222\"})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_tooltip.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-C2fvLv/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-0lVsHA/agent-01-useTooltip"
+        }
+      },
+      {
+        "id": "useTableInfiniteScroll",
+        "result": {
+          "state": "applied",
+          "commit": "ba3c6d682c143d8d6fd1e420857087d397272a15"
+        }
+      },
+      {
+        "id": "createPanGesture",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: create_pan_gesture; browser: create_pan_gesture\n\nrunning 1 test\ntest named_examples_render_both_apis_and_a_non_drag_discard_control ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: create_pan_gesture (showcase)\nstderr (tail):\n.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/create_pan_gesture.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-OJqKEt/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-01-createPanGesture"
+        }
+      },
+      {
+        "id": "useDragToSnapPoints",
+        "result": {
+          "state": "failed",
+          "reason": "env CARGO_INCREMENTAL=0 failed (exit 101).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration)\nerror: failed to read file `/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/src/utils/create_drag_to_snap_points.js`: No such file or directory (os error 2)\n  --> src/hooks/use_drag_to_snap_points.rs:85:29\n   |\n85 |     #[wasm_bindgen(module = \"/src/utils/create_drag_to_snap_points.js\")]\n   |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nerror: could not compile `astryx-dioxus` (lib) due to 1 previous error\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-DGd19g/check.log\nRepair stopped: The factory owner must supply `src/utils/create_drag_to_snap_points.js` (or an equivalent module at an agreed path). That file is outside my assignment, so no repair was committed.",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-01-useDragToSnapPoints"
+        }
+      },
+      {
+        "id": "useListFocus",
+        "result": {
+          "state": "applied",
+          "commit": "2bc7cf46b9bacaca0976cf39fe750498ff8705b0"
+        }
+      },
+      {
+        "id": "useTranslator",
+        "result": {
+          "state": "failed",
+          "reason": "python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: internationalization_provider, use_translator; browser: internationalization_provider, use_translator\n\nrunning 1 test\ntest overrides_win_across_locale_levels_and_nested_providers_replace_context ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 2 tests\ntest resolves_overrides_catalogs_and_english_in_the_nearest_scope ... ok\ntest formats_shipped_numbers_nested_plurals_and_caller_values ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: internationalization_provider (showcase)\nInternationalizationProvider: parent locale fallback and reactive language switching passed\nBrowser: use_translator (showcase)\nstderr (tail):\n v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_translator.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-CwcicO/check.log\nRepair stopped: The coordinator must register `examples/showcase/use_translator.rs` and render `UseTranslatorExamples {}` in `examples/showcase.rs`, which is outside my assigned paths, then rerun the browser suite.",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-01-useTranslator"
+        }
+      }
+    ],
+    "agent-02": [
+      {
+        "id": "RichTextView",
+        "result": {
+          "state": "applied",
+          "commit": "8062f8b48e92335ce78cfd1b019c1fa12f3138f2"
+        }
+      },
+      {
+        "id": "Calendar",
+        "result": {
+          "state": "applied",
+          "commit": "3993ceaa064387cc87d708a12ae99dbac50b1b9a"
+        }
+      },
+      {
+        "id": "DropdownMenu",
+        "result": {
+          "state": "applied",
+          "commit": "310982f5685f4b9f56130d8e6a49de9907d4d16b"
+        }
+      },
+      {
+        "id": "Heading",
+        "result": {
+          "state": "applied",
+          "commit": "0d0446501170d052da14ffa504900939beddd655"
+        }
+      },
+      {
+        "id": "DateInput",
+        "result": {
+          "state": "applied",
+          "commit": "e701262078d48a8ec6d2f20a6f37cebd544c34a8"
+        }
+      },
+      {
+        "id": "Divider",
+        "result": {
+          "state": "applied",
+          "commit": "79be224db96e759d2074554b5ad5907ca4343ccc"
+        }
+      },
+      {
+        "id": "Layout",
+        "result": {
+          "state": "applied",
+          "commit": "61939cf239150e7f9168886edfb18a2a022b089f"
+        }
+      },
+      {
+        "id": "TopNavMenu",
+        "result": {
+          "state": "applied",
+          "commit": "f4e342d7ef9eff43a3fdaaac606c791bc8816346"
+        }
+      },
+      {
+        "id": "Lightbox",
+        "result": {
+          "state": "applied",
+          "commit": "14f2399bc22e69338b39f3129dc2b2dadf60bf7c"
+        }
+      },
+      {
+        "id": "AvatarGroupOverflow",
+        "result": {
+          "state": "applied",
+          "commit": "406de7ff9e7bd8fe88d94329d2b763985366ee6b"
+        }
+      },
+      {
+        "id": "ChatSendButton",
+        "result": {
+          "state": "applied",
+          "commit": "709b7a39e573f153b2ebe5f521c6dd7f1048ec05"
+        }
+      },
+      {
+        "id": "CommandPaletteList",
+        "result": {
+          "state": "applied",
+          "commit": "b80bbdf780136c4c0ec6ef5d695d4609d26c8a6a"
+        }
+      },
+      {
+        "id": "DropdownMenuDivider",
+        "result": {
+          "state": "applied",
+          "commit": "b18ec0e0230b2ae989baa28e7d8c3ed74bd95eb3"
+        }
+      },
+      {
+        "id": "DropdownMenuRadioGroup",
+        "result": {
+          "state": "applied",
+          "commit": "d7c7642a8ca07788883956035dfd437eb23804e5"
+        }
+      },
+      {
+        "id": "CheckboxIndicator",
+        "result": {
+          "state": "applied",
+          "commit": "e4ded262c1729258aa33ba3505c1100fa5dfc2e3"
+        }
+      },
+      {
+        "id": "LayoutHeader",
+        "result": {
+          "state": "applied",
+          "commit": "a2781b21a7f98f233d4e25744074a8bdcc0990b0"
+        }
+      },
+      {
+        "id": "NavHeadingMenu",
+        "result": {
+          "state": "applied",
+          "commit": "8ceb955969f19242933b08dc4fd9ccbf8926284a"
+        }
+      },
+      {
+        "id": "SegmentedControlItem",
+        "result": {
+          "state": "applied",
+          "commit": "380259a2f195fd39f78174584591ef8c9db08220"
+        }
+      },
+      {
+        "id": "BaseTypeahead",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: base_typeahead, tokenizer, typeahead; browser: base_typeahead, tokenizer, typeahead\nstderr (tail):\nelled_by: \"legacy-name\",\n56 +         }\n57 +     }, rsx! {\n58 +         BaseTypeahead { label: \"Framework\", value: None, on_change: |_| {},\n59 +             id: \"native\", tabindex: \"3\", name: \"search\",\n60 +             \"aria-describedby\": \"native-hint\", \"aria-labelledby\": \"native-name\",\n61 +             input_id: \"legacy\", input_tab_index: -1,\n62 +             aria_described_by: \"legacy-hint\", aria_labelled_by: \"legacy-name\",\n63 +         }\n64 ~     }));\n   |\n\nFor more information about this error, try `rustc --explain E0034`.\nerror: could not compile `astryx-dioxus` (test \"base_typeahead\") due to 2 previous errors\nwarning: build failed, waiting for other jobs to finish...\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 183, in main\n    subprocess.run([\"cargo\", \"test\", \"--locked\", \"--offline\", *(\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        arg for name in rust for arg in (\"--test\", name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )], check=True, env=env)\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['cargo', 'test', '--locked', '--offline', '--test', 'base_typeahead', '--test', 'tokenizer', '--test', 'typeahead']' returned non-zero exit status 101.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-21W8G0/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-02-BaseTypeahead"
+        }
+      },
+      {
+        "id": "useOverlay",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useSnapPaging",
+        "result": {
+          "state": "applied",
+          "commit": "dffc28d4ab8d4c5800de4ffea53ce34bc54ba86a"
+        }
+      },
+      {
+        "id": "useTableColumnSettingsState",
+        "result": {
+          "state": "applied",
+          "commit": "04ff5a1b4ee1888f6aff16cdeb37767087363b08"
+        }
+      },
+      {
+        "id": "useTableSelection",
+        "result": {
+          "state": "applied",
+          "commit": "238b8c6e2811cff889e59378e446ef274bc6fbce"
+        }
+      },
+      {
+        "id": "createReorderable",
+        "result": {
+          "state": "applied",
+          "commit": "1b684529727be030428d08f00b62105b7fa8eafa"
+        }
+      },
+      {
+        "id": "useEntryAnimation",
+        "result": {
+          "state": "applied",
+          "commit": "1ea7d49b77df8e4268f0f3c12acf975bbf8d30ae"
+        }
+      },
+      {
+        "id": "useInteractiveRole",
+        "result": {
+          "state": "applied",
+          "commit": "46dddd8a759353004a0df867273f864122c760b9"
+        }
+      },
+      {
+        "id": "useMenuPress",
+        "result": {
+          "state": "applied",
+          "commit": "e3276c0126b831e315839cd61a0431d1598d3974"
+        }
+      }
+    ],
+    "agent-03": [
+      {
+        "id": "Toast",
+        "result": {
+          "state": "applied",
+          "commit": "ca2b686066d8da6b4c37b9febe41d5a4f2febc8d"
+        }
+      },
+      {
+        "id": "Switch",
+        "result": {
+          "state": "applied",
+          "commit": "0ffcf5d089a873227e1fad5cb54f1371aa6bdcf2"
+        }
+      },
+      {
+        "id": "ToggleButtonGroup",
+        "result": {
+          "state": "applied",
+          "commit": "d1bd9e8ddb26929d9ec17295ddff6d4418e49d12"
+        }
+      },
+      {
+        "id": "Avatar",
+        "result": {
+          "state": "applied",
+          "commit": "b48a5c8d3c8623555c0e180206ffe24402b565d5"
+        }
+      },
+      {
+        "id": "CheckboxInput",
+        "result": {
+          "state": "applied",
+          "commit": "c176c7a8ccfbbfdfdb685e766aa7b4f3f0198671"
+        }
+      },
+      {
+        "id": "TextInput",
+        "result": {
+          "state": "applied",
+          "commit": "17f7ceeeffd74d3d637bf9f1372772119e784985"
+        }
+      },
+      {
+        "id": "AppShell",
+        "result": {
+          "state": "applied",
+          "commit": "af06962fd637780c505332a59491aadcfb01c959"
+        }
+      },
+      {
+        "id": "TopNavMegaMenuFeaturedCard",
+        "result": {
+          "state": "applied",
+          "commit": "12a2047d30fef9a7ccfa84fb753c1f7ecd8af72d"
+        }
+      },
+      {
+        "id": "Dialog",
+        "result": {
+          "state": "applied",
+          "commit": "838d70a33f3931c93d59866e87859c2fe10963ca"
+        }
+      },
+      {
+        "id": "TableSelectionToolbar",
+        "result": {
+          "state": "applied",
+          "commit": "95891cc30c3bcb72b8c71d7fe78c014a2fa32f87"
+        }
+      },
+      {
+        "id": "ChatLayoutScrollButton",
+        "result": {
+          "state": "applied",
+          "commit": "281ee2f455c72c6b44fb94fe2a82d7e1f820e599"
+        }
+      },
+      {
+        "id": "CheckboxListItem",
+        "result": {
+          "state": "applied",
+          "commit": "81b58584257d14ff10b640b98056d6ef6e21ed32"
+        }
+      },
+      {
+        "id": "DialogHeader",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: dialog, dialog_header; browser: dialog, dialog_header\n\nrunning 4 tests\ntest inline_fullscreen_preview_has_no_modal_semantics ... ok\ntest modal_preserves_explicit_aria_naming_attributes ... ok\ntest modal_defaults_render_closed_until_the_browser_can_open_it ... ok\ntest form_keeps_caller_preferred_dimensions_and_padding ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 6 tests\ntest inline_preview_keeps_programmatic_focus_without_requesting_autofocus ... ok\ntest close_has_a_nonblank_name_and_does_not_submit_a_form ... ok\ntest divider_uses_the_layout_default_unless_overridden ... ok\ntest composed_headers_have_distinct_default_title_ids_and_respect_inline_mode ... ok\ntest title_has_native_heading_semantics_and_focus_target ... ok\ntest trailing_slot_selects_compensation_without_reordering_actions ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nBrowser: dialog (showcase)\nstderr (tail):\n\nNode.js v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/dialog.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-RbyheM/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-03-DialogHeader"
+        }
+      },
+      {
+        "id": "InputGroupText",
+        "result": {
+          "state": "applied",
+          "commit": "2ead184e80f106744c247fe19116cc84257be424"
+        }
+      },
+      {
+        "id": "Center",
+        "result": {
+          "state": "applied",
+          "commit": "5e751c92f6bd6c8fb9a038c685a1c715293628d8"
+        }
+      },
+      {
+        "id": "GridSpan",
+        "result": {
+          "state": "applied",
+          "commit": "23f98b244961bb85e9a3ac84076018d60d354119"
+        }
+      },
+      {
+        "id": "LayoutPanel",
+        "result": {
+          "state": "applied",
+          "commit": "eb240503f78e27f769f3127120ccdfed26b127a7"
+        }
+      },
+      {
+        "id": "SideNavItem",
+        "result": {
+          "state": "applied",
+          "commit": "b527875b5f9cfab8136e8659af9e1012de9138b3"
+        }
+      },
+      {
+        "id": "TableHeader",
+        "result": {
+          "state": "applied",
+          "commit": "cf867361aad1cf877de3f0ce8f45a8954df3d1a5"
+        }
+      },
+      {
+        "id": "TableRow",
+        "result": {
+          "state": "applied",
+          "commit": "e1b005a3762f5e7508ea5f55216564656195c86f"
+        }
+      },
+      {
+        "id": "Theme",
+        "result": {
+          "state": "applied",
+          "commit": "ad8bf3bcf853e70491f16d37bfce369c7736bb9a"
+        }
+      },
+      {
+        "id": "usePopover",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: popover, use_popover; browser: popover, use_popover\n\nrunning 3 tests\ntest sibling_mode_supports_self_semantic_content_and_an_explicit_css_size ... ok\ntest default_anchored_popover_preserves_trigger_content_and_close_control ... ok\ntest open_dialog_is_modal_unless_the_caller_opts_out ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 3 tests\ntest custom_role_surface_and_wrapper_options_do_not_leak_between_hooks ... ok\ntest defaults_render_a_closed_anchored_layer_and_painted_surface ... ok\ntest all_padding_steps_use_shared_tokens_on_the_painted_surface ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nBrowser: popover (showcase)\nstderr (tail):\nNode.js v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/popover.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-jeoOd1/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-03-usePopover"
+        }
+      },
+      {
+        "id": "useTableColumnSettings",
+        "result": {
+          "state": "applied",
+          "commit": "ac66d19fb1a90abfa84d7a59f2e35ec837491534"
+        }
+      },
+      {
+        "id": "useTableRowExpansion",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout (tail):\ntable, table_row, use_table_row_expansion\n\nrunning 2 tests\ntest supports_an_inline_styled_trigger_and_explicit_menu_configuration ... ok\ntest defaults_to_a_block_trigger_and_a_named_medium_popover ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 4 tests\ntest table_uses_the_generic_label_only_on_the_viewport ... ok\ntest table_viewport_prefers_labelled_by_but_native_table_keeps_both_attributes ... ok\ntest table_labelled_by_does_not_add_a_generic_viewport_label ... ok\ntest table_keeps_native_structure_and_names_its_scroll_region ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 3 tests\ntest default_row_adds_only_its_theme_target ... ok\ntest row_preserves_its_section_and_forwards_attributes ... ok\ntest table_appearance_does_not_change_native_row_markup ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 4 tests\ntest children_mode_does_not_evaluate_detail_callbacks ... ok\ntest localizes_chevron_identity_but_keeps_menu_action_generic ... ok\ntest ineligible_keys_never_render_a_toggle_action_or_panel ... ok\ntest controlled_keys_insert_native_detail_rows_and_span_utility_columns ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nBrowser: context_menu (showcase)\nContextMenu: cursor and keyboard invocation, adaptive touch and forced sheet, drill-in, flyout, disabled and transitions passed\nBrowser: table (showcase)\nTable: native sections, compact grid geometry, named overflow and focus gating passed\nBrowser: table_row (showcase)\nTableRow: native semantics, inherited dividers, stripe parity and hover passed\nBrowser: use_table_row_expansion (showcase)\nstderr (tail):\n\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_table_row_expansion.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-1ez3dK/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-03-useTableRowExpansion"
+        }
+      },
+      {
+        "id": "useAnimatedLayout",
+        "result": {
+          "state": "applied",
+          "commit": "19c179c26fd524671a1e066a7109dad8f2eeafd0"
+        }
+      },
+      {
+        "id": "useClickableContainer",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: use_clickable_container; browser: use_clickable_container\n\nrunning 2 tests\ntest options_start_enabled_without_an_action_destination_or_delegate ... ok\ntest story_recipes_name_native_controls_without_assigning_the_surface_a_role ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: use_clickable_container (showcase)\nstderr (tail):\n\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_clickable_container.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-70plwr/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-03-useClickableContainer"
+        }
+      },
+      {
+        "id": "useImageMode",
+        "result": {
+          "state": "applied",
+          "commit": "98ec5b0eca2c191a3b2958a3f689b8be04335b4e"
+        }
+      },
+      {
+        "id": "useMediaQuery",
+        "result": {
+          "state": "applied",
+          "commit": "100a68fcdc34cb2d0af597186707c07e038c3b88"
+        }
+      },
+      {
+        "id": "useScrollableArea",
+        "result": {
+          "state": "applied",
+          "commit": "325a53aed293d6452b611a42f0df876335b971c8"
+        }
+      }
+    ],
+    "agent-04": [
+      {
+        "id": "TreeList",
+        "result": {
+          "state": "applied",
+          "commit": "a2febefcd196ae4e7d0911a7e52114391708269f"
+        }
+      },
+      {
+        "id": "NumberInput",
+        "result": {
+          "state": "applied",
+          "commit": "56344450bac774072103c5ead46594ceabeedffa"
+        }
+      },
+      {
+        "id": "ChatLayout",
+        "result": {
+          "state": "applied",
+          "commit": "df7f55744652ee0397dbb4f6c8f06a1ed0c91eb0"
+        }
+      },
+      {
+        "id": "AvatarGroup",
+        "result": {
+          "state": "applied",
+          "commit": "2cb412cc695cefac087678e89ce92b5462d4a55d"
+        }
+      },
+      {
+        "id": "Timestamp",
+        "result": {
+          "state": "applied",
+          "commit": "e1241cb28dbc06377bbf4f95e2863ddefcee7231"
+        }
+      },
+      {
+        "id": "RadioList",
+        "result": {
+          "state": "applied",
+          "commit": "3e2653b4a7510e58b563f8b444400268060c37a5"
+        }
+      },
+      {
+        "id": "Typeahead",
+        "result": {
+          "state": "applied",
+          "commit": "11f54417cfce50684532e68d8663540c8133e857"
+        }
+      },
+      {
+        "id": "Breadcrumbs",
+        "result": {
+          "state": "applied",
+          "commit": "20b4444cc77aa63cbca3b1ea6b56ea94139fa11f"
+        }
+      },
+      {
+        "id": "CommandPalette",
+        "result": {
+          "state": "applied",
+          "commit": "5be399a51fecf369976b928c3aea91c449149b3d"
+        }
+      },
+      {
+        "id": "Table",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-T0xVq1/agent-04-Table"
+        }
+      },
+      {
+        "id": "LayoutFooter",
+        "result": {
+          "state": "applied",
+          "commit": "100bc6d3be9e16d7b2ecc4630187d59b40c471bc"
+        }
+      },
+      {
+        "id": "MobileNav",
+        "result": {
+          "state": "applied",
+          "commit": "9fb7b4b57216aa6db6d77759189a4d334b18a65d"
+        }
+      },
+      {
+        "id": "TableBody",
+        "result": {
+          "state": "applied",
+          "commit": "b2b110f4710278c97aab124490254a3d7c041375"
+        }
+      },
+      {
+        "id": "Tab",
+        "result": {
+          "state": "applied",
+          "commit": "24b8b359142728f12f004f6fbc7e0a5258fe1d1e"
+        }
+      },
+      {
+        "id": "useCalendarNavigation",
+        "result": {
+          "state": "applied",
+          "commit": "65af211725cdc943cb5935d862de6f077889e29a"
+        }
+      },
+      {
+        "id": "useOutlineFromDOM",
+        "result": {
+          "state": "applied",
+          "commit": "96128a24f356ee62b7961e9e4f2e5c6b0ed8a61a"
+        }
+      },
+      {
+        "id": "useCombobox",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: typeahead, use_combobox; browser: typeahead, use_combobox\n\nrunning 3 tests\ntest disabled_grouped_typeahead_retains_a_described_readonly_combobox ... ok\ntest tooltip_status_and_full_width_stay_on_the_standalone_field ... ok\ntest only_enabled_typeahead_with_a_selection_offers_clear ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 4 tests\ntest trigger_refusal_and_opening_keep_caller_controlled_state ... ok\ntest aria_references_only_visible_rows_and_marks_active_not_picked ... ok\ntest search_opens_before_seed_without_highlight_and_composition_does_not_act ... ok\ntest manual_edges_hover_pick_and_clear_skip_disabled_choices ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: typeahead (showcase)\nstderr (tail):\nde.js v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/typeahead.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-aeh9tj/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-04-useCombobox"
+        }
+      },
+      {
+        "id": "useTableColumnsVirtualization",
+        "result": {
+          "state": "failed",
+          "reason": "python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: table, use_table_columns_virtualization; browser: table, use_table_columns_virtualization\n\nrunning 4 tests\ntest table_viewport_prefers_labelled_by_but_native_table_keeps_both_attributes ... ok\ntest table_uses_the_generic_label_only_on_the_viewport ... ok\ntest table_labelled_by_does_not_add_a_generic_viewport_label ... ok\ntest table_keeps_native_structure_and_names_its_scroll_region ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest the_seed_plans_native_cells_not_the_table_width ... ok\ntest wide_or_invalid_seed_and_unsupported_modes_render_full_data ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nBrowser: table (showcase)\nTable: native sections, compact grid geometry, named overflow and focus gating passed\nBrowser: use_table_columns_virtualization (showcase)\nstderr:\nCompiling astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration)\n    Finished `test` profile [unoptimized] target(s) in 35.20s\n     Running tests/table.rs (target/debug/deps/table-6b496bb5650aa0ce)\n     Running tests/use_table_columns_virtualization.rs (target/debug/deps/use_table_columns_virtualization-1143e07f238658bb)\nVerification interrupted.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-EyYMzI/check.log\nRepair stopped: worker exited with code 143",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-04-useTableColumnsVirtualization"
+        }
+      },
+      {
+        "id": "useTableSortable",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useAnimator",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useDevWarning",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useIndicatorFocusRing",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useLocale",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "usePanGesture",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      }
+    ],
+    "agent-05": [
+      {
+        "id": "Toolbar",
+        "result": {
+          "state": "applied",
+          "commit": "39208023aa3e1076fc877a9deaf31cc161ce0fba"
+        }
+      },
+      {
+        "id": "TextArea",
+        "result": {
+          "state": "applied",
+          "commit": "f20cb1319305d18638ddd6435f7811ca6ad6ae0b"
+        }
+      },
+      {
+        "id": "ChatComposer",
+        "result": {
+          "state": "failed",
+          "reason": "env CARGO_INCREMENTAL=0 failed: dioxus::ChatComposerStatusType`, `astryx_dioxus::use_chat_composer_context`\n --> examples/showcase/chat_composer.rs:4:74\n  |\n4 |     Button, ButtonSize, ButtonVariant, ChatComposer, ChatComposerDrawer, ChatComposerElevation,\n  |                                                                          ^^^^^^^^^^^^^^^^^^^^^ no `ChatComposerElevation` in the root\n5 |     ChatComposerInput, ChatComposerStatus, ChatComposerStatusPosition, ChatComposerStatusType,\n  |                        ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^ no `ChatComposerStatusType` in the root\n  |                        |                   |\n  |                        |                   no `ChatComposerStatusPosition` in the root\n  |                        no `ChatComposerStatus` in the root\n6 |     ChatDictationButton, ChatDictationState, ChatSendButton, DropdownMenu, DropdownMenuItem, Icon,\n7 |     ProgressBar, ProgressBarState, Token, use_chat_composer_context,\n  |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^ no `use_chat_composer_context` in the root\n  |\nhelp: a similar name exists in the module\n  |\n5 -     ChatComposerInput, ChatComposerStatus, ChatComposerStatusPosition, ChatComposerStatusType,\n5 +     ChatComposerInput, ChatComposerDrawer, ChatComposerStatusPosition, ChatComposerStatusType,\n  |\n\nFor more information about this error, try `rustc --explain E0432`.\nerror: could not compile `astryx-dioxus` (example \"showcase\") due to 1 previous error\nRepair stopped: The coordinator needs to re-export `ChatComposerContext`, `ChatComposerDensity`, `ChatComposerElevation`, `ChatComposerStatus`, `ChatComposerStatusPosition`, `ChatComposerStatusType`, and `use_chat_composer_context` from `src/lib.rs:156`. They are already exported by `src/chat/mod.rs` in the implementation commit (`865fb41`), but `src/lib.rs` is outside my assigned paths.",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-T0xVq1/agent-05-ChatComposer"
+        }
+      },
+      {
+        "id": "Text",
+        "result": {
+          "state": "applied",
+          "commit": "669b46bf4b4b6836d4f66395f6e469cadf2b65ca"
+        }
+      },
+      {
+        "id": "Selector",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed: last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration/scripts/verify_queue_contribution.py\", line 188, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration/scripts/verify_queue_contribution.py\", line 180, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration/scripts/verify_queue_contribution.py\", line 149, in run_browser\n    preview(example, tests, env, temp)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration/scripts/verify_queue_contribution.py\", line 111, in preview\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, variable: url, \"CDP_URL\": \"http://127.0.0.1:9222\"})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/selector.browser.mjs']' returned non-zero exit status 1.",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/agent-05-Selector"
+        }
+      },
+      {
+        "id": "ResizeHandle",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: resize_handle; browser: resize_handle\n\nrunning 3 tests\ntest disabled_vertical_overlay_keeps_its_tab_stop_and_ignores_the_divider ... ok\ntest unbounded_region_announces_finite_pixel_values ... ok\ntest disconnected_separator_translates_its_name_and_renders_custom_grip_without_values ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: resize_handle (showcase)\nstderr (tail):\nbl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/tests/card_metrics.mjs:35:12)\n    at async file:///private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/tests/resize_handle.browser.mjs:4:1\n\nNode.js v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/scripts/verify_queue_contribution.py\", line 188, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/scripts/verify_queue_contribution.py\", line 180, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/scripts/verify_queue_contribution.py\", line 149, in run_browser\n    preview(example, tests, env, temp)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/scripts/verify_queue_contribution.py\", line 111, in preview\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, variable: url, \"CDP_URL\": \"http://127.0.0.1:9222\"})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/resize_handle.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-qvilVn/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/agent-05-ResizeHandle"
+        }
+      },
+      {
+        "id": "Drawer",
+        "result": {
+          "state": "applied",
+          "commit": "19c698acf6ddfc62932f5b2cf83e7aa61fb24876"
+        }
+      },
+      {
+        "id": "ChatDictationButton",
+        "result": {
+          "state": "applied",
+          "commit": "0ede8e8f00c0dfdf78f2cf712409763885560d2d"
+        }
+      },
+      {
+        "id": "CheckboxList",
+        "result": {
+          "state": "applied",
+          "commit": "ba77396c4846a41264f81f1c39a9b9b1df48556f"
+        }
+      },
+      {
+        "id": "DropdownMenuCheckboxItem",
+        "result": {
+          "state": "applied",
+          "commit": "abfa2a27ed7152a6453cc41e57ed4dbd8d0e6faa"
+        }
+      },
+      {
+        "id": "DropdownMenuRadioItem",
+        "result": {
+          "state": "applied",
+          "commit": "fedfe2b052c2a19529b6ab68d3f67770d90b1eec"
+        }
+      },
+      {
+        "id": "CheckIndicator",
+        "result": {
+          "state": "applied",
+          "commit": "b0b9496dadc1b7fd98c498603f226481fda3d0ff"
+        }
+      },
+      {
+        "id": "StackItem",
+        "result": {
+          "state": "applied",
+          "commit": "1a5a88ebcd88c456d02e3de1f87cb7c55d2ff019"
+        }
+      },
+      {
+        "id": "NavIcon",
+        "result": {
+          "state": "applied",
+          "commit": "8bc7d0598b21f270a66fd71f355ed66908f25f31"
+        }
+      },
+      {
+        "id": "SideNavSection",
+        "result": {
+          "state": "applied",
+          "commit": "d2d63907d9b67451c3fcf821242033c50ed2a354"
+        }
+      },
+      {
+        "id": "RadioListItem",
+        "result": {
+          "state": "applied",
+          "commit": "27ba18f002ca4a1b02bd6a26d7564bb18a3eadf8"
+        }
+      },
+      {
+        "id": "InternationalizationProvider",
+        "result": {
+          "state": "applied",
+          "commit": "4e5cde622ab5c4e089970c6ce1f2fe47364781be"
+        }
+      },
+      {
+        "id": "useToast",
+        "result": {
+          "state": "applied",
+          "commit": "6e5ef2565b448e8b52f5fd655a238c9aafe0914e"
+        }
+      },
+      {
+        "id": "useTableFilterState",
+        "result": {
+          "state": "applied",
+          "commit": "358bb797ca063b178e87ff76db530083e1bde3c1"
+        }
+      },
+      {
+        "id": "useTableRowIndex",
+        "result": {
+          "state": "applied",
+          "commit": "b253c35d564f2f13e9474e60ccab0a12277be997"
+        }
+      },
+      {
+        "id": "useTableSortableState",
+        "result": {
+          "state": "applied",
+          "commit": "2141509928ce2506f1afb456a1c1face505e843c"
+        }
+      },
+      {
+        "id": "useClipboard",
+        "result": {
+          "state": "applied",
+          "commit": "b57dfcbdeb98ad1e4cccfbe9443d8ef4bd5e8dd3"
+        }
+      },
+      {
+        "id": "useInputContainer",
+        "result": {
+          "state": "failed",
+          "reason": "python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: use_input_container; browser: use_input_container\n\nrunning 2 tests\ntest both_refs_are_configured_with_delegation_enabled_by_default ... ok\ntest showcase_preserves_native_labels_actions_and_tab_order_in_ssr ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: use_input_container (showcase)\nstderr (tail):\n23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_input_container.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-8CYGML/check.log\nRepair stopped: The coordinator must register and render `UseInputContainerExamples` in `examples/showcase.rs`, which is outside my assigned paths, then rerun the browser suite.",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-05-useInputContainer"
+        }
+      },
+      {
+        "id": "useLongPress",
+        "result": {
+          "state": "applied",
+          "commit": "57fdab323cc472a64e103bd0092b9433bcc52fd1"
+        }
+      },
+      {
+        "id": "useScrollLock",
+        "result": {
+          "state": "applied",
+          "commit": "75b5863b9806cdccc3d31124c6723516dbb14994"
+        }
+      },
+      {
+        "id": "useTreeFocus",
+        "result": {
+          "state": "applied",
+          "commit": "0d3d208e3d43bcc4573c9b12dcbd320718db5471"
+        }
+      }
+    ],
+    "agent-06": [
+      {
+        "id": "CollapsibleGroup",
+        "result": {
+          "state": "applied",
+          "commit": "0508e5408b42f04045813c60b57844ac8688a484"
+        }
+      },
+      {
+        "id": "Pagination",
+        "result": {
+          "state": "applied",
+          "commit": "918d3caaf40c0d6f6f94e673301c141286a703f3"
+        }
+      },
+      {
+        "id": "MoreMenu",
+        "result": {
+          "state": "applied",
+          "commit": "b3f8a3721059c045c79780cea6c3f66ee609287d"
+        }
+      },
+      {
+        "id": "ChatMessageMetadata",
+        "result": {
+          "state": "applied",
+          "commit": "b04ba7432b032f0bea6341a0cc73885b799e1127"
+        }
+      },
+      {
+        "id": "Icon",
+        "result": {
+          "state": "applied",
+          "commit": "bd49363cf683c6a66318e0277418a0f64aa75d6d"
+        }
+      },
+      {
+        "id": "DateRangeInput",
+        "result": {
+          "state": "applied",
+          "commit": "58aa57628477bc099dd11616e705514f4d4879ca"
+        }
+      },
+      {
+        "id": "Tokenizer",
+        "result": {
+          "state": "applied",
+          "commit": "de31cca3745236cb854b661c802da3bd30b1aad3"
+        }
+      },
+      {
+        "id": "Stepper",
+        "result": {
+          "state": "applied",
+          "commit": "9f316777b2321b48d597e10ce80295c429ca7aab"
+        }
+      },
+      {
+        "id": "List",
+        "result": {
+          "state": "applied",
+          "commit": "2e796fb8ee3a558ce0e8728e30682f9a917e9bf2"
+        }
+      },
+      {
+        "id": "ChatTokenizedText",
+        "result": {
+          "state": "applied",
+          "commit": "537b405003f4f19227a6a9d4e6d7d566a6c77da7"
+        }
+      },
+      {
+        "id": "CommandPaletteGroup",
+        "result": {
+          "state": "applied",
+          "commit": "35856500f3ba0e5c23a5cc667fd5d2ce7b668b5f"
+        }
+      },
+      {
+        "id": "DrawerHeader",
+        "result": {
+          "state": "applied",
+          "commit": "0a655a85ecfd440221ba595afdc83b5498184600"
+        }
+      },
+      {
+        "id": "FieldLabel",
+        "result": {
+          "state": "applied",
+          "commit": "a469f1f46856ded2c8840e26f0eac6f8ee2a8b76"
+        }
+      },
+      {
+        "id": "HStack",
+        "result": {
+          "state": "applied",
+          "commit": "b9dd5a8353645289c8d3b000f9c6f443e88f00bc"
+        }
+      },
+      {
+        "id": "SideNavHeading",
+        "result": {
+          "state": "applied",
+          "commit": "0eef8674e79b2bf1c801cd69f8bb9a5250c23c6f"
+        }
+      },
+      {
+        "id": "TopNavItem",
+        "result": {
+          "state": "applied",
+          "commit": "466606077899c2e5fc9981db5a0b84908c43456f"
+        }
+      },
+      {
+        "id": "TableHeaderCell",
+        "result": {
+          "state": "applied",
+          "commit": "fd6246447e96829d1154c92a700974a7df015a83"
+        }
+      },
+      {
+        "id": "SyntaxTheme",
+        "result": {
+          "state": "applied",
+          "commit": "424aa47122844366a9abad597bd2fdf63f6381ca"
+        }
+      },
+      {
+        "id": "useImperativeDialog",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: dialog, dialog_header, use_imperative_dialog; browser: dialog, dialog_header, use_imperative_dialog\n\nrunning 3 tests\ntest form_keeps_caller_preferred_dimensions_and_padding ... ok\ntest modal_defaults_render_closed_until_the_browser_can_open_it ... ok\ntest inline_fullscreen_preview_has_no_modal_semantics ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 4 tests\ntest inline_preview_keeps_programmatic_focus_without_requesting_autofocus ... ok\ntest title_has_native_heading_semantics_and_focus_target ... ok\ntest close_has_a_nonblank_name_and_does_not_submit_a_form ... ok\ntest trailing_slot_selects_compensation_without_reordering_actions ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 3 tests\ntest starts_closed_with_dialog_defaults_and_an_empty_renderable_surface ... ok\ntest dialog_content_starts_outside_parent_group_but_can_supply_its_own ... ok\ntest show_replaces_content_and_merges_options_across_hide_and_reopen ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: dialog (showcase)\nstderr (tail):\n22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/dialog.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-H5c0Sl/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-06-useImperativeDialog"
+        }
+      },
+      {
+        "id": "useMultiCombobox",
+        "result": {
+          "state": "applied",
+          "commit": "b010af51aac3b80f506078c1dcadaca02e3e993a"
+        }
+      },
+      {
+        "id": "useTableSelectionState",
+        "result": {
+          "state": "applied",
+          "commit": "44327da04e76dce88b6865c9ebbf52983b51f6fe"
+        }
+      },
+      {
+        "id": "useTableTreeData",
+        "result": {
+          "state": "applied",
+          "commit": "bb41a3f422e2c30308b7708db487f184541b76f3"
+        }
+      },
+      {
+        "id": "useFocusTrap",
+        "result": {
+          "state": "applied",
+          "commit": "78c905c4d624d5b9b8b19ba68ed2975db998f586"
+        }
+      },
+      {
+        "id": "useLayer",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: layer_provider, use_layer; browser: layer_provider, use_layer\n\nrunning 2 tests\ntest empty_override_reactively_clears_only_its_subtree_and_can_resume_inheritance ... ok\ntest providers_with_no_usable_edges_leave_the_consumer_unreserved ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 3 tests\ntest render_rejects_nonfinite_coordinates_invalid_offsets_and_mismatched_modes ... ok\ntest context_emits_only_markers_inside_unsafe_html_and_ids_are_unique_in_one_scope ... ok\ntest fixed_retains_coordinates_and_explicit_props_but_resets_ancestor_group_state ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: layer_provider (showcase)\nstderr (tail):\n v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/layer_provider.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-kibDbQ/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-06-useLayer"
+        }
+      },
+      {
+        "id": "useTypeahead",
+        "result": {
+          "state": "applied",
+          "commit": "3749dc58368bacd36d3c66b4a888da01e287e0a3"
+        }
+      }
+    ],
+    "agent-07": [
+      {
+        "id": "Outline",
+        "result": {
+          "state": "applied",
+          "commit": "971df8a05736d8ded8492d10590ff5be7fff1bd8"
+        }
+      },
+      {
+        "id": "FileInput",
+        "result": {
+          "state": "applied",
+          "commit": "fde8d0244a52376b9fdbfd985dd891013c1c0cff"
+        }
+      },
+      {
+        "id": "ChatMessage",
+        "result": {
+          "state": "applied",
+          "commit": "9d49326a53c2f8886abbecc939d30e0ef3dc496f"
+        }
+      },
+      {
+        "id": "Code",
+        "result": {
+          "state": "applied",
+          "commit": "fd026798320d4af16f16b66628ed4cdbe495cd1d"
+        }
+      },
+      {
+        "id": "Banner",
+        "result": {
+          "state": "applied",
+          "commit": "4258063c2a56b6dcf0d508578c2cda91730cef34"
+        }
+      },
+      {
+        "id": "DateTimeInput",
+        "result": {
+          "state": "applied",
+          "commit": "29f6c06e85ffd2863e1f6d37f501d2010106dd82"
+        }
+      },
+      {
+        "id": "TypeaheadItem",
+        "result": {
+          "state": "applied",
+          "commit": "9d59fb3b8e1662d002400404a5089f27c05d15b0"
+        }
+      },
+      {
+        "id": "Section",
+        "result": {
+          "state": "applied",
+          "commit": "51e68d70c04c3a6ff1c8900e2062feb1e348bc24"
+        }
+      },
+      {
+        "id": "SideNav",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout (tail):\nthe_landmark ... ok\ntest omitted_native_label_keeps_the_component_label ... ok\ntest default_rail_has_no_controls_but_boolean_options_enable_them ... ok\ntest initially_collapsed_controlled_rail_uses_expanded_destination_names ... ok\ntest showcase_uses_a_native_name_and_keeps_the_current_destination ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n\nrunning 5 tests\ntest no_state_source_renders_no_button ... ok\ntest controlled_state_renders_custom_named_icon_only_button ... ok\ntest app_shell_mobile_scope_hides_the_control ... ok\ntest default_action_names_are_localized_and_explicit_size_overrides_default ... ok\ntest named_examples_use_real_side_nav_footers_and_inherit_their_small_size ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 5 tests\ntest trailing_action_is_not_inside_the_link ... ok\ntest empty_destinations_do_not_create_or_split_links ... ok\ntest static_and_whole_link_use_native_roots ... ok\ntest separate_destinations_do_not_nest_links ... ok\ntest only_whole_and_icon_links_use_the_heading_renderer_override ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 2 tests\ntest selected_link_uses_router_and_disabled_item_is_a_button ... ok\ntest linked_parent_discloses_a_separate_inert_group_without_nesting_controls ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest hidden_group_preserves_its_title_and_rejects_name_overrides ... ok\ntest catalog_examples_nest_named_groups_and_current_links_in_the_rail ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nBrowser: side_nav (showcase)\nstderr (tail):\nr/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/tests/card_metrics.mjs:35:12)\n    at async file:///private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/tests/side_nav.browser.mjs:4:1\n\nNode.js v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/scripts/verify_queue_contribution.py\", line 188, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/scripts/verify_queue_contribution.py\", line 180, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/scripts/verify_queue_contribution.py\", line 149, in run_browser\n    preview(example, tests, env, temp)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/integration/scripts/verify_queue_contribution.py\", line 111, in preview\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, variable: url, \"CDP_URL\": \"http://127.0.0.1:9222\"})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/side_nav.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-LiF4rx/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-CvgwJS/agent-07-SideNav"
+        }
+      },
+      {
+        "id": "Overlay",
+        "result": {
+          "state": "applied",
+          "commit": "0cd48c259db214e88c9233c5f915fafeb7cc9cc7"
+        }
+      },
+      {
+        "id": "OverflowList",
+        "result": {
+          "state": "applied",
+          "commit": "e06aaf3df0772801821be7f5211003c0f549a5c6"
+        }
+      },
+      {
+        "id": "ChatMessageList",
+        "result": {
+          "state": "applied",
+          "commit": "5df86c456a695136cd81d4021460edd242e21254"
+        }
+      },
+      {
+        "id": "CommandPaletteItem",
+        "result": {
+          "state": "applied",
+          "commit": "58fd64ce83acb66751e0159bafc8d28b1a2f1f72"
+        }
+      },
+      {
+        "id": "DropdownMenuItem",
+        "result": {
+          "state": "applied",
+          "commit": "c31a3a56dbe68246f0f1943ee621177ed89b7aba"
+        }
+      },
+      {
+        "id": "Item",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: item; browser: item\n\nrunning 6 tests\ntest static_row_preserves_slot_order_and_native_root ... ok\ntest disabled_actions_have_native_focus_targets_but_no_destination ... ok\ntest defaults_and_arbitrary_line_limits_preserve_text_and_rich_labels ... ok\ntest delegation_emits_no_extra_action_or_stop_even_with_conflicting_props ... ok\ntest link_rel_and_custom_anchor_are_native_without_a_duplicate_action ... ok\ntest selected_items_expose_only_role_appropriate_state ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: item (showcase)\nstderr (tail):\n v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/item.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-WonJfk/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-07-Item"
+        }
+      },
+      {
+        "id": "TableCell",
+        "result": {
+          "state": "applied",
+          "commit": "6b6e134fb939194cf73689a5eac0af063d3673e5"
+        }
+      },
+      {
+        "id": "LayerProvider",
+        "result": {
+          "state": "failed",
+          "reason": "python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: layer_provider, toast_host; browser: layer_provider\n\nrunning 3 tests\ntest empty_override_reactively_clears_only_its_subtree_and_can_resume_inheritance ... ok\ntest providers_with_no_usable_edges_leave_the_consumer_unreserved ... ok\ntest only_the_outer_provider_configures_the_lazy_toast_viewport ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 3 tests\ntest nested_layer_provider_uses_one_host_and_custom_content_gets_resolved_settings ... ok\ntest hosted_toasts_allow_timed_errors_and_persistent_info ... ok\ntest queue_overwrites_in_place_and_resurfaces_hidden_entries ... FAILED\n\nfailures:\n\n---- queue_overwrites_in_place_and_resurfaces_hidden_entries stdout ----\n\nthread 'queue_overwrites_in_place_and_resurfaces_hidden_entries' (423167) panicked at tests/toast_host.rs:78:5:\nassertion failed: !html.contains(\"role=\\\"status\\\"\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    queue_overwrites_in_place_and_resurfaces_hidden_entries\n\ntest result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\nstderr:\nCompiling astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2)\n    Finished `test` profile [unoptimized] target(s) in 34.03s\n     Running tests/layer_provider.rs (target/debug/deps/layer_provider-2f64e09991893629)\n     Running tests/toast_host.rs (target/debug/deps/toast_host-12af6cc144ce876c)\nerror: test failed, to rerun pass `--test toast_host`\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration-2/scripts/verify_queue_contribution.py\", line 183, in main\n    subprocess.run([\"cargo\", \"test\", \"--locked\", \"--offline\", *(\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        arg for name in rust for arg in (\"--test\", name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )], check=True, env=env)\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['cargo', 'test', '--locked', '--offline', '--test', 'layer_provider', '--test', 'toast_host']' returned non-zero exit status 101.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-7xW9rm/check.log\nRepair stopped: The focused repair requires editing `tests/toast_host.rs`, which is outside the assigned paths.",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-07-LayerProvider"
+        }
+      },
+      {
+        "id": "useCollapsible",
+        "result": {
+          "state": "applied",
+          "commit": "f4cb4d27a797e96fb2cee9046004e21b28521f50"
+        }
+      },
+      {
+        "id": "useOutlineFromMarkdown",
+        "result": {
+          "state": "applied",
+          "commit": "9f07e7938802d3952d730baed5559316e180ea64"
+        }
+      },
+      {
+        "id": "useIcon",
+        "result": {
+          "state": "applied",
+          "commit": "0a329466054df3bca29d5faffe1387c85daf35d8"
+        }
+      },
+      {
+        "id": "useTruncation",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: use_truncation; browser: use_truncation\n\nrunning 1 test\ntest caller_supplies_clamp_but_no_tooltip_before_layout ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: use_truncation (showcase)\nstderr (tail):\n v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_truncation.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-Jc01Dl/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-07-useTruncation"
+        }
+      },
+      {
+        "id": "useTableRowStatus",
+        "result": {
+          "state": "applied",
+          "commit": "e6e479b921eefcd661c98aa42b62b5cb52302d8d"
+        }
+      },
+      {
+        "id": "createAnimator",
+        "result": {
+          "state": "applied",
+          "commit": "de15c045ddbeafeb199401c0fa2c3831063218e8"
+        }
+      },
+      {
+        "id": "useDirection",
+        "result": {
+          "state": "applied",
+          "commit": "490a7c8946ef9ff27a29aa32c1ba5d87cb9dbac2"
+        }
+      },
+      {
+        "id": "useInputStatusIcon",
+        "result": {
+          "state": "applied",
+          "commit": "46dddd8a759353004a0df867273f864122c760b9"
+        }
+      },
+      {
+        "id": "usePressFeedback",
+        "result": {
+          "state": "applied",
+          "commit": "19fc196a7e16497f0017870ed852024da264d5b4"
+        }
+      },
+      {
+        "id": "useThemeName",
+        "result": {
+          "state": "applied",
+          "commit": "b9e0aad63daf37fe1618f3a8716c843e56113ffe"
+        }
+      }
+    ],
+    "agent-08": [
+      {
+        "id": "CodeBlock",
+        "result": {
+          "state": "applied",
+          "commit": "4b9ceacc8d1b24f225eb75b93215fc38b5eb02a3"
+        }
+      },
+      {
+        "id": "BreadcrumbItem",
+        "result": {
+          "state": "applied",
+          "commit": "c869b4a25a804580d244bf89bcc08b833aa55c4d"
+        }
+      },
+      {
+        "id": "SegmentedControl",
+        "result": {
+          "state": "applied",
+          "commit": "b36028e7b20411438af756ba23af06e11c3ff612"
+        }
+      },
+      {
+        "id": "EmptyState",
+        "result": {
+          "state": "applied",
+          "commit": "2f8ec0e6d5d62dd45471dab80a1136fcdecda639"
+        }
+      },
+      {
+        "id": "InfoTip",
+        "result": {
+          "state": "applied",
+          "commit": "7687593b882d7e5ee1773bdd3db9fdc82a462e64"
+        }
+      },
+      {
+        "id": "MultiSelector",
+        "result": {
+          "state": "applied",
+          "commit": "502fb2345771a36ef7f798d43ce6ba9eea58079c"
+        }
+      },
+      {
+        "id": "FormLayout",
+        "result": {
+          "state": "applied",
+          "commit": "ae47b634c14909752974ffc221077dc982030ee5"
+        }
+      },
+      {
+        "id": "TopNavMegaMenu",
+        "result": {
+          "state": "applied",
+          "commit": "2684c9bf1f9ddaaae5a73722120a62827cde5fa2"
+        }
+      },
+      {
+        "id": "MetadataList",
+        "result": {
+          "state": "applied",
+          "commit": "5f19ad1b1b8dc3f923a89779964572fb51a990be"
+        }
+      },
+      {
+        "id": "ChatComposerInput",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed: Compiling astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration)\n    Finished `test` profile [unoptimized] target(s) in 29.69s\n     Running tests/chat_composer_input.rs (target/debug/deps/chat_composer_input-e197aa09c26d7208)\nerror: test failed, to rerun pass `--test chat_composer_input`\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration/scripts/verify_queue_contribution.py\", line 188, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/integration/scripts/verify_queue_contribution.py\", line 176, in main\n    subprocess.run([\"cargo\", \"test\", \"--locked\", \"--offline\", *(\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        arg for name in rust for arg in (\"--test\", name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )], check=True, env=env)\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['cargo', 'test', '--locked', '--offline', '--test', 'chat_composer_input']' returned non-zero exit status 101.",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-aPiHvV/agent-08-ChatComposerInput"
+        }
+      },
+      {
+        "id": "ContextMenu",
+        "result": {
+          "state": "applied",
+          "commit": "7224453d3d402fd9e4b0caf8d78a62fe219863a0"
+        }
+      },
+      {
+        "id": "InputGroup",
+        "result": {
+          "state": "applied",
+          "commit": "7bf89822ab94b832e18d3352e42d4162fe2b69eb"
+        }
+      },
+      {
+        "id": "MetadataListItem",
+        "result": {
+          "state": "applied",
+          "commit": "5c01822724b92d9bfb694b29ee3ed56b476c78c3"
+        }
+      },
+      {
+        "id": "SideNavCollapseButton",
+        "result": {
+          "state": "applied",
+          "commit": "9636292cc0b52f74d5a0a310b53ddadc3de3f9bd"
+        }
+      },
+      {
+        "id": "TopNavHeading",
+        "result": {
+          "state": "applied",
+          "commit": "d2b25b6bb999021e36b7d82ed3a92dad2511f181"
+        }
+      },
+      {
+        "id": "SelectorOption",
+        "result": {
+          "state": "applied",
+          "commit": "cf42d3096f4c8fb4be0478a00721ed64e64407d3"
+        }
+      },
+      {
+        "id": "LinkProvider",
+        "result": {
+          "state": "applied",
+          "commit": "40878a26e3a24cf0871411473e9f88322437e4e2"
+        }
+      },
+      {
+        "id": "useCalendarConstraints",
+        "result": {
+          "state": "applied",
+          "commit": "b2ca4171cc5de8713232396780d66f5f23d4cd41"
+        }
+      },
+      {
+        "id": "useHoverCard",
+        "result": {
+          "state": "applied",
+          "commit": "2ef65e747dbf0192f4a0f4e3296e73547e61072e"
+        }
+      },
+      {
+        "id": "usePowerSearchConfig",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: power_search, use_power_search_config; browser: power_search, use_power_search_config\n\nrunning 3 tests\ntest generated_comparisons_intersect_filters_and_reject_wrong_value_types ... ok\ntest configured_search_defaults_to_a_named_combobox_with_a_polite_summary ... ok\ntest requested_sheet_starts_as_popover_and_disabled_reason_keeps_control_focusable ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 4 tests\ntest builds_canonical_fields_with_default_operators_and_consumer_choices ... ok\ntest combines_boolean_and_list_membership_and_rejects_invalid_clauses ... ok\ntest date_ranges_include_boundaries_but_before_and_after_are_strict ... ok\ntest hook_reuses_equal_config_and_rebuilds_when_definitions_or_name_change ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: power_search (showcase)\nstderr (tail):\njs v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/power_search.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-Yrx3eK/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-08-usePowerSearchConfig"
+        }
+      },
+      {
+        "id": "useTableGroupedRows",
+        "result": {
+          "state": "applied",
+          "commit": "66f11ffd0f8bef6058d981a1af7164565c333096"
+        }
+      },
+      {
+        "id": "useTableStickyColumns",
+        "result": {
+          "state": "applied",
+          "commit": "64395014ba26e0d5339069917d2e4c2d5daa4dfa"
+        }
+      },
+      {
+        "id": "useAnnounce",
+        "result": {
+          "state": "applied",
+          "commit": "3fef6d02cc89e678c54b197c93ec8637d0165208"
+        }
+      },
+      {
+        "id": "useGridFocus",
+        "result": {
+          "state": "applied",
+          "commit": "a9fcb85e2ceef245b01af5af22d11833e9804c3b"
+        }
+      },
+      {
+        "id": "useMergedRefs",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: use_merged_refs; browser: use_merged_refs\n\nrunning 2 tests\ntest merges_six_slots_and_only_rebinds_when_an_input_changes ... ok\ntest auto_grow_example_renders_a_named_textarea_without_mount_notifications ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: use_merged_refs (showcase)\nstderr (tail):\nv22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_merged_refs.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-NbAET1/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-08-useMergedRefs"
+        }
+      },
+      {
+        "id": "useScrollOverflow",
+        "result": {
+          "state": "applied",
+          "commit": "b960a6785f1683c2c16150a535d6398af98250cb"
+        }
+      }
+    ],
+    "agent-09": [
+      {
+        "id": "ScrollableArea",
+        "result": {
+          "state": "applied",
+          "commit": "24cb1f2633c4c6934bf3226743970283d410bb85"
+        }
+      },
+      {
+        "id": "Popover",
+        "result": {
+          "state": "applied",
+          "commit": "6091e1790769c8da5c7bfe03f77775636e14d1b1"
+        }
+      },
+      {
+        "id": "Collapsible",
+        "result": {
+          "state": "applied",
+          "commit": "260413e53486a49943f0842b22f27b796e4d521b"
+        }
+      },
+      {
+        "id": "Token",
+        "result": {
+          "state": "applied",
+          "commit": "d7b33334e4ea19e7941ececb60ca541b79a2278d"
+        }
+      },
+      {
+        "id": "Field",
+        "result": {
+          "state": "applied",
+          "commit": "18b7a88de71b2753267afce2ded0ea8a74b21c73"
+        }
+      },
+      {
+        "id": "BottomSheet",
+        "result": {
+          "state": "applied",
+          "commit": "3ec0b4177da09cd401c5650e98066e7cabd5b847"
+        }
+      },
+      {
+        "id": "CommandPaletteFooter",
+        "result": {
+          "state": "applied",
+          "commit": "ab1a5c85a39229a8238c7fa71c1d6c8afadcc4e0"
+        }
+      },
+      {
+        "id": "ContextMenuItem",
+        "result": {
+          "state": "applied",
+          "commit": "97e8c639636662951be11e0a3a45355c1537d67f"
+        }
+      },
+      {
+        "id": "DropdownMenuSubMenu",
+        "result": {
+          "state": "applied",
+          "commit": "330692b37d5ff5d539e1b43692b500de0c539ee3"
+        }
+      },
+      {
+        "id": "VStack",
+        "result": {
+          "state": "applied",
+          "commit": "db0ab091684ff74f98b63cea3730afb7e84f61bc"
+        }
+      },
+      {
+        "id": "TabMenu",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: tab_list, tab_menu; browser: tab_list, tab_menu\n\nrunning 4 tests\ntest visible_fill_strip_omits_paging_controls_and_inherits_the_list_size ... ok\ntest explicit_roles_override_legacy_mode_and_keep_navigation_semantics ... ok\ntest navigation_strip_has_no_extra_tab_stop_or_server_guessed_fades ... ok\ntest panel_strip_keeps_the_widget_role_on_the_named_element ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 3 tests\ntest host_attributes_only_reach_the_trigger_and_do_not_override_its_semantics ... ok\ntest menu_heading_names_the_picker_without_becoming_a_menu_item ... ok\ntest only_the_selected_radio_option_has_a_decorative_check ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nBrowser: tab_list (showcase)\nTabList: semantics, geometry, overflow modes, curated menu and contrast passed\nBrowser: tab_menu (showcase)\nstderr (tail):\node.js v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/tab_menu.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-Bexl8f/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-09-TabMenu"
+        }
+      },
+      {
+        "id": "useAppShellMobile",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout (tail):\noint_ignores_the_mobile_hint_and_controlled_open_state ... ok\ntest section_draws_navigation_dividers_and_preserves_fractional_padding ... ok\ntest disabled_and_custom_nav_leave_drawer_ownership_with_the_caller ... ok\ntest configured_mobile_content_replaces_the_default_drawer_and_can_hide_the_toggle ... ok\ntest skip_link_targets_main_with_or_without_navigation ... ok\ntest mobile_hint_renders_mega_menu_as_a_drawer_disclosure ... ok\n\nfailures:\n\n---- defaults_to_elevated_unpadded_fill stdout ----\n\nthread 'defaults_to_elevated_unpadded_fill' (1577446) panicked at tests/app_shell.rs:68:9:\nMissing tabindex=\"-1\": <div class=\"astryx-app-shell astryx-layout-root \" style=\"\" data-astryx-shell=\"astryx-app-shell-4\" data-mobile-width=768 data-variant=\"elevated\" data-height=\"fill\"><a class=\"astryx-app-shell-skip\" href=\"#astryx-app-shell-main-4\">Skip to content</a><div class=\"astryx-layout \" data-height=\"fill\"><div class=\"astryx-layout__inner\" style=\"--layout-padding-own-outer-x:var(--spacing-0);--layout-padding-own-outer-y:var(--spacing-0);\"><div class=\"astryx-layout__middle\"><div class=\"astryx-layout__content-slot\"><div class=\"astryx-layout-content astryx-layout-content--scrollable astryx-layout-content--full-bleed astryx-layout-content--open-start astryx-layout-content--open-end astryx-layout-content--open-header astryx-layout-content--open-footer astryx-app-shell-main\" style=\"--_layout-content-padding:var(--spacing-0);\" id=\"astryx-app-shell-main-4\" role=\"main\" data-astryx-shell-scroll=\"astryx-app-shell-4\" tabindex=-1>Content</div></div></div></div></div></div>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    defaults_to_elevated_unpadded_fill\n\ntest result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\nstderr:\nCompiling astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration)\n    Finished `test` profile [unoptimized] target(s) in 34.70s\n     Running tests/app_shell.rs (target/debug/deps/app_shell-d0973e2224891026)\nerror: test failed, to rerun pass `--test app_shell`\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 183, in main\n    subprocess.run([\"cargo\", \"test\", \"--locked\", \"--offline\", *(\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        arg for name in rust for arg in (\"--test\", name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )], check=True, env=env)\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['cargo', 'test', '--locked', '--offline', '--test', 'app_shell', '--test', 'use_app_shell_mobile']' returned non-zero exit status 101.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-AeMfnv/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-09-useAppShellMobile"
+        }
+      },
+      {
+        "id": "useLinkComponent",
+        "result": {
+          "state": "applied",
+          "commit": "5cf857a7baa57d81a19d18e6e529619688f536fc"
+        }
+      },
+      {
+        "id": "useResizable",
+        "result": {
+          "state": "failed",
+          "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: use_resizable; browser: resize_handle, use_resizable\n\nrunning 4 tests\ntest exact_sizes_and_server_safe_helpers ... ok\ntest collapsed_space_is_zero_but_separator_value_remains_in_range ... ok\ntest default_size_and_bounds_are_pixels_on_the_server ... ok\ntest named_examples_have_their_layout_and_sidebar_controls ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: resize_handle (showcase)\nResizeHandle: keyboard steps, bounds, reversed axis, pane geometry and focus passed\nBrowser: use_resizable (showcase)\nstderr (tail):\ns v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_resizable.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-i8kdRK/check.log",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-09-useResizable"
+        }
+      },
+      {
+        "id": "useTableColumnResize",
+        "result": {
+          "state": "applied",
+          "commit": "6f306a7e595cc74dca4dfb4deb57068c6a7d9fd6"
+        }
+      },
+      {
+        "id": "useTablePagination",
+        "result": {
+          "state": "failed",
+          "reason": "env CARGO_INCREMENTAL=0 failed (exit 101).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration)\nerror[E0063]: missing field `pagination` in initializer of `TablePlugins`\n  --> examples/showcase/use_table_infinite_scroll.rs:48:45\n   |\n48 |             data: products(count), plugins: TablePlugins { infinite_scroll: Some(plugin) },\n   |                                             ^^^^^^^^^^^^ missing `pagination`\n\nerror[E0063]: missing field `pagination` in initializer of `TablePlugins`\n   --> examples/showcase/use_table_infinite_scroll.rs:108:41\n    |\n108 |             data: products(1), plugins: TablePlugins { infinite_scroll: Some(plugin) },\n    |                                         ^^^^^^^^^^^^ missing `pagination`\n\nFor more information about this error, try `rustc --explain E0063`.\nerror: could not compile `astryx-dioxus` (example \"showcase\") due to 2 previous errors\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-hN1hOB/check.log\nRepair stopped: The compile fix requires edits to `examples/showcase/use_table_infinite_scroll.rs` and `tests/use_table_infinite_scroll.rs`, both outside agent-09’s assigned paths.",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-09-useTablePagination"
+        }
+      },
+      {
+        "id": "useTableTreeState",
+        "result": {
+          "state": "applied",
+          "commit": "d40ba7519e75803f9680fe3ae0701fc8276d16c4"
+        }
+      },
+      {
+        "id": "useCollator",
+        "result": {
+          "state": "applied",
+          "commit": "24d1e631d9a38e4947e112954544738b888b5bf9"
+        }
+      },
+      {
+        "id": "useHotkeys",
+        "result": {
+          "state": "failed",
+          "reason": "python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: use_hotkeys; browser: use_hotkeys\n\nrunning 3 tests\ntest registration_defaults_to_enabled_but_skips_typing_targets ... ok\ntest server_render_neither_activates_nor_renders_hotkeys ... ok\ntest named_example_exposes_search_and_a_single_key_opt_out ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nBrowser: use_hotkeys (showcase)\nstderr (tail):\n.js v22.23.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_hotkeys.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-yRM7Pv/check.log\nRepair stopped: worker exited with code 143",
+          "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-09-useHotkeys"
+        }
+      },
+      {
+        "id": "useOverflow",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useTheme",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      }
+    ],
+    "agent-10": [
+      {
+        "id": "Carousel",
+        "result": {
+          "state": "applied",
+          "commit": "514a171e2aaf1d6b137f3b66d6293cd26688c2bd"
+        }
+      },
+      {
+        "id": "Slider",
+        "result": {
+          "state": "applied",
+          "commit": "89ec5dd305fca1408c253fa49b1b61d4fdcdb2ac"
+        }
+      },
+      {
+        "id": "ToggleButton",
+        "result": {
+          "state": "applied",
+          "commit": "1f0aa9e2ef1e03f6520423f6ea79f971b302fe9b"
+        }
+      },
+      {
+        "id": "ChatSystemMessage",
+        "result": {
+          "state": "applied",
+          "commit": "05c57c4aab6c6791b3455936b186f2f17396691c"
+        }
+      },
+      {
+        "id": "Citation",
+        "result": {
+          "state": "applied",
+          "commit": "22dd58810df7c17eacfdeb660916eea114d84a5f"
+        }
+      },
+      {
+        "id": "Thumbnail",
+        "result": {
+          "state": "applied",
+          "commit": "2d2a0851eca0d66bbbd8ab086c8f11544bdda04f"
+        }
+      },
+      {
+        "id": "ComplexSelector",
+        "result": {
+          "state": "applied",
+          "commit": "797bd744c2f07dc69284c72ecb26c73fa18962e3"
+        }
+      },
+      {
+        "id": "TimeInput",
+        "result": {
+          "state": "applied",
+          "commit": "3d45ea9937447e1fdf12eaf112f291021dda7ec4"
+        }
+      },
+      {
+        "id": "Stack",
+        "result": {
+          "state": "applied",
+          "commit": "2aaa8a9903ab557d7637f159df1e73f18f65c5ea"
+        }
+      },
+      {
+        "id": "TabList",
+        "result": {
+          "state": "applied",
+          "commit": "e5b56bd9106fe2b606837592c7d72c39b1ade037"
+        }
+      },
+      {
+        "id": "Tooltip",
+        "result": {
+          "state": "applied",
+          "commit": "39df7fd66e25e6e426b28d6bccb1f90489d1b4cf"
+        }
+      },
+      {
+        "id": "VisuallyHidden",
+        "result": {
+          "state": "applied",
+          "commit": "d7008dd382aa07b2bfc5eeb656f3d54b203212bd"
+        }
+      },
+      {
+        "id": "ChatComposerDrawer",
+        "result": {
+          "state": "applied",
+          "commit": "5b795d3f2104fea4527f53339fe7ae564cbcfeb0"
+        }
+      },
+      {
+        "id": "CommandPaletteEmpty",
+        "result": {
+          "state": "applied",
+          "commit": "65762ea60cd26799ba8cc401a324e0c634d427e3"
+        }
+      },
+      {
+        "id": "CommandPaletteInput",
+        "result": {
+          "state": "applied",
+          "commit": "5ad10e635f3ebfaaeab3873f624a93ec5aa5e20f"
+        }
+      },
+      {
+        "id": "DropdownMenuGroup",
+        "result": {
+          "state": "applied",
+          "commit": "023093708bd509b13268c522c6f4ad0fa6f2cfc6"
+        }
+      },
+      {
+        "id": "FieldStatus",
+        "result": {
+          "state": "applied",
+          "commit": "df86e6753d4edd398d512aec2490b599e1a99e4e"
+        }
+      },
+      {
+        "id": "LayoutContent",
+        "result": {
+          "state": "applied",
+          "commit": "7b3e80b593ee56c22bc0a9f57b3d54dfb59445c6"
+        }
+      },
+      {
+        "id": "MobileNavToggle",
+        "result": {
+          "state": "applied",
+          "commit": "61dbce80b8f0d9d94aac5345753fe74c3a45c122"
+        }
+      },
+      {
+        "id": "TopNavMegaMenuItem",
+        "result": {
+          "state": "applied",
+          "commit": "7d48868b0043d8aa7fc00a72a58c2e73ebd0eda3"
+        }
+      },
+      {
+        "id": "TableFooter",
+        "result": {
+          "state": "applied",
+          "commit": "d98436d52d1e0fc3f0f31e4dc2db409ef43ee036"
+        }
+      },
+      {
+        "id": "MediaTheme",
+        "result": {
+          "state": "applied",
+          "commit": "b0d630be2af9b59d5a3c4609e9befa9c32060a23"
+        }
+      },
+      {
+        "id": "useImperativeAlertDialog",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useLightbox",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useTableFiltering",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useTableRowsVirtualization",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "createDragToSnapPoints",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useContainerReveal",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useKeyboardHint",
+        "result": {
+          "state": "failed",
+          "reason": "worker exited with code 143"
+        }
+      },
+      {
+        "id": "useStreamingText",
+        "result": {
+          "state": "applied",
+          "commit": "fc524895c9fda3cb73a8ae17d2adfdaccde0e7da"
+        }
+      }
+    ]
+  }
+}

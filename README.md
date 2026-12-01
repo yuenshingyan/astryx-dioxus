@@ -371,13 +371,15 @@ The [queue settings](.pi/agent-queues.json) allow two concurrent checks in
 separate worktrees and batch up to two ready contributions per check. Each
 contribution must still have focused test coverage. Only one verified batch
 updates the task branch at a time.
-Each agent owns a
-file under [`.pi/agent-queues/`](.pi/agent-queues/). The plans assign every open
-checklist entry and requirement. Regenerate and check coverage after changes:
+Each agent owns a file under [`.pi/agent-queues/`](.pi/agent-queues/). The
+closure plans assign each unchecked requirement once and include held parent
+reviews. The [previous queue results](.pi/astryx-agent-results.json) remain
+available when reviewing saved work. Regenerate and check coverage after
+checklist changes:
 
 ```sh
-python3 -B scripts/build_astryx_queues.py
-python3 -B scripts/build_astryx_queues.py --check
+python3 -B scripts/build_astryx_closure_queues.py
+python3 -B scripts/build_astryx_closure_queues.py --check
 ```
 
 The runner dispatches disjoint file scopes in parallel. It waits to dispatch
@@ -397,10 +399,19 @@ endpoint as `CDP_URL`, and stops only processes it starts. When running Chrome
 suites manually, set `CDP_URL` to use a custom endpoint; otherwise they default
 to `http://127.0.0.1:9222`.
 `stack_published` and `tooltip_safari` remain manual-only suites.
-Workers report verification-only requirements and blockers without closing the
-checklist. The runner records outcomes only in the assigned agent's file. A
-new run skips recorded results and holds. Review saved work and any remaining
-requirements before clearing a result.
+Every closure contribution includes `docs/closure-evidence/<assignment>.json`.
+List the exact assigned requirement IDs, summarize the evidence for each, and
+name the Rust or browser suites that prove it. A verification-only assignment
+can submit the evidence file and tests without touching production code. The
+verifier runs those suites even when no production file changes. For visual
+parity, the suite must compare with a pinned reference. A DOM assertion is not
+a visual comparison or a manual accessibility check.
+
+Record manual checks and resolve prerequisites before releasing holds. After
+reviewing the results, the coordinator updates detail items and closes a parent
+only when all applicable gates pass. The runner records integration results in
+the assigned agent's file. A new run skips recorded results and holds. Review
+saved work and any remaining requirements before clearing a result.
 
 The [old task index](.pi/astryx-batches.json) supplies historical agent ownership
 to the generator. The runner does not read it.
