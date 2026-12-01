@@ -753,10 +753,12 @@
       "docs/table-row-port.md",
       "docs/table-selection-toolbar-port.md",
       "docs/use-table-sortable-port.md",
+      "docs/use-table-sortable-state-port.md",
       "examples/showcase/table.rs",
       "examples/showcase/table_header.rs",
       "examples/showcase/table_selection_toolbar.rs",
       "examples/showcase/use_table_sortable.rs",
+      "examples/showcase/use_table_sortable_state.rs",
       "examples/toolbar_patterns/table_filter.rs",
       "src/lib.rs",
       "src/table/",
@@ -780,7 +782,9 @@
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs",
       "tests/use_table_sortable.browser.mjs",
-      "tests/use_table_sortable.rs"
+      "tests/use_table_sortable.rs",
+      "tests/use_table_sortable_state.browser.mjs",
+      "tests/use_table_sortable_state.rs"
     ],
     "requirements": [
       "useTableSortable:01",

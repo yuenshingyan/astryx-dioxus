@@ -612,7 +612,6 @@
     "paths": [
       "assets/styles/components/fields-disclosures-navigation.css",
       "assets/styles/components/item-list-toolbar-chat.css",
-      "assets/styles/components/selector.css",
       "docs/item-port.md",
       "examples/showcase/item.rs",
       "src/item/",
@@ -948,7 +947,7 @@
   },
   {
     "id": "useInputStatusIcon",
-    "instructions": "Own useInputStatusIcon (useInputStatusIcon) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useInputStatusIcon:01: `status`: type `error`, `warning`, or `success` plus message; undefined means no status.\n- useInputStatusIcon:02: `statusVariant`: `attached` (default, plain glyph and separate message box), `detached` (no on-field icon; message box owns icon), `tooltip` (focusable info-tip button and message tooltip).\n- useInputStatusIcon:03: `isInGroup`: `false` (default) / `true` (InputGroup owns status rendering); allow hook to return no icon.\n- useInputStatusIcon:04: `size`: `xsm`, `sm`, `md` (default), `lg`.\n- useInputStatusIcon:05: Render `statusIcon` inside bordered input; tooltip works by keyboard, pointer, touch, and AT.\n- useInputStatusIcon:06: Merge `describedBy` into input `aria-describedby`; supplied exactly while tooltip DOM exists, avoiding dangling IDs.\n- useInputStatusIcon:07: Attached/detached modes still require a message box; glyph alone is not validation messaging. Hook is for input affordance, not field-level status.",
+    "instructions": "Own useInputStatusIcon (useInputStatusIcon) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useInputStatusIcon:05: Render `statusIcon` inside bordered input; tooltip works by keyboard, pointer, touch, and AT.\n- useInputStatusIcon:06: Merge `describedBy` into input `aria-describedby`; supplied exactly while tooltip DOM exists, avoiding dangling IDs.\n- useInputStatusIcon:07: Attached/detached modes still require a message box; glyph alone is not validation messaging. Hook is for input affordance, not field-level status.",
     "paths": [
       "docs/use-input-status-icon-port.md",
       "examples/showcase/use_input_status_icon.rs",
@@ -961,18 +960,13 @@
       "tests/use_input_status_icon.rs"
     ],
     "requirements": [
-      "useInputStatusIcon:01",
-      "useInputStatusIcon:02",
-      "useInputStatusIcon:03",
-      "useInputStatusIcon:04",
       "useInputStatusIcon:05",
       "useInputStatusIcon:06",
       "useInputStatusIcon:07"
     ],
     "result": {
-      "state": "failed",
-      "reason": "python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: use_input_status_icon; browser: use_input_status_icon\n\nrunning 6 tests\ntest attached_defaults_to_a_decorative_medium_icon_and_leaves_messaging_to_the_caller ... ok\ntest detached_group_and_absent_status_return_neither_icon_nor_description ... ok\ntest tooltips_link_both_controls_to_the_rendered_message_with_distinct_ids ... ok\ntest tooltip_without_message_is_a_plain_glyph_without_an_idref ... ok\ntest all_glyph_sizes_and_severity_colors_render ... ok\ntest coupon_example_renders_the_default_message_box_and_retains_the_hint_id ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: use_input_status_icon (showcase)\nstderr (tail):\n.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_input_status_icon.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-3CAgKv/check.log\nRepair stopped: The coordinator must register `examples/showcase/use_input_status_icon.rs` and render `UseInputStatusIconExamples {}` in `examples/showcase.rs`, which is outside my assigned paths.",
-      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-n0yUng/agent-07-useInputStatusIcon"
+      "state": "applied",
+      "commit": "46dddd8a759353004a0df867273f864122c760b9"
     }
   },
   {

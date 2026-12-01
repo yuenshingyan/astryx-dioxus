@@ -839,6 +839,7 @@
     "instructions": "Own useTheme (useTheme) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useTheme:01: No parameters or independent theme presets: nearest theme `name`, default theme name when no provider; arbitrary theme names are not finite variants.\n- useTheme:02: Effective `mode`: `light`, `dark`; system preference already resolved to one of these.\n- useTheme:03: `token(name)` resolves one current CSS value; `tokens` resolves defaults + theme overrides and remains stable until active theme/mode changes, matching resolveThemeTokens.\n- useTheme:04: JavaScript-value patterns: SVG attributes, canvas, Vega/D3/maps/charts; use data-visualization tokens such as color-data-categorical-blue rather than arbitrary UI paint.\n- useTheme:05: Prefer CSS variables/StyleX for ordinary styling; local media-surface/external CSS cascade overrides may not be represented. Non-React equivalent resolveThemeTokens.",
     "paths": [
       "docs/theme-port.md",
+      "docs/use-theme-name-port.md",
       "docs/use-theme-port.md",
       "examples/showcase/theme.rs",
       "examples/showcase/use_theme.rs",
@@ -850,7 +851,9 @@
       "tests/theme.browser.mjs",
       "tests/theme.rs",
       "tests/use_theme.browser.mjs",
-      "tests/use_theme.rs"
+      "tests/use_theme.rs",
+      "tests/use_theme_name.browser.mjs",
+      "tests/use_theme_name.rs"
     ],
     "requirements": [
       "useTheme:01",

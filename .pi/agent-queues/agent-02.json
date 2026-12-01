@@ -704,7 +704,6 @@
       "assets/styles/components/nav-heading-menu.css",
       "docs/nav-heading-menu-item-port.md",
       "docs/nav-heading-menu-port.md",
-      "examples/showcase.rs",
       "examples/showcase/nav_heading_menu.rs",
       "examples/showcase/nav_heading_menu_item.rs",
       "src/nav_menu/",
@@ -735,7 +734,6 @@
       "assets/styles/components/stepper-segmented-toggle-group.css",
       "docs/segmented-control-item-port.md",
       "docs/segmented-control-port.md",
-      "examples/showcase.rs",
       "examples/showcase/segmented_control.rs",
       "examples/showcase/segmented_control_item.rs",
       "src/segmented_control/",
@@ -938,10 +936,12 @@
       "docs/table-row-port.md",
       "docs/table-selection-toolbar-port.md",
       "docs/use-table-selection-port.md",
+      "docs/use-table-selection-state-port.md",
       "examples/showcase/table.rs",
       "examples/showcase/table_header.rs",
       "examples/showcase/table_selection_toolbar.rs",
       "examples/showcase/use_table_selection.rs",
+      "examples/showcase/use_table_selection_state.rs",
       "examples/toolbar_patterns/table_filter.rs",
       "src/lib.rs",
       "src/table/",
@@ -965,7 +965,9 @@
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs",
       "tests/use_table_selection.browser.mjs",
-      "tests/use_table_selection.rs"
+      "tests/use_table_selection.rs",
+      "tests/use_table_selection_state.browser.mjs",
+      "tests/use_table_selection_state.rs"
     ],
     "requirements": [
       "useTableSelection:01",
@@ -1036,7 +1038,7 @@
   },
   {
     "id": "useInteractiveRole",
-    "instructions": "Own useInteractiveRole (useInteractiveRole) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useInteractiveRole:01: Return alternatives: `link` (anchor), `button`, `inert` (noninteractive span/div).\n- useInteractiveRole:02: Precedence: `href` → `onClick` → parent interactive-trigger context → inert.\n- useInteractiveRole:03: `isDisabled`: `false` (default) / `true` (ignore href, then use click/context/inert resolution; do not create disabled navigation).\n- useInteractiveRole:04: Native link rendering preserves keyboard/middle-click behavior; trigger contexts include Popover/DropdownMenu; documented consumers Token, Thumbnail, Item, ClickableCard. No independent size/color variants.",
+    "instructions": "Own useInteractiveRole (useInteractiveRole) and only the requirements below from COMPONENT_CHECKLIST.md.\nRead AGENTS.md and the upstream source at 476a3153417dbf75c565f7df05b0784e94ddd59e before changing behavior.\nInspect existing code and saved work first. Do not reimplement behavior that already exists.\nImplement missing behavior and named examples. Record verification-only and blocked items separately.\nKeep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.\nAdd or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.\nDo not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.\nReport what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.\nIf a required file is outside your assigned paths, report the exact file. Do not edit it.\n- useInteractiveRole:03: `isDisabled`: `false` (default) / `true` (ignore href, then use click/context/inert resolution; do not create disabled navigation).\n- useInteractiveRole:04: Native link rendering preserves keyboard/middle-click behavior; trigger contexts include Popover/DropdownMenu; documented consumers Token, Thumbnail, Item, ClickableCard. No independent size/color variants.",
     "paths": [
       "docs/use-interactive-role-port.md",
       "examples/showcase/use_interactive_role.rs",
@@ -1049,15 +1051,12 @@
       "tests/use_interactive_role.rs"
     ],
     "requirements": [
-      "useInteractiveRole:01",
-      "useInteractiveRole:02",
       "useInteractiveRole:03",
       "useInteractiveRole:04"
     ],
     "result": {
-      "state": "failed",
-      "reason": "Check still fails after 2 repair attempts: python3 scripts/verify_queue_contribution.py failed (exit 1).\nstdout:\nFocused Rust: use_interactive_role; browser: use_interactive_role\n\nrunning 2 tests\ntest destination_then_handler_then_nearest_trigger_then_inert ... ok\ntest named_example_renders_an_anchor_two_buttons_and_plain_content ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nBrowser: use_interactive_role (showcase)\nstderr (tail):\n3.2\nTraceback (most recent call last):\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-MmlMGK/integration/scripts/verify_queue_contribution.py\", line 195, in <module>\n    main()\n    ~~~~^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-MmlMGK/integration/scripts/verify_queue_contribution.py\", line 187, in main\n    run_browser(browser, env)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-MmlMGK/integration/scripts/verify_queue_contribution.py\", line 158, in run_browser\n    preview(example, tests, env, Path(directory))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-MmlMGK/integration/scripts/verify_queue_contribution.py\", line 110, in preview\n    run_browser_suite(name, example, {**env, variable: url}, temp)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-MmlMGK/integration/scripts/verify_queue_contribution.py\", line 144, in run_browser_suite\n    subprocess.run([\"node\", f\"tests/{name}.browser.mjs\"], check=True, timeout=75,\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   env={**env, \"CDP_URL\": cdp})\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', 'tests/use_interactive_role.browser.mjs']' returned non-zero exit status 1.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-1LZHrR/check.log",
-      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-MmlMGK/agent-02-useInteractiveRole"
+      "state": "applied",
+      "commit": "46dddd8a759353004a0df867273f864122c760b9"
     }
   },
   {

@@ -325,6 +325,7 @@
       "docs/list-item-port.md",
       "docs/list-port.md",
       "examples/showcase/list.rs",
+      "examples/showcase/list_item.rs",
       "src/list/",
       "tests/list.browser.mjs",
       "tests/list.rs",

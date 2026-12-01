@@ -787,10 +787,12 @@
       "docs/table-row-port.md",
       "docs/table-selection-toolbar-port.md",
       "docs/use-table-column-settings-port.md",
+      "docs/use-table-column-settings-state-port.md",
       "examples/showcase/table.rs",
       "examples/showcase/table_header.rs",
       "examples/showcase/table_selection_toolbar.rs",
       "examples/showcase/use_table_column_settings.rs",
+      "examples/showcase/use_table_column_settings_state.rs",
       "examples/toolbar_patterns/table_filter.rs",
       "src/lib.rs",
       "src/table/",
@@ -814,7 +816,9 @@
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs",
       "tests/use_table_column_settings.browser.mjs",
-      "tests/use_table_column_settings.rs"
+      "tests/use_table_column_settings.rs",
+      "tests/use_table_column_settings_state.browser.mjs",
+      "tests/use_table_column_settings_state.rs"
     ],
     "requirements": [
       "useTableColumnSettings:01",
