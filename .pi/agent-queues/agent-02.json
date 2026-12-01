@@ -1003,7 +1003,11 @@
       "createReorderable:05",
       "createReorderable:06",
       "createReorderable:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1b684529727be030428d08f00b62105b7fa8eafa"
+    }
   },
   {
     "id": "useEntryAnimation",
