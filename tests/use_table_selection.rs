@@ -78,7 +78,7 @@ fn with_state_helper() -> Element {
     let data = data();
     let result = use_table_selection_state(UseTableSelectionStateConfig {
         data: &data.rows,
-        id_key: TableSelectionIdKey::function(|row| row.id.clone()),
+        id_key: TableSelectionIdKey::function(|row: &TableDataRow| row.id.clone()),
         selected_keys: HashSet::from(["Alice".to_owned()]),
         set_selected_keys: EventHandler::new(|_| {}),
         get_is_item_selectable: None,
