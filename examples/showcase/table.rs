@@ -18,6 +18,8 @@ mod use_table_sortable_state;
 mod use_table_sticky_columns;
 #[path = "use_table_tree_data.rs"]
 mod use_table_tree_data;
+#[path = "use_table_tree_state.rs"]
+mod use_table_tree_state;
 
 use dioxus::prelude::*;
 
@@ -36,6 +38,7 @@ use self::use_table_row_status::TableRowStatusTable;
 use self::use_table_sortable_state::{LocaleSortableExample, MultiSortOrders};
 use self::use_table_sticky_columns::StickyColumnsHookUsage;
 use self::use_table_tree_data::FileTreeWithExpandableFolders;
+use self::use_table_tree_state::TableTreeTable;
 
 #[component]
 pub(super) fn TableExamples() -> Element {
@@ -84,6 +87,7 @@ pub(super) fn TableExamples() -> Element {
             InfiniteScrollHookUsage {}
             InfiniteScrollRecovery {}
             FileTreeWithExpandableFolders {}
+            TableTreeTable {}
             TableGroupedRowsTable {}
             TableFilterStateExamples {}
             TableRowIndexTable {}

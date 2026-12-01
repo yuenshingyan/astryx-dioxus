@@ -748,7 +748,11 @@
       "useTableTreeState:05",
       "useTableTreeState:06",
       "useTableTreeState:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d40ba7519e75803f9680fe3ae0701fc8276d16c4"
+    }
   },
   {
     "id": "useCollator",
