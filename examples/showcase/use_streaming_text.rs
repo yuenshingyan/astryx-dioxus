@@ -4,6 +4,7 @@ use astryx_dioxus::{
     Button, ButtonSize, ButtonVariant, Card, Markdown, SizeValue, SpacingStep, StreamingTextSpeed,
     Text, UseStreamingTextOptions, VStack, use_streaming_text,
 };
+use dioxus::core::Task;
 use dioxus::prelude::*;
 
 const SAMPLE_TEXT: &str = "Here is how you fetch a user in TypeScript:\n\nconst response = await fetch(\"/api/users/\" + id);\nconst user = await response.json();\n\nKey points:\n- Always check response.ok before parsing\n- Use AbortController for cancellation\n- Consider a useUser hook for React apps\n\nThis approach gives you type-safe API calls with proper error handling.";
