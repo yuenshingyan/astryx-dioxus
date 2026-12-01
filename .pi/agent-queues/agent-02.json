@@ -830,7 +830,11 @@
       "useOverlay:07",
       "useOverlay:08",
       "useOverlay:09"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useSnapPaging",
