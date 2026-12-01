@@ -1105,7 +1105,11 @@
       "useKeyboardHint:06",
       "useKeyboardHint:07",
       "useKeyboardHint:08"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useStreamingText",
