@@ -3311,7 +3311,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Deprecated swipeActions/swipeBehavior retained (reveal default) but ignored when modern swipe provided.
 
   - **Named templates**
-    - [ ] `ListItemBasicItem` — **List Item — Basic**: label/description collection.
+    - [x] `ListItemBasicItem` — **List Item — Basic**: label/description collection. Verified the three rows and descriptions in the live showcase.
     - [ ] `ListItemShowcase` — **ListItem**: icons, descriptions, end slots.
     - [ ] `ListItemWithMedia` — **List Item — Media**: leading avatar/icon.
     - [ ] `ListItemWithMetadata` — **List Item — Metadata**: trailing badge/count/time/status.

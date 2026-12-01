@@ -50,8 +50,75 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.ok(hanging > short && inset > 0, `${direction}: expected a long counter and a nonzero inset`);
     assert.ok(Math.abs(flush - hanging - inset) < 0.1, `${direction}: long counter should use the full inset`);
   }
+  await waitFor(`document.querySelectorAll('#list-item-alignment > li').length === 4`);
+  await evaluate('document.fonts.ready.then(() => true)');
+  const patterns = await evaluate(`(() => {
+    const rows = name => [...document.querySelectorAll('#list-item-' + name + ' > li')];
+    const text = (row, part) => row.querySelector('.astryx-item__' + part)?.textContent.trim() ?? null;
+    return {
+      basic: rows('basic').map(row => [text(row, 'label'), text(row, 'description')]),
+      showcase: rows('showcase').map(row => [
+        !!row.querySelector('.astryx-item__start svg'), text(row, 'end'),
+      ]),
+      media: rows('media').map(row => [
+        !!row.querySelector('.astryx-item__start .astryx-avatar'),
+        !!row.querySelector('.astryx-item__start svg'), text(row, 'end'),
+      ]),
+      metadata: rows('metadata').map(row => [row.dataset.density, text(row, 'end')]),
+      addsRowAction: !!document.querySelector('#list-item-examples li[tabindex], #list-item-examples li :is(button, a[href])'),
+    };
+  })()`);
+  assert.deepEqual(patterns, {
+    basic: [
+      ['Profile', 'Name, avatar, and bio'],
+      ['Notifications', 'Email and push alerts'],
+      ['Security', 'Password and two-factor auth'],
+    ],
+    showcase: [[true, '3 new'], [true, null], [true, null], [true, 'Pro']],
+    media: [[true, false, 'Owner'], [true, false, 'On call'], [false, true, null]],
+    metadata: [['compact', '3'], ['compact', 'Yesterday'], ['compact', 'Apr 12']],
+    addsRowAction: false,
+  });
+
+  const {alignment, overflow} = await evaluate(`(() => {
+    const [center, start, firstLine, plain] = document.querySelectorAll('#list-item-alignment > li');
+    const rect = node => node.getBoundingClientRect();
+    const middle = box => (box.top + box.bottom) / 2;
+    return {
+      alignment: [center, start, firstLine].map(row => {
+        const label = row.querySelector('.astryx-item__label');
+        const description = row.querySelector('.astryx-item__description');
+        const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
+        const labelBox = rect(label);
+        const contentBox = rect(row.querySelector('.astryx-item__content'));
+        const target = row.dataset.align === 'center' ? middle(contentBox) :
+          row.dataset.align === 'start' ? labelBox.top : labelBox.top + lineHeight / 2;
+        const slotEdges = [...row.querySelectorAll(':scope > :is(.astryx-item__start, .astryx-item__end) > .astryx-icon')]
+          .map(rect).map(box => row.dataset.align === 'start' ? box.top : middle(box));
+        return {
+          align: row.dataset.align, target, slotEdges,
+          richLabelWraps: labelBox.height > lineHeight,
+          richDescriptionWraps: rect(description).height > parseFloat(getComputedStyle(description).lineHeight),
+        };
+      }),
+      overflow: ['label', 'description'].map(part => {
+        const node = plain.querySelector('.astryx-item__' + part);
+        const style = getComputedStyle(node);
+        return [style.whiteSpace, style.textOverflow, node.scrollWidth > node.clientWidth];
+      }),
+    };
+  })()`);
+  assert.deepEqual(alignment.map(row => row.align), ['center', 'start', 'first-line']);
+  for (const {align, target, slotEdges, richLabelWraps, richDescriptionWraps} of alignment) {
+    assert.ok(richLabelWraps && richDescriptionWraps, `${align}: rich text should wrap`);
+    assert.equal(slotEdges.length, 2);
+    for (const edge of slotEdges) {
+      assert.ok(Math.abs(edge - target) <= 1, `${align}: slot at ${edge}, expected ${target}`);
+    }
+  }
+  assert.deepEqual(overflow, [['nowrap', 'ellipsis', true], ['nowrap', 'ellipsis', true]]);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'listitem'));
   assert.deepEqual(exceptions, []);
-  console.log('ListItem: native row, inherited layout and dividers, and LTR/RTL counter hang passed');
+  console.log('ListItem: native rows, inherited layout, counter hang, named patterns, alignment and overflow passed');
 });

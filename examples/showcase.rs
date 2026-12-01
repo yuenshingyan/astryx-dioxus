@@ -211,6 +211,8 @@ mod link;
 mod link_provider;
 #[path = "showcase/list.rs"]
 mod list;
+#[path = "showcase/list_item.rs"]
+mod list_item;
 #[path = "showcase/media_theme.rs"]
 mod media_theme;
 #[path = "showcase/metadata_list.rs"]
@@ -470,6 +472,7 @@ use lightbox::LightboxExamples;
 use link::LinkExamples;
 use link_provider::LinkProviderExamples;
 use list::ListExamples;
+use list_item::ListItemExamples;
 use media_theme::MediaThemeExamples;
 use metadata_list::MetadataListExamples;
 use metadata_list_item::MetadataListItemExamples;
@@ -1027,6 +1030,7 @@ fn App() -> Element {
             LinkExamples {}
             LinkProviderExamples {}
             ListExamples {}
+            ListItemExamples {}
             TreeListExamples {}
             TreeListCatalogExamples {}
             ItemExamples {}
