@@ -12,7 +12,7 @@ Pinned Astryx source: `476a3153417dbf75c565f7df05b0784e94ddd59e`. Reviewed the [
 ## Verification-only items
 
 - `tests/use_table_column_settings_state.rs` covers metadata and config pass-through, composition with the existing transform, caller-controlled rerenders, toggle ordering and essential no-op, show all, explicit/empty/omitted resets, and setter order, deduplication and essential-key enforcement.
-- `tests/use_table_column_settings_state.browser.mjs` exercises the showcase popover, accessible checkbox and dialog names, essential-column protection, keyboard toggling, matching header/cell order, reset, and Escape focus return. Rust and browser tests are for the coordinator to run.
+- `tests/use_table_column_settings_state.browser.mjs` exercises Enter activation of the Columns and Reset buttons, accessible checkbox and dialog names, essential-column protection, keyboard toggling, matching header/cell order, and Escape dismissal with focus return. The initial coordinator run stopped at popover opening: the CDP key event omitted Enter's character, needed for native button activation. The repaired browser test is pending a coordinator rerun.
 - Manual comparison with the pinned picker (popover spacing, widths, and alignment) and assistive-technology review remain open. The headless API itself has no visual states to compare.
 
 ## Blocked items

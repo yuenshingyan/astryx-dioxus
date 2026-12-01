@@ -18,7 +18,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const expectHeaders = labels => waitFor(`${headers}.join('|') === ${JSON.stringify(labels.join('|'))}`);
   const press = async (key, code, windowsVirtualKeyCode) => {
     const params = {key, code, windowsVirtualKeyCode};
-    await send('Input.dispatchKeyEvent', {type: 'keyDown', ...params});
+    // CDP needs Enter's character to generate the native button activation.
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyDown', ...params, ...(key === 'Enter' ? {text: '\r'} : {}),
+    });
     await send('Input.dispatchKeyEvent', {type: 'keyUp', ...params});
   };
 
@@ -26,6 +29,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await expectHeaders(['Name', 'Email', 'Role']);
   await waitFor(`${trigger}?.getAttribute('aria-expanded') === 'false'`);
   await evaluate(`${trigger}.scrollIntoView({block:'center'}); ${trigger}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${trigger}`), 'Columns trigger must receive focus before pressing Enter');
   await press('Enter', 'Enter', 13);
   await waitFor(`${panel}.matches(':popover-open') && ${trigger}.getAttribute('aria-expanded') === 'true'`);
   assert.ok(await evaluate(`${checkbox('name')}.checked && ${checkbox('email')}.checked && ${checkbox('role')}.checked`));
@@ -68,5 +72,6 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   await press('Escape', 'Escape', 27);
   await waitFor(`!${panel}.matches(':popover-open') && document.activeElement === ${trigger}`);
+  assert.equal(await evaluate(`${trigger}.getAttribute('aria-expanded')`), 'false');
   assert.deepEqual(exceptions, []);
 });
