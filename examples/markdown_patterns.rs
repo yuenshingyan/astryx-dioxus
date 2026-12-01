@@ -7,6 +7,10 @@ use astryx_dioxus::{
 };
 use dioxus::prelude::*;
 
+#[path = "showcase/use_streaming_text.rs"]
+mod use_streaming_text;
+use use_streaming_text::UseStreamingTextExamples;
+
 const SHOWCASE: &str = "# Markdown Demo
 
 Renders **markdown** with *design-system-consistent* styling.
@@ -171,6 +175,7 @@ fn App() -> Element {
             section { aria_label: "Math renderer",
                 Markdown { components: math, source: "Inline $x_1 + y$ and display math:\n\n$$\n\\sum_i x_i\n$$" }
             }
+            UseStreamingTextExamples {}
         }
     }
 }

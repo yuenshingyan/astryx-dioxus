@@ -1134,6 +1134,10 @@
       "useStreamingText:02",
       "useStreamingText:03",
       "useStreamingText:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fc524895c9fda3cb73a8ae17d2adfdaccde0e7da"
+    }
   }
 ]
