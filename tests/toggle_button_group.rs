@@ -102,6 +102,8 @@ fn blank_group_name_returns_a_recoverable_render_error() {
         }
     });
     dom.rebuild_in_place();
+    // The child reports its error after the boundary's initial render.
+    dom.render_immediate_to_vec();
     let html = render(&dom);
     assert!(html.contains("Invalid toggle group name"), "{html}");
     assert!(!html.contains("role=\"group\""), "{html}");

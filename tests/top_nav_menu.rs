@@ -29,15 +29,15 @@ fn renders_named_popup_with_rich_rows_and_inert_rejected_destination() {
     });
     dom.rebuild_in_place();
     let html = render(&dom);
-    let (_, trigger) = html.split_once("<button ").unwrap();
-    let (trigger, popup) = trigger.split_once("</button>").unwrap();
+    let trigger_start = html.find("<button ").unwrap();
+    let (trigger, popup) = html[trigger_start..].split_once("</button>").unwrap();
     let trigger_id = attribute(trigger, "id");
     let popup_id = attribute(trigger, "aria-controls");
     assert!(trigger.contains(">Tools"), "{trigger}");
     assert_eq!(attribute(trigger, "aria-haspopup"), "menu");
     assert_eq!(attribute(trigger, "aria-expanded"), "false");
-    let (_, popup) = popup.split_once("<div ").unwrap();
-    let (popup, rows) = popup.split_once('>').unwrap();
+    let popup_start = popup.find("<div ").unwrap();
+    let (popup, rows) = popup[popup_start..].split_once('>').unwrap();
     assert_eq!(attribute(popup, "id"), popup_id);
     assert_eq!(attribute(popup, "aria-labelledby"), trigger_id);
     assert_eq!(attribute(popup, "role"), "menu");
@@ -56,8 +56,10 @@ fn renders_named_popup_with_rich_rows_and_inert_rejected_destination() {
 }
 
 fn attribute<'a>(tag: &'a str, name: &str) -> &'a str {
-    tag.split_once(format!(" {name}=\"").as_str())
-        .unwrap()
+    let opening_tag = tag.split('>').next().unwrap();
+    opening_tag
+        .split_once(format!(" {name}=\"").as_str())
+        .unwrap_or_else(|| panic!("missing {name} in {opening_tag}"))
         .1
         .split_once('"')
         .unwrap()

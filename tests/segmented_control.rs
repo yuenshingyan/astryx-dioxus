@@ -31,9 +31,16 @@ fn controlled_group_renders_one_checked_radio_and_preserves_content_names() {
     assert!(html.contains("data-size=\"md\"") && !html.contains("data-fill="));
     assert_eq!(html.matches("role=\"radio\"").count(), 3);
     assert_eq!(html.matches("aria-checked=\"true\"").count(), 1);
-    assert_eq!(html.matches("tabindex=\"0\"").count(), 1);
+    assert_eq!(
+        buttons
+            .iter()
+            .filter(|button| has_tab_index(button, "0"))
+            .count(),
+        1,
+        "{html}"
+    );
     assert!(buttons[0].contains(">Full list name</span>"));
-    assert!(buttons[1].contains("aria-checked=\"true\"") && buttons[1].contains("tabindex=\"0\""));
+    assert!(buttons[1].contains("aria-checked=\"true\"") && has_tab_index(buttons[1], "0"));
     assert!(
         buttons[1].contains("aria-label=\"Grid\"") && buttons[1].contains("aria-hidden=\"true\"")
     );
@@ -79,11 +86,21 @@ fn disabled_reason_describes_each_segment_and_retains_the_selected_tab_stop() {
         assert!(button.contains("aria-disabled=\"true\""));
         assert!(button.contains(&format!("aria-describedby=\"{reason}\"")));
     }
-    assert!(buttons[0].contains("tabindex=\"-1\""));
-    assert!(buttons[1].contains("tabindex=\"0\"") && buttons[1].contains("aria-checked=\"true\""));
+    assert!(has_tab_index(buttons[0], "-1"), "{}", buttons[0]);
+    assert!(has_tab_index(buttons[1], "0") && buttons[1].contains("aria-checked=\"true\""));
     assert!(html.contains(&format!("id=\"{reason}\"")));
     assert!(html.contains("Archived workspaces cannot change view."));
     assert!(!buttons[2].contains("aria-disabled=") && !html.contains("Not for enabled groups"));
+}
+
+fn has_tab_index(button: &str, expected: &str) -> bool {
+    let (tag, _) = button.split_once('>').unwrap();
+    tag.split_ascii_whitespace()
+        .filter_map(|attribute| attribute.strip_prefix("tabindex="))
+        .any(|value| {
+            value == expected
+                || value.strip_prefix('"').and_then(|v| v.strip_suffix('"')) == Some(expected)
+        })
 }
 
 #[test]
