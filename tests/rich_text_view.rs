@@ -57,7 +57,7 @@ fn persisted_default_nodes_keep_document_semantics() {
         "checked",
         "<hr",
         "<pre><code data-language=\"rust\">let<br/>  x</code></pre>",
-        "aria-label=\"Table\"",
+        "<table aria-label=\"Table\">",
         "<th scope=\"col\" colspan=2",
         "min-inline-size:6ch;",
         "<p>Column</p></th>",

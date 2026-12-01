@@ -79,8 +79,11 @@ fn open_configured_image_renders_plain_caption_and_does_not_zoom_by_default() {
     });
     assert!(html.contains("src=\"/coast.png\""), "{html}");
     assert!(html.contains("alt=\"Coast\""), "{html}");
-    assert!(html.contains("&lt;a href="), "{html}");
-    assert!(!html.contains("<a href='/more'>"), "{html}");
+    assert!(
+        html.contains("&#60;a href=&#39;/more&#39;&#62;Tide pools&#60;/a&#62;"),
+        "{html}"
+    );
+    assert!(!html.contains("<a "), "{html}");
     assert!(html.contains("data-zoom=\"false\""), "{html}");
     assert!(!html.contains("astryx-lightbox__navigation"), "{html}");
 }

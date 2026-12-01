@@ -218,9 +218,11 @@ fn render_node(
                     .map(|width| width.integer().filter(|n| *n > 0).map(|n| format!("{n}px")))
                     .collect::<Vec<_>>()
             });
+            // The viewport is only named once overflow is measured.
+            let label = "Table";
             rsx! {
-                ScrollableArea { label: "Table", axis: ScrollAxis::Inline, role: ScrollableAreaRole::Region, class: "astryx-rich-text__table-scroll",
-                    table {
+                ScrollableArea { label: label.to_owned(), axis: ScrollAxis::Inline, role: ScrollableAreaRole::Region, class: "astryx-rich-text__table-scroll",
+                    table { "aria-label": label,
                         if let Some(widths) = widths {
                             colgroup { for width in widths { col { width } } }
                         }

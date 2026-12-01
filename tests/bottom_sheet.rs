@@ -61,8 +61,15 @@ fn required_nonmodal_sheet_serializes_its_accessible_name_and_budgets() {
     ] {
         assert!(html.contains(attribute), "missing {attribute}: {html}");
     }
+    let (body, _) = html
+        .split_once("<div class=\"astryx-bottom-sheet__body\"")
+        .and_then(|(_, rest)| rest.split_once('>'))
+        .expect("sheet body");
+    assert!(body.contains("role=\"region\""), "{html}");
+    assert!(body.contains("aria-label=\"Review terms\""), "{html}");
     assert!(
-        html.contains("role=\"region\" aria-label=\"Review terms\" tabindex=\"-1\""),
+        body.split_ascii_whitespace()
+            .any(|attr| matches!(attr, "tabindex=-1" | "tabindex=\"-1\"")),
         "{html}"
     );
 }

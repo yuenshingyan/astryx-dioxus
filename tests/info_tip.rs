@@ -51,7 +51,10 @@ fn closed_button_owns_its_name_description_and_disclosure() {
 #[test]
 fn required_help_renders_as_plain_text() {
     let html = render_app(|| rsx! { InfoTip { content: "<a href='/'>Edit</a>" } });
-    assert!(html.contains("&lt;a"), "{html}");
+    assert!(
+        html.contains("&#60;a href=&#39;/&#39;&#62;Edit&#60;/a&#62;"),
+        "{html}"
+    );
     assert!(!html.contains("<a "), "{html}");
 }
 

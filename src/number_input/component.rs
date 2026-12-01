@@ -291,6 +291,10 @@ pub fn NumberInput(
     } else {
         html_name.clone()
     };
+    // Quote numeric ARIA values in SSR so `/>` cannot become part of the last value.
+    let aria_min = min.map(|value| value.to_string());
+    let aria_max = max.map(|value| value.to_string());
+    let aria_now = value.map(|value| value.to_string());
     rsx! {
         Field { class: "astryx-number-input", label, input_id: id.clone(), is_label_hidden, is_disabled, is_required,
             width, description, description_id, status, status_variant,
@@ -301,7 +305,7 @@ pub fn NumberInput(
                     "aria-required": is_effectively_required.then_some("true"),
                     "aria-describedby": (!described_by.is_empty()).then_some(described_by),
                     "aria-invalid": (is_rejected || severity == Some(InputStatusType::Error)).then_some("true"),
-                    "data-rejected": is_rejected.then_some("true"), "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": value,
+                    "data-rejected": is_rejected.then_some("true"), "aria-valuemin": aria_min, "aria-valuemax": aria_max, "aria-valuenow": aria_now,
                     onmounted: move |event: MountedEvent| {
                         #[cfg(target_arch = "wasm32")]
                         if let Some(input) = input_element(&event) {
