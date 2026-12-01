@@ -1088,6 +1088,10 @@
       "useMenuPress:11",
       "useMenuPress:12",
       "useMenuPress:13"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e3276c0126b831e315839cd61a0431d1598d3974"
+    }
   }
 ]
