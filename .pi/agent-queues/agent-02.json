@@ -975,7 +975,11 @@
       "useTableSelection:05",
       "useTableSelection:06",
       "useTableSelection:07"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "238b8c6e2811cff889e59378e446ef274bc6fbce"
+    }
   },
   {
     "id": "createReorderable",

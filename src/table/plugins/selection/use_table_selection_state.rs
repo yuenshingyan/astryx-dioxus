@@ -4,6 +4,8 @@ use std::rc::Rc;
 
 use dioxus::prelude::*;
 
+use super::use_table_selection::{TableSelectAll, TableSelectItem, TableSelectionCallbacks};
+
 /// String conversion for fields that can serve as a named selection ID.
 /// Rust has no runtime field reflection; implement this on your row type to use a property name.
 pub trait TableSelectionProperties {
@@ -174,6 +176,38 @@ impl<T> UseTableSelectionConfig<T> {
                 keys.retain(|id| !actionable.contains(id));
             }
         }));
+    }
+}
+
+impl<T: 'static> From<UseTableSelectionConfig<T>> for TableSelectionCallbacks<T> {
+    fn from(config: UseTableSelectionConfig<T>) -> Self {
+        let config = Rc::new(config);
+        let (item, select_item, all, select_all, mixed, selectable, enabled) = (
+            Rc::clone(&config),
+            Rc::clone(&config),
+            Rc::clone(&config),
+            Rc::clone(&config),
+            Rc::clone(&config),
+            Rc::clone(&config),
+            config,
+        );
+        Self {
+            get_is_item_selected: Box::new(move |row| item.get_is_item_selected(row)),
+            on_select_item: Box::new(move |TableSelectItem { item, is_selected }| {
+                select_item.on_select_item(item, is_selected);
+            }),
+            on_select_all: Box::new(move |TableSelectAll { is_all_selected }| {
+                select_all.on_select_all(is_all_selected);
+            }),
+            get_is_all_selected: Box::new(move || all.get_is_all_selected()),
+            get_is_indeterminate: Some(Box::new(move || mixed.get_is_indeterminate())),
+            get_is_item_selectable: Some(Box::new(move |row| {
+                selectable.get_is_item_selectable(row)
+            })),
+            get_is_item_enabled: Some(Box::new(move |row| enabled.get_is_item_enabled(row))),
+            get_row_label: None,
+            has_row_highlight: None,
+        }
     }
 }
 

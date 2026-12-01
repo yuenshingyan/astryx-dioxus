@@ -17,7 +17,7 @@ Source reviewed at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `pack
 
 ## Blocked shared API
 
-**02–03:** [`use_table_selection_state`](use-table-selection-state-port.md) now supplies shared `TableSelectionState`; the toolbar accepts its summary through `TableSelectionSummary::from(state)` without changing the existing prop. The showcases still render explicit checkbox cells: the separate Table selection behavior plugin is not ported, so the `selection_config` → Table plugin path remains open.
+**02–03:** [`use_table_selection_state`](use-table-selection-state-port.md) now supplies shared `TableSelectionState`; the toolbar accepts its summary through `TableSelectionSummary::from(state)` without changing the existing prop. The showcases still render explicit checkbox cells. In flat data mode, the separate [Table selection plugin](use-table-selection-port.md) can consume `selection_config` for `TableDataRow` via `Into::into`; the toolbar continues to consume `selection_state`.
 
 ## Verification pending
 
