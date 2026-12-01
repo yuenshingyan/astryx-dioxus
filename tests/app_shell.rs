@@ -63,10 +63,18 @@ fn defaults_to_elevated_unpadded_fill() {
         "data-height=\"fill\"",
         "astryx-layout-content--scrollable",
         "--_layout-content-padding:var(--spacing-0);",
-        "tabindex=\"-1\"",
     ] {
         assert!(html.contains(attribute), "Missing {attribute}: {html}");
     }
+    let main = html
+        .split('>')
+        .find(|tag| tag.contains("role=\"main\""))
+        .unwrap();
+    assert!(
+        main.split_ascii_whitespace()
+            .any(|attribute| { matches!(attribute, "tabindex=-1" | "tabindex=\"-1\"") }),
+        "The main region must accept programmatic focus: {html}"
+    );
 }
 
 #[test]
