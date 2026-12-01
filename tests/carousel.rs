@@ -23,7 +23,6 @@ fn defaults_to_named_region_with_named_slides_and_no_snap_or_loop() {
         "aria-roledescription=\"slide\"",
         "aria-label=\"Slide 1 of 2\"",
         "aria-label=\"Slide 2 of 2\"",
-        "tabindex=\"-1\"",
         "data-edge-fade=\"true\"",
         "aria-label=\"Previous slides\"",
         "aria-label=\"Next slides\"",
@@ -32,6 +31,17 @@ fn defaults_to_named_region_with_named_slides_and_no_snap_or_loop() {
     ] {
         assert!(html.contains(attribute), "missing {attribute}: {html}");
     }
+    let scroller_attributes = html
+        .split_once("class=\"astryx-carousel__scroller\"")
+        .and_then(|(_, rest)| rest.split_once('>'))
+        .map(|(attributes, _)| attributes)
+        .unwrap_or_default();
+    assert!(
+        scroller_attributes
+            .split_ascii_whitespace()
+            .any(|attribute| matches!(attribute, "tabindex=-1" | "tabindex=\"-1\"")),
+        "expected scroller tabindex=-1: {html}"
+    );
     assert_eq!(html.matches(" hidden=true").count(), 2, "{html}");
     assert!(!html.contains("data-snap"), "{html}");
     assert!(!html.contains("data-loop"), "{html}");
