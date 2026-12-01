@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 from verify_queue_contribution import (
-    launch_chrome, run_browser, selection, verify_batch_coverage, wait_for_chrome,
+    BROWSER_TARGETS, launch_chrome, run_browser, selection, verify_batch_coverage, wait_for_chrome,
 )
 
 
@@ -52,6 +52,9 @@ class BatchTests(unittest.TestCase):
 
 
 class BrowserTests(unittest.TestCase):
+    def test_stack_toast_uses_the_standalone_mount_fixture(self):
+        self.assertEqual(BROWSER_TARGETS["stack_toast"], ("stack", "STACK_URL"))
+
     def test_reuses_owned_chrome_across_previews_and_overrides_inherited_cdp_url(self):
         first_preview, second_preview, chrome = Mock(), Mock(), Mock()
         cdp_url = "http://127.0.0.1:49152"

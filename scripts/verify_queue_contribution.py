@@ -24,7 +24,7 @@ BROWSER_TARGETS = {
     "stack": ("stack", "STACK_URL"),
     "stack_patterns": ("stack", "STACK_URL"),
     "stack_raster": ("stack", "STACK_URL"),
-    "stack_toast": ("showcase", "STACK_URL"),
+    "stack_toast": ("stack", "STACK_URL"),
     "text": ("text_patterns", "TEXT_URL"),
 }
 MANUAL_SUITES = {"stack_published", "tooltip_safari"}
