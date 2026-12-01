@@ -10,6 +10,7 @@ use super::plugins::grouped_rows::TableGroupedRows;
 use super::plugins::infinite_scroll::{AdmissionFailure, InfiniteScrollSurface};
 use super::plugins::row_index::{TableRowIndex, provide_row_index_header};
 use super::plugins::row_status::{TableRowStatusPlugin, provide_row_status_header};
+use super::plugins::selection::{TableSelectionPlugin, provide_selection_header};
 use super::plugins::sticky_columns::{TableStickyColumns, use_sticky_columns_controller};
 use super::plugins::tree::{TableTreeData, provide_tree_header};
 use crate::hooks::use_scrollable_area::use_scrollable_area;
@@ -71,6 +72,9 @@ pub fn Table(
     /// Optional leading status column in data mode. Use `TableRow` in the provided header.
     #[props(default)]
     row_status: Option<TableRowStatusPlugin>,
+    /// Optional controlled selection for flat data mode. Use `TableRow` in the header.
+    #[props(default)]
+    selection: Option<TableSelectionPlugin>,
     /// Optional disclosure plugin for visible, preflattened data rows.
     #[props(default)]
     tree: Option<TableTreeData>,
@@ -158,6 +162,7 @@ pub fn Table(
     // A nested Table must not inherit an outer data header's generated cells.
     provide_row_index_header(None);
     provide_row_status_header(false);
+    provide_selection_header(None);
     let grouped = grouped.as_ref().filter(|plugin| {
         shared_data
             .as_ref()
@@ -206,6 +211,7 @@ pub fn Table(
             prepared_row_index,
             row_status.as_ref(),
             grouped,
+            selection,
         )
     });
     let infinite_scroll = infinite_scroll.map(|plugin| (plugin, viewport_id.clone()));

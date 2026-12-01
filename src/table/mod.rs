@@ -40,9 +40,11 @@ pub use plugins::row_status::{
     TableSemanticRowStatus, UseTableRowStatusConfig, use_table_row_status,
 };
 pub use plugins::selection::{
-    InvalidTableSelectionData, TableSelectionIdKey, TableSelectionPredicate,
-    TableSelectionProperties, TableSelectionState, TableSelectionUpdate, UseTableSelectionConfig,
-    UseTableSelectionStateConfig, UseTableSelectionStateResult, use_table_selection_state,
+    InvalidTableSelectionData, TableSelectAll, TableSelectItem, TableSelectItemCallback,
+    TableSelectionCallbacks, TableSelectionIdKey, TableSelectionPlugin, TableSelectionPredicate,
+    TableSelectionProperties, TableSelectionRowLabel, TableSelectionState, TableSelectionUpdate,
+    UseTableSelectionConfig, UseTableSelectionStateConfig, UseTableSelectionStateResult,
+    use_table_selection, use_table_selection_state,
 };
 pub use plugins::sortable::{
     TableSortComparator, TableSortDirection, TableSortEntry, TableSortHeaderCell,

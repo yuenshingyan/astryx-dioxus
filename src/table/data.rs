@@ -6,6 +6,7 @@ use dioxus::prelude::*;
 use super::plugins::grouped_rows::TableGroupedRows;
 use super::plugins::row_index::{PreparedRowIndex, RowIndexHeader};
 use super::plugins::row_status::{RowStatusHeader, TableRowStatusPlugin};
+use super::plugins::selection::{SelectionHeader, SelectionRow, TableSelectionPlugin};
 use super::plugins::tree::PreparedTree;
 use super::{TableBody, TableCell, TableRow};
 
@@ -100,16 +101,22 @@ impl TableData {
         row_index: Option<PreparedRowIndex>,
         row_status: Option<&TableRowStatusPlugin>,
         grouped: Option<&TableGroupedRows>,
+        selection: Option<TableSelectionPlugin>,
     ) -> Element {
+        let selection = selection.filter(|_| tree.is_none() && grouped.is_none() && self.is_flat());
         let header = self.header.map(|header| {
             let header = match &row_index {
                 Some(row_index) => rsx! { RowIndexHeader { label: row_index.label(), {header} } },
                 None => header,
             };
-            if row_status.is_some() {
+            let header = if row_status.is_some() {
                 rsx! { RowStatusHeader { {header} } }
             } else {
                 header
+            };
+            match selection {
+                Some(selection) => rsx! { SelectionHeader { selection, {header} } },
+                None => header,
             }
         });
         let mut ids = HashSet::with_capacity(self.rows.len());
@@ -124,6 +131,7 @@ impl TableData {
                 .as_mut()
                 .and_then(|tree| tree.decorate(index, &mut row));
             let index_cell = row_index.as_ref().map(|row_index| row_index.cell(index));
+            let selection_row = selection.map(|plugin| (plugin, Rc::new(row.clone())));
             let cells = rsx! {
                 {status_cell}
                 {index_cell}
@@ -131,9 +139,12 @@ impl TableData {
                     TableCell { key: "{index}", {cell} }
                 }
             };
-            match tree_row {
-                Some(tree_row) => tree_row.render(key, cells),
-                None => rsx! { TableRow { key: "{key}", {cells} } },
+            if let Some((selection, item)) = selection_row {
+                rsx! { SelectionRow { key: "{key}", selection, item, {cells} } }
+            } else if let Some(tree_row) = tree_row {
+                tree_row.render(key, cells)
+            } else {
+                rsx! { TableRow { key: "{key}", {cells} } }
             }
         });
         let body = match grouped {
