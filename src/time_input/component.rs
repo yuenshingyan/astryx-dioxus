@@ -354,7 +354,7 @@ pub fn TimeInput(
 
     let is_current_surface = previous.read().1 == is_native;
     let typed_error = (!is_native && is_current_surface && !is_disabled && !is_busy)
-        .then(*rejection)
+        .then(&*rejection)
         .flatten();
     let is_rejected = typed_error.is_some()
         || (is_native && is_current_surface && !is_disabled && native_rejection().is_shown(policy));
