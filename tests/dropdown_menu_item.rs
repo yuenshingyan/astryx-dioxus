@@ -32,13 +32,14 @@ fn action_row_owns_menu_semantics_and_preserves_content() {
 }
 
 #[test]
-fn disabled_rows_compose_host_mouse_down_before_preventing_pointer_focus() {
-    type ObservedMouseDown = Rc<RefCell<Option<Event<PlatformEventData>>>>;
+fn disabled_rows_compose_host_press_handlers_with_default_prevention() {
+    type ObservedEvent = Rc<RefCell<Option<Event<PlatformEventData>>>>;
 
     for href in [None, Some("#archive".to_owned())] {
-        let observed = Rc::new(RefCell::new(None));
+        let mouse_down = Rc::new(RefCell::new(None));
+        let aux_click = Rc::new(RefCell::new(None));
         let mut dom = VirtualDom::new_with_props(
-            |(href, observed): (Option<String>, ObservedMouseDown)| {
+            |(href, mouse_down, aux_click): (Option<String>, ObservedEvent, ObservedEvent)| {
                 let is_link = href.is_some();
                 let props = DropdownMenuItemProps::builder()
                     .label("Archive")
@@ -49,7 +50,16 @@ fn disabled_rows_compose_host_mouse_down_before_preventing_pointer_focus() {
                         None,
                         AttributeValue::listener(move |event: Event<PlatformEventData>| {
                             assert!(event.default_action_enabled());
-                            assert!(observed.borrow_mut().replace(event).is_none());
+                            assert!(mouse_down.borrow_mut().replace(event).is_none());
+                        }),
+                        false,
+                    )
+                    .push_attribute(
+                        "onauxclick",
+                        None,
+                        AttributeValue::listener(move |event: Event<PlatformEventData>| {
+                            assert!(!event.default_action_enabled());
+                            assert!(aux_click.borrow_mut().replace(event).is_none());
                         }),
                         false,
                     )
@@ -60,24 +70,26 @@ fn disabled_rows_compose_host_mouse_down_before_preventing_pointer_focus() {
                     rsx! { DropdownMenuItem { ..props } }
                 }
             },
-            (href, observed.clone()),
+            (href, mouse_down.clone(), aux_click.clone()),
         );
         let mutations = dom.rebuild_to_vec();
-        let mut listeners = mutations
-            .edits
-            .iter()
-            .filter_map(|mutation| match mutation {
-                Mutation::NewEventListener { name, id } if name == "mousedown" => Some(*id),
-                _ => None,
-            });
-        let row = listeners
-            .next()
-            .expect("the row should listen for mousedown");
-        assert!(listeners.next().is_none());
-        let event = Event::new(Rc::new(PlatformEventData::new(Box::new(()))), true);
-        dom.runtime()
-            .handle_event("mousedown", event.into_any(), row);
-        let event = observed.take().expect("the host listener should run");
-        assert!(!event.default_action_enabled());
+        for (event_name, observed) in [("mousedown", mouse_down), ("auxclick", aux_click)] {
+            let mut listeners = mutations
+                .edits
+                .iter()
+                .filter_map(|mutation| match mutation {
+                    Mutation::NewEventListener { name, id } if name == event_name => Some(*id),
+                    _ => None,
+                });
+            let row = listeners
+                .next()
+                .expect("the row should listen for the event");
+            assert!(listeners.next().is_none());
+            let event = Event::new(Rc::new(PlatformEventData::new(Box::new(()))), true);
+            dom.runtime()
+                .handle_event(event_name, event.into_any(), row);
+            let event = observed.take().expect("the host listener should run");
+            assert!(!event.default_action_enabled());
+        }
     }
 }

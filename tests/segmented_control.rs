@@ -1,0 +1,121 @@
+use dioxus::prelude::*;
+use dioxus_ssr::render;
+
+use astryx_dioxus::{
+    ElementSize, SegmentedControl, SegmentedControlItem, SegmentedControlLayout, SizeProvider,
+};
+
+#[path = "../examples/showcase/segmented_control.rs"]
+mod showcase;
+
+use showcase::SegmentedControlExamples;
+
+#[test]
+fn controlled_group_renders_one_checked_radio_and_preserves_content_names() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            SegmentedControl { label: "Display mode", value: "grid", on_change: |_| {},
+                SegmentedControlItem { value: "list", label: "Full list name" }
+                SegmentedControlItem { value: "grid", label: "Grid", is_label_hidden: true,
+                    icon: rsx! { span { "Grid glyph" } } }
+                SegmentedControlItem { value: "table", label: "Table", is_disabled: true,
+                    icon: rsx! { span { "Table glyph" } } }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let buttons: Vec<_> = html.split("<button ").skip(1).collect();
+    assert_eq!(buttons.len(), 3);
+    assert!(html.contains("role=\"radiogroup\"") && html.contains("aria-label=\"Display mode\""));
+    assert!(html.contains("data-size=\"md\"") && !html.contains("data-fill="));
+    assert_eq!(html.matches("role=\"radio\"").count(), 3);
+    assert_eq!(html.matches("aria-checked=\"true\"").count(), 1);
+    assert_eq!(
+        buttons
+            .iter()
+            .filter(|button| has_tab_index(button, "0"))
+            .count(),
+        1,
+        "{html}"
+    );
+    assert!(buttons[0].contains(">Full list name</span>"));
+    assert!(buttons[1].contains("aria-checked=\"true\"") && has_tab_index(buttons[1], "0"));
+    assert!(
+        buttons[1].contains("aria-label=\"Grid\"") && buttons[1].contains("aria-hidden=\"true\"")
+    );
+    assert!(!buttons[1].contains(">Grid</span>"));
+    assert!(buttons[2].contains("aria-disabled=\"true\"") && buttons[2].contains(">Table</span>"));
+}
+
+#[test]
+fn disabled_reason_describes_each_segment_and_retains_the_selected_tab_stop() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            SizeProvider { size: ElementSize::Small,
+                SegmentedControl { label: "Archived view", value: "list", on_change: |_| {},
+                    is_disabled: true, disabled_message: "Archived workspaces cannot change view.",
+                    layout: SegmentedControlLayout::Fill, size: ElementSize::Large,
+                    SegmentedControlItem { value: "grid", label: "Grid" }
+                    SegmentedControlItem { value: "list", label: "List" }
+                }
+                SegmentedControl { label: "Live view", value: "grid", on_change: |_| {},
+                    disabled_message: "Not for enabled groups",
+                    SegmentedControlItem { value: "grid", label: "Grid" }
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("data-size=\"lg\"") && html.contains("data-size=\"sm\""));
+    assert_eq!(html.matches("data-fill=\"true\"").count(), 1);
+    let reason = html
+        .split("aria-describedby=\"")
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .unwrap();
+    let buttons: Vec<_> = html
+        .split("<button ")
+        .skip(1)
+        .filter_map(|part| part.split_once("</button>"))
+        .map(|(button, _)| button)
+        .collect();
+    assert_eq!(buttons.len(), 3);
+    for button in &buttons[..2] {
+        assert!(button.contains("aria-disabled=\"true\""));
+        assert!(button.contains(&format!("aria-describedby=\"{reason}\"")));
+    }
+    assert!(has_tab_index(buttons[0], "-1"), "{}", buttons[0]);
+    assert!(has_tab_index(buttons[1], "0") && buttons[1].contains("aria-checked=\"true\""));
+    assert!(html.contains(&format!("id=\"{reason}\"")));
+    assert!(html.contains("Archived workspaces cannot change view."));
+    assert!(!buttons[2].contains("aria-disabled=") && !html.contains("Not for enabled groups"));
+}
+
+fn has_tab_index(button: &str, expected: &str) -> bool {
+    let (tag, _) = button.split_once('>').unwrap();
+    tag.split_ascii_whitespace()
+        .filter_map(|attribute| attribute.strip_prefix("tabindex="))
+        .any(|value| {
+            value == expected
+                || value.strip_prefix('"').and_then(|v| v.strip_suffix('"')) == Some(expected)
+        })
+}
+
+#[test]
+fn showcase_renders_the_named_templates_and_narrow_card() {
+    let mut dom = VirtualDom::new(SegmentedControlExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for (id, title) in [
+        ("showcase", "SegmentedControl"),
+        ("disabled-item", "SegmentedControl — Disabled Item"),
+        ("fill-layout", "SegmentedControl — Fill Layout"),
+        ("icon-only", "SegmentedControl — Icon Only"),
+        ("with-icons", "SegmentedControl — With Icons"),
+        ("narrow-card", "In a narrow card"),
+    ] {
+        assert!(html.contains(&format!("id=\"segmented-control-{id}\">{title}<")));
+    }
+}

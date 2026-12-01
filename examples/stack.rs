@@ -3,6 +3,8 @@ use dioxus::prelude::*;
 
 #[path = "showcase/stack.rs"]
 mod stack_examples;
+#[path = "../src/toast/pattern.rs"]
+mod toast_pattern;
 
 use stack_examples::StackExamples;
 

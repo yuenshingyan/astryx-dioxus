@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    BadgeVariant, ChatComposerToken, ChatMessage, ChatMessageBubble, ChatMessageSender,
-    ChatTokenizedText,
+    BadgeVariant, ChatComposerToken, ChatMessage, ChatMessageBubble, ChatMessageList,
+    ChatMessageSender, ChatTokenizedText,
 };
 
 fn badge(value: &str, label: &str, variant: BadgeVariant) -> ChatComposerToken {
@@ -28,8 +28,11 @@ fn TokenPreview(is_basic: bool) -> Element {
         "@cindy filed #bug and #feat for the sprint"
     };
     rsx! {
-        ChatMessage { sender: ChatMessageSender::User,
-            ChatMessageBubble { div { ChatTokenizedText { tokens, text } } }
+        ChatMessageList {
+            ChatMessage { sender: ChatMessageSender::System,
+                // The bubble is a flex container; keep the tokenized span in inline flow.
+                ChatMessageBubble { div { ChatTokenizedText { tokens, text } } }
+            }
         }
     }
 }
@@ -38,13 +41,13 @@ fn TokenPreview(is_basic: bool) -> Element {
 pub(super) fn ChatTokenizedTextExamples() -> Element {
     rsx! {
         section { id: "chat-tokenized-text-examples",
-            h2 { "ChatTokenizedText" }
+            h2 { "Chat Tokenized Text" }
             div { style: "max-width:440px",
-                h3 { "Showcase" }
+                h3 { "ChatTokenizedText" }
                 TokenPreview { is_basic: false }
-                h3 { "Basic" }
+                h3 { "ChatTokenizedText — Basic" }
                 TokenPreview { is_basic: true }
-                h3 { "Colors" }
+                h3 { "ChatTokenizedText — Colors" }
                 TokenPreview { is_basic: false }
             }
         }

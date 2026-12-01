@@ -1,5 +1,9 @@
 use dioxus::prelude::*;
 
+use super::plugins::row_index::render_row_index_header;
+use super::plugins::row_status::render_row_status_header;
+use super::plugins::selection::render_selection_header;
+
 /// Native table row. Place it inside a table header, body, or footer so the
 /// browser does not insert an implicit section when parsing server output.
 #[component]
@@ -21,5 +25,5 @@ pub fn TableRow(
     } else {
         format!("astryx-table-row {class}")
     };
-    rsx! { tr { class, style, ..attributes, {children} } }
+    rsx! { tr { class, style, ..attributes, {render_selection_header()} {render_row_status_header()} {render_row_index_header()} {children} } }
 }

@@ -12,14 +12,26 @@ Compared against [Meta Astryx `476a315`](https://github.com/meta/astryx/tree/476
 | `packages/core/src/Grid/GridSpan.tsx` | `7c109c52923e91c4e306fe07faf4a260703fc2db` |
 | `docs/specs/components/Grid/Grid.spec.md` | `9170217bd04de747a7869cd6491de39638f46396` |
 
-The showcase adapts all five upstream patterns: Showcase, GalleryExample, ResponsiveAutoFit, DashboardLayout, and WithGridSpan. The resize demo uses a native range input instead of the upstream Layout and ResizeHandle; the spanning examples now use the public [GridSpan](grid-span-port.md) component. Neither published screenshot equality nor full parity for those supporting components was verified. The Grid parent checklist remains open pending independent appearance comparison.
+The showcase uses the five pinned template titles, card content, and span arrangements. The Card Gallery uses `GridRepeat::default()` (`Fill`). Both responsive demos cap the count at two: their pinned width limits already allowed at most two tracks, but the cap also lets a single track shrink below the 180px minimum on narrow containers.
 
-SSR tests cover root semantics, DOM order, fixed and responsive declarations, caps, gap overrides, sizing, and invalid numeric inputs. The root composition case also checks that caller class, ARIA, and inline styles survive, while Grid retains ownership of reflected alignment and appends explicit sizing after caller declarations.
+Responsive Auto-Fit retains the six pinned teams and uses a native range input instead of the upstream Layout and ResizeHandle. The source only shows populated tracks at its supported widths. The Rust demo adds a “Show one team” checkbox so a wide panel visibly collapses the unoccupied second track and stretches the remaining card. The spanning examples use the public [GridSpan](grid-span-port.md) component. Upstream splitter fidelity remains outside this Grid change.
 
-The Chrome showcase test covers the five patterns, responsive resizing, full spans, RTL, and caller media CSS precedence. It now includes a separate alignment fixture for the pinned spec's FR5: all four explicit values and browser `normal`, with measured item offsets and sizes in LTR and RTL. It also checks that a caller media rule can override both axes without changing the reflected props. Live execution of the new geometry assertions is pending integrator verification. The test needs only a local showcase preview:
+### Queue follow-up
+
+- **Already implemented (Grid:01–05):** The public track, spacing, alignment, sizing, and GridSpan composition behavior matches the pinned source for the checklist inputs. No runtime or stylesheet changes were needed. The showcase adds a numeric `row_height` example: a direct child uses one row beside a three-row item, then a two-row item fills the remaining space.
+- **Already implemented (Grid:06–10):** `GridDashboardLayout`, `GridGalleryExample`, `GridResponsiveAutoFit`, `GridShowcase`, and `GridWithGridSpan` are presented under their pinned titles in `examples/showcase/grid.rs`. The native slider and sparse Auto-Fit state are the existing showcase adaptation described above.
+
+### Remaining verification
+
+- **Grid:01–05:** Run the SSR and browser suites. New coverage checks all eleven spacing tokens on each axis, fixed counts at narrow widths, fill versus fit with empty tracks, capped reflow below the minimum, measured spans and gaps in numeric rows, direct-child tab order in LTR and RTL, and media overrides of both track declarations. The existing alignment matrix checks both axes, including browser `normal`.
+- **Grid:06–10:** Run the browser suite for named pattern geometry, including dashboard and featured spans, consistent gallery card widths, and the Auto-Fit controls at the widest and narrowest settings. No live geometry results were obtained in this queue follow-up. The test needs a local showcase preview:
 
 ```sh
 SHOWCASE_URL=http://127.0.0.1:8112 node tests/grid.browser.mjs
 ```
 
-The original port passed the five standard Rust checks, including the full Cargo test suite and the WASM showcase build check. Those results predate the alignment fixture. No browser other than Chrome or manual assistive technology was tested for Grid.
+The original port passed the five standard Rust checks, including the full Cargo test suite and the WASM showcase build check. Those results predate the new coverage. No Cargo builds, Rust tests, or browser checks were run for this follow-up.
+
+### Blocked verification
+
+- **Grid:06–10:** Rendered appearance comparison still needs upstream captures of all five pinned templates at matching viewport, theme, and font settings. The pinned source comparison is not a rendered baseline.

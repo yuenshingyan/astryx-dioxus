@@ -45,9 +45,30 @@
   .astryx-top-nav-mega-menu-item__content { display: flex; flex-direction: column; min-width: 0; gap: var(--spacing-1); }
   .astryx-top-nav-mega-menu-item__title { font-size: var(--text-label-size); line-height: var(--text-label-leading); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
   .astryx-top-nav-mega-menu-item__description { font-size: var(--text-supporting-size); line-height: var(--text-supporting-leading); font-weight: var(--font-weight-normal); color: var(--color-text-secondary); }
+  .astryx-top-nav-mega-menu-item--drawer {
+    min-block-size: var(--size-element-md);
+    gap: var(--spacing-2);
+    padding-block: 0;
+    padding-inline: var(--spacing-6) var(--spacing-2);
+  }
+  .astryx-top-nav-mega-menu-item--drawer .astryx-top-nav-mega-menu-item__title { font-weight: var(--font-weight-normal); }
+  .astryx-top-nav-mega-menu-item--drawer .astryx-top-nav-mega-menu-item__icon { inline-size: 32px; block-size: 32px; margin-block-start: var(--spacing-0-5); }
+  .astryx-top-nav-mega-menu-item--drawer .astryx-top-nav-mega-menu-item__content { gap: var(--spacing-0-5); }
 }
 
 .astryx-toggle-button[data-is-pressed="true"] { background-color: var(--color-overlay-pressed); }
+@media (forced-colors: none) {
+  /* The overlay alone is too subtle when there is no visible label to emphasize.
+     Keep the selection cue inside the button, separate from its focus ring and shadow. */
+  .astryx-toggle-button[data-is-pressed="true"]:is([data-icon-only="true"], [data-loading="true"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid currentColor;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}
 .astryx-toggle-button__label { display: inline-flex; flex-direction: column; align-items: center; max-width: 100%; }
 .astryx-toggle-button__visible { max-width: 100%; overflow: clip; overflow-clip-margin: 2px; text-overflow: ellipsis; }
 .astryx-toggle-button[data-is-pressed="true"] .astryx-toggle-button__visible,

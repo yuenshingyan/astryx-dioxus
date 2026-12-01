@@ -19,11 +19,9 @@ pub(crate) fn InputClearButton(label: String, onclick: EventHandler<MouseEvent>)
             },
             onmousedown: move |event: MouseEvent| event.prevent_default(),
             icon: rsx! {
-                Icon { size: IconSize::Small, class: "astryx-input-clear-icon", icon: rsx! {
-                    svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5", stroke_linecap: "round",
-                        path { d: "M6 6l12 12M18 6L6 18" }
-                    }
-                } }
+                Icon { size: IconSize::Small, class: "astryx-input-clear-icon",
+                    color: "var(--input-clear-icon-color, var(--color-icon-secondary))", icon: "close",
+                }
             }
         }
     }

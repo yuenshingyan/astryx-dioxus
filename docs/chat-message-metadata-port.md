@@ -2,6 +2,29 @@
 
 `src/chat/chat_message_metadata.rs` composes optional timestamp, footer, and delivery status, with dots only between present slots. User rows reverse visual order without changing DOM order. The status caption is visible text with a decorative icon; it does not add a live region or the upstream generic-span `aria-label`, which the pinned spec identifies as unsupported. Sending pulses in CSS and respects reduced motion. Callers can supply a localized caption.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Chat/ChatMessageMetadata.tsx` (`35b1a4a85d4e9278b6be80f01186b6166f77f5e7`), its spec (`fda4157c86bf01f5506af38d424030878542c00e`), and four catalog templates. [ChatMessage](chat-message-port.md) supplies sender context. The four previews use plain message containers and substitute glyphs. Absolute dates now compose [Timestamp](timestamp-port.md) with fixed UTC instants; “Yesterday” remains a static caption because relative formatting is not implemented. For status captions, a nonblank `status_label` takes precedence over the nearest InternationalizationProvider catalog, with English as the fallback.
+Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Chat/ChatMessageMetadata.tsx` (`35b1a4a85d4e9278b6be80f01186b6166f77f5e7`), its spec (`fda4157c86bf01f5506af38d424030878542c00e`), tests, English doc, and four CLI templates. [ChatMessage](chat-message-port.md) supplies sender context. For status captions, a nonblank `status_label` takes precedence over the nearest InternationalizationProvider catalog, with English as the fallback.
 
-All five standard Rust checks passed. SSR covered empty slots, zero text, separators, and DOM order. Chrome covered the five captions, LTR/RTL user-row geometry, error color, reduced motion, and accessibility-tree exposure of the status text and caller footer button. For the Timestamp and localization follow-up, the bundle check and all five Rust checks passed. SSR verified catalog fallback and the explicit caption override. Chrome verified UTC text and native `datetime` values in the metadata showcase, and the ChatMessage, Timestamp, and InternationalizationProvider regressions passed. Published visual parity and manual assistive technology were not verified. The migration checklist remains open.
+## Existing behavior (verification only)
+
+- **01:** All five delivery states already render a decorative icon and visible caption. Omitting `status` adds nothing.
+- **02:** Both slots already accept caller-supplied elements, including text and [Timestamp](timestamp-port.md). Place the row under the message content or in the last bubble’s metadata slot, not both. Model labels and action controls belong in the caller’s footer.
+- **03:** An absent slot, empty RSX (such as a false condition), or empty string adds no separator; `0` interpolated as text stays visible. The existing Dioxus presence helper checks text, placeholders, and fragment roots, but does not render caller components to inspect their output. Composite controls retain caller-supplied names and behavior.
+
+## Named examples
+
+`examples/showcase/chat_message_metadata.rs` restores the saved template work from `15da7a4` and uses the now-available `TimestampFormat::Time` and `TimestampFormat::Relative` rather than implementing formatting in the showcase. Absolute preview times use UTC; the relative caption is computed against the viewer’s current time from the original sample instant.
+
+- **04 — Footer Actions:** Q1 transcript with Copy, Retry, both reactions, and the GPT-4o model label.
+- **05 — Showcase:** error with Retry, a read receipt, and the full assistant footer with Claude Opus 4.6.
+- **06 — Status:** all five delivery states, each with a timestamp.
+- **07 — Timestamps:** absolute and relative timestamps, with no status or footer.
+
+The examples use `ChatMessageBubble.metadata` and inherit sender alignment. Copy writes the relevant demo reply to the clipboard and reports success or failure via Toast; Retry and both reaction controls report demo feedback without network operations. The examples use the Clipboard Document, Arrow Path, Hand Thumb Up, and Hand Thumb Down outline paths from [Heroicons](https://github.com/tailwindlabs/heroicons/tree/v2.2.0/optimized/24/outline), copyright Tailwind Labs, Inc., under the [MIT license](../assets/licenses/heroicons.txt).
+
+## Verification pending
+
+Earlier revisions passed the standard Rust checks and covered empty slots, separators, sender order, status captions, and accessibility-tree exposure in SSR and Chrome. Added SSR cases for omitted scalars, zero in both slots, and caller-owned names. The revised browser regression covers the four template arrangements, semantic times, status icons, keyboard activation, and clipboard success/failure with a mock. Rust builds, SSR and browser execution were deferred to the coordinator. Published visual parity, the real system clipboard, and manual assistive technology remain unverified; leave the checklist open.
+
+## Blocked items
+
+No implementation blockers for 01–07. The shared `THIRD_PARTY_NOTICES.md` is outside this assignment; the coordinator can add this showcase’s four SVG paths to its existing Heroicons inventory.

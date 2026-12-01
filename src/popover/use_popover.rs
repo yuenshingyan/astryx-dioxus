@@ -5,6 +5,15 @@ pub(crate) fn use_popover(
     is_open: Option<bool>,
     on_open_change: Option<EventHandler<bool>>,
 ) -> (bool, EventHandler<bool>, EventHandler<MountedEvent>) {
+    use_popover_runtime(id, is_open, on_open_change, false)
+}
+
+pub(crate) fn use_popover_runtime(
+    id: String,
+    is_open: Option<bool>,
+    on_open_change: Option<EventHandler<bool>>,
+    is_component: bool,
+) -> (bool, EventHandler<bool>, EventHandler<MountedEvent>) {
     let mut local = use_signal(|| false);
     let open = is_open.unwrap_or_else(|| *local.read());
     let request = use_callback(move |next| {
@@ -27,12 +36,16 @@ pub(crate) fn use_popover(
         if let Some(eval) = *controller.peek() {
             let _ = eval.send(());
         }
-        let mut eval = document::eval(include_str!("use_popover.js"));
+        let mut eval = document::eval(if is_component {
+            include_str!("popover.js")
+        } else {
+            include_str!("use_popover.js")
+        });
         let _ = eval.send(id.clone());
         controller.set(Some(eval));
         spawn(async move {
-            while eval.recv::<bool>().await.is_ok() {
-                request.call(false);
+            while let Ok(next) = eval.recv::<bool>().await {
+                request.call(is_component && next);
             }
         });
     });

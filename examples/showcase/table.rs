@@ -1,9 +1,50 @@
+#[path = "use_table_column_resize.rs"]
+mod use_table_column_resize;
+#[path = "use_table_column_settings.rs"]
+mod use_table_column_settings;
+#[path = "use_table_column_settings_state.rs"]
+mod use_table_column_settings_state;
+#[path = "use_table_filter_state.rs"]
+mod use_table_filter_state;
+#[path = "use_table_grouped_rows.rs"]
+mod use_table_grouped_rows;
+#[path = "use_table_infinite_scroll.rs"]
+mod use_table_infinite_scroll;
+#[path = "use_table_row_index.rs"]
+mod use_table_row_index;
+#[path = "use_table_row_status.rs"]
+mod use_table_row_status;
+#[path = "use_table_selection.rs"]
+mod use_table_selection;
+#[path = "use_table_sortable_state.rs"]
+mod use_table_sortable_state;
+#[path = "use_table_sticky_columns.rs"]
+mod use_table_sticky_columns;
+#[path = "use_table_tree_data.rs"]
+mod use_table_tree_data;
+#[path = "use_table_tree_state.rs"]
+mod use_table_tree_state;
+
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Table, TableBody, TableCell, TableCellScope, TableDensity, TableDividers, TableHeader,
     TableHeaderCell, TableRow,
 };
+
+use self::use_table_column_resize::ColumnResizeHookUsage;
+use self::use_table_column_settings::TableColumnSettingsTable;
+use self::use_table_column_settings_state::ColumnVisibilityPicker;
+use self::use_table_filter_state::TableFilterStateExamples;
+use self::use_table_grouped_rows::TableGroupedRowsTable;
+use self::use_table_infinite_scroll::{InfiniteScrollHookUsage, InfiniteScrollRecovery};
+use self::use_table_row_index::TableRowIndexTable;
+use self::use_table_row_status::TableRowStatusTable;
+use self::use_table_selection::TableSelectionExamples;
+use self::use_table_sortable_state::{LocaleSortableExample, MultiSortOrders};
+use self::use_table_sticky_columns::StickyColumnsHookUsage;
+use self::use_table_tree_data::FileTreeWithExpandableFolders;
+use self::use_table_tree_state::TableTreeTable;
 
 #[component]
 pub(super) fn TableExamples() -> Element {
@@ -46,6 +87,21 @@ pub(super) fn TableExamples() -> Element {
                     }
                 }
             }
+            ColumnResizeHookUsage {}
+            StickyColumnsHookUsage {}
+            TableColumnSettingsTable {}
+            ColumnVisibilityPicker {}
+            InfiniteScrollHookUsage {}
+            InfiniteScrollRecovery {}
+            FileTreeWithExpandableFolders {}
+            TableTreeTable {}
+            TableGroupedRowsTable {}
+            TableFilterStateExamples {}
+            TableRowIndexTable {}
+            TableRowStatusTable {}
+            TableSelectionExamples {}
+            MultiSortOrders {}
+            LocaleSortableExample {}
         }
     }
 }

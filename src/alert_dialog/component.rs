@@ -3,6 +3,8 @@ use dioxus::prelude::*;
 
 use crate::{Button, ButtonVariant, Dialog, DialogPurpose, Heading, HeadingLevel, SizeValue};
 
+use super::use_alert_motion::use_alert_motion;
+
 /// A confirmation dialog that initially focuses its least destructive action.
 #[component]
 pub fn AlertDialog(
@@ -22,19 +24,48 @@ pub fn AlertDialog(
     let id = use_hook(|| format!("astryx-alert-dialog-{}", current_scope_id().0));
     let title_id = format!("{id}-title");
     let description_id = format!("{id}-description");
+    let motion = use_alert_motion(id.clone(), is_open, is_inline);
+    let cycle = motion.cycle.to_string();
+    let cancel = move |_: MouseEvent| {
+        if is_open {
+            on_open_change.call(false);
+        }
+    };
+    let confirm = move |_: MouseEvent| {
+        if is_open {
+            on_action.call(());
+        }
+    };
+    let actions = if motion.is_stacked {
+        [true, false]
+    } else {
+        [false, true]
+    };
     // Keep the visible title authoritative even in Dialog's fallback label.
     rsx! {
-        Dialog { class: "astryx-alert-dialog", is_open, on_open_change, is_inline, width,
+        Dialog { class: "astryx-alert-dialog", is_open: motion.is_presented,
+            on_open_change: move |next| { if is_open { on_open_change.call(next); } },
+            is_inline, width: width.or_else(|| Some(SizeValue::from("var(--_alert-default-width, 400px)"))),
             purpose: DialogPurpose::Form, role: if is_inline { "group" } else { "alertdialog" },
             label: title.clone(), labelled_by: title_id.clone(), "aria-describedby": description_id.clone(),
-            Heading { level: HeadingLevel::Two, id: title_id, "{title}" }
-            p { class: "astryx-alert-dialog__description", id: description_id, "{description}" }
-            div { class: "astryx-alert-dialog__actions",
-                Button { label: cancel_label, variant: ButtonVariant::Ghost,
-                    "data-autofocus": (!is_inline).then_some("true"), onclick: move |_| on_open_change.call(false),
+            "data-alert-open": is_open.to_string(), "data-alert-cycle": cycle,
+            div { id, class: "astryx-alert-dialog__content", onmounted: motion.mount,
+                div { class: "astryx-alert-dialog__body",
+                    Heading { level: HeadingLevel::Two, id: title_id, "{title}" }
+                    p { class: "astryx-alert-dialog__description", id: description_id, "{description}" }
                 }
-                Button { label: action_label, variant: action_variant, is_loading: is_action_loading,
-                    onclick: move |_| on_action.call(()),
+                div { class: "astryx-alert-dialog__actions",
+                    for is_confirm in actions {
+                        Button {
+                            key: "{is_confirm}",
+                            class: if is_confirm { "astryx-alert-dialog__confirm" } else { "" },
+                            label: if is_confirm { action_label.clone() } else { cancel_label.clone() },
+                            variant: if is_confirm { action_variant } else { ButtonVariant::Ghost },
+                            is_loading: is_confirm && is_action_loading,
+                            "data-autofocus": (!is_confirm && !is_inline).then_some("true"),
+                            onclick: move |event| { if is_confirm { confirm(event); } else { cancel(event); } },
+                        }
+                    }
                 }
             }
         }

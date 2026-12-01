@@ -6,8 +6,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8222'});
   const group = `document.querySelector('#grouped-tool-calls button')`;
-  const detail = `document.querySelector('#single-tool-call button')`;
+  const single = `document.querySelector('#single-tool-call')`;
+  const detail = `${single}.querySelector('button')`;
+  const streamedGroup = `${single}.querySelector('button[aria-controls^="astryx-tool-calls-"]')`;
   const panel = `document.getElementById(${group}.getAttribute('aria-controls'))`;
+  const expandable = `document.querySelector('#expandable-tool-calls')`;
   await waitFor(`${group}?.getAttribute('aria-expanded') === 'false'`);
   assert.ok(await evaluate(`${panel}.hidden && ${group}.textContent.includes('Running')`));
   await evaluate(`${group}.focus()`);
@@ -19,6 +22,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`document.getElementById(${detail}.getAttribute('aria-controls'))?.textContent === 'Date formatter source'`);
   await evaluate(`${detail}.click()`);
   await waitFor(`!${detail}.hasAttribute('aria-controls')`);
+  await evaluate(`${detail}.click()`);
+  await waitFor(`${detail}.getAttribute('aria-expanded') === 'true'`);
+  await evaluate(`globalThis.completedCallRow = ${detail}`);
+  await evaluate(`document.querySelector('#append-tool-call').click()`);
+  await waitFor(`${streamedGroup}?.getAttribute('aria-expanded') === 'false'`);
+  assert.doesNotMatch(await evaluate(`${streamedGroup}.textContent`), /Streamed calls/);
+  await evaluate(`${streamedGroup}.click()`);
+  await waitFor(`${streamedGroup}.getAttribute('aria-expanded') === 'true'`);
+  assert.equal(await evaluate(`${streamedGroup}.textContent`), 'Streamed calls');
+  assert.ok(await evaluate(`${single}.contains(globalThis.completedCallRow) &&
+    globalThis.completedCallRow.getAttribute('aria-expanded') === 'true' &&
+    document.getElementById(globalThis.completedCallRow.getAttribute('aria-controls'))?.textContent === 'Date formatter source'`));
+
+  await evaluate(`${streamedGroup}.click()`);
+  await waitFor(`${streamedGroup}.getAttribute('aria-expanded') === 'false'`);
+
+  const expandableRows = `Array.from(${expandable}.querySelectorAll('button[aria-expanded]'))`;
+  await evaluate(`${expandableRows}.find(button => button.textContent.includes('formatDate.ts')).click()`);
+  await waitFor(`${expandable}.querySelector('[data-diff="added"]') !== null`);
+  await evaluate(`${expandableRows}.find(button => button.textContent.includes('yarn test')).click()`);
+  await waitFor(`${expandable}.textContent.includes('14 passed')`);
   assert.deepEqual(exceptions, []);
-  console.log('ChatToolCalls: latest-call preview, keyboard disclosure, metadata and result detail passed');
+  console.log('ChatToolCalls: preview, keyboard disclosure, metadata, streaming identity, diff and command output passed');
 });

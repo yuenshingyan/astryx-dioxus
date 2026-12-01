@@ -5,6 +5,7 @@ use astryx_dioxus::{TreeList, TreeListItemData};
 #[component]
 pub(super) fn TreeListExamples() -> Element {
     let mut selected = use_signal(|| "app");
+    let mut is_source_open = use_signal(|| true);
     let current = selected();
     let leaf = |id: &'static str, label| {
         let mut item = TreeListItemData::new(id, label);
@@ -19,7 +20,7 @@ pub(super) fn TreeListExamples() -> Element {
         leaf("list", "List.tsx"),
     ];
     let mut src = TreeListItemData::new("src", "src");
-    src.is_expanded = true;
+    src.is_expanded = is_source_open();
     src.children = vec![
         components,
         leaf("app", "App.tsx"),
@@ -40,6 +41,7 @@ pub(super) fn TreeListExamples() -> Element {
         section { id: "tree-list-examples",
             h2 { "Tree List" }
             TreeList { label: "Project files", items }
+            button { r#type: "button", onclick: move |_| is_source_open.toggle(), "Toggle source folder default" }
             h3 { "Type to find a city" }
             TreeList { label: "Cities", items: vec![
                 TreeListItemData { is_disabled: true, ..TreeListItemData::new("essen", "Essen") },

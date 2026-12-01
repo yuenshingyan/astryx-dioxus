@@ -12,6 +12,24 @@ This follow-up's five focused SSR tests verify slot composition and native seman
 
 AppShell already applies Layout's CSS reset at its root. Overlay-wide inset isolation still needs the layer surface owners to apply and verify the full reset at their DOM roots; `LayerContentBoundary` resets Rust contexts without creating a DOM node. The named AppShell composition and template appearance are not signed off by SSR or arrangement-presence checks.
 
+## Remaining verification
+
+The source comparison against `476a3153417dbf75c565f7df05b0784e94ddd59e` covered `Layout.tsx`, `Layout.doc.mjs`, `docs/specs/components/Layout/Layout.spec.md`, and the seven template implementations and descriptors. The existing Rust component already implements children fallback, explicit content precedence, conditional slot suppression, fill/auto, local outer-inset tokens, and the constrained/open-edge width split; this pass did not change those paths.
+
+The showcase now includes the documented Orders page inside a height-bounded, full-bleed AppShell. AppShell owns the main landmark; the example gives the end panel a complementary role and the name “Order details.” The page Layout deliberately passes no padding. The seven catalog titles, body copy, file-browser stacks and muted Card, and Projects band alignment follow the pin. Static ListItem selection is expressed with caller-owned `aria-current` and the selected paint token until its own selection API is available. Full Bleed retains the pinned muted Section and adds a Table to demonstrate the documented edge-to-edge use case.
+
+### Verification-only handoff (agent-02)
+
+The assigned examples and behavior were present in the saved work and match the pinned source at the implementation level, with the showcase adaptations noted above. No component behavior was rewritten.
+
+- **Layout:02–04:** `tests/layout.rs` now checks explicit empty content, shorthand, omitted/empty surrounding slots, and all eleven spacing tokens. `tests/layout.browser.mjs` probes live header/start/footer removal, edge insets and content-node preservation, fill versus auto, and nested container/default insets.
+- **Layout:06–07:** Browser probes cover full-width header/footer dividers, zero/one/two panels in LTR and RTL, percentage and percentage math, intrinsic and bare-variable fallback, and length-valued `calc(var(...))`. SSR also covers an arbitrary numeric width outside the documented recommendations.
+- **Layout:09–16:** The browser probes now check Orders landmarks and insets, Basic Card scrolling, Content Only's absent bands, and Full Bleed's table bounds. All seven named templates still need rendered comparison against the pin; do not treat presence or geometry assertions as visual sign-off.
+
+### Blocked items
+
+None in the assigned implementation scope. The coordinator owns Rust and browser runs; the new probes have not been executed in either runtime. No new rendered, AX, or manual assistive-technology evidence is claimed.
+
 ```sh
 SHOWCASE_URL=http://127.0.0.1:8128 node tests/layout.browser.mjs
 ```

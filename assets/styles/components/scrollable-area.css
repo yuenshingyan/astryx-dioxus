@@ -5,6 +5,8 @@
     max-inline-size: 100%;
     max-block-size: 100%;
     overflow: clip !important;
+    /* The measured axes below own gesture chaining, not caller viewport styles. */
+    overscroll-behavior: auto !important;
     scrollbar-color: var(--color-neutral) transparent;
   }
   @supports (container-type: scroll-state) {
@@ -14,8 +16,8 @@
   .astryx-scrollable-area[data-overflow-y="auto"] { overflow-y: auto !important; }
   .astryx-scrollable-area[data-overflow-x="hidden"] { overflow-x: hidden !important; }
   .astryx-scrollable-area[data-overflow-y="hidden"] { overflow-y: hidden !important; }
-  .astryx-scrollable-area[data-contain-x] { overscroll-behavior-x: contain; }
-  .astryx-scrollable-area[data-contain-y] { overscroll-behavior-y: contain; }
+  .astryx-scrollable-area[data-contain-x] { overscroll-behavior-x: contain !important; }
+  .astryx-scrollable-area[data-contain-y] { overscroll-behavior-y: contain !important; }
   .astryx-scrollable-area:focus-visible {
     outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
     outline-offset: var(--focus-outline-offset);

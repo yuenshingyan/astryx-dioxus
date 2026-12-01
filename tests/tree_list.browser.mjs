@@ -53,6 +53,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(isFocused('README.md'));
   await key('b', 66); // Button.tsx is hidden by its collapsed parent.
   assert.ok(await evaluate(isFocused('README.md')));
+
+  // An items update can collapse an ancestor without first moving focus via a row click.
+  const toggleSource = `document.querySelector('#tree-list-examples button')`;
+  await evaluate(`${row('components')}.querySelector('.astryx-tree-list__row').click()`);
+  await waitFor(`${row('components')}.getAttribute('aria-expanded') === 'true'`);
+  await evaluate(`${row('Button.tsx')}.focus()`);
+  await waitFor(isFocused('Button.tsx'));
+  await evaluate(`${toggleSource}.click()`);
+  await waitFor(`${row('src')}.getAttribute('aria-expanded') === 'false' && ${isFocused('src')}`);
+  assert.equal(await evaluate(`${row('src')}.tabIndex`), 0);
+  assert.equal(await evaluate(`${row('Button.tsx')}.tabIndex`), -1);
+  assert.equal(await evaluate(`${tree}.querySelectorAll('[tabindex="0"]').length`), 1);
+  await evaluate(`${toggleSource}.click()`);
+  await waitFor(`${row('Button.tsx')}.getClientRects().length > 0`);
+  assert.equal(await evaluate(`${row('Button.tsx')}.getAttribute('aria-selected')`), 'true');
+  await evaluate(`${row('Button.tsx')}.focus(); ${toggleSource}.focus(); ${toggleSource}.click()`);
+  await waitFor(`${row('src')}.getAttribute('aria-expanded') === 'false'`);
+  assert.ok(await evaluate(`document.activeElement === ${toggleSource}`));
+
   const focusCity = label => waitFor(`document.activeElement === ${city(label)}`);
   await evaluate(`${city('El Paso')}.focus()`);
   // The key buffer is isolated per tree: the earlier 'b' cannot pollute this match.
@@ -67,6 +86,92 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await key('o', 79);
   await key('d', 68);
   await focusCity('Odense');
+  const namedRow = (name, label) => `document.querySelector('[role="tree"][aria-label="${name}"] [role="treeitem"][aria-label="${label}"]')`;
+  const advanced = namedRow('Interactive settings', 'Advanced');
+  await evaluate(`${advanced}.focus()`);
+  await key('Enter', 13);
+  await waitFor(`${advanced}.getAttribute('aria-selected') === 'true'`);
+  await key('ArrowDown', 40);
+  await waitFor(`document.activeElement === ${namedRow('Interactive settings', 'Documentation')}`);
+  await key('Enter', 13);
+  await waitFor("location.hash === '#tree-list-documentation'");
+  assert.equal(await evaluate(`${namedRow('Navigation tree', 'About')}.getAttribute('aria-selected')`), 'true');
+
+  const setMotion = async (isTouch, preference) => {
+    await send('Emulation.setTouchEmulationEnabled', {enabled: isTouch, maxTouchPoints: 1});
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: preference}]});
+    await waitFor(`matchMedia('(pointer: ${isTouch ? 'coarse' : 'fine'})').matches`);
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))');
+  };
+  const toggleAndSample = () => evaluate(`new Promise(resolve => {
+    const root = ${tree};
+    const branch = ${row('src')};
+    const following = ${row('README.md')}.querySelector(':scope > .astryx-tree-list__row');
+    const group = branch.querySelector(':scope > [role="group"]');
+    const button = ${toggleSource};
+    const top = element => element.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    const originalHeight = root.getBoundingClientRect().height;
+    const originalFollowing = top(following);
+    const originalButton = top(button);
+    const commit = new MutationObserver(() => {
+      commit.disconnect();
+      // Sample after the component's observer, without racing the animation clock.
+      queueMicrotask(() => {
+        const groupFade = group.getAnimations().find(animation =>
+          animation.effect.getKeyframes().some(frame => 'opacity' in frame));
+        const rowTravel = following.getAnimations().find(animation =>
+          animation.effect.getKeyframes().some(frame => 'translate' in frame));
+        for (const animation of [groupFade, rowTravel].filter(Boolean)) {
+          animation.pause();
+          animation.currentTime = 0;
+        }
+        const result = {
+          opacity: groupFade?.effect.getKeyframes().map(frame => Number(frame.opacity)) ?? [],
+          fadeDuration: groupFade?.effect.getTiming().duration ?? 0,
+          isGliding: Boolean(rowTravel),
+          isInert: group.inert,
+          rowShift: top(following) - originalFollowing,
+          outsideShift: top(button) - originalButton,
+          heightChange: root.getBoundingClientRect().height - originalHeight,
+        };
+        for (const animation of root.getAnimations({subtree: true})) animation.finish();
+        resolve(result);
+      });
+    });
+    commit.observe(branch, {attributes: true, attributeFilter: ['aria-expanded']});
+    button.click();
+  })`);
+  const assertOutsideSnaps = ({outsideShift, heightChange}) => {
+    assert.notEqual(heightChange, 0);
+    assert.ok(Math.abs(outsideShift - heightChange) < 1, {outsideShift, heightChange});
+  };
+  await setMotion(true, 'no-preference');
+  for (const [opacity, isInert] of [[[0, 1], false], [[1, 0], true]]) {
+    const sample = await toggleAndSample();
+    assert.deepEqual(sample.opacity, opacity);
+    assert.equal(sample.isInert, isInert);
+    assert.equal(sample.isGliding, true);
+    assert.ok(Math.abs(sample.rowShift) < 1);
+    assertOutsideSnaps(sample);
+    await waitFor(`!${tree}.querySelector('[data-tree-list-exiting]')`);
+  }
+  await setMotion(true, 'reduce');
+  for (const [opacity, isInert] of [[[0, 1], false], [[1, 0], true]]) {
+    const sample = await toggleAndSample();
+    assert.deepEqual(sample.opacity, opacity);
+    assert.equal(sample.fadeDuration, 200);
+    assert.equal(sample.isInert, isInert);
+    assert.equal(sample.isGliding, false);
+    assert.ok(Math.abs(sample.rowShift - sample.heightChange) < 1);
+    assertOutsideSnaps(sample);
+    await waitFor(`!${tree}.querySelector('[data-tree-list-exiting]')`);
+  }
+  await setMotion(false, 'no-preference');
+  const mouse = await toggleAndSample();
+  assert.deepEqual(mouse.opacity, []);
+  assert.equal(mouse.isGliding, false);
+  assert.ok(Math.abs(mouse.rowShift - mouse.heightChange) < 1);
+  assertOutsideSnaps(mouse);
   assert.deepEqual(exceptions, []);
-  console.log('TreeList: named tree, initial Tab entry, visible-only traversal, branch expansion, RTL and selection passed');
+  console.log('TreeList: keyboard, catalog interactions, and tree-local disclosure motion passed');
 });

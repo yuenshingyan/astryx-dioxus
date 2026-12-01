@@ -16,7 +16,9 @@ pub enum DrawerHeaderEdgeCompensation {
 }
 
 /// Drawer title, optional subtitle, and caller-owned actions.
-/// The enclosing drawer owns its accessible name and dismissal behavior.
+/// Place this in the `header` slot of a `Layout` directly inside `Drawer` so
+/// the drawer inset is applied once. The drawer owns its accessible name and
+/// initial focus; use the drawer's `label` and a focusable `data-autofocus` target.
 #[component]
 pub fn DrawerHeader(
     /// Inline, noninteractive title rendered in an h2.
@@ -40,7 +42,7 @@ pub fn DrawerHeader(
     /// Overrides automatic compensation on both axes when a close button exists.
     #[props(default)]
     end_content_edge_compensation: Option<DrawerHeaderEdgeCompensation>,
-    /// Overrides the enclosing Layout divider setting.
+    /// Overrides the enclosing Layout's `default_has_dividers` when supplied.
     #[props(default)]
     has_divider: Option<bool>,
     #[props(default)] class: String,

@@ -1,13 +1,13 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::TableFooter;
+use astryx_dioxus::{Table, TableBody, TableData, TableDataRow, TableFooter, TableHeader};
 
 #[test]
-fn native_footer_keeps_rows_and_forwards_attributes() {
+fn children_mode_keeps_the_native_footer_after_the_body_and_forwards_attributes() {
     let html = render_element(rsx! {
-        table {
-            tbody { tr { td { "8" } } }
+        Table {
+            TableBody { tr { td { "8" } } }
             TableFooter { id: "summary", class: "custom", style: "color:inherit", "data-testid": "footer",
                 tr { th { scope: "row", "Total" } td { "8" } }
             }
@@ -19,10 +19,38 @@ fn native_footer_keeps_rows_and_forwards_attributes() {
         "id=\"summary\"",
         "data-testid=\"footer\"",
         "style=\"color:inherit\"",
-        "<tr><th scope=\"row\">Total</th><td>8</td></tr></tfoot>",
+        "<tr><th scope=\"row\">Total</th><td>8</td></tr></tfoot></table>",
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
+}
+
+#[test]
+fn data_mode_renders_header_and_body_without_generating_a_footer() {
+    let html = render_element(rsx! {
+        Table {
+            data: TableData {
+                header: Some(rsx! { TableHeader { tr { th { scope: "col", "Hours" } } } }),
+                rows: vec![TableDataRow { id: "docs".into(), cells: vec![rsx! { "8" }] }],
+                ..TableData::default()
+            },
+        }
+    });
+    let sections = html
+        .split_once("<table ")
+        .and_then(|(_, table)| table.split_once('>'))
+        .and_then(|(_, table)| table.split_once("</table>"))
+        .expect("native table")
+        .0;
+    assert_eq!(
+        sections,
+        concat!(
+            "<thead class=\"astryx-table-header\"><tr><th scope=\"col\">Hours</th></tr></thead>",
+            "<tbody class=\"astryx-table-body\">",
+            "<tr class=\"astryx-table-row\"><td class=\"astryx-table-cell\">8</td></tr>",
+            "</tbody>",
+        ),
+    );
 }
 
 #[test]

@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{BreadcrumbItem, Breadcrumbs, BreadcrumbsVariant, SpacingStep, VStack};
+use astryx_dioxus::{
+    BreadcrumbItem, Breadcrumbs, BreadcrumbsVariant, DropdownMenuItemData, DropdownMenuOption,
+    SpacingStep, Text, TextColor, TextType, VStack,
+};
 
 #[component]
 fn TrailIcon(is_home: bool) -> Element {
@@ -19,21 +22,26 @@ pub(super) fn BreadcrumbsExamples() -> Element {
         section { id: "breadcrumbs-examples", "data-astryx-theme": "neutral",
             h2 { "Breadcrumbs" }
             VStack { gap: SpacingStep::Two,
-                h3 { "Showcase" }
                 Breadcrumbs { id: "breadcrumbs-default",
                     BreadcrumbItem { href: "/", "Home" }
                     BreadcrumbItem { href: "/projects", "Projects" }
                     BreadcrumbItem { is_current: true, "My Project" }
                 }
-                h3 { "Supporting variant" }
-                for (label, variant) in [("Default breadcrumb", BreadcrumbsVariant::DEFAULT), ("Supporting breadcrumb", BreadcrumbsVariant::SUPPORTING)] {
-                    Breadcrumbs { key: "{label}", label, variant,
-                        BreadcrumbItem { href: "/", "Home" }
-                        BreadcrumbItem { href: "/projects", "Projects" }
-                        BreadcrumbItem { is_current: true, "My Project" }
+                h3 { "Breadcrumbs — Variants" }
+                for (name, label, variant) in [
+                    ("Default", "Default breadcrumb", BreadcrumbsVariant::DEFAULT),
+                    ("Supporting", "Supporting variant breadcrumb", BreadcrumbsVariant::SUPPORTING),
+                ] {
+                    VStack { key: "{name}", gap: SpacingStep::One,
+                        Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "{name}" }
+                        Breadcrumbs { label, variant,
+                            BreadcrumbItem { href: "/", "Home" }
+                            BreadcrumbItem { href: "/projects", "Projects" }
+                            BreadcrumbItem { is_current: true, "My Project" }
+                        }
                     }
                 }
-                h3 { "Custom separators" }
+                h3 { "Breadcrumbs — Separators" }
                 for (name, mark) in [("Chevron", "›"), ("Arrow", "→"), ("Dot", "·")] {
                     div { key: "{name}",
                         p { "{name}" }
@@ -46,13 +54,13 @@ pub(super) fn BreadcrumbsExamples() -> Element {
                         }
                     }
                 }
-                h3 { "With icons" }
+                h3 { "Breadcrumbs — Icons" }
                 Breadcrumbs { label: "Breadcrumbs with icons",
                     BreadcrumbItem { href: "/", start_icon: rsx! { TrailIcon { is_home: true } }, "Home" }
                     BreadcrumbItem { href: "/settings", start_icon: rsx! { TrailIcon { is_home: false } }, "Settings" }
                     BreadcrumbItem { is_current: true, "Profile" }
                 }
-                h3 { "Deep hierarchy" }
+                h3 { "Breadcrumbs — Deep Path" }
                 Breadcrumbs { id: "breadcrumbs-deep", label: "Product breadcrumb",
                     BreadcrumbItem { href: "/", start_icon: rsx! { TrailIcon { is_home: true } }, "Home" }
                     BreadcrumbItem { href: "/products", "Products" }
@@ -60,6 +68,8 @@ pub(super) fn BreadcrumbsExamples() -> Element {
                     BreadcrumbItem { href: "/products/electronics/phones", "Phones" }
                     BreadcrumbItem { is_current: true, "iPhone 15 Pro" }
                 }
+                h3 { "Breadcrumbs — Menu item" }
+                BreadcrumbsMenuExample {}
                 h3 { "Change trail styling" }
                 button { id: "breadcrumbs-toggle", onclick: move |_| is_supporting.toggle(), "Change variant and separator" }
                 Breadcrumbs { id: "breadcrumbs-reactive", label: "Reactive breadcrumb",
@@ -69,6 +79,28 @@ pub(super) fn BreadcrumbsExamples() -> Element {
                     BreadcrumbItem { href: "#breadcrumbs-reactive", "Details" }
                 }
             }
+        }
+    }
+}
+
+#[component]
+fn BreadcrumbsMenuExample() -> Element {
+    let team = |label, href: &str| {
+        let mut option = DropdownMenuItemData::new(label);
+        option.href = Some(href.into());
+        DropdownMenuOption::Item(option)
+    };
+    let menu = vec![
+        team("Design", "/teams/design"),
+        team("Engineering", "/teams/engineering"),
+        DropdownMenuOption::Divider,
+        team("Data", "/teams/data"),
+    ];
+    rsx! {
+        Breadcrumbs { id: "breadcrumbs-menu", label: "Team breadcrumb",
+            BreadcrumbItem { href: "/", "Home" }
+            BreadcrumbItem { menu, "Teams" }
+            BreadcrumbItem { is_current: true, "Overview" }
         }
     }
 }

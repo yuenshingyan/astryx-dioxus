@@ -1,6 +1,46 @@
 // Adapted from Astryx Tooltip/useTooltip. See THIRD_PARTY_NOTICES.md.
 // Tooltip owns presentation, descriptions and trigger decisions; Text owns first interest.
 // Press only notifies dismissal.
+// Both Tooltip routes share Escape precedence without sharing a press record:
+// a caller-owned anchor may already be a Button with its own press lifetime.
+const openTooltipStack = document[Symbol.for('astryx.dioxus.open-tooltips')] ||= new Set();
+const topOpenTooltip = () => {
+  for (const tip of openTooltipStack) {
+    if (!tip.isConnected || !tip.matches(':popover-open')) openTooltipStack.delete(tip);
+  }
+  return [...openTooltipStack].at(-1);
+};
+
+const positionTooltipFallback = (element, tip, placement, alignment = 'center', gap = 8) => {
+  if (!tip?.isConnected || !element.isConnected) return;
+  const box = element.getBoundingClientRect();
+  const tipBox = tip.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const left = viewport?.offsetLeft || 0;
+  const top = viewport?.offsetTop || 0;
+  const width = viewport?.width || innerWidth;
+  const height = viewport?.height || innerHeight;
+  const above = box.top - tipBox.height - gap;
+  const below = box.bottom + gap;
+  const isRtl = getComputedStyle(tip).direction === 'rtl';
+  let x = box.left + (box.width - tipBox.width) / 2;
+  let y = above >= top + 4 ? above : below;
+  if (placement === 'below') y = below + tipBox.height <= top + height - 4 ? below : above;
+  if (placement === 'start' || placement === 'end') {
+    const isLeft = (placement === 'start') !== isRtl;
+    const before = box.left - tipBox.width - gap;
+    const after = box.right + gap;
+    x = isLeft ? (before >= left + 4 ? before : after)
+      : (after + tipBox.width <= left + width - 4 ? after : before);
+    y = alignment === 'start' ? box.top : alignment === 'end' ? box.bottom - tipBox.height
+      : box.top + (box.height - tipBox.height) / 2;
+  } else if (alignment !== 'center') {
+    x = (alignment === 'start') !== isRtl ? box.left : box.right - tipBox.width;
+  }
+  tip.style.left = `${Math.max(left + 4, Math.min(x, left + width - tipBox.width - 4))}px`;
+  tip.style.top = `${Math.max(top + 4, Math.min(y, top + height - tipBox.height - 4))}px`;
+};
+
 const createTooltipController = ({ records, listen, later, cancelTimer }) => {
   const moduleKey = Symbol.for('astryx.dioxus.truncation-presentation.v1');
   const urls = typeof truncationPresentationUrls === 'undefined' ? null : truncationPresentationUrls.join(' ');
@@ -43,6 +83,7 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     cancelTimer(record, record.showTimer);
     cancelTimer(record, record.hideTimer);
     if (record.tip) {
+      openTooltipStack.delete(record.tip);
       clearLayerSurfaceOwner(record.tip);
       const id = record.tip.id;
       if (record.isAutomatic && !record.retainedTip) {
@@ -69,31 +110,9 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     record.tooltipPolicy?.onHide(record);
   };
   const positionTip = record => {
-    if (record.truncationPresentation || !record.tip?.isConnected || !record.element.isConnected) return;
-    const box = record.element.getBoundingClientRect();
-    const tipBox = record.tip.getBoundingClientRect();
-    const viewport = visualViewport;
-    const left = viewport?.offsetLeft || 0;
-    const top = viewport?.offsetTop || 0;
-    const width = viewport?.width || innerWidth;
-    const height = viewport?.height || innerHeight;
-    const above = box.top - tipBox.height - 8;
-    const below = box.bottom + 8;
+    if (record.truncationPresentation) return;
     const placement = record.isTruncation ? record.element.getAttribute('data-astryx-truncation-placement') || 'above' : 'above';
-    let x = box.left + (box.width - tipBox.width) / 2;
-    let y = above >= top + 4 ? above : below;
-    if (placement === 'below') y = below + tipBox.height <= top + height - 4 ? below : above;
-    if (placement === 'start' || placement === 'end') {
-      const isRtl = getComputedStyle(record.element).direction === 'rtl';
-      const isLeft = (placement === 'start') !== isRtl;
-      const before = box.left - tipBox.width - 8;
-      const after = box.right + 8;
-      x = isLeft ? (before >= left + 4 ? before : after)
-        : (after + tipBox.width <= left + width - 4 ? after : before);
-      y = box.top + (box.height - tipBox.height) / 2;
-    }
-    record.tip.style.left = `${Math.max(left + 4, Math.min(x, left + width - tipBox.width - 4))}px`;
-    record.tip.style.top = `${Math.max(top + 4, Math.min(y, top + height - tipBox.height - 4))}px`;
+    positionTooltipFallback(record.element, record.tip, placement);
   };
   const accessibleName = element => {
     if (element.hasAttribute('aria-labelledby')) return null;
@@ -102,8 +121,11 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     content?.querySelectorAll('[aria-hidden="true"]').forEach(node => node.remove());
     return content?.textContent || '';
   };
+  // Avatar renders the tooltip text and description together so the name
+  // tooltip stays visual-only, even when alt or status changes the root name.
+  const rendersDescription = record => record.element.hasAttribute('data-astryx-rendered-tooltip');
   const syncDescription = record => {
-    if (record.tooltipPolicy || record.isTruncation) return;
+    if (record.tooltipPolicy || record.isTruncation || rendersDescription(record)) return;
     const id = `${record.id}-tooltip`;
     const ids = new Set((record.element.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
     const name = record.tooltip ? accessibleName(record.element) : null;
@@ -133,7 +155,7 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     tip.setAttribute('role', 'tooltip');
     tip.setAttribute('popover', 'manual');
     if (record.truncationPresentation) record.truncationPresentation.update(text);
-    else tip.textContent = text;
+    else if (!existing || !rendersDescription(record)) tip.textContent = text;
     // Copy inherited theme/typography onto the top-layer surface, not body defaults.
     const css = getComputedStyle(record.element);
     ['--color-background-inverted', '--color-background-surface', '--radius-container', '--text-label-size', '--text-label-leading'].forEach(name => tip.style.setProperty(name, css.getPropertyValue(name)));
@@ -170,7 +192,7 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     if (!isClosed) record.tip = tip;
     record.isAutomatic = automatic;
     const name = accessibleName(record.element);
-    if (!automatic && !record.tooltipPolicy && (name === null || name.trim() !== text.trim())) {
+    if (!automatic && !record.tooltipPolicy && !rendersDescription(record) && (name === null || name.trim() !== text.trim())) {
       const ids = new Set((record.element.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
       ids.add(tip.id);
       record.element.setAttribute('aria-describedby', [...ids].join(' '));
@@ -180,6 +202,7 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
       registerLayerSurface(tip, record.element);
       if (record.truncationPresentation) record.truncationPresentation.show();
       else tip.showPopover?.();
+      if (tip.matches(':popover-open')) openTooltipStack.add(tip);
       positionTip(record);
     }
     if (record.boundTip !== tip) {
@@ -210,9 +233,13 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     }
   };
   // A hold shares the preview surface and dismissal owner, not a second manager.
-  const show = record => {
+  const show = (record, { keepPreview = false } = {}) => {
     if (record.isPinned || record.isDisabled || record.element.closest('[inert],:disabled,[disabled],[aria-disabled="true"]')) return;
-    showTip(record, record.tooltip);
+    if (keepPreview && record.tip?.matches(':popover-open')) {
+      // A preview promoted to a hold must not close/reopen, or retain its hide timer.
+      cancelTimer(record, record.showTimer);
+      cancelTimer(record, record.hideTimer);
+    } else showTip(record, record.tooltip);
     if (!record.tip) return;
     record.isPinned = true;
     record.tooltipPolicy?.onShow(record);
@@ -394,7 +421,7 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
       record.layerAbort?.abort();
       record.ownedTip?.remove();
       record.pinAnnouncer?.dispose(); record.pinAnnouncer = null;
-      if (!record.tooltipPolicy && !record.isTruncation) {
+      if (!record.tooltipPolicy && !record.isTruncation && !rendersDescription(record)) {
         const ids = (record.element.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== `${record.id}-tooltip`);
         if (ids.length) record.element.setAttribute('aria-describedby', ids.join(' '));
         else record.element.removeAttribute('aria-describedby');
@@ -405,7 +432,9 @@ const createTooltipController = ({ records, listen, later, cancelTimer }) => {
     },
     escape(event) {
       if (event.key === 'Escape') for (const record of records.values()) forgetPending(record);
-      if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented && visibleTip) { hideTip(visibleTip); event.preventDefault(); event.stopPropagation(); }
+      if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented && visibleTip?.tip && topOpenTooltip() === visibleTip.tip) {
+        hideTip(visibleTip); event.preventDefault(); event.stopPropagation();
+      }
     },
     reposition() { if (visibleTip) positionTip(visibleTip); },
     hide() { if (visibleTip) hideTip(visibleTip); },

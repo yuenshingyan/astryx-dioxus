@@ -1,8 +1,11 @@
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
 use astryx_dioxus::{
-    ChatSendButton, ChatSendButtonSize, InternationalizationProvider, MessagesByLocale,
+    ChatComposer, ChatSendButton, ChatSendButtonSize, IconEntry, InternationalizationProvider,
+    MessagesByLocale, register_icons,
 };
 
 #[test]
@@ -16,9 +19,86 @@ fn missing_readiness_defaults_to_disabled_send() {
         "aria-disabled=\"true\"",
         "aria-label=\"Send\"",
         "data-variant=\"primary\"",
+        "data-size=\"md\"",
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
+}
+
+#[test]
+fn composer_default_action_inherits_readiness_and_streaming_state() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            ChatComposer { value: "  ".to_owned(), on_submit: |_| {} }
+            ChatComposer { value: "Hello".to_owned(), on_submit: |_| {} }
+            ChatComposer { is_stop_shown: true, on_submit: |_| {}, on_stop: |_| {} }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let actions = html
+        .split("<button ")
+        .skip(1)
+        .filter_map(|markup| markup.split_once('>').map(|(attrs, _)| attrs))
+        .filter(|attrs| attrs.contains("astryx-chat-send-button"))
+        .collect::<Vec<_>>();
+    assert_eq!(actions.len(), 3, "{html}");
+    for (attrs, label, variant, is_disabled) in [
+        (actions[0], "Send", "primary", true),
+        (actions[1], "Send", "primary", false),
+        (actions[2], "Stop", "secondary", false),
+    ] {
+        assert!(
+            attrs.contains(&format!("aria-label=\"{label}\"")),
+            "{attrs}"
+        );
+        assert!(
+            attrs.contains(&format!("data-variant=\"{variant}\"")),
+            "{attrs}"
+        );
+        assert_eq!(
+            attrs.contains("aria-disabled=\"true\""),
+            is_disabled,
+            "{attrs}"
+        );
+    }
+}
+
+#[test]
+fn selected_state_uses_the_registry_unless_artwork_is_supplied() {
+    let entries = [("arrowUp", "registered-arrow"), ("stop", "registered-stop")];
+    register_icons(entries.map(|(name, marker)| {
+        (
+            name.to_owned(),
+            IconEntry::Renderer(Rc::new(move |request| {
+                rsx! { svg { "data-artwork": "{marker}-{request.size.as_str()}" } }
+            })),
+        )
+    }))
+    .expect("valid icon names");
+
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            ChatSendButton {}
+            ChatSendButton { is_stop_shown: true }
+            ChatSendButton { send_icon: rsx! { span { "custom-arrow" } } }
+            ChatSendButton { is_stop_shown: true, stop_icon: rsx! { span { "custom-stop" } } }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let buttons = html.split("<button ").skip(1).collect::<Vec<_>>();
+    assert_eq!(buttons.len(), 4, "{html}");
+    for (button, artwork) in buttons.iter().zip([
+        "registered-arrow-sm",
+        "registered-stop-sm",
+        "custom-arrow",
+        "custom-stop",
+    ]) {
+        assert!(button.contains(artwork), "{button}");
+    }
+    assert_eq!(html.matches("registered-arrow").count(), 1, "{html}");
+    assert_eq!(html.matches("registered-stop").count(), 1, "{html}");
 }
 
 #[test]

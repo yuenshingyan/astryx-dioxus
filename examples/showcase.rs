@@ -7,6 +7,9 @@ use astryx_dioxus::{
 };
 use dioxus::prelude::*;
 
+#[path = "../src/toast/pattern.rs"]
+mod toast_pattern;
+
 #[path = "showcase/alert_dialog.rs"]
 mod alert_dialog;
 #[path = "showcase/app_shell.rs"]
@@ -89,6 +92,8 @@ mod checkbox_indicator;
 mod checkbox_input;
 #[path = "showcase/checkbox_list.rs"]
 mod checkbox_list;
+#[path = "showcase/checkbox_list_item.rs"]
+mod checkbox_list_item;
 #[path = "showcase/citation.rs"]
 mod citation;
 #[path = "showcase/clickable_card.rs"]
@@ -97,6 +102,8 @@ mod clickable_card;
 mod code_block;
 #[path = "showcase/collapsible.rs"]
 mod collapsible;
+#[path = "showcase/collapsible_group.rs"]
+mod collapsible_group;
 #[path = "showcase/command_palette.rs"]
 mod command_palette;
 #[path = "showcase/command_palette_empty.rs"]
@@ -145,6 +152,8 @@ mod dropdown_menu_group;
 mod dropdown_menu_item;
 #[path = "showcase/dropdown_menu_radio_group.rs"]
 mod dropdown_menu_radio_group;
+#[path = "showcase/dropdown_menu_sub_menu.rs"]
+mod dropdown_menu_sub_menu;
 #[path = "showcase/dropdown_sub_menu.rs"]
 mod dropdown_sub_menu;
 #[path = "showcase/empty_state.rs"]
@@ -169,6 +178,8 @@ mod h_stack;
 mod heading;
 #[path = "showcase/hover_card.rs"]
 mod hover_card;
+#[path = "showcase/icon.rs"]
+mod icon;
 #[path = "showcase/icon_button.rs"]
 mod icon_button;
 #[path = "showcase/info_tip.rs"]
@@ -203,6 +214,8 @@ mod link;
 mod link_provider;
 #[path = "showcase/list.rs"]
 mod list;
+#[path = "showcase/list_item.rs"]
+mod list_item;
 #[path = "showcase/media_theme.rs"]
 mod media_theme;
 #[path = "showcase/metadata_list.rs"]
@@ -217,6 +230,8 @@ mod mobile_nav_toggle;
 mod more_menu;
 #[path = "showcase/multi_selector.rs"]
 mod multi_selector;
+#[path = "showcase/nav_heading_menu.rs"]
+mod nav_heading_menu;
 #[path = "showcase/nav_heading_menu_item.rs"]
 mod nav_heading_menu_item;
 #[path = "showcase/nav_icon.rs"]
@@ -249,6 +264,8 @@ mod scrollable_area;
 mod section;
 #[path = "showcase/segmented_control.rs"]
 mod segmented_control;
+#[path = "showcase/segmented_control_item.rs"]
+mod segmented_control_item;
 #[path = "showcase/selectable_card.rs"]
 mod selectable_card;
 #[path = "showcase/selector.rs"]
@@ -277,6 +294,8 @@ mod stack;
 mod stack_item;
 #[path = "showcase/status_dot.rs"]
 mod status_dot;
+#[path = "showcase/step.rs"]
+mod step;
 #[path = "showcase/stepper.rs"]
 mod stepper;
 #[path = "showcase/switch.rs"]
@@ -285,6 +304,8 @@ mod switch;
 mod syntax_theme;
 #[path = "showcase/tab.rs"]
 mod tab;
+#[path = "showcase/tab_list.rs"]
+mod tab_list;
 #[path = "showcase/tab_menu.rs"]
 mod tab_menu;
 #[path = "showcase/table.rs"]
@@ -339,12 +360,18 @@ mod top_nav_mega_menu_item;
 mod top_nav_menu;
 #[path = "showcase/tree_list.rs"]
 mod tree_list;
+#[path = "showcase/tree_list_catalog.rs"]
+mod tree_list_catalog;
 #[path = "showcase/typeahead.rs"]
 mod typeahead;
 #[path = "showcase/typeahead_item.rs"]
 mod typeahead_item;
 #[path = "showcase/typography_animation.rs"]
 mod typography_animation;
+#[path = "showcase/use_input_status_icon.rs"]
+mod use_input_status_icon;
+#[path = "showcase/use_interactive_role.rs"]
+mod use_interactive_role;
 #[path = "showcase/v_stack.rs"]
 mod v_stack;
 #[path = "showcase/visually_hidden.rs"]
@@ -391,10 +418,12 @@ use check_indicator::CheckIndicatorExamples;
 use checkbox_indicator::CheckboxIndicatorExamples;
 use checkbox_input::CheckboxInputExamples;
 use checkbox_list::CheckboxListExamples;
+use checkbox_list_item::CheckboxListItemExamples;
 use citation::CitationExamples;
 use clickable_card::ClickableCardExamples;
 use code_block::CodeBlockExamples;
 use collapsible::CollapsibleExamples;
+use collapsible_group::CollapsibleGroupExamples;
 use command_palette::CommandPaletteExamples;
 use command_palette_empty::CommandPaletteEmptyExamples;
 use command_palette_footer::CommandPaletteFooterExamples;
@@ -419,6 +448,7 @@ use dropdown_menu_checkbox_item::DropdownMenuCheckboxItemExamples;
 use dropdown_menu_group::DropdownMenuGroupExamples;
 use dropdown_menu_item::DropdownMenuItemExamples;
 use dropdown_menu_radio_group::DropdownMenuRadioGroupExamples;
+use dropdown_menu_sub_menu::DropdownSubMenuStates;
 use dropdown_sub_menu::DropdownSubMenuExamples;
 use empty_state::EmptyStateExamples;
 use field::FieldExamples;
@@ -431,6 +461,7 @@ use grid_span::GridSpanExamples;
 use h_stack::HStackExamples;
 use heading::HeadingExamples;
 use hover_card::HoverCardExamples;
+use icon::IconExamples;
 use icon_button::IconButtonExamples;
 use info_tip::InfoTipExamples;
 use input_group::InputGroupExamples;
@@ -448,6 +479,7 @@ use lightbox::LightboxExamples;
 use link::LinkExamples;
 use link_provider::LinkProviderExamples;
 use list::ListExamples;
+use list_item::ListItemExamples;
 use media_theme::MediaThemeExamples;
 use metadata_list::MetadataListExamples;
 use metadata_list_item::MetadataListItemExamples;
@@ -455,6 +487,7 @@ use mobile_nav::MobileNavExamples;
 use mobile_nav_toggle::MobileNavToggleExamples;
 use more_menu::MoreMenuExamples;
 use multi_selector::MultiSelectorExamples;
+use nav_heading_menu::NavHeadingMenuShowcase;
 use nav_heading_menu_item::NavHeadingMenuItemExamples;
 use nav_icon::NavIconExamples;
 use number_input::NumberInputExamples;
@@ -471,6 +504,7 @@ use resize_handle::ResizeHandleExamples;
 use scrollable_area::ScrollableAreaExamples;
 use section::SectionExamples;
 use segmented_control::SegmentedControlExamples;
+use segmented_control_item::SegmentedControlItemExamples;
 use selectable_card::SelectableCardExamples;
 use selector::SelectorExamples;
 use selector_option::SelectorOptionExamples;
@@ -485,10 +519,12 @@ use spinner::SpinnerExamples;
 use stack::StackExamples;
 use stack_item::StackItemExamples;
 use status_dot::StatusDotExamples;
+use step::StepExamples;
 use stepper::StepperExamples;
 use switch::SwitchExamples;
 use syntax_theme::SyntaxThemeExamples;
 use tab::TabExamples;
+use tab_list::TabListExamples;
 use tab_menu::TabMenuExamples;
 use table::TableExamples;
 use table_header::TableHeaderExamples;
@@ -516,8 +552,11 @@ use top_nav_mega_menu::TopNavMegaMenuExamples;
 use top_nav_mega_menu_item::TopNavMegaMenuItemExamples;
 use top_nav_menu::TopNavMenuExamples;
 use tree_list::TreeListExamples;
+use tree_list_catalog::TreeListCatalogExamples;
 use typeahead::TypeaheadExamples;
 use typeahead_item::TypeaheadItemExamples;
+use use_input_status_icon::UseInputStatusIconExamples;
+use use_interactive_role::UseInteractiveRoleHookUsage;
 use v_stack::VStackExamples;
 use visually_hidden::VisuallyHiddenExamples;
 
@@ -853,6 +892,7 @@ fn App() -> Element {
                 " · "
                 a { href: "#segmented-control-examples", "Segmented Control examples" }
                 " · "
+                a { href: "#step-examples", "Step examples" }
                 a { href: "#stepper-examples", "Stepper examples" }
                 " · "
                 a { href: "#slider-examples", "Slider examples" }
@@ -895,6 +935,7 @@ fn App() -> Element {
                 " · "
                 a { href: "#nav-icon-examples", "NavIcon examples" }
                 " · "
+                a { href: "#nav-heading-menu-examples", "NavHeadingMenu examples" }
                 a { href: "#nav-heading-menu-item-examples", "NavHeadingMenuItem examples" }
                 " · "
                 a { href: "#overflow-list-examples", "Overflow List examples" }
@@ -993,11 +1034,14 @@ fn App() -> Element {
             ButtonContractExamples {}
             CarouselExamples {}
             ButtonGroupExamples {}
+            IconExamples {}
             IconButtonExamples {}
             LinkExamples {}
             LinkProviderExamples {}
             ListExamples {}
+            ListItemExamples {}
             TreeListExamples {}
+            TreeListCatalogExamples {}
             ItemExamples {}
             SelectorOptionExamples {}
             SelectorExamples {}
@@ -1040,6 +1084,7 @@ fn App() -> Element {
             DropdownMenuCheckboxItemExamples {}
             DropdownMenuExamples {}
             DropdownSubMenuExamples {}
+            DropdownSubMenuStates {}
             MoreMenuExamples {}
             DropdownMenuItemExamples {}
             ContextMenuExamples {}
@@ -1049,7 +1094,7 @@ fn App() -> Element {
                 h2 { "DropdownMenuDivider" }
                 DropdownMenu { label: "Open divider evidence",
                     DropdownMenuItem { label: "Edit" }
-                    DropdownMenuDivider { id: "dropdown-menu-divider-demo" }
+                    DropdownMenuDivider { id: "dropdown-menu-divider-demo", "data-testid": "dropdown-menu-divider-evidence" }
                     DropdownMenuItem { label: "Delete", variant: DropdownMenuItemVariant::Destructive }
                 }
             }
@@ -1067,6 +1112,7 @@ fn App() -> Element {
             DateRangeInputExamples {}
             InputGroupTextExamples {}
             InputGroupExamples {}
+            UseInputStatusIconExamples {}
             FormLayoutExamples {}
             KbdExamples {}
             SkeletonExamples {}
@@ -1097,6 +1143,7 @@ fn App() -> Element {
             BlockquoteExamples {}
             CardExamples {}
             CollapsibleExamples {}
+            CollapsibleGroupExamples {}
             ChatSystemMessageExamples {}
             ChatSendButtonExamples {}
             ChatMessageMetadataExamples {}
@@ -1113,6 +1160,7 @@ fn App() -> Element {
             ChatComposerTokenElementExamples {}
             ChatToolCallsExamples {}
             ClickableCardExamples {}
+            UseInteractiveRoleHookUsage {}
             SelectableCardExamples {}
             AspectRatioExamples {}
             StackExamples {}
@@ -1122,6 +1170,7 @@ fn App() -> Element {
             PaginationExamples {}
             InternationalizationProviderExamples {}
             TabExamples {}
+            TabListExamples {}
             TabMenuExamples {}
             ResizeHandleExamples {}
             GridSpanExamples {}
@@ -1143,9 +1192,12 @@ fn App() -> Element {
             CheckboxInputExamples {}
             SwitchExamples {}
             SegmentedControlExamples {}
+            SegmentedControlItemExamples {}
+            StepExamples {}
             StepperExamples {}
             SliderExamples {}
             CheckboxListExamples {}
+            CheckboxListItemExamples {}
             RadioListExamples {}
             SectionExamples {}
             SideNavHeadingExamples {}
@@ -1164,6 +1216,7 @@ fn App() -> Element {
             TopNavFeaturedCardExamples {}
             TopNavMegaMenuItemExamples {}
             NavIconExamples {}
+            NavHeadingMenuShowcase {}
             NavHeadingMenuItemExamples {}
             OverflowListExamples {}
             ScrollableAreaExamples {}

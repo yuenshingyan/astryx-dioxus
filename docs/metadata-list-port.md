@@ -4,9 +4,21 @@
 
 The disclosure counts item components, including conditional items and keyed loops. Following the pinned disclosure behavior (FR4), adding or removing `max_num_of_items` on a vertical list updates the visible prefix without remounting entries that remain visible. The same keyed entries are used with and without the limit. The native toggle and `MetadataListItem` markup are unchanged. Caller-authored static RSX fragments containing multiple roots are preserved as a group rather than split. Fixed column counts use a nonzero integer, and callers can localize both disclosure labels.
 
-The port follows Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, including `MetadataList.tsx` (Git blob `a3f85e1742b52bfdcd61306c59eb37d7635a55a7`), `MetadataList.spec.md` (`c281e6e66e78e4936ea0a2854e9c0e521557133f`), and five catalog arrangements. The multi-column example substitutes Badge for the unported Token. Both MetadataListItem examples now use the public parent.
+Compared `MetadataList.tsx`, `MetadataList.doc.mjs`, `MetadataListItem.tsx`, and all five catalog templates against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`. The existing column and label defaults, runtime track styles, disclosure behavior, and native term/definition markup follow the pinned implementation for supported inputs. As at the pin, fixed counts above one take precedence over a custom label width, and horizontal mode ignores both. Rust fixed column counts preserve the existing positive-integer API. The title is rendered outside the `<dl>` without a generated heading or accessible name. The documented children are `MetadataListItem` elements, including conditionals and keyed loops.
 
-At the initial checkpoint, all five standard Rust checks passed. Chrome verified keyboard disclosure, focus retention, item identity, horizontal and stacked markup, and the existing item, Layout, and showcase navigation suites. This follow-up adds a focused Rust regression test for retained item mounts and toggle visibility as the limit is added, removed, or equals the item count. Browser focus during live limit changes was not retested. Published screenshot parity, other browsers, and manual assistive technology remain unverified. The checklist remains open.
+All five showcase examples were already present and match the pinned headings and row contents by source inspection. Multi-Column uses real `Token` components (`component`, `xds`) in an `HStack` with the source's one-step gap, within the `Tags` definition. No component, CSS, or showcase changes were needed for this pass.
+
+At the initial checkpoint, all five standard Rust checks passed. Chrome verified keyboard disclosure, focus retention, item identity, horizontal and stacked markup, and the existing item, Layout, and showcase navigation suites. The existing Rust regression test covers mount retention as the limit changes.
+
+## Verification only
+
+- `MetadataList:01–05`: added SSR assertions for default and fixed columns, runtime label widths, horizontal overrides, and title semantics. Existing tests cover disclosure thresholds and mount retention. Browser coverage checks actual wrapping and the accessibility tree's unnamed description lists, terms, and definitions.
+- `MetadataList:06–10`: browser coverage checks the five headings and row contents against the pin, including the real tokens in the `Tags` definition. Rendered visual comparison (including the token gap), live-limit focus, cross-browser behavior, and manual assistive-technology announcements still need verification.
+- No Rust build, browser test, or asset regeneration was run for this pass. The checklist remains open.
+
+## API limitation
+
+Dioxus defaults omitted RSX children to empty and does not enforce their component type. `MetadataListItem` children remain a documented contract, as in the upstream `ReactNode` slot; strict enforcement is blocked on approval of a breaking API change that would need to preserve conditionals and keyed loops.
 
 ```sh
 SHOWCASE_URL=http://127.0.0.1:8135 node tests/metadata_list.browser.mjs

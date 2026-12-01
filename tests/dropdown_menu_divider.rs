@@ -7,7 +7,8 @@ use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
-    BreadcrumbMenuDivider, ContextMenuDivider, DropdownMenu, DropdownMenuDivider, DropdownMenuItem,
+    BreadcrumbItem, BreadcrumbMenuDivider, ContextMenuDivider, DropdownMenu, DropdownMenuDivider,
+    DropdownMenuItem, DropdownMenuItemData, DropdownMenuOption, DropdownMenuPresentation,
 };
 
 #[test]
@@ -52,6 +53,34 @@ fn divider_sits_between_real_compound_menu_rows() {
 }
 
 #[test]
+fn pointer_data_uses_the_compound_separator_in_dropdown_and_breadcrumb_menus() {
+    let compound = render_element(rsx! { DropdownMenuDivider {} });
+    let items = || {
+        vec![
+            DropdownMenuOption::Item(DropdownMenuItemData::new("Edit")),
+            DropdownMenuOption::Divider,
+            DropdownMenuOption::Item(DropdownMenuItemData::new("Delete")),
+        ]
+    };
+    let dropdown = render_element(rsx! {
+        DropdownMenu { label: "Actions", items: items(), presentation: DropdownMenuPresentation::Popover }
+    });
+    let breadcrumb = render_element(rsx! { BreadcrumbItem { menu: items(), "Actions" } });
+
+    for html in [dropdown, breadcrumb] {
+        let (before, after) = html
+            .split_once(&compound)
+            .expect("compound separator markup");
+        assert!(
+            before.contains("role=\"menu\"") && before.contains(">Edit<"),
+            "{html}"
+        );
+        assert!(after.contains(">Delete<"), "{html}");
+        assert_eq!(html.matches("role=\"separator\"").count(), 1, "{html}");
+    }
+}
+
+#[test]
 fn host_attributes_pass_through_without_replacing_owned_semantics() {
     let html = render_element(rsx! { DropdownMenuDivider {
         id: "actions-divider", class: "custom", style: "margin-block:8px",
@@ -63,6 +92,10 @@ fn host_attributes_pass_through_without_replacing_owned_semantics() {
             Attribute::new("tabIndex", "-1", None, false),
             Attribute::new("contentEditable", "true", None, false),
             Attribute::new("autoFocus", "", None, false),
+            Attribute::new("CLASS", "replacement-class", None, false),
+            Attribute::new("STYLE", "margin-block:0", None, false),
+            Attribute::new("DATA-Orientation", "vertical", None, false),
+            Attribute::new("DATA-Variant", "strong", None, false),
         ],
     } });
     let (root, _) = html.split_once('>').expect("separator opening tag");
@@ -72,6 +105,8 @@ fn host_attributes_pass_through_without_replacing_owned_semantics() {
         "aria-describedby=\"actions-description\"",
         "class=\"astryx-divider astryx-dropdown-menu-divider custom\"",
         "style=\"margin-block:8px\"",
+        "data-orientation=\"horizontal\"",
+        "data-variant=\"subtle\"",
     ] {
         assert!(root.contains(expected), "{html}");
     }
@@ -90,6 +125,15 @@ fn host_attributes_pass_through_without_replacing_owned_semantics() {
         1,
         "{html}"
     );
+    for name in ["class", "style", "data-orientation", "data-variant"] {
+        assert_eq!(
+            root.to_ascii_lowercase()
+                .matches(&format!(" {name}="))
+                .count(),
+            1,
+            "{html}"
+        );
+    }
     for forbidden in ["tabindex=", "contenteditable=", "autofocus"] {
         assert!(!root.to_ascii_lowercase().contains(forbidden), "{html}");
     }

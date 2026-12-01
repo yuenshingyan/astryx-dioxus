@@ -19,7 +19,10 @@ impl fmt::Display for MissingRadioGroup {
 
 impl std::error::Error for MissingRadioGroup {}
 
-/// Controlled radio row. The group owns the value and the menu owns navigation.
+/// Controlled radio row. Render inside a `DropdownMenuRadioGroup`, which owns
+/// the selected value and close policy. The menu owns keyboard navigation.
+/// Supply non-interactive content for the label, description, icon, and end slots.
+/// Pass `dioxus::events::onmounted(handler)` in `attributes` to access the row root.
 #[component]
 pub fn DropdownMenuRadioItem(
     value: String,
@@ -47,7 +50,12 @@ pub fn DropdownMenuRadioItem(
         .filter(|attr| {
             !matches!(
                 attr.name,
-                "role" | "tabindex" | "aria-checked" | "aria-disabled" | "onclick"
+                "role"
+                    | "tabindex"
+                    | "aria-checked"
+                    | "aria-disabled"
+                    | "onclick"
+                    | "data-astryx-menu-keep-open"
             ) && !(is_disabled && attr.name == "onmousedown")
         })
         .collect::<Vec<_>>();
@@ -56,6 +64,14 @@ pub fn DropdownMenuRadioItem(
         Attribute::new("tabindex", "-1", None, false),
         Attribute::new("aria-checked", is_checked.to_string(), None, false),
     ]);
+    if !settings.has_close_on_select {
+        attributes.push(Attribute::new(
+            "data-astryx-menu-keep-open",
+            "true",
+            None,
+            false,
+        ));
+    }
     if is_disabled {
         attributes.push(Attribute::new("aria-disabled", "true", None, false));
         attributes.push(Attribute::new(

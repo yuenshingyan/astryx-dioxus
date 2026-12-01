@@ -1,15 +1,15 @@
-//! Non-menu breadcrumb item adapted from Astryx Breadcrumbs/BreadcrumbItem.tsx.
+//! Breadcrumb item adapted from Astryx Breadcrumbs/BreadcrumbItem.tsx.
 
 use dioxus::core::{DynamicNode, TemplateNode, current_scope_id};
 use dioxus::prelude::*;
 
-use super::component::BreadcrumbContext;
-use crate::link::{LinkComponentType, LinkRenderProps, use_link_component};
-use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
+use super::component::{BreadcrumbContext, BreadcrumbsVariant};
+use crate::ButtonSize;
+use crate::dropdown_menu::{DropdownMenu, DropdownMenuOption, DropdownMenuTriggerProps};
+use crate::link::{LinkComponentType, render_navigation_anchor_with_click, use_link_component};
 use crate::utils::is_renderable::is_renderable;
-use crate::utils::safe_url::is_safe_url;
 
-/// One item in a breadcrumb ordered list. The current page is not interactive.
+/// One item in a breadcrumb ordered list. A current item is static unless it opens a menu.
 #[component]
 pub fn BreadcrumbItem(
     /// Label content, optionally including rich text.
@@ -38,6 +38,10 @@ pub fn BreadcrumbItem(
     /// Mounted callback for the native list item.
     #[props(default)]
     onmounted: Option<EventHandler<MountedEvent>>,
+    /// Sibling destinations using the shared DropdownMenu data API. Takes precedence over
+    /// `href` and `on_click`.
+    #[props(default)]
+    menu: Option<Vec<DropdownMenuOption>>,
     /// Native attributes and events on the list item.
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
@@ -65,32 +69,29 @@ pub fn BreadcrumbItem(
         Some(false) => "excluded",
         None => "auto",
     };
-    let label = if is_current == Some(true) || (href.is_none() && on_click.is_none()) {
+    let label = if let Some(items) = menu {
+        let size = if settings.variant == BreadcrumbsVariant::SUPPORTING {
+            ButtonSize::Small
+        } else {
+            ButtonSize::Medium
+        };
+        rsx! { BreadcrumbMenuTrigger { items, size, is_current: is_current == Some(true), {content} } }
+    } else if is_current == Some(true) || (href.is_none() && on_click.is_none()) {
         rsx! { span { class: "astryx-breadcrumb-item__content", "aria-current": (is_current == Some(true)).then_some("page"), {content} } }
     } else if let Some(href) = href {
-        let is_safe = is_safe_url(&href);
-        if let Some(renderer) = renderer.filter(|_| is_safe) {
-            renderer.call(LinkRenderProps {
-                href: Some(href),
-                target: None,
-                rel: None,
-                attributes: vec![Attribute::new(
-                    "class",
-                    "astryx-breadcrumb-item__content astryx-breadcrumb-item__link",
-                    None,
-                    false,
-                )],
-                onclick: on_click.unwrap_or_default(),
-                onkeydown: EventHandler::default(),
-                onmounted: EventHandler::default(),
-                children: content,
-            })
-        } else {
-            rsx! { a { class: "astryx-breadcrumb-item__content astryx-breadcrumb-item__link", href: is_safe.then_some(href),
-            role: (!is_safe).then_some("link"), tabindex: (!is_safe).then_some("0"), "aria-disabled": (!is_safe).then_some("true"),
-            onclick: move |event| { if !is_safe { cancel_disabled_click(&event); } else if let Some(callback) = on_click { callback.call(event); } },
-            onkeydown: move |event| { if !is_safe { cancel_disabled_key(&event); } }, {content} } }
-        }
+        render_navigation_anchor_with_click(
+            href,
+            renderer,
+            vec![Attribute::new(
+                "class",
+                "astryx-breadcrumb-item__content astryx-breadcrumb-item__link",
+                None,
+                false,
+            )],
+            content,
+            None,
+            on_click,
+        )
     } else {
         rsx! { button { r#type: "button", class: "astryx-breadcrumb-item__content astryx-breadcrumb-item__link", onclick: on_click.unwrap_or_default(), {content} } }
     };
@@ -122,6 +123,33 @@ pub fn BreadcrumbItem(
             }
             {label}
         }
+    }
+}
+
+#[component]
+fn BreadcrumbMenuTrigger(
+    items: Vec<DropdownMenuOption>,
+    size: ButtonSize,
+    is_current: bool,
+    children: Element,
+) -> Element {
+    // The current-page observer looks for the content root directly under the li.
+    let render_trigger = move |trigger: DropdownMenuTriggerProps| {
+        rsx! {
+            button {
+                r#type: "button",
+                class: "astryx-breadcrumb-item__content astryx-breadcrumb-item__link astryx-breadcrumb-item-menu-trigger",
+                "aria-current": is_current.then_some("page"),
+                ..trigger.attributes(),
+                {children.clone()}
+                svg { class: "astryx-breadcrumb-item__chevron", view_box: "0 0 12 12", "aria-hidden": "true",
+                    path { d: "m3 4.5 3 3 3-3", fill: "none", stroke: "currentColor", stroke_linecap: "round", stroke_linejoin: "round" }
+                }
+            }
+        }
+    };
+    rsx! {
+        DropdownMenu { render_trigger, trigger_size: size, items, menu_width: "160px" }
     }
 }
 

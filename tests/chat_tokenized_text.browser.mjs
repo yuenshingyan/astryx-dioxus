@@ -5,8 +5,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8190'});
-  const selector = '#chat-tokenized-text-examples .astryx-chat-tokenized-text';
+  const section = '#chat-tokenized-text-examples';
+  const selector = `${section} [role="log"] article[data-sender="system"] .astryx-chat-message-bubble .astryx-chat-tokenized-text`;
   await waitFor(`document.querySelectorAll('${selector}').length === 3`);
+  const titles = await evaluate(`Array.from(document.querySelectorAll('${section} h3'), heading => heading.textContent)`);
+  assert.deepEqual(titles, ['ChatTokenizedText', 'ChatTokenizedText — Basic', 'ChatTokenizedText — Colors']);
   const rows = await evaluate(`Array.from(document.querySelectorAll('${selector}'), root => ({
     text: root.textContent,
     display: getComputedStyle(root).display,

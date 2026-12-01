@@ -1,14 +1,29 @@
-use dioxus::core::current_scope_id;
+use dioxus::core::{DynamicNode, TemplateNode, VNode};
 use dioxus::prelude::*;
 
+use super::use_hover_card::{DEFAULT_DELAY, DEFAULT_HIDE_DELAY, HoverCardOptions, use_hover_card};
 use crate::LayerPlacement;
-use crate::popover::use_popover;
 
-const DEFAULT_DELAY: u32 = 300;
-const DEFAULT_HIDE_DELAY: u32 = 200;
+/// Dashed underline policy. Element triggers always keep their own styling.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum HoverCardIndication {
+    /// Underline text triggers.
+    #[default]
+    Auto,
+    /// Underline text triggers.
+    Yes,
+    /// Do not underline the trigger.
+    No,
+}
 
-/// An anchored rich preview for a trigger that already supports keyboard focus.
-/// Use [`ControlledHoverCard`] to drive visibility from caller state.
+impl From<bool> for HoverCardIndication {
+    fn from(value: bool) -> Self {
+        if value { Self::Yes } else { Self::No }
+    }
+}
+
+/// An anchored, supplementary rich preview. For trigger policies and initial
+/// visibility, use [`HoverCardWithOptions`].
 #[component]
 pub fn HoverCard(
     children: Element,
@@ -20,91 +35,107 @@ pub fn HoverCard(
     #[props(default)] on_open_change: Option<EventHandler<bool>>,
 ) -> Element {
     render_hover_card(
-        HoverCardProps {
-            children,
-            content,
+        children,
+        content,
+        HoverCardOptions {
             label,
             placement,
             delay,
             hide_delay,
             on_open_change,
+            ..Default::default()
         },
-        None,
+        HoverCardIndication::Auto,
     )
 }
 
 /// A [`HoverCard`] whose visibility is owned by the caller.
 ///
-/// Hover and focus do not change visibility or emit requests. Escape from the
-/// trigger or card and clicks outside request closure; only a caller update
-/// to `is_open` hides the card. Prop changes do not fire `on_open_change`.
+/// Hover and focus do not emit requests. Escape from the trigger or card and
+/// outside clicks request closure; only a caller update to `is_open` hides it.
 #[component]
 pub fn ControlledHoverCard(
     children: Element,
     content: Element,
     #[props(default)] label: Option<String>,
     #[props(default)] placement: LayerPlacement,
-    /// Whether to show the preview.
     is_open: bool,
-    /// Called with `false` when the existing dismissal controller requests closure.
-    #[props(default)]
-    on_open_change: Option<EventHandler<bool>>,
+    #[props(default)] on_open_change: Option<EventHandler<bool>>,
 ) -> Element {
     render_hover_card(
-        HoverCardProps {
-            children,
-            content,
+        children,
+        content,
+        HoverCardOptions {
             label,
             placement,
-            delay: DEFAULT_DELAY,
-            hide_delay: DEFAULT_HIDE_DELAY,
+            is_open: Some(is_open),
             on_open_change,
+            ..Default::default()
         },
-        Some(is_open),
+        HoverCardIndication::Auto,
     )
 }
 
-fn render_hover_card(props: HoverCardProps, controlled_open: Option<bool>) -> Element {
-    let HoverCardProps {
-        children,
-        content,
-        label,
-        placement,
-        delay,
-        hide_delay,
-        on_open_change,
-    } = props;
-    let id = use_hook(|| format!("astryx-hover-card-{}", current_scope_id().0));
-    let is_controlled = controlled_open.is_some();
-    let (is_open, request, mount_popover) =
-        use_popover(id.clone(), controlled_open, on_open_change);
-    let mut controller = use_signal(|| None::<document::Eval>);
-    use_drop(move || {
-        if let Some(eval) = *controller.peek() {
-            let _ = eval.send(());
-        }
-    });
-    let mount_id = id.clone();
-    let label = label.filter(|label| !label.trim().is_empty());
-    let role = if label.is_some() { "dialog" } else { "group" };
+/// A rich preview with configurable positioning, trigger policies and open state.
+///
+/// Prefer a block context. A card inside a paragraph, heading or link is hosted
+/// outside that ancestor. Chromium cannot anchor to triggers in SVG foreignObject.
+#[component]
+pub fn HoverCardWithOptions(
+    children: Element,
+    content: Element,
+    #[props(default)] options: HoverCardOptions,
+    #[props(default, into)] has_hover_indication: HoverCardIndication,
+) -> Element {
+    render_hover_card(children, content, options, has_hover_indication)
+}
+
+fn render_hover_card(
+    children: Element,
+    content: Element,
+    options: HoverCardOptions,
+    indication: HoverCardIndication,
+) -> Element {
+    let is_text = children.as_ref().is_ok_and(is_text_only);
+    let card = use_hover_card(options);
     rsx! {
-        span { id: "{id}-trigger", class: "astryx-hover-card__anchor", {children} }
-        div { id: id.clone(), class: "astryx-popover astryx-hover-card", popover: "manual", tabindex: -1,
-            role, "aria-label": label, "data-open": is_open.to_string(), "data-placement": placement.as_str(),
-            "data-hover-controlled": is_controlled.then_some("true"),
-            "data-hover-delay": delay.to_string(), "data-hide-delay": hide_delay.to_string(),
-            style: "position-anchor:--{id}",
-            onmounted: move |event: MountedEvent| {
-                mount_popover.call(event);
-                if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
-                let mut eval = document::eval(include_str!("hover_card.js"));
-                let _ = eval.send(mount_id.clone());
-                controller.set(Some(eval));
-                spawn(async move {
-                    while let Ok(next) = eval.recv::<bool>().await { request.call(next); }
-                });
-            },
-            {content}
+        span {
+            id: card.trigger_id.clone(),
+            class: "astryx-hover-card__anchor",
+            "data-hover-text": is_text.then_some("true"),
+            "data-hover-indication": (is_text && indication != HoverCardIndication::No).then_some("true"),
+            tabindex: is_text.then_some(0),
+            {children}
         }
+        {card.render_wrapped(content)}
     }
+}
+
+fn is_text_only(node: &VNode) -> bool {
+    let mut has_text = false;
+    let has_element = visit_roots(node, &mut has_text);
+    has_text && !has_element
+}
+
+// Dioxus represents scalar RSX interpolation as VText and absent children as
+// placeholders. Recurse through fragments, but don't inspect a child's component.
+fn visit_roots(node: &VNode, has_text: &mut bool) -> bool {
+    node.template.roots.iter().any(|root| match root {
+        TemplateNode::Text { .. } => {
+            *has_text = true;
+            false
+        }
+        TemplateNode::Element { .. } => true,
+        TemplateNode::Dynamic { id } => match node.dynamic_root(*id) {
+            Some(DynamicNode::Text(_)) => {
+                *has_text = true;
+                false
+            }
+            Some(DynamicNode::Fragment(nodes)) => {
+                nodes.iter().any(|node| visit_roots(node, has_text))
+            }
+            Some(DynamicNode::Component(_)) => true,
+            Some(DynamicNode::Placeholder(_)) | None => false,
+        },
+    })
 }

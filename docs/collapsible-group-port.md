@@ -4,4 +4,29 @@ The nearest group controls named Collapsible items; unnamed disclosures retain s
 
 Sources at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `CollapsibleGroup.tsx` (`37006e4111869cb4fc5139ee547621f01fd1ce00`), `CollapsibleGroupContext.tsx` (`7c9c8c6aae706e15b15fc6c43b6453462eaac78c`), and the spec (`bfe23468910da026056d79aa309c7f0b14f89c4f`). The showcase adapts Single and Multiple Accordion; the single sample uses divided rows to show the wrapper treatment.
 
-All five Rust checks and three Chrome suites passed. SSR verified nearest-group ownership and wrapper omission. Chrome verified keyboard selection, retained trigger focus, independent toggling, row dividers, and wrapperless layout. Group-level chevron defaults, grouped layout animation, remaining catalog arrangements, and published visual parity remain open.
+At that checkpoint all five Rust checks and three Chrome suites passed. SSR verified nearest-group ownership and wrapper omission. Chrome verified keyboard selection, retained trigger focus, independent toggling, row dividers, and wrapperless layout.
+
+## Catalog arrangements
+
+The [group showcase](../examples/showcase/collapsible_group.rs) adds both pinned group templates without changing the existing disclosure examples:
+
+- `CollapsibleGroupShowcase.tsx` (`e596223ff5c831fcf6efe3fe8504283ff193bad0`): a wrapperless, uncontrolled single group coordinates Shipping, Returns, and Payment across three Cards. Shipping starts open.
+- `CollapsibleGroupAccordion.tsx` (`453d1405edfc3b2988554cb1d20449a67389ac16`): three independent divided groups compare compact (sidebars and inspectors), balanced (page content), and spacious (primary content) with the same rows and initial selection. The Rust balanced example now omits `density` to demonstrate that `has_dividers` supplies that default.
+
+The template, API, and spec blobs were verified against the pinned tree. Focused SSR checks cover the Card composition, wrapper omission, all three divided densities, and the initial disclosure states. Browser interaction, visual comparison, and the full suite were not run for these arrangements; the checklist parent remains open.
+
+## Follow-up against the pinned source
+
+The group implementation, presentation context, disclosure, spec, and both named templates (TSX and `.doc.mjs`) were re-read and checked against the pinned tree. The checklist remains open.
+
+### Verification only
+
+- **01–02:** `CollapsibleGroupValue` already encodes mode and value. It defaults to `Single(None)`, representing the empty selection that upstream reports as an empty string. The new SSR case checks that omitted selection closes named items without taking ownership of unnamed items. The browser suite uses a controlled fixture that applies a reported request separately, so it can check that a request alone does not change the visible state.
+- **03–04:** The existing divided wrapper receives `class`, `style`, and forwarded attributes such as `data-testid`; `onmounted` is its native ref adapter. The new SSR/VirtualDom case checks wrapper-only forwarding and mount listener registration. The browser suite compares unpadded plain rows, explicitly padded plain rows, and divided rows. Live ref delivery is not covered by the registration assertion.
+- **06–07:** Both templates already existed. The density demo now exercises the divider-driven default; the browser suite checks padding order and independent selection across the three groups. It also checks that the Card-per-item showcase is wrapperless and switches or clears its internally owned selection. Live interaction and visual comparison remain open.
+
+### Blocked
+
+- **05:** `CollapsibleProps.chevron_position` is publicly typed as `CollapsibleChevronPosition`; the builder resolves both omission and explicit `End` to the same value. To inherit a group's `Start` while still honoring explicit `End`, approval is needed to distinguish omission in the public API (for example, `Option<CollapsibleChevronPosition>`). The existing logical RTL placement and standalone default are unchanged.
+
+This follow-up ran targeted rustfmt, `node --check` on the group browser test, and `git diff --check`. Rust compilation/tests/Clippy, browser and visual verification, and the shared CSS bundle check were not run in this queue.

@@ -2,6 +2,11 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{FieldStatusInput, InputStatusType, MultiSelector, SelectorChoice};
 
+#[path = "use_multi_combobox.rs"]
+mod use_multi_combobox;
+
+use self::use_multi_combobox::{MultiComboboxGridExample, UseMultiComboboxHookUsage};
+
 #[component]
 pub(super) fn MultiSelectorExamples() -> Element {
     let mut value = use_signal(Vec::<String>::new);
@@ -38,6 +43,8 @@ pub(super) fn MultiSelectorExamples() -> Element {
             }
             button { id: "multi-selector-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
             p { "This demo does not accept Created." }
+            UseMultiComboboxHookUsage {}
+            MultiComboboxGridExample {}
         }
     }
 }

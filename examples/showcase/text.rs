@@ -1,13 +1,14 @@
-// Text-only patterns from the pinned CLI templates. Native frames stand in for
-// Stack; this does not claim a public Stack, Table or Tooltip implementation.
+// Text patterns from the pinned CLI templates. Native frames stand in for Stack.
 use astryx_dioxus::{
-    LayerPlacement, Link, Text, TextColor, TextDisplay, TextJustify, TextSize, TextTag, TextType,
-    TextWeight, TextWrap, WordBreak, use_truncation,
+    LayerPlacement, Link, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
+    Text, TextColor, TextDisplay, TextJustify, TextSize, TextTag, TextType, TextWeight, TextWrap,
+    WordBreak, use_truncation,
 };
 use dioxus::prelude::*;
 
 const LONG_TEXT: &str = "The design system provides a consistent set of typography tokens, spacing scales, and color palettes that ensure every surface in the product feels cohesive regardless of which team built it.";
 const VERTICAL: &str = "display:flex;flex-direction:column;gap:var(--spacing-3)";
+const LONG_URL: &str = "https://example.com/abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789";
 
 #[component]
 fn HookCell(id: String, text: String, max_lines: u32) -> Element {
@@ -23,11 +24,14 @@ fn HookCell(id: String, text: String, max_lines: u32) -> Element {
     rsx! {
         span {
             id: id.clone(), "data-astryx-truncation-id": id,
+            "data-hook-state": "{is_truncated}",
             onmounted: truncation.onmounted,
+            // Public Tooltip does not take a caller-owned trigger. Use native
+            // hover recovery here without duplicating the path in the cell.
+            title: is_truncated.then_some(full_text),
             tabindex: is_truncated.then_some(0), style,
             "{text}"
         }
-        output { "data-hook-state": "{is_truncated}", "{full_text}" }
     }
 }
 
@@ -44,6 +48,7 @@ pub fn TextExamples() -> Element {
             id: "text-examples", style: if is_dark() { "color-scheme:dark;background:#1f1f22;color:#dfe2e5;padding:24px" } else { "color-scheme:light;background:white;color:#0a1317;padding:24px" },
             h2 { "Text — pinned patterns" }
             button { id: "tx-theme", onclick: move |_| is_dark.toggle(), "Light / dark" }
+            h3 { "Text" }
             div { id: "tx-showcase", style: "display:flex;flex-direction:column;gap:var(--spacing-2)",
                 for (text_type, text) in [
                     (TextType::BODY, "Body: The bulk of content"),
@@ -55,6 +60,7 @@ pub fn TextExamples() -> Element {
                     Text { text_type, "data-text-pattern": "showcase", "{text}" }
                 }
             }
+            h3 { "Text — Types" }
             div { id: "tx-types", style: VERTICAL,
                 for (text_type, label, sample, has_strikethrough, has_tabular_numbers) in [
                     (TextType::BODY, "Body text", "Body text for paragraphs and general content", false, false),
@@ -71,6 +77,7 @@ pub fn TextExamples() -> Element {
                     }
                 }
             }
+            h3 { "Text — Colors" }
             div { id: "tx-colors", style: VERTICAL,
                 for (color, text) in [
                     (TextColor::PRIMARY, "Primary — Default for headings and body text"),
@@ -80,16 +87,19 @@ pub fn TextExamples() -> Element {
                     (TextColor::PLACEHOLDER, "Placeholder — Empty field hints"),
                 ] { Text { color, "data-text-pattern": "colors", "{text}" } }
             }
+            h3 { "Text — Weight" }
             div { id: "tx-weight", style: VERTICAL,
                 for (weight, label) in [(TextWeight::Normal,"Normal"),(TextWeight::Medium,"Medium"),(TextWeight::Semibold,"Semibold"),(TextWeight::Bold,"Bold")] {
                     Text { weight, display: TextDisplay::Block, "data-text-pattern": "weight", "{label}" }
                 }
             }
+            h3 { "Text — Inline" }
             div { id: "tx-inline",
                 Text { display: TextDisplay::Block, "data-text-pattern": "inline",
                     "Design tokens are " Text { text_type: TextType::CODE, "themeable" } " and shared across every surface."
                 }
             }
+            h3 { "Text — Truncation" }
             div { id: "tx-truncation", style: "display:flex;flex-direction:column;gap:16px;max-width:300px",
                 for max_lines in [1_u32,2,3] {
                     div {
@@ -100,6 +110,7 @@ pub fn TextExamples() -> Element {
                     }
                 }
             }
+            h3 { "Text — Wrap" }
             div { id: "tx-wrap", style: "display:flex;flex-direction:column;gap:16px;max-width:400px",
                 for (text_wrap,label,sample) in [
                     (TextWrap::Wrap,"Wrap (default)","This text wraps normally at word boundaries when it reaches the edge."),
@@ -115,6 +126,7 @@ pub fn TextExamples() -> Element {
                     }
                 }
             }
+            h3 { "Text — Word Break" }
             div { id: "tx-word-break", style: "display:flex;flex-direction:column;gap:16px;max-width:400px",
                 for (word_break,label,sample) in [
                     (WordBreak::BreakWord,"Break-word (default for multi-line)","This is a verylongunbreakableword for a break-word example"),
@@ -128,14 +140,20 @@ pub fn TextExamples() -> Element {
                     }
                 }
             }
-            h3 { "Native table hook adapter (Tooltip/Table ports not claimed)" }
-            table { id: "tx-hook", thead { tr { th { "Asset" } th { "Path (measured full content below)" } } }
-                tbody {
+            h3 { id: "tx-hook-title", "useTruncation — Tooltip on Cut-Off Text" }
+            Table { id: "tx-hook", labelled_by: "tx-hook-title",
+                TableHeader { TableRow { TableHeaderCell { "Asset" } TableHeaderCell { "Path" } } }
+                TableBody {
                     for (id,name,text,max_lines) in [
                         ("tx-hook-build","build","artifacts/release/build-20261103-120344/index.html",1),
                         ("tx-hook-bundle","bundle","reports/coverage/packages/core/src/components/Calendar/index.html",2),
                         ("tx-hook-readme","readme","README.md",1),
-                    ] { tr { td { "{name}" } td { HookCell { id, text, max_lines } } } }
+                    ] {
+                        TableRow { key: "{id}",
+                            TableCell { "{name}" }
+                            TableCell { HookCell { id, text, max_lines } }
+                        }
+                    }
                 }
             }
             h3 { "Native / reactive contracts" }
@@ -167,7 +185,11 @@ pub fn TextExamples() -> Element {
             Text { id: "tx-override", text_type: TextType::CODE, size: TextSize::ExtraLarge, weight: TextWeight::Bold, "Override" }
             div { style: "text-align:end", Text { id: "tx-align", "Inherited start" } }
             div { dir: "rtl", Text { id: "tx-rtl", justify: TextJustify::End, "نص عربي" } }
-            Text { id: "tx-unbroken", display: TextDisplay::Block, "https://example.com/abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789" }
+            Text { id: "tx-unbroken", display: TextDisplay::Block, "{LONG_URL}" }
+            div { id: "tx-unbroken-flex", style: "display:flex;gap:var(--spacing-2)",
+                Text { text_type: TextType::LABEL, style: "flex-shrink:0", "URL" }
+                Text { id: "tx-unbroken-flex-child", style: "min-width:0", "{LONG_URL}" }
+            }
             button { id: "tx-focus-host", style: "width:150px",
                 Text { id: "tx-focus-text", max_lines: 1, "Keyboard focus can reach this clipped text through its caller-owned parent." }
             }

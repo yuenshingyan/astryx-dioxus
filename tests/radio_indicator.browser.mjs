@@ -55,7 +55,42 @@ await withTarget(async ({send, evaluate, waitFor}) => {
     await evaluate(`document.getElementById('radio-indicator-scope').removeAttribute('data-astryx-indicator-scope')`);
     assert.deepEqual(await evaluate(paint), baseline, 'an unmarked host does not tint the circle');
   }
+  const group = `document.getElementById('size-radio-group')`;
+  const medium = `${group}.querySelector('input[value=Medium]')`;
+  const large = `${group}.querySelector('input[value=Large]')`;
+  const reset = `${group}.closest('form').querySelector('button[type=reset]')`;
+  const keyPress = async (key, code, windowsVirtualKeyCode, modifiers = 0) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode, modifiers});
+    }
+  };
+  const hasHostOutline = input => evaluate(`(() => {
+    const control = getComputedStyle(${input}.parentElement);
+    const circle = getComputedStyle(${input}.nextElementSibling);
+    return control.outlineStyle !== 'none' && parseFloat(control.outlineWidth) > 0 && circle.outlineStyle === 'none';
+  })()`);
+  await evaluate(`${reset}.focus()`);
+  await keyPress('Tab', 'Tab', 9, 8);
+  await waitFor(`document.activeElement === ${medium} && ${medium}.matches(':focus-visible')`);
+  assert.equal(await hasHostOutline(medium), true, 'the host, not the indicator, paints keyboard focus');
+  await keyPress('ArrowRight', 'ArrowRight', 39);
+  await waitFor(`document.activeElement === ${large} && ${large}.checked && ${large}.nextElementSibling.hasAttribute('data-checked')`);
+  assert.deepEqual(await evaluate(`Array.from(${group}.querySelectorAll('.astryx-radio-indicator')).map(circle => [
+    circle.getAttribute('aria-hidden'), circle.hasAttribute('role'), circle.hasAttribute('tabindex'),
+    circle.querySelector('.astryx-radio-indicator-dot') !== null,
+  ])`), [['true', false, false, false], ['true', false, false, false], ['true', false, false, true]]);
+  const {root} = await send('DOM.getDocument');
+  const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector: '#size-radio-group'});
+  const {nodes} = await send('Accessibility.queryAXTree', {nodeId, role: 'radio'});
+  assert.equal(nodes.filter(node => !node.ignored).length, 3, 'only native inputs expose radio semantics');
+  assert.ok(nodes.some(node => !node.ignored && node.name?.value === 'Large' &&
+    node.properties?.some(prop => prop.name === 'checked' && prop.value?.value === 'true')));
+  assert.ok(nodes.some(node => !node.ignored && node.name?.value === 'Small' &&
+    node.properties?.some(prop => prop.name === 'disabled' && prop.value?.value === true)));
   await send('Emulation.setEmulatedMedia', {features: [{name:'forced-colors', value:'active'}]});
+  assert.equal(await hasHostOutline(large), true, 'host outline remains present in forced-color computed styles');
   assert.equal(await evaluate(`(() => { const circle = document.getElementById('radio-checked'); return getComputedStyle(circle).backgroundColor !== getComputedStyle(circle.firstElementChild).backgroundColor; })()`), true, 'selected dot is distinct from the circle fill in forced colors');
-  console.log('RadioIndicator: state geometry, scoped hover, reduced motion and forced-colors selection passed');
+  await keyPress('Tab', 'Tab', 9);
+  await waitFor(`document.activeElement === ${reset}`);
+  console.log('RadioIndicator: state geometry, scoped hover, reduced motion, native host keyboard and computed forced colors passed');
 });

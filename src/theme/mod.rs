@@ -2,10 +2,13 @@
 // See THIRD_PARTY_NOTICES.md.
 
 mod component;
+mod define_theme;
 mod media_theme;
 mod syntax;
+mod theme_motion;
 /// Shared typography contracts owned by the upstream theme module.
 pub mod types;
+mod use_theme;
 
 pub use component::{InvalidThemeName, Theme, ThemeMode, ThemeName, ThemeProps};
 pub use media_theme::{MediaTheme, MediaThemeFallback, MediaThemeMode, MediaThemeProps};

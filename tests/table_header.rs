@@ -1,7 +1,9 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::TableHeader;
+use astryx_dioxus::{
+    Table, TableBody, TableCell, TableCellScope, TableHeader, TableHeaderCell, TableRow,
+};
 
 #[test]
 fn native_header_keeps_rows_and_forwards_attributes() {
@@ -22,6 +24,56 @@ fn native_header_keeps_rows_and_forwards_attributes() {
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
+}
+
+#[test]
+fn children_mode_header_composes_caller_styles_on_one_native_section() {
+    let html = render_element(rsx! {
+        Table { label: "Projects",
+            TableHeader {
+                class: "project-header",
+                style: "background-color:white",
+                attributes: vec![
+                    Attribute::new("class", "custom", None, false),
+                    Attribute::new("style", "color:inherit", None, false),
+                    Attribute::new("background-color", "silver", Some("style"), false),
+                ],
+                aria_describedby: "project-help",
+                TableRow { TableHeaderCell { scope: TableCellScope::Column, "Project" } }
+            }
+            TableBody { TableRow { TableCell { "Documentation" } } }
+        }
+    });
+    let (table, sections) = html
+        .split_once("<table ")
+        .expect("native table")
+        .1
+        .split_once('>')
+        .expect("table opening tag");
+    assert!(table.contains("aria-label=\"Projects\""), "{html}");
+    let (header, rows) = sections
+        .strip_prefix("<thead ")
+        .expect("caller header directly inside table")
+        .split_once('>')
+        .expect("header opening tag");
+    assert_eq!(header.matches("class=").count(), 1, "{header}");
+    assert_eq!(header.matches("style=").count(), 1, "{header}");
+    assert!(
+        header.contains("class=\"astryx-table-header project-header custom\""),
+        "{header}"
+    );
+    assert!(
+        header.contains("style=\"background-color:white;color:inherit;background-color:silver\""),
+        "{header}"
+    );
+    assert!(
+        header.contains("aria-describedby=\"project-help\""),
+        "{header}"
+    );
+    assert!(rows.starts_with(concat!(
+        "<tr class=\"astryx-table-row\"><th class=\"astryx-table-header-cell\" scope=\"col\">Project</th></tr>",
+        "</thead><tbody class=\"astryx-table-body\">"
+    )), "{rows}");
 }
 
 #[test]

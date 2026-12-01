@@ -3,7 +3,8 @@ use dioxus::prelude::*;
 use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
-    Avatar, AvatarPixelSize, AvatarShape, AvatarSize, AvatarStatusDot, AvatarTooltip,
+    Avatar, AvatarPixelSize, AvatarShape, AvatarSize, AvatarStatusDot, AvatarTooltip, LinkProvider,
+    LinkRenderProps,
 };
 
 #[test]
@@ -52,6 +53,148 @@ fn avatar_root<'a>(html: &'a str, id: &str) -> &'a str {
         .filter_map(|part| part.split_once('>').map(|(tag, _)| tag))
         .find(|tag| tag.contains(&attr))
         .unwrap_or_else(|| panic!("missing avatar {id}: {html}"))
+}
+
+#[test]
+fn avatar_reflects_the_named_and_numeric_size_scale() {
+    for (size, selector, pixels) in [
+        (AvatarSize::ExtraSmall, "xsm", 20),
+        (AvatarSize::Small, "sm", 24),
+        (AvatarSize::Medium, "md", 36),
+        (AvatarSize::Large, "lg", 48),
+        (AvatarSize::ExtraLarge, "xl", 128),
+    ] {
+        assert_size_markup(size, selector, pixels);
+    }
+    for (size, pixels) in [
+        (AvatarPixelSize::Px16, 16),
+        (AvatarPixelSize::Px20, 20),
+        (AvatarPixelSize::Px24, 24),
+        (AvatarPixelSize::Px32, 32),
+        (AvatarPixelSize::Px36, 36),
+        (AvatarPixelSize::Px40, 40),
+        (AvatarPixelSize::Px48, 48),
+        (AvatarPixelSize::Px60, 60),
+        (AvatarPixelSize::Px64, 64),
+        (AvatarPixelSize::Px72, 72),
+        (AvatarPixelSize::Px96, 96),
+        (AvatarPixelSize::Px128, 128),
+        (AvatarPixelSize::Px144, 144),
+        (AvatarPixelSize::Px180, 180),
+    ] {
+        assert_size_markup(AvatarSize::Pixels(size), &pixels.to_string(), pixels);
+    }
+    let html = render_element(rsx! { Avatar { id: "default" } });
+    let root = avatar_root(&html, "default");
+    assert!(root.contains("data-size=\"md\""), "{root}");
+    assert!(root.contains("data-shape=\"circle\""), "{root}");
+}
+
+fn assert_size_markup(size: AvatarSize, selector: &str, pixels: u32) {
+    let html = render_element(rsx! { Avatar { id: "sized", size } });
+    let root = avatar_root(&html, "sized");
+    assert!(
+        root.contains(&format!("data-size=\"{selector}\"")),
+        "{root}"
+    );
+    assert!(
+        root.contains(&format!("--_avatar-size:{pixels}px;")),
+        "{root}"
+    );
+}
+
+fn routed_avatar(props: LinkRenderProps) -> Element {
+    rsx! { a {
+        href: props.href, target: props.target, rel: props.rel, "data-router": "provider",
+        onclick: props.onclick, onkeydown: props.onkeydown, onmounted: props.onmounted,
+        ..props.attributes, {props.children}
+    } }
+}
+
+fn explicit_avatar_link(props: LinkRenderProps) -> Element {
+    rsx! { a {
+        href: props.href, target: props.target, rel: props.rel, "data-router": "explicit",
+        onclick: props.onclick, onkeydown: props.onkeydown, onmounted: props.onmounted,
+        ..props.attributes, {props.children}
+    } }
+}
+
+#[test]
+fn links_and_actions_keep_native_roles_and_accessible_names() {
+    // Creating callback props requires an active Dioxus runtime.
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Avatar { id: "native", name: "Jane Doe", href: "/jane", on_click: |_| {} }
+            LinkProvider { component: routed_avatar,
+                Avatar { id: "provider", name: "Jane Doe", href: "/jane" }
+                Avatar { id: "explicit", name: "Jane Doe", alt: "Jane profile", href: "/jane",
+                    target: "_blank", rel: "noopener", render_link: explicit_avatar_link }
+                Avatar { id: "action", name: "Jane Doe", on_click: |_| {}, shape: AvatarShape::Square }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for id in ["native", "provider", "explicit"] {
+        let root = avatar_root(&html, id);
+        assert!(
+            root.starts_with("a ") && root.contains("href=\"/jane\""),
+            "{root}"
+        );
+        assert!(
+            root.contains("data-avatar-item") && !root.contains("role=\"img\""),
+            "{root}"
+        );
+    }
+    assert!(avatar_root(&html, "provider").contains("data-router=\"provider\""));
+    let explicit = avatar_root(&html, "explicit");
+    for expected in [
+        "data-router=\"explicit\"",
+        "target=\"_blank\"",
+        "rel=\"noopener\"",
+        "aria-label=\"Jane profile\"",
+    ] {
+        assert!(explicit.contains(expected), "{explicit}");
+    }
+    let action = avatar_root(&html, "action");
+    assert!(
+        action.starts_with("button ") && action.contains("type=\"button\""),
+        "{action}"
+    );
+    assert!(
+        action.contains("aria-label=\"Jane Doe\"") && action.contains("data-shape=\"square\""),
+        "{action}"
+    );
+}
+
+#[test]
+fn tooltip_defaults_to_name_but_only_custom_text_describes_the_avatar() {
+    let html = render_element(rsx! {
+        Avatar { id: "default-tip", name: "Jane Doe", alt: "Jane profile" }
+        Avatar { id: "custom-tip", name: "John Doe", tooltip: AvatarTooltip::Text(" Design lead ".into()),
+            "aria-describedby": "caption" }
+        Avatar { id: "off-tip", name: "Disabled tooltip", tooltip: AvatarTooltip::None }
+        Avatar { id: "no-name", alt: "Alt only" }
+        Avatar { id: "blank-tip", name: "Blank tooltip", tooltip: AvatarTooltip::Text("   ".into()) }
+        p { id: "caption", "Caller description" }
+    });
+    let default = avatar_root(&html, "default-tip");
+    assert!(
+        default.contains("tabindex=\"0\"") && !default.contains("aria-describedby="),
+        "{default}"
+    );
+    assert!(html.contains(">Jane Doe</div>"), "{html}");
+    let custom = avatar_root(&html, "custom-tip");
+    let (_, suffix) = custom.split_once("aria-describedby=\"caption ").unwrap();
+    let (tooltip_id, _) = suffix.split_once('"').unwrap();
+    assert!(custom.contains("tabindex=\"0\""), "{custom}");
+    let tooltip = avatar_root(&html, tooltip_id);
+    assert!(tooltip.contains("role=\"tooltip\""), "{tooltip}");
+    assert!(html.contains(">Design lead</div>"), "{html}");
+    assert_eq!(html.matches("role=\"tooltip\"").count(), 2, "{html}");
+    for id in ["off-tip", "no-name", "blank-tip"] {
+        assert!(!avatar_root(&html, id).contains("tabindex="), "{html}");
+    }
 }
 
 #[test]

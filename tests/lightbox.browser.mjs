@@ -22,10 +22,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.match(await evaluate(`${panel}.querySelector('figcaption').textContent`), /scenic coastline/);
   assert.equal(await evaluate(`${panel}.querySelector('figcaption button').getClientRects().length`), 0);
   const press = async (key, windowsVirtualKeyCode) => {
+    const code = key === ' ' ? 'Space' : key;
     await send('Input.dispatchKeyEvent', {
-      type: 'keyDown', key, code: key, windowsVirtualKeyCode, ...(key === 'Enter' && {text: '\r'}),
+      type: 'keyDown', key, code, windowsVirtualKeyCode, ...(key === 'Enter' && {text: '\r'}),
     });
-    await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code: key, windowsVirtualKeyCode});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode});
   };
   await press('Escape', 27);
   const closed = `!${panel} && document.activeElement === ${trigger}`;
@@ -73,6 +74,148 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${toggle}.getAttribute('aria-expanded')`), 'false');
   await evaluate(`${close}.click()`);
   await waitFor(`!${panel} && document.activeElement === ${longTrigger}`);
+
+  const stage = `${panel}.querySelector('.astryx-lightbox__stage')`;
+  const counter = `${panel}.querySelector('.astryx-lightbox__navigation [role="status"]')`;
+  const previous = `${panel}.querySelector('.astryx-lightbox__navigation button:first-child')`;
+  const next = `${panel}.querySelector('.astryx-lightbox__navigation button:last-child')`;
+  const select = selector => `document.querySelector(${JSON.stringify(selector)})`;
+  const openBy = async element => {
+    await evaluate(`${element}.focus(); ${element}.click()`);
+    await waitFor(panel);
+  };
+  const waitForItem = (alt, position) => waitFor(`${panel} && ${image}?.naturalWidth > 0 &&
+    ${image}.alt === ${JSON.stringify(alt)} && ${counter}?.textContent.trim() === '${position}'`);
+  const center = element => evaluate(`(() => {
+    const r = ${element}.getBoundingClientRect();
+    return {x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2)};
+  })()`);
+  const mouse = (type, at, options = {}) => send('Input.dispatchMouseEvent', {type, ...at, ...options});
+  const clickAt = async (at, clickCount = 1) => {
+    await mouse('mousePressed', at, {button: 'left', buttons: 1, clickCount});
+    await mouse('mouseReleased', at, {button: 'left', buttons: 0, clickCount});
+  };
+  const touch = (type, ...touchPoints) => send('Input.dispatchTouchEvent', {type, touchPoints});
+
+  await send('Emulation.setDeviceMetricsOverride', {width: 720, height: 580, deviceScaleFactor: 1, mobile: false});
+  const galleryTrigger = select('#lightbox-gallery-grid button[aria-label="Open Modern building"]');
+  await openBy(galleryTrigger);
+  await waitForItem('Modern building', '2 / 4');
+  await evaluate(`${next}.click()`);
+  await waitForItem('Coastal shoreline with ocean waves', '3 / 4');
+  await press('ArrowRight', 39);
+  await waitForItem('Illustrated lakeside landscape at sunset', '4 / 4');
+  assert.equal(await evaluate(`${next}.getAttribute('aria-disabled')`), 'true');
+  await evaluate(`${previous}.click()`);
+  await waitForItem('Coastal shoreline with ocean waves', '3 / 4');
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 2});
+  const galleryCenter = await center(stage);
+  await touch('touchStart', {...galleryCenter, id: 1});
+  await touch('touchMove', {...galleryCenter, x: galleryCenter.x + 130, id: 1});
+  await touch('touchEnd');
+  await waitForItem('Modern building', '2 / 4');
+  await touch('touchStart', {x: 2, y: 2, id: 1});
+  await touch('touchEnd');
+  await waitFor(`!${panel} && document.activeElement === ${galleryTrigger}`);
+
+  await openBy(trigger);
+  await waitFor(`${image}?.naturalWidth > 0`);
+  const coastCenter = await center(stage);
+  await touch('touchStart', {...coastCenter, id: 1});
+  await touch('touchMove', {...coastCenter, y: coastCenter.y + 125, id: 1});
+  await touch('touchEnd');
+  await waitFor(closed);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+
+  const hookTrigger = select('#lightbox-hook-grid img[alt="Headphones"]');
+  assert.deepEqual(await evaluate(`[
+    ${hookTrigger}.getAttribute('role'), ${hookTrigger}.tabIndex,
+    ${hookTrigger}.getAttribute('aria-haspopup'), ${hookTrigger}.getAttribute('aria-expanded'),
+  ]`), ['button', 0, 'dialog', 'false']);
+  await evaluate(`${hookTrigger}.focus()`);
+  await press(' ', 32);
+  await waitForItem('Headphones', '3 / 6');
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-expanded')`), 'true');
+  await press('Escape', 27);
+  await waitFor(`!${panel} && document.activeElement === ${hookTrigger}`);
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-expanded')`), 'false');
+  await press('Enter', 13);
+  await waitForItem('Headphones', '3 / 6');
+  await clickAt({x: 2, y: 2});
+  await waitFor(`!${panel} && document.activeElement === ${hookTrigger}`);
+
+  const videoTrigger = select('#lightbox-video-trigger');
+  const video = `${panel}.querySelector('video')`;
+  await openBy(videoTrigger);
+  await waitFor(`${video}?.readyState >= HTMLMediaElement.HAVE_METADATA`);
+  assert.deepEqual(await evaluate(`[
+    ${video}.controls, ${video}.autoplay, ${video}.paused,
+    ${video}.getAttribute('aria-label'), ${stage}.hasAttribute('aria-pressed'),
+  ]`), [true, false, true, 'Flower blooming in time-lapse', false]);
+  const play = await send('Runtime.evaluate', {expression: `${video}.play()`, userGesture: true, awaitPromise: true});
+  assert.equal(play.exceptionDetails, undefined);
+  await waitFor(`${video}.currentTime > 0`);
+  assert.equal(await evaluate(`${video}.dispatchEvent(new WheelEvent('wheel', {
+    bubbles: true, cancelable: true, ctrlKey: true, deltaY: -80,
+  }))`), true, 'the viewer does not claim video zoom input');
+  assert.equal(await evaluate(`getComputedStyle(${video}).transform`), 'none');
+  await evaluate(`${close}.click()`);
+  await waitFor(`!${panel} && document.activeElement === ${videoTrigger}`);
+
+  const zoomTrigger = select('#lightbox-zoom-thumbnail button');
+  await openBy(zoomTrigger);
+  await waitFor(`${image}?.naturalWidth > 0 && ${stage}.getAttribute('aria-pressed') === 'false'`);
+  const zoomed = `${stage}.getAttribute('aria-pressed') === 'true'`;
+  const offsetX = `new DOMMatrix(getComputedStyle(${image}).transform).m41`;
+  const scale = `new DOMMatrix(getComputedStyle(${image}).transform).a`;
+  const zoomCenter = await center(stage);
+  const zoomPoint = {...zoomCenter, x: zoomCenter.x + 30};
+  const doubleClickAt = async at => {
+    await clickAt(at);
+    await clickAt(at, 2);
+  };
+  await doubleClickAt(zoomPoint);
+  await waitFor(zoomed);
+  assert.equal(await evaluate(scale), 2);
+  assert.ok(await evaluate(offsetX) < 0, 'off-center double click anchors at the pointer');
+  const beforeDrag = await evaluate(offsetX);
+  await mouse('mousePressed', zoomCenter, {button: 'left', buttons: 1, clickCount: 1});
+  await mouse('mouseMoved', {...zoomCenter, x: zoomCenter.x + 80}, {buttons: 1});
+  await mouse('mouseReleased', {...zoomCenter, x: zoomCenter.x + 80}, {button: 'left', clickCount: 1});
+  assert.ok(await evaluate(offsetX) > beforeDrag, 'drag pans the image');
+  await doubleClickAt(zoomPoint);
+  await waitFor(`!(${zoomed})`);
+  await evaluate(`${stage}.focus()`);
+  await press('Enter', 13);
+  await waitFor(zoomed);
+  await press('ArrowRight', 39);
+  assert.ok(await evaluate(offsetX) < 0, 'arrow pans instead of paging');
+  const beforeWheel = await evaluate(offsetX);
+  await mouse('mouseWheel', zoomCenter, {deltaX: -40, deltaY: 0});
+  await waitFor(`${offsetX} > ${beforeWheel}`);
+  await press('0', 48);
+  await waitFor(`!(${zoomed})`);
+  await press(' ', 32);
+  await waitFor(zoomed);
+  await press('-', 189);
+  await waitFor(`!(${zoomed})`);
+  await press('+', 187);
+  await waitFor(zoomed);
+  await press('0', 48);
+  await mouse('mouseWheel', zoomCenter, {modifiers: 2, deltaX: 0, deltaY: -80});
+  await waitFor(zoomed);
+  assert.ok(await evaluate(scale) > 1 && await evaluate(scale) < 2, 'ctrl-wheel zooms continuously');
+  await press('0', 48);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 2});
+  const finger = (dx, id) => ({...zoomCenter, x: zoomCenter.x + dx, id});
+  await touch('touchStart', finger(-30, 1), finger(30, 2));
+  await touch('touchMove', finger(-90, 1), finger(90, 2));
+  await touch('touchEnd');
+  await waitFor(zoomed);
+  await evaluate(`${close}.click()`);
+  await waitFor(`!${panel} && document.activeElement === ${zoomTrigger}`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+
   assert.deepEqual(exceptions, []);
-  console.log('Lightbox: fitting, caption disclosure, keyboard dismissal and focus return passed');
+  console.log('Lightbox: fullscreen, caption disclosure, gallery, hook triggers, video, zoom and dismissal passed');
 });

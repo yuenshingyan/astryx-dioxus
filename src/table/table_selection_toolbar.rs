@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
 
+use super::plugins::selection::TableSelectionState;
 use crate::{
     Button, ButtonVariant, ElementSize, SectionDivider, SectionVariant, SpacingStep, Toolbar,
     ToolbarOrientation,
@@ -10,6 +11,17 @@ use crate::{
 pub struct TableSelectionSummary {
     pub selected_count: usize,
     pub clear_selection: EventHandler<()>,
+}
+
+/// Adapt the complete selection snapshot to the toolbar's existing summary prop.
+/// Convert within a Dioxus component scope, where the clear callback is owned.
+impl From<TableSelectionState> for TableSelectionSummary {
+    fn from(state: TableSelectionState) -> Self {
+        Self {
+            selected_count: state.selected_count(),
+            clear_selection: EventHandler::new(move |()| state.clear_selection()),
+        }
+    }
 }
 
 /// Bulk actions displayed only while rows are selected.

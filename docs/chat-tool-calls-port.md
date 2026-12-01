@@ -1,7 +1,21 @@
 # ChatToolCalls checkpoint
 
-`src/chat/chat_tool_calls.rs` displays caller-supplied data without executing tools. It omits empty collections, shows one call inline, and groups multiple calls behind a native disclosure button. The collapsed group previews the latest call; expanded rows show status and metadata, including zero counts. Individual result details have their own disclosure.
+Compared `src/chat/chat_tool_calls.rs` against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Chat/ChatToolCalls.tsx`, its English doc and spec, and the four templates under `blocks/components/ChatToolCalls`. The component displays data without executing tools.
 
-Sources at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Chat/ChatToolCalls.tsx` (`c6135f8d0b6cd3a90c293a1f83aa74af40ff0132`), its spec (`358e893fd09451111c9bc9c5443a0bffc2f14dd6`), and the adapted showcase (`40d4094e243cc1ba98d2c0dfea6a6d75dcd469b0`). The preview uses static sample data and plain preformatted result content.
+## Implemented
 
-All five Rust checks and three Chrome suites passed. The focused browser suite verified the latest-call preview, Space activation, zero-count metadata, and result detail disclosure. Animated group transitions, controlled-close focus restoration, exact glyph matching, and published visual parity remain open. The checklist remains open.
+- **03:** The existing internationalization provider supplies the group count via `@astryx.chatToolCalls.groupLabel` with a `{count}` placeholder. A custom label replaces it only on the expanded surface. The collapsed surface retains the port's text count and latest-call preview.
+- **04 (streaming identity):** The keyed call list stays under the same parent when a streamed second call creates a group, so a completed row can retain its detail disclosure state. Supply stable, unique keys.
+- **06–09:** Added the four named examples: Expandable (unified diff and command output via CodeBlock), ChatToolCalls, Statuses, and Simple (inline plus a group with diff counts).
+
+## Verification-only
+
+- **01, 02:** All four statuses, Complete by default, single-call inline rendering, and the latest-call group preview already existed. The Statuses example explicitly sets the pending, running, and failed states.
+- **03–05 (existing behavior):** Controlled and uncontrolled disclosure, call display fields (including free-form stats and error text), and caller-provided expandable result content were already present. Tool names and stats remain caller data.
+- `tests/chat_tool_calls.rs` covers SSR states, call order and metadata, count translation, and controlled precedence. `tests/chat_tool_calls.browser.mjs` covers keyboard and pointer disclosure, stable DOM identity on append, and the two CodeBlock results. Rust and browser tests were not run in this worktree. The previous Chrome checkpoint predates these changes.
+
+## Blocked
+
+- **04 (arbitrary `data`):** Adding a field to the public `ChatToolCallItem` in `src/chat/chat_tool_calls.rs` breaks existing exhaustive struct literals. The project requires approval before that change. Callers can retain payloads separately by key without changing the component API.
+
+Animated transitions, controlled-close focus restoration, exact glyphs, and published visual parity were not part of this pass. The checklist stays open.

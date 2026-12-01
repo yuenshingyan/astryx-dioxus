@@ -1,17 +1,21 @@
-# CheckboxList: caller-owned rows
+# CheckboxList
 
-`src/checkbox_list/` composes Field and List into a named checkbox group with optional description and detached status. It combines caller-supplied label and description references with its own references. Selection and row behavior stay with the caller; the showcase uses [CheckboxListItem](checkbox-list-item-port.md) in standalone mode.
+Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/CheckboxList/` (component, context, item, `requiredGroup.ts`, docs and required-group tests), `docs/specs/components/CheckboxList/CheckboxList.spec.md`, and the three CheckboxList CLI templates. The checklist stays open.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `CheckboxList/CheckboxList.tsx` (`a8560fcddba59072a6b7ac3cb441f837e364c9a6`), its spec (`daa2f53f63db77defb42cad4e64093f9ddc16e5f`), and the notification-preferences arrangement.
+## Implemented in this assignment
 
-## Group description and optionality
+- **03–04:** Explicit required groups use Field's required marker rules; `is_optional` takes precedence when both flags are set. FormLayout defaults do not themselves require a CheckboxList. A required editable group gives native `required` to its first enabled, editable option in DOM order while none is checked. The group reacts to controlled options' state and observes row moves through the shared content observer. The browser owns validation and focus; the application's status supplies visible error text. As upstream, with no eligible option there is no native validation target; callers must handle a required group with no editable options.
+- **06:** Group disabled and read-only state reaches each row and native checkbox. Disabled options stay focusable via `aria-disabled` and reject interaction. Only `is_disabled` activates the group reason, which describes both the group and every checkbox via one shared hover/focus tooltip. Read-only options reject changes without the disabled treatment.
+- **01, 07:** Compact density now selects the small checkbox inside CheckboxList. `container_class` / `container_style` apply to Field outside InputGroup and horizontal-label layouts; `control_class` / `control_style` target the `role="group"` visual control, never the native input. An error status also marks each checkbox invalid, even without a message. Width and detached messages remain owned by Field.
+- **08–10:** `examples/showcase/checkbox_list.rs` reproduces the named notification preferences, select-all with indeterminate state, and trailing pricing badges templates. A separate export form demonstrates validation, read-only, and a disabled reason.
 
-FR1, FR4, and FR15 require the group's description to reference the detached status after caller and field descriptions. An empty or whitespace-containing `message_id` could produce a visible status with no usable reference. The group now falls back to its generated status ID in that case; a valid caller ID still reaches both the message and the group. No message means no detached status or status ID reference. This changes neither the group tab order nor how callers control checked state.
+## Verification only
 
-All four focused SSR tests in `tests/checkbox_list.rs` passed. They cover reference order, hidden-label and caller naming references, the detached message target, and native checked markup without a group tab stop. It also covers the FR16 render cases: a required FormLayout default does not mark the checkbox required, and an optional default suppresses a redundant Optional marker.
+- **01–03, 05, 07:** Reused the List densities and divider default, collection `value`/`on_change`, standalone `is_checked`/`on_check`, per-item optimistic action spinner/busy behavior, Field label and description, and detached warning/error/success rendering. No group `default_value` was added.
+- `tests/checkbox_list.rs` adds checks for required marker rules, disabled and read-only attributes, reason reference order, error state, density/checkbox size, and style slot targets. `tests/checkbox_list.browser.mjs` adds bulk selection, trailing content, native submit and focus across keyed reorder, disabled tooltip discovery by keyboard and mouse hover, and disabled/read-only activation guards. `tests/checkbox_list_item.browser.mjs` retains the standalone and pending interaction coverage. Browser and Rust tests were not run in the assignment worktree.
+- Manual screen-reader speech, disabled-reason behavior on physical touch devices, and matched upstream visuals (including compact sizing, read-only paint, and the three templates) remain open.
 
-## Remaining verification and implementation gates
+## Blocked / follow-up
 
-- FR6–FR7 (collection and pending state) require a group-to-item contract: the current rows have no collection identity, read only caller-supplied checked state, and do not consume pending state. FR9–FR10 and FR14 likewise need the item/control path for inherited disabled reasons, read-only state, and per-checkbox invalid state. Simulating these on the group wrapper would not implement the focused checkbox behavior.
-- FR17 requires a group-owned validation mechanism that tracks the first eligible native checkbox as rows change, without requiring every option or interfering with caller ownership and focus. The current `CheckboxList` exposes no required-group API. FR15 style slots and the remaining named arrangements also stay open.
-- At the preceding checkpoint, Rust and Chrome checks covered group naming and description, native list structure, and keyboard selection with retained focus. The integrator can rerun `tests/checkbox_list.browser.mjs` against the showcase for native interaction and AX-tree evidence. Live optionality changes with focus retained, manual screen-reader output, and matched upstream rendering remain unverified. The checklist stays open.
+- **07:** The existing public `class` and `style` setters in `src/checkbox_list/component.rs` are retained as field aliases until their breaking removal is approved. No root styling props were added.
+- The previously recorded overlay context reset is outside the assignment: `src/layer/layer_scoped_context.rs`. A nested CheckboxList still creates its own context.

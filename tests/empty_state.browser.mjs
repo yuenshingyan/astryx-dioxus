@@ -29,6 +29,88 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${root} === null`);
   await click();
   await waitFor(`${live}.textContent === 'Nothing to review Try another query.'`);
+  await waitFor(`${live}.textContent === ''`);
+
+  const title = `${root}.querySelector('.astryx-empty-state-title')`;
+  const measureLayout = () => evaluate(`(() => {
+    const root = ${root};
+    const style = getComputedStyle(root);
+    const actions = root.querySelector('.astryx-empty-state__actions');
+    const [first, second] = Array.from(actions.querySelectorAll(':scope > button'),
+      button => button.getBoundingClientRect());
+    return {
+      blockPadding: parseFloat(style.paddingBlockStart),
+      inlinePadding: parseFloat(style.paddingInlineStart),
+      gap: parseFloat(style.rowGap),
+      direction: getComputedStyle(actions).flexDirection,
+      sideBySide: (first.right <= second.left || second.right <= first.left) && first.top === second.top,
+      stacked: first.bottom <= second.top,
+    };
+  })()`);
+  const regular = await measureLayout();
+  assert.equal(regular.direction, 'row');
+  assert.equal(regular.sideBySide, true);
+
+  for (const isCompact of [false, true]) {
+    if (isCompact) {
+      await evaluate(`document.getElementById('empty-state-density').click()`);
+      await waitFor(`${root}.dataset.variant === 'compact'`);
+      const compact = await measureLayout();
+      assert.equal(compact.direction, 'column');
+      assert.equal(compact.stacked, true);
+      for (const property of ['blockPadding', 'inlinePadding', 'gap']) {
+        assert.ok(compact[property] < regular[property], `compact ${property} should be smaller`);
+      }
+    }
+
+    const fontSize = await evaluate(`getComputedStyle(${title}).fontSize`);
+    for (const level of [4, 5, 6, 1, 2, 3]) {
+      await waitFor(`${title}.tagName === 'H${level}'`);
+      assert.equal(await evaluate(`${title}.textContent`), 'Nothing to review');
+      assert.equal(await evaluate(`getComputedStyle(${title}).fontSize`), fontSize,
+        `h${level} should not change the title's size (compact: ${isCompact})`);
+      await evaluate(`document.getElementById('empty-state-heading-level').click()`);
+    }
+    await waitFor(`${title}.tagName === 'H4'`);
+  }
+
+  const pattern = id => `document.getElementById(${JSON.stringify(`empty-state-${id}`)})`;
+  const feedback = pattern('action');
+  const verifyAction = async (id, label, message) => {
+    await evaluate(`Array.from(${pattern(id)}.querySelectorAll('button'))
+      .find(button => button.textContent.trim() === ${JSON.stringify(label)}).click()`);
+    await waitFor(`${feedback}.textContent === ${JSON.stringify(message)}`);
+  };
+  for (const [id, heading] of [
+    ['showcase', 'No results found'], ['actions', 'No results found'],
+    ['compact', 'No notifications'], ['onboarding', 'No projects yet'],
+  ]) {
+    assert.deepEqual(await evaluate(`(() => {
+      const root = ${pattern(id)};
+      const [icon, text, actions] = root.children;
+      return [icon.getAttribute('aria-hidden'), !!icon.querySelector('svg'),
+        text.firstElementChild.textContent, !!text.querySelector('.astryx-empty-state-description'),
+        !!actions.querySelector('button'), root.hasAttribute('role')];
+    })()`), ['true', true, heading, true, true, false], id);
+  }
+  await verifyAction('showcase', 'Clear filters', 'Demo: your filters would be cleared here');
+  await verifyAction('actions', 'Go back', 'Demo: you would go back to the previous page here');
+  await verifyAction('actions', 'Clear filters', 'Demo: your filters would be cleared here');
+  assert.ok(await evaluate(`(() => {
+    const compact = ${pattern('compact')};
+    const card = compact.closest('.astryx-card');
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return card.getBoundingClientRect().width <= 18 * rem + 1 && compact.scrollWidth <= compact.clientWidth;
+  })()`), 'compact pattern should fit its constrained Card');
+  await verifyAction('compact', 'Settings', 'Demo: notification settings would open here');
+  await verifyAction('compact', 'Refresh', 'Demo: notifications would be checked again here');
+  assert.equal(await evaluate(`${pattern('list')}.querySelector('h4').textContent`), 'No recent projects');
+  await evaluate(`${pattern('list')}.querySelector('a[href="#empty-state-container"]').click()`);
+  await waitFor(`location.hash === '#empty-state-container'`);
+  assert.ok(await evaluate(`!!${pattern('onboarding')}.closest('.astryx-card')`));
+  await verifyAction('onboarding', 'Import', 'Demo: a project import would start here');
+  await verifyAction('onboarding', 'Create project', 'Demo: a new project form would open here');
+
   assert.deepEqual(exceptions, []);
-  console.log('EmptyState: semantic heading, compact layout, decorative artwork, and title/description live-region writes passed');
+  console.log('EmptyState: native headings and typography, layout, showcase actions, and live-region writes passed');
 });

@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
 
+use super::component::DialogFocusOwner;
 use crate::utils::is_renderable::is_renderable;
 use crate::{
     Button, ButtonSize, ButtonVariant, Heading, HeadingLevel, Icon, LayoutHeader, Text, TextColor,
@@ -55,6 +56,7 @@ pub fn DialogHeader(
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
+    let should_focus_on_mount = !is_inline && try_consume_context::<DialogFocusOwner>().is_none();
     let end_content = end_content.filter(is_renderable);
     let close_label = if close_label.trim().is_empty() {
         DEFAULT_CLOSE_LABEL.to_owned()
@@ -80,7 +82,7 @@ pub fn DialogHeader(
                         class: "astryx-dialog-header-focus-title",
                         "data-autofocus": (!is_inline).then_some("dialog-title"),
                         onmounted: move |event: MountedEvent| {
-                            if !is_inline { spawn(async move { let _ = event.data().set_focus(true).await; }); }
+                            if should_focus_on_mount { spawn(async move { let _ = event.data().set_focus(true).await; }); }
                         },
                         {title}
                     }

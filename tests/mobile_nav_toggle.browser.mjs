@@ -5,20 +5,45 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8167'});
-  const toggle = `document.querySelector('[aria-controls="mobile-nav-basic-panel"]')`;
-  const panel = `document.getElementById('mobile-nav-basic-panel')`;
-  await waitFor(`${toggle}?.getAttribute('aria-expanded') === 'false' && ${panel}.hidden`);
-  await evaluate(`${toggle}.focus()`);
-  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
-  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
-  await waitFor(`${toggle}.getAttribute('aria-expanded') === 'true' && !${panel}.hidden`);
-  assert.equal(await evaluate(`document.activeElement === ${toggle}`), true);
-  const {nodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Open menu' &&
-    node.properties?.some(property => property.name === 'expanded' && property.value?.value === true)));
-  await evaluate(`${toggle}.click()`);
-  await waitFor(`${toggle}.getAttribute('aria-expanded') === 'false' && ${panel}.hidden`);
-  assert.equal(await evaluate(`document.querySelector('[aria-controls="mobile-nav-showcase-panel"]').getAttribute('aria-label')`), 'Open navigation');
+
+  const section = `document.getElementById('mobile-nav-toggle-examples')`;
+  await waitFor(`${section}?.querySelectorAll('dialog').length === 2`);
+  assert.deepEqual(await evaluate(`Array.from(${section}.querySelectorAll(':scope > h3'), h => h.textContent)`), [
+    'MobileNavToggle — Basic', 'MobileNavToggle',
+  ]);
+
+  const press = async (key, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode,
+        ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {})});
+    }
+  };
+
+  for (const {id, label, isCustom} of [
+    {id: 'mobile-nav-basic-panel', label: 'Open menu', isCustom: true},
+    {id: 'mobile-nav-showcase-panel', label: 'Open navigation', isCustom: false},
+  ]) {
+    const toggle = `${section}.querySelector('button[aria-controls="${id}"]')`;
+    const drawer = `document.getElementById('${id}')`;
+    await waitFor(`${toggle}?.getAttribute('aria-expanded') === 'false' && !${drawer}.open`);
+    assert.equal(await evaluate(`${drawer}.tagName`), 'DIALOG');
+    assert.equal(await evaluate(`${toggle}.dataset.variant`), 'ghost');
+    assert.equal(await evaluate(`${toggle}.textContent.trim()`), '');
+    assert.equal(await evaluate(`${toggle}.querySelectorAll('svg').length`), 1);
+    assert.equal(await evaluate(`!!${toggle}.querySelector('.custom-toggle-icon svg')`), isCustom);
+    assert.equal(await evaluate(`!!${toggle}.querySelector('path[d="M4 6h16M4 12h16M4 18h16"]')`), !isCustom);
+    const {nodes} = await send('Accessibility.getFullAXTree');
+    assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === label &&
+      node.properties?.some(property => property.name === 'expanded' && property.value?.value === false)));
+
+    await evaluate(`${toggle}.focus()`);
+    await press('Enter', 13);
+    await waitFor(`${drawer}.matches(':modal') && ${toggle}.getAttribute('aria-expanded') === 'true'`);
+    assert.ok(await evaluate(`${drawer}.contains(document.activeElement)`));
+    assert.deepEqual(await evaluate(`Array.from(${drawer}.querySelectorAll('nav a'), link => link.textContent.trim())`), ['Home', 'Settings']);
+    await press('Escape', 27);
+    await waitFor(`!${drawer}.open && ${toggle}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${toggle}`);
+  }
   assert.deepEqual(exceptions, []);
-  console.log('MobileNavToggle: keyboard activation, expanded state, names, and controlled panel passed');
+  console.log('MobileNavToggle: both named drawers, glyphs, accessible names, keyboard activation and focus return');
 });

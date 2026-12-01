@@ -5,6 +5,9 @@ use astryx_dioxus::{
     SpinnerSize,
 };
 
+const RADIO_THEME_SOURCE: &str =
+    "defineTheme({ name: 'brand', indicators: { check: RadioIndicator } });";
+
 #[component]
 pub(super) fn CheckIndicatorExamples() -> Element {
     let mut is_selected = use_signal(|| true);
@@ -26,6 +29,7 @@ pub(super) fn CheckIndicatorExamples() -> Element {
                     replacement: rsx! { Spinner { size: SpinnerSize::Small, shade: SpinnerShade::Inherit, is_decorative: true } },
                 }
             }
+            h3 { "Source example: checked/unchecked at size sm" }
             HStack { gap: SpacingStep::Two,
                 button {
                     id: "check-example-host",
@@ -52,6 +56,24 @@ pub(super) fn CheckIndicatorExamples() -> Element {
                     }
                     "Show pending indicator"
                 }
+            }
+            h3 { "Restyle an indicator (the common path)" }
+            p {
+                a { href: "#ci-restyle", "See the scoped checkbox and radio target overrides." }
+                " Restyling changes the existing chrome; CheckIndicator has no chrome target of its own."
+            }
+            h3 { "Replace an indicator with your own component" }
+            p {
+                a { href: "#ci-star", "See the token-styled BrandCheckbox." }
+                " This example composes the replacement directly and gives pending content priority over the star."
+            }
+            h3 { "Use radio visuals for single selection" }
+            p { "Upstream source example (the Rust Theme does not install indicator replacements):" }
+            pre { code { {RADIO_THEME_SOURCE} } }
+            p {
+                "Hosts pass both states to the resolved visual, so a radio can draw "
+                a { href: "#radio-unchecked", "an empty circle when unchecked" }
+                " instead of leaving the slot blank."
             }
         }
     }

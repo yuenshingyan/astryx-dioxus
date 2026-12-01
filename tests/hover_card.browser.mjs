@@ -10,8 +10,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(trigger);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
+  await waitFor(`${card}?.matches(':popover-open')`);
   await evaluate(`${trigger}.scrollIntoView({block:'center'}); ${trigger}.focus()`);
-  await waitFor(`${card}.matches(':popover-open')`);
   assert.equal(await evaluate(`${card}.getAttribute('role')`), 'group');
   assert.match(await evaluate(`${card}.textContent`), /Jane Doe.*Software Engineer/);
   const escape = async () => {
@@ -22,10 +22,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await escape();
   await waitFor(`!${card}.matches(':popover-open') && document.activeElement === ${trigger}`);
   await evaluate(`${trigger}.blur()`);
-  const moveTo = async selector => {
-    const [x,y] = await evaluate(`(() => { const r = ${selector}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
-    await send('Input.dispatchMouseEvent', {type:'mouseMoved', x, y});
-  };
+  const pointFor = selector => evaluate(`(() => {
+    const r = ${selector}.getBoundingClientRect();
+    return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+  })()`);
+  const moveTo = async selector => send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved', ...await pointFor(selector),
+  });
   await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:1, y:1});
   await moveTo(trigger);
   await waitFor(`${card}.matches(':popover-open')`);
@@ -59,12 +62,110 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${controlled}.matches(':popover-open')`));
   assert.equal(await evaluate(requests), 'Visibility requests: 1 (close)');
 
+  // Keep both sides in view so the viewport fallback cannot mask direction.
+  // The document stays LTR; only the live trigger's direction changes.
+  await evaluate(`Object.assign(${controlledTrigger}.style, {position:'fixed', left:'500px', top:'650px'});
+    ${controlled}.style.inlineSize = '240px'`);
+  for (const dir of ['ltr', 'rtl']) {
+    await evaluate(`${controlledTrigger}.dir = '${dir}'`);
+    await waitFor(`getComputedStyle(${controlled}).direction === '${dir}'`);
+    for (const placement of ['above', 'below', 'start', 'end']) {
+      for (const alignment of ['start', 'center', 'end']) {
+        const {triggerBox: t, cardBox: c} = await evaluate(`(() => {
+          const trigger = ${controlledTrigger};
+          const card = ${controlled};
+          Object.assign(card.dataset, {placement:'${placement}', alignment:'${alignment}'});
+          return {triggerBox:trigger.getBoundingClientRect().toJSON(), cardBox:card.getBoundingClientRect().toJSON()};
+        })()`);
+        const context = `${dir}: ${placement}/${alignment}`;
+        const near = (a, b) => assert.ok(Math.abs(a - b) < 2, `${context}: ${a} ≉ ${b}`);
+        if (placement === 'above' || placement === 'below') {
+          assert.ok(placement === 'above' ? c.bottom <= t.top : c.top >= t.bottom, context);
+          if (alignment === 'center') near(c.left + c.width / 2, t.left + t.width / 2);
+          else if ((alignment === 'start') === (dir === 'ltr')) near(c.left, t.left);
+          else near(c.right, t.right);
+        } else {
+          const isLeft = (placement === 'start') === (dir === 'ltr');
+          assert.ok(isLeft ? c.right <= t.left : c.left >= t.right, context);
+          if (alignment === 'center') near(c.top + c.height / 2, t.top + t.height / 2);
+          else if (alignment === 'start') near(c.top, t.top);
+          else near(c.bottom, t.bottom);
+        }
+      }
+    }
+  }
   await evaluate(`${close}.focus(); ${close}.click()`);
   await waitFor(`!${controlled}.matches(':popover-open') && document.activeElement === ${controlledTrigger}`);
   await evaluate(`${controlledTrigger}.blur(); ${controlledTrigger}.focus()`);
   await allowDelays();
   assert.ok(await evaluate(`!${controlled}.matches(':popover-open')`));
   assert.equal(await evaluate(requests), 'Visibility requests: 1 (close)');
+  const example = title => `([...document.querySelectorAll('#hover-card-examples h3')]
+    .find(heading => heading.textContent === ${JSON.stringify(title)}).parentElement)`;
+  const hook = example('useHoverCard — Profile Preview');
+  const hookTrigger = `${hook}.querySelector('button')`;
+  const hookCard = `${hook}.querySelector('.astryx-hover-card')`;
+  await waitFor(`${hookCard}?.matches(':popover-open')`);
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-controls') === ${hookCard}.id`), true);
+  assert.equal(await evaluate(`${hookCard}.getAttribute('aria-label')`), 'Alex Morgan');
+  await evaluate(`${hookTrigger}.focus()`);
+  await escape();
+  await waitFor(`!${hookCard}.matches(':popover-open') && ${hookTrigger}.getAttribute('aria-expanded') === 'false'`);
+
+  const definitions = example('HoverCard — Definition');
+  const term = `${definitions}.querySelector('p [data-hover-text]')`;
+  const definition = `([...${definitions}.querySelectorAll('.astryx-hover-card')]
+    .find(surface => surface.textContent.includes('Focus trap')))`;
+  assert.equal(await evaluate(`${term}.tabIndex`), 0);
+  assert.equal(await evaluate(`getComputedStyle(${term}).textDecorationStyle`), 'dashed');
+  await evaluate(`${term}.focus()`);
+  await waitFor(`${definition}?.matches(':popover-open')`);
+  assert.equal(await evaluate(`${definition}.parentElement === ${term}.closest('p').parentElement`), true);
+  await escape();
+  await waitFor(`!${definition}.matches(':popover-open')`);
+  await evaluate(`${term}.blur()`);
+
+  const profile = example('HoverCard — Profile Preview');
+  const profileTrigger = `${profile}.querySelector('button')`;
+  const profileCard = `${profile}.querySelector('.astryx-hover-card')`;
+  await evaluate(`${profileTrigger}.focus()`);
+  await waitFor(`${profileCard}?.matches(':popover-open')`);
+  assert.match(await evaluate(`${profileCard}.textContent`), /Jane Doe.*Design Systems Engineer.*Crafting accessible/);
+  await escape();
+  await waitFor(`!${profileCard}.matches(':popover-open')`);
+
+  const linkExample = example('HoverCard — Link Preview');
+  const link = `${linkExample}.querySelector('a')`;
+  const decoration = `${link}.querySelector('span')`;
+  const linkCard = `${linkExample}.querySelector('.astryx-hover-card')`;
+  await evaluate(`(() => {
+    const link = ${link};
+    const span = document.createElement('span');
+    span.setAttribute('role', 'presentation');
+    span.append(...link.childNodes);
+    link.append(span);
+    link.addEventListener('click', event => {
+      event.preventDefault(); // Stay on the showcase, but verify the tap reached the link.
+      if (link.getAttribute('aria-disabled') !== 'true') link.dataset.tapped = 'true';
+    });
+    link.scrollIntoView({block:'center'});
+  })()`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  const tap = async point => {
+    await send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{...point, id:1}]});
+    await send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+  };
+  await tap(await pointFor(decoration));
+  await waitFor(`${link}.dataset.tapped === 'true'`);
+  await allowDelays();
+  assert.ok(await evaluate(`!${linkCard}.matches(':popover-open')`));
+  await evaluate(`${link}.setAttribute('aria-disabled', 'true')`);
+  await tap(await pointFor(decoration));
+  await waitFor(`${linkCard}.matches(':popover-open')`);
+  assert.match(await evaluate(`${linkCard}.textContent`), /Getting Started Guide.*docs\.example\.com\/getting-started/);
+  await tap({x:1, y:1});
+  await waitFor(`!${linkCard}.matches(':popover-open')`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
   assert.deepEqual(exceptions, []);
-  console.log('HoverCard: uncontrolled desktop behavior and caller-controlled visibility passed');
+  console.log('HoverCard: desktop, controlled visibility, logical positioning, previews, and tap policies passed');
 });

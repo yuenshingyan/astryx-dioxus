@@ -10,14 +10,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const clear = `document.querySelector('#typeahead-examples button[aria-label="Clear Fruit selection"]')`;
   const requests = `document.getElementById('typeahead-clear-requests').textContent`;
   const focused = `document.activeElement === ${input}`;
+  const token = `document.querySelector('#typeahead-examples button[aria-label="Fruit: Banana"]')`;
+  const press = async (key, keyCode) => {
+    const event = {key, code: key, windowsVirtualKeyCode: keyCode};
+    await send('Input.dispatchKeyEvent', {type:'keyDown', ...event});
+    await send('Input.dispatchKeyEvent', {type:'keyUp', ...event});
+  };
   const selectBanana = async () => {
     await send('Input.insertText', {text:'Ban'});
     await waitFor(`${input}.getAttribute('aria-expanded') === 'true' && ${list}.querySelectorAll('[role=option]').length === 1`);
     const option = `${list}.querySelector('[role=option]')`;
     assert.equal(await evaluate(`${option}.textContent.trim()`), 'Banana');
     await evaluate(`${option}.click()`);
-    await waitFor(`${input}.getAttribute('aria-expanded') === 'false' && ${input}.value === 'Banana' && ${clear}`);
-    assert.ok(await evaluate(focused));
+    await waitFor(`${input}.getAttribute('aria-expanded') === 'false' && ${input}.value === 'Banana' && ${clear} && document.activeElement === ${token}`);
+    assert.equal(await evaluate(`${input}.tabIndex`), -1);
   };
   await waitFor(input);
   assert.equal(await evaluate(`${input}.labels[0].textContent.trim()`), 'Fruit');
@@ -30,8 +36,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`Boolean(${clear})`), false);
   await selectBanana();
 
+  // Activate the selected token from the keyboard, replacing its selected text.
+  await press('Enter', 13);
+  await waitFor(`${focused} && ${input}.selectionStart === 0 && ${input}.selectionEnd === 6`);
+  await waitFor(`${input}.getAttribute('aria-expanded') === 'true'`);
+  await press('Escape', 27);
+  await waitFor(`${focused} && ${input}.getAttribute('aria-expanded') === 'false'`);
+  await press('Escape', 27);
+  await waitFor(`document.activeElement === ${token}`);
+  await press('Enter', 13);
+  await waitFor(`${focused} && ${input}.selectionEnd === 6`);
   // Clearing a selection also discards its in-progress search draft.
-  await evaluate(`${input}.select()`);
   await send('Input.insertText', {text:'Cher'});
   await waitFor(`${input}.value === 'Cher' && ${input}.getAttribute('aria-expanded') === 'true'`);
   const point = await evaluate(`(() => {
@@ -52,8 +67,53 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const space = {key:' ', code:'Space', windowsVirtualKeyCode:32};
   await send('Input.dispatchKeyEvent', {type:'keyDown', ...space});
   await send('Input.dispatchKeyEvent', {type:'keyUp', ...space});
-  await waitFor(`${requests} === 'Clear requests: 2' && ${focused}`);
+  await waitFor(`${requests} === 'Clear requests: 2' && document.activeElement === ${token}`);
   assert.ok(await evaluate(`${input}.value === 'Banana' && Boolean(${clear})`));
+  const country = `document.querySelector('#typeahead-examples input[aria-label="Country"]')`;
+  const menuId = field => `document.getElementById(${field}.getAttribute('aria-controls'))`;
+  const rows = field => `${menuId(field)}?.querySelectorAll('[role=option]').length`;
+  await evaluate(`${country}.focus()`);
+  await waitFor(`${rows(country)} === 3`);
+  await press('Escape', 27);
+  await waitFor(`${country}.getAttribute('aria-expanded') === 'false'`);
+  await evaluate(`${country}.click()`);
+  await waitFor(`${rows(country)} === 3`);
+  await send('Input.insertText', {text:'zzzz'});
+  await waitFor(`document.querySelector('#typeahead-examples .astryx-typeahead__empty')?.textContent === 'No results found'`);
+  await evaluate(`${country}.select()`);
+  await press('Backspace', 8);
+  await waitFor(`${rows(country)} === 3`);
+
+  const handoff = `document.querySelector('#typeahead-menu-example input')`;
+  const launcher = `document.getElementById('typeahead-open-menu')`;
+  const dialog = menuId(handoff);
+  const handoffToken = `document.querySelector('#typeahead-menu-example button[aria-label="Handoff: Design"]')`;
+  await evaluate(`${handoff}.focus()`);
+  await waitFor(`${rows(handoff)} === 2`);
+  await press('Enter', 13);
+  await waitFor(`${dialog}?.getAttribute('role') === 'dialog' && document.activeElement === ${dialog}`);
+  assert.equal(await evaluate(`${dialog}.getAttribute('aria-label')`), 'Handoff');
+  await press('Escape', 27);
+  await waitFor(`${handoff}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${handoffToken}`);
+
+  const openDialog = async () => {
+    await evaluate(`${launcher}.focus(); ${launcher}.click()`);
+    await waitFor(`${dialog}?.getAttribute('role') === 'dialog' && document.activeElement === ${dialog}`);
+  };
+  await openDialog();
+  await evaluate(`${dialog}.querySelector('button').click()`);
+  await waitFor(`${handoff}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${launcher}`);
+  await openDialog();
+  const outsidePoint = await evaluate(`(() => {
+    ${launcher}.scrollIntoView({block:'center'});
+    const {x,y,width,height} = ${launcher}.getBoundingClientRect();
+    return {x:x+width/2,y:y+height/2};
+  })()`);
+  // Dismiss with just the outside press so the opener's own click handler does not run.
+  await send('Input.dispatchMouseEvent', {type:'mousePressed', ...outsidePoint, button:'left', clickCount:1});
+  await waitFor(`${handoff}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${launcher}`);
+  await send('Input.dispatchMouseEvent', {type:'mouseReleased', x:0, y:0, button:'left', clickCount:1});
+
   assert.deepEqual(exceptions, []);
-  console.log('Typeahead: Field association, local selection, and caller-controlled pointer and keyboard clearing passed');
+  console.log('Typeahead: selection, token editing, clearing, focus suggestions, and dialog focus return passed');
 });

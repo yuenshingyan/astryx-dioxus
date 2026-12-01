@@ -1,0 +1,142 @@
+use dioxus::prelude::*;
+use dioxus_ssr::render_element;
+
+use astryx_dioxus::{ElementSize, FormLayout, FormOptionality, NumberInput, SizeProvider};
+
+#[path = "../examples/showcase/number_input.rs"]
+mod showcase;
+
+use showcase::NumberInputExamples;
+
+fn input_tags(html: &str) -> impl Iterator<Item = &str> {
+    html.split("<input ")
+        .skip(1)
+        .filter_map(|tag| tag.split_once('>').map(|(attributes, _)| attributes))
+}
+
+#[test]
+fn number_input_exposes_the_controlled_value_and_disabled_gates() {
+    let html = render_element(rsx! {
+        NumberInput { label: "Amount", html_name: "amount", value: 2.25,
+            min: -0.25, max: 10.5, step: 0.125, units: "kg", has_clear: true,
+        }
+        NumberInput { label: "Fixed", html_name: "fixed", value: 3.0, is_read_only: true, has_clear: true }
+        NumberInput { label: "Unavailable", html_name: "unavailable", value: 4.0,
+            is_read_only: true, is_disabled: true, has_clear: true,
+        }
+    });
+    let tags: Vec<_> = input_tags(&html).collect();
+    assert_eq!(tags.len(), 3, "{html}");
+    for attribute in [
+        "role=\"spinbutton\"",
+        "inputmode=\"decimal\"",
+        "name=\"amount\"",
+        "value=\"2.25\"",
+        "aria-valuenow=\"2.25\"",
+        "aria-valuemin=\"-0.25\"",
+        "aria-valuemax=\"10.5\"",
+        "aria-describedby=",
+    ] {
+        assert!(tags[0].contains(attribute), "{}", tags[0]);
+    }
+    assert!(html.contains(">kg</span>"), "{html}");
+    assert_eq!(html.matches("astryx-input-clear-button").count(), 1);
+    assert!(html.contains("aria-label=\"Clear Amount\""), "{html}");
+    assert!(tags[1].contains("name=\"fixed\"") && tags[1].contains(" readonly"));
+    assert!(!tags[1].contains(" disabled"));
+    assert!(tags[2].contains(" disabled") && !tags[2].contains("name="));
+}
+
+#[test]
+fn number_input_inherits_size_and_requiredness_without_changing_native_validation() {
+    let html = render_element(rsx! {
+        NumberInput { label: "Default", value: None }
+        SizeProvider { size: ElementSize::Small,
+            FormLayout { default_optionality: FormOptionality::Required,
+                NumberInput { label: "Hidden but named", value: None, is_label_hidden: true }
+            }
+        }
+        SizeProvider { size: ElementSize::Large,
+            NumberInput { label: "Required", value: None, is_required: true }
+        }
+    });
+    for size in ["sm", "md", "lg"] {
+        assert!(html.contains(&format!("data-size=\"{size}\"")), "{html}");
+    }
+    let tags: Vec<_> = input_tags(&html).collect();
+    assert_eq!(tags.len(), 3, "{html}");
+    assert!(!tags[0].contains("aria-required"));
+    assert!(tags[1].contains("aria-required=\"true\"") && !tags[1].contains(" required"));
+    assert!(tags[2].contains("aria-required=\"true\"") && tags[2].contains(" required"));
+    let (_, id) = tags[1].split_once("id=\"").unwrap();
+    let id = id.split_once('"').unwrap().0;
+    assert!(html.contains(&format!("for=\"{id}\"")), "{html}");
+    assert!(html.contains("Hidden but named") && html.contains("data-label-hidden=\"true\""));
+}
+
+#[test]
+fn number_input_showcase_renders_the_named_patterns() {
+    let html = render_element(rsx! { NumberInputExamples {} });
+    assert!(html.contains("<h2>NumberInput</h2>"));
+    let quantity = input_tags(&html).next().unwrap();
+    assert!(
+        quantity.contains("placeholder=\"Enter quantity\"") && quantity.contains("value=\"0\"")
+    );
+    for (id, expected) in [
+        (
+            "clearable",
+            &[
+                "NumberInput — Clearable",
+                "Clear Progress",
+                "value=\"75\"",
+                "aria-valuemin=\"0\"",
+                "aria-valuemax=\"100\"",
+                ">%<",
+            ][..],
+        ),
+        (
+            "range",
+            &[
+                "NumberInput — Range Constrained",
+                "Team Size",
+                "Number of people on the team",
+                "value=\"3\"",
+                "aria-valuemin=\"1\"",
+                "aria-valuemax=\"50\"",
+            ],
+        ),
+        (
+            "statuses",
+            &[
+                "NumberInput — Status Variants",
+                "Must be a positive amount",
+                "Exceeds typical team size",
+                "On track",
+                "data-status=\"error\"",
+                "data-status=\"warning\"",
+                "data-status=\"success\"",
+            ],
+        ),
+        (
+            "with-units",
+            &[
+                "NumberInput — With Units",
+                "Discount",
+                "value=\"50\"",
+                "aria-valuemin=\"0\"",
+                "aria-valuemax=\"100\"",
+                ">%<",
+            ],
+        ),
+    ] {
+        let (_, pattern) = html
+            .split_once(&format!("id=\"number-input-{id}\""))
+            .unwrap();
+        let pattern = pattern.split_once("</h3>").unwrap().1;
+        let pattern = pattern.split("<h3>").next().unwrap();
+        for &text in expected.iter().skip(1) {
+            assert!(pattern.contains(text), "{id} is missing {text}: {pattern}");
+        }
+        assert!(html.contains(&format!("<h3>{}</h3>", expected[0])));
+    }
+}

@@ -1,16 +1,19 @@
 use dioxus::prelude::*;
 
 /// Groups related command results beneath a visible heading that names the group.
+///
+/// Place groups inside a `CommandPaletteList` with `CommandPaletteItem` children.
+/// The group organizes items visually and semantically; it does not own selection.
 #[component]
 pub fn CommandPaletteGroup(
     /// Default accessible name and visible heading.
     heading: String,
-    /// Caller-owned result items.
+    /// Caller-owned command palette items.
     children: Element,
     /// Additional root classes.
     #[props(default)]
     class: String,
-    /// Inline root styles.
+    /// Optional inline layout styles on the root.
     #[props(default)]
     style: Option<String>,
     /// Native root attributes, including overrides for the default role and name.

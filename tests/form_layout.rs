@@ -175,11 +175,24 @@ fn form_layout_showcase_renders_the_five_pinned_arrangements() {
             "{root}"
         );
     }
+    assert!(html.contains("<h2>FormLayout</h2>"), "{html}");
+    for title in [
+        "Horizontal",
+        "Settings Form",
+        "Mixed Controls",
+        "Nested Address Form",
+    ] {
+        assert!(
+            html.contains(&format!("<h3>FormLayout — {title}</h3>")),
+            "{html}"
+        );
+    }
     let pattern = |id: &str| {
         let (_, rest) = html
             .split_once(&format!("id=\"form-layout-{id}\""))
             .unwrap();
-        rest.split("<h3>").next().unwrap()
+        let end = rest.find("<h3>").or_else(|| rest.find("<details"));
+        &rest[..end.unwrap_or(rest.len())]
     };
     for id in ["showcase", "nested"] {
         let address = pattern(id);
@@ -236,4 +249,24 @@ fn form_layout_showcase_renders_the_five_pinned_arrangements() {
         .map(|input| input.contains("data-checked=\"true\""))
         .collect();
     assert_eq!(checked, [true, false, true], "{mixed}");
+}
+
+#[test]
+fn form_layout_required_default_stops_at_the_nearest_layout_or_dialog() {
+    let html = render_element(rsx! { FormLayoutExamples {} });
+    for (id, inherits_required) in [
+        ("booking-inherited", true),
+        ("booking-override", true),
+        ("booking-nested", false),
+        ("booking-dialog", false),
+    ] {
+        let control = opening_tag(&html, id);
+        assert_eq!(
+            control.contains("aria-required=\"true\""),
+            inherits_required,
+            "{control}"
+        );
+        assert!(!control.contains(" required"), "{control}");
+        assert!(!control.contains("aria-invalid"), "{control}");
+    }
 }

@@ -7,15 +7,28 @@ use super::layout_area_context::LayoutAreaContext;
 use super::layout_slots_context::layout_slots;
 use super::padding::spacing_step_css;
 use crate::hooks::use_scroll_region_props::use_scroll_region;
+use crate::i18n::use_message;
+use crate::resizable::ResizableRegion;
 use crate::utils::types::{SizeValue, SpacingStep};
+
+// NUL isn't valid HTML label text. Keep an explicit "Content" or empty string
+// distinct from an omitted fallback without changing the existing String prop.
+const DEFAULT_SCROLL_LABEL_MARKER: &str = "\0";
 
 /// Non-shrinking side panel with optional scrolling and an inset divider.
 #[component]
 pub fn LayoutPanel(
     /// Panel width in pixels or CSS. Numeric zero clips the content.
+    /// Ignored when `resizable` is supplied.
     #[props(default, into)]
     width: Option<SizeValue>,
+    /// A hook-owned region driving the panel's width. Pass the same region to an
+    /// adjacent `ResizeHandleWithOptions` with a matching axis; the handle moves
+    /// focus out of the panel and makes it inert on collapse.
+    #[props(default)]
+    resizable: Option<ResizableRegion>,
     /// Draw a divider toward the content when placed in a Layout side slot.
+    /// Independent of the Layout default; leave off beside a divided resize handle.
     #[props(default)]
     has_divider: bool,
     /// Uniform inset; zero removes padding.
@@ -27,8 +40,8 @@ pub fn LayoutPanel(
     /// Caller-provided accessible name.
     #[props(default)]
     label: Option<String>,
-    /// Localizable fallback name for an unnamed overflowing panel.
-    #[props(default = "Content".into())]
+    /// Caller override for the translated “Content” name of an unnamed overflowing panel.
+    #[props(default = DEFAULT_SCROLL_LABEL_MARKER.to_owned())]
     scroll_label: String,
     /// Caller CSS classes on the panel.
     #[props(default)]
@@ -46,6 +59,9 @@ pub fn LayoutPanel(
     const MARKER: &str = "data-astryx-panel-scroll";
     let area = try_consume_context::<LayoutAreaContext>().unwrap_or_default();
     let slots = layout_slots();
+    let width = resizable
+        .map(|region| SizeValue::from(region.size()))
+        .or(width);
     let is_zero_width = matches!(width, Some(SizeValue::Pixels(value)) if value == 0.0);
     let width = width.map(|value| value.as_css()).transpose()?;
     let has_attribute = |name| {
@@ -60,7 +76,15 @@ pub fn LayoutPanel(
     let label = if has_attribute("aria-label") {
         None
     } else {
-        label.or_else(|| is_group.then_some(scroll_label))
+        label.or_else(|| {
+            is_group.then(|| {
+                if scroll_label == DEFAULT_SCROLL_LABEL_MARKER {
+                    use_message("@astryx.scrollRegion.label", "Content")
+                } else {
+                    scroll_label
+                }
+            })
+        })
     };
     let mut classes = String::from("astryx-layout-panel");
     for (name, enabled) in [

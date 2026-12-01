@@ -1,11 +1,24 @@
-# SideNavCollapseButton checkpoint
+# SideNavCollapseButton port
 
-`src/side_nav/side_nav_collapse_button.rs` ports the externally controlled form. It delegates to the icon-only ghost Button, requests the opposite of the caller's state, and lets a caller click handler cancel that request with `prevent_default()`. It switches the default English action label with state, accepts a custom label and glyph, and uses separate transforms for direction mirroring and collapse rotation. Without a state source it renders nothing.
+## Contract and examples
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `SideNav/SideNavCollapseButton.tsx` (`d4951cbe7be72101affb1554bf15ba403e92fd38`), its spec (`222d316358e7436e091c8263f4956c63f8fadc21`), and both catalog templates. The examples adapt the original footer placements with a caller-controlled demo rail and native links. SideNav context, the deprecated imperative handle, focus registration, AppShell mobile hiding, and translation-provider integration remain pending. Reduced motion switches immediately, as in the pinned implementation; the spec's touch cross-fade remains open.
+At Meta Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e), the [API doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/SideNav/SideNavCollapseButton.doc.mjs) describes visible text plus a chevron and says `children` can replace the label. The [spec](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/docs/specs/components/SideNav/SideNavCollapseButton.spec.md) (FR3, FR5, ORD2) and [implementation](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/SideNav/SideNavCollapseButton.tsx) agree on the shipped contract: this is always an icon-only ghost button. `label` changes its accessible name, never adds visible text, and `children` replaces only the chevron. The Rust API docs follow the spec and implementation.
 
-All five standard Rust checks passed. SSR verified the missing-state and custom-icon forms. Chrome verified native keyboard activation, caller cancellation, retained button focus, accessible action names, RTL mirroring, and immediate reduced-motion rotation. SideNavSection and showcase navigation regressions passed. Published visual parity and manual assistive technology were not verified; the migration checklist remains open.
+- **Inside the rail:** Omit `collapsible` on the button to use its `SideNav` context. Set `has_button` to `false` on the rail configuration to omit the built-in toggle when placing your own. The named Basic and Showcase examples use this arrangement with selected Home and Projects links and the original SVGs. Showcase also includes Workspace and Main. Both now use SideNav's actual rail layout and inherit the footer's small button size.
+- **Outside the rail:** Keep `is_collapsed` in caller state and pass the same config to both components. `on_collapsed_change` requests the opposite state; the controlled rail follows the caller's next value. `SideNavControlledCollapsible` remains the shorthand for the two required fields; `with_options` adds `default_is_collapsed`, `has_button`, or `button_label`. Those options affect only `SideNav`: the default seeds uncontrolled state, and the button label is for the built-in control. The external example shares a config and gives the built-in control a distinct accessible name.
+- **Deprecated alternative:** Pass one `use_signal(|| None)` as `handle_ref` to `SideNav` and the external button. The rail publishes the binding while mounted; the button is absent until the binding is available. Explicit controlled props take precedence over this handle, and the handle takes precedence over context. Prefer controlled props for new code.
+
+## Verification only — pending coordinator run
+
+`tests/side_nav_collapse_button.rs` covers icon-only naming and glyph replacement, sizes, localization, mobile and missing-state suppression, a default-collapsed rail and its built-in button label, and both named templates' single contextual footer button. `tests/side_nav_collapse_button.browser.mjs` covers actual rail width in both states, preservation of the selected link name, built-in suppression, controlled and legacy external synchronization, cancellation, keyboard focus, RTL, and reduced-motion rotation. Rust and browser tests were not run in this worktree.
 
 ```sh
+cargo test --locked --test side_nav_collapse_button
 SHOWCASE_URL=http://127.0.0.1:8152 node tests/side_nav_collapse_button.browser.mjs
 ```
+
+Visual comparison with the published examples and manual assistive-technology checks remain open. Focus handoff when a different focused element is removed by collapse, collapsed heading menus, and the upstream touch cross-fade gap are outside this assignment.
+
+## Blocked outside the assigned files
+
+`src/lib.rs` needs to re-export `SideNavCollapsibleConfig` and `SideNavCollapsible` for named imports (and `SideNavCollapseHandle` if naming the legacy binding is desired). The existing `SideNavControlledCollapsible` export and inferred option/handle types let the showcase exercise both controls without changing that file. `assets/astryx.css` is generated by the coordinator.

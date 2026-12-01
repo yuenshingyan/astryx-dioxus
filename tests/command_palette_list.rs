@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::CommandPaletteList;
+use astryx_dioxus::{CommandPaletteEmpty, CommandPaletteList};
 
 #[test]
 fn standalone_list_owns_its_role_and_label() {
@@ -26,7 +26,17 @@ fn standalone_list_owns_its_role_and_label() {
 }
 
 #[test]
-fn standalone_list_has_a_default_name() {
-    let html = render_element(rsx! { CommandPaletteList { div { role: "option", "Open" } } });
-    assert!(html.contains("aria-label=\"Commands\""), "{html}");
+fn standalone_list_keeps_its_default_name_with_empty_state_content() {
+    let html = render_element(rsx! {
+        CommandPaletteList {
+            CommandPaletteEmpty { "No commands to show" }
+        }
+    });
+    for expected in [
+        "role=\"listbox\"",
+        "aria-label=\"Commands\"",
+        "No commands to show",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
 }

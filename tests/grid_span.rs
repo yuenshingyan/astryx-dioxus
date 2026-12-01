@@ -87,11 +87,12 @@ fn spans_replace_only_the_requested_axis_inside_grid() {
 #[test]
 fn named_showcase_patterns_render_the_pinned_compositions() {
     let html = render(|| rsx! { GridSpanExamples {} });
-    let mut grids = html.split("<div class=\"astryx-grid ").skip(1);
+    let mut examples = html.split("<h3>").skip(1);
     // Order and sizing inputs from GridSpanShowcase.tsx and GridSpanColumns.tsx.
     // "Full-width row" is a numeric span, and only the two-row card is unsized.
-    for (id, count, cards) in [
+    for (title, id, count, cards) in [
         (
+            "GridSpan",
             "grid-span-showcase",
             4,
             &[
@@ -104,6 +105,7 @@ fn named_showcase_patterns_render_the_pinned_compositions() {
             ][..],
         ),
         (
+            "GridSpan — Columns",
             "grid-span-columns",
             3,
             &[
@@ -114,7 +116,8 @@ fn named_showcase_patterns_render_the_pinned_compositions() {
             ][..],
         ),
     ] {
-        let pattern = grids.next().expect("named Grid example");
+        let pattern = examples.next().expect("named GridSpan example");
+        assert!(pattern.starts_with(&format!("{title}</h3>")), "{pattern}");
         assert!(pattern.contains(&format!("id=\"{id}\"")));
         assert!(pattern.contains(&format!("--_grid-columns:repeat({count}, 1fr);")));
         assert!(pattern.contains("--_grid-column-gap:var(--spacing-3);"));

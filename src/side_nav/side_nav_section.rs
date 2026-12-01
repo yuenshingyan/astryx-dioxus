@@ -3,6 +3,7 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use super::side_nav_collapse_context::use_side_nav_collapse;
 use crate::utils::is_renderable::is_renderable;
 use crate::{VisuallyHidden, VisuallyHiddenRenderProps};
 
@@ -33,6 +34,8 @@ pub fn SideNavSection(
     #[props(extends = div, extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
+    let is_rail_collapsed = use_side_nav_collapse().is_some_and(|state| state.is_collapsed);
+    let is_header_hidden = is_header_hidden || is_rail_collapsed;
     let title_id = format!("astryx-side-nav-section-{}-title", current_scope_id().0);
     let attributes: Vec<_> = attributes
         .into_iter()
@@ -45,7 +48,7 @@ pub fn SideNavSection(
                 span { class: "astryx-side-nav-section__subtitle", "{subtitle}" }
             }
         }
-        if let Some(end) = end_content.filter(is_renderable) {
+        if let Some(end) = end_content.filter(|end| !is_rail_collapsed && is_renderable(end)) {
             span { class: "astryx-side-nav-section__end", {end} }
         }
     };

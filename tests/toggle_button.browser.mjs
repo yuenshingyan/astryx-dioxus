@@ -8,17 +8,68 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const probe = `document.getElementById('toggle-width-probe')`;
   await waitFor(`${probe}?.getAttribute('aria-pressed') === 'false'`);
   const before = await evaluate(`${probe}.getBoundingClientRect().width`);
+  const restingWeight = await evaluate(`Number(getComputedStyle(${probe}.querySelector('.astryx-toggle-button__visible')).fontWeight)`);
   await evaluate(`${probe}.focus()`);
   await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
   await waitFor(`${probe}.getAttribute('aria-pressed') === 'true'`);
   assert.equal(await evaluate(`${probe}.getBoundingClientRect().width`), before);
   assert.equal(await evaluate(`${probe} === document.activeElement`), true);
+  assert.ok(await evaluate(`Number(getComputedStyle(${probe}.querySelector('.astryx-toggle-button__visible')).fontWeight)`) > restingWeight);
+  assert.equal(await evaluate(`${probe}.hasAttribute('aria-busy')`), false, 'callback-only remains idle');
   const favorite = `document.querySelector('#toggle-button-examples .astryx-toggle-button')`;
+  assert.equal(await evaluate(`getComputedStyle(${favorite}, '::after').content`), 'none');
+  await evaluate(`${favorite}.focus()`);
+  await waitFor(`${favorite}.nextElementSibling?.matches('[role=tooltip]:popover-open')`);
+  assert.equal(await evaluate(`${favorite}.nextElementSibling.textContent`), 'Favorite');
+  assert.equal(await evaluate(`${favorite}.hasAttribute('aria-describedby')`), false, 'a tooltip repeating the name is not a description');
   await evaluate(`${favorite}.click()`);
-  await waitFor(`${favorite}.getAttribute('aria-pressed') === 'true' && ${favorite}.textContent.includes('★')`);
+  await waitFor(`${favorite}.getAttribute('aria-pressed') === 'true' && ${favorite}.querySelector('svg').getAttribute('fill') === 'currentColor'`);
+  assert.deepEqual(await evaluate(`(() => {
+    const mark = getComputedStyle(${favorite}, '::after');
+    return [mark.borderTopWidth, mark.borderTopStyle, mark.borderTopColor === getComputedStyle(${favorite}).color];
+  })()`), ['2px', 'solid', true]);
+  const visibility = `document.getElementById('toggle-visibility')`;
+  await evaluate(`${visibility}.click()`);
+  await waitFor(`${visibility}.getAttribute('aria-pressed') === 'false' && ${visibility}.textContent.includes('Hidden')`);
   const {nodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Visible' && node.properties?.some(prop => prop.name === 'pressed' && prop.value.value === 'true')));
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Notifications' && node.properties?.some(prop => prop.name === 'pressed' && prop.value.value === 'true')));
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Visible' && node.properties?.some(prop => prop.name === 'pressed' && prop.value.value === 'false')));
+  const byId = id => `document.getElementById(${JSON.stringify(id)})`;
+  const click = id => evaluate(`${byId(id)}.click()`);
+  const action = 'toggle-action';
+  const actionOnly = 'toggle-action-only';
+  const finish = 'toggle-finish-action';
+  const events = `${byId('toggle-action-events')}.textContent`;
+  const state = (id, pressed, busy) => `(${byId(id)}.getAttribute('aria-pressed') === '${pressed}' && ${byId(id)}.hasAttribute('aria-busy') === ${busy})`;
+  await evaluate(`${byId('toggle-action-example')}.open = true`);
+  await click(action);
+  await waitFor(`${state(action, true, true)} && ${events} === 'change:true;action:true;'`);
+  assert.equal(await evaluate(`${byId(action)}.hasAttribute('aria-disabled')`), false);
+  await waitFor(`(() => {
+    const spinner = ${byId(action)}.querySelector('.astryx-button__spinner-overlay');
+    return spinner && getComputedStyle(spinner).opacity === '1';
+  })()`);
+  await click(action);
+  await waitFor(`${state(action, false, true)} && ${events}.endsWith('change:false;action:false;')`);
+  await click(finish);
+  await waitFor(`${state(action, false, true)} && ${events}.endsWith('settled:false;')`);
+  await click(finish);
+  await waitFor(`${state(action, false, false)} && ${events}.endsWith('settled:true;')`);
+
+  await click(actionOnly);
+  await waitFor(`${state(actionOnly, false, true)} && ${events}.endsWith('settled:true;action:false;')`);
+  await click(finish);
+  await waitFor(`${state(actionOnly, true, false)} && ${events}.endsWith('settled:false;')`);
+  await click('toggle-prevent-action');
+  await waitFor(`${state('toggle-prevent-action', true, false)} && ${events}.endsWith('local:true;')`);
+  assert.equal(await evaluate(`${byId(finish)}.disabled`), true, 'the canceled action must not queue work');
+  const previousEvents = await evaluate(events);
+  assert.equal(await evaluate(state('toggle-action-group-member', true, false)), true, 'selection wins over the member default');
+  await click('toggle-action-group-member');
+  await waitFor(state('toggle-action-group-member', false, false));
+  assert.equal(await evaluate(events), previousEvents, 'members must not run standalone handlers');
+
   await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
   await waitFor(`(() => {
     const sample = document.createElement('span');
@@ -31,5 +82,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return matches;
   })()`);
   assert.deepEqual(exceptions, []);
-  console.log('ToggleButton: native keyboard activation, reserved width, icon swap, AX pressed state, and forced colors passed');
+  console.log('ToggleButton: keyboard, name and tooltip, selected cue, Actions, group ownership, and forced colors passed');
 });

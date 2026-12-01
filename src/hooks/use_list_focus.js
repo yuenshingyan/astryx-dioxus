@@ -36,6 +36,8 @@ const onFocus = event => {
 const onKey = event => {
   if (event.defaultPrevented || event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || event.target.closest?.(boundary) !== root) return;
   if (event.target.matches('textarea,input:not([type="button"]):not([type="submit"]):not([type="reset"]),[contenteditable]:not([contenteditable="false"])')) return;
+  // The Toolbar does not own a native select's tab stop or selection keys.
+  if (!isTabStrip && event.target.matches('select')) return;
   const vertical = root.getAttribute('aria-orientation') === 'vertical';
   const rtl = getComputedStyle(root).direction === 'rtl';
   const forward = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';

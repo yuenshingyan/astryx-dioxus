@@ -1,3 +1,6 @@
+use std::error::Error;
+use std::fmt::{Display, Formatter, Result as FmtResult};
+
 use dioxus::prelude::*;
 
 use crate::{ButtonGroupOrientation, ButtonSize};
@@ -63,10 +66,27 @@ impl ToggleButtonGroupContext {
     }
 }
 
+#[derive(Debug)]
+enum ToggleButtonGroupError {
+    MissingLabel,
+}
+
+impl Display for ToggleButtonGroupError {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> FmtResult {
+        match self {
+            Self::MissingLabel => {
+                formatter.write_str("ToggleButtonGroup requires a non-empty accessible label")
+            }
+        }
+    }
+}
+
+impl Error for ToggleButtonGroupError {}
+
 /// Groups controlled toggle buttons with a shared selection and size default.
 #[component]
 pub fn ToggleButtonGroup(
-    /// Accessible group name.
+    /// Non-empty accessible group name. A blank name returns a render error.
     label: String,
     /// Selection and corresponding change callback.
     selection: ToggleButtonGroupSelection,
@@ -75,7 +95,7 @@ pub fn ToggleButtonGroup(
     /// Horizontal groups wrap; vertical groups stack.
     #[props(default)]
     orientation: ButtonGroupOrientation,
-    /// Default member size; an explicit child size wins.
+    /// Default member size (medium if omitted); an explicit child size wins.
     #[props(default)]
     size: Option<ButtonSize>,
     /// Disables all member toggles.
@@ -100,6 +120,10 @@ pub fn ToggleButtonGroup(
         use_context_provider(|| ToggleButtonGroupContext(Signal::new(settings.clone())));
     if *context.peek() != settings {
         context.set(settings);
+    }
+    let label = label.trim();
+    if label.is_empty() {
+        return Err(ToggleButtonGroupError::MissingLabel.into());
     }
     let direction = match orientation {
         ButtonGroupOrientation::Horizontal => "horizontal",

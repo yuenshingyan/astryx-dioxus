@@ -1,11 +1,41 @@
 # Banner checkpoint
 
-`src/banner/` ports the message header: four built-in statuses, validated custom status and container names, card and section treatments, elevation, optional description, icon and action, and local dismissal. An urgent alert is opt-in and applies only to the message, not the controls. Custom statuses do not imply an icon, fill, or announcement.
+`src/banner/` ports the message header: four built-in statuses, validated custom status and container names, card and section treatments, elevation, optional description, icon and action, local dismissal, and disclosure. `is_urgent` and native `role: "alert"` apply the alert and its ARIA attributes only to the title and description, not the controls or supporting children. Custom statuses do not imply an icon, fill, or announcement.
 
-References at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Banner.tsx` (`566880f8abde52a1a17d2e953b00a44b9899cbcf`), its spec (`21a3e674fd7f9800aa445f8aa4a4080d7a9b1979`), and the adapted Statuses showcase (`a7d513e5d3e613b4da5e2aa46d63a3c0be39d420`). The demo includes a local retry action and an urgent, dismissible error. Supplementary disclosure, rich titles, exact glyph matching, and the remaining catalog arrangements are open.
+The existing string `title` prop is unchanged for callers. Pass `title_content: rsx! { ... }` instead for a rich title, and pass `dismiss_label` when the banner is dismissable. An explicit label names both the button and its tooltip. The default accessible name is `Dismiss <title>` for string titles (plain `Dismiss` for rich titles); the default tooltip is `Dismiss`.
+
+Supporting children use the shared Collapsible state hook. The default starts closed; `collapsible: false` keeps the content visible without disclosure ARIA. `BannerCollapsible::Uncontrolled { default_is_open: true }` starts open, and `BannerCollapsible::Controlled { is_open, on_open_change }` delegates each toggle request to the caller. Collapsing unmounts the content, as upstream does; only an open toggle references the content ID.
+
+## Pinned sources and showcase
+
+Compared against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Banner.tsx` (`566880f8abde52a1a17d2e953b00a44b9899cbcf`), `Banner.doc.mjs` (`ff18625a3e3130df1c1b9df02a1de0b74198b09c`), and `Banner.spec.md` (`21a3e674fd7f9800aa445f8aa4a4080d7a9b1979`). The showcase ports seven distinct templates:
+
+| Template | Pinned TSX blob |
+| --- | --- |
+| Statuses (`BannerShowcase`) | `a7d513e5d3e613b4da5e2aa46d63a3c0be39d420` |
+| Statuses (`BannerStatuses`) | `2c627b63d62b0cae79b4fff43d6cc506af0e45a5` |
+| Dismiss | `ae72f214ab7a9160275e71e7b10fe27abbd182d1` |
+| Floating | `dd9b8d00b374e1120f21eadc021327a23cfa9ad2` |
+| Full Width | `2a69d59af4d6f5687c100cebbeb1dd0c1943a965` |
+| Action | `bf306e41d993ca85cbf026534d6872a37475260b` |
+| Collapsible (`BannerCollapsibleContent`) | `d82e90e12125b5f1e3cf8bd9ee802b96c4c53a6f` |
+
+The source blobs were verified against the pinned tree manifest, including `BannerCollapsibleContent.doc.mjs` (`c6b5addb246831430c69c7d590c9c5bf1747e785`). The Collapsible example shows the pinned initially open arrangement and a second copy without a toggle. The inline async Save example simulates both success and failure; its completion handler updates the visual Banner and calls the shared polite `use_announce` once per outcome. Neither result Banner is a live region. Keep the result outside any other live region, and do not also set `role: "alert"`. The hook uses the existing native-dialog-aware writer; this doesn't port `ModalAnnounceProvider` ordering or the full upstream hook API.
 
 ## Dismissal focus handoff
 
-On the web, Banner records the last external `HTMLElement` before focus enters (`focusin`'s `relatedTarget`) or before a pointer press inside the Banner moves focus (`pointerdown`'s active element). It captures both events on the Banner frame. A missing candidate, `body`, a non-HTML element, or a move within the Banner does not overwrite the origin. Dismissal snapshots the origin, queues removal, invokes `on_dismiss`, then focuses the origin synchronously if it is still connected. There is no fallback target. The listeners are removed on dismissal or unmount. Banner's content props and API are unchanged.
+On the web, Banner records the last external `HTMLElement` before focus enters (`focusin`'s `relatedTarget`) or before a pointer press inside the Banner moves focus (`pointerdown`'s active element). It captures both events on the Banner frame. A missing candidate, `body`, a non-HTML element, or a move within the Banner does not overwrite the origin. Dismissal snapshots the origin, queues removal, invokes `on_dismiss`, then focuses the origin synchronously if it is still connected. There is no fallback target. The listeners are removed on dismissal or unmount; this behavior is unchanged.
 
-Prior Chrome verification covered the four status markers, alert scope, action, and keyboard dismissal. The focused SSR test passed again; it covers custom identifiers and default live-region semantics, not DOM focus. `tests/banner.browser.mjs` now covers keyboard focus return before removal, retention across internal focus moves, pointer capture, and skipping a detached origin; those cases were added but not run for this follow-up. WASM compilation, published visual parity, and spoken output were not verified; the checklist remains open.
+## Implementation follow-up
+
+- **01:** Banner uses Icon's existing named glyphs for the four statuses, matching the pinned paths. Info consumes `--color-info-muted` and `--color-on-info-muted` when supplied; component-local fallbacks use the pinned Core and Neutral palette values. Visual status remains independent of announcements.
+- **02, 04:** The header reflects both status and container. The default flat card rounds the header, and the frame shares that radius only when elevated. With visible details, the header and content paint their respective corners. The action row keeps its intrinsic width until it wraps below the message.
+- **03, 05–08:** Dismissal, all disclosure policies, message-only urgent alerts, the inline Save example, and both named Collapsible arrangements were already implemented. A supplemental controlled example shows a rich title, custom icon, explicit dismiss label, and a caller that can accept or ignore disclosure requests.
+
+## Remaining verification
+
+Prior Chrome and SSR evidence predates the latest follow-up. The checklist remains open. `tests/banner.rs` now covers the surface attributes and defaults, alert scope with supporting content, and the seven pinned templates. `tests/banner.browser.mjs` contains probes for computed paint and geometry, narrow wrapping, keyboard disclosure and content targets, controlled requests, both dismissal paths and the rich tooltip, and one polite DOM insertion for each Save outcome. These probes were not run in this worktree; the coordinator runs Rust and browser checks and regenerates `assets/astryx.css`. Visual comparison and spoken assistive-technology output remain unverified.
+
+## Blocked items
+
+None for the assigned Banner behavior. Registering the Info roles as shared theme defaults would belong in `assets/styles/theme/tokens.css`, outside this assignment; Banner uses local fallbacks instead.

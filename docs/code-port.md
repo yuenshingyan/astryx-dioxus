@@ -89,21 +89,36 @@ Template content, including the historical `CodeBlock/Code.tsx` path and omitted
 spaces after hook names in InlineInParagraph, is intentionally not silently
 corrected. AcrossTextSizes' metadata says Code automatically matches the parent,
 but its source omits `size`, while Code source/spec explicitly retain code-scale
-size. This port follows the implementation/spec; additional cases test explicit
-inheritance at 12/14/18/24px. The original templates import Code through the
-CodeBlock compatibility entry; this port exports it directly without porting
-CodeBlock.
+size. The example starts with the omitted-size behavior and adds a labeled
+checkbox to apply `CodeSize::Inherit` to all four samples, demonstrating how to
+match the parent's font size and line height. The previous explicit inheritance
+cases at 12/14/18/24px remain. The original templates import Code through the
+CodeBlock compatibility entry; this example imports Code directly. Use Button
+for actions such as copying, Link for navigation, and CodeBlock for standalone
+or multi-line content.
 
-Text and Heading frames belong to their respective owners. Existing Text is
-reused; the heading frame in this isolated example is native `h3` with shared
-heading tokens pending parent integration with the independent Heading port.
-No Text/Heading/Stack/Layout implementations or tokens are copied into Code.
+The examples use the shared Heading, Text, Stack, and VStack components for the
+pinned typography and spacing. None of those implementations or tokens are
+copied into Code.
 
 The upstream spec records testing gaps around wrapper roots, default typography,
 paint, owned reflection precedence and RTL browser behavior. The new SSR/browser
 checks explicitly cover these; upstream coverage is not presumed sufficient.
 
 ## Verification
+
+- **Verification-only (Code:01–03, 05):** The existing component already
+  implements the three color choices, the omitted/explicit `inherit` size
+  contract, and semantic children and root ref without built-in actions. The
+  Inline example already contained the pinned hook prose. No runtime behavior
+  was replaced.
+- **Showcase changes (Code:04, 06–07):** Restored the shared Heading/Stack/VStack
+  composition from saved work. The browser suite now checks the three vertical
+  frames and the size toggle in all four contexts: omitted, inherited, then
+  omitted again.
+- **Deferred to coordinator:** Build the example, run the Rust checks, and run
+  the browser suite against the updated example. The assignment excludes running
+  Rust builds or starting a browser/preview. The checklist remains open.
 
 The native Rust regression covers FR6 with `Code { dir: direction, ... }` inside
 RTL prose: `None` retains `dir="ltr"`, while explicit `rtl` and `auto` survive.
@@ -142,12 +157,11 @@ overrides, unbroken wrapping, rem/conditional token updates and forced-color
 `auto` behavior. The component adds no focus handling. The suite does not certify
 forced-color background distinction, real AT speech or device input behavior.
 
-Local standard checks passed: fmt, renderer-neutral no-default-features library
-check, full Rust tests, all-target Clippy with `-D warnings`, and WASM showcase
-check. The focused WASM example check, browser suite and contrast model also
-passed. Initial test escaping expectation and module-inception lint were fixed;
-no diagnostic suppression was added. Parent must rerun combined checks after
-integrating independently owned Text/Heading changes.
+Prior port verification (before the shared Heading/Stack update): fmt,
+renderer-neutral no-default-features library check, full Rust tests, all-target
+Clippy with `-D warnings`, WASM showcase and focused example checks, browser
+suite, and contrast model passed. Those prior runs do not verify the new layout
+and toggle assertions.
 
 ### Contrast and remaining boundaries
 
@@ -162,5 +176,5 @@ silently repaired.
 Unrun: pinned React/StyleX pixel capture, other browser engines/OS monospace
 fallbacks, real-device touch/pen/selection, real screen-reader speech, exhaustive
 user themes and shared responsive theme-compiler verification. Only Chromium
-CDP's DOM/AX/computed layout was exercised. No migration checklist completion is
-claimed pending parent integration of the shared typography frames.
+CDP's DOM/AX/computed layout was exercised in the earlier verification run.
+The Code checklist remains open pending verification of the updated showcase.

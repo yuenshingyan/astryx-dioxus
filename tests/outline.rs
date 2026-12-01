@@ -1,7 +1,12 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::{Outline, OutlineItem};
+use astryx_dioxus::{Outline, OutlineDensity, OutlineItem};
+
+#[path = "../examples/showcase/outline.rs"]
+mod showcase;
+
+use showcase::OutlineExamples;
 
 #[test]
 fn renders_named_navigation_and_encodes_fragment_ids() {
@@ -22,5 +27,121 @@ fn renders_named_navigation_and_encodes_fragment_ids() {
         "Details",
     ] {
         assert!(html.contains(fragment), "{html}");
+    }
+}
+
+#[test]
+fn indicator_uses_the_visible_row_and_stays_hidden_without_a_match() {
+    let mut dom = VirtualDom::new(|| {
+        let items = ["intro", "", "api"]
+            .map(|id| OutlineItem {
+                id: id.into(),
+                label: id.into(),
+                level: 2,
+            })
+            .to_vec();
+        rsx! {
+            Outline { items: items.clone(), active_id: "api", density: OutlineDensity::Compact }
+            Outline { items, active_id: "missing" }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let (compact, default) = html.split_once("</nav>").expect("two navigation landmarks");
+    assert!(compact.contains("data-density=\"compact\""), "{html}");
+    assert_eq!(compact.matches("<li>").count(), 2, "{html}");
+    assert!(
+        compact.contains("class=\"astryx-outline__indicator\" aria-hidden=\"true\""),
+        "{html}"
+    );
+    assert!(compact.contains("--astryx-outline-active-row: 1"), "{html}");
+    assert!(!compact.contains(" hidden"), "{html}");
+    assert!(default.contains("data-density=\"default\""), "{html}");
+    assert!(default.contains(" hidden"), "{html}");
+    assert!(!default.contains("aria-current"), "{html}");
+}
+
+#[test]
+fn renders_all_heading_levels_in_one_ordered_tab_sequence() {
+    let mut dom = VirtualDom::new(|| {
+        let items = (1..=6)
+            .map(|level| OutlineItem {
+                id: format!("heading-{level}"),
+                label: format!("Heading {level}"),
+                level,
+            })
+            .collect();
+        rsx! { Outline { items, label: "Six levels" } }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("aria-label=\"Six levels\""), "{html}");
+    assert_eq!(html.matches("<ul").count(), 1, "{html}");
+    assert_eq!(html.matches("<li>").count(), 6, "{html}");
+    assert!(!html.contains("tabindex"), "{html}");
+    assert!(!html.contains("aria-expanded"), "{html}");
+    let links: Vec<_> = html
+        .split("<a ")
+        .skip(1)
+        .map(|link| link.split_once('>').expect("link opening tag").0)
+        .collect();
+    assert_eq!(links.len(), 6, "{html}");
+    for (index, (attributes, indent)) in links.into_iter().zip([1, 1, 2, 3, 4, 4]).enumerate() {
+        let level = index + 1;
+        assert!(
+            attributes.contains(&format!("href=\"#heading-{level}\"")),
+            "{attributes}"
+        );
+        assert!(
+            attributes.contains(&format!("data-level=\"{level}\"")),
+            "{attributes}"
+        );
+        assert!(
+            attributes.contains(&format!("data-indent=\"{indent}\"")),
+            "{attributes}"
+        );
+        assert_eq!(attributes.contains("aria-current=\"location\""), level == 1);
+    }
+}
+
+#[test]
+fn showcase_renders_pinned_patterns_with_matching_fragment_targets() {
+    let mut dom = VirtualDom::new(OutlineExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for (id, count) in [
+        ("outline-theming", 1),
+        ("deep-color", 1),
+        ("density-configuration", 2),
+        ("ctrl-details", 1),
+    ] {
+        assert_eq!(
+            html.matches(&format!(" href=\"#{id}\"")).count(),
+            count,
+            "links to #{id}"
+        );
+        // Match the id attribute, not the link's data-astryx-outline-id.
+        assert_eq!(
+            html.matches(&format!(" id=\"{id}\"")).count(),
+            1,
+            "fragment targets for #{id}"
+        );
+    }
+    for text in [
+        "Outline — Deep Nesting",
+        "Outline — Density",
+        "Table of contents, default density",
+        "Table of contents, compact density",
+        "Outline — Controlled",
+        "Active section: Details",
+        "Outline — Basic scroll tracking",
+        "Outline — Scoped scroll container",
+        "Navigate callbacks: flash the heading",
+        "useOutlineFromDOM — Article",
+        "Add section",
+        "Previous",
+        "Next",
+    ] {
+        assert!(html.contains(text), "missing {text}");
     }
 }

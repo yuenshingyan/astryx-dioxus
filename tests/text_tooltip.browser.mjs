@@ -11,7 +11,7 @@ try {
   await evaluate(`(()=>{const truncationPresentationUrls = ${JSON.stringify(moduleUrls)};${scripts.join('\n')}
     document.body.innerHTML='<p id="caller">Caller description</p><p id="later">Later description</p><span id="text" aria-describedby="caller" style="display:block;width:80px;overflow:hidden;white-space:nowrap">A very long clipped label <a id="child" href="#">Link</a><input id="field"></span><button id="outside">Outside</button><button id="button"><span class="astryx-button__label" style="display:block;width:50px;overflow:hidden;white-space:nowrap">Save and continue to the next step<span aria-hidden="true">Hidden copy</span></span></button>';
     installPressFeedback();window.runtime=document[runtimeKey];window.e=document.getElementById('text');window.child=document.getElementById('child');window.field=document.getElementById('field');window.outside=document.getElementById('outside');
-    e[Symbol.for('astryx.dioxus.truncation')]={isTruncated:true,fullText:'A very long clipped label Link'};
+    window.measureCut=()=>{e[Symbol.for('astryx.dioxus.truncation')]={isTruncated:true,fullText:'A very long clipped label Link'};e.dispatchEvent(new Event('astryxtruncationchange'))};
     window.handle=runtime.attach(e,{id:'cut',label:'',tooltip:null,isTruncation:true});
     window.b=document.getElementById('button');window.bh=runtime.attach(b,{id:'button',label:'Save',tooltip:null,isTruncation:false});
     window.pointer=(target,type,pointerType='touch')=>target.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,isPrimary:true,button:0,pointerId:7,pointerType,clientX:10,clientY:10}));
@@ -22,6 +22,11 @@ try {
   })()`);
   assert.equal(await evaluate('tip()'),null,'no initial DOM');
   assert.equal(await evaluate('e.getAttribute("aria-describedby")'),'caller');
+  assert.equal(await evaluate('e.scrollWidth > e.clientWidth'),true,'fixture has raw overflow before measurement');
+  await evaluate('pointer(e,"pointerover","mouse")');
+  assert.equal(await evaluate('tip()'),null,'raw overflow cannot mount a tooltip before measurement');
+  assert.equal(await evaluate('!!document[Symbol.for("astryx.dioxus.truncation-presentation.v1")]?.pending'),false,'raw overflow cannot preload the truncation tooltip');
+  await evaluate('pointer(e,"pointerout","mouse");measureCut()');
   await waitFor('!!document[Symbol.for("astryx.dioxus.truncation-presentation.v1")]?.loaded');
   await evaluate('pointer(e,"pointerover","mouse")');
   assert.equal(await evaluate('!!tip() && !open()'),true,'first hover mounts closed immediately');

@@ -1,14 +1,15 @@
 use astryx_dioxus::{
-    Button, Divider, DividerLabel, DividerOrientation, DividerVariant, Text, TextType,
+    Button, Card, Divider, DividerLabel, DividerOrientation, DividerVariant, Section,
+    SectionVariant, SizeValue, SpacingStep, Text, TextColor, TextType,
 };
-use dioxus::events::onclick;
+use dioxus::events::{onclick, onmounted};
 use dioxus::prelude::*;
+use dioxus::web::WebEventExt;
 
-// Native example framing matches the source Card/Section geometry. These are
-// not reusable Card/Section ports or claims that their checklists are complete.
+// Keep the captured catalog inset publication for the named reference frames.
+// The separate Card/Section case below exercises the corrected shared protocol.
 const SURFACE: &str = "box-sizing:border-box;min-width:0;max-width:100%;overflow:clip;border:var(--border-width) solid var(--color-border);border-radius:var(--radius-container);background:var(--color-background-card);padding:calc(var(--spacing-3) - var(--border-width));--container-padding-inline-start:var(--spacing-3);--container-padding-inline-end:var(--spacing-3);--container-padding-block-start:var(--spacing-3);--container-padding-block-end:var(--spacing-3)";
-const SECTION: &str =
-    "box-sizing:border-box;width:fit-content;max-width:100%;padding:var(--spacing-3)";
+const SECTION: &str = "box-sizing:border-box;width:100%;padding:var(--spacing-3)";
 const COLUMN: &str = "display:flex;flex-direction:column;gap:var(--spacing-3)";
 
 #[component]
@@ -30,6 +31,8 @@ pub fn DividerExamples() -> Element {
     let mut is_dark = use_signal(|| false);
     let mut is_labelled = use_signal(|| true);
     let mut events = use_signal(|| 0);
+    let mut mounted_roots = use_signal(Vec::new);
+    let mounted_root_names = mounted_roots.read().join(", ");
     let custom = DividerVariant::new("custom-rule")?;
     rsx! {
         section {
@@ -68,7 +71,7 @@ pub fn DividerExamples() -> Element {
                         Text{"Use your company credentials to sign in automatically."}
                     }
                     Divider { "data-divider-named":"card-strong",variant:DividerVariant::STRONG }
-                    Text{text_type:TextType::SUPPORTING,"By signing in, you agree to our Terms of Service and Privacy Policy."}
+                    Text{text_type:TextType::SUPPORTING,color:TextColor::SECONDARY,"By signing in, you agree to our Terms of Service and Privacy Policy."}
                 }
             }
             h3 { "Divider — Vertical" }
@@ -77,7 +80,7 @@ pub fn DividerExamples() -> Element {
                     for (index,title,value,change) in [(0,"Revenue","$24,500","+12% vs last month"),(1,"Users","1,240","+8% vs last month"),(2,"Conversion","3.2%","-0.5% vs last month")] {
                         div { key:"{title}",style:"flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:var(--spacing-1)",
                             Text{text_type:TextType::LABEL,"{title}"} Text{text_type:TextType::LABEL,"{value}"}
-                            Text{text_type:TextType::SUPPORTING,"{change}"}
+                            Text{text_type:TextType::SUPPORTING,color:TextColor::SECONDARY,"{change}"}
                         }
                         if index<2 { Divider { "data-divider-named":if index==0{"vertical-revenue"}else{"vertical-users"},orientation:DividerOrientation::Vertical,style:"align-self:stretch;height:auto" } }
                     }
@@ -92,9 +95,29 @@ pub fn DividerExamples() -> Element {
             Divider { id:"dv-named",label:"Visible", "aria-label":"Caller name" }
             span { id:"dv-external-name","External reference" }
             Divider { id:"dv-referenced",label:"Visible", "aria-label":"Other name", "aria-labelledby":"dv-external-name" }
+            Divider { id:"dv-numeric-name",label:"Visible", "aria-label":73 }
+            span { id:"42873","Numeric reference" }
+            Divider { id:"dv-numeric-reference",label:"Visible", "aria-label":"Other name", "aria-labelledby":42873 }
             Divider { id:"dv-overridden",role:"note","aria-orientation":"vertical" }
-            Divider { id:"dv-native",label:"Native root",lang:"fr","data-testid":"divider-native","aria-describedby":"dv-native-note",onmounted:move |_|events+=1,attributes:vec![onclick(move |_|events+=1)] }
+            Divider {
+                id:"dv-native",label:"Native root",lang:"fr","data-testid":"divider-native","aria-describedby":"dv-native-note",
+                onmounted:move |event: MountedEvent| {
+                    if let Some(element) = event.try_as_web_event() {
+                        mounted_roots.write().push(format!("prop: {}", element.id()));
+                    }
+                    events+=1;
+                },
+                attributes:vec![
+                    onmounted(move |event: MountedEvent| {
+                        if let Some(element) = event.try_as_web_event() {
+                            mounted_roots.write().push(format!("spread: {}", element.id()));
+                        }
+                    }),
+                    onclick(move |_|events+=1),
+                ],
+            }
             p { id:"dv-native-note","Root refs and event attributes remain caller-owned." }
+            p { id:"dv-mounted-roots","Mounted roots: {mounted_root_names}" }
             p { id:"dv-events","Native events: {events}" }
             Button { id:"dv-toggle-label",label:"Toggle separator label",onclick:move |_|is_labelled.toggle() }
             Divider { id:"dv-changing",label:if is_labelled(){DividerLabel::from("Stable label")}else{DividerLabel::Empty} }
@@ -110,6 +133,16 @@ pub fn DividerExamples() -> Element {
             }
             div { id:"dv-zero-inset",style:"width:200px",Divider {is_full_bleed:true} }
             div { id:"dv-zero-block",style:"height:90px",Divider {orientation:DividerOrientation::Vertical,is_full_bleed:true} }
+            h3 { "Both full-bleed axes inside a Card" }
+            Section { variant:SectionVariant::TRANSPARENT,width:SizeValue::from("100%"),padding:SpacingStep::Three,
+                for (axis,orientation) in [("horizontal",DividerOrientation::Horizontal),("vertical",DividerOrientation::Vertical)] {
+                    Card {
+                        key:"{axis}",id:"dv-card-{axis}",width:SizeValue::from(240),max_width:SizeValue::from("100%"),height:SizeValue::from(96),dir:"rtl",
+                        style:"--border-width:2px;--astryx-card-padding-inline-start:20px;--astryx-card-padding-inline-end:8px;--astryx-card-padding-block-start:6px;--astryx-card-padding-block-end:10px",
+                        Divider { orientation,is_full_bleed:true }
+                    }
+                }
+            }
             h3 { "Both axes and weights" }
             div { style:"display:flex;flex-wrap:wrap;gap:16px",
                 for (axis,orientation) in [("horizontal",DividerOrientation::Horizontal),("vertical",DividerOrientation::Vertical)] {

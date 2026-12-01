@@ -6,14 +6,39 @@ const visible = () => [...root.querySelectorAll(itemSelector)].filter(item =>
   owned(item) && !item.closest('[hidden],[inert]') && item.getClientRects().length);
 // Seed Tab entry once; later selection changes must not reset the roving stop.
 const initialItems = visible();
-const enabledItems = initialItems.filter(item => item.getAttribute('aria-disabled') !== 'true');
+const enabled = item => item.getAttribute('aria-disabled') !== 'true';
+const enabledItems = initialItems.filter(enabled);
 const active = document.activeElement;
-let current = initialItems.includes(active) ? active :
+let current = enabledItems.includes(active) ? active :
   enabledItems.find(item => item.getAttribute('aria-selected') === 'true') ?? enabledItems[0] ?? initialItems[0];
 const typeahead = createTreeTypeahead();
+const noteFocus = item => {
+  // Keep the keyed DOM identities, not labels or sibling indexes. The browser
+  // may clear activeElement before the observer sees the hidden group.
+  const branches = [];
+  for (let group = item.parentElement; group?.matches('[role="group"]'); group = group.parentElement.parentElement) {
+    branches.unshift({group, row: group.parentElement});
+  }
+  return {item, branches};
+};
+let focused = initialItems.includes(active) ? noteFocus(active) : null;
 const sync = () => {
   const items = visible();
-  if (!items.includes(current)) current = items[0];
+  const active = document.activeElement;
+  if (focused) {
+    const branch = (active === focused.item || active === document.body) &&
+      focused.branches.find(({group, row}) =>
+        items.includes(row) && (group.hidden || group.parentElement !== row));
+    if (branch) {
+      focused = null;
+      if (enabled(branch.row)) current = branch.row;
+      branch.row.focus({preventScroll: true});
+    } else if (active !== focused.item) {
+      focused = null;
+    }
+  }
+  const firstEnabled = items.find(enabled);
+  if (!items.includes(current) || (firstEnabled && !enabled(current))) current = firstEnabled ?? items[0];
   for (const item of root.querySelectorAll(itemSelector)) {
     if (!owned(item)) continue;
     const index = item === current ? 0 : -1;
@@ -22,9 +47,24 @@ const sync = () => {
 };
 const focus = event => {
   if (event.target.matches(itemSelector) && owned(event.target)) {
-    current = event.target;
+    focused = noteFocus(event.target);
+    if (enabled(event.target)) current = event.target;
     sync();
   }
+};
+const blur = event => {
+  const previous = focused;
+  if (event.target !== previous?.item) return;
+  if (event.relatedTarget) {
+    focused = null;
+    return;
+  }
+  // A hide or removal can blur to the body mid-commit. Check the completed
+  // DOM before forgetting the row, but do not keep it after an ordinary blur.
+  queueMicrotask(() => {
+    if (focused !== previous || !root.isConnected) return;
+    sync();
+  });
 };
 const click = event => {
   const row = event.target.closest('.astryx-tree-list__row');
@@ -61,15 +101,23 @@ const key = event => {
   event.preventDefault();
   if (owned(next)) next.focus();
 };
-const observer = new MutationObserver(sync);
-observer.observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'tabindex']});
+const motion = createTreeTouchMotion(root, owned);
+const observer = new MutationObserver(() => {
+  motion.update();
+  sync();
+});
+observer.observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'tabindex', 'aria-disabled']});
 root.addEventListener('focusin', focus);
+root.addEventListener('focusout', blur);
 root.addEventListener('click', click);
 document.addEventListener('keydown', key);
 try { sync(); await dioxus.recv(); }
 finally {
   observer.disconnect();
+  motion.dispose();
+  focused = null;
   root.removeEventListener('focusin', focus);
+  root.removeEventListener('focusout', blur);
   root.removeEventListener('click', click);
   document.removeEventListener('keydown', key);
 }

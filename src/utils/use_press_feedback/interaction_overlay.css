@@ -1,0 +1,41 @@
+/* Local compositions of Astryx interactionOverlay.stylex. See THIRD_PARTY_NOTICES.md. */
+.astryx-interaction-overlay--background-color[data-astryx-pressable] {
+  background-color: transparent;
+}
+
+@media (hover: hover) {
+  .astryx-interaction-overlay--background-color[data-astryx-pressable]:hover:not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+    background-color: var(--color-overlay-hover);
+  }
+  .astryx-interaction-overlay--background-image[data-astryx-pressable]:hover:not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+    background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover));
+  }
+}
+
+/* Never let CSS :active light a surface on a coarse primary pointer. */
+@media (pointer: fine) {
+  :is(.astryx-interaction-overlay--background-color, .astryx-interaction-overlay--pressed-background-color)[data-astryx-pressable]:active:not(:disabled, [aria-disabled="true"], [data-disabled="true"], [data-astryx-press], :has([data-astryx-pressable]:active)) {
+    background-color: var(--color-overlay-pressed);
+  }
+  .astryx-interaction-overlay--background-image[data-astryx-pressable]:active:not(:disabled, [aria-disabled="true"], [data-disabled="true"], [data-astryx-press], :has([data-astryx-pressable]:active)) {
+    background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed));
+  }
+}
+
+/* Paint with an image so a caller's background-color transition cannot delay onset. */
+:is(.astryx-interaction-overlay--background-color, .astryx-interaction-overlay--pressed-background-color)[data-astryx-pressable][data-astryx-press]:not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+  background-color: transparent;
+}
+:is(.astryx-interaction-overlay--background-color, .astryx-interaction-overlay--background-image, .astryx-interaction-overlay--pressed-background-color)[data-astryx-pressable][data-astryx-press]:not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+  --_astryx-press-strength: 1;
+  --_press-paint: color-mix(in srgb, var(--color-overlay-pressed) calc(var(--_astryx-press-strength) * 100%), transparent);
+  background-image: linear-gradient(var(--_press-paint), var(--_press-paint));
+}
+:is(.astryx-interaction-overlay--background-color, .astryx-interaction-overlay--background-image, .astryx-interaction-overlay--pressed-background-color)[data-astryx-pressable][data-astryx-press="fading"] {
+  animation: astryx-container-press-release var(--duration-exit, 175ms) var(--ease-exit, ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.astryx-interaction-overlay--background-color, .astryx-interaction-overlay--background-image, .astryx-interaction-overlay--pressed-background-color)[data-astryx-pressable][data-astryx-press="fading"] {
+    animation-duration: min(var(--duration-exit, 175ms), 200ms);
+  }
+}

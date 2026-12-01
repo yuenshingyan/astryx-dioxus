@@ -31,6 +31,50 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const list = document.querySelector('#metadata-list-' + id + ' dl');
     return [getComputedStyle(list).display, [...list.children].every(item => item.matches('div') && item.firstElementChild.matches('dt') && item.lastElementChild.matches('dd')), list.children.length];
   })`), [['flex', true, 4], ['grid', true, 6]]);
+  const simpleRows = [['Name', 'MetadataList'], ['Status', 'Active'], ['Owner', 'Joey']];
+  assert.deepEqual(await evaluate(`(() => {
+    return ['showcase', 'basic', 'horizontal', 'multi', 'collapsible'].map(id => {
+      const example = document.getElementById('metadata-list-' + id);
+      const rows = [...example.querySelectorAll('dt')].map(term =>
+        [term.textContent, term.nextElementSibling.textContent]);
+      return [example.previousElementSibling.textContent, rows];
+    });
+  })()`), [
+    ['MetadataList', simpleRows],
+    ['MetadataList — Basic', simpleRows],
+    ['MetadataList — Horizontal', [['Status', 'Active'], ['Type', 'Premium'], ['Owner', 'Joey'], ['Created', 'Jan 15, 2026']]],
+    ['MetadataList — Multi-Column', [...simpleRows, ['Created', 'Jan 15, 2026'], ['Tags', 'componentxds'], ['Priority', 'Tier 1']]],
+    ['MetadataList — Collapsible', simpleRows],
+  ]);
+  assert.deepEqual(await evaluate(`(() => {
+    const tags = [...document.querySelectorAll('#metadata-list-multi dt')].find(term => term.textContent === 'Tags');
+    return [...tags.nextElementSibling.querySelectorAll('.astryx-token')].map(token => token.textContent);
+  })()`), ['component', 'xds']);
+  assert.equal(await evaluate(`(() => {
+    const list = document.querySelector('#metadata-list-horizontal dl');
+    const originalWidth = list.style.inlineSize;
+    try {
+      list.style.inlineSize = '1px';
+      const [first, second] = list.children;
+      return second.getBoundingClientRect().top > first.getBoundingClientRect().top;
+    } finally {
+      list.style.inlineSize = originalWidth;
+    }
+  })()`), true);
+
+  const {root: documentNode} = await send('DOM.getDocument');
+  for (const example of ['basic', 'horizontal', 'multi']) {
+    const roles = [['dl', 'descriptionList'], ['dt', 'term'], ['dd', 'definition']];
+    for (const [tag, role] of roles) {
+      const {nodeId} = await send('DOM.querySelector', {
+        nodeId: documentNode.nodeId, selector: `#metadata-list-${example} ${tag}`,
+      });
+      const {nodes: [node]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
+      assert.equal(node.ignored, false, `${example} ${tag}`);
+      assert.equal(node.role.value, role, `${example} ${tag}`);
+      if (tag === 'dl') assert.equal(node.name?.value ?? '', '');
+    }
+  }
   assert.deepEqual(exceptions, []);
-  console.log('MetadataList: keyboard disclosure, focus and item identity, horizontal and stacked grid markup passed');
+  console.log('MetadataList: named examples, keyboard disclosure, wrapping, and native term/definition roles passed');
 });

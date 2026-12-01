@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 
-use crate::{Button, ButtonSize, ButtonVariant, Icon, IconSize};
+use super::side_nav_collapse_context::use_side_nav_collapse;
+use super::{SideNavCollapseHandle, SideNavCollapsibleConfig};
+use crate::i18n::use_message;
+use crate::{Button, ButtonSize, ButtonVariant, Icon, IconSize, use_app_shell_mobile};
 
 /// Caller-owned collapse state shared by an external toggle and its rail.
 #[derive(Clone, Copy, PartialEq)]
@@ -11,35 +14,77 @@ pub struct SideNavControlledCollapsible {
     pub on_collapsed_change: EventHandler<bool>,
 }
 
-/// Icon-only ghost button for an externally controlled navigation rail.
-/// Without controlled state no button is rendered. Rail context and AppShell
-/// integration are not yet available.
+impl SideNavControlledCollapsible {
+    /// Add optional rail settings to the binding before passing it to both components.
+    pub fn with_options(
+        self,
+        configure: impl FnOnce(&mut SideNavCollapsibleConfig),
+    ) -> SideNavCollapsibleConfig {
+        let mut config = self.into();
+        configure(&mut config);
+        config
+    }
+}
+
+/// Icon-only ghost button for toggling a navigation rail.
+///
+/// Inside a `SideNav`, omit `collapsible` to read its context. Outside, pass
+/// the same controlled configuration as the rail. The button does not render
+/// without a collapse binding or in an AppShell mobile scope.
 #[component]
 pub fn SideNavCollapseButton(
-    #[props(default)] collapsible: Option<SideNavControlledCollapsible>,
-    #[props(default)] label: Option<String>,
+    /// External controlled state. Default and built-in button settings apply only to the rail.
+    #[props(default, into)]
+    collapsible: Option<SideNavCollapsibleConfig>,
+    /// Deprecated imperative alternative: pass the same `handle_ref` signal to the rail.
+    /// Prefer sharing a controlled `collapsible` configuration instead.
+    #[props(default)]
+    handle_ref: Option<Signal<Option<SideNavCollapseHandle>>>,
+    /// Overrides the accessible action name; it does not produce visible text.
+    #[props(default)]
+    label: Option<String>,
     #[props(default)] size: Option<ButtonSize>,
-    #[props(default)] children: Option<Element>,
+    /// Replaces the chevron glyph only; it does not change the accessible name.
+    #[props(default)]
+    children: Option<Element>,
     #[props(default)] class: String,
     #[props(default)] style: String,
     #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
     #[props(default)] onmounted: EventHandler<MountedEvent>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
-    let Some(state) = collapsible else {
+    let mobile = use_app_shell_mobile();
+    let inherited = use_side_nav_collapse();
+    let state = match (collapsible, handle_ref) {
+        (Some(config), _) => config.controlled_binding(),
+        (None, Some(handle)) => handle(),
+        (None, None) => inherited,
+    };
+    let Some(state) = state.filter(|_| !mobile.is_mobile) else {
         return VNode::empty();
     };
     let SideNavControlledCollapsible {
         is_collapsed,
         on_collapsed_change,
     } = state;
+    let (message_key, english_label) = if is_collapsed {
+        (
+            "@astryx.sideNavCollapseButton.expandSidebar",
+            "Expand sidebar",
+        )
+    } else {
+        (
+            "@astryx.sideNavCollapseButton.collapseSidebar",
+            "Collapse sidebar",
+        )
+    };
     let label = label.unwrap_or_else(|| {
-        if is_collapsed {
-            "Expand sidebar"
+        let translated = use_message(message_key, english_label);
+        if translated.trim().is_empty() {
+            english_label.to_owned()
         } else {
-            "Collapse sidebar"
+            translated
         }
-        .to_string()
     });
     let icon = children.unwrap_or_else(|| rsx! {
         span { class: "astryx-side-nav-collapse-button__mirror", "aria-hidden": "true",

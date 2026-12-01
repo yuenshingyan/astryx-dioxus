@@ -11,7 +11,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(input);
   assert.equal(await evaluate(`${input}.labels[0].textContent.trim()`), 'Upload file ∙ Required');
   assert.ok(await evaluate(`${input}.validity.valueMissing && ${input}.accept === '.txt'`));
-  assert.equal(await evaluate(`document.getElementById(${input}.getAttribute('aria-describedby')).textContent`), 'Choose a local file. This demo does not upload it.');
+  const descriptions = field => `${field}.getAttribute('aria-describedby').split(' ').map(id => document.getElementById(id).textContent.trim())`;
+  assert.deepEqual(await evaluate(descriptions(input)), ['Choose a local file. This demo does not upload it.', 'Required']);
   const {root} = await send('DOM.getDocument');
   const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector});
   await send('DOM.setFileInputFiles', {nodeId, files: [fileURLToPath(new URL('./fixtures/file-input/sample.txt', import.meta.url))]});
@@ -21,7 +22,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${input}.form.elements.attachments.multiple && !new FormData(${input}.form).has('unavailable')`));
   const attachments = `${input}.form.elements.attachments`;
   assert.ok(await evaluate(`${attachments}.validity.valid && ${attachments}.getAttribute('aria-invalid') === 'true'`));
-  assert.deepEqual(await evaluate(`${attachments}.getAttribute('aria-describedby').split(' ').map(id => document.getElementById(id).textContent.trim())`), ['Use the project’s current documents.', 'The previous attachments are out of date.']);
+  assert.deepEqual(await evaluate(descriptions(attachments)), ['Use the project’s current documents.', 'The previous attachments are out of date.']);
   assert.equal(await evaluate(`document.getElementById('attachment-status').dataset.variant`), 'detached');
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.name?.value === 'Attachments' && node.description?.value.includes('The previous attachments are out of date.')));
@@ -40,6 +41,45 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(keydownResults), [true, true, true]);
   await evaluate(`${input}.form.reset()`);
   assert.ok(await evaluate(`${input}.files.length === 0 && ${input}.validity.valueMissing`));
+
+  const unavailable = "document.querySelector('#file-input-examples input[name=unavailable]')";
+  await evaluate(`${unavailable}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${unavailable} && !${unavailable}.disabled && !${unavailable}.form`));
+  assert.equal(await evaluate(`${unavailable}.getAttribute('aria-disabled')`), 'true');
+  assert.deepEqual(await evaluate(descriptions(unavailable)), ['Uploads are unavailable in this example.']);
+  assert.equal(await evaluate(`getComputedStyle(${unavailable}.parentElement.querySelector('[role=tooltip]')).visibility`), 'visible');
+  assert.equal(await evaluate(`${unavailable}.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true}))`), false);
+
+  const basic = "document.querySelector('#file-input-basic input')";
+  const basicField = "document.getElementById('file-input-basic')";
+  const basicText = `${basic}.parentElement.querySelector('.astryx-file-input__text').textContent`;
+  const pickBasic = (name, size) => evaluate(`{
+    const field = ${basic};
+    const data = new DataTransfer();
+    data.items.add(new File([new Uint8Array(${size})], '${name}'));
+    field.files = data.files;
+    field.dispatchEvent(new Event('change', {bubbles: true}));
+  }`);
+  assert.equal(await evaluate(`${basic}.accept`), '.pdf,.docx');
+  assert.deepEqual(await evaluate(descriptions(basic)), ['PDF or Word document, up to 5 MB']);
+  assert.equal(await evaluate(basicText), 'Choose file');
+  await pickBasic('large.pdf', 5 * 1024 * 1024 + 1);
+  await waitFor(`${basic}.getAttribute('aria-invalid') === 'true'`);
+  assert.match((await evaluate(descriptions(basic)))[1], /large\.pdf.*5 MB/);
+  await pickBasic('small.txt', 1);
+  await waitFor(`${basicField}.textContent.includes('small.txt is not an accepted file type.')`);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await pickBasic('resume.pdf', 1);
+    await waitFor(`${basicText} === 'resume.pdf' && !${basic}.hasAttribute('aria-invalid')`);
+    assert.equal(await evaluate(`${basic}.files.length`), 0);
+    assert.match(await evaluate(`${basic}.getAttribute('aria-label')`), /Resume.*resume\.pdf/);
+    await evaluate(`${basicField}.querySelector('button[aria-label="Clear Resume"]').click()`);
+    await waitFor(`${basicText} === 'Choose file'`);
+    assert.ok(await evaluate(`document.activeElement === ${basic}`));
+  }
+  const showcase = "document.querySelector('#file-input-showcase .astryx-file-input__entry')";
+  assert.equal(await evaluate(`${showcase}.dataset.mode`), 'input');
+  assert.match(await evaluate(`${showcase}.textContent`), /Drag files here or click to browse/);
   assert.deepEqual(exceptions, []);
-  console.log('FileInput: associated label and description, required validity, selection and form reset, and form behavior passed');
+  console.log('FileInput: native form behavior, busy and disabled guards, and controlled validation and clear passed');
 });

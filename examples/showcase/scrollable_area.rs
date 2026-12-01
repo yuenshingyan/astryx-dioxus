@@ -1,9 +1,10 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Card, CardVariant, HStack, Heading, HeadingLevel, Link, ScrollAxis, ScrollOverscroll,
-    ScrollableArea, ScrollableAreaRole, ScrollableAreaStickyContainment, SizeValue, SpacingStep,
-    StackCrossAlignment, StackMainAlignment, Text, TextType, TextWeight, VStack,
+    Card, CardVariant, Grid, GridColumns, HStack, Heading, HeadingLevel, Link, ScrollAxis,
+    ScrollOverscroll, ScrollableArea, ScrollableAreaRole, ScrollableAreaStickyContainment,
+    SizeValue, SpacingStep, StackCrossAlignment, StackMainAlignment, Text, TextColor, TextType,
+    TextWeight, VStack,
 };
 
 const GROUPS: [(&str, [&str; 4]); 4] = [
@@ -99,20 +100,229 @@ fn ScrollableAreaInlineRail() -> Element {
     }
 }
 
+type File = (&'static str, &'static str);
+
+const RECENT: [File; 4] = [
+    ("Q3 launch brief", "Edited 2 days ago"),
+    ("Pricing rework", "Edited 3 days ago"),
+    ("Onboarding flow v4", "Edited 4 days ago"),
+    ("Support macros", "Edited last week"),
+];
+static SHARED: [File; 6] = [
+    ("Brand refresh", "Priya Raman"),
+    ("Checkout audit", "Tomas Lindqvist"),
+    ("Partner deck", "Ines Okafor"),
+    ("Research synthesis", "Mei Watanabe"),
+    ("Tax region notes", "Hugo Bernard"),
+    ("SSO rollout plan", "Sofia Marchetti"),
+];
+static TEMPLATES: [File; 6] = [
+    ("Weekly report", "Used 24 times"),
+    ("Launch checklist", "Used 18 times"),
+    ("Design review", "Used 11 times"),
+    ("Retro board", "Used 9 times"),
+    ("Project brief", "Used 7 times"),
+    ("Postmortem", "Used 4 times"),
+];
+static ARCHIVED: [File; 6] = [
+    ("2025 roadmap", "Archived in March"),
+    ("Legacy pricing", "Archived in March"),
+    ("Old brand kit", "Archived in January"),
+    ("Beta feedback", "Archived in January"),
+    ("Q4 survey results", "Archived in January"),
+    ("Offsite agenda", "Archived last year"),
+];
+
+#[component]
+fn FileCard(file: File) -> Element {
+    let (title, meta) = file;
+    rsx! {
+        Card { variant: CardVariant::MUTED, padding: SpacingStep::Three,
+            VStack { gap: SpacingStep::One,
+                Text { weight: TextWeight::Medium, max_lines: 1, "{title}" }
+                Text { text_type: TextType::SUPPORTING, max_lines: 1, "{meta}" }
+            }
+        }
+    }
+}
+
+#[component]
+fn FileGrid(files: &'static [File]) -> Element {
+    rsx! {
+        Grid { columns: GridColumns::Fixed(2), gap: SpacingStep::Two,
+            for file in files.iter().copied() { FileCard { key: "{file.0}", file } }
+        }
+    }
+}
+
+#[component]
+fn PanelTitle(
+    title: &'static str,
+    detail: &'static str,
+    padding_block_end: Option<SpacingStep>,
+) -> Element {
+    rsx! {
+        VStack { gap: SpacingStep::Half, padding_block_end,
+            Heading { level: HeadingLevel::Three, "{title}" }
+            Text { text_type: TextType::SUPPORTING, "{detail}" }
+        }
+    }
+}
+
+#[component]
+fn ScrollableAreaShowcase() -> Element {
+    let sections: [(&str, &[File]); 3] = [
+        ("Recently opened", &RECENT),
+        ("Shared with you", &SHARED[..4]),
+        ("Archived", &ARCHIVED[..4]),
+    ];
+    rsx! {
+        Card { width: SizeValue::from(380), padding: SpacingStep::Zero,
+            ScrollableArea { id: "scroll-area-block", role: ScrollableAreaRole::Region,
+                label: "Workspace files", height: SizeValue::from(300), padding: SpacingStep::Four,
+                VStack { gap: SpacingStep::Four,
+                    PanelTitle { title: "Workspace files", detail: "12 files across 3 sections" }
+                    for (label, files) in sections {
+                        VStack { key: "{label}", gap: SpacingStep::Two,
+                            Text { text_type: TextType::LABEL, color: TextColor::SECONDARY, "{label}" }
+                            FileGrid { files }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn StickySectionLabel(label: &'static str) -> Element {
+    rsx! {
+        div { style: "position:sticky;inset-block-start:0;z-index:1;background-color:var(--color-background-card);padding-block:var(--spacing-2)",
+            Text { text_type: TextType::LABEL, color: TextColor::SECONDARY, "{label}" }
+        }
+    }
+}
+
+#[component]
+fn ScrollableAreaStickyGroupHeaders() -> Element {
+    let sections: [(&str, &[File]); 3] = [
+        ("Recently opened", &RECENT),
+        ("Shared with you", &SHARED[..4]),
+        ("Archived", &ARCHIVED[..4]),
+    ];
+    rsx! {
+        Card { width: SizeValue::from(380), padding: SpacingStep::Zero,
+            ScrollableArea { id: "scroll-area-catalog-sticky", role: ScrollableAreaRole::Region,
+                label: "Workspace files", height: SizeValue::from(300), padding: SpacingStep::Four,
+                PanelTitle { title: "Workspace files", detail: "12 files across 3 sections", padding_block_end: SpacingStep::Two }
+                for (label, files) in sections {
+                    section { key: "{label}", StickySectionLabel { label } FileGrid { files } }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn ScrollableAreaStickyPassthrough() -> Element {
+    rsx! {
+        Card { width: SizeValue::from(400), padding: SpacingStep::Zero,
+            ScrollableArea { id: "scroll-area-catalog-passthrough", role: ScrollableAreaRole::Region,
+                label: "Workspace files", height: SizeValue::from(300), padding: SpacingStep::Four,
+                PanelTitle { title: "Workspace files", detail: "18 files across 3 sections", padding_block_end: SpacingStep::Two }
+                // Neither inner area is height-constrained; only Templates keeps a sticky boundary.
+                ScrollableArea { id: "scroll-area-catalog-pass", label: "Shared with you",
+                    StickySectionLabel { label: "Shared with you" }
+                    FileGrid { files: &SHARED }
+                }
+                ScrollableArea { id: "scroll-area-catalog-hold", label: "Templates",
+                    sticky_containment: ScrollableAreaStickyContainment::Always,
+                    StickySectionLabel { label: "Templates" }
+                    FileGrid { files: &TEMPLATES }
+                }
+                StickySectionLabel { label: "Archived" }
+                FileGrid { files: &ARCHIVED }
+            }
+        }
+    }
+}
+
+#[component]
+fn OverscrollSection(
+    id: &'static str,
+    label: &'static str,
+    files: &'static [File],
+    overscroll: ScrollOverscroll,
+    instruction: &'static str,
+) -> Element {
+    rsx! {
+        VStack { gap: SpacingStep::Two,
+            Text { text_type: TextType::LABEL, color: TextColor::SECONDARY, "{label}" }
+            ScrollableArea { id, label, overscroll, height: SizeValue::from(150), padding: SpacingStep::Two,
+                style: "border:var(--border-width) solid var(--color-border);border-radius:var(--radius-element)",
+                FileGrid { files }
+            }
+            Text { text_type: TextType::SUPPORTING, "{instruction}" }
+        }
+    }
+}
+
+#[component]
+fn ScrollableAreaOverscrollChaining() -> Element {
+    rsx! {
+        Card { width: SizeValue::from(400), padding: SpacingStep::Zero,
+            ScrollableArea { id: "scroll-area-catalog-overscroll", role: ScrollableAreaRole::Region,
+                label: "Workspace files", height: SizeValue::from(300), padding: SpacingStep::Four,
+                VStack { gap: SpacingStep::Four,
+                    PanelTitle { title: "Workspace files", detail: "Two sections, two edge policies" }
+                    OverscrollSection { id: "scroll-area-catalog-allow", label: "Shared with you", files: &SHARED,
+                        overscroll: ScrollOverscroll::Allow, instruction: "Scroll past the end and the panel keeps going."
+                    }
+                    OverscrollSection { id: "scroll-area-catalog-contain", label: "Archived", files: &ARCHIVED,
+                        overscroll: ScrollOverscroll::Contain, instruction: "Scroll past the end and the panel stays where it is."
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn ScrollableAreaTwoAxisBoard() -> Element {
+    let columns: [(&str, &[File]); 4] = [
+        ("Recently opened", &RECENT),
+        ("Shared with you", &SHARED[..4]),
+        ("Templates", &TEMPLATES[..4]),
+        ("Archived", &ARCHIVED[..4]),
+    ];
+    rsx! {
+        Card { width: SizeValue::from(420), padding: SpacingStep::Zero,
+            ScrollableArea { id: "scroll-area-catalog-board", axis: ScrollAxis::Both, role: ScrollableAreaRole::Region,
+                label: "Workspace board", height: SizeValue::from(300), padding: SpacingStep::Four,
+                VStack { gap: SpacingStep::Four,
+                    PanelTitle { title: "Workspace board", detail: "16 files across 4 sections" }
+                    HStack { gap: SpacingStep::Three, v_align: StackCrossAlignment::Start,
+                        for (label, files) in columns {
+                            VStack { key: "{label}", gap: SpacingStep::Two, width: SizeValue::from(180),
+                                Text { text_type: TextType::LABEL, color: TextColor::SECONDARY, "{label}" }
+                                for file in files.iter().copied() { FileCard { key: "{file.0}", file } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[component]
 pub(super) fn ScrollableAreaExamples() -> Element {
     let mut is_tall = use_signal(|| true);
     rsx! {
         section { id: "scrollable-area-examples", "data-astryx-theme": "neutral",
             h2 { "ScrollableArea" }
-            h3 { "Showcase" }
-            Card { width: SizeValue::from(460), padding: SpacingStep::Four,
-                h4 { "Workspace files" }
-                ScrollableArea { id: "scroll-area-block", label: "Workspace files", height: SizeValue::from(300), is_full_bleed: true, padding_inline: SpacingStep::Four,
-                    for index in [0, 1, 3] { FileGroup { key: "{index}", index } }
-                }
-            }
-            h3 { "Inline rail" }
+            ScrollableAreaShowcase {}
+            h3 { "ScrollableArea — Inline Rail" }
             ScrollableAreaInlineRail {}
             h3 { "Sticky group headers" }
             ScrollableArea { id: "scroll-area-sticky", label: "Workspace files with sticky groups", width: SizeValue::from(460), height: SizeValue::from(300),
@@ -141,8 +351,17 @@ pub(super) fn ScrollableAreaExamples() -> Element {
             h3 { "Changing content" }
             button { id: "scroll-area-toggle", onclick: move |_| is_tall.toggle(), "Toggle overflow" }
             ScrollableArea { id: "scroll-area-change", label: "Changing files", width: SizeValue::from(240), height: SizeValue::from(120),
+                overscroll: ScrollOverscroll::Contain,
                 div { style: if is_tall() { "height:240px" } else { "height:24px" }, "Files" }
             }
+            h3 { "ScrollableArea — Sticky Section Labels" }
+            ScrollableAreaStickyGroupHeaders {}
+            h3 { "ScrollableArea — Sticky Passthrough" }
+            ScrollableAreaStickyPassthrough {}
+            h3 { "ScrollableArea — Overscroll" }
+            ScrollableAreaOverscrollChaining {}
+            h3 { "ScrollableArea — Two-Axis Board" }
+            ScrollableAreaTwoAxisBoard {}
         }
     }
 }

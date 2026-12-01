@@ -38,3 +38,51 @@ fn explicit_close_wins_over_reveal_and_disables_interaction() {
     }
     assert!(!html.contains("data-astryx-media"));
 }
+
+#[test]
+fn automatic_reveal_distinguishes_focus_and_the_hover_aliases() {
+    for (show_on, reveal) in [
+        (OverlayShowOn::Focus, "focus"),
+        (OverlayShowOn::Hover, "hover"),
+        (OverlayShowOn::HoverOrFocus, "hover"),
+    ] {
+        let html =
+            render_element(rsx! { Overlay { show_on, content: rsx! { button { "Details" } } } });
+        assert!(
+            html.contains(&format!("data-reveal=\"{reveal}\"")),
+            "{html}"
+        );
+        assert!(!html.contains(" inert"), "{html}");
+    }
+}
+
+#[test]
+fn explicit_open_and_light_bottom_strip_render_with_native_root_attributes() {
+    let html = render_element(rsx! {
+        Overlay { id: "preview", class: "custom-frame", "aria-label": "Media preview", "data-product": "mug",
+            show_on: OverlayShowOn::Focus, is_open: true, scrim: OverlayScrimMode::Light,
+            align: OverlayAlign::Center, position: OverlayPosition::Bottom, content: rsx! { span { "Details" } },
+            video {}
+        }
+    });
+    let root = html.split_once('>').unwrap().0;
+    for expected in [
+        "<div",
+        "id=\"preview\"",
+        "class=\"astryx-overlay custom-frame\"",
+        "aria-label=\"Media preview\"",
+        "data-product=\"mug\"",
+    ] {
+        assert!(root.contains(expected), "missing {expected}: {html}");
+    }
+    for expected in [
+        "data-reveal=\"open\"",
+        "data-astryx-media=\"light\"",
+        "data-position=\"bottom\"",
+        "data-align=\"center\"",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+    assert!(!html.contains(" inert"), "{html}");
+    assert!(html.find("<video").unwrap() < html.find("Details").unwrap());
+}

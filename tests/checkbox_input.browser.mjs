@@ -5,10 +5,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8320'});
-  const all = `document.getElementById('checkbox-select-all')`;
-  const blocked = `document.getElementById('checkbox-disabled')`;
+  const byId = id => `document.getElementById(${JSON.stringify(id)})`;
+  const all = byId('checkbox-select-all');
+  const blocked = byId('checkbox-disabled');
+  const reason = `document.getElementById(${blocked}.dataset.astryxCheckboxOwner + '-tooltip')`;
+  const preview = byId('checkbox-preview-form');
   await waitFor(`${all}?.indeterminate`);
-  assert.ok(await evaluate(`${blocked}.form === null && !${blocked}.hasAttribute('name')`));
+  assert.ok(await evaluate(`${blocked}.form === null && !${blocked}.hasAttribute('name') && ${preview}.checkValidity()`));
+  assert.deepEqual(await evaluate(`Array.from(new FormData(${preview}))`), [['checked-choice', 'on']]);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   const space = async () => {
@@ -34,19 +38,54 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`${label}.matches(':hover') && ${label}.contains(document.elementFromPoint(${x}, ${y}))`);
     assert.equal((await fill()) !== baseline, shouldTint, input);
   };
-  await checkLabelHover(`document.getElementById('checkbox-unchecked')`, true);
+  const unchecked = byId('checkbox-unchecked');
+  await checkLabelHover(unchecked, true);
   await checkLabelHover(blocked, false);
-  await evaluate(`${blocked}.focus(); ${blocked}.click(); ${blocked}.labels[0].click()`);
+  await waitFor(`${reason}?.matches(':popover-open')`);
+  await moveMouse(0, 0);
+  await waitFor(`!${reason}.matches(':popover-open')`);
+  await evaluate(`${blocked}.focus()`);
+  await waitFor(`${reason}.matches(':popover-open')`);
+  assert.equal(await evaluate(`${reason}.textContent`), 'This option is managed by your administrator.');
+  await evaluate(`${blocked}.click(); ${blocked}.labels[0].click()`);
   await space();
   assert.ok(await evaluate(`document.activeElement === ${blocked} && !${blocked}.checked`));
   await evaluate(`${all}.focus()`);
   await space();
   await waitFor(`${all}.checked && !${all}.indeterminate`);
-  assert.equal(await evaluate(`document.querySelectorAll('#checkbox-input-examples input:checked').length`), 6);
+  assert.equal(await evaluate(`document.querySelectorAll('#checkbox-notification-choices input:checked').length`), 5);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => node.role?.value === 'checkbox' && node.name?.value === 'Select all notifications'));
-  await evaluate(`document.getElementById('checkbox-unchecked').click()`);
-  await waitFor(`!document.getElementById('checkbox-unchecked').checked`);
+  await space();
+  await waitFor(`!${all}.checked && !${all}.indeterminate && !document.querySelector('#checkbox-notification-choices input:checked')`);
+  await evaluate("document.querySelectorAll('#checkbox-notification-choices input')[1].click()");
+  await waitFor(`${all}.indeterminate && ${all}.nextElementSibling.querySelector('.astryx-checkbox-indicator-dash')`);
+  await evaluate(`${unchecked}.labels[0].click()`);
+  await waitFor(`${unchecked}.checked && ${unchecked}.dataset.checked === 'true'`);
+  for (const [id, initiallyChecked, initiallyMixed] of [
+    ['checkbox-showcase-on', true, false],
+    ['checkbox-showcase-off', false, false],
+    ['checkbox-showcase-mixed', false, true],
+  ]) {
+    const input = byId(id);
+    assert.deepEqual(await evaluate(`[${input}.checked, ${input}.indeterminate]`), [initiallyChecked, initiallyMixed]);
+    await evaluate(`${input}.labels[0].click()`);
+    await waitFor(`${input}.dataset.checked === '${!initiallyChecked}' && !${input}.indeterminate`);
+  }
+  for (const [severity, message, checked] of [
+    ['error', 'You must accept the terms to continue.', false],
+    ['warning', 'This data may be shared with partners.', true],
+    ['success', 'Your email has been verified.', true],
+  ]) {
+    const id = `checkbox-${severity}`;
+    const input = byId(id);
+    assert.deepEqual(await evaluate(`[
+      ${input}.checked, ${input}.getAttribute('aria-invalid'),
+      ${input}.getAttribute('aria-describedby').split(' ').includes('${id}-status'),
+      ${byId(`${id}-status`)}.textContent.includes(${JSON.stringify(message)}),
+      ${byId(`${id}-status`)}.dataset.type
+    ]`), [checked, severity === 'error' ? 'true' : null, true, true, severity]);
+  }
   const loading = "document.getElementById('checkbox-loading')";
   const toggle = "document.getElementById('checkbox-toggle-loading')";
   await evaluate(`${toggle}.click()`);
@@ -60,6 +99,83 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${loading}.hasAttribute('aria-busy') && !${loading}.nextElementSibling.querySelector('.astryx-spinner')`);
   await space();
   await waitFor(`${loading}.checked && ${loading}.dataset.checked === 'true'`);
+  const action = byId('checkbox-action');
+  const readonly = byId('checkbox-read-only');
+  const form = byId('checkbox-action-form');
+  const accept = byId('checkbox-accept-action');
+  const decline = byId('checkbox-decline-action');
+  const veto = byId('checkbox-veto-action');
+  const formData = () => evaluate(`Array.from(new FormData(${form}))`);
+  const pending = `${action}.getAttribute('aria-busy') === 'true' && !${accept}.disabled`;
+  await evaluate(`${readonly}.focus(); ${readonly}.click(); ${readonly}.labels[0].click()`);
+  await space();
+  assert.ok(await evaluate(`${readonly}.checked && document.activeElement === ${readonly}`));
+  const opacity = input => evaluate(`Number(getComputedStyle(${input}.nextElementSibling).opacity)`);
+  assert.equal(await opacity(readonly), 1);
+  assert.ok(await opacity(blocked) < 1);
+  assert.deepEqual(await formData(), [['local', 'on']]);
+  await evaluate(`${byId('checkbox-focus-action')}.click()`);
+  await waitFor(`document.activeElement === ${action} && ${form}.dataset.hasFocus === 'true' && ${action}.indeterminate`);
+  await evaluate(`${veto}.click()`);
+  await waitFor(`${veto}.getAttribute('aria-pressed') === 'true'`);
+  await space();
+  await waitFor(`${form}.dataset.request === 'true:true' && ${action}.indeterminate`);
+  assert.ok(await evaluate(`${accept}.disabled && !${action}.hasAttribute('aria-busy') && !${action}.checked`));
+  await evaluate(`${veto}.click()`);
+  await waitFor(`${veto}.getAttribute('aria-pressed') === 'false'`);
+  await space();
+  await waitFor(pending);
+  assert.ok(await evaluate(`${action}.checked && !${action}.indeterminate && ${action}.nextElementSibling.querySelector('.astryx-spinner')`));
+  await waitFor("document.querySelector('[data-astryx-live-region=polite]')?.textContent === 'Loading'");
+  await space();
+  await evaluate(`${action}.labels[0].click()`);
+  assert.ok(await evaluate(`${action}.checked && ${form}.dataset.requestCount === '2'`));
+  await evaluate(`${decline}.click()`);
+  await waitFor(`!${action}.hasAttribute('aria-busy') && ${action}.indeterminate && !${action}.checked`);
+  await space();
+  await waitFor(pending);
+  await evaluate(`${accept}.click()`);
+  await waitFor(`!${action}.hasAttribute('aria-busy') && ${action}.checked`);
+  assert.deepEqual(await formData(), [['sync', 'on'], ['local', 'on']]);
+  await evaluate(`${action}.blur()`);
+  await waitFor(`${form}.dataset.hasFocus === 'false'`);
+
+  const row = `${action}.closest('.astryx-checkbox-input__row')`;
+  const wrapper = byId('checkbox-action-target');
+  const visualSize = () => evaluate(`[${row}.offsetHeight, ${action}.parentElement.offsetWidth, ${action}.parentElement.offsetHeight]`);
+  const beforeTouch = await visualSize();
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await waitFor('matchMedia("(pointer: coarse)").matches');
+  await evaluate(`${row}.scrollIntoView({block: 'center'})`);
+  const inset = side => `parseFloat(${row}.style.getPropertyValue('--astryx-hit-inset-${side}'))`;
+  const fullInset = `(44 - ${row}.offsetHeight) / 2`;
+  const fullBand = `${inset('top')} > 4 && Math.abs(${inset('top')} - ${fullInset}) < 0.5 && Math.abs(${inset('bottom')} - ${fullInset}) < 0.5`;
+  await waitFor(fullBand);
+  assert.deepEqual(await visualSize(), beforeTouch);
+  assert.deepEqual(beforeTouch.slice(1), [20, 20]);
+  await evaluate(`(() => {
+    const neighbor = document.createElement('button');
+    neighbor.id = 'checkbox-test-neighbor';
+    neighbor.type = 'button';
+    neighbor.textContent = 'Nearby control';
+    const top = ${row}.getBoundingClientRect().bottom - ${wrapper}.getBoundingClientRect().top + 8;
+    neighbor.style.cssText = 'position:absolute;left:16px;top:' + top + 'px';
+    ${wrapper}.append(neighbor);
+  })()`);
+  await waitFor(`Math.abs(${inset('bottom')} - 4) < 0.5 && Math.abs(${inset('top')} - ${fullInset}) < 0.5`);
+  await evaluate(`${byId('checkbox-test-neighbor')}.remove()`);
+  await waitFor(fullBand);
+  const point = await evaluate(`(() => {
+    const box = ${row}.getBoundingClientRect();
+    return {x: Math.round(box.left + box.width / 2), y: Math.round(box.top - ${inset('top')} / 2)};
+  })()`);
+  assert.ok(await evaluate(`document.elementFromPoint(${point.x}, ${point.y}) === ${row}`));
+  await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [point]});
+  await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  await waitFor(`${pending} && !${action}.checked && ${form}.dataset.request === 'false:false'`);
+  await evaluate(`${decline}.click()`);
+  await waitFor(`!${action}.hasAttribute('aria-busy') && ${action}.checked`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
   assert.deepEqual(exceptions, []);
-  console.log('CheckboxInput: label hover, native mixed state, loading and disabled activation guards passed');
+  console.log('CheckboxInput: states, native callbacks, forms, action, tooltip and touch band passed');
 });

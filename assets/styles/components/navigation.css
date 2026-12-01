@@ -44,7 +44,47 @@
     gap: var(--spacing-2); color: inherit; text-decoration: none;
   }
   a:is(.astryx-side-nav-heading, .astryx-side-nav-heading__link) { border-radius: var(--radius-element); }
-  a:is(.astryx-side-nav-heading, .astryx-side-nav-heading__link, .astryx-side-nav-heading__icon):focus-visible {
+  .astryx-side-nav-heading[data-has-menu] { position: relative; isolation: isolate; min-inline-size: 0; }
+  .astryx-side-nav-heading__chevron, .astryx-side-nav-heading__close-menu {
+    display: flex;
+    align-items: center;
+    border: 0;
+    border-radius: var(--radius-element);
+    background: transparent;
+    color: var(--color-icon-secondary);
+    cursor: pointer;
+  }
+  .astryx-side-nav-heading__chevron {
+    flex: none;
+    justify-content: center;
+    min-inline-size: var(--spacing-7);
+    min-block-size: var(--spacing-7);
+    padding: 0;
+  }
+  /* The native chevron button owns the row's passive area. Links and the
+     caller's end slot stay above its hit area and never proxy to the menu. */
+  .astryx-side-nav-heading__chevron::before { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .astryx-side-nav-heading[data-has-menu] :is(a, [role="link"], .astryx-side-nav-heading__end) {
+    position: relative;
+    z-index: 2;
+  }
+  .astryx-side-nav-heading__menu-title-link { text-decoration: none; }
+  .astryx-side-nav-heading__close-menu {
+    justify-content: space-between;
+    gap: var(--spacing-2);
+    inline-size: 100%;
+    padding: var(--spacing-2);
+    margin-block-end: var(--spacing-1);
+    font: inherit;
+    color: var(--color-text-primary);
+    text-align: start;
+  }
+  .astryx-side-nav-heading__close-menu .astryx-icon { transform: rotate(180deg); }
+  @media (hover: hover) {
+    :is(.astryx-side-nav-heading__chevron, .astryx-side-nav-heading__close-menu):hover { background: var(--color-overlay-hover); }
+  }
+  a:is(.astryx-side-nav-heading, .astryx-side-nav-heading__link, .astryx-side-nav-heading__icon, .astryx-side-nav-heading__menu-title-link):focus-visible,
+  :is(.astryx-side-nav-heading__chevron, .astryx-side-nav-heading__close-menu):focus-visible {
     outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
     outline-offset: var(--focus-outline-offset);
   }
@@ -52,12 +92,14 @@
 
 @layer astryx-base {
   .astryx-top-nav { display: flex; flex-wrap: wrap; align-items: center; inline-size: 100%; box-sizing: border-box; padding: var(--spacing-2); }
+  .astryx-top-nav:has(.astryx-top-nav-mega-menu) { anchor-name: --astryx-top-nav; anchor-scope: --astryx-top-nav; }
   .astryx-top-nav__leading, .astryx-top-nav__end[data-balanced] { flex: 1 1 0%; min-inline-size: fit-content; }
   .astryx-top-nav__leading, .astryx-top-nav__start, .astryx-top-nav__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-1); }
   .astryx-top-nav__leading { gap: var(--spacing-4); }
   .astryx-top-nav__heading { display: flex; align-items: center; }
   .astryx-top-nav__center { display: flex; align-items: center; justify-content: center; gap: var(--spacing-1); flex: 1000 1 min-content; min-inline-size: 0; max-inline-size: max-content; }
-  .astryx-top-nav__end { justify-content: flex-end; margin-inline-start: auto; max-inline-size: 100%; }
+  .astryx-top-nav__end { justify-content: flex-end; }
+  .astryx-top-nav__end:not([data-balanced]) { flex-shrink: 0; margin-inline-start: auto; min-inline-size: fit-content; max-inline-size: 100%; }
 
   .astryx-top-nav-item {
     display: inline-flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-1-5) var(--spacing-3);
@@ -66,10 +108,19 @@
     font-weight: var(--font-weight-medium); text-decoration: none; cursor: pointer;
     transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
   }
-  .astryx-top-nav-item[data-icon-only] { padding-inline: var(--spacing-2); }
+  .astryx-top-nav-item[data-icon-only] {
+    /* Keep the square aligned with the single-line label row at any text scale. */
+    --_top-nav-item-square: calc(1lh + 2 * var(--spacing-1-5));
+    box-sizing: border-box;
+    inline-size: var(--_top-nav-item-square);
+    block-size: var(--_top-nav-item-square);
+    flex-shrink: 0;
+    justify-content: center;
+    padding-inline: var(--spacing-2);
+  }
   .astryx-top-nav-item__icon { display: inline-flex; flex: none; }
   .astryx-top-nav-item[aria-current="page"] { color: var(--color-text-primary); background: var(--color-neutral); font-weight: var(--font-weight-semibold); }
-  @media (hover: hover) { .astryx-top-nav-item:not([aria-disabled], [aria-current]):hover { background: var(--color-background-muted); } }
+  @media (hover: hover) { .astryx-top-nav-item:not([aria-disabled], [aria-current]):hover { background: var(--color-overlay-hover); } }
   .astryx-top-nav-item:not([aria-disabled], [aria-current]):active { background: var(--color-overlay-pressed); }
   .astryx-top-nav-item[aria-disabled="true"] { opacity: .5; cursor: default; }
   .astryx-top-nav-item:focus-visible { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
@@ -118,7 +169,49 @@
     line-height: var(--text-supporting-leading);
   }
   a:is(.astryx-top-nav-heading, .astryx-top-nav-heading__link) { border-radius: var(--radius-element); }
-  a:is(.astryx-top-nav-heading, .astryx-top-nav-heading__link, .astryx-top-nav-heading__logo):focus-visible {
+  .astryx-top-nav-heading__menu-anchor { min-inline-size: 0; }
+  .astryx-top-nav-heading[data-top-nav-heading-menu] { position: relative; isolation: isolate; border-radius: var(--radius-element); }
+  .astryx-top-nav-heading__chevron, .astryx-top-nav-heading__close-menu {
+    display: flex;
+    align-items: center;
+    border: 0;
+    border-radius: var(--radius-element);
+    background: transparent;
+    color: var(--color-icon-secondary);
+    font: inherit;
+    cursor: pointer;
+  }
+  .astryx-top-nav-heading__chevron {
+    justify-content: center;
+    inline-size: var(--spacing-7);
+    block-size: var(--spacing-7);
+    padding: 0;
+  }
+  /* Keep one native button for the row's passive hit area. Links and slot
+     controls sit above it, so their native activation is unaffected. */
+  .astryx-top-nav-heading__chevron::before { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .astryx-top-nav-heading[data-top-nav-heading-menu] :is(a, button:not(.astryx-top-nav-heading__chevron), input, select, textarea, summary, [role="link"], [role="button"], [tabindex], [contenteditable="true"]) {
+    position: relative;
+    z-index: 2;
+  }
+  a.astryx-top-nav-heading__title { text-decoration: none; }
+  .astryx-top-nav-heading__close-menu {
+    justify-content: space-between;
+    gap: var(--spacing-2);
+    inline-size: 100%;
+    min-block-size: var(--spacing-8);
+    padding: var(--spacing-2);
+    margin-block-end: var(--spacing-1);
+    color: var(--color-text-primary);
+    text-align: start;
+    font-weight: var(--font-weight-semibold);
+  }
+  .astryx-top-nav-heading__close-menu .astryx-icon { transform: rotate(180deg); }
+  @media (hover: hover) {
+    :is(.astryx-top-nav-heading__chevron, .astryx-top-nav-heading__close-menu):hover { background: var(--color-overlay-hover); }
+  }
+  a:is(.astryx-top-nav-heading, .astryx-top-nav-heading__link, .astryx-top-nav-heading__logo, .astryx-top-nav-heading__title):focus-visible,
+  :is(.astryx-top-nav-heading__chevron, .astryx-top-nav-heading__close-menu):focus-visible {
     outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
     outline-offset: var(--focus-outline-offset);
   }

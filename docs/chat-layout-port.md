@@ -1,7 +1,24 @@
 # ChatLayout checkpoint
 
-`src/chat/chat_layout.rs` provides an internally scrolling transcript and an in-flow sticky composer dock. Density selects message width, dock spacing, and blur geometry. The scroll action can be default, hidden, or custom. The default action jumps to the end and transfers focus to the transcript log before the pill becomes inert. The private stream-scroll controller follows content growth while pinned and leaves the reading position alone when scrolled up.
+Source comparison: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Chat/ChatLayout.tsx`, `ChatLayout.doc.mjs`, `useChatStreamScroll.ts`, `ChatLayoutScrollButton.tsx`, the shared spacing tokens, and both catalog templates and their metadata.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Chat/ChatLayout.tsx` (`b2c2b3255e9242d34e2a201d8f958ca7a867150e`), its spec (`6e5aeb02a7777a1bdf8dc4c2ca1bec725891a13d`), and both catalog templates. The examples use a native input instead of ChatComposer. External scroll containers, fixed dock and software keyboard handling, transcript ref registration, new-message labeling, and upstream spring scrolling remain open.
+| Item | Implementation |
+| --- | --- |
+| ChatLayout:01 | Existing compact, default balanced, and spacious geometry matches the source values: dock inline/end spacing steps 2/2, 3/3, 4/3; spacious message width capped at 800 px with a step-4 inset; blur heights 80/100/120 px. |
+| ChatLayout:02 | The existing message area stays in flow and centers the empty slot when children are absent. The sticky dock stays in flow; the fixed external dock reserves its measured height. Both show the frosted blur. |
+| ChatLayout:03 | The integrated button remains the default; `Hidden` omits it and `Custom` replaces it. The custom slot now accepts pointer input without making the whole dock intercept clicks. The default pill appears more than 100 px from the end, independently of whether the user has unlocked following. |
+| ChatLayout:04 | Existing `ChatLayoutScrollRef::ElementId` (scrolling ancestor) and `ChatLayoutScrollRef::Document` delegate both following and the integrated button to one target. Without a ref, both use the root. The controller restores the target's original anchoring when unlocked or disconnected. The external root no longer establishes size containment that could trap its fixed dock. Mount only one layout per scroll target; an unresolved or already-owned target does not fall back to the root. |
+| ChatLayout:05 | The existing full-height showcase uses a flex host with `height: 100dvh`. Set this on the host in a full-page app, not on the reusable layout, so panels can retain their own height. |
+| ChatLayout:06 | The existing **ChatLayout — Panel View** has the upstream review conversation and composer in a 450 × 600 px panel (width capped at 100%). The port sets compact density explicitly as required by the template metadata. |
+| ChatLayout:07 | The existing **ChatLayout** showcase has the `/review` badge token, ghost assistant reply and composer. Its host demonstrates `100dvh`; the pinned template itself does not set a height. |
 
-All five standard Rust checks and four Chrome suites passed. Tests covered empty and custom-action markup, short and overflowing layouts, sticky dock position, initial end positioning, reading-position retention, keyboard focus handoff, and pinned growth. Published visual parity and manual assistive technology were not verified. The checklist remains open.
+The growing-transcript example can now switch between the root, a parent panel and the document. A separate empty-chat example demonstrates a clickable custom action and then hides it when a message appears. Software keyboard handling, transcript ref registration, unread labeling and spring motion are outside this assignment.
+
+## Verification only
+
+- Focused `rustfmt`, JavaScript syntax and `git diff --check` passed. A mocked Node run of the controller passed for pinned growth, the button threshold, external ownership, target switching and cleanup. It does not verify DOM layout or actual scroll events.
+- The expanded SSR and browser tests were not run. Browser coverage is prepared for density, the centered empty state, a real click on the custom action, internal/external scrolling and target cleanup, and the full-height host on viewport resize. Actual mobile toolbar behavior and rendered comparison of both named templates still need verification.
+
+## Blocked items and handoff
+
+No known implementation blocker. The coordinator runs Cargo and browser checks and regenerates `assets/astryx.css`, which is outside the assigned paths. The checklist remains open.

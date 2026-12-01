@@ -41,6 +41,58 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`document.activeElement === ${select} && ${select}.getAttribute('aria-busy') === 'true'`));
   await evaluate(`${toggle}.click()`);
   await waitFor(`!${select}.hasAttribute('aria-busy') && !${spinner}`);
+  const issueLabels = "document.getElementById('multi-combobox-issue-labels')";
+  const input = `${issueLabels}.querySelector('[role=combobox]')`;
+  const options = `${issueLabels}.querySelectorAll('[role=option]')`;
+  const active = `document.getElementById(${input}.getAttribute('aria-activedescendant'))`;
+  const removeLabel = label => `${issueLabels}.querySelector('button[aria-label="Remove ${label}"]')`;
+  const removeDocs = removeLabel('Documentation');
+  const key = async (key, windowsVirtualKeyCode, {code = key, text} = {}) => {
+    const event = {key, code, windowsVirtualKeyCode};
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', ...event, text});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', ...event});
+  };
+  await waitFor(input);
+  await evaluate(`${input}.focus()`);
+  await key('ArrowDown', 40);
+  await waitFor(`${active}?.textContent.includes('Bug')`);
+  await key('ArrowDown', 40);
+  await waitFor(`${active}?.textContent.includes('Documentation')`);
+  await key('Enter', 13);
+  await waitFor(`${removeDocs} && ${active}?.getAttribute('aria-checked') === 'true'`);
+  assert.equal(await evaluate(`${input}.getAttribute('aria-expanded')`), 'true');
+  assert.ok(await evaluate(`document.activeElement === ${input}`));
+  const point = await evaluate(`(() => {
+    const row = ${options}[1];
+    row.scrollIntoView({block: 'center', behavior: 'instant'});
+    const {x, y, width, height} = row.getBoundingClientRect();
+    return {x: x + width / 2, y: y + height / 2};
+  })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await send('Input.dispatchMouseEvent', {type, ...point, button: 'left', clickCount: 1});
+  }
+  await waitFor(`${options}[1]?.getAttribute('aria-checked') === 'false' && !${removeDocs}`);
+  assert.ok(await evaluate(`document.activeElement === ${input} && ${input}.getAttribute('aria-expanded') === 'true'`));
+  await send('Input.insertText', {text: 'doc'});
+  await waitFor(`${options}.length === 1 && ${active}?.textContent.includes('Documentation')`);
+  await key('Enter', 13);
+  await waitFor(removeDocs);
+  await key('Escape', 27);
+  await waitFor(`${input}.getAttribute('aria-expanded') === 'false'`);
+  await evaluate(`${removeDocs}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${removeDocs}`));
+  // Chromium activates a native button from Enter's character event, not just keydown.
+  await key('Enter', 13, {text: '\r'});
+  await waitFor(`!${removeDocs}`);
+  await waitFor(`document.activeElement === ${input}`);
+
+  const removeBug = removeLabel('Bug');
+  await evaluate(`${removeBug}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${removeBug}`));
+  await key(' ', 32, {code: 'Space', text: ' '});
+  await waitFor(`!${removeBug}`);
+  await waitFor(`document.activeElement === ${input}`);
+  assert.ok(await evaluate(`${input}.value === 'doc' && ${input}.getAttribute('aria-expanded') === 'false'`));
   assert.deepEqual(exceptions, []);
-  console.log('MultiSelector: native label, required state, selection order, rollback and repeated form values passed');
+  console.log('MultiSelector: native selection and Issue Labels interaction passed');
 });

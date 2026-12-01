@@ -1,5 +1,58 @@
 # Multi Selector: native listbox checkpoint
 
+The Issue Labels example now uses the public hook; see the
+[useMultiCombobox follow-up](use-multi-combobox-port.md) for its separate status.
+The agent-08 notes below describe the earlier checkpoint.
+
+## agent-08 checklist follow-up
+
+Reviewed the pinned `MultiSelector.tsx`, `MultiSelector.doc.mjs`, `hooks.ts`, and
+CLI templates at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The queue base
+only exposes the native listbox; the separate saved commit
+`2381ce6afcfa68722da829eb782728f1a8a61a3c` already contains a rich popup and the
+seven rich examples. Do not reimplement those examples against the native
+listbox or replace its public API to make the popup fit.
+
+### Implemented
+
+- **MultiSelector:25** — `useMultiCombobox — Issue Labels` reuses the saved
+  example-local hook with existing Card, Item, and Token components. The input
+  owns focus and points to the highlighted option; Enter and mouse clicks
+  toggle membership without closing. Removing a token returns focus to the
+  input. This example does not expose the separately tracked public hook API.
+
+### Verification only
+
+- The scoped browser suite retains native label, required, loading, rollback,
+  and form serialization coverage. New assertions cover Issue Labels keyboard
+  navigation, filtering, Enter, pointer selection, and token-removal focus.
+- Once integrated, reuse the saved implementation for **:01–04, :06–07,
+  :10, :12, :15, and :18–24** and verify the public behavior before marking
+  anything complete. These items are present by inspection of the saved code,
+  not verified on this queue base.
+- No browser or Rust build was run for the queue follow-up. The checklist
+  remains open.
+
+### Blocked
+
+- **MultiSelector:01–24** — Integrating the saved rich popup and examples needs
+  `src/lib.rs` (public exports), `assets/styles/components/multi-selector.css`
+  (component paint and layout), and `assets/styles/order.txt` (cascade entry).
+  The coordinator must also regenerate `assets/astryx.css`. These files were
+  not edited. When bringing in the saved work, retain the standalone Issue
+  Labels example and its regression coverage from this follow-up.
+- The saved branch still needs follow-up after integration: **:05** uses InfoTip
+  instead of the disclosure-replacing status glyph; **:08–09** need a disabled
+  precedence/form check (pinned upstream omits disabled hidden inputs, while the
+  saved work renders them); **:11** needs a stable grid role and action access
+  on disabled choices; **:13–14** need live-region, loading, and create event
+  verification (the saved code also suppresses creation for an already selected
+  value, beyond upstream's label check); **:16** needs focus and visibility
+  callback coverage, including the disabled key path; **:17** needs grouped and
+  horizontal layout verification for container overrides and single-line values.
+
+## Earlier native verification
+
 `src/multi_selector/` composes Field with a native multiple select. The caller owns selection; retained choices keep their callback order, and new choices are appended. Native form data submits repeated values in option order. The control reconciles to the caller's selection after a change, including when the caller declines it.
 
 Pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `MultiSelector/MultiSelector.tsx` (`eb891dd212e4c04947a41595e7b230bf9a5384ba`), its spec (`9a61b54f8a1d81bada344c65aff24ff35515f97e`), and the Columns showcase (`0e959329f9e61c181c424d759bd19c328727b620`). The adapted showcase retains the five column choices and uses a visible native listbox rather than the custom popup. It declines Created to demonstrate rollback.

@@ -25,7 +25,7 @@ pub(super) fn RadioIndicatorExamples() -> Element {
             }
             HStack { gap: SpacingStep::Two,
                 RadioIndicator { id: "radio-disabled", state: RadioIndicatorState::Unchecked, is_disabled: true }
-                RadioIndicator { id: "radio-replacement", state: RadioIndicatorState::Checked, replacement: rsx! { "…" } }
+                RadioIndicator { id: "radio-replacement", state: RadioIndicatorState::Checked, "…" }
             }
             div { id: "radio-source-example", style: "--radius-full: 0px;",
                 h3 { "Source example: checked, medium" }
@@ -40,6 +40,16 @@ pub(super) fn RadioIndicatorExamples() -> Element {
                     RadioIndicator { state: RadioIndicatorState::Checked }
                     RadioIndicator { state: RadioIndicatorState::Checked, is_disabled: true }
                 }
+            }
+            h3 { "Replace an indicator with your own component" }
+            p {
+                a { href: "#ci-star", "See BrandCheckbox in the CheckboxIndicator showcase." }
+                " It uses token styles and gives pending content priority over its star. This is direct composition, not a new radio state or a theme-installed override."
+            }
+            h3 { "Use radio visuals for single selection" }
+            p {
+                a { href: "#radio-list-horizontal-layout", "See the checked and unchecked radio visuals in a native RadioList." }
+                " Upstream, replacing the check slot with RadioIndicator draws that same empty circle even on unselected options. The Rust RadioList example uses its built-in radio slot; it does not install a theme override."
             }
         }
     }

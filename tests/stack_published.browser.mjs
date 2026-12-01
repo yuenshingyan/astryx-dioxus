@@ -57,6 +57,6 @@ await withTarget(async({send,evaluate,waitFor})=>{
  for(const [i,[a,b]]of framing.entries()){assert.deepEqual(a.style,b.style,'source static framing '+i);a.box.forEach((n,j)=>near(n,b.box[j],'source static framing geometry '+i+'/'+j))}
  // Demo-only framing follows its own source tokens, not copied deployed colors.
  assert.deepEqual(await evaluate(`(()=>{const t=document.querySelector('.astryx-token'),s=getComputedStyle(t),a=getComputedStyle(document.querySelector('.astryx-avatar'));return[s.height,s.borderTopWidth,s.borderRadius,s.paddingInlineStart,s.fontSize,a.width,a.height,a.borderTopWidth]})()`),['24px','0px','4px','8px','12px','36px','36px','0px']);
- assert.equal(await evaluate(`document.querySelectorAll('#st-fill .astryx-avatar[role="img"][tabindex="0"]').length`),3,'Private pattern Avatar slices retain named-image keyboard semantics');
+ assert.equal(await evaluate(`document.querySelectorAll('#st-fill .astryx-avatar[role="img"][tabindex="0"]').length`),3,'Fill Item Avatars retain named-image keyboard semantics');
  console.log('Published Stack: three frozen original patterns reproduce measured targeted-node geometry and computed paint before/after actual Dioxus Stack layout transplantation. Supporting dimensions/paint held constant; no intrinsic/full-image/React parity claim.');
 });

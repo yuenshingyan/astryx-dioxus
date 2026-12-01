@@ -1,18 +1,29 @@
-# Hover Card: desktop preview checkpoint
+# Hover Card: supplementary previews
 
-`src/hover_card/` uses the shared Popover controller for anchored presentation and dismissal. A focusable child opens the preview on keyboard focus; mouse entry and exit use configurable delays. Moving from the trigger into the card keeps it open. An optional accessible label makes the surface a named nonmodal dialog; without a label it is a group.
+Compared with the Meta Astryx revision `476a3153417dbf75c565f7df05b0784e94ddd59e`: `HoverCard.tsx`, `useHoverCard.tsx`, `HoverCard.doc.mjs`, `utils/triggerFocus.ts`, `Layer/useTouchTrigger.ts`, and the five HoverCard template sources and descriptors. The port uses logical CSS anchors, the existing focus and completed-tap predicates, and HoverCard-owned presentation and visibility. It does not change the shared Layer or Popover controllers.
 
-Pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `HoverCard/HoverCard.tsx` (`3de4d6926ee14368dcc884b1c066676df56f96d8`), its spec (`353e1dff404c27973361361e995ffdd93529009b`), and the Jane Doe showcase (`08f264bac45b024db4568eb214253f87cc354f9d`). The adapted showcase retains the above-trigger profile preview and avatar fallback.
+`HoverCard` and `ControlledHoverCard` keep their existing props, including public struct literals. `HoverCardWithOptions` adds alignment, focus/touch policies, enablement, and initial or controlled visibility. The `has_hover_indication` prop accepts an enum or a boolean. `use_hover_card` binds a caller-rendered trigger by DOM ID and renders the surface separately.
 
-## Caller-controlled visibility (FR7 slice)
+- Mouse hover waits 300 ms and departure waits 200 ms by default. `auto` focus tests the current trigger at focus arrival, including a member reached by roving tabindex. Touch waits for a completed tap. `auto` leaves working buttons, links, and other controls alone; `aria-disabled` controls can expose their reason. The next outside tap dismisses a tap-opened card.
+- Initial open is uncontrolled unless `is_open` is supplied. Escape from the trigger or card requests closure without changing a controlled value. If the caller closes while focus is inside, the controller restores focus to the trigger. The original controlled component's outside-click request is retained.
+- Text (including interpolated numbers and fragments with empty branches) gets a focusable inline span and the optional dashed underline. The wrapper for an element trigger uses `display: contents`; the first element is wired without forwarding a Rust ref. Content stays required and rich; an optional label gives it a named dialog instead of an unnamed group. Use a Popover or Dialog for required controls and workflows.
+- Prefer block context. The client renderer extracts the surface from its inert marker and places it after the outermost incompatible ancestor in paragraph, heading, or link contexts, retaining the Dioxus root for events. Reading and tab order can differ. Chromium cannot use a trigger in SVG `foreignObject` as an anchor; position an HTML trigger over the SVG instead.
 
-`ControlledHoverCard` takes `is_open: bool`. Use `HoverCard` for the unchanged uncontrolled mode. A separate entry point preserves existing `HoverCardProps` struct literals; putting the upstream optional field on `HoverCardProps` would break those callers.
+The showcase includes the initially open Jane Doe avatar card, the direct-hook Alex Morgan profile, the two-term paragraph definition, the Getting Started Guide link summary, and the profile with role and biography. The link uses a local fragment and the examples use existing local primitives and native HTML. The separate controlled example exercises caller-declined dismissal; its close control is for demonstrating focus return, not a recommended preview workflow.
 
-The caller can hold the preview open or closed regardless of hover and focus. Escape from the trigger or card and outside clicks use the existing dismissal controller and request `on_open_change(false)` while open. Ignoring a request leaves the card open; prop changes do not emit requests. Closing with focus inside uses the last focused trigger descendant or, in controlled mode, the wrapper's first element child if the trigger was not previously focused.
+## Implementation changes
 
-The SSR test (`cargo test --locked --test hover_card`) checks both controlled values, the original props shape and closed default, and popup semantics. The showcase demonstrates a caller that logs and declines dismissal requests and closes the card from its own button. `tests/hover_card.browser.mjs` retains the uncontrolled focus, Escape, and pointer-transfer coverage and adds held-open/held-closed coverage, an ignored Escape request, and focus return after caller closure. The browser suite was not run for this slice; the earlier desktop checkpoint passed its browser checks.
+- **HoverCard:01:** CSS placement and alignment now resolve against the card's own direction, not the viewport containing block. The card also resyncs direction when the open trigger's direction context changes.
+- **HoverCard:03:** Auto tap now walks past neutral decoration to the actual working or disabled control. A `role="presentation"` descendant no longer masks the disabled state of an enclosing link or button.
 
-## Remaining gaps
+## Verification only — checklist remains open
 
-- **Shared-layer blocker (FR6/FR7):** Popover only handles Escape from the trigger or card. Upstream's topmost, document-scoped Escape routing, including when focus is elsewhere and when the caller declines dismissal, requires approval to change the shared layer dismissal runtime. Popover is unchanged.
-- `is_default_open`, `is_enabled`, configurable focus triggers and alignment, touch and pen, trigger ARIA integration, broader interactive-content focus and press handling, inline-safe layer hosting, closed-content unmounting, text-trigger affordances, and visual parity remain open. The checklist is unchanged.
+- **HoverCard:02, 04–08:** Focus policies, text/element triggers, indication, enablement/timing, caller-owned visibility, and rich content roles were already present. Added SSR assertions for defaults, policy values, text and empty branches, and the inert host; the existing browser test covers controlled Escape and focus return.
+- **HoverCard:09–14:** Client corrective hosting, outside-tap dismissal, and the five named examples were already present. Browser coverage now checks RTL geometry, the named examples, paragraph correction, and the auto-tap disabled-reason regression. Live runs, including roving focus, pen behavior, reading order, and visual comparison against upstream, remain pending. Chromium's SVG `foreignObject` anchor limitation is documented, not worked around.
+
+## Blocked parity
+
+- **HoverCard:06:** Document-wide, topmost-only Escape beyond the trigger and card needs shared dismissal coordination in `src/layer/mod.rs`, `src/layer/use_layer.rs`, and participation from `src/dialog/dialog.js`, `src/popover/popover.js`, and `src/popover/use_popover.js`, outside this assignment. The existing scoped Escape contract remains in place.
+- **HoverCard:09:** The corrective portal targets client rendering. The server HTML parser preserves the inert host, but the Dioxus 0.7 hydration walk in `dioxus-interpreter-js/src/js/core.js` does not traverse `template.content`. This implementation does not support fullstack hydration of that host.
+
+Local checks: rustfmt on the changed Rust test, Node syntax checks, and Git whitespace. Rust build/test/lint checks, browser runs, and shared CSS bundle regeneration and verification were left to the coordinator.

@@ -8,4 +8,43 @@ All five Rust checks and the Tree List, List, and showcase-navigation Chrome sui
 
 The initial Tab entry follow-up adapts `findInitialTabbableId` in the pinned `TreeList.tsx` (spec AR1). Once the browser controller mounts, the single Tab stop starts on the first visible, enabled selected row, otherwise the first visible enabled row, otherwise the first visible row. It preserves existing row focus at mount and does not reset the stop when selection changes later. The server-rendered first-row fallback is unchanged. The showcase browser regression covers Tab into a selected nested row, skipping a disabled first row on entry, and moving the stop away from the selected row with Home.
 
-Collapse focus return (AR2), link rows, item slots, animation, density and guide variants, and visual parity remain open. The checklist remains open.
+The collapse focus return follow-up adapts the pinned AR2 behavior for retained groups. An `items` update can change a branch's `is_expanded` until that branch is toggled locally, at which point its local override takes precedence as upstream. If a collapse hides the focused row, the existing tree controller moves focus to the outermost visible collapsing ancestor. An enabled destination takes the Tab stop; a disabled destination receives focus without taking the stop from a visible enabled row. Focus elsewhere is left alone. The focused browser regression covers collapse from an `items` update and the outside-focus case; it was not run for this change.
+
+## Catalog patterns
+
+The five missing examples are mounted after the existing Project files and Cities examples. The pinned `packages/cli/assets/templates/blocks/components/TreeList/` template and metadata blobs were verified against the Git tree for `476a3153417dbf75c565f7df05b0784e94ddd59e`:
+
+| Pattern | TSX blob |
+| --- | --- |
+| Interactive Settings | `8d6c41a6b17c222028d113fe7f267c204d9a9b9e` |
+| File Tree With Icons | `ab069797787890beccb19f272e629caa0781faf2` |
+| Mailbox Tree | `bd44d2528a588f4dab4f825205d87bfebfbe4029` |
+| Navigation Tree | `3f148cc6c82f3231fbf366acd57e81608cbaf22c` |
+| Variants | `b1fc12882e1875529735fec65becef74f90539a7` |
+
+`TreeListWithOptions` preserves the existing `TreeList` and `TreeListItemData` signatures. It associates slots and destinations by ID path and offers `LineGuides` and `NoGuides`; both retain the existing indentation. Leaf destinations use the shared Link renderer with a native anchor by default. The treeitem remains the roving focus target, and disabled or unsafe destinations have no `href`. Destination rows accept noninteractive slot content. The settings link has a local fragment target, the icons use inline SVG, and the catalog's no-op actions show caller-owned selection in the Rust showcase.
+
+Both focused `tree_list` SSR tests passed through `cargo-slot`, covering the new showcase markup and disabled and unsafe destinations. Focused formatting and the CSS bundle check also passed.
+
+## Header and row descriptions
+
+`TreeListWithOptions` accepts an optional `header` and a `row_descriptions` map keyed by the same ID paths as `row_options`. Existing `TreeList`, `TreeListItemData`, `TreeListRowOptions`, and `row_options` callers need no changes. A renderable header is a sibling of the tree, linked by `aria-labelledby`; an omitted or empty slot keeps the `label` fallback. In grid or flex, wrap the two in a layout container when they should occupy one item. Descriptions use the supporting typography and sit below the label; the treeitem and any destination refer to the description with `aria-describedby`, leaving the label and typeahead text unchanged. The tree root, row activation, and retained collapse groups still use the existing focus controller. A showcase case adapts the pinned row-name fixture to exercise branch, plain, action, and destination rows.
+
+The source model is the pinned TreeList and TreeListItem implementation above, the English API (`23d49ef3c8293c7f617efdbd5ffd2c5e3d1e7964`), the core test (`048cc9fce91aeaff833451eff75672ad1d7280b3`), and the Chromium row-name fixture (`2b51f17e8da356868c9de0bb091cb17cbbdf3a06`). The blobs were checked against the pinned Git tree manifest.
+
+## Density, row styling, and touch disclosure
+
+`TreeListWithOptions` adds `TreeListDensity` (`Compact`, `Balanced` by default, `Spacious`) independently of the guide variant. The padding follows the pinned `TreeListItem.tsx`: spacing steps 1, 2, and 3 with body typography at every density and supporting typography for descriptions. `TreeList` keeps its existing props and uses the balanced/line-guides defaults. The chevron column is reserved tree-wide in any hierarchical tree, even when all its branches are collapsed. Wholly flat trees omit the column, and removing guides does not change indentation.
+
+`row_styles` is keyed by ID path, like `row_options` and `row_descriptions`. `TreeListRowStyle::class` takes native CSS classes in place of upstream `className` and compiled StyleX classes; `style` takes inline CSS. Both apply to the painted row (including a destination anchor), not to its focus wrapper or child group. Existing item and row option structs are unchanged.
+
+Like the pinned TreeList, the local motion controller uses the primary coarse-pointer query. It compares visible row positions across expansion commits regardless of what triggered the change: a click, the keyboard, or an `items` update. Rows glide while the affected child group fades and the chevron turns. The tree uses `--duration-medium` and `--ease-move`, falling back to `--ease-standard` as in the pinned default theme. On collapse the group leaves layout and keyboard traversal immediately while its inert paint fades out. The tree clips that paint at its bottom edge so following content can take its final place immediately. Reduced motion on a coarse pointer keeps the pinned 200 ms opacity-only fade; rows and chevrons take their final positions immediately. A fine pointer does not animate the layout or group opacity without the shared handle.
+
+## Assignment verification and blockers
+
+- **Existing behavior; verification only (TreeList:01–04):** density and guides compose independently; row styling is keyed by recursive ID path; header/description and slot rendering are separate from the row name; mixed trees reserve markers even when branches are collapsed and flat trees omit them. Added SSR contracts for density, markers and row styling. Enabled action rows and branches now indicate clickability on hover without replacing the selected background.
+- **Existing examples (TreeList:06–11):** compared Project files, File Tree With Icons, Interactive Settings, Mailbox Tree, Navigation Tree and Variants with the pinned templates and metadata. Reused the existing examples and aligned catalog headings with the upstream titles. SSR and browser assertions cover the arrangements, keyboard action/link activation and initial navigation selection. Browser paint and manual assistive-technology checks remain open.
+- **Tree-local motion (TreeList:05):** added the reduced-motion touch fade and corrected the snapshot when a branch reopens during its exit. Browser coverage samples expansion and collapse, reduced motion, fine-pointer updates, and the immediate repositioning of content outside the tree. Rapid interruption, real touch hardware and visual fidelity still require verification.
+- **Blocked (TreeList:05):** `animatedLayout` needs the separately owned hook and motion runtime; do not add a TreeList-specific substitute. The shared port needs files outside this assignment (`src/hooks/use_animated_layout.rs`, `src/hooks/mod.rs`, `src/motion/animated_layout.js`, and the public export in `src/lib.rs`). With that handle, TreeList must coordinate subsequent rows and mixed content up to the caller's container for mouse, pen and touch.
+
+The coordinator owns regeneration of `assets/astryx.css`, Rust and WebAssembly checks, and browser execution. The new SSR and browser assertions were not executed in this assignment.

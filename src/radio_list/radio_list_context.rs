@@ -10,6 +10,7 @@ pub(super) struct RadioListSettings {
     pub(super) size: IndicatorSize,
     pub(super) is_disabled: bool,
     pub(super) is_required: bool,
+    pub(super) is_invalid: bool,
 }
 
 #[derive(Clone, Copy)]

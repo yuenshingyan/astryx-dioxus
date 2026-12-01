@@ -14,11 +14,17 @@ const move = event => {
   const iso = event.target.dataset.date;
   const isPage = event.key === 'PageUp' || event.key === 'PageDown';
   if (!iso || event.altKey || event.metaKey || event.ctrlKey || (event.shiftKey && !isPage)) return;
+  if (event.key === 'Home' || event.key === 'End') {
+    // Use the rendered row so blank cells and disabled days (including spillover) are skipped.
+    event.preventDefault();
+    const days = event.target.closest('tr').querySelectorAll('button[data-date]:enabled');
+    days[event.key === 'Home' ? 0 : days.length - 1]?.focus();
+    return;
+  }
   const rtl = getComputedStyle(grid).direction === 'rtl';
   const date = new Date(`${iso}T00:00:00Z`);
   const day = date.getUTCDate();
-  const col = date.getUTCDay();
-  const offsets = {ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -7, ArrowDown: 7, Home: -col, End: 6 - col};
+  const offsets = {ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -7, ArrowDown: 7};
   if (!isPage && !Object.hasOwn(offsets, event.key)) return;
   event.preventDefault();
   if (isPage) {
@@ -30,10 +36,8 @@ const move = event => {
     date.setUTCDate(day + offsets[event.key]);
   }
   if (date.getUTCFullYear() < 1 || date.getUTCFullYear() > 9999) return;
-  let next = date.toISOString().slice(0, 10);
+  const next = date.toISOString().slice(0, 10);
   const {min, max} = grid.dataset;
-  if (event.key === 'Home' && min && next < min) next = min;
-  if (event.key === 'End' && max && next > max) next = max;
   if ((min && next < min) || (max && next > max)) return;
   if (next.slice(0, 7) === iso.slice(0, 7)) focusDate(next);
   else {

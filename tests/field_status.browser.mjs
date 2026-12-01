@@ -10,6 +10,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const click = () => evaluate(`document.getElementById('field-status-change').click()`);
   await waitFor(`${channel('assertive')}?.textContent.includes('This field is required')`);
   await waitFor(`${channel('polite')}?.textContent.includes('Your changes have been saved')`);
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#field-status-examples h2')].map(heading => heading.textContent)`),
+    ['FieldStatus — Basic', 'FieldStatus']);
   assert.deepEqual(await evaluate(`(() => {
     const nodes = [...document.querySelectorAll('#field-status-examples .astryx-field-status[data-variant="detached"]')];
     return nodes.map(node => [node.dataset.type, node.querySelector('.astryx-field-status-icon').getAttribute('aria-hidden'),
@@ -20,8 +22,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${channel('polite')}.textContent.includes('Review your postal code')`);
   assert.deepEqual(await evaluate(`(() => {
     const css = getComputedStyle(${current});
-    return [css.pointerEvents, parseFloat(css.marginTop) < 0, !!${current}.querySelector('svg'),
-        document.getElementById('field-status-input').getAttribute('aria-describedby')];
+    const input = document.getElementById('field-status-input');
+    return [css.pointerEvents, ${current}.getBoundingClientRect().top < input.getBoundingClientRect().bottom,
+      !!${current}.querySelector('svg'), input.getAttribute('aria-describedby')];
   })()`), ['none', true, false, 'field-status-current']);
   await click();
   await waitFor(`${channel('assertive')}.textContent === 'Review your postal code'`);
@@ -30,6 +33,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${channel('assertive')}.textContent === 'Enter a valid postal code'`);
   await click();
   await waitFor(`${current}.textContent.trim() === ''`);
+  await click();
+  await waitFor(`${channel('polite')}.textContent === 'Postal code verified'`);
+  assert.equal(await evaluate(`${current}.dataset.type`), 'success');
   await click();
   await waitFor(`${current} === null`);
 
@@ -42,19 +48,75 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.deepEqual(await evaluate(`[${current}.getAttribute('role'), ${current}.getAttribute('aria-live'),
       ${channel('polite')}.textContent, ${channel('assertive')}.textContent]`), [null, null, '', '']);
   };
-  await click(); // phase 0: still absent
-  await click(); // phase 1: conditional warning mount
+  await click(); // conditional warning mount
   await waitFor(`${current}?.textContent === 'Review your postal code'`);
   await assertOnlyLogOwnsMessage();
-  await click(); // phase 2: same text, now an error
+  await click(); // same text, now an error
   await waitFor(`${current}.dataset.type === 'error'`);
   await assertOnlyLogOwnsMessage();
   await evaluate(`${controlGroup}.removeAttribute('role')`);
   await click();
   await waitFor(`${channel('assertive')}.textContent === 'Enter a valid postal code'`);
 
+  // Observe all nonempty live writes, not just the last message left in a region.
+  const form = `document.getElementById('field-status-validation-form')`;
+  const name = 'field-status-validation-name';
+  const city = 'field-status-validation-city';
+  const submit = () => evaluate(`(() => {
+    const button = document.getElementById('field-status-validation-submit');
+    button.focus();
+    ${form}.requestSubmit(button);
+  })()`);
+  const assertive = channel('assertive');
+  const polite = channel('polite');
+  const waitForClear = () => waitFor(`!${assertive}.textContent && !${polite}.textContent`);
+  await waitForClear();
+  await evaluate(`(() => {
+    window.fieldStatusWrites = [];
+    window.fieldStatusObservers = [${assertive}, ${polite}].map(region => {
+      const observer = new MutationObserver(() => {
+        if (region.textContent) window.fieldStatusWrites.push([region.getAttribute('aria-live'), region.textContent]);
+      });
+      observer.observe(region, {childList: true, subtree: true, characterData: true});
+      return observer;
+    });
+  })()`);
+  const takeWrites = () => evaluate('window.fieldStatusWrites.splice(0)');
+
+  await submit();
+  await waitFor(`['Enter your name', 'Enter your city'].every(error => window.fieldStatusWrites.some(([, text]) => text.includes(error)))`);
+  await waitForClear();
+  const initialWrites = await takeWrites();
+  assert(initialWrites.every(([priority]) => priority === 'assertive'));
+  assert.deepEqual(initialWrites.flatMap(([, text]) => text.match(/Enter your (name|city)|\S+/g)).sort(),
+    ['Enter your city', 'Enter your name']);
+  assert.deepEqual(await evaluate(`[${JSON.stringify(name)}, ${JSON.stringify(city)}].map(id => {
+    const field = document.getElementById(id);
+    return [field.getAttribute('aria-invalid'), document.getElementById(field.getAttribute('aria-describedby'))?.textContent];
+  })`), [['true', 'Enter your name'], ['true', 'Enter your city']]);
+
+  await submit();
+  await waitFor(`${polite}.textContent === '2 errors. Enter your name' && document.activeElement.id === '${name}'`);
+  await waitForClear();
+  assert.deepEqual(await takeWrites(), [['polite', '2 errors. Enter your name']]);
+
+  await evaluate(`document.getElementById('${name}').value = 'Ada'`);
+  await submit();
+  await waitFor(`!document.getElementById('${name}-error') && document.getElementById('${city}-error')`);
+  assert.deepEqual(await evaluate(`[${JSON.stringify(name)}, ${JSON.stringify(city)}].map(id => {
+    const field = document.getElementById(id);
+    return [field.getAttribute('aria-invalid'), field.getAttribute('aria-describedby')];
+  })`), [[null, null], ['true', `${city}-error`]]);
+  await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  assert.deepEqual(await takeWrites(), []);
+  await submit();
+  await waitFor(`${polite}.textContent === '1 error. Enter your city' && document.activeElement.id === '${city}'`);
+  await waitForClear();
+  assert.deepEqual(await takeWrites(), [['polite', '1 error. Enter your city']]);
+  await evaluate('window.fieldStatusObservers.forEach(observer => observer.disconnect())');
+
   await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('.astryx-field-status')).outlineStyle`), 'solid');
   assert.deepEqual(exceptions, []);
-  console.log('FieldStatus: placement, decorative glyph, shared and enclosing live-region ownership, and forced colors passed');
+  console.log('FieldStatus: placement, decorative glyph, live-region ownership, repeated submits and focus, and forced colors passed');
 });

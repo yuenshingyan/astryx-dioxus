@@ -46,7 +46,8 @@ impl CodeSize {
 ///
 /// Defaults to left-to-right direction; a caller's `dir` replaces it. No role,
 /// tab stop, accessible name, interaction, state or resource is added. Rich
-/// children remain caller-owned. This is not a syntax highlighter or CodeBlock.
+/// children remain caller-owned. Use Button for copy actions, Link for navigation,
+/// and CodeBlock for standalone or multi-line snippets.
 ///
 /// `class` composes with the stable `astryx-code` target; native inline `style`
 /// replaces the React/StyleX escape hatch. `onmounted` is Dioxus's root-ref

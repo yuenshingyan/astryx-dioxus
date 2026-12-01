@@ -1,0 +1,21 @@
+# Icon checklist comparison
+
+Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Icon.tsx`, `IconSize.stylex.ts`, `globalIconRegistry.tsx`, `defaultIcons.tsx`, `useIcon.ts`, and the six `Icon/` catalog templates. The saved Icon work in `222bc1c` is the basis for the artwork and showcase.
+
+## Implementation
+
+- **Icon:03–04:** The same `icon` prop now accepts SVG artwork, a semantic name, or a registered key. Named icons select registered artwork first, then one of the 29 pinned fallback glyphs. Unknown keys and renderers returning `VNode::empty()` produce no icon wrapper.
+- **Icon:02,07 (partial):** Color names resolve through the shared icon tokens; raw CSS colors are still accepted. `IconEntry::register_factories` can register synchronous function pointers process-wide at bootstrap. This does not change the UI-thread semantics of `register_icons`, which accepts Dioxus nodes and `Rc` renderers. `get_extended_icon` still resolves at `md`; named `Icon` passes the resolved slot size. The current registry never passes a variant.
+- **Icon:08:** On web, `svg_ref` reports the actual descendant SVG or `None` if absent/detached. Lookup follows updates to Icon's own props and resolved glyph, not an independently redrawn child component. Native renderers do not supply a DOM handle. The existing direct-artwork wrapper stays in place; `xstyle` declarations compose between the base styles and inline `style`, and `class` joins the base class.
+- **Icon:09–13:** `examples/showcase/icon.rs` contains `IconNonSemanticColors`, `IconSemanticColors`, `IconShowcase`, `IconSizes`, and `IconStatusIcons`. The palette arrangement is present but its exact theme paint is blocked below.
+
+## Verification-only items
+
+- **Icon:01,06:** Kept the existing size precedence and decorative/named wrapper semantics. The SSR tests cover contextual sizes, explicit overrides, absent/empty and meaningful labels, and a named parent without a duplicate icon name.
+- `tests/icon.rs` also covers semantic names, namespaced lookups, suppression, cross-thread bootstrap, and style composition. `tests/icon.browser.mjs` adds computed wrapper/SVG sizes at 16px and 20px roots and checks the five example arrangements. Browser/AT parity and live SVG-ref mount, replacement, no-SVG, and detach checks remain unverified.
+- Focused `rustfmt --check`, `node --check tests/icon.browser.mjs`, `git diff --check`, and a static comparison of the 29 semantic names and SVG paths against the pinned source passed. No Rust build or tests, browser, or stylesheet regeneration was run in this worktree.
+
+## Blocked items
+
+- **Icon:02,09 (paint):** `assets/styles/theme/tokens.css` owns the missing shared icon palette and info tokens. Core/Neutral additions are saved in `222bc1c`. Until integrated, the hue names retain their previous CSS named-color fallback and `info` falls back to the existing text-blue token. `assets/astryx.css` is the coordinator-generated bundle.
+- **Icon:05,07 (theme registry),14:** Theme ownership requires `src/theme/component.rs` and `src/theme/mod.rs`; normalizing the public icon exports and exposing the theme-aware `use_icon` hook for the showcase requires `src/lib.rs`. Those integration paths are outside this assignment. The saved work includes a theme-scoped registry and the status-row example but not full defining-theme inheritance for variants. No stand-in example or inactive variant prop was added.

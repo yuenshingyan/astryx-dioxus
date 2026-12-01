@@ -37,6 +37,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     [['standard', true, false], ['express', false, false], ['overnight', false, false]],
     [['standard', true, false], ['express', false, false], ['overnight', false, false], ['sameday', false, true]],
   ]);
+  for (const [id, title] of [['basic', 'RadioListItem — Basic'], ['showcase', 'RadioListItem']]) {
+    const example = `#radio-list-item-${id}`;
+    assert.equal(await evaluate(`${query(`${example} h3`)}.textContent`), title);
+    const expressInput = `${example} input[value="express"]`;
+    await click(expressInput);
+    await waitFor(`${query(expressInput)}.closest('.astryx-radio-list-item').hasAttribute('data-selected')`);
+    assert.equal(await evaluate(`${query(expressInput)}.checked && !${query(`${example} input[value="standard"]`)}.checked`), true);
+  }
+  assert.equal(await evaluate(`(() => {
+    const [leading, circle, label, trailing] = [
+      '#radio-list-item-leading', '${rich} .astryx-radio-indicator', '${rich} strong', '#radio-list-item-trailing'
+    ].map(selector => document.querySelector(selector).getBoundingClientRect());
+    return leading.right <= circle.left && circle.right <= label.left && label.right <= trailing.left;
+  })()`), true, 'leading accessory, circle, label, then trailing accessory');
 
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 0, y: 0});
@@ -51,12 +65,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   await click(`${rich} a`);
   await count('standard:0:0:1');
-  await click(`${rich} .astryx-item__description`);
-  await count('express:1:1:1');
+  await click(`${rich} .astryx-item__description button`);
+  await count('standard:0:0:2');
+  await click('#radio-list-item-description-text');
+  await count('express:1:1:2');
   assert.equal(await evaluate(`document.activeElement === ${query(`${rich} input`)}`), true);
   assert.equal(await evaluate(`${query(rich)}.dataset.selected`), 'selected');
   await click(`${rich} input`);
-  await count('express:2:1:1');
+  await count('express:2:1:2');
+  await click('#radio-list-item-leading');
+  await count('express:3:1:2');
+  await click('#radio-list-item-trailing');
+  await count('express:4:1:2');
 
   await evaluate(`${query('#radio-list-item-disable')}.focus()`);
   await key('Tab', 9);
@@ -64,7 +84,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`[${query(rich)}, ${query(`${rich} .astryx-radio-list-item__control`)}, ${indicator(rich)}].map(el => getComputedStyle(el).outlineStyle)`), ['none', 'solid', 'none']);
   const {nodes} = await send('Accessibility.getFullAXTree');
   const express = nodes.find(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'Express delivery');
-  assert.equal(express?.description?.value, 'Two days See details');
+  assert.match(express?.description?.value ?? '', /Two days.*See details.*Delivery terms/);
+  assert.equal(await evaluate(`${query(rich)}.hasAttribute('aria-label')`), false);
+  assert(nodes.some(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'Pick up in store'));
   assert.equal(express?.properties?.find(p => p.name === 'checked')?.value?.value, 'true');
   const unavailable = nodes.find(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'Unavailable');
   assert.equal(unavailable?.properties?.find(p => p.name === 'disabled')?.value?.value, true);
@@ -82,9 +104,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click('#radio-list-item-disable');
   await waitFor(`[...${query(fixture)}.querySelectorAll('input')].every(input => input.disabled)`);
   await click(`${rich} strong`);
-  await count('express:2:1:1');
+  await count('express:4:1:2');
   await click(`${rich} a`);
-  await count('express:2:1:2');
+  await count('express:4:1:3');
+  await click(`${rich} .astryx-item__description button`);
+  await count('express:4:1:4');
   await click('#radio-list-item-disable');
   await waitFor(`!${query(`${rich} input`)}.disabled`);
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});

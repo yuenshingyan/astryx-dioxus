@@ -11,9 +11,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const style = getComputedStyle(document.getElementById(id));
     return [style.flexDirection, style.gap];
   })`), [['column','8px'], ['row','20px']]);
+  assert.deepEqual(await evaluate(`(() => {
+    const section = id => document.getElementById('radio-list-' + id);
+    const radios = root => [...root.querySelectorAll('input[type=radio]')];
+    return [radios(document.getElementById('notification-radio-group')).map(radio => [radio.value, radio.checked]),
+      radios(section('horizontal-layout')).map(radio => [radio.value, radio.checked]),
+      [...section('pricing-tier').querySelectorAll('.astryx-item__end')].map(end => end.textContent.trim())];
+  })()`), [
+    [['email', false], ['sms', false], ['push', false]],
+    [['sm', false], ['md', true], ['lg', false]],
+    ['$0/mo', '$9/mo', 'Custom'],
+  ]);
   const {nodes} = await send('Accessibility.getFullAXTree');
-  const notification = nodes.find(node => !node.ignored && node.role?.value === 'radiogroup' && node.name?.value === 'Notification preference');
-  assert.equal(notification?.description?.value, 'Choose one channel for alerts.');
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'radiogroup' && node.name?.value === 'Notification preference' && node.description?.value === 'Choose how you would like to be notified'));
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'SMS' && node.description?.value === 'Standard messaging rates apply'));
+  const validation = `document.querySelector('#radio-list-with-validation [role=radiogroup]')`;
+  assert.ok(await evaluate(`${validation}.matches('[aria-required=true][aria-invalid=true]') && ${validation}.querySelector('input:required') && !${validation}.querySelector('input:checked')`));
+  assert.equal(await evaluate(`document.getElementById(${validation}.getAttribute('aria-describedby'))?.textContent.trim()`), 'Please select a notification method');
+  await evaluate(`${validation}.querySelector('input[value=sms]').click()`);
+  await waitFor(`!${validation}.hasAttribute('aria-invalid') && ${validation}.querySelector('input:checked')?.value === 'sms' && !${validation}.hasAttribute('aria-describedby')`);
   await evaluate(`(() => {
     const [small, medium, large] = ${group}.querySelectorAll('input');
     small.defaultChecked = false;
@@ -43,6 +59,105 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const selected = group.querySelector('input:checked');
     return [new FormData(group.closest('form')).get('radio-preview-size'), document.activeElement === selected, group.dataset.resetChanges];
   })()`), ['Large', true, '0']);
+  const reasonForm = `document.querySelector('#radio-list-disabled-reason form')`;
+  const reasonToggle = `document.getElementById('radio-list-toggle-reason')`;
+  const selected = `${reasonForm}.querySelector('input[value=team]')`;
+  const alternate = `${reasonForm}.querySelector('input[value=business]')`;
+  const unavailable = `${reasonForm}.querySelector('input[value=enterprise]')`;
+  const tooltip = `${reasonForm}.querySelector('[role=tooltip]')`;
+  const checkedPlan = `${reasonForm}.querySelector('input:checked')?.value`;
+  const planData = `new FormData(${reasonForm}).get('workspace-plan')`;
+  const key = async (key, code, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode});
+  };
+  const point = expression => evaluate(`(() => {
+    const target = ${expression};
+    target.scrollIntoView({block: 'center'});
+    const {x, y, width, height} = target.getBoundingClientRect();
+    return {x: x + width / 2, y: y + height / 2};
+  })()`);
+  assert.deepEqual(await evaluate(`[${selected}.disabled, ${alternate}.getAttribute('aria-disabled'), ${unavailable}.disabled, ${planData}]`), [false, 'true', true, null]);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...await point(alternate)});
+  await waitFor(`${tooltip}?.matches(':popover-open')`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...await point(reasonToggle)});
+  await waitFor(`!${tooltip}?.matches(':popover-open')`);
+  await evaluate(`${reasonToggle}.focus()`);
+  await key('Tab', 'Tab', 9);
+  await waitFor(`document.activeElement === ${selected} && ${tooltip}?.matches(':popover-open')`);
+  const disabledTree = await send('Accessibility.getFullAXTree');
+  const business = disabledTree.nodes.find(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'Business');
+  assert.equal(business?.description?.value, 'For larger teams Only workspace owners can change this plan.');
+  assert.ok(business?.properties?.some(prop => prop.name === 'disabled' && prop.value?.value === true));
+  await key('ArrowDown', 'ArrowDown', 40);
+  assert.equal(await evaluate(checkedPlan), 'team', 'an arrow key cannot change the disabled selection');
+  await evaluate(`${alternate}.focus()`);
+  await key(' ', 'Space', 32);
+  await evaluate(`${alternate}.click(); ${alternate}.closest('.astryx-radio-list-item').querySelector('.astryx-item__label').click()`);
+  assert.deepEqual(await evaluate(`[${checkedPlan}, ${planData}]`), ['team', null]);
+  await evaluate(`${reasonToggle}.click()`);
+  await waitFor(`!${tooltip} && !${alternate}.hasAttribute('aria-disabled')`);
+  assert.equal(await evaluate(`document.getElementById(${alternate}.getAttribute('aria-describedby'))?.textContent`), 'For larger teams');
+  assert.equal(await evaluate(planData), 'team');
+  await evaluate(`${alternate}.click()`);
+  await waitFor(`${alternate}.dataset.radioChecked === 'true'`);
+  assert.equal(await evaluate(planData), 'business');
+
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  const section = `document.getElementById('radio-list-horizontal-layout')`;
+  const contrast = circle => evaluate(`(() => {
+    const circle = ${circle};
+    const ctx = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+    const luminance = color => {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3).map(byte => {
+        const s = byte / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const css = getComputedStyle(circle);
+    const dot = circle.firstElementChild;
+    const edge = luminance(dot ? css.backgroundColor : css.borderTopColor);
+    const ratio = other => (Math.max(edge, other) + 0.05) / (Math.min(edge, other) + 0.05);
+    const sample = document.createElement('span');
+    circle.append(sample);
+    const ratios = {};
+    for (const surface of ['body', 'surface', 'card']) {
+      sample.style.backgroundColor = 'var(--color-background-' + surface + ')';
+      ratios[surface] = ratio(luminance(getComputedStyle(sample).backgroundColor));
+    }
+    sample.remove();
+    if (dot) ratios.dot = ratio(luminance(getComputedStyle(dot).backgroundColor));
+    return ratios;
+  })()`);
+  for (const theme of ['core', 'astryx', 'neutral']) {
+    for (const scheme of ['light', 'dark']) {
+      await evaluate(`${section}.classList.add('astryx-theme'); ${section}.dataset.astryxTheme = '${theme}'; ${section}.style.colorScheme = '${scheme}'`);
+      for (const state of ['unchecked', 'checked']) {
+        const isChecked = state === 'checked';
+        const input = `${section}.querySelector('input[value=${isChecked ? 'md' : 'sm'}]')`;
+        const circle = `${input}.nextElementSibling`;
+        const assertContrast = async interaction => {
+          for (const [against, ratio] of Object.entries(await contrast(circle))) {
+            assert.ok(ratio >= 3, `${theme} ${scheme} ${state} ${interaction} against ${against}: ${ratio.toFixed(2)}:1`);
+          }
+        };
+        const away = await point(`${section}.querySelector('h3')`);
+        await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...away});
+        await assertContrast('rest');
+        const xy = await point(input);
+        await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...xy});
+        await waitFor(`${input}.matches(':hover')`);
+        await assertContrast('hover');
+        await send('Input.dispatchMouseEvent', {type: 'mousePressed', ...xy, button: 'left', clickCount: 1});
+        await waitFor(`${input}.matches(':active')`);
+        await assertContrast('press');
+        await send('Input.dispatchMouseEvent', {type: 'mouseReleased', ...away, button: 'left', clickCount: 1});
+      }
+    }
+  }
   assert.deepEqual(exceptions, []);
-  console.log('RadioList: group semantics, layout, native navigation, and controlled form reset passed');
+  console.log('RadioList: named examples, native navigation, form reset, disabled reasons, and computed contrast passed');
 });

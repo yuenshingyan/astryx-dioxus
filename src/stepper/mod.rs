@@ -1,5 +1,8 @@
-pub use component::{Stepper, StepperOrientation, StepperProps};
-pub use step::{Step, StepIndicatorPreset, StepProps};
+pub use component::{
+    Stepper, StepperCollapsedVariant, StepperDensity, StepperHorizontalOptions,
+    StepperIndicatorPosition, StepperOrientation, StepperProps,
+};
+pub use step::{Step, StepIndicatorPreset, StepProps, StepStatus};
 
 mod component;
 mod step;

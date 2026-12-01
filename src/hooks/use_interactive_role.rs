@@ -5,15 +5,24 @@ use crate::interactive_role_context::use_interactive_role_context;
 /// The element role resolved from destination, handler, then the nearest owner.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InteractiveRole {
-    /// Navigation through a link renderer.
+    /// Navigation through a native anchor or an anchor-backed link renderer.
     Link,
     /// Native button interaction.
     Button,
-    /// No interactive inputs.
+    /// Noninteractive content, such as a `span` or `div`.
     Inert,
 }
 
-/// An enabled destination wins, then a click handler, then inherited role.
+/// Resolve what a polymorphic component should render (for example, a Token).
+///
+/// Pass whether the destination and click handler are present, and pass `false`
+/// for `is_disabled` by default. An enabled destination wins, then a click
+/// handler, then the nearest trigger context (such as a Popover), then inert.
+///
+/// Disabling the input skips the local destination, not the handler or the
+/// inherited role. The hook only chooses semantics; callers own disabled
+/// interaction and must not attach a disabled destination. Use a real anchor
+/// for enabled navigation to preserve native keyboard and middle-click behavior.
 pub fn use_interactive_role(
     has_href: bool,
     has_onclick: bool,

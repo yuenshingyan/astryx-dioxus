@@ -1,7 +1,10 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::{CheckboxIndicatorState, CheckboxInput, FieldStatusInput, InputStatusType};
+use astryx_dioxus::{
+    CheckboxIndicatorState, CheckboxInput, CheckboxInputLabelIcon, FieldStatusInput, IndicatorSize,
+    InputStatusType, SizeValue,
+};
 
 #[test]
 fn mixed_checkbox_renders_native_label_and_description_relationships() {
@@ -13,6 +16,7 @@ fn mixed_checkbox_renders_native_label_and_description_relationships() {
     dom.rebuild_in_place();
     let html = render(&dom);
     for expected in [
+        "data-size=\"md\"",
         "type=\"checkbox\"",
         "id=\"alerts\"",
         "for=\"alerts\"",
@@ -22,6 +26,44 @@ fn mixed_checkbox_renders_native_label_and_description_relationships() {
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
+    for unexpected in [
+        "data-label-hidden",
+        "aria-busy",
+        "aria-disabled",
+        "aria-readonly",
+        "aria-required",
+        "Optional",
+    ] {
+        assert!(
+            !html.contains(unexpected),
+            "unexpected {unexpected}: {html}"
+        );
+    }
+}
+
+#[test]
+fn hidden_label_stays_linked_and_semantic_icon_resolves() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            CheckboxInput { id: "schedule", label: "Schedule", description: "Starts next week",
+                value: CheckboxIndicatorState::Checked, is_label_hidden: true,
+                label_icon: CheckboxInputLabelIcon::Name("calendar".to_owned()),
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for expected in [
+        "for=\"schedule\" data-label-hidden=\"true\"",
+        "Schedule",
+        "aria-describedby=\"schedule-desc\"",
+        "id=\"schedule-desc\"",
+        "Starts next week",
+        "class=\"astryx-icon__glyph\" aria-hidden=\"true\"><svg",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+    assert!(!html.contains("data-hit-area"), "{html}");
 }
 
 #[test]
@@ -74,6 +116,47 @@ fn row_hover_scope_depends_on_disabled_not_loading() {
         );
         assert_eq!(html.contains("astryx-spinner"), is_loading, "{html}");
     }
+}
+
+#[test]
+fn disabled_reason_and_label_options_render_with_native_relationships() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            CheckboxInput {
+                label: "Backups", value: CheckboxIndicatorState::Checked,
+                is_disabled: true, disabled_message: "Managed by your administrator", is_optional: true,
+                size: IndicatorSize::Small, width: SizeValue::Pixels(180.0),
+                label_icon: CheckboxInputLabelIcon::Content(rsx! { span { "Artwork" } }),
+            }
+            CheckboxInput {
+                label: "Terms", value: CheckboxIndicatorState::Unchecked,
+                is_read_only: true, is_required: true, is_optional: true,
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let reason = html
+        .split_once("aria-describedby=\"")
+        .unwrap()
+        .1
+        .split('"')
+        .next()
+        .unwrap();
+    assert!(html.contains(&format!("id=\"{reason}\"")), "{html}");
+    for expected in [
+        "style=\"width:180px\"",
+        "data-size=\"sm\"",
+        "role=\"tooltip\"",
+        "Managed by your administrator",
+        "Artwork",
+        "aria-readonly=\"true\"",
+        "aria-required=\"true\"",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+    assert_eq!(html.matches("Optional").count(), 1, "{html}");
+    assert!(!html.contains("data-hit-area="), "{html}");
 }
 
 #[test]

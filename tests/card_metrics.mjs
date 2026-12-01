@@ -19,7 +19,7 @@ export function expandControl(fixture,mode,index){return expandTree(fixture,fixt
 export function expandContext(fixture,mode,index){return expandTree(fixture,fixture.cases[mode].contexts[index]);}
 
 export async function withTarget(run) {
-  const endpoint='http://127.0.0.1:9222',browser=await (await fetch(endpoint+'/json/version')).json();
+  const endpoint=process.env.CDP_URL??'http://127.0.0.1:9222',browser=await (await fetch(endpoint+'/json/version')).json();
   const target=await (await fetch(endpoint+'/json/new?about:blank',{method:'PUT'})).json();
   const ws=new WebSocket(target.webSocketDebuggerUrl);
   let id=0;const pending=new Map(),exceptions=[];

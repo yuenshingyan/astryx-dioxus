@@ -3,7 +3,7 @@ use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
     DrawerHeader, DrawerHeaderEdgeCompensation, InternationalizationProvider, Layout,
-    MessagesByLocale, SpacingStep,
+    MessagesByLocale,
 };
 
 #[test]
@@ -125,7 +125,36 @@ fn close_uses_a_named_native_button_and_matching_tooltip() {
 }
 
 #[test]
-fn layout_divider_and_end_compensation_precedence_are_independent() {
+fn divider_overrides_both_layout_defaults_and_inherits_when_omitted() {
+    for default_has_dividers in [None, Some(false), Some(true)] {
+        for has_divider in [None, Some(false), Some(true)] {
+            let mut dom = VirtualDom::new_with_props(
+                |(default_has_dividers, has_divider): (Option<bool>, Option<bool>)| {
+                    rsx! {
+                        Layout { default_has_dividers,
+                            header: rsx! { DrawerHeader { title: rsx! { "Details" }, has_divider } },
+                        }
+                    }
+                },
+                (default_has_dividers, has_divider),
+            );
+            dom.rebuild_in_place();
+            let html = render(&dom);
+            let (_, band) = html
+                .split_once("class=\"astryx-layout-header")
+                .expect("LayoutHeader outer band");
+            let (attrs, _) = band.split_once('>').expect("LayoutHeader attributes");
+            assert_eq!(
+                attrs.contains("data-divider=\"true\""),
+                has_divider.or(default_has_dividers).unwrap_or(false),
+                "{html}"
+            );
+        }
+    }
+}
+
+#[test]
+fn end_compensation_overrides_the_close_button_default() {
     for (compensation, expected) in [
         (None, None),
         (Some(DrawerHeaderEdgeCompensation::Inline), Some("inline")),
@@ -138,13 +167,8 @@ fn layout_divider_and_end_compensation_precedence_are_independent() {
                 |(compensation, has_close): (Option<DrawerHeaderEdgeCompensation>, bool)| {
                     let close = has_close.then(|| EventHandler::new(|_: bool| {}));
                     rsx! {
-                        Layout { default_has_dividers: true, padding: SpacingStep::Four,
-                            header: rsx! {
-                                DrawerHeader { title: rsx! { "Details" }, end_content: rsx! { "0" },
-                                    on_open_change: close, end_content_edge_compensation: compensation,
-                                }
-                            },
-                            DrawerHeader { title: rsx! { "Override" }, has_divider: false }
+                        DrawerHeader { title: rsx! { "Details" }, end_content: rsx! { "0" },
+                            on_open_change: close, end_content_edge_compensation: compensation,
                         }
                     }
                 },
@@ -152,12 +176,7 @@ fn layout_divider_and_end_compensation_precedence_are_independent() {
             );
             dom.rebuild_in_place();
             let html = render(&dom);
-            assert_eq!(html.matches("data-divider=\"true\"").count(), 1, "{html}");
-            let (header, rest) = html
-                .split_once("class=\"astryx-layout-header__inner\"")
-                .expect("one LayoutHeader inner wrapper per header");
-            assert!(header.contains("data-divider=\"true\""), "{html}");
-            let (_, end_slot) = rest
+            let (_, end_slot) = html
                 .split_once("class=\"astryx-drawer-header-end-content\"")
                 .expect("end slot");
             let (attrs, rest) = end_slot.split_once('>').expect("end slot attributes");

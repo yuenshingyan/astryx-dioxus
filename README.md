@@ -63,6 +63,9 @@ native CSS anchors, source body typography and reduced-motion/exit semantics;
 see [presentation verification](docs/tooltip-presentation.md) for the tested internal
 subset and remaining full Tooltip/Layer limits. Text is not marked complete.
 See [Text verification](docs/text-port.md).
+[TokenizerWithOptions](docs/tokenizer-port.md#configurable-inline-field) extends the
+original local-search Tokenizer with a configurable inline field, async sources,
+creation, overflow, and custom menus. Touch-sheet presentation remains open.
 Blockquote adds semantic quotes with shallow author/source attribution, logical
 RTL rules, and all three original patterns including existing Card testimonials;
 see [Blockquote verification](docs/blockquote-port.md) for source-derived offline
@@ -102,8 +105,16 @@ all four original Heading patterns plus TextHeadingLevels, and focused SSR/offli
 Chromium evidence. It shares Text’s retained tooltip lifecycle and opt-in animation
 callbacks and demand-loaded private presentation; remaining verification limits
 are documented in [Heading verification](docs/heading-port.md).
+[Date Range Input](docs/date-range-input-port.md) now replaces the native endpoints
+listed under Layout with a Gregorian calendar popover, controlled range selection,
+and caller-supplied presets. Calendar-system selection and source parity verification
+remain open.
 Publishing remains disabled until package metadata and licensing are confirmed.
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the upstream MIT license.
+
+The [ChatDictationButton examples](docs/chat-dictation-button-port.md) use
+`use_metered_chat_dictation` for live speech and microphone levels in composer
+send actions. Live browser verification remains open.
 
 ## Run the showcase
 
@@ -148,12 +159,12 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/aspect_ratio/`: CSS-only ratio box and fit slot; child semantics and operations stay caller-owned.
 - `src/badge/`, `src/button/`, `src/button_group/`, `src/card/`, `src/clickable_card/`, `src/divider/`, `src/icon/`, `src/icon_button/`, `src/kbd/`, `src/progress_bar/`, `src/skeleton/`, `src/spinner/`, `src/status_dot/`: upstream-owned component modules, named using Rust conventions.
 - `src/blockquote/`: semantic quote and bare attribution; no layout/typography dependency.
-- `src/carousel/`: [Carousel](docs/carousel-port.md), with native scrolling, optional snap, and logical navigation. Optional edge fades indicate overflow. Looping remains open.
+- `src/carousel/`: [Carousel](docs/carousel-port.md), with native scrolling, optional snap, and logical navigation. Optional edge fades indicate overflow. `CarouselWithControls` adds wrap-around navigation and an imperative handle; snap paging remains open.
 - `src/overflow_list/`: [Overflow List](docs/overflow-list-port.md), with single-row measurement, a caller-rendered overflow indicator, and opt-in overflow change notifications. Multi-row layout and parent observation remain open.
-- `src/toolbar/`: [Toolbar](docs/toolbar-port.md), with named action lanes and roving keyboard focus. Tab rail integration remains pending.
-- `src/stepper/`: [Stepper and Step](docs/stepper-port.md), with ordered progress and optional navigation. Responsive collapse and on-track indicators remain open.
-- `src/segmented_control/`: [Segmented Control and Item](docs/segmented-control-port.md), with controlled radio selection and keyboard navigation. Touch drag and selection animation remain open.
-- `src/toggle_button/`: [ToggleButton](docs/toggle-button-port.md) and [ToggleButtonGroup](docs/toggle-button-group-port.md), with controlled single and multiple selection. Group touch tracking and asynchronous toggle actions remain pending.
+- `src/toolbar/`: [Toolbar](docs/toolbar-port.md), with named action lanes, roving keyboard focus, and a shared Section divider rail for tabs. The focused showcase includes the Three Slot arrangement and a native-selector adaptation of Table Filter.
+- `src/stepper/`: [Stepper and Step](docs/stepper-port.md), with controlled ordered progress, optional navigation, responsive collapse, on-track indicators, and all seven Stepper showcase patterns. Browser and visual verification remain open.
+- `src/segmented_control/`: [Segmented Control and Item](docs/segmented-control-port.md), with controlled radio selection, disabled reasons, pointer tracking, and a sliding selection surface. Exact upstream spring physics and browser verification remain open.
+- `src/toggle_button/`: [ToggleButton](docs/toggle-button-port.md) supports optimistic async actions and icon-only label tooltips. [ToggleButtonGroup](docs/toggle-button-group-port.md) owns controlled single and multiple selection; group touch tracking remains pending.
 - `src/selectable_card/`: controlled Card selection and its private native input context; not a completed Lab group migration.
 - `src/stack/`: Stack and its axis/wrap types, plus StackItem.
 - `src/h_stack/`: [HStack](docs/h-stack-port.md), the horizontal Stack wrapper with both original patterns.
@@ -161,67 +172,69 @@ CSS styles target HTML/webview output, not a native renderer.
 - `src/avatar/`: [Avatar](docs/avatar-port.md) and [AvatarStatusDot](docs/avatar-status-dot-port.md), with offline image examples and status-name composition.
 - `src/avatar_group/`: [AvatarGroup](docs/avatar-group-port.md) and [AvatarGroupOverflow](docs/avatar-group-overflow-port.md), with shared member geometry and keyboard navigation.
 - `src/table/`: [TableHeader](docs/table-header-port.md), [TableBody](docs/table-body-port.md), and [TableFooter](docs/table-footer-port.md), unstyled native table sections, plus native [TableCell](docs/table-cell-port.md), [TableHeaderCell](docs/table-header-cell-port.md), and [TableRow](docs/table-row-port.md). [Table](docs/table-port.md) now composes these parts in children mode. [TableSelectionToolbar](docs/table-selection-toolbar-port.md) presents caller-owned bulk actions and selection summaries. Data mode and plugins remain pending.
-- `src/mobile_nav/`, `src/app_shell/`: [MobileNav](docs/mobile-nav-port.md), [MobileNavToggle](docs/mobile-nav-toggle-port.md), and their caller-controlled mobile state provider. [AppShell](docs/app-shell-port.md) composes the desktop layout. Responsive drawer integration remains pending.
+- `src/mobile_nav/`, `src/app_shell/`: [MobileNav](docs/mobile-nav-port.md), [MobileNavToggle](docs/mobile-nav-toggle-port.md), and their caller-controlled mobile state provider. [AppShell](docs/app-shell-port.md) composes the desktop and responsive layouts, including automatic, configured, and caller-owned drawers. Browser parity and Theme-defined breakpoints remain open.
 - `src/side_nav/`: [SideNav](docs/side-nav-port.md) in expanded mode, [SideNavHeading](docs/side-nav-heading-port.md) and [SideNavSection](docs/side-nav-section-port.md), with static and linked headings and named groups. [SideNavCollapseButton](docs/side-nav-collapse-button-port.md) supports caller-controlled collapse. [SideNavItem](docs/side-nav-item-port.md) supports expanded-rail leaf links and actions. Rail context and menu integration remain pending.
-- `src/outline/`: [Outline](docs/outline-port.md), a table of contents with native fragment links and a caller-controlled current location. Scroll-spy remains open.
-- `src/pagination/`: [Pagination](docs/pagination-port.md), with controlled Pages and Compact variants. Page-size selection and table integration remain open.
+- `src/outline/`: [Outline](docs/outline-port.md), a table of contents with native fragment links and a sliding current-location marker at both densities. The current location follows the nearest scroll scope or a caller-supplied active ID. Managed navigation and explicit scroll scoping remain open.
+- `src/pagination/`: [Pagination](docs/pagination-port.md) retains the controlled Pages and Compact API. `PaginationWithOptions` adds all six displays, cursor and item-count modes, page-size selection, link routing, and async page changes. The showcase includes all four named patterns; browser parity remains open.
 - `src/tab_list/`: [Tab](docs/tab-port.md), and [TabList](docs/tab-list-port.md), with controlled selection, navigation or panel semantics, arrow-key focus, and horizontal overflow fades. [TabMenu](docs/tab-menu-port.md) adds a keyboard-navigable picker in navigation mode; panel-mode integration remains open.
-- `src/nav_icon/`: [NavIcon](docs/nav-icon-port.md), a circular accent mark with caller-owned artwork and semantics.
-- `src/top_nav/`: [TopNav](docs/top-nav-port.md) in default mode, [TopNavHeading](docs/top-nav-heading-port.md), [TopNavItem](docs/top-nav-item-port.md), [TopNavMegaMenuFeaturedCard](docs/top-nav-featured-card-port.md), and [TopNavMegaMenuItem](docs/top-nav-mega-menu-item-port.md). [TopNavMegaMenu](docs/top-nav-mega-menu-port.md) adds a desktop click disclosure. [TopNavMenu](docs/top-nav-menu-port.md) adds a compact keyboard-navigable popup; hover and drawer integration remain pending.
+- `src/nav_icon/`: [NavIcon](docs/nav-icon-port.md), a circular accent mark with caller-owned artwork and semantics. Both pinned arrangements use offline Neutral glyphs; live verification and the PageNavHeader scope decision remain open.
+- `src/top_nav/`: [TopNav](docs/top-nav-port.md) in default mode with all seven named showcase patterns, [TopNavHeading](docs/top-nav-heading-port.md), [TopNavItem](docs/top-nav-item-port.md), [TopNavMegaMenuFeaturedCard](docs/top-nav-featured-card-port.md), and [TopNavMegaMenuItem](docs/top-nav-mega-menu-item-port.md). [TopNavMegaMenu](docs/top-nav-mega-menu-port.md) adds delayed desktop hover and an inline drawer disclosure via the TopNav render-mode provider. [TopNavMenu](docs/top-nav-menu-port.md) adds a compact keyboard-navigable popup with hover and sibling switching inside TopNav; further upstream hover parity and drawer integration remain pending.
 - `src/input_group/`: [InputGroup](docs/input-group-port.md) and [InputGroupText](docs/input-group-text-port.md), with named rows and logical addon styling. Production input integration remains pending.
 - `src/citation/`: [Citation](docs/citation-port.md), with inline source labels and superscript references.
-- `src/chat/`: [ChatSystemMessage](docs/chat-system-message-port.md) for transcript notices and [ChatSendButton](docs/chat-send-button-port.md) for standalone send/stop actions. [ChatMessageMetadata](docs/chat-message-metadata-port.md) adds timestamp, footer, and delivery status slots. [ChatMessage](docs/chat-message-port.md) supplies named articles and sender context. [ChatMessageBubble](docs/chat-message-bubble-port.md) adds filled and ghost surfaces. [ChatMessageList](docs/chat-message-list-port.md) provides a focusable transcript log. [ChatLayoutScrollButton](docs/chat-layout-scroll-button-port.md) adds a caller-controlled scroll action. [ChatLayout](docs/chat-layout-port.md) adds a self-scrolling transcript and sticky composer dock. [ChatDictationButton](docs/chat-dictation-button-port.md) displays caller-owned listening state. [ChatTokenizedText](docs/chat-tokenized-text-port.md) renders inline token replacements. [ChatComposerTokenElement](docs/chat-composer-token-element-port.md) renders noneditable inline composer tokens. [ChatToolCalls](docs/chat-tool-calls-port.md) displays tool status and expandable results. [ChatComposerDrawer](docs/chat-composer-drawer-port.md) adds inline disclosure for supplementary composer content. [ChatComposerInput](docs/chat-composer-input-port.md) adds plain-text entry and keyboard submission. [ChatComposer](docs/chat-composer-port.md) connects the input and Send/Stop actions with a shared draft. Speech recognition, composer token integration, external scrolling, list-to-message density inheritance, and older-message loading remain pending.
-- `src/toast/`: [Toast](docs/toast-port.md), a standalone notification surface with optional auto-dismiss. Host integration remains open.
-- `src/hover_card/`: [Hover Card](docs/hover-card-port.md), with a desktop preview on mouse hover and keyboard focus, or caller-owned visibility through `ControlledHoverCard`. Touch and interactive-content parity remain open.
-- `src/layer/`: [LayerProvider](docs/layer-provider-port.md) supplies inherited viewport insets for Popover sizing. Edge-aware placement and the toast host remain open.
-- `src/popover/`: [Popover](docs/popover-port.md), with an anchored nonmodal surface and a caller-rendered trigger. Shared layer stacking and touch-sheet presentation remain open.
+- `src/chat/`: [ChatSystemMessage](docs/chat-system-message-port.md) for transcript notices and [ChatSendButton](docs/chat-send-button-port.md) for standalone send/stop actions. [ChatMessageMetadata](docs/chat-message-metadata-port.md) adds timestamp, footer, and delivery status slots. [ChatMessage](docs/chat-message-port.md) supplies named articles and sender context. [ChatMessageBubble](docs/chat-message-bubble-port.md) adds filled and ghost surfaces. [ChatMessageList](docs/chat-message-list-port.md) provides a focusable transcript log. [ChatLayoutScrollButton](docs/chat-layout-scroll-button-port.md) adds a caller-controlled scroll action. [ChatLayout](docs/chat-layout-port.md) supports internal, parent, and document scrolling with a bottom composer dock. [ChatDictationButton](docs/chat-dictation-button-port.md) displays caller-owned listening state. [ChatTokenizedText](docs/chat-tokenized-text-port.md) renders inline token replacements. [ChatComposerTokenElement](docs/chat-composer-token-element-port.md) renders noneditable inline composer tokens. [ChatToolCalls](docs/chat-tool-calls-port.md) displays tool status and expandable results. [ChatComposerDrawer](docs/chat-composer-drawer-port.md) adds inline disclosure for supplementary composer content. [ChatComposerInput](docs/chat-composer-input-port.md) adds native draft entry, history, keyboard submission, attachments, and speech recognition examples. [ChatComposer](docs/chat-composer-port.md) connects the input and Send/Stop actions with a shared draft. Composer token integration, list-to-message density inheritance, and older-message loading remain pending.
+- `src/toast/`: [Toast](docs/toast-port.md), with an inline preview, an imperative queue through `ToastViewport` or `LayerProvider`, and seven source-derived examples. Renderer-free fallback mounting and interactive modal rehosting remain open.
+- `src/hover_card/`: [Hover Card](docs/hover-card-port.md), with supplementary previews on hover, focus, and eligible taps. `HoverCardWithOptions` adds trigger and visibility policies; `use_hover_card` binds a caller-rendered trigger. Browser verification, fullstack hydration, and shared Escape routing remain open.
+- `src/layer/`: [LayerProvider](docs/layer-provider-port.md) supplies inherited viewport insets for Popover sizing and reserved-edge placement and provides the root Toast host.
+- `src/popover/`: [Popover](docs/popover-port.md), with anchored dialog or caller-owned semantics, logical alignment, and explicit, automatic, or sibling triggers. Shared layer stacking and adaptive sheet presentation remain open.
 - `src/dialog/`: [Dialog](docs/dialog-port.md) and [DialogHeader](docs/dialog-header-port.md), with native modal dismissal and title focus. Nested-modal integration and transitions remain pending.
 - `src/alert_dialog/`: [AlertDialog](docs/alert-dialog-port.md), a confirmation dialog with initial Cancel focus and a caller-owned action.
-- `src/lightbox/`: [Lightbox](docs/lightbox-port.md), a fullscreen single-image viewer. Gallery, video, and zoom remain open.
-- `src/bottom_sheet/`: [Bottom Sheet](docs/bottom-sheet-port.md), a standalone modal anchored to the viewport bottom. Swipe and snap points remain open. The [Bottom Sheet Switcher](docs/bottom-sheet-switcher-port.md) adds a controlled modal compatibility flow; prefer standalone sheets for new flows.
-- `src/drawer/`: [Drawer](docs/drawer-port.md) and [DrawerHeader](docs/drawer-header-port.md), with a controlled modal panel and optional caller-owned close action. Nonmodal presentation remains pending.
+- `src/lightbox/`: [Lightbox](docs/lightbox-port.md), with the original fullscreen image API and a configured viewer for galleries, native video, and image zoom and pan. Browser and device verification remain open.
+- `src/bottom_sheet/`: [Bottom Sheet](docs/bottom-sheet-port.md), with modal and nonmodal presentation, drag detents, and standalone stack and replacement flows. Browser and device verification remain open. The [Bottom Sheet Switcher](docs/bottom-sheet-switcher-port.md) remains a compatibility API; prefer standalone sheets for new flows.
+- `src/drawer/`: [Drawer](docs/drawer-port.md) and [DrawerHeader](docs/drawer-header-port.md), with controlled modal and non-modal panels, responsive width budgets, and caller-owned close actions. Browser verification and compatibility limits are documented in the port notes.
 - `src/nav_menu/`: [NavHeadingMenu](docs/nav-heading-menu-port.md) and [NavHeadingMenuItem](docs/nav-heading-menu-item-port.md), with inline keyboard navigation and link and action rows. Heading popover integration remains pending.
 - `src/overlay/`: [Overlay](docs/overlay-port.md), with desktop reveal and controlled scrim visibility. Touch and OverlayRegion integration remain pending.
-- `src/power_search/`: [Power Search](docs/power-search-port.md), with typed text and enumeration filters. The tokenized editor remains open.
+- `src/power_search/`: [Power Search](docs/power-search-port.md), with a backward-compatible filter form and a configured token field, typed local editors, and a staged bottom-sheet workflow. Dates, async search, and full presentation parity remain open.
 - `src/tokenizer/`: [Tokenizer](docs/tokenizer-port.md), with local search and removable tokens. Async sources and touch-sheet presentation remain open.
-- `src/typeahead/`: [TypeaheadItem](docs/typeahead-item-port.md), the standalone result presentation, and [BaseTypeahead](docs/base-typeahead-port.md), a local-search combobox. [Typeahead](docs/typeahead-port.md) adds Field integration. Async sources and external anchoring remain open.
+- `src/typeahead/`: [TypeaheadItem](docs/typeahead-item-port.md), the standalone result presentation, and [BaseTypeahead](docs/base-typeahead-port.md), a local-search combobox. [Typeahead](docs/typeahead-port.md) adds Field and InputGroup integration; `TypeaheadWithOptions` supports incremental sources, custom results, and listbox or dialog menus. Browser verification and Layer anchoring remain open.
 - `src/command_palette/`: [CommandPaletteEmpty](docs/command-palette-empty-port.md), [CommandPaletteGroup](docs/command-palette-group-port.md), [CommandPaletteInput](docs/command-palette-input-port.md), [CommandPaletteFooter](docs/command-palette-footer-port.md), [CommandPaletteList](docs/command-palette-list-port.md), and [CommandPaletteItem](docs/command-palette-item-port.md), with standalone result surfaces and keyboard guidance. [Command Palette](docs/command-palette-port.md) integrates local search and keyboard selection; async sources and shortcut integration remain open.
 - `src/breadcrumbs/`: [Breadcrumbs](docs/breadcrumbs-port.md) and [BreadcrumbItem](docs/breadcrumb-item-port.md), with named navigation trails and link, button, and current-page forms. Menu integration remains pending.
 - `src/token/`: [Token](docs/token-port.md), with static, clickable, and link forms and optional removal.
-- `src/complex_selector/`: [Complex Selector](docs/complex-selector-port.md), with a typed caller-owned value and a custom desktop popup. Touch and custom trigger support remain open.
+- `src/complex_selector/`: [Complex Selector](docs/complex-selector-port.md), with typed controlled values, optimistic async changes, custom triggers, and an internally managed dialog. The showcase includes the fruit grid, staged deadline picker, and searchable destination tree; browser and visual verification remain open.
 - `src/multi_selector/`: [Multi Selector](docs/multi-selector-port.md), with controlled selection in a native listbox. The custom popup and rich options remain open.
-- `src/selector/`: [SelectorOption](docs/selector-option-port.md), a presentational Item row for options and selected values. [Selector](docs/selector-port.md) adds a native single-choice field. Rich option integration remains pending.
+- `src/selector/`: [SelectorOption](docs/selector-option-port.md), a presentational Item row. [Selector](docs/selector-port.md) retains the native single-choice API; `SelectorWithOptions` adds controlled rich options, search, and popover/sheet presentation. The standalone combobox hook and browser verification remain open.
 - `src/item/`: [Item](docs/item-port.md), with static slot composition and stacked or inline text. Interactive row behavior remains pending.
-- `src/tree_list/`: [Tree List](docs/tree-list-port.md), with recursive branches and keyboard navigation. Link rows and visual parity remain open.
+- `src/tree_list/`: [Tree List](docs/tree-list-port.md), with recursive branches, keyboard navigation, row customization, three densities, both guide variants, and tree-local touch disclosure motion. Shared container animation and browser/visual verification remain open.
 - `src/list/`: [List](docs/list-port.md), with static ordered and unordered containers, plus [ListItem](docs/list-item-port.md) for static rows. Interactive rows, animated layout, and reordering remain pending.
 - `src/metadata_list/`: [MetadataList](docs/metadata-list-port.md) and [MetadataListItem](docs/metadata-list-item-port.md), with native description-list pairs, column layouts, and disclosure.
 - `src/empty_state/`: [EmptyState](docs/empty-state-port.md), with native headings, compact layout, and shared rendered-text announcements.
 - `src/timer/`: [Timer](docs/timer-port.md), with elapsed and clock formats and browser-driven duration updates.
-- `src/code_block/`: [Code Block](docs/code-block-port.md), with plain source, unified diff rows, a line gutter, and copy feedback. Language syntax highlighting remains open.
-- `src/timestamp/`: [Timestamp](docs/timestamp-port.md), with deterministic absolute UTC formats. Localized and relative formats remain open.
+- `src/code_block/`: [Code Block](docs/code-block-port.md), with plain source, unified diff rows, a line gutter, and copy feedback. `CodeBlockWithLanguage` adds built-in highlighting. `CodeBlockWithOptions` adds opt-in languages, syntax themes, highlight modes, and copy callbacks without changing the existing props structs.
+- `src/markdown/`: [Markdown](docs/markdown-port.md) renders a subset of the pinned syntax as Dioxus nodes without raw HTML, including GFM data tables that reuse Table's horizontal viewport. Citations, extensions, and streaming remain open.
+- `src/rich_text/`: [RichTextView](docs/rich-text-view-port.md), with read-only rendering of persisted Lexical state for the default nodes and an invalid-input fallback.
+- `src/timestamp/`: [Timestamp](docs/timestamp-port.md) keeps the existing UTC API; `TimestampWithOptions` adds ISO input, browser-localized and relative formats, typography, and copyable detail cards. Native IANA-zone formatting and provider calendars remain open.
 - `src/thumbnail/`: [Thumbnail](docs/thumbnail-port.md), with attachment preview states and separate Open and Remove actions.
 - `src/form_layout/`: [FormLayout](docs/form-layout-port.md), with responsive field arrangement, layer-scoped defaults, and five source-derived examples using existing controls. Entry-error policy and input-family optionality integration remain incomplete.
 - `src/date_range_input/`: [Date Range Input](docs/date-range-input-port.md), with two native endpoints and inclusive range validation. Calendar and preset integration remain open.
-- `src/date_time_input/`: [Date and Time Input](docs/date-time-input-port.md), with separate native pickers and one combined ISO value. Custom pickers and bounds remain open.
+- `src/date_time_input/`: [Date and Time Input](docs/date-time-input-port.md), with separate native pickers, commit-time constraints, and optimistic async changes to one combined ISO value. Adaptive and custom pickers remain open.
 - `src/calendar/`: [Calendar](docs/calendar-port.md), with a Gregorian month grid, single-date selection, and inclusive bounds. Range selection and localization remain open.
-- `src/date_input/`: [Date Input](docs/date-input-port.md), with native Gregorian date entry and form validation. Custom and adaptive calendar presentations remain open.
-- `src/time_input/`: [Time Input](docs/time-input-port.md), with native time entry and form validation. Custom presentation remains open.
-- `src/number_input/`: [Number Input](docs/number-input-port.md), with native numeric editing and form validation. Formatted values and custom steppers remain open.
+- `src/date_input/`: [Date Input](docs/date-input-port.md), with controlled Gregorian typed entry, native/adaptive pickers, entry validation, and optimistic actions. Locale/calendar parity and shared Calendar customization remain open.
+- `src/time_input/`: [Time Input](docs/time-input-port.md), with typed and adaptive native entry, locale hour cycles, and draft validation. Bottom-sheet wheels and browser verification remain open.
+- `src/number_input/`: [Number Input](docs/number-input-port.md), with commit-only numeric drafts, locale-aware parsing, clamping, and retained rejections. The existing props surface still lacks formatting, custom steppers, and other upstream options.
 - `src/file_input/`: [File Input](docs/file-input-port.md), with a native picker and form behavior. Dropzone and controlled selection remain open.
 - `src/field/`: [Field](docs/field-port.md) and [FieldLabel](docs/field-label-port.md), with native label and group-label forms and attached or detached status. Plain-text label help uses InfoTip; tooltip-only status remains pending.
-- `src/collapsible/`: [Collapsible](docs/collapsible-port.md), and [CollapsibleGroup](docs/collapsible-group-port.md), with disclosure focus return and single or multiple selection. Layout animation remains open.
-- `src/text_area/`: [TextArea](docs/text-area-port.md), a controlled native multiline field. Grapheme counting and async state remain open.
+- `src/collapsible/`: [Collapsible](docs/collapsible-port.md), and [CollapsibleGroup](docs/collapsible-group-port.md), with disclosure focus return and single or multiple selection. The group showcase includes a Card-per-item accordion and a divided density comparison. Group chevron defaults and Collapsible layout animation remain open.
+- `src/text_area/`: [TextArea](docs/text-area-port.md), a controlled native multiline field with optional keyboard hints and a native UTF-16 limit. The separate grapheme counter and async state remain open.
 - `src/text_input/`: [TextInput](docs/text-input-port.md), a controlled native single-line field. Includes an opt-in [clear action](docs/input-clear-button-port.md). InputGroup integration remains open.
 - `src/checkbox_input/`: [CheckboxInput](docs/checkbox-input-port.md), a controlled native checkbox with mixed state, a decorative indicator, and detached validation status.
-- `src/banner/`: [Banner](docs/banner-port.md), with status messages, actions, and dismissal focus restoration. Supplementary disclosure remains open.
+- `src/banner/`: [Banner](docs/banner-port.md), with status messages, actions, dismissal focus restoration, and supplementary disclosure. The showcase includes caller-announced async save outcomes; browser and visual verification remain open.
 - `src/slider/`: [Slider](docs/slider-port.md), a controlled native single-thumb range input. Dual-thumb range and custom presentation remain open.
-- `src/switch/`: [Switch](docs/switch-port.md), a controlled native on/off switch. Touch drag and async state remain open.
+- `src/switch/`: [Switch](docs/switch-port.md), a controlled native on/off switch with optimistic async actions, disabled-reason help, and touch dragging. Contrast and browser verification remain open.
 - `src/checkbox_list/`: [CheckboxList](docs/checkbox-list-port.md) and [CheckboxListItem](docs/checkbox-list-item-port.md), a named group and individually controlled checkbox rows. Collection mode remains open.
 - `src/radio_list/`: [RadioList](docs/radio-list-port.md), a named group for caller-owned radios or controlled [RadioListItem](docs/radio-list-item-port.md) rows. Row-surface clicks delegate to the native radio; focusable disabled options and disabled-reason help remain open.
 - `src/field_status/`: [FieldStatus](docs/field-status-port.md), with attached and detached validation messages and shared live announcements. Field control integration remains pending.
 - `src/context_menu/`: [Context Menu](docs/context-menu-port.md), with a desktop popup for existing menu rows. Touch and submenu integration remain open.
 - `src/more_menu/`: [More Menu](docs/more-menu-port.md), an icon-only trigger that delegates menu behavior to Dropdown Menu.
-- `src/dropdown_menu/`: [Dropdown Menu](docs/dropdown-menu-port.md) provides a single-level anchored popup. [DropdownMenuDivider](docs/dropdown-menu-divider-port.md), [DropdownMenuGroup](docs/dropdown-menu-group-port.md) (also [ContextMenuGroup](docs/context-menu-group-port.md)), [DropdownMenuRadioGroup](docs/dropdown-menu-radio-group-port.md), [DropdownMenuRadioItem](docs/dropdown-menu-radio-item-port.md), [DropdownMenuCheckboxItem](docs/dropdown-menu-checkbox-item-port.md) (also [ContextMenuCheckboxItem](docs/context-menu-checkbox-item-port.md)), and [DropdownMenuItem action and destination rows](docs/dropdown-menu-item-port.md), also exported as [ContextMenuItem](docs/context-menu-item-port.md). [Dropdown Menu Submenu](docs/dropdown-sub-menu-port.md) adds an anchored desktop flyout. Hover-driven submenus and touch-sheet presentation remain pending.
+- `src/dropdown_menu/`: [Dropdown Menu](docs/dropdown-menu-port.md) provides data and compound menus with anchored flyouts, controlled visibility, custom triggers, and adaptive sheets with drill-in. [DropdownMenuDivider](docs/dropdown-menu-divider-port.md), [DropdownMenuGroup](docs/dropdown-menu-group-port.md) (also [ContextMenuGroup](docs/context-menu-group-port.md)), [DropdownMenuRadioGroup](docs/dropdown-menu-radio-group-port.md), [DropdownMenuRadioItem](docs/dropdown-menu-radio-item-port.md), [DropdownMenuCheckboxItem](docs/dropdown-menu-checkbox-item-port.md) (also [ContextMenuCheckboxItem](docs/context-menu-checkbox-item-port.md)), and [DropdownMenuItem action and destination rows](docs/dropdown-menu-item-port.md), also exported as [ContextMenuItem](docs/context-menu-item-port.md). [Dropdown Menu Submenu](docs/dropdown-sub-menu-port.md) supplies the compound submenu rows. The Dropdown Menu follow-up is source-compared but its browser and visual checks remain open.
 - `src/scrollable_area/`: [ScrollableArea](docs/scrollable-area-port.md), with a native viewport, logical scroll axes, and overflow-dependent keyboard access.
 - `src/layout/`: [Layout](docs/layout-port.md), [LayoutContent](docs/layout-content-port.md), LayoutHeader, LayoutFooter, [LayoutPanel](docs/layout-panel-port.md), and shared padding helpers. Panel resize integration remains pending.
 - `src/layer/`: the LayerContentBoundary surface-context utility; not a completed Layer/Popover component.
@@ -346,3 +359,48 @@ of passing contrast or accessibility compliance.
 
 Start with Button, then primitives such as inputs, labels, badges, and cards.
 Leave complex focus management (dialogs, menus, popovers) until primitives are stable.
+
+### Agent queues in Pi-Bolt
+
+Use [Pi Agent Queues](https://github.com/yuenshingyan/pi-agent-queues) with
+version 2 plan support. For a local checkout with that support, run
+`pi-bolt install /path/to/pi-agent-queues`. Run `/reload` in an existing session
+before using `/queue-run`, `/queue-status`, or `/queue-stop`.
+
+The [queue settings](.pi/agent-queues.json) allow two concurrent checks in
+separate worktrees and batch up to two ready contributions per check. Each
+contribution must still have focused test coverage. Only one verified batch
+updates the task branch at a time.
+Each agent owns a
+file under [`.pi/agent-queues/`](.pi/agent-queues/). The plans assign every open
+checklist entry and requirement. Regenerate and check coverage after changes:
+
+```sh
+python3 -B scripts/build_astryx_queues.py
+python3 -B scripts/build_astryx_queues.py --check
+```
+
+The runner dispatches disjoint file scopes in parallel. It waits to dispatch
+an overlapping scope until the previous assignment releases it. The integration
+worktree regenerates `assets/astryx.css` after combining stylesheet changes.
+Workers add focused regression tests for changed behavior. Before integration,
+`python3 scripts/verify_queue_contribution.py` selects suites from the staged
+changes and runs focused Rust tests and browser tests in the integration
+worktree. A JS or component CSS change needs a browser suite. Use `--list` to
+preview the selection without running tests. Browser checks require `dx`, Node,
+and Chrome. Set `CHROME_BIN` if Chrome is not in its standard location. The
+verifier starts its own headless Chrome after the first preview is ready and
+reuses it for that run's browser suites. Each run has a temporary Chrome profile
+and a Chrome-assigned loopback CDP port, so concurrent checks need no shared
+browser lock. The verifier reads `DevToolsActivePort` from the profile, passes the
+endpoint as `CDP_URL`, and stops only processes it starts. When running Chrome
+suites manually, set `CDP_URL` to use a custom endpoint; otherwise they default
+to `http://127.0.0.1:9222`.
+`stack_published` and `tooltip_safari` remain manual-only suites.
+Workers report verification-only requirements and blockers without closing the
+checklist. The runner records outcomes only in the assigned agent's file. A
+new run skips recorded results and holds. Review saved work and any remaining
+requirements before clearing a result.
+
+The [old task index](.pi/astryx-batches.json) supplies historical agent ownership
+to the generator. The runner does not read it.

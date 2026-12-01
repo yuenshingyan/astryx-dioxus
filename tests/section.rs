@@ -93,6 +93,7 @@ fn publishes_each_resolved_edge_and_only_propagates_uniform_padding() {
         }
     } });
     for value in [
+        "--_section-padding-own:var(--spacing-4)",
         "--_section-padding-propagated:var(--spacing-4)",
         "--container-padding-inline-start:var(--spacing-2)",
         "--container-padding-inline-end:var(--spacing-0)",
@@ -130,6 +131,28 @@ fn supports_the_full_spacing_scale_including_zero() {
 }
 
 #[test]
+fn settings_form_and_sidebar_keep_caller_semantics_and_distinct_surfaces() {
+    let html = render_element(rsx! { SectionExamples {} });
+    let (_, regions) = html.split_once("id=\"section-settings-regions\"").unwrap();
+    let (form, regions) = regions.split_once("</form>").unwrap();
+    let (sidebar, _) = regions.split_once("</aside>").unwrap();
+
+    let (_, form) = form.split_once("<form ").unwrap();
+    let (form_attrs, form_content) = form.split_once('>').unwrap();
+    assert!(form_attrs.contains("aria-labelledby=\"section-settings-form-title\""));
+    assert!(form_content.contains("data-variant=\"section\""));
+    assert!(form_content.contains("for=\"section-settings-summary\""));
+    assert!(form_content.contains("type=\"checkbox\""));
+    assert!(form_content.contains("Send a weekly email summary"));
+
+    let (_, sidebar) = sidebar.split_once("<aside ").unwrap();
+    let (sidebar_attrs, sidebar_content) = sidebar.split_once('>').unwrap();
+    assert!(sidebar_attrs.contains("aria-labelledby=\"section-settings-sidebar-title\""));
+    assert!(sidebar_content.contains("data-variant=\"muted\""));
+    assert!(sidebar_content.contains("About summaries"));
+}
+
+#[test]
 fn named_examples_render_sections_and_caller_content() {
     let html = render_element(rsx! { SectionExamples {} });
     let (_, centered) = html.split_once("id=\"section-centered\"").unwrap();
@@ -140,9 +163,27 @@ fn named_examples_render_sections_and_caller_content() {
     let (settings, wash) = settings
         .split_once("id=\"section-wash-highlight\"")
         .unwrap();
-    for variant in ["section", "muted", "transparent"] {
-        assert!(variants.contains(&format!("data-variant=\"{variant}\"")));
+    let (wash, _) = wash.split_once("id=\"section-reference-default\"").unwrap();
+    assert!(centered.contains(">Section — Variants</h3>"));
+    let mut remaining = variants;
+    for (variant, title, description) in [
+        ("section", "Section", "White background."),
+        ("muted", "Wash", "Gray background."),
+        (
+            "transparent",
+            "Transparent",
+            "No background, shows the color behind it.",
+        ),
+    ] {
+        let (_, content) = remaining
+            .split_once(&format!("data-variant=\"{variant}\""))
+            .unwrap();
+        let (before_description, after_description) = content.split_once(description).unwrap();
+        assert!(!before_description.contains("data-variant="));
+        assert!(before_description.contains(&format!(">{title}<")));
+        remaining = after_description;
     }
+    assert_eq!(variants.matches("data-variant=").count(), 3);
     assert_eq!(
         settings.matches("astryx-section--divider-bottom").count(),
         2

@@ -2,7 +2,13 @@ use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
 use super::radio_list_context::{RadioListContext, RadioListSettings};
-use crate::form_layout::form_layout_context::{FormLayoutContext, FormOptionality};
+use super::radio_list_reason_context::RadioListReasonContext;
+use crate::form_layout::form_layout_context::{
+    FormLayoutContext, FormLayoutDirection, FormOptionality,
+};
+use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_feedback_controller};
+use crate::input_group::input_group_internal_context::InputGroupInternalContext;
+use crate::tooltip::use_tooltip::tooltip_element;
 use crate::{
     Field, FieldStatusInput, FieldStatusPlacement, IndicatorSize, InputStatusType, SizeValue,
 };
@@ -17,7 +23,10 @@ pub enum RadioListOrientation {
     Horizontal,
 }
 
-/// Named field containing caller-owned radio controls.
+/// Named field for a single controlled choice. Supply `value` and `on_change`
+/// together with `RadioListItem` children whose values are distinct. Use a value
+/// that matches no option for an empty selection. Caller-owned native radios are
+/// also supported; their selection, disabled state, and name are caller-owned.
 #[component]
 pub fn RadioList(
     /// Visible name for the radio group.
@@ -30,12 +39,15 @@ pub fn RadioList(
     /// Receives selection requests from RadioListItem descendants.
     #[props(default)]
     on_change: Option<EventHandler<String>>,
-    /// Native form name shared by RadioListItem descendants.
+    /// Native form name shared by RadioListItem descendants. Omit for an internal name.
     #[props(default)]
     html_name: Option<String>,
     /// Disables RadioListItem descendants and overrides caller `aria-disabled` on the group.
     #[props(default)]
     is_disabled: bool,
+    /// Explains why the group is disabled and keeps otherwise enabled options focusable.
+    #[props(default)]
+    disabled_message: Option<String>,
     #[props(default = IndicatorSize::Medium)] size: IndicatorSize,
     #[props(default)] description: Option<String>,
     #[props(default)] label_tooltip: Option<String>,
@@ -43,7 +55,7 @@ pub fn RadioList(
     #[props(default)] orientation: RadioListOrientation,
     #[props(default)] is_label_hidden: bool,
     #[props(default)] is_optional: bool,
-    /// Marks the group as required; native validation belongs to its controls.
+    /// Marks the group and its RadioListItem controls required, unless `is_optional`.
     #[props(default)]
     is_required: bool,
     #[props(default)] width: Option<SizeValue>,
@@ -53,18 +65,59 @@ pub fn RadioList(
     /// Inline declarations on the outer field.
     #[props(default)]
     style: String,
+    /// Class on the Field container, except in InputGroup or horizontal-label layouts.
+    #[props(default)]
+    container_class: String,
+    /// Inline declarations on the same Field container as `container_class`.
+    #[props(default)]
+    container_style: String,
+    /// Class on the radiogroup, not on its native inputs.
+    #[props(default)]
+    control_class: String,
+    /// Inline declarations on the radiogroup, not on its native inputs.
+    #[props(default)]
+    control_style: String,
     /// Native attributes on the radio group.
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
     let id = use_hook(|| format!("astryx-radio-list-{}", current_scope_id().0));
+    let message = disabled_message.filter(|text| is_disabled && !text.trim().is_empty());
+    let reason_id = message.as_ref().map(|_| format!("{id}-tooltip"));
+    let tooltip = tooltip_element(&id, message.as_deref());
+    let tooltip_mounted = use_feedback_controller(
+        PressFeedbackConfig {
+            id: id.clone(),
+            label: label.clone(),
+            tooltip: message,
+            is_icon_only: false,
+            is_loading: false,
+            is_disabled: true,
+        },
+        false,
+        reason_id.is_some(),
+    );
+    let mut reason =
+        use_context_provider(|| RadioListReasonContext(Signal::new(reason_id.clone())));
+    if *reason.0.peek() != reason_id {
+        reason.0.set(reason_id.clone());
+    }
+    let is_invalid = status
+        .as_ref()
+        .is_some_and(|status| status.status_type == InputStatusType::Error);
+    // Resolve conflicting flags once so the visible marker, group ARIA and native
+    // validation cannot disagree (including when a layout defaults to optional).
+    let is_required = is_required && !is_optional;
     let settings = RadioListSettings {
-        name: html_name.unwrap_or_else(|| id.clone()),
+        name: html_name
+            .filter(|name| !name.trim().is_empty())
+            .unwrap_or_else(|| id.clone()),
         value,
         on_change,
         size,
         is_disabled,
         is_required,
+        is_invalid,
     };
     let mut context = use_context_provider(|| RadioListContext(Signal::new(settings.clone())));
     if *context.0.peek() != settings {
@@ -81,9 +134,6 @@ pub fn RadioList(
     let label_id = format!("{id}-label");
     let description = description.filter(|text| !text.is_empty());
     let description_id = description.as_ref().map(|_| format!("{id}-desc"));
-    let is_invalid = status
-        .as_ref()
-        .is_some_and(|status| status.status_type == InputStatusType::Error);
     let status = status.map(|mut status| {
         if status
             .message
@@ -98,11 +148,27 @@ pub fn RadioList(
         }
         status
     });
+    let form_layout = try_consume_context::<FormLayoutContext>().map(|context| context());
     let is_effectively_required = !is_optional
         && (is_required
-            || try_consume_context::<FormLayoutContext>().is_some_and(|context| {
-                context().default_optionality == Some(FormOptionality::Required)
+            || form_layout.as_ref().is_some_and(|layout| {
+                layout.default_optionality == Some(FormOptionality::Required)
             }));
+    let (class, style) = if try_consume_context::<InputGroupInternalContext>().is_some()
+        || form_layout
+            .is_some_and(|layout| layout.direction == FormLayoutDirection::HorizontalLabels)
+    {
+        (class, style)
+    } else {
+        (
+            format!("{class} {container_class}"),
+            if style.is_empty() || container_style.is_empty() {
+                style + &container_style
+            } else {
+                format!("{style};{container_style}")
+            },
+        )
+    };
     let labelled_by = join_ids([
         Some(label_id.as_str()),
         attribute_text(&attributes, "aria-labelledby"),
@@ -113,6 +179,7 @@ pub fn RadioList(
         status
             .as_ref()
             .and_then(|status| status.message_id.as_deref()),
+        reason_id.as_deref(),
     ]);
     // The caller's ARIA state describes the group; only is_disabled changes the controls.
     let aria_disabled = if is_disabled {
@@ -131,6 +198,10 @@ pub fn RadioList(
         RadioListOrientation::Vertical => "vertical",
         RadioListOrientation::Horizontal => "horizontal",
     };
+    let size_name = match size {
+        IndicatorSize::Small => "sm",
+        IndicatorSize::Medium => "md",
+    };
     let attributes = attributes
         .into_iter()
         .filter(|attr| {
@@ -144,7 +215,10 @@ pub fn RadioList(
                     | "aria-invalid"
                     | "aria-required"
                     | "data-orientation"
+                    | "data-size"
                     | "data-astryx-radio-list"
+                    | "data-astryx-feedback-id"
+                    | "data-astryx-rendered-tooltip"
                     | "onmounted"
                     | "aria-disabled"
             )
@@ -153,18 +227,22 @@ pub fn RadioList(
     rsx! {
         Field { label, input_id: id, label_id, is_group_label: true, is_label_hidden, is_optional, is_required, is_disabled,
             description, description_id, status, label_tooltip, width, class, style, status_variant: FieldStatusPlacement::Detached,
-            div { class: "astryx-radio-list", role: "radiogroup", "data-orientation": orientation,
+            div { class: "astryx-radio-list {control_class}", style: (!control_style.is_empty()).then_some(control_style),
+                role: "radiogroup", "data-orientation": orientation, "data-size": size_name,
                 "aria-labelledby": labelled_by, "aria-describedby": described_by,
                 "aria-invalid": is_invalid.then_some("true"), "aria-required": is_effectively_required.then_some("true"),
-                "aria-disabled": aria_disabled, "data-astryx-radio-list": group_id,
-                onmounted: move |_| {
+                "aria-disabled": aria_disabled, "data-astryx-radio-list": group_id.clone(),
+                "data-astryx-feedback-id": group_id, "data-astryx-rendered-tooltip": reason_id.is_some().then_some(""),
+                onmounted: move |event| {
                     if let Some(eval) = *controller.peek() { let _ = eval.send(()); }
                     let eval = document::eval(include_str!("sync_radios.js"));
                     let _ = eval.send(mount_id.clone());
                     controller.set(Some(eval));
+                    tooltip_mounted.call(event);
                 },
                 ..attributes, {children}
             }
+            {tooltip}
         }
     }
 }

@@ -44,6 +44,7 @@ async function mount({nativeRestore = false, startsOpen = false} = {}) {
   const requests = [];
   const run = runInNewContext(`(async () => { ${source} })()`, {
     document,
+    AbortController,
     CSS: {escape: id => id},
     dioxus: {
       recv: () => new Promise(resolve => { receive = resolve; }),

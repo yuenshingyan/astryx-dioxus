@@ -107,7 +107,7 @@ The implementations under `src/toast/`, `src/avatar/`, `src/token/`, `src/stack_
 - Hover Card follows the desktop preview in `HoverCard/HoverCard.tsx`, its spec, and the adapted Jane Doe showcase at the same pin. See `docs/hover-card-port.md`.
 - LayerProvider follows the viewport-inset context in `Layer/LayerProvider.tsx` and its spec at the same pin. See `docs/layer-provider-port.md`.
 - Popover follows the caller-rendered trigger path in `Popover/Popover.tsx`, its spec, and the adapted Settings showcase at the same pin. See `docs/popover-port.md`.
-- Lightbox follows the single-image presentation in `Lightbox/Lightbox.tsx`, its spec, and the adapted showcase with its pinned coastline image. See `docs/lightbox-port.md`.
+- Lightbox adapts `Lightbox/Lightbox.tsx` and its showcase templates. The offline showcase uses the pinned coastline image and resized/transcoded media from `apps/docsite/public/template-assets`. See `docs/lightbox-port.md`.
 - Bottom Sheet Switcher follows `BottomSheet/BottomSheetSwitcher.tsx`, its spec, and the adapted review flow at the same pin. See `docs/bottom-sheet-switcher-port.md`.
 - Bottom Sheet follows the standalone modal presentation in `BottomSheet/BottomSheet.tsx`, `BottomSheetPanel.tsx`, its spec, and the adapted Filters showcase at the same pin. See `docs/bottom-sheet-port.md`.
 - Drawer follows the modal presentation in `Drawer/Drawer.tsx`, its spec, and the adapted Details showcase at the same pin. See `docs/drawer-port.md`.
@@ -224,8 +224,10 @@ at the same pinned revision. Shared typography tokens remain theme-owned.
 
 ## Heroicons (showcase glyphs only)
 
+- `examples/showcase/breadcrumb_item.rs` includes the original Showcase's Home outline path.
 - `examples/showcase/button_group.rs` includes the clipboard-document, scissors, clipboard, and chevron-down outline SVG paths used by the original named showcase.
 - `examples/showcase/center.rs` includes the bold, italic, underline, list-bullet, link, photo, and inbox outline glyphs.
+- `examples/showcase/chat_system_message.rs` includes the User Plus, User Minus, Lock Closed, Sparkles, Shield Check, and Check Circle outline glyphs from the named templates.
 - `examples/showcase/icon_button.rs` also includes the original floating template's Plus outline path.
 - `examples/showcase/section.rs` includes the original Check solid glyph.
 - `examples/showcase/visually_hidden.rs` includes the original Arrow Down Tray, Share, Trash, Speaker Wave, Arrow Up, and Arrow Down glyphs.
@@ -240,6 +242,8 @@ at the same pinned revision. Shared typography tokens remain theme-owned.
 - `src/field_status/component.rs` uses Lucide circle-check, circle-x, and triangle-alert artwork for the Neutral status glyphs.
 
 - `examples/showcase/icon_button.rs` copies Neutral's Search, Copy, Info, Menu, X, MoreHorizontal, and Wrench SVG artwork, as measured from the original named examples.
+- `examples/showcase/nav_icon.rs` uses Search, Calendar, and Wrench from the pinned Neutral mapping and its locked `lucide-react` 1.67.0.
+- `examples/showcase/top_nav_heading.rs` uses Columns (Columns2) from the pinned Neutral mapping and its locked `lucide-react` 1.67.0.
 - `src/toast/pattern.rs` uses the same Neutral X artwork for the private demo dismiss control.
 - `examples/showcase/link.rs` registers Neutral's ExternalLink artwork through the Icon-owned global extension seam. The library's fallback remains the original Meta Astryx SVG.
 - Source mapping: Meta Astryx's pinned `packages/themes/neutral/src/icons.tsx`; its package declares `lucide-react` `^1.66.0`.

@@ -1,4 +1,6 @@
-# Segmented Control: controlled radio-group checkpoint
+# Segmented Control: controlled radio group, layout, and pointer motion
+
+See the [Segmented Control Item follow-up](segmented-control-item-port.md) for the item-specific templates and verification.
 
 `src/segmented_control/` keeps the group, item, and context together. The caller owns the selection. The selected item is the tab stop; Left/Right and Home/End move focus and request selection, skipping disabled items and mirroring horizontal movement in RTL. Up/Down leave focus, selection, and the browser's default action alone. Items support visible or icon-only labels, and a caller click handler can cancel selection. The group supports Hug and Fill layouts and inherits the shared control size.
 
@@ -13,4 +15,23 @@ still skip a disabled segment and request selection without changing the tab
 stop while the caller's value is unchanged. Browser integration was not rerun
 for this follow-up.
 
-At the original checkpoint, all five Rust checks and three Chrome suites passed. The focused suite verified radio naming, a single tab stop, keyboard selection in LTR and RTL, disabled skipping, and cancellation. Touch drag, expanded hit areas, disabled explanations, selection animation, remaining catalog arrangements, and visual parity remain open. Neither checklist entry is marked complete.
+At the original checkpoint, the focused Chrome suite verified radio naming, a single tab stop, keyboard selection in LTR and RTL, disabled skipping, and cancellation. That evidence predates the changes below.
+
+## Implementation against the pinned source
+
+- The group accepts the optional `disabled_message` and uses the shared tooltip controller. When the group is disabled, every radio references the same reason, and the selected radio remains the Tab stop. With an unmatched value, the fallback skips items disabled on their own when possible.
+- Hug now uses an explicit intrinsic inline size capped by the container (including a stretching VStack); Fill uses a definite group width and zero-basis equal shares. A truncated label's full text still supplies its radio name. Size-specific height, small text and padding, and icon geometry follow the pinned item's styles.
+- As in `useSegmentedSelectionMotion.ts`, the selection is painted on the radiogroup's pseudo-element, with a second pseudo-element for the reduced-motion crossfade. The DOM's controlled selection remains authoritative. Pointer capture tracks mouse, pen, and touch outside the track; release projects onto the horizontal span, including gaps and beyond the ends. Drag releases use the destination's existing cancelable click path. Escape, pointer cancellation, unavailable destinations, and a return to the current selection do not select a different value.
+- The pressed overlay uses the shared pressed color token without dimming enabled content. Mixed primary/secondary ink and an inset selected boundary differ from the pinned palette to improve contrast over the translucent track. Forced colors retain native Highlight/HighlightText and do not animate the surface.
+- The showcase contains all five pinned arrangements and **In a narrow card** from the pinned docs. The narrow card uses a 264px parent cap to visibly exercise ellipsis with local typography. The existing RTL/cancel example is retained.
+
+## Checklist follow-up
+
+- **Changed (05, 06, 08):** Reduced-motion release fades out the carried surface at its last visible position, without jumping back to the previously checked option. A return to the current selection does not restart its settling animation. The default ink mix has more contrast reserve over the translucent hover overlay: on the representative dark custom backdrop `#242126`, source-token math for Core hover improves from 4.38:1 to 4.75:1. The track stays translucent; arbitrary caller-supplied backgrounds and theme overrides still need an audit.
+- **Verification only (01–04, 07, 09–14):** The controlled radio API, sizes/layouts, group-disabled reason, three content patterns, keyboard navigation, narrow Card, and all five named templates already existed and were retained. The pinned contract requires distinct item values; an unmatched controlled value selects nothing and uses the keyboard fallback rather than silently writing a different value. Added SSR assertions and expanded the browser script for the disabled tooltip, Card geometry and AX name, mouse/pen/touch, reduced motion, and composited contrast on representative backdrops.
+
+## Blocked verification and remaining differences
+
+The Node keyboard test, a DOM-stub smoke check for reduced-motion release and Escape, browser-script syntax, targeted Rust formatting, and diff whitespace checks ran locally. The new SSR tests, browser interactions and computed contrast, screen-reader checks, and shared check suite were not run in the assigned worktree. Browser verification needs the coordinator's showcase build and regenerated `assets/astryx.css`. The browser script includes the showcase’s external Board reset to check motion after a caller-driven value change.
+
+Strict upstream coarse motion (UIKit selection/lift and drag-release velocity retention) remains distinct from the requested slide and lift behavior. The port still uses theme duration/easing for settling and direct tracking of the carried surface. Expanded touch hit bands and keyboard hints are outside this follow-up. The shared checklist remains open.

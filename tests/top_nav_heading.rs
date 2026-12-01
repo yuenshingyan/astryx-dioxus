@@ -1,7 +1,9 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{LinkProvider, LinkRenderProps, TopNav, TopNavHeading};
+use astryx_dioxus::{
+    Badge, LinkProvider, LinkRenderProps, NavHeadingMenuItem, TopNav, TopNavHeading,
+};
 
 #[test]
 fn logo_only_link_has_its_own_name_and_no_text_track() {
@@ -87,6 +89,54 @@ fn logo_only_with_blank_label_can_use_image_alt() {
         html.starts_with("<a ")
             && html.contains("alt=\"Product home\"")
             && !html.contains("aria-label"),
+        "{html}"
+    );
+}
+
+#[test]
+fn empty_menu_keeps_static_identity_with_image_and_trailing_status() {
+    let html = render_element(rsx! {
+        TopNavHeading {
+            heading: "Product", superheading: "Suite", subheading: "Production",
+            logo: rsx! { img { src: "/logo.svg", alt: "" } },
+            header_end_content: rsx! { Badge { label: "Beta" } },
+            menu: rsx! {},
+        }
+    });
+    for text in ["/logo.svg", "Suite", "Product", "Production", "Beta"] {
+        assert!(html.contains(text), "{html}");
+    }
+    assert!(
+        !html.contains("aria-haspopup") && !html.contains("popover="),
+        "{html}"
+    );
+    assert!(html.find("Production") < html.find("Beta"), "{html}");
+}
+
+#[test]
+fn menu_with_only_product_href_leaves_two_links_and_a_separate_chevron() {
+    let html = render_element(rsx! {
+        TopNavHeading {
+            heading: "Console", heading_href: "/console", logo_label: "Console home",
+            logo: rsx! { span { "Logo" } },
+            menu: rsx! { NavHeadingMenuItem { label: rsx! { "Switch workspace" } } },
+        }
+    });
+    let (row, popup) = html.split_once("popover=\"manual\"").expect("popup markup");
+    assert_eq!(row.matches("href=\"/console\"").count(), 2, "{html}");
+    assert_eq!(row.matches("<button ").count(), 1, "{html}");
+    assert!(row.rfind("</a>") < row.find("<button "), "{html}");
+    assert!(row.contains("aria-label=\"Console home\""), "{html}");
+    assert!(row.contains("aria-label=\"Console, Open menu\""), "{html}");
+    assert!(row.contains("aria-haspopup=\"menu\""), "{html}");
+    assert!(row.contains("aria-expanded=\"false\""), "{html}");
+    assert_eq!(popup.matches("role=\"menu\"").count(), 1, "{html}");
+    assert!(
+        popup.contains("role=\"menuitem\"") && popup.contains("Switch workspace"),
+        "{html}"
+    );
+    assert!(
+        !html.contains("role=\"dialog\"") && !html.contains("aria-modal="),
         "{html}"
     );
 }

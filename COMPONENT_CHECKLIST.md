@@ -23,7 +23,7 @@ These changes are available for review. The table records focused evidence, not 
 | --- | --- | --- |
 | [Avatar](docs/avatar-port.md) | Skip empty image sources | Focused SSR test passed |
 | [Badge](docs/badge-port.md) | Cover explicit empty-title precedence | Focused Rust tests passed |
-| [Divider](docs/divider-port.md) | Preserve semantic defaults when attributes are unset | Focused Rust tests passed |
+| [Divider](docs/divider-port.md) | Preserve native naming precedence and compose mounted callbacks; check real Card bleed separately from the frozen catalog frames | 11 focused Rust tests passed; native showcase compiled; live and manual checks pending |
 | [Field Label](docs/field-label-port.md) | Cover optional and required marker precedence | Focused SSR tests passed |
 | [Link](docs/link-port.md) | Cover caller-controlled tab order in disabled forms | Focused SSR test passed |
 | [Skeleton](docs/skeleton-port.md) | Preserve CSS dimension token boundaries | Focused Rust test passed |
@@ -83,6 +83,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Dropdown Menu](https://astryx.atmeta.com/components/DropdownMenu)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/DropdownMenu/DropdownMenu.doc.mjs). Templates: [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components), directory `DropdownMenu/`.
+  - Status: [DropdownMenu follow-up](docs/dropdown-menu-port.md#remaining-parity-and-verification) records implementation, unrun browser checks, and remaining adaptive-breakpoint, sheet-chrome, positioning-fallback, and touch-input parity.
 
   - **Presentation and trigger**
     - [ ] `presentation`: `popover`, `bottom-sheet`, `adaptive`; omission is anchored but differs from explicit `popover` for touch press timing. Compound children support popover only.
@@ -209,6 +210,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `SegmentedControlShowcase` — **SegmentedControl**: standard group.
     - [ ] `SegmentedControlWithIcons` — **SegmentedControl — With Icons**: icon/label view switcher.
 
+  - Implementation evidence: [Segmented Control port notes](docs/segmented-control-port.md). The disabled reason, pointer tracking, selection motion, narrow Card, and catalog arrangements are implemented; browser/AT verification of the interactions, sizing, examples, and composited contrast is still open. Exact upstream coarse-pointer spring and release-velocity parity is not implemented.
+
 - [ ] **[Toggle Button](https://astryx.atmeta.com/components/ToggleButton)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/ToggleButton/ToggleButton.doc.mjs).
@@ -224,13 +227,15 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Default icon/pressedIcon swap (pressed fallback to icon), label weight emphasis, pending spinner.
     - [ ] Label contrast 4.5:1; essential icon/spinner/focus outline 3:1; selected background/boundary 3:1 only if relied on to convey state/control; disabled excepted.
 
-  - **Named templates**
-    - [ ] [`ToggleButtonShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonShowcase.doc.mjs) — “ToggleButton” / “Toggle Button”.
-    - [ ] [`ToggleButtonColor`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonColor.doc.mjs) — “ToggleButton — Color”: accent formatting and caller-colored star/heart/bookmark reactions.
-    - [ ] [`ToggleButtonGroup`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonGroup.doc.mjs) — “ToggleButton — Group”: single view switcher/multiple formatting controls (metadata stored with ToggleButton).
-    - [ ] [`ToggleButtonIconSwap`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonIconSwap.doc.mjs) — “ToggleButton — Icon Swap”: outline/solid favorite/bookmark/mute.
-    - [ ] [`ToggleButtonLabel`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonLabel.doc.mjs) — “ToggleButton — Label”: text weight shift.
-    - [ ] [`ToggleButtonStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonStates.doc.mjs) — “ToggleButton — States”: default, pressed, disabled, loading.
+  - Action and automatic icon-only tooltip behavior are implemented. [Contract verification and conditional contrast gaps](docs/toggle-button-port.md#verification-boundary) remain open; the original selected overlay falls below 3:1 when relied on alone.
+
+  - **Named templates** ([pinned-source comparison and focused SSR](docs/toggle-button-port.md#named-showcase-patterns))
+    - [x] [`ToggleButtonShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonShowcase.doc.mjs) — “ToggleButton” / “Toggle Button”.
+    - [x] [`ToggleButtonColor`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonColor.doc.mjs) — “ToggleButton — Color”: accent formatting and caller-colored star/heart/bookmark reactions.
+    - [x] [`ToggleButtonGroup`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonGroup.doc.mjs) — “ToggleButton — Group”: single view switcher/multiple formatting controls (metadata stored with ToggleButton).
+    - [x] [`ToggleButtonIconSwap`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonIconSwap.doc.mjs) — “ToggleButton — Icon Swap”: outline/solid favorite/bookmark/mute.
+    - [x] [`ToggleButtonLabel`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonLabel.doc.mjs) — “ToggleButton — Label”: text weight shift.
+    - [x] [`ToggleButtonStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ToggleButton/ToggleButtonStates.doc.mjs) — “ToggleButton — States”: default, pressed, disabled, loading.
 
 - [ ] **[Toggle Button Group](https://astryx.atmeta.com/components/ToggleButtonGroup)**
 
@@ -265,6 +270,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`ToolbarTableFilter`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Toolbar/ToolbarTableFilter.doc.mjs) — “Toolbar — Table Filter”: search, field-as-filter-chip triggers, end-folding clause count, live result count, clear all, column picker.
     - [ ] [`ToolbarThreeSlot`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Toolbar/ToolbarThreeSlot.doc.mjs) — “Toolbar — Three Slot”: centered heading/navigation/actions (showcase).
     - [ ] [`ToolbarWithTabs`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Toolbar/ToolbarWithTabs.doc.mjs) — “Toolbar — Tab Navigation”: tabs plus primary action.
+
+  - Transparent default, native Selector size inheritance, and Table Filter width budgeting are implemented. [Toolbar port notes](docs/toolbar-port.md#default-surface-size-cascade-and-filter-folding) list the remaining runtime, template parity, and accessibility checks.
 
 ## Chat
 
@@ -303,6 +310,7 @@ These changes are available for review. The table records focused evidence, not 
   - **Templates**
     - [ ] **ChatLayout — Panel View** (`ChatLayoutPanelChat.doc.mjs`): narrow sidebar/embed compact density.
     - [ ] **ChatLayout** (`ChatLayoutShowcase.doc.mjs`): named showcase; metadata has no further description.
+  - Remaining verification: density geometry, empty-state centering and dock blur, default/custom/hidden scroll actions, ancestor and document scrolling (initial end, pinned growth, scrolled-up retention, and ownership cleanup), mobile toolbar resizing, and rendered parity of the two named examples.
 
 - [ ] **[Chat Message](https://astryx.atmeta.com/components/ChatMessage)**
 
@@ -319,6 +327,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **ChatMessage — Ghost** (`ChatMessageGhost.doc.mjs`): transparent bubble child, not a ChatMessage variant prop.
     - [ ] **ChatMessage — Multi-Bubble** (`ChatMessageMultiBubble.doc.mjs`): first/middle/last bubble grouping.
     - [ ] **ChatMessage** (`ChatMessageShowcase.doc.mjs`): grouped user/delivery, ghost assistant/avatar/name/time/model.
+
+  List density inheritance is blocked by the public prop's indistinguishable omitted and explicit `Balanced` values. See [ChatMessage checkpoint](docs/chat-message-port.md#remaining-work) for the remaining verification.
 
 - [ ] **[Chat Message Metadata](https://astryx.atmeta.com/components/ChatMessageMetadata)**
 
@@ -340,13 +350,13 @@ These changes are available for review. The table records focused evidence, not 
 
   - **Choices and semantics**
     - [ ] `variant`: `default` (default, centered wrapping notice), `divider` (labelled separator with side lines).
-    - [ ] Text/ReactNode children; optional leading icon only rendered in default branch, not divider.
-    - [ ] No live role of its own; enclosing ChatMessageList log announces new notices.
-  - **Templates**
-    - [ ] **ChatSystemMessage** (`ChatSystemMessageShowcase.doc.mjs`): realistic date/status/information flow.
-    - [ ] **ChatSystemMessage — Status Updates** (`ChatSystemMessageStatusUpdates.doc.mjs`): membership/time/resolution notices.
-    - [ ] **ChatSystemMessage — Variants** (`ChatSystemMessageVariants.doc.mjs`): default/divider.
-    - [ ] **ChatSystemMessage — Icon** (`ChatSystemMessageWithIcon.doc.mjs`).
+    - [x] Text/rich children; optional leading icon only rendered in default branch, not divider.
+    - [ ] No live role of its own; enclosing ChatMessageList log announces new notices. DOM ownership verified; spoken announcement of an inserted notice not verified.
+  - **Templates** (source comparison and SSR; see [verification](docs/chat-system-message-port.md))
+    - [x] **ChatSystemMessage** (`ChatSystemMessageShowcase.doc.mjs`): realistic date/status/information flow.
+    - [x] **ChatSystemMessage — Status Updates** (`ChatSystemMessageStatusUpdates.doc.mjs`): membership/time/resolution notices.
+    - [x] **ChatSystemMessage — Variants** (`ChatSystemMessageVariants.doc.mjs`): default/divider.
+    - [x] **ChatSystemMessage — Icon** (`ChatSystemMessageWithIcon.doc.mjs`).
 
 - [ ] **[Chat Tool Calls](https://astryx.atmeta.com/components/ChatToolCalls)**
 
@@ -396,6 +406,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Carousel](https://astryx.atmeta.com/components/Carousel)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Carousel/Carousel.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Carousel).
+  - [Port notes](docs/carousel-port.md): Native Cards, workflow, and Snap are in the showcase. `CarouselWithControls` adds overflow-only looping and a mounted handle without changing `CarouselProps`. Browser verification remains open for spacing/snap stops, overflow/loop navigation, live handle behavior, accessible names and keyboard focus, physical swipe/wheel input, and the three native showcase rows. `Carousel:04` hook-valued touch/trackpad paging (`view`/`item`, opt-in code only) and `Carousel:11` Onboarding Pages remain blocked on the separately owned `useSnapPaging` port and a compatible attachment API.
 
   - **Choices and controls**
     - [ ] Horizontal children; `gap`: `0`, `0.5`, `1` (default), `1.5`, `2`, `3`, `4`.
@@ -467,6 +478,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Avatar](https://astryx.atmeta.com/components/Avatar)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Avatar/Avatar.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Avatar).
+  - [Avatar follow-up](docs/avatar-port.md#pinned-source-follow-up): all nine patterns are present; Cargo/browser/visual verification is pending. Full Unicode grapheme initials and automatic status naming on first render/before paint remain open; `status_label` is the explicit first-render alternative.
 
   - **Choices and modes**
     - [ ] `size`: `xsm` (20px), `sm` (24px), `md` (36px, default), `lg` (48px), `xl` (128px); numeric alternatives `16`, `20`, `24`, `32`, `36`, `40`, `48`, `60`, `64`, `72`, `96`, `128`, `144`, `180`. Group size overrides child size.
@@ -489,17 +501,17 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Avatar Group](https://astryx.atmeta.com/components/AvatarGroup)**
 
-  - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/AvatarGroup/AvatarGroup.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/AvatarGroup).
+  - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/AvatarGroup/AvatarGroup.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/AvatarGroup). [Port notes and verification limits](docs/avatar-group-port.md).
 
   - **Choices and composition**
-    - [ ] Group `size`: `xsm` (20px), `sm` (24px), `md` (36px, default), `lg` (48px), `xl` (128px), or `16`, `20`, `24`, `32`, `36`, `40`, `48`, `60`, `64`, `72`, `96`, `128`, `144`, `180`; always overrides child size, even when omitted.
-    - [ ] Group `shape`: `circle` (default), `rounded`, `square`; overrides avatars and overflow.
-    - [ ] Avatar children with their own status, callbacks, tooltips, optional final AvatarGroupOverflow; caller slices visible avatars and computes hidden count, group never slices.
+    - [x] Group `size`: `xsm` (20px), `sm` (24px), `md` (36px, default), `lg` (48px), `xl` (128px), or `16`, `20`, `24`, `32`, `36`, `40`, `48`, `60`, `64`, `72`, `96`, `128`, `144`, `180`; always overrides child size, even when omitted.
+    - [x] Group `shape`: `circle` (default), `rounded`, `square`; overrides avatars and overflow.
+    - [x] Avatar children with their own status, callbacks, tooltips, optional final AvatarGroupOverflow; caller slices visible avatars and computes hidden count, group never slices.
     - [ ] Wrapped Tooltip/HoverCard avatars still overlap; disable their built-in tooltip explicitly.
-    - [ ] Interactive group: roving tabindex, single Tab stop, arrow navigation through avatars and overflow button, announced keyboard hint.
+    - [x] Interactive group: roving tabindex, single Tab stop, arrow navigation through avatars and overflow button, announced keyboard hint.
   - **Templates**
-    - [ ] **AvatarGroup — Interactive** (`AvatarGroupInteractive.doc.mjs`): profile links, overflow opens full member list.
-    - [ ] **AvatarGroup** (`AvatarGroupShowcase.doc.mjs`): sliced facepile and server-side overflow count.
+    - [x] **AvatarGroup — Interactive** (`AvatarGroupInteractive.doc.mjs`): profile links, overflow opens full member list.
+    - [x] **AvatarGroup** (`AvatarGroupShowcase.doc.mjs`): sliced facepile and server-side overflow count.
 
 - [x] **[Blockquote](https://astryx.atmeta.com/components/Blockquote)**
 
@@ -526,6 +538,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **Citation — Inline Text** (`CitationInlineText.doc.mjs`): paragraph flow.
     - [ ] **Citation — Showcase** (`CitationShowcase.doc.mjs`): label/number, with/without icons/links.
     - [ ] **Citation — Source List** (`CitationSourceList.doc.mjs`): attributed sources footer/list with icons.
+  - [Implementation and remaining verification](docs/citation-port.md): both variants, source handling, and all three templates compared with pinned source; SSR, browser/visual, and assistive-technology checks remain open for the follow-up.
 
 - [ ] **[Code](https://astryx.atmeta.com/components/Code)**
 
@@ -548,13 +561,13 @@ These changes are available for review. The table records focused evidence, not 
   - **Display and language choices**
     - [ ] `size`: `sm`, `md` (default); `container`: `card` (default, muted/border/radius), `section` (transparent/no border/radius).
     - [ ] `highlightMode`: `auto` (default), `ranges`, `spans`.
-    - [ ] Built-in language identifiers: `plaintext` (default/no highlighting), `ts`, `js`, `tsx`, `jsx`, `json`, `html`, `xml`, `svg`, `css`, `scss`, `less`, `python`, `bash`, `sh`, `zsh`, `shell`, `php`, `hack`, `yaml`, `markdown`, `c`, `cpp`, `c++`, `cc`, `cxx`, `hpp`, `hh`, `sql`, `rust`, `kotlin`, `swift`, `go`.
+    - [ ] Built-in language identifiers: `plaintext` (default/no highlighting), `ts`, `js`, `tsx`, `jsx`, `json`, `html`, `xml`, `svg`, `css`, `scss`, `less`, `python`, `bash`, `sh`, `zsh`, `shell`, `php`, `hack`, `yaml`, `markdown`, `c`, `cpp`, `c++`, `cc`, `cxx`, `hpp`, `hh`, `sql`, `rust`, `kotlin`, `swift`, `go`. All pinned built-in identifiers and aliases dispatch through the additive `CodeBlockWithLanguage`; full lexical and browser parity remain open. See [language support](docs/code-block-port.md#built-in-language-support).
     - [ ] Separately imported language values: `graphql`, `java`, `thrift`, `objectiveC` (objective-c path), `toml`, `powershell`, `ruby`, `lua`, `dockerfile`; custom createCodeLanguage name/identifiers/tokenize supported, so language vocabulary is extensible, not a closed UI style set.
     - [ ] Per-instance syntaxTheme, nearest SyntaxTheme, or theme syntax colors; deprecated tokenizer callback still wins over language, upgrade rewrites static uses.
   - **Boolean modes, content, and async behavior**
     - [ ] `hasLanguageLabel=true` (hidden for plaintext), `hasLineNumbers=false`, `hasCopyButton=true`, `isWrapped=false`, `isDiff=false`, `isCollapsible=false` defaults.
     - [ ] Diff adds/removes/hunk/context and file headers over underlying language highlighting; label diff/<language> diff; copy exact source; Markdown diff/diff-lang fences select this mode.
-    - [ ] Code string and optional title/header; startLineNumber default 1/clamped to 1; highlightLines uses same file coordinates, ignores out-of-range values.
+    - [ ] Code string and optional title/header; startLineNumber default 1/clamped to 1; highlightLines uses same file coordinates, ignores out-of-range values. Highlighted rows now use the pinned muted accent tint over both ordinary and diff rows; browser comparison remains open.
     - [ ] Fit-content default width or arbitrary CSS/full width; maxHeight scrolls vertically; unwrapped long lines scroll horizontally.
     - [ ] endContent controls immediately before Copy in header or own inline-end code column; never overlays code or creates header/collapse eligibility.
     - [ ] Collapsible starts expanded, needs visible header and enough lines (threshold default 10); headerless never collapses, removing header expands collapsed content.
@@ -566,6 +579,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **Code — Scrollable** (`CodeBlockScrollableBlock.doc.mjs`): max-height long file.
     - [ ] **CodeBlock** (`CodeBlockShowcase.doc.mjs`): TypeScript title/gutter/copy.
     - [ ] **Code — Terminal** (`CodeBlockTerminal.doc.mjs`): bash in GitHub Dark SyntaxTheme, no gutter, copy enabled.
+
+  - Implementation and remaining checks: [CodeBlock port](docs/code-block-port.md#presentation-and-extension-follow-up). The upstream JSX upgrade rewrite, exact lexical parity, and browser verification (including all six showcase patterns) remain open.
 
 - [ ] **[Empty State](https://astryx.atmeta.com/components/EmptyState)**
 
@@ -582,6 +597,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `EmptyStateCompact` — **EmptyState — Compact**: sidebar/card/drawer constrained empty state.
     - [ ] `EmptyStateContainer` — **EmptyState — Container**: Card-wrapped first-time/onboarding state.
     - [ ] `EmptyStateShowcase` — **EmptyState**: no-results icon, message, CTA.
+
+  - Implementation and remaining verification for layout, semantics, and all four named patterns: [EmptyState port](docs/empty-state-port.md).
 
 - [ ] **[Heading](https://astryx.atmeta.com/components/Heading)**
 
@@ -607,6 +624,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `HeadingPageLayout` — **Heading — Page Hierarchy**: h1–h3 with supporting text.
     - [ ] `HeadingShowcase` — **Heading**: showcase metadata, no additional described recipe.
     - [ ] `HeadingTruncation` — **Heading — Truncation**: single-/multi-line ellipsis.
+
+  - Implementation is present for the listed props and patterns. The responsive Card Grid adapts the pinned metadata (the pinned TSX renders one card with description-only truncation). Verify the grid's column reflow and one-/two-line ellipses, and see [Heading verification](docs/heading-port.md) for the remaining component and template checks.
 
 - [ ] **[Icon](https://astryx.atmeta.com/components/Icon)**
 
@@ -651,6 +670,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Markdown](https://astryx.atmeta.com/components/Markdown)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Markdown/Markdown.doc.mjs). Templates in `Markdown/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
+  - [Port status and remaining work](docs/markdown-port.md#remaining-markdown-checklist-work): citations, opt-in autolinks and math, renderer overrides, and the new examples await runtime verification.
 
   - **Rendering modes**
     - [ ] `display`: `block` (default), `inline`; `density`: `default` (default), `compact`.
@@ -724,6 +744,12 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TextWrap`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Text/TextWrap.doc.mjs) — “Text — Wrap”: four wrap modes.
     - [ ] [`useTruncationHookUsage`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Text/useTruncationHookUsage.doc.mjs) — “useTruncation — Tooltip on Cut-Off Text”: short/long table paths and two-line clamp.
 
+  The hook demo now uses Table with measured native hover recovery. The remaining
+  implementation is the upstream `above` Tooltip with keyboard visual recovery on
+  the measured span: the public Tooltip cannot take a caller-owned trigger. See
+  [Text verification](docs/text-port.md) for the pin comparison and outstanding
+  runtime checks.
+
 - [ ] **[Thumbnail](https://astryx.atmeta.com/components/Thumbnail)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Thumbnail/Thumbnail.doc.mjs).
@@ -741,6 +767,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`ThumbnailGallery`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Thumbnail/ThumbnailGallery.doc.mjs) — “Thumbnail — Gallery”: clickable labeled attachments.
     - [ ] [`ThumbnailRemovable`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Thumbnail/ThumbnailRemovable.doc.mjs) — “Thumbnail — Removable”: removable previews. Its metadata mentions APCA luminance detection; current English anatomy instead specifies fixed overlay scrim/on-dark icon. Do not infer an APCA prop/mode.
     - [ ] [`ThumbnailStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Thumbnail/ThumbnailStates.doc.mjs) — “Thumbnail — States”: image, placeholder, skeleton, upload overlay.
+
+  - [Port notes](docs/thumbnail-port.md): remaining verification covers the default and explicit prop values, all four lifecycle states, hover/focus/coarse-pointer reveal, tooltip and accessible naming, the debug warning and its exemptions, disabled activation and focus, and all five rendered examples against the pinned revision.
 
 - [ ] **[Timer](https://astryx.atmeta.com/components/Timer)**
 
@@ -764,9 +792,12 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TimerInline`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Timer/TimerInline.doc.mjs) — “Timer — Inline”: inherited status copy.
     - [ ] [`TimerTypography`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Timer/TimerTypography.doc.mjs) — “Timer — Typography”: default versus emphasis.
 
+  - [Remaining verification](docs/timer-port.md#named-examples-follow-up): no known implementation gaps in Timer:01–14. Live format, origin, cadence, and typography checks and rendered comparisons of the five inline examples and four templates remain open.
+
 - [ ] **[Timestamp](https://astryx.atmeta.com/components/Timestamp)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Timestamp/Timestamp.doc.mjs).
+  - [Remaining requirements and verification](docs/timestamp-port.md#remaining-requirements-and-verification): native SSR IANA/locale formatting and zone diagnostics (06), provider calendar integration (08), and native/browser/rendered verification are open. The options API also differs on offsetless ISO date-times and does not preserve the trigger node across card attachment.
 
   - **Formats and typography**
     - [ ] `format`: `relative`, `relative_short`, `auto` (default), `date`, `date_long`, `date_weekday`, `date_time`, `time`, `system_date`, `system_date_time`, `system_time`, `unix_seconds`.
@@ -791,7 +822,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TimestampTimezone`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Timestamp/TimestampTimezone.doc.mjs) — “Timestamp — Timezone”: appended zone.
     - [ ] [`TimestampTooltipTimezones`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Timestamp/TimestampTooltipTimezones.doc.mjs) — “Timestamp — Tooltip time zones”: multi-zone/multi-format rows.
 
-- [ ] **[Token](https://astryx.atmeta.com/components/Token)**
+- [ ] **[Token](https://astryx.atmeta.com/components/Token)** — [source comparison and remaining verification](docs/token-port.md#follow-up-hidden-labels-action-descriptions-and-interactive-examples).
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Token/Token.doc.mjs).
 
@@ -809,16 +840,16 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TokenIcon`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Token/TokenIcon.doc.mjs) — “Token — Icon”: entity/category glyphs.
     - [ ] [`TokenRemovable`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Token/TokenRemovable.doc.mjs) — “Token — Removable”: undoable selections.
 
-- [ ] **[Rich Text View](https://astryx.atmeta.com/components/RichTextView)**
+- [ ] **[Rich Text View](https://astryx.atmeta.com/components/RichTextView)** — [default-node port and verification limits](docs/rich-text-view-port.md).
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/richtext/src/RichTextView.doc.mjs). No named inline examples or templates.
 
   - **Read-only content and failure paths**
-    - [ ] No finite visual variants or editing modes; required serialized Lexical JSON `value`, view updates when it changes.
+    - [x] No finite visual variants or editing modes; required serialized Lexical JSON `value`, view updates when it changes.
     - [ ] Same default nodes/tables/code/rules as editor; custom nodes must match authoring schema; markdownExtensions render plugin nodes, omitted plugin shows source; shared codeLanguages aligns read/edit styling.
     - [ ] Optional read-only composer plugins for hover cards/decorators; namespace default astryx-view.
     - [ ] Invalid JSON/unregistered node/render failure: onParseError reports, errorFallback replaces view (default null), does not throw by default.
-    - [ ] Documented persistence recipe: stringify editorState.toJSON(), render as value; Markdown source goes to core Markdown, not this component.
+    - [x] Documented persistence recipe: stringify editorState.toJSON(), render as value; Markdown source goes to core Markdown, not this component.
 
 ## Feedback & Status
 
@@ -853,12 +884,13 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Inline **Announce an async outcome from its transition handler**: save success/error banner with explicit announcement.
   - **Templates**
     - [ ] **Banner — Collapsible** (`BannerCollapsibleContent.doc.mjs`): action, dismiss, collapsible detail; open-default and no-toggle options.
-    - [ ] **Banner — Dismiss** (`BannerDismissable.doc.mjs`).
-    - [ ] **Banner — Floating** (`BannerFloating.doc.mjs`): elevation med.
-    - [ ] **Banner — Full Width** (`BannerSectionVariant.doc.mjs`): section container.
-    - [ ] **Banner — Statuses** (`BannerShowcase.doc.mjs`): stacked four statuses.
-    - [ ] **Banner — Statuses** (`BannerStatuses.doc.mjs`): separate four-status template.
-    - [ ] **Banner — Action** (`BannerWithActionButton.doc.mjs`).
+    - [x] **Banner — Dismiss** (`BannerDismissable.doc.mjs`).
+    - [x] **Banner — Floating** (`BannerFloating.doc.mjs`): elevation med.
+    - [x] **Banner — Full Width** (`BannerSectionVariant.doc.mjs`): section container.
+    - [x] **Banner — Statuses** (`BannerShowcase.doc.mjs`): stacked four statuses.
+    - [x] **Banner — Statuses** (`BannerStatuses.doc.mjs`): separate four-status template.
+    - [x] **Banner — Action** (`BannerWithActionButton.doc.mjs`).
+    - The rich title, disclosure modes, and both new examples are implemented. The unchecked rows await the [remaining Banner checks and source comparisons](docs/banner-port.md#remaining-verification).
 
 - [ ] **[Info Tip](https://astryx.atmeta.com/components/InfoTip)**
 
@@ -875,6 +907,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `InfoTipMetricDefinitions` — **InfoTip — Metric Definitions**: info after each metric label.
     - [ ] `InfoTipPermissionNotes` — **InfoTip — Permission Notes**: who can change read-only settings.
     - [ ] `InfoTipShowcase` — **InfoTip**: compact info-tip showcase.
+    - See [InfoTip verification gaps](docs/info-tip-port.md) for the pending runtime, assistive-technology, and rendered-template checks.
 
 - [x] **[Progress Bar](https://astryx.atmeta.com/components/ProgressBar)**
 
@@ -951,7 +984,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Controlled `value` with null for no selection; omitted/undefined value uses uncontrolled `defaultValue`; onChange reports selection.
     - [ ] Controlled visible `focusDate` / onFocusDateChange versus automatic selected-date/today clamped to min/max; imperative `navigateTo()` handle.
     - [ ] `hasOutsideDays=true`, `hasWeekNumbers=false`, `hasVariableRowCount=false` defaults; fixed six rows versus compact variable rows; week numbers remain ISO 8601 in every calendar.
-    - [ ] `weekStartsOn`: `0`, `1`, `2`, `3`, `4`, `5`, `6`, `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`; default 0/Sunday.
+    - [ ] `weekStartsOn`: `0`, `1`, `2`, `3`, `4`, `5`, `6`, `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`; default 0/Sunday. The current API remains Sunday-first; English headers and Home/End row behavior are covered in the [port notes](docs/calendar-port.md#weekday-headers-and-row-navigation).
     - [ ] `calendar`: `gregory`, `iso8601`, `buddhist`, `roc`, `japanese`, `persian`, `indian`, `hebrew`, `chinese`, `dangi`, `coptic`, `ethiopic`, `ethioaa`, `islamic-civil`, `islamic-tbla`, `islamic-umalqura`; default provider calendar, else gregory.
     - [ ] Non-Gregorian month/year navigation and names; all external dates/callbacks stay Gregorian ISO. Calendars beyond first five need Temporal or fall back to Gregorian; same Temporal implementation server/client avoids Chinese/Dangi month-start mismatch.
     - [ ] min/max/custom dateConstraints; range max/min span count both endpoints (min default 1); second click on start commits one day if allowed, otherwise cancels unfinished selection. Before start, max span does not disable dates.
@@ -983,6 +1016,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **CheckboxInput — Indeterminate** (`CheckboxInputIndeterminateState.doc.mjs`): select-all partial dash, toggle group.
     - [ ] **CheckboxInput** (`CheckboxInputShowcase.doc.mjs`): interactive three states.
     - [ ] **CheckboxInput — Status** (`CheckboxInputStatusVariations.doc.mjs`): error/warning/success.
+  - Implemented and source-compared; keep open for Cargo/SSR/WASM and live verification of native change/veto and async pending, coarse-pointer gap clamping, readonly/disabled/loading activation and tooltip, label/status accessibility, form data and native callbacks, and the four examples. See [CheckboxInput port evidence and adaptations](docs/checkbox-input-port.md#controlled-change-labels-and-coarse-pointer-follow-up).
 
 - [ ] **[Complex Selector](https://astryx.atmeta.com/components/ComplexSelector)**
 
@@ -1006,6 +1040,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **ComplexSelector — Deadline Picker** (`ComplexSelectorDeadlinePicker.doc.mjs`): presets/custom date/time staged Apply flow.
     - [ ] **ComplexSelector** (`ComplexSelectorShowcase.doc.mjs`): two-axis fruit/ripeness grid with caller keyboard semantics.
     - [ ] **ComplexSelector — Tree Search** (`ComplexSelectorTreeSearch.doc.mjs`): search plus TreeList destination, close on folder selection.
+  - Remaining: compile and verify the new behavior in-browser, including status and disabled descriptions, focus/keyboard and notification order, and the three template flows. Tooltip mode uses `has_status_tooltip` to preserve the existing `status_variant: FieldStatusPlacement` API; the grid example supplies local roving focus because this port has no reusable grid-focus hook. See [port notes](docs/complex-selector-port.md).
 
 - [ ] **[Date Input](https://astryx.atmeta.com/components/DateInput)**
 
@@ -1037,6 +1072,9 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **DateInput — Description** (`DateInputWithDescription.doc.mjs`).
     - [ ] **DateInput — Validation** (`DateInputWithValidation.doc.mjs`): three status states.
 
+  - DateInput implementation checkpoint (agent-02): added Gregorian typed entry, picker routing and legacy mapping, size tokens, optimistic actions, focusable disabled state, retained rejections, and the six source-derived showcase patterns. Checks involving Cargo, browsers, and visual comparison are not claimed here.
+  - Still missing: tooltip status on the shared Field status placement API (01); locale/field-calendar named formatting (04); month count and week start on the shared Calendar (05); calendar selection, provider inheritance, era/leap-month entry, and Temporal fallback (06, 14); disabling predicate-rejected days in the shared grid and reporting on full field unmount (11); native incomplete segment handling and typed blur after leaving an open picker (12); routing for non-Gregorian calendars, explicit-native diagnostics for those calendars, and routing for month-count/week-start customization (15). See [implementation notes](docs/date-input-port.md).
+
 - [ ] **[Date Range Input](https://astryx.atmeta.com/components/DateRangeInput)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/DateRangeInput/DateRangeInput.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/DateRangeInput).
@@ -1058,6 +1096,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **DateRangeInput** (`DateRangeInputShowcase.doc.mjs`): button, two-month calendar, presets.
     - [ ] **DateRangeInput — With Presets** (`DateRangeInputWithPresets.doc.mjs`): quick analytics/report ranges.
     - [ ] **DateRangeInput — Validation** (`DateRangeInputWithValidation.doc.mjs`): error/warning/success.
+  - [Implementation and remaining verification](docs/date-range-input-port.md): Gregorian picker and three templates are source-compared; calendar context/Temporal support, the tooltip severity glyph, and full trigger/styling parity remain open.
 
 - [ ] **[Date Time Input](https://astryx.atmeta.com/components/DateTimeInput)**
 
@@ -1087,9 +1126,11 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **DateTimeInput** (`DateTimeInputShowcase.doc.mjs`): metadata describes pointer calendar/time and touch Date/Time sheet; current documented default is adaptive-native, so do not infer default presentation from showcase description.
     - [ ] **DateTimeInput — Validation** (`DateTimeInputWithValidation.doc.mjs`): scheduling error/warning/success.
 
+  - Native implementation and exact remaining requirements: [DateTimeInput port notes](docs/date-time-input-port.md#native-follow-up). Typed and touch presentations still require their shared owners; behavioral and template verification remain open.
+
 - [ ] **[Field](https://astryx.atmeta.com/components/Field)**
 
-  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Field/Field.doc.mjs). Templates in `Field/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
+  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Field/Field.doc.mjs). Templates in `Field/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components). See [Field follow-up and remaining gates](docs/field-port.md#field-follow-up).
 
   - **Label and validation states**
     - [ ] `isGroupLabel`: false (default native label) / true (span for group); `isLabelHidden`: false (default) / true; `isDisabled`: false (default) / true label styling.
@@ -1112,6 +1153,13 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `FieldShowcase` — **Field**: label/description/status wrapper around input.
     - [ ] `FieldStatusVariants` — **Field — Validation States**: error, warning, success.
     - [ ] `FieldWithDescription` — **Field — Description**: format/constraint/data-use helper text.
+
+  - [ ] **InputClearButton** (Field-owned primitive; [audit and integrator handoff](docs/input-clear-button-port.md)).
+    - [ ] Contextual accessible name, separate localized generic tooltip, decorative close glyph, and native non-submit activation; live tooltip and spoken-output checks remain open.
+    - [ ] Editable/nonempty TextInput path, synchronous web focus return, no pointer scroll jump, reduced-motion feedback, and real iOS touch/keyboard retention.
+    - [ ] Shared 20px nonshrinking footprint and secondary glyph across hosts, including pinned TextInput Search; live geometry and upstream appearance comparison pending.
+    - [ ] Neighbor-clamped touch growth and popup keep-open capture (shared Button/press and Layer trigger integration).
+    - [ ] Registry icon override, upstream public export and caller styling/data seams (shared Icon work and API approval).
 
 - [ ] **[File Input](https://astryx.atmeta.com/components/FileInput)**
 
@@ -1197,6 +1245,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `NumberInputStatuses` — **NumberInput — Status Variants**: error/warning/success.
     - [ ] `NumberInputWithUnits` — **NumberInput — With Units**: percentage suffix/range.
 
+  - Partial implementation, remaining public API decisions and verification: [NumberInput port notes](docs/number-input-port.md#remaining-requirements).
+
 - [ ] **[Power Search](https://astryx.atmeta.com/components/PowerSearch)**
 
   - Sources: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/PowerSearch/PowerSearch.doc.mjs), [operator/config types](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/PowerSearch/types.ts). Templates in `PowerSearch/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
@@ -1236,6 +1286,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `PowerSearchShowcase` — **PowerSearch**: prepopulated enum/text filters.
     - [ ] `usePowerSearchConfigHookUsage` — **usePowerSearchConfig — Filtered Directory Table**: typed definitions, config, applyFilters, Table rows.
 
+  - Configured-field implementation is additive (`PowerSearchWithConfig`). Remaining implementation: theme-adjusted compact breakpoints and presentation focus handoff; token overflow modes/sheet warning; async suggestions, upstream ranking, configurable string-list suggestion limits, regex paste and sorting; nested/date types, range parts/presets, relative permissions, time zones and calendar presentation; Tokenizer's separate list sheet; draft rebasing against caller updates; generated config/table filtering and both table templates. See [port notes](docs/power-search-port.md) for source targeting and verification limits.
+
 - [ ] **[Radio List](https://astryx.atmeta.com/components/RadioList)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/RadioList/RadioList.doc.mjs). Templates in `RadioList/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
@@ -1259,6 +1311,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Selector](https://astryx.atmeta.com/components/Selector)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Selector/Selector.doc.mjs).
+  - Port: [Selector implementation and remaining work](docs/selector-port.md). The existing native API is unchanged; `SelectorWithOptions` adds the controlled rich field and seven named patterns. The public `useCombobox` hook and Assign To Field example remain open. Browser, device, visual, and assistive-technology verification are pending.
 
   - **Finite choices and defaults**
     - [ ] `size`: `sm`, `md` (default), `lg`.
@@ -1293,6 +1346,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Slider](https://astryx.atmeta.com/components/Slider)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Slider/Slider.doc.mjs).
+  - Port and remaining checks: [Slider verification](docs/slider-port.md). The single-thumb API remains available; range and extended single-thumb field options are additive. Browser/device behavior, assistive naming and range bounds, paint contrast, and live example rendering are not yet verified.
 
   - **Modes, choices, and defaults**
     - [ ] Controlled `value`: number (single thumb) or `[number, number]` (range); `onChange` during drag, `onChangeEnd` at drag completion. No defaultValue API documented.
@@ -1316,7 +1370,7 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Switch](https://astryx.atmeta.com/components/Switch)**
 
-  - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Switch/Switch.doc.mjs).
+  - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Switch/Switch.doc.mjs). See [implementation and remaining checks](docs/switch-port.md#implementation-follow-up) for the async action, disabled reason, touch gestures and named templates. The 3:1 palette conflict and native/browser verification remain open.
 
   - **Choices, state, and async**
     - [ ] `size`: `sm` (32×20px), `md` (40×24px, default); `labelPosition`: `start`, `end` (default); `labelSpacing`: `hug` (default), `spread`.
@@ -1352,9 +1406,10 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `enterKeyHint`: `enter`, `done`, `go`, `next`, `previous`, `search`, `send`; label only, not handler behavior. Keep Return as line break unless own handler implements another action.
     - [ ] `inputMode`: `none`, `text`, `tel`, `url`, `email`, `numeric`, `decimal`, `search`; keyboard request, not accepted-value validation.
     - [ ] `autoCapitalize`: `off`, `none`, `on`, `sentences`, `words`, `characters`; unset follows browser (iOS sentences); off/none never capitalize, on/sentences per sentence. autoComplete forwards unchanged.
+    - Native autocorrect and touch-keyboard hints are forwarded; actual device behavior is unverified. See [port notes](docs/text-area-port.md).
     - [ ] Required accessible label, optional description/placeholder/labelTooltip, leading icon or caller start content, spinner, status icon/message.
     - [ ] `maxLength` soft grapheme counter: emoji/flag count one; over-limit red plus warning icon and spoken remaining/over-limit count, no native enforcement. Validate with exported characterCount.
-    - [ ] `htmlMaxLength` separate native UTF-16 cap, applies before hydration, no counter coupling or truncation of controlled values; validate server-side too.
+    - [ ] `htmlMaxLength` separate native UTF-16 cap, applies before hydration, no counter coupling or truncation of controlled values; validate server-side too. SSR passthrough and preservation of over-length values verified; browser enforcement not rerun.
 
   - **Named templates**
     - [ ] [`TextAreaShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextArea/TextAreaShowcase.doc.mjs) — “TextArea” / “Text Area”: placeholder.
@@ -1366,6 +1421,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Text Input](https://astryx.atmeta.com/components/TextInput)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TextInput/TextInput.doc.mjs).
+  - [Implementation and verification boundaries](docs/text-input-port.md): tooltip status uses the additive `has_status_tooltip` prop to preserve the shared `FieldStatusPlacement` API. Build, live interaction, keyboard/IME device behavior, accessibility output, narrow-row layout, and all seven published-pattern comparisons remain unverified for this follow-up.
 
   - **Choices and state**
     - [ ] `type`: `text` (default), `password`, `email`, `search`, `tel`, `url`; `size`: `sm`, `md` (default), `lg`.
@@ -1385,7 +1441,7 @@ These changes are available for review. The table records focused evidence, not 
   - **Named templates**
     - [ ] [`TextInputShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputShowcase.doc.mjs) — “TextInput” / “Text Input”.
     - [ ] [`TextInputIcon`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputIcon.doc.mjs) — “TextInput — Icon”: mail/lock/user hints.
-    - [ ] [`TextInputSearch`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputSearch.doc.mjs) — “TextInput — Search”: hidden label, search icon, clear.
+    - [ ] [`TextInputSearch`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputSearch.doc.mjs) — “TextInput — Search”: search icon and clear. Metadata says hidden label, but the pinned TSX omits `isLabelHidden` and `type`; the showcase follows the TSX defaults. Live comparison pending.
     - [ ] [`TextInputSizes`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputSizes.doc.mjs) — “TextInput — Sizes”: sm/md/lg.
     - [ ] [`TextInputStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputStates.doc.mjs) — “TextInput — States”: error/warning/success.
     - [ ] [`TextInputStatusVariant`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TextInput/TextInputStatusVariant.doc.mjs) — “TextInput — Status variant”: attached/detached messages.
@@ -1419,6 +1475,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TimeInputFormats`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TimeInput/TimeInputFormats.doc.mjs) — “TimeInput — Formats”: 12h, 24h, seconds.
     - [ ] [`TimeInputIncrement`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TimeInput/TimeInputIncrement.doc.mjs) — “TimeInput — Increment”: custom arrow cadence.
     - [ ] [`TimeInputStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TimeInput/TimeInputStates.doc.mjs) — “TimeInput — States”: default, disabled, error, warning, success.
+
+  - [Typed and adaptive-native implementation notes](docs/time-input-port.md#typed-and-adaptive-follow-up). Remaining implementation: `bottom-sheet` and `adaptive-bottom-sheet` wheels, the Constrained template's coarse-pointer sheet, and full locale parsing/SSR formatting parity. Tooltip behavior is available via `has_status_tooltip`, not a third `status_variant` value. Behavioral, visual, OS-picker, and announcement verification remain open.
 
 - [ ] **[Tokenizer](https://astryx.atmeta.com/components/Tokenizer)**
 
@@ -1455,9 +1513,12 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TokenizerOverflow`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Tokenizer/TokenizerOverflow.doc.mjs) — “Tokenizer — Overflow”: unfocused inline/layer.
     - [ ] [`TokenizerStates`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Tokenizer/TokenizerStates.doc.mjs) — “Tokenizer — States”: disabled/error/warning/success.
 
+  - Implementation checkpoint: `TokenizerWithOptions` adds inline behavior without changing the released `TokenizerProps` or `TokenizerChange`. Still missing: :02 adaptive/explicit sheet selection, :13 staged modal UI and confirmations, :14 sheet trigger and control-attribute/ref forwarding, :15 sheet-only warnings and ignored handles, and the sheet half of :17. Inline layout, focus, announcements, source updates and showcase parity remain to be verified; see [Tokenizer notes](docs/tokenizer-port.md).
+
 - [ ] **[Typeahead](https://astryx.atmeta.com/components/Typeahead)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Typeahead/Typeahead.doc.mjs).
+  - [Implementation and open verification](docs/typeahead-port.md): the expanded API is available through `TypeaheadWithOptions`. The browser-dependent contracts and template rendering remain unverified; Layer anchoring and the separate upstream selected-token focus target are not ported.
 
   - **Choices and state**
     - [ ] Single controlled selected item/null with onChange; no multi-select (Tokenizer owns that pattern).
@@ -1573,6 +1634,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **AppShell — Top Nav with Side Nav** (`AppShellTopNavWithSideNav.doc.mjs`): identity plus page navigation.
     - [ ] **AppShell — With Banner** (`AppShellWithBanner.doc.mjs`): full navigation and dismissable info banner.
 
+  - [AppShell follow-up](docs/app-shell-port.md#remaining-requirements-and-verification): responsive drawer composition, sticky and safe-area layout, keyboard access, and seven local examples are implemented. Theme-defined breakpoints and exact nav render-mode integration remain open, along with live accessibility, geometry, and template comparisons.
+
 - [x] **[Aspect Ratio](https://astryx.atmeta.com/components/AspectRatio)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/AspectRatio/AspectRatio.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/AspectRatio).
@@ -1593,7 +1656,7 @@ These changes are available for review. The table records focused evidence, not 
     - [x] **AspectRatio — 16:9 Widescreen Image** (`AspectRatioWidescreen.doc.mjs`).
     - [x] **AspectRatio — Loading Skeleton** (`AspectRatioWithSkeleton.doc.mjs`): reserved media space while loading.
 
-- [x] **[Divider](https://astryx.atmeta.com/components/Divider)**
+- [ ] **[Divider](https://astryx.atmeta.com/components/Divider)** — historical source-faithful baseline verified; [follow-up verification](docs/divider-port.md#integrator-handoff) remains open.
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Divider/Divider.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Divider).
 
@@ -1605,7 +1668,10 @@ These changes are available for review. The table records focused evidence, not 
     - [x] **Divider — Full Bleed** (`DividerFullBleed.doc.mjs`): edge-to-edge summary separation.
     - [x] **Divider — Variants** (`DividerShowcase.doc.mjs`): subtle/strong/labelled.
     - [x] **Divider — Variants** (`DividerVariants.doc.mjs`): separate card comparison, labelled alternative or.
-    - [x] **Divider — Vertical** (`DividerVertical.doc.mjs`): metrics/toolbar group boundaries.
+    - [x] **Divider — Vertical** (`DividerVertical.doc.mjs`): metrics grouping with two stretched vertical rules.
+  - **Follow-up gates**
+    - [ ] Confirm live root mount callback composition, explicit scalar names, and both bleed axes against actual Card padding edges; rerun the nine-control capture comparison without changing the frozen fixture.
+    - [ ] Verify user-facing separator announcements with assistive technology. The custom paint/part decision (FR3, OQ1/OQ2) requires approval and is not closed by baseline fidelity.
 
 - [ ] **[Form Layout](https://astryx.atmeta.com/components/FormLayout)**
 
@@ -1627,6 +1693,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `FormLayoutNested` — **FormLayout — Nested Address Form**: mixed vertical/horizontal grouping.
     - [ ] `FormLayoutShowcase` — **FormLayout**: vertical input layout.
 
+  - Partial implementation and exact remaining integration and verification: [FormLayout port notes](docs/form-layout-port.md#remaining-requirements).
+
 - [ ] **[Grid](https://astryx.atmeta.com/components/Grid)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Grid/Grid.doc.mjs). Templates in `Grid/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
@@ -1644,6 +1712,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `GridResponsiveAutoFit` — **Grid — Responsive Auto-Fit**: cards stretch into remaining room, resizable demonstration.
     - [ ] `GridShowcase` — **Grid**: Card/Grid showcase; no further metadata description.
     - [ ] `GridWithGridSpan` — **Grid — Column Spanning**: featured multi-column/multi-row items.
+
+  - The pinned patterns now use their catalog titles, and the responsive examples demonstrate capped reflow and empty-track collapse. [Remaining Grid verification](docs/grid-port.md#remaining-verification) covers live layout and the five rendered comparisons.
 
 - [ ] **[Layout](https://astryx.atmeta.com/components/Layout)**
 
@@ -1671,9 +1741,12 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `LayoutShowcase` — **Layout**: badge/button/list composition.
     - [ ] `LayoutSidebarLayout` — **Layout — Sidebar Navigation**: settings sidebar, header/content/footer.
 
+  - [Layout handoff](docs/layout-port.md#remaining-verification): checked the existing slot, height, inset, and width logic against the pin; added the AppShell example and aligned the showcase with the named templates. Live geometry, landmarks, and the seven rendered comparisons remain open.
+
 - [ ] **[Resize Handle](https://astryx.atmeta.com/components/ResizeHandle)**
 
   - Sources: [Resizable family English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Resizable/Resizable.doc.mjs), [ResizeHandle.tsx](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Resizable/ResizeHandle.tsx), [resizeGesture.ts](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Resizable/resizeGesture.ts). No standalone doc or supplied templates.
+  - [Port notes](docs/resize-handle-port.md#remaining-verification) record the additive region API, LayoutPanel integration limits, and remaining checks for ResizeHandle:01–16. Build and browser verification remain open.
 
   - **Direction and grip modes**
     - [ ] direction `horizontal` (default), `vertical`; must match region axis. Position `inline` (default flex-flow), `overlay` (absolute inside clipping panel), source-documented beyond family prop table.
@@ -1721,6 +1794,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `ScrollableAreaStickyPassthrough` — **ScrollableArea — Sticky Passthrough**: fitting section passes sticky outward versus always boundary.
     - [ ] `ScrollableAreaTwoAxisBoard` — **ScrollableArea — Two-Axis Board**: oversized board, one viewport/two axes.
 
+  - Remaining verification: native axis/edge mapping and focus/name changes (including writing-mode and direction changes), wheel/touch chaining, sticky pinning and passthrough, full-bleed/inset geometry, sizing and scrollbar operability, and rendered comparison of all six named templates. The existing internal hook supports caller-owned boxes; the separately tracked public hook is not part of this entry.
+
 - [ ] **[Section](https://astryx.atmeta.com/components/Section)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Section/Section.doc.mjs). Templates in `Section/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
@@ -1739,7 +1814,7 @@ These changes are available for review. The table records focused evidence, not 
     - [x] `SectionWashHighlight` — **Section — Default with Wash**: default region plus full-width muted callout. PR #241 Chrome measured both regions at the example's full width.
     - [x] `SectionWithDividers` — **Section — With Dividers**: adjacent same-surface settings sections, bottom borders.
 
-  - [Section verification notes](docs/section-port.md#remaining-parent-evidence): PR #241 Chrome checked local light/dark computed backgrounds, not upstream raster parity. Renderer sizing and native interaction, manual screen-reader checks, and Layout's reset at the AppShell root remain open.
+  - [Section verification notes](docs/section-port.md#remaining-parent-evidence): run the renderer probes for sizing, Layout defaults vs. bleed, native events, and Tab order alongside the existing AppShell root-reset probe. Upstream visual comparison and manual screen-reader checks remain open; PR #241 established local light/dark token mapping only.
 
 - [ ] **[Stack](https://astryx.atmeta.com/components/Stack)**
 
@@ -1756,13 +1831,13 @@ These changes are available for review. The table records focused evidence, not 
 
   - **Content patterns**
     - [x] Polymorphic `as` (Dioxus `as_element` caller root renderer, default div); arbitrary children with or without StackItem wrappers. Width/height/maxWidth/minHeight accept open-ended measurements and beat matching inline style fields.
-    - [ ] HStack cross-axis vAlign and VStack cross-axis hAlign default stretch; no spacing default is asserted by the doc.
-    - [ ] Use gap rather than child margins; fill item consumes leftover space; wrapping may avoid nested stacks.
+    - [x] HStack cross-axis vAlign and VStack cross-axis hAlign default to stretch through normal flex layout when no alignment is supplied. The family doc's playground gap is an example, not a prop default.
+    - [x] Use gap rather than child margins; a `StackItem` with `size: StackItemSize::Fill` consumes leftover space. Try `StackWrap::Wrap` before nesting stacks to flow items onto another line.
 
   - **Named templates**
     - [x] [`StackAlignment`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Stack/StackAlignment.doc.mjs) — “Stack — Alignment”: start/center/end buttons. Existing main Card/Text/Button; Stack topology checked against source-derived declarations, not an upstream-runtime image.
-    - [ ] [`StackDirections`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Stack/StackDirections.doc.mjs) — “Stack — Directions”: horizontal/vertical **Tokens**, not Badges. Private label-only Token slice and actual Rust screenshot/geometry/paint compared with the captured original; the original usage is correctly noninteractive. Public Token and pixel identity are not claimed. Published wrap=wrap differs from pinned template; see port notes.
-    - [ ] [`StackFillItem`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Stack/StackFillItem.doc.mjs) — “Stack — Fill Item”: private 36px named Avatar and static/fill StackItem slices; actual Rust intrinsic layout/paint and screenshots compared to captured original. Avatar keyboard/hover tooltip, AX name, Escape, focus outline and unmount cleanup verified. Public owners, StackItem AR2, Toast presentation and pixel identity remain open.
+    - [ ] [`StackDirections`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Stack/StackDirections.doc.mjs) — “Stack — Directions”: uses HStack/VStack with private noninteractive label-only **Tokens**, not Badges. Archived Rust geometry, paint and the corrected Neutral-dark raster match the captured original. Re-run the rendered comparison for the wrapper composition; public Token integration and comparisons beyond the recorded environment remain open. Published `wrap="wrap"` differs from the pinned template; see port notes.
+    - [ ] [`StackFillItem`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Stack/StackFillItem.doc.mjs) — “Stack — Fill Item”: rows keyed by name with private 36px named Avatar and public static/fill StackItem. Archived Rust geometry and paint match the captured original; the corrected screenshot differs by at most one channel level. Avatar keyboard/hover tooltip, AX name, Escape, focus outline and unmount cleanup were verified in the archived run. Re-run the rendered comparison for the keyed rows; public Avatar integration, StackItem AR2, full published Toast presentation parity and exact Fill raster identity remain open.
 
 ## Navigation
 
@@ -1805,10 +1880,10 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **Navigate callbacks (flash the heading on arrival)**: clear/set effect around paired callbacks, including interruption.
 
   - **Named templates**
-    - [ ] `OutlineControlled` — **Outline — Controlled**: activeId/onActiveIdChange.
-    - [ ] `OutlineDeepNesting` — **Outline — Deep Nesting**: levels 1–4 indentation example, API permits through 6.
-    - [ ] `OutlineDensity` — **Outline — Density**: default/compact comparison.
-    - [ ] `OutlineShowcase` — **Outline**: active sliding indicator.
+    - [ ] `OutlineControlled` — **Outline — Controlled**: Previous/Next and status render; link-driven `onActiveIdChange` remains open.
+    - [x] `OutlineDeepNesting` — **Outline — Deep Nesting**: levels 1–4 example, compared against the pinned template and SSR-verified.
+    - [x] `OutlineDensity` — **Outline — Density**: default/compact comparison, compared against the pinned template and SSR-verified.
+    - [ ] `OutlineShowcase` — **Outline**: pinned arrangement and current-row marker markup verified in SSR; sliding indicator still needs browser verification.
     - [ ] `useOutlineFromDOMHookUsage` — **useOutlineFromDOM — Article**: appended heading adds linked entry.
     - [ ] `useOutlineFromMarkdownHookUsage` — **useOutlineFromMarkdown — Docs Article**: source-generated article/outline stay synchronized.
 
@@ -1827,13 +1902,15 @@ These changes are available for review. The table records focused evidence, not 
   - **Links, async, and access**
     - [ ] getPageHref makes numbered/arrow/first/last controls real links with provider/custom as; dots/input/size selector remain controls; shared destination safety.
     - [ ] onChange still fires for links, do not navigate twice; page-size navigation belongs onPageSizeChange, not following onChange(1); docs warn against mixed navigation for dots/input variants.
-    - [ ] changeAction follows change and supplies transition loading; label defaults Pagination for nav landmark; place under controlled content.
+    - [ ] changeAction follows change and supplies transition loading; label defaults Pagination for nav landmark; place under controlled content. [Partial port](docs/pagination-port.md#page-change-announcements-fr6): accepted control activations request a shared polite page announcement; browser verification remains open.
 
   - **Named templates**
     - [ ] `PaginationDotsCarousel` — **Pagination — Dots Carousel**: review-card carousel.
     - [ ] `PaginationPageSize` — **Pagination — Page Size Selector**: transactions footer/dropdown.
     - [ ] `PaginationVariants` — **Pagination — Variants**: dots/compact/count/pages showcase. Metadata says four; current API additionally documents input/none, both inventoried above.
     - [ ] `PaginationWithTable` — **Pagination — With Table**: client-side slicing, count/sm.
+
+  - Implementation available through the additive `PaginationWithOptions` API. See [remaining behavior and verification](docs/pagination-port.md#remaining-work) for shared-link limits, input/transition differences, and unrun browser and visual checks.
 
 - [ ] **[Side Nav](https://astryx.atmeta.com/components/SideNav)**
 
@@ -1860,6 +1937,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Stepper](https://astryx.atmeta.com/components/Stepper)**
 
   - Source: [English family API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Stepper/Stepper.doc.mjs).
+  - [Implementation and remaining verification](docs/stepper-port.md#responsive-stepper-follow-up): both layouts, compact navigation, fill motion, and all seven named patterns are implemented; the checklist stays open pending runtime and visual comparison.
 
   - **Choices and controlled progress**
     - [ ] Required controlled zero-based `activeStep` and Step children; preceding steps complete. No uncontrolled defaultActiveStep documented.
@@ -1923,6 +2001,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TopNavMultipleDropdowns`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNav/TopNavMultipleDropdowns.doc.mjs) — “TopNav — Multiple Dropdowns”: switching auto-closes others.
     - [ ] [`TopNavWithLogo`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNav/TopNavWithLogo.doc.mjs) — “TopNav — With Logo”: brand link/profile action.
 
+  - Implementation and remaining rendered checks: [TopNav checkpoint](docs/top-nav-port.md#remaining-evidence-and-scope). The seven compositions are implemented; runtime and visual comparison of the new examples remain open. The mega panel retains activation-only opening.
+
 - [ ] **[Top Nav Mega Menu](https://astryx.atmeta.com/components/TopNavMegaMenu)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TopNav/TopNavMegaMenu.doc.mjs).
@@ -1936,6 +2016,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TopNavMegaMenuBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMegaMenu/TopNavMegaMenuBasic.doc.mjs) — “TopNavMegaMenu — Basic”: rich destinations.
     - [ ] [`TopNavMegaMenuShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMegaMenu/TopNavMegaMenuShowcase.doc.mjs) — “TopNavMegaMenu” / “Top Nav Mega Menu”: items and featured card.
 
+  - Desktop hover, inline drawer and both examples are implemented. [Remaining verification and upstream differences](docs/top-nav-mega-menu-port.md#remaining-evidence-and-scope): panel and slot geometry, drawer focus and layout, timing and open notifications, and rendered comparison of the two examples.
+
 - [ ] **[Top Nav Mega Menu Featured Card](https://astryx.atmeta.com/components/TopNavMegaMenuFeaturedCard)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TopNav/TopNavMegaMenuFeaturedCard.doc.mjs).
@@ -1948,9 +2030,12 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] [`TopNavMegaMenuFeaturedCardBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMegaMenuFeaturedCard/TopNavMegaMenuFeaturedCardBasic.doc.mjs) — “TopNavMegaMenuFeaturedCard — Basic”: promotional title/description/CTA.
     - [ ] [`TopNavMegaMenuFeaturedCardShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavMegaMenuFeaturedCard/TopNavMegaMenuFeaturedCardShowcase.doc.mjs) — “TopNavMegaMenuFeaturedCard” / “Top Nav Mega Menu Featured Card”: inside menu.
 
+  - Content patterns and both examples are implemented. [Remaining verification](docs/top-nav-featured-card-port.md#remaining-verification): rendered Showcase placement and CTA navigation, visual comparison of both examples, and manual image accessibility checks.
+
 - [ ] **[Top Nav Menu](https://astryx.atmeta.com/components/TopNavMenu)**
 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TopNav/TopNavMenu.doc.mjs).
+  - Desktop behavior and both named examples are in place. [Remaining verification](docs/top-nav-menu-port.md#remaining-verification): rich row rendering, hover timing and rejected destinations, input-specific dismissal and focus return (including keep-open actions), and visual comparison of both templates.
 
   - **Behavior and content**
     - [ ] No finite visual variants documented. Label trigger and rich item-array icon/title/optional description hover popover.
@@ -1966,6 +2051,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Bottom Sheet](https://astryx.atmeta.com/components/BottomSheet)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/BottomSheet/BottomSheet.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/BottomSheet).
+  - The standalone host, detents, scrolling body, stack, replacement, and named showcase adaptations are in place. See [remaining requirements and verification](docs/bottom-sheet-port.md#remaining-requirements-and-verification) before checking off individual rows.
 
   - **Presentation and state**
     - [ ] Fully controlled standalone `isOpen` / `onOpenChange`; required accessible `label`; optional `finalFocusRef`. Deprecated switcher-managed alternative uses `sheetId` and omits standalone state props.
@@ -2066,6 +2152,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Drawer](https://astryx.atmeta.com/components/Drawer)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Drawer/Drawer.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Drawer).
+  - [Implementation and remaining verification](docs/drawer-port.md): the existing optional label needs a compatibility decision before it can be required. Native modal inertness limits interactive mixed-mode siblings. Browser behavior and pinned example comparisons have not been verified.
 
   - **Choices and composition**
     - [ ] Controlled isOpen/onOpenChange, required accessible label; no built-in close button, consumer must provide visible exit.
@@ -2115,6 +2202,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `HoverCardProfileHoverCard` — **HoverCard — Profile Preview**: name, role, biography.
     - [ ] `HoverCardShowcase` — **HoverCard**: button-triggered avatar/profile, initially open preview; also showcase for useHoverCard.
 
+   - [Port and remaining verification](docs/hover-card-port.md): browser and SSR checks are pending. Document-wide topmost Escape routing and fullstack hydration of the corrective host remain open.
+
 - [ ] **[Lightbox](https://astryx.atmeta.com/components/Lightbox)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Lightbox/Lightbox.doc.mjs). Templates in `Lightbox/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
@@ -2138,6 +2227,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `LightboxVideo` — **Lightbox — Video**: native video controls, no zoom/pan.
     - [ ] `LightboxZoom` — **Lightbox — Zoom**: double-click zoom, drag pan, double-click resets; close exits viewer.
 
+  - Implementation checkpoint: [Lightbox port notes](docs/lightbox-port.md) record source comparisons, the compatibility caption boundary, and the remaining build, browser, and public-hook verification.
+
 - [ ] **[Overlay](https://astryx.atmeta.com/components/Overlay)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Overlay/Overlay.doc.mjs). Templates in `Overlay/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
@@ -2157,12 +2248,13 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Popover](https://astryx.atmeta.com/components/Popover)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Popover/Popover.doc.mjs). Templates in `Popover/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
+  - Anchored behavior and component examples added; browser verification, the BottomSheet-owned presentation bridge, and hook-based examples remain open. See [remaining requirements](docs/popover-port.md#anchored-follow-up-and-verification-limits).
 
   - **Placement and surfaces**
     - [ ] `placement`: `above`, `below` (default), `start`, `end`; alignment `start` (default), `center`, `end`, logical RTL.
     - [ ] `presentation`: `popover` (default), `bottom-sheet`, `adaptive`; compact coarse-pointer threshold below theme md width or height 500px; surface chosen on open and held until close.
     - [ ] `padding`: `0`, `0.5`, `1`, `1.5`, `2`, `3` (default), `4`, `5`, `6`, `8`, `10`; applied on painted target, theme can replace.
-    - [ ] Width default auto, arbitrary size capped to viewport with safe gutters and internal scrolling.
+    - [ ] Width default auto, arbitrary size capped to viewport with safe gutters and internal scrolling. Local LayerProvider reservations now participate in Popover placement as well as sizing; see [verification limits](docs/popover-port.md).
     - [ ] `role`: `dialog` (default), `none` for self-semantic content; `isModal`: true default / false, applies only dialog role.
 
   - **Visibility, focus, and slots**
@@ -2188,7 +2280,7 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Toast](https://astryx.atmeta.com/components/Toast)**
 
-  - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Toast/Toast.doc.mjs).
+  - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Toast/Toast.doc.mjs). See [implementation and remaining gates](docs/toast-port.md#host-and-queue). All seven named patterns are in the showcase. Cargo, browser/device, visual, and screen-reader checks are pending; modal interaction remains blocked on a stable Layer modal outlet/portal. WCAG 2.2.1 still requires each caller to keep essential content/actions available.
 
   - **Choices and lifecycle**
     - [ ] `type`: `info` (default), `error`; isAutoHide defaults true for info, false for error, explicitly overridable either way. Duration default 5000ms; timed content must satisfy WCAG 2.2.1.
@@ -2275,6 +2367,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `MetadataListHorizontalMetadata` — **MetadataList — Horizontal**: compact inline metadata.
     - [ ] `MetadataListMultiColumnMetadata` — **MetadataList — Multi-Column**: grid with token values.
     - [ ] `MetadataListShowcase` — **MetadataList**: metadata-list showcase.
+
+  - [Port and remaining verification](docs/metadata-list-port.md): the five templates match the pinned names and contents, including real tokens in Multi-Column. Build and rendered comparison, live-limit focus, cross-browser behavior, and manual assistive-technology checks remain open. The existing Dioxus children API does not enforce presence or component type.
 
 - [ ] **[Overflow List](https://astryx.atmeta.com/components/OverflowList)**
 
@@ -2364,6 +2458,7 @@ These changes are available for review. The table records focused evidence, not 
 - [ ] **[Tree List](https://astryx.atmeta.com/components/TreeList)**
 
   - Source: [English family API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/TreeList/TreeList.doc.mjs).
+  - [Port status](docs/tree-list-port.md#density-row-styling-and-touch-disclosure): density, row styling, flat/mixed alignment, and tree-local touch motion are implemented. The shared `animatedLayout` handle is still needed to glide following content through a caller-supplied container for all pointers. Browser, accessibility, and visual verification remain open, including for the six existing named templates.
 
   - **Choices, data, and motion**
     - [ ] `density`: `compact`, `balanced` (default), `spacious`; `variant`: `lineGuides` (default), `noGuides`, independent of density.
@@ -2417,6 +2512,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **AvatarGroupOverflow — Default Count** (`AvatarGroupOverflowDefault.doc.mjs`).
     - [ ] **AvatarGroupOverflow** (`AvatarGroupOverflowShowcase.doc.mjs`): default and custom counts.
 
+  - [Source comparison and remaining verification](docs/avatar-group-overflow-port.md): the existing indicator behavior and all five example arrangements are present. Build and rendered comparison of the updated examples, hover/focus and inherited geometry across browsers, touch behavior, and manual assistive-technology checks remain open.
+
 - [ ] **[Avatar Status Dot](https://astryx.atmeta.com/components/AvatarStatusDot)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Avatar/AvatarStatusDot.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/AvatarStatusDot).
@@ -2441,8 +2538,9 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `menu`: DropdownMenuOption array or composed content; trigger chevron and aria-haspopup menu.
     - [ ] `menuSize`: `sm`, `md`, `lg`; default sm under supporting breadcrumbs, md otherwise. Enter/Space/ArrowDown opens menu, Escape closes.
   - **Templates**
-    - [ ] **BreadcrumbItem — Basic** (`BreadcrumbItemBasic.doc.mjs`): ancestors linked, explicit current last item.
-    - [ ] **BreadcrumbItem** (`BreadcrumbItemShowcase.doc.mjs`): links/icons/current/custom links.
+    - [ ] **BreadcrumbItem — Basic** (`BreadcrumbItemBasic.doc.mjs`): linked Home / Settings and explicit Profile, in showcase; live comparison pending.
+    - [ ] **BreadcrumbItem** (`BreadcrumbItemShowcase.doc.mjs`): four captioned trails (icon, current, supporting, actions) in showcase; custom link support is described by the metadata but is not a row in the pinned TSX. Live comparison pending.
+    - [Port follow-up and integrator checks](docs/breadcrumb-item-port.md#non-menu-implementation-and-showcase-follow-up): non-menu behavior, menu/API and AppShell dependencies, and render-time auto-current decision.
 
 ### Chat
 
@@ -2471,19 +2569,20 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Trigger definitions (documented @ mentions and / commands): search source/onSelect token; `hasMultiWordQuery=true` extends query through spaces to line break/~64 characters; default query ends at first space; per-trigger ReactNode emptySearchText.
     - [ ] `debounceMs=150`; async suggestions. `hasHistory=true` default enables ArrowUp/Down recall; `isDisabled=false` default.
     - [ ] Enter without Shift submits, Shift+Enter does not use that submit path; IME composition never submits mid-composition. Custom onKeyDown runs after open trigger-menu handling but before Enter/history; preventDefault overrides submit, e.g. touch newline or Cmd/Ctrl+Enter.
-    - [ ] `enterKeyHint`: `enter`, `done`, `go`, `next`, `previous`, `search`, `send` (default); use enter when custom touch Return inserts newline.
+    - [x] `enterKeyHint`: `enter`, `done`, `go`, `next`, `previous`, `search`, `send` (default); use enter when custom touch Return inserts newline.
     - [ ] Plain paste onPaste can return true to take over; default >200-character paste becomes expandable token; `pasteAsToken=false` leaves all inline or hook customizes threshold/label.
     - [ ] `onFiles` handles pasted/dropped attachments. Handle methods: insertToken, expandToken, insertText, focus, getValue.
   - **Templates**
-    - [ ] **ChatComposerInput — Controlled** (`ChatComposerInputControlledInput.doc.mjs`): live value display.
-    - [ ] **ChatComposerInput — Disabled** (`ChatComposerInputDisabled.doc.mjs`).
+    - [x] **ChatComposerInput — Controlled** (`ChatComposerInputControlledInput.doc.mjs`): live value display.
+    - [x] **ChatComposerInput — Disabled** (`ChatComposerInputDisabled.doc.mjs`).
     - [ ] **ChatComposerInput — Mentions** (`ChatComposerInputMentionTrigger.doc.mjs`): @ selection to token.
     - [ ] **ChatComposerInput — Multiple Triggers** (`ChatComposerInputMultipleTriggers.doc.mjs`): @ and / with distinct token colors.
     - [ ] **ChatComposerInput** (`ChatComposerInputShowcase.doc.mjs`): named showcase; metadata has no further description.
     - [ ] **ChatComposerInput — Slash Commands** (`ChatComposerInputSlashCommands.doc.mjs`).
     - [ ] **useChatDictation — Voice input** (`useChatDictationHookUsage.doc.mjs`): provider locale, partial ghost text, finalized phrase inserted once; unsupported stays off.
     - [ ] **useChatPasteAsToken — Long paste** (`useChatPasteAsTokenHookUsage.doc.mjs`): threshold 40/Pasted note, short paste inline (example threshold, not fixed style).
-    - [ ] **useSpeechRecognition — Transcript** (`useSpeechRecognitionHookUsage.doc.mjs`): support/listening, partial words, finalized onResult.
+    - [x] **useSpeechRecognition — Transcript** (`useSpeechRecognitionHookUsage.doc.mjs`): support/listening, partial words, finalized onResult.
+  - Remaining: rich editing with serialized token placeholders and `insertToken`/`expandToken`; trigger matching, rich empty states, async debounce and menu-first key handling; expandable long paste, bypass/customization hook and its Threshold 40/Pasted note example; Mentions, Multiple Triggers and Slash Commands examples; inline-at-caret dictation ghost text (one-shot final insertion and adjacent interim preview exist). The existing named showcase and new behavior still need browser verification. See [port notes](docs/chat-composer-input-port.md).
 
 - [ ] **[Chat Composer Token Element](https://astryx.atmeta.com/components/ChatComposerTokenElement)**
 
@@ -2506,6 +2605,7 @@ These changes are available for review. The table records focused evidence, not 
   - **Templates**
     - [ ] **ChatDictationButton — Basic** (`ChatDictationButtonBasic.doc.mjs`): useChatDictation in composer sendActions.
     - [ ] **ChatDictationButton** (`ChatDictationButtonShowcase.doc.mjs`): live SpeechRecognition integration.
+  - Implementation is in place. Remaining: verify both sizes and accessible-name overrides in composer send actions; verify typed submission with hidden and disabled unsupported states; exercise both live templates in a supporting browser (permission grant/denial, start/stop, live bars, transcript insertion, and capture cleanup). Interim text appears below the textarea rather than as upstream inline ghost text. See [port notes](docs/chat-dictation-button-port.md).
 
 - [ ] **[Chat Layout Scroll Button](https://astryx.atmeta.com/components/ChatLayoutScrollButton)**
 
@@ -2536,6 +2636,8 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] **ChatMessageBubble — Metadata** (`ChatMessageBubbleMetadata.doc.mjs`): first name/last metadata.
     - [ ] **ChatMessageBubble** (`ChatMessageBubbleShowcase.doc.mjs`): filled user group/ghost agent.
     - [ ] **ChatMessageBubble — Variants** (`ChatMessageBubbleVariants.doc.mjs`): filled/ghost for user and assistant.
+
+  - Existing runtime behavior compared with the pinned source; all six showcase patterns are present. [Remaining verification](docs/chat-message-bubble-port.md#remaining-verification): coordinator Rust/WASM checks, rendered template comparison, 320 CSS px slot reflow, manual assistive technology, and light/dark contrast.
 
 - [ ] **[Chat Message List](https://astryx.atmeta.com/components/ChatMessageList)**
 
@@ -2629,6 +2731,7 @@ These changes are available for review. The table records focused evidence, not 
   - **Templates**
     - [ ] **CollapsibleGroup — Density** (`CollapsibleGroupAccordion.doc.mjs`): compact sidebar/balanced page/spacious primary content rows; hasDividers activates balanced.
     - [ ] **CollapsibleGroup** (`CollapsibleGroupShowcase.doc.mjs`): internally owned single-open state, one Card per child.
+  - [Remaining work](docs/collapsible-group-port.md#follow-up-against-the-pinned-source): chevron inheritance needs an API decision; live verification remains open.
 
 ### Command Palette, Menus, and Dialogs
 
@@ -2730,28 +2833,30 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Non-interactive label, icon (semantic or custom source-supported ReactNode), description, endContent; no nested focusable controls.
     - [ ] Parent owns menu keyboard navigation and size `sm`, `md` (fallback), `lg`; item ref/host attributes target owned role menuitem row, focus/hover/tab semantics retained.
   - **Templates**
-    - [ ] **ContextMenuItem — Basic** (`ContextMenuItemBasic.doc.mjs`): labels/secondary descriptions.
-    - [ ] **ContextMenuItem** (`ContextMenuItemShowcase.doc.mjs`): custom icon/description rows.
+    - [x] **ContextMenuItem — Basic** (`ContextMenuItemBasic.doc.mjs`): labels/secondary descriptions.
+    - [x] **ContextMenuItem** (`ContextMenuItemShowcase.doc.mjs`): custom icon/description rows.
+  - Remaining verification: disabled and retained-menu activation; native/LinkProvider anchor, target and row ref/host forwarding; modifier-preserving Enter/Space and native modified/middle navigation; passive slots and destructive paint; inherited `sm`/`md`/`lg`, hover focus-ring parity with upstream's last-input policy, Tab dismissal and focus return. The desktop examples have been source-compared, not run in a browser.
 
 - [ ] **[Alert Dialog](https://astryx.atmeta.com/components/AlertDialog)**
 
   - Sources: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/AlertDialog/AlertDialog.doc.mjs), [templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/AlertDialog).
 
   - **Choices and content**
-    - [ ] `actionVariant`: Button alternatives `primary`, `secondary`, `ghost`, `destructive`; default `destructive`.
-    - [ ] Controlled `isOpen` / `onOpenChange`: open and closed; `isInline=false` by default, or inline preview with `role="group"` rather than modal semantics.
-    - [ ] `isActionLoading`: spinner versus idle; `onAction` does not auto-close. Hold open during work and explicitly close after settlement.
-    - [ ] Required title, consequence description, action label; configurable cancel label (default `Cancel`).
+    - [x] `actionVariant`: Button alternatives `primary`, `secondary`, `ghost`, `destructive`; default `destructive`.
+    - [x] Controlled `isOpen` / `onOpenChange`: open and closed; `isInline=false` by default, or inline preview with `role="group"` rather than modal semantics.
+    - [x] `isActionLoading`: spinner versus idle; `onAction` does not auto-close. Hold open during work and explicitly close after settlement.
+    - [x] Required title, consequence description, action label; configurable cancel label (default `Cancel`).
     - [ ] Width default 400; omitted width on a compact coarse-pointer phone uses 320; viewport/container clamping and scrolling body.
   - **Interaction and accessibility**
     - [ ] `alertdialog`, title via `aria-labelledby`, consequence via `aria-describedby`; initial focus on Cancel, focus returns to trigger; Escape cancels, outside click does not.
     - [ ] Above 640px actions are horizontal and may wrap; at/below 640px destructive action precedes Cancel and both fill width.
     - [ ] Touch/pen action-group slide tracking: release over action activates it, release outside both activates neither; mouse/keyboard/AT retain button activation.
     - [ ] Touch entrance scale/fade and exit fade; entrance blocks touch only, exit blocks every activation; reduced motion cross-fades; mouse keeps theme entrance and immediate close.
-    - [ ] Imperative alternative: `useImperativeAlertDialog().show(options)` plus rendered `element`.
+    - [x] Imperative alternative: `useImperativeAlertDialog().show(options)` plus rendered `element`.
   - **Templates**
-    - [ ] **AlertDialog — Loading** (`AlertDialogAsyncAction.doc.mjs`): pending confirmation spinner.
-    - [ ] **AlertDialog — Delete** (`AlertDialogDeleteConfirmation.doc.mjs`): delete trigger and confirmation; also demonstrates imperative alert hook.
+    - [x] **AlertDialog — Loading** (`AlertDialogAsyncAction.doc.mjs`): pending confirmation spinner.
+    - [x] **AlertDialog — Delete** (`AlertDialogDeleteConfirmation.doc.mjs`): delete trigger and confirmation; also demonstrates imperative alert hook.
+  - Remaining verification: default/explicit sizing and constrained scrolling; 640px wrap, stacking and tab order; focus return and dismissal after the presentation changes; touch/pen release and duplicate suppression; modality-specific motion, reduced motion and input holds; running both named examples and comparing published appearance. See [AlertDialog checkpoint](docs/alert-dialog-port.md) for source comparison and adaptations.
 
 - [ ] **[Dialog Header](https://astryx.atmeta.com/components/DialogHeader)**
 
@@ -2804,9 +2909,10 @@ These changes are available for review. The table records focused evidence, not 
 
   - **Actual behavior, without invented variants**
     - [x] No documented size/color/orientation choice: a horizontal separator between compound-menu row groups.
-    - [ ] Compound separator role/orientation, arrow traversal in both directions, and rejection of programmatic focus verified in PR #241 Chrome. Data equivalence (`{type: 'divider'}`) is blocked on pointer-data inputs and routing in DropdownMenu, ContextMenu, and BreadcrumbItem.
-    - [ ] Host ID/data/ARIA/class/style and owned semantics verified in SSR; listener registration and runtime click dispatch verified. Native click/mount delivery and computed caller spacing override remain unverified for the `class`/`style` adaptation of `xstyle`.
-  - Completion also requires a rendered comparison against pinned **MenuSeparator** and manual screen-reader verification. See [DropdownMenuDivider verification](docs/dropdown-menu-divider-port.md).
+    - [x] Compound separator role/orientation, arrow traversal in both directions, and rejection of programmatic focus verified in PR #241 Chrome.
+    - [ ] Pointer-data equivalence (`{type: 'divider'}`) requires approved inputs and routing in DropdownMenu, ContextMenu, and BreadcrumbItem.
+    - [ ] Host ID/data/ARIA/class/style and owned semantics verified in SSR; listener registration and runtime click dispatch verified. The Actions fixture is ready for native click/mount and computed spacing verification of the `class`/`style` adaptation of `xstyle`.
+    - [ ] Pinned **MenuSeparator** arrangement is present. Run the Neutral light/dark, RTL and narrow checks, compare rendered captures against the pin, record the shared Butter theme gap, and verify screen-reader behavior manually. See [DropdownMenuDivider verification](docs/dropdown-menu-divider-port.md).
 
 - [ ] **[Dropdown Menu Group](https://astryx.atmeta.com/components/DropdownMenuGroup)**
 
@@ -2864,7 +2970,7 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Dropdown Menu Submenu](https://astryx.atmeta.com/components/DropdownMenuSubMenu)**
 
-  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/DropdownMenu/DropdownMenuSubMenu.doc.mjs). No own named inline examples/templates; `DropdownMenuWithSubmenu` demonstrates the family pattern.
+  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/DropdownMenu/DropdownMenuSubMenu.doc.mjs). No own named inline examples/templates; `DropdownMenuWithSubmenu` demonstrates the family pattern. See [implementation and remaining verification](docs/dropdown-sub-menu-port.md); the modal frame's placement in the accessibility tree and the lack of a ContextMenu data API remain open.
 
   - **Presentation and loading**
     - [ ] `presentation`: `flyout`, `drill-in`, `adaptive` (default; coarse-pointer decision taken when menu opens).
@@ -2883,10 +2989,10 @@ These changes are available for review. The table records focused evidence, not 
 
 - [ ] **[Field Label](https://astryx.atmeta.com/components/FieldLabel)**
 
-  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Field/FieldLabel.doc.mjs). Templates in `FieldLabel/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
+  - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Field/FieldLabel.doc.mjs). Templates in `FieldLabel/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components). See [port evidence and handoff](docs/field-label-port.md) for localized help and markers, the two standalone arrangements, and the remaining runtime and shared gates.
 
   - **Modes and content**
-    - [ ] `isGroupLabel`: false (default native label) / true span naming caller's group through labelID/aria-labelledby.
+    - [x] `isGroupLabel`: false (default native label) / true span naming caller's group through labelID/aria-labelledby. SSR confirms both root forms; the prior Chrome audit confirmed the caller-wired group name.
     - [ ] `isLabelHidden`: false (default) / true, hiding label and description visually but retaining both for assistive technology.
     - [ ] `isDisabled`: false (default) / true; `isOptional` and `isRequired`: each false by default, localized indicators suppressed when matching FormLayout default.
     - [ ] Required label/inputID; optional description with descriptionID, icon before label, tooltip after label. Supporting text remains separate from accessible name.
@@ -2935,11 +3041,11 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/InputGroup/InputGroupText.doc.mjs). No own named inline examples/templates.
 
   - **Actual content and behavior**
-    - [ ] No finite visual variants. Prefix versus suffix placement inside InputGroup; required short text or decorative icon children.
-    - [ ] Plain non-interactive text, single line, does not shrink; not part of input accessible name, read in ordinary order.
-    - [ ] Currency symbol, protocol prefix, unit suffix are sample content, not a fixed style enumeration; input label carries essential unit meaning.
-    - [ ] Plain text preserves character order in RTL; rich mixed-direction content uses caller dir/bdi. Actions use Button addon instead.
-    - [ ] Family example: currency prefix/suffix (`InputGroupBasic`); do not use outside InputGroup.
+    - [x] No finite visual variants. Prefix versus suffix placement inside InputGroup; required short text or decorative icon children.
+    - [ ] Plain non-interactive text, single line, does not shrink; not part of input accessible name, read in ordinary order. Static order and independent naming verified in SSR; browser layout and assistive-technology reading order remain open.
+    - [x] Currency symbol, protocol prefix, unit suffix are sample content, not a fixed style enumeration; input label carries essential unit meaning.
+    - [ ] Plain text preserves character order in RTL; rich mixed-direction content uses caller dir/bdi. Actions use Button addon instead. SSR verifies direction markup, not visual glyph order.
+    - [x] Family example: currency prefix/suffix (`InputGroupBasic`); do not use outside InputGroup. Showcase uses real InputGroup with a native input until grouped TextInput is available.
 
 - [ ] **[Checkbox Indicator](https://astryx.atmeta.com/components/CheckboxIndicator)**
 
@@ -3096,7 +3202,7 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/LayoutFooter.doc.mjs). Templates in `LayoutFooter/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
 
   - **Footer modes and content**
-    - [ ] `hasDivider`: false documented default / true top border; unset follows Layout.defaultHasDividers.
+    - [x] `hasDivider`: false documented default / true top border; unset follows Layout.defaultHasDividers.
     - [ ] `padding`: `0`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`, `10`; replaces inherited inset, zero full-bleed.
     - [ ] Arbitrary height and children: action bars, pagination, status bars; optional landmark role/label, forwarded ref. No own finite color/size variant.
 
@@ -3104,18 +3210,22 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] `LayoutFooterActions` — **LayoutFooter — Actions**: fixed end-aligned Save/Cancel footer under scroll content.
     - [ ] `LayoutFooterShowcase` — **LayoutFooter**: bottom-pinned persistent action/navigation slot.
 
+  - [Verification and handoff](docs/layout-footer-port.md): integrated Chrome verified both arrangements, keyboard Toast actions, root events, landmark naming, and computed insets and scroll pinning. Chrome also verified that Dialog, Drawer, and Bottom Sheet isolate inherited layout insets, width caps, and divider defaults. Matched visual comparison and manual speech remain open.
+
 - [ ] **[Layout Header](https://astryx.atmeta.com/components/LayoutHeader)**
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Layout/LayoutHeader.doc.mjs). Templates in `LayoutHeader/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
 
   - **Header modes and content**
-    - [ ] `hasDivider`: false documented default / true bottom border; unset follows Layout.defaultHasDividers.
+    - [x] `hasDivider`: false documented default / true bottom border; unset follows Layout.defaultHasDividers.
     - [ ] `padding` and `paddingBlockEnd`: each `0`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`, `10`; block-end overrides that edge only, zero docks last child at bottom.
     - [ ] Arbitrary height and children: page title, app bar, toolbar; optional landmark role/label and root ref. No own finite color/size variant.
 
   - **Named templates**
-    - [ ] `LayoutHeaderShowcase` — **LayoutHeader**: top-pinned title/navigation/actions.
-    - [ ] `LayoutHeaderWithActions` — **LayoutHeader — With Actions**: title plus primary action above scroll content.
+    - [ ] `LayoutHeaderShowcase` — **LayoutHeader**: Dashboard with Export and New Item, beside a start panel and above scroll content and a footer.
+    - [ ] `LayoutHeaderWithActions` — **LayoutHeader — With Actions**: title plus one primary action above scroll content.
+
+  - [Verification and remaining gates](docs/layout-header-port.md): integrated Chrome verified both slot arrangements, keyboard Toast actions with F6 dismissal and focus return, landmark naming, and computed sizing and docking. Chrome also verified modal inset and divider-default isolation in Dialog, Drawer, and Bottom Sheet. Matched visual comparison and shared Toast integration remain open.
 
 - [ ] **[Layout Panel](https://astryx.atmeta.com/components/LayoutPanel)**
 
@@ -3201,7 +3311,7 @@ These changes are available for review. The table records focused evidence, not 
     - [ ] Deprecated swipeActions/swipeBehavior retained (reveal default) but ignored when modern swipe provided.
 
   - **Named templates**
-    - [ ] `ListItemBasicItem` — **List Item — Basic**: label/description collection.
+    - [x] `ListItemBasicItem` — **List Item — Basic**: label/description collection. Verified the three rows and descriptions in the live showcase.
     - [ ] `ListItemShowcase` — **ListItem**: icons, descriptions, end slots.
     - [ ] `ListItemWithMedia` — **List Item — Media**: leading avatar/icon.
     - [ ] `ListItemWithMetadata` — **List Item — Metadata**: trailing badge/count/time/status.
@@ -3210,10 +3320,13 @@ These changes are available for review. The table records focused evidence, not 
 
   - Source: [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/MetadataList/MetadataListItem.doc.mjs). Templates in `MetadataListItem/` under [pinned root](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components).
 
+  - [Port verification](docs/metadata-list-item-port.md): Chrome verified native targets and accessibility roles in both layouts. A published preview matches the row content and list heights; matched appearance against the pin and manual speech remain open.
+
   - **Actual content and inherited layout**
-    - [ ] No own finite visual variants: required string label and rich value children; optional leading icon before label.
-    - [ ] Parent chooses side-by-side versus stacked layout; style/ref target label dt side-by-side, wrapper when stacked.
-    - [ ] Test-ID pattern: side-by-side label/value get -label/-value suffix; stacked wrapper gets unsuffixed ID.
+    - [x] No own finite visual variants: required string label and rich value children; optional leading icon before label.
+    - [x] Parent chooses side-by-side versus stacked layout; style/mount target is the label `dt` side-by-side and the wrapper when stacked.
+    - [x] Test-ID pattern: side-by-side label/value get -label/-value suffix; stacked wrapper gets unsuffixed ID.
+    - [x] SSR emits one caller style attribute on the item target in both layouts, with Dioxus CSS properties and raw style attributes before the explicit `style` prop.
 
   - **Named templates**
     - [ ] `MetadataListItemBasic` — **MetadataListItem — Basic**: titled deployment record, text/status Badge values.
@@ -3277,9 +3390,9 @@ These changes are available for review. The table records focused evidence, not 
 
   - **Actual behavior**
     - [x] No finite variants/size/color props: circular accent-background container with required icon (ReactNode upstream, `Element` in Rust). See [NavIcon evidence](docs/nav-icon-port.md).
-    - [ ] Display-only navigation-header visual anchor, not button; Icon or similarly sized glyph; TopNavHeading/PageNavHeader composition (PageNavHeader is not ported).
+    - [ ] Display-only navigation-header visual anchor, not button; Icon or similarly sized glyph. TopNavHeading and SideNavHeading demo compositions are ready for live checks; the documented PageNavHeader has no source in the pin and needs a checklist scope decision or separately approved integration. See [NavIcon handoff](docs/nav-icon-port.md#evidence-and-integrator-handoff).
 
-  - **Named templates**
+  - **Named templates** (implemented from the pin; live comparison pending)
     - [ ] `NavIconBasic` — **NavIcon — Basic**: semantic icons as logo/accent visuals.
     - [ ] `NavIconShowcase` — **NavIcon**: circular accent containers.
 
@@ -3288,14 +3401,16 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/SideNav/SideNavCollapseButton.doc.mjs).
 
   - **Choices, content, and ownership**
-    - [ ] `size`: `sm`, `md`, `lg`; defaults to container size (`sm` in SideNav footer), otherwise `md`.
-    - [ ] Default icon-only ghost button; `label` changes it to text plus chevron; `children` overrides default icon/label.
+    - [x] `size`: `sm`, `md`, `lg`; defaults to container size (`sm` in SideNav footer), otherwise `md`. See [focused SSR evidence](docs/side-nav-collapse-button-port.md).
+    - [x] Icon-only ghost button; `label` names it and `children` replaces its chevron, matching the pinned implementation and spec.
+    - [ ] Resolve the API doc's conflicting promise of visible text plus chevron and a label override via `children`.
+    - [x] Hide in AppShell mobile mode and localize both default action names through the existing providers (focused SSR).
     - [ ] Inside SideNav reads context; outside receives the same controlled `collapsible` config (`isCollapsed`, `onCollapsedChange`, optional default/button settings). Deprecated imperative `handleRef` alternative is documented.
     - [ ] Toggle both expanded and collapsed rail states; manually positioned button uses `hasButton: false` to suppress the built-in one.
 
   - **Named templates**
-    - [ ] [`SideNavCollapseButtonBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SideNavCollapseButton/SideNavCollapseButtonBasic.doc.mjs) — “SideNavCollapseButton — Basic”: footer placement.
-    - [ ] [`SideNavCollapseButtonShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SideNavCollapseButton/SideNavCollapseButtonShowcase.doc.mjs) — “SideNavCollapseButton” / “Side Nav Collapse Button”: collapsible rail.
+    - [x] [`SideNavCollapseButtonBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SideNavCollapseButton/SideNavCollapseButtonBasic.doc.mjs) — “SideNavCollapseButton — Basic”: SideNav footer with selected Home and Projects items.
+    - [x] [`SideNavCollapseButtonShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/SideNavCollapseButton/SideNavCollapseButtonShowcase.doc.mjs) — “SideNavCollapseButton” / “Side Nav Collapse Button”: adds the Workspace heading and Main section. Both examples use demo-owned collapse pending SideNav context; see [verification limits](docs/side-nav-collapse-button-port.md).
 
 - [ ] **[Side Nav Heading](https://astryx.atmeta.com/components/SideNavHeading)**
 
@@ -3350,7 +3465,7 @@ These changes are available for review. The table records focused evidence, not 
     - [x] No menu: the custom link renderer (`render_link`, upstream `as`) overrides LinkProvider on the whole-heading and logo links; independent text links still use LinkProvider (SSR: `tests/top_nav_heading.rs`). Custom renderers are responsible for forwarding href/class/style/children.
     - [ ] Menu without hrefs: the entire header opens the popover. Menu with hrefs: independent inline links plus a menu trigger. Both modes add an automatic chevron.
 
-  - **Named templates**
+  - **Named templates** (pinned-source compositions implemented in the real `TopNav` slot; live comparison pending, see [TopNavHeading evidence](docs/top-nav-heading-port.md))
     - [ ] [`TopNavHeadingBasic`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavHeading/TopNavHeadingBasic.doc.mjs) — “TopNavHeading — Basic”: linked logo heading.
     - [ ] [`TopNavHeadingShowcase`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/TopNavHeading/TopNavHeadingShowcase.doc.mjs) — “TopNavHeading” / “Top Nav Heading”: plain versus linked.
 
@@ -3473,9 +3588,10 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English API](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Table/TableHeader.doc.mjs).
 
   - **Behavior and composition**
-    - [ ] No independent finite visual variants. Semantic thead with TableRow/TableHeaderCell children and optional xstyle.
-    - [ ] Caller supplies in children mode; data mode creates it when columns are supplied. Keep rows in section for matching server/client trees.
-    - [ ] No own named inline examples or associated template metadata.
+    - [x] No independent finite visual variants. Semantic thead with TableRow/TableHeaderCell children and optional styling (`class`/`style` in place of `xstyle`).
+    - [x] Caller supplies the header in children mode. SSR keeps header and body rows in explicit sections.
+    - [ ] Table data mode creates the header when columns are available.
+    - [x] No own named inline examples or associated template metadata at the pin.
 
 - [ ] **[Table Header Cell](https://astryx.atmeta.com/components/TableHeaderCell)**
 
@@ -4521,10 +4637,10 @@ These changes are available for review. The table records focused evidence, not 
   - Sources: [English hook doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useInputStatusIcon.doc.mjs), [status types](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/FieldStatus/FieldStatus.doc.mjs), [icon sizes](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Icon/Icon.doc.mjs).
 
   - **Status and presentation choices**
-    - [ ] `status`: type `error`, `warning`, or `success` plus message; undefined means no status.
-    - [ ] `statusVariant`: `attached` (default, plain glyph and separate message box), `detached` (no on-field icon; message box owns icon), `tooltip` (focusable info-tip button and message tooltip).
-    - [ ] `isInGroup`: `false` (default) / `true` (InputGroup owns status rendering); allow hook to return no icon.
-    - [ ] `size`: `xsm`, `sm`, `md` (default), `lg`.
+    - [x] `status`: type `error`, `warning`, or `success` plus message; undefined means no status.
+    - [x] `statusVariant`: `attached` (default, plain glyph and separate message box), `detached` (no on-field icon; message box owns icon), `tooltip` (focusable info-tip button and message tooltip).
+    - [x] `isInGroup`: `false` (default) / `true` (InputGroup owns status rendering); allow hook to return no icon.
+    - [x] `size`: `xsm`, `sm`, `md` (default), `lg`. See [focused Rust and Chrome evidence](docs/use-input-status-icon-port.md#tests-and-open-checks).
   - **Accessibility and output**
     - [ ] Render `statusIcon` inside bordered input; tooltip works by keyboard, pointer, touch, and AT.
     - [ ] Merge `describedBy` into input `aria-describedby`; supplied exactly while tooltip DOM exists, avoiding dangling IDs.
@@ -4535,8 +4651,8 @@ These changes are available for review. The table records focused evidence, not 
   - Source: [English doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useInteractiveRole.doc.mjs).
 
   - **Semantic resolution**
-    - [ ] Return alternatives: `link` (anchor), `button`, `inert` (noninteractive span/div).
-    - [ ] Precedence: `href` → `onClick` → parent interactive-trigger context → inert.
+    - [x] Return alternatives: `link` (anchor), `button`, `inert` (noninteractive span/div).
+    - [x] Precedence: `href` → `onClick` → parent interactive-trigger context → inert. See [focused Rust and Chrome evidence](docs/use-interactive-role-port.md#added-coverage).
     - [ ] `isDisabled`: `false` (default) / `true` (ignore href, then use click/context/inert resolution; do not create disabled navigation).
     - [ ] Native link rendering preserves keyboard/middle-click behavior; trigger contexts include Popover/DropdownMenu; documented consumers Token, Thumbnail, Item, ClickableCard. No independent size/color variants.
 

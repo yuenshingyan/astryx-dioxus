@@ -1,8 +1,10 @@
-use astryx_dioxus::{
-    Card, HStack, SizeValue, SpacingStep, StackCrossAlignment, StackItem, StackItemCrossAlignSelf,
-    StackItemRoot, StackItemSize, StackRenderProps, Text, TextColor, TextType, VStack,
-};
 use dioxus::prelude::*;
+
+use astryx_dioxus::{
+    Card, HStack, InternationalizationProvider, MessagesByLocale, SizeValue, SpacingStep,
+    StackCrossAlignment, StackItem, StackItemCrossAlignSelf, StackItemRoot, StackItemSize,
+    StackRenderProps, Text, TextColor, TextType, VStack,
+};
 
 fn mark_mounted_root(_event: MountedEvent) {
     // Mark the callback's element directly, not a node found by the caller ID.
@@ -12,10 +14,56 @@ fn mark_mounted_root(_event: MountedEvent) {
     }
 }
 
+#[component]
+fn StackItemScrollExamples() -> Element {
+    let mut is_tall = use_signal(|| true);
+    let mut is_scrollable = use_signal(|| true);
+    let mut is_present = use_signal(|| true);
+    let mut is_french = use_signal(|| true);
+    let messages: MessagesByLocale = [(
+        "fr".into(),
+        [("@astryx.scrollRegion.label".into(), "Contenu".into())].into(),
+    )]
+    .into();
+    rsx! {
+        h3 { "Scrollable item" }
+        button { id: "stack-item-toggle-overflow", onclick: move |_| is_tall.toggle(), "Toggle overflow" }
+        button { id: "stack-item-toggle-scrollable", onclick: move |_| is_scrollable.toggle(), "Toggle scrolling" }
+        button { id: "stack-item-toggle-present", onclick: move |_| is_present.toggle(), "Toggle scroll item" }
+        button { id: "stack-item-toggle-locale", onclick: move |_| is_french.toggle(), "Switch region locale" }
+        InternationalizationProvider { locale: if is_french() { "fr" } else { "en-US" }, messages,
+            VStack { height: SizeValue::from(100),
+                if is_present() {
+                    StackItem { id: "stack-item-scroll", size: StackItemSize::Fill, is_scrollable: is_scrollable(),
+                        attributes: vec![onmounted(mark_mounted_root)],
+                        div { style: if is_tall() { "height:240px" } else { "height:24px" }, "Content" }
+                    }
+                }
+            }
+            VStack { height: SizeValue::from(48),
+                StackItem { id: "stack-item-scroll-explicit", size: StackItemSize::Fill, is_scrollable: true,
+                    scroll_label: "Content",
+                    div { style: "height:100px", "Explicit fallback override" }
+                }
+            }
+            HStack { width: SizeValue::from(160),
+                StackItem { id: "stack-item-scroll-span", root: StackItemRoot::Span, size: StackItemSize::Fill,
+                    is_scrollable: true, "aria-label": "Wide items", attributes: vec![onmounted(mark_mounted_root)],
+                    span { style: "display:block;width:280px", "Wide content" }
+                }
+            }
+            StackItem { id: "stack-item-scroll-article", is_scrollable: true, style: "height:48px",
+                attributes: vec![onmounted(mark_mounted_root)],
+                root: StackItemRoot::Custom(Callback::new(|props: StackRenderProps| rsx! { article { ..props.attributes, {props.children} } })),
+                div { style: "height:100px", "Native article" }
+            }
+        }
+    }
+}
+
 /// Pinned StackItem patterns and focused layout and overflow probes.
 #[component]
 pub fn StackItemExamples() -> Element {
-    let mut is_tall = use_signal(|| true);
     rsx! {
         section { id: "stack-item-examples", "data-astryx-theme": "neutral",
             h2 { "Stack Item" }
@@ -53,25 +101,7 @@ pub fn StackItemExamples() -> Element {
                     StackItem { key: "{label}", cross_align_self: align, "{label}" }
                 }
             }
-            h3 { "Scrollable item" }
-            button { id: "stack-item-toggle-overflow", onclick: move |_| is_tall.toggle(), "Toggle overflow" }
-            VStack { height: SizeValue::from(100),
-                StackItem { id: "stack-item-scroll", size: StackItemSize::Fill, is_scrollable: true,
-                    scroll_label: "Scrollable example", attributes: vec![onmounted(mark_mounted_root)],
-                    div { style: if is_tall() { "height:240px" } else { "height:24px" }, "Content" }
-                }
-            }
-            HStack { width: SizeValue::from(160),
-                StackItem { id: "stack-item-scroll-span", root: StackItemRoot::Span, size: StackItemSize::Fill,
-                    is_scrollable: true, "aria-label": "Wide content", attributes: vec![onmounted(mark_mounted_root)],
-                    span { style: "display:block;width:280px", "Wide content" }
-                }
-            }
-            StackItem { id: "stack-item-scroll-article", is_scrollable: true, style: "height:48px",
-                attributes: vec![onmounted(mark_mounted_root)],
-                root: StackItemRoot::Custom(Callback::new(|props: StackRenderProps| rsx! { article { ..props.attributes, {props.children} } })),
-                div { style: "height:100px", "Native article" }
-            }
+            StackItemScrollExamples {}
         }
     }
 }

@@ -8,11 +8,26 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const shell = `document.querySelector('#app-shell-examples .astryx-app-shell')`;
   const skip = `${shell}.querySelector('.astryx-app-shell-skip')`;
   const main = `${shell}.querySelector('[role=main]')`;
-  await waitFor(`${shell}?.querySelector('[role=main]')`);
+  const railLink = `${shell}.querySelector('.astryx-app-shell-side .astryx-side-nav-item-root:last-child a')`;
+  const firstAction = `${main}.querySelector('a')`;
+  const key = async (key, windowsVirtualKeyCode, modifiers = 0) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {
+        type, key, code: key, windowsVirtualKeyCode, modifiers,
+        ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {}),
+      });
+    }
+  };
+  await waitFor(`${shell}?.querySelector('[role=main][tabindex="0"]')`);
+  assert.equal(await evaluate(`${shell}.firstElementChild === ${skip}`), true);
   assert.equal(await evaluate(`${skip}.hash`), await evaluate(`'#' + ${main}.id`));
+  await evaluate(`${railLink}.focus()`);
+  await key('Tab', 9);
+  assert.equal(await evaluate(`document.activeElement === ${firstAction}`), true);
+  await key('Tab', 9, 8);
+  assert.equal(await evaluate(`document.activeElement === ${railLink}`), true);
   await evaluate(`${skip}.focus()`);
-  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
-  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  await key('Enter', 13);
   await waitFor(`document.activeElement === ${main}`);
   assert.ok(await evaluate(`${main}.scrollHeight > ${main}.clientHeight`));
   await evaluate(`${main}.scrollTop = 100`);
@@ -41,6 +56,56 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     themedInset: '20px',
     inheritedInset: '24px',
   });
+  const resize = width => send('Emulation.setDeviceMetricsOverride', {
+    width, height: 900, deviceScaleFactor: 1, mobile: false,
+  });
+  const drawer = `${shell}.querySelector('dialog')`;
+  const toggle = `${shell}.querySelector('[data-testid="mobile-nav-toggle"]')`;
+  await resize(767);
+  await waitFor(`${drawer} && ${toggle}`);
+  assert.equal(await evaluate(`${shell}.querySelector('.astryx-app-shell-side') === null`), true);
+  assert.equal(await evaluate(`${toggle}.getAttribute('aria-controls') === ${drawer}.id`), true);
+  assert.equal(await evaluate(`${shell}.querySelector('.astryx-app-shell-header [popover="manual"]') === null`), true);
+  await evaluate(`${toggle}.click()`);
+  await waitFor(`${drawer}.open`);
+  assert.equal(await evaluate(`${toggle}.getAttribute('aria-expanded')`), 'true');
+  const disclosure = `${drawer}.querySelector('.astryx-top-nav-mega-menu__trigger')`;
+  await evaluate(`${disclosure}.focus()`);
+  await key('Enter', 13);
+  assert.equal(await evaluate(`${disclosure}.getAttribute('aria-expanded')`), 'true');
+  await key('Tab', 9);
+  assert.equal(await evaluate(`document.activeElement.textContent.trim()`), 'Workspace guide');
+  for (let i = 0; i < 6; i++) {
+    await key('Tab', 9);
+    // The native modal may allow browser chrome, but not underlying page controls.
+    assert.equal(await evaluate(`${drawer}.contains(document.activeElement) || !document.hasFocus()`), true);
+  }
+  await evaluate(`${disclosure}.focus()`);
+  await key('Escape', 27);
+  await waitFor(`!${drawer}.open && document.activeElement === ${toggle}`);
+  assert.equal(await evaluate(`${toggle}.getAttribute('aria-expanded')`), 'false');
+
+  const hookShell = `document.querySelector('.app-shell-custom-trigger-example')`;
+  const hookTrigger = `${hookShell}.querySelector('button[aria-controls]')`;
+  const hookDrawer = `${hookShell}.querySelector('dialog')`;
+  await waitFor(`${hookTrigger}`);
+  assert.equal(await evaluate(`${hookShell}.querySelector('[data-testid="mobile-nav-toggle"]') === null`), true);
+  await evaluate(`${hookTrigger}.click()`);
+  await waitFor(`${hookDrawer}.open`);
+  await evaluate(`${hookDrawer}.querySelector('button').click()`);
+  await waitFor(`!${hookDrawer}.open && document.activeElement === ${hookTrigger}`);
+
+  await resize(768);
+  await waitFor(`${shell}.querySelector('.astryx-app-shell-side') && !${drawer}`);
+  assert.equal(await evaluate(`${toggle} === null`), true);
+  await waitFor(`${hookShell}.querySelector('button:disabled') && !${hookDrawer}`);
+
+  const bannerShell = `Array.from(document.querySelectorAll('#app-shell-examples .astryx-app-shell')).find(shell => shell.previousElementSibling?.textContent === 'AppShell — With Banner')`;
+  const dismiss = `(${bannerShell}).querySelector('button[aria-label="Dismiss System maintenance scheduled"]')`;
+  await waitFor(`${dismiss}`);
+  await evaluate(`${dismiss}.click()`);
+  await waitFor(`!${dismiss}`);
+  assert.equal(await evaluate(`(${bannerShell}).querySelectorAll('[role="banner"]').length`), 1);
   assert.deepEqual(exceptions, []);
-  console.log('AppShell: skip focus, main landmark, bounded scrolling and nested Section insets passed');
+  console.log('AppShell: skip focus, overflow delegation, Section insets, mobile drawer and md boundary passed');
 });

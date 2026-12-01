@@ -67,6 +67,49 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.equal(ax.role.value, role, selector);
     assert.equal(ax.name.value, name, selector);
   }
+  // Exercise scope resolution through a real input, not only the provider value.
+  await send('Page.bringToFront');
+  await evaluate(`document.getElementById('form-layout-policies').open = true`);
+  const booking = name => `document.getElementById('booking-${name}')`;
+  const status = name => `${booking(name)}.closest('.astryx-time-input').querySelector('.astryx-field-status')`;
+  const report = name => `document.getElementById('booking-${name}-report').textContent`;
+  const invalid = name => `${booking(name)}.getAttribute('aria-invalid')`;
+  const snapshot = name => evaluate(`[${invalid(name)}, ${booking(name)}.dataset.status,
+    ${status(name)}?.textContent.trim(), ${report(name)}]`);
+  const edit = (name, value) => evaluate(`(async () => {
+    const input = ${booking(name)};
+    input.focus();
+    input.value = ${JSON.stringify(value)};
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  })()`);
+  const warning = [null, 'warning', 'Bookings open at 14:00.', 'None'];
+  const rejected = ['true', 'error', 'Enter a valid time.', 'Rejected'];
+  for (const [name, inheritsRequired] of [
+    ['inherited', true], ['override', true], ['nested', false], ['dialog', false],
+  ]) {
+    assert.deepEqual(await evaluate(`[${booking(name)}.getAttribute('aria-required'),
+      ${booking(name)}.required, ${booking(name)}.checkValidity()]`),
+    [inheritsRequired ? 'true' : null, false, true], name);
+    await edit(name, '13:30');
+    if (name === 'inherited') {
+      assert.deepEqual(await snapshot(name), warning);
+      await evaluate(`${booking(name)}.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))`);
+    }
+    await waitFor(`${report(name)} === 'Rejected'`);
+    assert.deepEqual(await snapshot(name), rejected, name);
+    await edit(name, '14:30');
+    await waitFor(`${report(name)} === 'None'`);
+    assert.deepEqual(await snapshot(name), warning, name);
+  }
+  await edit('inherited', '13:30');
+  assert.deepEqual(await snapshot('inherited'), warning);
+  await evaluate(`${booking('inherited')}.blur()`);
+  await waitFor(`${report('inherited')} === 'Rejected'`);
+  assert.deepEqual(await snapshot('inherited'), rejected);
+  await edit('inherited', '');
+  await waitFor(`${report('inherited')} === 'None'`);
+  assert.deepEqual(await snapshot('inherited'), warning);
   assert.deepEqual(exceptions, []);
-  console.log('FormLayout: computed geometry, root/label DOM, and Chrome AX names passed');
+  console.log('FormLayout: computed geometry, root/label DOM, Chrome AX names, and input policy scoping passed');
 });

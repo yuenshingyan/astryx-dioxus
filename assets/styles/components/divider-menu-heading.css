@@ -35,6 +35,8 @@
     width: calc(100% + var(--container-padding-inline-start, 0px) + var(--container-padding-inline-end, 0px));
   }
   .astryx-divider--full-bleed[data-orientation="vertical"] {
+    /* Keep the surrounding line's baseline strut from extending past the container. */
+    vertical-align: top;
     margin-block-start: calc(-1 * var(--container-padding-block-start, 0px));
     margin-block-end: calc(-1 * var(--container-padding-block-end, 0px));
     height: calc(100% + var(--container-padding-block-start, 0px) + var(--container-padding-block-end, 0px));

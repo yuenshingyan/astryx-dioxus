@@ -1,21 +1,115 @@
+use std::future::Future;
+use std::pin::Pin;
+
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    ChatDensity, ChatMessage, ChatMessageBubble, ChatMessageList, ChatMessageListAlign,
+    Avatar, AvatarSize, ChatDensity, ChatLayout, ChatMessage, ChatMessageBubble,
+    ChatMessageBubbleGroup, ChatMessageBubbleVariant, ChatMessageList, ChatMessageListAlign,
     ChatMessageMetadata, ChatMessageSender, ChatMessageStatus, ChatSystemMessage,
-    ChatSystemMessageVariant, SpacingStep,
+    ChatSystemMessageVariant, CodeBlockProps, CodeBlockWithLanguage, Divider, HStack, Markdown,
+    MarkdownDensity, SpacingStep, StackWrap, Timestamp, TimestampFormat, Token,
 };
 
+const REPORT_CODE: &str = "const [state, dispatch] = useReducer(\n  (state, action) => ({\n    ...state,\n    [action.field]: action.value,\n  }),\n  { name: '', email: '' }\n);";
+const FIRST_MESSAGE_UNIX_SECONDS: i64 = 1_773_585_000;
+
+fn message_time(offset_seconds: i64, status: Option<ChatMessageStatus>) -> Element {
+    let value = FIRST_MESSAGE_UNIX_SECONDS + offset_seconds;
+    rsx! { ChatMessageMetadata { timestamp: rsx! { Timestamp { value, format: TimestampFormat::Time } }, status } }
+}
+
 #[component]
-fn Transcript(density: ChatDensity) -> Element {
+fn DensityTranscript(density: ChatDensity, gap: Option<SpacingStep>) -> Element {
+    let avatar_size = if density == ChatDensity::Compact {
+        AvatarSize::Small
+    } else {
+        AvatarSize::Medium
+    };
     rsx! {
-        ChatMessageList { density,
-            ChatSystemMessage { variant: ChatSystemMessageVariant::Divider, "Today" }
+        ChatMessageList { density, gap,
             ChatMessage { density, sender: ChatMessageSender::User,
-                ChatMessageBubble { metadata: rsx! { ChatMessageMetadata { timestamp: rsx! { "2:30 PM" }, status: ChatMessageStatus::Read } }, "How is the report looking?" }
+                ChatMessageBubble { "How does density work?" }
             }
-            ChatMessage { density, sender: ChatMessageSender::Assistant, ChatMessageBubble { "The draft is ready to review." } }
-            ChatMessage { density, sender: ChatMessageSender::User, ChatMessageBubble { "Thanks!" } }
+            ChatMessage { density, sender: ChatMessageSender::Assistant,
+                avatar: rsx! { Avatar { name: "Agent", size: avatar_size } },
+                ChatMessageBubble { "Density sets bubble padding and default spacing. Use gap to tune row spacing independently." }
+            }
+        }
+    }
+}
+
+#[component]
+fn FullFeatured() -> Element {
+    rsx! {
+        ChatMessageList { id: "chat-list-full-featured",
+            ChatSystemMessage { variant: ChatSystemMessageVariant::Divider, "Today" }
+            ChatMessage { sender: ChatMessageSender::User,
+                HStack { gap: SpacingStep::Two, wrap: StackWrap::Wrap,
+                    Token { label: "useReducer.ts" }
+                    Token { label: "formState.ts" }
+                }
+                ChatMessageBubble { metadata: message_time(0, Some(ChatMessageStatus::Read)), "Can you review these files?" }
+            }
+            ChatMessage { sender: ChatMessageSender::Assistant, avatar: rsx! { Avatar { name: "Agent" } },
+                ChatMessageBubble { group: ChatMessageBubbleGroup::First,
+                    Markdown { density: MarkdownDensity::Compact, source: "Sure! Here's the key pattern from **useReducer.ts**:" }
+                }
+                ChatMessageBubble { group: ChatMessageBubbleGroup::Last,
+                    Markdown { density: MarkdownDensity::Compact, source: "The reducer is **pure and easy to test** — pass in state and action, assert on the output." }
+                }
+                ChatMessageBubble { variant: ChatMessageBubbleVariant::Ghost, group: ChatMessageBubbleGroup::Middle,
+                    metadata: message_time(30, None),
+                    CodeBlockWithLanguage { language: "tsx", block: CodeBlockProps::builder().code(REPORT_CODE).build() }
+                }
+            }
+            ChatSystemMessage { "Agent shared a code snippet" }
+            ChatMessage { sender: ChatMessageSender::User,
+                ChatMessageBubble { metadata: message_time(60, Some(ChatMessageStatus::Delivered)), "That's clean, thanks!" }
+            }
+        }
+    }
+}
+
+#[component]
+fn HistoryTranscript() -> Element {
+    let mut is_enabled = use_signal(|| false);
+    let mut align = use_signal(|| ChatMessageListAlign::Bottom);
+    let mut oldest = use_signal(|| 5);
+    let mut newest = use_signal(|| 12);
+    let load_older = use_callback(move |()| -> Pin<Box<dyn Future<Output = ()>>> {
+        Box::pin(async move {
+            let _ = document::eval(
+                "await new Promise(resolve => setTimeout(resolve, 2000)); return true;",
+            )
+            .await;
+            oldest -= 1;
+        })
+    });
+    rsx! {
+        button { id: "chat-list-toggle-history", onclick: move |_| is_enabled.toggle(),
+            "aria-pressed": is_enabled().to_string(), "Load history on scroll to top"
+        }
+        button { id: "chat-list-align-history", onclick: move |_| align.set(match align() {
+                ChatMessageListAlign::Top => ChatMessageListAlign::Bottom,
+                ChatMessageListAlign::Bottom => ChatMessageListAlign::Top,
+            }), "Toggle top alignment"
+        }
+        div { style: "height:220px;display:flex;flex-direction:column",
+            ChatLayout { id: "chat-list-history-layout",
+                composer: rsx! {
+                    button { id: "chat-list-append-history", onclick: move |_| newest += 1, "Append reply" }
+                },
+                ChatMessageList { id: "chat-list-history", align: align(),
+                    scroll_to_top_action: is_enabled().then_some(load_older),
+                    history_loading_label: "Loading older messages",
+                    for index in oldest()..=newest() {
+                        ChatMessage { key: "{index}", sender: ChatMessageSender::Assistant,
+                            ChatMessageBubble { "Reply {index}" }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -26,35 +120,50 @@ pub(super) fn ChatMessageListExamples() -> Element {
     rsx! {
         section { id: "chat-message-list-examples",
             h2 { "ChatMessageList" }
-            div { style: "max-width:500px",
-                h3 { "Showcase" }
-                Transcript { density: ChatDensity::Balanced }
-                h3 { "Density" }
-                Transcript { density: ChatDensity::Compact }
-                Transcript { density: ChatDensity::Spacious }
-                h3 { "Full featured" }
-                p { "Plain text and static timestamps stand in for Markdown and Timestamp." }
-                ChatMessageList {
-                    ChatSystemMessage { variant: ChatSystemMessageVariant::Divider, "Today" }
+            div { style: "max-width:600px",
+                ChatMessageList { id: "chat-list-showcase",
+                    ChatSystemMessage { variant: ChatSystemMessageVariant::Divider, "March 15, 2026" }
                     ChatMessage { sender: ChatMessageSender::User,
-                        div { "q1-report.pdf" }
-                        ChatMessageBubble { "Summarize the Q1 report." }
+                        ChatMessageBubble { metadata: message_time(0, Some(ChatMessageStatus::Read)), "How should I structure a monorepo?" }
                     }
                     ChatMessage { sender: ChatMessageSender::Assistant,
-                        ChatMessageBubble { "Revenue grew 12% year over year." }
-                        ChatMessageBubble { metadata: rsx! { ChatMessageMetadata { timestamp: rsx! { "2:31 PM" }, footer: rsx! { "Model summary" } } }, "The full breakdown is in the report." }
+                        ChatMessageBubble { metadata: message_time(15, None), "Use workspaces with a shared packages directory. Keep each package focused on a single concern." }
                     }
-                    ChatSystemMessage { "Conversation marked as resolved" }
+                    ChatMessage { sender: ChatMessageSender::User,
+                        ChatMessageBubble { metadata: message_time(60, Some(ChatMessageStatus::Delivered)), "Should I use Yarn or pnpm for that?" }
+                    }
                 }
+            }
+            div { style: "max-width:500px",
+                h3 { "ChatMessageList — Density" }
+                div { id: "chat-list-density",
+                    h4 { "Compact" }
+                    DensityTranscript { density: ChatDensity::Compact }
+                    Divider {}
+                    h4 { "Balanced" }
+                    DensityTranscript { density: ChatDensity::Balanced }
+                    Divider {}
+                    h4 { "Spacious" }
+                    DensityTranscript { density: ChatDensity::Spacious }
+                    Divider {}
+                    h4 { "Compact with a larger row gap" }
+                    DensityTranscript { density: ChatDensity::Compact, gap: SpacingStep::Five }
+                }
+                h3 { "ChatMessageList — Full Featured" }
+                FullFeatured {}
                 h3 { "Alignment and streaming" }
                 button { id: "chat-list-toggle", onclick: move |_| is_streaming.toggle(), "Toggle streaming" }
                 div { style: "display:flex;height:120px;overflow:auto",
-                    ChatMessageList { id: "chat-list-top", align: ChatMessageListAlign::Top, gap: SpacingStep::One, is_streaming: is_streaming(), "Starting at the top" }
+                    ChatMessageList { id: "chat-list-top", align: ChatMessageListAlign::Top, gap: SpacingStep::One, is_streaming: is_streaming(),
+                        if is_streaming() { "Starting at…" } else { "Starting at the top" }
+                    }
                 }
                 div { style: "display:flex;height:120px;overflow:auto",
                     ChatMessageList { id: "chat-list-bottom", gap: SpacingStep::One, "Resting at the bottom" }
                 }
                 ChatMessageList { id: "chat-list-empty", empty_state: rsx! { "No messages yet" } }
+                h3 { "Older messages" }
+                HistoryTranscript {}
             }
         }
     }

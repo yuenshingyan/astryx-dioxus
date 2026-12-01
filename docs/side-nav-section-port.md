@@ -2,10 +2,19 @@
 
 `src/side_nav/side_nav_section.rs` renders a group named by its title, with an optional subtitle and inline-end content. The explicit hidden state uses VisuallyHidden and preserves the group name and item DOM. As in the pinned source, clipping the header does not remove its content from the tab order; do not put focusable controls in `end_content` when the header is hidden. The upstream spec records this as an open accessibility issue.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `SideNav/SideNavSection.tsx` (`bc4d6457da45ebc804bac261ecb48571dbfe9e6b`), its spec (`7645ff30c5edc7b861ce161859e0bb6d93d5eaac`), and both catalog templates used in the original port. The Basic and Showcase examples now use the existing `SideNav` and `SideNavItem` instead of stand-in landmarks and links. They retain the original port's labels and local destinations. The separate header-visibility probe still uses plain links to isolate section behavior.
+Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `SideNav/SideNavSection.tsx` (`bc4d6457da45ebc804bac261ecb48571dbfe9e6b`), `SideNavSection.doc.mjs`, its spec (`7645ff30c5edc7b861ce161859e0bb6d93d5eaac`), and the `SideNavSectionBasic` and `SideNavSectionShowcase` catalog templates. Existing section styles use the pinned spacing, supporting-text, semibold, and secondary-text tokens.
 
-- **SSR markup:** `tests/side_nav_section.rs` checks two titled groups per example, distinct title references, a single current-page link per rail, and a disabled item outside the clipped header with no destination. It also covers root label precedence. This does not test keyboard activation or tab order.
-- **Earlier browser DOM/AX evidence:** Chrome reported the group name before and after clipping and checked unique title references and retained item DOM. The earlier layout probe measured RTL end placement and item spacing and checked computed absolute positioning for the clipped header. No browser checks were rerun for the new host composition.
-- **Raster and spoken evidence:** No published raster comparison or manual screen-reader speech verification.
+## Named examples (03 and 04)
 
-The content checklist row is supported. Full catalog parity remains open. The pinned source also hides headers via `useSideNavCollapse`; the existing `SideNav` has no collapse context to consume. Hidden interactive `end_content` remains subject to the upstream spec's open decision (OQ1).
+`examples/showcase/side_nav_section.rs` retains the existing SideNav/SideNavItem composition and adds the catalog names and bundled SVG artwork. **SideNavSection — Basic** groups Dashboard and Analytics under Overview, and Profile under Account. **Side Nav Section** adds Settings to Account. Both select Dashboard and use local fragment destinations in place of upstream `href="#"`.
+
+## Verification only (02)
+
+The Rust `is_header_hidden` prop already defaults to false and clips the header when true. No component behavior changed. The separate visibility probe uses plain links to isolate section behavior. Collapsed rails also clip the header via the existing collapse context; unlike upstream, the port already omits end content in that rail state.
+
+- `tests/side_nav_section.rs`: default visible headers, titled groups and distinct title references, ordered links with decorative glyphs and a single current-page link per rail, plus hidden-header markup, root label precedence and a disabled item outside the clipped header.
+- `tests/side_nav_section.browser.mjs`: computed clipping on a visible → hidden → visible round trip, preserved title reference and item DOM, accessible group name and title/subtitle text in each state, RTL end placement, and item spacing. The earlier Chrome probe covered the group name and first toggle; the extended suite was not run for this contribution.
+
+## Blocked items and open checks
+
+No implementation blocker for the assigned rows. Hidden interactive `end_content` under explicit `is_header_hidden` remains subject to the upstream spec's open decision (OQ1); the documented restriction on focusable end content is unchanged. The coordinator runs the focused SSR and browser suites. Visual comparison against the published catalog and manual screen-reader speech verification remain open.

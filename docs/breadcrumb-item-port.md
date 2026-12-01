@@ -18,7 +18,33 @@ slash text use the existing RTL mirror class inside the `aria-hidden` wrapper,
 while a custom element containing `/` is left alone. This is SSR markup
 coverage, not new browser, visual, or assistive-technology evidence.
 
-The checklist stays open. Beyond menu and drawer integration, spec OQ2 still
-needs a decision: whether omitted `is_current` should keep auto-detection and,
-if so, how the trail can supply that state at render time instead of inspecting
-the DOM after mount.
+## Non-menu implementation and showcase follow-up
+
+Hash-checked against the pinned Git tree (all hashes are Git blobs):
+
+| Input | Blob |
+| --- | --- |
+| `BreadcrumbItem.tsx` | `4d8893673f668c19bc4eff9919708809ab17bb4e` |
+| `BreadcrumbItem.spec.md` | `9d06dc5794e6ab146f06810f993b566803b67f1f` |
+| `BreadcrumbItem.doc.mjs` | `67796468f119207d512a4b0fad3cf49f837e765f` |
+| `BreadcrumbItemBasic.tsx` / `.doc.mjs` | `effdf02756ae08c26ea947d6bc0b348d5c044fde` / `8a6708ad5d497bad4753da53fcbc87b41c62d1a7` |
+| `BreadcrumbItemShowcase.tsx` / `.doc.mjs` | `0ce78b6ff71c57cfc30e540ec7f9403ad6a48e10` / `438838e006a52e9c801cd8e172849dc63d3160e8` |
+
+- **FR1–FR4, FR9 (non-menu):** The destination branch now delegates URL policy, native anchor rendering and router handoff to the shared Link helper. Action and link padding follows the logical block axis. The mounted auto-current fallback checks only the trail's direct crumbs and their content roots, follows changes to forwarded router root classes/current state, doesn't remove a different `aria-current` value set by a router, and never falls back to marking the `<li>`. Renderers must forward the supplied attributes to their link root. Explicit current is still a noninteractive span at first render; omitted `is_current` still needs the browser fallback.
+- **Basic and Showcase:** Basic retains the linked Home / Settings and explicit Profile. Showcase uses the pinned outer gap 4, per-caption gap 1, supporting secondary captions, and the small Heroicons Home outline. Its four trails are icon, current page, supporting variant, and action-only. The source TSX does **not** include a custom link row, even though its descriptor mentions custom link support. The observable action result and custom-router auto-current fixture are separate demo/test aids, not pinned content. The showcase uses a distinct landmark name for Basic because the examples share one page.
+
+### Integrator verification
+
+Run the existing `tests/breadcrumb_item.browser.mjs` and `tests/breadcrumbs.browser.mjs` against the integrated showcase. The updated item suite checks four captioned trails, small decorative icon, logical padding in vertical writing, action keyboard activation, omitted/current/excluded transitions on the actual custom link root, current-value preservation, and the RTL separator. Also compare the rendered Basic and four Showcase rows with the pinned templates (spacing, typography, colors, icon, wrapping and focus outline). Inspect accessibility names and list semantics, exactly one explicit/automatic page marker on its content owner, opt-out, decorative separators, keyboard Tab/Enter/Space and real router activation. Check that observer cleanup on unmount does not retain a marker or affect other trails. Browser, visual comparison, cross-engine and manual assistive-technology checks were not run for this follow-up.
+
+### Open gates
+
+- **BreadcrumbItem:01 (menu portion), :04–:05 / FR5–FR10 (menu portions):** Blocked on the shared More Menu trigger and row-sizing decision. `src/dropdown_menu/component.rs` already accepts custom triggers and both data-driven and composed rows, but derives row size from the button configuration (`trigger_size` for a custom trigger); this is not a separate `sm`/`md`/`lg` menu-row contract. Resolve the shared API in `src/dropdown_menu/component.rs` with the More Menu owner (`src/more_menu/mod.rs`). A new breadcrumb-specific public menu input type also needs a re-export from `src/lib.rs`. These files are outside agent-08's assignment and were not changed.
+- The saved sibling-menu commit `625288a` is not in this baseline. It uses the custom trigger and data/compound APIs but uses `trigger_size` for variant-derived density and has no `menu_size` override. It was not reapplied: do not add a separate breadcrumb menu or use trigger sizing as a substitute for the pending shared decision. After that decision, verify menu precedence over `href`/`on_click`, current and non-current trigger naming/expanded/controls, default and override row sizes, Enter/Space/ArrowDown opening with first-row focus, and Escape dismissal with focus return.
+- **FR11:** AppShell currently has desktop layout and caller-controlled mobile state, but not the drawer-scoped activation helper. Integrate via the AppShell owner when available and verify callback-before-close, modified and cancelled link clicks, explicit vs. automatic current and out-of-drawer behavior.
+- **FR3/AR2/PR2, OQ2:** Whether to keep omitted-prop auto-detection and which render-time, trail-aware mechanism should replace the DOM fallback is an API/ownership decision. Until then, SSR-critical trails should use explicit `is_current`; this follow-up does not claim initial-render auto-current parity or support for custom roots that ignore forwarding.
+
+### Agent-08 verification only
+
+- **BreadcrumbItem:01 (non-menu), :02–:03:** The baseline includes native link, action, and plain/current branches, mounted last-item detection with explicit opt-out, label/icon content, and per-item `render_link` precedence over LinkProvider for non-current links. Existing SSR and browser tests cover those branches. `tests/breadcrumb_item.browser.mjs` now also checks keyboard activation of the forwarded custom anchor, Space activation of an action, and the decorative icon's ARIA attribute.
+- **BreadcrumbItem:06–:07:** Compared `examples/showcase/breadcrumb_item.rs` with both hash-checked TSX templates and descriptors. Both arrangements already exist. Basic has Home and Settings links and explicit Profile; the four captioned trails match the pinned composition. Custom link support is described in Showcase metadata, but is not a row in that TSX. The browser suite now asserts the Basic links and plain current location. Live comparison and browser execution remain pending; the checklist stays open.

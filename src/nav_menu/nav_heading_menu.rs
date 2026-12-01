@@ -3,6 +3,9 @@ use dioxus::prelude::*;
 
 use crate::{ElementSize, SizeValue};
 
+#[cfg(target_arch = "wasm32")]
+use super::keyboard::{call_key_down, use_key_down_capture};
+
 #[derive(Clone, Copy)]
 pub(super) struct NavHeadingMenuContext(pub Signal<ElementSize>);
 
@@ -18,7 +21,12 @@ pub fn NavHeadingMenu(
     /// Native keyboard handler; prevent default to cancel menu handling.
     #[props(default)]
     onkeydown: Option<EventHandler<KeyboardEvent>>,
-    #[props(default)] onmounted: Option<EventHandler<MountedEvent>>,
+    /// Web capture-phase handler; prevent default to cancel menu handling before descendants run.
+    #[props(default)]
+    onkeydown_capture: Option<EventHandler<KeyboardEvent>>,
+    /// Mounted ref to the menu root.
+    #[props(default)]
+    onmounted: Option<EventHandler<MountedEvent>>,
     #[props(extends = div, extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let NavHeadingMenuContext(mut inherited) =
@@ -27,6 +35,10 @@ pub fn NavHeadingMenu(
         inherited.set(size);
     }
     let owner = current_scope_id().0.to_string();
+    #[cfg(target_arch = "wasm32")]
+    let capture_mounted = use_key_down_capture(&owner, onkeydown_capture);
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = onkeydown_capture;
     let mut controller = use_signal(|| None::<document::Eval>);
     use_drop(move || {
         if let Some(eval) = *controller.peek() {
@@ -43,15 +55,27 @@ pub fn NavHeadingMenu(
         .filter(|attr| {
             !matches!(
                 attr.name,
-                "role" | "data-size" | "data-astryx-nav-menu-owner" | "onkeydown" | "onmounted"
+                "role"
+                    | "data-size"
+                    | "data-astryx-nav-menu-owner"
+                    | "onkeydown"
+                    | "onkeydown_capture"
+                    | "onmounted"
             )
         })
         .collect();
     rsx! {
         div { class: "astryx-nav-heading-menu {class}", style: (!style.is_empty()).then_some(style), role: "menu",
             "data-size": size.as_str(), "data-astryx-nav-menu-owner": owner.clone(),
-            onkeydown: move |event| { if let Some(handler) = onkeydown { handler.call(event); } },
-            onmounted: move |event| {
+            onkeydown: move |event| {
+                #[cfg(target_arch = "wasm32")]
+                call_key_down(onkeydown, event);
+                #[cfg(not(target_arch = "wasm32"))]
+                if let Some(handler) = onkeydown { handler.call(event); }
+            },
+            onmounted: move |event: MountedEvent| {
+                #[cfg(target_arch = "wasm32")]
+                capture_mounted.call(event.clone());
                 if let Some(previous) = *controller.peek() { let _ = previous.send(()); }
                 let eval = document::eval(include_str!("nav_heading_menu.js"));
                 let _ = eval.send(owner.clone());

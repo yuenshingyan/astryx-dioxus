@@ -1,9 +1,11 @@
 use dioxus::core::current_scope_id;
 use dioxus::prelude::*;
 
+use crate::i18n::use_message;
 use crate::{Badge, Spinner, SpinnerShade, SpinnerSize, VisuallyHidden};
 
 /// Display state of a tool call; this does not execute or schedule any work.
+/// Set the state explicitly while a call is pending or running, or if it fails.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum ChatToolCallStatus {
     Pending,
@@ -44,7 +46,9 @@ pub struct ChatToolCallItem {
 #[component]
 pub fn ChatToolCalls(
     calls: Vec<ChatToolCallItem>,
-    #[props(default)] label: Option<String>,
+    /// Overrides the translated count only when the group is expanded.
+    #[props(default)]
+    label: Option<String>,
     #[props(default)] is_expanded: Option<bool>,
     #[props(default)] default_is_expanded: bool,
     #[props(default)] on_expanded_change: Option<EventHandler<bool>>,
@@ -53,17 +57,17 @@ pub fn ChatToolCalls(
 ) -> Element {
     let mut internal = use_signal(|| default_is_expanded);
     let id = use_hook(|| format!("astryx-tool-calls-{}", current_scope_id().0));
-    let Some(latest) = calls.last().cloned() else {
+    let Some(latest) = calls.last() else {
         return VNode::empty();
     };
-    if calls.len() == 1 {
-        return rsx! { div { class: "astryx-chat-tool-calls {class}", style, CallRow { key: "{latest.key}", call: latest } } };
-    }
     let count = calls.len();
-    let summary = label.unwrap_or_else(|| format!("{count} tool calls"));
+    let is_grouped = count > 1;
     let is_open = is_expanded.unwrap_or_else(|| *internal.read());
-    rsx! {
-        div { class: "astryx-chat-tool-calls {class}", style,
+    let header = if is_grouped {
+        let count_label = use_message("@astryx.chatToolCalls.groupLabel", "{count} tool calls")
+            .replace("{count}", &count.to_string());
+        let summary = label.as_deref().unwrap_or(&count_label);
+        rsx! {
             button { class: "astryx-chat-tool-calls__row", r#type: "button", "aria-expanded": is_open.to_string(), "aria-controls": id.clone(),
                 onclick: move |_| {
                     if is_expanded.is_none() { internal.set(!is_open); }
@@ -71,14 +75,22 @@ pub fn ChatToolCalls(
                 },
                 if is_open { span { "{summary}" } }
                 else {
-                    StatusMark { status: latest.status, error_message: latest.error_message }
+                    StatusMark { status: latest.status, error_message: latest.error_message.clone() }
                     span { class: "astryx-chat-tool-calls__name", "{latest.name}" }
-                    if let Some(target) = latest.target { span { class: "astryx-chat-tool-calls__target", "{target}" } }
-                    span { class: "astryx-chat-tool-calls__count", "{summary}" }
+                    if let Some(target) = &latest.target { span { class: "astryx-chat-tool-calls__target", "{target}" } }
+                    span { class: "astryx-chat-tool-calls__count", "{count_label}" }
                 }
                 Chevron {}
             }
-            div { id, hidden: !is_open,
+        }
+    } else {
+        VNode::empty()
+    };
+    // Keep the keyed list under the same parent when a streamed call turns it into a group.
+    rsx! {
+        div { class: "astryx-chat-tool-calls {class}", style,
+            {header}
+            div { id, hidden: is_grouped && !is_open,
                 for call in calls { CallRow { key: "{call.key}", call } }
             }
         }

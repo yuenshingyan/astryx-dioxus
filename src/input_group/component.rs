@@ -5,18 +5,25 @@ use crate::{ElementSize, Field, FieldStatusInput, FieldStatusPlacement, SizeProv
 
 use super::input_group_internal_context::{InputGroupInternalContext, InputGroupInternalState};
 
-/// Composes a labeled row of input controls and addons. Native controls remain
-/// caller-owned, including their own label and disabled state.
+/// Connects one single-line control with static or actionable addons.
+/// Native controls remain caller-owned, including their own name and disabled
+/// state. Keep multi-value content short or summarized so it fits on one line.
+/// Use separate fields for unrelated inputs; do not group a text area, slider,
+/// switch, checkbox, or radio list.
 #[component]
 pub fn InputGroup(
-    /// Accessible name for the group.
+    /// Nonempty accessible name for the group, even when visually hidden.
     label: String,
     /// Input controls and addons in logical order.
     children: Element,
     /// Optional description for the group.
     #[props(default)]
     description: Option<String>,
-    /// Validation state and optional detached message.
+    /// Short help shown next to the group label.
+    #[props(default)]
+    label_tooltip: Option<String>,
+    /// Validation state and optional detached message. Exposed as `data-status`
+    /// for themes; does not change the row border by default.
     #[props(default)]
     status: Option<FieldStatusInput>,
     /// Hide the label visually without removing its name.
@@ -103,7 +110,8 @@ pub fn InputGroup(
     rsx! {
         SizeProvider { size,
             Field { label, input_id, label_id: label_id.clone(), is_group_label: true, is_label_hidden,
-                description, description_id, is_optional, is_required, is_disabled, status, status_variant: FieldStatusPlacement::Detached,
+                description, description_id, label_tooltip, is_optional, is_required, is_disabled, status,
+                status_variant: FieldStatusPlacement::Detached,
                 div { class: "astryx-input-group {class}", style, role: "group", "aria-labelledby": label_id,
                     "aria-describedby": (!described_by.is_empty()).then_some(described_by), "aria-disabled": is_disabled.then_some("true"),
                     "data-size": size.as_str(), "data-status": status_type, ..attributes, {children}

@@ -1,5 +1,123 @@
 # Date and Time Input: native picker checkpoint
 
+## DateTimeInput checklist pass (agent-07)
+
+Compared the saved native implementation and the pinned `DateTimeInput.tsx`,
+`NativeDateSegment.tsx`, `NativeTimeSegment.tsx`, `TouchDateTimeField.tsx`, English
+component doc, and both named templates at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+### Implemented in the native surface
+
+- **03, 14:** The browser formats closed Gregorian date and time text using the
+  provider locale. An explicit `hour_format` (`TwelveHour` or `TwentyFourHour`)
+  overrides the locale hour-cycle extension. Seconds display when enabled. The
+  real date/time inputs keep their ISO values and native picker locale, and
+  focused editable inputs show the native segments. Server rendering falls back
+  to the native controls until browser formatting is available.
+- **14, 16, 18:** Valid native `input` events now use the same commit path as
+  `change`, before the caller's DOM callback. A following `change` for the same
+  value does not request the edit twice. An empty `input` event alone is not a
+  clear, since an unfinished native edit can temporarily have an empty value.
+- **18:** The shared tooltip controller shows the disabled reason on row hover
+  or focus in either segment. Both native inputs reference that reason without
+  adding a tab stop or setting HTML `disabled` on the inputs. Tab and Shift+Tab
+  remain available while native editing is blocked.
+- **20:** The named validation example uses a bounded vertical Stack and retains
+  the three pinned scheduling values and messages. The separate native-format
+  example demonstrates a provider hour cycle, an explicit override, and the
+  disabled reason.
+
+### Verification only / pending coordinator checks
+
+- **05, 08–11:** Existing size and status props, FormLayout policy, labels and
+  field options, controlled ISO value and async/loading behavior, and intrinsic
+  segment wrapping were retained. The 400px/399px wrap is covered by a browser
+  assertion that changes container width without resizing the viewport.
+- **12, 14–18 (native only):** Existing date/time bounds and custom date rules,
+  deferred native date rejection, time rejection policy, message precedence,
+  date-only ID/ref/attributes, and row-level control styling were reviewed. The
+  SSR and browser tests cover native attributes, time rejection on input, date
+  rejection on Enter, and the disabled description. Native surfaces do not
+  emit typed-text rejection callbacks.
+- Ran targeted `rustfmt --check`, `git diff --check`, browser-test JS syntax
+  checking, and a Node test of the display bridge (explicit and locale hour
+  cycles, seconds, empty values). No Rust build/test, browser, or CSS bundle
+  regeneration was run for this pass. OS picker behavior and visual parity
+  remain unverified.
+
+### Blocked / still open
+
+- **01–02, 04, 06, 13, 15–17 (typed/sheet), 19:** The port is still native on
+  both pointer types. Do not interpret the native demo as implementing
+  `adaptive-native` or use the template's description to select a different
+  default. The existing standalone DateInput/TimeInput components own their
+  editing state and render whole fields; they are not embeddable segments for
+  this two-segment field. Shared entry and rendering contracts are needed in
+  `src/date_input/mod.rs`, `src/date_input/component.rs`,
+  `src/date_input/typed_date.rs`, `src/time_input/mod.rs`,
+  `src/time_input/component.rs`, `src/time_input/typed_time.rs`, and
+  `src/time_input/locale.rs` before wiring the presentation and legacy mapping,
+  adaptive time fallback, typed keyboard/preset behavior, typed rejection and
+  callback lifetime, and the main pointer/touch showcase. The coordinated sheet
+  also needs ports of the pinned shared `MonthScroller.tsx`,
+  `MonthYearWheels.tsx`, `Wheel.tsx`, `datePickerTouch.tsx`, and
+  `timeWheelRules.ts` (`src/date_input/month_scroller.rs`,
+  `src/date_input/month_year_wheels.rs`, `src/date_input/wheel.rs`,
+  `src/date_input/date_picker_touch.rs`, and `src/time_input/time_wheel_rules.rs`
+  are absent). New public presentation/legacy types would need re-exports in
+  `src/lib.rs`.
+- **07, 12–13 (calendar systems):** The locale accessor exists, but the provider
+  and calendar machinery do not forward the pinned calendar contract. Calendar
+  defaults need `src/i18n/internationalization_provider.rs`,
+  `src/i18n/internationalization_context.rs`, and `src/i18n/mod.rs`;
+  calendar-specific formatting and parsing need the shared Calendar and
+  DateInput contracts (`src/calendar/component.rs`, `src/date_input/typed_date.rs`,
+  `src/date_input/locale.js`), not a second parser in DateTimeInput. Non-Gregorian surfaces, conversion (including Temporal
+  fallback, eras and leap months), and explicit-native override warnings remain
+  open. None of these external files were changed.
+
+## Native follow-up
+
+Compared the existing port against `DateTimeInput.tsx`, `NativeDateSegment.tsx`,
+`NativeTimeSegment.tsx`, `TouchDateTimeField.tsx`, the English component doc,
+and both DateTimeInput templates at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The port still renders native date and time controls on all pointers. In the pinned
+source, that is the explicit `native` surface, **not** the default. The default
+is `adaptive-native`; the main showcase's description of a touch sheet does not
+change that default.
+
+The follow-up enforces bounds and caller availability rules before reporting a
+combined value. Date changes keep the existing boundary-day time adjustment.
+A refused native date becomes a field error at Enter or blur; a refused native
+time follows the explicit policy, nearest FormLayout default, or `Complete`.
+The date rejection takes precedence over the time message, and warnings and
+success cannot replace a rejection. Both controls expose the disabled reason as
+an accessible description. The date input receives the mounted callback, ID,
+and caller ARIA; control styles apply to the row. Asynchronous change actions run
+after the change callback and hold the optimistic datetime or clear while both
+segments are locked. The row wraps at 400px of available space, including when
+clear or loading is shown. Scheduling validation now presents the pinned
+booking error, outside-hours warning, and confirmation examples on native controls.
+
+**Remaining at that checkpoint:** The Rust DateInput and TimeInput modules did
+not expose the upstream shared typed-entry hooks, and the provider did not
+supply the needed locale/hour-cycle or calendar integration. Without duplicating those owners, this slice does not implement
+presentation selection or deprecated `nativePicker` mapping/precedence; the
+fine-pointer typed calendar and time (including arrow cadence, preset list, two
+months, and configurable week start); the coordinated Date/Time sheet (one
+swipe-paged month and cadence-independent wheels); or adaptive per-segment
+fallbacks and explicit-native calendar warnings. Closed hour-format localization,
+calendar/Temporal conversion and parsing (decimal digits, eras, and leap months),
+and typed date/time rejection states, deduplicated date callback/clear on surface
+exit, and typed message retention/precedence remain open. The disabled reason is
+not a visible hover/focus tooltip. The pointer/sheet showcase still needs those
+surfaces. The existing bounded demo keeps its explicit `Time` accessible name;
+the scheduling examples use the new `<label> time` default. No Cargo build or
+browser was run for this follow-up.
+
+## Prior native checkpoints
+
 `src/date_time_input/` renders separate native date and time segments and reports one local ISO datetime, without a time zone. A time picked before a date is retained as a draft. Picking the date first uses the browser's current local time as a default. When named, the form submits one combined value rather than separate segments. The renderer does not read the clock until a date-first change needs a default.
 
 Pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `DateTimeInput/DateTimeInput.tsx` (`5c290d11c7c666ee828bc1403fcdeba00bfc882c`), its spec (`01567226dfc0172f9f8385030b4e72c1510198d6`), and the Meeting time showcase (`68102e9d323e001f71a53bb5c6771d9956df0db4`). The adapted showcase starts empty and omits the custom clear button.

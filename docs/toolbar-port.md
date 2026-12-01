@@ -11,3 +11,117 @@ At the original checkpoint, all five standard Rust checks passed. Chrome verifie
 The existing controller already moves Home and End to the first and last enabled controls. `tests/toolbar.browser.mjs` now disables each endpoint in turn and checks that the corresponding key moves focus past it and makes the destination the only enabled tab stop. This is regression coverage, not a change to focus behavior. The new browser assertions were syntax-checked but not run in this follow-up. The focused Rust test could not run because the build ran out of disk space.
 
 The port still leaves editing keys with text inputs rather than handing off at caret edges. Focus on an owned control, including pointer-driven focus, can move the port’s tab stop; the pinned spec records that a pointer click does not move the stop upstream. Neither difference is changed or covered by this follow-up. Any follow-up that changes shared focus policy or ownership needs separate approval.
+
+## Tab rail and catalog arrangements
+
+A direct TabList in a Toolbar lane can use the surrounding Section's bottom
+rail. Toolbar extends the strip's scrollport through the block padding without
+adding height to the lane. A separate TabList divider takes precedence; without
+a Section bottom divider, or when the three lanes wrap, the tab keeps its own
+indicator position. In a stacked vertical toolbar only the last lane can reach
+the rail. TabList still owns selection, keyboard navigation, and overflow.
+
+`examples/toolbar_patterns.rs` adds Tab Navigation, Card Header, Sizes, and Bulk
+Actions without changing the existing showcase. Bulk Actions uses caller-owned
+selection and Table's children mode; it does not port the upstream Table
+selection plugin. The tabbed arrangement uses the existing navigation-mode
+TabList. The implementation and template blobs were checked as Git blobs
+against `/tmp/astryx-next/tree.json` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Focused Toolbar SSR tests and the WASM type check for `toolbar_patterns`
+passed, as did formatting and the CSS bundle check. A mocked-DOM check covered
+wrap, unwrap, divider changes, tab removal, and observer teardown. Browser
+geometry, interactions, and full-suite verification were not run.
+
+## Three Slot and Table Filter
+
+The focused `toolbar_patterns` example adds a separate Three Slot card with
+Back, a centered Title, and Discard/Save notifications. Table Filter combines
+job/customer search with Status, Priority, and Customer clauses, folds trailing
+clauses into a `+N` popover, announces the result count, and includes a reset,
+empty state, and column picker. The earlier arrangements are unchanged.
+
+Both template implementations and their metadata, plus the Toolbar implementation,
+API documentation, and spec, were matched by Git blob ID against the pinned tree.
+The filter demo uses native Selector options for clause text and reset instead
+of the upstream custom value renderer and per-clause clear button. Its flex slot
+constrains the existing OverflowList rather than adding parent observation. The
+table uses children mode with browser-sized columns rather than upstream data
+mode and explicit column widths. These adaptations are not dependency ports.
+
+The focused native example compiled and both existing Toolbar SSR tests passed.
+Live resize/fold, native selector keyboard behavior, focus through both popovers,
+notifications, published visual comparison, and manual assistive-technology
+verification remain open. Shared edge compensation, keyboard hints, caret-edge
+handoff, and upstream pointer tab-stop behavior also remain open. No checklist
+items were closed.
+
+## Default surface, size cascade, and filter folding
+
+Compared Toolbar and Section's API, Toolbar's spec and implementation, and the
+six named template sources and metadata against the pinned Git blob IDs at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Toolbar now defaults to transparent
+without changing Section's own default. Native Selector consumes the existing
+size context, alongside Button, TextInput, and TabList. It keeps its native
+selection keys in a toolbar. The Table Filter example budgets the OverflowList's
+width independently of the visible clauses so they can both fold and unfold;
+the result readout keeps its own width and stays outside the overflow list.
+
+The gap scale, divider edges, orientation, Section-owned chrome and three-lane
+layout were already present. The pinned implementation stacks two slots in
+vertical mode but keeps three lanes side by side while space allows. Bulk
+Actions, Card Header, Sizes, Three Slot, and Tab Navigation already had focused
+examples and did not need new implementations.
+
+Still open: runtime verification of the default and alternate surfaces, size
+inheritance for all four controls and all three sizes, gap and divider options,
+arrow and RTL lane layout, and keyboard navigation, including the native
+selector's own keys. The six arrangements still need browser and published
+visual comparison, including live Table Filter fold/unfold with changing clause
+widths, count announcements, and keyboard focus through both popovers. The native
+filter keeps the unset option rather than the pinned custom trigger renderer and
+per-clause clear button; the demo keeps children-mode Table and self-measuring
+OverflowList rather than porting their upstream dependencies. Shared edge
+compensation, keyboard hints, caret-edge handoff, pointer tab-stop parity, and
+manual assistive-technology verification remain open.
+
+Checked changed Rust files with rustfmt, the regenerated CSS bundle with
+`bundle_styles.py --check`, and the list-focus script's syntax in an async
+wrapper. Cargo and browser checks were not run in this follow-up.
+
+## agent-05 checklist review
+
+Re-read the pinned Toolbar and Section sources and the six catalog templates at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` after inspecting the saved Toolbar
+branches. No Toolbar component behavior needed to be duplicated. The focused
+`toolbar_patterns` example now displays all six catalog names, and the main
+showcase's Three Slot example uses a heading in its center lane.
+
+### Verification only
+
+- **01–02:** SSR regressions cover all three inherited sizes across Button,
+  TextInput, TabList, and native Selector, the default size overriding an outer
+  provider, all eleven spacing tokens, and Section's three surfaces and four
+  divider edges. Browser checks for rendered heights and chrome are still open.
+- **03–04:** Browser coverage adds ArrowUp and wide-to-narrow lane geometry to
+  the existing accessible-name, roving focus, RTL, and Home/End checks. The
+  pinned implementation stacks two lanes in vertical orientation, but not three.
+- **05–11:** Setting `TOOLBAR_PATTERNS_URL` to a separately served
+  `toolbar_patterns` example extends `tests/toolbar.browser.mjs` to check all
+  six names, inherited button sizes, archive, card actions, tab selection, Save,
+  and the current Table Filter's native keyboard ownership, result count,
+  Clear all, end-folding/re-expansion, and column picker. The visual comparison,
+  manual assistive-technology pass, and full interactive keyboard sequences in
+  the filter popovers are still open.
+
+Only focused formatting, JavaScript syntax, and diff whitespace checks were run
+for this review. No Rust build, browser session, or CSS bundle regeneration was
+run. The checklist stays open.
+
+### Blocked by file scope
+
+- **09:** The existing native field-as-chip displays the field name or full
+  clause, but does not match the upstream custom trigger and per-clause clear
+  button. Adopting the existing `SelectorWithOptions` with `render_value` and
+  `has_clear` requires editing `examples/toolbar_patterns/table_filter.rs`,
+  which is outside this assignment. The existing native example was left intact.

@@ -1,0 +1,21 @@
+# useListFocus port
+
+Source: Astryx revision `476a3153417dbf75c565f7df05b0784e94ddd59e`, [`hooks/useListFocus.ts`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useListFocus.ts) and its English API documentation. This assignment covers the public hook, not `useInternalListFocus` options. It has no stylesheet or design tokens of its own.
+
+## Implementation
+
+- `src/hooks/use_list_focus.rs` exports the options, typed orientation, bindings, and imperative API. Bind `list_ref` to `onmounted`, `handle_key_down` to `onkeydown`, and `handle_focus` to **`onfocusin`** (Dioxus's bubbling focus event). A consumer can instead call `handle_key_down` in its own handler; use `owns_event` before handling Enter, Space, or typeahead. Focus and selection are separate: consumers still own roles, labels, activation and selection.
+- `src/hooks/use_list_focus/dom.rs` and `src/hooks/list_focus_dom.js` use the mounted DOM and original key event, so default prevention is synchronous. The hook is inert before mount and in SSR. The roving observer runs only when enabled, gives every target `-1` if none are enabled, and restores caller attributes when targets leave its ownership or the hook is dropped. Invalid item or boundary selectors do not grant ownership to unintended descendants.
+- A few observable details follow the checklist rather than source quirks: focusin promotes the newly focused enabled target; the caret guard protects even empty contenteditables; PageUp/PageDown use the inner scroll viewport rather than the outer border box. `focus_item` addresses the clamped slot even if it is ARIA-disabled and can still take focus; first/last only report success when focus lands on an enabled target.
+- `examples/showcase/use_list_focus.rs` supplies the vertical dropdown menu, horizontal toolbar with inline editors, horizontal tab strip, paged listbox, and segmented single-tab-stop composite.
+
+## Verification-only / preserved work
+
+- `src/hooks/use_list_focus.js` already serves Toolbar and TabList's private policies. It and both consumers remain unchanged; that script already provides their direction, wrapping, Home/End, and component-specific tab-stop behavior. It is not a parameterized hook or an imperative API. This assignment does not migrate those consumers.
+- `tests/use_list_focus.rs` covers public defaults, host behavior before mount, and SSR markup for all five examples. Run `cargo test --locked --test use_list_focus`.
+- `tests/use_list_focus.browser.mjs` exercises the production DOM controller against actual Chromium layout: orientation and RTL, wrap and Home/End toggles, nested target ordering and ownership, Escape cancellation/passthrough, clamping and enabled focus results, scroll viewport edges and non-scrolling paging, Tab traversal and roving repair/cleanup, and caret/selection protection. Run `node tests/use_list_focus.browser.mjs` with the coordinator's CDP browser. It does not require a server for the controller cases. Set `USE_LIST_FOCUS_SHOWCASE_URL` to also exercise Dioxus mount, native key cancellation, focusin and Escape focus return after showcase registration.
+- Rust/Wasm compilation and both regression suites were not run in the agent worktree. The checklist remains open. After automated verification, manually check keyboard focus visibility and screen-reader roles/announcements, cross-browser (especially Safari/Firefox) native Tab order and paging, and multiline/RTL caret movement with physical keyboard layouts. Compare the examples' readability, focus ring and reflow visually once registered.
+
+## Blocked integration
+
+`examples/showcase.rs` is outside the assignment. It must declare `#[path = "showcase/use_list_focus.rs"] mod use_list_focus;`, import `use_list_focus::UseListFocusExamples`, and render `UseListFocusExamples {}` in the shared showcase. Until then, the examples are covered by the focused SSR fixture but are not reachable from the shared showcase, and the optional browser bridge check cannot be run there.

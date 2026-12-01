@@ -10,7 +10,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const {nodes} = await send('Accessibility.getFullAXTree');
   const ax = nodes.find(node => !node.ignored && node.role?.value === 'group' && node.name?.value === 'Notification preferences');
   assert.ok(ax);
-  assert.match(ax.description?.value ?? '', /Choose how you would like to be notified.*SMS availability varies by region/);
+  assert.equal(ax.description?.value, 'Choose how you would like to be notified');
+  assert.ok(await evaluate(`${group}.querySelector('ul').hasAttribute('data-dividers')`));
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   const key = async (key, code, windowsVirtualKeyCode) => {
@@ -69,6 +70,89 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await tab();
   assert.ok(await evaluate(`document.activeElement === ${states}.querySelectorAll('input')[2]`));
   assert.equal(await evaluate(`${states}.querySelectorAll('li[tabindex]').length`), 0);
+  const bulk = `document.getElementById('checkbox-list-select-all')`;
+  const selectAll = `${bulk}.querySelector('input')`;
+  await waitFor(`${selectAll}.indeterminate`);
+  assert.equal(await evaluate(`${bulk}.querySelectorAll(':checked').length`), 1);
+  await evaluate(`${selectAll}.focus()`);
+  await space();
+  await waitFor(`!${selectAll}.indeterminate && ${bulk}.querySelectorAll(':checked').length === 5`);
+  await space();
+  await waitFor(`!${selectAll}.indeterminate && ${bulk}.querySelectorAll(':checked').length === 0`);
+  await evaluate(`${bulk}.querySelectorAll('input')[2].focus()`);
+  await space();
+  await waitFor(`${selectAll}.indeterminate && ${bulk}.querySelectorAll(':checked').length === 1`);
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#checkbox-list-add-ons .astryx-item__end')]
+    .map(slot => slot.textContent.trim())`), ['$0/mo', '$9/mo', 'Custom']);
+
+  const form = `document.getElementById('checkbox-list-required-form')`;
+  const required = `document.getElementById('checkbox-list-required')`;
+  const excel = `${required}.querySelector('input')`;
+  const csv = `${required}.querySelectorAll('input')[1]`;
+  const count = `document.getElementById('checkbox-list-submissions').textContent.trim()`;
+  const submit = () => evaluate(`${form}.requestSubmit()`);
+  const clickById = id => evaluate(`document.getElementById(${JSON.stringify(id)}).click()`);
+  await waitFor(`${csv}.required`);
+  assert.equal(await evaluate(`${required}.querySelectorAll('input[required]').length`), 1);
+  assert.equal(await evaluate(`${excel}.required`), false);
+  assert.ok(await evaluate(`[...${required}.querySelectorAll('input')].every(input => input.getAttribute('aria-invalid') === 'true')`));
+  await submit();
+  assert.ok(await evaluate(`document.activeElement === ${csv} && ${count} === '0'`));
+
+  await clickById('checkbox-list-reverse');
+  const pdf = `${required}.querySelectorAll('input')[1]`;
+  await waitFor(`${pdf}.labels[0].textContent === 'PDF' && ${pdf}.required`);
+  assert.equal(await evaluate(`${required}.querySelectorAll('input[required]').length`), 1);
+  await submit();
+  assert.ok(await evaluate(`document.activeElement === ${pdf} && ${count} === '0'`));
+  // Selecting a different option satisfies the whole group.
+  const reorderedCsv = `${required}.querySelectorAll('input')[2]`;
+  await evaluate(`${reorderedCsv}.focus()`);
+  await space();
+  await waitFor(`${reorderedCsv}.checked && !${required}.querySelector('input[required]')`);
+  await submit();
+  await waitFor(`${count} === '1'`);
+  await evaluate(`${reorderedCsv}.focus()`);
+  await space();
+  await waitFor(`!${reorderedCsv}.checked && ${pdf}.required`);
+
+  await clickById('checkbox-list-disable');
+  await waitFor(`${required}.getAttribute('aria-disabled') === 'true' && !${pdf}.required`);
+  const tooltip = `document.getElementById(${required}.getAttribute('aria-describedby').split(' ').at(-1))`;
+  assert.ok(await evaluate(`${tooltip}.getAttribute('role') === 'tooltip'
+    && ${pdf}.getAttribute('aria-describedby').split(' ').at(-1) === ${tooltip}.id`));
+  await evaluate(`${excel}.focus()`);
+  await tab();
+  await waitFor(`document.activeElement === ${pdf} && ${tooltip}.matches(':popover-open')`);
+  await space();
+  await evaluate(`${reorderedCsv}.click()`);
+  assert.equal(await evaluate(`${required}.querySelectorAll(':checked').length`), 0);
+  await evaluate(`${pdf}.blur()`);
+  await waitFor(`!${tooltip}.matches(':popover-open')`);
+  const hover = await evaluate(`(() => {
+    const row = ${pdf}.closest('li');
+    row.scrollIntoView({block: 'center'});
+    const rect = row.getBoundingClientRect();
+    return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2};
+  })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...hover});
+  await waitFor(`${tooltip}.matches(':popover-open')`);
+  await submit();
+  await waitFor(`${count} === '2'`);
+
+  await clickById('checkbox-list-read-only');
+  await waitFor(`${pdf}.readOnly && !${pdf}.required && !${required}.hasAttribute('aria-disabled')`);
+  assert.equal(await evaluate(`${required}.querySelector('[aria-disabled="true"]').labels[0].textContent`), 'Excel');
+  await evaluate(`${pdf}.focus()`);
+  await space();
+  assert.ok(await evaluate(`!${pdf}.checked && getComputedStyle(${pdf}.nextElementSibling).opacity === '1'
+    && !${pdf}.closest('li').classList.contains('astryx-checkbox-list-item--disabled')`));
+  await submit();
+  await waitFor(`${count} === '3'`);
+  await clickById('checkbox-list-edit');
+  await waitFor(`${pdf}.required && !${pdf}.readOnly`);
+  await submit();
+  assert.ok(await evaluate(`document.activeElement === ${pdf} && ${count} === '3'`));
   assert.deepEqual(exceptions, []);
-  console.log('CheckboxList: DOM/AX naming and state, native Tab/Space and pointer activation guard, computed focus/label styles passed');
+  console.log('CheckboxList: naming, selection and focus, bulk selection and end content, native group validation, disabled reason and read-only guards passed');
 });

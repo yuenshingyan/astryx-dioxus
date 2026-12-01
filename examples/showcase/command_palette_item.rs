@@ -10,14 +10,16 @@ pub(super) fn CommandPaletteItemExamples() -> Element {
         section { id: "command-palette-item-examples", "data-astryx-theme": "neutral",
             h2 { "CommandPaletteItem" }
             p { "Standalone pointer examples. Keyboard navigation is owned by the parent palette." }
-            h3 { "Basic" }
-            CommandPaletteList { style: "max-width:360px",
-                CommandPaletteItem { value: "new-file", on_select, "New File" }
-                CommandPaletteItem { value: "open-recent", on_select, is_highlighted: true, "Open Recent" }
-                CommandPaletteItem { value: "save-all", on_select, "Save All" }
-                CommandPaletteItem { value: "publish", on_select, is_disabled: true, "Publish (disabled)" }
+            section { id: "command-palette-item-basic", "aria-labelledby": "command-palette-item-basic-title",
+                h3 { id: "command-palette-item-basic-title", "CommandPaletteItem — Basic" }
+                CommandPaletteList { style: "max-width:360px",
+                    CommandPaletteItem { value: "new-file", on_select, "New File" }
+                    CommandPaletteItem { value: "open-recent", on_select, is_highlighted: true, "Open Recent" }
+                    CommandPaletteItem { value: "save-all", on_select, "Save All" }
+                    CommandPaletteItem { value: "publish", on_select, is_disabled: true, "Publish (disabled)" }
+                }
             }
-            h3 { "Showcase" }
+            h3 { "Standalone shortcut rows" }
             CommandPaletteList { style: "max-width:360px",
                 for (value, label, keys) in [
                     ("save", "Save File", "mod+s"),

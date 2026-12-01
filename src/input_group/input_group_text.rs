@@ -16,9 +16,13 @@ fn plain_direction(children: &Element) -> Option<&'static str> {
 }
 
 /// Noninteractive prefix or suffix for an input group.
+///
+/// Use short text or a decorative icon, and put essential context (such as
+/// the unit) in the input's own label. Use a Button addon for actions.
 #[component]
 pub fn InputGroupText(
-    /// Text or caller-owned artwork.
+    /// Text or caller-owned artwork. For rich mixed-direction content, mark
+    /// direction on the children with `dir` or `bdi`.
     children: Element,
     /// Additional root classes.
     #[props(default)]

@@ -1,15 +1,36 @@
-# Number Input: native numeric field
+# NumberInput
 
-`src/number_input/` composes Field with a native number input. Caller-supplied error, warning, and success messages support attached or detached placement and are linked alongside the field description. An error sets `aria-invalid` without changing native constraint validation. The browser owns editing, step controls, and constraint validation. The callback reports the numeric value on native `change`, or `None` when the browser exposes an empty value. It does not replace browser form validation, or distinguish an empty field from invalid text the browser exposes as empty. Disabled fields are excluded from form data; read-only fields are included.
+The earlier port delegated editing, number validity and step mismatch to `type="number"`. The field now uses a text-backed spinbutton because native number controls will not preserve unreadable drafts or accept locale-formatted text. Typed and pasted text stays a draft until Enter or blur. The component clamps ordinary out-of-range commits, steps on an unmodified vertical arrow or a focused wheel gesture, and calls the existing controlled callback only for changed values (or clear activation). Empty drafts clear only if `has_clear` is enabled. Read-only controls submit their unedited value; disabled controls do not submit. Rejected drafts kept on blur use a hidden form input for the last committed value; editing the text or receiving a new value ends that substitution.
 
-Pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `NumberInput/NumberInput.tsx` (`7a9446d58c3eb13a12d60eaa4d1f692e138a59ca`), its spec (`839d670cac51b86244fa724bf569b56636ea7f46`), and the Quantity showcase (`3646b3cdbb3636676b623a35e270da0be53c0f05`). The local example keeps the label, width, initial value, and placeholder, but uses native stepping and adds explicit bounds instead of formatting the value as “items”.
+Source comparison: pinned Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, [`NumberInput.tsx`, `numberParser.ts`, `numberInputCommit.ts`](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/NumberInput), [`useEntryErrorReport.ts`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Field/useEntryErrorReport.ts), and the [five templates](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/NumberInput).
 
-## Keyboard modifier follow-up
+## Implemented in this pass
 
-The pinned FR4 permits ArrowUp and ArrowDown stepping only without modifiers. Because this port keeps `type="number"` rather than upstream’s text-backed spinbutton, editable fields cancel the native default for vertical arrows with Alt, Ctrl, Meta, or Shift. The event still bubbles. Plain arrows, composing keys, and Enter are left to the browser; the component does not calculate a step or emit a keyboard change callback. Native bounds, validation, and form submission are unchanged, and callers still own the value and change handler.
+- **07:** Browser number symbols now follow the scoped `InternationalizationProvider` and English fallback, rather than the ambient DOM language or browser setting. Non-web parsing still uses English punctuation. Unclamped Enter commits keep the spelling the user entered until blur; clamps show the corrected value immediately. Stepping clears a draft even at a bound, without emitting an unchanged value, and does not step an impossible range.
+- **13–17:** Kept the existing Progress, Team Size, and Discount examples. The status examples now use the pinned attached messages and stack gap. The named Quantity example is separate from the bounded form demo and uses the pinned label, placeholder, and initial value; formatting and steppers are still blocked.
 
-The style bundle and formatting checks passed, along with two focused Rust tests for the key guard. The NumberInput browser suite now checks that modified arrows leave the value, caller output, and submitted value unchanged; this browser regression was not run for the follow-up. This does not port the rest of FR4 (including upstream’s grid and immediate commit policy).
+## Verification only
 
-## Earlier verification and port gaps
+- **01–06:** SSR tests cover inherited sizes, default and inherited requiredness versus native `required`, hidden label association, range attributes, units, clear visibility, and read-only/disabled attributes. Browser assertions cover default wheel interception, disabled precedence and read-only value retention and form submission. Attached/detached visual parity and the full severity matrix are unverified.
+- **07–09, 11–12:** Browser cases cover commit boundaries under both the inherited `blur-or-enter` policy and the default `complete` policy, locale-formatted text insertion, range clamping, rejection retention, caller-status precedence, and rejected-blur form serialization. The tests assert DOM accessibility state and live-region text, not screen-reader delivery or clipboard behavior.
+- **13–17:** SSR assertions cover the named examples' compositions as implemented; no rendered upstream comparison was run.
 
-All five Rust checks and three Chrome suites passed. Chrome verified the accessible name, description association, keyboard stepping, range overflow and step mismatch, the empty change callback, and read-only versus disabled form behavior. The status follow-up adapts `NumberInputStatuses.tsx` (`e1d73ad5ee5950674e0bd6caa48d050b82cc3a7e`), showing a detached warning. The units follow-up restores the Completion example’s `%` suffix as visible text referenced by `aria-describedby`. The suffix follows the inline direction and does not change the numeric value. The CSS bundle check, all five Rust checks, and the NumberInput, Field, Slider, and showcase-navigation Chrome suites passed for this follow-up; Chrome verified the accessible description, LTR/RTL placement, and unchanged numeric value. The CSS bundle check, all five Rust checks, and the NumberInput, Field, FieldStatus, and showcase-navigation Chrome suites passed. Chrome checked message associations, placement, and independence from native validity. Formatted values, tooltip status, control status glyphs, custom steppers and entry-error policies, wheel behavior, remaining catalog examples, spoken output, and visual parity remain open. The clear-action follow-up reuses Field’s InputClearButton for populated, editable values, including zero. With `has_clear` enabled, activation requests `None` and returns focus to the native number control. Chrome verified keyboard activation, focus return, and no synthetic input or change events. The CSS bundle check, all five Rust checks, and the NumberInput, InputClearButton, Field, and showcase-navigation Chrome suites passed. Number Input’s touch focus and scroll behavior were not tested. The checklist remains open.
+## Blocked
+
+`NumberInputProps` is public and constructible/destructurable directly. Adding even an optional Dioxus prop breaks Rust struct literals and exhaustive destructuring; changing callback types breaks existing callers. Approval is needed to change the props or add a separate public API (which would also require editing `src/lib.rs`). Adding `Tooltip` to the shared placement enum would break exhaustive matches and require changes in `src/field/component.rs` and its consumers; a NumberInput-only placement API is another option.
+
+| Requirement | Blocked behavior |
+| --- | --- |
+| 01 | Explicit `size`, tooltip status variant. |
+| 02 | Required `on_change` and a number-only callback type when `has_clear` is false. |
+| 03 | `disabled_message` and its focusable, read-only disabled presentation. |
+| 04 | `is_optional`, `is_integer_only`, `has_auto_focus`. |
+| 05 | `is_wheel_enabled` opt-out and fine-pointer steppers with mouse/pen hold and one release commit. |
+| 06 | `format_value`, blurred display and `aria-valuetext`. |
+| 08 | Fractional rejection with `is_integer_only`. |
+| 09 | Per-field `entry_error_behavior` override. |
+| 10 | `on_entry_error_change`, including payload and deduplicated lifecycle. |
+| 12 | Caller event hooks, icon, label tooltip and control/container styling props. |
+| 15 | Quantity rest text (`0 items`) and steppers. |
+
+Local checks passed: targeted Rust formatting, JavaScript syntax, a Node smoke test of the native `Intl` symbol helper, and `git diff --check`. Browser, Cargo, CSS bundle and visual checks are deferred to the coordinator.

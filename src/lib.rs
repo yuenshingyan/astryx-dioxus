@@ -61,6 +61,7 @@ mod layout;
 mod lightbox;
 mod link;
 mod list;
+mod markdown;
 mod metadata_list;
 mod mobile_nav;
 mod more_menu;
@@ -78,6 +79,7 @@ mod private_attributes;
 mod progress_bar;
 mod radio_list;
 mod resizable;
+mod rich_text;
 mod scrollable_area;
 mod section;
 mod segmented_control;
@@ -111,13 +113,23 @@ mod tooltip;
 mod top_nav;
 mod tree_list;
 mod typeahead;
+#[path = "utils/use_snap_paging.rs"]
+mod use_snap_paging_hook;
+#[path = "utils/use_streaming_text.rs"]
+mod use_streaming_text_hook;
+#[path = "utils/use_typeahead.rs"]
+mod use_typeahead_hook;
 mod utils;
 mod v_stack;
 mod visually_hidden;
 
-pub use alert_dialog::{AlertDialog, AlertDialogProps};
+pub use alert_dialog::{
+    AlertDialog, AlertDialogOptions, AlertDialogProps, ImperativeAlertDialog,
+    use_imperative_alert_dialog,
+};
 pub use app_shell::{
-    AppShell, AppShellMobileContext, AppShellMobileProvider, AppShellMobileProviderProps,
+    AppShell, AppShellBreakpoint, AppShellMobileConfig, AppShellMobileContent,
+    AppShellMobileContext, AppShellMobileNav, AppShellMobileProvider, AppShellMobileProviderProps,
     AppShellMobileState, AppShellProps, AppShellVariant, use_app_shell_mobile,
 };
 pub use aspect_ratio::{AspectRatio, AspectRatioFit, AspectRatioShape};
@@ -129,10 +141,13 @@ pub use avatar_group::{
     AvatarGroup, AvatarGroupOverflow, AvatarGroupOverflowProps, AvatarGroupProps,
 };
 pub use badge::{Badge, BadgeLabel, BadgeVariant, InvalidBadgeVariant};
-pub use banner::{Banner, BannerContainer, BannerProps, BannerStatus, InvalidBannerIdentifier};
+pub use banner::{
+    Banner, BannerCollapsible, BannerContainer, BannerProps, BannerStatus, InvalidBannerIdentifier,
+};
 pub use blockquote::{Blockquote, BlockquoteCite};
 pub use bottom_sheet::{
-    BottomSheet, BottomSheetHeight, BottomSheetProps, BottomSheetSwitcher, BottomSheetSwitcherProps,
+    BottomSheet, BottomSheetHeight, BottomSheetProps, BottomSheetSnapPoint, BottomSheetSwitcher,
+    BottomSheetSwitcherProps,
 };
 pub use breadcrumbs::{
     BreadcrumbItem, BreadcrumbItemProps, Breadcrumbs, BreadcrumbsProps, BreadcrumbsVariant,
@@ -140,29 +155,51 @@ pub use breadcrumbs::{
 };
 pub use button::{Button, ButtonAction, ButtonElevation, ButtonSize, ButtonType, ButtonVariant};
 pub use button_group::{ButtonGroup, ButtonGroupElevation, ButtonGroupOrientation};
-pub use calendar::{Calendar, CalendarProps};
+pub use calendar::{
+    Calendar, CalendarConstraintDate, CalendarConstraints, CalendarDay, CalendarDays,
+    CalendarMonthCount, CalendarNavigation, CalendarProps, CalendarSystem, CalendarYearMonth,
+    PlainDate, UseCalendarConstraintsError, UseCalendarConstraintsOptions, UseCalendarDaysError,
+    UseCalendarDaysOptions, UseCalendarNavigationError, UseCalendarNavigationOptions,
+    use_calendar_constraints, use_calendar_days, use_calendar_navigation,
+};
 pub use card::{Card, CardVariant, InvalidCardVariant};
-pub use carousel::{Carousel, CarouselProps, CarouselSlide};
+pub use carousel::{
+    Carousel, CarouselHandle, CarouselProps, CarouselSlide, CarouselWithControls,
+    CarouselWithSnapPaging,
+};
 pub use center::{Center, CenterAxis, CenterProps};
 pub use chat::{
     ChatComposer, ChatComposerDrawer, ChatComposerDrawerProps, ChatComposerInput,
-    ChatComposerInputProps, ChatComposerProps, ChatComposerToken, ChatComposerTokenElement,
-    ChatComposerTokenElementProps, ChatDensity, ChatDictationButton, ChatDictationButtonProps,
-    ChatDictationButtonSize, ChatDictationState, ChatLayout, ChatLayoutProps,
-    ChatLayoutScrollAction, ChatLayoutScrollButton, ChatLayoutScrollButtonProps, ChatMessage,
-    ChatMessageBubble, ChatMessageBubbleGroup, ChatMessageBubbleProps, ChatMessageBubbleVariant,
-    ChatMessageList, ChatMessageListAlign, ChatMessageListProps, ChatMessageMetadata,
-    ChatMessageMetadataProps, ChatMessageProps, ChatMessageSender, ChatMessageStatus,
-    ChatSendButton, ChatSendButtonProps, ChatSendButtonSize, ChatSystemMessage,
-    ChatSystemMessageProps, ChatSystemMessageVariant, ChatTokenizedText, ChatTokenizedTextProps,
-    ChatToolCallItem, ChatToolCallStatus, ChatToolCalls, ChatToolCallsProps,
+    ChatComposerInputHandle, ChatComposerInputProps, ChatComposerProps, ChatComposerToken,
+    ChatComposerTokenElement, ChatComposerTokenElementProps, ChatDensity, ChatDictationButton,
+    ChatDictationButtonProps, ChatDictationButtonSize, ChatDictationState, ChatLayout,
+    ChatLayoutProps, ChatLayoutScrollAction, ChatLayoutScrollButton, ChatLayoutScrollButtonProps,
+    ChatLayoutScrollRef, ChatMessage, ChatMessageBubble, ChatMessageBubbleGroup,
+    ChatMessageBubbleProps, ChatMessageBubbleVariant, ChatMessageList, ChatMessageListAlign,
+    ChatMessageListProps, ChatMessageMetadata, ChatMessageMetadataProps, ChatMessageProps,
+    ChatMessageSender, ChatMessageStatus, ChatSendButton, ChatSendButtonProps, ChatSendButtonSize,
+    ChatSystemMessage, ChatSystemMessageProps, ChatSystemMessageVariant, ChatTokenizedText,
+    ChatTokenizedTextProps, ChatToolCallItem, ChatToolCallStatus, ChatToolCalls,
+    ChatToolCallsProps, SpeechRecognition, use_chat_dictation, use_speech_recognition,
 };
-pub use checkbox_input::{CheckboxInput, CheckboxInputProps};
+pub use checkbox_input::{
+    CheckboxInput, CheckboxInputChangeAction, CheckboxInputLabelIcon, CheckboxInputProps,
+};
 pub use checkbox_list::{CheckboxList, CheckboxListItem, CheckboxListItemProps, CheckboxListProps};
 pub use citation::{Citation, CitationProps, CitationSource, CitationVariant};
 pub use clickable_card::{ClickableCard, ClickableCardError};
 pub use code::{Code, CodeColor, CodeProps, CodeSize};
-pub use code_block::{CodeBlock, CodeBlockProps};
+pub use code_block::languages as code_block_languages;
+pub use code_block::{
+    CodeBlock, CodeBlockContainer, CodeBlockCopyError, CodeBlockHighlightMode, CodeBlockOptions,
+    CodeBlockProps, CodeBlockSize, CodeBlockWithLanguage, CodeBlockWithLanguageProps,
+    CodeBlockWithOptions, CodeBlockWithOptionsProps, CodeLanguage, CodeToken, CodeTokenKind,
+    CodeTokenizer, create_code_language,
+};
+pub use collapsible::use_collapsible::{
+    CollapsibleBehavior, CollapsibleConfig, UseCollapsibleOptions, UseCollapsibleReturn,
+    use_collapsible,
+};
 pub use collapsible::{
     Collapsible, CollapsibleChevronPosition, CollapsibleGroup, CollapsibleGroupDensity,
     CollapsibleGroupProps, CollapsibleGroupValue, CollapsibleProps,
@@ -173,11 +210,21 @@ pub use command_palette::{
     CommandPaletteInputProps, CommandPaletteItem, CommandPaletteItemProps, CommandPaletteList,
     CommandPaletteListProps, CommandPaletteOption, CommandPaletteProps,
 };
-pub use complex_selector::{ComplexSelector, ComplexSelectorContent, ComplexSelectorProps};
+pub use complex_selector::{
+    ComplexSelector, ComplexSelectorChangeAction, ComplexSelectorContent, ComplexSelectorHandle,
+    ComplexSelectorProps, ComplexSelectorRenderContent, ComplexSelectorRenderState,
+    ComplexSelectorStartIcon, ComplexSelectorTriggerProps, ComplexSelectorVariant,
+};
 pub use context_menu::{ContextMenu, ContextMenuProps};
-pub use date_input::{DateInput, DateInputProps};
+pub use date_input::{
+    DateInput, DateInputChangeAction, DateInputConstraint, DateInputEntryError,
+    DateInputEntryErrorKind, DateInputFormat, DateInputNativePicker, DateInputPresentation,
+    DateInputProps,
+};
 pub use date_range_input::{DateRange, DateRangeInput, DateRangeInputProps};
-pub use date_time_input::{DateTimeInput, DateTimeInputProps};
+pub use date_time_input::{
+    DateTimeInput, DateTimeInputChangeAction, DateTimeInputDateConstraint, DateTimeInputProps,
+};
 pub use dialog::{
     Dialog, DialogHeader, DialogHeaderEdgeCompensation, DialogHeaderProps, DialogProps,
     DialogPurpose, DialogVariant,
@@ -186,28 +233,31 @@ pub use divider::{
     Divider, DividerLabel, DividerOrientation, DividerVariant, InvalidDividerVariant,
 };
 pub use drawer::{
-    Drawer, DrawerHeader, DrawerHeaderEdgeCompensation, DrawerHeaderProps, DrawerProps, DrawerSide,
+    Drawer, DrawerExperimental, DrawerHeader, DrawerHeaderEdgeCompensation, DrawerHeaderProps,
+    DrawerProps, DrawerSide,
 };
 pub use dropdown_menu::{
-    DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuCheckboxItem as ContextMenuCheckboxItem,
-    DropdownMenuCheckboxItemProps, DropdownMenuCheckboxItemProps as ContextMenuCheckboxItemProps,
-    DropdownMenuDivider, DropdownMenuDivider as BreadcrumbMenuDivider,
-    DropdownMenuDivider as ContextMenuDivider, DropdownMenuDividerProps,
-    DropdownMenuDividerProps as BreadcrumbMenuDividerProps,
+    DropdownMenu, DropdownMenuAlignment, DropdownMenuButton, DropdownMenuCheckboxItem,
+    DropdownMenuCheckboxItem as ContextMenuCheckboxItem, DropdownMenuCheckboxItemProps,
+    DropdownMenuCheckboxItemProps as ContextMenuCheckboxItemProps, DropdownMenuDivider,
+    DropdownMenuDivider as BreadcrumbMenuDivider, DropdownMenuDivider as ContextMenuDivider,
+    DropdownMenuDividerProps, DropdownMenuDividerProps as BreadcrumbMenuDividerProps,
     DropdownMenuDividerProps as ContextMenuDividerProps, DropdownMenuGroup,
     DropdownMenuGroup as ContextMenuGroup, DropdownMenuGroupProps,
     DropdownMenuGroupProps as ContextMenuGroupProps, DropdownMenuItem,
-    DropdownMenuItem as ContextMenuItem, DropdownMenuItemProps,
+    DropdownMenuItem as ContextMenuItem, DropdownMenuItemData, DropdownMenuItemProps,
     DropdownMenuItemProps as ContextMenuItemProps, DropdownMenuItemTarget, DropdownMenuItemVariant,
-    DropdownMenuProps, DropdownMenuRadioGroup, DropdownMenuRadioGroup as ContextMenuRadioGroup,
-    DropdownMenuRadioGroupProps, DropdownMenuRadioGroupProps as ContextMenuRadioGroupProps,
-    DropdownMenuRadioItem, DropdownMenuRadioItem as ContextMenuRadioItem,
-    DropdownMenuRadioItemProps, DropdownMenuRadioItemProps as ContextMenuRadioItemProps,
-    DropdownMenuSubMenu, DropdownMenuSubMenuProps,
+    DropdownMenuOption, DropdownMenuPresentation, DropdownMenuProps, DropdownMenuRadioGroup,
+    DropdownMenuRadioGroup as ContextMenuRadioGroup, DropdownMenuRadioGroupProps,
+    DropdownMenuRadioGroupProps as ContextMenuRadioGroupProps, DropdownMenuRadioItem,
+    DropdownMenuRadioItem as ContextMenuRadioItem, DropdownMenuRadioItemProps,
+    DropdownMenuRadioItemProps as ContextMenuRadioItemProps, DropdownMenuSubMenu,
+    DropdownMenuSubMenuPresentation, DropdownMenuSubMenuProps, DropdownMenuTriggerProps,
 };
 pub use empty_state::{EmptyState, EmptyStateProps};
 pub use field::{
-    Field, FieldLabel, FieldLabelProps, FieldProps, FieldStatusInput, FieldStatusPlacement,
+    AutoCapitalize, EnterKeyHint, Field, FieldLabel, FieldLabelProps, FieldProps, FieldStatusInput,
+    FieldStatusPlacement, InputMode,
 };
 pub use field_status::{
     FieldStatus, FieldStatusProps, FieldStatusVariant, InputStatusType, InvalidFieldStatusVariant,
@@ -222,12 +272,60 @@ pub use grid::{
 };
 pub use h_stack::{HStack, HStackProps};
 pub use heading::{Heading, HeadingLevel, HeadingProps, HeadingType, InvalidHeadingLevel};
+pub use hooks::use_announce::{
+    AnnouncePoliteness, UseAnnounce, UseAnnounceOptions, use_announce, use_announce_with_options,
+};
+pub use hooks::use_clipboard::{UseClipboard, UseClipboardOptions, use_clipboard};
+pub use hooks::use_entry_animation::{
+    EntryAnimationPreset, EntryAnimationStyle, use_entry_animation, use_entry_animation_scope,
+};
+pub use hooks::use_focus_trap::{UseFocusTrap, UseFocusTrapOptions, use_focus_trap};
+pub use hooks::use_grid_focus::{
+    GridFocusElement, GridFocusNavigation, UseGridFocus, UseGridFocusOptions, use_grid_focus,
+};
+pub use hooks::use_image_mode::{
+    ImageMode, ImageSampleRegion, UseImageModeOptions, use_image_mode,
+};
+pub use hooks::use_input_status_icon::{
+    InputStatusVariant, UseInputStatusIcon, UseInputStatusIconOptions, use_input_status_icon,
+};
 pub use hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
-pub use hover_card::{ControlledHoverCard, ControlledHoverCardProps, HoverCard, HoverCardProps};
-pub use i18n::{InternationalizationProvider, InternationalizationProviderProps, MessagesByLocale};
+pub use hooks::use_list_focus::{
+    ListFocusItem, ListFocusOrientation, UseListFocus, UseListFocusOptions, use_list_focus,
+};
+pub use hooks::use_long_press::{
+    LongPressPoint, UseLongPress, UseLongPressOptions, use_long_press,
+};
+pub use hooks::use_media_query::use_media_query;
+pub use hooks::use_menu_press::{
+    MenuPressElement, MenuPressPointerType, MenuPressRelease, UseMenuPress, UseMenuPressOptions,
+    is_menu_press_activation, use_menu_press,
+};
+pub use hooks::use_press_feedback::{
+    INTERACTION_OVERLAY_CSS, UsePressFeedback, use_local_press_feedback as use_press_feedback,
+};
+pub use hooks::use_scroll_lock::use_scroll_lock;
+pub use hooks::use_scroll_overflow::{UseScrollOverflow, use_scroll_overflow};
+pub use hooks::use_scrollable_area::{
+    ScrollAxisState, ScrollKeyboardAccess, ScrollableAreaState, UseScrollableArea,
+    UseScrollableAreaOptions, use_standalone_scrollable_area as use_scrollable_area,
+};
+pub use hooks::use_tree_focus::{TreeFocusItem, UseTreeFocus, UseTreeFocusOptions, use_tree_focus};
+pub use hover_card::{
+    ControlledHoverCard, ControlledHoverCardProps, HoverCard, HoverCardEvents,
+    HoverCardFocusTrigger, HoverCardHandle, HoverCardIndication, HoverCardOptions, HoverCardProps,
+    HoverCardRenderProps, HoverCardTouchTrigger, HoverCardWithOptions, HoverCardWithOptionsProps,
+    use_hover_card, use_hover_card_with_events,
+};
+pub use i18n::{
+    Collator, CollatorCaseFirst, CollatorError, CollatorLocaleMatcher, CollatorOptions,
+    CollatorSensitivity, CollatorUsage, InternationalizationProvider,
+    InternationalizationProviderProps, MessagesByLocale, TextDirection, use_collator,
+    use_direction,
+};
 pub use icon::{
     Icon, IconDefaultSizeContext, IconDefaultSizeProvider, IconEntry, IconRequest, IconSize,
-    InvalidIconName, get_extended_icon, register_icons, use_icon_size,
+    InvalidIconName, get_extended_icon, register_icons, use_icon, use_icon_size,
 };
 pub use icon_button::IconButton;
 pub use indicator::{
@@ -249,13 +347,24 @@ pub use layout::{
     Layout, LayoutContent, LayoutContentProps, LayoutFooter, LayoutFooterProps, LayoutHeader,
     LayoutHeaderProps, LayoutHeight, LayoutPanel, LayoutPanelProps, LayoutProps,
 };
-pub use lightbox::{Lightbox, LightboxMedia, LightboxProps};
+pub use lightbox::{
+    Lightbox, LightboxItem, LightboxMedia, LightboxMediaType, LightboxProps, LightboxSource,
+    LightboxWithOptions, LightboxWithOptionsProps,
+};
+#[cfg(target_arch = "wasm32")]
+pub use link::LinkifyRegexError;
 pub use link::{
-    Link, LinkComponentType, LinkDownload, LinkProvider, LinkRenderProps, LinkifyCaptures,
-    LinkifyError, LinkifyMatch, LinkifyNode, LinkifyPattern, UseLinkifyOptions, linkify,
-    use_link_component, use_linkify,
+    Link, LinkComponent, LinkComponentType, LinkDownload, LinkProvider, LinkRenderProps,
+    LinkifyCaptures, LinkifyError, LinkifyMatch, LinkifyNode, LinkifyPattern, UseLinkifyOptions,
+    linkify, use_link_component, use_linkify, use_safe_link_component,
 };
 pub use list::{List, ListDensity, ListEdge, ListItem, ListItemProps, ListMarkerStyle, ListProps};
+pub use markdown::{
+    Markdown, MarkdownAutolink, MarkdownCitationRenderProps, MarkdownCodeRenderProps,
+    MarkdownComponents, MarkdownContentAlign, MarkdownDensity, MarkdownHeadingRenderProps,
+    MarkdownImageRenderProps, MarkdownLinkRenderProps, MarkdownMathRenderProps, MarkdownProps,
+    decode_markdown_character_references,
+};
 pub use metadata_list::{
     MetadataList, MetadataListColumns, MetadataListItem, MetadataListItemProps,
     MetadataListLabelConfig, MetadataListLabelPosition, MetadataListOrientation, MetadataListProps,
@@ -264,13 +373,16 @@ pub use mobile_nav::{
     MobileNav, MobileNavProps, MobileNavSide, MobileNavToggle, MobileNavToggleProps,
 };
 pub use more_menu::{MoreMenu, MoreMenuProps};
-pub use multi_selector::{MultiSelector, MultiSelectorProps};
+pub use multi_selector::{
+    MultiComboboxCell, MultiSelector, MultiSelectorProps, UseMultiCombobox,
+    UseMultiComboboxOptions, use_multi_combobox,
+};
 pub use nav_icon::{NavIcon, NavIconProps};
 pub use nav_menu::{
     NavHeadingMenu, NavHeadingMenuItem, NavHeadingMenuItemProps, NavHeadingMenuProps,
 };
 pub use number_input::{NumberInput, NumberInputProps};
-pub use outline::{Outline, OutlineDensity, OutlineItem, OutlineProps};
+pub use outline::{Outline, OutlineDensity, OutlineItem, OutlineProps, use_outline_from_dom};
 pub use overflow_list::{
     OverflowCollapseFrom, OverflowItem, OverflowList, OverflowListProps,
     OverflowListWithNotifications, OverflowListWithNotificationsProps,
@@ -278,11 +390,20 @@ pub use overflow_list::{
 pub use overlay::{
     Overlay, OverlayAlign, OverlayPosition, OverlayProps, OverlayScrimMode, OverlayShowOn,
 };
-pub use pagination::{Pagination, PaginationProps, PaginationVariant};
+pub use pagination::{
+    Pagination, PaginationChangeAction, PaginationDisplay, PaginationPageHref, PaginationProps,
+    PaginationSize, PaginationVariant, PaginationWithOptions, PaginationWithOptionsProps,
+};
 pub use popover::{Popover, PopoverProps, PopoverTriggerRenderProps};
+pub use popover::{PopoverAlignment, PopoverRole};
 pub use power_search::{
-    PowerSearch, PowerSearchChoice, PowerSearchField, PowerSearchFilter, PowerSearchOperator,
-    PowerSearchProps, PowerSearchValue, PowerSearchValueKind,
+    PowerSearch, PowerSearchChange, PowerSearchChangeType, PowerSearchChoice, PowerSearchClause,
+    PowerSearchConfig, PowerSearchConfiguredField, PowerSearchConfiguredOperator,
+    PowerSearchCustomEditorProps, PowerSearchEditorKind, PowerSearchEntity, PowerSearchField,
+    PowerSearchFilter, PowerSearchFilterValue, PowerSearchHandle, PowerSearchNumberOptions,
+    PowerSearchOperator, PowerSearchOperatorLabel, PowerSearchPresentation, PowerSearchProps,
+    PowerSearchResultCount, PowerSearchStartIcon, PowerSearchStringSource, PowerSearchValue,
+    PowerSearchValueKind, PowerSearchWithConfig, PowerSearchWithConfigProps,
 };
 pub use progress_bar::{
     InvalidProgressBarVariant, ProgressBar, ProgressBarError, ProgressBarMark, ProgressBarState,
@@ -291,7 +412,15 @@ pub use progress_bar::{
 pub use radio_list::{
     RadioList, RadioListItem, RadioListItemProps, RadioListOrientation, RadioListProps,
 };
-pub use resizable::{ResizeDirection, ResizeHandle, ResizeHandleProps};
+pub use resizable::{
+    ResizableOptions, ResizableRegion, ResizeDirection, ResizeHandle, ResizeHandlePosition,
+    ResizeHandleProps, ResizeHandleWithOptions, ResizeHandleWithOptionsProps, ResizePercentLimit,
+    ResizePillPlacement, ResizeSize, percent, pixel, use_resizable,
+};
+pub use rich_text::{
+    RichTextMarkdownExtension, RichTextMarkdownSource, RichTextNode, RichTextNodeValue,
+    RichTextView, RichTextViewError, RichTextViewProps, use_rich_text_view_namespace,
+};
 pub use scrollable_area::{
     ScrollAxis, ScrollOverscroll, ScrollableArea, ScrollableAreaProps, ScrollableAreaRole,
     ScrollableAreaStickyContainment,
@@ -302,7 +431,11 @@ pub use segmented_control::{
     SegmentedControlProps,
 };
 pub use selectable_card::{SelectableCard, SelectableCardError, SelectableCardProps};
-pub use selector::{Selector, SelectorChoice, SelectorOption, SelectorOptionProps, SelectorProps};
+pub use selector::{
+    Selector, SelectorChoice, SelectorEntry, SelectorIndicatorPosition, SelectorOption,
+    SelectorOptionData, SelectorOptionProps, SelectorPresentation, SelectorProps,
+    SelectorStatusVariant, SelectorVariant, SelectorWithOptions, SelectorWithOptionsProps,
+};
 pub use side_nav::{
     SideNav, SideNavCollapseButton, SideNavCollapseButtonProps, SideNavControlledCollapsible,
     SideNavHeading, SideNavHeadingProps, SideNavItem, SideNavItemProps, SideNavProps,
@@ -310,7 +443,10 @@ pub use side_nav::{
 };
 pub use size_context::{ElementSize, SizeContext, SizeProvider, use_size};
 pub use skeleton::{Skeleton, SkeletonError, SkeletonLength, SkeletonRadius};
-pub use slider::{Slider, SliderMark, SliderOrientation, SliderProps, SliderValueDisplay};
+pub use slider::{
+    Slider, SliderMark, SliderOrientation, SliderProps, SliderRange, SliderRangeProps,
+    SliderValueDisplay, SliderWithOptions, SliderWithOptionsProps,
+};
 pub use spinner::{Spinner, SpinnerError, SpinnerShade, SpinnerSize};
 pub use stack::{
     Stack, StackAlignment, StackCrossAlignment, StackDirection, StackElement, StackItem,
@@ -321,23 +457,50 @@ pub use status_dot::{
     InvalidStatusDotVariant, StatusDot, StatusDotError, StatusDotIcon, StatusDotVariant,
 };
 pub use stepper::{
-    Step, StepIndicatorPreset, StepProps, Stepper, StepperOrientation, StepperProps,
+    Step, StepIndicatorPreset, StepProps, StepStatus, Stepper, StepperCollapsedVariant,
+    StepperDensity, StepperHorizontalOptions, StepperIndicatorPosition, StepperOrientation,
+    StepperProps,
 };
-pub use switch::{Switch, SwitchLabelPosition, SwitchLabelSpacing, SwitchProps};
+pub use switch::{
+    Switch, SwitchChangeAction, SwitchLabelPosition, SwitchLabelSpacing, SwitchProps,
+};
 pub use tab_list::{
     Tab, TabList, TabListMode, TabListProps, TabMenu, TabMenuOption, TabMenuProps, TabMode,
     TabProps,
 };
 pub use table::{
-    Table, TableBody, TableBodyProps, TableCell, TableCellProps, TableCellScope, TableDensity,
-    TableDividers, TableFooter, TableFooterProps, TableHeader, TableHeaderCell,
-    TableHeaderCellProps, TableHeaderProps, TableProps, TableRow, TableRowProps,
-    TableSelectionSummary, TableSelectionToolbar, TableSelectionToolbarProps, TableTextOverflow,
-    TableVerticalAlign,
+    ColumnSettingsOption, InvalidTableSelectionData, InvalidTableTreeData, Table, TableBody,
+    TableBodyModifier, TableBodyProps, TableCell, TableCellProps, TableCellScope,
+    TableColumnResize, TableColumnSettings, TableColumnSettingsState, TableColumnWidth, TableData,
+    TableDataRow, TableDensity, TableDividers, TableFilterState, TableFilterValue, TableFooter,
+    TableFooterProps, TableGroupedRows, TableHeader, TableHeaderCell, TableHeaderCellProps,
+    TableHeaderProps, TableInfiniteScroll, TableLoadFailed, TablePlugins, TableProps,
+    TableResizeColumn, TableResizeWidths, TableRow, TableRowIndex, TableRowIndexKey, TableRowModel,
+    TableRowProps, TableRowStatus, TableRowStatusColor, TableRowStatusGetter, TableRowStatusPlugin,
+    TableSelectAll, TableSelectItem, TableSelectItemCallback, TableSelectionCallbacks,
+    TableSelectionIdKey, TableSelectionPlugin, TableSelectionPredicate, TableSelectionProperties,
+    TableSelectionRowLabel, TableSelectionState, TableSelectionSummary, TableSelectionToolbar,
+    TableSelectionToolbarProps, TableSelectionUpdate, TableSemanticRowStatus, TableSharedData,
+    TableSortComparator, TableSortDirection, TableSortEntry, TableSortHeaderCell,
+    TableSortHeaderCellProps, TableSortOwnership, TableSortState, TableSortValue, TableSortable,
+    TableStickyColumns, TableTextOverflow, TableTreeChildren, TableTreeData,
+    TableTreeExpandAllControl, TableTreeExpandedIds, TableTreeExpansion, TableTreeIdKey,
+    TableTreeIdProperties, TableTreeIndent, TableTreeOwnership, TableTreeRowMeta,
+    TableTreeSiblingSorter, TableVerticalAlign, UseTableColumnResizeConfig,
+    UseTableColumnSettingsConfig, UseTableColumnSettingsStateConfig, UseTableFilterStateResult,
+    UseTableGroupedRowsConfig, UseTableGroupedRowsResult, UseTableRowIndexConfig,
+    UseTableRowStatusConfig, UseTableSelectionConfig, UseTableSelectionStateConfig,
+    UseTableSelectionStateResult, UseTableSortableConfig, UseTableSortableStateConfig,
+    UseTableSortableStateResult, UseTableStickyColumnsConfig, UseTableTreeDataConfig,
+    UseTableTreeStateConfig, UseTableTreeStateResult, use_table_column_resize,
+    use_table_column_settings, use_table_column_settings_state, use_table_filter_state,
+    use_table_grouped_rows, use_table_infinite_scroll, use_table_row_index, use_table_row_status,
+    use_table_selection, use_table_selection_state, use_table_sortable, use_table_sortable_state,
+    use_table_sticky_columns, use_table_tree_data, use_table_tree_state,
 };
 pub use text::{Text, TextTag, Truncation, use_truncation};
 pub use text_area::{TextArea, TextAreaProps};
-pub use text_input::{TextInput, TextInputProps, TextInputType};
+pub use text_input::{TextInput, TextInputChangeAction, TextInputProps, TextInputType};
 pub use theme::{
     InvalidSyntaxColor, InvalidThemeName, MediaTheme, MediaThemeFallback, MediaThemeMode,
     MediaThemeProps, SyntaxColor, SyntaxTheme, SyntaxThemeDefinition, SyntaxThemePreset,
@@ -348,34 +511,67 @@ pub use theme::{
     WordBreak,
 };
 pub use thumbnail::{Thumbnail, ThumbnailProps, ThumbnailRemoveVisibility};
-pub use time_input::{TimeInput, TimeInputProps};
+pub use time_input::{
+    TimeInput, TimeInputChangeAction, TimeInputEntryError, TimeInputEntryErrorKind,
+    TimeInputHourFormat, TimeInputNativePicker, TimeInputPresentation, TimeInputProps,
+};
 pub use timer::{Timer, TimerFormat, TimerProps};
-pub use timestamp::{Timestamp, TimestampFormat, TimestampProps};
-pub use toast::{Toast, ToastDismissReason, ToastProps, ToastType};
+pub use timestamp::{
+    Timestamp, TimestampFormat, TimestampProps, TimestampTooltipEntry, TimestampTooltipFormat,
+    TimestampValue, TimestampWithOptions, TimestampWithOptionsProps,
+};
+pub use toast::{
+    ShowToastFn, Toast, ToastCollisionBehavior, ToastContentRenderFn, ToastContentRenderProps,
+    ToastDismissFn, ToastDismissReason, ToastInset, ToastOptions, ToastPosition, ToastProps,
+    ToastType, ToastViewport, ToastViewportProps, use_toast,
+};
 pub use toggle_button::{
     ToggleButton, ToggleButtonGroup, ToggleButtonGroupProps, ToggleButtonGroupSelection,
-    ToggleButtonProps,
+    ToggleButtonPressedChangeAction, ToggleButtonProps,
 };
 pub use token::{InvalidTokenColor, Token, TokenColor, TokenProps, TokenSize};
-pub use tokenizer::{Tokenizer, TokenizerChange, TokenizerProps, TokenizerWithClear};
+pub use tokenizer::{
+    Tokenizer, TokenizerChange, TokenizerEdit, TokenizerHandle, TokenizerListboxRenderProps,
+    TokenizerMenu, TokenizerOverflowBehavior, TokenizerProps, TokenizerSearchFuture,
+    TokenizerSearchRequest, TokenizerSearchSource, TokenizerStatusVariant,
+    TokenizerTokenRenderProps, TokenizerWithClear, TokenizerWithOptions, TokenizerWithOptionsProps,
+};
 pub use toolbar::{Toolbar, ToolbarOrientation, ToolbarProps};
 pub use tooltip::{Tooltip, TooltipProps};
 pub use top_nav::{
     TopNav, TopNavHeading, TopNavHeadingProps, TopNavItem, TopNavItemProps, TopNavMegaMenu,
     TopNavMegaMenuFeaturedCard, TopNavMegaMenuFeaturedCardProps, TopNavMegaMenuItem,
     TopNavMegaMenuItemProps, TopNavMegaMenuProps, TopNavMenu, TopNavMenuItemData, TopNavMenuProps,
-    TopNavProps,
+    TopNavProps, TopNavRenderMode, TopNavRenderProvider, TopNavRenderProviderProps,
 };
-pub use tree_list::{TreeList, TreeListItemData, TreeListProps};
+pub use tree_list::{
+    TreeList, TreeListDensity, TreeListItemData, TreeListProps, TreeListRowOptions,
+    TreeListRowStyle, TreeListVariant, TreeListWithOptions,
+};
 pub use typeahead::{
-    BaseTypeahead, BaseTypeaheadOption, BaseTypeaheadProps, Typeahead, TypeaheadItem,
-    TypeaheadItemContent, TypeaheadItemProps, TypeaheadProps,
+    BaseTypeahead, BaseTypeaheadOption, BaseTypeaheadProps, Typeahead, TypeaheadDialogRenderProps,
+    TypeaheadHandle, TypeaheadItem, TypeaheadItemContent, TypeaheadItemProps,
+    TypeaheadListboxRenderProps, TypeaheadMenu, TypeaheadOption, TypeaheadProps,
+    TypeaheadSearchContext, TypeaheadSearchResult, TypeaheadSearchSource, TypeaheadStatusPlacement,
+    TypeaheadWithOptions, TypeaheadWithOptionsProps,
 };
 
+pub use use_snap_paging_hook::{SnapPages, SnapPaging, SnapPagingOptions, use_snap_paging};
+pub use use_streaming_text_hook::{
+    StreamingTextSpeed, UseStreamingTextOptions, use_streaming_text,
+};
+pub use use_typeahead_hook::{UseTypeahead, UseTypeaheadOptions, use_typeahead};
 pub use utils::types::{Elevation, SizeValue, SizeValueError, SpacingStep};
 pub use v_stack::{VStack, VStackProps};
 pub use visually_hidden::{
     VisuallyHidden, VisuallyHiddenElement, VisuallyHiddenProps, VisuallyHiddenRenderProps,
+};
+
+pub use chat::{ChatDictation, ChatDictationOptions, use_metered_chat_dictation};
+
+pub use date_range_input::{
+    DateRangeChangeAction, DateRangeConstraint, DateRangePreset, DateRangeStatusVariant,
+    DateRangeWeekStart,
 };
 
 // Compatibility spellings of provisional APIs. Core code uses upstream owners.

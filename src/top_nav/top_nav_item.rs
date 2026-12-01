@@ -6,6 +6,10 @@ use crate::utils::is_renderable::is_renderable;
 use crate::utils::safe_url::is_safe_url;
 
 /// An item for the horizontal top navigation bar.
+///
+/// `children` replaces the visible `label` when supplied. Icon-only items use
+/// `label` as their accessible name and fall back to visible content without an
+/// icon. `render_link` overrides the inherited renderer for enabled links.
 #[component]
 pub fn TopNavItem(
     label: String,
@@ -33,10 +37,8 @@ pub fn TopNavItem(
     if !style.is_empty() {
         attributes.push(Attribute::new("style", style, None, false));
     }
-    if is_icon_only || children.as_ref().is_some_and(is_renderable) {
-        attributes.push(Attribute::new("aria-label", label.clone(), None, false));
-    }
     if is_icon_only {
+        attributes.push(Attribute::new("aria-label", label.clone(), None, false));
         attributes.push(Attribute::new("data-icon-only", "true", None, false));
     }
     if is_selected {

@@ -62,6 +62,8 @@
   position: relative; width: 20px; height: 20px; min-width: 20px; min-height: 20px;
   background-color: var(--color-overlay); color: var(--color-on-dark);
 }
+/* The thumbnail already dims the entire surface, including Remove. */
+.astryx-thumbnail[data-disabled="true"] .astryx-thumbnail__remove-button { opacity: 1; }
 @media (pointer: coarse) {
   .astryx-button.astryx-thumbnail__remove-button::after { content: ""; position: absolute; inset: -2px; }
 }

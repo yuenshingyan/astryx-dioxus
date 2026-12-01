@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
 
+use super::chat_context::ChatComposerContext;
 use crate::i18n::use_message;
 use crate::{Button, ButtonSize, ButtonVariant, Icon};
 
@@ -13,22 +14,30 @@ pub enum ChatSendButtonSize {
     Medium,
 }
 
-/// An icon-only send or stop action. The caller owns readiness and state transitions.
+/// An icon-only send or stop action. Explicit callbacks override composer actions.
 #[component]
 pub fn ChatSendButton(
     /// Selects the stop action, independently of send readiness.
     #[props(default)]
     is_stop_shown: bool,
-    /// Disables send; has no effect on stop.
+    /// Disables send; has no effect on stop. Defaults to true.
     #[props(default = true)]
     is_disabled: bool,
-    #[props(default)] on_send: Option<EventHandler<()>>,
-    #[props(default)] on_stop: Option<EventHandler<()>>,
+    /// Overrides the composer's submit action when present.
+    #[props(default)]
+    on_send: Option<EventHandler<()>>,
+    /// Overrides the composer's stop action when present.
+    #[props(default)]
+    on_stop: Option<EventHandler<()>>,
     /// Runs after the current action.
     #[props(default)]
     onclick: Option<EventHandler<MouseEvent>>,
-    #[props(default)] send_icon: Option<Element>,
-    #[props(default)] stop_icon: Option<Element>,
+    /// Custom send artwork; defaults to the registry's `arrowUp`.
+    #[props(default)]
+    send_icon: Option<Element>,
+    /// Custom stop artwork; defaults to the registry's `stop`.
+    #[props(default)]
+    stop_icon: Option<Element>,
     /// Overrides the translated send name when nonblank.
     #[props(default)]
     send_label: String,
@@ -41,38 +50,29 @@ pub fn ChatSendButton(
     #[props(default)] onmounted: EventHandler<MountedEvent>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
-    let (label, variant, icon, action) = if is_stop_shown {
+    let context = try_consume_context::<ChatComposerContext>();
+    let (label, variant, icon, icon_name, action) = if is_stop_shown {
         (
             action_label(stop_label, "@astryx.chatSendButton.stop", "Stop"),
             ButtonVariant::Secondary,
             stop_icon,
-            on_stop,
+            "stop",
+            on_stop.or_else(|| context.and_then(|ctx| (ctx.send_state)().on_stop)),
         )
     } else {
         (
             action_label(send_label, "@astryx.chatSendButton.send", "Send"),
             ButtonVariant::Primary,
             send_icon,
-            on_send,
+            "arrowUp",
+            on_send.or_else(|| context.map(|ctx| ctx.on_submit)),
         )
     };
     let size = match size {
         ChatSendButtonSize::Small => ButtonSize::Small,
         ChatSendButtonSize::Medium => ButtonSize::Medium,
     };
-    let icon = icon.unwrap_or_else(|| rsx! {
-        Icon { icon: rsx! {
-            if is_stop_shown {
-                svg { view_box: "0 0 24 24", fill: "currentColor",
-                    rect { x: "5", y: "5", width: "14", height: "14", rx: "2" }
-                }
-            } else {
-                svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "2", stroke_linecap: "round", stroke_linejoin: "round",
-                    path { d: "M12 19V5m-6 6 6-6 6 6" }
-                }
-            }
-        } }
-    });
+    let icon = icon.unwrap_or_else(|| rsx! { Icon { icon: icon_name } });
     rsx! {
         Button { label, variant, size, icon, is_icon_only: true, is_disabled: !is_stop_shown && is_disabled,
             class: "astryx-chat-send-button {class}", style, attributes, onmounted,
@@ -82,6 +82,16 @@ pub fn ChatSendButton(
             },
         }
     }
+}
+
+// The composer's built-in control inherits state without changing public bool props.
+#[component]
+pub(super) fn ComposerSendButton() -> Element {
+    let Some(context) = try_consume_context::<ChatComposerContext>() else {
+        return rsx! { ChatSendButton {} };
+    };
+    let state = (context.send_state)();
+    rsx! { ChatSendButton { is_stop_shown: state.is_stop_shown, is_disabled: !state.can_send } }
 }
 
 fn action_label(label: String, key: &str, english: &str) -> String {

@@ -15,6 +15,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     [['section','20px','1px'],['section','20px','1px'],['section','20px','0px']],
     [['section','16px','0px'],['muted','24px','0px']],
   ]);
+  assert.deepEqual(await evaluate(`(() => {
+    const stack = document.querySelector('#section-variants');
+    const [first, second, third] = stack.children;
+    const isSection = node => node.classList.contains('astryx-section-wrapper');
+    return [getComputedStyle(stack).rowGap, isSection(first), isSection(second),
+      !isSection(third) && isSection(third.firstElementChild),
+      ...[first, second, third.firstElementChild].map(wrapper =>
+        getComputedStyle(wrapper.firstElementChild.firstElementChild).rowGap)];
+  })()`), ['24px', true, true, true, '4px', '4px', '4px']);
   const paint = await evaluate(`(() => {
     const group = document.querySelector('#section-variants');
     const surfaces = [...group.querySelectorAll('.astryx-section')];
@@ -45,6 +54,37 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return measured;
   })()`);
   assert.deepEqual(centered, [1280, 80, 80]);
+  const settings = await evaluate(`(() => {
+    const host = document.querySelector('#section-settings-regions');
+    const form = host.querySelector('form');
+    const aside = host.querySelector('aside');
+    const sidebar = document.querySelector('#section-settings-sidebar');
+    const checkbox = form.elements.namedItem('email-summary');
+    const formSurface = document.querySelector('#section-settings-form > .astryx-section');
+    const sidebarSurface = sidebar.firstElementChild;
+    const label = checkbox.labels[0];
+    const wasChecked = checkbox.checked;
+    label.click();
+    const labelTogglesCheckbox = checkbox.checked !== wasChecked;
+    checkbox.checked = wasChecked;
+
+    host.style.width = '720px';
+    const wideForm = form.getBoundingClientRect();
+    const wideAside = aside.getBoundingClientRect();
+    const wide = [wideForm.top === wideAside.top, wideForm.right < wideAside.left,
+      sidebar.getBoundingClientRect().width];
+    host.style.width = '240px';
+    const narrowForm = form.getBoundingClientRect();
+    const narrowAside = aside.getBoundingClientRect();
+    const narrow = [narrowForm.left === narrowAside.left, narrowForm.bottom < narrowAside.top,
+      sidebar.getBoundingClientRect().width];
+    host.style.removeProperty('width');
+    return {wide, narrow, labelTogglesCheckbox,
+      distinctPaint: getComputedStyle(formSurface).backgroundColor !== getComputedStyle(sidebarSurface).backgroundColor};
+  })()`);
+  assert.deepEqual(settings, {
+    wide: [true, true, 320], narrow: [true, true, 240], labelTogglesCheckbox: true, distinctPaint: true,
+  }, 'settings sidebar caps its width alongside the form and follows it in a narrow column');
   const inheritedSize = await evaluate(`(() => {
     const wrapper = document.querySelector('#section-inherited-size');
     const {width, height} = wrapper.getBoundingClientRect();
@@ -62,35 +102,50 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`);
   // FR1: 24px of content plus the 1px divider does not fill the 120px wrapper.
   assert.deepEqual(minimumOnly, [120, 25, 95, '1px'], 'minHeight alone leaves the surface and divider at content height');
-  const geometry = await evaluate(`(() => {
-    const wrapper = document.querySelector('#section-with-dividers .astryx-section-wrapper');
-    const surface = wrapper.firstElementChild;
-    const host = document.createElement('div');
-    host.style.cssText='--container-padding-inline-start:20px;--container-padding-inline-end:8px;--container-padding-block-start:16px;--container-padding-block-end:12px;direction:rtl';
-    wrapper.before(host); host.append(wrapper);
-    surface.classList.add('astryx-section--divider-start');
-    const css = getComputedStyle(wrapper), inner = getComputedStyle(surface);
-    return [css.marginRight, css.marginLeft, css.marginTop, css.marginBottom, inner.borderRightWidth];
-  })()`);
-  assert.deepEqual(geometry, ['-20px','-8px','-16px','-12px','1px']);
   const nested = await evaluate(`(() => {
-    const parent = document.querySelector('#section-wash-highlight .astryx-section');
-    const child = document.querySelector('#section-with-dividers .astryx-section-wrapper').cloneNode(true);
-    child.removeAttribute('style');
-    child.firstElementChild.removeAttribute('style');
-    parent.style.setProperty('--_section-padding-propagated','24px');
-    parent.append(child);
-    const inset = () => getComputedStyle(child.firstElementChild).paddingInlineStart;
-    const inherited = inset();
-    parent.style.setProperty('--astryx-section-padding-inline-start','6px');
-    const themed = inset();
+    const parent = document.querySelector('#section-edge-insets');
+    const first = document.querySelector('#section-first-child');
+    const last = document.querySelector('#section-last-child');
+    const inner = first.firstElementChild;
+    const margins = node => {
+      const css = getComputedStyle(node);
+      return [css.marginRight, css.marginLeft, css.marginTop, css.marginBottom];
+    };
+    const insets = node => {
+      const css = getComputedStyle(node);
+      return [css.paddingInlineStart, css.paddingInlineEnd, css.paddingBlockStart, css.paddingBlockEnd];
+    };
+    const probe = parent.firstElementChild;
+    const bleed = () => {
+      const style = probe.style.cssText;
+      probe.style.paddingBlock = 'var(--_container-bleed-block-start) var(--_container-bleed-block-end)';
+      const css = getComputedStyle(probe);
+      const result = [css.paddingBlockStart, css.paddingBlockEnd];
+      probe.style.cssText = style;
+      return result;
+    };
+    const inherited = insets(inner);
+    const overlay = insets(document.querySelector('#section-overlay-probe .astryx-section'));
+    const header = insets(document.querySelector('#section-layout-default > .astryx-layout-header__inner'));
+    parent.style.setProperty('--astryx-section-padding-inline-start', '6px');
+    parent.style.setProperty('--astryx-section-padding-block', '10px');
+    const themed = insets(inner);
     parent.style.removeProperty('--astryx-section-padding-inline-start');
-    const boundary = document.createElement('div');
-    boundary.setAttribute('data-astryx-layer-root','');
-    child.before(boundary); boundary.append(child);
-    return [inherited,themed,inset()];
+    parent.style.removeProperty('--astryx-section-padding-block');
+    const blockedBleed = bleed();
+    const deepReader = document.querySelector('#section-deep-bleed-reader');
+    deepReader.removeAttribute('data-container-corner');
+    const directBleed = bleed();
+    deepReader.setAttribute('data-container-corner', 'true');
+    return {first: margins(first), last: margins(last), border: getComputedStyle(inner).borderRightWidth,
+      inherited, themed, overlay, header, blockedBleed, directBleed};
   })()`);
-  assert.deepEqual(nested, ['24px','6px','16px']);
+  assert.deepEqual(nested, {
+    first: ['-20px', '-8px', '-12px', '0px'], last: ['-20px', '-8px', '0px', '-4px'], border: '1px',
+    inherited: ['24px', '24px', '24px', '24px'], themed: ['6px', '24px', '10px', '10px'],
+    overlay: ['16px', '16px', '16px', '16px'], header: ['24px', '24px', '24px', '24px'],
+    blockedBleed: ['0px', '0px'], directBleed: ['12px', '4px'],
+  });
   const wash = await evaluate(`(() => {
     const group = document.querySelector('#section-wash-highlight');
     const width = group.getBoundingClientRect().width;
@@ -99,6 +154,41 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return surfaces.map(surface => Math.abs(surface.getBoundingClientRect().width - width) < 0.5);
   })()`);
   assert.deepEqual(wash, [true, true]);
+
+  const {root: {nodeId: documentId}} = await send('DOM.getDocument');
+  const ax = async selector => {
+    const {nodeId} = await send('DOM.querySelector', {nodeId: documentId, selector});
+    const {nodes: [node]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
+    return node;
+  };
+  for (const selector of ['#section-reference-default .astryx-section-wrapper', '#section-native-region > .astryx-section']) {
+    const node = await ax(selector);
+    assert.ok(node.ignored || node.role.value === 'generic', selector);
+  }
+  const {nodes} = await send('Accessibility.getFullAXTree');
+  assert.equal(nodes.filter(node => !node.ignored && node.role.value === 'region' &&
+    node.name?.value === 'Section verification controls').length, 1);
+  const region = await ax('#section-native-region');
+  assert.equal(region.name.value, 'Section verification controls');
+  assert.equal(region.role.value, 'region');
+
+  assert.ok(await evaluate(`document.querySelector('#section-native-region > .astryx-section').offsetHeight < 120`));
+  await evaluate(`document.getElementById('section-before-region').focus()`);
+  const press = async (key, keyCode, options = {}) => {
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code: key, windowsVirtualKeyCode: keyCode, ...options});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code: key, windowsVirtualKeyCode: keyCode});
+  };
+  await press('Tab', 9);
+  assert.equal(await evaluate('document.activeElement.id'), 'section-measure-wrapper');
+  await press('Enter', 13, {text: '\r'});
+  await waitFor(`document.getElementById('section-native-region').dataset.mountedHeight === '120'`);
+  assert.equal(await evaluate(`document.getElementById('section-native-region').dataset.clicks`), '1');
+  await press('Tab', 9);
+  assert.equal(await evaluate('document.activeElement.id'), 'section-native-link');
+  await press('Tab', 9);
+  assert.equal(await evaluate('document.activeElement.id'), 'section-after-region');
+  await evaluate(`document.getElementById('section-native-region').click()`);
+  await waitFor(`document.getElementById('section-native-region').dataset.clicks === '2'`);
   assert.equal(exceptions.length, 0);
-  console.log('Section: three patterns, centered width, paint, nested padding, overlay reset, CSS-wide sizing, min-height-only geometry and RTL divider/bleed passed');
+  console.log('Section: patterns, paint, sizing, nested padding, bleed, wrapper events and native accessibility passed');
 });

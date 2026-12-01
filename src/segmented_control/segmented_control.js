@@ -5,7 +5,8 @@ const items = () => [...root.querySelectorAll('.astryx-segmented-control__item')
 const enabled = item => !item.matches('[aria-disabled=true],:disabled');
 const sync = () => {
   const options = items();
-  const stop = options.find(item => item.matches('[aria-checked=true]')) ?? options.find(enabled);
+  const stop = options.find(item => item.matches('[aria-checked=true]')) ??
+    options.find(item => !item.matches('[data-own-disabled],:disabled')) ?? options[0];
   for (const item of options) {
     const index = item === stop ? 0 : -1;
     if (item.tabIndex !== index) item.tabIndex = index;
@@ -34,7 +35,7 @@ const navigate = event => {
   next.click();
 };
 const observer = new MutationObserver(sync);
-observer.observe(root, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-checked', 'aria-disabled', 'hidden', 'inert', 'tabindex']});
+observer.observe(root, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-checked', 'aria-disabled', 'data-own-disabled', 'hidden', 'inert', 'tabindex']});
 document.addEventListener('keydown', navigate);
 try { sync(); await dioxus.recv(); }
 finally { observer.disconnect(); document.removeEventListener('keydown', navigate); }

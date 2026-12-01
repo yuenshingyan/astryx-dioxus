@@ -1,9 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Button, ButtonVariant, HStack, Heading, HeadingLevel, Icon, IconSize, Section, SectionDivider,
-    SectionVariant, SizeValue, SpacingStep, StackCrossAlignment, Text, TextColor, TextType,
-    TextWeight, VStack,
+    Button, ButtonVariant, HStack, Heading, HeadingLevel, Icon, IconSize, LayoutHeader, Section,
+    SectionDivider, SectionVariant, SizeValue, SpacingStep, StackCrossAlignment, Text, TextColor,
+    TextType, TextWeight, VStack,
 };
 
 #[component]
@@ -13,6 +13,35 @@ fn VariantContent(title: &'static str, description: &'static str) -> Element {
             Text { weight: TextWeight::Bold, "{title}" }
             Text { text_type: TextType::SUPPORTING, color: TextColor::SECONDARY, "{description}" }
         }
+    }
+}
+
+#[component]
+fn SectionNativeContent() -> Element {
+    let mut mounted = use_signal(|| None);
+    let mut mounted_height = use_signal(|| None);
+    let mut clicks = use_signal(|| 0);
+    rsx! {
+        button { id: "section-before-region", "Before region" }
+        Section { id: "section-native-region", role: "region", aria_label: "Section verification controls",
+            min_height: SizeValue::from(120),
+            "data-mounted-height": mounted_height(), "data-clicks": clicks(),
+            attributes: vec![
+                onmounted(move |event: MountedEvent| mounted.set(Some(event.data()))),
+                onclick(move |_| clicks += 1),
+            ],
+            button { id: "section-measure-wrapper", onclick: move |_| {
+                if let Some(element) = mounted() {
+                    spawn(async move {
+                        if let Ok(rect) = element.get_client_rect().await {
+                            mounted_height.set(Some(rect.size.height));
+                        }
+                    });
+                }
+            }, "Measure wrapper" }
+            a { id: "section-native-link", href: "#section-after-region", "Go to next control" }
+        }
+        button { id: "section-after-region", "After region" }
     }
 }
 
@@ -29,6 +58,32 @@ pub(super) fn SectionExamples() -> Element {
                     VStack { gap: SpacingStep::One,
                         Heading { level: HeadingLevel::Four, "Profile settings" }
                         Text { color: TextColor::SECONDARY, "Manage the information on your profile." }
+                    }
+                }
+            }
+            h3 { "Section — Settings form and sidebar" }
+            div { id: "section-settings-regions",
+                style: "display:grid;gap:var(--spacing-4);grid-template-columns:repeat(auto-fit,minmax(min(100%, 16rem),1fr));",
+                form { aria_labelledby: "section-settings-form-title", onsubmit: move |event| event.prevent_default(),
+                    Section { id: "section-settings-form",
+                        VStack { gap: SpacingStep::Three,
+                            Heading { id: "section-settings-form-title", level: HeadingLevel::Four, "Email preferences" }
+                            label { r#for: "section-settings-summary",
+                                input { id: "section-settings-summary", r#type: "checkbox", name: "email-summary",
+                                    style: "margin-inline-end:var(--spacing-2);",
+                                }
+                                "Send a weekly email summary"
+                            }
+                        }
+                    }
+                }
+                aside { aria_labelledby: "section-settings-sidebar-title",
+                    Section { id: "section-settings-sidebar", variant: SectionVariant::MUTED,
+                        width: SizeValue::from("100%"), max_width: SizeValue::from(320),
+                        VStack { gap: SpacingStep::One,
+                            Heading { id: "section-settings-sidebar-title", level: HeadingLevel::Four, "About summaries" }
+                            Text { "Weekly summaries group updates into one email." }
+                        }
                     }
                 }
             }
@@ -50,9 +105,11 @@ pub(super) fn SectionExamples() -> Element {
             VStack { id: "section-variants", gap: SpacingStep::Six,
                 Section { padding: SpacingStep::Five, VariantContent { title: "Section", description: "White background." } }
                 Section { variant: SectionVariant::MUTED, padding: SpacingStep::Five, VariantContent { title: "Wash", description: "Gray background." } }
-                VStack { Section { variant: SectionVariant::TRANSPARENT, padding: SpacingStep::Five,
-                    VariantContent { title: "Transparent", description: "No background, shows the color behind it." }
-                } }
+                VStack {
+                    Section { variant: SectionVariant::TRANSPARENT, padding: SpacingStep::Five,
+                        VariantContent { title: "Transparent", description: "No background, shows the color behind it." }
+                    }
+                }
             }
             h3 { "Section — With Dividers" }
             VStack { id: "section-with-dividers", gap: SpacingStep::Zero,
@@ -97,6 +154,31 @@ pub(super) fn SectionExamples() -> Element {
                     }
                 }
             }
+            h3 { "Section — Default story comparison" }
+            div { id: "section-reference-default",
+                style: "background:var(--color-background-surface);padding:var(--spacing-6);",
+                Section { width: SizeValue::from(300),
+                    p { style: "margin:0;font-family:var(--font-family-body);color:var(--color-text-primary);",
+                        "A section with default padding. Sections are used to define distinct areas within a page."
+                    }
+                }
+            }
+            h3 { "Section — Nested padding and layout defaults" }
+            Section { id: "section-edge-insets", dir: "rtl", padding: SpacingStep::Six,
+                padding_inline: SpacingStep::Two, padding_inline_start: SpacingStep::Five,
+                padding_block_start: SpacingStep::Three, padding_block_end: SpacingStep::One,
+                Section { id: "section-first-child", "data-container-corner": "true",
+                    dividers: vec![SectionDivider::Start], "First child"
+                }
+                div { span { id: "section-deep-bleed-reader", "data-container-corner": "true", "Reader" } }
+                div { id: "section-overlay-probe", "data-astryx-layer-root": "",
+                    Section { "Overlay inset" }
+                }
+                LayoutHeader { id: "section-layout-default", "Layout header" }
+                Section { id: "section-last-child", "data-container-corner": "true", "Last child" }
+            }
+            h3 { "Section — Native content" }
+            SectionNativeContent {}
         }
     }
 }

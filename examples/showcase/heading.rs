@@ -1,7 +1,7 @@
 //! Pinned Heading templates, with native div adapters for unported Stack/Layout.
 use astryx_dioxus::{
-    Card, Heading, HeadingLevel, HeadingType, LayerPlacement, SizeValue, Text, TextColor,
-    TextDisplay, TextJustify, TextType, TextWeight, TextWrap,
+    Banner, BannerStatus, Card, Heading, HeadingLevel, HeadingType, LayerPlacement, SizeValue,
+    Text, TextColor, TextDisplay, TextJustify, TextType, TextWeight, TextWrap,
 };
 use dioxus::prelude::*;
 
@@ -14,20 +14,54 @@ const LEVELS: [HeadingLevel; 6] = [
     HeadingLevel::Six,
 ];
 
+#[component]
+fn HeadingCardGrid() -> Element {
+    let cards = [
+        (
+            "Quarterly planning and priorities for the product team",
+            "Review the proposed milestones, ownership changes, and delivery risks ahead of the next planning session with the product and design teams.",
+        ),
+        (
+            "Research findings from the latest onboarding interviews",
+            "Read the interview summaries and identify where new workspace members need clearer guidance when they set up their first project.",
+        ),
+        (
+            "Release readiness and changes for the next workspace update",
+            "Check the rollout schedule, known issues, and support notes before sharing the update with workspace administrators.",
+        ),
+    ];
+    rsx! {
+        section { id: "heading-card-grid", "aria-labelledby": "heading-card-grid-title",
+            Heading { id: "heading-card-grid-title", level: HeadingLevel::Two, "Heading — Card Grid" }
+            div { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 250px),1fr));gap:var(--spacing-4);margin-block-start:var(--spacing-4);max-inline-size:900px",
+                for (title, description) in cards {
+                    Card { key: "{title}", style: "min-inline-size:0",
+                        div { style: "display:flex;flex-direction:column;gap:var(--spacing-2)",
+                            Heading { level: HeadingLevel::Three, max_lines: 1, "{title}" }
+                            Text { display: TextDisplay::Block, max_lines: 2, "{description}" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// All four Heading patterns and Text's HeadingLevels cross-family pattern.
 #[component]
 pub fn HeadingExamples() -> Element {
     let mut is_changed = use_signal(|| false);
     let mut events = use_signal(|| 0_u32);
     let mut mounts = use_signal(|| 0_u32);
+    let token = "https://example.com/aVeryLongUnbrokenTokenThatIsWiderThan320pxAndMustWrapWithoutHorizontalScrolling";
     rsx! {
         div { id: "heading-patterns", style: "display:flex;flex-direction:column;gap:32px;padding:24px",
-            section { id: "heading-showcase", style: "display:flex;flex-direction:column;align-items:flex-start;gap:var(--spacing-2)",
+            section { id: "heading-showcase", "aria-label": "Heading", style: "display:flex;flex-direction:column;align-items:flex-start;gap:var(--spacing-2)",
                 for level in LEVELS {
                     Heading { level, "data-pattern": "showcase", "Heading Level {level.number()}" }
                 }
             }
-            section { id: "heading-page", style: "display:flex;flex-direction:column;gap:var(--spacing-6);width:100%;max-width:400px",
+            section { id: "heading-page", "aria-label": "Heading — Page Hierarchy", style: "display:flex;flex-direction:column;gap:var(--spacing-6);width:100%;max-width:400px",
                 div {
                     Heading { level: HeadingLevel::One, "Dashboard Overview" }
                     Text { text_type: TextType::SUPPORTING, display: TextDisplay::Block, "Last updated 5 minutes ago" }
@@ -41,8 +75,9 @@ pub fn HeadingExamples() -> Element {
                     Text { display: TextDisplay::Block, "• Project Alpha updated" br {} "• 3 new comments" br {} "• Task completed" }
                 }
             }
+            // The pinned TSX renders just one card; retain it for source comparison.
             section { id: "heading-card",
-                Card { width: SizeValue::Pixels(300.0),
+                Card { width: SizeValue::Pixels(300.0), style: "max-inline-size:100%",
                     div { style: "display:flex;flex-direction:column;gap:var(--spacing-2)",
                         Heading { level: HeadingLevel::Three, "Card Title" }
                         Text { max_lines: 2, display: TextDisplay::Block,
@@ -52,13 +87,14 @@ pub fn HeadingExamples() -> Element {
                     }
                 }
             }
-            section { id: "heading-truncation", style: "display:flex;flex-direction:column;gap:24px",
-                div { style: "box-sizing:border-box;width:300px;border:1px solid var(--color-border);padding:12px",
+            HeadingCardGrid {}
+            section { id: "heading-truncation", "aria-label": "Heading — Truncation", style: "display:flex;flex-direction:column;gap:24px",
+                div { style: "box-sizing:border-box;width:min(300px, 100%);border:1px solid var(--color-border);padding:12px",
                     Heading { id: "heading-single", level: HeadingLevel::Two, max_lines: 1,
                         "Very Long Heading That Will Be Truncated To One Line With Ellipsis"
                     }
                 }
-                div { style: "box-sizing:border-box;width:300px;border:1px solid var(--color-border);padding:12px",
+                div { style: "box-sizing:border-box;width:min(300px, 100%);border:1px solid var(--color-border);padding:12px",
                     Heading { id: "heading-multi", level: HeadingLevel::Two, max_lines: 2,
                         "Very Long Heading That Will Be Truncated To Two Lines To Keep Card Layout Compact"
                     }
@@ -85,7 +121,18 @@ pub fn HeadingExamples() -> Element {
                     has_strikethrough: true, justify: TextJustify::End, color: TextColor::SECONDARY, "Balanced end aligned heading"
                 }
                 Heading { id: "heading-disabled-tip", level: HeadingLevel::Two, max_lines: 1, has_truncate_tooltip: false, style: "width:150px", "Disabled tooltip still clips this long heading" }
-                Heading { id: "heading-placement", level: HeadingLevel::Two, max_lines: 1, truncate_tooltip_placement: LayerPlacement::End, style: "width:150px", "Logical end placement heading with long content" }
+                for placement in [LayerPlacement::Above, LayerPlacement::Below, LayerPlacement::Start, LayerPlacement::End] {
+                    Heading { key: "{placement.as_str()}", id: "heading-placement-{placement.as_str()}",
+                        level: HeadingLevel::Two, max_lines: 1, truncate_tooltip_placement: placement,
+                        style: "width:150px", "Heading with long content and a tooltip {placement.as_str()}"
+                    }
+                }
+                for justify in [TextJustify::Start, TextJustify::Center, TextJustify::End] {
+                    Heading { key: "{justify.as_str()}", id: "heading-align-{justify.as_str()}",
+                        level: HeadingLevel::Three, justify, style: "width:100%;max-width:200px",
+                        span { "Align" }
+                    }
+                }
                 Heading { id: "heading-reactive", level: HeadingLevel::Two,
                     max_lines: if is_changed() { 2 } else { 1 }, style: "width:150px",
                     onmounted: move |_| mounts += 1,
@@ -105,8 +152,13 @@ pub fn HeadingExamples() -> Element {
                     input { id: "heading-input", initial_value: "caller-owned" }
                     "Content after input that remains caller-owned during clamp updates"
                 }
-                Heading { id: "heading-token", level: HeadingLevel::One,
-                    "https://example.com/aVeryLongUnbrokenTokenThatIsWiderThan320pxAndMustWrapWithoutHorizontalScrolling"
+                Heading { id: "heading-token", level: HeadingLevel::One, "{token}" }
+                div { id: "heading-token-flex", style: "display:flex;overflow-wrap:anywhere;gap:var(--spacing-2)",
+                    span { "URL" }
+                    Heading { id: "heading-token-flex-child", level: HeadingLevel::Three, style: "min-width:0", "{token}" }
+                }
+                Banner { status: BannerStatus::INFO,
+                    title_content: rsx! { Heading { id: "heading-token-banner", level: HeadingLevel::Three, "{token}" } }
                 }
             }
         }

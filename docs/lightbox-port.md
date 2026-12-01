@@ -1,17 +1,32 @@
-# Lightbox: single-image checkpoint
+# Lightbox implementation checkpoint
 
-`src/lightbox/` composes the fullscreen native Dialog with a fitted image, optional caption, and a Close button. The caller owns open state. The image mounts only when requested open. Close receives initial focus; Escape and Close request dismissal through the existing dialog path.
+`Lightbox` and the original `LightboxMedia` struct remain source-compatible. The new `LightboxWithOptions` takes a `LightboxItem` or a gallery (`Vec` or array). Items require `alt` and accept plain-text `caption`; `LightboxItem::image` selects the default image type. Videos use native inline controls and opt-in autoplay (subject to the browser's autoplay policy). The viewer does not run zoom and pan gestures on videos or intercept their control keys.
 
-Pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Lightbox/Lightbox.tsx` (`a4ad1d89390e4532f7d1bb8a0b10433d0b100a8c`), its spec (`ee7e1f12801a8bb2f76ac917e36666f75ffe1d97`), and the showcase (`d3b07eff67e3411b0979bfe29e3ab1687baa87e5`). The local showcase uses the pinned coastline image (`c9d63bb0ac345205e28e06945e7530a855507805`) offline and retains the original alternative text and caption.
+Both entry points share the fullscreen native Dialog and its close request and focus behavior. In `LightboxWithOptions`, `index` is caller-controlled when supplied. Otherwise `default_index` initializes local state at mount (zero by default). The active position is bounded to the current gallery; navigation requests do not wrap. Close, Escape, tapping beside the media, or a downward touch drag on a fitted photo request dismissal without changing caller-owned visibility. The stage uses the active media only and resets zoom on media change or close. Previous/next, direction-aware arrows, and horizontal touch swipes navigate; a zoomed image uses arrows, drag, or trackpad scroll to pan instead. Ctrl-wheel and pinch zoom continuously; double-click/double-tap zoom about the pointer, Enter/Space on the zoom surface and +/- toggle 2× about the center, and 0 fits the image. Touch panning carries momentum unless reduced motion is requested.
 
-## Caption disclosure (FR1, single image)
+## Pinned source comparison
 
-The caption uses body `Text` without a truncation tooltip. The shared truncation hook measures the two-line preview after layout; only an overflowing caption shows the link-styled `more` button. Its `aria-controls` points to the same full caption text that describes the dialog. The button stays mounted and changes to `less` on expansion. The dark caption panel grows over the fitted image, rather than resizing it; long expanded text scrolls independently of the action. Closing the viewer resets the caption. The `@astryx.lightbox.captionMore` and `@astryx.lightbox.captionLess` message keys can be overridden through `InternationalizationProvider`.
+Compared with `packages/core/src/Lightbox/{Lightbox.doc.mjs,Lightbox.tsx,useZoomStage.ts,useLightbox.tsx}` and the five `Lightbox/` showcase templates at Meta Astryx revision `476a3153417dbf75c565f7df05b0784e94ddd59e`. The port follows the source's bounded navigation, defaults, RTL navigation versus physical panning, and separation of video controls from image interactions. The Rust keyboard implementation follows the checklist's +/- toggle wording; upstream uses + to zoom in and - to return to fit. The original caption disclosure and its two-line measurement remain in use. The disclosure still occupies a separate row instead of the upstream inline placement.
 
-The showcase keeps the original short caption and adds a separate long-caption opener using the same offline image. `cargo test --locked --test lightbox` covers initial markup, including the full description relationship and the absence of disclosure for uncaptioned media. `tests/lightbox.browser.mjs` adds keyboard expansion and collapse, scroll and image geometry, full accessible description, Escape from the action, focus return, and reset on reopening. Browser coverage for this change was **not run**. The original single-image checkpoint had passing Rust and Chrome checks for image loading and fit, accessible names, initial focus, dismissal, and focus return.
+The five templates are present in `examples/showcase/lightbox.rs`: `LightboxGallery`, `LightboxHookUsage`, `LightboxShowcase`, `LightboxVideo`, and `LightboxZoom`. Offline media are the pinned coastline image and resized JPEG/transcoded video copies of the templates' `apps/docsite/public/template-assets` files. The separate long-caption demo retains the original API as a compatibility example.
 
-## Remaining gaps
+## Checklist follow-up (agent-02)
 
-- The action occupies its own row, rather than the upstream measured inline placement on the last visible line. When the action is shown the reserved band is three lines, not two. Exact last-line wrapping, rich interactive caption descendants under the clamp, resize/font edge cases, and cross-browser visual and contrast parity are unverified.
-- The fullscreen Dialog adapter, existing viewer name and Close button, and native dismissal/focus behavior are unchanged. Full upstream layer integration (including shared focus-region tab wrapping, document-specific dismissal, and modality-aware focus return), outside-media dismissal, and viewer-wide media theming remain open. Those runtime changes are out of scope for the caption port.
-- Gallery navigation and shared caption bands, video, zoom and pan, touch gestures, motion, and gallery/zoom announcements remain open. The checklist remains open.
+### Implementation changes
+
+- **Lightbox:06:** Touch gallery swipes can start on the video picture as well as beside it. The bottom 48px are reserved for native controls as in the pinned source; ordinary taps remain native, and a recognized drag does not become a playback click.
+- **Lightbox:07–08:** After a pinch, the remaining finger can keep panning a zoomed photo and release with momentum. It cannot become a fitted-photo swipe or dismissal midway through the same gesture.
+- **Lightbox:10–11:** The showcase-local hook supplies the Gallery Grid's role, tab stop, popup type, visibility and click/keyboard handlers. The primary fullscreen example now demonstrates the configured API with a plain-text caption.
+
+### Verification only
+
+- **Lightbox:01–04:** Added SSR assertions for open/closed media, plain-text escaping, single vs. gallery mode, controlled index precedence, uncontrolled initial index, native video attributes, and zoom/autoplay defaults. Runtime uncontrolled navigation and autoplay policy still need verification.
+- **Lightbox:05–13:** Extended the Chrome integration script to cover gallery navigation, emulated touch swipe and dismissal, outside taps, Gallery Grid activation and focus return, native playback, and desktop and emulated touch zoom/pan. Physical phone/tablet and trackpad checks still need to verify video swipe versus control scrubbing, touch double-tap, pinch-to-pan and momentum.
+- The pinned implementation, docs, hook and five template files were matched against the pinned tree's blob hashes. Focused rustfmt, JS syntax and diff checks passed. An offline pointer-event mock verified the video control exclusion, swipe and native tap, pinch-to-pan continuation, momentum and teardown. It is not a browser or device test. Rust/SSR/WASM builds and browser execution were deferred to the coordinator.
+
+### Blocked or outside this assignment
+
+- **Lightbox:02, :08:** The configured API enforces plain-text captions. Enforcing the same on `LightboxMedia.caption: Option<Element>` would break the original `Lightbox` API and requires approval.
+- **Lightbox:10:** The example demonstrates the showcase-local hook. Adopting a standalone library `use_lightbox` is separately tracked; its library root re-export needs `src/lib.rs`, which is outside this assignment's paths.
+
+The checklist remains open. Full upstream presentation parity is not claimed: the native Dialog adapter and existing caption geometry remain in place instead of the upstream layer stack, shared caption band, and animated pager/dismissal chrome.

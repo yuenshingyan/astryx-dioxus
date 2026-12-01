@@ -46,6 +46,7 @@ pub(super) fn OverlayScrim(
     align: OverlayAlign,
     show_on: OverlayShowOn,
     is_open: Option<bool>,
+    is_touch_open: bool,
     children: Element,
 ) -> Element {
     let (paint, media) = match scrim {
@@ -71,7 +72,9 @@ pub(super) fn OverlayScrim(
     };
     rsx! {
         div { class: "astryx-overlay-scrim", "data-position": position, "data-align": align,
-            "data-scrim": paint, "data-reveal": reveal, inert: (is_open == Some(false)).then_some(true),
+            "data-scrim": paint, "data-reveal": reveal,
+            "data-touch-open": (reveal == "hover" && is_touch_open).then_some("true"),
+            inert: (is_open == Some(false)).then_some(true),
             if scrim == OverlayScrimMode::None { {children} }
             else { MediaTheme { mode: media, {children} } }
         }

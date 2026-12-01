@@ -1,9 +1,24 @@
 # MobileNavToggle checkpoint
 
-`src/mobile_nav/mobile_nav_toggle.rs` delegates to an icon-only ghost Button. It renders only when the shell reports mobile navigation is available. The shell owns open state and the controlled panel ID; the toggle reflects them in `aria-expanded` and `aria-controls`. The default icon and label can be replaced. The toggle requests the state change before invoking the caller's click handler.
+Reviewed Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `MobileNavToggle.tsx`, the AppShell mobile context, the toggle tests and browser audit, the shared icon defaults, and both catalog templates and their metadata. The checklist remains open.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `MobileNav/MobileNavToggle.tsx` (`2d59c2db2c303a775b7baf90d274f7fd58be3073`), `AppShell/AppShellMobileContext.tsx` (`85797885c66432598681eea0c75f9258009dfd9b`), and both catalog templates. The AppShell module owns the reactive provider for the subset of shell state consumed by the toggle. Both examples use a caller-controlled inline navigation panel instead of the unported drawer. Automatic breakpoint detection, production AppShell and drawer integration, and translation-provider integration remain open.
+## Implemented
 
-The toggle now preserves a caller's host `aria-label` when `label` is explicitly empty. This follows the host-prop forwarding in the pinned toggle and the [pinned Button's icon-only naming rule](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Button/Button.tsx#L1106-L1127). A non-empty `label` still takes precedence over a host `aria-label`, and the default remains `Open navigation`. There is no standalone verified toggle spec. The focused SSR test covers the fallback and precedence without changing the shared Button or AppShell state.
+- **01–02:** The fixed ghost icon-only Button now uses the shared `menu` icon, with custom children taking its place. An omitted label resolves `@astryx.mobileNav.toggle.open` through the existing internationalization provider, falling back to `Open navigation`. An explicit label is not translated; an explicitly empty label still permits a host `aria-label`.
+- **06–07:** `MobileNavToggleBasic` (**MobileNavToggle — Basic**) places the `viewColumns` icon and `Open menu` label in a custom title row. `MobileNavToggleShowcase` (**MobileNavToggle**) uses the default hamburger. Both use the AppShell mobile context with a real `MobileNav` dialog, as in the pinned standalone templates. The showcase metadata's `MobileNav`/`Button`/`SideNav` list describes the pattern, not additional toggle props.
 
-At the original checkpoint, all five standard Rust checks passed. SSR verified visibility gating, the default name, and shell ownership of the state attributes. Chrome verified keyboard activation, retained focus, expanded state in the accessibility tree, and both example names. SideNavSection and showcase navigation regressions passed. Published visual parity and manual assistive technology were not verified; the checklist remains open.
+## Verification only — existing behavior retained
+
+- **03:** AppShell owns open state and the drawer ID; neither open state nor its change handler is a toggle prop. The native Button reflects `aria-expanded` and `aria-controls`. The context callback runs before the caller click handler.
+- **04:** The toggle uses the existing mobile/availability context gates. AppShell disables the automatic navigation context when nav is disabled, absent, or replaced by a caller-owned drawer.
+- **05:** Global attributes, `class`, `style`, and the Dioxus `onmounted` ref equivalent are forwarded to Button. Native CSS is used in place of upstream StyleX.
+- `tests/mobile_nav_toggle.rs` covers provider gating, shell-owned ARIA, label translation and override precedence, the shared icon lookup, custom content, and host attributes. `tests/mobile_nav_toggle.browser.mjs` exercises both named drawers: glyphs and accessible names, keyboard opening, modal focus, Escape, and focus restoration. Existing `tests/mobile_nav.browser.mjs` covers the real AppShell breakpoint transition. Rust and browser tests were not run in this worktree.
+
+## Still open
+
+- Coordinator run of the focused SSR and browser regressions. Dedicated live verification of caller click order and the mounted ref remains open.
+- Published visual comparison (including hover/focus, light/dark, and LTR/RTL) and manual screen-reader verification remain open.
+
+## Blocked
+
+- No implementation blocker.

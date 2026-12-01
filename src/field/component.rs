@@ -33,6 +33,8 @@ pub enum FieldStatusPlacement {
 /// Composes a label, caller-owned control, and optional validation message.
 /// The caller wires the control's name and description references and owns its
 /// required, disabled, and invalid states. `is_required` affects only the label.
+/// Use styled inputs directly when they already render a Field shell. For a
+/// custom control, use detached feedback unless the control supports overlap.
 #[component]
 pub fn Field(
     label: String,
@@ -46,7 +48,9 @@ pub fn Field(
     #[props(default)] is_optional: bool,
     #[props(default)] is_required: bool,
     #[props(default)] is_disabled: bool,
-    #[props(default)] label_icon: Option<Element>,
+    /// Leading artwork. For a semantic name, pass a decorative `Icon` element.
+    #[props(default)]
+    label_icon: Option<Element>,
     /// Short help revealed by a separate button next to the label.
     #[props(default)]
     label_tooltip: Option<String>,
@@ -68,6 +72,8 @@ pub fn Field(
 ) -> Element {
     let is_horizontal = try_consume_context::<FormLayoutContext>()
         .is_some_and(|context| context().direction == FormLayoutDirection::HorizontalLabels);
+    let optionality_diagnostic = (cfg!(debug_assertions) && is_optional && is_required)
+        .then_some("is_optional and is_required are mutually exclusive; is_optional takes precedence unless it matches the form default");
     let description = description.filter(|text| !text.is_empty());
     let description_id =
         description_id.or_else(|| description.as_ref().map(|_| format!("{input_id}-desc")));
@@ -102,11 +108,17 @@ pub fn Field(
     };
     let attributes: Vec<_> = attributes
         .into_iter()
-        .filter(|attr| !matches!(attr.name, "data-layout" | "data-label-hidden"))
+        .filter(|attr| {
+            !matches!(
+                attr.name,
+                "data-layout" | "data-label-hidden" | "data-field-diagnostic"
+            )
+        })
         .collect();
     rsx! {
         div { class: "astryx-field {class}", style: (!style.is_empty()).then_some(style),
-            "data-layout": is_horizontal.then_some("horizontal-labels"), "data-label-hidden": is_label_hidden.then_some("true"), ..attributes,
+            "data-layout": is_horizontal.then_some("horizontal-labels"), "data-label-hidden": is_label_hidden.then_some("true"),
+            "data-field-diagnostic": optionality_diagnostic, ..attributes,
             if is_horizontal {
                 div { class: "astryx-field__aligned-label", {label} }
                 div { class: "astryx-field__control-status",

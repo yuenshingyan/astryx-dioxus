@@ -20,4 +20,12 @@ from an enabled row to a disabled row. That regression was added but not run in
 this pass; browser rendering, contrast, and assistive technology remain
 unverified for this change. Heading integration (including menu semantics and
 naming in a popup), Escape and focus return, pinned caller key-handler
-composition, and pointer/touch behavior remain open.
+composition, and pointer/touch behavior remained open at that checkpoint.
+
+## Checklist follow-up (agent-02)
+
+- **Implemented:** A held press starting on an enabled heading-menu row follows hit-tested rows, skips dividers and disabled rows, and activates the enabled release target once. The web `onkeydown_capture` callback runs on the root; its cancellation and the menu's `onkeydown` cancellation are honored without letting a row's default prevention suppress menu keyboard handling. `NavHeadingMenuShowcase` supplies a large Acme Platform product switcher to `SideNavHeading` with Dashboard, Analytics, and Settings destinations. These use local fragments instead of the upstream app routes.
+- **Verification only:** Size defaults, arbitrary width override, size inheritance, divider/custom content, root `onmounted` ref, and enabled/disabled keyboard handling were already present. The existing heading Popover supplies Escape and focus return; no menu-controlled open prop or second Escape handler was added. The focused cases in `tests/nav_heading_menu.rs` and `tests/nav_heading_menu.browser.mjs` cover these contracts plus capture/bubble/row cancellation, press highlight and release, and the named popup with actual navigation.
+- **Blocked integration:** `src/side_nav/side_nav_heading.rs` and `src/top_nav/top_nav_heading.rs` are outside the assignment. Both currently wrap supplied content in another `NavHeadingMenu`, and neither provides a close/dismiss callback. The showcase supports keyboard entry from the existing wrapper, but the redundant role remains. The heading owners need to supply selection close in TopNav and collapsed SideNav, and outside-release dismissal in expanded SideNav without closing it on selection. The menu does not infer these policies from CSS classes or manipulate Popover state itself.
+
+Browser and Rust tests have not run for this follow-up. Published visual comparison, touch/pen behavior (including scrolling when the menu overflows), cross-browser pointer behavior, and manual assistive-technology checks are open. The checklist remains open.

@@ -7,7 +7,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8176'});
   await waitFor(`document.querySelectorAll('#overlay-examples img').length === 4 && [...document.querySelectorAll('#overlay-examples img')].every(img => img.naturalWidth > 0)`);
-  const scrim = id => `document.querySelector('#overlay-${id} > .astryx-overlay-scrim')`;
+  const root = id => `document.getElementById('overlay-${id}')`;
+  const scrim = id => `${root(id)}.querySelector(':scope > .astryx-overlay-scrim')`;
+  const visibility = id => `getComputedStyle(${scrim(id)}).visibility`;
+  const waitForVisibility = (id, value) => waitFor(`${visibility(id)} === '${value}'`);
+  const pressControl = id => evaluate(`${root(id)}.click()`);
+  const point = (selector, y = 0.5) => evaluate(`(() => {
+    const target = ${selector};
+    target.scrollIntoView({block: 'center', inline: 'nearest'});
+    const rect = target.getBoundingClientRect();
+    return {x: rect.left + rect.width / 2, y: rect.top + rect.height * ${y}};
+  })()`);
+  const move = at => send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...at});
+  const tap = async at => {
+    await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [at]});
+    await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  };
+
+  assert.deepEqual(await evaluate(`[...${root('examples')}.querySelectorAll('h3')].slice(0, 3).map(h => h.textContent)`),
+    ['Overlay', 'Overlay — Bottom Strip', 'Overlay — Hover Reveal']);
   assert.deepEqual(await evaluate(`(() => {
     const fill = ${scrim('showcase')};
     const strip = ${scrim('strip')};
@@ -17,14 +35,88 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       fill.querySelector('[data-astryx-media]').dataset.astryxMedia,
       getComputedStyle(fill).transitionDuration];
   })()`), [true, true, true, 'dark', '0s']);
-  assert.equal(await evaluate(`getComputedStyle(${scrim('hover')}).visibility`), 'hidden');
-  await evaluate(`document.getElementById('overlay-hover').focus()`);
-  await waitFor(`getComputedStyle(${scrim('hover')}).visibility === 'visible'`);
+  assert.equal(await evaluate(visibility('hover')), 'hidden');
+  await move(await point(root('hover')));
+  await waitForVisibility('hover', 'visible');
+  await move({x: 1, y: 1});
+  await waitForVisibility('hover', 'hidden');
+  await evaluate(`${root('hover')}.focus()`);
+  await waitForVisibility('hover', 'visible');
+
+  await move(await point(root('focus')));
+  assert.equal(await evaluate(visibility('focus')), 'hidden', 'focus-only ignores hover');
+  await evaluate(`${root('focus')}.focus()`);
+  await waitForVisibility('focus', 'visible');
+  assert.deepEqual(await evaluate(`[
+    getComputedStyle(${scrim('focus')}).backgroundColor,
+    !!${scrim('focus')}.querySelector('[data-astryx-media]')
+  ]`), ['rgba(0, 0, 0, 0)', false]);
+
+  await waitFor(`${root('root-events')}.textContent === 'Root mounted: true; clicks: 0'`);
+  assert.deepEqual(await evaluate(`[
+    ${root('controlled')}.getAttribute('aria-label'), ${root('controlled')}.dataset.preview,
+    ${root('controlled')}.classList.contains('overlay-demo-media')
+  ]`), ['Landscape preview', 'landscape', true]);
+  await move(await point(root('controlled')));
+  await evaluate(`${root('controlled')}.focus()`);
   assert.equal(await evaluate(`${scrim('controlled')}.inert`), true);
-  await evaluate(`document.getElementById('overlay-control').click()`);
-  await waitFor(`!${scrim('controlled')}.inert && getComputedStyle(${scrim('controlled')}).visibility === 'visible'`);
-  await evaluate(`document.getElementById('overlay-control').click()`);
-  await waitFor(`${scrim('controlled')}.inert && getComputedStyle(${scrim('controlled')}).visibility === 'hidden'`);
+  assert.equal(await evaluate(visibility('controlled')), 'hidden', 'explicit close overrides hover and focus');
+  await move({x: 1, y: 1});
+  await evaluate(`${root('controlled')}.blur()`);
+  await pressControl('control');
+  await waitForVisibility('controlled', 'visible');
+  assert.deepEqual(await evaluate(`(() => {
+    const top = ${scrim('controlled')};
+    return [top.inert, top.getBoundingClientRect().top === top.parentElement.getBoundingClientRect().top,
+      top.offsetHeight < top.parentElement.clientHeight,
+      top.querySelector('[data-astryx-media]').dataset.astryxMedia];
+  })()`), [false, true, true, 'light']);
+  await pressControl('control');
+  await waitForVisibility('controlled', 'hidden');
+
+  await pressControl('auto');
+  await waitFor(`!${scrim('controlled')}.inert`);
+  await move(await point(root('controlled')));
+  await waitForVisibility('controlled', 'visible');
+  await move({x: 1, y: 1});
+  await waitForVisibility('controlled', 'hidden');
+  await evaluate(`${root('controlled')}.focus()`);
+  await waitForVisibility('controlled', 'visible');
+  await evaluate(`${root('controlled')}.blur()`);
+
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await waitFor(`matchMedia('(hover: none)').matches`);
+  await waitForVisibility('controlled', 'hidden');
+  const tapBase = async () => tap(await point(root('controlled'), 0.8));
+  await tapBase();
+  await waitForVisibility('controlled', 'visible');
+  await waitFor(`${root('root-events')}.textContent === 'Root mounted: true; clicks: 1'`);
+  await tap(await point(`${scrim('controlled')}.querySelector('button')`));
+  await waitFor(`${root('root-events')}.textContent === 'Root mounted: true; clicks: 2'`);
+  assert.equal(await evaluate(visibility('controlled')), 'visible', 'nested action does not toggle the scrim');
+  await tapBase();
+  await waitForVisibility('controlled', 'hidden');
+
+  await pressControl('control');
+  await waitFor(`${scrim('controlled')}.inert`);
+  await tapBase();
+  await waitFor(`${root('root-events')}.textContent === 'Root mounted: true; clicks: 4'`);
+  assert.equal(await evaluate(visibility('controlled')), 'hidden', 'explicit close ignores taps');
+  await pressControl('control');
+  await waitForVisibility('controlled', 'visible');
+  await tapBase();
+  await waitFor(`${root('root-events')}.textContent === 'Root mounted: true; clicks: 5'`);
+  assert.equal(await evaluate(visibility('controlled')), 'visible', 'explicit open ignores taps');
+  await pressControl('auto');
+  await evaluate(`document.activeElement.blur()`);
+  await waitForVisibility('controlled', 'hidden');
+
+  const hoverPoint = await point(root('hover'), 0.2);
+  await tap(hoverPoint);
+  await waitForVisibility('hover', 'visible');
+  await tap(hoverPoint);
+  await waitForVisibility('hover', 'hidden');
+
   assert.deepEqual(exceptions, []);
-  console.log('Overlay: offline images, fill and strip geometry, focus reveal, and controlled visibility passed');
+  console.log('Overlay: named component examples, scrim geometry, reveal modes, touch, and root events passed');
 });

@@ -1,5 +1,6 @@
 //! Decorative radio visual, adapted from Astryx Indicator/RadioIndicator.tsx.
 
+use dioxus::core::{DynamicNode, TemplateNode};
 use dioxus::prelude::*;
 
 use super::check_indicator::{CheckIndicatorState, IndicatorSize};
@@ -18,7 +19,13 @@ pub fn RadioIndicator(
     /// Draw the disabled appearance.
     #[props(default)]
     is_disabled: bool,
-    /// Replace the inner mark, including with intentionally empty content.
+    /// Replace the inner mark with children. Absent children and empty text fall back.
+    /// For conditional content, pass `children: is_busy.then(|| rsx! { ... })` so
+    /// the absent branch is not wrapped in a fragment. Fragments are not inspected.
+    #[props(default)]
+    children: Option<Element>,
+    /// Explicit inner replacement, used when there are no renderable children.
+    /// Unlike `children`, this can intentionally blank the mark with `rsx! {}`.
     #[props(default)]
     replacement: Option<Element>,
     /// Host theme targets and caller classes.
@@ -31,6 +38,7 @@ pub fn RadioIndicator(
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
+    let replacement = children.filter(is_renderable_child).or(replacement);
     let is_checked = state == RadioIndicatorState::Checked;
     let size = match size {
         IndicatorSize::Small => "sm",
@@ -60,5 +68,20 @@ pub fn RadioIndicator(
                 span { class: "astryx-radio-indicator-dot", "data-size": size }
             }
         }
+    }
+}
+
+fn is_renderable_child(child: &Element) -> bool {
+    // Keep errors in the render path so error boundaries can handle them.
+    let Ok(node) = child else { return true };
+    match node.template.roots {
+        [] => false,
+        [TemplateNode::Text { text }] => !text.is_empty(),
+        [TemplateNode::Dynamic { .. }] => match node.dynamic_root(0) {
+            Some(DynamicNode::Placeholder(_)) => false,
+            Some(DynamicNode::Text(text)) => !text.value.is_empty(),
+            _ => true,
+        },
+        _ => true,
     }
 }

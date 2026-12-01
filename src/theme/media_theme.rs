@@ -37,7 +37,12 @@ impl MediaThemeFallback {
     }
 }
 
-/// Applies foreground tokens to content without creating a layout box.
+/// Applies local foreground tokens and `color-scheme` without painting a background.
+///
+/// Put the surface on a parent element. Auto measures that parent's CSS backdrop;
+/// it does not sample image pixels. The wrapper stays mounted even in Off mode.
+/// Stylesheet-backed themes can target `data-astryx-media="dark"` or `"light"`
+/// to customize tokens and component styles for that surface.
 #[component]
 pub fn MediaTheme(
     /// Surface luminance mode.

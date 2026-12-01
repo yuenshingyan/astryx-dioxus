@@ -21,3 +21,71 @@ SHOWCASE_URL=http://127.0.0.1:8142 node tests/scrollable_area.browser.mjs
 The pinned `ScrollableAreaInlineRail.tsx` template (blob `5836cea981ba7ed117e6a49661842251e3868030`) places the named inline region in a padded Card, rather than using a standalone fixed-width scroller. The showcase now follows that arrangement: the viewport consumes the Card's inherited inset, while its content publishes independent spacing steps (`4` inline, `0.5` block start, `4` block end). It uses the seven source file cards; the “View all” link targets the existing Workspace files demo instead of the upstream placeholder fragment.
 
 The SSR regression checks the rendered example's region, bleed opt-in, content insets, and cards. The browser probe adds checks for the viewport reaching the Card's inside border, the first card aligning with the heading within the Card's border adjustment, and actual inline overflow. That probe was not run for this change; raster and assistive-technology parity are not verified, and the checklist remains open.
+
+## Named sticky, overscroll, and board arrangements
+
+The showcase keeps the original simplified probes and adds four separate catalog
+arrangements. The pinned component, hook, specs, and catalog template sources
+were matched by Git blob hash against the tree for `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+| Template | Added arrangement |
+| --- | --- |
+| `ScrollableAreaStickyGroupHeaders` | A scrolling panel title above three section-local sticky labels and twelve file cards in two-column grids. |
+| `ScrollableAreaStickyPassthrough` | Two fitting inner viewports: Shared with you passes sticky positioning to the outer panel; Templates opts into its own boundary. Archived follows in the outer viewport. |
+| `ScrollableAreaOverscrollChaining` | Two framed 150px inner viewports in one 300px panel, with file grids and instructions contrasting default chaining with containment. |
+| `ScrollableAreaTwoAxisBoard` | One viewport for the heading and four 180px columns, with sixteen file cards in the scrolling content. |
+
+The focused SSR suite checks the named viewports, content placement, and cards.
+The checklist remains open: SSR cannot show sticky pinning and release during
+scroll, actual wheel/touch chaining, or overflow and heading travel on both axes
+in the new arrangements. Integrated web build, browser/keyboard and assistive
+technology checks, and published visual comparison have not been done for these
+arrangements. Standalone hook consumers and the upstream scroll-owner registry
+remain outside this follow-up.
+
+## Effective naming and file panel
+
+Compared the component, scroll hook and geometry helper, and all six templates
+at the pinned revision. The file-panel showcase now places its heading and
+three file grids inside the same 300px viewport. The other five named
+arrangements already use the corresponding upstream structures.
+
+The pinned hook always emits the name for viewport-owned keyboard entry. This
+port instead applies the required label only while a requested axis can scroll,
+as required by the Dioxus checklist. The viewport keeps its configured role;
+if it loses overflow while focused, it stays focused without remaining a Tab
+stop. Scroll state and containment now require both scroll-capable computed
+overflow and a range greater than the upstream 1px tolerance. Table still owns
+its own viewport name.
+
+The CSS bundle check, Rust formatting, JavaScript syntax, and whitespace checks
+passed. Cargo and browser checks were not run. The checklist remains open for
+live geometry, keyboard/assistive-technology behavior, native gesture chaining,
+sticky positioning, and visual comparison of the six templates.
+
+## Agent-09 checklist review
+
+Compared the current worktree and saved ScrollableArea branches against the
+pinned component, hook, contract and six catalog sources. All six named
+arrangements (`:09`–`:14`) and the component structure, options and live
+measurement (`:01`–`:08`) were already present. The existing internal hook also
+supports caller-owned boxes; the public standalone hook entry is out of scope.
+
+**Implementation:** The viewport now owns overscroll precedence (`:02`, `:06`).
+Previously a caller's viewport style could defeat `contain` or add containment
+on an inactive axis. Both axes default to `auto`; only an axis reported as
+requested and effective can opt into `contain`. The changing-content showcase
+probe now exercises this policy during overflow loss and writing-mode changes.
+
+**Verification only:** Added SSR assertions for default semantics and published
+insets, logical padding precedence, and viewport sizing. Extended the Chromium
+probe with native Tab and arrow-key scrolling, overscroll precedence and axis
+changes, section-label pinning and release, fitting sticky passthrough versus
+containment, and heading travel on both axes in the named board. These new
+assertions were not run here. Native wheel/touch chaining, platform scrollbar
+operability, assistive technology, cross-engine behavior, and rendered
+comparison of all six named arrangements still need verification.
+
+**Blocked items:** No implementation blockers or required out-of-scope file
+changes identified. The coordinator owns browser/Rust runs and regeneration of
+`assets/astryx.css`; the migration checklist remains open.

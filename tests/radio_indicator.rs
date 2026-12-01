@@ -76,3 +76,53 @@ fn replacement_keeps_circle_and_supersedes_dot_in_either_state() {
     }
     assert!(!html.contains("indicator-dot"));
 }
+
+#[test]
+fn absent_or_empty_scalar_children_keep_the_dot() {
+    let absent: Option<&str> = None;
+    let is_pending = false;
+    let pending = is_pending.then(|| rsx! { "Pending" });
+    let empty_text = String::new();
+    let html = render_element(rsx! {
+        RadioIndicator { state: RadioIndicatorState::Checked, {absent} }
+        RadioIndicator { state: RadioIndicatorState::Checked, children: pending }
+        RadioIndicator { state: RadioIndicatorState::Checked, "" }
+        RadioIndicator { state: RadioIndicatorState::Checked, {empty_text} }
+    });
+    assert_eq!(
+        html.matches("astryx-radio-indicator-dot").count(),
+        4,
+        "{html}"
+    );
+}
+
+#[component]
+fn EmptyMark() -> Element {
+    rsx! {}
+}
+
+#[test]
+fn replacement_children_are_not_inspected_recursively() {
+    let empty = rsx! {};
+    let html = render_element(rsx! {
+        RadioIndicator { state: RadioIndicatorState::Checked, EmptyMark {} }
+        RadioIndicator { state: RadioIndicatorState::Checked, {empty} }
+        RadioIndicator { state: RadioIndicatorState::Checked, span { id: "empty-child" } }
+        RadioIndicator { state: RadioIndicatorState::Checked, "0" }
+        RadioIndicator { state: RadioIndicatorState::Unchecked, "Pending" }
+    });
+    assert_eq!(html.matches("aria-hidden=\"true\"").count(), 5, "{html}");
+    assert!(html.contains("id=\"empty-child\""), "{html}");
+    assert!(html.contains(">0</span>"), "{html}");
+    assert!(html.contains(">Pending</span>"), "{html}");
+    assert!(!html.contains("indicator-dot"), "{html}");
+}
+
+#[test]
+fn renderable_children_take_priority_over_explicit_replacement() {
+    let html = render_element(rsx! {
+        RadioIndicator { state: RadioIndicatorState::Checked, replacement: rsx! { "Legacy" }, "Child" }
+    });
+    assert!(html.contains(">Child</span>"), "{html}");
+    assert!(!html.contains("Legacy"), "{html}");
+}

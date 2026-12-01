@@ -7,10 +7,10 @@ pub(super) fn ToolbarExamples() -> Element {
     rsx! {
         section { id: "toolbar-examples",
             h2 { "Toolbar" }
-            h3 { "Three slots" }
+            h3 { "Toolbar — Three Slot" }
             Toolbar { label: "Document actions", id: "toolbar-three", dividers: vec![SectionDivider::Bottom],
                 start_content: rsx! { Button { id: "toolbar-edit", label: "Edit" } },
-                center_content: rsx! { span { "Report" } },
+                center_content: rsx! { h4 { style: "margin:0", "Report" } },
                 end_content: rsx! { Button { id: "toolbar-share", label: "Share" } Button { id: "toolbar-export", label: "Export" } },
             }
             h3 { "Table filter" }

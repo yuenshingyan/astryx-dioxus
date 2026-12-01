@@ -5,17 +5,92 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8144'});
-  await waitFor(`!!document.getElementById('menu-group-history')`);
+  const trigger = id => `document.querySelector('#${id} [aria-haspopup="menu"]')`;
+  const compound = trigger('dropdown-menu-group-showcase');
+  const data = trigger('dropdown-menu-sections');
+  const selectable = trigger('dropdown-menu-group-with-selectable');
+  const menu = control => `document.getElementById(${control}.getAttribute('aria-controls'))`;
+  const isOpen = control => `${menu(control)}.matches(':popover-open')`;
+  const history = `document.getElementById('menu-group-history')`;
+  const focused = `document.activeElement.textContent.trim()`;
+  const press = async (key, code, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode});
+  };
+  const down = () => press('ArrowDown', 'ArrowDown', 40);
+  const close = async control => {
+    await press('Escape', 'Escape', 27);
+    await waitFor(`!${isOpen(control)} && document.activeElement === ${control}`);
+  };
+  const open = async (control, label) => {
+    await waitFor(`${control}?.style.anchorName`);
+    await evaluate(`${control}.scrollIntoView({block:'center'}); ${control}.focus()`);
+    await down();
+    await waitFor(`${isOpen(control)} && ${focused} === ${JSON.stringify(label)}`);
+  };
+  const headings = control => `Array.from(${menu(control)}.querySelectorAll(':scope > [role=group]'), group => group.firstElementChild)`;
+  const layout = control => evaluate(`${headings(control)}.map(heading => {
+    const css = getComputedStyle(heading);
+    return [heading.className, css.paddingBlockStart, css.paddingInlineStart, css.fontFamily,
+      css.fontSize, css.lineHeight, css.color, css.userSelect];
+  })`);
+
+  await waitFor(`${history}?.dataset.mountedRoot === 'menu-group-history'`);
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
+  await open(compound, 'Restore this version');
   assert.deepEqual(await evaluate(`(() => {
-    const root = document.getElementById('menu-group-history');
-    const title = document.getElementById(root.getAttribute('aria-labelledby'));
-    const css = getComputedStyle(title);
-    return [title === root.firstElementChild, title.tabIndex, css.paddingBlockStart, css.paddingInlineStart,
-      [...document.querySelectorAll('#dropdown-menu-group-examples [role=group]')].map(group =>
-        document.getElementById(group.getAttribute('aria-labelledby')).textContent.trim())];
-  })()`), [true, -1, '4px', '8px', ['Version history', 'Add to message', 'Model', 'On completion']]);
+    const root = ${history};
+    const titles = ${headings(compound)};
+    return [root.parentElement === ${menu(compound)}, root.dataset.menuGroup,
+      titles.map(title => [title.textContent.trim(), title.parentElement.getAttribute('aria-labelledby') === title.id,
+        title.getAttribute('role'), title.tabIndex, title.getClientRects().length > 0])];
+  })()`), [true, 'history', [['Version history', true, null, -1, true], ['Add to message', true, null, -1, true]]]);
   const {nodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === 'Version history'));
+  for (const name of ['Version history', 'Add to message']) {
+    assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === name), name);
+  }
+  const compoundLayout = await layout(compound);
+  assert.deepEqual(compoundLayout[0].slice(0, 3), ['astryx-dropdown-menu-section-heading', '4px', '8px']);
+  await press('v', 'KeyV', 86); // Only the heading matches.
+  assert.equal(await evaluate(focused), 'Restore this version');
+  await down();
+  assert.equal(await evaluate(focused), 'Compare with current');
+  await down();
+  assert.equal(await evaluate(focused), 'As a link');
+  await press('ArrowUp', 'ArrowUp', 38);
+  assert.equal(await evaluate(focused), 'Compare with current');
+  await press('a', 'KeyA', 65); // Matches a heading and a row; only the row is eligible.
+  assert.equal(await evaluate(focused), 'As a link');
+  await press('Enter', 'Enter', 13);
+  await waitFor(`!${isOpen(compound)} && document.activeElement === ${compound} &&
+    document.body.innerText.includes('Demo: a link would be added to your message here')`);
+
+  // Compare under the same palette; the two examples have different theme scopes.
+  await evaluate(`document.getElementById('dropdown-menu-sections').dataset.astryxTheme =
+    document.getElementById('dropdown-menu-group-examples').dataset.astryxTheme`);
+  await open(data, 'New document');
+  assert.deepEqual(await evaluate(`${headings(data)}.map(heading => heading.textContent.trim())`), ['Create', 'Manage']);
+  assert.deepEqual(await layout(data), compoundLayout);
+  await press('c', 'KeyC', 67);
+  assert.equal(await evaluate(focused), 'New document');
+  await down();
+  await down();
+  await down();
+  assert.equal(await evaluate(focused), 'Share');
+  await press('m', 'KeyM', 77);
+  assert.equal(await evaluate(focused), 'Move');
+  await close(data);
+
+  await open(selectable, 'Fast');
+  assert.deepEqual(await evaluate(`${headings(selectable)}.map(heading => heading.textContent.trim())`), ['Model', 'On completion']);
+  await press('o', 'KeyO', 79);
+  assert.equal(await evaluate(focused), 'Fast');
+  await down();
+  await down();
+  await down();
+  assert.equal(await evaluate(focused), 'Notify me');
+  assert.equal(await evaluate(`document.activeElement.getAttribute('role')`), 'menuitemcheckbox');
+  await close(selectable);
   assert.deepEqual(exceptions, []);
-  console.log('DropdownMenuGroup: heading association, AX name, and heading spacing passed');
+  console.log('DropdownMenuGroup: accessible names, root forwarding, shared heading treatment, and keyboard navigation passed');
 });

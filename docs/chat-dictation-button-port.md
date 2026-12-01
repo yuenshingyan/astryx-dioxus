@@ -1,7 +1,22 @@
-# ChatDictationButton checkpoint
+# ChatDictationButton
 
-The button renders caller-supplied unsupported, idle, or listening state. While listening, five decorative bars respond to supplied samples and blend toward the error color as volume clips. The caller owns recording, permission handling, and speech recognition. The examples simulate listening without microphone access.
+Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Chat/ChatDictationButton.tsx`, `Chat/ChatDictationButton.doc.mjs`, `Chat/useChatDictation.ts`, `Chat/useSpeechRecognition.ts`, and the Basic and Showcase template sources and docs.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Chat/ChatDictationButton.tsx` (`a5948f176ddebd7ea9b6acfda6db348d1b784e9f`), its spec (`d545e46821dd42b1a86fa0c605cfda95ea63d697`), and both catalog templates. The composer preview uses a native input and the button uses a local microphone glyph. Speech recognition, ChatComposer, shared icon and translation integration remain pending.
+The existing `ChatDictationButton` API is unchanged. It takes a state and toggle separately; `use_metered_chat_dictation` returns both on one object. This metered, callback-driven path leaves the composer-input `use_chat_dictation` API available for input-handle integrations. The hook owns browser feature detection, recognition, and the live microphone meter, not the composer draft. Capture starts only on activation. The meter is best-effort; dictation can work without a separate audio stream for metering. Stop releases the meter and lets the recognizer finish; unmount aborts it and releases audio resources. The browser's speech service may process microphone audio remotely.
 
-All five Rust checks and four Chrome suites passed. SSR covered hidden unsupported state and decorative meter markup. Chrome covered start and stop names, keyboard activation, focus retention, the disabled unsupported state, and reduced motion. Published visual parity and manual assistive technology were not verified. The checklist remains open.
+Both templates now use `ChatComposer.send_actions` and the metered adapter for upstream `useChatDictation`, and append final transcript segments to an ordinary controlled draft. Basic uses the default medium button. Showcase adds audio cues, speaking and volume feedback, and an unsupported-browser notice. The separate, microphone-free preview demonstrates the small button and the visible-disabled fallback. The textarea port previews interim text below the composer rather than inserting upstream's ghost text through a content-editable input handle. Upstream's additional hook options and full composer-input integration are not part of this button port.
+
+## Assignment coverage
+
+- **01–04:** The existing size mapping, send-action placement, hook-owned activation/meter state, unsupported fallback, and label logic were already implemented. The idle button now uses the shared named `microphone` icon, as upstream does. The small preview shows a custom name that remains stable while its meter is active.
+- **05–06:** Both named examples were already wired to the live metered hook. They remain live; the fixed-sample preview remains separate and microphone-free.
+
+## Verification only — open
+
+- `tests/chat_dictation_button.rs` covers SSR defaults, hidden/disabled unsupported output, the small decorative microphone and custom name, and listening output.
+- `tests/chat_dictation_button.browser.mjs` exercises both named examples through the browser API boundary, using mocks for speech and audio. It checks both meter sizes and slot placement, keyboard activation and focus, reduced motion, accessible names, typing and sending without browser speech support, listening feedback, interim/final draft behavior, graceful stop with track release, and a simulated permission error. These Rust and browser tests were not run in this worktree.
+- Manually compare the render of both sizes and both named examples to the pinned source. In a supporting browser, confirm real permission grant and denial, keyboard and pointer start/stop, audio cues, real speech and meter response, interim/final draft behavior, and capture cleanup on stop and unmount.
+
+## Blocked items
+
+None for the assigned button behavior. Inline ghost text and the full upstream dictation hook API are not claimed by this port.

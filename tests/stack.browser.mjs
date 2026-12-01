@@ -61,7 +61,20 @@ await withTarget(async({send,evaluate,waitFor,pause,exceptions})=>{
   }
  }
  assert.deepEqual(await evaluate(`(()=>{const e=document.getElementById('st-default'),s=getComputedStyle(e);return[e.tagName,e.dataset.direction,e.hasAttribute('data-gap'),e.hasAttribute('data-wrap'),s.alignItems,s.justifyContent,s.rowGap,s.flexWrap,e.hasAttribute('role'),e.hasAttribute('tabindex')]})()`),['DIV','vertical',false,false,'normal','normal','normal','nowrap',false,false]);
- for(const id of ['st-explicit-h','st-explicit-v'])assert.deepEqual(await evaluate(`(()=>{const s=getComputedStyle(document.getElementById('${id}'));return[s.justifyContent,s.alignItems]})()`),['flex-end','flex-start']);
+ // Compare against the pinned declarations in the same engine: Chrome can
+ // serialize flex-start/flex-end as flow-start/flow-end.
+ for(const [id,options]of [
+  ['st-explicit-h',{direction:'horizontal',hAlign:'end',vAlign:'start'}],
+  ['st-explicit-v',{direction:'vertical',hAlign:'start',vAlign:'end'}],
+ ]){
+  const [actual,expected]=await evaluate(`(()=>{
+   const live=document.getElementById('${id}'),ref=document.createElement('div');
+   live.after(ref);originalStack(ref,${JSON.stringify(options)});
+   const alignment=e=>{const s=getComputedStyle(e);return[s.justifyContent,s.alignItems]};
+   const result=[alignment(live),alignment(ref)];ref.remove();return result;
+  })()`);
+  assert.deepEqual(actual,expected,`${id}: explicit axes take precedence over aliases`);
+ }
  assert.deepEqual(await evaluate(`(()=>{const s=getComputedStyle(document.getElementById('st-invalid'));return[s.justifyContent,s.alignItems]})()`),['normal','normal']);
  for(const dir of ['ltr','rtl']){
   const edges=await evaluate(`(()=>{const e=document.getElementById('st-padding');e.dir='${dir}';const s=getComputedStyle(e);return[s.paddingInlineStart,s.paddingInlineEnd,s.paddingBlockStart,s.paddingBlockEnd,s.paddingLeft,s.paddingRight]})()`);
