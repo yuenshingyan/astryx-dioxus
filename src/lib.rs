@@ -113,6 +113,8 @@ mod tooltip;
 mod top_nav;
 mod tree_list;
 mod typeahead;
+#[path = "utils/use_snap_paging.rs"]
+mod use_snap_paging_hook;
 #[path = "utils/use_streaming_text.rs"]
 mod use_streaming_text_hook;
 #[path = "utils/use_typeahead.rs"]
@@ -161,7 +163,10 @@ pub use calendar::{
     use_calendar_constraints, use_calendar_days, use_calendar_navigation,
 };
 pub use card::{Card, CardVariant, InvalidCardVariant};
-pub use carousel::{Carousel, CarouselHandle, CarouselProps, CarouselSlide, CarouselWithControls};
+pub use carousel::{
+    Carousel, CarouselHandle, CarouselProps, CarouselSlide, CarouselWithControls,
+    CarouselWithSnapPaging,
+};
 pub use center::{Center, CenterAxis, CenterProps};
 pub use chat::{
     ChatComposer, ChatComposerDrawer, ChatComposerDrawerProps, ChatComposerInput,
@@ -538,6 +543,7 @@ pub use typeahead::{
     TypeaheadWithOptions, TypeaheadWithOptionsProps,
 };
 
+pub use use_snap_paging_hook::{SnapPages, SnapPaging, SnapPagingOptions, use_snap_paging};
 pub use use_streaming_text_hook::{
     StreamingTextSpeed, UseStreamingTextOptions, use_streaming_text,
 };

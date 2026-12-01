@@ -109,11 +109,22 @@ scroller.addEventListener('scroll', update, {passive: true});
 root.addEventListener('click', click);
 const hasHandle = scroller.hasAttribute('data-handle');
 if (hasHandle) root.addEventListener('astryx-carousel-request', request);
+let isMounted = true;
+let detachPaging;
 try {
   observe();
+  const pagingModule = scroller.getAttribute('data-snap-paging-module');
+  if (pagingModule) {
+    // Resolve against the document, not the eval bridge's script location.
+    void import(new URL(pagingModule, document.baseURI).href).then(({attachSnapPaging}) => {
+      if (isMounted) detachPaging = attachSnapPaging(scroller);
+    }).catch(error => console.error('Carousel snap paging could not load:', error));
+  }
   if (hasHandle) dioxus.send(true);
   await dioxus.recv();
 } finally {
+  isMounted = false;
+  detachPaging?.();
   resize.disconnect();
   mutations.disconnect();
   syncWheelListener(false);

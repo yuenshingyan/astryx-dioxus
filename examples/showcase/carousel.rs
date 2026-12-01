@@ -6,6 +6,11 @@ use astryx_dioxus::{
     StackAlignment, StackDirection, Text, TextColor, TextType, TextWeight,
 };
 
+#[path = "use_snap_paging.rs"]
+mod use_snap_paging;
+
+use use_snap_paging::UseSnapPagingExamples;
+
 #[component]
 pub(super) fn CarouselExamples() -> Element {
     let slides = [
@@ -36,6 +41,7 @@ pub(super) fn CarouselExamples() -> Element {
             }
             CarouselCards {}
             CarouselSnap {}
+            UseSnapPagingExamples {}
             CarouselLoop {}
             p { "Try Shift + mouse wheel over either row below. The first scrolls left to right; the second is right to left." }
             div { style: "width:220px;max-width:100%",

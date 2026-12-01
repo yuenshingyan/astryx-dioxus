@@ -861,7 +861,11 @@
       "useSnapPaging:02",
       "useSnapPaging:03",
       "useSnapPaging:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "dffc28d4ab8d4c5800de4ffea53ce34bc54ba86a"
+    }
   },
   {
     "id": "useTableColumnSettingsState",
