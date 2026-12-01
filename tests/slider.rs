@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
     FieldStatusInput, InputStatusType, Slider, SliderMark, SliderOrientation, SliderRange,
@@ -54,13 +54,17 @@ fn single_slider_defaults_to_horizontal_and_tooltip() {
 
 #[test]
 fn range_renders_two_named_thumbs_with_constrained_bounds_and_form_values() {
-    let html = render_element(rsx! {
-        SliderRange { label: "Band", value: [25.0, 75.0], html_name: "band", step: 5.0,
-            min_steps_between_thumbs: 2, orientation: SliderOrientation::Vertical,
-            value_display: SliderValueDisplay::None, format_value: |value: f64| format!("{value} Hz"),
-            marks: vec![SliderMark { value: 30.0, label: None }, SliderMark { value: 95.0, label: Some("High".into()) }],
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            SliderRange { label: "Band", value: [25.0, 75.0], html_name: "band", step: 5.0,
+                min_steps_between_thumbs: 2, orientation: SliderOrientation::Vertical,
+                value_display: SliderValueDisplay::None, format_value: |value: f64| format!("{value} Hz"),
+                marks: vec![SliderMark { value: 30.0, label: None }, SliderMark { value: 95.0, label: Some("High".into()) }],
+            }
         }
     });
+    dom.rebuild_in_place();
+    let html = render(&dom);
     let group = tags(&html, "div")
         .find(|tag| attribute(tag, "role") == Some("group"))
         .unwrap();

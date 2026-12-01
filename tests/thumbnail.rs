@@ -1,7 +1,13 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{Thumbnail, ThumbnailRemoveVisibility};
+
+fn render_app(app: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    render(&dom)
+}
 
 #[test]
 fn decorative_image_and_separate_disabled_actions() {
@@ -105,19 +111,23 @@ fn remove_reveal_mode_requires_remove_action() {
     } });
     assert!(!no_action.contains("<button") && !no_action.contains("data-reveal"));
 
-    let hover = render_element(rsx! { Thumbnail { on_remove: |_| {} } });
-    let explicit_hover = render_element(rsx! { Thumbnail {
-        on_remove: |_| {}, show_remove_on: ThumbnailRemoveVisibility::Hover,
-    } });
+    let hover = render_app(|| rsx! { Thumbnail { on_remove: |_| {} } });
+    let explicit_hover = render_app(|| {
+        rsx! { Thumbnail {
+            on_remove: |_| {}, show_remove_on: ThumbnailRemoveVisibility::Hover,
+        } }
+    });
     for html in [hover, explicit_hover] {
         assert_eq!(html.matches("<button").count(), 1);
         assert!(html.contains("data-reveal=\"hover\"") && !html.contains("aria-disabled"));
     }
 
-    let always = render_element(rsx! { Thumbnail {
-        on_remove: |_| {}, show_remove_on: ThumbnailRemoveVisibility::Always,
-        is_loading: false, is_disabled: false,
-    } });
+    let always = render_app(|| {
+        rsx! { Thumbnail {
+            on_remove: |_| {}, show_remove_on: ThumbnailRemoveVisibility::Always,
+            is_loading: false, is_disabled: false,
+        } }
+    });
     assert_eq!(always.matches("<button").count(), 1);
     assert!(!always.contains("data-reveal") && !always.contains("aria-disabled"));
 }

@@ -1,17 +1,25 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
     InteractiveRole, InteractiveRoleProvider, LinkProvider, LinkRenderProps, Token, TokenColor,
     TokenSize,
 };
 
+fn render_app(app: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    render(&dom)
+}
+
 #[test]
 fn default_metadata_is_static_and_preserves_slot_order() {
-    let html = render_element(rsx! {
-        Token { label: "example.com", description: "Project domain",
-            icon: rsx! { span { "Domain icon" } },
-            end_content: rsx! { span { "12 results" } }, on_remove: |_| {},
+    let html = render_app(|| {
+        rsx! {
+            Token { label: "example.com", description: "Project domain",
+                icon: rsx! { span { "Domain icon" } },
+                end_content: rsx! { span { "12 results" } }, on_remove: |_| {},
+            }
         }
     });
     assert!(html.starts_with("<span "), "{html}");
@@ -34,14 +42,16 @@ fn default_metadata_is_static_and_preserves_slot_order() {
 
 #[test]
 fn link_provider_receives_only_enabled_safe_destinations() {
-    let html = render_element(rsx! {
-        LinkProvider { component: Callback::new(|props: LinkRenderProps| rsx! {
-            a { href: props.href, "data-router": "true", ..props.attributes, {props.children} }
-        }),
-            Token { label: "Reference", href: "/reference" }
-            Token { label: "Filters", href: "/filters", on_remove: |_| {} }
-            Token { label: "Disabled", href: "/disabled", is_disabled: true }
-            Token { label: "Blocked", href: "javascript:run()", on_remove: |_| {} }
+    let html = render_app(|| {
+        rsx! {
+            LinkProvider { component: Callback::new(|props: LinkRenderProps| rsx! {
+                a { href: props.href, "data-router": "true", ..props.attributes, {props.children} }
+            }),
+                Token { label: "Reference", href: "/reference" }
+                Token { label: "Filters", href: "/filters", on_remove: |_| {} }
+                Token { label: "Disabled", href: "/disabled", is_disabled: true }
+                Token { label: "Blocked", href: "javascript:run()", on_remove: |_| {} }
+            }
         }
     });
     assert_eq!(html.matches("data-router=\"true\"").count(), 2, "{html}");
@@ -99,12 +109,14 @@ fn hidden_link_label_names_the_link_without_including_end_content() {
 
 #[test]
 fn wrapped_actions_expose_their_own_name_and_description() {
-    let html = render_element(rsx! {
-        Token { label: "@alice", is_label_hidden: true, description: "View profile",
-            on_click: |_| {},
-        }
-        Token { label: "C++", href: "#language", description: "View language",
-            aria_label: "C++ reference", on_remove: |_| {},
+    let html = render_app(|| {
+        rsx! {
+            Token { label: "@alice", is_label_hidden: true, description: "View profile",
+                on_click: |_| {},
+            }
+            Token { label: "C++", href: "#language", description: "View language",
+                aria_label: "C++ reference", on_remove: |_| {},
+            }
         }
     });
     let button = html
