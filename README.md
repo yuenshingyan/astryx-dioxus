@@ -373,9 +373,9 @@ contribution must still have focused test coverage. Only one verified batch
 updates the task branch at a time.
 Each agent owns a file under [`.pi/agent-queues/`](.pi/agent-queues/). The
 closure plans assign each unchecked requirement once and include held parent
-reviews. The [previous queue results](.pi/astryx-agent-results.json) remain
-available when reviewing saved work. Regenerate and check coverage after
-checklist changes:
+reviews. Previous results remain in the queue files at commit `f8e2af30`.
+For example, run `git show f8e2af30:.pi/agent-queues/agent-01.json`.
+Regenerate and check coverage after checklist changes:
 
 ```sh
 python3 -B scripts/build_astryx_closure_queues.py
@@ -412,6 +412,3 @@ reviewing the results, the coordinator updates detail items and closes a parent
 only when all applicable gates pass. The runner records integration results in
 the assigned agent's file. A new run skips recorded results and holds. Review
 saved work and any remaining requirements before clearing a result.
-
-The [old task index](.pi/astryx-batches.json) supplies historical agent ownership
-to the generator. The runner does not read it.

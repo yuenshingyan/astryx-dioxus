@@ -1,13 +1,10 @@
-#!/usr/bin/env python3
-"""Generate the ten standalone queues from the current Astryx checklist."""
+"""Shared scope rules and settings for Astryx closure queues."""
 
-import argparse
 import json
 import re
-import subprocess
 from pathlib import Path
 
-from index_astryx_tasks import AGENTS, PIN, PLAN, ROOT, build, inventory
+from index_astryx_tasks import AGENTS, ROOT
 
 QUEUE_DIR = ROOT / ".pi/agent-queues"
 SETTINGS = ROOT / ".pi/agent-queues.json"
@@ -156,78 +153,5 @@ def scope(entry, tracked, styles):
     return sorted(paths)
 
 
-def assignment(entry, paths):
-    ident = entry["id"]
-    tasks = entry["tasks"]
-    instructions = [
-        f"Own {entry['title']} ({ident}) and only the requirements below from COMPONENT_CHECKLIST.md.",
-        f"Read AGENTS.md and the upstream source at {PIN} before changing behavior.",
-        "Inspect existing code and saved work first. Do not reimplement behavior that already exists.",
-        "Implement missing behavior and named examples. Record verification-only and blocked items separately.",
-        "Keep the checklist open. Do not edit the checklist, shared README, task index, or queue plans.",
-        "Add or extend focused regression tests for changed behavior. Use a browser test for behavior that requires a DOM or layout.",
-        "Do not start a browser or Rust build. The coordinator runs the focused tests and regenerates assets/astryx.css.",
-        "Report what the tests cover and which manual or visual checks remain open. Do not claim an unrun test passed.",
-        "If a required file is outside your assigned paths, report the exact file. Do not edit it.",
-    ]
-    if ident in NOTES:
-        instructions.append(NOTES[ident])
-    instructions.extend(f"- {task['id']}: {task['text']}" for task in tasks)
-    if not tasks:
-        instructions.append("Review the unchecked parent entry and identify its remaining gate.")
-    item = dict(id=ident, instructions="\n".join(instructions), paths=paths,
-                requirements=[task["id"] for task in tasks])
-    if reason := HOLDS.get(ident, entry.get("hold")):
-        item["hold"] = reason
-    return item
-
-
 def render(value):
     return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Check coverage without writing files.")
-    args = parser.parse_args()
-    if SETTINGS.exists() and json.loads(SETTINGS.read_text()).get("planPurpose") == "component-closure":
-        parser.exit(1, "Closure plans are active. Use python3 -B scripts/build_astryx_closure_queues.py.\n")
-    entries = inventory((ROOT / "COMPONENT_CHECKLIST.md").read_text())
-    old_index = json.loads(PLAN.read_text())["agents"]
-    previous = {
-        agent: json.loads(path.read_text()) if (path := QUEUE_DIR / f"{agent}.json").exists() else []
-        for agent in AGENTS
-    }
-    known = {item["id"] for queue in old_index.values() for item in queue}
-    for agent, queue in previous.items():
-        old_index[agent].extend(item for item in queue if item["id"] not in known and "requirements" in item)
-    plan = build(entries, old_index)["agents"]
-    tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\0"))
-    styles = {path: (ROOT / path).read_text() for path in sorted(tracked)
-              if path.startswith("assets/styles/components/") and path.endswith(".css")}
-    generated = {SETTINGS: render(SETTINGS_CONTENT)}
-    for agent, queue in plan.items():
-        path = QUEUE_DIR / f"{agent}.json"
-        prior = {item["id"]: item for item in previous[agent]}
-        items = []
-        for entry in queue:
-            item = assignment(entry, scope(entry, tracked, styles))
-            old = prior.get(item["id"], {})
-            if old.get("result"):
-                # Do not silently dispatch completed or failed work after a refresh.
-                item["result"] = old["result"]
-            items.append(item)
-        generated[path] = render(items)
-    stale = [str(path.relative_to(ROOT)) for path, text in generated.items()
-             if not path.exists() or path.read_text() != text]
-    if args.check and stale:
-        parser.exit(1, "Queue plans are stale: " + ", ".join(stale) + "\n")
-    if not args.check:
-        QUEUE_DIR.mkdir(exist_ok=True)
-        for path, text in generated.items():
-            path.write_text(text)
-    print(f"Assigned {len(entries)} entries and {sum(len(entry['tasks']) for entry in entries)} open requirements to {len(AGENTS)} agents.")
-
-
-if __name__ == "__main__":
-    main()

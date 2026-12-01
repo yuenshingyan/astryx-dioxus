@@ -9,7 +9,7 @@ import subprocess
 from build_astryx_queues import HOLDS, NOTES, QUEUE_DIR, SETTINGS, SETTINGS_CONTENT, render, scope, snake
 from index_astryx_tasks import AGENTS, PIN, ROOT, inventory
 
-HISTORY = ROOT / ".pi/astryx-agent-results.json"
+PRE_CLOSURE_PLAN = "f8e2af3084dc5cf820d73b6f300644979d4c2bbb"
 PURPOSE = "component-closure"
 MAX_REQUIREMENTS = 4
 MANUAL = re.compile(r"manual.{0,36}(?:screen.reader|assistive|speech)|spoken (?:output|announcement)|screen.reader speech", re.I)
@@ -41,13 +41,6 @@ RECOVERY = {
     "useTruncation": "Review saved tip e4f10771. Wire the fixture into the Text showcase and diagnose the affected original assertion against the baseline.",
     "useTablePagination": "Review saved tip c105df66. Do not add fields to an existing public struct without approval. Use a compatible Table-owned API.",
 }
-
-
-def archive_previous(plan):
-    source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    results = {agent: [{"id": task["id"], "result": task["result"]} for task in tasks if "result" in task]
-               for agent, tasks in plan.items()}
-    return {"source": source, "results": results}
 
 
 def task_scope(entry, tracked, styles, lib, requirements):
@@ -190,19 +183,15 @@ def main():
     parser.add_argument("--check", action="store_true", help="Check the generated closure plans without writing files.")
     args = parser.parse_args()
     previous = {agent: json.loads((QUEUE_DIR / f"{agent}.json").read_text()) for agent in AGENTS}
-    is_closure = json.loads(SETTINGS.read_text()).get("planPurpose") == PURPOSE
-    if is_closure and not HISTORY.exists():
-        parser.exit(1, "The closure plan is missing its prior queue results archive.\n")
-    history = json.loads(HISTORY.read_text()) if HISTORY.exists() else archive_previous(previous)
     owners = {task.get("component", task["id"]): agent for agent, tasks in previous.items() for task in tasks}
     tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\0"))
     styles = {path: (ROOT / path).read_text() for path in sorted(tracked)
               if path.startswith("assets/styles/components/") and path.endswith(".css")}
     entries = inventory((ROOT / "COMPONENT_CHECKLIST.md").read_text())
-    queues = generate(entries, owners, previous, tracked, styles, (ROOT / "src/lib.rs").read_text(), history["source"])
+    queues = generate(entries, owners, previous, tracked, styles, (ROOT / "src/lib.rs").read_text(), PRE_CLOSURE_PLAN)
     settings = {**SETTINGS_CONTENT, "planPurpose": PURPOSE,
                 "checks": [*SETTINGS_CONTENT["checks"][:-1], [*SETTINGS_CONTENT["checks"][-1], "--require-closure-evidence"]]}
-    output = {SETTINGS: render(settings), HISTORY: render(history)}
+    output = {SETTINGS: render(settings)}
     output.update({QUEUE_DIR / f"{agent}.json": render(queue) for agent, queue in queues.items()})
     if args.check:
         stale = [str(path.relative_to(ROOT)) for path, text in output.items()
