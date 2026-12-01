@@ -2,6 +2,8 @@
 mod use_table_column_resize;
 #[path = "use_table_column_settings.rs"]
 mod use_table_column_settings;
+#[path = "use_table_column_settings_state.rs"]
+mod use_table_column_settings_state;
 #[path = "use_table_filter_state.rs"]
 mod use_table_filter_state;
 #[path = "use_table_grouped_rows.rs"]
@@ -30,6 +32,7 @@ use astryx_dioxus::{
 
 use self::use_table_column_resize::ColumnResizeHookUsage;
 use self::use_table_column_settings::TableColumnSettingsTable;
+use self::use_table_column_settings_state::ColumnVisibilityPicker;
 use self::use_table_filter_state::TableFilterStateExamples;
 use self::use_table_grouped_rows::TableGroupedRowsTable;
 use self::use_table_infinite_scroll::{InfiniteScrollHookUsage, InfiniteScrollRecovery};
@@ -84,6 +87,7 @@ pub(super) fn TableExamples() -> Element {
             ColumnResizeHookUsage {}
             StickyColumnsHookUsage {}
             TableColumnSettingsTable {}
+            ColumnVisibilityPicker {}
             InfiniteScrollHookUsage {}
             InfiniteScrollRecovery {}
             FileTreeWithExpandableFolders {}
