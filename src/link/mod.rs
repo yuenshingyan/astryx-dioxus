@@ -10,7 +10,7 @@ mod use_linkify;
 pub use component::{Link, LinkDownload};
 pub use link_provider::{ButtonLinkProvider, LinkProvider};
 pub use types::{LinkComponentType, LinkRenderProps};
-pub use use_link_component::use_link_component;
+pub use use_link_component::{LinkComponent, use_link_component, use_safe_link_component};
 pub(crate) use use_link_component::{
     render_navigation_anchor, render_navigation_anchor_with_click,
 };

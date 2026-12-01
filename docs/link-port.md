@@ -38,7 +38,7 @@ fn render_link(props: LinkRenderProps) -> Element {
 }
 ```
 
-Callbacks that need their own hooks should return `rsx! { TheirRouterComponent { ... } }` to establish that component's scope. Preserve modified clicks, downloads, and non-self targets; do not indiscriminately prevent native navigation. Renderer resolution is explicit override → nearest provider → native fallback; an explicit native-rendering callback corresponds to upstream `as="a"`.
+Callbacks that need their own hooks should return `rsx! { TheirRouterComponent { ... } }` to establish that component's scope. Preserve modified clicks, downloads, and non-self targets; do not indiscriminately prevent native navigation. Renderer resolution is explicit override → nearest provider → native fallback. For shared custom links, use the [checked renderer](use-link-component-port.md); its `LinkComponent::Native` mirrors upstream `as="a"`.
 
 ## Implemented Link contract
 

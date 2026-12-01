@@ -4,8 +4,8 @@ use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
 use super::compute_target_and_rel::compute_target_and_rel;
-use super::types::{LinkComponentType, LinkRenderProps};
-use super::use_link_component::use_link_component;
+use super::types::{LinkComponentType, LinkRenderProps, is_to};
+use super::use_link_component::{has_safe_destinations, use_link_component};
 use crate::hooks::use_interactive_role::{InteractiveRole, use_interactive_role};
 use crate::hooks::use_press_feedback::{PressFeedbackConfig, use_press_feedback};
 use crate::icon::global_icon_registry::resolve_icon;
@@ -14,7 +14,6 @@ use crate::text::Text;
 use crate::text::text_clamp_context::use_text_clamp_context;
 use crate::theme::{TextColor, TextDisplay, TextSize, TextType, TextWeight};
 use crate::tooltip::use_tooltip::tooltip_element;
-use crate::utils::safe_url::is_safe_url;
 
 /// Native download behavior, independent of Link's visual state.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -103,7 +102,7 @@ pub fn Link(
     let renderer = use_link_component(render_link);
     let role = use_interactive_role(href.is_some(), onclick.is_some(), is_disabled);
     let is_in_parent_clamp = use_text_clamp_context();
-    let is_rejected = href.as_deref().is_some_and(|value| !is_safe_url(value));
+    let is_rejected = !has_safe_destinations(href.as_deref(), &attributes);
     let is_blocked = is_disabled || is_rejected;
     let is_button = !is_rejected
         && (role == InteractiveRole::Button || (role == InteractiveRole::Inert && href.is_none()));
@@ -178,28 +177,31 @@ pub fn Link(
     let has_tabindex = attributes
         .iter()
         .any(|attribute| attribute.name == "tabindex");
+    let should_render_custom = !is_button && !is_blocked && renderer.is_some();
     let mut attributes: Vec<_> = attributes
         .into_iter()
         .filter(|attribute| {
-            !matches!(
-                attribute.name,
-                "href"
-                    | "target"
-                    | "rel"
-                    | "download"
-                    | "referrerpolicy"
-                    | "type"
-                    | "class"
-                    | "style"
-                    | "onclick"
-                    | "onkeydown"
-                    | "onmounted"
-                    | "aria-label"
-                    | "aria-describedby"
-                    | "data-color"
-                    | "data-astryx-feedback-id"
-                    | "data-astryx-pressable"
-            ) && !(is_blocked && matches!(attribute.name, "role" | "aria-disabled"))
+            !attribute.name.eq_ignore_ascii_case("href")
+                && (should_render_custom || !is_to(attribute.name))
+                && !matches!(
+                    attribute.name,
+                    "target"
+                        | "rel"
+                        | "download"
+                        | "referrerpolicy"
+                        | "type"
+                        | "class"
+                        | "style"
+                        | "onclick"
+                        | "onkeydown"
+                        | "onmounted"
+                        | "aria-label"
+                        | "aria-describedby"
+                        | "data-color"
+                        | "data-astryx-feedback-id"
+                        | "data-astryx-pressable"
+                )
+                && !(is_blocked && matches!(attribute.name, "role" | "aria-disabled"))
         })
         .collect();
     attributes.push(Attribute::new(

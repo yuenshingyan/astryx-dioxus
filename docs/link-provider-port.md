@@ -7,9 +7,9 @@ Reference: Meta Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://gith
 - **01–02 (verification only):** `LinkProvider` requires `component` and children and adds no host element or UI variant. Links that use the shared resolver prefer their explicit `render_link` (upstream `as`), then the nearest provider, then their native fallback. A disabled Link skips the renderer. The provider does not rewrite raw HTML anchors.
 - **04 (example):** The existing dashboard example is labeled **Link Provider — Custom Link Component**. Its adapter preserves the anchor and intercepts ordinary activation instead of loading `/dashboard`. It uses inline output rather than the upstream toast and does not install a real router.
 
-## Blocked behavior
+## Destination handoff
 
-**03:** `Link` already rejects an unsafe string `href` using the shared Link URL policy, before invoking either renderer. The existing `tests/link.rs` regression covers rejection and verbatim forwarding of accepted URLs. `LinkRenderProps` has a public `Option<String>` `href` and no `to`. The pinned shared renderer checks both inputs, derives a router `to` from `href` when omitted, and passes safe structured objects unchanged. Those parts are not implemented or verified. Completing them needs approval for the destination API and coordination beyond this worktree's file scope. In particular, a shared `LinkRenderProps` field/type migration would affect its public export in `src/lib.rs`, its struct literals in `src/avatar/component.rs`, `src/button/button.rs`, `src/clickable_card/clickable_card.rs`, `src/dropdown_menu/dropdown_menu_item.rs`, `src/token/component.rs`, and `src/top_nav/top_nav_item.rs`, and the shared policy owner `src/utils/safe_url.rs`. None of those files were changed.
+The [checked hook](use-link-component-port.md) and styled `Link` now check both string destinations before invoking a provider renderer. Adapters can read the explicit `to` or its `href` fallback with `LinkRenderProps::to()`; `take_to()` also removes the route before spreading native attributes. Existing raw-resolver consumers keep their own rendering behavior. Structured destinations remain blocked on a destination API and shared policy, as documented in the hook notes.
 
 ## Verification to run
 

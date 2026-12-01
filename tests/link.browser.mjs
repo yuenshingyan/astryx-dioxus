@@ -51,8 +51,24 @@ try{
   await click('ln-article-router');await waitFor('document.getElementById("ln-route").textContent==="Router location: /articles/getting-started"');
   await click('ln-article-native');await waitFor('location.hash==="#style-guide"');
   assert.equal(await evaluate('document.getElementById("ln-route").textContent'),'Router location: /articles/getting-started');
-  assert.equal(await evaluate('document.getElementById("ln-article-native").dataset.adapter'),'native');
-  assert.equal(await evaluate('document.getElementById("ln-article-fallback").dataset.adapter'),'native');
+  assert.deepEqual(await evaluate(`['ln-article-native','ln-article-fallback','ln-article-download'].map(id=>{
+    const link=document.getElementById(id);
+    return [link.tagName,link.hasAttribute('data-adapter'),link.hasAttribute('to'),link.getAttribute('download')];
+  })`),[['A',false,false,null],['A',false,false,null],['A',false,false,'notes.txt']]);
+  assert.deepEqual(await evaluate(`(()=>{const link=document.getElementById('ln-article-rejected-to');
+    return [link.tagName,link.hasAttribute('href'),link.hasAttribute('to'),link.hasAttribute('data-adapter')];
+  })()`),['A',false,false,false]);
+  await evaluate(`(()=>{const link=document.getElementById('ln-article-explicit-to');
+    window.initialArticleLink=link;link.focus();
+  })()`);
+  assert.equal(await evaluate('window.initialArticleLink.getAttribute("href")'),'/articles/next');
+  await click('ln-update-article-route');
+  await waitFor('document.getElementById("ln-article-explicit-to").getAttribute("href")==="/articles/updated"');
+  assert.ok(await evaluate('document.getElementById("ln-article-explicit-to")===window.initialArticleLink'));
+  assert.equal(await active(),'ln-article-explicit-to');
+  await key('Enter','Enter',13);
+  await waitFor('document.getElementById("ln-route").textContent==="Router location: /articles/updated"');
+  assert.equal(await evaluate('location.hash'),'#style-guide','the adapter routes without a page load');
   assert.deepEqual(await evaluate('(()=>{const e=document.getElementById("ln-absent");return [e.dataset.adapter,e.dataset.hasDestination,e.hasAttribute("href")]})()'),['router','false',false],'None is not rewritten to href=""');
   await focus('ln-router');await click('ln-toggle-disabled');await waitFor('document.getElementById("ln-router").tagName==="BUTTON"');assert.equal(await active(),'ln-router');
   const beforeDisabled=await count();await click('ln-router');await key('Enter','Enter',13);assert.equal(await count(),beforeDisabled);

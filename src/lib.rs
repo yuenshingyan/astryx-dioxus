@@ -337,9 +337,9 @@ pub use lightbox::{
 #[cfg(target_arch = "wasm32")]
 pub use link::LinkifyRegexError;
 pub use link::{
-    Link, LinkComponentType, LinkDownload, LinkProvider, LinkRenderProps, LinkifyCaptures,
-    LinkifyError, LinkifyMatch, LinkifyNode, LinkifyPattern, UseLinkifyOptions, linkify,
-    use_link_component, use_linkify,
+    Link, LinkComponent, LinkComponentType, LinkDownload, LinkProvider, LinkRenderProps,
+    LinkifyCaptures, LinkifyError, LinkifyMatch, LinkifyNode, LinkifyPattern, UseLinkifyOptions,
+    linkify, use_link_component, use_linkify, use_safe_link_component,
 };
 pub use list::{List, ListDensity, ListEdge, ListItem, ListItemProps, ListMarkerStyle, ListProps};
 pub use markdown::{

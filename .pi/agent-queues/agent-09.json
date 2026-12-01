@@ -543,7 +543,11 @@
       "useLinkComponent:02",
       "useLinkComponent:03",
       "useLinkComponent:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5cf857a7baa57d81a19d18e6e529619688f536fc"
+    }
   },
   {
     "id": "useResizable",
