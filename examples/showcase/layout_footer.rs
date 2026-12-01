@@ -6,10 +6,7 @@ use astryx_dioxus::{
     SpacingStep, StackMainAlignment,
 };
 
-#[path = "../../src/toast/pattern.rs"]
-mod toast;
-
-use toast::{DemoToastViewport, DemoToasts, use_demo_toasts};
+use crate::toast_pattern::{DemoToastViewport, DemoToasts, use_demo_toasts};
 
 #[component]
 fn FooterPattern(

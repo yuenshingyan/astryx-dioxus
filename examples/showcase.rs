@@ -7,6 +7,9 @@ use astryx_dioxus::{
 };
 use dioxus::prelude::*;
 
+#[path = "../src/toast/pattern.rs"]
+mod toast_pattern;
+
 #[path = "showcase/alert_dialog.rs"]
 mod alert_dialog;
 #[path = "showcase/app_shell.rs"]

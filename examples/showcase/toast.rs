@@ -248,8 +248,8 @@ fn TypePreview(
 fn UseToastHookUsage() -> Element {
     let show = use_toast();
     let mut name = use_signal(|| "Ada Lovelace".to_owned());
-    let mut saved_name = use_signal(|| name());
-    let mut undo_name = use_signal(|| name());
+    let mut saved_name = use_signal(&*name);
+    let mut undo_name = use_signal(&*name);
     let mut is_save_failing = use_signal(|| false);
     let mut dismiss_save = use_signal(|| None::<ToastDismissFn>);
     rsx! {

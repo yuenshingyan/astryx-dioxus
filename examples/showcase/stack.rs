@@ -7,10 +7,7 @@ use astryx_dioxus::{
 use dioxus::events::{onclick, onkeydown, onmounted};
 use dioxus::prelude::*;
 
-#[path = "../../src/toast/pattern.rs"]
-mod toast;
-
-use toast::{DemoToastViewport, use_demo_toasts};
+use crate::toast_pattern::{DemoToastViewport, use_demo_toasts};
 
 const DEMO_CSS: &str = "
 .stack-frame { max-width:600px; padding:16px; }

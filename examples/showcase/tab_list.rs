@@ -5,10 +5,7 @@ use astryx_dioxus::{
     SpacingStep, StatusDot, StatusDotVariant, Tab, TabList, TabMenu, TabMenuOption,
 };
 
-#[path = "../../src/toast/pattern.rs"]
-mod toast;
-
-use toast::{DemoToastViewport, use_demo_toasts};
+use crate::toast_pattern::{DemoToastViewport, use_demo_toasts};
 
 #[component]
 pub(super) fn TabListExamples() -> Element {

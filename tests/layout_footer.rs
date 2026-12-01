@@ -7,6 +7,8 @@ use astryx_dioxus::{LayoutFooter, SizeValue, SpacingStep};
 
 #[path = "../examples/showcase/layout_footer.rs"]
 mod showcase;
+#[path = "../src/toast/pattern.rs"]
+mod toast_pattern;
 
 use showcase::LayoutFooterExamples;
 

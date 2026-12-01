@@ -3,6 +3,8 @@ use dioxus_ssr::render_element;
 
 #[path = "../examples/showcase/stack.rs"]
 mod patterns;
+#[path = "../src/toast/pattern.rs"]
+mod toast_pattern;
 
 use patterns::StackExamples;
 
