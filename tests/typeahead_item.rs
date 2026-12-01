@@ -3,6 +3,12 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{BaseTypeahead, BaseTypeaheadOption, TypeaheadItem, TypeaheadItemContent};
 
+fn render(app: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    dioxus_ssr::render(&dom)
+}
+
 #[test]
 fn default_layout_forwards_attributes_without_option_semantics() {
     let html = render_element(rsx! {
@@ -23,9 +29,11 @@ fn default_layout_forwards_attributes_without_option_semantics() {
 
 #[test]
 fn base_typeahead_defaults_to_enabled_label_only_content() {
-    let html = render_element(rsx! {
-        BaseTypeahead { label: "Assignee", value: None, on_change: |_| {},
-            options: vec![BaseTypeaheadOption { id: "alice".into(), label: "Alice".into(), description: None }],
+    let html = render(|| {
+        rsx! {
+            BaseTypeahead { label: "Assignee", value: None, on_change: |_| {},
+                options: vec![BaseTypeaheadOption { id: "alice".into(), label: "Alice".into(), description: None }],
+            }
         }
     });
     assert!(html.contains("role=\"option\""));

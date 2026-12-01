@@ -4,7 +4,12 @@ use astryx_dioxus::{
     PowerSearchResultCount, PowerSearchWithConfig, TokenizerOverflowBehavior,
 };
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+
+fn render(app: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    dioxus_ssr::render(&dom)
+}
 
 fn table_config() -> PowerSearchConfig {
     PowerSearchConfig::for_table(
@@ -27,9 +32,11 @@ fn clause(field: &str, operator: &str, value: PowerSearchFilterValue) -> PowerSe
 
 #[test]
 fn configured_search_defaults_to_a_named_combobox_with_a_polite_summary() {
-    let html = render_element(rsx! {
-        PowerSearchWithConfig { config: table_config(), filters: Vec::new(), on_change: |_| {},
-            result_count: PowerSearchResultCount::Count(3), "data-testid": "power-search-control",
+    let html = render(|| {
+        rsx! {
+            PowerSearchWithConfig { config: table_config(), filters: Vec::new(), on_change: |_| {},
+                result_count: PowerSearchResultCount::Count(3), "data-testid": "power-search-control",
+            }
         }
     });
     let input = html
@@ -54,14 +61,16 @@ fn configured_search_defaults_to_a_named_combobox_with_a_polite_summary() {
 
 #[test]
 fn requested_sheet_starts_as_popover_and_disabled_reason_keeps_control_focusable() {
-    let html = render_element(rsx! {
-        PowerSearchWithConfig { config: table_config(), filters: Vec::new(), on_change: |_| {},
-            presentation: PowerSearchPresentation::BottomSheet, is_disabled: true, disabled_message: "Not available",
-            size: ElementSize::Large, is_label_hidden: false, label: "Filter books",
-            status: FieldStatusInput { status_type: InputStatusType::Error, message: Some("Unavailable".into()), message_id: None },
-            status_variant: FieldStatusPlacement::Detached,
-            token_overflow_behavior: TokenizerOverflowBehavior::UnfocusedLayer,
-            result_count: PowerSearchResultCount::Text("No results yet".into()),
+    let html = render(|| {
+        rsx! {
+            PowerSearchWithConfig { config: table_config(), filters: Vec::new(), on_change: |_| {},
+                presentation: PowerSearchPresentation::BottomSheet, is_disabled: true, disabled_message: "Not available",
+                size: ElementSize::Large, is_label_hidden: false, label: "Filter books",
+                status: FieldStatusInput { status_type: InputStatusType::Error, message: Some("Unavailable".into()), message_id: None },
+                status_variant: FieldStatusPlacement::Detached,
+                token_overflow_behavior: TokenizerOverflowBehavior::UnfocusedLayer,
+                result_count: PowerSearchResultCount::Text("No results yet".into()),
+            }
         }
     });
     let input = html

@@ -7,6 +7,12 @@ use astryx_dioxus::{
     TypeaheadWithOptions,
 };
 
+fn render(app: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    dioxus_ssr::render(&dom)
+}
+
 fn banana() -> BaseTypeaheadOption {
     BaseTypeaheadOption {
         id: "banana".into(),
@@ -58,15 +64,17 @@ fn only_enabled_typeahead_with_a_selection_offers_clear() {
 
 #[test]
 fn disabled_grouped_typeahead_retains_a_described_readonly_combobox() {
-    let html = render_element(rsx! {
-        InputGroup { label: "Routing", is_disabled: true,
-            InputGroupText { "Team" }
-            TypeaheadWithOptions {
-                label: "Department", value: Some(TypeaheadOption::from(banana())),
-                search_source: TypeaheadSearchSource::Local(vec![]), on_change: |_| {},
-                disabled_message: "Editor permission required",
+    let html = render(|| {
+        rsx! {
+            InputGroup { label: "Routing", is_disabled: true,
+                InputGroupText { "Team" }
+                TypeaheadWithOptions {
+                    label: "Department", value: Some(TypeaheadOption::from(banana())),
+                    search_source: TypeaheadSearchSource::Local(vec![]), on_change: |_| {},
+                    disabled_message: "Editor permission required",
+                }
+                InputGroupText { "Office" }
             }
-            InputGroupText { "Office" }
         }
     });
     assert_eq!(html.matches("class=\"astryx-field ").count(), 1, "{html}");
@@ -97,15 +105,17 @@ fn disabled_grouped_typeahead_retains_a_described_readonly_combobox() {
 
 #[test]
 fn tooltip_status_and_full_width_stay_on_the_standalone_field() {
-    let html = render_element(rsx! {
-        TypeaheadWithOptions {
-            label: "Department", value: Some(TypeaheadOption::from(banana())),
-            search_source: TypeaheadSearchSource::Local(vec![]), on_change: |_| {},
-            has_clear: false, size: ElementSize::Large, width: Some(320.into()),
-            is_required: true, is_label_hidden: true,
-            status: FieldStatusInput { status_type: InputStatusType::Error,
-                message: Some("Select a department".into()), message_id: None },
-            status_variant: TypeaheadStatusPlacement::Tooltip,
+    let html = render(|| {
+        rsx! {
+            TypeaheadWithOptions {
+                label: "Department", value: Some(TypeaheadOption::from(banana())),
+                search_source: TypeaheadSearchSource::Local(vec![]), on_change: |_| {},
+                has_clear: false, size: ElementSize::Large, width: Some(320.into()),
+                is_required: true, is_label_hidden: true,
+                status: FieldStatusInput { status_type: InputStatusType::Error,
+                    message: Some("Select a department".into()), message_id: None },
+                status_variant: TypeaheadStatusPlacement::Tooltip,
+            }
         }
     });
     assert!(html.contains("width:320px"), "{html}");

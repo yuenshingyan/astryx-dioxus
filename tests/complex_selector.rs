@@ -125,16 +125,41 @@ fn tooltip_status_names_an_independent_focusable_control() {
     });
     assert!(html.contains("aria-invalid=\"true\""));
     assert!(html.contains("aria-busy=\"true\""));
-    assert!(html.contains("aria-label=\"Error\""));
-    assert!(html.contains("role=\"tooltip\""));
-    assert!(!html.contains("astryx-field-status"));
-    let (_, rest) = html.split_once("aria-describedby=\"").expect("description");
+    let status_button = html
+        .split("<button ")
+        .skip(1)
+        .filter_map(|element| element.split_once('>').map(|(attrs, _)| attrs))
+        .find(|attrs| attrs.contains("aria-label=\"Error\""))
+        .expect("an independently named status button");
+    assert!(status_button.contains("type=\"button\""), "{status_button}");
+    assert!(
+        !status_button.split_whitespace().any(|attr| {
+            attr == "disabled" || attr.starts_with("disabled=") || attr.starts_with("tabindex=")
+        }),
+        "{status_button}"
+    );
+    // The tooltip button can reuse FieldStatus artwork without rendering an inline message.
+    assert!(!html.contains(" data-astryx-field-status="), "{html}");
+    let (_, rest) = status_button
+        .split_once("aria-describedby=\"")
+        .expect("status button description");
     let (id, _) = rest.split_once('"').expect("complete description ID");
     assert_eq!(
         html.matches(&format!("aria-describedby=\"{id}\"")).count(),
         2
     );
-    assert!(html.contains(&format!("id=\"{id}\"")));
+    let tooltip_id = format!(" id=\"{id}\"");
+    let (tooltip_attrs, tooltip_content) = html
+        .split("<div")
+        .skip(1)
+        .filter_map(|element| element.split_once('>'))
+        .find(|(attrs, _)| attrs.contains(&tooltip_id))
+        .expect("the referenced status tooltip");
+    assert!(tooltip_attrs.contains("role=\"tooltip\""), "{html}");
+    assert!(
+        tooltip_content.starts_with("Review the value</div>"),
+        "{html}"
+    );
 }
 
 #[test]
