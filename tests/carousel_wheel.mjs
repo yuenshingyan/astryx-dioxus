@@ -18,6 +18,7 @@ class Scroller extends EventTarget {
 
   get firstElementChild() { return this.children[0] ?? null; }
   hasAttribute(name) { return this.attributes.has(name); }
+  getAttribute(name) { return this.hasAttribute(name) ? '' : null; }
   toggleAttribute(name, force) {
     if (force) this.attributes.add(name);
     else this.attributes.delete(name);

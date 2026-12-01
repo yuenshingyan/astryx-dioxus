@@ -12,6 +12,7 @@
     .astryx-carousel__scroller[data-edge-fade]:focus-visible { outline: none; }
   }
   .astryx-carousel__scroller[data-snap="true"] { scroll-snap-type: inline mandatory; }
+  .astryx-carousel__scroller[data-snap-paging-ready][tabindex="0"]:has(> .astryx-carousel__slide + .astryx-carousel__slide) { touch-action: pan-y pinch-zoom; }
   .astryx-carousel__slide { flex: none; scroll-snap-align: start; }
   .astryx-carousel__scroller:focus-visible, .astryx-carousel__button:focus-visible { outline: 2px solid var(--focus-outline-color); }
   .astryx-carousel__button { position: absolute; inset-block-start: 50%; transform: translateY(-50%); min-inline-size: var(--spacing-8); min-block-size: var(--spacing-8); border-radius: var(--radius-full); border: var(--border-width) solid var(--color-border); background: var(--color-background-surface); color: var(--color-text-primary); }

@@ -35,7 +35,7 @@ Compared the four template metadata files and implementations, Carousel's docs, 
 | `CarouselCards` | Five feature cards use native start snapping and the existing overflow-driven buttons and fades. |
 | `CarouselShowcase` | The existing workflow row retains its five steps and buttonless native snap. |
 | `CarouselSnap` | Five named team cards with large Avatars and role Badges use native start snapping and the existing overflow-driven buttons. |
-| `CarouselSnapPaging` | Not implemented: the separately owned `useSnapPaging` hook and pager are not ported, and the Rust `has_snap: bool` cannot accept a paging value without a compatible attachment API. Ordinary CSS snap cannot provide the example's one-view/one-card-per-flick switch. |
+| `CarouselSnapPaging` | **useSnapPaging — Onboarding Pages** uses the opt-in `CarouselWithSnapPaging` companion and switches between one view and one card per flick. See [the paging port notes](use-snap-paging-port.md). |
 
 ## Verification-only requirements
 
@@ -47,4 +47,4 @@ The existing three native examples cover `Carousel:08`–`:10`. The workflow row
 
 ## Blocked requirements
 
-`Carousel:04` (hook-valued paging, view/item modes, and opt-in loading) and `Carousel:11` (Onboarding Pages with a real one-view/one-item switch) require the separately owned `useSnapPaging` port and a compatible Carousel attachment API. Native snapping is not a substitute; neither blocked item was implemented.
+`Carousel:04` and `Carousel:11` can use the new `CarouselWithSnapPaging` companion, which preserves `CarouselProps.has_snap: bool`. The exact `Carousel { has_snap: paging }` spelling remains blocked on approval for a public API change. Browser and physical-input verification for the paging companion and example are still open.

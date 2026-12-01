@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 use super::handle::CarouselHandle;
 use crate::SpacingStep;
 use crate::layout::padding::spacing_step_css;
+use crate::use_snap_paging_hook::{SNAP_PAGING_MODULE, SnapPaging};
 
 /// One carousel slide with a stable key for reconciliation.
 #[derive(Clone, PartialEq)]
@@ -48,7 +49,22 @@ pub fn Carousel(
         },
         false,
         None,
+        None,
     )
+}
+
+/// A [`Carousel`] whose `has_snap` takes the value from [`use_snap_paging`](crate::use_snap_paging).
+/// The first paging value stays attached for the lifetime of this carousel.
+/// Use this companion to keep existing boolean `CarouselProps` literals valid.
+#[component]
+pub fn CarouselWithSnapPaging(
+    carousel: CarouselProps,
+    has_snap: SnapPaging,
+    #[props(default)] has_loop: bool,
+    #[props(default)] on_ready: Option<Callback<CarouselHandle>>,
+) -> Element {
+    let paging = use_hook(|| has_snap);
+    render_carousel(carousel, has_loop, on_ready, Some(paging))
 }
 
 /// A [`Carousel`] with optional wrap-around navigation and imperative control.
@@ -59,13 +75,14 @@ pub fn CarouselWithControls(
     #[props(default)] has_loop: bool,
     #[props(default)] on_ready: Option<Callback<CarouselHandle>>,
 ) -> Element {
-    render_carousel(carousel, has_loop, on_ready)
+    render_carousel(carousel, has_loop, on_ready, None)
 }
 
 fn render_carousel(
     carousel: CarouselProps,
     has_loop: bool,
     on_ready: Option<Callback<CarouselHandle>>,
+    paging: Option<SnapPaging>,
 ) -> Element {
     let CarouselProps {
         label,
@@ -91,6 +108,7 @@ fn render_carousel(
     let count = slides.len();
     let gap = spacing_step_css(gap);
     let padding = padding.map_or("0px", spacing_step_css);
+    let pages = paging.map(|value| value.pages().as_str());
     rsx! {
         div { id, class: "astryx-carousel {class}", role: "region", "aria-roledescription": "carousel",
             "aria-label": label.clone(), style: "--_carousel-gap:{gap};--_carousel-padding:{padding}",
@@ -110,7 +128,10 @@ fn render_carousel(
                 }
             },
             div { class: "astryx-carousel__scroller", role: "group", "aria-label": label, tabindex: -1,
-                "data-snap": has_snap.then_some("true"), "data-edge-fade": has_edge_fade.then_some("true"),
+                "data-snap": (has_snap || pages.is_some()).then_some("true"),
+                "data-snap-paging": pages,
+                "data-snap-paging-module": pages.map(|_| SNAP_PAGING_MODULE.to_string()),
+                "data-edge-fade": has_edge_fade.then_some("true"),
                 "data-loop": has_loop.then_some("true"), "data-handle": on_ready.is_some().then_some("true"),
                 for (index, slide) in slides.into_iter().enumerate() {
                     div { key: "{slide.key}", class: "astryx-carousel__slide", role: "group",
