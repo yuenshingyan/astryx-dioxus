@@ -52,15 +52,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitAt(1);
   await reset();
 
-  // A real CDP touch drag takes the pointer-capture path, unlike a synthetic PointerEvent.
+  // A CDP touch starting on a slide transfers implicit capture to the scroller.
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
-  await evaluate(`pagingScroller.scrollIntoView({block: 'center'})`);
+  await evaluate(`pagingScroller.scrollIntoView({block: 'center', behavior: 'instant'})`);
   const {x, y} = await evaluate(`(() => {
     const box = pagingScroller.getBoundingClientRect();
     return {x: Math.round(box.left + 370), y: Math.round(box.top + box.height / 2 - 25)};
   })()`);
+  assert.equal(await evaluate(`document.elementFromPoint(${x}, ${y})?.closest('.astryx-carousel__slide')?.parentElement === pagingScroller`), true, 'touch starts on a slide');
   await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y, id: 1}]});
+  await send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: x - 40, y, id: 1}]});
+  await waitFor(`!(${idle})`);
+  // The next move delivers the slide's lostpointercapture before pointermove.
   await send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: x - 320, y, id: 1}]});
+  await waitFor(`!(${idle}) && ${at(1)}`);
   await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
   await waitAt(1);
   await reset();

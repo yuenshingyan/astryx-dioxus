@@ -11,7 +11,7 @@ The port drives the real scroll offset during a recognized drag or wheel burst, 
 ## Verification only — open
 
 - `tests/use_snap_paging.rs` covers default/native markup, stable capability identity, retention of the first capability, and application of its updated mode.
-- `tests/use_snap_paging.browser.mjs` covers the named example, conditional asset loading, wheel gesture arbitration and live mode updates, touch drag and cancellation, native snap hand-back, and padded RTL alignment. The Rust and browser tests were not run in this worktree. The existing `node tests/carousel_wheel.mjs` controller regression passed.
+- `tests/use_snap_paging.browser.mjs` covers the named example, conditional asset loading, wheel gesture arbitration and live mode updates, touch capture transfer from a slide and cancellation, native snap hand-back, and padded RTL alignment. The coordinator's SSR and Carousel checks passed before the touch-settle failure. The repaired browser regression still needs a coordinator run. The existing `node tests/carousel_wheel.mjs` controller regression passed.
 - Compare the Onboarding Pages layout against the upstream template. Check real touch, trackpad (including back-to-back flicks and inertia tails), vertical page scroll and pinch zoom, a physical mouse wheel, normal-motion settling, and native multi-item momentum on plain snap. Check device/engine variation, particularly Safari/iOS and Firefox’s native fallback on ambiguous wheel events.
 
 ## Blocked API spelling

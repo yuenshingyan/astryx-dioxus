@@ -125,6 +125,9 @@ export function attachSnapPaging(scroller) {
   });
   const endPointer = event => {
     if (pointer?.id !== event.pointerId) return;
+    // The touched element loses implicit capture when we claim it. Its
+    // bubbling event is a handoff, not a loss of the scroller's capture.
+    if (event.type === 'lostpointercapture' && gesture?.kind === 'pointer' && event.target !== scroller) return;
     pointer = null;
     if (gesture?.kind === 'pointer') finish({
       cancel: event.type !== 'pointerup', still: event.timeStamp - gesture.movedAt > 75,
