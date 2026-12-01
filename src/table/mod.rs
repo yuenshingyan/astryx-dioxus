@@ -53,8 +53,11 @@ pub use plugins::sticky_columns::{
     TableStickyColumns, UseTableStickyColumnsConfig, use_table_sticky_columns,
 };
 pub use plugins::tree::{
-    TableTreeData, TableTreeExpandAllControl, TableTreeExpansion, TableTreeIndent,
-    TableTreeRowMeta, UseTableTreeDataConfig, use_table_tree_data,
+    InvalidTableTreeData, TableTreeChildren, TableTreeData, TableTreeExpandAllControl,
+    TableTreeExpandedIds, TableTreeExpansion, TableTreeIdKey, TableTreeIdProperties,
+    TableTreeIndent, TableTreeOwnership, TableTreeRowMeta, TableTreeSiblingSorter,
+    UseTableTreeDataConfig, UseTableTreeStateConfig, UseTableTreeStateResult, use_table_tree_data,
+    use_table_tree_state,
 };
 pub use table_body::{TableBody, TableBodyProps};
 pub use table_cell::{TableCell, TableCellProps, TableCellScope};

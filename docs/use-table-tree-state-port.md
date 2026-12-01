@@ -1,0 +1,19 @@
+# useTableTreeState port notes
+
+Source: Astryx [`useTableTreeState.tsx`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Table/plugins/tree/useTableTreeState.tsx), its [English docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/Table/useTableTreeState.doc.mjs), and [`TableTreeTable`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Table/TableTreeTable.tsx), at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+## Implementation
+
+- `use_table_tree_state` lives beside `use_table_tree_data`, as upstream. It owns expansion and returns depth-first visible rows and a ready tree plugin config. Build `TableDataRow`s from `visible_data` using the same IDs. Collapse removes rows from the rendered list; lift persistent edits above that list and key them by row ID.
+- `TableTreeIdKey` accepts a named property or a typed ID function (numeric IDs are stringified). Rust has no property reflection: `TableTreeIdProperties` and `TableTreeChildren` expose the named properties, and an absent children property is an empty slice. The default children name is `children`. Missing, blank, and duplicate IDs are errors rather than ambiguous Table keys.
+- `TableTreeOwnership` represents either local state seeded by an iterable or a caller-owned set with a required change handler. Controlled mode has no default field, so the default cannot affect it. In either mode the callback can trigger caller-owned loading; `is_item_expandable` can enable an unloaded parent or suppress an existing branch's disclosure.
+- Apply the sortable hook per sibling group with `config.sort_siblings = Some(Box::new(|siblings| sortable.apply_sort(siblings)))`. Do not sort the flattened output. Use cheaply cloneable row handles if cloning a row would otherwise copy its entire subtree.
+- The aggregate ignores unrelated IDs and includes expandable rows under collapsed parents. Use `state.expand_all_control()` to opt into the tree plugin's header control. The named showcase **useTableTreeData: Tree Table** includes this control and an optional cell-local draft to illustrate unmounting.
+
+## Verification only / open
+
+The existing tree plugin owns flat-mode pass-through, column selection/fallback, indentation tokens (`sm`/`md`/`lg` use spacing-3/4/6), and disclosure markup. The state hook adds no visual variant or CSS. SSR regressions exercise identities, flat output, ownership and callbacks, lazy data arrival, sibling sorting, aggregate states, and config forwarding. The browser regression checks default computed indent, row/header toggles, descendant expansion memory, and draft remount. Rust and browser tests await coordinator execution. Visual comparison of the named example with pinned upstream and a manual keyboard/assistive-technology smoke check remain open.
+
+## Blocked items
+
+None in the assigned scope. The existing standalone tree-data showcase is unchanged.
