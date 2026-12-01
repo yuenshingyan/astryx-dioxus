@@ -3,6 +3,46 @@
   .astryx-table-scroll-wrapper[data-axis="inline"] > .astryx-scrollable-area__content { inline-size: 100%; }
   .astryx-table { width: 100%; border-collapse: collapse; border-spacing: 0; table-layout: auto; font-family: inherit; color: var(--color-text-primary); }
   .astryx-table { --_table-block: var(--spacing-2); --_table-inline: var(--spacing-3); }
+  .astryx-table[data-column-resize] {
+    table-layout: fixed;
+    width: var(--_table-resize-table-width, 100%);
+  }
+  .astryx-table[data-column-resize] > thead > tr > [data-astryx-resize-column] {
+    width: var(--_table-resize-column-width, var(--_table-resize-declared));
+    max-width: var(--_table-resize-column-width, var(--_table-resize-declared));
+    position: relative;
+  }
+  .astryx-table-resize-handle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 8px;
+    cursor: ew-resize;
+    user-select: none;
+  }
+  .astryx-table-resize-handle::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--border-width);
+    background: var(--_table-resize-color, transparent);
+  }
+  @media (any-hover: hover) {
+    .astryx-table[data-column-resize] > thead > tr:hover > th > .astryx-table-resize-handle { --_table-resize-color: var(--color-border); }
+    .astryx-table[data-column-resize] > thead > tr > th > .astryx-table-resize-handle:hover { --_table-resize-color: var(--color-text-accent); }
+  }
+  .astryx-table-resize-handle:is(:focus-visible, [data-resizing])::after {
+    background: var(--color-text-accent);
+    inline-size: var(--focus-outline-width);
+  }
+  .astryx-table-resize-handle:focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: calc(-1 * var(--focus-outline-width));
+  }
+  @media (any-pointer: coarse) and (not (any-pointer: fine)) {
+    .astryx-table-resize-handle { pointer-events: none; }
+  }
   .astryx-table[data-density="compact"] { --_table-block: var(--spacing-1); --_table-inline: var(--spacing-2); }
   .astryx-table[data-density="spacious"] { --_table-block: var(--spacing-3); --_table-inline: var(--spacing-4); }
   .astryx-table > :is(thead, tbody, tfoot) > tr > :is(.astryx-table-cell, .astryx-table-header-cell) {

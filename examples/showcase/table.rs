@@ -1,3 +1,5 @@
+#[path = "use_table_column_resize.rs"]
+mod use_table_column_resize;
 #[path = "use_table_column_settings.rs"]
 mod use_table_column_settings;
 #[path = "use_table_filter_state.rs"]
@@ -24,6 +26,7 @@ use astryx_dioxus::{
     TableHeaderCell, TableRow,
 };
 
+use self::use_table_column_resize::ColumnResizeHookUsage;
 use self::use_table_column_settings::TableColumnSettingsTable;
 use self::use_table_filter_state::TableFilterStateExamples;
 use self::use_table_grouped_rows::TableGroupedRowsTable;
@@ -75,6 +78,7 @@ pub(super) fn TableExamples() -> Element {
                     }
                 }
             }
+            ColumnResizeHookUsage {}
             StickyColumnsHookUsage {}
             TableColumnSettingsTable {}
             InfiniteScrollHookUsage {}

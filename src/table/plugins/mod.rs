@@ -1,3 +1,4 @@
+pub(super) mod column_resize;
 pub(super) mod column_settings;
 pub(super) mod filtering;
 pub(super) mod grouped_rows;

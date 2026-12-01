@@ -1,6 +1,7 @@
 use dioxus::core::AttributeValue;
 use dioxus::prelude::*;
 
+use super::plugins::column_resize::resize_header;
 use super::plugins::tree::render_tree_header;
 use super::table_cell::TableCellScope;
 
@@ -20,7 +21,7 @@ pub fn TableHeaderCell(
     #[props(default)]
     style: Option<String>,
     /// Native attributes and events on the `th`. In data mode, `data-column-key`
-    /// identifies the header for the optional tree expand-all control.
+    /// identifies the header for optional tree and column resize plugins.
     #[props(extends = th, extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
@@ -32,7 +33,7 @@ pub fn TableHeaderCell(
     let mut style = style;
     // Emit each native styling attribute once, keeping the target and letting
     // later caller declarations win just as they would in the spread.
-    let attributes: Vec<_> = attributes
+    let mut attributes: Vec<_> = attributes
         .into_iter()
         .filter_map(|attr| match (attr.namespace, attr.name) {
             (None, "scope") => None,
@@ -69,8 +70,13 @@ pub fn TableHeaderCell(
             ("data-column-key", AttributeValue::Text(key)) => Some(key.as_str()),
             _ => None,
         });
-    let children = match column_key {
-        Some(key) => render_tree_header(key, children),
+    let children = match column_key.map(str::to_owned) {
+        Some(key) => resize_header(
+            &key,
+            render_tree_header(&key, children),
+            &mut attributes,
+            &mut style,
+        ),
         None => children,
     };
     rsx! { th { class, style, scope: scope.map(TableCellScope::as_str), ..attributes, {children} } }

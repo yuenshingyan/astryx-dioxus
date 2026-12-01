@@ -631,7 +631,11 @@
       "useTableColumnResize:02",
       "useTableColumnResize:03",
       "useTableColumnResize:04"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6f306a7e595cc74dca4dfb4deb57068c6a7d9fd6"
+    }
   },
   {
     "id": "useTablePagination",

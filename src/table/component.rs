@@ -3,6 +3,9 @@ use dioxus::prelude::*;
 
 use super::data::{TableData, TableSharedData};
 use super::plugins::TablePlugins;
+use super::plugins::column_resize::{
+    ColumnResizeSurface, TableColumnResize, provide_column_resize,
+};
 use super::plugins::grouped_rows::TableGroupedRows;
 use super::plugins::infinite_scroll::{AdmissionFailure, InfiniteScrollSurface};
 use super::plugins::row_index::{TableRowIndex, provide_row_index_header};
@@ -78,6 +81,9 @@ pub fn Table(
     /// Optional contiguous inline-start and inline-end column pinning.
     #[props(default)]
     sticky_columns: Option<TableStickyColumns>,
+    /// Optional controlled resize plugin for keyed column headers.
+    #[props(default)]
+    column_resize: Option<TableColumnResize>,
     /// Accessible label for the table and, when `labelled_by` is absent, its scroll region.
     #[props(default)]
     label: Option<String>,
@@ -147,6 +153,8 @@ pub fn Table(
     let viewport_id = format!("scrollable-area-{}", current_scope_id().0);
     let mounted = use_scrollable_area(viewport_id.clone(), ("inline", false, true));
     let mount_sticky_columns = use_sticky_columns_controller(viewport_id.clone(), sticky_columns);
+    provide_column_resize(column_resize.clone());
+    let has_column_resize = column_resize.is_some();
     // A nested Table must not inherit an outer data header's generated cells.
     provide_row_index_header(None);
     provide_row_status_header(false);
@@ -201,6 +209,7 @@ pub fn Table(
         )
     });
     let infinite_scroll = infinite_scroll.map(|plugin| (plugin, viewport_id.clone()));
+    let column_resize = column_resize.map(|plugin| (plugin, viewport_id.clone()));
     rsx! {
         div {
             class: "astryx-scrollable-area astryx-table-scroll-wrapper",
@@ -218,7 +227,11 @@ pub fn Table(
                         --container-padding-block-end:var(--spacing-0);",
                 table { class: "astryx-table {class}", style, "aria-label": label, "aria-labelledby": labelled_by,
                     "data-density": density, "data-dividers": dividers, "data-vertical-align": align, "data-text-overflow": overflow,
-                    "data-striped": is_striped.then_some("true"), "data-hover": has_hover.then_some("true"), ..attributes, {sections}
+                    "data-striped": is_striped.then_some("true"), "data-hover": has_hover.then_some("true"),
+                    "data-column-resize": has_column_resize.then_some(""), ..attributes, {sections}
+                }
+                if let Some((plugin, surface_viewport_id)) = column_resize {
+                    ColumnResizeSurface { plugin, viewport_id: surface_viewport_id }
                 }
                 if let Some((plugin, surface_viewport_id)) = infinite_scroll {
                     InfiniteScrollSurface { plugin, viewport_id: surface_viewport_id }
