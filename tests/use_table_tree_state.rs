@@ -250,6 +250,8 @@ fn controlled_requests_wait_for_the_owner_and_ignore_defaults() {
 
 #[test]
 fn lazy_override_allows_unloaded_parents_and_hides_suppressed_children() {
+    const LOADED_ROWS: &[Row] = &[Row(8, &[Row(9, &[])]), NESTED[1]];
+
     let (probe, mut dom) = Probe {
         is_lazy: true,
         ..Probe::default()
@@ -261,7 +263,7 @@ fn lazy_override_allows_unloaded_parents_and_hides_suppressed_children() {
     dom.render_immediate_to_vec();
     assert_eq!(*probe.notices.borrow()[0], id_set(&["8"]));
     probe.assert_view(&[8, 3], &["8"], TableTreeExpansion::All);
-    probe.data.replace(&[Row(8, &[Row(9, &[])]), NESTED[1]]);
+    probe.data.replace(LOADED_ROWS);
     rerender(&mut dom);
     probe.assert_view(&[8, 9, 3], &["8"], TableTreeExpansion::All);
 }
