@@ -121,15 +121,20 @@ fn explicit_avatar_link(props: LinkRenderProps) -> Element {
 
 #[test]
 fn links_and_actions_keep_native_roles_and_accessible_names() {
-    let html = render_element(rsx! {
-        Avatar { id: "native", name: "Jane Doe", href: "/jane", on_click: |_| {} }
-        LinkProvider { component: routed_avatar,
-            Avatar { id: "provider", name: "Jane Doe", href: "/jane" }
-            Avatar { id: "explicit", name: "Jane Doe", alt: "Jane profile", href: "/jane",
-                target: "_blank", rel: "noopener", render_link: explicit_avatar_link }
-            Avatar { id: "action", name: "Jane Doe", on_click: |_| {}, shape: AvatarShape::Square }
+    // Creating callback props requires an active Dioxus runtime.
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Avatar { id: "native", name: "Jane Doe", href: "/jane", on_click: |_| {} }
+            LinkProvider { component: routed_avatar,
+                Avatar { id: "provider", name: "Jane Doe", href: "/jane" }
+                Avatar { id: "explicit", name: "Jane Doe", alt: "Jane profile", href: "/jane",
+                    target: "_blank", rel: "noopener", render_link: explicit_avatar_link }
+                Avatar { id: "action", name: "Jane Doe", on_click: |_| {}, shape: AvatarShape::Square }
+            }
         }
     });
+    dom.rebuild_in_place();
+    let html = render(&dom);
     for id in ["native", "provider", "explicit"] {
         let root = avatar_root(&html, id);
         assert!(

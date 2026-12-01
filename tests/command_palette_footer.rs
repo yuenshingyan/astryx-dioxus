@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{CommandPalette, CommandPaletteFooter, CommandPaletteOption};
 
@@ -46,15 +46,19 @@ fn custom_content_replaces_defaults_and_root_attributes_are_forwarded() {
 
 #[test]
 fn palette_without_footer_shows_one_set_of_default_hints_below_results() {
-    let html = render_element(rsx! {
-        CommandPalette {
-            is_open: true,
-            is_inline: true,
-            on_open_change: |_| {},
-            on_select: |_| {},
-            options: vec![CommandPaletteOption { value: "new-file".into(), label: "New File".into() }],
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            CommandPalette {
+                is_open: true,
+                is_inline: true,
+                on_open_change: |_| {},
+                on_select: |_| {},
+                options: vec![CommandPaletteOption { value: "new-file".into(), label: "New File".into() }],
+            }
         }
     });
+    dom.rebuild_in_place();
+    let html = render(&dom);
     assert_eq!(
         html.matches("class=\"astryx-command-palette-footer\"")
             .count(),
@@ -73,20 +77,24 @@ fn palette_without_footer_shows_one_set_of_default_hints_below_results() {
 
 #[test]
 fn palette_footer_slot_replaces_guidance_and_preserves_layout_styles() {
-    let html = render_element(rsx! {
-        CommandPalette {
-            is_open: true,
-            is_inline: true,
-            on_open_change: |_| {},
-            on_select: |_| {},
-            options: Vec::new(),
-            footer: rsx! {
-                CommandPaletteFooter { class: "custom-guidance", style: "justify-content:end",
-                    "Tip: Type a command name"
-                }
-            },
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            CommandPalette {
+                is_open: true,
+                is_inline: true,
+                on_open_change: |_| {},
+                on_select: |_| {},
+                options: Vec::new(),
+                footer: rsx! {
+                    CommandPaletteFooter { class: "custom-guidance", style: "justify-content:end",
+                        "Tip: Type a command name"
+                    }
+                },
+            }
         }
     });
+    dom.rebuild_in_place();
+    let html = render(&dom);
     for fragment in [
         "class=\"astryx-command-palette-footer custom-guidance\"",
         "style=\"justify-content:end\"",
