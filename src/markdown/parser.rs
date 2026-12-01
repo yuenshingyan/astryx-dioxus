@@ -441,10 +441,12 @@ impl Index {
                     result.ticks.insert(offset, next);
                 }
                 // A backslash may have escaped the first tick of this run.
-                if offset > 0 && bytes[offset - 1] == b'\\' && end - offset > 1 {
-                    if let Some(&next) = last_ticks.get(&(end - offset - 1)) {
-                        result.ticks.insert(offset + 1, next);
-                    }
+                if offset > 0
+                    && bytes[offset - 1] == b'\\'
+                    && end - offset > 1
+                    && let Some(&next) = last_ticks.get(&(end - offset - 1))
+                {
+                    result.ticks.insert(offset + 1, next);
                 }
             }
         }

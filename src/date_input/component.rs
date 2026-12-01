@@ -505,10 +505,7 @@ pub fn DateInput(
         })
     });
     let is_open = open() && !is_locked && !is_native && is_current_surface;
-    let default_focused_date = displayed
-        .clone()
-        .or_else(|| today())
-        .or_else(|| min.clone());
+    let default_focused_date = displayed.clone().or_else(&*today).or_else(|| min.clone());
     let default_focused_date = default_focused_date.map_or_else(String::new, |date| {
         if let Some(min) = &min
             && date < *min

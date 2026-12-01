@@ -140,7 +140,7 @@ pub fn AppShell(
     ) && (has_top_nav || side_nav.is_some() || config.content.is_some());
     let show_toggle = is_mobile && mobile_enabled && config.has_toggle;
     let mut internal_open = use_signal(|| false);
-    let open = config.is_open.unwrap_or_else(|| internal_open());
+    let open = config.is_open.unwrap_or_else(&*internal_open);
     let request_open_change = use_callback(move |next: bool| {
         if !mobile_enabled || !is_mobile || next == open {
             return;

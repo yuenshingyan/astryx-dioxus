@@ -261,7 +261,7 @@ pub fn use_hover_card_with_events(
     let id = use_hook(|| format!("astryx-hover-card-{}", current_scope_id().0));
     let trigger_id = format!("{id}-trigger");
     let mut local = use_signal(|| options.is_default_open);
-    let is_open = options.is_open.unwrap_or_else(|| local());
+    let is_open = options.is_open.unwrap_or_else(&*local);
     let controlled = options.is_open;
     let notify = options.on_open_change;
     let request = use_callback(move |next: bool| {

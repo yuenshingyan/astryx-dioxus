@@ -33,6 +33,8 @@ impl TreeFocusItem {
     }
 }
 
+type TreeFocusActivation = Callback<(TreeFocusItem, Option<String>), Option<bool>>;
+
 /// Configuration for hierarchical keyboard navigation via [`use_tree_focus`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct UseTreeFocusOptions {
@@ -48,7 +50,7 @@ pub struct UseTreeFocusOptions {
     pub on_toggle_expand: Option<EventHandler<String>>,
     /// Receives the item and optional `data-tree-id` on Enter or Space.
     /// Return `Some(true)` to handle activation; otherwise a parent toggles expansion.
-    pub on_activate: Option<Callback<(TreeFocusItem, Option<String>), Option<bool>>>,
+    pub on_activate: Option<TreeFocusActivation>,
     /// Reports the optional `data-tree-id` after the hook moves focus to an item.
     pub on_active_change: Option<EventHandler<Option<String>>>,
     /// Own a single tab stop across enabled visible items. Defaults to `false`.

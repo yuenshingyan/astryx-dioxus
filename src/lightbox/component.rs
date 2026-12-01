@@ -126,7 +126,7 @@ pub fn LightboxWithOptions(
         LightboxSource::Gallery(items) => {
             let len = items.len();
             let current = index
-                .unwrap_or_else(|| internal_index())
+                .unwrap_or_else(&*internal_index)
                 .min(len.saturating_sub(1));
             let Some(item) = items.into_iter().nth(current) else {
                 return rsx! {};

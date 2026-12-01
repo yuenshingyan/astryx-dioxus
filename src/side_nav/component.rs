@@ -37,7 +37,7 @@ pub fn SideNav(
         _ => Default::default(),
     };
     let mut internal = use_signal(|| config.default_is_collapsed.unwrap_or_default());
-    let is_collapsed = is_collapsible && config.is_collapsed.unwrap_or_else(|| internal());
+    let is_collapsed = is_collapsible && config.is_collapsed.unwrap_or_else(&*internal);
     let on_collapsed_change = use_callback(move |next: bool| {
         if !is_collapsible || next == config.is_collapsed.unwrap_or_else(|| *internal.peek()) {
             return;

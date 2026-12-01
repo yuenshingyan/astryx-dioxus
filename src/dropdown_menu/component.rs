@@ -213,7 +213,7 @@ pub fn DropdownMenu(
     let mut internal_open = use_signal(|| false);
     let is_sheet = requested == "sheet" || (requested == "adaptive" && compact_sheet());
     let has_dialog = is_sheet || has_regions;
-    let is_open = is_menu_open.unwrap_or_else(|| internal_open());
+    let is_open = is_menu_open.unwrap_or_else(&*internal_open);
     let is_controlled = is_menu_open.is_some();
     let notify = use_callback(move |next| {
         if !is_controlled {
