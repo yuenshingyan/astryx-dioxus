@@ -60,12 +60,25 @@ fn renders_controlled_pixels_and_a_separately_named_splitter_only_for_eligible_h
         "aria-controls=\"people\"",
         "aria-label=\"Resize Person column\"",
         "aria-orientation=\"vertical\"",
-        "tabindex=\"0\"",
-        "aria-valuemin=\"85\"",
-        "aria-valuenow=\"180\"",
-        "aria-valuemax=\"240\"",
         ">Plain</th>",
     ] {
         assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+
+    let (_, splitter) = html.split_once("role=\"separator\"").unwrap();
+    let (attributes, _) = splitter.split_once('>').unwrap();
+    // Dioxus SSR emits numeric attributes without quotes.
+    for expected in [
+        "tabindex=0",
+        "aria-valuemin=85",
+        "aria-valuenow=180",
+        "aria-valuemax=240",
+    ] {
+        assert!(
+            attributes
+                .split_ascii_whitespace()
+                .any(|attr| attr == expected),
+            "missing {expected}: {attributes}"
+        );
     }
 }
