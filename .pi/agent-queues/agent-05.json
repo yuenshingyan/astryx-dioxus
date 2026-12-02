@@ -691,7 +691,11 @@
       "tests/check_indicator.rs",
       "tests/check_indicator_closure.browser.mjs",
       "tests/check_indicator_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "CheckIndicator-parent-review",
