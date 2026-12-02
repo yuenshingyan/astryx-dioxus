@@ -44,7 +44,11 @@
       "tests/section.rs",
       "tests/section_closure.browser.mjs",
       "tests/section_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "cba9c8b43e37f056d533e5665ed1c02548749967"
+    }
   },
   {
     "id": "Section-parent-review",
