@@ -637,7 +637,11 @@
       "tests/create_pan_gesture_closure.browser.mjs",
       "tests/create_pan_gesture_closure.rs",
       "tests/fixtures/create-pan-gesture-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "createPanGesture-parent-review",
