@@ -11,15 +11,17 @@ const fixture = new URL('./fixtures/grid-span-closure/reference.html.gz', import
 const upstream = gunzipSync(await readFile(fixture));
 const viewport = {width: 1200, height: 800, deviceScaleFactor: 1, mobile: false};
 const clip = {x: 32, y: 32, width: 448, height: 220, scale: 1};
+const stageId = 'grid-span-raster-stage';
 const directions = ['ltr', 'rtl'];
 const output = process.env.GRID_SPAN_RASTER_DIR;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
-function frameGrid(root, {x, y, width, height}) {
+function frameGrid(root, {x, y, width, height}, stageId) {
   // Keep the real grid under its own Neutral theme. Standardize only the
   // inherited environment and capture frame, not any component's styles.
   document.documentElement.style.fontSize = '16px';
   const stage = document.createElement('div');
+  stage.id = stageId;
   stage.style.cssText = `position:fixed;z-index:2147483647;left:${x}px;top:${y}px;
     width:${width}px;height:${height}px;box-sizing:border-box;padding:24px;
     display:block;overflow:hidden;background:#fff;color-scheme:light;
@@ -40,12 +42,14 @@ async function capture({send, evaluate, waitFor, exceptions}, url, isUpstream) {
   const navigation = await send('Page.navigate', {url});
   assert.ok(!navigation.errorText, navigation.errorText);
   const selector = isUpstream ? '#grid-span-columns-reference > .astryx-grid' : '#grid-span-columns';
-  const root = `document.querySelector(${JSON.stringify(selector)})`;
-  await waitFor(`${root}?.children.length === 4 && getComputedStyle(${root}).display === 'grid'`);
+  const sourceRoot = `document.querySelector(${JSON.stringify(selector)})`;
+  await waitFor(`${sourceRoot}?.children.length === 4 && getComputedStyle(${sourceRoot}).display === 'grid'`);
   if (isUpstream) {
     assert.equal(await evaluate(`document.querySelector('meta[name="astryx-source"]').content`), pin);
   }
-  await evaluate(`(${frameGrid})(${root}, ${JSON.stringify(clip)})`);
+  await evaluate(`(${frameGrid})(${sourceRoot}, ${JSON.stringify(clip)}, ${JSON.stringify(stageId)})`);
+  // The grid is now a child of the capture stage, not of its original container.
+  const root = `document.querySelector('#${stageId} > .astryx-grid')`;
   assert.equal(await evaluate(`(async () => {
     const faces = await document.fonts.load('400 14px Figtree');
     await document.fonts.ready;

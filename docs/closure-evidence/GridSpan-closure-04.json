@@ -1,7 +1,7 @@
 {
   "assignment": "GridSpan-closure-04",
   "requirements": {
-    "GridSpan:04": "named_showcase_patterns_render_the_pinned_compositions asserts the Columns heading, 400px three-column grid, spacing step 3, and the ordered sequence of two spanning and two single-track 80px default cards with secondary body text. grid_span.browser asserts opposite-side two-of-three placement in LTR and RTL. grid_span_closure.browser captures the live pattern and the original React template from 476a315 in the same Chrome instance and asserts nonblank, exactly equal decoded RGBA crops in Neutral light LTR and RTL, including gutters, card surfaces and text. The new raster suite is pending the coordinator run."
+    "GridSpan:04": "named_showcase_patterns_render_the_pinned_compositions asserts the Columns heading, 400px three-column grid, spacing step 3, and the ordered sequence of two spanning and two single-track 80px default cards with secondary body text. grid_span.browser asserts opposite-side two-of-three placement in LTR and RTL. grid_span_closure.browser captures the live pattern and the original React template from 476a315 in the same Chrome instance and asserts nonblank, exactly equal decoded RGBA crops in Neutral light LTR and RTL, including gutters, card surfaces and text. The coordinator passed the Rust and geometry suites. The raster suite now finds both grids inside the capture stage after reparenting; the pixel comparison is pending the coordinator rerun."
   },
   "rust": ["grid_span"],
   "browser": ["grid_span", "grid_span_closure"]
