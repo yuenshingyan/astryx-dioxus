@@ -15,7 +15,7 @@ await withTarget(async ({evaluate, waitFor, exceptions}) => {
     const button = (label, width) => {
       const element = document.createElement('button');
       element.textContent = label;
-      element.style.cssText = 'flex:none;box-sizing:border-box;padding:0;border:0;width:' + width + 'px';
+      element.style.cssText = 'flex:none;box-sizing:border-box;padding:0;border:0;overflow:hidden;width:' + width + 'px';
       return element;
     };
     window.fixture = ({width, observeParent = false, fromStart = false, gap = 0, floor = 0, indicator = false}) => {
@@ -36,19 +36,22 @@ await withTarget(async ({evaluate, waitFor, exceptions}) => {
       }
       parent.append(visible, measure);
       document.body.append(parent);
+      const reports = [];
       function render(count) {
+        const hasOverflow = count < labels.length;
         visible.dataset.count = count;
         const indices = fromStart ? labels.slice(labels.length - count) : labels.slice(0, count);
-        const nodes = indices.map(label => button(label, widths[labels.indexOf(label)]));
-        if (indicator && count < labels.length) {
+        const nodes = indices.map(label => button(label, measure.children[labels.indexOf(label)].offsetWidth));
+        if (indicator && hasOverflow) {
           const trigger = button('+' + (labels.length - count) + ' more', 22);
           if (fromStart) nodes.unshift(trigger);
           else nodes.push(trigger);
         }
         visible.replaceChildren(...nodes);
+        return {visibleCount: count, hasOverflow};
       }
       render(labels.length);
-      const controller = new OverflowController(render);
+      const controller = new OverflowController(count => reports.push(render(count)));
       controller.configure(labels.length, gap, floor, fromStart, observeParent);
       if (fromStart) {
         controller.attachMeasure(measure);
@@ -57,7 +60,7 @@ await withTarget(async ({evaluate, waitFor, exceptions}) => {
         controller.attachContainer(visible);
         controller.attachMeasure(measure);
       }
-      window.current = {controller, parent, visible, measure};
+      window.current = {controller, parent, visible, measure, reports};
     };
   })()`);
 
@@ -109,7 +112,55 @@ await withTarget(async ({evaluate, waitFor, exceptions}) => {
   await evaluate("current.parent.style.width = '108px'");
   await expectItems(['Alpha', 'Beta', 'Gamma']);
   assert.equal(await evaluate('current.measure.children.length'), 4, 'the sizing indicator remains when everything fits');
+  // Check each change after delivery and settling. The callback history catches
+  // transient counts that polling only the final DOM would miss.
+  const settle = () => evaluate(`(async () => {
+    for (let frame = 0; frame < 4; frame++) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+  })()`);
+  const assertReports = async (expected, message) => {
+    await settle();
+    assert.deepEqual(await evaluate('current.reports'), expected, message);
+  };
+  const all = {visibleCount: 3, hasOverflow: false};
+  const folded = {visibleCount: 2, hasOverflow: true};
+
+  await setup({width: 104, indicator: true});
+  await evaluate(`
+    Object.assign(current.measure.style, {width: '200px', height: '100px', alignItems: 'flex-start'});
+    Object.assign(current.visible.style, {height: '20px', alignItems: 'flex-start', overflow: 'hidden'});
+  `);
+  await assertReports([folded], 'initial measured result');
+  await evaluate("current.visible.style.width = '108px'");
+  await assertReports([folded, all], 'container grow-back publishes one result');
+  await evaluate("current.visible.style.width = '104px'");
+  await assertReports([folded, all, folded], 'container shrink publishes one result');
+  await expectItems(['Alpha', 'Beta', '+1 more']);
+
+  // Gamma is not rendered in the visible row. Its hidden sizing copy changes
+  // width without resizing the visible or measurement box or changing the sizing child list.
+  const gamma = 'current.measure.children[2]';
+  const boxWidths = '[current.visible.offsetWidth, current.measure.offsetWidth]';
+  await evaluate(`${gamma}.style.width = '22px'`);
+  assert.deepEqual(await evaluate(boxWidths), [104, 200]);
+  await assertReports([folded, all, folded, all], 'measured child shrink publishes one result');
+  await expectItems(['Alpha', 'Beta', 'Gamma']);
+
+  await evaluate(`current.visible.style.height = '1px'; ${gamma}.style.height = '80px'`);
+  assert.deepEqual(await evaluate(boxWidths), [104, 200]);
+  assert.equal(await evaluate(`${gamma}.offsetHeight`), 80);
+  assert.ok(await evaluate('current.visible.scrollHeight > current.visible.clientHeight'), 'vertical overflow exists');
+  assert.ok(await evaluate('current.visible.scrollWidth === current.visible.clientWidth'), 'horizontal overflow does not');
+  await assertReports([folded, all, folded, all], 'height-only changes do not publish any result');
+  await expectItems(['Alpha', 'Beta', 'Gamma']);
+
+  await evaluate(`${gamma}.style.width = '26px'`);
+  assert.deepEqual(await evaluate(boxWidths), [104, 200]);
+  await assertReports([folded, all, folded, all, folded], 'measured child growth publishes one result');
+  await expectItems(['Alpha', 'Beta', '+1 more']);
+
   await evaluate('current.controller.disconnect()');
   assert.deepEqual(exceptions, []);
-  console.log('useOverflow: defaults, minimum, collapse edges, observation targets and separate indicator sizing passed');
+  console.log('useOverflow: fit, observation targets, width-only updates and stable resize transitions passed');
 });
