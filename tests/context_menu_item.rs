@@ -1,3 +1,5 @@
+use std::any::TypeId;
+
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
@@ -7,6 +9,15 @@ use astryx_dioxus::{
 
 #[test]
 fn alias_uses_shared_props_and_renders_a_single_action_target() {
+    fn component_type<T: 'static>(_: T) -> TypeId {
+        TypeId::of::<T>()
+    }
+
+    // Function items have distinct types, even wrappers with identical signatures.
+    assert_eq!(
+        component_type(ContextMenuItem),
+        component_type(DropdownMenuItem),
+    );
     let props = ContextMenuItemProps::builder()
         .label("Copy title")
         .has_close_on_select(false)
