@@ -1,0 +1,11 @@
+{
+  "assignment": "CommandPaletteList-closure-01",
+  "requirements": {
+    "CommandPaletteList:01": "The pinned list API and Rust props have no finite style enum. standalone_list_owns_its_role_and_label checks a real command option, caller-supplied label, and root attributes; standalone_list_keeps_its_default_name_with_empty_state_content checks Commands and empty-state content. The showcase browser test asserts vertical auto overflow, 4px padding, 2px gap, and direct group/option composition.",
+    "CommandPaletteList:02": "The list browser suite checks named standalone AX listboxes and that the flat and grouped lists share a root class and role; groups are direct children. The parent SSR and browser suites assert the named listbox and combobox linkage to an active option with results, no listbox or input references when empty, and restoration on the same results surface.",
+    "CommandPaletteList:03": "The list browser suite asserts the Item States title and four direct options in order, their highlight/selection/disabled attributes, and selected/disabled AX states. The closure browser suite compares list dimensions and exact decoded RGBA pixels of the flat states against a nonblank pinned-source replay in Neutral light and dark.",
+    "CommandPaletteList:04": "The list browser suite asserts the standalone CommandPaletteList title, ordered Navigation and Actions groups and options, no enclosing dialog, positive scrolling, and highlighted Search Files visible after scrolling. The closure browser suite compares list dimensions, scroll range and offsets, and exact decoded RGBA pixels against the pinned-source grouped replay at both scroll endpoints in Neutral light and dark."
+  },
+  "rust": ["command_palette_list", "command_palette"],
+  "browser": ["command_palette_list", "command_palette", "command_palette_list_closure"]
+}

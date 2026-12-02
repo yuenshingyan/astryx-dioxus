@@ -1,6 +1,6 @@
 # CommandPaletteList port notes
 
-Compared `packages/core/src/CommandPalette/{CommandPaletteList.tsx,CommandPaletteList.doc.mjs,CommandPalette.tsx,CommandPaletteContext.ts}` and both `packages/cli/assets/templates/blocks/components/CommandPaletteList/` templates at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Compared `packages/core/src/CommandPalette/{CommandPaletteList.tsx,CommandPaletteList.doc.mjs,CommandPalette.tsx,CommandPaletteContext.ts,CommandPaletteItem.tsx,CommandPaletteGroup.tsx}` and both `packages/cli/assets/templates/blocks/components/CommandPaletteList/` templates at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`. The saved snapshot `f8e2af308` already contains the list examples and semantics from `8040de00`; its tip changes only Stack Toast verification. `docs/queue-recovery.md` lists no newer list recovery. Production code and examples are unchanged in this assignment.
 
 ## Implemented
 
@@ -11,7 +11,9 @@ Compared `packages/core/src/CommandPalette/{CommandPaletteList.tsx,CommandPalett
 ## Existing behavior / verification only
 
 - **01, 02:** The standalone component already accepts caller-owned item, group, and empty-state children, defaults its accessible name to `Commands`, and has no style enum. Grouping is composition. The shared scroll styles and standalone listbox semantics are unchanged.
-- SSR tests cover standalone naming and empty children, plus the palette's named listbox and its empty bootstrap surface without listbox semantics. Browser tests cover combobox linkage and the same surface across results → empty → results, both named examples, option states in the DOM and accessibility tree, group content, scroll reachability, and preview toasts. Rust and browser tests were not run in this worktree; the coordinator runs them. Published visual comparison and manual assistive-technology checks remain open.
+- SSR tests cover a real command item, standalone naming and empty children, plus the palette's named listbox and its empty bootstrap surface without listbox semantics. Browser tests cover combobox linkage and the same surface across results → empty → results, both named examples, option states in the DOM and accessibility tree, direct group/option nesting on the same list surface, scroll reachability, and preview toasts.
+- **03, 04 appearance:** `tests/command_palette_list_closure.browser.mjs` captures each Rust showcase list and an independent HTML/CSS replay of the pinned templates and Neutral tokens in `tests/fixtures/command-palette-list-closure/reference.html`. It checks dimensions, scroll range/offset, and exact decoded RGBA equality to a nonblank reference in Neutral light/dark at DPR 1 with the same local Figtree. The 360px frame and 160px grouped height cap normalize the test layout. The flat list is compared at rest and the grouped list at both scroll endpoints. This is an offline source replay, not a published-site or executed React capture, and excludes hover/press paint, toasts, and catalog framing.
+- Rust and Chrome suites were not run in this worktree; the coordinator runs them. No manual device or screen-reader checks were performed.
 
 ## Blocked verification
 
