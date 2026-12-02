@@ -348,7 +348,11 @@
       "tests/top_nav_mega_menu_item.rs",
       "tests/top_nav_menu.browser.mjs",
       "tests/top_nav_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fb2028afbe890eec284349b79bfee2e4f77a97a9"
+    }
   },
   {
     "id": "TopNavItem-closure-05",

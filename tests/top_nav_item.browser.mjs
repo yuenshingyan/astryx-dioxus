@@ -11,15 +11,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const showcase = '#top-nav-item-showcase';
   const fixture = '#top-nav-item-interactions';
   await waitFor(`!!${query(`${fixture} button`)}`);
+  await send('Page.bringToFront');
   assert.deepEqual(await evaluate(`(() => {
     const items = section => [...document.querySelectorAll(section + ' .astryx-top-nav__start > a')];
     return [${query(`${basic} h3`)}.textContent, ${query(`${showcase} h3`)}.textContent,
-      items('${basic}').map(node => [node.textContent.trim(), node.getAttribute('aria-current')]),
+      items('${basic}').map(node => [node.textContent.trim(), node.getAttribute('aria-current'),
+        node.getAttribute('href'), node.getAttribute('aria-disabled'), node.getAttribute('data-icon-only')]),
       items('${showcase}').map(node => [node.textContent.trim(), node.getAttribute('aria-current'),
         !!node.querySelector('svg'), node.getAttribute('aria-disabled')])];
   })()`), [
     'TopNavItem — Basic', 'Top Nav Item',
-    [['Dashboard', 'page'], ['Projects', null], ['Reports', null]],
+    [['Dashboard', 'page', basic, null, null], ['Projects', null, basic, null, null],
+      ['Reports', null, basic, null, null]],
     [['Dashboard', 'page', true, null], ['Projects', null, false, null],
       ['Reports', null, false, null], ['Archived', null, false, 'true']],
   ]);
@@ -69,6 +72,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const count = `${query('#top-nav-item-count')}.textContent.trim()`;
   assert.deepEqual(await evaluate(`[${disabled}.hasAttribute('href'), ${disabled}.hasAttribute('target'), ${disabled}.tabIndex]`), [false, false, 0]);
   assert.equal(await evaluate(`${disabled}.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}))`), false);
+  const disabledCenter = await evaluate(`(() => {
+    const item = ${disabled};
+    item.scrollIntoView({block: 'center', behavior: 'instant'});
+    const box = item.getBoundingClientRect();
+    return {x: box.left + box.width / 2, y: box.top + box.height / 2};
+  })()`);
+  assert.ok(await evaluate(`${disabled}.contains(document.elementFromPoint(${disabledCenter.x}, ${disabledCenter.y}))`));
+  for (const [button, buttons] of [['left', 1], ['middle', 4]]) {
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', ...disabledCenter, button, buttons, clickCount: 1});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', ...disabledCenter, button, clickCount: 1});
+  }
   async function press(key, code, windowsVirtualKeyCode, text) {
     await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode, text});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode});
