@@ -45,7 +45,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/fixtures/command-palette-footer-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "321378e6fe325b110f8ad2fb94a0874d352b7bfe"
+    }
   },
   {
     "id": "CommandPaletteFooter-parent-review",

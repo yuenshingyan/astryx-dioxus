@@ -2,7 +2,7 @@
 
 `src/command_palette/command_palette_footer.rs` renders a wrapping row of keyboard hints using the existing Kbd component. The default hints are Up/Down to navigate, Enter to select, and Escape to close. Callers can localize the hint labels or replace the hints with custom children. The footer adds no role, focus stop, or keyboard handling.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `CommandPalette/CommandPaletteFooter.tsx` (`1baab7185573326527fc382e9000b5903f9987f5`), its spec (`8273ed6bb1d6048c4b96e835eb00e1ce9fcc8312`), the parent `CommandPalette.tsx`, and both catalog templates.
+Source reviewed at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/CommandPalette/{CommandPaletteFooter.tsx,CommandPaletteFooter.doc.mjs,CommandPalette.tsx}` and `packages/cli/assets/templates/blocks/components/CommandPaletteFooter/CommandPaletteFooter{Basic,Showcase}.{tsx,doc.mjs}`. The saved base at `f8e2af30` already includes the composed showcase and footer tests; its tip commit changes Stack Toast verification only.
 
 ## Verification-only checklist items
 
@@ -11,8 +11,8 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `CommandPalette/
 - **03 — Basic (`CommandPaletteFooterBasic.doc.mjs`).** The existing inline example supplies a footer without children, as in the pinned template, and shows the navigation hints below New File, Open Recent, and Save All.
 - **04 — Custom tip (`CommandPaletteFooterShowcase.doc.mjs`).** The existing inline example replaces the hints with the pinned supporting-text tip below the same three commands. The tip is illustrative and does not register a shortcut.
 
-The browser test covers the omitted-slot default, both composed examples, and narrow LTR and RTL wrapping. The SSR and browser tests were not run in this worktree; the checklist stays open pending coordinator verification and visual and manual assistive-technology comparison.
+The browser suite asserts each hint's label and associated Kbd names, both catalog titles and command lists, the custom tip's supporting/secondary text treatment, and the divided zero-padding band. It retains the narrow LTR and RTL wrapping checks. The SSR suite also asserts the styled replacement is below the empty-bootstrap message and renders only once. Neither suite was run in this worktree; execution is deferred to the coordinator.
 
 ## Blocked items
 
-None within this assignment. Automatic translation-provider lookup is outside the assigned checklist rows; the existing label props remain available.
+Pinned appearance comparison needs reproducible reference captures of both unmodified upstream recipes from `476a3153417dbf75c565f7df05b0784e94ddd59e`, with the Chrome build, platform, font, theme, viewport and device scale recorded so the same conditions can be used for a raster comparison. No such captures were found in the saved/current tree. The live catalog is not a commit-pinned reference; the DOM and computed-padding assertions are not raster evidence.

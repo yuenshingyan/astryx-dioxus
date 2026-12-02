@@ -71,7 +71,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a9fd64a09b95eda185e00b5b9d599b987cc0e273"
+    }
   },
   {
     "id": "ChatSystemMessage-closure-03",

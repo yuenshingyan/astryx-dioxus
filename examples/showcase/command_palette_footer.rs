@@ -32,7 +32,7 @@ pub(super) fn CommandPaletteFooterExamples() -> Element {
                 on_select: |_| {},
                 footer: rsx! { CommandPaletteFooter { id: "command-footer-default" } },
             }
-            h3 { "Command Palette Footer" }
+            h3 { "CommandPaletteFooter" }
             CommandPalette {
                 is_open: true,
                 is_inline: true,

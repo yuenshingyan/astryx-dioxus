@@ -1,0 +1,11 @@
+{
+  "assignment": "CommandPaletteFooter-closure-01",
+  "requirements": {
+    "CommandPaletteFooter:01": "Compared the pinned footer props and Rust component signature: neither has a visual variant or size enum. default_hints_use_kbd_and_accept_localized_text checks four Kbd elements and their names in order; custom_content_replaces_defaults_and_root_attributes_are_forwarded checks a custom Help link and the absence of built-in guidance.",
+    "CommandPaletteFooter:02": "palette_without_footer_shows_one_set_of_default_hints_below_results checks one automatic footer below the result. palette_footer_slot_replaces_guidance_and_preserves_layout_styles checks a single tip below the empty bootstrap in the divided zero-padding band, forwarded class and justify-content, and no built-in hints. Rust class/style are the layout customization counterpart to upstream xstyle.",
+    "CommandPaletteFooter:03": "The command_palette_footer browser suite compares the Basic title, the ordered New File/Open Recent/Save All list, and the ordered Navigate (Up/Down), Select (Enter), and Close (Escape) groups in the single footer below the list with the pinned recipe's content. This is behavioral evidence only; the pinned raster reference is missing.",
+    "CommandPaletteFooter:04": "The command_palette_footer browser suite compares the showcase title, ordered commands, and exact pinned tip, asserts supporting/secondary Text attributes, and requires zero Kbd elements or default hint groups. This is behavioral evidence only; the pinned raster reference is missing."
+  },
+  "rust": ["command_palette_footer"],
+  "browser": ["command_palette_footer"]
+}
