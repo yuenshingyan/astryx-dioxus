@@ -1,0 +1,8 @@
+{
+  "assignment": "Center-closure-raster",
+  "requirements": {
+    "Center:raster": "BLOCKED pending self-contained reference HTML built from the three pinned upstream CLI templates with the locked Core and Neutral theme packages. The opt-in compare.mjs captures both arms at 1024x768/DPR 1 in Neutral light and asserts zero decoded pixel differences for CenterHorizontal, CenterInsideACard and CenterShowcase; no raster result yet. The existing center browser suite retains source-derived flex geometry, logical padding, native Tab order and native click delivery assertions; center SSR retains pinned_patterns_are_present_in_the_showcase."
+  },
+  "rust": ["center"],
+  "browser": ["center"]
+}
