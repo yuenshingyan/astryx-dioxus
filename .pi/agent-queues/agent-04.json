@@ -277,7 +277,11 @@
       "tests/layout_header.rs",
       "tests/layout_panel.browser.mjs",
       "tests/layout_panel.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "32c50d9f4937c09650fb2aad9a8ca62c19d17bb1"
+    }
   },
   {
     "id": "LayoutFooter-parent-review",

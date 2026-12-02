@@ -45,6 +45,26 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       ...actions.map((button, index) => button.matches('.astryx-button--' + ['secondary', 'primary'][index]))];
   })()`), ['LayoutFooter — Actions', 0, 'muted', true, true]);
 
+  assert.deepEqual(await evaluate(`(() => {
+    const footer = document.getElementById('layout-footer-showcase');
+    const layout = footer.closest('.astryx-layout');
+    const middle = layout.querySelector('.astryx-layout__middle');
+    const header = middle.previousElementSibling;
+    const panel = middle.firstElementChild;
+    const content = middle.querySelector('.astryx-layout-content--scrollable');
+    return {
+      title: footer.closest('.astryx-center').previousElementSibling.textContent.trim(),
+      headerDivider: getComputedStyle(header).borderBlockEndWidth,
+      sidebarDivider: getComputedStyle(panel).borderInlineEndWidth,
+      cards: [header.firstElementChild, panel, content].map(slot => slot.firstElementChild.dataset.variant),
+      actionVariants: [...footer.querySelectorAll('button')].map((button, index) =>
+        button.matches('.astryx-button--' + ['secondary', 'primary'][index])),
+    };
+  })()`), {
+    title: 'LayoutFooter', headerDivider: '1px', sidebarDivider: '1px',
+    cards: ['muted', 'muted', 'muted'], actionVariants: [true, true],
+  }, 'the named LayoutFooterShowcase uses the pinned header, sidebar, content, and footer');
+
   // Force overflow without changing the pinned templates' muted Cards.
   for (const pattern of ['actions', 'showcase']) {
     for (const direction of ['ltr', 'rtl']) {
