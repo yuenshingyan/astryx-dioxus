@@ -12,12 +12,12 @@ Sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`: [hook and focus-region lo
 
 The browser binding is owned by `src/hooks/use_focus_trap/`. It handles Escape in the container's document; package-wide upstream layer-stack arbitration, compatibility exports and internal restore overrides are not part of the scoped hook contract.
 
-## Verification only (open)
+## Behavioral verification for 01–04
 
 - `cargo test --locked --test use_focus_trap`: SSR preserves the caller's roles and tab indices, `focus_first()` without a browser returns false, and Quick Edit starts closed with a named trigger.
-- `node tests/use_focus_trap.browser.mjs` against the project's existing Chromium CDP harness: active/inactive state, explicit first focus, bidirectional native Tab and wrap, an interleaved tab stop outside the region, optional Escape, content-owned Tab, outside clicks, focus restoration after deactivation/removal, and trigger-focused combobox blur/re-entry. `USE_FOCUS_TRAP_SHOWCASE_URL` additionally checks the mounted Dioxus example's focus, Escape, Save and Cancel paths once registered.
-- Manually compare open and closed Quick Edit visuals with upstream and check keyboard focus indicators and focus return in Safari/Firefox. No Rust build or live browser check was run for this contribution.
+- `node tests/use_focus_trap.browser.mjs` uses native tabbing via the project's Chromium CDP harness. It checks explicit entry, both wraps, Tab and Shift+Tab starting outside, and that an interleaved page stop is reachable when inactive but not a final focus destination while active. Escape closes only with a callback, and a child can consume Escape first. Deactivation while mounted restores the latest opener and stops handling keys. Cleanup after removing the panel restores lost focus, while deliberate outside focus and combobox blur/re-entry are preserved.
+- These checks cover the DOM controller directly. The removal case invokes the same controller deactivation as the Rust drop handler; it does not exercise the live Dioxus bridge. Cargo and Chrome runs are deferred to the coordinator.
 
 ## Blocked integration
 
-Quick Edit Panel is implemented in `examples/showcase/use_focus_trap.rs`; registering it in the shared showcase requires `examples/showcase.rs`, outside the assignment. The example's live Dioxus browser test and visual comparison are pending that registration.
+The live Quick Edit assertions (initial focus, Escape, Save and Cancel) require registering `examples/showcase/use_focus_trap.rs` in `examples/showcase.rs` and supplying the mounted page via `USE_FOCUS_TRAP_SHOWCASE_URL`. The shared registration is outside this assignment. The hook has no visual output; these focus assertions do not establish Quick Edit appearance parity or cover manual device or screen-reader checks.
