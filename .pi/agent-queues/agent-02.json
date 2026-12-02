@@ -906,7 +906,11 @@
       "tests/use_table_column_settings_state.rs",
       "tests/use_table_column_settings_state_closure.browser.mjs",
       "tests/use_table_column_settings_state_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b48334965e0769a7fd6e32fd9f1a8c00b676beb7"
+    }
   },
   {
     "id": "useTableColumnSettingsState-closure-05",

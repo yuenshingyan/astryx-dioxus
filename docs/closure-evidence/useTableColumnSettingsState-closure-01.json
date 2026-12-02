@@ -1,0 +1,11 @@
+{
+  "assignment": "useTableColumnSettingsState-closure-01",
+  "requirements": {
+    "useTableColumnSettingsState:01": "Source review confirms columns, ordered active_column_keys, and on_change_active_column_keys are required fields with no defaults; column group is optional and ColumnSettingsOption::new defaults is_always_visible to false. The Rust probe asserts full config equality for grouped and ungrouped columns and marked and unmarked columns. config_plugs_into_the_column_transform_without_rewriting_controlled_keys asserts Email address/Identity metadata, unchanged [role, name, unknown] active keys, and transform output [role, name]. The command tests assert the supplied callback receives the requested keys.",
+    "useTableColumnSettingsState:02": "toggle_uses_the_latest_rendered_keys_and_leaves_always_visible_keys_alone asserts email is active and toggleable, role is inactive, and name is not toggleable. Toggling name emits no request; toggling email emits [name, id] without changing the current query. After the owner rerenders with [id, role, name], the queries reflect the new input and toggling email emits [id, role, name, email]. The browser suite also checks Name remains checked and toggling Email off and on updates both header and cell order.",
+    "useTableColumnSettingsState:03": "show_all_and_reset_distinguish_definition_order_and_explicit_defaults asserts show all emits [name, email, role, id] in metadata order. Reset emits [role, name, id] for explicit ordered defaults, [] for explicit empty defaults, or the entire metadata order when omitted. The current active keys stay [name, id]. The browser suite checks Reset restores the picker's initial header and cell order.",
+    "useTableColumnSettingsState:04": "setting_keys_keeps_the_requested_order_and_appends_only_missing_essential_keys asserts [role, id, future, email, role] emits [role, id, future, email, name], preserving first occurrences and the supplied essential key's position. An empty request emits [name, id] in metadata order. The state still exposes the original [name, id] after both callback requests."
+  },
+  "rust": ["use_table_column_settings_state"],
+  "browser": ["use_table_column_settings_state"]
+}
