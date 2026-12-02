@@ -604,7 +604,11 @@
       "tests/use_outline_from_markdown.rs",
       "tests/use_outline_from_markdown_closure.browser.mjs",
       "tests/use_outline_from_markdown_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "blocked",
+      "reason": "Integrate Markdown’s shared ordered plugin API, streaming finality, and canonical heading projection used for rendered IDs in `src/markdown/`, or authorize those out-of-scope changes. The saved Markdown patch does not supply the heading projection."
+    }
   },
   {
     "id": "useOutlineFromMarkdown-closure-05",
