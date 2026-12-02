@@ -52,7 +52,7 @@ impl LocaleSettings {
         }
     }
 
-    fn resolve(&self, key: &str) -> Option<&str> {
+    pub(super) fn resolve(&self, key: &str) -> Option<&str> {
         [&self.overrides, &self.messages]
             .into_iter()
             .find_map(|catalogs| {

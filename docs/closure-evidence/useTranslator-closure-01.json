@@ -1,0 +1,10 @@
+{
+  "assignment": "useTranslator-closure-01",
+  "requirements": {
+    "useTranslator:01": "The no-argument hook renders no UI of its own. The browser suite asserts that the current handle equals the one captured on mount both before and after en-US to fr-FR switching. resolves_overrides_catalogs_and_english_in_the_nearest_scope asserts that a nested provider does not inherit the outer provider's catalog or overrides.",
+    "useTranslator:02": "resolves_overrides_catalogs_and_english_in_the_nearest_scope compares exact and parent catalog/override output, English fallback, and missing-key passthrough. formats_shipped_numbers_nested_plurals_and_caller_values checks omitted arguments, named strings and numbers, and plural/select interpolation. The browser suite compares rendered string/number/Date output with en-US and fr-FR Intl formatting and asserts the English avatar overflow text uses French number formatting after switching. All 680 fallback entries were compared with the pinned English catalog. Native active-locale and Date formatting remain blocked pending approval for an ICU runtime with locale data.",
+    "useTranslator:03": "The browser suite compares the render text before and after changing locales and checks that an ordinary helper using the originally captured handle produces the updated override in both the effect and click handler; the already-announced status text stays unchanged until the next click. Rust probes also use caller-defined keys and arbitrary string values rather than a fixed vocabulary."
+  },
+  "rust": ["use_translator"],
+  "browser": ["use_translator"]
+}

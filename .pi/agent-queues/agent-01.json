@@ -181,7 +181,11 @@
       "tests/use_translator.rs",
       "tests/use_translator_closure.browser.mjs",
       "tests/use_translator_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3fe55a266b2dd99ec8c27c1e245a1917161e8a39"
+    }
   },
   {
     "id": "useTranslator-parent-review",

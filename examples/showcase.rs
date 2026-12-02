@@ -376,6 +376,8 @@ mod use_input_status_icon;
 mod use_interactive_role;
 #[path = "showcase/use_merged_refs.rs"]
 mod use_merged_refs;
+#[path = "showcase/use_translator.rs"]
+mod use_translator;
 #[path = "showcase/v_stack.rs"]
 mod v_stack;
 #[path = "showcase/visually_hidden.rs"]
@@ -562,6 +564,7 @@ use typeahead_item::TypeaheadItemExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
 use use_interactive_role::UseInteractiveRoleHookUsage;
 use use_merged_refs::UseMergedRefsExamples;
+use use_translator::UseTranslatorExamples;
 use v_stack::VStackExamples;
 use visually_hidden::VisuallyHiddenExamples;
 
@@ -855,6 +858,8 @@ fn App() -> Element {
                 a { href: "#pagination-examples", "Pagination examples" }
                 " · "
                 a { href: "#internationalization-examples", "InternationalizationProvider examples" }
+                " · "
+                a { href: "#use-translator-examples", "useTranslator examples" }
                 " · "
                 a { href: "#tab-examples", "Tab examples" }
                 " · "
@@ -1178,6 +1183,7 @@ fn App() -> Element {
             OutlineExamples {}
             PaginationExamples {}
             InternationalizationProviderExamples {}
+            UseTranslatorExamples {}
             TabExamples {}
             TabListExamples {}
             TabMenuExamples {}
