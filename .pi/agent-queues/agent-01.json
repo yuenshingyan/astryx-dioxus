@@ -602,7 +602,11 @@
       "tests/create_pan_gesture.rs",
       "tests/create_pan_gesture_closure.browser.mjs",
       "tests/create_pan_gesture_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "createPanGesture-closure-05",
