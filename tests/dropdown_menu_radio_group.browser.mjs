@@ -6,6 +6,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8191'});
   const group = `document.getElementById('sort-options')`;
+  const sortHeading = `document.getElementById('sort-options-heading')`;
   const sortTrigger = `document.querySelector('#dropdown-menu-radio-group-examples [aria-haspopup=menu]')`;
   const settingsTrigger = `document.querySelector('#dropdown-menu-group-with-selectable [aria-haspopup=menu]')`;
   const menu = trigger => `document.getElementById(${trigger}.getAttribute('aria-controls'))`;
@@ -19,6 +20,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await press('ArrowDown', 'ArrowDown', 40);
     await waitFor(open(trigger));
   };
+  const assertSortGroupName = async expected => {
+    const {root} = await send('DOM.getDocument');
+    const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector: '#sort-options'});
+    const {nodes: [node]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
+    assert.equal(node.ignored, false);
+    assert.equal(node.role?.value, 'group');
+    assert.equal(node.name?.value, expected);
+  };
   await waitFor(`${group}?.dataset.mountedRoot === 'sort-options'`);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
@@ -26,12 +35,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`(() => {
     const group = ${group};
     const css = getComputedStyle(group);
+    const rows = [...group.children];
+    const rects = rows.map(row => row.getBoundingClientRect());
     return [group.tagName, group.parentElement === ${menu(sortTrigger)}, group.getAttribute('role'),
-      group.getAttribute('aria-label'), group.hasAttribute('tabindex'), css.flexDirection, css.rowGap,
-      [...group.children].map(row => row.getAttribute('role'))];
-  })()`), ['DIV', true, 'group', 'Sort by', false, 'column', '2px', ['menuitemradio', 'menuitemradio', 'menuitemradio']]);
-  const {nodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === 'Sort options'));
+      group.getAttribute('aria-label'), group.getAttribute('aria-labelledby'), group.hasAttribute('tabindex'),
+      css.display, css.flexDirection, css.rowGap, rows.map(row => row.getAttribute('role')),
+      rects.slice(1).map((rect, i) => rect.top - rects[i].bottom)];
+  })()`), ['DIV', true, 'group', 'Sort by', 'sort-options-heading', false, 'flex', 'column', '2px',
+    ['menuitemradio', 'menuitemradio', 'menuitemradio'], [2, 2]]);
+  await assertSortGroupName('Sort options');
+  // Break the visible reference without changing either naming attribute on the group.
+  await evaluate(`${sortHeading}.id = 'sort-options-heading-temporary'`);
+  try {
+    await assertSortGroupName('Sort by');
+  } finally {
+    await evaluate(`document.getElementById('sort-options-heading-temporary').id = 'sort-options-heading'`);
+  }
   assert.deepEqual(await evaluate(checked(group)), []);
   assert.equal(await evaluate('document.activeElement.id'), 'sort-newest');
   await press('ArrowDown', 'ArrowDown', 40);

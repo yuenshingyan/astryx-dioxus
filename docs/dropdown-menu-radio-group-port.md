@@ -10,8 +10,8 @@ Pinned source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, [`Dropdow
 ## Verification-only
 
 - Existing contracts: required `label` and `on_change`; `None` leaves all rows unchecked; `aria-labelledby` takes precedence over `aria-label`; the named root is a non-tabbable `role="group"` with the menu's shared 2px row spacing. Passing `dioxus::events::onmounted(handler)` in `attributes` gives the handler access to the group root, like the upstream ref. Like upstream, the group accepts general children at the type level; callers should pass only `DropdownMenuRadioItem` choices.
-- `tests/dropdown_menu_radio_group.rs` covers empty controlled selection, the two naming attributes, and policy propagation. `tests/dropdown_menu_radio_group.browser.mjs` covers mounted root access, computed naming and spacing, keyboard navigation without selection, default close and focus return, keep-open activation, and the titled radio/checkbox composition. The existing radio-item and group browser suites were adjusted to use the new fixtures.
-- Rust and browser tests are pending coordinator execution. Manual screen-reader announcements, focus behavior, and matched visual comparison (including theme and RTL) remain open.
+- `tests/dropdown_menu_radio_group.rs` covers empty controlled selection, a click that emits the item's value without updating checked state when the caller declines to commit, the two naming attributes, and policy propagation. `tests/dropdown_menu_radio_group.browser.mjs` checks the mounted group root, the exact root's AX name with and without a resolvable heading reference, the 2px gaps between radio rows, keyboard navigation without selection, default close and focus return, keep-open activation, and the titled radio/checkbox composition.
+- Rust and browser execution is pending with the coordinator. AX and geometry assertions do not verify spoken output or pinned visual parity.
 
 ## Blocked
 
