@@ -53,6 +53,8 @@ fn attached_defaults_to_a_decorative_medium_icon_and_leaves_messaging_to_the_cal
     assert!(html.contains(r#"aria-hidden="true""#), "{html}");
     assert!(html.contains("--color-icon-error"), "{html}");
     assert!(!html.contains("Invalid"), "{html}");
+    assert!(!html.contains("astryx-field-status"), "{html}");
+    assert!(!html.contains("inline-message-id"), "{html}");
     assert!(!html.contains("<button"), "{html}");
     assert!(html.contains(r#"aria-describedby="hint""#), "{html}");
 }
@@ -91,6 +93,9 @@ fn detached_group_and_absent_status_return_neither_icon_nor_description() {
         assert!(!html.contains("astryx-input-status-icon"), "{html}");
         assert!(!html.contains("<button"), "{html}");
         assert!(!html.contains("tooltip"), "{html}");
+        assert!(!html.contains("Invalid"), "{html}");
+        assert!(!html.contains("astryx-field-status"), "{html}");
+        assert!(!html.contains("inline-message-id"), "{html}");
         assert!(html.contains(r#"aria-describedby="hint""#), "{html}");
     }
 }
