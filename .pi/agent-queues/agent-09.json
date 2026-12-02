@@ -474,7 +474,11 @@
       "tests/context_menu_item_closure.browser.mjs",
       "tests/context_menu_item_closure.rs",
       "tests/context_menu_radio_group.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d90f9e3275dfac9df157f1f64bc208b5626684ad"
+    }
   },
   {
     "id": "ContextMenuItem-closure-05",

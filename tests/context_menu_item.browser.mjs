@@ -1,6 +1,49 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
+// Solid (non-antialiased) ink samples from the pinned Storybook Neutral PNGs.
+// See docs/context-menu-item-port.md for the capture paths, hashes and pixel positions.
+const referenceInk = {
+  light: {label: [192, 38, 44], icon: [192, 38, 44]},
+  dark: {label: [255, 174, 167], icon: [255, 174, 167]},
+};
+
+function inkRegions(row) {
+  return Object.fromEntries(Object.entries({
+    label: '.astryx-item__label', description: '.astryx-item__description', icon: 'svg',
+  }).map(([slot, selector]) => {
+    const node = row.querySelector(selector);
+    const {left, top, right, bottom} = node.getBoundingClientRect();
+    return [slot, {bounds: [left, top, right, bottom], color: getComputedStyle(node).color}];
+  }));
+}
+
+async function countReferenceInk(data, viewport, regions, ink) {
+  const image = new Image();
+  image.src = `data:image/png;base64,${data}`;
+  await image.decode();
+  const {width, height, deviceScaleFactor: scale} = viewport;
+  if (image.naturalWidth !== width * scale || image.naturalHeight !== height * scale) {
+    throw new Error(`Unexpected viewport capture size: ${image.naturalWidth} × ${image.naturalHeight}`);
+  }
+  return Object.fromEntries(Object.entries(regions).map(([slot, {bounds: [left, top, right, bottom]}]) => {
+    const x = Math.floor(left * scale);
+    const y = Math.floor(top * scale);
+    const w = Math.ceil(right * scale) - x;
+    const h = Math.ceil(bottom * scale) - y;
+    const ctx = new OffscreenCanvas(w, h).getContext('2d');
+    ctx.drawImage(image, x, y, w, h, 0, 0, w, h);
+    const {data: pixels} = ctx.getImageData(0, 0, w, h);
+    // The pinned story's Delete has no description; upstream assigns it the same text token as the label.
+    const [r, g, b] = ink[slot === 'description' ? 'label' : slot];
+    let count = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] === r && pixels[i + 1] === g && pixels[i + 2] === b && pixels[i + 3] === 255) count++;
+    }
+    return [slot, count];
+  }));
+}
+
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
@@ -58,7 +101,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const newTab = byId('context-item-new-tab');
   const remove = byId('context-item-delete');
   const after = byId('context-item-after');
-  const result = `${byId('context-item-action-result')}.textContent`;
+  const output = byId('context-item-action-result');
+  const result = `${output}.textContent`;
   await open(states);
   // The showcase only reports success if both mounted events identify their owned menuitem roots.
   await waitFor(`${byId('context-item-mounted')}.textContent === 'true/true'`);
@@ -114,12 +158,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await press('Tab', 'Tab', 9);
   await waitFor(`!${isOpen(states)} && document.activeElement === ${after}`);
 
-  await open(states);
-  await press('ArrowDown', 'ArrowDown', 40);
-  await press('ArrowDown', 'ArrowDown', 40);
-  await press('Enter', 'Enter', 13);
-  await waitFor(`!${isOpen(states)} && location.hash === '#context-item-destination' && ${result} === 'Details selected'`);
-  await evaluate(`${after}.click(); history.replaceState(null, '', location.pathname + location.search)`);
+  for (const [activation, activate] of [
+    ['pointer', () => click(link)],
+    ['Enter', () => press('Enter', 'Enter', 13)],
+    ['Space', () => press(' ', 'Space', 32)],
+  ]) {
+    await open(states);
+    await evaluate(`${link}.focus({preventScroll: true})`);
+    assert.equal(await evaluate('location.hash'), '');
+    await activate();
+    await waitFor(`!${isOpen(states)} && location.hash === '#context-item-destination' && ${result} === 'Details selected'`);
+    assert.equal(await evaluate(`${output}.dataset.hasFragmentAtSelection`), 'false',
+      `${activation}: the callback must run before the destination fragment is set`);
+    await evaluate(`${after}.click(); history.replaceState(null, '', location.pathname + location.search)`);
+    await waitFor(`${result} === 'No action yet' && !${output}.hasAttribute('data-has-fragment-at-selection')`);
+  }
 
   // Trusted pointer clicks exercise the browser's native new-tab activation.
   const modifier = await evaluate(`navigator.platform.startsWith('Mac') ? 4 : 2`);
@@ -156,6 +209,38 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`!${isOpen(id)}`);
   }
   assert.ok(heights[0] > 0 && heights[0] < heights[1] && heights[1] < heights[2], `expected increasing row heights: ${heights}`);
+  // Use a higher device scale for full-coverage stroke pixels even on diagonal artwork.
+  const viewport = {width: 1000, height: 800, deviceScaleFactor: 3, mobile: false};
+  await send('Emulation.setDeviceMetricsOverride', viewport);
+  for (const [scheme, ink] of Object.entries(referenceInk)) {
+    await send('Emulation.setEmulatedMedia', {features: [
+      {name: 'prefers-color-scheme', value: scheme}, {name: 'prefers-reduced-motion', value: 'reduce'},
+    ]});
+    await evaluate(`${byId(states)}.dataset.astryxTheme = 'neutral';
+      ${byId(states)}.style.colorScheme = ${JSON.stringify(scheme)}`);
+    await open(states);
+    await evaluate(`(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    })()`);
+    const regions = await evaluate(`(${inkRegions})(${remove})`);
+    for (const [slot, {bounds: [left, top, right, bottom]}] of Object.entries(regions)) {
+      assert.ok(left >= 0 && top >= 0 && right <= viewport.width && bottom <= viewport.height &&
+        right > left && bottom > top, `${scheme} destructive ${slot} must fit within the viewport: ${[left, top, right, bottom]}`);
+    }
+    // The open popover is fixed in the viewport. Capture that viewport and crop
+    // in pixel space rather than moving the capture to a scrolled document clip.
+    const {data} = await send('Page.captureScreenshot', {
+      format: 'png', fromSurface: true, captureBeyondViewport: false,
+    });
+    const args = [data, viewport, regions, ink].map(value => JSON.stringify(value)).join(',');
+    const counts = await evaluate(`(${countReferenceInk})(${args})`);
+    for (const [slot, count] of Object.entries(counts)) {
+      assert.ok(count >= 3, `${scheme} destructive ${slot}: found only ${count} pixels matching the pinned ink (computed color: ${regions[slot].color})`);
+    }
+    await press('Escape', 'Escape', 27);
+    await waitFor(`!${isOpen(states)}`);
+  }
   assert.deepEqual(exceptions, []);
-  console.log('ContextMenuItem: examples, slots, destructive ink, disabled and retained rows, keyboard and hover focus, links and inherited sizing passed');
+  console.log('ContextMenuItem: examples, slots, pinned destructive ink, disabled and retained rows, keyboard and hover focus, links and inherited sizing passed');
 });
