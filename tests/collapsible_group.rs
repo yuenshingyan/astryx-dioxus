@@ -90,6 +90,10 @@ fn only_the_divided_wrapper_receives_root_props_and_mount_listener() {
 
 #[test]
 fn default_selection_is_empty_for_named_items_but_does_not_own_unnamed_items() {
+    assert!(matches!(
+        CollapsibleGroupValue::default(),
+        CollapsibleGroupValue::Single(None)
+    ));
     let mut dom = VirtualDom::new(|| {
         rsx! {
             CollapsibleGroup {
