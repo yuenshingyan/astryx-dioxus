@@ -779,7 +779,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "118e4880b280f7a302b6e7eef0dd96d8f430b326"
+    }
   },
   {
     "id": "DropdownMenuRadioGroup-parent-review",
