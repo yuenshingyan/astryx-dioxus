@@ -217,7 +217,11 @@
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs",
       "tests/fixtures/dropdown-menu-radio-item-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5f548029d35db0586e19f498f74fc7fec2e8ef99"
+    }
   },
   {
     "id": "DropdownMenuRadioItem-parent-review",

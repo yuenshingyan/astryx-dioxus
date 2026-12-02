@@ -1,0 +1,11 @@
+{
+  "assignment": "DropdownMenuRadioItem-closure-01",
+  "requirements": {
+    "DropdownMenuRadioItem:01": "Source review confirms value is required. rows_reflect_controlled_value_and_disabled_state asserts both checked/unchecked permutations and no match when the controlled value equals a label rather than an item value. rejects_radio_item_without_a_group asserts the error boundary renders instead of a menuitemradio.",
+    "DropdownMenuRadioItem:02": "The radio-item browser suite asserts no aria-disabled for default rows and true for the disabled row; ArrowDown and typeahead n both focus Name, and the Chromium AX tree exposes it as a disabled menuitemradio. Mouse hover and click leave focus on Oldest first, and Enter, Space and click leave the selection unchanged and the menu open.",
+    "DropdownMenuRadioItem:03": "Source review confirms label is required. The radio-item browser suite asserts the mounted element is the menuitemradio root, the leading Icon SVG precedes the label/description slot and trailing History Badge, and the label-only Newest first row omits all three optional slots.",
+    "DropdownMenuRadioItem:04": "Source review against the pin finds no item-local variant, size or color prop. The radio-item browser suite asserts default close and trigger focus return after selection. The radio-group browser suite asserts the titled Model and On completion groups and divider match the pinned compound recipe's structure, with only one radio checked as selection moves from Balanced to Fast to Thorough and Run settings stays open. This is structural and behavioral evidence, not a visual comparison."
+  },
+  "rust": ["dropdown_menu_radio_item"],
+  "browser": ["dropdown_menu_radio_item", "dropdown_menu_radio_group"]
+}

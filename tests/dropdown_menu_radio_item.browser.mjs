@@ -49,12 +49,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     [['false', -1, null], ['false', -1, null], ['false', -1, 'true']]);
   assert.deepEqual(await evaluate(`(() => {
     const row = ${oldest};
+    const slots = [...row.children].filter(child => child.matches('.astryx-item__start, .astryx-item__content, .astryx-item__end'));
     return [row.getAttribute('role'), row.dataset.mountedRoot === row.id,
+      slots.map(slot => slot.className),
       row.querySelector('.astryx-item__label').textContent, row.querySelector('.astryx-item__description').textContent,
-      !!row.querySelector('.astryx-item__start svg'), row.querySelector('.astryx-item__end').textContent,
+      !!row.querySelector('.astryx-item__start svg'), row.querySelector('.astryx-item__end .astryx-badge').textContent,
       row.querySelector(':scope > .astryx-radio-indicator').getAttribute('aria-hidden'),
       !!row.querySelector('input,button,[role="radio"]')];
-  })()`), ['menuitemradio', true, 'Oldest first', 'Earlier reports first', true, 'History', 'true', false]);
+  })()`), ['menuitemradio', true, ['astryx-item__start', 'astryx-item__content', 'astryx-item__end'],
+    'Oldest first', 'Earlier reports first', true, 'History', 'true', false]);
+  assert.equal(await evaluate(`${newest}.querySelector('.astryx-item__label').textContent`), 'Newest first');
+  assert.equal(await evaluate(`!!${newest}.querySelector('.astryx-item__start, .astryx-item__description, .astryx-item__end')`), false);
 
   await down();
   await waitFor(focused(oldest));
