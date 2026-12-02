@@ -91,7 +91,11 @@
       "tests/tab_menu.rs",
       "tests/tab_menu_closure.browser.mjs",
       "tests/tab_menu_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3ccd075549c6fd0c925417ea60cc5b44922bc2a9"
+    }
   },
   {
     "id": "TabMenu-parent-review",
