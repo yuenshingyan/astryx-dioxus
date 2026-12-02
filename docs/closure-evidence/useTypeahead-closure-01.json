@@ -1,0 +1,11 @@
+{
+  "assignment": "useTypeahead-closure-01",
+  "requirements": {
+    "useTypeahead:01": "defaults_require_only_labels_and_match_callback constructs the Rust options with the two required callbacks. The controller reports index 5 past null, undefined, empty, whitespace-only, and disabled entries; reversing the live label array changes Apple's reported index from 0 to 1.",
+    "useTypeahead:02": "Without a current index, a/A report [0, 0]. With the last matched index fed back as current, a/A/a report [2, 3, 0], skipping a nonmatch and wrapping. The browser fixture also checks callback-driven focus cycling from Open to Outline to Other and back to Open.",
+    "useTypeahead:03": "The Rust defaults test asserts 750 ms and no disabled callback. Controller assertions skip disabled Apple at index 4, keep the prefix over two successive 749 ms gaps, expire at 750 ms and at a configured 50 ms, and confirm reset makes Space unhandled and 'a' match Apple on reopening before the 50 ms timeout.",
+    "useTypeahead:04": "The controller matches the multi-character prefixes 'ap' and 'new y' and cycles on a/A/a. Unicode cases assert folding for accents, đ/ł/ø/ħ/ŧ/ƀ, and Turkish ı/İ; typed marks prefer exact labels, including a combining acute and an exact match at index 0 after wrap. A typed 'á' falls back to unaccented Almond when no exact match exists."
+  },
+  "rust": ["use_typeahead"],
+  "browser": ["use_typeahead"]
+}

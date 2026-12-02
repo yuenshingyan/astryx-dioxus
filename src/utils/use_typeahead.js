@@ -44,13 +44,15 @@ export class TypeaheadController {
 
     const current = getCurrentIndex?.() ?? -1;
     const start = current >= 0 ? current + Number(query.length === 1) : 0;
+    // The shared matcher expects truthy candidates for the exact-match pass.
+    // Use one-based positions internally so DOM index zero is not lost.
     const order = [];
     for (let offset = 0; offset < count; offset++) {
       const index = (start + offset) % count;
-      if (labels[index] != null && labels[index] !== '' && !isDisabled?.(index)) order.push(index);
+      if (labels[index] != null && labels[index] !== '' && !isDisabled?.(index)) order.push(index + 1);
     }
-    const match = matcher.findTypeaheadMatch(order, i => labels[i], query);
-    if (match !== undefined) onMatch(match);
+    const match = matcher.findTypeaheadMatch(order, position => labels[position - 1], query);
+    if (match !== undefined) onMatch(match - 1);
     return true;
   }
 }
