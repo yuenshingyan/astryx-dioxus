@@ -1061,7 +1061,11 @@
       "tests/dropdown_menu_sub_menu.rs",
       "tests/dropdown_menu_sub_menu_closure.browser.mjs",
       "tests/dropdown_menu_sub_menu_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "DropdownMenuSubMenu-closure-09",
