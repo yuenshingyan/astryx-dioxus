@@ -1,0 +1,9 @@
+{
+  "assignment": "CommandPaletteItem-closure-05",
+  "requirements": {
+    "CommandPaletteItem:05": "The command_palette_item browser suite asserts the Basic title and ordered option states: Open Recent is highlighted but not selected, Publish is disabled, and clicking Publish leaves the New File callback result unchanged. The command_palette_item_closure suite asserts equal list bounds and exact decoded RGBA pixels for 360px resting captures against the independent pinned-source replay in Neutral light and dark.",
+    "CommandPaletteItem:06": "BLOCKED: the existing standalone shortcut rows do not exercise inline render_item. The local parent renders only plain option labels. The coordinator must integrate the source-backed parent with render_item from 0109c0f (or its successor), including src/lib.rs exports and shared Typeahead support in src/typeahead/base_typeahead.rs, src/typeahead/base_typeahead/search.rs, src/typeahead/mod.rs, and src/typeahead/types.rs, all outside this assignment. The inline recipe, assertions for the five label/shortcut pairs, and pinned raster comparison remain unimplemented."
+  },
+  "rust": [],
+  "browser": ["command_palette_item", "command_palette_item_closure"]
+}

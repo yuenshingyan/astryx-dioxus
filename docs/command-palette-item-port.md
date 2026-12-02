@@ -5,7 +5,7 @@ Compared the pinned Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e` `Comm
 ## Implemented
 
 - **01 (documentation):** Documented all three `false` defaults and the distinction between highlight and picker selection. The item API also documents unique values, presentational children, and who owns keyboard selection.
-- **05:** Named the existing manual composition **CommandPaletteItem — Basic**. It shows the four pinned rows, including highlighted Open Recent and disabled Publish.
+- **05:** The existing **CommandPaletteItem — Basic** manually composes the four pinned rows, including highlighted Open Recent and disabled Publish. `command_palette_item.browser.mjs` asserts the named example, ordered option states, standalone tab behavior, and pointer activation/suppression. `command_palette_item_closure.browser.mjs` captures the list and an independent [pinned-source replay](../tests/fixtures/command-palette-item-closure/basic-reference.html) at 360 px in Neutral light and dark. It asserts equal list bounds and exact decoded RGBA pixels at rest, including highlight fill and disabled opacity. This is an offline replay, not a running React reference.
 
 ## Existing behavior / verification only
 
@@ -18,4 +18,4 @@ Compared the pinned Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e` `Comm
 - **01 (context-derived state):** The current local parent passes highlight explicitly and has no picker value. The item uses public `bool` fields in `CommandPaletteItemProps`; changing them to optional booleans to distinguish omission from explicit `false` requires approval for the public API change.
 - **03 (`on_value_change`), 06 (inline `render_item` showcase):** The saved source-backed parent at `0109c0f` has the parent callback and rendering hook, but is not integrated. Its reusable API requires changes outside this assignment: `src/lib.rs`, `src/typeahead/base_typeahead.rs`, `src/typeahead/base_typeahead/search.rs`, `src/typeahead/mod.rs`, and `src/typeahead/types.rs`. The saved parent still passes item state explicitly; its integration would not by itself complete **01**.
 
-Rust tests/builds, browser execution, and bundle generation were deferred to the coordinator. Manual screen-reader checks (announcements of active, chosen, and disabled options) and visual comparison of row states against upstream remain open; the inline example needs those checks after integration.
+Rust builds/tests and browser execution, including the Basic raster comparison, are deferred to the coordinator. No manual device or spoken-output checks were performed. After the parent integration, **06** still needs the actual inline recipe, assertions for all five label/shortcut pairs, and its own pinned appearance comparison.
