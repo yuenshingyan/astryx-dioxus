@@ -33,6 +33,18 @@ The Section padding changes use the hash-checked Layout `container.stylex.ts` (`
 
 **Blocked:** No implementation blockers. Same-theme visual comparison with the pinned template and manual screen-reader verification remain open; a local token check is not a visual comparison. See the remaining evidence below.
 
+## Section-closure-01
+
+The saved baseline at `f8e2af30` already includes the settings/form/sidebar showcase from `51e68d70`. The component and styles are unchanged. The focused SSR suite now compares the omitted and explicit default variants and checks the form and sidebar heading/label wiring. The browser sizing probe uses actual Section props inside four host sizes to distinguish fluid width and height from max-width and min-height clamping.
+
+`tests/section_closure.browser.mjs` captures a reproducible 248×256 CSS replay of the pinned `SectionVariants` paint and spacing, then captures the live showcase variant subtree in the same viewport context (1× scale). It checks reference samples and compares every RGBA pixel in light and dark. The replay uses the pin's Neutral palette and spacing directly, not port tokens. Both captures replace only the variant copy with fixed-size markers to isolate Section paint, transparency, padding and gaps from fonts. This is a scoped raster comparison, not a capture of the compiled upstream template or evidence of full-template typography parity. The unrelated full-story and manual checks below remain parent work.
+
+```sh
+SHOWCASE_URL=http://127.0.0.1:8118 node tests/section_closure.browser.mjs
+```
+
+The coordinator runs the declared SSR and browser suites; no Cargo command or Chrome run was performed for this assignment.
+
 ## Remaining parent evidence
 
 - **Renderer (FR1/FR3–FR5/AR1):** Run the Section suite below. It measures sizing, Layout defaults vs. bleed, and theme/overlay precedence. The native fixture's mount handle must measure the 120px wrapper, not the shorter painted surface. Enter on the child and a click on the wrapper itself must reach the caller listener once each. Tab must visit the children in DOM order without stopping on Section; Chrome AX must expose only the caller-named region, not the inner surface or default wrapper.
