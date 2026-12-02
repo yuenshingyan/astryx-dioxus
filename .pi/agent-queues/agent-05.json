@@ -418,7 +418,11 @@
       "tests/use_table_row_index.rs",
       "tests/use_table_row_index_closure.browser.mjs",
       "tests/use_table_row_index_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "15f111722b0ef53edb19a2d5356d5d0cbf655a47"
+    }
   },
   {
     "id": "useTableRowIndex-parent-review",
