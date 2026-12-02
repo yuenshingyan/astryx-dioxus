@@ -69,6 +69,8 @@ try{
   await key('Enter','Enter',13);
   await waitFor('document.getElementById("ln-route").textContent==="Router location: /articles/updated"');
   assert.equal(await evaluate('location.hash'),'#style-guide','the adapter routes without a page load');
+  await click('ln-article-fallback');await waitFor('location.hash==="#release-notes"');
+  assert.equal(await evaluate('document.getElementById("ln-route").textContent'),'Router location: /articles/updated','the card outside the provider navigates natively');
   assert.deepEqual(await evaluate('(()=>{const e=document.getElementById("ln-absent");return [e.dataset.adapter,e.dataset.hasDestination,e.hasAttribute("href")]})()'),['router','false',false],'None is not rewritten to href=""');
   await focus('ln-router');await click('ln-toggle-disabled');await waitFor('document.getElementById("ln-router").tagName==="BUTTON"');assert.equal(await active(),'ln-router');
   const beforeDisabled=await count();await click('ln-router');await key('Enter','Enter',13);assert.equal(await count(),beforeDisabled);
