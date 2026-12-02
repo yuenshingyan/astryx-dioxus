@@ -1,0 +1,8 @@
+{
+  "assignment": "SideNavHeading-closure-05",
+  "requirements": {
+    "SideNavHeading:05": "side_nav_heading asserts two named SideNav header slots with whole-heading links to /, 20px logos, and text tiers Analytics and Acme Corp / Analytics / Production in order. side_nav_heading_closure captures the pinned-source reference replay and actual showcase for Neutral light and dark, requires visible reference paint in both logos and all four text regions, and compares every RGBA channel in the two 560 × 96 crops. Browser execution is deferred to the coordinator."
+  },
+  "rust": [],
+  "browser": ["side_nav_heading", "side_nav_heading_closure"]
+}

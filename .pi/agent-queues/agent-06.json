@@ -77,7 +77,11 @@
       "tests/side_nav_item.rs",
       "tests/side_nav_section.browser.mjs",
       "tests/side_nav_section.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "8ffe7ef6d93f54560e0d7cde1cc4cd2c747f3ae9"
+    }
   },
   {
     "id": "SideNavHeading-parent-review",
