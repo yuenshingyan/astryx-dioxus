@@ -1,0 +1,11 @@
+{
+  "assignment": "useCalendarNavigation-closure-01",
+  "requirements": {
+    "useCalendarNavigation:01": "uncontrolled_uses_initial_iso_once_and_steps_by_signed_months asserts the February 29 seed opens February 1, later initial values are ignored, and listener-only navigation moves the view. controlled_requests_wait_for_the_caller_and_follow_external_focus asserts a July 1 callback without a view change, then follows the owner's December ISO date and accepted January request. focus_date_without_callback_only_seeds_uncontrolled_state asserts seed precedence and ignores later focus props.",
+    "useCalendarNavigation:02": "The Wasm probes assert true default options yield one Gregorian month under a Buddhist provider and a French locale tagged with the Hebrew calendar, and CalendarMonthCount::Two yields exactly two months for explicit Persian and Hebrew CalendarSystem values. calendar_relative_years_without_temporal_and_non_aligned_fallback asserts Gregorian, ISO8601, Buddhist, ROC and Japanese year/month pairs without Temporal and Gregorian fallback for Persian and Hebrew. The browser asserts real alternate-calendar results where Temporal supports them and otherwise asserts Gregorian fallback.",
+    "useCalendarNavigation:03": "The Wasm probes assert Gregorian base/visible dates, active-calendar pairs (Persian 1403-01/02 and Hebrew 5784-13 to 5785-01 when supported), French 'Juin 2026', and dual alternate-calendar labels against Intl at both expected month midpoints. The Rust tests assert Gregorian dates, calendar-relative year offsets, and joined English labels across the Gregorian year boundary. Native non-English localization is not implemented.",
+    "useCalendarNavigation:04": "pending_focus_uses_iso_day_offsets_and_survives_until_cleared asserts +1 day over leap day, -7 by default, retention during a step without focusedDate, explicit clear, and delta*7 for a two-month step. The controlled test also asserts pending focus even before the owner accepts navigation. The browser drives horizontal and vertical arrows across months in both directions, checks the exact active day, and verifies that paging back after focus was served leaves focus on the Next button rather than the old day."
+  },
+  "rust": ["use_calendar_navigation"],
+  "browser": ["use_calendar_navigation"]
+}

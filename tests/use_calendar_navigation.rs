@@ -126,6 +126,7 @@ fn uncontrolled_uses_initial_iso_once_and_steps_by_signed_months() {
     let nav = view.nav();
     assert_eq!(nav.base_month, date(2024, 2, 1));
     assert_eq!(nav.visible_months, [nav.base_month]);
+    assert_eq!(nav.pending_focus, None);
     assert_eq!(
         nav.visible_calendar_months,
         [CalendarYearMonth {
@@ -142,6 +143,7 @@ fn uncontrolled_uses_initial_iso_once_and_steps_by_signed_months() {
         .unwrap();
     dom.render_immediate_to_vec();
     assert_eq!(view.nav().base_month, date(2023, 12, 1));
+    assert_eq!(view.nav().pending_focus, None);
     assert_eq!(view.request.peek().as_deref(), Some("2023-12-01"));
     dom.in_runtime(|| view.nav().navigate_month(3, None, None))
         .unwrap();
@@ -160,11 +162,12 @@ fn controlled_requests_wait_for_the_caller_and_follow_external_focus() {
     let nav = view.nav();
     assert_eq!(nav.visible_months, [date(2026, 6, 1), date(2026, 7, 1)]);
     assert_eq!(nav.month_year_label, "June 2026 – July 2026");
-    dom.in_runtime(|| nav.navigate_month(1, None, None))
+    dom.in_runtime(|| nav.navigate_month(1, Some("2026-06-30"), Some(1)))
         .unwrap();
     dom.render_immediate_to_vec();
     assert_eq!(view.request.peek().as_deref(), Some("2026-07-01"));
     assert_eq!(view.nav().base_month, nav.base_month);
+    assert_eq!(view.nav().pending_focus.as_deref(), Some("2026-07-01"));
 
     dom.in_runtime(|| view.focus.set(Some("2026-12-31".to_owned())));
     dom.render_immediate_to_vec();
