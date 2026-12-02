@@ -1,0 +1,9 @@
+{
+  "assignment": "useTableFilterState-closure-01",
+  "requirements": {
+    "useTableFilterState:01": "no_seed_starts_empty_and_updates_the_rendered_map asserts that two on_filter_change calls publish both column values, including numeric zero. seed_is_mount_only_and_callbacks_stay_stable checks exact seeded values, replacement without losing a sibling key, key deletion, clear-all, and callback identity. The browser suite checks that the caller-composed input writes through the handler and the table reads the updated map. The pinned hook renders nothing and documents no visual variants. Direct handoff remains blocked until the separate Rust useTableFiltering plugin is available; the showcase is not that plugin.",
+    "useTableFilterState:02": "The Rust tests assert an empty map when the argument is omitted and exact caller values on a seeded mount; seed_is_mount_only_and_callbacks_stay_stable also asserts that a later seed cannot override user edits. The browser suite checks blank input with both rows versus Alice with one row, then checks independent writes and clears. The pinned useTableFilterState.doc.mjs lists only optional initialState and sets isHiddenFromOverview to true; it documents no controlled mode or additional options."
+  },
+  "rust": ["use_table_filter_state"],
+  "browser": ["use_table_filter_state"]
+}

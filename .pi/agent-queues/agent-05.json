@@ -51,7 +51,11 @@
       "tests/use_table_filter_state.rs",
       "tests/use_table_filter_state_closure.browser.mjs",
       "tests/use_table_filter_state_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "eea0a12fc15e01972f9c5ed1a2ef35355b1851e1"
+    }
   },
   {
     "id": "useTableFilterState-parent-review",
