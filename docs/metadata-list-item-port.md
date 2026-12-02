@@ -29,12 +29,24 @@ Checked the following Git blob hashes against the supplied tree for Meta Astryx
   its own **MetadataListItem** heading, alongside **MetadataListItem — Basic**.
   These headings frame the examples; the lists retain their plain-text record
   titles, **Deployment** and **Project Details**. The layout probe is separate.
-- **Verification only:** The existing lists already match the pinned templates'
-  rows, Badge variants, and link destinations. The browser regression now checks
-  the two headings, native list markup, and exact variants and destinations in
-  row order. It has not been run for this change. Matched visual comparison and
-  manual assistive-technology checks remain open.
-- **Blocked:** None. The checklist remains open.
+- **Content regression:** `tests/metadata_list_item.browser.mjs` already checks
+  both headings, plain-text record titles, native `dt`/`dd` pairs in row order,
+  Badge variants, and exact link names and destinations against the pinned
+  templates. The saved result at `f8e2af30` contains the same examples and
+  assertions; no production changes or duplicate content tests were needed.
+- **Appearance regression:** `tests/metadata_list_item_closure.browser.mjs`
+  renders the checked-in [pinned-source replay](../tests/fixtures/metadata-list-item-closure/reference.html)
+  independently of the port's component CSS. It compares each record's
+  geometry and actual screenshot PNG bytes at the same pixel origin, with the
+  bundled Figtree font, Neutral light and dark, and 420px and 180px content
+  widths. It also checks that the repository link wraps only at the narrow
+  width. Captures are regenerated in the same CDP session; no live catalog,
+  external font fetch, or historical screenshot is used. The replay covers the
+  record title and rows, not the surrounding catalog chrome, and is not an
+  executed upstream React build.
+- Both suites are declared in the [assignment evidence](closure-evidence/MetadataListItem-closure-05.json)
+  for the coordinator. The raster comparison was not run in the assignment
+  worktree. Parent closure and manual assistive-technology checks remain open.
 
 ## Caller target
 
@@ -79,15 +91,14 @@ lock (use its assigned preview URL):
 
 ```sh
 SHOWCASE_URL=http://127.0.0.1:8134 node tests/metadata_list_item.browser.mjs
+SHOWCASE_URL=http://127.0.0.1:8134 node tests/metadata_list_item_closure.browser.mjs
 SHOWCASE_URL=http://127.0.0.1:8134 node tests/metadata_list.browser.mjs
 ```
 
-- Check the two named patterns against the pinned originals at matching font,
-  theme, and width; compare light/dark and narrow widths, including row
-  alignment, badge/link paint and title spacing. Check secondary medium-weight
-  label text and primary body value text against their rendered backdrops. The item regression retains
-  the narrow wrapping assertions: inline terms and both value layouts use
-  `word-break: break-word`; stacked terms do not opt in.
+- The named-pattern raster regression covers title spacing, row alignment,
+  term and value paint, and Badge and Link paint in the two records. The item
+  layout regression retains the wrapping assertions: inline terms and both
+  value layouts use `word-break: break-word`; stacked terms do not opt in.
 - In the separate layout probe, the mount marker and caller styling/events
   must be on `dt` before switching the label position and on the wrapper
   afterward. Check the slot gap, stacked gap and RTL inline-start placement.
