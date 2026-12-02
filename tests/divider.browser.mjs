@@ -18,12 +18,15 @@ function compare(actual,expected,path='root'){
  assert.equal(actual,expected,path);
 }
 const edges=e=>{const parent=e.parentElement.getBoundingClientRect(),box=e.getBoundingClientRect(),s=getComputedStyle(e);return {left:box.left-parent.left,right:parent.right-box.right,top:box.top-parent.top,bottom:parent.bottom-box.bottom,width:box.width,height:box.height,start:s.marginInlineStart,end:s.marginInlineEnd,blockStart:s.marginBlockStart,blockEnd:s.marginBlockEnd}};
+async function axNode(nodeId){
+ const {node:{backendNodeId}}=await send('DOM.describeNode',{nodeId});
+ const {nodes}=await send('Accessibility.getPartialAXTree',{backendNodeId,fetchRelatives:false});
+ return nodes.find(n=>n.backendDOMNodeId===backendNodeId);
+}
 async function assertSeparatorAX(rootId,selector,name,orientation){
  const {nodeId}=await send('DOM.querySelector',{nodeId:rootId,selector});
  assert.ok(nodeId,`${selector} exists`);
- const {node:{backendNodeId}}=await send('DOM.describeNode',{nodeId});
- const {nodes}=await send('Accessibility.getPartialAXTree',{backendNodeId,fetchRelatives:false});
- const root=nodes.find(n=>n.backendDOMNodeId===backendNodeId);
+ const root=await axNode(nodeId);
  assert.ok(root&&!root.ignored,`${selector} is exposed`);
  assert.equal(root.role?.value,'separator',selector);
  assert.equal(root.name?.value??'',name,`${selector} AX name`);
@@ -50,7 +53,9 @@ try {
  for(const [selector,name,orientation='horizontal'] of [
   ['[data-divider-named="card-label"]','or'],
   ['[data-divider-named="full-items"]',''],
+  ['[data-divider-named="full-tax"]',''],
   ['[data-divider-named="vertical-revenue"]','','vertical'],
+  ['[data-divider-named="vertical-users"]','','vertical'],
   ['#dv-zero','0'],['#dv-rich','Rich label'],['#dv-named','Caller name'],
   ['#dv-referenced','External reference'],['#dv-numeric-name','73'],
   ['#dv-numeric-reference','Numeric reference'],['#dv-native','Native root'],
@@ -66,6 +71,25 @@ try {
  assert.equal(await evaluate('document.querySelectorAll("#divider-examples .astryx-divider[tabindex],#divider-examples .astryx-divider[aria-live]").length'),0);
  assert.equal(await evaluate('document.getElementById("dv-zero").tabIndex'),-1);
  assert.equal(await evaluate('Array.from(document.querySelectorAll("#divider-examples .astryx-divider__line")).some(e=>e.hasAttribute("role")||e.hasAttribute("tabindex")||e.hasAttribute("aria-label"))'),false,'internal rules add no separate semantics');
+ // These are AX and keyboard checks, not observations of screen-reader speech.
+ for(const [example,count] of [['card-label',2],['full-items',1],['vertical-revenue',1]]){
+  const {nodeIds}=await send('DOM.querySelectorAll',{nodeId:rootId,selector:`[data-divider-named="${example}"] > .astryx-divider__line`});
+  assert.equal(nodeIds.length,count,`${example}: rule segments`);
+  for(const nodeId of nodeIds){
+   const line=await axNode(nodeId);
+   if(!line||line.ignored)continue;
+   assert.equal(line.role?.value,'generic',`${example}: exposed rule has no semantic role`);
+   assert.equal(line.name?.value??'','',`${example}: exposed rule is unnamed`);
+   assert.notEqual(line.properties?.find(p=>p.name==='focusable')?.value.value,true,`${example}: exposed rule is not focusable`);
+  }
+ }
+ const focusedId=()=>evaluate('document.activeElement.id');
+ await evaluate('document.getElementById("dv-theme").focus()');
+ assert.equal(await focusedId(),'dv-theme');
+ for(const [modifiers,expected] of [[0,'dv-toggle-label'],[8,'dv-theme']]){
+  for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Tab',code:'Tab',windowsVirtualKeyCode:9,modifiers});
+  assert.equal(await focusedId(),expected,'Tab and Shift+Tab skip the static separators between showcase controls');
+ }
  assert.equal(await evaluate('document[Symbol.for("astryx.dioxus.button.runtime")].records.has(document.getElementById("dv-zero"))'),false,'no press/tooltip controller');
  const mountReports='document.getElementById("dv-mounted-roots").textContent';
  await waitFor(`${mountReports}.includes('prop:') && ${mountReports}.includes('spread:')`);
