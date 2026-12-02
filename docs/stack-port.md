@@ -149,20 +149,33 @@ presentation parity is not established.
 ### Verification-only (Stack:10 and Stack:11)
 
 The archived comparisons below predate the wrapper composition, keyed rows and
-public Token and Avatar integration. Re-run the actual-node geometry, paint and
-raster comparison in the recorded Neutral-dark environment. Use a separate
-`STACK_EVIDENCE_DIR` to preserve the archive. Re-run the Avatar checks for named
-image semantics, keyboard and pointer tooltip, Escape, focus outline, and unmount
-cleanup. The updated browser suite inspects the wrapper layout and static/fill/static
-sequence as well. None of these rendered checks has been run for the updated examples.
+public Token and Avatar integration. The current showcase already uses those public
+owners; no production change is needed to exercise them. The pinned TSX and metadata
+for both examples were rechecked against upstream: Directions uses Tokens and leaves
+wrap unset; Fill keys the user rows by name.
+
+The coordinator's `stack_patterns` browser suite runs against the standalone `stack`
+example. It compares actual owner boxes and computed paint to the published capture,
+then invokes `python3 tests/stack_raster_residuals.py --fresh <capture-dir>` on the
+screenshots from that same run. The comparator verifies PNG hashes, clip coordinates
+and dimensions, then asserts exact Directions RGB pixels and at most one channel
+level of error for Fill. It prints both Chrome versions and the observed raster
+residuals. Output goes to a temporary directory by default; set `STACK_EVIDENCE_DIR`
+to a new directory to keep it. The browser test also checks that Fill's middle item
+alone absorbs a 40px width increase up to the 300px cap, verifies each Avatar's AX
+image name, and exercises keyboard and pointer tooltip, Escape, focus outline and
+unmount behavior. These current-render checks have not been run in this worktree.
 
 ### Open gates and blockers
 
-Fresh rendered evidence is deferred to the coordinator; this assignment does not
-run a Rust build or browser. Comparisons outside the recorded environment and
-[StackItem's AR2 checks](stack-item-port.md#remaining-gates) remain open. The
-archive shows exact Directions pixels and a one-channel-level residual for Fill;
-that does not establish exact Fill raster identity or justify a paint adjustment.
+Fresh rendered evidence is deferred to the coordinator; this assignment did not
+run a Rust build or browser. The raster reference is a recorded Neutral-dark catalog
+capture, not an executed build at the source pin. Pinned-build or cross-environment
+parity needs matched renders of the two upstream TSX templates at the pin in the
+requested environments. Exact Fill raster identity cannot be inferred from the
+one-channel bound. [StackItem's manual AR2 checks](stack-item-port.md#verification-only-follow-up-pending-coordinator-run)
+and [full published Toast presentation](stack-toast-port.md#explicit-limits) remain
+separate gates.
 
 ## Verification and evidence limits
 
