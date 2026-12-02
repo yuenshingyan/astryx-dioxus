@@ -40,6 +40,11 @@ fn StackItemScrollExamples() -> Element {
                     }
                 }
             }
+            VStack { height: SizeValue::from(100),
+                StackItem { id: "stack-item-scroll-default", size: StackItemSize::Fill,
+                    div { style: "height:240px", "Scrolling off by default" }
+                }
+            }
             VStack { height: SizeValue::from(48),
                 StackItem { id: "stack-item-scroll-explicit", size: StackItemSize::Fill, is_scrollable: true,
                     scroll_label: "Content",

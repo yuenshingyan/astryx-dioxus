@@ -1,0 +1,8 @@
+{
+  "assignment": "StackItem-closure-03",
+  "requirements": {
+    "StackItem:03": "stack_item SSR defaults_to_one_nonsemantic_static_item asserts that an omitted is_scrollable renders neither the scrollable class nor the measurement marker. The stack_item browser suite compares constrained fill items with scrolling omitted and enabled: min-width/min-height are both 0px, overflow is visible or auto respectively, and programmatic offsets stay at zero with scrolling omitted but reach 30px on the enabled vertical and horizontal axes. It asserts that the vertical overflow state loses and regains generated semantics, that disabling or unmounting clears the root and child resize registrations, disconnects the mutation observer, and aborts the listener signal, and that re-enabling or remounting restores one of each while the sibling span retains its subscriptions. Browser execution is pending the coordinator. PR1 remains BLOCKED: the static render still calls use_scroll_region; the pinned client-island owner requires permission to add src/hooks/stack_item_scroll_region.rs and edit src/hooks/mod.rs."
+  },
+  "rust": ["stack_item"],
+  "browser": ["stack_item"]
+}
