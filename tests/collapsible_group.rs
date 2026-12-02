@@ -117,9 +117,16 @@ fn catalog_arrangements_render_cards_and_three_independent_density_groups() {
     dom.rebuild_in_place();
     let html = render(&dom);
     let (cards, rest) = html.split_once("CollapsibleGroup — Density").unwrap();
-    let (density_groups, _) = rest.split_once("Controlled group").unwrap();
+    let (density_groups, controlled) = rest.split_once("Controlled group").unwrap();
 
     assert_eq!(cards.matches("class=\"astryx-card ").count(), 3);
+    assert_eq!(cards.matches("data-chevron-position=\"end\"").count(), 3);
+    assert_eq!(
+        controlled
+            .matches("data-chevron-position=\"start\"")
+            .count(),
+        1
+    );
     assert!(!cards.contains("class=\"astryx-collapsible-group"));
     assert_eq!(cards.matches("aria-expanded=\"true\"").count(), 1);
     assert_eq!(cards.matches("aria-expanded=\"false\"").count(), 2);
