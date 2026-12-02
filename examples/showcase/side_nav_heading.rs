@@ -66,7 +66,8 @@ pub(super) fn SideNavHeadingExamples() -> Element {
             }
             output { id: "side-nav-heading-settings-count", "{settings_clicks}" }
             h3 { "Product menu" }
-            SideNav { label: "Workspace navigation", style: "max-width:280px",
+            SideNav { id: "side-nav-heading-menu-only-rail", label: "Workspace navigation",
+                style: "max-width:280px", collapsible: true,
                 header: rsx! {
                     SideNavHeading { id: "side-nav-heading-menu-only", heading: "Workspace", icon: rsx! { AppIcon {} },
                         header_end_content: rsx! { Badge { label: "Beta", variant: BadgeVariant::INFO } },
@@ -76,7 +77,8 @@ pub(super) fn SideNavHeadingExamples() -> Element {
                 children: VNode::empty(),
             }
             h3 { id: "side-nav-heading-menu-destination", "Links and product menu" }
-            SideNav { id: "side-nav-heading-menu-rail", label: "Product navigation", style: "max-width:280px",
+            SideNav { id: "side-nav-heading-menu-rail", label: "Product navigation",
+                style: "max-width:280px", collapsible: true,
                 header: rsx! {
                     SideNavHeading { id: "side-nav-heading-mixed", heading: "Analytics", icon: rsx! { AppIcon {} },
                         heading_href: "#side-nav-heading-menu-destination",

@@ -19,7 +19,11 @@
       "tests/section.rs",
       "tests/section_closure.browser.mjs",
       "tests/section_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "62fd9a4e31a36219964d82528af4dca9cc87300b"
+    }
   },
   {
     "id": "Section-closure-06",
