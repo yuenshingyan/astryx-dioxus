@@ -594,7 +594,11 @@
       "tests/use_app_shell_mobile.rs",
       "tests/use_app_shell_mobile_closure.browser.mjs",
       "tests/use_app_shell_mobile_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useAppShellMobile-parent-review",
