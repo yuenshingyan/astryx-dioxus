@@ -264,7 +264,11 @@
       "tests/table_row_closure.rs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7b570db0dea22ad0dddb5048e793b0564a88d04c"
+    }
   },
   {
     "id": "TableRow-parent-review",

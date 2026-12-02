@@ -36,36 +36,47 @@ fn row_preserves_its_section_and_forwards_attributes() {
 
 #[test]
 fn table_appearance_does_not_change_native_row_markup() {
-    let html = render_element(rsx! {
-        Table { is_striped: true, has_hover: true, dividers: TableDividers::Grid,
-            TableHeader { TableRow { th { scope: "col", "Hours" } } }
-            TableBody { TableRow { TableCell { "8" } } }
-            TableFooter { TableRow { th { scope: "row", "Total: 8" } } }
-        }
-    });
-    let (attributes, content) = html
-        .split_once("<table ")
-        .and_then(|(_, table)| table.split_once('>'))
-        .expect("native table");
-    for setting in [
-        "data-striped=\"true\"",
-        "data-hover=\"true\"",
-        "data-dividers=\"grid\"",
+    for (dividers, mode) in [
+        (TableDividers::Rows, "rows"),
+        (TableDividers::Columns, "columns"),
+        (TableDividers::Grid, "grid"),
+        (TableDividers::None, "none"),
     ] {
-        assert!(
-            attributes.contains(setting),
-            "missing {setting}: {attributes}"
-        );
+        for is_striped in [false, true] {
+            for has_hover in [false, true] {
+                let html = render_element(rsx! {
+                    Table { is_striped, has_hover, dividers,
+                        TableHeader { TableRow { th { scope: "col", "Hours" } } }
+                        TableBody { TableRow { TableCell { "8" } } }
+                        TableFooter { TableRow { th { scope: "row", "Total: 8" } } }
+                    }
+                });
+                let (attributes, content) = html
+                    .split_once("<table ")
+                    .and_then(|(_, table)| table.split_once('>'))
+                    .expect("native table");
+                assert!(attributes.contains(&format!("data-dividers=\"{mode}\"")));
+                for (attribute, is_enabled) in
+                    [("data-striped", is_striped), ("data-hover", has_hover)]
+                {
+                    if is_enabled {
+                        assert!(attributes.contains(&format!("{attribute}=\"true\"")));
+                    } else {
+                        assert!(!attributes.contains(attribute));
+                    }
+                }
+                assert_eq!(
+                    content.split_once("</table>").expect("table end tag").0,
+                    concat!(
+                        "<thead class=\"astryx-table-header\"><tr class=\"astryx-table-row\">",
+                        "<th scope=\"col\">Hours</th></tr></thead>",
+                        "<tbody class=\"astryx-table-body\"><tr class=\"astryx-table-row\">",
+                        "<td class=\"astryx-table-cell\">8</td></tr></tbody>",
+                        "<tfoot class=\"astryx-table-footer\"><tr class=\"astryx-table-row\">",
+                        "<th scope=\"row\">Total: 8</th></tr></tfoot>",
+                    ),
+                );
+            }
+        }
     }
-    assert_eq!(
-        content.split_once("</table>").expect("table end tag").0,
-        concat!(
-            "<thead class=\"astryx-table-header\"><tr class=\"astryx-table-row\">",
-            "<th scope=\"col\">Hours</th></tr></thead>",
-            "<tbody class=\"astryx-table-body\"><tr class=\"astryx-table-row\">",
-            "<td class=\"astryx-table-cell\">8</td></tr></tbody>",
-            "<tfoot class=\"astryx-table-footer\"><tr class=\"astryx-table-row\">",
-            "<th scope=\"row\">Total: 8</th></tr></tfoot>",
-        ),
-    );
 }
