@@ -1,0 +1,8 @@
+{
+  "assignment": "DropdownMenuRadioGroup-closure-05",
+  "requirements": {
+    "DropdownMenuRadioGroup:05": "The dropdown_menu_radio_group browser suite opens the existing Run settings showcase and asserts the pinned DropdownMenuGroupWithSelectable structure: a Model heading naming the outer group, a nested Model radio group with Fast, Balanced, and Thorough, a separator, and an On completion heading naming the sibling group with Notify me and Retry on failure checkbox rows. It asserts Balanced is initially selected and the checkboxes start true/false. Enter and Space select Fast and then Thorough without closing or changing the checkboxes. ArrowDown crosses into the checkbox group; Enter toggles Notify me off and Space toggles Retry on failure on independently without closing or changing the radio selection. Escape returns focus to the trigger; reopening preserves Thorough and false/true. This verifies composition and interaction, not pinned appearance."
+  },
+  "rust": [],
+  "browser": ["dropdown_menu_radio_group"]
+}

@@ -64,31 +64,60 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${open(sortTrigger)}`);
 
   const model = `document.getElementById('run-settings-model')`;
+  const settingsMenu = menu(settingsTrigger);
+  const checkboxStates = `[...${settingsMenu}.querySelectorAll('[role=menuitemcheckbox]')]
+    .map(row => row.getAttribute('aria-checked'))`;
   const activeLabel = 'document.activeElement.textContent.trim()';
   await openWithKeyboard(settingsTrigger);
+  assert.equal(await evaluate(`${settingsTrigger}.textContent.trim()`), 'Run settings');
   assert.deepEqual(await evaluate(`(() => {
-    const menu = ${menu(settingsTrigger)};
-    const [models, divider, completion] = menu.children;
-    const heading = group => document.getElementById(group.getAttribute('aria-labelledby')).textContent.trim();
-    const checkboxes = [...completion.querySelectorAll('[role=menuitemcheckbox]')];
-    return [heading(models), models.contains(${model}), divider.getAttribute('role'), heading(completion),
-      checkboxes.map(row => [row.textContent.trim(), row.getAttribute('aria-checked')])];
-  })()`), ['Model', true, 'separator', 'On completion', [['Notify me', 'true'], ['Retry on failure', 'false']]]);
+    const [models, , completion] = ${settingsMenu}.children;
+    const heading = group => {
+      const title = group.firstElementChild;
+      return [title.textContent.trim(), group.getAttribute('aria-labelledby') === title.id];
+    };
+    const rows = elements => [...elements].map(row => [row.getAttribute('role'), row.textContent.trim()]);
+    return {
+      menuRoles: [...${settingsMenu}.children].map(child => child.getAttribute('role')),
+      titles: [heading(models), heading(completion)],
+      hasNestedModelGroup: models.children.length === 2 && models.lastElementChild === ${model} &&
+        ${model}.getAttribute('role') === 'group' && ${model}.getAttribute('aria-label') === 'Model',
+      radios: rows(${model}.children),
+      checkboxes: rows([...completion.children].slice(1)),
+    };
+  })()`), {
+    menuRoles: ['group', 'separator', 'group'],
+    titles: [['Model', true], ['On completion', true]],
+    hasNestedModelGroup: true,
+    radios: [['menuitemradio', 'Fast'], ['menuitemradio', 'Balanced'], ['menuitemradio', 'Thorough']],
+    checkboxes: [['menuitemcheckbox', 'Notify me'], ['menuitemcheckbox', 'Retry on failure']],
+  });
   assert.deepEqual(await evaluate(checked(model)), ['Balanced']);
+  assert.deepEqual(await evaluate(checkboxStates), ['true', 'false']);
   assert.equal(await evaluate(activeLabel), 'Fast');
   await press('Enter', 'Enter', 13);
-  await waitFor(`${checked(model)}.join() === 'Fast'`);
-  assert.ok(await evaluate(open(settingsTrigger)));
+  await waitFor(`${open(settingsTrigger)} && ${checked(model)}.join() === 'Fast'`);
+  assert.deepEqual(await evaluate(checkboxStates), ['true', 'false']);
   await press('ArrowDown', 'ArrowDown', 40);
   await press('ArrowDown', 'ArrowDown', 40);
   assert.equal(await evaluate(activeLabel), 'Thorough');
   await press(' ', 'Space', 32);
-  await waitFor(`${checked(model)}.join() === 'Thorough'`);
-  assert.ok(await evaluate(open(settingsTrigger)));
+  await waitFor(`${open(settingsTrigger)} && ${checked(model)}.join() === 'Thorough'`);
   await press('ArrowDown', 'ArrowDown', 40);
   assert.equal(await evaluate(activeLabel), 'Notify me');
+  assert.deepEqual(await evaluate(checkboxStates), ['true', 'false']);
+  await press('Enter', 'Enter', 13);
+  await waitFor(`${open(settingsTrigger)} && ${checkboxStates}.join() === 'false,false'`);
+  await press('ArrowDown', 'ArrowDown', 40);
+  assert.equal(await evaluate(activeLabel), 'Retry on failure');
+  await press(' ', 'Space', 32);
+  await waitFor(`${open(settingsTrigger)} && ${checkboxStates}.join() === 'false,true'`);
+  assert.deepEqual(await evaluate(checked(model)), ['Thorough']);
   await press('Escape', 'Escape', 27);
   await waitFor(`!${open(settingsTrigger)} && document.activeElement === ${settingsTrigger}`);
+  await openWithKeyboard(settingsTrigger);
+  assert.deepEqual(await evaluate(checked(model)), ['Thorough']);
+  assert.deepEqual(await evaluate(checkboxStates), ['false', 'true']);
   assert.deepEqual(exceptions, []);
-  console.log('DropdownMenuRadioGroup: root access, accessible naming, spacing, controlled selection, and both close policies');
+  console.log('DropdownMenuRadioGroup: naming, spacing, controlled selection, close policies, and the selectable family example');
 });
