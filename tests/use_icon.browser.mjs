@@ -32,6 +32,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const result = await evaluate(`(() => {
     document.documentElement.style.fontSize = '16px';
     const sample = document.querySelector('#use-icon-raw-glyph');
+    sample.style.setProperty('--color-icon-success', 'rgb(16, 112, 64)');
     const context = sample.querySelector('#use-icon-inherited-glyph');
     const raw = context.querySelector(':scope > svg');
     const labeled = sample.querySelector('[role="img"]');
@@ -48,6 +49,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       inherited,
       rawHidden: raw.getAttribute('aria-hidden'),
       labeledSize: dimensions(labeled.querySelector('svg')),
+      labeledPaint: getComputedStyle(labeled.querySelector('path')).fill,
       label: labeled.getAttribute('aria-label'),
       labelHidden: labeled.getAttribute('aria-hidden'),
     };
@@ -56,28 +58,48 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     inherited: [[18, 18, 'rgb(12, 34, 56)'], [30, 30, 'rgb(90, 20, 12)']],
     rawHidden: 'true',
     labeledSize: [24, 24],
+    labeledPaint: 'rgb(16, 112, 64)',
     label: 'Deployment succeeded',
     labelHidden: null,
   });
+
+  const rawSelector = '#use-icon-inherited-glyph > svg';
+  const labeledSelector = '#use-icon-raw-glyph [role="img"]';
+  const {root} = await send('DOM.getDocument');
+  async function accessibilityNode(selector) {
+    const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector});
+    assert.ok(nodeId, selector);
+    const {nodes: [node]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
+    return node;
+  }
+  assert.equal((await accessibilityNode(rawSelector)).ignored, true);
+  const labeled = await accessibilityNode(labeledSelector);
+  assert.equal(labeled.ignored, false);
+  assert.equal(labeled.role.value, 'image');
+  assert.equal(labeled.name.value, 'Deployment succeeded');
+
   await evaluate(`(() => {
     document.documentElement.style.scrollBehavior = 'auto';
     window.scrollTo(0, 0);
   })()`);
   const clip = {x: 16, y: 16, width: 40, height: 40, scale: 1};
-  async function capture(size, color, reference) {
+  async function capture({size, color, selector}, reference) {
     await evaluate(`(() => {
       const frame = document.createElement('div');
       frame.id = 'use-icon-raster-frame';
       Object.assign(frame.style, {
         position: 'fixed', top: '16px', left: '16px', zIndex: '2147483647',
         width: '40px', height: '40px', display: 'grid', placeItems: 'center',
-        backgroundColor: 'white', fontSize: '${size}px', color: ${JSON.stringify(color)},
+        backgroundColor: 'white',
+        fontSize: '${reference || selector === rawSelector ? size : 16}px',
+        color: ${JSON.stringify(reference || selector === rawSelector ? color : 'black')},
       });
+      frame.style.setProperty('--color-icon-success', ${JSON.stringify(color)});
       if (${reference}) {
         // Keep the independently sourced SVG free of port stylesheets.
         frame.attachShadow({mode: 'open'}).innerHTML = ${JSON.stringify(pinnedSuccess)};
       } else {
-        frame.append(document.querySelector('#use-icon-inherited-glyph > svg').cloneNode(true));
+        frame.append(document.querySelector(${JSON.stringify(selector)}).cloneNode(true));
       }
       document.body.append(frame);
     })()`);
@@ -88,13 +110,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await evaluate(`document.querySelector('#use-icon-raster-frame').remove()`);
     }
   }
-  for (const [size, color] of [[18, 'rgb(12, 34, 56)'], [30, 'rgb(90, 20, 12)']]) {
-    const expected = await capture(size, color, true);
-    const actual = await capture(size, color, false);
+  for (const sample of [
+    {size: 18, color: 'rgb(12, 34, 56)', selector: rawSelector},
+    {size: 30, color: 'rgb(90, 20, 12)', selector: rawSelector},
+    {size: 24, color: 'rgb(16, 112, 64)', selector: labeledSelector},
+  ]) {
+    const expected = await capture(sample, true);
+    const actual = await capture(sample, false);
     const result = await evaluate(`(${comparePixels})(${JSON.stringify(expected)}, ${JSON.stringify(actual)})`);
-    assert.ok(result.painted, `${size}px: pinned reference is blank`);
-    assert.ok(result.matches, `${size}px: raw success glyph differs from the pinned reference`);
+    const caseName = `${sample.selector} at ${sample.size}px`;
+    assert.ok(result.painted, `${caseName}: pinned reference is blank`);
+    assert.ok(result.matches, `${caseName}: success glyph differs from the pinned reference`);
   }
   assert.deepEqual(exceptions, []);
-  console.log('useIcon: inherited size and color, raw success pixels match the pin, and explicit labeled Icon');
+  console.log('useIcon: inherited and explicit success glyph pixels match the pin; only Icon has an accessible name');
 });
