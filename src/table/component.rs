@@ -1,7 +1,7 @@
 use dioxus::core::{AttributeValue, current_scope_id};
 use dioxus::prelude::*;
 
-use super::data::{TableData, TableSharedData};
+use super::data::{TableColumn, TableData, TableSharedData};
 use super::plugins::TablePlugins;
 use super::plugins::column_resize::{
     ColumnResizeSurface, TableColumnResize, provide_column_resize,
@@ -63,6 +63,10 @@ pub fn Table(
     /// Data mode preserving caller-owned row identities. Takes precedence over `data`.
     #[props(default)]
     shared_data: Option<TableSharedData>,
+    /// Columns in positional cell order. Generates a header in data mode when
+    /// nonempty and the data does not supply an explicit header.
+    #[props(default)]
+    columns: Vec<TableColumn>,
     /// Optional behavior for this Table.
     #[props(default)]
     plugins: TablePlugins,
@@ -207,6 +211,7 @@ pub fn Table(
     provide_tree_header(prepared_tree.as_ref());
     let sections = data.map_or(children, |data| {
         data.into_sections(
+            columns,
             prepared_tree,
             prepared_row_index,
             row_status.as_ref(),

@@ -12,7 +12,9 @@ mod table_selection_toolbar;
 pub use component::{
     Table, TableDensity, TableDividers, TableProps, TableTextOverflow, TableVerticalAlign,
 };
-pub use data::{TableBodyModifier, TableData, TableDataRow, TableRowModel, TableSharedData};
+pub use data::{
+    TableBodyModifier, TableColumn, TableData, TableDataRow, TableRowModel, TableSharedData,
+};
 pub use plugins::TablePlugins;
 pub use plugins::column_resize::{
     TableColumnResize, TableColumnWidth, TableResizeColumn, TableResizeWidths,

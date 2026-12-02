@@ -1,0 +1,8 @@
+{
+  "assignment": "TableHeader-closure-03",
+  "requirements": {
+    "TableHeader:03": "Rust: data_mode_generates_one_native_header_row_in_column_order compares the native thead, ordered scoped th cells, and following tbody markup; generates_a_header_even_without_body_rows_in_both_data_modes compares thead plus an empty tbody in owned and shared data modes; columns_do_not_replace_an_explicit_header_or_enter_children_mode checks caller header precedence; table_emits_an_explicit_body_in_both_composition_modes verifies populated data without columns has only a tbody. Browser: table_header checks the generated table's THEAD/TBODY order, one scoped header row, positional body contents, and Project and Status columnheader names in the accessibility tree."
+  },
+  "rust": ["table_header", "table_body"],
+  "browser": ["table_header"]
+}
