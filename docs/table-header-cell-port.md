@@ -14,8 +14,12 @@ The attribute-composition follow-up keeps the theme target when callers spread a
 - **TableHeaderCell:02:** Compact, Balanced, and Spacious and the four divider modes are already parent choices. `tests/table_header_cell.rs` covers the rendered Table settings and native header content for all 12 combinations. `tests/table_header_cell.browser.mjs` exercises the parent-driven cascade on the existing quarterly table and compares a standalone header with a plain `th`. It checks logical padding, token-based weight and color, and both divider edges; the existing native scope and accessibility tree checks remain.
 - **TableHeaderCell:03:** The pinned English component doc has no named inline examples, the source's `@example` is an unnamed markup snippet, and the pinned template tree has no TableHeaderCell directory or Table-family `exampleFor: 'TableHeaderCell'` entry. Existing Table examples belong to Table or its plugins; no new named example was added.
 
-The expanded SSR and browser assertions were not run in this assignment. Published visual comparison and manual screen-reader checks remain open.
+`tests/table_header_cell_closure.browser.mjs` captures the standalone and Table-styled headers and compares every RGBA pixel against `tests/fixtures/table-header-cell-closure/reference.mjs`. That independent, offline replay resolves the pinned StyleX rules and Neutral palette without using the port's CSS or tokens. The same fixed viewport, local Figtree font, and caller text are used on both sides. The styled capture isolates the first two header cells, varies only the parent density/divider settings, and covers light and dark in LTR and RTL. Rows and None share a header raster, as do Columns and Grid: the bottom border is unconditional and only the latter pair draw the interior column border.
 
-## Blocked source parity and out-of-scope work
+The source audit at the pinned revision also checked all 795 CLI template `.doc.mjs` files for the standalone name `TableHeaderCell` and found no matches. `TableGridDividersTable.doc.mjs` declares `exampleFor: 'Table'`.
 
-Per-cell `data-density` reflection is part of the pinned theming contract, but the current Rust Table only reflects density on the table element. Matching that contract requires editing `src/table/table_header_cell.rs` and providing the parent density from `src/table/component.rs`; neither file is assigned. Container bleed/edge compensation also needs parent integration in `src/table/component.rs`. Cut-heading tooltips and typed context-menu actions are outside the three assigned checklist items and were not changed.
+The SSR and Chrome suites are declared for the coordinator; they were not run in this assignment. The raster test compares a pinned source replay, not a published-catalog screenshot. No manual device or screen-reader checks were performed.
+
+## Out-of-scope source parity
+
+The Rust Table reflects `data-density` on the table rather than the cell. Per-cell density reflection, container bleed/edge compensation, cut-heading tooltips, and typed context-menu actions are outside the assigned visual and example requirements and were not changed.
