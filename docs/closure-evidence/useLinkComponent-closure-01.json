@@ -1,0 +1,11 @@
+{
+  "assignment": "useLinkComponent-closure-01",
+  "requirements": {
+    "useLinkComponent:01": "shared_links_select_the_nearest_provider_or_an_explicit_override checks the rendered adapter markers for nested providers and explicit custom/native overrides, and a plain anchor without a provider. resolved_identity_stays_stable_when_destinations_change asserts equality with the first resolved choice for native, provider, and explicit renderers after href changes. The Article Cards browser assertions check DOM node and focus continuity when the router destination changes.",
+    "useLinkComponent:02": "shared_links_select_the_nearest_provider_or_an_explicit_override asserts that the adapter's take_to result defaults to href, uses the explicit route (including an empty string), and keeps original href available. The native cases retain the download attributes or external href and emit neither to nor a router marker, even with an in-app to on the external link.",
+    "useLinkComponent:03": "rejected_destinations_never_reach_the_router_or_the_anchor uses a renderer that panics if called. It asserts that a rejected string href even with a safe to, or a rejected string to with a safe href, renders a native anchor without href, to, or an adapter marker, preserving the shared link's accessible label. It covers native, provider, explicit custom, and styled Link paths.",
+    "useLinkComponent:04": "The ArticleCard showcase component uses only the checked hook and caller-supplied renderer choice, with no router import, named router registry, or visual variant. The link browser suite asserts that clicking the provider-wrapped card updates the demo router location, while the native override and the card outside the provider update the fragment and leave the demo router location unchanged."
+  },
+  "rust": ["use_link_component"],
+  "browser": ["link"]
+}

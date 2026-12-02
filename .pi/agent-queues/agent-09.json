@@ -146,7 +146,11 @@
       "tests/use_link_component.rs",
       "tests/use_link_component_closure.browser.mjs",
       "tests/use_link_component_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7a9fe5e9cf95d907f304887053a24ed2fca58e9d"
+    }
   },
   {
     "id": "useLinkComponent-parent-review",
