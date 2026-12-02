@@ -132,7 +132,11 @@
       "tests/rich_text_view.rs",
       "tests/rich_text_view_closure.browser.mjs",
       "tests/rich_text_view_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "964f93d5084efc61a45a0e7f6be25452d2021556"
+    }
   },
   {
     "id": "RichTextView-parent-review",

@@ -85,24 +85,28 @@ The pinned docs list no named examples or templates.
 ## Verification only
 
 - **RichTextView:02:** SSR assertions cover default document semantics, table
-  floors, matching custom schema versions, omitted Markdown extensions with
-  literal source and retained marks, and language alias precedence. Browser
-  checks remain open for code header geometry/copy and table and task visuals.
-- **RichTextView:03:** SSR assertions cover default and custom plugin namespaces,
-  and plugin placement after the read-only document. Browser keyboard/hover
-  behavior and assistive-technology checks were not run.
-- **RichTextView:04:** SSR tests cover malformed JSON, unregistered and
-  mismatched nodes, empty and supplied fallback, plugin render errors,
-  after-commit reporting, and recovery on value changes.
+  floors, custom schema fields and marked children, matching Markdown adapters
+  and literal source with omitted or incompatible adapters. A separate assertion
+  covers language label precedence without changing the stored identifier.
+  These checks do not compare pixels or verify read/edit syntax paint.
+- **RichTextView:03:** SSR assertions check the default namespace and a
+  caller-supplied namespace, and mount a decorator and a namespaced `HoverCard`
+  after the document and copy controls. They do not exercise hover, keyboard,
+  or assistive-technology behavior.
+- **RichTextView:04:** SSR assertions cover atomic fallback and after-commit
+  reporting for malformed JSON, unknown nodes, mismatched schemas, node renderer
+  errors, and plugin render errors. They check recovery on value changes and an
+  empty default fallback with the surrounding host intact.
 
-No Rust build, SSR test, browser run, or CSS bundle regeneration was performed
-in this worktree. Shared verification and the checklist remain open.
+`RichTextView-closure-02` only extends the preserved SSR suite. The coordinator
+runs `rich_text_view`; no Cargo or browser run was performed for this assignment.
 
 ## Blocked parity
 
 - **RichTextView:02 (syntax):** Shared syntax paint requires a reusable tokenizer
   entry point in `src/code_block/mod.rs`, backed by the private implementation
-  in `src/code_block/tokenizer.rs` and `src/code_block/grammar.rs`. The public
+  in `src/code_block/tokenizer.rs` and `src/code_block/grammar.rs`. Those changes
+  are outside `RichTextView-closure-02` and need coordinator approval. The public
   CodeBlock components render their own wrapper, layout and controls; replacing
   the stored-code DOM with one would change the established view behavior.
   `src/markdown/component.rs` would also need to accept the shared language list
@@ -115,3 +119,7 @@ in this worktree. Shared verification and the checklist remain open.
 - **RichTextView:02 (native versus Lexical):** Custom-node text measurement in
   table floors and Lexical's task checkbox overlay/association are not reproduced
   by the native adapter. RichTextView does not provide a Lexical composer runtime.
+- **RichTextView:02 (visual reference):** A reproducible capture of the pinned
+  React editor and view rendering the same saved state (including tables, rules,
+  and an opted-in code language) is needed for a raster comparison against the
+  Dioxus view. No RichTextView reference capture or raster test was preserved.
