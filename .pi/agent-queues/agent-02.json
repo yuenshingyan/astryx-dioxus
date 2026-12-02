@@ -1300,7 +1300,11 @@
       "tests/avatar_group_overflow.rs",
       "tests/avatar_group_overflow_closure.browser.mjs",
       "tests/avatar_group_overflow_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "AvatarGroupOverflow-closure-05",
