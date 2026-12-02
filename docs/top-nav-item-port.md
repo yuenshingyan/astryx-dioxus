@@ -26,3 +26,11 @@ The saved result at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` already contains 
 The coordinator can reproduce the paired PNG captures offline with `node tests/top_nav_item_closure.browser.mjs` against its `SHOWCASE_URL` and `CDP_URL`. The suite compares every decoded pixel in each pair at rest, on Projects hover, and on Dashboard hover in both color schemes. It allows one RGB step for alpha quantization, requires exact alpha, and checks that the reference actually shows selected and hover fills. This is a source replay comparison, not a published-catalog capture or manual device check. Cargo and Chrome were not run in this assignment.
 
 Showcase (**05**), narrow-width published comparison, drawer mode, touch press feedback, and other native attribute forwarding are outside Closure-01.
+
+## Closure-05 evidence (Showcase)
+
+The saved `f8e2af30` tree already includes the mounted Showcase example; no Rust component or example change was needed. The pinned `TopNavItemShowcase.doc.mjs` names it “TopNavItem” / “Top Nav Item.” `tests/top_nav_item.browser.mjs` checks both titles, the App heading and named navigation landmark, the ordered current/icon, default, and disabled links, the disabled link's missing destination and retained Tab stop, and the decorative home and end-slot search glyphs.
+
+The standalone Core-theme replay in `tests/fixtures/top-nav-item-closure/showcase-reference.html` uses the pinned template, resolved TopNav/TopNavHeading/TopNavItem and NavItem styles, and the pinned default search SVG. The upstream disabled state uses `--color-text-disabled`, not group opacity; `assets/styles/components/navigation.css` now uses that token. The coordinator must regenerate `assets/astryx.css` with `python3 scripts/bundle_styles.py` before building the combined showcase, since this assignment leaves the generated stylesheet untouched.
+
+`node tests/top_nav_item_closure.browser.mjs` captures the replay and the mounted Rust Showcase against the same 600 × 64 Core surface at device scale 1. It compares every decoded PNG pixel (exact alpha; at most one RGB step) in light and dark, at rest and on Projects and Dashboard hover. The captures include the App heading, all four item labels and the home and search artwork. The reference is a pinned-source replay, not a catalog-page capture. Browser execution is deferred to the coordinator.

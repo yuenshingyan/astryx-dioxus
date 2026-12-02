@@ -4362,12 +4362,12 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
   .astryx-top-nav-item[aria-current="page"] { color: var(--color-text-primary); background: var(--color-neutral); font-weight: var(--font-weight-semibold); }
   @media (hover: hover) { .astryx-top-nav-item:not([aria-disabled], [aria-current]):hover { background: var(--color-overlay-hover); } }
   .astryx-top-nav-item:not([aria-disabled], [aria-current]):active { background: var(--color-overlay-pressed); }
-  .astryx-top-nav-item[aria-disabled="true"] { opacity: .5; cursor: default; }
+  .astryx-top-nav-item[aria-disabled="true"] { color: var(--color-text-disabled); cursor: default; }
   .astryx-top-nav-item:focus-visible { outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color); outline-offset: var(--focus-outline-offset); }
   @media (prefers-reduced-motion: reduce) { .astryx-top-nav-item { transition: none; } }
   @media (forced-colors: active) {
     .astryx-top-nav-item[aria-current="page"] { forced-color-adjust: none; color: HighlightText; background: Highlight; }
-    .astryx-top-nav-item[aria-disabled="true"] { opacity: 1; color: GrayText; }
+    .astryx-top-nav-item[aria-disabled="true"] { color: GrayText; }
     .astryx-top-nav-item:focus-visible { outline-color: CanvasText; }
   }
 

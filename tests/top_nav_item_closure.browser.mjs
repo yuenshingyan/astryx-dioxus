@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {withTarget} from './card_metrics.mjs';
 
-const reference = readFileSync(new URL('./fixtures/top-nav-item-closure/basic-reference.html', import.meta.url), 'utf8');
-const clip = {x: 0, y: 0, width: 480, height: 64, scale: 1};
+const demos = [
+  {name: 'Basic', id: 'top-nav-item-basic', fixture: 'basic-reference.html', theme: 'astryx', width: 480},
+  {name: 'Showcase', id: 'top-nav-item-showcase', fixture: 'showcase-reference.html', theme: 'core', width: 600},
+];
 
-function mountBasic(referenceHtml, scheme, {width, height}) {
+function mountCapture(referenceHtml, scheme, {width, height}, {id, theme}) {
   document.getElementById('top-nav-item-capture')?.remove();
   const stage = document.createElement('div');
   stage.id = 'top-nav-item-capture';
@@ -14,13 +16,19 @@ function mountBasic(referenceHtml, scheme, {width, height}) {
     'font:400 16px/1.5 Figtree, sans-serif;';
   if (referenceHtml !== null) {
     stage.style.backgroundColor = 'light-dark(#fff, #1f1f22)';
+    if (theme === 'core') {
+      stage.style.color = 'light-dark(#0a1317, #dfe2e5)';
+      stage.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    }
     stage.attachShadow({mode: 'open'}).innerHTML = referenceHtml;
   } else {
-    stage.dataset.astryxTheme = 'astryx';
+    stage.dataset.astryxTheme = theme;
     stage.style.backgroundColor = 'var(--color-background-surface)';
+    stage.style.color = 'var(--color-text-primary)';
+    if (theme === 'core') stage.style.fontFamily = 'var(--font-family-body)';
     // Keep the actual showcase DOM and document styles, unlike the isolated
     // reference. Only the surrounding page/section chrome is excluded.
-    stage.append(document.querySelector('#top-nav-item-basic nav').cloneNode(true));
+    stage.append(document.querySelector(`#${id} nav`).cloneNode(true));
   }
   document.body.append(stage);
 }
@@ -56,8 +64,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8219'});
-  await waitFor(`document.querySelectorAll('#top-nav-item-basic .astryx-top-nav__start > a').length === 3 &&
-    getComputedStyle(document.querySelector('#top-nav-item-basic nav')).display === 'flex'`);
+  await waitFor(`document.querySelectorAll('#top-nav-item-showcase .astryx-top-nav__start > a').length === 4 &&
+    getComputedStyle(document.querySelector('#top-nav-item-showcase nav')).display === 'flex'`);
   await send('Page.bringToFront');
   assert.equal(await evaluate('getComputedStyle(document.documentElement).fontSize'), '16px');
   assert.deepEqual(await evaluate(`Promise.all([500, 600].map(async weight => {
@@ -65,6 +73,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return faces.some(face => face.family === 'Figtree' && face.status === 'loaded');
   }))`), [true, true], 'bundled Figtree must load');
 
+  for (const demo of demos) await compareDemo(demo, {send, evaluate, waitFor});
+  assert.deepEqual(exceptions, []);
+});
+
+async function compareDemo(demo, {send, evaluate, waitFor}) {
+  const reference = readFileSync(new URL(`./fixtures/top-nav-item-closure/${demo.fixture}`, import.meta.url), 'utf8');
+  const clip = {x: 0, y: 0, width: demo.width, height: 64, scale: 1};
   const stage = 'document.getElementById("top-nav-item-capture")';
   const links = `(${stage}.shadowRoot ?? ${stage}).querySelectorAll('nav a')`;
   for (const scheme of ['light', 'dark']) {
@@ -72,7 +87,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       {name: 'prefers-color-scheme', value: scheme}, {name: 'prefers-reduced-motion', value: 'reduce'},
     ]});
     async function capture(html, hoverIndex) {
-      await evaluate(`(${mountBasic})(${JSON.stringify(html)}, ${JSON.stringify(scheme)}, ${JSON.stringify(clip)})`);
+      await evaluate(`(${mountCapture})(${JSON.stringify(html)}, ${JSON.stringify(scheme)},
+        ${JSON.stringify(clip)}, ${JSON.stringify(demo)})`);
       const {points, fills} = await evaluate(`(() => {
         const boxes = Array.from(${links}, link => link.getBoundingClientRect());
         return {
@@ -94,10 +110,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const actual = await capture(null, hoverIndex);
       const result = await evaluate(`(${compareFrames})(${JSON.stringify(expected.png)}, ${JSON.stringify(actual.png)},
         ${JSON.stringify(clip)}, ${JSON.stringify(expected.fills)})`);
-      assert.equal(result.mismatch, null, `${scheme} Basic (${state}) differs at ${JSON.stringify(result.mismatch)}`);
-      const [dashboard, projects, reports] = result.fills;
+      assert.equal(result.mismatch, null, `${scheme} ${demo.name} (${state}) differs at ${JSON.stringify(result.mismatch)}`);
+      const [dashboard, projects, reports, archived] = result.fills;
       assert.notDeepEqual(dashboard, result.surface, 'reference selected fill must be visible');
       assert.deepEqual(reports, result.surface, 'ordinary Reports must not paint a fill');
+      if (archived) assert.deepEqual(archived, result.surface, 'disabled Archived must not paint a fill');
       if (hoverIndex === null) baseline = dashboard;
       assert.deepEqual(dashboard, baseline, 'reference selected paint is retained on hover');
       if (hoverIndex === 1) {
@@ -107,6 +124,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       }
     }
   }
-  assert.deepEqual(exceptions, []);
-  console.log('TopNavItem Basic: source replay and showcase rasters agree at rest and on ordinary/selected hover in light and dark');
-});
+  console.log(`TopNavItem ${demo.name}: source replay and Rust rasters agree at rest and on ordinary/selected hover in light and dark`);
+}
