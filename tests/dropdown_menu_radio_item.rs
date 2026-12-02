@@ -5,27 +5,40 @@ use astryx_dioxus::{DropdownMenuRadioGroup, DropdownMenuRadioItem};
 
 #[test]
 fn rows_reflect_controlled_value_and_disabled_state() {
-    let mut dom = VirtualDom::new(|| {
-        rsx! {
-            DropdownMenuRadioGroup { label: "Sort by", value: "newest", on_change: |_| {},
-                DropdownMenuRadioItem { value: "newest", label: "Newest first" }
-                DropdownMenuRadioItem { value: "oldest", label: "Oldest first", is_disabled: true }
-            }
+    for (value, expected) in [
+        ("newest", [true, false]),
+        ("oldest", [false, true]),
+        ("Newest first", [false, false]),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |value: String| {
+                rsx! {
+                    DropdownMenuRadioGroup { label: "Sort by", value, on_change: |_| {},
+                        DropdownMenuRadioItem { value: "newest", label: "Newest first" }
+                        DropdownMenuRadioItem { value: "oldest", label: "Oldest first", is_disabled: true }
+                    }
+                }
+            },
+            value.to_owned(),
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let rows = html
+            .split('<')
+            .filter_map(|element| element.split_once('>').map(|(tag, _)| tag))
+            .filter(|tag| tag.contains("role=\"menuitemradio\""))
+            .collect::<Vec<_>>();
+        assert_eq!(rows.len(), 2, "{html}");
+        for (row, is_checked) in rows.iter().zip(expected) {
+            assert!(
+                row.contains(&format!("aria-checked=\"{is_checked}\"")),
+                "{html}"
+            );
+            assert!(row.contains("tabindex=\"-1\""), "{html}");
         }
-    });
-    dom.rebuild_in_place();
-    let html = render(&dom);
-    let rows = html
-        .split('<')
-        .filter_map(|element| element.split_once('>').map(|(tag, _)| tag))
-        .filter(|tag| tag.contains("role=\"menuitemradio\""))
-        .collect::<Vec<_>>();
-    assert_eq!(rows.len(), 2, "{html}");
-    assert!(rows[0].contains("aria-checked=\"true\""), "{html}");
-    assert!(!rows[0].contains("aria-disabled"), "{html}");
-    assert!(rows[1].contains("aria-checked=\"false\""), "{html}");
-    assert!(rows[1].contains("aria-disabled=\"true\""), "{html}");
-    assert!(rows.iter().all(|row| row.contains("tabindex=\"-1\"")));
+        assert!(!rows[0].contains("aria-disabled"), "{html}");
+        assert!(rows[1].contains("aria-disabled=\"true\""), "{html}");
+    }
 }
 
 #[test]
