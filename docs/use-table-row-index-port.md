@@ -10,10 +10,11 @@ Compared with pinned Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https:/
 
 ## Verification only — open
 
-- `cargo test --locked --test use_table_row_index` covers leading native header and cells, default/display order, alternate order, reference versus string matching, unmatched rows, custom markup and offset, and plugin identity. Not run by the worker.
-- `node tests/use_table_row_index.browser.mjs` covers the named example's native column semantics, track-to-number mapping, right alignment in LTR layout, and computed monospace/tabular style. Run after the coordinator bundles CSS and serves the showcase. Not run by the worker.
-- Side-by-side visual comparison with the upstream template (including width, spacing, and font fallback) and manual RTL/assistive technology checks remain open. The checklist is unchanged.
+- `cargo test --locked --test use_table_row_index` checks the leading native header and cells, numbering in both display orders without calling a source key extractor, source ordering, rejection of an equal-but-distinct row by reference, and a match on an extracted string despite a different Table ID. It also checks the custom `<abbr>` header and fractional offset, unmatched rows, and plugin identity across parent renders.
+- `node tests/use_table_row_index.browser.mjs` checks the named example's column semantics, track-to-number mapping, logical-end alignment in LTR, and computed monospace/tabular styles.
+- `node tests/use_table_row_index_closure.browser.mjs` mounts the pinned source replay from `tests/fixtures/use-table-row-index-closure/reference.mjs` and the showcase table in the same 600px-wide LTR frame. It compares the full index-column cell bounds and screenshot RGBA pixels in Neutral light and dark with local Figtree. This compares the index column only, not proportional sizing of the other columns or the published page.
+- Dynamic checks await the coordinator's bundled CSS and showcase preview. No manual device or assistive-technology checks were performed. The checklist is unchanged.
 
 ## Blocked
 
-- **03:** This Table does not yet have a row-windowing renderer or windowing admission path. Full rendering works with default and nondefault starts; there is no windowed path to override or opt out of yet. When the Table windowing implementation lands, wire the index column to the parent's logical index without calling the source lookup and admit windowing only for `start_from == 1`. Verify both branches with real window scrolling and reordered/appended data.
+- **03:** Requires parent Table fixed-height row virtualization with a logical position for each mounted row and an admission/fallback path. The port enumerates and renders all rows; no window exists to override or opt out of. Once that prerequisite lands, render `logical_index + 1` without consulting the source lookup in windowed mode and reject windowing for nondefault `start_from`. Verify with scrolling, reordered/appended data, and a nondefault start that falls back to rendering all rows.
