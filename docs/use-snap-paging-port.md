@@ -8,11 +8,11 @@ Use paging for onboarding views or photo strips, where a fast flick should not s
 
 The port drives the real scroll offset during a recognized drag or wheel burst, then restores CSS snapping and settles on the chosen stop. It does not reuse upstream’s child-translation animator, exact UIKit spring, or wheel momentum segmenter. Reduced motion uses an instant settle; vertical pans and pinch zoom remain native.
 
-## Verification only — open
+## Verification
 
-- `tests/use_snap_paging.rs` covers default/native markup, stable capability identity, retention of the first capability, and application of its updated mode.
-- `tests/use_snap_paging.browser.mjs` covers the named example, conditional asset loading, wheel gesture arbitration and live mode updates, touch capture transfer from a slide and cancellation, native snap hand-back, and padded RTL alignment. The coordinator's SSR and Carousel checks passed before the touch-settle failure. The repaired browser regression still needs a coordinator run. The existing `node tests/carousel_wheel.mjs` controller regression passed.
-- Compare the Onboarding Pages layout against the upstream template. Check real touch, trackpad (including back-to-back flicks and inertia tails), vertical page scroll and pinch zoom, a physical mouse wheel, normal-motion settling, and native multi-item momentum on plain snap. Check device/engine variation, particularly Safari/iOS and Firefox’s native fallback on ambiguous wheel events.
+- `tests/use_snap_paging.rs` verifies that the default option renders `view`, that the first capability remains equal across rerenders and is retained when another is passed, and that changing its option updates the rendered mode. Ordinary carousels, including boolean snap, render no paging configuration.
+- `tests/use_snap_paging.browser.mjs` checks that the default `view` rounds up to the nearer item-start stop beyond one viewport and that `item` settles on the adjacent start. It checks that a live option change leaves the in-flight touch drag on its old page, with the new mode used on the next burst. It also checks touch capture transfer and cancellation, synthesized trackpad-class wheel bursts, native snap hand-back, and padded RTL alignment. Trusted CDP wheel input checks that both item paging and ordinary snap leave a notched horizontal wheel uncancelled and let CSS settle past the first item. Only the participating scroller declares and attaches paging, with one resource timing entry for the module.
+- The coordinator must run the Rust and browser suites. `node tests/carousel_wheel.mjs` passed locally. Emulated touch and wheel events do not establish hardware or engine parity. Real touch, trackpad inertia and back-to-back flicks, physical mouse input, and exact UIKit motion remain unverified. These checks do not compare the appearance of Onboarding Pages against pinned reference captures.
 
 ## Blocked API spelling
 
