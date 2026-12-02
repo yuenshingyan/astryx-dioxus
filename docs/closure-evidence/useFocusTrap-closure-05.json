@@ -1,0 +1,8 @@
+{
+  "assignment": "useFocusTrap-closure-05",
+  "requirements": {
+    "useFocusTrap:05": "The use_focus_trap browser suite asserts that native pointerdown, mousedown, pointerup, mouseup, and click reach the page on the outside button uncanceled, that its click handler runs and it receives focus, and that the Escape callback count stays unchanged. Tab still wraps after focus returns inside. A separate caller-owned document click handler keeps the panel visible on an inside click and closes it on an outside click while preserving outside focus and leaving the Escape count unchanged. The public hook docs and port notes scope the trap to modal/dialog focus management, not ordinary dropdowns or tooltips."
+  },
+  "rust": [],
+  "browser": ["use_focus_trap"]
+}

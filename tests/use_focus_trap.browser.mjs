@@ -86,16 +86,43 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate('[dismissals, active()]'), [1, 'last'], 'inactive Escape is ignored');
   await tab('outside');
 
-  await evaluate(`trap.setOptions(true, false); trap.focusFirst()`);
+  await evaluate(`el('opener').focus(); trap.setOptions(true, false); trap.focusFirst()`);
   assert.equal(await evaluate(`el('first').dispatchEvent(new KeyboardEvent('keydown', {
     key: 'Escape', bubbles: true, cancelable: true,
   }))`), true, 'Escape is not canceled when no callback is configured');
   assert.deepEqual(await evaluate('[dismissals, active()]'), [1, 'first']);
   await tab('middle');
+
+  // A trap with Escape handling still leaves outside mouse interaction alone.
+  const mouseEvents = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
+  await evaluate(`trap.setOptions(true, true);
+    window.outsideEvents = [];
+    for (const type of ${JSON.stringify(mouseEvents)}) {
+      window.addEventListener(type, event => {
+        outsideEvents.push([event.type, event.target.id, event.defaultPrevented]);
+      }, {once: true});
+    }`);
   await click('outside');
-  assert.deepEqual(await evaluate('[outsideClicks, active()]'), [1, 'outside']);
-  await evaluate(`trap.setOptions(false, false)`);
-  assert.equal(await evaluate('active()'), 'outside'); // Keep deliberate focus changes.
+  assert.deepEqual(await evaluate('outsideEvents'), mouseEvents.map(type => [type, 'outside', false]),
+    'outside mouse events reach the page uncanceled');
+  assert.deepEqual(await evaluate('[outsideClicks, active(), dismissals]'), [1, 'outside', 1],
+    'outside click fires, retains native focus and does not invoke onEscape');
+  await evaluate(`el('last').focus()`);
+  await tab('first'); // The outside click did not deactivate the trap.
+
+  // Light dismissal is a separate caller-owned policy, not part of the hook.
+  await evaluate(`document.addEventListener('click', function lightDismiss(event) {
+    if (el('panel').contains(event.target)) return;
+    document.removeEventListener('click', lightDismiss);
+    el('panel').hidden = true;
+    trap.setOptions(false, false);
+  })`);
+  await click('last');
+  assert.deepEqual(await evaluate(`[el('panel').hidden, active()]`), [false, 'last'],
+    'caller light dismissal ignores an inside click');
+  await click('outside');
+  assert.deepEqual(await evaluate(`[el('panel').hidden, outsideClicks, active(), dismissals]`),
+    [true, 2, 'outside', 1], 'caller closes the panel without stealing outside focus or invoking onEscape');
 
   // The browser can leave the region in either direction from a middle
   // control. Check the native destinations, then check the actual wrap targets.
