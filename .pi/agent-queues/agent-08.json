@@ -166,7 +166,11 @@
       "tests/use_merged_refs.rs",
       "tests/use_merged_refs_closure.browser.mjs",
       "tests/use_merged_refs_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ca330741be94ea7bb5bff070b69cb56b6d579f06"
+    }
   },
   {
     "id": "useMergedRefs-parent-review",

@@ -372,6 +372,8 @@ mod typography_animation;
 mod use_input_status_icon;
 #[path = "showcase/use_interactive_role.rs"]
 mod use_interactive_role;
+#[path = "showcase/use_merged_refs.rs"]
+mod use_merged_refs;
 #[path = "showcase/v_stack.rs"]
 mod v_stack;
 #[path = "showcase/visually_hidden.rs"]
@@ -557,6 +559,7 @@ use typeahead::TypeaheadExamples;
 use typeahead_item::TypeaheadItemExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
 use use_interactive_role::UseInteractiveRoleHookUsage;
+use use_merged_refs::UseMergedRefsExamples;
 use v_stack::VStackExamples;
 use visually_hidden::VisuallyHiddenExamples;
 
@@ -1161,6 +1164,7 @@ fn App() -> Element {
             ChatToolCallsExamples {}
             ClickableCardExamples {}
             UseInteractiveRoleHookUsage {}
+            UseMergedRefsExamples {}
             SelectableCardExamples {}
             AspectRatioExamples {}
             StackExamples {}
