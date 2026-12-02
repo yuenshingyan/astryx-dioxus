@@ -20,7 +20,10 @@ fn Example(value: String) -> Element {
     rsx! {
         TabList { label: "Workspace", value, on_change: |_| {},
             Tab { value: "overview", label: "Overview" }
-            TabMenu { label: "More", options }
+            TabMenu { label: "More", options, class: "workspace-trigger", role: "link", tabindex: 42,
+                "aria-label": "More workspace views", "data-view": "overflow",
+                "aria-haspopup": "dialog", "aria-expanded": "true", "aria-controls": "foreign-panel",
+            }
         }
     }
 }
@@ -41,10 +44,15 @@ fn menu_heading_names_the_picker_without_becoming_a_menu_item() {
     for (value, trigger_text, tab_index) in [("overview", "More", -1), ("settings", "Settings", 0)]
     {
         let html = render_menu(value);
+        // Keep the HTML after the trigger intact: the menu options are buttons too.
         let (trigger, rest) = html
-            .split_once("astryx-tab-menu__trigger\"")
+            .match_indices("<button")
+            .map(|(start, _)| &html[start..])
+            .find(|tail| {
+                tail.split_once('>')
+                    .is_some_and(|(attrs, _)| attrs.contains("astryx-tab-menu__trigger"))
+            })
             .unwrap()
-            .1
             .split_once("</button>")
             .unwrap();
         let menu_id = trigger
@@ -73,8 +81,35 @@ fn menu_heading_names_the_picker_without_becoming_a_menu_item() {
         );
         assert!(!heading_attributes.contains("tabindex="), "{heading}");
         assert_eq!(heading_text, "More");
-        assert_eq!(items.matches("role=\"menuitemradio\"").count(), 2);
+        let (items, _) = items.split_once("</div>").unwrap();
+        assert_eq!(
+            items.matches("role=\"menuitemradio\"").count(),
+            2,
+            "{items}"
+        );
     }
+}
+
+#[test]
+fn host_attributes_only_reach_the_trigger_and_do_not_override_its_semantics() {
+    let html = render_menu("settings");
+    let button = html
+        .split("<button")
+        .find(|button| button.contains("astryx-tab-menu__trigger"))
+        .unwrap();
+    let (attrs, _) = button.split_once('>').unwrap();
+    assert!(attrs.contains("class=\"astryx-tab astryx-tab-menu__trigger workspace-trigger\""));
+    assert!(attrs.contains("aria-label=\"More workspace views\""));
+    assert!(attrs.contains("data-view=\"overflow\""));
+    assert!(attrs.contains("type=\"button\""));
+    assert!(!attrs.contains("role="));
+    assert!(!html.contains("foreign-panel"));
+    assert!(!html.contains("tabindex=42"));
+    assert_eq!(
+        html.matches("aria-label=\"More workspace views\"").count(),
+        1
+    );
+    assert_eq!(html.matches("data-view=\"overflow\"").count(), 1);
 }
 
 #[test]
