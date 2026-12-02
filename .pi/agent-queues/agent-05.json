@@ -809,7 +809,11 @@
       "tests/use_long_press.rs",
       "tests/use_long_press_closure.browser.mjs",
       "tests/use_long_press_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useLongPress-closure-05",
