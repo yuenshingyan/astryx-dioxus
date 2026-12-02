@@ -12,8 +12,14 @@ Compared with Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: the Typ
 
 - **01:** No visual variants. The existing required label content, optional leading artwork and description, and half-opacity disabled state were not reimplemented. The content adds no option semantics or tab stop. A supplied replacement element renders directly and owns its attributes, matching the pinned implementation.
 - **02:** The existing default renderer and `TypeaheadWithOptions` custom renderer were reused. `tests/typeahead_item.rs` covers the label-only default in `BaseTypeahead` and the ignored `"group"` attribute. `tests/typeahead_item.browser.mjs` exercises the two interactive examples and retains the narrow RTL, dimming, and accessibility checks.
-- Focused rustfmt, JavaScript syntax, and diff whitespace checks passed. Rust compilation, SSR execution, browser and published visual comparisons, and manual assistive-technology verification were not run in this worktree. The checklist stays open.
+
+## TypeaheadItem-closure-01 evidence
+
+- No production behavior or CSS changes were needed. `tests/typeahead_item.rs` adds exact rendered equality between the default label-only item and one with explicit `is_disabled: false` and a supplied `"group"`.
+- `tests/typeahead_item.browser.mjs` now checks that a grouped source creates a named parent for Bob and Charlie while Alice stays ungrouped. It compares the default row content with the Basic custom renderer's labels, descriptions, and absence of avatars. The existing interactive assertions cover both named recipes, and the narrow RTL assertion checks half opacity and ellipsis.
+- `tests/typeahead_item_closure.browser.mjs` compares decoded RGBA pixels against the [pinned upstream row reference](../tests/fixtures/typeahead-item-closure/README.md): the three Basic rows, four Showcase rows with medium avatars, and one narrow disabled RTL row. This is row-content evidence only, not field or popup parity.
+- Reference generation, focused rustfmt, JavaScript syntax, JSON and diff whitespace checks ran locally. Rust compilation and SSR execution, browser interaction and raster comparison were left to the coordinator. No manual device or spoken-output verification was performed.
 
 ## Blocked parity
 
-- **02:** The legacy standalone `BaseTypeahead` (`src/typeahead/base_typeahead.rs`) accepts only `BaseTypeaheadOption` local entries, which cannot carry source groups. Grouping is available through `TypeaheadWithOptions`, where only contiguous groups are labeled so later results do not reorder rows already shown. Full parity on the legacy standalone surface needs a separate API decision, not a change to `TypeaheadItem`.
+- **02:** The legacy standalone `BaseTypeahead` (`src/typeahead/base_typeahead.rs`) accepts only `BaseTypeaheadOption` local entries, which cannot carry source groups. Grouping is available through `TypeaheadWithOptions`, where only contiguous groups are labeled so later results do not reorder rows already shown. Legacy standalone grouping needs approval for an additive grouped-search API, or a decision that the source-aware `TypeaheadWithOptions` surface satisfies this requirement. The pinned parent also combines noncontiguous groups and moves ungrouped source results first; matching that ordering is a parent-owned behavior decision.
