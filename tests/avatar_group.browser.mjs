@@ -53,15 +53,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const previewMembers = `${previewGroup}.querySelectorAll('a[data-avatar-item]')`;
   const alexCard = `document.querySelector('[role="dialog"][aria-label="Alex Daniels preview"]')`;
   const annCard = `document.querySelector('[role="dialog"][aria-label="Ann Smith preview"]')`;
-  await waitFor(`${alexCard} && ${annCard} && ${previewMembers}[1].tabIndex === -1`);
-  assert.deepEqual(await evaluate(`[...${previewMembers}].map(node => node.tabIndex)`), [0, -1]);
+  const tooltip = `${previewGroup}.querySelector('[role="tooltip"][data-tooltip-wraps-element]')`;
+  await waitFor(`${alexCard} && ${annCard} && ${tooltip} && ${previewMembers}[2]?.tabIndex === -1`);
+  const previewTabs = `[...${previewMembers}].map(node => node.tabIndex)`;
+  assert.deepEqual(await evaluate(previewTabs), [0, -1, -1]);
   const previewGeometry = `(() => {
-    const [first, second] = [...${previewMembers}].map(node => node.getBoundingClientRect());
+    const [first, second, third] = [...${previewMembers}].map(node => node.getBoundingClientRect());
     return [first.left - ${previewGroup}.getBoundingClientRect().left,
-      first.right - second.left, first.width, second.width];
+      first.right - second.left, second.right - third.left,
+      first.width, second.width, third.width];
   })()`;
-  assert.deepEqual(await evaluate(previewGeometry), [0, 12, 52, 52]);
-  assert.equal(await evaluate(`${previewGroup}.querySelector('[role="tooltip"]') === null`), true);
+  // FR3: the first member starts flush, and each pair overlaps by a quarter of 48px.
+  const expectedGeometry = [0, 12, 12, 52, 52, 52];
+  assert.deepEqual(await evaluate(previewGeometry), expectedGeometry);
+  const tooltips = `[...${previewGroup}.querySelectorAll('[role="tooltip"]')]
+    .map(node => [node === ${tooltip}, node.textContent, node.matches(':popover-open')])`;
+  assert.deepEqual(await evaluate(tooltips), [[true, 'Research lead', false]]);
 
   await waitFor('document.hasFocus()');
   await evaluate(`${previewGroup}.scrollIntoView({block: 'center'})`);
@@ -72,15 +79,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y});
   await waitFor(`${alexCard}.matches(':popover-open')`);
-  assert.deepEqual(await evaluate(previewGeometry), [0, 12, 52, 52]);
+  assert.deepEqual(await evaluate(previewGeometry), expectedGeometry);
+  assert.deepEqual(await evaluate(tooltips), [[true, 'Research lead', false]]);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1, y: 1});
   await waitFor(`!${alexCard}.matches(':popover-open')`);
 
   await evaluate(`${previewMembers}[0].focus()`);
   await key('ArrowRight', 39);
   await waitFor(`${annCard}.matches(':popover-open') && !${alexCard}.matches(':popover-open')`);
-  assert.deepEqual(await evaluate(`[...${previewMembers}].map(node => node.tabIndex)`), [-1, 0]);
+  assert.deepEqual(await evaluate(previewTabs), [-1, 0, -1]);
   assert.equal(await evaluate(`document.activeElement === ${previewMembers}[1]`), true);
+
+  await key('ArrowRight', 39);
+  await waitFor(`${tooltip}.matches(':popover-open') && !${annCard}.matches(':popover-open')`);
+  assert.equal(await evaluate(`document.activeElement === ${previewMembers}[2]`), true);
+  assert.equal(
+    await evaluate(`${previewMembers}[2].getAttribute('aria-describedby')`),
+    await evaluate(`${tooltip}.id`),
+  );
+  assert.deepEqual(await evaluate(tooltips), [[true, 'Research lead', true]]);
+  assert.deepEqual(await evaluate(previewTabs), [-1, -1, 0]);
+  assert.deepEqual(await evaluate(previewGeometry), expectedGeometry);
   assert.deepEqual(exceptions, []);
-  console.log('AvatarGroup: geometry, roving focus, and HoverCard previews without built-in tooltips passed');
+  console.log('AvatarGroup: geometry and roving focus through HoverCard and Tooltip without built-in tooltips passed');
 });

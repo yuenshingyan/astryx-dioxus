@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Avatar, AvatarGroup, AvatarGroupOverflow, AvatarSize, AvatarTooltip, HoverCard,
+    Avatar, AvatarGroup, AvatarGroupOverflow, AvatarSize, AvatarTooltip, HoverCard, TooltipProps,
 };
 
 const TEAM: [&str; 5] = [
@@ -38,6 +38,7 @@ pub(super) fn AvatarGroupExamples() -> Element {
     let mut block_arrows = use_signal(|| false);
     let (visible, hidden) = TEAM.split_at(PROFILE_DETAILS.len());
     let hidden_reviewers = (hidden.len() + OTHER_REVIEWERS.len()) as i64;
+    let (tooltip_slug, tooltip_role) = PROFILE_DETAILS[2];
     rsx! {
         section { id: "avatar-group-examples", "data-astryx-theme": "neutral",
             h2 { "AvatarGroup" }
@@ -84,13 +85,19 @@ pub(super) fn AvatarGroupExamples() -> Element {
                 for &name in visible { Avatar { key: "{name}", name } }
                 AvatarGroupOverflow { count: hidden_reviewers }
             }
-            h3 { "HoverCard previews" }
+            h3 { "HoverCard and Tooltip previews" }
             AvatarGroup { id: "avatar-group-previews", size: AvatarSize::Large, label: "Reviewer previews",
                 for (&name, (slug, role)) in visible.iter().zip(PROFILE_DETAILS).take(2) {
                     HoverCard { key: "{slug}", label: format!("{name} preview"), content: rsx! { p { "{role}" } },
                         Avatar { name, href: format!("#avatar-group-profile-{slug}"), tooltip: AvatarTooltip::None }
                     }
                 }
+                {TooltipProps::wrap(TooltipProps::options(), rsx! { "{tooltip_role}" }, rsx! {
+                    Avatar {
+                        name: TEAM[2], href: format!("#avatar-group-profile-{tooltip_slug}"),
+                        tooltip: AvatarTooltip::None,
+                    }
+                })}
             }
             h4 { "Reviewer profiles" }
             for (&name, (slug, role)) in visible.iter().zip(PROFILE_DETAILS) {
