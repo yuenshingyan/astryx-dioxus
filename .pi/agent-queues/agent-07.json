@@ -401,7 +401,11 @@
       "tests/use_icon.rs",
       "tests/use_icon_closure.browser.mjs",
       "tests/use_icon_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "43828cefed8180da3309abd41b19367f76e6a3eb"
+    }
   },
   {
     "id": "useIcon-closure-05",

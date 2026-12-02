@@ -74,6 +74,12 @@ fn semantic_names_return_decorative_current_color_svg_without_an_icon_wrapper() 
 fn open_keys_and_semantic_overrides_return_raw_nodes_or_intentionally_nothing() {
     // Isolate changes to the UI-thread registry from the built-in catalog test.
     let html = std::thread::spawn(|| {
+        let built_in_success = render(|| use_icon("success"));
+        assert!(built_in_success.contains("<path"), "{built_in_success}");
+        let empty = render(VNode::empty);
+        assert_eq!(render(|| use_icon("richtext:bold")), empty);
+        assert_eq!(render(|| use_icon("app:unregistered")), empty);
+
         register_icons([
             (
                 "richtext:bold".into(),
@@ -92,10 +98,21 @@ fn open_keys_and_semantic_overrides_return_raw_nodes_or_intentionally_nothing() 
             ),
             (
                 "warning".into(),
-                IconEntry::Renderer(Rc::new(|_| VNode::empty())),
+                IconEntry::Renderer(Rc::new(|request| {
+                    assert_eq!(request.size, IconSize::Medium);
+                    assert_eq!(request.variant, None);
+                    VNode::empty()
+                })),
             ),
         ])
         .expect("valid icon registrations");
+
+        let success = render(|| use_icon("success"));
+        assert!(success.contains("data-success=\"override\""), "{success}");
+        assert!(!success.contains("<path"), "{success}");
+        assert_eq!(render(|| use_icon("warning")), empty);
+        assert_eq!(render(|| use_icon("app:unregistered")), empty);
+
         render(|| {
             rsx! {
                 IconDefaultSizeProvider { size: IconSize::Small,
