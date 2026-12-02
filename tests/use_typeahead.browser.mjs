@@ -88,6 +88,12 @@ for (const modifiers of [{ctrlKey: true}, {metaKey: true}, {isComposing: true}, 
 for (const key of 'ew y') assert.equal(shortcuts.key(key), true, key);
 assert.equal(shortcuts.matches.at(-1), 1);
 
+const reactEvent = fixture(['Apple']);
+assert.equal(reactEvent.key('a', {nativeEvent: {key: 'a', isComposing: true}}), false);
+assert.deepEqual(reactEvent.matches, [], 'do not match during React native-event composition');
+assert.equal(reactEvent.key('a', {nativeEvent: {key: 'a', isComposing: false}}), true);
+assert.deepEqual(reactEvent.matches, [0], 'consume a printable React-shaped keydown');
+
 for (const [base, marked] of Object.entries({a: 'á', d: 'đ', l: 'ł', o: 'ø', h: 'ħ', t: 'ŧ', b: 'ƀ', i: 'ı'})) {
   const folded = fixture([marked.toUpperCase() + 'land']);
   assert.equal(folded.key(base), true);
@@ -125,7 +131,8 @@ if (!process.argv.includes('--logic-only')) {
         '<button id="blank" role="menuitem">Not searchable</button>' +
         '<button id="off" role="menuitem" aria-disabled="true">Order</button>' +
         '<button id="outline" role="menuitem">Outline</button>' +
-        '<button id="other" role="menuitem">Other</button></div>';
+        '<button id="other" role="menuitem">Other</button></div>' +
+        '<input id="text" aria-label="Editable text">';
       const root = document.getElementById('root');
       const focus = new ListFocusController(root);
       focus.setItems('[role="menuitem"]', undefined, true);
@@ -133,34 +140,58 @@ if (!process.argv.includes('--logic-only')) {
       const typeahead = createTypeahead(${JSON.stringify(matcherSource)}, () => 0);
       window.reset = () => typeahead.reset();
       window.shouldMove = false;
-      window.matches = [];
+      const matches = [];
+      const route = [];
       root.addEventListener('focusin', () => focus.handleFocus());
       root.addEventListener('keydown', event => {
         const items = focus.getItems();
-        if (typeahead.onKeyDown(event,
+        const consumed = typeahead.onKeyDown(event,
           () => items.map(item => item.id === 'blank' ? null : item.textContent),
           index => { matches.push(index); if (shouldMove) focus.focusItem(index); },
           () => items.indexOf(document.activeElement),
           index => items[index].getAttribute('aria-disabled') === 'true',
-        )) event.preventDefault();
-        else focus.handleKeyDown(event, false);
+        );
+        route.push(['typeahead', consumed]);
+        if (consumed) {
+          event.preventDefault();
+        } else {
+          route.push(['navigation']);
+          focus.handleKeyDown(event, false);
+        }
       });
       focus.focusFirst();
       window.key = key => {
-        const handled = !document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+        matches.length = 0;
+        route.length = 0;
+        const prevented = !document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
           key, bubbles: true, cancelable: true,
         }));
-        return [handled, document.activeElement.id, matches.at(-1) ?? null];
+        return [prevented, document.activeElement.id, matches, route];
       };
     })()`);
-    assert.deepEqual(await evaluate(`key('o')`), [true, 'open', 3], 'report without moving focus');
+    const consumed = [['typeahead', true]];
+    const fallback = [['typeahead', false], ['navigation']];
+    const menuMarkup = `document.getElementById('root').outerHTML`;
+    const before = await evaluate(menuMarkup);
+    assert.deepEqual(await evaluate(`key('o')`), [true, 'open', [3], consumed],
+      'report a native printable match without moving focus');
+    assert.equal(await evaluate(menuMarkup), before, 'reporting a match does not mutate the menu');
     await evaluate('reset(); shouldMove = true');
-    assert.deepEqual(await evaluate(`key('o')`), [true, 'outline', 3]);
-    assert.deepEqual(await evaluate(`key('o')`), [true, 'other', 4]);
-    assert.deepEqual(await evaluate(`key('o')`), [true, 'open', 0]);
-    assert.deepEqual(await evaluate(`key('ArrowDown')`), [true, 'blank', 0], 'arrow fallback');
+    assert.deepEqual(await evaluate(`key('z')`), [true, 'open', [], consumed],
+      'no navigation fallback even when the consumed key has no match');
     await evaluate('reset()');
-    assert.deepEqual(await evaluate(`key(' ')`), [false, 'blank', 0], 'Space available for activation');
+    assert.deepEqual(await evaluate(`key('o')`), [true, 'outline', [3], consumed],
+      'onMatch delegates movement to the menu focus manager');
+    assert.deepEqual(await evaluate(`key('o')`), [true, 'other', [4], consumed]);
+    assert.deepEqual(await evaluate(`key('o')`), [true, 'open', [0], consumed]);
+    assert.deepEqual(await evaluate(`key('ArrowDown')`), [true, 'blank', [], fallback],
+      'native arrow runs navigation only after typeahead declines');
+    await evaluate('reset()');
+    assert.deepEqual(await evaluate(`key(' ')`), [false, 'blank', [], fallback],
+      'Space remains available for activation');
+    await evaluate(`document.getElementById('text').focus()`);
+    assert.deepEqual(await evaluate(`key('o')`), [false, 'text', [], []],
+      'the caller does not wire the editable field to typeahead');
 
     if (process.env.USE_TYPEAHEAD_SHOWCASE_URL) {
       await send('Page.navigate', {url: process.env.USE_TYPEAHEAD_SHOWCASE_URL});

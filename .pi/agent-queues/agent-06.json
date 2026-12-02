@@ -819,7 +819,11 @@
       "tests/use_typeahead.rs",
       "tests/use_typeahead_closure.browser.mjs",
       "tests/use_typeahead_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a9d3ebba353e12889f63dd5886b2e4ad5314817b"
+    }
   },
   {
     "id": "useTypeahead-parent-review",
