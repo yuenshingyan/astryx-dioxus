@@ -38,10 +38,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`), [true, 'true', -1]);
   assert.equal(await evaluate(`${day('2026-06-30')}.getAttribute('aria-label')`), 'June 2026 30');
 
-  await evaluate(`${control('Previous')}.click()`);
-  await waitFor(`${day('2026-05-31')}`);
-  await evaluate(`${control('Next')}.click()`);
-  await waitFor(`${day('2026-06-30')}`);
+  for (const [name, monthLabel, lastDay] of [
+    ['Previous', 'May 2026', '2026-05-31'],
+    ['Next', 'June 2026', '2026-06-30'],
+  ]) {
+    await evaluate(`${control(name)}.focus(); ${control(name)}.click()`);
+    await waitFor(`${day(lastDay)} && ${label}.textContent.trim() === ${JSON.stringify(monthLabel)}`);
+    assert.equal(await evaluate(`document.activeElement === ${control(name)}`), true,
+      `${name} updates the header and grid without moving focus to a day`);
+  }
   await evaluate(`${day('2026-06-29')}.focus()`);
   await key('ArrowRight', 39);
   await expectFocus('2026-06-30', 'June 2026');

@@ -526,7 +526,11 @@
       "tests/use_calendar_navigation.rs",
       "tests/use_calendar_navigation_closure.browser.mjs",
       "tests/use_calendar_navigation_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "486d021dec92c9bac90945d9636dc785ceb8ce5b"
+    }
   },
   {
     "id": "useCalendarNavigation-parent-review",
