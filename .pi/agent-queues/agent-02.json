@@ -1116,7 +1116,11 @@
       "tests/use_table_selection_closure.rs",
       "tests/use_table_selection_state.browser.mjs",
       "tests/use_table_selection_state.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useTableSelection-closure-05",
