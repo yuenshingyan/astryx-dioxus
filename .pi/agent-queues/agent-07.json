@@ -637,7 +637,11 @@
       "tests/use_outline_from_markdown.rs",
       "tests/use_outline_from_markdown_closure.browser.mjs",
       "tests/use_outline_from_markdown_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "06bad6fc0d98f0ff0133c67a0a1b0236b2bcfd49"
+    }
   },
   {
     "id": "useOutlineFromMarkdown-parent-review",
