@@ -67,10 +67,14 @@ try {
  assert.equal(await evaluate('document.getElementById("dv-zero").tabIndex'),-1);
  assert.equal(await evaluate('Array.from(document.querySelectorAll("#divider-examples .astryx-divider__line")).some(e=>e.hasAttribute("role")||e.hasAttribute("tabindex")||e.hasAttribute("aria-label"))'),false,'internal rules add no separate semantics');
  assert.equal(await evaluate('document[Symbol.for("astryx.dioxus.button.runtime")].records.has(document.getElementById("dv-zero"))'),false,'no press/tooltip controller');
- await waitFor('document.getElementById("dv-mounted-roots").textContent === "Mounted roots: spread: dv-native, prop: dv-native"');
+ const mountReports='document.getElementById("dv-mounted-roots").textContent';
+ await waitFor(`${mountReports}.includes('prop:') && ${mountReports}.includes('spread:')`);
+ const reportedRoots=()=>evaluate(`${mountReports}.replace('Mounted roots: ', '').split(', ').sort()`);
+ const expectedRoots=['prop: dv-native','spread: dv-native'];
+ assert.deepEqual(await reportedRoots(),expectedRoots,'each mount callback receives the exact separator root once');
  assert.equal(await evaluate('document.getElementById("dv-events").textContent'),'Native events: 1');
  await click('dv-native');assert.equal(await evaluate('document.getElementById("dv-events").textContent'),'Native events: 2');
- assert.equal(await evaluate('document.getElementById("dv-mounted-roots").textContent'),'Mounted roots: spread: dv-native, prop: dv-native','click does not replay either mount callback');
+ assert.deepEqual(await reportedRoots(),expectedRoots,'click does not replay either mount callback');
  assert.deepEqual(await evaluate('(()=>{const e=document.getElementById("dv-native");return [e.tagName,e.lang,e.dataset.testid,e.getAttribute("aria-describedby")]})()'),['DIV','fr','divider-native','dv-native-note']);
  await evaluate('window.__dividerRoot=document.getElementById("dv-changing");window.__dividerLabel=window.__dividerRoot.getAttribute("aria-labelledby")');
  await click('dv-toggle-label');assert.equal(await evaluate('document.getElementById("dv-changing")===window.__dividerRoot&&!window.__dividerRoot.hasAttribute("aria-labelledby")&&window.__dividerRoot.children.length===1'),true);

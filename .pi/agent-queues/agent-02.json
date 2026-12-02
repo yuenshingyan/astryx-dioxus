@@ -20,7 +20,11 @@
       "tests/divider_closure.rs",
       "tests/divider_metrics.mjs",
       "tests/fixtures/divider-neutral-reference.json"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e3feb5ddd26bd5d9b39504c23056a45e626611b4"
+    }
   },
   {
     "id": "Divider-closure-09",
