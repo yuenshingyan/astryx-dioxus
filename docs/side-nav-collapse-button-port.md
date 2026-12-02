@@ -20,6 +20,8 @@ cargo test --locked --test side_nav_collapse_button
 SHOWCASE_URL=http://127.0.0.1:8152 node tests/side_nav_collapse_button.browser.mjs
 ```
 
+For closure-05, `external_button_shares_controlled_config_without_adopting_rail_only_options` gives both components the same expanded state and the opposite default. It checks that both stay expanded and that only the built-in button uses `button_label`. The browser suite checks that the controlled and legacy buttons are outside the rail and that the contextual footer button is the only button inside its rail before collapse, while collapsed, and after expansion.
+
 Visual comparison with the published examples and manual assistive-technology checks remain open. Focus handoff when a different focused element is removed by collapse, collapsed heading menus, and the upstream touch cross-fade gap are outside this assignment.
 
 ## Blocked outside the assigned files

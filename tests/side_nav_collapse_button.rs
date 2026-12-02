@@ -166,6 +166,38 @@ fn configured_default_collapses_the_rail_and_names_its_built_in_button() {
 }
 
 #[test]
+fn external_button_shares_controlled_config_without_adopting_rail_only_options() {
+    let html = render_app(|| {
+        let config = SideNavControlledCollapsible {
+            is_collapsed: false,
+            on_collapsed_change: EventHandler::new(|_| {}),
+        }
+        .with_options(|config| {
+            config.default_is_collapsed = Some(true);
+            config.has_button = Some(true);
+            config.button_label = Some("Toggle project navigation".into());
+        });
+        rsx! {
+            SideNavCollapseButton { collapsible: config.clone(), id: "external-toggle" }
+            SideNav { collapsible: config, "Projects" }
+        }
+    });
+    let (outside, rail) = html.split_once("<nav").unwrap();
+    assert_eq!(outside.matches("<button").count(), 1, "{outside}");
+    assert!(outside.contains("id=\"external-toggle\""), "{outside}");
+    assert!(
+        outside.contains("aria-label=\"Collapse sidebar\""),
+        "{outside}"
+    );
+    assert_eq!(rail.matches("<button").count(), 1, "{rail}");
+    assert!(
+        rail.contains("aria-label=\"Toggle project navigation\""),
+        "{rail}"
+    );
+    assert!(!html.contains("data-collapsed"), "{html}");
+}
+
+#[test]
 fn named_examples_use_real_side_nav_footers_and_inherit_their_small_size() {
     let html = render_app(SideNavCollapseButtonExamples);
     let mut rails = html.split("<nav").skip(1);
