@@ -1,0 +1,9 @@
+{
+  "assignment": "DropdownMenuDivider-closure-03",
+  "requirements": {
+    "DropdownMenuDivider:03": "At the pin, all three pointer parents call renderDropdownItems, whose divider branch renders DropdownMenuDivider. pointer_data_uses_the_compound_separator_in_dropdown_and_breadcrumb_menus asserts exact compound separator markup, one separator, and Edit/separator/Delete order in both available Rust data routes. The dropdown_menu_divider browser suite compares live separator outerHTML (excluding fixture IDs), block margins, rule thickness and full-width geometry against the compound fixture, and asserts one separator between Archive/Delete in Actions and Engineering/Data in BreadcrumbItem. ContextMenu is BLOCKED: the owner or coordinator must approve and integrate an items alternative to menu_content using shared MenuOptions for pointer mode (see saved commit 37059e9), then verify data/compound equivalence in the ContextMenu suites. Alias equality is not data routing.",
+    "DropdownMenuDivider:04": "host_attributes_pass_through_without_replacing_owned_semantics asserts root ID/data/ARIA/class/style forwarding, single owned role/orientation and style metadata, and no focusability overrides. host_handler_and_mount_callback_are_registered_on_the_same_element asserts one click and one mount listener share the same element ID and a VirtualDom click increments the counter once. The dropdown_menu browser suite waits for the onmounted marker on the actual Actions separator, asserts both theme classes plus the caller class and 8px computed margins on both block edges, and sends a native pointer click at a hit-tested separator point; exactly one callback fires without row selection, separator focus, or menu closure. These are declared coordinator checks, not a pinned visual comparison."
+  },
+  "rust": ["dropdown_menu_divider"],
+  "browser": ["dropdown_menu", "dropdown_menu_divider"]
+}

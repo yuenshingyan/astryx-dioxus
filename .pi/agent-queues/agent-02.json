@@ -200,7 +200,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "bb41269767ae06cd3eac838d4e09097654a10998"
+    }
   },
   {
     "id": "DropdownMenuDivider-closure-05",
