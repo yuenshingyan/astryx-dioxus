@@ -13,6 +13,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return [table.tBodies.length, table.tBodies[0] === body, getComputedStyle(body).display,
       [...table.children].map(child => child.tagName), [...body.rows].map(row => row.rowIndex)];
   })()`), [1, true, 'table-row-group', ['CAPTION', 'THEAD', 'TBODY', 'TFOOT'], [1, 2]]);
+  assert.deepEqual(await evaluate(`(() => {
+    const {style} = document.getElementById('project-table-body');
+    return [style.getPropertyValue('--project-body-fill').trim(), style.backgroundColor];
+  })()`), ['var(--color-background-muted)', 'var(--project-body-fill)']);
   for (const [id, rowCount, firstCell, padding] of [
     ['quarterly-table', 5, 'Revenue', ['4px', '8px']],
     ['infinite-scroll-recovery', 1, 'Product 1', ['8px', '12px']],
@@ -53,5 +57,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }), `missing row header: ${name}`);
   }
   assert.deepEqual(exceptions, []);
-  console.log('TableBody: native sections in both modes, Table-owned density, and accessible row headers passed');
+  console.log('TableBody: native sections in both modes, caller styles, Table-owned density, and accessible row headers passed');
 });

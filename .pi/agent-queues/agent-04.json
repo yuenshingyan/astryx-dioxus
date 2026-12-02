@@ -130,7 +130,11 @@
       "tests/table_row.rs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "88e40e04e088cc9e4986a92e200b5db9dd399d1a"
+    }
   },
   {
     "id": "TableBody-parent-review",
