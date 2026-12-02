@@ -41,6 +41,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         slots: [Number(!!panel), Number(footer?.matches('.astryx-layout-footer') ?? false)],
         panelWidth: panel ? getComputedStyle(panel).width : null,
         width: inner.getBoundingClientRect().width, hasMutedSlots, isPinned,
+        isDirectAction: header.querySelector('h4')?.nextElementSibling?.matches('button') ?? false,
+        isScrollportBelowHeader: getComputedStyle(port).overflowY === 'auto' &&
+          port.getBoundingClientRect().top >= header.getBoundingClientRect().bottom,
       };
     })()`);
     assert.equal(observed.title, title, id);
@@ -49,6 +52,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.equal(observed.panelWidth, extraSlots ? '140px' : null, id);
     assert.equal(observed.width, 400, id);
     assert.ok(observed.hasMutedSlots && observed.isPinned, id);
+    if (id === 'layout-header-actions') {
+      assert.ok(observed.isDirectAction, `${id}: primary action directly follows the title`);
+      assert.ok(observed.isScrollportBelowHeader, `${id}: content scrollport is below the header`);
+    }
   }
 
   for (const [id, index, message] of [
@@ -83,6 +90,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   assert.deepEqual(await ax('#layout-header-contract'), ['region', 'Workspace tools']);
   assert.deepEqual(await ax('#layout-header-contract h4'), ['heading', 'Workspace']);
+  assert.deepEqual(await ax('#layout-header-actions h4'), ['heading', 'Dashboard']);
+  assert.deepEqual(await ax('#layout-header-actions button'), ['button', 'New Item']);
   const [defaultRole, defaultName] = await ax('#layout-header-actions');
   assert.notEqual(defaultRole, 'banner');
   assert.notEqual(defaultRole, 'region');
