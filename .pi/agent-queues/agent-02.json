@@ -728,7 +728,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "333c9bd91ed79e2ece23ba1e8f6f85a09b08ad54"
+    }
   },
   {
     "id": "DropdownMenuRadioGroup-closure-05",

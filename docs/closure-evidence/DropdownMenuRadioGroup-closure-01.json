@@ -1,0 +1,11 @@
+{
+  "assignment": "DropdownMenuRadioGroup-closure-01",
+  "requirements": {
+    "DropdownMenuRadioGroup:01": "Source review confirms on_change is required. no_selection_leaves_every_row_unchecked_and_preserves_both_names asserts explicit None renders both rows unchecked. selecting_requests_the_item_value_without_changing_uncommitted_selection dispatches a click, asserts on_change received exactly the item value oldest (not its label), and asserts the row stays unchecked when the caller does not commit. The browser suite asserts Oldest becomes checked on reopening after the showcase caller commits. BLOCKED: approval is needed to break the public DropdownMenuRadioGroupProps builder API so omitting value fails to compile; the builder still permits omission as None.",
+    "DropdownMenuRadioGroup:02": "The browser suite presses Enter with the default policy and asserts the sort menu closes and focus returns to the trigger. With has_close_on_select=false it asserts Enter selects Fast and Space selects Thorough while the settings menu remains open. keep_open_policy_reaches_each_row asserts the opt-out marker reaches both rows, and the default SSR case asserts no opt-out marker.",
+    "DropdownMenuRadioGroup:03": "Source review confirms label is required and the pinned React children prop likewise documents radio-only composition rather than enforcing child types. The SSR test asserts both naming attributes. The browser suite asserts all direct group children are menuitemradio and checks the exact sort root's AX name: Sort options with a valid heading reference and Sort by when the reference is unresolved.",
+    "DropdownMenuRadioGroup:04": "The browser suite asserts the onmounted marker reaches the non-tabbable DIV with role=group directly inside the menu, the rows are menuitemradio, and the flex column has both a computed 2px gap and measured 2px gaps between rows. ArrowDown moves focus without changing selection and crosses from the Model group into the next group. The SSR suite asserts that the supplied value selects one row, and the browser suite checks exclusive selection as the caller updates the Model value. Layout checks are not pinned visual comparisons."
+  },
+  "rust": ["dropdown_menu_radio_group"],
+  "browser": ["dropdown_menu_radio_group"]
+}
