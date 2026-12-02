@@ -13,7 +13,7 @@ assert.equal(createHash('sha256').update(reference).digest('hex'),
   '2eb5c68405080e8ccde9ab6e35c069d6218aa00ca82a8a0ed4ff5f0426f2fd2d');
 
 const viewport = {width: 1200, height: 800, deviceScaleFactor: 1, mobile: false};
-const clip = {x: 24, y: 24, width: 352, height: 220, scale: 1};
+const clip = {x: 24, y: 24, width: 352, height: 220};
 const cases = [
   {name: 'basic', field: 'typeahead-item-basic', count: 3},
   {name: 'showcase', field: 'typeahead-item-people', count: 4},
@@ -86,24 +86,32 @@ async function capture({send, evaluate, waitFor, exceptions}, url, isReference) 
     assert.deepEqual(await evaluate(`(${frame})(${rows}, ${JSON.stringify(clip)})`),
       Array(count).fill(true), `${name}: every row must fit the capture frame`);
     await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-    const {data} = await send('Page.captureScreenshot', {format: 'png', fromSurface: true, clip});
+    // Focusing a showcase field can scroll the long page. CDP clips use page
+    // coordinates, but the fixed stage uses viewport coordinates. Capture
+    // the viewport and crop in pixel space so both arms use the same origin.
+    const {data} = await send('Page.captureScreenshot', {
+      format: 'png', fromSurface: true, captureBeyondViewport: false,
+    });
     shots.push(data);
   }
   assert.deepEqual(exceptions, []);
   return shots;
 }
 
-async function compare(referencePng, portPng, {width, height}) {
+async function compare(referencePng, portPng, {x, y, width, height}, viewport) {
   async function decode(png) {
     const image = new Image();
     image.src = `data:image/png;base64,${png}`;
     await image.decode();
-    if (image.width !== width || image.height !== height) throw new Error('Unexpected capture dimensions');
+    if (image.width !== viewport.width || image.height !== viewport.height) {
+      throw new Error(`Unexpected viewport capture: ${image.width} × ${image.height}`);
+    }
     const ctx = new OffscreenCanvas(width, height).getContext('2d');
-    ctx.drawImage(image, 0, 0);
+    ctx.drawImage(image, x, y, width, height, 0, 0, width, height);
     return ctx.getImageData(0, 0, width, height).data;
   }
   const [expected, actual] = await Promise.all([decode(referencePng), decode(portPng)]);
+  const whiteCorner = [expected, actual].map(data => data.subarray(0, 4).every(channel => channel === 255));
   let differingPixels = 0;
   let referenceInk = 0;
   let portInk = 0;
@@ -120,7 +128,7 @@ async function compare(referencePng, portPng, {width, height}) {
         expected: [...a], actual: [...b]};
     }
   }
-  return {differingPixels, referenceInk, portInk, firstDifference};
+  return {differingPixels, whiteCorner, referenceInk, portInk, firstDifference};
 }
 
 const expected = await withTarget(target => capture(target, `data:text/html;base64,${reference.toString('base64')}`, true));
@@ -128,11 +136,12 @@ await withTarget(async target => {
   const actual = await capture(target, process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8175', false);
   const comparisons = [];
   for (const [i, {name}] of cases.entries()) {
-    const args = [expected[i], actual[i], clip].map(value => JSON.stringify(value)).join(', ');
+    const args = [expected[i], actual[i], clip, viewport].map(value => JSON.stringify(value)).join(', ');
     comparisons.push({name, ...await target.evaluate(`(${compare})(${args})`)});
   }
   console.log(JSON.stringify({pin, browser: target.browser.Browser, comparisons}, null, 2));
   for (const result of comparisons) {
+    assert.deepEqual(result.whiteCorner, [true, true], `${result.name}: both crops must start on the white stage`);
     assert.ok(result.referenceInk > 0 && result.portInk > 0, `${result.name}: neither capture may be blank`);
     assert.equal(result.differingPixels, 0, `${result.name}: differs from the pinned row raster`);
   }

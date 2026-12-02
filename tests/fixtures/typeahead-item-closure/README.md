@@ -45,6 +45,9 @@ CDP_URL=http://127.0.0.1:9222 SHOWCASE_URL=http://127.0.0.1:8175 \
 The suite captures upstream and live showcase row content in separate tabs
 of the same browser, without contacting upstream. Each pair uses a 1200 × 800
 viewport, DPR 1, Neutral light, a 16px root font, and an identical 352 × 220
-clip. It compares every decoded RGBA pixel; blank captures, clipped rows,
-and any pixel difference fail the test. The crop covers the item content,
-not the parent field, option chrome, popup placement, or interaction styling.
+viewport-relative crop. The suite crops the decoded viewport screenshots so
+focusing a field cannot shift the crop to a different part of the document.
+Both crops must start on the white stage and contain painted content. The
+suite compares every RGBA pixel and fails on clipped rows or any pixel
+difference. The crop covers the item content, not the parent field, option
+chrome, popup placement, or interaction styling.

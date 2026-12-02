@@ -18,7 +18,8 @@ Compared with Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: the Typ
 - No production behavior or CSS changes were needed. `tests/typeahead_item.rs` adds exact rendered equality between the default label-only item and one with explicit `is_disabled: false` and a supplied `"group"`.
 - `tests/typeahead_item.browser.mjs` now checks that a grouped source creates a named parent for Bob and Charlie while Alice stays ungrouped. It compares the default row content with the Basic custom renderer's labels, descriptions, and absence of avatars. The existing interactive assertions cover both named recipes, and the narrow RTL assertion checks half opacity and ellipsis.
 - `tests/typeahead_item_closure.browser.mjs` compares decoded RGBA pixels against the [pinned upstream row reference](../tests/fixtures/typeahead-item-closure/README.md): the three Basic rows, four Showcase rows with medium avatars, and one narrow disabled RTL row. This is row-content evidence only, not field or popup parity.
-- Reference generation, focused rustfmt, JavaScript syntax, JSON and diff whitespace checks ran locally. Rust compilation and SSR execution, browser interaction and raster comparison were left to the coordinator. No manual device or spoken-output verification was performed.
+- The first integration raster run captured the showcase page background instead of the fixed white stage. The suite now crops decoded viewport screenshots so a focus-induced page scroll cannot offset the crop. It checks that both rasters start on the white stage, contain ink, and match pixel-for-pixel. The coordinator will rerun the raster suite.
+- Reference generation, focused rustfmt, JavaScript syntax, JSON and diff whitespace checks ran locally for the original contribution. No Cargo or Chrome checks were run in this worktree for the repair. No manual device or spoken-output verification was performed.
 
 ## Blocked parity
 
