@@ -325,7 +325,11 @@
       "tests/use_outline_from_dom.rs",
       "tests/use_outline_from_dom_closure.browser.mjs",
       "tests/use_outline_from_dom_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d97ca48a3376e16a4ec131fb0d7f1e4ac6b3fc8c"
+    }
   },
   {
     "id": "useOutlineFromDOM-parent-review",

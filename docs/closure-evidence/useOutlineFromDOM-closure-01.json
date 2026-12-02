@@ -1,0 +1,11 @@
+{
+  "assignment": "useOutlineFromDOM-closure-01",
+  "requirements": {
+    "useOutlineFromDOM:01": "The public hook requires a mounted article ref and returns only items, with no visual options or markup. null_article_ref_returns_no_items_even_with_headings_in_ssr asserts zero items despite an SSR article with a heading; use_outline_from_dom.browser asserts all six heading levels are read from a mounted article that has no lookup ID.",
+    "useOutlineFromDOM:02": "use_outline_from_dom.browser compares decoded fragment IDs, rendered labels equal to trimmed heading text without trimming in the test, and data-level values in document order 6, 1, 3, 2, 5, 4 followed by the original rows. Headings without IDs, with an empty ID or with only whitespace text, and a paragraph with an ID are excluded.",
+    "useOutlineFromDOM:03": "use_outline_from_dom.browser waits for exact link tuples after subtree insertion and removal, heading removal, characterData rename, ID rename (preserving case and punctuation), ID removal, and caller-assigned ID addition. The exact list excludes a sibling heading, and DOM assertions require missing and empty IDs to stay unchanged.",
+    "useOutlineFromDOM:04": "use_outline_from_dom.browser compares initial and expanded Outline tuples with native article h2 targets, then asserts the new link sets the fragment and focuses the exact appended heading. The pinned Markdown template and hook were source-reviewed, and the port notes direct Markdown strings to the shared-parser companion, not the DOM hook. The local Markdown companion is blocked on shared parser/renderer heading IDs, plugins and finality. No visual comparison is claimed."
+  },
+  "rust": ["use_outline_from_dom"],
+  "browser": ["use_outline_from_dom"]
+}
