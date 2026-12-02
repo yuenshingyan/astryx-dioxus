@@ -1,0 +1,11 @@
+{
+  "assignment": "useIcon-closure-01",
+  "requirements": {
+    "useIcon:01": "In use_icon, semantic_names_return_decorative_current_color_svg_without_an_icon_wrapper renders the 29 explicitly enumerated semantic names and asserts one decorative 1em currentColor SVG per name without an Icon span.",
+    "useIcon:02": "In use_icon, open_keys_and_semantic_overrides_return_raw_nodes_or_intentionally_nothing asserts richtext:bold is empty before registration and renders afterward, app:custom:status renders the registered marker, and app:unregistered matches an empty node before and after registration.",
+    "useIcon:03": "Partial: open_keys_and_semantic_overrides_return_raw_nodes_or_intentionally_nothing asserts built-in success renders a path before registration and only the override replaces it afterward. BLOCKED for Theme precedence: requires Theme-owned icon entries and a registry of theme definitions by name, with access to the nearest definition or the registered root definition outside a provider.",
+    "useIcon:04": "The use_icon Rust suite checks raw, unwrapped 1em currentColor built-ins, a medium renderer request even under a Small default, and a warning renderer returning the same SSR output as VNode::empty(). The use_icon browser suite checks the raw SVG's 18px and 30px square dimensions and inherited paint, then compares every captured RGBA pixel of the success glyph against a nonblank replay of the pinned defaultIcons.success SVG at both text styles."
+  },
+  "rust": ["use_icon"],
+  "browser": ["use_icon"]
+}
