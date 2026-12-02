@@ -1,7 +1,8 @@
-# useTruncation closure 01 handoff
+# useTruncation closure handoff
 
-This pass covers `useTruncation:01`–`:04` and restores the saved Text showcase
-fixture. It does not close the parent hook or its appearance requirements.
+Closure 01 addressed `useTruncation:01`–`:04` and restored the saved Text
+showcase fixture. Closure 05 covers `useTruncation:05`–`:06` below. Neither
+assignment closes the parent hook or claims appearance parity.
 
 ## Pinned behavior and ownership
 
@@ -68,7 +69,33 @@ sets and restores all three declarations. Focused formatting, syntax, JSON and
 diff checks passed. No production hook code changed; the coordinator still
 needs to rerun the Rust and browser suites.
 
-## Remaining blockers
+## Content feedback (`useTruncation:05`–`:06`)
+
+The pinned `Text/useTruncation.doc.mjs` recommends applying a matching clamp
+at the call site and passing measured `fullText` to a Tooltip enabled only
+by `isTruncated`. `useTruncationHookUsage.tsx` uses a one-line path, a
+two-line path and a fitting path. Its `1` and `2` are example values, not
+style presets: `0` is off, `1` checks horizontal overflow and any value
+above `1` measures multiline clipping. The recovered fixture is already
+mounted in `TextExamples`; no showcase or production hook change was needed.
+
+- Use `Text` or `Heading` for built-in clamping and on-interest tooltip
+  feedback. The `text` browser suite checks keyboard reveal of the full
+  clipped Text, and `heading` checks pointer reveal of the full clipped
+  Heading and its also-measured multiline case.
+- Use the hook directly when the caller owns the rendering, as in the path
+  table and custom live status. The `use_truncation` browser suite checks
+  computed clamps and actual overflow, absence of a Tooltip for fitting
+  content, and that a DOM-only path edit updates the Tooltip even though
+  the caller prop is unchanged. The Rust rendering test checks arbitrary
+  multiline clamp counts (4 and 17) and no pre-layout Tooltip.
+
+These are behavioral checks. No pinned table or Tooltip image comparison
+is claimed. Such a comparison needs a reproducible capture of the pinned
+React/StyleX example in matching states and a rendered-output comparator.
+Cargo and Chrome execution are deferred to the coordinator.
+
+## Remaining blockers from closure 01
 
 - **01:** Zero clears both outputs in clamped mode, but changing to zero while
   expanded keeps the old answer because the expanded branch wins. Full closure

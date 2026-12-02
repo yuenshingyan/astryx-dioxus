@@ -34,12 +34,23 @@ try {
     await waitFor(`${anchor}.getAttribute('aria-describedby') === ${tooltip}?.id`);
     assert.deepEqual(await evaluate(`[${anchor}.getAttribute('tabindex'), ${anchor}.hasAttribute('title'),
       ${tooltip}.textContent === ${anchor}.textContent, ${tooltip}.dataset.placement]`), ['0', false, true, 'above']);
-    if (lines === 1) assert.equal(await evaluate(`getComputedStyle(${anchor}).whiteSpace`), 'nowrap');
-    else assert.equal(await evaluate(`getComputedStyle(${anchor}).webkitLineClamp`), '2');
+    assert.deepEqual(await evaluate(`(() => {
+      const el = ${anchor};
+      const style = getComputedStyle(el);
+      if (${lines} === 1) {
+        return [style.whiteSpace, style.overflow, style.textOverflow, el.scrollWidth > el.offsetWidth];
+      }
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [style.webkitLineClamp, style.webkitBoxOrient, style.overflow,
+        range.getBoundingClientRect().height > el.offsetHeight];
+    })()`), lines === 1 ? ['nowrap', 'hidden', 'ellipsis', true] : ['2', 'vertical', 'hidden', true],
+    `${id} applies the matching clamp and actually overflows it`);
   }
   const readme = node('tx-hook-readme');
   assert.deepEqual(await evaluate(`[${readme}.textContent, ${readme}.getAttribute('tabindex'),
-    ${readme}.getAttribute('aria-describedby'), !!${tip('tx-hook-readme')}]`), ['README.md', null, null, false]);
+    ${readme}.getAttribute('aria-describedby'), !!${tip('tx-hook-readme')},
+    ${readme}.scrollWidth <= ${readme}.offsetWidth]`), ['README.md', null, null, false, true]);
 
   const statusTip = tip('tx-status');
   assert.deepEqual(await evaluate(`[${status}.textContent, ${status}.getAttribute('role'),
@@ -89,6 +100,17 @@ try {
   await waitFor(`${status}.textContent === 'Ready' && !${statusTip} && !${status}.hasAttribute('aria-describedby')`);
   assert.equal(await evaluate(`${status}.hasAttribute('tabindex')`), false, 'returning to fitting text removes the tab stop');
   assert.deepEqual(await bounds(), initialBounds);
+
+  // Change the measured DOM without changing the caller's Rust text prop. A
+  // Tooltip built from that prop would pass the status swaps but fail here.
+  const build = node('tx-hook-build');
+  const buildTip = tip('tx-hook-build');
+  const originalPath = await evaluate(`${build}.textContent`);
+  const suffix = '?source=measured';
+  await evaluate(`window.pathSuffix = ${build}.appendChild(document.createTextNode(${JSON.stringify(suffix)})); true`);
+  await waitFor(`${buildTip}?.textContent === ${JSON.stringify(originalPath + suffix)}`);
+  await evaluate('window.pathSuffix.remove(); delete window.pathSuffix');
+  await waitFor(`${buildTip}?.textContent === ${JSON.stringify(originalPath)}`);
   assert.deepEqual(page.errors, []);
 } finally {
   await page.close();
