@@ -216,7 +216,11 @@
       "tests/use_table_selection_state.rs",
       "tests/use_table_selection_state_closure.browser.mjs",
       "tests/use_table_selection_state_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1ca87fdf08bcea9d42e45bf8b394c94455541e16"
+    }
   },
   {
     "id": "useTableSelectionState-parent-review",
