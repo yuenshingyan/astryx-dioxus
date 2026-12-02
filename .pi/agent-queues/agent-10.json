@@ -164,7 +164,11 @@
       "tests/create_drag_to_snap_points.rs",
       "tests/create_drag_to_snap_points_closure.browser.mjs",
       "tests/create_drag_to_snap_points_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "blocked",
+      "reason": "Integrate the shared pan, snap resolver, and reduced-motion settle engine at their upstream-owned paths and expose the JS factory, or approve expanding the assignment to port them there. The vanilla card also needs a showcase mount in `examples/showcase.rs` and a reproducible pinned reference capture for pixel comparison."
+    }
   },
   {
     "id": "createDragToSnapPoints-parent-review",
