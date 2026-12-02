@@ -8,10 +8,9 @@ The Showcase example renders five members, then passes a caller-sliced set of th
 
 ### Wrapped avatars
 
-The pinned AvatarGroup docs and FR3 specify that wrapped avatars keep their overlap, and callers disable the Avatar's built-in tooltip explicitly. The `HoverCard previews` showcase uses linked Avatar children with `tooltip: AvatarTooltip::None`, so the wrapper owns the preview and the links stay in the group's roving order.
+The pinned AvatarGroup docs and FR3 specify that wrapped avatars keep their overlap; callers disable the Avatar's built-in tooltip explicitly. The `HoverCard and Tooltip previews` showcase uses linked Avatar children with `tooltip: AvatarTooltip::None`. For the Tooltip element trigger it uses the existing `TooltipProps::wrap` API; the inline `Tooltip` component still takes text.
 
-- **Verification only — HoverCard:** The existing `display: contents` trigger wrapper makes the Avatar a flex item, and the existing context, negative inline margin, and group start padding handle the overlap. No component or CSS change was needed. Added SSR coverage for inherited size and shape and the absence of the built-in tooltip, plus a browser regression for overlap before and after opening, pointer hover, and arrow-key focus. The coordinator still needs to run both regressions.
-- **Blocked — Tooltip:** The public `Tooltip` in `src/tooltip/component.rs` only accepts inline text. It needs element triggers before an Avatar can be its child. That file is outside this assignment; no workaround was added. Once the API supports element triggers, add a Tooltip-wrapped Avatar with `tooltip: AvatarTooltip::None` and verify its overlap and that only the wrapper tooltip opens.
+**Verification only.** Both trigger wrappers use `display: contents`, so the existing context, negative member margin, and group start padding handle overlap without changes to the components or CSS. `tests/avatar_group.rs` checks size and shape inheritance and that only the Tooltip wrapper emits a tooltip. `tests/avatar_group.browser.mjs` measures a flush first avatar and 12px of overlap between each pair (a quarter of the 48px size), before and after opening the wrapper surfaces. It checks for exactly one tooltip in the row, that the Tooltip-wrapped link references it, and that arrow-key focus moves from the HoverCard links to the Tooltip link and reveals its description. The coordinator still needs to run both suites. The geometry assertions cover FR3 layout, not screenshot parity.
 
 ### Interactive-only keyboard hint
 

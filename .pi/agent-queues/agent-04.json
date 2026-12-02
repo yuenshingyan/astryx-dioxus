@@ -21,7 +21,11 @@
       "tests/avatar_group_closure.rs",
       "tests/avatar_group_overflow.browser.mjs",
       "tests/avatar_group_overflow.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "22fb642504a0c479e3f1a6917f638d44b3fa301e"
+    }
   },
   {
     "id": "AvatarGroup-parent-review",

@@ -1,0 +1,8 @@
+{
+  "assignment": "AvatarGroup-closure-04",
+  "requirements": {
+    "AvatarGroup:04": "The mixed showcase explicitly sets AvatarTooltip::None on the HoverCard- and Tooltip-wrapped avatars. SSR tests hover_card_avatar_keeps_group_size_and_shape_without_its_own_tooltip and tooltip_avatar_renders_only_the_wrapper_tooltip assert inherited size and shape, zero tooltips under HoverCard, and only the caller tooltip under Tooltip. The browser suite compares measured bounds with pinned FR3: the first avatar starts flush and adjacent avatars overlap by 12px (48px / 4) before and after wrapper reveal. It asserts there is exactly one tooltip in the row, opens the HoverCard on hover, and uses ArrowRight to move focus to the Tooltip avatar and reveal its sole aria-describedby target. Rust and browser execution are deferred to the coordinator; no screenshot parity is claimed."
+  },
+  "rust": ["avatar_group"],
+  "browser": ["avatar_group"]
+}
