@@ -82,6 +82,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return [node.role?.value, node.name?.value];
   }
   assert.deepEqual(await ax('#layout-header-contract'), ['region', 'Workspace tools']);
+  assert.deepEqual(await ax('#layout-header-contract h4'), ['heading', 'Workspace']);
   const [defaultRole, defaultName] = await ax('#layout-header-actions');
   assert.notEqual(defaultRole, 'banner');
   assert.notEqual(defaultRole, 'region');

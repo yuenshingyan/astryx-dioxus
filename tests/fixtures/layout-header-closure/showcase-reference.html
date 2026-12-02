@@ -1,0 +1,81 @@
+<!-- Source replay of LayoutHeaderShowcase.tsx, Meta Astryx
+     476a3153417dbf75c565f7df05b0784e94ddd59e, blob e3fd0738ce1317ab9086e7d2bc687d49b780ff2e.
+     Only settled styles for these inputs; no production stylesheet or markup. -->
+<style>
+  :host {
+    --ink: light-dark(#000, #fff);
+    --line: light-dark(#00000014, #ffffff1a);
+    background-color: light-dark(#fff, #262626);
+  }
+  * { box-sizing: border-box; }
+  .center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 400px;
+    max-width: 100%;
+    height: 100%;
+  }
+  .layout, .column { width: 100%; height: 100%; }
+  .column { display: flex; flex-direction: column; }
+  .header, .footer { flex-shrink: 0; }
+  .header { border-block-end: 1px solid var(--line); }
+  .footer { border-block-start: 1px solid var(--line); }
+  .inset, .panel, .scroll { padding: 1rem; }
+  .row, .actions { display: flex; gap: .5rem; }
+  .row { justify-content: space-between; align-items: center; }
+  h4 { margin: 0; color: var(--ink); font: 700 .875rem/1.4286 Figtree, sans-serif; }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-width: 0;
+    max-width: 100%;
+    height: max(32px, 1lh);
+    padding: .5rem .75rem;
+    border: 0;
+    border-radius: .625rem;
+    font: 500 .875rem/1.4286 Figtree, sans-serif;
+    white-space: nowrap;
+  }
+  .button-content {
+    display: flex;
+    flex: 1 1 auto;
+    align-self: stretch;
+    align-items: inherit;
+    justify-content: inherit;
+    gap: inherit;
+    min-width: 0;
+  }
+  .button-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .secondary { background-color: light-dark(#0000000f, #ffffff1a); color: var(--ink); }
+  .primary { background-color: light-dark(#1b1b1b, #f1f1f1); color: light-dark(#fff, #111); }
+  .middle { display: flex; flex: 1; min-height: 0; }
+  .panel { flex-shrink: 0; width: 140px; border-inline-end: 1px solid var(--line); overflow: clip; }
+  .content-slot { flex-grow: 1; min-width: 0; min-height: 0; }
+  .scroll { height: 100%; overflow: auto; }
+  .muted-card { padding: .75rem; border-radius: .75rem; background-color: light-dark(#f1f1f1, #1b1b1b); }
+</style>
+<div class="center">
+  <div class="layout">
+    <div class="column">
+      <div class="header">
+        <div class="inset">
+          <div class="row">
+            <h4>Dashboard</h4>
+            <div class="actions">
+              <button class="secondary" type="button"><span class="button-content"><span class="button-label">Export</span></span></button>
+              <button class="primary" type="button"><span class="button-content"><span class="button-label">New Item</span></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="middle">
+        <div class="panel"><div class="muted-card"></div></div>
+        <div class="content-slot"><div class="scroll"><div class="muted-card"></div></div></div>
+      </div>
+      <div class="footer"><div class="inset"><div class="muted-card"></div></div></div>
+    </div>
+  </div>
+</div>
