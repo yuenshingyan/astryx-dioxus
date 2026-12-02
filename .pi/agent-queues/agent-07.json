@@ -997,7 +997,11 @@
       "tests/use_table_row_status.rs",
       "tests/use_table_row_status_closure.browser.mjs",
       "tests/use_table_row_status_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useTableRowStatus-closure-05",
