@@ -1365,7 +1365,11 @@
       "tests/syntax_theme_closure.rs",
       "tests/theme.browser.mjs",
       "tests/theme.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "SyntaxTheme-parent-review",
