@@ -1038,7 +1038,11 @@
       "tests/collapsible_group.rs",
       "tests/collapsible_group_closure.browser.mjs",
       "tests/collapsible_group_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5de1d73cb8e194ac94397ae7b3e219362898b04f"
+    }
   },
   {
     "id": "CollapsibleGroup-closure-05",
