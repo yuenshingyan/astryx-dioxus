@@ -34,6 +34,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })`);
   assert.deepEqual(slots, [[true,true,140,true,'fill',true,true], [true,true,null,true,'fill',true,true]]);
 
+  assert.deepEqual(await evaluate(`(() => {
+    const footer = document.getElementById('layout-footer-actions');
+    const layout = footer.closest('.astryx-layout');
+    const scroll = layout.querySelector('.astryx-layout-content--scrollable');
+    const actions = [...footer.querySelectorAll('button')];
+    return [footer.closest('.astryx-center').previousElementSibling.textContent.trim(),
+      layout.querySelectorAll('.astryx-layout-header, .astryx-layout-panel').length,
+      scroll.firstElementChild.dataset.variant,
+      ...actions.map((button, index) => button.matches('.astryx-button--' + ['secondary', 'primary'][index]))];
+  })()`), ['LayoutFooter — Actions', 0, 'muted', true, true]);
+
   // Force overflow without changing the pinned templates' muted Cards.
   for (const pattern of ['actions', 'showcase']) {
     for (const direction of ['ltr', 'rtl']) {
@@ -45,21 +56,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         layout.dir = '${direction}';
         overflow.style.height = (scroll.clientHeight + 100) + 'px';
         scroll.append(overflow);
+        const card = scroll.firstElementChild;
+        const initialCardTop = card.getBoundingClientRect().top;
         const initial = footer.getBoundingClientRect();
         scroll.scrollTop = 48;
         const after = footer.getBoundingClientRect();
         const save = footer.querySelector('button:last-child').getBoundingClientRect();
         const padding = parseFloat(getComputedStyle(footer.firstElementChild).paddingInlineEnd);
         const endGap = layout.dir === 'rtl' ? save.left - after.left : after.right - save.right;
-        const result = [scroll.scrollTop, Math.abs(after.top - initial.top) < 1,
+        const result = [scroll.scrollTop, initialCardTop - card.getBoundingClientRect().top,
+          Math.abs(after.top - initial.top) < 1,
           Math.abs(after.bottom - layout.getBoundingClientRect().bottom) < 1,
+          Math.abs(scroll.getBoundingClientRect().bottom - after.top) < 1,
           Math.abs(endGap - padding) < 1];
         overflow.remove();
         scroll.scrollTop = 0;
         layout.removeAttribute('dir');
         return result;
       })()`);
-      assert.deepEqual(scrolled, [48, true, true, true], `${pattern}: pinned at inline end in ${direction}`);
+      assert.deepEqual(scrolled, [48, 48, true, true, true], `${pattern}: Content scrolls, footer stays at inline end in ${direction}`);
     }
   }
 
@@ -122,7 +137,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return [end('scroll'), end('nested'), document.getElementById('layout-footer-probe-events').dataset.clicks];
   })()`), ['0px','23px','1']);
 
-  const padding = await evaluate(`(() => {
+  const {padding, statusBar} = await evaluate(`(() => {
     const probe = document.getElementById('layout-footer-padding-probe');
     probe.open = true;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -137,9 +152,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         Math.abs(content[edge] - box[edge]) < 1);
       return [band.dataset.paddingStep, {applied, fullBleed}];
     }));
+    const inherited = probe.querySelector('[data-padding-step="inherited"]');
+    const statusBar = [inherited.getBoundingClientRect().height / rem,
+      inherited.querySelector('.astryx-layout-footer__inner > output')?.textContent,
+      inherited.hasAttribute('role'), inherited.hasAttribute('aria-label')];
     probe.open = false;
-    return measurements;
+    return {padding: measurements, statusBar};
   })()`);
+  assert.deepEqual(statusBar, [3.5, 'All changes saved', false, false]);
   assert.deepEqual(padding.inherited.applied, [1.5, 1.5, 1, 1.5]);
   assert.deepEqual(Object.keys(padding).sort(), ['0', '0.5', '1', '1.5', '10', '2', '3', '4', '5', '6', '8', 'inherited']);
   for (const step of [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10]) {

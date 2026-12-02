@@ -1,0 +1,10 @@
+{
+  "assignment": "LayoutFooter-closure-02",
+  "requirements": {
+    "LayoutFooter:02": "all_padding_steps_use_spacing_tokens_and_css_height_stays_on_the_band asserts the eleven token mappings. layout_footer measures all four logical edges against the asymmetric inherited inset and every explicit padding prop (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10); only zero lets the pagination nav touch all four inner edges.",
+    "LayoutFooter:03": "layout_footer asserts a 72px action bar and reads that height through the forwarded root mount event, renders a 3.5rem footer with a caller-owned status output, and exercises pagination children in the padding probe. Its AX assertions check a caller-named region and no implicit landmark or name on Actions. Rust tests assert the mount/click listeners target the root, caller role and aria-label precedence, no default role/name or variant/size/color attributes, and the source API review confirms no finite footer color or size prop.",
+    "LayoutFooter:04": "layout_footer asserts the LayoutFooter — Actions title, a muted Card in the scrollport, no header or side panel, and secondary Cancel followed by primary Save. Forced overflow moves the Card 48px while the footer stays directly below the scrollport at the Layout bottom and Save stays at inline end in LTR and RTL. Enter activation, Toast text, F6 dismissal and focus return are covered. layout_footer_closure compares decoded RGBA screenshots of the real recipe and an isolated pinned-source replay, requiring zero changed pixels at 400×225 and 320×180 in Neutral light/dark and LTR/RTL. Suite execution is coordinator-owned."
+  },
+  "rust": ["layout_footer"],
+  "browser": ["layout_footer", "layout_footer_closure"]
+}
