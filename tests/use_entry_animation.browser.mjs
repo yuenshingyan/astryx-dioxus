@@ -119,52 +119,87 @@ await withTarget(async ({send, evaluate, exceptions}) => {
   assert.deepEqual(exceptions, []);
 });
 
-// The standalone DOM suite above needs only CDP. Once the coordinator registers
-// the example, also exercise the real Rust hook in the CSR or hydrated app.
-if (process.env.ENTRY_ANIMATION_SHOWCASE_URL) {
+// The standalone suite above needs only CDP. Run the same recipe assertions in
+// CSR and in a separately supplied fixture that allows delaying real hydration.
+for (const [mode, url] of [
+  ['csr', process.env.ENTRY_ANIMATION_SHOWCASE_URL],
+  ['hydration', process.env.ENTRY_ANIMATION_HYDRATION_URL],
+]) {
+  if (!url) continue;
   await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const root = 'document.querySelector("#use-entry-animation-examples")';
     await send('Emulation.setEmulatedMedia', {
       features: [{name: 'prefers-reduced-motion', value: 'no-preference'}],
     });
     await send('Page.addScriptToEvaluateOnNewDocument', {source: `
-      window.entryAnimationStarts = [];
+      window.entryAnimations = [];
       const animate = Element.prototype.animate;
-      Element.prototype.animate = function (...args) {
-        if (this.classList.contains('entry-example-content')) entryAnimationStarts.push(this.textContent);
-        return animate.apply(this, args);
+      Element.prototype.animate = function (keyframes, options) {
+        const animation = animate.call(this, keyframes, options);
+        if (this.classList.contains('entry-example-content')) {
+          entryAnimations.push({
+            text: this.textContent,
+            transform: keyframes.transform?.[0] ?? null,
+            opacity: keyframes.opacity,
+            padding: this.style.paddingBlock,
+          });
+        }
+        return animation;
       };
     `});
-    await send('Page.navigate', {url: process.env.ENTRY_ANIMATION_SHOWCASE_URL});
-    await waitFor(`${root} !== null && typeof window.entryAnimationStarts !== 'undefined'`);
-    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-    assert.deepEqual(await evaluate('entryAnimationStarts'), [], 'initial or hydrated content does not enter');
-
+    await send('Page.navigate', {url});
+    const initial = `${root}?.querySelector('.entry-example-content')`;
     const form = `${root}.querySelector('form')`;
     const submit = `${form}.dispatchEvent(new SubmitEvent('submit', {bubbles: true, cancelable: true}))`;
-    // A synthetic submit probes for the Dioxus handler without navigating if the
-    // server-rendered form has not been hydrated yet.
+    const error = 'document.querySelector("#entry-email-error .entry-example-content")';
+    const afterPaint = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    await waitFor(`Boolean(${initial}) && performance.getEntriesByName('first-paint', 'paint').length > 0`);
+    await evaluate(`window.initialEntryContent = ${initial}`);
+    if (mode === 'hydration') {
+      await waitFor('typeof window.startEntryAnimationHydration === "function"');
+      assert.equal(await evaluate('initialEntryContent.hasAttribute("data-node-hydration")'), true);
+      await evaluate(submit);
+      await afterPaint();
+      assert.equal(await evaluate(`Boolean(${error})`), false, 'the painted server form is not yet interactive');
+      await evaluate('window.startEntryAnimationHydration()');
+    }
+    await afterPaint();
+    assert.deepEqual(await evaluate('entryAnimations'), [], `${mode}: initial content does not enter`);
+
+    // Probe for the Dioxus handler without navigating even if it is not yet installed.
     await waitFor(`(() => {
       if (!${root}) return false;
-      if (!document.querySelector('#entry-email-error .entry-example-content')) ${submit};
-      return document.querySelector('#entry-email-error .entry-example-content') !== null;
+      if (!${error}) ${submit};
+      return ${error} !== null;
     })()`);
-    await waitFor('entryAnimationStarts.includes("Enter a valid email address.")');
+    const countEntries = text => `entryAnimations.filter(entry => entry.text === ${JSON.stringify(text)}).length`;
+    await waitFor(`${countEntries('Enter a valid email address.')} === 1`);
     await evaluate(submit);
     await evaluate(`${root}.querySelector('button[aria-controls="entry-details"]').click()`);
-    await waitFor('entryAnimationStarts.includes("Last checked just now.")');
+    await waitFor(`${countEntries('Last checked just now.')} === 1 &&
+      ${countEntries('Your changes are synced to this device.')} === 1`);
 
     const toastButton = `${root}.querySelector('button[type="button"]:not([aria-controls])')`;
     await evaluate(`${toastButton}.click()`);
-    await waitFor(`entryAnimationStarts.filter(text => text === 'Your changes were saved.').length === 1`);
+    await waitFor(`${countEntries('Your changes were saved.')} === 1`);
     await evaluate(`${toastButton}.click()`);
     await waitFor(`${root}.querySelector('[role="status"] .entry-example-content') === null`);
     await evaluate(`${toastButton}.click()`);
-    await waitFor(`entryAnimationStarts.filter(text => text === 'Your changes were saved.').length === 2`);
-    const starts = await evaluate('entryAnimationStarts');
-    assert.equal(starts.filter(text => text === 'Enter a valid email address.').length, 1);
-    assert.ok(starts.includes('Your changes are synced to this device.'));
-    assert.ok(!starts.some(text => text.startsWith('This content is already present')));
+    await waitFor(`${countEntries('Your changes were saved.')} === 2`);
+    assert.equal(await evaluate(`initialEntryContent === ${initial}`), true,
+      `${mode}: the original node survives all the updates without remounting`);
+    const records = await evaluate('entryAnimations');
+    for (const [message, transform, count] of [
+      ['Enter a valid email address.', 'translateY(calc(-1 * var(--spacing-2)))', 1],
+      ['Your changes were saved.', 'translateY(var(--spacing-2))', 2],
+      ['Your changes are synced to this device.', 'scale(0.95)', 1],
+      ['Last checked just now.', null, 1],
+    ]) {
+      assert.deepEqual(records.filter(entry => entry.text === message),
+        Array.from({length: count}, () => ({text: message, transform, opacity: [0, 1], padding: 'var(--spacing-2)'})),
+        `${mode}: ${message}`);
+    }
+    assert.equal(records.length, 5, `${mode}: no initial or repeat entry on rerender`);
     assert.deepEqual(exceptions, []);
   });
 }

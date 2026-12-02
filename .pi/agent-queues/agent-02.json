@@ -541,7 +541,11 @@
       "tests/use_entry_animation.rs",
       "tests/use_entry_animation_closure.browser.mjs",
       "tests/use_entry_animation_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a5647f531f2b0eacc9573551c36d1e428134a85c"
+    }
   },
   {
     "id": "useEntryAnimation-parent-review",

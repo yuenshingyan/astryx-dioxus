@@ -1,6 +1,6 @@
 use astryx_dioxus::{EntryAnimationPreset, use_entry_animation, use_entry_animation_scope};
 use dioxus::prelude::*;
-use dioxus_ssr::render;
+use dioxus_ssr::{pre_render, render};
 
 #[path = "../examples/showcase/use_entry_animation.rs"]
 mod showcase;
@@ -24,8 +24,21 @@ fn server_has_no_entry_style_even_with_the_scope_enabled() {
 
     #[component]
     fn ScopedChild() -> Element {
-        assert!(use_entry_animation(None).is_none());
-        assert!(use_entry_animation(Some(EntryAnimationPreset::ScaleIn)).is_none());
+        let default_style = use_entry_animation(None);
+        let slide_down_style = use_entry_animation(Some(EntryAnimationPreset::SlideDown));
+        let slide_up_style = use_entry_animation(Some(EntryAnimationPreset::SlideUp));
+        let fade_in_style = use_entry_animation(Some(EntryAnimationPreset::FadeIn));
+        let scale_in_style = use_entry_animation(Some(EntryAnimationPreset::ScaleIn));
+        assert_eq!(
+            [
+                default_style,
+                slide_down_style,
+                slide_up_style,
+                fade_in_style,
+                scale_in_style,
+            ],
+            [None; 5]
+        );
         rsx! { div { class: "existing", "Visible on the server" } }
     }
 
@@ -33,6 +46,24 @@ fn server_has_no_entry_style_even_with_the_scope_enabled() {
     dom.rebuild_in_place();
     let html = render(&dom);
     assert!(html.contains(r#"class="existing">Visible on the server"#));
+}
+
+#[test]
+fn prerender_keeps_the_initial_hydration_node_and_its_resting_style() {
+    let mut dom = VirtualDom::new(UseEntryAnimationExamples);
+    dom.rebuild_in_place();
+    let html = pre_render(&dom);
+    let initial = html
+        .split('<')
+        .find(|tag| tag.starts_with("div ") && tag.contains(r#"class="entry-example-content""#))
+        .and_then(|tag| tag.split_once('>').map(|(attrs, _)| attrs))
+        .expect("initial entry example");
+    assert!(initial.contains(r#"data-node-hydration=""#), "{initial}");
+    assert!(
+        initial.contains(r#"style="padding-block: var(--spacing-2)""#),
+        "{initial}"
+    );
+    assert!(!initial.contains("animation"), "{initial}");
 }
 
 #[test]
