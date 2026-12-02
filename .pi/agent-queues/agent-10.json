@@ -419,7 +419,11 @@
       "tests/table_row.rs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "157eadfcf49d195405604fbed64f6d20c9cd8abb"
+    }
   },
   {
     "id": "TableFooter-parent-review",
