@@ -5,11 +5,88 @@ use dioxus::prelude::*;
 use wasm_bindgen::JsCast;
 
 use astryx_dioxus::{
-    Button, ButtonSize, ButtonVariant, CalendarNavigation, HStack, SpacingStep,
-    StackCrossAlignment, StackMainAlignment, Text, TextColor, TextType, TextWeight,
-    UseCalendarDaysOptions, UseCalendarNavigationOptions, VStack, use_calendar_days,
-    use_calendar_navigation,
+    Button, ButtonSize, ButtonVariant, CalendarMonthCount, CalendarNavigation, CalendarSystem,
+    HStack, InternationalizationProvider, PlainDate, SpacingStep, StackCrossAlignment,
+    StackMainAlignment, Text, TextColor, TextType, TextWeight, UseCalendarDaysOptions,
+    UseCalendarNavigationOptions, VStack, use_calendar_days, use_calendar_navigation,
 };
+
+// The headless outputs can be checked in Wasm without modifying the named pager.
+#[component]
+pub(super) fn CalendarNavigationBrowserProbes() -> Element {
+    if !is_probe_requested() {
+        return rsx! {};
+    }
+    rsx! {
+        div { id: "calendar-navigation-browser-probes", hidden: true,
+            InternationalizationProvider { locale: "fr-u-ca-hebrew", calendar: CalendarSystem("buddhist"),
+                NavigationProbe { id: "default", initial: "2026-06-18" }
+            }
+            InternationalizationProvider { locale: "en",
+                NavigationProbe { id: "persian", initial: "2024-03-25", calendar: CalendarSystem("persian") }
+                NavigationProbe { id: "hebrew", initial: "2024-09-19", calendar: CalendarSystem("hebrew") }
+            }
+        }
+    }
+}
+
+fn is_probe_requested() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window()
+            .and_then(|window| window.location().search().ok())
+            .is_some_and(|search| {
+                search
+                    .trim_start_matches('?')
+                    .split('&')
+                    .any(|parameter| parameter == "calendar-navigation-probes=1")
+            })
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    false
+}
+
+#[component]
+fn NavigationProbe(
+    id: &'static str,
+    initial: &'static str,
+    #[props(default)] calendar: Option<CalendarSystem<'static>>,
+) -> Element {
+    let mut options = UseCalendarNavigationOptions {
+        initial_value: Some(initial),
+        ..Default::default()
+    };
+    if let Some(calendar) = calendar {
+        options.calendar = calendar;
+        options.number_of_months = CalendarMonthCount::Two;
+    }
+    let Ok(nav) = use_calendar_navigation(options) else {
+        return rsx! { output { "Unable to resolve calendar probe" } };
+    };
+    let iso = |PlainDate { year, month, day }| format!("{year:04}-{month:02}-{day:02}");
+    let visible = nav
+        .visible_months
+        .iter()
+        .copied()
+        .map(iso)
+        .collect::<Vec<_>>()
+        .join(",");
+    let calendar_months = nav
+        .visible_calendar_months
+        .iter()
+        .map(|pair| format!("{}-{:02}", pair.year, pair.month))
+        .collect::<Vec<_>>()
+        .join(",");
+    rsx! {
+        output {
+            "data-probe": id,
+            "data-base-month": iso(nav.base_month),
+            "data-visible-months": visible,
+            "data-calendar-months": calendar_months,
+            "{nav.month_year_label}"
+        }
+    }
+}
 
 #[component]
 pub(super) fn UseCalendarNavigationMonthPager() -> Element {
