@@ -1,17 +1,32 @@
-"""Localize Stack's archived one-level raster residuals without rewriting captures."""
+"""Check fresh Stack pattern pixels or localize the archived residuals (read-only)."""
 import argparse
 from collections import Counter
 import hashlib
 import json
 from pathlib import Path
 
-from stack_patterns import ROOT, png
+from stack_patterns import ROOT, difference, png
 
 
-def verified_png(directory, shot):
+def verified_path(directory, shot):
     path = directory / shot["path"]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == shot["sha256"], path
-    return png(path)
+    return path
+
+
+def compare_fresh(directory, published, actual):
+    # The published deployment is not the pinned React build. Compare only the
+    # two assigned patterns in the captured environment, allowing no new drift.
+    print(f'Fresh {actual["browser"]}; published {published["browser"]}', flush=True)
+    for name, maximum in (("directions", 0), ("fill", 1)):
+        reference, rendered = published["cases"][name], actual["cases"][name]
+        assert rendered["clip"] == reference["clip"], (name, rendered["clip"], reference["clip"])
+        result = difference(
+            verified_path(ROOT, reference["screenshot"]),
+            verified_path(directory, rendered["screenshot"]),
+        )
+        print(f"{name}: {json.dumps(result)}", flush=True)
+        assert result["maxChannelError"] <= maximum, (name, maximum, result)
 
 
 def contains(box, x, y):
@@ -30,12 +45,16 @@ def neighborhood(image, x, y, width, height):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", nargs="?", type=Path, default=ROOT / "stack-raster")
+    parser.add_argument("--fresh", action="store_true", help="Compare fresh Directions and Fill captures")
     args = parser.parse_args()
     published = json.loads((ROOT / "stack-published.json").read_text())
     actual = json.loads((args.capture / "measurements.json").read_text())
-    assert actual["browser"] == published["browser"]
     assert actual["viewport"] == published["viewport"]
     assert actual["sourceCapture"] == published["capturedAt"]
+    if args.fresh:
+        compare_fresh(args.capture, published, actual)
+        return
+    assert actual["browser"] == published["browser"]
     expected = {
         "directions": {},
         "alignment": {"astryx-button__label": 138, "astryx-button": 72},
@@ -44,8 +63,8 @@ def main():
     for name, counts in expected.items():
         reference, rendered = published["cases"][name], actual["cases"][name]
         assert rendered["clip"] == reference["clip"], name
-        width, height, original = verified_png(ROOT, reference["screenshot"])
-        actual_width, actual_height, image = verified_png(args.capture, rendered["screenshot"])
+        width, height, original = png(verified_path(ROOT, reference["screenshot"]))
+        actual_width, actual_height, image = png(verified_path(args.capture, rendered["screenshot"]))
         assert (width, height) == (actual_width, actual_height), name
         regions = Counter()
         for index in range(0, len(original), 3):
