@@ -1,0 +1,8 @@
+{
+  "assignment": "useIcon-closure-05",
+  "requirements": {
+    "useIcon:05": "Partial: use_icon takes a name only. In the use_icon Rust suite, open_keys_and_semantic_overrides_return_raw_nodes_or_intentionally_nothing asserts a medium hook request even under a Small default, a Large request through the named Icon, and the Icon's explicit accent token and aria-label. The use_icon browser suite asserts inherited square size and currentColor paint for the raw success SVG versus a 24px square and explicit success-token paint for Icon; its accessibility-tree checks require the raw SVG to be ignored and the standalone Icon to be an image named Deployment succeeded. It compares nonblank captures against the pinned defaultIcons.success SVG at both inherited sizes and the explicit size and color. BLOCKED for the documented theme-aware success/warning/error pattern: requires Theme-owned icon entries and an accessor for the nearest theme definition."
+  },
+  "rust": ["use_icon"],
+  "browser": ["use_icon"]
+}
