@@ -473,7 +473,11 @@
       "tests/use_linkify.rs",
       "tests/use_linkify_closure.browser.mjs",
       "tests/use_linkify_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useLinkify-closure-05",
