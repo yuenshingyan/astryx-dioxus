@@ -100,19 +100,30 @@ fn unmatched_text_is_preserved_with_or_without_definitions() {
 }
 
 #[test]
-fn repeated_custom_tokens_preserve_surrounding_text() {
+fn plain_text_projects_badge_and_repeated_custom_tokens_in_order() {
     let mut dom = VirtualDom::new(|| {
-        let tokens = vec![ChatComposerToken::Custom {
-            value: "猫".into(),
-            render: Callback::new(|()| rsx! { em { "Cat" } }),
-        }];
-        rsx! { ChatTokenizedText { tokens, text: "猫 & 猫" } }
+        let tokens = vec![
+            badge("@ada", "@Ada"),
+            ChatComposerToken::Custom {
+                value: "猫".into(),
+                render: Callback::new(|()| rsx! { em { "Cat" } }),
+            },
+        ];
+        rsx! { ChatTokenizedText { tokens, text: "猫 & @ada & 猫" } }
     });
     dom.rebuild_in_place();
     let html = render(&dom);
-    assert_eq!(html.matches("<em>Cat</em>").count(), 2);
-    assert!(
-        html.contains(" &#38; ") || html.contains(" &amp; "),
+    let (before_badge, after_badge) = html.split_once("class=\"astryx-badge ").unwrap();
+    assert_eq!(html.matches("<em>Cat</em>").count(), 2, "{html}");
+    assert_eq!(html.matches("class=\"astryx-badge ").count(), 1, "{html}");
+    assert!(before_badge.contains("<em>Cat</em>"), "{html}");
+    let (badge, trailing) = after_badge.split_once("@Ada</span>").unwrap();
+    assert!(badge.contains("data-variant=\"blue\""), "{html}");
+    assert!(trailing.contains("<em>Cat</em>"), "{html}");
+    assert!(!html.contains("@ada") && !html.contains('猫'), "{html}");
+    assert_eq!(
+        html.matches(" &#38; ").count() + html.matches(" &amp; ").count(),
+        2,
         "{html}"
     );
 }

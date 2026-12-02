@@ -565,7 +565,11 @@
       "tests/chat_tokenized_text_closure.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ab11c91f745a25d577658ce7e21991a362065c26"
+    }
   },
   {
     "id": "ChatTokenizedText-closure-05",

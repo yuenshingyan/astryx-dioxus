@@ -26,6 +26,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     text: 'Assign @Cindy and @Alex as reviewers.', display: 'inline',
     tokens: [['@Cindy', 'blue', 'inline-flex', true], ['@Alex', 'blue', 'inline-flex', true]],
   }, mixed]);
+  const basicBadges = await evaluate(`Array.from(document.querySelectorAll('${selector}')[1]
+    .querySelectorAll(':scope > .astryx-chat-tokenized-text__token > .astryx-badge'), badge => [
+      badge.textContent, badge.dataset.variant,
+    ])`);
+  assert.deepEqual(basicBadges, [['@Cindy', 'blue'], ['@Alex', 'blue']]);
   assert.deepEqual(exceptions, []);
-  console.log('ChatTokenizedText: all three arrangements, text order, badge paint variants and inline geometry passed');
+  console.log('ChatTokenizedText: all three arrangements, text order, Badge variants and inline geometry passed');
 });
