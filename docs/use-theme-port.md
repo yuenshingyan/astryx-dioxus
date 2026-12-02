@@ -23,12 +23,30 @@ sRGB `color-mix()` calls. Rust retains `None` for an unknown token. The map
 keeps its identity across unrelated renders and is replaced when the effective
 mode or theme changes.
 
-The hook consumes Rust theme definitions, not stylesheets. It does not replay
-upstream `defineTheme` generation (such as generated status roles or local
-build-time tokens) or read a registered JS/built theme from the document. Supply
-precomputed overrides in the Rust definition if a programmatic consumer needs
-them. A stylesheet-only `ThemeName` contributes its name and scheme but no
-programmatic overrides.
+For ordinary styling, prefer CSS custom properties such as
+`color: var(--color-text-primary)` (or StyleX tokens in upstream Astryx). The
+browser can then apply the local cascade, including `MediaTheme` surface
+styles and external stylesheet overrides. The hook reads ambient Theme mode
+and Rust theme definitions, not the computed CSS at the consumer's element.
+A stylesheet-only `ThemeName` contributes its name and scheme but no
+programmatic overrides. The hook does not replay upstream `defineTheme`
+generation (such as generated status roles or local build-time tokens) or
+read registered JS/built themes. Supply precomputed overrides in the Rust
+definition if a programmatic consumer needs them.
+
+Outside Dioxus components, use the same server-safe resolver with an explicit
+mode, equivalent to upstream `resolveThemeTokens(theme, {mode})`:
+
+```rust
+use astryx_dioxus::{ResolvedThemeMode, resolve_theme_tokens};
+
+let tokens = resolve_theme_tokens(None, ResolvedThemeMode::Dark);
+let text_color = tokens.get("--color-text-primary");
+```
+
+Pass `Some(&theme)` to include a Rust theme's overrides, or `None` for the
+pinned defaults. The standalone function does not resolve System mode or
+consult the CSS cascade.
 
 For a series, read `--color-data-categorical-blue` and pass the resulting
 string to SVG `fill`, canvas `fillStyle`, a Vega color range, a D3 scale, or a
@@ -43,9 +61,16 @@ actual SVG attributes.
   `node tests/fixtures/use-theme-closure/capture-defaults.mjs /path/to/astryx`,
   using an upstream checkout containing the pinned Git object. A re-rendering
   probe also checks override precedence, CSS reference and color resolution,
-  and the map identity transitions.
-- `use_theme_closure` (browser) tests default/provider mode readouts and
-  compares every RGBA channel of the live SVG bars against independently
+  and the map identity transitions. The standalone test compares the full
+  light-mode map with the hook inside a dark `MediaTheme` under a light
+  provider, and checks branch selection, reference resolution, and defaults
+  with no theme outside the component.
+- `use_theme_closure` (browser) checks the cascade boundary: ordinary text
+  styled with `var(--color-text-primary)` follows a local stylesheet override
+  while the chart's hook-resolved SVG text fill stays unchanged. This is a
+  computed-style behavior check, not a visual parity comparison. The suite
+  also tests default/provider mode readouts and compares every RGBA channel
+  of the live SVG bars against independently
   rasterized reference bars, in light and dark. It also passes the live colors
   to Canvas 2D `fillStyle` and compares the swatches with reference pixels.
   The offline reference combines

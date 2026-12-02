@@ -422,7 +422,11 @@
       "tests/use_theme_closure.rs",
       "tests/use_theme_name.browser.mjs",
       "tests/use_theme_name.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "aa61f96679d9e44f8f31cc0ab9d7e13d12536669"
+    }
   },
   {
     "id": "useTheme-parent-review",

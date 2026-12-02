@@ -7,7 +7,7 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 
 use super::component::{ThemeContext, ThemeMode, ThemeName};
-use super::tokens::resolve_theme_tokens;
+use super::tokens::{ResolvedThemeMode, resolve_theme_tokens};
 
 /// The active theme and effective scheme for consumers that cannot use CSS variables.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -96,10 +96,15 @@ impl ThemeName {
         {
             return Some(previous.clone());
         }
+        let mode = if is_dark {
+            ResolvedThemeMode::Dark
+        } else {
+            ResolvedThemeMode::Light
+        };
         let next = ResolvedTheme {
             theme: Rc::new(theme.clone()),
             is_dark,
-            tokens: Rc::new(resolve_theme_tokens(theme, is_dark)),
+            tokens: Rc::new(resolve_theme_tokens(Some(theme), mode)),
         };
         *cached = Some(next.clone());
         Some(next)

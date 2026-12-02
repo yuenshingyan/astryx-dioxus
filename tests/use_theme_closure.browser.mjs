@@ -75,6 +75,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await expectChart('dark');
   await evaluate(`document.documentElement.removeAttribute('data-theme')`);
   await expectDefault('dark');
+  const cssColor = `getComputedStyle(document.querySelector('#theme-chart-mode')).color`;
+  const chartFill = `getComputedStyle(document.querySelector('#theme-token-values svg text')).fill`;
+  const baseColor = 'rgb(255, 255, 255)';
+  const localColor = 'rgb(18, 52, 86)';
+  await evaluate(`{
+    const style = document.createElement('style');
+    style.id = 'test-theme-cascade';
+    style.textContent = '#theme-chart-mode { color: var(--color-text-primary); }';
+    document.head.append(style);
+  }`);
+  assert.equal(await evaluate(cssColor), baseColor, 'CSS text starts with the theme token');
+  assert.equal(await evaluate(chartFill), baseColor, 'programmatic SVG fill starts with the same token');
+  await evaluate(`document.querySelector('#test-theme-cascade').textContent +=
+    '#theme-token-values .astryx-card { --color-text-primary: #123456; }'`);
+  assert.equal(await evaluate(cssColor), localColor, 'CSS text follows the local stylesheet override');
+  assert.equal(await evaluate(chartFill), baseColor, 'programmatic SVG fill ignores the local stylesheet override');
+  await evaluate(`document.querySelector('#test-theme-cascade').remove()`);
   assert.deepEqual(exceptions, []);
-  console.log('useTheme: default/provider modes and pinned data-viz bar rasters passed');
+  console.log('useTheme: default/provider modes, pinned data-viz bar rasters, and CSS cascade boundary passed');
 });
