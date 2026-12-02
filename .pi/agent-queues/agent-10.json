@@ -131,7 +131,12 @@
       "tests/create_drag_to_snap_points_closure.browser.mjs",
       "tests/create_drag_to_snap_points_closure.rs",
       "tests/fixtures/create-drag-to-snap-points-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "python3 scripts/verify_queue_contribution.py failed (exit 1).\nstderr:\nmerge contribution cfac89cd: expected exactly one changed docs/closure-evidence/<assignment_id>.json (found 0).\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-GzSIkA/check.log\nRepair stopped: Integrate the saved one-axis pan port and supply the shared snap resolver and velocity-preserving settle engine at their upstream owner paths, or approve expanding this assignment to port those dependencies there.",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-10-createDragToSnapPoints-closure-01"
+    }
   },
   {
     "id": "createDragToSnapPoints-closure-05",
