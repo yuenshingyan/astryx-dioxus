@@ -56,12 +56,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const assertAxText = async message => {
     assert.ok((await axTree()).some(node => !node.ignored && node.name?.value === message), message);
   };
+  const assertTaskLiveRegion = async column => {
+    const message = `Task moved to ${column}`;
+    const region = await axFor('#vh-live');
+    assert.equal(region.properties?.find(property => property.name === 'live')?.value.value,
+      'polite', `${message}: AX live setting`);
+    const text = (await axTree()).filter(node => !node.ignored
+      && region.childIds?.includes(node.nodeId) && node.role?.value === 'StaticText');
+    assert.deepEqual(text.map(node => node.name?.value), [message], 'text in the task live region');
+  };
   assert.deepEqual(await evaluate(`(() => {
     const control = window.moveControl = document.getElementById('vh-move');
     const region = window.originalLive = document.getElementById('vh-live');
     control.focus();
     return [region.getAttribute('aria-live'), region.textContent, document.activeElement === control];
   })()`), ['polite', 'Task moved to Backlog', true]);
+  await assertTaskLiveRegion('Backlog');
   for (const column of ['In progress', 'Done', 'Backlog']) {
     const message = `Task moved to ${column}`;
     await press('Enter', 'Enter', 13, '\r');
@@ -70,9 +80,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       originalLive === document.getElementById('vh-live'),
       originalLive.getAttribute('aria-live'),
       document.activeElement === moveControl,
-      moveControl.parentElement.textContent.includes(${JSON.stringify(`Task is in ${column}`)})
-    ]`), [true, 'polite', true, true], message);
-    await assertAxText(message);
+      moveControl.parentElement.textContent.includes(${JSON.stringify(`Task is in ${column}`)}),
+      (${clipMetrics})(originalLive)
+    ]`), [true, 'polite', true, true, clipped('DIV')], message);
+    await assertTaskLiveRegion(column);
   }
   assert.deepEqual(await evaluate(`(() => {
     const control = document.getElementById('vh-filter');

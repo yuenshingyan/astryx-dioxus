@@ -1,0 +1,8 @@
+{
+  "assignment": "VisuallyHidden-closure-06",
+  "requirements": {
+    "VisuallyHidden:06": "Rust's live_region_example_renders_an_initial_polite_block_without_hiding_it_from_at checks a clipped polite div with the initial Backlog message and no aria-hidden, hidden, or inert. The visually_hidden browser suite checks that Enter on Move task cycles In progress, Done, and Backlog in sync with the visible column, without moving focus or replacing the clipped div. It asserts Chrome AX live=polite on the exact region and the matching non-ignored StaticText child at baseline and after every move. These verify the announcement semantics of the pinned template, not speech or raster parity. Suite execution is deferred to the coordinator."
+  },
+  "rust": ["visually_hidden"],
+  "browser": ["visually_hidden"]
+}

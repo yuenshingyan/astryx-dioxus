@@ -219,7 +219,11 @@
       "tests/use_table_column_resize.rs",
       "tests/use_table_column_resize_closure.browser.mjs",
       "tests/use_table_column_resize_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "92a5192831a48d10fc7a9c7cd8c41d88adf671cc"
+    }
   },
   {
     "id": "useTableColumnResize-parent-review",

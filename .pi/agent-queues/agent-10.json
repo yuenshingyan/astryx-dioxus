@@ -288,7 +288,11 @@
       "tests/visually_hidden.rs",
       "tests/visually_hidden_closure.browser.mjs",
       "tests/visually_hidden_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5bf8da67a1a848c6290a6938116b3432a6df93fe"
+    }
   },
   {
     "id": "VisuallyHidden-parent-review",

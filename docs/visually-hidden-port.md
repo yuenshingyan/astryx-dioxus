@@ -25,7 +25,9 @@ The templates use existing Card, Badge, Button, IconButton, Text, Icon and Layou
 
 **Closure-03 follow-up (not run in this queue).** The browser suite now queries the exact filter and heading nodes in AX, checks heading level 2 and its placement before the build cards, and verifies the clipped label separately from the decorative glyph. It checks that each clipped trend phrase is paired with the right delta and that both result-count changes agree with the visible build list and are exposed in AX. See [closure evidence](closure-evidence/VisuallyHidden-closure-03.json) for the declared suites.
 
-**Open manual and visual verification.** Check actual screen-reader speech and heading navigation; AX exposure and DOM updates do not establish speech. Non-Chromium clipping/AX and matched upstream captures of the recipes are still open. The historical evidence and separate parent-level dependency and approval blockers are below.
+**Closure-06 follow-up (not run in this queue).** The pinned `VisuallyHiddenLiveRegion` template and metadata confirm the Move task simulation and the persistent polite `div`. The existing showcase implements both. The browser test now checks Chrome's `live: polite` AX property on `#vh-live` itself and checks the exact static text under that node before activation and after each Enter-driven move. It also rechecks the clip after each update. See [closure evidence](closure-evidence/VisuallyHidden-closure-06.json).
+
+**Open manual and visual verification.** For actual Live Region speech, a real screen-reader/browser run of the showcase is needed: focus Move task, press Enter through the cycle, and record whether each updated “Task moved to …” message is spoken without moving focus. AX exposure and DOM updates do not establish speech. Manual heading navigation, non-Chromium clipping/AX, and matched upstream captures of the recipes are still open. No appearance parity is claimed here. The historical evidence and separate parent-level dependency and approval blockers are below.
 
 ## Verification and completion blockers
 
