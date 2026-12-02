@@ -443,7 +443,11 @@
       "tests/use_focus_trap.rs",
       "tests/use_focus_trap_closure.browser.mjs",
       "tests/use_focus_trap_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c4baf85eb7fc6f015e8882fc97852f7fe3c7689d"
+    }
   },
   {
     "id": "useFocusTrap-closure-05",
