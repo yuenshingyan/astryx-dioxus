@@ -1,0 +1,44 @@
+use dioxus::prelude::*;
+use dioxus_ssr::render;
+
+#[path = "../examples/showcase/use_truncation.rs"]
+mod showcase;
+
+use showcase::{TruncationExampleCell, TruncationStatusExample};
+
+#[test]
+fn caller_supplies_clamp_but_no_tooltip_before_layout() {
+    fn app() -> Element {
+        rsx! {
+            TruncationExampleCell { id: "off", text: "Unclamped", max_lines: 0 }
+            TruncationExampleCell { id: "single", text: "One line", max_lines: 1 }
+            TruncationExampleCell { id: "multi", text: "Several lines", max_lines: 4 }
+            TruncationExampleCell { id: "expanded", text: "Shown in full", max_lines: 4, is_expanded: true }
+            TruncationStatusExample {}
+        }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let anchor = |id: &str| {
+        html.split('<')
+            .filter_map(|part| part.split_once('>').map(|(tag, _)| tag))
+            .find(|tag| tag.starts_with("span ") && tag.contains(&format!(" id=\"{id}\"")))
+            .unwrap_or_else(|| panic!("Missing measured span {id}: {html}"))
+    };
+    for id in ["off", "single", "multi", "expanded", "tx-status"] {
+        let tag = anchor(id);
+        assert!(tag.contains(&format!("data-astryx-truncation-id=\"{id}\"")));
+        assert!(tag.contains("data-hook-state=\"false\""));
+        assert!(!tag.contains("tabindex="));
+        assert!(!tag.contains("title="));
+    }
+    assert!(!anchor("off").contains("overflow:hidden"));
+    assert!(anchor("single").contains("white-space:nowrap"));
+    assert!(anchor("multi").contains("-webkit-line-clamp:4"));
+    assert!(!anchor("expanded").contains("-webkit-line-clamp"));
+    assert!(anchor("tx-status").contains("white-space:nowrap"));
+    assert!(anchor("tx-status").contains("role=\"status\""));
+    assert!(html.contains(">Ready</span>"));
+    assert!(!html.contains("role=\"tooltip\""));
+}

@@ -47,8 +47,17 @@ try {
   await waitFor('!!document[Symbol.for("astryx.dioxus.truncation-presentation.v1")]?.loaded');
   assert.equal(await evaluate('performance.getEntriesByType("resource").filter(entry=>/\\/assets\\/truncation_presentation-.*\\.js$/.test(new URL(entry.name).pathname)).length'),2,'Dioxus requests separate Tooltip and Layer asset modules');
   assert.deepEqual(await evaluate('["tx-hook-build","tx-hook-bundle","tx-hook-readme"].map(id=>document.getElementById(id).dataset.hookState)'), ['true','true','false']);
-  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll("#tx-hook span[data-astryx-truncation-id]"), el => [el.hasAttribute("tabindex"), el.getAttribute("title") === el.textContent])'), [[true,true],[true,true],[false,false]], 'only measured clipped hook anchors get native recovery');
-  assert.equal(await evaluate('document.querySelectorAll("#text-examples .astryx-text[title],#text-examples [role=tooltip],#text-examples .astryx-text[aria-describedby]").length'),0,'Text adds no eager layers/title/duplicate descriptions');
+  await waitFor(`document.querySelectorAll('#tx-hook [role="tooltip"][data-tooltip-anchor]').length === 2 &&
+    ['tx-hook-build','tx-hook-bundle'].every(id => document.getElementById(id).hasAttribute('aria-describedby'))`);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#tx-hook span[data-astryx-truncation-id]'), el => {
+    const tip = document.querySelector('#tx-hook [role="tooltip"][data-tooltip-anchor="' + el.id + '"]');
+    return [el.getAttribute('tabindex'), el.hasAttribute('title'), el.getAttribute('aria-describedby') === (tip?.id ?? null),
+      !!tip && tip.textContent === el.textContent && !tip.matches(':popover-open')];
+  })`), [['0',false,true,true],['0',false,true,true],[null,false,true,false]],
+  'only measured clipped hook anchors get a closed Tooltip with the full path and its description');
+  assert.equal(await evaluate(`document.querySelectorAll('#text-examples .astryx-text[title],
+    #text-examples [role="tooltip"]:not(#tx-hook [data-tooltip-anchor="tx-hook-build"],#tx-hook [data-tooltip-anchor="tx-hook-bundle"]),
+    #text-examples .astryx-text[aria-describedby]').length`),0,'Text adds no eager layers/title/duplicate descriptions');
   for (const direction of ['ltr','rtl']) {
     await evaluate(`document.getElementById('text-examples').dir=${JSON.stringify(direction)}`);
     for (const placement of ['above','below','start','end']) {
