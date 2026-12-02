@@ -47,6 +47,12 @@ SHOWCASE_URL=http://127.0.0.1:8125 node tests/layout_footer.browser.mjs
 - The shared `tests/layout.browser.mjs` width fixture now uses divided side panels so the dividerless 16px overlap per panel does not offset the measured scrollport edges. It checks that the footer and header interiors share a width cap while their dividers remain full-width, in LTR and RTL. No production layout or named example changed in this fixture repair.
 - The overlay inset probe now uses the current Drawer and BottomSheet content boxes for local bleed, rather than their unpadded dialog shells. The shared Layout CSS reset also applies to BottomSheet's standalone root, following pinned `Layout/overlayPaddingReset.stylex.ts` (blob `7c4acbe00d29e9f6e7bc31e6f9fc4878b517e179`). The probe expects both bands in all three modals to fall back to 16px padding with no inherited width cap, while the background bands keep 24px padding and their 280px cap. `LayerContentBoundary` separately isolates the inherited divider default. The full-bleed Divider must reach the edges of the local content box at explicit 12px (Dialog), zero (Drawer), and default 16px (BottomSheet) inline padding. This repair has not been rerun in Chrome.
 
+## LayoutFooter-closure-02 handoff
+
+The footer implementation and named recipes were unchanged from the tree at `f8e2af308`. The browser contract probe now measures a caller-owned status output in a 3.5rem band alongside its existing numeric-height mount, landmark, pagination, and padding cases. The Actions assertions check the named recipe and verify that scrolling actually moves the muted Card while leaving the footer in place directly below the scrollport.
+
+`tests/layout_footer_closure.browser.mjs` captures the real Actions recipe and an isolated source replay of `LayoutFooterActions.tsx` at the pin above, using the catalog's 16:9 frame. It decodes each pair of PNGs and requires exact RGBA agreement in Neutral light/dark, LTR/RTL, at 400×225 and 320×180. This covers resting paint; the separate behavior suite checks Toast activation and focus, not Toast paint or timing. Both browser suites and the `layout_footer` Rust suite await the coordinator run. No new visual pass is claimed here.
+
 ## Open verification and blockers
 
-Matched visual comparison (including narrow widths and RTL), other engines, manual keyboard scrolling and screen-reader speech, and the full Rust suite remain open. No implementation blocker or out-of-scope file change was identified. The checklist remains open.
+The other named arrangement's matched visual comparison, other engines, manual keyboard scrolling and screen-reader speech, and the full Rust suite remain open. The checklist remains open.

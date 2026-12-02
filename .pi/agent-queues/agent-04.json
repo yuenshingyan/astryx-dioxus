@@ -234,7 +234,11 @@
       "tests/layout_header.rs",
       "tests/layout_panel.browser.mjs",
       "tests/layout_panel.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d6e0cd448bdd3d6e9e0cd5587af7435e0c12e9a3"
+    }
   },
   {
     "id": "LayoutFooter-closure-05",
