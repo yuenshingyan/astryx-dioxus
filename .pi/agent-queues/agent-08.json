@@ -329,7 +329,11 @@
       "tests/link_provider.rs",
       "tests/link_provider_closure.browser.mjs",
       "tests/link_provider_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "LinkProvider-parent-review",
