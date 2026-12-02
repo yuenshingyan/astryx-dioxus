@@ -5,7 +5,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8163'});
-  const groups = `document.querySelectorAll(':is(#command-palette-group-basic, #command-palette-group-composed) > [role=listbox] > [role=group]')`;
+  const groupSelector = ':is(#command-palette-group-basic, #command-palette-group-composed) > [role=listbox] > [role=group]';
+  const groups = `document.querySelectorAll(${JSON.stringify(groupSelector)})`;
   await waitFor(`${groups}.length === 5`);
   assert.deepEqual(await evaluate(`Array.from(${groups}, group => [getComputedStyle(group).flexDirection,
     getComputedStyle(group).rowGap, group.firstElementChild.getAttribute('aria-hidden'), group.parentElement.getAttribute('role')])`),
@@ -14,6 +15,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     '#command-palette-group-examples > h2, #command-palette-group-basic > h3, #command-palette-group-composed > h3'
   ), heading => heading.textContent)`), ['CommandPaletteGroup', 'CommandPaletteGroup — Basic', 'Composed groups']);
 
+  // Other showcase sections have groups with the same names and commands.
+  const {root} = await send('DOM.getDocument');
+  const {nodeIds} = await send('DOM.querySelectorAll', {nodeId: root.nodeId, selector: groupSelector});
   const {nodes} = await send('Accessibility.getFullAXTree');
   const byId = new Map(nodes.map(node => [node.nodeId, node]));
   const descendants = node => (node.childIds ?? []).flatMap(id => {
@@ -27,10 +31,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['Commands', ['Open Settings', 'Toggle Terminal']],
     ['Preferences', ['Color Theme', 'Font Size']],
   ];
-  for (const [heading, labels] of expectedGroups) {
-    const group = nodes.find(node => !node.ignored && node.role?.value === 'group' && node.name?.value === heading
-      && descendants(node).some(child => child.role?.value === 'option' && child.name?.value === labels[0]));
-    assert.ok(group, `missing accessible group: ${heading}`);
+  assert.equal(nodeIds.length, expectedGroups.length, 'number of scoped groups');
+  for (const [index, [heading, labels]] of expectedGroups.entries()) {
+    const {node: {backendNodeId}} = await send('DOM.describeNode', {nodeId: nodeIds[index]});
+    const group = nodes.find(node => node.backendDOMNodeId === backendNodeId);
+    assert.deepEqual([group?.ignored, group?.role?.value, group?.name?.value],
+      [false, 'group', heading], `accessible group: ${heading}`);
     const children = descendants(group).filter(node => !node.ignored);
     assert.ok(!children.some(node => node.role?.value === 'StaticText' && node.name?.value === heading),
       `group heading repeated in its accessibility subtree: ${heading}`);
