@@ -9,33 +9,31 @@ const referenceInk = {
 };
 
 function inkRegions(row) {
-  const bounds = row.getBoundingClientRect();
-  const x = Math.floor(bounds.left + scrollX);
-  const y = Math.floor(bounds.top + scrollY);
-  const clip = {x, y, width: Math.ceil(bounds.right + scrollX) - x,
-    height: Math.ceil(bounds.bottom + scrollY) - y, scale: 1};
-  const regions = Object.fromEntries(Object.entries({
+  return Object.fromEntries(Object.entries({
     label: '.astryx-item__label', description: '.astryx-item__description', icon: 'svg',
   }).map(([slot, selector]) => {
-    const {left, top, right, bottom} = row.querySelector(selector).getBoundingClientRect();
-    return [slot, [left + scrollX - x, top + scrollY - y, right + scrollX - x, bottom + scrollY - y]];
+    const node = row.querySelector(selector);
+    const {left, top, right, bottom} = node.getBoundingClientRect();
+    return [slot, {bounds: [left, top, right, bottom], color: getComputedStyle(node).color}];
   }));
-  return {clip, regions};
 }
 
-async function countReferenceInk(data, clip, regions, ink) {
+async function countReferenceInk(data, viewport, regions, ink) {
   const image = new Image();
   image.src = `data:image/png;base64,${data}`;
   await image.decode();
-  const canvas = new OffscreenCanvas(image.naturalWidth, image.naturalHeight);
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(image, 0, 0);
-  const sx = canvas.width / clip.width;
-  const sy = canvas.height / clip.height;
-  return Object.fromEntries(Object.entries(regions).map(([slot, [left, top, right, bottom]]) => {
-    const x = Math.floor(left * sx);
-    const y = Math.floor(top * sy);
-    const {data: pixels} = ctx.getImageData(x, y, Math.ceil(right * sx) - x, Math.ceil(bottom * sy) - y);
+  const {width, height, deviceScaleFactor: scale} = viewport;
+  if (image.naturalWidth !== width * scale || image.naturalHeight !== height * scale) {
+    throw new Error(`Unexpected viewport capture size: ${image.naturalWidth} × ${image.naturalHeight}`);
+  }
+  return Object.fromEntries(Object.entries(regions).map(([slot, {bounds: [left, top, right, bottom]}]) => {
+    const x = Math.floor(left * scale);
+    const y = Math.floor(top * scale);
+    const w = Math.ceil(right * scale) - x;
+    const h = Math.ceil(bottom * scale) - y;
+    const ctx = new OffscreenCanvas(w, h).getContext('2d');
+    ctx.drawImage(image, x, y, w, h, 0, 0, w, h);
+    const {data: pixels} = ctx.getImageData(0, 0, w, h);
     // The pinned story's Delete has no description; upstream assigns it the same text token as the label.
     const [r, g, b] = ink[slot === 'description' ? 'label' : slot];
     let count = 0;
@@ -212,7 +210,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   assert.ok(heights[0] > 0 && heights[0] < heights[1] && heights[1] < heights[2], `expected increasing row heights: ${heights}`);
   // Use a higher device scale for full-coverage stroke pixels even on diagonal artwork.
-  await send('Emulation.setDeviceMetricsOverride', {width: 1200, height: 1600, deviceScaleFactor: 3, mobile: false});
+  const viewport = {width: 1000, height: 800, deviceScaleFactor: 3, mobile: false};
+  await send('Emulation.setDeviceMetricsOverride', viewport);
   for (const [scheme, ink] of Object.entries(referenceInk)) {
     await send('Emulation.setEmulatedMedia', {features: [
       {name: 'prefers-color-scheme', value: scheme}, {name: 'prefers-reduced-motion', value: 'reduce'},
@@ -224,11 +223,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     })()`);
-    const {clip, regions} = await evaluate(`(${inkRegions})(${remove})`);
-    const {data} = await send('Page.captureScreenshot', {format: 'png', fromSurface: true, clip, captureBeyondViewport: true});
-    const counts = await evaluate(`(${countReferenceInk})(${[data, clip, regions, ink].map(value => JSON.stringify(value)).join(',')})`);
+    const regions = await evaluate(`(${inkRegions})(${remove})`);
+    for (const [slot, {bounds: [left, top, right, bottom]}] of Object.entries(regions)) {
+      assert.ok(left >= 0 && top >= 0 && right <= viewport.width && bottom <= viewport.height &&
+        right > left && bottom > top, `${scheme} destructive ${slot} must fit within the viewport: ${[left, top, right, bottom]}`);
+    }
+    // The open popover is fixed in the viewport. Capture that viewport and crop
+    // in pixel space rather than moving the capture to a scrolled document clip.
+    const {data} = await send('Page.captureScreenshot', {
+      format: 'png', fromSurface: true, captureBeyondViewport: false,
+    });
+    const args = [data, viewport, regions, ink].map(value => JSON.stringify(value)).join(',');
+    const counts = await evaluate(`(${countReferenceInk})(${args})`);
     for (const [slot, count] of Object.entries(counts)) {
-      assert.ok(count >= 3, `${scheme} destructive ${slot}: found only ${count} pixels matching the pinned ink`);
+      assert.ok(count >= 3, `${scheme} destructive ${slot}: found only ${count} pixels matching the pinned ink (computed color: ${regions[slot].color})`);
     }
     await press('Escape', 'Escape', 27);
     await waitFor(`!${isOpen(states)}`);
