@@ -352,7 +352,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/fixtures/command-palette-empty-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "36a5e275020d58ed9dbd7bf75b6c1d711a283eba"
+    }
   },
   {
     "id": "CommandPaletteEmpty-parent-review",

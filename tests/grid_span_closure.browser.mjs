@@ -10,7 +10,12 @@ const pin = '476a3153417dbf75c565f7df05b0784e94ddd59e';
 const fixture = new URL('./fixtures/grid-span-closure/reference.html.gz', import.meta.url);
 const upstream = gunzipSync(await readFile(fixture));
 const viewport = {width: 1200, height: 800, deviceScaleFactor: 1, mobile: false};
-const clip = {x: 32, y: 32, width: 448, height: 220, scale: 1};
+const patterns = [
+  {id: 'columns', name: 'GridSpanColumns', height: 172,
+    labels: ['Spans 2 columns', '1 col', '1 col', 'Spans 2 columns']},
+  {id: 'showcase', name: 'GridSpanShowcase', height: 264,
+    labels: ['Spans 3 columns', '1 col', '1 col', 'Full-width row', '1 col', 'Spans 2 columns']},
+];
 const stageId = 'grid-span-raster-stage';
 const directions = ['ltr', 'rtl'];
 const output = process.env.GRID_SPAN_RASTER_DIR;
@@ -31,7 +36,7 @@ function frameGrid(root, {x, y, width, height}, stageId) {
   stage.append(root);
 }
 
-async function capture({send, evaluate, waitFor, exceptions}, url, isUpstream) {
+async function capture({send, evaluate, waitFor, exceptions}, url, isUpstream, pattern, clip) {
   await send('Emulation.setDeviceMetricsOverride', viewport);
   await send('Emulation.setEmulatedMedia', {features: [
     {name: 'prefers-color-scheme', value: 'light'},
@@ -41,9 +46,10 @@ async function capture({send, evaluate, waitFor, exceptions}, url, isUpstream) {
   await send('Network.setBlockedURLs', {urls: isUpstream ? ['http://*', 'https://*'] : ['https://*']});
   const navigation = await send('Page.navigate', {url});
   assert.ok(!navigation.errorText, navigation.errorText);
-  const selector = isUpstream ? '#grid-span-columns-reference > .astryx-grid' : '#grid-span-columns';
+  const id = `grid-span-${pattern.id}`;
+  const selector = isUpstream ? `#${id}-reference > .astryx-grid` : `#${id}`;
   const sourceRoot = `document.querySelector(${JSON.stringify(selector)})`;
-  await waitFor(`${sourceRoot}?.children.length === 4 && getComputedStyle(${sourceRoot}).display === 'grid'`);
+  await waitFor(`${sourceRoot}?.children.length === ${pattern.labels.length} && getComputedStyle(${sourceRoot}).display === 'grid'`);
   if (isUpstream) {
     assert.equal(await evaluate(`document.querySelector('meta[name="astryx-source"]').content`), pin);
   }
@@ -72,9 +78,10 @@ async function capture({send, evaluate, waitFor, exceptions}, url, isUpstream) {
         font: getComputedStyle(text[0]).fontFamily,
       };
     })()`);
-    assert.deepEqual(info.bounds, [clip.x + 24, clip.y + 24, 400, 172], 'full grid is inside the crop');
-    assert.equal(info.direction, direction);
-    assert.deepEqual(info.labels, ['Spans 2 columns', '1 col', '1 col', 'Spans 2 columns']);
+    const context = `${pattern.name} ${isUpstream ? 'upstream' : 'Dioxus'} ${direction}`;
+    assert.deepEqual(info.bounds, [clip.x + 24, clip.y + 24, 400, pattern.height], `${context}: full grid is inside the crop`);
+    assert.equal(info.direction, direction, context);
+    assert.deepEqual(info.labels, pattern.labels, context);
     assert.match(info.font, /^"?Figtree(?:"|,|$)/);
     const {data} = await send('Page.captureScreenshot', {format: 'png', fromSurface: true, clip});
     shots.push(data);
@@ -110,28 +117,38 @@ async function comparePngs(reference, showcase, {width, height}) {
   return {differentPixels, firstDifference, colors: colors.map(set => set.size)};
 }
 
-const expected = await withTarget(target => capture(target, `data:text/html;base64,${upstream.toString('base64')}`, true));
-await withTarget(async target => {
-  const actual = await capture(target, process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8113', false);
-  if (output) await mkdir(output, {recursive: true});
-  const report = {pin, referenceHtmlSha256: sha256(upstream), browser: target.browser.Browser, viewport, clip,
-    theme: 'Neutral light', directions: {}};
-  for (const [i, direction] of directions.entries()) {
-    const images = [expected[i], actual[i]];
-    const bytes = images.map(data => Buffer.from(data, 'base64'));
-    const args = [...images, clip].map(value => JSON.stringify(value)).join(', ');
-    report.directions[direction] = {
-      ...await target.evaluate(`(${comparePngs})(${args})`),
-      upstreamPngSha256: sha256(bytes[0]), showcasePngSha256: sha256(bytes[1]),
-    };
-    if (output) {
-      await writeFile(join(output, `columns-${direction}-upstream.png`), bytes[0]);
-      await writeFile(join(output, `columns-${direction}-showcase.png`), bytes[1]);
+const referenceUrl = `data:text/html;base64,${upstream.toString('base64')}`;
+const showcaseUrl = process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8113';
+if (output) await mkdir(output, {recursive: true});
+const reports = [];
+for (const pattern of patterns) {
+  const clip = {x: 32, y: 32, width: 448, height: pattern.height + 48, scale: 1};
+  const expected = await withTarget(target => capture(target, referenceUrl, true, pattern, clip));
+  await withTarget(async target => {
+    const actual = await capture(target, showcaseUrl, false, pattern, clip);
+    const report = {pattern: pattern.name, pin, referenceHtmlSha256: sha256(upstream),
+      browser: target.browser.Browser, viewport, clip, theme: 'Neutral light', directions: {}};
+    for (const [i, direction] of directions.entries()) {
+      const images = [expected[i], actual[i]];
+      const bytes = images.map(data => Buffer.from(data, 'base64'));
+      const args = [...images, clip].map(value => JSON.stringify(value)).join(', ');
+      report.directions[direction] = {
+        ...await target.evaluate(`(${comparePngs})(${args})`),
+        upstreamPngSha256: sha256(bytes[0]), showcasePngSha256: sha256(bytes[1]),
+      };
+      if (output) {
+        await writeFile(join(output, `${pattern.id}-${direction}-upstream.png`), bytes[0]);
+        await writeFile(join(output, `${pattern.id}-${direction}-showcase.png`), bytes[1]);
+      }
     }
-  }
-  console.log(JSON.stringify(report, null, 2));
+    console.log(JSON.stringify(report, null, 2));
+    reports.push(report);
+  });
+}
+for (const report of reports) {
   for (const [direction, result] of Object.entries(report.directions)) {
-    assert.ok(result.colors.every(count => count > 2), `${direction}: neither capture may be blank`);
-    assert.equal(result.differentPixels, 0, `${direction}: GridSpanColumns differs from the upstream raster`);
+    const context = `${report.pattern} ${direction}`;
+    assert.ok(result.colors.every(count => count > 2), `${context}: neither capture may be blank`);
+    assert.equal(result.differentPixels, 0, `${context}: differs from the upstream raster`);
   }
-});
+}
