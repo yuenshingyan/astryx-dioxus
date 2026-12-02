@@ -48,7 +48,11 @@
       "tests/divider_metrics.mjs",
       "tests/fixtures/divider-closure/",
       "tests/fixtures/divider-neutral-reference.json"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f5526354801e4b509f2286e0900ba7f251c748cc"
+    }
   },
   {
     "id": "Divider-parent-review",

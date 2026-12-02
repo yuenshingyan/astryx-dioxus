@@ -1,0 +1,8 @@
+{
+  "assignment": "Divider-closure-09",
+  "requirements": {
+    "Divider:09": "The divider browser suite checks separator AX role, orientation, and name (including unnamed full-bleed and vertical separators, 'or', '0', 'Rich label', and explicit names/references). It checks that sign-in, full-bleed, and vertical rule segments are AX-ignored or generic, unnamed, and not focusable, and that Tab and Shift+Tab move directly between the theme switch and label toggle. The browser run is pending the coordinator. These checks are not speech evidence: an actual screen-reader session on the integrated showcase and a record of announcements or omissions are still required. The suite asserts custom-rule reflection and two transparent rule segments, documenting the existing gap only. FR3/OQ1/OQ2 require component-owner approval of the custom axis/fallback paint owner and whether Rule or Label gets a stable public target."
+  },
+  "rust": [],
+  "browser": ["divider"]
+}
