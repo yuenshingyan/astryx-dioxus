@@ -10,7 +10,6 @@ const examples = {
   MetadataListItemShowcase: 'metadata-project',
 };
 const padding = 16;
-const height = 320;
 const origin = {x: 16, y: 16};
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
@@ -39,9 +38,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     frame.dir = 'ltr';
     frame.style.cssText = [
       'position:fixed', 'z-index:2147483647', 'inset:auto',
-      'left:${origin.x}px', 'top:${origin.y}px', 'height:${height}px',
-      'box-sizing:border-box', 'padding:${padding}px', 'overflow:hidden', 'pointer-events:none',
-      'font:400 16px/normal Figtree,sans-serif', '-webkit-font-smoothing:antialiased',
+      'left:${origin.x}px', 'top:${origin.y}px',
+      'box-sizing:border-box', 'padding:${padding}px', 'pointer-events:none',
+      'font:400 16px/1.5 Figtree,sans-serif', '-webkit-font-smoothing:antialiased',
       'color:var(--capture-foreground,var(--color-text-primary))',
       'background-color:var(--capture-background,var(--color-background-card))',
     ].join(';');
@@ -50,31 +49,51 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       frame.toggleAttribute('data-metadata-reference', isReference);
       frame.style.colorScheme = scheme;
       frame.style.width = width + 'px';
+      frame.style.height = 'auto';
       frame.replaceChildren(isReference
         ? source.content.querySelector('#' + name).content.cloneNode(true)
         : targets[name]);
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const subject = frame.firstElementChild.getBoundingClientRect();
       const value = frame.querySelector('dd:last-child a > span');
+      const text = document.createRange();
+      if (value) text.selectNodeContents(value);
+
+      // Derive the clip from the laid-out record, not a fixed height that can
+      // crop the narrow, wrapped Showcase. Round the frame itself too, so its
+      // background fully covers the final pixel row.
+      const clipHeight = Math.ceil(frame.getBoundingClientRect().height);
+      frame.style.height = clipHeight + 'px';
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       return {
-        width: subject.width,
-        height: subject.height,
-        isWrapped: value ? value.offsetHeight > parseFloat(getComputedStyle(value).lineHeight) : null,
+        geometry: {
+          width: subject.width,
+          height: subject.height,
+          isWrapped: value ? text.getClientRects().length > 1 : null,
+        },
+        clipHeight,
+        hasOverflow: frame.scrollHeight > frame.clientHeight || frame.scrollWidth > frame.clientWidth,
+        fitsViewport: ${origin.y} + clipHeight <= innerHeight && ${origin.x} + width <= innerWidth,
       };
     };
   })()`);
 
-  const capture = async (name, scheme, width, isReference) => {
-    const geometry = await evaluate(`renderMetadataCapture(${JSON.stringify({name, scheme, width, isReference})})`);
-    assert.equal(geometry.width, width - 2 * padding, `${name}: capture content width`);
-    assert.ok(geometry.height > 0 && geometry.height <= height - 2 * padding, `${name}: content fits the capture`);
+  const capture = async (name, scheme, width, isReference, testCase) => {
+    const label = `${testCase} (${isReference ? 'reference' : 'port'})`;
+    const {geometry, clipHeight, hasOverflow, fitsViewport} = await evaluate(
+      `renderMetadataCapture(${JSON.stringify({name, scheme, width, isReference})})`,
+    );
+    assert.equal(geometry.width, width - 2 * padding, `${label}: capture content width`);
+    assert.ok(geometry.height > 0 && clipHeight >= geometry.height + 2 * padding,
+      `${label}: ${geometry.height}px record fits the ${clipHeight}px padded capture`);
+    assert.equal(hasOverflow, false, `${label}: capture frame does not clip content`);
+    assert.ok(fitsViewport, `${label}: ${width}×${clipHeight} capture fits the viewport`);
     const {data} = await send('Page.captureScreenshot', {
-      format: 'png', fromSurface: true, clip: {...origin, width, height, scale: 1},
+      format: 'png', fromSurface: true, clip: {...origin, width, height: clipHeight, scale: 1},
     });
     const png = Buffer.from(data, 'base64');
-    assert.equal(png.readUInt32BE(16), width, `${name}: PNG width`);
-    assert.equal(png.readUInt32BE(20), height, `${name}: PNG height`);
-    return {geometry, png};
+    assert.equal(png.readUInt32BE(16), width, `${label}: PNG width`);
+    assert.equal(png.readUInt32BE(20), clipHeight, `${label}: PNG height`);
+    return {geometry, clipHeight, png};
   };
 
   for (const name of Object.keys(examples)) {
@@ -82,9 +101,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       for (const contentWidth of [420, 180]) {
         const testCase = `${name}, neutral ${scheme}, ${contentWidth}px`;
         const width = contentWidth + 2 * padding;
-        const reference = await capture(name, scheme, width, true);
-        const actual = await capture(name, scheme, width, false);
+        const reference = await capture(name, scheme, width, true, testCase);
+        const actual = await capture(name, scheme, width, false, testCase);
         assert.deepEqual(actual.geometry, reference.geometry, `${testCase}: record geometry`);
+        assert.equal(actual.clipHeight, reference.clipHeight, `${testCase}: capture height`);
         if (name === 'MetadataListItemShowcase') {
           assert.equal(actual.geometry.isWrapped, contentWidth === 180, `${testCase}: repository link wrap`);
         }

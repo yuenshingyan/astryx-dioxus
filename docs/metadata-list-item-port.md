@@ -39,14 +39,18 @@ Checked the following Git blob hashes against the supplied tree for Meta Astryx
   independently of the port's component CSS. It compares each record's
   geometry and actual screenshot PNG bytes at the same pixel origin, with the
   bundled Figtree font, Neutral light and dark, and 420px and 180px content
-  widths. It also checks that the repository link wraps only at the narrow
-  width. Captures are regenerated in the same CDP session; no live catalog,
-  external font fetch, or historical screenshot is used. The replay covers the
-  record title and rows, not the surrounding catalog chrome, and is not an
-  executed upstream React build.
+  widths. After the coordinator's run failed the fixed-height fit assertion
+  on the Showcase replay, the test now measures the laid-out frame for each
+  capture and checks that both clips have the same height and fit without
+  overflow. It counts the repository link's text fragments to check that the
+  link wraps only at the narrow width. Captures are regenerated in the same
+  CDP session; no live catalog, external font fetch, or historical screenshot
+  is used. The replay covers the record title and rows, not the surrounding
+  catalog chrome, and is not an executed upstream React build.
 - Both suites are declared in the [assignment evidence](closure-evidence/MetadataListItem-closure-05.json)
-  for the coordinator. The raster comparison was not run in the assignment
-  worktree. Parent closure and manual assistive-technology checks remain open.
+  for the coordinator. The named-pattern suite passed in the reported run;
+  the repaired raster suite still needs a coordinator rerun. Parent closure
+  and manual assistive-technology checks remain open.
 
 ## Caller target
 

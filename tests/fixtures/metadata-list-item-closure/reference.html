@@ -3,8 +3,9 @@
   476a3153417dbf75c565f7df05b0784e94ddd59e (MIT; see THIRD_PARTY_NOTICES.md).
   Content: MetadataListItemBasic.tsx and MetadataListItemShowcase.tsx.
   Paint: default inline rules in MetadataList.tsx and MetadataListItem.tsx,
-  labelled Badge.tsx, default Link.tsx and Text/text.stylex.ts. Values come
-  from tokens.stylex.ts, neutralTheme.ts and neutralPalettes.generated.ts.
+  labelled Badge.tsx, default Link.tsx and Text/text.stylex.ts. Box sizing
+  follows reset.css. Values come from tokens.stylex.ts, neutralTheme.ts and
+  neutralPalettes.generated.ts.
   This fixture is not captured from a deployed catalog or the Dioxus port.
 -->
 <style>
@@ -42,6 +43,7 @@
   }
   [data-metadata-reference] dd { color: light-dark(#000000, #ffffff); }
   [data-metadata-reference] .badge {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -79,11 +81,15 @@
     max-width: 100%;
     align-items: center;
     gap: 0.125rem;
-    font: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
     text-decoration: none;
     color: light-dark(#1b1b1b, #f1f1f1);
   }
   [data-metadata-reference] a > span {
+    display: inline;
     font-size: 0.875rem;
     line-height: 1.4286;
     font-weight: 400;
