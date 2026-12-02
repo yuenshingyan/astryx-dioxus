@@ -3,9 +3,37 @@ import {readFileSync} from 'node:fs';
 
 import {withTarget} from './card_metrics.mjs';
 
-const reference = readFileSync(new URL('./fixtures/layout-header-closure/showcase-reference.html', import.meta.url), 'utf8');
+const showcaseReference = readFileSync(new URL('./fixtures/layout-header-closure/showcase-reference.html', import.meta.url), 'utf8');
+const replayStyles = showcaseReference.match(/<style>[\s\S]*?<\/style>/)?.[0];
+assert.ok(replayStyles, 'the pinned replay must include its independent stylesheet');
 
-function mountFrame(clip, scheme, direction, referenceHtml) {
+// Meta Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e:
+// LayoutHeaderWithActions.tsx (8ff79f3fa5b14a95985525f977b2e50058c92f7e).
+// Reuse the shared pinned declarations, but replay this template's own slot tree.
+const actionsReference = `${replayStyles}
+<div class="center">
+  <div class="layout">
+    <div class="column">
+      <div class="header">
+        <div class="inset">
+          <div class="row">
+            <h4>Dashboard</h4>
+            <button class="primary" type="button"><span class="button-content"><span class="button-label">New Item</span></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="middle">
+        <div class="content-slot"><div class="scroll"><div class="muted-card"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>`;
+const recipes = [
+  {name: 'LayoutHeaderShowcase', id: 'layout-header-showcase', reference: showcaseReference},
+  {name: 'LayoutHeaderWithActions', id: 'layout-header-actions', reference: actionsReference},
+];
+
+function mountFrame(clip, scheme, direction, id, referenceHtml) {
   document.getElementById('layout-header-capture')?.remove();
   const section = document.getElementById('layout-header-examples');
   const stage = document.createElement('div');
@@ -19,7 +47,7 @@ function mountFrame(clip, scheme, direction, referenceHtml) {
   } else {
     stage.style.backgroundColor = 'var(--color-background-surface)';
     // Retain the whole mounted recipe, including its real Center and fill Layout.
-    stage.append(section.querySelector('#layout-header-showcase').closest('.astryx-center').cloneNode(true));
+    stage.append(section.querySelector(`#${id}`).closest('.astryx-center').cloneNode(true));
   }
   section.append(stage);
 }
@@ -56,8 +84,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Emulation.setDeviceMetricsOverride', {width: 1024, height: 768, deviceScaleFactor: 1, mobile: false});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8124'});
-  await waitFor(`document.querySelector('#layout-header-showcase h4')?.textContent === 'Dashboard' &&
-    getComputedStyle(document.querySelector('#layout-header-showcase')).flexShrink === '0'`);
+  for (const {id} of recipes) {
+    await waitFor(`document.querySelector('#${id} h4')?.textContent === 'Dashboard' &&
+      getComputedStyle(document.getElementById('${id}')).flexShrink === '0'`);
+  }
   await send('Page.bringToFront');
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1000, y: 700});
   assert.equal(await evaluate('getComputedStyle(document.documentElement).fontSize'), '16px');
@@ -73,23 +103,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     for (const direction of ['ltr', 'rtl']) {
       for (const width of [400, 320]) {
         const clip = {x: 32, y: 32, width, height: width * 9 / 16, scale: 1};
-        const name = `${scheme} ${direction} ${clip.width}×${clip.height}`;
-        async function capture(html) {
-          const args = [clip, scheme, direction, html].map(value => JSON.stringify(value)).join(',');
-          await evaluate(`(${mountFrame})(${args})`);
-          await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-          const {data} = await send('Page.captureScreenshot', {format: 'png', fromSurface: true, clip});
-          return data;
+        for (const {name, id, reference} of recipes) {
+          const label = `${name}, ${scheme} ${direction} ${clip.width}×${clip.height}`;
+          async function capture(html) {
+            const args = [clip, scheme, direction, id, html].map(value => JSON.stringify(value)).join(',');
+            await evaluate(`(${mountFrame})(${args})`);
+            await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+            const {data} = await send('Page.captureScreenshot', {format: 'png', fromSurface: true, clip});
+            return data;
+          }
+          const expected = await capture(reference);
+          const actual = await capture(null);
+          const args = [expected, actual, clip].map(value => JSON.stringify(value)).join(',');
+          const diff = await evaluate(`(${compareRasters})(${args})`);
+          assert.ok(diff.paintedPixels > 0, `${label}: reference must not be flat`);
+          assert.equal(diff.differentPixels, 0, `${label}: first changed pixel ${JSON.stringify(diff.firstDifference)}`);
         }
-        const expected = await capture(reference);
-        const actual = await capture(null);
-        const args = [expected, actual, clip].map(value => JSON.stringify(value)).join(',');
-        const diff = await evaluate(`(${compareRasters})(${args})`);
-        assert.ok(diff.paintedPixels > 0, `${name}: reference must not be flat`);
-        assert.equal(diff.differentPixels, 0, `${name}: first changed pixel ${JSON.stringify(diff.firstDifference)}`);
       }
     }
   }
   assert.deepEqual(exceptions, []);
-  console.log('LayoutHeaderShowcase: decoded PNGs match the pinned-source replay in eight light/dark, LTR/RTL and width cases');
+  console.log('Both LayoutHeader recipes match their pinned-source replay in eight light/dark, LTR/RTL and width cases each');
 });
