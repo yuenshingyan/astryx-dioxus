@@ -880,7 +880,11 @@
       "tests/fixtures/code-closure/",
       "tests/fixtures/code-source-manifest.json",
       "tests/fixtures/code-source-reference.html"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Code-parent-review",
