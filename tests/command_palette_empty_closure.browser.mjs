@@ -37,6 +37,9 @@ function present({stageId, clip, scheme, name, reference, portNode}) {
     stage.append(copy);
   }
   document.body.append(stage);
+  // Editing can scroll the input into view despite focus({preventScroll: true}).
+  // The stage is viewport-fixed, but CDP's screenshot clip starts at the page origin.
+  window.scrollTo({top: 0, left: 0, behavior: 'instant'});
   const {width, height} = stage.lastElementChild.getBoundingClientRect();
   return [width, height];
 }
@@ -86,7 +89,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const capture = async html => {
         const settings = {stageId, clip, scheme, name, reference: html};
         const size = await evaluate(`(${present})({ ...${JSON.stringify(settings)}, portNode: ${surfaces}[${index}] })`);
-        await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+        const origin = await evaluate(`new Promise(resolve => requestAnimationFrame(() =>
+          requestAnimationFrame(() => resolve([visualViewport.pageLeft, visualViewport.pageTop]))))`);
+        assert.deepEqual(origin, [clip.x, clip.y], `${name} / ${scheme}: screenshot clip origin`);
         const {data} = await send('Page.captureScreenshot', {format: 'png', fromSurface: true, clip});
         return {size, data};
       };
@@ -110,6 +115,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`document.activeElement === ${field} && document.hasFocus()`);
   await send('Input.insertText', {text: 'missing'});
   await waitFor(`${surfaces}[0]?.textContent === ${JSON.stringify(search)}`);
+  await evaluate(`${field}.blur()`);
   await compareCase('search', 0);
 
   assert.deepEqual(exceptions, []);
