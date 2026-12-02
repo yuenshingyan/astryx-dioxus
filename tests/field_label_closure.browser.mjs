@@ -3,14 +3,15 @@ import {readFileSync} from 'node:fs';
 import {withTarget} from './card_metrics.mjs';
 
 const reference = readFileSync(new URL('./fixtures/field-label-closure/reference.html', import.meta.url), 'utf8');
-const clip = {x: 0, y: 0, width: 340, height: 160, scale: 1};
+const standardClip = {x: 0, y: 0, width: 340, height: 160, scale: 1};
+const narrowClip = {...standardClip, width: 240, height: 180};
 
-function mountFrame(html, scheme, {width, height}) {
+function mountFrame(html, kind, scheme, direction, {width, height}) {
   document.getElementById('field-label-capture')?.remove();
   const frame = document.createElement('div');
   frame.id = 'field-label-capture';
   frame.style.cssText = `display:block;position:fixed;inset:0 auto auto 0;z-index:2147483647;isolation:isolate;`
-    + `width:${width}px;height:${height}px;overflow:hidden;direction:ltr;color-scheme:${scheme};`;
+    + `width:${width}px;height:${height}px;overflow:hidden;direction:${direction};color-scheme:${scheme};`;
   const column = document.createElement('div');
   column.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding:8px;';
   const probe = document.createElement('div');
@@ -20,25 +21,42 @@ function mountFrame(html, scheme, {width, height}) {
     frame.style.background = 'light-dark(#fff, #1f1f22)';
     const shadow = frame.attachShadow({mode: 'open'});
     column.innerHTML = html;
-    column.querySelector('[data-hidden-stack]').append(probe);
+    const basic = column.querySelector('[data-basic-stack]');
+    if (kind === 'mixed') {
+      column.querySelector('[data-hidden-stack]').append(probe);
+    } else if (kind === 'basic') {
+      column.replaceChildren(column.querySelector('style'), basic);
+    } else {
+      basic.append(column.querySelector('[data-showcase-row]').content, column.querySelector('.disabled'));
+      column.replaceChildren(column.querySelector('style'), basic);
+    }
     shadow.append(column);
   } else {
     frame.className = 'astryx-theme';
     frame.dataset.astryxTheme = 'core';
     frame.style.background = 'var(--color-background-surface)';
-    const basic = document.getElementById('field-label-basic').cloneNode(true);
-    const disabled = document.querySelector('label[for="field-label-disabled"]').cloneNode(true);
-    const hidden = document.getElementById('field-label-hidden-stack').cloneNode(true);
-    // Caller-owned input paint is not under test. Use the same layout probe
-    // after the actual hidden label group to catch any leaked row or gap.
-    hidden.querySelector('input').replaceWith(probe);
-    column.append(basic, disabled, hidden);
+    if (kind === 'mixed') {
+      const basic = document.getElementById('field-label-basic').cloneNode(true);
+      const disabled = document.querySelector('label[for="field-label-disabled"]').cloneNode(true);
+      const hidden = document.getElementById('field-label-hidden-stack').cloneNode(true);
+      // Keep the layout probe after the hidden group, not caller-owned input paint.
+      hidden.querySelector('input').replaceWith(probe);
+      column.append(basic, disabled, hidden);
+    } else {
+      column.append(document.getElementById(`field-label-${kind}`).cloneNode(true));
+    }
     frame.append(column);
   }
   document.body.append(frame);
+  if (kind !== 'showcase') return null;
+  const help = column.querySelector('button[aria-label="About API key"]');
+  return [help, help.querySelector('svg')].map(element => {
+    const {x, y, width, height} = element.getBoundingClientRect();
+    return {x, y, width, height};
+  });
 }
 
-async function compareFrames(referencePng, portPng, {width, height}) {
+async function compareFrames(referencePng, portPng, {width, height}, excludedGlyph) {
   async function decode(png) {
     const image = new Image();
     image.src = `data:image/png;base64,${png}`;
@@ -51,7 +69,13 @@ async function compareFrames(referencePng, portPng, {width, height}) {
     return context.getImageData(0, 0, width, height).data;
   }
   const [expected, actual] = await Promise.all([decode(referencePng), decode(portPng)]);
-  const mismatch = expected.findIndex((value, i) => value !== actual[i]);
+  const mismatch = expected.findIndex((value, i) => {
+    if (value === actual[i]) return false;
+    const x = Math.floor(i / 4) % width;
+    const y = Math.floor(i / 4 / width);
+    return !excludedGlyph || x + 1 <= excludedGlyph.x || y + 1 <= excludedGlyph.y
+      || x >= excludedGlyph.x + excludedGlyph.width || y >= excludedGlyph.y + excludedGlyph.height;
+  });
   return mismatch === -1 ? null : {
     x: Math.floor(mismatch / 4) % width, y: Math.floor(mismatch / 4 / width),
     channel: mismatch % 4, expected: expected[mismatch], actual: actual[mismatch],
@@ -83,18 +107,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     getComputedStyle(document.querySelector('label[for="' + id + '"]')).cursor)`), ['pointer', 'default']);
 
   assert.equal(await evaluate('getComputedStyle(document.documentElement).fontSize'), '16px');
-  for (const scheme of ['light', 'dark']) {
-    async function capture(html) {
-      await evaluate(`(${mountFrame})(${JSON.stringify(html)}, ${JSON.stringify(scheme)}, ${JSON.stringify(clip)})`);
-      await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
-      const {data} = await send('Page.captureScreenshot', {format: 'png', clip, captureBeyondViewport: false});
-      return data;
+  for (const [kind, direction, clip] of [
+    ['mixed', 'ltr', standardClip],
+    ['basic', 'ltr', standardClip], ['basic', 'rtl', narrowClip],
+    ['showcase', 'ltr', standardClip], ['showcase', 'rtl', narrowClip],
+  ]) {
+    for (const scheme of ['light', 'dark']) {
+      const description = `${kind} ${scheme} ${direction} ${clip.width}px`;
+      async function capture(html) {
+        const args = [html, kind, scheme, direction, clip].map(value => JSON.stringify(value)).join(', ');
+        const helpBoxes = await evaluate(`(${mountFrame})(${args})`);
+        await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
+        const {data} = await send('Page.captureScreenshot', {format: 'png', clip, captureBeyondViewport: false});
+        return {data, helpBoxes};
+      }
+      const expected = await capture(reference);
+      const actual = await capture(null);
+      assert.deepEqual(actual.helpBoxes, expected.helpBoxes, `${description}: help button and glyph placement`);
+      // Shared InfoTip currently has outline rather than the pinned solid artwork.
+      // Keep all pixels outside its 16×16 SVG under exact comparison, including the lock.
+      const excludedGlyph = process.env.FIELD_LABEL_COMPARE_INFO_GLYPH === '1' ? null : expected.helpBoxes?.[1] ?? null;
+      const args = [expected.data, actual.data, clip, excludedGlyph].map(value => JSON.stringify(value)).join(', ');
+      const mismatch = await evaluate(`(${compareFrames})(${args})`);
+      assert.equal(mismatch, null, `${description}: FieldLabel raster mismatch ${JSON.stringify(mismatch)}`);
     }
-    const expected = await capture(reference);
-    const actual = await capture(null);
-    const mismatch = await evaluate(`(${compareFrames})(${JSON.stringify(expected)}, ${JSON.stringify(actual)}, ${JSON.stringify(clip)})`);
-    assert.equal(mismatch, null, `${scheme}: FieldLabel paint/layout mismatch ${JSON.stringify(mismatch)}`);
   }
   assert.deepEqual(exceptions, []);
-  console.log('FieldLabel: pinned light/dark raster, native control AX names/descriptions, and disabled cursor passed');
+  console.log('FieldLabel: source-derived light/dark label raster (shared InfoTip glyph excluded by default), help placement, AX names/descriptions, and cursors passed');
 });

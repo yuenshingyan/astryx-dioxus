@@ -1,8 +1,9 @@
 <!-- Source-derived reference: Meta Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e.
      FieldLabel.tsx StyleX declarations and theme/tokens.stylex.ts core defaults,
-     flattened to CSS. Visible text follows FieldLabelBasic and the disabled
-     FieldLabelShowcase case. The hidden case uses the showcase's Search text
-     and a paint probe in place of the caller-owned control. -->
+     flattened to CSS. The named stacks use the pinned CLI templates. The
+     help row uses InfoTip.tsx and the solid info glyph from Icon/defaultIcons.tsx.
+     The hidden case uses the showcase's Search text and a paint probe in
+     place of the caller-owned control. -->
 <style>
   .stack { display: flex; flex-direction: column; gap: 1rem; }
   .group { display: flex; flex-direction: column; }
@@ -11,6 +12,22 @@
     align-items: center;
     gap: .25rem;
     font: 500 .875rem/1.4286 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: light-dark(#4e606f, #aaafb5);
+    cursor: pointer;
+  }
+  .row { display: inline-flex; align-items: center; vertical-align: top; gap: .25rem; }
+  .lock, .help svg { display: block; flex-shrink: 0; width: 1rem; height: 1rem; }
+  .help {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    vertical-align: middle;
+    padding: .125rem;
+    margin: 0;
+    border: 0;
+    border-radius: 9999px;
+    background-color: transparent;
     color: light-dark(#4e606f, #aaafb5);
     cursor: pointer;
   }
@@ -39,6 +56,9 @@
     width: 1px;
   }
 </style>
-<div class="stack"><label for="email-input" class="label">Email address<span class="marker"><span aria-hidden="true"> ∙ </span>Required</span></label><div class="group"><label for="phone-input" class="label">Phone number<span class="marker"><span aria-hidden="true"> ∙ </span>Optional</span></label><span class="description">Include country code for international numbers</span></div></div>
+<div class="stack" data-basic-stack><label for="email-input" class="label">Email address<span class="marker"><span aria-hidden="true"> ∙ </span>Required</span></label><div class="group"><label for="phone-input" class="label">Phone number<span class="marker"><span aria-hidden="true"> ∙ </span>Optional</span></label><span class="description">Include country code for international numbers</span></div></div>
 <label for="disabled-input" class="label disabled">Disabled field</label>
+<template data-showcase-row>
+  <span class="row"><label for="api-input" class="label"><svg class="lock" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>API key</label><button type="button" class="help" aria-label="About API key"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 3a9 9 0 100 18 9 9 0 000-18zm0 4a1 1 0 100 2 1 1 0 000-2zm-.75 3.75a.75.75 0 011.5 0v5.5a.75.75 0 01-1.5 0v-5.5z"/></svg></button></span>
+</template>
 <div class="stack" data-hidden-stack><div class="hidden-group"><label for="search-input" class="label sr-only">Search</label><span class="description sr-only">Search the catalog</span></div></div>

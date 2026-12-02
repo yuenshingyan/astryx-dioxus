@@ -62,6 +62,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`!!document[Symbol.for('astryx.dioxus.button.runtime')]?.records.get(${trigger})`);
     assert.equal(await evaluate(`${trigger}.getAttribute('aria-label')`), `About ${name}`);
   }
+  const {nodes: helpNodes} = await send('Accessibility.getFullAXTree');
+  for (const name of ['API key', 'Phone number', 'Digest', 'Search']) {
+    assert.ok(helpNodes.some(node => !node.ignored && node.role?.value === 'button'
+      && node.name?.value === `About ${name}`), `exposed help button About ${name}`);
+  }
   const search = `document.getElementById('field-label-search')`;
   const hiddenStack = `document.getElementById('field-label-hidden-stack')`;
   assert.ok(await evaluate(`(() => {
@@ -134,6 +139,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...p});
   await preview(phoneHelp);
   assert.equal(await evaluate(`${tooltip(phoneHelp)}.textContent`), 'Use a number where we can reach you');
+  await assertControlsUntouched();
   for (const type of ['mousePressed', 'mouseReleased']) {
     await send('Input.dispatchMouseEvent', {type, ...p, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1});
   }
@@ -145,6 +151,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await focusByKeyboard(digestHelp);
   await preview(digestHelp);
   assert.equal(await evaluate(`${tooltip(digestHelp)}.textContent`), 'One email a week');
+  await assertControlsUntouched();
   await key('Enter', 'Enter', 13);
   await pinned(digestHelp);
   await assertControlsUntouched();
@@ -152,6 +159,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await closed(digestHelp);
   await key(' ', 'Space', 32);
   await pinned(digestHelp);
+  await assertControlsUntouched();
   await key(' ', 'Space', 32);
   await closed(digestHelp);
   await assertControlsUntouched();

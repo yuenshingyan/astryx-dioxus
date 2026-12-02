@@ -730,7 +730,11 @@
       "tests/field_status.rs",
       "tests/field_status_announcement.mjs",
       "tests/fixtures/field-label-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "96cf89860bf324262228f6e4fe504b65e592b9de"
+    }
   },
   {
     "id": "FieldLabel-parent-review",
