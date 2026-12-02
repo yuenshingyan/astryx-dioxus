@@ -129,7 +129,11 @@
       "tests/grid_span.rs",
       "tests/grid_span_closure.browser.mjs",
       "tests/grid_span_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "de3cbd7358fbf027f700a0aa853ce30c5c239298"
+    }
   },
   {
     "id": "GridSpan-closure-05",
