@@ -14,11 +14,25 @@ pub(super) fn TruncationExampleCell(
     let truncation = use_truncation(id.clone(), max_lines, is_expanded);
     let is_truncated = (truncation.is_truncated)();
     let full_text = (truncation.full_text)();
+    // Dioxus retains omitted inline declarations when updating `style`, so every
+    // mode must override the previous clamp on the same measured span.
     let style = match (max_lines, is_expanded) {
-        (0, _) | (_, true) => "display:block;max-width:120px;overflow-wrap:anywhere".to_owned(),
-        (1, false) => "display:block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap".to_owned(),
+        (0, _) | (_, true) => concat!(
+            "display:block;max-width:120px;overflow:visible;text-overflow:clip;",
+            "white-space:normal;overflow-wrap:anywhere;word-break:normal;",
+            "-webkit-line-clamp:none;-webkit-box-orient:initial"
+        )
+        .to_owned(),
+        (1, false) => concat!(
+            "display:block;max-width:120px;overflow:hidden;text-overflow:ellipsis;",
+            "white-space:nowrap;overflow-wrap:inherit;word-break:inherit;",
+            "-webkit-line-clamp:none;-webkit-box-orient:initial"
+        )
+        .to_owned(),
         (lines, false) => format!(
-            "display:-webkit-box;-webkit-line-clamp:{lines};-webkit-box-orient:vertical;overflow:hidden;max-width:120px;word-break:break-all"
+            "display:-webkit-box;max-width:120px;overflow:hidden;text-overflow:clip;\
+             white-space:inherit;overflow-wrap:inherit;word-break:break-all;\
+             -webkit-line-clamp:{lines};-webkit-box-orient:vertical"
         ),
     };
     rsx! {

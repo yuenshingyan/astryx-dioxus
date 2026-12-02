@@ -66,14 +66,23 @@ try {
 
   await toggleExpanded();
   await waitFor(`${expandButton}.getAttribute('aria-expanded') === 'true' && !(${observesStatus})`);
+  const statusStyle = () => evaluate(`(() => {
+    const style = getComputedStyle(${status});
+    return [style.whiteSpace, style.overflow, style.textOverflow];
+  })()`);
+  assert.deepEqual(await statusStyle(), ['normal', 'visible', 'clip'],
+    'expansion overrides the inline single-line clamp on the mounted span');
   assert.deepEqual(await evaluate(`[
-    ${status} === window.statusAnchor, ${status}.scrollWidth === ${status}.offsetWidth,
-    ${status}.scrollHeight === ${status}.offsetHeight, ${status}.offsetHeight > ${initialBounds[1]},
-    ${status}.dataset.hookState, ${statusTip}?.textContent === ${status}.textContent
-  ]`), [true, true, true, true, 'true', true],
-    'the full text fits in the expanded box, but the same anchor retains the clamped answer');
+    ${status}.scrollWidth === ${status}.offsetWidth, ${status}.scrollHeight === ${status}.offsetHeight,
+    ${status}.offsetHeight > ${initialBounds[1]}
+  ]`), [true, true, true], 'the full text wraps and fits in a taller box');
+  assert.deepEqual(await evaluate(`[
+    ${status} === window.statusAnchor, ${status}.dataset.hookState,
+    ${statusTip}?.textContent === ${status}.textContent
+  ]`), [true, 'true', true], 'the same anchor retains the clamped answer and measured full text');
   await toggleExpanded();
   await waitFor(`${expandButton}.getAttribute('aria-expanded') === 'false' && (${observesStatus})`);
+  assert.deepEqual(await statusStyle(), ['nowrap', 'hidden', 'ellipsis'], 'collapse restores the inline clamp');
   assert.deepEqual(await bounds(), initialBounds);
 
   await changeStatus();

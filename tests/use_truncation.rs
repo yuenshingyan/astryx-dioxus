@@ -36,7 +36,12 @@ fn caller_supplies_clamp_but_no_tooltip_before_layout() {
     assert!(!anchor("off").contains("overflow:hidden"));
     assert!(anchor("single").contains("white-space:nowrap"));
     assert!(anchor("multi").contains("-webkit-line-clamp:4"));
-    assert!(!anchor("expanded").contains("-webkit-line-clamp"));
+    for id in ["off", "expanded"] {
+        let tag = anchor(id);
+        assert!(tag.contains("-webkit-line-clamp:none"));
+        assert!(tag.contains("white-space:normal"));
+        assert!(tag.contains("overflow:visible"));
+    }
     assert!(anchor("tx-status").contains("white-space:nowrap"));
     assert!(anchor("tx-status").contains("role=\"status\""));
     assert!(html.contains(">Ready</span>"));

@@ -51,6 +51,23 @@ one clamped ref releases both registrations for its still-connected old root
 without affecting its peers. These are behavioral assertions, not visual
 reference comparisons.
 
+## Integration repair
+
+The verifier reported passing `text`, `text_truncation`, and the focused Rust
+suites, then failed `use_truncation` on expanded status geometry: the answer
+and anchor were retained, but the text still overflowed horizontally and the
+box was no taller. Dioxus 0.7.10 restores omitted inline declarations when
+updating `style`, so the saved fixture kept `white-space:nowrap` and
+`overflow:hidden` after expansion. Each fixture style now explicitly overrides
+the previous clamp. The browser test checks computed wrapping, overflow and
+ellipsis through expansion and reclamping, alongside the original geometry and
+retained-answer assertions. The SSR test checks the explicit unclamped styles.
+An offline Node probe using the installed Dioxus interpreter with stub CSSOM
+storage reproduced the saved fixture's stale clamp and checked that the repair
+sets and restores all three declarations. Focused formatting, syntax, JSON and
+diff checks passed. No production hook code changed; the coordinator still
+needs to rerun the Rust and browser suites.
+
 ## Remaining blockers
 
 - **01:** Zero clears both outputs in clamped mode, but changing to zero while
