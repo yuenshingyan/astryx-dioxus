@@ -330,8 +330,8 @@ pub use hover_card::{
 pub use i18n::{
     Collator, CollatorCaseFirst, CollatorError, CollatorLocaleMatcher, CollatorOptions,
     CollatorSensitivity, CollatorUsage, InternationalizationProvider,
-    InternationalizationProviderProps, MessagesByLocale, TextDirection, use_collator,
-    use_direction, use_locale,
+    InternationalizationProviderProps, MessagesByLocale, TextDirection, TranslationValue,
+    TranslationValues, Translator, use_collator, use_direction, use_locale, use_translator,
 };
 pub use icon::{
     Icon, IconDefaultSizeContext, IconDefaultSizeProvider, IconEntry, IconRequest, IconSize,
