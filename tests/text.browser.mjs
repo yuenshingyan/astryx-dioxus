@@ -55,9 +55,12 @@ try {
       !!tip && tip.textContent === el.textContent && !tip.matches(':popover-open')];
   })`), [['0',false,true,true],['0',false,true,true],[null,false,true,false]],
   'only measured clipped hook anchors get a closed Tooltip with the full path and its description');
-  assert.equal(await evaluate(`document.querySelectorAll('#text-examples .astryx-text[title],
-    #text-examples [role="tooltip"]:not(#tx-hook [data-tooltip-anchor="tx-hook-build"],#tx-hook [data-tooltip-anchor="tx-hook-bundle"]),
-    #text-examples .astryx-text[aria-describedby]').length`),0,'Text adds no eager layers/title/duplicate descriptions');
+  const eagerTextSelector = [
+    '#text-examples .astryx-text[title]',
+    '#text-examples [role="tooltip"]:not(#tx-hook [data-tooltip-anchor="tx-hook-build"],#tx-hook [data-tooltip-anchor="tx-hook-bundle"])',
+    '#text-examples .astryx-text[aria-describedby]',
+  ].join(',');
+  assert.equal(await evaluate(`document.querySelectorAll(${JSON.stringify(eagerTextSelector)}).length`),0,'Text adds no eager layers/title/duplicate descriptions');
   for (const direction of ['ltr','rtl']) {
     await evaluate(`document.getElementById('text-examples').dir=${JSON.stringify(direction)}`);
     for (const placement of ['above','below','start','end']) {
