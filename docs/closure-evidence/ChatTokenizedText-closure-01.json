@@ -1,0 +1,11 @@
+{
+  "assignment": "ChatTokenizedText-closure-01",
+  "requirements": {
+    "ChatTokenizedText:01": "Against the pinned API, Rust maps string children to the text: String prop and reuses ChatComposerToken with Badge and Custom cases; neither the text component nor the token definition exposes a size or placement enum. plain_text_projects_badge_and_repeated_custom_tokens_in_order asserts one actual blue @Ada Badge between two caller-rendered <em>Cat</em> elements, with no raw serialized values in the output.",
+    "ChatTokenizedText:02": "structured_tokens_forward_badge_variants_and_default_to_neutral compares the ordered rendered data-variant values for explicit neutral, info, success, warning, error, blue, cyan, green, orange, pink, purple, red, teal and yellow, plus neutral for an omitted variant.",
+    "ChatTokenizedText:03": "literal_matches_respect_order_and_last_duplicate_definition asserts literal a+ matches twice, the overlapping a+b leaves its b as plain text, and the empty definition produces no token. unmatched_text_is_preserved_with_or_without_definitions asserts exact whitespace, case and Unicode with omitted, empty-valued and nonmatching definitions; the mixed projection test also checks both escaped ampersand separators.",
+    "ChatTokenizedText:04": "chat_tokenized_text compares the Basic showcase against the pinned ChatTokenizedTextBasic example: the named system-message bubble reads 'Assign @Cindy and @Alex as reviewers.' and contains exactly two direct token Badges with labels @Cindy and @Alex and variant blue, in that order. These are content and geometry assertions, not a raster comparison. Suite execution is deferred to the coordinator."
+  },
+  "rust": ["chat_tokenized_text"],
+  "browser": ["chat_tokenized_text"]
+}
