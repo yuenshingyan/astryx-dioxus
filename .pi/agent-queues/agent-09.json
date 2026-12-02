@@ -906,7 +906,11 @@
       "tests/use_hotkeys.rs",
       "tests/use_hotkeys_closure.browser.mjs",
       "tests/use_hotkeys_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useHotkeys-closure-05",
