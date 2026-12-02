@@ -81,6 +81,38 @@ fn structured_tokens_forward_badge_variants_and_default_to_neutral() {
 }
 
 #[test]
+fn example_taxonomy_is_caller_chosen() {
+    let mut dom = VirtualDom::new(|| {
+        let tokens = [
+            ("@cindy", "@Cindy", BadgeVariant::GREEN),
+            ("#bug", "#bug", BadgeVariant::BLUE),
+            ("#feat", "#feature", BadgeVariant::RED),
+        ]
+        .into_iter()
+        .map(|(value, label, variant)| ChatComposerToken::badge(value, label, Some(variant), None))
+        .collect();
+        rsx! { ChatTokenizedText { tokens, text: "@cindy filed #bug and #feat for the sprint" } }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let badges: Vec<_> = html
+        .split("data-variant=\"")
+        .skip(1)
+        .map(|part| {
+            let (variant, rest) = part.split_once('"').unwrap();
+            let (_, label_span) = rest.split_once("class=\"astryx-badge__label\"").unwrap();
+            let (_, label) = label_span.split_once('>').unwrap();
+            (label.split_once("</span>").unwrap().0, variant)
+        })
+        .collect();
+    assert_eq!(
+        badges,
+        [("@Cindy", "green"), ("#bug", "blue"), ("#feature", "red")],
+        "{html}"
+    );
+}
+
+#[test]
 fn unmatched_text_is_preserved_with_or_without_definitions() {
     const TEXT: &str = "  @Alice\t🙂\n\nNext line.  ";
     let mut dom = VirtualDom::new(|| {
