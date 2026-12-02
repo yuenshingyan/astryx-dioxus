@@ -17,6 +17,12 @@ Compared against Astryx revision `476a3153417dbf75c565f7df05b0784e94ddd59e`: [ho
 - Not run: Wasm compilation and `node tests/use_typeahead.browser.mjs` (native keyboard events, actual focus delegation, cycling/wrapping, arrow fallback and Space). With `USE_TYPEAHEAD_SHOWCASE_URL` set after registration, the browser suite also checks roving tabindex after focus enters an item, country prefix search, blur reset and activation.
 - Manual checks still open: native dead-key/Option and IME behavior across Firefox/Safari, screen-reader focus versus pressed-state announcements, and the example’s focus ring and layout compared with the pinned template.
 
+## useTypeahead-closure-05 evidence
+
+- This headless hook is for menu, listbox, select, and tree patterns: call it first and let its `on_match` callback delegate to the collection's existing list or grid focus manager. Leave text inputs unwired so the field owns typing. No hook-rendered UI or style variants are in scope; the menu markup check is not a visual comparison.
+- `node tests/use_typeahead.browser.mjs --logic-only` checks a printable React-shaped keydown and rejection of nested native composition. The browser branch traces the native return value before navigation: a matched or unmatched printable key skips navigation, while ArrowDown reaches it and changes focus. A reporting-only callback leaves focus and markup unchanged; only delegation to `focusItem` moves focus. The unwired input's keydown reaches neither handler.
+- No production changes were needed. Cargo and the Chrome-dependent assertions were left for the coordinator. No device or spoken-output checks were performed.
+
 ## Blocked integration
 
 - `examples/showcase.rs` is outside the assignment. Register `examples/showcase/use_typeahead.rs` there and render `UseTypeaheadExamples {}` to expose the example and enable the live bridge check.
