@@ -264,7 +264,11 @@
       "tests/visually_hidden.rs",
       "tests/visually_hidden_closure.browser.mjs",
       "tests/visually_hidden_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d3fec824d757a104f399fda9e6ca744edbeaed75"
+    }
   },
   {
     "id": "VisuallyHidden-closure-06",
