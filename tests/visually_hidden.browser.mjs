@@ -11,18 +11,51 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8119'});
   await waitFor('!!document.getElementById("vh-actions")');
-  assert.deepEqual(await evaluate(`['vh-heading','vh-live','vh-actions'].map(id => {
-    const el = document.getElementById(id), css = getComputedStyle(el), rect = el.getBoundingClientRect();
+  const clipped = tag => [tag, 'absolute', 'rect(0px, 0px, 0px, 0px)', 1, 1, 'none', 'none', null];
+  const clipMetrics = `el => {
+    const css = getComputedStyle(el), rect = el.getBoundingClientRect();
     return [el.tagName, css.position, css.clip, rect.width, rect.height, css.pointerEvents, css.userSelect, el.getAttribute('aria-hidden')];
-  })`), ['H2','DIV','DIV'].map(tag => [tag,'absolute','rect(0px, 0px, 0px, 0px)',1,1,'none','none',null]));
+  }`;
+  assert.deepEqual(await evaluate(`['#vh-heading', '#vh-live', '#vh-actions', '#vh-results', '#vh-filter > span:not([aria-hidden])']
+    .map(selector => document.querySelector(selector)).map(${clipMetrics})`),
+  ['H2', 'DIV', 'DIV', 'DIV', 'SPAN'].map(clipped));
+
   await send('Accessibility.enable');
-  const {nodes} = await send('Accessibility.getFullAXTree');
+  const {root} = await send('DOM.getDocument');
+  const axFor = async selector => {
+    const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector});
+    assert.ok(nodeId, selector);
+    const {nodes: [node]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
+    assert.ok(node && !node.ignored, `${selector} is exposed in AX`);
+    return node;
+  };
+  const heading = await axFor('#vh-heading');
+  assert.equal(heading.role.value, 'heading');
+  assert.equal(heading.name.value, 'Build status');
+  assert.equal(heading.properties.find(property => property.name === 'level')?.value.value, 2);
+  assert.equal(await evaluate(`(() => {
+    const cards = document.getElementById('vh-heading').nextElementSibling;
+    return ['astryx-core', 'astryx-charts', 'astryx-cli'].every(name => cards.textContent.includes(name));
+  })()`), true, 'hidden heading precedes the build cards');
+  const filter = await axFor('#vh-filter');
+  assert.equal(filter.role.value, 'button');
+  assert.equal(filter.name.value, 'Show passing builds only');
+
+  const axTree = async () => (await send('Accessibility.getFullAXTree')).nodes;
+  const nodes = await axTree();
   const has = (role, name) => nodes.some(node => !node.ignored && node.role?.value === role && node.name?.value === name);
-  assert.ok(has('heading', 'Build status'));
   for (const name of ['Download','Share','Delete']) assert.ok(has('button', name), name);
-  for (const name of ['increase from last month','decrease from last month']) {
-    assert.ok(nodes.some(node => !node.ignored && node.name?.value?.includes(name)), name);
+  for (const [delta, context] of [['+12%', 'increase from last month'], ['-4%', 'decrease from last month']]) {
+    assert.deepEqual(await evaluate(`(() => {
+      const suffix = [...document.querySelectorAll('#visually-hidden-examples span')]
+        .find(span => span.textContent.trim() === ${JSON.stringify(context)});
+      return [suffix.parentElement.textContent, (${clipMetrics})(suffix)];
+    })()`), [`${delta} ${context}`, clipped('SPAN')], context);
+    assert.ok(nodes.some(node => !node.ignored && node.name?.value?.includes(context)), context);
   }
+  const assertAxText = async message => {
+    assert.ok((await axTree()).some(node => !node.ignored && node.name?.value === message), message);
+  };
   assert.deepEqual(await evaluate(`(() => {
     const control = window.moveControl = document.getElementById('vh-move');
     const region = window.originalLive = document.getElementById('vh-live');
@@ -39,25 +72,32 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       document.activeElement === moveControl,
       moveControl.parentElement.textContent.includes(${JSON.stringify(`Task is in ${column}`)})
     ]`), [true, 'polite', true, true], message);
-    const {nodes: updatedNodes} = await send('Accessibility.getFullAXTree');
-    assert.ok(updatedNodes.some(node => !node.ignored && node.name?.value === message), message);
+    await assertAxText(message);
   }
-  assert.ok(has('button', 'Show passing builds only'));
   assert.deepEqual(await evaluate(`(() => {
     const control = document.getElementById('vh-filter');
     const region = window.originalResults = document.getElementById('vh-results');
     return [control.hasAttribute('aria-label'), control.hasAttribute('aria-labelledby'),
-      region.tagName, region.getAttribute('aria-live'), region.textContent];
-  })()`), [false, false, 'DIV', 'polite', '2 build results']);
+      control.querySelector('span[aria-hidden="true"]').textContent,
+      control.querySelector('span:not([aria-hidden])').textContent,
+      region.tagName, region.getAttribute('aria-live'), region.getAttribute('aria-atomic'), region.textContent];
+  })()`), [false, false, '✓', 'Show passing builds only', 'DIV', 'polite', 'true', '2 build results']);
   await waitFor('originalResults.dataset.mounts === "1"');
   assert.equal(await evaluate('originalResults.dataset.clicks'), '0');
+  const assertFilterState = async (message, isFiltered, builds) => {
+    await waitFor(`originalResults.textContent === ${JSON.stringify(message)}`);
+    assert.deepEqual(await evaluate(`(() => {
+      const control = document.getElementById('vh-filter');
+      return [originalResults === document.getElementById('vh-results'),
+        originalResults.getAttribute('aria-live'), document.activeElement === control,
+        control.getAttribute('aria-pressed'),
+        [...control.nextElementSibling.querySelectorAll('li')].map(item => item.textContent)];
+    })()`), [true, 'polite', true, String(isFiltered), builds], message);
+    await assertAxText(message);
+  };
   await evaluate(`document.getElementById('vh-filter').focus()`);
   await press(' ', 'Space', 32, ' ');
-  await waitFor('originalResults.textContent === "1 build result"');
-  assert.equal(await evaluate(`originalResults === document.getElementById('vh-results')
-    && originalResults.getAttribute('aria-live') === 'polite'
-    && document.activeElement === document.getElementById('vh-filter')
-    && document.activeElement.getAttribute('aria-pressed') === 'true'`), true);
+  await assertFilterState('1 build result', true, ['astryx-core — Passing']);
   assert.equal(await evaluate('originalResults.dataset.clicks'), '0');
   // Test delivery without hit-testing: the clipped root deliberately ignores pointer hits.
   await evaluate('originalResults.click()');
@@ -68,11 +108,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     && originalResults.dataset.mounts === '1'
     && originalResults.textContent === '1 build result'`), true);
   await press(' ', 'Space', 32, ' ');
-  await waitFor('originalResults.textContent === "2 build results"');
-  assert.equal(await evaluate(`originalResults === document.getElementById('vh-results')
-    && originalResults.getAttribute('aria-live') === 'polite'
-    && document.activeElement === document.getElementById('vh-filter')
-    && document.activeElement.getAttribute('aria-pressed') === 'false'`), true);
+  await assertFilterState('2 build results', false, ['astryx-core — Passing', 'astryx-charts — Failing']);
   assert.equal(exceptions.length, 0);
   console.log('VisuallyHidden: clipping, AX content and names, keyboard updates and focus, persistent regions, and custom-root event delivery passed');
 });

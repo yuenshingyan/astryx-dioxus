@@ -23,6 +23,8 @@ The templates use existing Card, Badge, Button, IconButton, Text, Icon and Layou
 
 **Verification only (added, not run in this queue).** `tests/visually_hidden.rs` checks that the Live Region example renders a clipped, polite `div` with the initial Backlog message and without attributes that hide it from AT. `tests/visually_hidden.browser.mjs` now drives the Move task cycle with Enter and the filter in both directions with Space. It checks that each control retains focus after activation and that each region stays mounted and polite, with the task message in Chrome's AX tree and in sync with the visible column. Existing heading, supplementary context, icon-only name, clipping, and custom-root event checks remain.
 
+**Closure-03 follow-up (not run in this queue).** The browser suite now queries the exact filter and heading nodes in AX, checks heading level 2 and its placement before the build cards, and verifies the clipped label separately from the decorative glyph. It checks that each clipped trend phrase is paired with the right delta and that both result-count changes agree with the visible build list and are exposed in AX. See [closure evidence](closure-evidence/VisuallyHidden-closure-03.json) for the declared suites.
+
 **Open manual and visual verification.** Check actual screen-reader speech and heading navigation; AX exposure and DOM updates do not establish speech. Non-Chromium clipping/AX and matched upstream captures of the recipes are still open. The historical evidence and separate parent-level dependency and approval blockers are below.
 
 ## Verification and completion blockers
