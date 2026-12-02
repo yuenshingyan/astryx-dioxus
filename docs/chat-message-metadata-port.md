@@ -25,6 +25,12 @@ The examples use `ChatMessageBubble.metadata` and inherit sender alignment. Copy
 
 Earlier revisions passed the standard Rust checks and covered empty slots, separators, sender order, status captions, and accessibility-tree exposure in SSR and Chrome. Added SSR cases for omitted scalars, zero in both slots, and caller-owned names. The revised browser regression covers the four template arrangements, semantic times, status icons, keyboard activation, and clipboard success/failure with a mock. Rust builds, SSR and browser execution were deferred to the coordinator. Published visual parity, the real system clipboard, and manual assistive technology remain unverified; leave the checklist open.
 
-## Blocked items
+## Closure follow-up: 01–04
 
-No implementation blockers for 01–07. The shared `THIRD_PARTY_NOTICES.md` is outside this assignment; the coordinator can add this showcase’s four SVG paths to its existing Heroicons inventory.
+The metadata files at the supplied recovery tip `f8e2af30` match this assignment’s baseline. That tip itself changes Stack Toast verification; the metadata showcase recovery is already present in `b04ba743`, which restores the patterns from `15da7a4`. No component or showcase changes were needed.
+
+The focused SSR suite checks both documented placements for a plain timestamp and the absence of a stray dot before a status when both scalar slots are empty. The browser suite also checks each status’s corresponding visible caption and decorative glyph, and compares the Footer Actions transcript, timestamp values, read receipt, and four assistant action icons to the [pinned template](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/ChatMessageMetadata/ChatMessageMetadataFooter.tsx). These checks supplement the existing model, accessible button name, keyboard activation, mock clipboard, and toast assertions. They are not a visual comparison. The coordinator runs both suites.
+
+**BLOCKED (04, appearance):** No reproducible raster reference for the pinned Footer Actions template is available in the worktree. Supply lossless captures from the template built at `476a3153417dbf75c565f7df05b0784e94ddd59e`, or a runnable local build of that template for the coordinator to capture. Record the theme and color scheme, font assets, viewport and crop, DPR, browser version, locale and timezone, and render the resting state with fonts loaded and no focused controls or toasts. Compare the port’s screenshot against that reference under the same conditions; DOM checks do not close the appearance requirement.
+
+The shared `THIRD_PARTY_NOTICES.md` is outside this assignment; the coordinator can add this showcase’s four SVG paths to its existing Heroicons inventory.

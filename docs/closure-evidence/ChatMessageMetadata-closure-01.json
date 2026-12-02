@@ -1,0 +1,11 @@
+{
+  "assignment": "ChatMessageMetadata-closure-01",
+  "requirements": {
+    "ChatMessageMetadata:01": "chat_message_metadata.browser checks the sending/Sending, sent/Sent, delivered/Delivered, read/Read and error/Failed mappings against data-status, the visible caption, title and a decorative SVG path. non_rendering_scalar_does_not_leave_a_separator_or_default_status and plain_timestamp_can_follow_raw_message_content_or_the_last_bubble assert no status is synthesized when omitted.",
+    "ChatMessageMetadata:02": "plain_timestamp_can_follow_raw_message_content_or_the_last_bubble asserts the string occurs once, after raw content in the message metadata slot or after the last bubble in its metadata slot, without the other slot. chat_message_metadata.browser asserts time/relative formats and datetime values, last-bubble placement in the previews, model labels and the four caller footer controls.",
+    "ChatMessageMetadata:03": "empty_metadata_has_no_row, non_rendering_scalar_does_not_leave_a_separator_or_default_status and empty_scalar_slots_do_not_leave_dots_before_status cover empty RSX, false conditions and empty strings without a row or stray dots as appropriate. zero_is_present_in_both_slots asserts 0·0; composite_footer_keeps_its_caller_supplied_action_name and caller_components_are_not_inspected_for_emptiness cover caller names and opaque content. chat_message_metadata.browser checks accessibility-tree button names and Enter activation of the caller callbacks.",
+    "ChatMessageMetadata:04": "chat_message_metadata.browser checks the pinned Footer Actions transcript, timestamps, user read receipt, absent assistant status, four action icons and button names, and GPT-4o label. Enter assertions verify Retry and both reactions through their distinct feedback, and Copy through the mock clipboard payload and success/failure feedback. BLOCKED for pinned appearance: the coordinator needs reproducible screenshots of the original Footer Actions template at 476a3153417dbf75c565f7df05b0784e94ddd59e (or a runnable pinned build to capture) before comparing port pixels. Suite execution is deferred to the coordinator."
+  },
+  "rust": ["chat_message_metadata"],
+  "browser": ["chat_message_metadata"]
+}
