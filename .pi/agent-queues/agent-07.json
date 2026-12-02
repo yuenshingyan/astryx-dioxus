@@ -291,7 +291,11 @@
       "tests/typeahead_item.rs",
       "tests/typeahead_item_closure.browser.mjs",
       "tests/typeahead_item_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b2e3c7833d456bd94089e8b9cd5699e0a0481d01"
+    }
   },
   {
     "id": "TypeaheadItem-parent-review",
