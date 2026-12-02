@@ -765,7 +765,11 @@
       "tests/use_clipboard.rs",
       "tests/use_clipboard_closure.browser.mjs",
       "tests/use_clipboard_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useClipboard-parent-review",
