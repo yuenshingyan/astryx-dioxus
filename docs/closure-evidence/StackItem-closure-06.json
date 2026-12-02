@@ -1,0 +1,9 @@
+{
+  "assignment": "StackItem-closure-06",
+  "requirements": {
+    "StackItem:06": "showcase_renders_the_pinned_static_fill_sequences_and_all_alignment_choices asserts the static/fill order, labels and 400px cap. stack_item.browser checks flex growth and width accounting with the gap. stack_item_closure.browser captures the actual StackItemFill React template from 476a315 and the live Rust row at matched Neutral light settings; it checks the full 400px row and asserts nonblank crops and zero differing decoded RGBA pixels across the intrinsic neighbor, gap, fill Card and text. Raster run delegated to the coordinator.",
+    "StackItem:07": "showcase_renders_the_pinned_static_fill_sequences_and_all_alignment_choices asserts the static/fill/static order, labels and 500px cap. stack_item.browser checks flex growth, width accounting and cross-axis alignment including an unwrapped VStack child. stack_item_closure.browser captures the actual StackItemShowcase React template from 476a315 and the live Rust row at matched Neutral light settings; it checks the full 500px row and asserts nonblank crops and zero differing decoded RGBA pixels across both static Cards, the middle fill Card, gaps and text. Raster run delegated to the coordinator."
+  },
+  "rust": ["stack_item"],
+  "browser": ["stack_item", "stack_item_closure"]
+}

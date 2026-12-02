@@ -345,7 +345,11 @@
       "tests/stack_toast.rs",
       "tests/stack_toast_pixels.py",
       "tests/stack_toast_source.py"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "476a6f498e9cb9a65c840540940c87ad4266aa2d"
+    }
   },
   {
     "id": "StackItem-parent-review",
