@@ -45,6 +45,8 @@ pub(super) fn TableHeaderExamples() -> Element {
                     TableRow { th { scope: "col", "Project" } TableHeaderCell { id: "project-hours-column", scope: TableCellScope::Column, "Hours" } }
                 }
                 TableBody { id: "project-table-body",
+                    style: "--project-body-fill:var(--color-background-muted)",
+                    background_color: "var(--project-body-fill)",
                     TableRow { id: "project-hours-row", TableHeaderCell { id: "project-docs-row", scope: TableCellScope::Row, "Documentation" } TableCell { id: "project-hours-cell", headers: "project-docs-row project-hours-column", "8" } }
                     TableRow { th { scope: "row", "Review" } TableCell { "4" } }
                 }

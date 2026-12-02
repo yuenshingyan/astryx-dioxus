@@ -1,0 +1,10 @@
+{
+  "assignment": "TableBody-closure-01",
+  "requirements": {
+    "TableBody:01": "Rust table_body: default_body_does_not_add_styles_or_roles compares the exact target-only tbody and row markup; native_body_keeps_rows_and_forwards_attributes checks the caller target, style, attributes, and sibling bodies; caller_styles_compose_on_one_native_body requires one class attribute and one ordered style attribute containing the explicit and forwarded declarations; table_emits_an_explicit_body_in_both_composition_modes compares caller and generated bodies with the same ordered rows. Browser table_body also checks the two caller style declarations on Project hours.",
+    "TableBody:02": "Rust table_body: table_emits_an_explicit_body_in_both_composition_modes compares the complete native table contents to one explicit tbody enclosing both ordered rows. Browser table_body checks THEAD/TBODY order, direct row parents, and Table-owned first-cell padding (4px/8px compact, 8px/12px balanced); this checks client structure and style inheritance, not hydration or visual parity.",
+    "TableBody:03": "At the pinned revision, TableBody.doc.mjs declares Table ownership and no named examples; the CLI template tree has no TableBody template and Grid Dividers metadata names Table. The existing table_body browser suite asserts section order, direct row counts (five and one), and first-cell text (Revenue and Product 1) in the local compact grid and data-mode product Table examples. No standalone example was added."
+  },
+  "rust": ["table_body"],
+  "browser": ["table_body"]
+}

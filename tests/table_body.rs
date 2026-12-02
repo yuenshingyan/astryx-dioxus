@@ -25,6 +25,42 @@ fn native_body_keeps_rows_and_forwards_attributes() {
 }
 
 #[test]
+fn caller_styles_compose_on_one_native_body() {
+    let html = render_element(rsx! {
+        Table {
+            TableBody {
+                class: "projects",
+                style: "background-color:white",
+                attributes: vec![
+                    Attribute::new("class", "custom", None, false),
+                    Attribute::new("style", "color:inherit", None, false),
+                    Attribute::new("background-color", "silver", Some("style"), false),
+                ],
+                TableRow { TableCell { "Documentation" } }
+            }
+        }
+    });
+    let (body, contents) = html
+        .split_once("<tbody ")
+        .and_then(|(_, body)| body.split_once('>'))
+        .expect("native body opening tag");
+    assert_eq!(body.matches("class=").count(), 1, "{body}");
+    assert_eq!(body.matches("style=").count(), 1, "{body}");
+    assert!(
+        body.contains("class=\"astryx-table-body projects custom\""),
+        "{body}"
+    );
+    assert!(
+        body.contains("style=\"background-color:white;color:inherit;background-color:silver\""),
+        "{body}"
+    );
+    assert!(contents.starts_with(concat!(
+        "<tr class=\"astryx-table-row\"><td class=\"astryx-table-cell\">Documentation</td></tr>",
+        "</tbody></table>",
+    )), "{contents}");
+}
+
+#[test]
 fn table_emits_an_explicit_body_in_both_composition_modes() {
     let children = render_element(rsx! {
         Table {
