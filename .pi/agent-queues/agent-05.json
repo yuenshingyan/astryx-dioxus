@@ -147,7 +147,11 @@
       "tests/side_nav_section.rs",
       "tests/side_nav_section_closure.browser.mjs",
       "tests/side_nav_section_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5f67718fe5a19316fd79bb6185e0c37a446121a3"
+    }
   },
   {
     "id": "SideNavSection-parent-review",
