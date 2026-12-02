@@ -348,7 +348,11 @@
       "tests/command_palette_list_closure.browser.mjs",
       "tests/command_palette_list_closure.rs",
       "tests/fixtures/command-palette-list-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "28d2c2395ec24b9376946e6204ef2fe1d7213bf4"
+    }
   },
   {
     "id": "CommandPaletteList-parent-review",
