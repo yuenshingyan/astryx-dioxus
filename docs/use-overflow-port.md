@@ -1,0 +1,13 @@
+# useOverflow: single-row measurement
+
+Reviewed the pinned [hook](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useOverflow.ts), [API doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useOverflow.doc.mjs), and [fit helper](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/computeOverflow.ts). The [OverflowList checkpoint](overflow-list-port.md) describes the existing private controller: its CSS gap and revision/cap protocol are specific to that component. That controller and its callers remain unchanged. Saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` changes the Stack Toast verifier, not useOverflow; the recovery notes list no standalone useOverflow patch.
+
+`use_overflow(item_count, UseOverflowOptions::default())` starts with every item visible and requires the count without the indicator. Defaults are zero CSS-pixel gap, zero minimum, collapse from the end, and use the visible container's own width. An explicit minimum can keep items visible when they do not fit. `ObserveParent` reads the visible container's immediate parent's content width (excluding padding and borders) so the visible container can stay content-sized while growing back.
+
+Bind `container_ref` and `measure_ref` to the two HTML containers' `onmounted` handlers. The caller provides all sizing children and, optionally, a final child marked `data-overflow-indicator`. The measurement copy stays layout-measurable but out of flow, hidden and inert. Render the prefix or suffix from `visible_count` and add the real indicator when `has_overflow` is true. The hook has no built-in markup or paint; this assignment makes no visual-parity claim.
+
+## Verification
+
+- `tests/use_overflow.rs` checks the required-count signature, defaults, initial SSR count (including zero items), and the two caller-owned containers with the final sizing indicator only in the hidden copy.
+- `tests/use_overflow.browser.mjs` exercises the production browser module in a standalone DOM fixture. It checks the zero-pixel fit boundary, a configured gap, zero and overhanging minimums, retained prefix/suffix, self resizing, parent content-width shrink/grow with an intrinsically sized row, and indicator reservation and removal on grow-back. It does not exercise the Rust-to-WASM bindings end to end.
+- Locally, 1,920 pure single-row fit cases matched the pinned `computeOverflow` result via Node. Cargo and Chrome checks are for the coordinator. Bounded rows, max/cap options for the standalone hook, and first-paint/no-flicker parity were not part of this assignment.

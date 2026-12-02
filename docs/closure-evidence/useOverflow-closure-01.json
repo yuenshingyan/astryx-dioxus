@@ -1,0 +1,11 @@
+{
+  "assignment": "useOverflow-closure-01",
+  "requirements": {
+    "useOverflow:01": "Rust required_item_count_and_documented_defaults checks the signature requires usize and gap/minimum are zero; the browser suite checks two items at the exact zero-gap boundary, one with an 8px gap, none at 20px by default, and two overhanging at 20px with a minimum of two.",
+    "useOverflow:02": "Rust required_item_count_and_documented_defaults asserts End; the browser suite compares the default prefix [Alpha, Beta] and explicit Start suffix [Beta, Gamma] at 82px.",
+    "useOverflow:03": "Rust required_item_count_and_documented_defaults asserts ObserveSelf; the browser suite shrinks the visible row without resizing its parent, then checks ObserveParent against an 82px content box inside a 122px border box, a 48px content-sized visible row at 50px parent width, and grow-back to all items at 108px.",
+    "useOverflow:04": "Rust unmounted_hook_keeps_all_items_in_caller_owned_markup checks both mount bindings and a final marked +3 more sizing button only in the hidden SSR copy. The browser suite checks all three hidden sizing items, the marked final indicator's 22px width, the visible Alpha/+2 more subset, and indicator removal only from the visible side on grow-back."
+  },
+  "rust": ["use_overflow"],
+  "browser": ["use_overflow"]
+}

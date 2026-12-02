@@ -308,7 +308,11 @@
       "tests/use_overflow.rs",
       "tests/use_overflow_closure.browser.mjs",
       "tests/use_overflow_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "db9bb2018212d172ba92adedd0ea8a7b490312c6"
+    }
   },
   {
     "id": "useOverflow-closure-05",
