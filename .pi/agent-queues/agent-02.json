@@ -90,7 +90,11 @@
       "tests/use_interactive_role.rs",
       "tests/use_interactive_role_closure.browser.mjs",
       "tests/use_interactive_role_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ecff6ec1262740a86b732a1c18de3f9aaf266940"
+    }
   },
   {
     "id": "useInteractiveRole-parent-review",

@@ -1,0 +1,9 @@
+{
+  "assignment": "useInteractiveRole-closure-03",
+  "requirements": {
+    "useInteractiveRole:03": "destination_then_handler_then_nearest_trigger_then_inert asserts that the default false resolves an href to Link and that true skips it in favor of the handler, inherited Button, or Inert. disabled_token_with_href_and_click_renders_a_button_without_a_destination checks that the enabled Token renders its href on an anchor but the disabled Token renders an aria-disabled button with no href and no disabled destination anywhere in the markup. The token suite also checks an href-less disabled link representation and the inherited button fallback.",
+    "useInteractiveRole:04": "named_example_renders_an_anchor_two_buttons_and_plain_content checks the native anchor and automatic Popover trigger button. The browser suite checks Enter follows the anchor, middle-click opens the destination in another tab without navigating the opener, and Enter/Escape open and close the automatic Popover with matching aria-expanded and panel state. Pinned useInteractiveRole.doc.mjs lists Token, Thumbnail, Item, and ClickableCard, and the pinned hook accepts href, onClick, and isDisabled only, with no size or color options. DropdownMenu context is blocked: its pinned implementation and the Rust port use explicit trigger bindings, not an interactive-role provider. Confirm that explicit triggers satisfy this requirement or approve departing from the pin and expanding scope to the DropdownMenu owner."
+  },
+  "rust": ["use_interactive_role", "token"],
+  "browser": ["use_interactive_role"]
+}
