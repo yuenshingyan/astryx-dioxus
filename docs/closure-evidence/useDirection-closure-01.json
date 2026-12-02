@@ -1,0 +1,10 @@
+{
+  "assignment": "useDirection-closure-01",
+  "requirements": {
+    "useDirection:01": "reads_the_nearest_provider_instead_of_dom_direction calls use_direction() and asserts fallback LTR despite RTL DOM, English LTR, Arabic RTL, nested explicit RTL and LTR overrides, unaffected outer RTL, and no provider-emitted dir. existing_consumer_observes_provider_direction_changes asserts LTR to RTL on the existing consumer.",
+    "useDirection:02": "Compared Rustdoc with the pinned API guidance: CSS logical properties instead of conditional spacing, shared icon mirroring, then lazy computed DOM direction for interaction logic; use the hook for render-time non-CSS coordinates. The browser suite compares full-canvas alpha coverage against the initial LTR plot: a CSS-only change stays within 15% of combined ink coverage, provider-only RTL exceeds that difference and reverses the occupied corners, and provider LTR restores the original plot within tolerance on the same canvas. This checks plotted coordinates, not pinned appearance.",
+    "useDirection:03": "BLOCKED: The pinned useDirection.doc.mjs has no named inline example, but the pinned InternationalizationProvider/useDirectionHookUsage.doc.mjs explicitly sets exampleFor: 'useDirection'. The coordinator must correct the requirement to distinguish no hook-owned inline example from the associated provider-owned template. No standalone example was added."
+  },
+  "rust": ["use_direction"],
+  "browser": ["use_direction_closure"]
+}

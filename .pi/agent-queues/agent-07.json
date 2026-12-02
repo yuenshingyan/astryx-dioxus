@@ -154,7 +154,11 @@
       "tests/use_direction.rs",
       "tests/use_direction_closure.browser.mjs",
       "tests/use_direction_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e262efb8e66ab29340a8ea2615009a36056ea1af"
+    }
   },
   {
     "id": "useDirection-parent-review",

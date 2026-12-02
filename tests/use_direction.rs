@@ -15,6 +15,12 @@ fn reads_the_nearest_provider_instead_of_dom_direction() {
     let mut dom = VirtualDom::new(|| {
         rsx! {
             div { dir: "rtl", DirectionProbe { id: "unprovided" } }
+            InternationalizationProvider { locale: "en",
+                DirectionProbe { id: "english" }
+                InternationalizationProvider { locale: "en", dir: Some(TextDirection::Rtl),
+                    DirectionProbe { id: "forced-rtl" }
+                }
+            }
             InternationalizationProvider { locale: "ar",
                 div { dir: "ltr", DirectionProbe { id: "derived" } }
                 InternationalizationProvider { locale: "ar", dir: Some(TextDirection::Ltr),
@@ -28,6 +34,8 @@ fn reads_the_nearest_provider_instead_of_dom_direction() {
     let html = render(&dom);
     for (id, direction) in [
         ("unprovided", "ltr"),
+        ("english", "ltr"),
+        ("forced-rtl", "rtl"),
         ("derived", "rtl"),
         ("nested", "ltr"),
         ("outer", "rtl"),
