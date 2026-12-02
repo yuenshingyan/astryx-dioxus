@@ -22,19 +22,30 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const text = selector => `document.querySelector(${JSON.stringify(selector)})?.textContent`;
   const name = text('#theme-name-root');
   const scoped = text('#theme-name-value');
-  const glyph = `document.querySelector('#theme-name-saved svg').innerHTML`;
+  const savedGlyph = async () => {
+    const {label, hidden, glyph} = await evaluate(`(() => {
+      const status = document.querySelector('#theme-name-saved');
+      const icon = status.querySelector('.astryx-icon');
+      return {
+        label: status.textContent.trim(),
+        hidden: icon.getAttribute('aria-hidden'),
+        glyph: icon.querySelector('svg').innerHTML,
+      };
+    })()`);
+    assert.equal(label, 'Saved');
+    assert.equal(hidden, 'true');
+    assert.ok(glyph);
+    return glyph;
+  };
   await waitFor(`${name} === 'harbor'`);
-  const harborGlyph = await evaluate(glyph);
-  assert.ok(harborGlyph);
-  assert.equal((await evaluate(text('#theme-name-saved'))).trim(), 'Saved');
-  assert.equal(await evaluate(`document.querySelector('#theme-name-saved .astryx-icon').getAttribute('aria-hidden')`), 'true');
+  assert.equal(await evaluate(scoped), 'harbor');
+  const harborGlyph = await savedGlyph();
 
   // The literal name "default" is valid, but is not the absence case.
   await evaluate(`document.documentElement.setAttribute('data-astryx-theme', 'default')`);
   await waitFor(`${name} === 'default'`);
   assert.equal(await evaluate(scoped), 'harbor');
-  const genericGlyph = await evaluate(glyph);
-  assert.ok(genericGlyph);
+  const genericGlyph = await savedGlyph();
   assert.notEqual(genericGlyph, harborGlyph);
 
   await evaluate(`{
@@ -44,11 +55,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }`);
   await waitFor(`${name} === 'No theme'`);
   assert.equal(await evaluate(scoped), 'harbor');
-  assert.equal(await evaluate(glyph), genericGlyph);
+  assert.equal(await savedGlyph(), genericGlyph);
 
   await evaluate(`document.documentElement.setAttribute('data-astryx-theme', 'harbor')`);
   await waitFor(`${name} === 'harbor'`);
-  assert.equal(await evaluate(glyph), harborGlyph);
+  assert.equal(await evaluate(scoped), 'harbor');
+  assert.equal(await savedGlyph(), harborGlyph);
   assert.deepEqual(exceptions, []);
   console.log('useThemeName: root snapshot, live changes, absence, context precedence, and icon choice');
 });
