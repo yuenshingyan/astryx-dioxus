@@ -1,0 +1,10 @@
+{
+  "assignment": "useThemeName-closure-01",
+  "requirements": {
+    "useThemeName:01": "The hook renders no UI. ssr_distinguishes_missing_context_from_a_provider_named_default calls use_theme_name() with no arguments and asserts Some(core) in the outer provider and Some(default) in the inner provider. The browser suite asserts the unscoped readout follows the document root from harbor (seeded before mount) to default and back to harbor, while the scoped readout stays harbor.",
+    "useThemeName:02": "ssr_distinguishes_missing_context_from_a_provider_named_default asserts unscoped None versus scoped Some(default). The browser suite observes literal default before removing data-astryx-theme and then asserts No theme even with html[data-theme=dark].",
+    "useThemeName:03": "name_stays_the_same_when_mode_and_resolved_token_differ asserts Some(harbor) under both forced schemes while use_theme() yields light/#123 versus dark/#def. The browser suite compares the Saved SVG markup: harbor differs from default, absence reuses the generic glyph, and restoring harbor restores its glyph. The Saved text and aria-hidden=true are asserted at every step. This tests identity-driven selection, not visual parity."
+  },
+  "rust": ["use_theme_name"],
+  "browser": ["use_theme_name"]
+}

@@ -2,14 +2,17 @@
 
 Pinned upstream: [`theme/useTheme.ts`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/theme/useTheme.ts), [`useThemeName.doc.mjs`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/theme/useThemeName.doc.mjs), and [`useThemeNameHookUsage`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Theme/useThemeNameHookUsage.tsx).
 
-- **Implemented (:01–03):** The existing parameterless `ThemeName::use_theme_name()` now falls back to `<html data-astryx-theme>` when there is no provider. With no provider, SSR and the initial render before the browser effect return `None`; after mount, root changes are delivered by a shared observer, released by the last subscriber. A missing attribute yields `None`, distinct from the literal name `default`. `data-theme` controls scheme, not identity. The **Semantic icon selection** example picks an icon for the same “Saved” status using only the name.
-- **Verification-only (:01, :03):** The nearest provider already supplied its active name without resolving mode or tokens. The existing Harbor **useThemeName — Active theme** showcase reuses that path, with card sizing and body text aligned to the pinned example. Use [`ThemeName::use_theme()`](use-theme-port.md) when the caller also needs resolved light/dark mode or token values; its unscoped name fallback is `default`.
-- **Blocked / outside scope:** None for the three assigned items. `Theme` still scopes a subtree and does not publish its name to `<html>`; the root fallback reads an attribute supplied by the host. Changing provider-to-root synchronization or extending the token hook is separate work.
+## Behavior
 
-## Verification still open
+`ThemeName::use_theme_name()` takes no arguments and reads only the nearest provider's name. Without a provider it follows `<html data-astryx-theme>` after mount; SSR and a missing root attribute yield `None`, not the literal name `default`. `data-theme` is a mode attribute, not an identity fallback. The root fallback reads a host-supplied attribute; `Theme` does not publish its subtree's name to `<html>`.
 
-- `cargo test --locked --test use_theme_name --test theme`: no-context SSR, a literal `default` provider, nearest-provider selection, and existing mode/token regressions.
-- `node tests/use_theme_name.browser.mjs` with the showcase and CDP available: a name set before mount, live changes and removal, precedence over the root, mode not substituting for identity, and the semantic icon changing without changing the “Saved” status. `tests/theme.browser.mjs` still covers the original Harbor example and theme scopes.
-- Manually compare the Harbor card with the pinned template in light and dark. Check that the two Saved glyphs read as the same status and are decorative; there are no visual states of the hook itself.
+Use the name hook for identity-only decisions, such as the showcase's **Semantic icon selection**, which chooses a decorative icon without changing the “Saved” label. Use [`ThemeName::use_theme()`](use-theme-port.md) when the caller also needs resolved light/dark mode or token values; its unscoped name fallback is `default`.
 
-The coordinator runs the Rust and browser suites; neither was run in this assignment.
+## Closure verification
+
+The saved implementation (`b9e0aad6`, recorded in the queue snapshot at `f8e2af30`) already provides this behavior. `useThemeName-closure-01` changes tests and evidence only:
+
+- `cargo test --locked --test use_theme_name`: distinguishes `None` from `Some(default)`, verifies the nearest of two providers, and compares the same identity across forced light and dark while `use_theme()` returns different modes and accent values.
+- `node tests/use_theme_name.browser.mjs` with the showcase and CDP available: asserts root identity before and after mutations, provider precedence, and absence with a root mode still present. Checks the Saved SVG markup switches and restores with identity, while the label and `aria-hidden` stay the same.
+
+These are behavioral checks, not appearance comparisons. The hook renders nothing; the Harbor card's pinned appearance belongs to the separate Theme showcase review. The coordinator runs both declared suites; neither was run in this assignment.
