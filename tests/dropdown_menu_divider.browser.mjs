@@ -135,7 +135,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const compound = await signature(divider);
   await arrow('Escape', 27);
   await waitFor(`!${menu}.matches(':popover-open')`);
-  for (const [section, firstRow] of [['dropdown-menu-actions', 'Edit'], ['breadcrumbs-menu', 'Design']]) {
+  for (const [section, firstRow, adjacentRows] of [
+    ['dropdown-menu-actions', 'Edit', ['Archive', 'Delete']],
+    ['breadcrumbs-menu', 'Design', ['Engineering', 'Data']],
+  ]) {
     const control = `document.querySelector('#${section} [aria-haspopup="menu"]')`;
     const surface = `document.getElementById(${control}.getAttribute('aria-controls'))`;
     await waitFor(control);
@@ -144,6 +147,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`${surface}.matches(':popover-open') && ${focused} === '${firstRow}'`);
     const dataDivider = `${surface}.querySelector('[role="separator"]')`;
     assert.equal(await evaluate(`${surface}.querySelectorAll('[role="separator"]').length`), 1);
+    assert.deepEqual(await evaluate(`(() => {
+      const separator = ${dataDivider};
+      return [separator.previousElementSibling?.textContent.trim(), separator.nextElementSibling?.textContent.trim()];
+    })()`), adjacentRows, `${section} data separator must stay between the authored rows`);
     assert.deepEqual(await signature(dataDivider), compound, `${section} data separator differs from compound`);
     await arrow('Escape', 27);
     await waitFor(`!${surface}.matches(':popover-open') && document.activeElement === ${control}`);
