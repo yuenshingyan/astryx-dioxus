@@ -25,10 +25,38 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ${results}.getAttribute('role'), ${results}.getAttribute('aria-label'),
     ${results}.contains(document.getElementById(${input}.getAttribute('aria-activedescendant'))),
   ]`), [true, 'listbox', 'Commands', true]);
+  const assertActiveOption = async value => {
+    assert.deepEqual(await evaluate(`(() => {
+      const query = ${input};
+      const list = document.getElementById(query.getAttribute('aria-controls'));
+      const active = document.getElementById(query.getAttribute('aria-activedescendant'));
+      const options = [...list.querySelectorAll('[role=option]')];
+      return {
+        queryFocused: document.activeElement === query,
+        activeValue: options.includes(active) ? active.dataset.value : null,
+        highlighted: options.filter(row => row.hasAttribute('data-highlighted')).map(row => row.dataset.value),
+        selected: options.filter(row => row.getAttribute('aria-selected') !== 'false' || row.hasAttribute('data-selected')).map(row => row.dataset.value),
+        uniqueIds: options.every(row => row.id && document.getElementById(row.id) === row)
+          && new Set(options.map(row => row.id)).size === options.length,
+        uniqueValues: options.every(row => row.dataset.value)
+          && new Set(options.map(row => row.dataset.value)).size === options.length,
+        hasNestedControls: options.some(row => row.querySelector('a[href], button, input, select, textarea, [tabindex], [role=button], [role=link]')),
+      };
+    })()`), {
+      queryFocused: true, activeValue: value, highlighted: [value], selected: [],
+      uniqueIds: true, uniqueValues: true, hasNestedControls: false,
+    });
+  };
+  await assertActiveOption('home');
   await evaluate(`window.paletteResultsSurface = ${results}`);
   await press('ArrowDown', 40);
   await waitFor(`${current} === 'Settings'`);
-  assert.equal(await evaluate(`document.activeElement === ${input}`), true);
+  await assertActiveOption('settings');
+  await press('ArrowUp', 38);
+  await waitFor(`${current} === 'Home'`);
+  await assertActiveOption('home');
+  await press('ArrowDown', 40);
+  await waitFor(`${current} === 'Settings'`);
   for (const key of ['ArrowDown', 'Enter']) {
     assert.equal(await evaluate(`${input}.dispatchEvent(new KeyboardEvent('keydown', {
       key: ${JSON.stringify(key)}, bubbles: true, cancelable: true, isComposing: true,
@@ -61,8 +89,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ${results}.id === ${input}.getAttribute('aria-controls'),
     ${results}.getAttribute('role'), ${results}.getAttribute('aria-label'),
   ]`), [true, true, 'listbox', 'Commands']);
+  await assertActiveOption('help');
+  const selectedOutput = "document.querySelector('#command-palette-examples output')";
+  assert.equal(await evaluate(`${selectedOutput}.textContent`), '');
   await press('Enter', 13);
-  await waitFor(`!${modal} && document.activeElement === ${trigger} && document.querySelector('#command-palette-examples output').textContent === 'help'`);
+  await waitFor(`!${modal} && document.activeElement === ${trigger} && ${selectedOutput}.textContent === 'help'`);
   const inline = "document.querySelector('#command-palette-examples [role=combobox]')";
   assert.equal(await evaluate(`document.getElementById(${inline}.getAttribute('aria-controls')).querySelectorAll('[role=option]').length`), 5);
   assert.equal(await evaluate(`${inline}.hasAttribute('data-autofocus') || ${inline}.closest('dialog') !== null`), false);
