@@ -6,8 +6,8 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     CalendarMonthCount, CalendarNavigation, CalendarSystem, CalendarYearMonth,
-    InternationalizationProvider, PlainDate, UseCalendarNavigationError,
-    UseCalendarNavigationOptions, use_calendar_navigation,
+    InternationalizationProvider, PlainDate, UseCalendarDaysOptions, UseCalendarNavigationError,
+    UseCalendarNavigationOptions, use_calendar_days, use_calendar_navigation,
 };
 
 #[derive(Clone, PartialEq)]
@@ -258,6 +258,95 @@ fn calendar_relative_years_without_temporal_and_non_aligned_fallback() {
             "{calendar}"
         );
     }
+}
+
+#[test]
+fn calendar_navigation_adds_no_markup_to_its_caller() {
+    for number_of_months in [CalendarMonthCount::One, CalendarMonthCount::Two] {
+        let mut dom = VirtualDom::new_with_props(
+            |number_of_months| {
+                use_calendar_navigation(UseCalendarNavigationOptions {
+                    initial_value: Some("2026-06-01"),
+                    number_of_months,
+                    ..Default::default()
+                })
+                .unwrap();
+                rsx! { p { "Caller content" } }
+            },
+            number_of_months,
+        );
+        dom.rebuild_in_place();
+        assert_eq!(dioxus_ssr::render(&dom), "<p>Caller content</p>");
+    }
+}
+
+#[test]
+fn dual_month_availability_composes_active_calendar_grids_and_pages_together() {
+    let current = Rc::new(RefCell::new(None));
+    let mut dom = VirtualDom::new_with_props(dual_month_availability, Rc::clone(&current));
+    drop(dom.rebuild_to_vec());
+
+    let expect_months = |dom: &VirtualDom, label: &str, dates: [&str; 2]| {
+        let html = dioxus_ssr::render(dom);
+        assert!(html.contains(label), "{html}");
+        let ranges = html
+            .split("<output>")
+            .skip(1)
+            .map(|output| output.split_once("</output>").unwrap().0)
+            .collect::<Vec<_>>();
+        assert_eq!(ranges, dates);
+        assert_eq!(current.borrow().as_ref().unwrap().pending_focus, None);
+    };
+    let december = "2026-12-01/2026-12-31";
+    let january = "2027-01-01/2027-01-31";
+    expect_months(&dom, "December 2569 – January 2570", [december, january]);
+
+    for (delta, label, dates) in [
+        (
+            1,
+            "January 2570 – February 2570",
+            [january, "2027-02-01/2027-02-28"],
+        ),
+        (-1, "December 2569 – January 2570", [december, january]),
+    ] {
+        let nav = current.borrow().as_ref().unwrap().clone();
+        dom.in_runtime(|| nav.navigate_month(delta, None, None))
+            .unwrap();
+        drop(dom.render_immediate_to_vec());
+        expect_months(&dom, label, dates);
+    }
+}
+
+fn dual_month_availability(current: Rc<RefCell<Option<CalendarNavigation>>>) -> Element {
+    let calendar = CalendarSystem("buddhist");
+    let nav = use_calendar_navigation(UseCalendarNavigationOptions {
+        initial_value: Some("2026-12-15"),
+        number_of_months: CalendarMonthCount::Two,
+        calendar,
+        ..Default::default()
+    })
+    .unwrap();
+    let view = rsx! {
+        header { "{nav.month_year_label}" }
+        for month in nav.visible_calendar_months.iter() {
+            AvailabilityMonth { month: *month, calendar }
+        }
+    };
+    current.replace(Some(nav));
+    view
+}
+
+#[component]
+fn AvailabilityMonth(month: CalendarYearMonth, calendar: CalendarSystem<'static>) -> Element {
+    let grid = use_calendar_days(UseCalendarDaysOptions {
+        calendar,
+        ..UseCalendarDaysOptions::new(month.year, month.month)
+    })
+    .unwrap();
+    let mut in_month = grid.days().iter().filter(|day| !day.is_outside);
+    let first = &in_month.next().unwrap().iso;
+    let last = &in_month.next_back().unwrap().iso;
+    rsx! { output { "{first}/{last}" } }
 }
 
 #[test]

@@ -1,0 +1,8 @@
+{
+  "assignment": "useCalendarNavigation-closure-05",
+  "requirements": {
+    "useCalendarNavigation:05": "calendar_navigation_adds_no_markup_to_its_caller compares SSR output with the caller's paragraph alone in both month-count modes. dual_month_availability_composes_active_calendar_grids_and_pages_together checks both use_calendar_days grids' Gregorian date bounds and the joined Buddhist month label when paging December–January to January–February and back, with no pending focus. The browser checks Previous/Next update the custom header and enabled day cells together without moving focus. The pinned hook and API doc have no UI variants or named inline examples; the Calendar family's useCalendarNavigationHookUsage.doc.mjs explicitly associates its separate Month Pager via exampleFor. The no-associated-templates wording needs coordinator reconciliation; no visual parity is claimed."
+  },
+  "rust": ["use_calendar_navigation"],
+  "browser": ["use_calendar_navigation"]
+}

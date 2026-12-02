@@ -25,6 +25,14 @@ The implementation and prior tests at saved tree `f8e2af30` match this assignmen
 
 Scoped rustfmt, Node syntax/Intl checks, and `git diff --check` ran locally. Cargo and the browser suites were deferred to the coordinator.
 
+## Closure follow-up (05)
+
+The pinned hook source has an unnamed JSDoc usage snippet, not a named inline example. The API doc recommends Previous/Next custom headers and dual-month availability pickers. The Calendar-family Month Pager is separate from the hook source but is explicitly associated with the hook by `exampleFor: 'useCalendarNavigation'`. Do not remove the existing showcase to satisfy the checklist's literal “no associated templates” wording.
+
+`calendar_navigation_adds_no_markup_to_its_caller` asserts that both month counts render only the caller's paragraph. `dual_month_availability_composes_active_calendar_grids_and_pages_together` passes both Buddhist year/month pairs to `use_calendar_days` with the same calendar and checks that the joined header and both grids' Gregorian date bounds advance across December–January, then return, without queuing focus. The browser suite checks that the caller's Previous and Next buttons update both the header and enabled day cells while retaining focus. These are headless composition and interaction checks, not a visual comparison of the separate Calendar Month Pager template.
+
 ## Blocked
+
+- **05, checklist wording:** The coordinator needs to reconcile “no associated templates” with the pinned Calendar-family template's explicit `exampleFor: 'useCalendarNavigation'` association before closing this requirement literally.
 
 - **02–03, native host parity:** Native Rust has no browser Intl or Temporal. Nonaligned calendars use the documented Gregorian fallback, labels use English month names and numeric active-calendar years rather than full localized labels/eras, and today is UTC rather than browser-local. Applications needing identical first-render output across SSR and Wasm should supply a fixed date and use compatible calendar/locale settings. Matching native locale/era and local-zone formatting requires an approved native backend (dependency declarations in `Cargo.toml` and `Cargo.lock`, outside the assigned paths).
