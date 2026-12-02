@@ -4,12 +4,15 @@ import {withTarget} from './card_metrics.mjs';
 
 // Offline source replay, not port markup or port CSS. Lowered from Meta Astryx
 // 476a3153417dbf75c565f7df05b0784e94ddd59e:
-// packages/cli/assets/templates/blocks/components/LayoutFooter/LayoutFooterActions.tsx
-// (8d3bb631bf8027e43ab56fa0db6ea09b0f2a37b3) and its 16:9 catalog descriptor
-// (47a9e53522ef323ddb82fb9030586dbc5957533e). Only the resting state of
-// Center, Layout, LayoutContent, LayoutFooter, Card, HStack, Button and Neutral
-// is needed. Both captures use the same bundled Figtree face and frame.
-const reference = `
+// Under packages/cli/assets/templates/blocks/components/LayoutFooter/:
+// LayoutFooterActions.tsx (8d3bb631bf8027e43ab56fa0db6ea09b0f2a37b3),
+// LayoutFooterActions.doc.mjs (47a9e53522ef323ddb82fb9030586dbc5957533e),
+// LayoutFooterShowcase.tsx (53661461c19a603d18f0267444cc026f74a4bcb4), and
+// LayoutFooterShowcase.doc.mjs (6d5958dd5bebf1048d876ef16cfea8064f86ed86).
+// Lower only the resting declarations. Both captures use the same bundled
+// Figtree face and 16:9 catalog frame. With no enclosing padding container,
+// LayoutHeader and LayoutPanel resolve every inset to spacing step 4.
+const replay = (hasSidebar) => `
 <style>
   :host {
     background: light-dark(#fff, #262626);
@@ -24,7 +27,10 @@ const reference = `
   .content-slot { flex: 1; min-width: 0; min-height: 0; }
   .scroll { height: 100%; overflow: auto; padding: 1rem; }
   .muted-card { padding: .75rem; border-radius: .75rem; background: light-dark(#f1f1f1, #1b1b1b); }
-  .band { flex-shrink: 0; border-block-start: 1px solid var(--divider); }
+  .header, .footer, .panel { flex-shrink: 0; }
+  .header { border-block-end: 1px solid var(--divider); }
+  .footer { border-block-start: 1px solid var(--divider); }
+  .panel { width: 140px; padding: 1rem; overflow: auto; border-inline-end: 1px solid var(--divider); }
   .inset { padding: 1rem; }
   .actions { display: flex; justify-content: flex-end; gap: .5rem; }
   button {
@@ -42,25 +48,35 @@ const reference = `
   .primary { background: light-dark(#1b1b1b, #f1f1f1); color: light-dark(#fff, #111); }
 </style>
 <div class="center"><div class="preview"><div class="layout"><div class="column">
-  <div class="middle"><div class="content-slot"><div class="scroll"><div class="muted-card"></div></div></div></div>
-  <div class="band"><div class="inset"><div class="actions">
+  ${hasSidebar ? '<div class="header"><div class="inset"><div class="muted-card"></div></div></div>' : ''}
+  <div class="middle">
+    ${hasSidebar ? '<div class="panel"><div class="muted-card"></div></div>' : ''}
+    <div class="content-slot"><div class="scroll"><div class="muted-card"></div></div></div>
+  </div>
+  <div class="footer"><div class="inset"><div class="actions">
     <button type="button" class="secondary"><span class="button-content"><span class="label">Cancel</span></span></button>
     <button type="button" class="primary"><span class="button-content"><span class="label">Save</span></span></button>
   </div></div></div>
 </div></div></div></div>`;
 
-function mountFrame(clip, scheme, direction, referenceHtml) {
-  document.getElementById('layout-footer-actions-capture')?.remove();
+const recipes = [
+  {id: 'layout-footer-actions', name: 'LayoutFooter — Actions', reference: replay(false)},
+  {id: 'layout-footer-showcase', name: 'LayoutFooterShowcase', reference: replay(true)},
+];
+
+function mountFrame(clip, scheme, direction, id, referenceHtml) {
+  document.getElementById('layout-footer-capture')?.remove();
   const section = document.getElementById('layout-footer-examples');
   const stage = document.createElement('div');
-  stage.id = 'layout-footer-actions-capture';
+  stage.id = 'layout-footer-capture';
   stage.dir = direction;
   stage.style.cssText = `position:fixed;z-index:2147483647;left:${clip.x}px;top:${clip.y}px;
     width:${clip.width}px;height:${clip.height}px;overflow:hidden;writing-mode:horizontal-tb;
     color-scheme:${scheme};font:400 14px/20px Figtree,sans-serif;`;
   if (referenceHtml === null) {
     stage.style.backgroundColor = 'var(--color-background-surface)';
-    stage.append(section.querySelector('#layout-footer-actions').closest('.astryx-center').cloneNode(true));
+    // Capture the mounted recipe, including its real Center and all Layout slots.
+    stage.append(section.querySelector(`#${id}`).closest('.astryx-center').cloneNode(true));
   } else {
     // Shadow DOM prevents the showcase stylesheet from painting the replay.
     stage.attachShadow({mode: 'open'}).innerHTML = referenceHtml;
@@ -99,10 +115,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Emulation.setDeviceMetricsOverride', {width: 1024, height: 768, deviceScaleFactor: 1, mobile: false});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8125'});
-  await waitFor(`(() => {
-    const footer = document.getElementById('layout-footer-actions');
-    return footer?.querySelector('button:last-child')?.textContent.trim() === 'Save' && getComputedStyle(footer).flexShrink === '0';
-  })()`);
+  for (const {id} of recipes) {
+    await waitFor(`(() => {
+      const footer = document.getElementById('${id}');
+      return footer?.querySelector('button:last-child')?.textContent.trim() === 'Save' && getComputedStyle(footer).flexShrink === '0';
+    })()`);
+  }
   await send('Page.bringToFront');
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1000, y: 700});
   assert.equal(await evaluate('getComputedStyle(document.documentElement).fontSize'), '16px');
@@ -116,21 +134,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     for (const direction of ['ltr', 'rtl']) {
       for (const width of [400, 320]) {
         const clip = {x: 32, y: 32, width, height: width * 9 / 16, scale: 1};
-        const label = `LayoutFooter — Actions, ${scheme} ${direction} ${width}×${clip.height}`;
-        async function capture(html) {
-          const args = [clip, scheme, direction, html].map(value => JSON.stringify(value)).join(',');
-          await evaluate(`(${mountFrame})(${args})`);
-          await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-          const {data} = await send('Page.captureScreenshot', {format: 'png', fromSurface: true, clip});
-          return data;
+        for (const {id, name, reference} of recipes) {
+          const label = `${name}, ${scheme} ${direction} ${width}×${clip.height}`;
+          async function capture(html) {
+            const args = [clip, scheme, direction, id, html].map(value => JSON.stringify(value)).join(',');
+            await evaluate(`(${mountFrame})(${args})`);
+            await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+            const {data} = await send('Page.captureScreenshot', {format: 'png', fromSurface: true, clip});
+            return data;
+          }
+          const args = [await capture(reference), await capture(null), clip].map(value => JSON.stringify(value)).join(',');
+          const diff = await evaluate(`(${compareRasters})(${args})`);
+          assert.ok(diff.paintedPixels > width, `${label}: reference must paint more than the divider`);
+          assert.equal(diff.changedPixels, 0, `${label}: first changed pixel ${JSON.stringify(diff.firstDifference)}`);
         }
-        const args = [await capture(reference), await capture(null), clip].map(value => JSON.stringify(value)).join(',');
-        const diff = await evaluate(`(${compareRasters})(${args})`);
-        assert.ok(diff.paintedPixels > width, `${label}: reference must paint more than the divider`);
-        assert.equal(diff.changedPixels, 0, `${label}: first changed pixel ${JSON.stringify(diff.firstDifference)}`);
       }
     }
   }
   assert.deepEqual(exceptions, []);
-  console.log('LayoutFooter — Actions matches its pinned-source replay in eight light/dark, LTR/RTL and width cases');
+  console.log('Both LayoutFooter recipes match their pinned-source replays in eight light/dark, LTR/RTL and width cases each');
 });

@@ -53,6 +53,14 @@ The footer implementation and named recipes were unchanged from the tree at `f8e
 
 `tests/layout_footer_closure.browser.mjs` captures the real Actions recipe and an isolated source replay of `LayoutFooterActions.tsx` at the pin above, using the catalog's 16:9 frame. It decodes each pair of PNGs and requires exact RGBA agreement in Neutral light/dark, LTR/RTL, at 400×225 and 320×180. This covers resting paint; the separate behavior suite checks Toast activation and focus, not Toast paint or timing. Both browser suites and the `layout_footer` Rust suite await the coordinator run. No new visual pass is claimed here.
 
-## Open verification and blockers
+## LayoutFooter-closure-05 handoff
 
-The other named arrangement's matched visual comparison, other engines, manual keyboard scrolling and screen-reader speech, and the full Rust suite remain open. The checklist remains open.
+The saved queue result at `f8e2af308` points to `100bc6d3`, a width-probe fix for the shared Layout example. The named `LayoutFooterShowcase` already matches the pinned slot structure; no production code or showcase changes were needed.
+
+`tests/layout_footer.browser.mjs` checks the named Showcase title, the divided header and 140px logical start panel, the three muted Cards, and secondary Cancel followed by primary Save. Its forced-overflow probe verifies in LTR and RTL that the Card moves 48px while the footer stays directly below the scrollport at the Layout bottom and Save stays at inline end. The keyboard checks exercise both actions, their exact Toast text, F6 dismissal, and focus return.
+
+`tests/layout_footer_closure.browser.mjs` now also captures the full mounted Showcase recipe and a separate Shadow DOM replay lowered from the pinned `LayoutFooterShowcase.tsx` and its catalog descriptor. Both are captured offline with bundled Figtree in Neutral light/dark, LTR/RTL, at 400×225 and 320×180. The test decodes each screenshot pair and requires zero changed RGBA pixels, including the header, sidebar, Cards, and footer. This compares resting paint against a reproducible pinned-source replay, not screenshots from a published catalog build. The Actions comparison is retained.
+
+## Open verification
+
+The coordinator runs the declared Rust and browser suites. Toast paint and timing, other engines, manual keyboard scrolling, and screen-reader speech are not verified by this assignment. The checklist remains open.

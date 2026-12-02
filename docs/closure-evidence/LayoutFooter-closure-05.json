@@ -1,0 +1,8 @@
+{
+  "assignment": "LayoutFooter-closure-05",
+  "requirements": {
+    "LayoutFooter:05": "showcase_patterns_use_native_footer_and_content_slots asserts the fill Layout's header, logical start panel, scrollable content and divided footer with Cancel and Save. The layout_footer browser suite checks the LayoutFooter title, 140px sidebar, header/sidebar dividers, three muted Cards and button variants; forced overflow moves the Card 48px while the footer remains directly below the scrollport at the Layout bottom and Save stays at inline end in LTR and RTL. Enter activates both actions, and the suite checks the exact Toast text, F6 dismissal focus and focus return. The layout_footer_closure suite compares decoded RGBA captures of the full mounted recipe and a separate pinned LayoutFooterShowcase source replay, requiring zero changed pixels at 400×225 and 320×180 in Neutral light/dark and LTR/RTL. Suite execution is coordinator-owned."
+  },
+  "rust": ["layout_footer"],
+  "browser": ["layout_footer", "layout_footer_closure"]
+}
