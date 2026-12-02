@@ -223,17 +223,27 @@ fn pinned_patterns_show_standalone_labels_in_source_order() {
         .split_once("Connected controls")
         .expect("separate interactive example")
         .0;
-    for pattern in [basic, showcase] {
-        let email = pattern.find("Email address").expect("email label");
-        let phone = pattern.find("Phone number").expect("phone label");
-        assert!(email < phone && !pattern.contains("<input"), "{pattern}");
-        for text in [
-            "Required",
-            "Optional",
-            "Include country code for international numbers",
-        ] {
-            assert!(pattern.contains(text), "{pattern}");
-        }
+    for (name, pattern) in [("basic", basic), ("showcase", showcase)] {
+        let email_target = format!("for=\"field-label-{name}-email\"");
+        let phone_target = format!("for=\"field-label-{name}-phone\"");
+        let (_, after_email_target) = pattern
+            .split_once(email_target.as_str())
+            .expect("custom email control target");
+        let (email_label, after_email_label) = after_email_target
+            .split_once("</label>")
+            .expect("email label");
+        let (_, after_phone_target) = after_email_label
+            .split_once(phone_target.as_str())
+            .expect("custom phone control target");
+        let (phone_label, after_phone_label) = after_phone_target
+            .split_once("</label>")
+            .expect("phone label");
+        let description = "Include country code for international numbers";
+        assert!(email_label.contains("Email address") && email_label.contains("Required"));
+        assert!(phone_label.contains("Phone number") && phone_label.contains("Optional"));
+        assert!(!email_label.contains("Optional") && !phone_label.contains("Required"));
+        assert!(!phone_label.contains(description) && after_phone_label.contains(description));
+        assert!(!pattern.contains("<input"), "{pattern}");
     }
     let lock = showcase
         .find("M7 11V7a5 5 0 0 1 10 0v4")
@@ -242,11 +252,15 @@ fn pinned_patterns_show_standalone_labels_in_source_order() {
     let help = showcase
         .find("aria-label=\"About API key\"")
         .expect("help name");
+    let tooltip = showcase
+        .find("Your API key can be found in the developer settings")
+        .expect("API key tooltip content");
     let disabled = showcase.find("Disabled field").expect("disabled label");
     assert!(
         lock < api_label
             && api_label < help
-            && help < disabled
+            && help < tooltip
+            && tooltip < disabled
             && showcase.contains("data-disabled=\"true\""),
         "{showcase}"
     );
