@@ -37,12 +37,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     '2026-03-15T14:30:00Z', '2026-03-15T14:31:00Z', '2026-03-15T14:32:00Z', '2026-04-29T14:30:00Z',
     ...Array(5).fill('2026-04-29T10:15:00Z'), '2026-04-29T09:41:00Z', '2026-04-29T09:42:00Z',
   ]);
-  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-metadata-timestamps .astryx-chat-message-metadata'), row => ({
-    date: row.querySelector('time').dateTime, format: row.querySelector('time').dataset.format,
-    hasOtherContent: row.childElementCount !== 1 || row.textContent.includes('·') || !!row.querySelector('[data-status],button'),
-  }))`), [
-    {date: '2026-04-29T14:30:00Z', format: 'time', hasOtherContent: false},
-    {date: '2026-04-28T16:45:00Z', format: 'relative', hasOtherContent: false},
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-metadata-timestamps .astryx-chat-message-metadata'), row => {
+    const time = row.querySelector('time');
+    // The relative Timestamp mounts its hover card outside the timestamp span.
+    // Exclude only the surface linked to this time's anchor, not other row content.
+    const host = Array.from(row.querySelectorAll('template[data-hover-anchor]'))
+      .find(marker => marker.dataset.hoverAnchor === time.id);
+    const details = host && document.getElementById(host.id.replace(/-host$/, ''));
+    const slots = Array.from(row.childNodes).filter(node => node !== details && (
+      node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+    ));
+    return {date: time.dateTime, format: time.dataset.format, onlyTimestamp: slots.length === 1 && slots[0].contains(time)};
+  })`), [
+    {date: '2026-04-29T14:30:00Z', format: 'time', onlyTimestamp: true},
+    {date: '2026-04-28T16:45:00Z', format: 'relative', onlyTimestamp: true},
   ]);
   assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-metadata-status [data-status]'), status => [
     status.dataset.status, !!status.querySelector('[aria-hidden="true"] svg path[d]'), status.title, status.textContent.trim(),
