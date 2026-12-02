@@ -1,0 +1,10 @@
+{
+  "assignment": "useMediaQuery-closure-01",
+  "requirements": {
+    "useMediaQuery:01": "first_render_is_false_for_arbitrary_css_queries checks the required fn(&str) -> bool signature and renders Matches: false for a compound query in SSR. The browser bridge suite compares watchLog.queries with the exact CSS source and observes true -> false -> true through native viewport changes. The opt-in compiled case checks vertical layout at the first matchMedia read, switching to horizontal after that read, forwarding the replacement breakpoint, and responding to resizes; it needs the showcase mount and USE_MEDIA_QUERY_SHOWCASE_URL.",
+    "useMediaQuery:02": "The browser compatibility assertion compares native all = true with the missing-matchMedia callback values [false] and checks that there are no runtime exceptions. The hook returns a boolean and has no visual variants or independent rendering to compare.",
+    "useMediaQuery:03": "showcase_renders_all_three_categories_with_nonmatching_defaults asserts the viewport-width, color-scheme, and motion headings, their nonmatching defaults, the preference for responsive tokens and component props, and CSS guidance for a matching first paint. The browser bridge suite checks dark and reduced-motion callbacks going false -> true -> false under preference emulation."
+  },
+  "rust": ["use_media_query"],
+  "browser": ["use_media_query"]
+}

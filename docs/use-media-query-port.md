@@ -1,6 +1,6 @@
 # useMediaQuery port
 
-Compared the Astryx [hook](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useMediaQuery.ts), English API doc, hook tests, and `utils/coarsePointer.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. No reusable media-query hook or saved port was found. Component-specific subscriptions are unchanged. The pinned tree has no standalone showcase template for this hook.
+Compared the Astryx [hook](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useMediaQuery.ts), [English API doc](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/hooks/useMediaQuery.doc.mjs), hook tests, and `utils/coarsePointer.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The port already exists in the saved tree at `f8e2af30`; the closure leaves the hook and component-specific subscriptions unchanged. The pinned hook has no standalone showcase template or visual output to compare.
 
 ## Implemented
 
@@ -10,10 +10,10 @@ Compared the Astryx [hook](https://github.com/meta/astryx/blob/476a3153417dbf75c
 
 ## Verification only (not run here)
 
-- `cargo test --locked --test use_media_query`: first-render SSR fallback for a compound query, plus all three showcase categories and their nonmatching defaults.
-- `node tests/use_media_query.browser.mjs` (requires the coordinator's Chromium CDP endpoint): native viewport and emulated preference changes in both directions, exact query forwarding, one listener for multiple readers, per-reader and final cleanup, and simulated missing and legacy `matchMedia` APIs.
-- With `USE_MEDIA_QUERY_SHOWCASE_URL` set after integrating the example, the same test exercises the compiled hook: nonmatching layout before the first browser read, replacing the viewport query, and live viewport and preference updates. Manual checks remain open: inspect the demo at narrow and wide widths and verify preference changes and initial fallback in other browser engines. There is no standalone visual parity baseline.
+- `cargo test --locked --test use_media_query`: checks the required `&str` input and `bool` output, SSR `false` for a compound query, and all three showcase categories with their nonmatching defaults and responsive-token and first-paint guidance.
+- `node tests/use_media_query.browser.mjs` (requires the coordinator's Chromium CDP endpoint): checks exact query forwarding, native viewport and emulated preference changes in both directions, one listener for multiple readers, per-reader and final cleanup, and simulated missing and legacy `matchMedia` APIs. The missing-API case checks that `all` goes from a native match to a `false` fallback without an exception.
+- With `USE_MEDIA_QUERY_SHOWCASE_URL` set to a preview that mounts the example, the same suite checks the compiled hook: vertical layout before the first browser read, forwarding the replacement breakpoint, and live layout and preference updates. Without that URL the suite only tests the browser bridge.
 
 ## Blocked / separately owned
 
-- `examples/showcase.rs` is outside the assigned paths. Register `examples/showcase/use_media_query.rs` there and render `UseMediaQueryExamples` to expose the demo and enable the compiled browser case. The checklist remains open.
+- To run the compiled browser case, the coordinator must register `examples/showcase/use_media_query.rs` in `examples/showcase.rs` (outside the assigned paths), mount `UseMediaQueryExamples`, and set `USE_MEDIA_QUERY_SHOWCASE_URL` to that preview. The checklist remains open.

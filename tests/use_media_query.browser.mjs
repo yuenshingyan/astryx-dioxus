@@ -6,6 +6,7 @@ const bridge = await readFile(new URL('../src/hooks/use_media_query/browser.js',
 const moduleUrl = `data:text/javascript;base64,${bridge.toString('base64')}`;
 const query = 'print, screen and (width >= 48rem)';
 const viewportQuery = 'screen and (min-width: 48rem)';
+const widerViewportQuery = 'screen and (min-width: 80rem)';
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const resize = width => send('Emulation.setDeviceMetricsOverride', {
@@ -65,6 +66,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   const compatibility = await evaluate(`(() => {
     const original = window.matchMedia;
+    const wouldMatch = original.call(window, 'all').matches;
     const missing = [], legacy = [];
     const handlers = new Set();
     const list = {
@@ -80,24 +82,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       list.matches = true;
       for (const listener of handlers) listener();
       watch.disconnect();
-      return {missing, legacy, listeners: handlers.size};
+      return {wouldMatch, missing, legacy, listeners: handlers.size};
     } finally {
       window.matchMedia = original;
     }
   })()`);
-  assert.deepEqual(compatibility, {missing: [false], legacy: [false, true], listeners: 0});
+  assert.deepEqual(compatibility, {
+    wouldMatch: true, missing: [false], legacy: [false, true], listeners: 0,
+  }, 'even an always-matching query falls back to false without matchMedia');
   assert.deepEqual(exceptions, []);
   console.log('useMediaQuery: native width and preference changes, shared listener cleanup, missing and legacy API');
 
   const showcase = process.env.USE_MEDIA_QUERY_SHOWCASE_URL;
-  if (!showcase) return;
+  if (!showcase) {
+    console.log('Skipping compiled useMediaQuery case; set USE_MEDIA_QUERY_SHOWCASE_URL to a preview that mounts UseMediaQueryExamples.');
+    return;
+  }
   await send('Page.addScriptToEvaluateOnNewDocument', {source: `
     (() => {
-      window.initialQueryLayouts = [];
+      window.viewportReads = [];
       const nativeMatchMedia = window.matchMedia;
       window.matchMedia = function (query) {
-        if (query === ${JSON.stringify(viewportQuery)}) {
-          initialQueryLayouts.push(document.querySelector('#use-media-query-layout')?.dataset.direction);
+        if ([${JSON.stringify(viewportQuery)}, ${JSON.stringify(widerViewportQuery)}].includes(query)) {
+          viewportReads.push({query, direction: document.querySelector('#use-media-query-layout')?.dataset.direction});
         }
         return nativeMatchMedia.call(this, query);
       };
@@ -108,9 +115,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const color = `document.querySelector('#use-media-query-color')?.textContent`;
   const motion = `document.querySelector('#use-media-query-motion')?.textContent`;
   await waitFor(`${direction} === 'horizontal'`);
-  assert.deepEqual(await evaluate('initialQueryLayouts'), ['vertical']);
+  assert.deepEqual(await evaluate('viewportReads'), [{query: viewportQuery, direction: 'vertical'}]);
   await evaluate(`document.querySelector('#use-media-query-examples button').click()`);
-  await waitFor(`${direction} === 'vertical'`);
+  await waitFor(`${direction} === 'vertical' && viewportReads.length === 2`);
+  assert.deepEqual(await evaluate('viewportReads.map(read => read.query)'), [viewportQuery, widerViewportQuery]);
   await resize(1400);
   await preferences('dark', 'reduce');
   await waitFor(`${direction} === 'horizontal' && ${color} === 'Dark' && ${motion} === 'Reduce'`);

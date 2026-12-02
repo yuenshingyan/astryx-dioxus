@@ -308,7 +308,11 @@
       "tests/use_media_query.rs",
       "tests/use_media_query_closure.browser.mjs",
       "tests/use_media_query_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7234610994be2249071a654f5219158c455421fe"
+    }
   },
   {
     "id": "useMediaQuery-parent-review",
