@@ -1,0 +1,8 @@
+{
+  "assignment": "ChatSystemMessage-closure-01",
+  "requirements": {
+    "ChatSystemMessage:01": "SSR asserts that an omitted variant reflects default with no divider rules, and that Divider reflects divider with a horizontal separator, a label reference and two rule segments. The layout suite asserts centered, overflow-free wrapping in LTR and RTL, two painted lines flanking each divider label, and the accessible separator name Today. The raster suite compares decoded showcase pixels against independently captured plain-text default and divider replays of Meta Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e at 320px and 128px in light and dark, rejecting blank references and any pixel difference. Suite execution is delegated to the coordinator."
+  },
+  "rust": ["chat_system_message"],
+  "browser": ["chat_system_message", "chat_system_message_closure"]
+}
