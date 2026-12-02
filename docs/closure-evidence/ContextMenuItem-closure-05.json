@@ -1,0 +1,9 @@
+{
+  "assignment": "ContextMenuItem-closure-05",
+  "requirements": {
+    "ContextMenuItem:05": "passive_rich_slots_do_not_create_another_focus_target asserts a rich label and description, a custom SVG path, passive kbd end content and exactly one owned tabindex in SSR. The browser checks the rich label, description and end-content slot placement, the Showcase Edit SVG path, the States semantic decorative SVG, and zero nested focusable controls in the Basic, Showcase and States menus.",
+    "ContextMenuItem:06": "The browser checks that both mount listeners and row host attributes target the DIV and provider anchor carrying role=menuitem and tabindex=-1; arrows wrap across the menu, Home/End move focus, disabled rows are keyboard-reachable but not focused by the mouse, enabled hover moves focus, Tab exits to the next page control, and Escape restores the trigger. It asserts sm/md/lg row block padding and increasing height for inherited sm/lg and the md fallback. It compares keyboard-open inset-outline screenshot pixels to the pinned Neutral States outline in both schemes; exact last-input hover-ring parity is not covered and requires approval to edit src/dropdown_menu/menu_item_roles.js."
+  },
+  "rust": ["context_menu_item"],
+  "browser": ["context_menu_item"]
+}

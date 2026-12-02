@@ -40,6 +40,40 @@ fn alias_uses_shared_props_and_renders_a_single_action_target() {
 }
 
 #[test]
+fn passive_rich_slots_do_not_create_another_focus_target() {
+    let html = render_element(rsx! {
+        ContextMenuItem {
+            id: "copy-rich", "data-row-purpose": "copy", role: "button", tabindex: "0",
+            label: rsx! { strong { "Copy title" } },
+            description: Some(rsx! { em { "Copy the document title" } }.into()),
+            icon: rsx! { svg { view_box: "0 0 24 24", path { d: "M4 12h16" } } },
+            end_content: rsx! { kbd { "C" } },
+        }
+    });
+    let root = html.split('>').next().expect("action opening tag");
+    assert!(root.starts_with("<div "), "{html}");
+    for expected in [
+        "id=\"copy-rich\"",
+        "data-row-purpose=\"copy\"",
+        "role=\"menuitem\"",
+        "tabindex=\"-1\"",
+    ] {
+        assert!(root.contains(expected), "missing {expected}: {root}");
+    }
+    for expected in [
+        "<strong>Copy title</strong>",
+        "<em>Copy the document title</em>",
+        "d=\"M4 12h16\"",
+        "<kbd>C</kbd>",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+    assert_eq!(html.matches("tabindex=").count(), 1, "{html}");
+    assert!(!html.contains("role=\"button\"") && !html.contains("tabindex=\"0\""));
+    assert!(!html.contains("<button") && !html.contains("<a "), "{html}");
+}
+
+#[test]
 fn native_destinations_keep_the_anchor_but_remove_a_disabled_url() {
     let html = render_element(rsx! {
         ContextMenuItem { id: "open", role: "link", tabindex: "0", label: "Open details",

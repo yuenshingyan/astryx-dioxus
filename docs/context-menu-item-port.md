@@ -31,8 +31,16 @@ The samples are from `.github/visual-baseline/shots/core-contextmenuitem--states
 | Light | `7b4d38075a85bab53153416f7d1a59f9f81621c4` | `192, 38, 44` | `192, 38, 44` |
 | Dark | `805a1fe6c62fd488bc0b7370d79c0638e1d2f38e` | `255, 174, 167` | `255, 174, 167` |
 
-## Still open outside this closure
+## Closure 05 evidence
+
+The queue snapshot at `f8e2af30` records the mount-listener fix at `97e8c639`; the latter is already integrated. No new recovery patch was needed, and no reusable component or stylesheet changed.
+
+- **05:** `passive_rich_slots_do_not_create_another_focus_target` checks SSR output for caller-supplied rich label, description, custom SVG path and `<kbd>`, with only the owned menuitem tab stop. The browser checks the slot placement, named Showcase's custom Edit SVG, the States example's semantic decorative SVG, and the absence of nested focusable controls across all three examples.
+- **06:** `context_menu_item.browser.mjs` checks mount delivery to the DIV/anchor roots, host attributes on both, wrapping arrows, Home/End, disabled-row keyboard focus, mouse hover focus, Tab handoff and Escape focus return. The density examples check inherited `sm`/`lg` and the unprovided `md` fallback on identical rows, including the block paddings from the pinned source (`--spacing-1`, `--spacing-1-5`, `--spacing-2`) and increasing rendered heights.
+- **06 paint comparison:** The same viewport screenshots used for destructive ink now also compare the keyboard-open Copy row's painted inset outline to the pinned States Edit row. The outline sample at `(44, 70)` in the same hashed Neutral PNGs is RGB `(27, 27, 27)` for light and `(241, 241, 241)` for dark. The browser checks `:focus-visible` and at least three matching opaque pixels in a thin strip one CSS pixel inside the row's left edge, midway down the straight part. This compares outline paint only, not whole-row geometry or hover input-modality parity.
+
+## Still open
 
 - Full visual comparison of both named templates, assistive-technology review, and browser-specific navigation from *modified keyboard* activation remain unverified. No manual device or spoken-output checks were performed.
-- Exact last-input focus-ring parity under **06** is blocked by the allowed paths: the shared hover implementation in `src/dropdown_menu/menu_item_roles.js` uses native focus heuristics and does not pass upstream's explicit last-input focus option. The browser regression checks focus movement, not ring parity.
+- Exact last-input hover focus-ring parity under **06** still requires approval to edit the shared owner, `src/dropdown_menu/menu_item_roles.js`, and wire upstream-equivalent modality tracking and the focus-visible option there. The current helper leaves that decision to browser heuristics; the suite checks hover focus movement and keyboard-open outline paint, not hover-ring parity.
 - The enabled provider path forwards `onmounted` in the attribute list rather than through the dedicated `LinkRenderProps.onmounted` callback. The test adapter forwards the attribute list without adding a competing mount listener. If dedicated callback delivery is required, the owning file is `src/dropdown_menu/dropdown_menu_item.rs`. This also owns the choice to bypass application link rendering for disabled URLs.
