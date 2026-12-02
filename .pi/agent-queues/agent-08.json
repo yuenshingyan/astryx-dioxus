@@ -401,7 +401,11 @@
       "tests/use_table_sticky_columns.rs",
       "tests/use_table_sticky_columns_closure.browser.mjs",
       "tests/use_table_sticky_columns_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useTableStickyColumns-parent-review",
