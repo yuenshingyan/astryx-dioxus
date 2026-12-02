@@ -4,7 +4,10 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::{ResolvedTheme, Theme, ThemeMode, ThemeName};
+use astryx_dioxus::{
+    MediaTheme, MediaThemeMode, ResolvedTheme, ResolvedThemeMode, Theme, ThemeMode, ThemeName,
+    resolve_theme_tokens,
+};
 
 #[test]
 fn default_and_nearest_open_name_have_only_effective_modes() {
@@ -99,6 +102,46 @@ fn Snapshot(probe: Probe, step: usize) -> Element {
     let theme = ThemeName::use_theme().unwrap();
     probe.snapshots.borrow_mut().push(theme);
     rsx! { span { "{step}" } }
+}
+
+#[test]
+fn standalone_resolver_matches_ambient_hook_under_a_dark_media_surface() {
+    let theme = ThemeName::define_theme(
+        "ambient-test",
+        [
+            ("--color-text-primary", ["#123456", "#ABCDEF"].into()),
+            ("--alias", "var(--color-text-primary)".into()),
+        ],
+    )
+    .unwrap();
+    let light = resolve_theme_tokens(Some(&theme), ResolvedThemeMode::Light);
+    let dark = resolve_theme_tokens(Some(&theme), ResolvedThemeMode::Dark);
+    let defaults = resolve_theme_tokens(None, ResolvedThemeMode::Dark);
+    assert_eq!(light["--alias"], "#123456");
+    assert_eq!(dark["--alias"], "#ABCDEF");
+    assert_eq!(defaults["--color-text-primary"], "#DFE2E5");
+    assert!(!defaults.contains_key("--alias"));
+
+    let probe = Probe::default();
+    let mut dom = VirtualDom::new_with_props(
+        |(theme, probe): (ThemeName, Probe)| {
+            rsx! {
+                Theme { theme, mode: ThemeMode::Light,
+                    MediaTheme { mode: MediaThemeMode::Dark,
+                        Snapshot { probe, step: 0 }
+                    }
+                }
+            }
+        },
+        (theme, probe.clone()),
+    );
+    dom.rebuild_in_place();
+    assert!(render(&dom).contains("data-astryx-media=\"dark\""));
+    let snapshots = probe.snapshots.borrow();
+    let snapshot = snapshots.last().unwrap();
+    assert!(snapshot.mode() == ThemeMode::Light);
+    assert_eq!(snapshot.token("--color-text-primary"), Some("#123456"));
+    assert_eq!(snapshot.tokens(), &light);
 }
 
 #[test]

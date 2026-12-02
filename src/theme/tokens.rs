@@ -17,18 +17,39 @@ static DEFAULTS: LazyLock<BTreeMap<&str, &str>> = LazyLock::new(|| {
         .collect()
 });
 
-pub(super) fn resolve_theme_tokens(theme: &ThemeName, is_dark: bool) -> BTreeMap<String, String> {
+/// An effective color scheme for token resolution, with System already resolved.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResolvedThemeMode {
+    /// Selects light-mode token values.
+    Light,
+    /// Selects dark-mode token values.
+    Dark,
+}
+
+/// Resolves the pinned defaults and optional Rust theme overrides for an explicit mode.
+///
+/// This is the standalone equivalent of Astryx's `resolveThemeTokens`. It needs
+/// no Dioxus context or browser. It does not read stylesheets or local media
+/// surfaces; for ordinary component styling, use CSS custom properties so the
+/// browser can apply the cascade.
+pub fn resolve_theme_tokens(
+    theme: Option<&ThemeName>,
+    mode: ResolvedThemeMode,
+) -> BTreeMap<String, String> {
+    let is_dark = mode == ResolvedThemeMode::Dark;
     let mut raw: BTreeMap<_, _> = DEFAULTS
         .iter()
         .map(|(&name, &value)| (name, select_branch(value, is_dark)))
         .collect();
-    raw.extend(theme.token_overrides().map(|(name, value)| {
-        let resolved = match value {
-            ThemeTokenValue::Fixed(value) => select_branch(value, is_dark),
-            ThemeTokenValue::LightDark(_) => value.resolve(is_dark),
-        };
-        (name, resolved)
-    }));
+    if let Some(theme) = theme {
+        raw.extend(theme.token_overrides().map(|(name, value)| {
+            let resolved = match value {
+                ThemeTokenValue::Fixed(value) => select_branch(value, is_dark),
+                ThemeTokenValue::LightDark(_) => value.resolve(is_dark),
+            };
+            (name, resolved)
+        }));
+    }
     let mut resolver = ReferenceResolver {
         raw: &raw,
         resolved: BTreeMap::new(),

@@ -18,6 +18,7 @@ pub use syntax::{
     SyntaxThemeProps, SyntaxTokenValue,
 };
 
+pub use tokens::{ResolvedThemeMode, resolve_theme_tokens};
 pub use types::{
     InvalidTextName, TextColor, TextDisplay, TextJustify, TextSize, TextType, TextWeight, TextWrap,
     WordBreak,

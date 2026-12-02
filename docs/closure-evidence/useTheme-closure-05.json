@@ -1,0 +1,8 @@
+{
+  "assignment": "useTheme-closure-05",
+  "requirements": {
+    "useTheme:05": "The port notes recommend CSS variables (or upstream StyleX tokens) for ordinary styling and describe the local cascade boundary. The browser suite asserts that a local stylesheet override changes var(--color-text-primary) text from rgb(255, 255, 255) to rgb(18, 52, 86) while the hook-derived SVG fill stays white. standalone_resolver_matches_ambient_hook_under_a_dark_media_surface checks light/dark alias values and defaults with no theme, then compares the whole standalone light-mode map with the hook inside a dark MediaTheme under a light Theme. The hook retains the light ambient mode and #123456 text token."
+  },
+  "rust": ["use_theme_closure"],
+  "browser": ["use_theme_closure"]
+}
