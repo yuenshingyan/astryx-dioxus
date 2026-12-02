@@ -6,6 +6,7 @@ mod define_theme;
 mod media_theme;
 mod syntax;
 mod theme_motion;
+mod tokens;
 /// Shared typography contracts owned by the upstream theme module.
 pub mod types;
 mod use_theme;
@@ -21,3 +22,4 @@ pub use types::{
     InvalidTextName, TextColor, TextDisplay, TextJustify, TextSize, TextType, TextWeight, TextWrap,
     WordBreak,
 };
+pub use use_theme::ResolvedTheme;

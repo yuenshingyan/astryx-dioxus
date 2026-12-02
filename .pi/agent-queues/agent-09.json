@@ -388,7 +388,11 @@
       "tests/use_theme_closure.rs",
       "tests/use_theme_name.browser.mjs",
       "tests/use_theme_name.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1635281ac793a5775b939d909e82f658a62c2525"
+    }
   },
   {
     "id": "useTheme-closure-05",

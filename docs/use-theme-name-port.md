@@ -6,7 +6,7 @@ Pinned upstream: [`theme/useTheme.ts`](https://github.com/meta/astryx/blob/476a3
 
 `ThemeName::use_theme_name()` takes no arguments and reads only the nearest provider's name. Without a provider it follows `<html data-astryx-theme>` after mount; SSR and a missing root attribute yield `None`, not the literal name `default`. `data-theme` is a mode attribute, not an identity fallback. The root fallback reads a host-supplied attribute; `Theme` does not publish its subtree's name to `<html>`.
 
-Use the name hook for identity-only decisions, such as the showcase's **Semantic icon selection**, which chooses a decorative icon without changing the “Saved” label. Use `ThemeName::use_theme()` within a provider when the caller also needs resolved light/dark mode or declared runtime token values.
+Use the name hook for identity-only decisions, such as the showcase's **Semantic icon selection**, which chooses a decorative icon without changing the “Saved” label. Use [`ThemeName::use_theme()`](use-theme-port.md) when the caller also needs resolved light/dark mode or token values; its unscoped name fallback is `default`.
 
 ## Closure verification
 
