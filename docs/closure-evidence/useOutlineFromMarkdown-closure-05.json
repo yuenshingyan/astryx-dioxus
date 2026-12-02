@@ -1,0 +1,9 @@
+{
+  "assignment": "useOutlineFromMarkdown-closure-05",
+  "requirements": {
+    "useOutlineFromMarkdown:05": "Pinned source comparison (476a3153): headingLinks.ssr.test.tsx, 'keeps duplicate-copy ids and buttons stable across SSR and hydration', asserts that two Markdown documents with one heading-links entry each render article-a--overview and article-b--overview, with unique heading IDs that survive hydration. parseOutlineFromMarkdown.test.ts, 'updates the hook result when the plugin namespace changes', asserts first--overview and second--overview for the same source. These reference assertions were inspected, not run. Port verification is blocked on Markdown's shared heading projection and heading-links prefix support.",
+    "useOutlineFromMarkdown:06": "Pinned source comparison: Markdown.tsx parses revealed text after trimStreamingArtifacts while parseOutlineFromMarkdown.ts parses the received source without citation IDs. The hook docs specify temporary missing or changed streaming targets and intro (Markdown with ref) versus intro-ref (hook) for '# Intro [ref]'. The Rust test heading_marker_is_a_citation_only_with_a_matching_source asserts that the rendered h1 contains a doc-noteref to /reference and no literal [ref] with a matching source, but contains literal Intro [ref] and no doc-noteref without sources. This checks the citation parsing distinction, not generated IDs or streaming; those runtime checks require the shared projection, source-derived hook, and streaming reveal/finality in the port."
+  },
+  "rust": ["use_outline_from_markdown_closure"],
+  "browser": []
+}
