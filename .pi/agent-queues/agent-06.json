@@ -1264,7 +1264,11 @@
       "tests/h_stack.rs",
       "tests/h_stack_closure.browser.mjs",
       "tests/h_stack_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "HStack-parent-review",
