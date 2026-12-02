@@ -1,10 +1,17 @@
-# GridSpanColumns upstream raster reference
+# GridSpan upstream raster reference
 
-`reference.html.gz` contains static React output from the **GridSpan — Columns**
-CLI template at `meta/astryx@476a3153417dbf75c565f7df05b0784e94ddd59e`
-(template Git blob `1e41033a5e8a6d4af9b8c905dff1b6a2b44b1213`). It includes the
-pinned reset and built Core and Neutral stylesheets, not handwritten CSS or
-Dioxus output. It embeds the same Figtree Latin WOFF2 as the Dioxus showcase.
+`reference.html.gz` contains static React output from two CLI templates at
+`meta/astryx@476a3153417dbf75c565f7df05b0784e94ddd59e`. The generator verifies
+each template against its pinned Git blob:
+
+| Template | Git blob |
+| --- | --- |
+| `GridSpanColumns.tsx` | `1e41033a5e8a6d4af9b8c905dff1b6a2b44b1213` |
+| `GridSpanShowcase.tsx` | `6a6b245e1e02a5411e75d7373d88b33742083313` |
+
+The bundle includes the pinned reset and built Core and Neutral stylesheets,
+not handwritten CSS or Dioxus output. It embeds the same Figtree Latin WOFF2
+as the Dioxus showcase.
 See [upstream and font notices](../../../THIRD_PARTY_NOTICES.md).
 
 ## Regenerate the HTML
@@ -28,7 +35,7 @@ NODE_ENV=production node packages/themes/neutral/.grid-span-reference.mjs \
   "$DIOXUS_REPO/assets/fonts/Figtree-latin.woff2" > "$fixture/reference.html.gz"
 ```
 
-Uncompressed HTML SHA-256: `81b5e88655e30d9a8e5ec8afdf610fa6ad1f9b3e0990c20ee0756c6ad824f286`.
+Uncompressed HTML SHA-256: `47a551db1e79439761016e4b01947cd1d5276bfb2c43a43260675cc2c7ce8de1`.
 
 ## Capture and compare
 
@@ -41,11 +48,13 @@ CDP_URL=http://127.0.0.1:9222 SHOWCASE_URL=http://127.0.0.1:8113 \
 
 The suite works offline from upstream and requires no build dependencies at
 test time. It renders the reference and the live Dioxus grid in separate tabs
-of the same Chrome instance. It captures the full pattern without catalog
+of the same Chrome instance. It captures each full grid without catalog
 headings at a 1200 × 800 viewport, DPR 1, Neutral light, 16px root font, and the
-same integer pixel origin. It repeats the capture in LTR and RTL. In each
-pair the test compares every decoded RGBA pixel, including gutter, Card
-surface and border, and Text paint. It rejects blank captures and nonzero
-pixel differences. The report records both PNG digests, differing-pixel
-count, and the first differing pixel, if any. `GRID_SPAN_RASTER_DIR` is optional;
-when set it saves both PNGs for each direction.
+same integer pixel origin. The crops are 448 × 220 for Columns and 448 × 312
+for Showcase, including a 24px margin on each side. It repeats the capture in
+LTR and RTL. In each pair the test compares every decoded RGBA pixel,
+including gutter, the unsized two-row Card in Showcase, Card surfaces and
+borders, and Text paint. It rejects blank captures and nonzero pixel
+differences. The report records both PNG digests, differing-pixel count, and
+the first differing pixel, if any. `GRID_SPAN_RASTER_DIR` is optional; when set
+it saves both PNGs for each pattern and direction.
