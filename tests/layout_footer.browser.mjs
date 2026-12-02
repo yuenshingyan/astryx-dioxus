@@ -64,17 +64,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         const save = footer.querySelector('button:last-child').getBoundingClientRect();
         const padding = parseFloat(getComputedStyle(footer.firstElementChild).paddingInlineEnd);
         const endGap = layout.dir === 'rtl' ? save.left - after.left : after.right - save.right;
-        const result = [scroll.scrollTop, initialCardTop - card.getBoundingClientRect().top,
-          Math.abs(after.top - initial.top) < 1,
-          Math.abs(after.bottom - layout.getBoundingClientRect().bottom) < 1,
-          Math.abs(scroll.getBoundingClientRect().bottom - after.top) < 1,
-          Math.abs(endGap - padding) < 1];
+        const result = {
+          scrollTop: scroll.scrollTop,
+          cardTravel: initialCardTop - card.getBoundingClientRect().top,
+          footerStayedPut: Math.abs(after.top - initial.top) < 1,
+          footerAtLayoutBottom: Math.abs(after.bottom - layout.getBoundingClientRect().bottom) < 1,
+          footerBelowScrollport: Math.abs(scroll.getBoundingClientRect().bottom - after.top) < 1,
+          saveAtInlineEnd: Math.abs(endGap - padding) < 1,
+        };
         overflow.remove();
         scroll.scrollTop = 0;
         layout.removeAttribute('dir');
         return result;
       })()`);
-      assert.deepEqual(scrolled, [48, 48, true, true, true], `${pattern}: Content scrolls, footer stays at inline end in ${direction}`);
+      assert.deepEqual(scrolled, {
+        scrollTop: 48,
+        cardTravel: 48,
+        footerStayedPut: true,
+        footerAtLayoutBottom: true,
+        footerBelowScrollport: true,
+        saveAtInlineEnd: true,
+      }, `${pattern}: scroll and footer geometry in ${direction}`);
     }
   }
 
