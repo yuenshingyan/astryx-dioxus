@@ -246,7 +246,11 @@
       "tests/alert_dialog.rs",
       "tests/alert_dialog_closure.browser.mjs",
       "tests/alert_dialog_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "AlertDialog-parent-review",
