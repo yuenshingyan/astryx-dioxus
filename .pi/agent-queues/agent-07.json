@@ -685,7 +685,11 @@
       "tests/use_truncation.rs",
       "tests/use_truncation_closure.browser.mjs",
       "tests/use_truncation_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c762a8fe63d2f2b82ff07d4286738e807b878d61"
+    }
   },
   {
     "id": "useTruncation-closure-05",

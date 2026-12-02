@@ -1,0 +1,11 @@
+{
+  "assignment": "useTruncation-closure-01",
+  "requirements": {
+    "useTruncation:01": "text_truncation asserts single-line overflow clears after widening, multiline still reports overflow when scrollHeight is stubbed to the clamped height, and disabling clamped mode yields [false, '']. BLOCKED: the baseline probe found zero while expanded keeps a stale answer; fixing it requires access to src/text/use_truncation.js.",
+    "useTruncation:02": "use_truncation asserts the status defaults to collapsed, the expanded span has computed normal wrapping, visible overflow and no ellipsis, and its taller box fits the full message while retaining the same anchor, data-hook-state=true and measured tooltip text. Reclamping restores nowrap, hidden overflow, ellipsis, the original size and observation. The Rust test caller_supplies_clamp_but_no_tooltip_before_layout asserts explicit unclamped styles for expanded and disabled anchors.",
+    "useTruncation:03": "use_truncation asserts fixed-size status swaps show the new full text in the tooltip without replacing or unfocusing the mounted anchor and returning to fitting text removes the tab stop and description; text_truncation asserts the same root stops reporting overflow after widening.",
+    "useTruncation:04": "use_truncation_closure asserts 24 cells share the same resize and content observers and clamped ref reattachment removes both old registrations while the old root stays connected. text_truncation asserts fresh-root first ResizeObserver delivery, cancellation of a pending preobserved microtask on disable and peer subscription retention. BLOCKED: fresh roots do not batch initial measurement in a microtask, by design at the pin; resolution requires a timing decision and, for literal microtask behavior, access to the Text hook owner and scheduling test."
+  },
+  "rust": ["use_truncation"],
+  "browser": ["text", "text_truncation", "use_truncation", "use_truncation_closure"]
+}

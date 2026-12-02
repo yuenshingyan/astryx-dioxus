@@ -2,38 +2,18 @@
 use astryx_dioxus::{
     LayerPlacement, Link, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
     Text, TextColor, TextDisplay, TextJustify, TextSize, TextTag, TextType, TextWeight, TextWrap,
-    WordBreak, use_truncation,
+    WordBreak,
 };
 use dioxus::prelude::*;
+
+#[path = "use_truncation.rs"]
+mod use_truncation;
+
+use self::use_truncation::{TruncationExampleCell, TruncationStatusExample};
 
 const LONG_TEXT: &str = "The design system provides a consistent set of typography tokens, spacing scales, and color palettes that ensure every surface in the product feels cohesive regardless of which team built it.";
 const VERTICAL: &str = "display:flex;flex-direction:column;gap:var(--spacing-3)";
 const LONG_URL: &str = "https://example.com/abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789";
-
-#[component]
-fn HookCell(id: String, text: String, max_lines: u32) -> Element {
-    let truncation = use_truncation(id.clone(), max_lines, false);
-    let is_truncated = (truncation.is_truncated)();
-    let full_text = (truncation.full_text)();
-    let style = if max_lines == 1 {
-        "display:block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
-            .to_string()
-    } else {
-        "display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:120px;word-break:break-all".to_string()
-    };
-    rsx! {
-        span {
-            id: id.clone(), "data-astryx-truncation-id": id,
-            "data-hook-state": "{is_truncated}",
-            onmounted: truncation.onmounted,
-            // Public Tooltip does not take a caller-owned trigger. Use native
-            // hover recovery here without duplicating the path in the cell.
-            title: is_truncated.then_some(full_text),
-            tabindex: is_truncated.then_some(0), style,
-            "{text}"
-        }
-    }
-}
 
 #[component]
 pub fn TextExamples() -> Element {
@@ -151,11 +131,12 @@ pub fn TextExamples() -> Element {
                     ] {
                         TableRow { key: "{id}",
                             TableCell { "{name}" }
-                            TableCell { HookCell { id, text, max_lines } }
+                            TableCell { TruncationExampleCell { id, text, max_lines } }
                         }
                     }
                 }
             }
+            TruncationStatusExample {}
             h3 { "Native / reactive contracts" }
             button { id: "tx-toggle-tooltip", onclick: move |_| has_tooltip.toggle(), "Toggle tooltip" }
             button { id: "tx-lines", onclick: move |_| lines.set(if lines() == 2 {0} else {2}), "Toggle clamp" }
