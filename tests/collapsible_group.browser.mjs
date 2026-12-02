@@ -42,11 +42,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   const cards = buttons('collapsible-group-cards');
   assert.equal(await evaluate(states(cards)), 'true,false,false');
-  assert.ok(await evaluate(`${cards}.every(button => button.closest('.astryx-card') && !button.closest('.astryx-collapsible-group'))`));
+  assert.deepEqual(await evaluate(`Array.from(
+    document.querySelectorAll('#collapsible-group-cards > .astryx-card'), card =>
+      Array.from(card.querySelectorAll(':scope > .astryx-collapsible > button'), button =>
+        button.textContent.trim())
+  )`), [['Shipping'], ['Returns'], ['Payment']]);
+  assert.ok(await evaluate(`${cards}.every(button => !button.closest('.astryx-collapsible-group'))`));
   await evaluate(`${cards}[1].click()`);
   await waitFor(`${states(cards)} === 'false,true,false'`);
   await evaluate(`${cards}[1].click()`);
   await waitFor(`${states(cards)} === 'false,false,false'`);
+  await evaluate(`${cards}[2].click()`);
+  await waitFor(`${states(cards)} === 'false,false,true'`);
 
   const densities = ['compact', 'balanced', 'spacious'];
   const densityButtons = density => `Array.from(document.querySelectorAll('#collapsible-group-densities .astryx-collapsible-group[data-density="${density}"] .astryx-collapsible-trigger'))`;
@@ -87,12 +94,40 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   await assertChrome(single, 'balanced', true);
   await assertChrome(multiple, null, false);
-  await evaluate(`${samples[0]}[2].click()`);
-  await waitFor(`${states(samples[0])} === 'false,false,true'`);
-  assert.equal(await evaluate(states(samples[1])), 'true,false,false');
-  assert.equal(await evaluate(states(samples[2])), 'true,false,false');
+  const densityStates = samples.map(() => 'true,false,false');
+  for (const [index, sample] of samples.entries()) {
+    await evaluate(`${sample}[2].click()`);
+    densityStates[index] = 'false,false,true';
+    await waitFor(`${states(sample)} === '${densityStates[index]}'`);
+    assert.deepEqual(await Promise.all(samples.map(group => evaluate(states(group)))), densityStates);
+  }
 
+  // These are layout measurements, not a reference image comparison.
+  const chevronLayout = (selector, direction) => evaluate(`${selector}.map(button => {
+    const row = button.parentElement;
+    const previousDirection = row.getAttribute('dir');
+    row.dir = '${direction}';
+    try {
+      const icon = button.querySelector('.astryx-collapsible-chevron');
+      const label = button.querySelector('.astryx-collapsible-trigger__label');
+      const centerX = element => {
+        const {left, width} = element.getBoundingClientRect();
+        return left + width / 2;
+      };
+      return [button.dataset.chevronPosition, Math.sign(centerX(icon) - centerX(label)),
+        getComputedStyle(icon.querySelector('svg')).scale];
+    } finally {
+      if (previousDirection === null) row.removeAttribute('dir');
+      else row.dir = previousDirection;
+    }
+  })`);
   const controlled = buttons('collapsible-group-controlled');
+  for (const [direction, end, start, mirror] of [
+    ['ltr', 1, -1, 'none'], ['rtl', -1, 1, '-1 1'],
+  ]) {
+    assert.deepEqual(await chevronLayout(cards, direction), Array.from({length: 3}, () => ['end', end, 'none']));
+    assert.deepEqual(await chevronLayout(controlled, direction), [['start', start, mirror]]);
+  }
   const apply = `document.querySelector('#collapsible-group-controlled > button')`;
   assert.ok(await evaluate(`!${controlled}[0].closest('.astryx-collapsible-group') && ${apply}.disabled`));
   await assertChrome(controlled, 'compact', false);
