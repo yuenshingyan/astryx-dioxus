@@ -1,0 +1,40 @@
+/* Adapted from Astryx useEntryAnimation.ts and tokens.stylex.ts at
+ * 476a3153417dbf75c565f7df05b0784e94ddd59e. See THIRD_PARTY_NOTICES.md.
+ * This is a CSS replay of the StyleX declarations, not a build of StyleX. */
+.reference {
+  --reference-spacing-2: 0.5rem;
+  --reference-duration-fast-max: 230ms;
+  --reference-ease-standard: cubic-bezier(0.24, 1, 0.4, 1);
+  animation-duration: var(--reference-duration-fast-max);
+  animation-timing-function: var(--reference-ease-standard);
+  animation-fill-mode: backwards;
+}
+
+.reference.slideDown { animation-name: reference-slide-down; }
+.reference.slideUp { animation-name: reference-slide-up; }
+.reference.fadeIn { animation-name: reference-fade-in; }
+.reference.scaleIn { animation-name: reference-scale-in; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reference:is(.slideDown, .slideUp, .fadeIn, .scaleIn) { animation-name: none; }
+}
+
+@keyframes reference-slide-down {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--reference-spacing-2))); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reference-slide-up {
+  from { opacity: 0; transform: translateY(var(--reference-spacing-2)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reference-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes reference-scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
