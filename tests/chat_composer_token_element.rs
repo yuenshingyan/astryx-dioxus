@@ -50,6 +50,48 @@ fn structured_token_uses_badge_default_when_variant_is_omitted() {
 }
 
 #[test]
+fn structured_token_reflects_each_documented_badge_variant() {
+    for (variant, name) in [
+        (BadgeVariant::NEUTRAL, "neutral"),
+        (BadgeVariant::INFO, "info"),
+        (BadgeVariant::SUCCESS, "success"),
+        (BadgeVariant::WARNING, "warning"),
+        (BadgeVariant::ERROR, "error"),
+        (BadgeVariant::BLUE, "blue"),
+        (BadgeVariant::CYAN, "cyan"),
+        (BadgeVariant::GREEN, "green"),
+        (BadgeVariant::ORANGE, "orange"),
+        (BadgeVariant::PINK, "pink"),
+        (BadgeVariant::PURPLE, "purple"),
+        (BadgeVariant::RED, "red"),
+        (BadgeVariant::TEAL, "teal"),
+        (BadgeVariant::YELLOW, "yellow"),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |variant| {
+                rsx! { ChatComposerTokenElement {
+                    token: ChatComposerToken::badge("@ada", "Ada", Some(variant), None),
+                } }
+            },
+            variant,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let badge = html
+            .split('<')
+            .filter_map(|chunk| chunk.split_once('>').map(|(tag, _)| tag))
+            .find(|tag| tag.starts_with("span ") && tag.contains("class=\"astryx-badge "))
+            .expect("delegated Badge span");
+        assert!(
+            badge.contains(&format!("data-variant=\"{name}\"")),
+            "{html}"
+        );
+        assert_eq!(html.matches("data-variant=").count(), 1, "{html}");
+        assert!(html.contains("data-astryx-token-value=\"@ada\""), "{html}");
+    }
+}
+
+#[test]
 fn standalone_custom_token_keeps_serialized_value_separate_from_its_content() {
     let mut dom = VirtualDom::new(|| {
         rsx! {

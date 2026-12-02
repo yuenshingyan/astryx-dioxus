@@ -1,0 +1,10 @@
+{
+  "assignment": "ChatComposerTokenElement-closure-01",
+  "requirements": {
+    "ChatComposerTokenElement:01": "preserves_serialized_value_and_owns_editability checks the supplied Badge variant, label and icon. standalone_custom_token_keeps_serialized_value_separate_from_its_content checks the callback's strong element with no Badge variant. Source audit: ChatComposerToken::badge takes value, label, optional BadgeVariant and optional icon; Custom takes only value and render. The token API has no independent size or orientation.",
+    "ChatComposerTokenElement:02": "structured_token_reflects_each_documented_badge_variant asserts the delegated Badge's data-variant for neutral, info, success, warning, error, blue, cyan, green, orange, pink, purple, red, teal and yellow. structured_token_uses_badge_default_when_variant_is_omitted asserts neutral for None.",
+    "ChatComposerTokenElement:03": "chat_composer_token_element asserts two standalone noneditable SPAN roots with empty data-astryx-token, exact marker values distinct from their display labels, and no tab stop. Cloned into an editable fixture, the chips remain noneditable and the pinned serializer returns 'Ask @ada about #design'. chat_composer_token_element_closure compares all screenshot RGBA channels of the rendered BadgeToken and CustomToken rows with the isolated pinned source lowering in core light and dark. The pinned component doc has a playground default but no named inline examples or templates of its own. BLOCKED for production round-trip and comparison to live inserted tokens until ChatComposerInput gains an integrated token-capable editor and serializer (saved series ending at 40805442 or equivalent). Execution deferred to the coordinator."
+  },
+  "rust": ["chat_composer_token_element"],
+  "browser": ["chat_composer_token_element", "chat_composer_token_element_closure"]
+}

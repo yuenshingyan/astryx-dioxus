@@ -1,0 +1,40 @@
+<!-- Source-only lowering at Meta Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e.
+     See docs/chat-composer-token-element-port.md for source paths and blob IDs.
+     The surrounding text is a test harness for the stories' inline alignment. -->
+<style>
+  .token {
+    display: inline-flex;
+    align-items: center;
+    height: 1lh;
+    vertical-align: top;
+  }
+  .blue-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 20px;
+    min-height: 1lh;
+    padding-block: 0;
+    padding-inline: 8px;
+    border-radius: 9999px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.6667;
+    font-weight: 500;
+    white-space: nowrap;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    background-color: #0171e333;
+    color: light-dark(#042f97, #afd7ff);
+  }
+  .badge-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    unicode-bidi: isolate;
+  }
+</style>
+<div>Ask <span class="token" data-astryx-token="" data-astryx-token-value="@ada" contenteditable="false"><span class="blue-badge" title="Ada"><span class="badge-label" dir="ltr">Ada</span></span></span> now.</div>
+<div>Open <span class="token" data-astryx-token="" data-astryx-token-value="#design" contenteditable="false"><strong>Design</strong></span> now.</div>

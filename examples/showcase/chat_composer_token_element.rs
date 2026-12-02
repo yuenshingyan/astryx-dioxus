@@ -7,7 +7,7 @@ pub(super) fn ChatComposerTokenElementExamples() -> Element {
     rsx! {
         section { id: "chat-composer-token-element-examples",
             h2 { "ChatComposerTokenElement" }
-            div { contenteditable: "true", "aria-label": "Editable token example",
+            div { id: "chat-composer-standalone-tokens",
                 "Ask "
                 ChatComposerTokenElement { token: ChatComposerToken::badge("@ada", "Ada", Some(BadgeVariant::BLUE), None) }
                 " about "

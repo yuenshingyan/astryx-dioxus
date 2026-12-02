@@ -137,7 +137,11 @@
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs",
       "tests/fixtures/chat-composer-token-element-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1a42248bdd1b641928d0e39c0db89752da325b77"
+    }
   },
   {
     "id": "ChatComposerTokenElement-parent-review",
