@@ -10,8 +10,9 @@ Compared against Astryx revision `476a3153417dbf75c565f7df05b0784e94ddd59e`: [ho
 
 ## Verification-only / preserved work
 
-- The existing `src/utils/typeahead_match.js` supplies case, accent, stroked-letter and Turkish-I folding and exact-match preference. This assignment reuses it without altering TreeList, its focus policy, or the editable Typeahead component.
-- Passed: `node tests/use_typeahead.browser.mjs --logic-only` (live ordering, preserved slots, defaults, disabled skipping, timing/reset, no-match consumption, key exclusions and Space, exact/folded Unicode matching).
+- The existing `src/utils/typeahead_match.js` supplies case, accent, stroked-letter and Turkish-I folding and exact-match preference. The hook passes one-based positions internally so the shared matcher's exact pass does not mistake DOM index zero for no result. Callbacks still use zero-based DOM indices. The shared matcher, TreeList, and the editable Typeahead component are unchanged.
+- Passed: `node tests/use_typeahead.browser.mjs --logic-only` (live ordering, preserved slots, default origin and wraparound, disabled skipping, renewed and expired deadlines, reset before reopening, and exact/folded Unicode matching). The `á` regression expected index 0 (`Álpha`) after wrap but got index 1 (`Almond`) before the fix.
+- The assigned hook requirements (`useTypeahead:01–04`) have no visual output to compare; the showcase appearance is outside their scope.
 - Not rerun: `cargo test --locked --test use_typeahead` (public defaults and SSR semantics, including vertical layout on the native group root). The integration run failed before the repair because `VStack` does not expose `onfocusin` as a prop.
 - Not run: Wasm compilation and `node tests/use_typeahead.browser.mjs` (native keyboard events, actual focus delegation, cycling/wrapping, arrow fallback and Space). With `USE_TYPEAHEAD_SHOWCASE_URL` set after registration, the browser suite also checks roving tabindex after focus enters an item, country prefix search, blur reset and activation.
 - Manual checks still open: native dead-key/Option and IME behavior across Firefox/Safari, screen-reader focus versus pressed-state announcements, and the example’s focus ring and layout compared with the pinned template.

@@ -35,6 +35,11 @@ const noneCurrent = fixture(['Apple', 'Apricot']);
 noneCurrent.key('a');
 noneCurrent.key('A');
 assert.deepEqual(noneCurrent.matches, [0, 0]);
+const cycling = fixture(['Apple', 'Banana', 'Apricot', 'Avocado'], {
+  current: () => cycling.matches.at(-1) ?? 0,
+});
+for (const key of ['a', 'A', 'a']) assert.equal(cycling.key(key), true);
+assert.deepEqual(cycling.matches, [2, 3, 0], 'repeated letters advance and wrap');
 const reorderedLabels = ['Apple', 'Berry'];
 const reordered = fixture(reorderedLabels);
 reordered.key('a');
@@ -54,17 +59,22 @@ const defaults = fixture(['Apple', 'Pear', 'Banana']);
 defaults.key('a');
 defaults.advance(749);
 defaults.key('p');
-assert.deepEqual(defaults.matches, [0, 0]);
+defaults.advance(749);
+defaults.key('p');
+assert.deepEqual(defaults.matches, [0, 0, 0], 'each key renews the 750 ms window');
 defaults.advance(750);
 defaults.key('b');
-assert.deepEqual(defaults.matches, [0, 0, 2]);
+assert.deepEqual(defaults.matches, [0, 0, 0, 2], 'the query expires at 750 ms');
 const configured = fixture(['Apple', 'Pear'], {resetMs: 50});
 configured.key('a');
 configured.advance(50);
 configured.key('p');
 assert.deepEqual(configured.matches, [0, 1]);
+// A caller closes and reopens the same collection before the timeout.
 configured.reset();
 assert.equal(configured.key(' '), false);
+configured.key('a');
+assert.deepEqual(configured.matches, [0, 1, 0], 'reopening starts with a fresh prefix');
 
 const shortcuts = fixture(['Newark', 'New York']);
 for (const key of [' ', 'ArrowDown', 'Dead', '\u0301', '\t']) {
@@ -86,9 +96,20 @@ for (const [base, marked] of Object.entries({a: 'á', d: 'đ', l: 'ł', o: 'ø',
   assert.equal(exact.key(marked, {altKey: true}), true);
   assert.deepEqual(exact.matches, [1], `prefer ${marked}`);
 }
+for (const marked of ['ı', 'İ']) {
+  const folded = fixture([marked + 'zmir']);
+  folded.key('i');
+  assert.deepEqual(folded.matches, [0], `fold Turkish ${marked}`);
+}
 const dotted = fixture(['Isparta', 'İzmir']);
 dotted.key('İ');
 assert.deepEqual(dotted.matches, [1]);
+const exactFirst = fixture(['Álpha', 'Almond'], {current: () => 0});
+exactFirst.key('á');
+assert.deepEqual(exactFirst.matches, [0], 'an exact match at index zero wins after wrap');
+const foldedFallback = fixture(['Almond']);
+foldedFallback.key('á');
+assert.deepEqual(foldedFallback.matches, [0], 'use the folded match if none is exact');
 const decomposed = fixture(['Ada', 'A\u0301nh']);
 for (const key of ['a', '\u0301', 'n']) decomposed.key(key);
 assert.deepEqual(decomposed.matches, [0, 1, 1]);
