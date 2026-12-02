@@ -1,0 +1,11 @@
+{
+  "assignment": "CommandPaletteGroup-closure-01",
+  "requirements": {
+    "CommandPaletteGroup:01": "The pinned API doc declares no finite variant. labelled_group_wraps_options_without_changing_their_selection_state checks the named listbox and group, visible aria-hidden heading, and option states; root_keeps_caller_overrides checks class and inline style (the layout counterpart to xstyle), ID, role, and accessible name.",
+    "CommandPaletteGroup:02": "The composed browser examples assert ordered direct listbox/group/option nesting and that activating every command reports its value without selecting any option. In the saved source-backed implementation at 0109c0f, group_items uses TypeaheadOption.group (the auxiliaryData.group equivalent) while render_option derives selection from the optional picker value. Runtime cross-form verification is BLOCKED on coordinator integration of that saved parent and the shared Typeahead search/factory API.",
+    "CommandPaletteGroup:03": "The browser suite asserts the Basic title, Navigation and Actions accessible group names, all four option names and ordered values, no repeated AX heading, and each activation result. The closure browser suite compares list dimensions and exact decoded RGBA pixels against a nonblank pinned-source replay of the Basic list in Neutral light and dark.",
+    "CommandPaletteGroup:04": "For the composed half, the browser suite asserts the CommandPaletteGroup title, all three accessible group names and six ordered command names/values, and each activation result. The closure browser suite compares dimensions and exact decoded RGBA pixels of the composed list with the pinned-source replay using the Showcase entries in Neutral light and dark. The data-driven showcase and its raster comparison are BLOCKED on integrating the saved CommandPaletteWithOptions at 0109c0f and the shared Typeahead search/factory API outside this assignment."
+  },
+  "rust": ["command_palette_group"],
+  "browser": ["command_palette_group", "command_palette_group_closure"]
+}
