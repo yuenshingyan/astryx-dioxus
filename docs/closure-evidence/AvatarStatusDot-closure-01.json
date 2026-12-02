@@ -1,0 +1,8 @@
+{
+  "assignment": "AvatarStatusDot-closure-01",
+  "requirements": {
+    "AvatarStatusDot:01": "SSR asserts an omitted variant reflects success without a glyph. The browser suite compares every captured RGBA channel for default success, neutral ring, and error minus at 10/20/32px against independent captures of the pinned Neutral light/dark plate, rim, and SVG declarations. Forced-colors screenshots assert a contrasting solid fill and hollow center, ring ink on two axes, and a contrasting horizontal minus with fill above and below. Browser and Rust execution deferred to the coordinator."
+  },
+  "rust": ["avatar_status_dot"],
+  "browser": ["avatar_status_dot_closure"]
+}

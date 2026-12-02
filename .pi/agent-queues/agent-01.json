@@ -30,7 +30,11 @@
       "tests/avatar_status_dot.rs",
       "tests/avatar_status_dot_closure.browser.mjs",
       "tests/avatar_status_dot_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c5711fba96bc7414588ec0faba9b5bdd385964e0"
+    }
   },
   {
     "id": "AvatarStatusDot-closure-03",

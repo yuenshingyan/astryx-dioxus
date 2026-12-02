@@ -21,7 +21,15 @@ Reused the saved forced-colors rule from `0991d5f`. The pin has no such override
 
 - PR #241 checked small-tier computed Neutral light/dark paint, large-tier glyph metadata, custom-icon geometry, and AX names for standalone dots and the Variants row. Both named templates were already present and retain their pinned composition.
 - The supplemental shape row exercises every built-in variant at all three tiers. `tests/avatar_status_dot.browser.mjs` now checks forced-color paint and samples the rendered fill, ring and minus in LTR and RTL. It also checks composed AX names and absence of exposed avatar descendants in both named rows. `tests/avatar.browser.mjs` checks the wrapped label in AX after rename, removal, and remount. These added browser assertions await the coordinator's run; they do not establish manual speech or normal-theme visual parity.
-- The offline pin contains source, not rendered originals. Normal-theme visual comparison with those originals and manual screen-reader checks (including revisiting an avatar after a label change) remain open.
+- That follow-up did not compare normal-theme rasters. Manual screen-reader checks (including revisiting an avatar after a label change) remain open.
+
+### Raster comparison — AvatarStatusDot:01
+
+`tests/avatar_status_dot_closure.browser.mjs` generates two matching-size Chrome captures at 1× for each of Neutral light and dark. One contains an isolated HTML/CSS/SVG lowering of the pinned plate and glyph; the other contains the live showcase dots in the same integer-aligned capture grid. The reference takes its geometry and marks from `AvatarStatusDot.tsx` above, `--radius-full` from `packages/core/src/theme/tokens.stylex.ts` (`ec6ecd40da08501602ad730274d028d79640a1c9`), and its colors from `packages/cli/assets/templates/themes/neutral/{neutralTheme.ts,neutralPaletteRefs.generated.ts}` (`69b053e64622468f34212b9b3b7dc274c8f38947`, `878eac928e05df3c3109ec18d0f07afbaaacb1c4`). Those blobs were checked at the pin; the test does not fetch them or use the port's CSS for the reference.
+
+The suite checks reference center pixels, then compares every RGBA channel, including the rims and antialiased strokes, for the omitted `success` prop, `neutral`, and `error` at all three tiers. This isolates the variant paint, not Avatar placement or a full Storybook page. With forced colors active it instead samples the live pixels for a contrasting fill and hollow center, ink at the top and side of the ring, and a horizontal minus with fill above and below. This is a legibility assertion, not a parity comparison: the upstream pin has no forced-colors override.
+
+Run `SHOWCASE_URL=http://127.0.0.1:8123 node tests/avatar_status_dot_closure.browser.mjs` on the coordinator's shared Chrome and showcase preview. This assignment checked JavaScript syntax, evidence selection, bundle consistency, and the assertions against synthetic pixel mutations; the capture comparisons and Rust suite await the coordinator.
 
 ### Blocked implementation — AvatarStatusDot:03
 
