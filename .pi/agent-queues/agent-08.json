@@ -445,7 +445,11 @@
       "tests/use_scroll_overflow.rs",
       "tests/use_scroll_overflow_closure.browser.mjs",
       "tests/use_scroll_overflow_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useScrollOverflow-parent-review",
