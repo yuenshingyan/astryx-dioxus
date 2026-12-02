@@ -254,7 +254,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "94e0921d80862d1f86bcf3bf611a6b2f5ea31d1c"
+    }
   },
   {
     "id": "DropdownMenuDivider-parent-review",

@@ -1,0 +1,8 @@
+{
+  "assignment": "DropdownMenuDivider-closure-05",
+  "requirements": {
+    "DropdownMenuDivider:05": "Source review at 476a315 confirms the existing MenuSeparator trigger and Edit / separator / destructive Delete arrangement. The dropdown_menu_divider suite defaults to all six Neutral cells (wide LTR, wide RTL and narrow LTR in light and dark) and asserts the row order and destructive variant, native pointer opening, arrow traversal, nonfocusability, unnamed AX separator, block margins, full-width 1px rule and menu viewport fit. With DIVIDER_REFERENCE_URL it checks the Storybook build stamp, captures the rendered MenuSeparator and showcase per cell, and compares rule width, thickness and both row gaps plus exact decoded RGBA in the central rule row and surrounding gap band. The matrix and rendered comparisons were not run here; the latter is BLOCKED pending a locally served Storybook build stamped 476a3153417dbf75c565f7df05b0784e94ddd59e and the coordinator browser run. Butter light/dark is BLOCKED pending pinned Butter tokens in the shared theme palette. Manual screen-reader behavior is BLOCKED pending a human session recording reading-flow announcement, focus exclusion and row operability; AX assertions are not speech evidence."
+  },
+  "rust": ["dropdown_menu_divider"],
+  "browser": ["dropdown_menu_divider"]
+}
