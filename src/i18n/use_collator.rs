@@ -9,7 +9,7 @@ use dioxus::prelude::*;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::{JsValue, wasm_bindgen};
 
-use super::internationalization_context::InternationalizationContext;
+use super::use_locale::use_locale;
 
 /// Options forwarded to `Intl.Collator`. `None` leaves the option to Intl.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -186,9 +186,7 @@ fn use_collator_with<T: Clone + 'static>(
     options: Option<Rc<CollatorOptions>>,
     build: impl FnOnce(&str, Option<&CollatorOptions>) -> T,
 ) -> T {
-    let locale = try_consume_context::<InternationalizationContext>()
-        .map(|context| context.0.read().locale.clone())
-        .unwrap_or_else(|| "en".to_owned());
+    let locale = use_locale();
     let memo = use_hook(|| Rc::new(RefCell::new(None::<CollatorMemo<T>>)));
     if let Some(previous) = memo.borrow().as_ref()
         && previous.locale == locale

@@ -1,0 +1,10 @@
+{
+  "assignment": "useInputStatusIcon-closure-05",
+  "requirements": {
+    "useInputStatusIcon:05": "The coupon browser suite checks that the native status button and its glyph are inside the same painted border as the input. It asserts Tab opens the tooltip, Escape closes it without moving focus, pointer hover and exit open and close it, and emulated taps toggle it and dismiss it from outside. Chromium's accessibility tree exposes the textbox and button roles, names and descriptions while closed; virtual click opens the tooltip and posts its message to a polite atomic live region. This is not a device or spoken-output check.",
+    "useInputStatusIcon:06": "The coupon browser suite resolves the exact aria-describedby list to text: the hint survives, the button and input share the tooltip ID while open or closed, and clearing status or switching to attached or detached drops that ID. It checks that the tooltip node is removed and that restoring tooltip mode restores the ID. The Rust tests tooltips_link_both_controls_to_the_rendered_message_with_distinct_ids and tooltip_without_message_is_a_plain_glyph_without_an_idref assert unique rendered targets and no tooltip reference for absent or blank messages; detached_group_and_absent_status_return_neither_icon_nor_description asserts the caller hint is the only ID in those cases.",
+    "useInputStatusIcon:07": "The browser assertMessageBox checks that attached and detached both render a visible FieldStatus outside the input border with validation text and a working description reference. Attached uses an aria-hidden in-input glyph and no box glyph; detached moves the glyph to the box and leaves none in the input. The Rust attached and detached probes assert that the hook alone renders neither the field message nor the caller's inline message ID."
+  },
+  "rust": ["use_input_status_icon"],
+  "browser": ["use_input_status_icon"]
+}

@@ -197,7 +197,11 @@
       "tests/use_input_status_icon.rs",
       "tests/use_input_status_icon_closure.browser.mjs",
       "tests/use_input_status_icon_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9fae1ae4ef19ce60fc54dba2d6e86e2bae747dd2"
+    }
   },
   {
     "id": "useInputStatusIcon-parent-review",

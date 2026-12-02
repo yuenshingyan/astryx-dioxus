@@ -1,0 +1,8 @@
+# useLocale port
+
+Reviewed the pinned Astryx [hook](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/i18n/useLocale.ts), [API docs](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/i18n/useLocale.doc.mjs), context, provider, exports, locale type, and tests. The `useLocale` queue record at `f8e2af30` records exit code 143 and no saved contribution, consistent with the termination-only cases in [queue recovery](queue-recovery.md). The existing context already preserves the provider's tag and updates reactively. The internal hook instead read a lowercased message lookup candidate and defaulted to `en-US`.
+
+- **01:** `astryx_dioxus::use_locale()` reads the exact tag from the nearest provider, or `en` in its absence. Catalog matching is unchanged. The hook has no styling or visual output of its own, and the pinned API does not define a named example.
+- **02:** Build locale-sensitive formatting from `use_locale()` rather than DOM or browser language or a separate display default. The return value is an open `String` that preserves script, region, extensions, and private-use subtags. `TimeInput` already forwards the hook's result to its clock formatter. `use_collator()` now reads the same hook rather than duplicating its locale lookup.
+
+`tests/use_locale_closure.rs` asserts the provider-free fallback despite a conflicting DOM `lang`, exact nested and outer tags, and live updates to both the hook result and `TimeInput`'s formatted value when the provider switches hour-cycle extensions. No pinned appearance comparison is applicable to the hook. Rust execution is deferred to the coordinator.

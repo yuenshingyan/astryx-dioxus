@@ -63,7 +63,11 @@
       "tests/use_locale.rs",
       "tests/use_locale_closure.browser.mjs",
       "tests/use_locale_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fbba65795a7767eb2167d0e7601cb524930ab071"
+    }
   },
   {
     "id": "useLocale-parent-review",
