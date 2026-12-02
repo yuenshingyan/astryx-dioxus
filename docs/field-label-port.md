@@ -33,6 +33,12 @@ No component behavior needed reimplementation. These rows remain open for integr
 
 Earlier Chrome evidence covered previous markup, not this revision. The coordinator's integration run passed all eight focused SSR tests, then timed out at the first Tab step. To avoid depending on platform Tab settings, the browser regression now transfers focus from a scratch input on a trusted key event and asserts `:focus-visible` on the unchanged help button. Enter and Space still use native input. No component behavior changed. Only `node --check tests/field_label.browser.mjs` and `git diff --check` were run locally for this repair. The focused browser rerun, Rust build and tests, generated CSS, and shared checks are deferred to the coordinator.
 
+## FieldLabel-closure-02 evidence
+
+No production changes were needed. The `field_label` SSR suite checks the plain defaults, hidden text and association, leading icon, following help button, separate description, and localized FormLayout exceptions. Its new locale test checks both defaults in French, including an unmarked field inside each form.
+
+`tests/field_label_closure.browser.mjs` captures and compares two 340×160 PNGs per scheme in the same Chromium target at scale 1: the isolated [pinned-source HTML/CSS reference](../tests/fixtures/field-label-closure/reference.html) and mounted showcase markup with the port's core theme. The comparison checks every RGBA channel for the visible labels and markers, description, disabled paint, and whether the hidden group displaces the probe below it. It does not cover the appearance of the shared icon or tooltip. The suite separately checks the visible and hidden controls' AX names and descriptions and the enabled/disabled cursors. To reproduce, run `SHOWCASE_URL=http://127.0.0.1:8146 node tests/field_label_closure.browser.mjs` against the showcase and the coordinator's CDP endpoint. Cargo and browser execution are deferred to the coordinator.
+
 ## Integrator handoff
 
 ```sh

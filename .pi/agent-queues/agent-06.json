@@ -694,7 +694,11 @@
       "tests/field_status.rs",
       "tests/field_status_announcement.mjs",
       "tests/fixtures/field-label-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e80f1fe0276134fde6cc6b8ba48d432474a54822"
+    }
   },
   {
     "id": "FieldLabel-closure-05",
