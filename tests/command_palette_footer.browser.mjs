@@ -7,12 +7,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8164'});
   await waitFor(`document.querySelectorAll('#command-footer-default kbd').length === 4`);
 
-  const keyNames = ['Up arrow', 'Down arrow', 'Enter', 'Escape'];
-  for (const [selector, options, names] of [
+  assert.deepEqual(await evaluate(`Array.from(
+    document.querySelectorAll('#command-palette-footer-examples > h3'),
+    heading => heading.textContent.trim()
+  )`), ['CommandPaletteFooter — Basic', 'CommandPaletteFooter']);
+
+  const defaultHints = [
+    {label: 'Navigate', keys: ['Up arrow', 'Down arrow']},
+    {label: 'Select', keys: ['Enter']},
+    {label: 'Close', keys: ['Escape']},
+  ];
+  const fileCommands = ['New File', 'Open Recent', 'Save All'];
+  for (const [selector, options, hints] of [
     ['#command-palette-examples > .astryx-dialog .astryx-command-palette-footer',
-      ['Home', 'Settings', 'Profile', 'Dashboard', 'Help'], keyNames],
-    ['#command-footer-default', ['New File', 'Open Recent', 'Save All'], keyNames],
-    ['#command-footer-custom', ['New File', 'Open Recent', 'Save All'], []],
+      ['Home', 'Settings', 'Profile', 'Dashboard', 'Help'], defaultHints],
+    ['#command-footer-default', fileCommands, defaultHints],
+    ['#command-footer-custom', fileCommands, []],
   ]) {
     const footer = `document.querySelector(${JSON.stringify(selector)})`;
     await waitFor(footer);
@@ -26,16 +36,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         footerCount: palette.querySelectorAll('.astryx-command-palette-footer').length,
         followsResults: Boolean(list.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING),
         hasDivider: footer.closest('.astryx-layout-footer')?.dataset.divider === 'true',
+        bandPadding: getComputedStyle(footer.closest('.astryx-layout-footer__inner')).padding,
         keyCount: footer.querySelectorAll('kbd').length,
-        keyNames: [...footer.querySelectorAll('[role=img]')].map(key => key.getAttribute('aria-label')),
+        hints: Array.from(footer.querySelectorAll(':scope > .astryx-command-palette-footer__hint'), hint => ({
+          label: Array.from(hint.childNodes).filter(node => node.nodeType === Node.TEXT_NODE)
+            .map(node => node.textContent).join('').trim(),
+          keys: Array.from(hint.querySelectorAll('[role=img]:has(kbd)'), key => key.getAttribute('aria-label')),
+        })),
       };
     })()`), {
       isInline: true, options, footerCount: 1, followsResults: true, hasDivider: true,
-      keyCount: names.length, keyNames: names,
+      bandPadding: '0px', keyCount: hints.flatMap(hint => hint.keys).length, hints,
     }, selector);
   }
-  assert.equal(await evaluate(`document.querySelector('#command-footer-custom').textContent.trim()`),
-    'Tip: Press ⌘K anywhere to open the command palette');
+  assert.deepEqual(await evaluate(`Array.from(document.querySelector('#command-footer-custom').children,
+    tip => ({text: tip.textContent.trim(), type: tip.dataset.type, color: tip.dataset.color})
+  )`), [{text: 'Tip: Press ⌘K anywhere to open the command palette', type: 'supporting', color: 'secondary'}]);
 
   for (const dir of ['ltr', 'rtl']) {
     assert.deepEqual(await evaluate(`(() => {
