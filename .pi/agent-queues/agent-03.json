@@ -197,7 +197,11 @@
       "tests/input_group_text.rs",
       "tests/input_group_text_closure.browser.mjs",
       "tests/input_group_text_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0ab897df027350d2b0a5de546e08929d8eb0f557"
+    }
   },
   {
     "id": "InputGroupText-parent-review",

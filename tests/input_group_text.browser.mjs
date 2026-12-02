@@ -7,6 +7,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8158'});
   await send('Page.bringToFront');
   await waitFor(`document.hasFocus() && !!document.getElementById('input-group-text-weight')`);
+  await evaluate('document.fonts.ready.then(() => true)');
   assert.deepEqual(await evaluate(`(() => {
     const [prefix, input, suffix] = document.getElementById('input-group-text-rtl').children;
     const a = getComputedStyle(prefix);
@@ -96,6 +97,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       `Tab skips the static addons before ${id}`);
   }
 
+  assert.deepEqual(await evaluate(`(() => {
+    const row = document.getElementById('input-group-probe');
+    const addon = document.getElementById('input-group-addon');
+    const text = row.firstElementChild;
+    return {
+      actionIsDirectButton: addon instanceof HTMLButtonElement && addon.parentElement === row
+        && !addon.classList.contains('astryx-input-group-text'),
+      textIsStatic: text instanceof HTMLDivElement && text.matches('.astryx-input-group-text')
+        && !text.hasAttribute('role') && !text.hasAttribute('tabindex') && text.tabIndex === -1
+        && text.childElementCount === 1 && text.firstElementChild.matches('span[dir="ltr"]')
+        && text.textContent === 'Project',
+    };
+  })()`), {actionIsDirectButton: true, textIsStatic: true});
+
   const {nodes} = await send('Accessibility.getFullAXTree');
   const byId = new Map(nodes.map(node => [node.nodeId, node]));
   const group = nodes.find(node => !node.ignored && node.role?.value === 'group'
@@ -112,5 +127,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['StaticText', 'https://'], ['textbox', 'اسم نطاق الموقع'], ['StaticText', '.com'],
   ]);
   assert.deepEqual(exceptions, []);
-  console.log('InputGroupText: width pressure, RTL character positions, keyboard stops, and AX text order passed');
+  console.log('InputGroupText: width pressure, RTL character positions, keyboard stops, separate action, and AX text order passed');
 });

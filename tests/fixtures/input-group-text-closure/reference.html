@@ -1,0 +1,43 @@
+<!-- Source replay at 476a3153417dbf75c565f7df05b0784e94ddd59e.
+     InputGroup.tsx supplies the row layout; InputGroupText.tsx and
+     utils/textDirection.ts supply the cell styling and inner direction.
+     Values come from core/theme/tokens.stylex.ts and the Neutral light theme
+     (neutralTheme.ts and neutralPalettes.generated.ts). The empty spacer is
+     shared capture scaffolding, not a replay of upstream TextInput. -->
+<template data-astryx-source="476a3153417dbf75c565f7df05b0784e94ddd59e">
+  <style>
+    .reference-row {
+      display: inline-flex;
+      align-items: stretch;
+      height: 32px;
+      background-color: transparent;
+    }
+    .reference-addon {
+      display: flex;
+      align-items: center;
+      padding-inline: 8px;
+      background-color: #f1f1f1;
+      font-family: Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4286;
+      color: #474747;
+      white-space: nowrap;
+      unicode-bidi: isolate;
+      flex-shrink: 0;
+      border: 1px solid #d4d4d4;
+      margin-inline-start: -1px;
+      border-radius: 0;
+    }
+    .reference-addon:first-child {
+      margin-inline-start: 0;
+      border-start-start-radius: 10px;
+      border-end-start-radius: 10px;
+    }
+    .reference-addon:last-child {
+      border-start-end-radius: 10px;
+      border-end-end-radius: 10px;
+    }
+  </style>
+  <div class="reference-row" lang="ar"><div class="reference-addon" data-astryx-input-group-item><span dir="ltr">https://</span></div><div data-capture-spacer></div><div class="reference-addon" data-astryx-input-group-item><span dir="ltr">.com</span></div></div>
+  <div class="reference-row" dir="rtl" lang="ar"><div class="reference-addon" data-astryx-input-group-item><span dir="rtl">الخطة <bdi dir="ltr">+3 seats</bdi></span></div><div data-capture-spacer></div></div>
+</template>
