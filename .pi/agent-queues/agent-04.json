@@ -572,7 +572,11 @@
       "tests/use_animator.rs",
       "tests/use_animator_closure.browser.mjs",
       "tests/use_animator_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useAnimator-closure-05",
