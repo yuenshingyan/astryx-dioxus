@@ -144,7 +144,11 @@
       "tests/table_row.rs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4d8de85e2945e11973d93509afe6cf2e9726bfd4"
+    }
   },
   {
     "id": "TableHeaderCell-parent-review",
