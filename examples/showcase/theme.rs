@@ -116,6 +116,7 @@ pub(super) fn ThemeExamples() -> Element {
             }
             section { id: "theme-token-values",
                 h3 { "useTheme — Token Values" }
+                DefaultThemeReadout {}
                 Theme { theme: ocean, ThemeChart {} }
             }
             section { id: "theme-active-name",
@@ -218,20 +219,37 @@ fn ThemeChart() -> Element {
     } else {
         "light"
     };
-    let accent = theme.token("--color-accent").unwrap_or_default();
+    let series = theme
+        .token("--color-data-categorical-blue")
+        .unwrap_or_default();
+    let benchmark = theme.token("--color-data-neutral").unwrap_or_default();
     let text = theme.token("--color-text-primary").unwrap_or_default();
     rsx! {
         Card {
             p { id: "theme-chart-mode", "{name} · {mode}" }
             svg { width: "300", height: "120", view_box: "0 0 300 120", role: "img", "aria-label": "Themed bar chart",
-                rect { x: "24", y: "20", width: "64", height: "80", rx: "8", fill: accent }
-                rect { x: "118", y: "48", width: "64", height: "52", rx: "8", fill: accent, opacity: "0.48" }
-                rect { x: "212", y: "32", width: "64", height: "68", rx: "8", fill: accent, opacity: "0.72" }
+                rect { x: "24", y: "20", width: "64", height: "80", rx: "8", fill: series }
+                rect { x: "118", y: "48", width: "64", height: "52", rx: "8", fill: benchmark }
+                rect { x: "212", y: "32", width: "64", height: "68", rx: "8", fill: series, opacity: "0.72" }
                 text { x: "24", y: "114", fill: text, font_size: "12", "Resolved token values" }
             }
-            code { "--color-accent: {accent}" }
+            code { "--color-data-categorical-blue: {series}" }
         }
     }
+}
+
+#[component]
+fn DefaultThemeReadout() -> Element {
+    let Some(theme) = ThemeName::use_theme() else {
+        return rsx! {};
+    };
+    let name = theme.name();
+    let mode = if theme.mode() == ThemeMode::Dark {
+        "dark"
+    } else {
+        "light"
+    };
+    rsx! { p { id: "theme-default-value", "Outside Theme: {name} · {mode}" } }
 }
 
 #[component]
