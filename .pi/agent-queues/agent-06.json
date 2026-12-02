@@ -1145,7 +1145,11 @@
       "tests/drawer_header_closure.browser.mjs",
       "tests/drawer_header_closure.rs",
       "tests/fixtures/drawer-header-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "DrawerHeader-closure-09",
