@@ -281,7 +281,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/fixtures/command-palette-group-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "233ab5f16029ce1c6bc749097272cf874eebb49d"
+    }
   },
   {
     "id": "CommandPaletteGroup-parent-review",
