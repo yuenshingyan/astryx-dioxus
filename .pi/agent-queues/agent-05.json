@@ -280,7 +280,11 @@
       "tests/stack_toast.rs",
       "tests/stack_toast_pixels.py",
       "tests/stack_toast_source.py"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "43878de0521324327e508cbf1a4ad42a78ecf70a"
+    }
   },
   {
     "id": "StackItem-closure-04",
