@@ -9,9 +9,9 @@ Compared the pinned Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e` `Comm
 
 ## Existing behavior / verification only
 
-- **01 (standalone defaults), 02:** SSR covers the emitted option semantics, value, explicit independent states, and omitted defaults. Values must be unique within the list; callers supply non-interactive children.
-- **02–03 (pointer and standalone):** The item browser regression checks the Basic heading and rows, standalone tab indices, real pointer activation by value, suppression with a handler supplied on the disabled row, and the disabled option in the accessibility tree. The existing standalone shortcut rows still exercise presentational key hints and selection without highlight; they are not the named inline showcase.
-- **03–04 (local palette):** The existing parent browser test covers query focus, listbox ownership and `aria-activedescendant`, arrow movement, and Enter reaching the local parent's `on_select` prop. The local item has no independent keyboard model. That legacy parent callback is not the source-backed `on_value_change` API.
+- **01 (standalone defaults), 02:** SSR asserts option semantics, identity, explicit states, and omitted defaults. `option_preserves_presentational_content_under_its_value` asserts a decorative icon, label, description, and key hint without controls. Values must be unique within the list and children must be non-interactive; these are caller contracts.
+- **02–03 (pointer and standalone):** The item browser regression asserts standalone tab indices, real pointer activation by value, suppression with a handler supplied on the disabled row, and the disabled option in the accessibility tree. Standalone ArrowUp, ArrowDown, Enter, and Space must leave the reported value and option state unchanged. The shortcut rows are not the named inline showcase.
+- **03–04 (local palette):** The parent browser suite asserts that the query retains focus, `aria-controls` resolves to the listbox, and `aria-activedescendant` points to the uniquely identified, highlighted option. Both arrow directions move highlight without setting selection. Nested controls are absent. The output is unchanged before Enter and then reports the active value through the legacy parent `on_select`; this does not verify the upstream `on_value_change` API.
 
 ## Blocked
 

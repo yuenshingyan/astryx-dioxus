@@ -31,6 +31,34 @@ fn standalone_option_defaults_to_unhighlighted_unselected_and_enabled() {
 }
 
 #[test]
+fn option_preserves_presentational_content_under_its_value() {
+    let html = render_element(rsx! {
+        CommandPaletteItem { value: "search-files",
+            span { "aria-hidden": "true", "⌕" }
+            span { "Search files" }
+            small { "Find text in the workspace" }
+            kbd { "F3" }
+        }
+    });
+    for expected in [
+        "role=\"option\"",
+        "data-value=\"search-files\"",
+        "<span aria-hidden=\"true\">⌕</span>",
+        "<span>Search files</span>",
+        "<small>Find text in the workspace</small>",
+        "<kbd>F3</kbd>",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
+    for unexpected in ["<button", "href=", "<input", "tabindex="] {
+        assert!(
+            !html.contains(unexpected),
+            "unexpected {unexpected}: {html}"
+        );
+    }
+}
+
+#[test]
 fn option_reflects_independent_states_and_owns_its_role() {
     let html = render_element(rsx! {
         CommandPaletteItem { id: "publish", value: "publish", is_selected: true, is_highlighted: true, is_disabled: true,

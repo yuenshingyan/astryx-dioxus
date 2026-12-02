@@ -1,0 +1,11 @@
+{
+  "assignment": "CommandPaletteItem-closure-01",
+  "requirements": {
+    "CommandPaletteItem:01": "The item prop docs specify all three false defaults. standalone_option_defaults_to_unhighlighted_unselected_and_enabled asserts aria-selected=false and no highlight, selection, or disabled state attributes. The item browser suite asserts a highlighted but unselected Open Recent and a chosen but unhighlighted Save File. The parent suite asserts arrows change highlight without marking a choice. Omitted state derivation is BLOCKED on approval for omission-aware public is_highlighted/is_selected props and coordinator integration of a parent that supplies the picker value; the current local parent passes highlight explicitly.",
+    "CommandPaletteItem:02": "The parent browser suite asserts nonempty, unique option values and DOM IDs. option_preserves_presentational_content_under_its_value asserts the option identity, hidden decorative icon, visible label and description, and kbd hint with no controls. The item browser suite sends real pointer input to New File and disabled Publish, checks that Publish does not change the callback output, and asserts disabled option semantics in the AX tree.",
+    "CommandPaletteItem:03": "The item browser suite asserts pointer activation reports new-file and save, standalone rows have no tab stop, and standalone ArrowUp, ArrowDown, Enter, and Space neither consume the events nor change the reported value or option state. The parent browser suite asserts Enter changes the output from empty to the active help value via legacy on_select. The required on_value_change contract is BLOCKED on coordinator integration of the saved source-backed parent at 0109c0f and its public exports and shared Typeahead API outside this assignment.",
+    "CommandPaletteItem:04": "The parent browser suite asserts aria-controls targets the Commands listbox; aria-activedescendant resolves to the highlighted option within that listbox while both arrows leave query focus intact. Enter reports the active option value and the modal returns focus to its trigger. The item prop docs prohibit interactive descendants under presentational option content; the parent browser suite asserts its rendered options contain no nested controls."
+  },
+  "rust": ["command_palette_item"],
+  "browser": ["command_palette_item", "command_palette"]
+}

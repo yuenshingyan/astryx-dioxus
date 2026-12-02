@@ -41,6 +41,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`new Promise(resolve => requestAnimationFrame(() =>
     requestAnimationFrame(() => resolve(${picked}.textContent))))`), 'new-file');
   assert.equal(await evaluate(`${option('save')}.querySelectorAll('kbd').length`), 2);
+  assert.equal(await evaluate(`${option('save')}.tabIndex`), -1);
+  assert.deepEqual(await evaluate(`['ArrowDown', 'ArrowUp', 'Enter', ' '].flatMap(key =>
+    ['keydown', 'keyup'].map(type => ${option('save')}.dispatchEvent(
+      new KeyboardEvent(type, {key, bubbles: true, cancelable: true}))))`),
+    Array(8).fill(true), 'standalone options must not consume navigation or activation keys');
+  assert.deepEqual(await evaluate(`new Promise(resolve => requestAnimationFrame(() =>
+    requestAnimationFrame(() => resolve([${picked}.textContent,
+      ${option('save')}.hasAttribute('data-highlighted'), ${option('save')}.getAttribute('aria-selected')]))))`),
+    ['new-file', false, 'false']);
   await click('save');
   await waitFor(`${picked}.textContent === 'save' && ${option('save')}.getAttribute('aria-selected') === 'true'`);
   assert.equal(await evaluate(`${option('save')}.hasAttribute('data-highlighted')`), false);
