@@ -16,8 +16,12 @@ Audited against Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: [hook](htt
 
 - **03:** The broader claim that there is no associated template metadata does not match the pinned source: [`packages/cli/assets/templates/blocks/components/InternationalizationProvider/useDirectionHookUsage.doc.mjs`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/InternationalizationProvider/useDirectionHookUsage.doc.mjs) lives under the provider but explicitly sets `exampleFor: 'useDirection'`. This is a checklist discrepancy, not a missing showcase implementation.
 
-## Tests and open checks
+## Closure evidence
 
-- `tests/use_direction.rs` exercises the public hook in SSR: LTR fallback, RTL locale, nested override and outer scope, independence from DOM `dir`, and an update to an existing consumer.
-- The existing `tests/internationalization_provider.browser.mjs` exercises computed direction and canvas pixels through LTR → RTL → LTR without replacing the canvas. No new DOM behavior was introduced. Neither the Rust tests nor the browser test was run in this worktree.
-- Manual visual comparison of the provider's sparkline with the pinned example remains open.
+The historical `agent-07` result at `f8e2af30` points to `490a7c89`, already in this worktree's history. The follow-up does not change the hook or example implementation.
+
+- **01:** `reads_the_nearest_provider_instead_of_dom_direction` calls the public hook with no arguments and asserts LTR fallback in an RTL DOM subtree, locale-derived English LTR and Arabic RTL, opposite-direction nested overrides, unchanged outer RTL, and no provider-emitted `dir`. `existing_consumer_observes_provider_direction_changes` asserts that an existing consumer updates from LTR to RTL.
+- **02:** The hook's Rustdoc matches the pinned API's usage order. `tests/use_direction_closure.browser.mjs` checks that changing only computed CSS direction preserves the whole LTR canvas bitmap. Switching the provider direction while computed CSS direction stays LTR moves ink at both ends of the time axis; switching back restores the original bitmap on the same canvas. This compares the local canvas output, not pinned appearance. The pinned template draws to the full canvas width and adds a border and radius; the local showcase insets the drawing and does not reproduce that border. Provider example appearance is not part of this hook usage check.
+- **03:** Comparing the pinned hook doc and provider template doc confirms no named inline example in the hook doc, but does not support the metadata absence claim. Closure requires the coordinator to correct the requirement to acknowledge the provider-owned template's `exampleFor: 'useDirection'` association. No standalone example was added.
+
+Rust and browser execution are deferred to the coordinator.
