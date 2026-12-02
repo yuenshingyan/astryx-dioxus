@@ -177,7 +177,11 @@
       "tests/use_dev_warning.rs",
       "tests/use_dev_warning_closure.browser.mjs",
       "tests/use_dev_warning_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f7e96e8ec954fcea68728e6734d590e03f294831"
+    }
   },
   {
     "id": "useDevWarning-parent-review",

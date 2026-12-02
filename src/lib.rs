@@ -33,6 +33,8 @@ mod context_menu;
 mod date_input;
 mod date_range_input;
 mod date_time_input;
+#[path = "utils/use_dev_warning.rs"]
+mod dev_warning;
 mod dialog;
 mod divider;
 mod drawer;
@@ -225,6 +227,7 @@ pub use date_range_input::{DateRange, DateRangeInput, DateRangeInputProps};
 pub use date_time_input::{
     DateTimeInput, DateTimeInputChangeAction, DateTimeInputDateConstraint, DateTimeInputProps,
 };
+pub use dev_warning::dev_warn;
 pub use dialog::{
     Dialog, DialogHeader, DialogHeaderEdgeCompensation, DialogHeaderProps, DialogProps,
     DialogPurpose, DialogVariant,
@@ -276,6 +279,7 @@ pub use hooks::use_announce::{
     AnnouncePoliteness, UseAnnounce, UseAnnounceOptions, use_announce, use_announce_with_options,
 };
 pub use hooks::use_clipboard::{UseClipboard, UseClipboardOptions, use_clipboard};
+pub use hooks::use_dev_warning::{use_dev_warning, use_dev_warning_when};
 pub use hooks::use_entry_animation::{
     EntryAnimationPreset, EntryAnimationStyle, use_entry_animation, use_entry_animation_scope,
 };
