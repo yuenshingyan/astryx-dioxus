@@ -401,7 +401,11 @@
       "tests/use_table_sortable_closure.rs",
       "tests/use_table_sortable_state.browser.mjs",
       "tests/use_table_sortable_state.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a85494407a030aa66b81683e92f204c2a767fd82"
+    }
   },
   {
     "id": "useTableSortable-parent-review",
