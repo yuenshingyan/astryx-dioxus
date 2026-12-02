@@ -91,7 +91,11 @@
       "tests/nav_icon.rs",
       "tests/nav_icon_closure.browser.mjs",
       "tests/nav_icon_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d405e6bb12a2634d611af4a1b858c2c571a0118c"
+    }
   },
   {
     "id": "NavIcon-parent-review",

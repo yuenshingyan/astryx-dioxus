@@ -1,0 +1,10 @@
+{
+  "assignment": "NavIcon-closure-02",
+  "requirements": {
+    "NavIcon:02": "nav_icon's root_forwards_props_without_adding_semantics checks a span without role, tabindex or ARIA and preserves caller artwork. The nav_icon browser suite asserts one non-interactive span and a centered 20px glyph inside each native heading link, checks the Workspace and Workspace home link names in the accessibility tree, and tests mark focus rejection and link Tab/Enter navigation. PageNavHeader remains blocked pending a checklist scope decision or a separately sourced and approved integration.",
+    "NavIcon:03": "The nav_icon browser suite asserts the NavIcon — Basic title, decorative Search and Calendar in order, and centered glyphs. nav_icon_closure requires visible reference paint in both Basic slots and compares the rendered Basic row against the pinned-source replay pixel for pixel in Neutral light and dark.",
+    "NavIcon:04": "The nav_icon browser suite asserts the NavIcon title, Search/Calendar/Wrench order, 32px circles, 50% radius, and 16px gaps. nav_icon_closure requires circle and glyph paint in all three Showcase slots and compares the rendered Showcase row against the pinned-source replay pixel for pixel in Neutral light and dark. Live suite execution is deferred to the coordinator."
+  },
+  "rust": ["nav_icon"],
+  "browser": ["nav_icon", "nav_icon_closure"]
+}

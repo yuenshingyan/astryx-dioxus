@@ -77,7 +77,11 @@
       "tests/side_nav_item.rs",
       "tests/side_nav_section.browser.mjs",
       "tests/side_nav_section.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "db00fbdf7dbf3ab4d39022b6f48e3ba5ae9549a2"
+    }
   },
   {
     "id": "SideNavCollapseButton-closure-05",
