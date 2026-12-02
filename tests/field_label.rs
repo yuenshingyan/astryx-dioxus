@@ -88,6 +88,42 @@ fn optional_form_default_only_shows_the_required_exception() {
 }
 
 #[test]
+fn form_default_suppresses_only_the_matching_localized_marker() {
+    for (default, shown, suppressed) in [
+        (FormOptionality::Required, "Facultatif", "Obligatoire"),
+        (FormOptionality::Optional, "Obligatoire", "Facultatif"),
+    ] {
+        let html = render_element(rsx! {
+            InternationalizationProvider { locale: "fr-CA", overrides: [("fr".into(), [
+                ("@astryx.field.required".into(), "Obligatoire".into()),
+                ("@astryx.field.optional".into(), "Facultatif".into()),
+            ].into())].into(),
+                FormLayout { default_optionality: default,
+                    FieldLabel { label: "Adresse", input_id: "address", is_required: true }
+                    FieldLabel { label: "Téléphone", input_id: "phone", is_optional: true }
+                    FieldLabel { label: "Nom", input_id: "name" }
+                }
+            }
+        });
+        let exception_id = match default {
+            FormOptionality::Required => "phone",
+            FormOptionality::Optional => "address",
+        };
+        let association = format!("for=\"{exception_id}\"");
+        let exception = html
+            .split_once(association.as_str())
+            .and_then(|(_, rest)| rest.split_once("</label>"))
+            .expect("label for the exception")
+            .0;
+        assert!(exception.contains(shown), "{default:?}: {html}");
+        assert_eq!(html.matches(shown).count(), 1, "{default:?}: {html}");
+        for marker in [suppressed, "Required", "Optional"] {
+            assert!(!html.contains(marker), "{default:?}: {html}");
+        }
+    }
+}
+
+#[test]
 fn form_default_filters_conflicting_markers_before_optional_takes_precedence() {
     for (default_optionality, expected_optional, expected_required) in [
         (None, 1, 0),
