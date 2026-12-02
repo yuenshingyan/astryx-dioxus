@@ -79,7 +79,9 @@ fn ItemStates() -> Element {
             h2 { "Context menu item states" }
             LinkProvider { component: Callback::new(item_link),
                 ContextMenu { label: "File actions", menu_content: rsx! {
-                    ContextMenuItem { id: "context-item-copy", label: copy_label,
+                    ContextMenuItem { id: "context-item-copy", label: rsx! { strong { "{copy_label}" } },
+                        description: Some(rsx! { em { "Copy the document title" } }.into()),
+                        "data-row-purpose": "copy",
                         has_close_on_select: false,
                         attributes: vec![onmounted(move |event| {
                             is_action_mounted.set(is_mounted_row(event, "context-item-copy", "DIV"));

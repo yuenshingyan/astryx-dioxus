@@ -511,7 +511,11 @@
       "tests/context_menu_item_closure.browser.mjs",
       "tests/context_menu_item_closure.rs",
       "tests/context_menu_radio_group.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "515fdd262973f35ab0c6a0876b0dee5952e1bad0"
+    }
   },
   {
     "id": "ContextMenuItem-parent-review",

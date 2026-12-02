@@ -4,18 +4,26 @@ import {withTarget} from './card_metrics.mjs';
 // Solid (non-antialiased) ink samples from the pinned Storybook Neutral PNGs.
 // See docs/context-menu-item-port.md for the capture paths, hashes and pixel positions.
 const referenceInk = {
-  light: {label: [192, 38, 44], icon: [192, 38, 44]},
-  dark: {label: [255, 174, 167], icon: [255, 174, 167]},
+  light: {label: [192, 38, 44], icon: [192, 38, 44], outline: [27, 27, 27]},
+  dark: {label: [255, 174, 167], icon: [255, 174, 167], outline: [241, 241, 241]},
 };
 
-function inkRegions(row) {
-  return Object.fromEntries(Object.entries({
+function inkRegions(row, focusedRow) {
+  const regions = Object.fromEntries(Object.entries({
     label: '.astryx-item__label', description: '.astryx-item__description', icon: 'svg',
   }).map(([slot, selector]) => {
     const node = row.querySelector(selector);
     const {left, top, right, bottom} = node.getBoundingClientRect();
     return [slot, {bounds: [left, top, right, bottom], color: getComputedStyle(node).color}];
   }));
+  const {left, top, height} = focusedRow.getBoundingClientRect();
+  const mid = top + height / 2;
+  // Sample inside the 2px inset ring, away from the rounded corners and content.
+  regions.outline = {
+    bounds: [left + 0.75, mid - 1, left + 1.25, mid + 1],
+    color: getComputedStyle(focusedRow).outlineColor,
+  };
+  return regions;
 }
 
 async function countReferenceInk(data, viewport, regions, ink) {
@@ -76,6 +84,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }
   };
 
+  const focusTargets = [
+    'a[href]', 'area[href]', 'button', 'input', 'select', 'textarea', 'summary', 'iframe', 'object', 'embed',
+    'audio[controls]', 'video[controls]', '[tabindex]', '[contenteditable]',
+  ];
+  const nestedControls = JSON.stringify(`[role="menuitem"] :is(${focusTargets.join(',')})`);
   const basic = 'context-menu-item-examples';
   const showcase = 'context-menu-item-showcase';
   await waitFor(`${byId(basic)} && document.hasFocus()`);
@@ -88,6 +101,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       row => row.querySelector('.astryx-item__label').textContent)`), expected);
     assert.ok(await evaluate(`${first(id)}.textContent.includes('Modify this item')`));
     assert.equal(await evaluate(`${menu(id)}.querySelectorAll('svg').length`), iconCount);
+    assert.equal(await evaluate(`${menu(id)}.querySelectorAll(${nestedControls}).length`), 0);
+    if (iconCount) {
+      assert.ok(await evaluate(`${first(id)}.querySelector('.astryx-item__start svg path[d^="M11 4"]') !== null`),
+        'the custom Edit SVG reaches the leading icon slot');
+    }
     await press('End', 'End', 35);
     await press('Enter', 'Enter', 13);
     await waitFor(`!${isOpen(id)} && document.activeElement === ${trigger(id)} &&
@@ -118,8 +136,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${link}.dataset.linkAdapter`), 'example');
   assert.equal(await evaluate(`${link}.dataset.rowPurpose`), 'details');
   assert.ok(await evaluate(`${newTab}.relList.contains('noopener') && ${newTab}.relList.contains('noreferrer')`));
-  assert.ok(await evaluate(`${copy}.textContent.includes('Title only')`));
-  assert.equal(await evaluate(`${menu(states)}.querySelectorAll('[role=menuitem] :is(button,a,input,[tabindex],[contenteditable])').length`), 0);
+  assert.equal(await evaluate(`${copy}.dataset.rowPurpose`), 'copy');
+  assert.deepEqual(await evaluate(`[
+    ${copy}.querySelector('.astryx-item__label strong').textContent,
+    ${copy}.querySelector('.astryx-item__description em').textContent,
+    ${copy}.querySelector('.astryx-item__end > span').textContent,
+    ${remove}.querySelector('.astryx-item__start svg').getAttribute('aria-hidden'),
+  ]`), ['Copy title', 'Copy the document title', 'Title only', 'true']);
+  assert.equal(await evaluate(`${menu(states)}.querySelectorAll(${nestedControls}).length`), 0);
+
+  // The parent navigates both anchored and action rows, wrapping at either end.
+  for (const [key, code, row] of [
+    ['ArrowUp', 38, remove], ['ArrowDown', 40, copy], ['End', 35, remove],
+    ['ArrowUp', 38, newTab], ['Home', 36, copy],
+  ]) {
+    await press(key, key, code);
+    await waitFor(`document.activeElement === ${row} && ${isOpen(states)}`);
+  }
 
   // Distinct theme overrides catch use of the text token for destructive artwork.
   assert.deepEqual(await evaluate(`(() => {
@@ -200,13 +233,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   await send('Page.bringToFront');
   const heights = [];
-  for (const size of ['sm', 'md', 'lg']) {
+  for (const [size, paddingRem] of [['sm', 0.25], ['md', 0.375], ['lg', 0.5]]) {
     const id = `context-item-${size}`;
     await open(id);
     assert.equal(await evaluate(`${surface(id)}.dataset.menuRowSize`), size);
-    heights.push(await evaluate(`${first(id)}.getBoundingClientRect().height`));
+    // Pinned DropdownMenuItem uses spacing-1, spacing-1-5 and spacing-2 respectively.
+    const {start, end, rem, height} = await evaluate(`(() => {
+      const row = ${first(id)};
+      const style = getComputedStyle(row);
+      return {start: parseFloat(style.paddingBlockStart), end: parseFloat(style.paddingBlockEnd),
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize), height: row.getBoundingClientRect().height};
+    })()`);
+    assert.deepEqual([start, end], [paddingRem * rem, paddingRem * rem], `${size} row block padding`);
+    heights.push(height);
     await press('Escape', 'Escape', 27);
-    await waitFor(`!${isOpen(id)}`);
+    await waitFor(`!${isOpen(id)} && document.activeElement === ${trigger(id)}`);
   }
   assert.ok(heights[0] > 0 && heights[0] < heights[1] && heights[1] < heights[2], `expected increasing row heights: ${heights}`);
   // Use a higher device scale for full-coverage stroke pixels even on diagonal artwork.
@@ -223,10 +264,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     })()`);
-    const regions = await evaluate(`(${inkRegions})(${remove})`);
+    assert.ok(await evaluate(`${copy}.matches(':focus-visible')`), `${scheme} keyboard-open row must be focus-visible`);
+    const regions = await evaluate(`(${inkRegions})(${remove}, ${copy})`);
     for (const [slot, {bounds: [left, top, right, bottom]}] of Object.entries(regions)) {
       assert.ok(left >= 0 && top >= 0 && right <= viewport.width && bottom <= viewport.height &&
-        right > left && bottom > top, `${scheme} destructive ${slot} must fit within the viewport: ${[left, top, right, bottom]}`);
+        right > left && bottom > top, `${scheme} ${slot} sample must fit within the viewport: ${[left, top, right, bottom]}`);
     }
     // The open popover is fixed in the viewport. Capture that viewport and crop
     // in pixel space rather than moving the capture to a scrolled document clip.
@@ -236,11 +278,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const args = [data, viewport, regions, ink].map(value => JSON.stringify(value)).join(',');
     const counts = await evaluate(`(${countReferenceInk})(${args})`);
     for (const [slot, count] of Object.entries(counts)) {
-      assert.ok(count >= 3, `${scheme} destructive ${slot}: found only ${count} pixels matching the pinned ink (computed color: ${regions[slot].color})`);
+      assert.ok(count >= 3, `${scheme} ${slot}: found only ${count} pixels matching the pinned paint (computed color: ${regions[slot].color})`);
     }
     await press('Escape', 'Escape', 27);
     await waitFor(`!${isOpen(states)}`);
   }
   assert.deepEqual(exceptions, []);
-  console.log('ContextMenuItem: examples, slots, pinned destructive ink, disabled and retained rows, keyboard and hover focus, links and inherited sizing passed');
+  console.log('ContextMenuItem: examples, slots, pinned destructive ink and keyboard focus outline, disabled and retained rows, keyboard and hover focus, links and inherited sizing passed');
 });
