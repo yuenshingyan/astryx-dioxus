@@ -10,6 +10,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const seeded = `document.getElementById('table-filter-seeded')`;
   const names = demo => `Array.from(${demo}.querySelectorAll('tbody tr'), row => row.cells[0].textContent)`;
   const input = demo => `${demo}.querySelector('input')`;
+  const edit = (demo, value) => evaluate(`(() => {
+    const field = ${input(demo)};
+    field.value = ${JSON.stringify(value)};
+    field.dispatchEvent(new Event('input', {bubbles: true}));
+  })()`);
   const all = ['Alice Johnson', 'Bob Smith'];
 
   await waitFor(`!!${seeded}?.querySelector('tbody tr') && !!${unseeded}?.querySelector('tbody tr')`);
@@ -18,13 +23,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${input(unseeded)}.value`), '');
   assert.equal(await evaluate(`${input(seeded)}.value`), 'Alice');
 
-  await evaluate(`(() => {
-    const field = ${input(seeded)};
-    field.value = 'Bob';
-    field.dispatchEvent(new Event('input', {bubbles: true}));
-  })()`);
+  await edit(seeded, 'Bob');
   await waitFor(`${names(seeded)}.join() === 'Bob Smith'`);
-  assert.deepEqual(await evaluate(names(unseeded)), all, 'each hook owns a separate map');
+  assert.deepEqual(await evaluate(names(unseeded)), all, 'editing the seed leaves the other map empty');
+
+  await edit(unseeded, 'Alice');
+  await waitFor(`${names(unseeded)}.join() === 'Alice Johnson'`);
+  assert.deepEqual(await evaluate(names(seeded)), ['Bob Smith'], 'an omitted seed also allows independent writes');
+
+  await edit(unseeded, '');
+  await waitFor(`${names(unseeded)}.length === 2`);
+  assert.deepEqual(await evaluate(names(unseeded)), all, 'clearing the field through onFilterChange restores both rows');
+  assert.deepEqual(await evaluate(names(seeded)), ['Bob Smith'], 'removing one filter does not clear the other map');
 
   await evaluate(`${seeded}.querySelector('button').click()`);
   await waitFor(`${input(seeded)}.value === '' && ${names(seeded)}.length === 2`);
