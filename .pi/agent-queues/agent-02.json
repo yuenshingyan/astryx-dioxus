@@ -1256,7 +1256,11 @@
       "tests/create_reorderable.rs",
       "tests/create_reorderable_closure.browser.mjs",
       "tests/create_reorderable_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "createReorderable-parent-review",
