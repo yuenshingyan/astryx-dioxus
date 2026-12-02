@@ -419,7 +419,11 @@
       "tests/use_calendar_days.rs",
       "tests/use_calendar_days_closure.browser.mjs",
       "tests/use_calendar_days_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useCalendarDays-parent-review",
