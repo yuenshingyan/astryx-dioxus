@@ -471,7 +471,11 @@
       "tests/use_focus_trap.rs",
       "tests/use_focus_trap_closure.browser.mjs",
       "tests/use_focus_trap_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0e0e2abcc98ed0599ad01db3aac8cd56abf1bf57"
+    }
   },
   {
     "id": "useFocusTrap-parent-review",

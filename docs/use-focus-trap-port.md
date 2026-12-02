@@ -18,6 +18,11 @@ The browser binding is owned by `src/hooks/use_focus_trap/`. It handles Escape i
 - `node tests/use_focus_trap.browser.mjs` uses native tabbing via the project's Chromium CDP harness. It checks explicit entry, both wraps, Tab and Shift+Tab starting outside, and that an interleaved page stop is reachable when inactive but not a final focus destination while active. Escape closes only with a callback, and a child can consume Escape first. Deactivation while mounted restores the latest opener and stops handling keys. Cleanup after removing the panel restores lost focus, while deliberate outside focus and combobox blur/re-entry are preserved.
 - These checks cover the DOM controller directly. The removal case invokes the same controller deactivation as the Rust drop handler; it does not exercise the live Dioxus bridge. Cargo and Chrome runs are deferred to the coordinator.
 
+## Behavioral verification for 05
+
+- `node tests/use_focus_trap.browser.mjs` uses Chromium mouse input to assert that `pointerdown`, `mousedown`, `pointerup`, `mouseup`, and `click` reach the page uncanceled. The outside button receives the click and native focus without invoking `on_escape`; Tab still wraps when focus returns to the panel, proving the click did not deactivate the trap.
+- A separate caller-owned document click handler ignores inside clicks and closes on an outside click without taking focus from the clicked button or invoking `on_escape`. Use the trap for modal/dialog focus management, not ordinary dropdowns or tooltips; any light dismissal or background inertness belongs to the caller. Chrome execution is deferred to the coordinator.
+
 ## Blocked integration
 
 The live Quick Edit assertions (initial focus, Escape, Save and Cancel) require registering `examples/showcase/use_focus_trap.rs` in `examples/showcase.rs` and supplying the mounted page via `USE_FOCUS_TRAP_SHOWCASE_URL`. The shared registration is outside this assignment. The hook has no visual output; these focus assertions do not establish Quick Edit appearance parity or cover manual device or screen-reader checks.
