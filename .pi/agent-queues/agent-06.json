@@ -913,7 +913,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3993a052564f58d108d816cee3b92f334501279b"
+    }
   },
   {
     "id": "ChatMessageMetadata-closure-05",

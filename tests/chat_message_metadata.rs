@@ -2,7 +2,8 @@ use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
-    ChatMessageMetadata, ChatMessageStatus, InternationalizationProvider, MessagesByLocale,
+    ChatMessage, ChatMessageBubble, ChatMessageBubbleGroup, ChatMessageMetadata, ChatMessageSender,
+    ChatMessageStatus, InternationalizationProvider, MessagesByLocale,
 };
 
 #[test]
@@ -20,6 +21,57 @@ fn non_rendering_scalar_does_not_leave_a_separator_or_default_status() {
     });
     assert!(html.contains(">12:00</span>") && html.contains("Model info"));
     assert!(!html.contains('·') && !html.contains("data-status") && !html.contains("Hidden"));
+}
+
+#[test]
+fn empty_scalar_slots_do_not_leave_dots_before_status() {
+    let html = render_element(rsx! {
+        ChatMessageMetadata { timestamp: rsx! { "" }, footer: rsx! { if false { "Hidden" } },
+            status: ChatMessageStatus::Read,
+        }
+    });
+    assert!(
+        html.contains("data-status=\"read\"") && html.contains(">Read</span>"),
+        "{html}"
+    );
+    assert!(!html.contains('·') && !html.contains("Hidden"), "{html}");
+}
+
+#[test]
+fn plain_timestamp_can_follow_raw_message_content_or_the_last_bubble() {
+    let raw_message = render_element(rsx! {
+        ChatMessage { sender: ChatMessageSender::Assistant,
+            metadata: rsx! { ChatMessageMetadata { timestamp: rsx! { "Just now" } } },
+            p { "Raw reply" }
+        }
+    });
+    assert!(
+        raw_message.contains(">Raw reply</p></div><div class=\"astryx-chat-message__metadata\">")
+            && !raw_message.contains("astryx-chat-message-bubble__metadata"),
+        "{raw_message}"
+    );
+    let bubble_message = render_element(rsx! {
+        ChatMessage { sender: ChatMessageSender::Assistant,
+            ChatMessageBubble { group: ChatMessageBubbleGroup::First, "First bubble" }
+            ChatMessageBubble { group: ChatMessageBubbleGroup::Last,
+                metadata: rsx! { ChatMessageMetadata { timestamp: rsx! { "Just now" } } },
+                "Last bubble"
+            }
+        }
+    });
+    assert!(
+        bubble_message
+            .contains(">Last bubble</div><div class=\"astryx-chat-message-bubble__metadata\"")
+            && !bubble_message.contains("astryx-chat-message__metadata"),
+        "{bubble_message}"
+    );
+    for html in [raw_message, bubble_message] {
+        assert_eq!(html.matches("<span>Just now</span>").count(), 1, "{html}");
+        assert!(
+            !html.contains("data-status") && !html.contains('·'),
+            "{html}"
+        );
+    }
 }
 
 #[test]

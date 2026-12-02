@@ -37,18 +37,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     '2026-03-15T14:30:00Z', '2026-03-15T14:31:00Z', '2026-03-15T14:32:00Z', '2026-04-29T14:30:00Z',
     ...Array(5).fill('2026-04-29T10:15:00Z'), '2026-04-29T09:41:00Z', '2026-04-29T09:42:00Z',
   ]);
-  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-metadata-timestamps .astryx-chat-message-metadata'), row => ({
-    date: row.querySelector('time').dateTime, format: row.querySelector('time').dataset.format,
-    hasOtherContent: row.childElementCount !== 1 || row.textContent.includes('·') || !!row.querySelector('[data-status],button'),
-  }))`), [
-    {date: '2026-04-29T14:30:00Z', format: 'time', hasOtherContent: false},
-    {date: '2026-04-28T16:45:00Z', format: 'relative', hasOtherContent: false},
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-metadata-timestamps .astryx-chat-message-metadata'), row => {
+    const time = row.querySelector('time');
+    // The relative Timestamp mounts its hover card outside the timestamp span.
+    // Exclude only the surface linked to this time's anchor, not other row content.
+    const host = Array.from(row.querySelectorAll('template[data-hover-anchor]'))
+      .find(marker => marker.dataset.hoverAnchor === time.id);
+    const details = host && document.getElementById(host.id.replace(/-host$/, ''));
+    const slots = Array.from(row.childNodes).filter(node => node !== details && (
+      node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+    ));
+    return {date: time.dateTime, format: time.dataset.format, onlyTimestamp: slots.length === 1 && slots[0].contains(time)};
+  })`), [
+    {date: '2026-04-29T14:30:00Z', format: 'time', onlyTimestamp: true},
+    {date: '2026-04-28T16:45:00Z', format: 'relative', onlyTimestamp: true},
   ]);
   assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-metadata-status [data-status]'), status => [
-    status.dataset.status, !!status.querySelector('[aria-hidden="true"] svg'), status.title,
+    status.dataset.status, !!status.querySelector('[aria-hidden="true"] svg path[d]'), status.title, status.textContent.trim(),
   ])`), [
-    ['sending', true, 'Sending'], ['sent', true, 'Sent'], ['delivered', true, 'Delivered'],
-    ['read', true, 'Read'], ['error', true, 'Failed'],
+    ['sending', true, 'Sending', 'Sending'], ['sent', true, 'Sent', 'Sent'],
+    ['delivered', true, 'Delivered', 'Delivered'], ['read', true, 'Read', 'Read'],
+    ['error', true, 'Failed', 'Failed'],
   ]);
   const animation = `getComputedStyle(document.querySelector('#chat-message-metadata-examples [data-status="sending"]')).animationName`;
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
@@ -61,6 +70,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const name of names) {
     assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === name), name);
   }
+  // Compare the Footer Actions composition to the pinned template's content,
+  // independently of its paint and the action callback checks below.
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#chat-metadata-footer article'), article => {
+    const bubble = article.querySelector('.astryx-chat-message-bubble');
+    const row = bubble.nextElementSibling.querySelector('.astryx-chat-message-metadata');
+    return {
+      sender: article.dataset.sender,
+      message: bubble.textContent.trim(),
+      time: row.querySelector('time').dateTime,
+      status: row.querySelector('[data-status]')?.dataset.status ?? null,
+      icons: row.querySelectorAll('button svg path[d]').length,
+    };
+  })`), [
+    {sender: 'user', message: 'Summarize the Q1 revenue report.', time: '2026-04-29T09:41:00Z', status: 'read', icons: 0},
+    {sender: 'assistant', message: 'Q1 revenue reached $2.4B, up 18% year-over-year. Enterprise subscriptions drove 62% of the growth, while ad revenue held steady at $890M.', time: '2026-04-29T09:42:00Z', status: null, icons: 4},
+  ]);
   const footer = '#chat-metadata-footer .astryx-chat-message-metadata';
   const showcase = '#chat-metadata-showcase article:last-child .astryx-chat-message-metadata';
   for (const [scope, model] of [[footer, 'GPT-4o'], [showcase, 'Claude Opus 4.6']]) {
