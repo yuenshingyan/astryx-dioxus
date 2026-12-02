@@ -994,7 +994,11 @@
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs",
       "tests/fixtures/chat-message-metadata-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c8778668306d9fe26cb4f508eda184d6a51daa09"
+    }
   },
   {
     "id": "ChatMessageMetadata-parent-review",
