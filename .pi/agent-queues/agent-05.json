@@ -465,7 +465,11 @@
       "tests/use_input_container.rs",
       "tests/use_input_container_closure.browser.mjs",
       "tests/use_input_container_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useInputContainer-parent-review",
