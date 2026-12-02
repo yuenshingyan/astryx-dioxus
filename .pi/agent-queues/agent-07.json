@@ -556,7 +556,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/fixtures/command-palette-item-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "065e4b8b580acf6802cd8298f51db2f3303419d6"
+    }
   },
   {
     "id": "CommandPaletteItem-parent-review",
