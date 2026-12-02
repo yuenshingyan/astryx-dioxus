@@ -1,0 +1,9 @@
+{
+  "assignment": "ChatTokenizedText-closure-05",
+  "requirements": {
+    "ChatTokenizedText:05": "The ChatTokenizedText — Colors browser case asserts the visible sentence and ordered @Cindy/blue, #bug/red and #feature/green badges in a system transcript bubble. Its light/dark inline PNGs are compared pixel for pixel to the pinned-source replay with three distinct fills. The Rust example_taxonomy_is_caller_chosen test changes the same values to green, blue and red and asserts the same labels receive the explicitly supplied variants.",
+    "ChatTokenizedText:06": "The browser suite asserts metadata names ChatTokenizedText and Chat Tokenized Text, then finds the named showcase's own transcript log and single system message bubble. Its content and ordered badges match the Colors message, as in the pinned Showcase template, and its inline light/dark PNGs are independently compared to the same pinned-source replay."
+  },
+  "rust": ["chat_tokenized_text"],
+  "browser": ["chat_tokenized_text"]
+}

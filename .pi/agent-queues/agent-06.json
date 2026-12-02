@@ -645,7 +645,11 @@
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs",
       "tests/fixtures/chat-tokenized-text-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9f82424fb8b2d1543d6057d27b39ae926ebfb569"
+    }
   },
   {
     "id": "ChatTokenizedText-parent-review",

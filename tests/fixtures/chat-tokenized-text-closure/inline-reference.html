@@ -1,0 +1,31 @@
+<!-- Source-only replay of the shared Colors/Showcase message at Meta Astryx
+     476a3153417dbf75c565f7df05b0784e94ddd59e. See docs/chat-tokenized-text-port.md.
+     Compare the inline message, not the transcript shell or its documentation frame. -->
+<style>
+  .message { display: inline; }
+  .token { display: inline-flex; align-items: center; height: 1lh; vertical-align: top; }
+  .badge {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 20px;
+    min-height: 1lh;
+    padding: 0 8px;
+    border-radius: 9999px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.6667;
+    font-weight: 500;
+    white-space: nowrap;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .label { overflow: hidden; text-overflow: ellipsis; min-width: 0; unicode-bidi: isolate; }
+  .blue { background-color: #0171e333; color: light-dark(#042f97, #afd7ff); }
+  .red { background-color: #e3193b33; color: light-dark(#7b0210, #ffb2b8); }
+  .green { background-color: #24bb5e33; color: light-dark(#09441f, #a5f690); }
+</style>
+<span class="message"><span class="token"><span class="badge blue"><span class="label" dir="ltr">@Cindy</span></span></span> filed <span class="token"><span class="badge red"><span class="label" dir="ltr">#bug</span></span></span> and <span class="token"><span class="badge green"><span class="label" dir="ltr">#feature</span></span></span> for the sprint</span>
