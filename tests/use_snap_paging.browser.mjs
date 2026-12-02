@@ -13,11 +13,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.match(await evaluate(`document.querySelector('#carousel-examples').textContent`), /useSnapPaging — Onboarding Pages/);
   assert.equal(await evaluate(`${scroller}.dataset.snapPaging`), 'view');
   assert.equal(await evaluate(`${scroller}.children.length`), 5);
-  assert.equal(await evaluate(`${plain}.dataset.snapPagingModule === undefined`), true);
-  assert.equal(await evaluate(`${plain}.dataset.snapPagingReady === undefined`), true);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-snap-paging-module]').length`), 1);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-snap-paging-ready]').length`), 1);
+  assert.equal(await evaluate(`getComputedStyle(${plain}).touchAction`), 'auto');
   assert.equal(await evaluate(`performance.getEntriesByName(new URL(${scroller}.dataset.snapPagingModule, document.baseURI).href).length`), 1);
 
-  await evaluate(`window.pagingScroller = ${scroller}; pagingScroller.style.width = '490px'; pagingScroller.scrollIntoView({block: 'center'})`);
+  // The start two items ahead is beyond one viewport but closer to that
+  // distance than the adjacent start. View paging must round up.
+  await evaluate(`window.pagingScroller = ${scroller}; pagingScroller.style.width = '400px'; pagingScroller.scrollIntoView({block: 'center'})`);
+  assert.equal(await evaluate(`(() => {
+    const [first, second, third] = [...pagingScroller.children].map(slide => slide.getBoundingClientRect().left);
+    const width = pagingScroller.clientWidth;
+    return second - first < width && third - first > width && third - first - width < width - (second - first);
+  })()`), true, 'fixture requires rounding up to the nearest item start');
   const at = index => `Math.abs(pagingScroller.children[${index}].getBoundingClientRect().left - pagingScroller.getBoundingClientRect().left) <= 1`;
   const idle = `pagingScroller.style.scrollSnapType === ''`;
   const waitAt = index => waitFor(`${idle} && ${at(index)}`);
@@ -52,6 +60,42 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitAt(1);
   await reset();
 
+  // Unlike dispatchEvent, CDP wheel input exercises the browser's default scroll.
+  // A large notched delta should land beyond the first item even in item mode.
+  const assertNativeWheel = async (target, description) => {
+    const {x, y} = await evaluate(`(() => {
+      const row = ${target};
+      row.style.width = '400px';
+      row.scrollTo({left: 0, behavior: 'instant'});
+      row.scrollIntoView({block: 'center', behavior: 'instant'});
+      const result = window.nativeWheel = {};
+      row.addEventListener('wheel', event => {
+        result.input = {trusted: event.isTrusted, prevented: event.defaultPrevented};
+        const recordSettle = () => {
+          if (row.scrollLeft <= 0) return;
+          result.settled = true;
+          row.removeEventListener('scrollend', recordSettle);
+        };
+        row.addEventListener('scrollend', recordSettle);
+      }, {once: true});
+      const box = row.getBoundingClientRect();
+      return {x: Math.round(box.left + 120), y: Math.round(box.top + box.height / 2)};
+    })()`);
+    await send('Input.dispatchMouseEvent', {type: 'mouseWheel', x, y, deltaX: 440, deltaY: 0});
+    await waitFor(`window.nativeWheel.settled`);
+    assert.deepEqual(await evaluate(`window.nativeWheel.input`), {trusted: true, prevented: false}, description);
+    assert.equal(await evaluate(`(() => {
+      const row = ${target};
+      const edge = row.getBoundingClientRect().left;
+      return getComputedStyle(row).scrollSnapType === 'inline mandatory' &&
+        row.children[1].getBoundingClientRect().left < edge - 1 &&
+        [...row.children].some(slide => Math.abs(slide.getBoundingClientRect().left - edge) <= 1);
+    })()`), true, `${description}: settles past one item on a CSS snap stop`);
+  };
+  await assertNativeWheel(scroller, 'notched horizontal wheel on item paging remains native');
+  await assertNativeWheel(plain, 'plain snap is not limited to one item');
+  await reset();
+
   // A CDP touch starting on a slide transfers implicit capture to the scroller.
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
   await evaluate(`pagingScroller.scrollIntoView({block: 'center', behavior: 'instant'})`);
@@ -66,11 +110,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   // The next move delivers the slide's lostpointercapture before pointermove.
   await send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: x - 320, y, id: 1}]});
   await waitFor(`!(${idle}) && ${at(1)}`);
+  await evaluate(`${toggle}.click()`);
+  await waitFor(`${scroller}.dataset.snapPaging === 'view'`);
+  assert.equal(await evaluate(`pagingScroller === ${scroller} && !(${idle}) && ${at(1)}`), true,
+    'the updated option does not reattach or widen the active one-item drag');
   await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
   await waitAt(1);
   await reset();
-  await evaluate(`${toggle}.click()`);
-  await waitFor(`${scroller}.dataset.snapPaging === 'view'`);
+  assert.equal(await evaluate(wheel('pagingScroller', 900)), true);
+  await waitAt(2);
+  await reset();
   await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y, id: 2}]});
   await send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: x - 320, y, id: 2}]});
   await waitFor(`!(${idle})`);
@@ -86,5 +135,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${idle} && pagingScroller.scrollLeft < 0 &&
     Math.abs(pagingScroller.getBoundingClientRect().right - pagingScroller.children[2].getBoundingClientRect().right - 12) <= 1`);
   assert.deepEqual(exceptions, []);
-  console.log('useSnapPaging: opt-in loading, view and item stops, swipe cancellation, live mode changes, wheel and native snap separation');
+  console.log('useSnapPaging: opt-in loading, view and item stops, live mode changes, touch cancellation, and native wheel settling');
 });

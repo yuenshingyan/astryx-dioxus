@@ -496,7 +496,11 @@
       "tests/use_snap_paging.rs",
       "tests/use_snap_paging_closure.browser.mjs",
       "tests/use_snap_paging_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2b1abd7f98471272f8d583d2a06da47a990c5f51"
+    }
   },
   {
     "id": "useSnapPaging-parent-review",

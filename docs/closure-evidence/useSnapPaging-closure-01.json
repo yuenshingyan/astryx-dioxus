@@ -1,0 +1,11 @@
+{
+  "assignment": "useSnapPaging-closure-01",
+  "requirements": {
+    "useSnapPaging:01": "Rust keeps_the_first_capability_and_applies_its_live_option asserts that default options render view. Browser asserts that the start two items ahead is beyond one viewport but nearer to the viewport distance than the adjacent start; a view burst lands two items ahead, while item bursts settle at the adjacent start in both directions.",
+    "useSnapPaging:02": "Browser asserts CDP touch capture survives handoff from the slide, settles at the item start, and restores native snapping; cancellation returns to the anchor. Synthetic trackpad-class wheel bursts page to the expected starts. Trusted CDP notched wheel input is uncancelled and settles past one item at a CSS snap stop on both item paging and ordinary snap. Plain snap leaves precise wheel input uncaptured and touch-action auto; physical momentum and device parity are not measured.",
+    "useSnapPaging:03": "Rust keeps_the_first_capability_and_applies_its_live_option asserts stable identity, retention when a different capability is passed to CarouselWithSnapPaging::has_snap, and live updates from the retained value. Browser asserts the scroller and its one-item drag survive an option change, the old drag settles at one item, and the next burst uses view. Hook-valued has_snap on Carousel itself still requires approval for a breaking public API change.",
+    "useSnapPaging:04": "Rust ordinary_carousels_do_not_render_a_paging_asset checks that ordinary unsnapped and native-snap rows emit no paging config. Browser asserts one opt-in module attribute, one ready scroller, and one resource timing entry for the opted-in module. The port notes recommend onboarding views and photo strips and point rapidly scanned rows to ordinary snapping."
+  },
+  "rust": ["use_snap_paging"],
+  "browser": ["use_snap_paging"]
+}
