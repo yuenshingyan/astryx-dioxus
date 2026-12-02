@@ -263,7 +263,11 @@
       "tests/use_collator.rs",
       "tests/use_collator_closure.browser.mjs",
       "tests/use_collator_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9ffbfd21c5fc34833b22ec3d40c50ad33df58235"
+    }
   },
   {
     "id": "useCollator-parent-review",
