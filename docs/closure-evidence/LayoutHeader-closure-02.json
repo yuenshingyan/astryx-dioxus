@@ -1,0 +1,10 @@
+{
+  "assignment": "LayoutHeader-closure-02",
+  "requirements": {
+    "LayoutHeader:02": "layout_header browser spacing matrix rotates the block-end override so both props exercise all eleven values; it checks the three untouched edges, the overridden edge, matching published insets, and the last child's gap to the divider (zero for docking). layout_header SSR distinguishes absent padding, uniform zero, and a block-end-only override.",
+    "LayoutHeader:03": "layout_header checks serialized numeric height and computed calc()/inherit heights, the Workspace page heading, named app navigation and toolbar, the optional named region and default non-landmark, and mount/click listeners on the outer div plus the native mounted root's tag and ID. The default SSR band emits no color, size, or variant marker; the component exposes no such props.",
+    "LayoutHeader:04": "layout_header checks the LayoutHeader recipe title, Dashboard, Export and primary New Item, the 140px start panel, muted scroll content and footer, pinned bands on scroll, and keyboard-activated toast messages. layout_header_closure captures the full Showcase frame and the independent pinned-source replay, rejects a flat reference, and requires zero differing decoded RGBA pixels in eight light/dark, LTR/RTL, and 400px/320px frame pairs. Browser execution is coordinator-owned."
+  },
+  "rust": ["layout_header"],
+  "browser": ["layout_header", "layout_header_closure"]
+}

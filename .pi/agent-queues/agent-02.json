@@ -406,7 +406,11 @@
       "tests/layout_header_closure.rs",
       "tests/layout_panel.browser.mjs",
       "tests/layout_panel.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "76d21fd305a37d5899b7f419af17f51610f7f862"
+    }
   },
   {
     "id": "LayoutHeader-closure-05",

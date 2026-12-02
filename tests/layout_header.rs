@@ -10,7 +10,15 @@ fn default_band_has_no_landmark_or_divider() {
     let html = render_element(rsx! { LayoutHeader { "Dashboard" } });
     assert_eq!(html.matches("<div").count(), 2);
     assert!(html.contains("astryx-layout-header__inner") && html.contains("Dashboard"));
-    for absent in ["role=", "aria-label=", "tabindex=", "data-divider="] {
+    for absent in [
+        "role=",
+        "aria-label=",
+        "tabindex=",
+        "data-divider=",
+        "data-color=",
+        "data-size=",
+        "data-variant=",
+    ] {
         assert!(!html.contains(absent), "{html}");
     }
 }
