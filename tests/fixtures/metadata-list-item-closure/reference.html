@@ -1,0 +1,123 @@
+<!--
+  Offline paint reference transcribed from Meta Astryx
+  476a3153417dbf75c565f7df05b0784e94ddd59e (MIT; see THIRD_PARTY_NOTICES.md).
+  Content: MetadataListItemBasic.tsx and MetadataListItemShowcase.tsx.
+  Paint: default inline rules in MetadataList.tsx and MetadataListItem.tsx,
+  labelled Badge.tsx, default Link.tsx and Text/text.stylex.ts. Box sizing
+  follows reset.css. Values come from tokens.stylex.ts, neutralTheme.ts and
+  neutralPalettes.generated.ts.
+  This fixture is not captured from a deployed catalog or the Dioxus port.
+-->
+<style>
+  [data-metadata-reference] {
+    --capture-foreground: light-dark(#000000, #ffffff);
+    --capture-background: light-dark(#ffffff, #1b1b1b);
+  }
+  [data-metadata-reference] > div {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-metadata-reference] .record-title { margin-bottom: 0.75rem; }
+  [data-metadata-reference] dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 0;
+  }
+  [data-metadata-reference] :is(dt, dd) {
+    font-size: 0.875rem;
+    line-height: 1.4286;
+    margin: 0;
+    padding: 0;
+    min-height: 24px;
+    word-break: break-word;
+  }
+  [data-metadata-reference] dt {
+    color: light-dark(#474747, #9e9e9e);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  [data-metadata-reference] dd { color: light-dark(#000000, #ffffff); }
+  [data-metadata-reference] .badge {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    height: 1.25rem;
+    min-height: 1lh;
+    padding-block: 0;
+    padding-inline: 0.5rem;
+    border-radius: 9999px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1.6667;
+    font-weight: 500;
+    white-space: nowrap;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+  }
+  [data-metadata-reference] .badge > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    unicode-bidi: isolate;
+  }
+  [data-metadata-reference] .badge.green {
+    background-color: light-dark(#bce0bb, #2b422b);
+    color: light-dark(#00490b, #90ca90);
+  }
+  [data-metadata-reference] .badge.red {
+    background-color: light-dark(#ffc4be, #5b2b28);
+    color: light-dark(#76000c, #ffaea7);
+  }
+  [data-metadata-reference] a {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.125rem;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+    color: light-dark(#1b1b1b, #f1f1f1);
+  }
+  [data-metadata-reference] a > span {
+    display: inline;
+    font-size: 0.875rem;
+    line-height: 1.4286;
+    font-weight: 400;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+</style>
+<template id="MetadataListItemBasic">
+  <div>
+    <div class="record-title">Deployment</div>
+    <dl>
+      <dt>Environment</dt><dd>Production</dd>
+      <dt>Status</dt><dd><span class="badge green" title="Healthy"><span dir="ltr">Healthy</span></span></dd>
+      <dt>Version</dt><dd>v2.14.0</dd>
+      <dt>Last deployed</dt><dd>June 12, 2026</dd>
+    </dl>
+  </div>
+</template>
+<template id="MetadataListItemShowcase">
+  <div>
+    <div class="record-title">Project Details</div>
+    <dl>
+      <dt>Name</dt><dd>Design System v2</dd>
+      <dt>Status</dt><dd><span class="badge green" title="Active"><span dir="ltr">Active</span></span></dd>
+      <dt>Owner</dt><dd><a href="#"><span>Alice Johnson</span></a></dd>
+      <dt>Created</dt><dd>January 15, 2025</dd>
+      <dt>Priority</dt><dd><span class="badge red" title="High"><span dir="ltr">High</span></span></dd>
+      <dt>Repository</dt><dd><a href="#"><span>github.com/org/design-system</span></a></dd>
+    </dl>
+  </div>
+</template>

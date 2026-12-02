@@ -23,7 +23,11 @@
       "tests/metadata_list_item.rs",
       "tests/metadata_list_item_closure.browser.mjs",
       "tests/metadata_list_item_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "aec3d584bbf3d2425dc2362a7c97c3b3bd9b1d27"
+    }
   },
   {
     "id": "MetadataListItem-parent-review",
