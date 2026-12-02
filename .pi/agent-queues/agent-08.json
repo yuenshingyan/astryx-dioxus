@@ -119,7 +119,11 @@
       "tests/side_nav_item.rs",
       "tests/side_nav_section.browser.mjs",
       "tests/side_nav_section.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5079a93192a2fc8d3be629d49d17c7c4c12b8793"
+    }
   },
   {
     "id": "SideNavCollapseButton-parent-review",

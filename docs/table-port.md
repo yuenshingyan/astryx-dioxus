@@ -8,4 +8,6 @@ For FR1, the viewport emits `aria-labelledby` when supplied, otherwise the expli
 
 The naming follow-up verifies the emitted attributes and native nesting with `cargo test --locked --test table`. It does not recheck the browser accessibility tree or scroll behavior. At the earlier children-mode checkpoint, all five standard Rust checks passed, and Chrome verified compact grid padding and dividers, scrolling, conditional viewport focusability, and table and viewport names in the accessibility tree. The six earlier table component suites and showcase navigation also passed.
 
-Other appearance combinations were not exhaustively compared. Data mode, plugins, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
+For positional data mode, pass `columns: Vec<TableColumn>` with `data` or `shared_data` to generate a single header row, even when the body is empty. Match the column order to each row's `cells`. An explicit data header overrides generation; without either input, data mode renders no header. See the [TableHeader checkpoint](table-header-port.md).
+
+Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.

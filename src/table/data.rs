@@ -8,7 +8,7 @@ use super::plugins::row_index::{PreparedRowIndex, RowIndexHeader};
 use super::plugins::row_status::{RowStatusHeader, TableRowStatusPlugin};
 use super::plugins::selection::{SelectionHeader, SelectionRow, TableSelectionPlugin};
 use super::plugins::tree::PreparedTree;
-use super::{TableBody, TableCell, TableRow};
+use super::{TableBody, TableCell, TableCellScope, TableHeader, TableHeaderCell, TableRow};
 
 /// The row structure a body modifier produces, used to admit flat-only plugins.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -43,10 +43,20 @@ pub struct TableDataRow {
     pub cells: Vec<Element>,
 }
 
-/// Table data mode: Table owns native body, row, and cell construction.
+/// A column in a positional data-mode table.
+#[derive(Clone, PartialEq)]
+pub struct TableColumn {
+    /// A stable, nonblank identifier unique within the table, also used by keyed
+    /// header plugins. A blank key or a repeat after its first use is not exposed.
+    pub key: String,
+    /// Contents of the generated column header cell.
+    pub header: Element,
+}
+
+/// Table data mode: Table owns native section, row, and cell construction.
 #[derive(Clone, Default, PartialEq)]
 pub struct TableData {
-    /// Optional native header section, normally `TableHeader`.
+    /// Optional native header section overriding the column-generated header.
     pub header: Option<Element>,
     /// Accumulated rows in display order.
     pub rows: Vec<TableDataRow>,
@@ -57,7 +67,7 @@ pub struct TableData {
 /// Data mode for callers that share row identities with an alternate numbering order.
 #[derive(Clone, Default)]
 pub struct TableSharedData {
-    /// Optional header section. Use `TableRow` for the column header row.
+    /// Optional native header section overriding the column-generated header.
     pub header: Option<Element>,
     /// Shared rows in display order. Cloning an `Rc` preserves row identity.
     pub rows: Vec<Rc<TableDataRow>>,
@@ -97,6 +107,7 @@ impl TableData {
 
     pub(super) fn into_sections(
         self,
+        columns: Vec<TableColumn>,
         mut tree: Option<PreparedTree<'_>>,
         row_index: Option<PreparedRowIndex>,
         row_status: Option<&TableRowStatusPlugin>,
@@ -104,7 +115,8 @@ impl TableData {
         selection: Option<TableSelectionPlugin>,
     ) -> Element {
         let selection = selection.filter(|_| tree.is_none() && grouped.is_none() && self.is_flat());
-        let header = self.header.map(|header| {
+        let header = self.header.or_else(|| generate_header(columns));
+        let header = header.map(|header| {
             let header = match &row_index {
                 Some(row_index) => rsx! { RowIndexHeader { label: row_index.label(), {header} } },
                 None => header,
@@ -162,4 +174,29 @@ impl TableData {
         };
         rsx! { {header} {body} }
     }
+}
+
+fn generate_header(columns: Vec<TableColumn>) -> Option<Element> {
+    if columns.is_empty() {
+        return None;
+    }
+
+    let mut keys = HashSet::with_capacity(columns.len());
+    let headers = columns.into_iter().enumerate().map(|(index, column)| {
+        let column_key = (!column.key.trim().is_empty() && keys.insert(column.key.clone()))
+            .then_some(column.key);
+        let key = match &column_key {
+            Some(key) => format!("key:{key}"),
+            None => format!("index:{index}"),
+        };
+        rsx! {
+            TableHeaderCell {
+                key: "{key}",
+                scope: TableCellScope::Column,
+                "data-column-key": column_key,
+                {column.header}
+            }
+        }
+    });
+    Some(rsx! { TableHeader { TableRow { {headers} } } })
 }
