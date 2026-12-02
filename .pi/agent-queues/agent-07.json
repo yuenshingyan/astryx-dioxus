@@ -344,7 +344,11 @@
       "tests/use_collapsible.rs",
       "tests/use_collapsible_closure.browser.mjs",
       "tests/use_collapsible_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "11cc28c885be4561ed13e196fe1bf8bf09615947"
+    }
   },
   {
     "id": "useCollapsible-parent-review",
