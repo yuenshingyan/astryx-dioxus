@@ -2409,7 +2409,12 @@
       "tests/typeahead.rs",
       "tests/typeahead_item.browser.mjs",
       "tests/typeahead_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "Check still fails after 2 repair attempts: env CARGO_INCREMENTAL=0 failed (exit 143).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/integration)\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-A7F8um/check.log",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-02-BaseTypeahead-closure-09"
+    }
   },
   {
     "id": "BaseTypeahead-closure-13",
