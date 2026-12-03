@@ -1153,7 +1153,11 @@
       "tests/token.rs",
       "tests/token_closure.browser.mjs",
       "tests/token_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Token-closure-05",
