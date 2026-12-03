@@ -1577,7 +1577,11 @@
       "tests/context_menu_item.browser.mjs",
       "tests/context_menu_item.rs",
       "tests/context_menu_radio_group.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "ContextMenu-closure-09",
