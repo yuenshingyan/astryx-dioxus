@@ -1,0 +1,16 @@
+{
+  "assignment": "useOverlay-closure-01",
+  "requirements": {
+    "useOverlay:01": "use_overlay_closure::every_trigger_policy_respects_both_controlled_overrides asserts automatic reveal for Always, Hover, Focus, and HoverOrFocus (same hover mapping); omitted_options_select_always_and_dark asserts the omitted default is open. overlay.browser asserts actual hover/focus visibility and descendant focus for both hover aliases and focus-only. Suites declared, not run by this worker.",
+    "useOverlay:02": "overlay.browser asserts descendant rather than root focus reveals Hover and HoverOrFocus, then dispatches native touchStart/touchEnd with hover:none and waits for visible then hidden for both aliases. Existing strip and fill fixtures exercise both placements. Browser execution deferred to coordinator; no physical-device claim.",
+    "useOverlay:03": "use_overlay_closure::every_trigger_policy_respects_both_controlled_overrides asserts all 12 policy/control combinations and inert only for explicit false. overlay.browser asserts controlled false stays hidden despite hover/focus/tap, controlled true stays visible after tap, and omitted control restores hover, descendant focus, and touch policy. No production change required.",
+    "useOverlay:04": "use_overlay_closure::scrim_modes_select_background_and_only_colored_scrims_override_media_theme asserts dark/light/none paint selection and colored-only media themes; omitted_options_select_always_and_dark verifies default dark. overlay.browser compares computed dark background to --color-overlay, light to color-mix(in srgb, white 60%, transparent), and none to rgba(0, 0, 0, 0). These are paint-contract assertions, not raster parity. Pinned appearance remains unverified pending reproducible reference captures and an executable output comparison."
+  },
+  "rust": [
+    "use_overlay_closure",
+    "overlay"
+  ],
+  "browser": [
+    "overlay.browser"
+  ]
+}
