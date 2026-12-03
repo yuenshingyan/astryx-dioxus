@@ -1952,7 +1952,11 @@
       "tests/popover.rs",
       "tests/popover_closure.browser.mjs",
       "tests/popover_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Popover-closure-09",
