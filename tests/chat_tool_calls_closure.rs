@@ -85,6 +85,41 @@ fn named_showcase_and_statuses_render_the_existing_examples_together() {
 }
 
 #[test]
+fn simple_recipe_renders_single_inline_then_expanded_group_with_diff_stats() {
+    let html = render_app(showcase::ChatToolCallsExamples);
+    let simple = html
+        .split_once("ChatToolCalls — Simple</h3>")
+        .expect("simple heading")
+        .1
+        .split_once("<h3>Collapsed preview and inline result</h3>")
+        .expect("next recipe heading")
+        .0;
+    let (inline, group) = simple.split_once("<button").expect("group disclosure");
+    for expected in ["bash", "git status", "1.2s"] {
+        assert!(inline.contains(expected), "missing {expected}: {inline}");
+    }
+    assert_eq!(inline.matches("data-status=\"complete\"").count(), 1);
+    assert!(!inline.contains("aria-expanded"), "{inline}");
+    assert!(
+        !inline.contains("astryx-chat-tool-calls__chevron"),
+        "{inline}"
+    );
+    assert_eq!(group.matches("<button").count(), 0, "{group}");
+    let (header, rows) = group.split_once("</button>").expect("group header");
+    assert!(header.contains("aria-expanded=\"true\""), "{header}");
+    assert!(header.contains("3 tool calls"), "{header}");
+    assert!(!rows.contains(" hidden"), "{rows}");
+    assert_eq!(rows.matches("data-status=\"complete\"").count(), 3);
+    assert_eq!(rows.matches("src/components/DataGrid.tsx").count(), 2);
+    assert_eq!(rows.matches("src/components/DataGrid.test.tsx").count(), 1);
+    for expected in ["read", "edit", "30ms", "85ms", "60ms", "+24", "-8", "+45"] {
+        assert!(rows.contains(expected), "missing {expected}: {rows}");
+    }
+    assert_eq!(rows.matches("astryx-chat-tool-calls__added").count(), 2);
+    assert_eq!(rows.matches("astryx-chat-tool-calls__removed").count(), 1);
+}
+
+#[test]
 fn only_complete_calls_render_duration_and_only_errors_render_error_message() {
     let html = render_app(|| {
         rsx! {

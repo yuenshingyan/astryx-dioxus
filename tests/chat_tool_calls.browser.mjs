@@ -68,6 +68,41 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${statuses}.querySelector('button').getAttribute('aria-expanded')`), 'true');
   assert.ok(await evaluate(`Array.from(${statuses}.querySelectorAll('[data-status]')).every(el => el.getBoundingClientRect().height > 0 && el.closest('[hidden]') === null)`));
 
+  // Simple: the inline call stays visible while only the three-call group toggles.
+  const simple = `Array.from(${section}.querySelectorAll('h3')).find(h => h.textContent === 'ChatToolCalls — Simple').nextElementSibling`;
+  const simpleCalls = `${simple}.querySelectorAll('.astryx-chat-tool-calls')`;
+  const inlineSimple = `${simpleCalls}[0]`;
+  const groupedSimple = `${simpleCalls}[1]`;
+  const simpleHeader = `${groupedSimple}.querySelector('button')`;
+  const simplePanel = `document.getElementById(${simpleHeader}.getAttribute('aria-controls'))`;
+  assert.equal(await evaluate(`${simpleCalls}.length`), 2);
+  assert.equal(await evaluate(`${inlineSimple}.querySelector('button, [aria-expanded]')`), null);
+  assert.match(await evaluate(`${inlineSimple}.textContent`), /bash.*git status.*1\.2s/);
+  assert.equal(await evaluate(`${simpleHeader}.getAttribute('aria-expanded')`), 'true');
+  assert.equal(await evaluate(`${simpleHeader}.textContent`), '3 tool calls');
+  assert.equal(await evaluate(`${simplePanel}.hidden`), false);
+  assert.deepEqual(await evaluate(`Array.from(${simplePanel}.querySelectorAll('.astryx-chat-tool-calls__row'), row => ({
+    name: row.querySelector('.astryx-chat-tool-calls__name').textContent,
+    target: row.querySelector('.astryx-chat-tool-calls__target').textContent,
+    status: row.querySelector('[data-status]').dataset.status,
+    added: row.querySelector('.astryx-chat-tool-calls__added')?.textContent ?? null,
+    removed: row.querySelector('.astryx-chat-tool-calls__removed')?.textContent ?? null,
+    duration: row.lastElementChild.textContent,
+  }))`), [
+    {name: 'read', target: 'src/components/DataGrid.tsx', status: 'complete', added: null, removed: null, duration: '30ms'},
+    {name: 'edit', target: 'src/components/DataGrid.tsx', status: 'complete', added: '+24', removed: '-8', duration: '85ms'},
+    {name: 'edit', target: 'src/components/DataGrid.test.tsx', status: 'complete', added: '+45', removed: null, duration: '60ms'},
+  ]);
+  await evaluate(`${simpleHeader}.click()`);
+  await waitFor(`${simplePanel}.hidden && ${simpleHeader}.getAttribute('aria-expanded') === 'false'`);
+  assert.match(await evaluate(`${simpleHeader}.textContent`), /edit.*src\/components\/DataGrid\.test\.tsx.*3 tool calls/);
+  assert.ok(await evaluate(`${inlineSimple}.getBoundingClientRect().height > 0 && !${inlineSimple}.closest('[hidden]')`));
+  await evaluate(`${simpleHeader}.focus()`);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  await waitFor(`!${simplePanel}.hidden && ${simpleHeader}.getAttribute('aria-expanded') === 'true'`);
+  assert.equal(await evaluate(`${simplePanel}.querySelector('.astryx-chat-tool-calls__removed').textContent`), '-8');
+
   const expandableRows = `Array.from(${expandable}.querySelectorAll('button[aria-expanded]'))`;
   const diffRow = `${expandableRows}.find(button => button.textContent.includes('formatDate.ts'))`;
   const commandRow = `${expandableRows}.find(button => button.textContent.includes('yarn test'))`;
