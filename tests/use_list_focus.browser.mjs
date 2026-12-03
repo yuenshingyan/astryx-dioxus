@@ -35,7 +35,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       !target.dispatchEvent(new KeyboardEvent('keydown', {
         key: value, bubbles: true, cancelable: true, ...modifiers,
       }));
-    window.tabs = id => [...el(id).querySelectorAll('button')].map(b => b.getAttribute('tabindex'));
+    window.tabs = (id, selector = 'button') =>
+      [...el(id).querySelectorAll(selector)].map(item => item.getAttribute('tabindex'));
   })()`);
   const press = async (key, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) {
@@ -233,10 +234,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await checkKey('ArrowRight', 'inline-editor');
     await evaluate(`el('inline-editor').setSelectionRange(2, 2)`);
     await checkKey('ArrowRight', 'inline-editor', false);
-    assert.deepEqual(await evaluate(`tabs('editor-toolbar')`), ['-1', '0', '-1']);
+    // Include the input: the editor, not either button, owns the sole tab stop.
+    assert.deepEqual(await evaluate(`tabs('editor-toolbar', 'button,input')`), ['-1', '0', '-1']);
     await evaluate(`el('inline-editor').setSelectionRange(5, 5)`);
     await checkKey('ArrowRight', 'editor-after');
-    assert.deepEqual(await evaluate(`tabs('editor-toolbar')`), ['-1', '-1', '0']);
+    assert.deepEqual(await evaluate(`tabs('editor-toolbar', 'button,input')`), ['-1', '-1', '0']);
   }
   await composite_patterns_preserve_consumer_state();
 

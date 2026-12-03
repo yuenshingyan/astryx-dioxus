@@ -99,6 +99,19 @@ or spoken-output claim is made for this unstyled hook's behavioral requirements.
 The shared-showcase integration prerequisite below remains unchanged and is not
 claimed verified by the controller fixtures. Parent closure is coordinator-owned.
 
+### Closure 09 integration-check repair
+
+The coordinator's check at `3a05e8fe561babf3f2e20b9441173f349c189ce1`
+reported `[-1,-1]` instead of `[-1,0,-1]` in
+`composite_patterns_preserve_consumer_state`. The test's `tabs` helper queried
+only buttons, omitting the focused input. The helper now accepts a selector;
+both inline-toolbar assertions explicitly query `button,input`, matching the
+controller's target selector and checking all three tab stops in DOM order.
+Other button-only fixtures keep their existing default. Production code is
+unchanged. JavaScript syntax, selector-helper regression (without a browser),
+JSON parsing and whitespace checks were run locally; Cargo and browser reruns
+remain coordinator-owned and were not run here.
+
 ## Blocked integration
 
 `examples/showcase.rs` is outside the assignment. It must declare `#[path = "showcase/use_list_focus.rs"] mod use_list_focus;`, import `use_list_focus::UseListFocusExamples`, and render `UseListFocusExamples {}` in the shared showcase. Until then, the examples are covered by the focused SSR fixture but are not reachable from the shared showcase, and the optional browser bridge check cannot be run there.
