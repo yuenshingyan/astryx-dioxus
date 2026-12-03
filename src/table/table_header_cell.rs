@@ -2,6 +2,7 @@ use dioxus::core::AttributeValue;
 use dioxus::prelude::*;
 
 use super::plugins::column_resize::resize_header;
+use super::plugins::filtering::filter_header;
 use super::plugins::tree::render_tree_header;
 use super::table_cell::TableCellScope;
 
@@ -21,7 +22,7 @@ pub fn TableHeaderCell(
     #[props(default)]
     style: Option<String>,
     /// Native attributes and events on the `th`. In data mode, `data-column-key`
-    /// identifies the header for optional tree and column resize plugins.
+    /// identifies the header for optional tree, filtering, and column resize plugins.
     #[props(extends = th, extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
@@ -73,7 +74,7 @@ pub fn TableHeaderCell(
     let children = match column_key.map(str::to_owned) {
         Some(key) => resize_header(
             &key,
-            render_tree_header(&key, children),
+            filter_header(&key, render_tree_header(&key, children)),
             &mut attributes,
             &mut style,
         ),

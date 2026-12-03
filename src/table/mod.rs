@@ -26,7 +26,9 @@ pub use plugins::column_settings::{
     use_table_column_settings_state,
 };
 pub use plugins::filtering::{
-    TableFilterState, TableFilterValue, UseTableFilterStateResult, use_table_filter_state,
+    TableFilterFieldRef, TableFilterState, TableFilterValue, TableFilterVariant,
+    TableFilteringPlugin, UseTableFilterStateResult, UseTableFilteringConfig,
+    use_table_filter_state, use_table_filtering,
 };
 pub use plugins::grouped_rows::{
     TableGroupedRows, UseTableGroupedRowsConfig, UseTableGroupedRowsResult, use_table_grouped_rows,
