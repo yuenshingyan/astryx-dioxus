@@ -7,5 +7,5 @@
     "VStack:20": "named_templates_keep_source_content_and_gap_composition asserts V Stack name, source gaps 2/4/6 and three ordered Badge labels each. v_stack.browser compares used vertical gaps to 8/16/24px, outer HStack gap to 40px, caption-to-stack separation to 8px, and Text/Badge composition. No extra presets inferred. BLOCKED for pinned appearance: reproducible VStackShowcase reference capture with viewport/theme/font/browser settings and executed Rust/reference pixel comparison are missing."
   },
   "rust": ["v_stack"],
-  "browser": ["v_stack.browser"]
+  "browser": ["v_stack"]
 }
