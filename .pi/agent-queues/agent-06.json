@@ -1690,7 +1690,11 @@
       "tests/use_imperative_dialog.rs",
       "tests/use_imperative_dialog_closure.browser.mjs",
       "tests/use_imperative_dialog_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useImperativeDialog-parent-review",
