@@ -793,7 +793,11 @@
       "tests/use_announce.rs",
       "tests/use_announce_closure.browser.mjs",
       "tests/use_announce_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useAnnounce-parent-review",
