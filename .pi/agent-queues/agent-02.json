@@ -1634,7 +1634,11 @@
       "tests/use_overlay.rs",
       "tests/use_overlay_closure.browser.mjs",
       "tests/use_overlay_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e1159d09fb1dbe5aa710346e49ec91cba44d92f4"
+    }
   },
   {
     "id": "useOverlay-closure-05",

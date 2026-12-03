@@ -55,6 +55,43 @@ fn clipped_region_preserves_the_caller_name() {
 }
 
 #[test]
+fn explicit_scrollable_true_preserves_default_scroll_owner() {
+    let html = render_element(rsx! {
+        LayoutContent { is_scrollable: true, "Intro" span { "Body" } }
+    });
+    assert_eq!(html.matches("<div").count(), 1);
+    assert!(html.contains("astryx-layout-content--scrollable"), "{html}");
+    assert!(html.contains("data-astryx-content-scroll="), "{html}");
+    assert!(html.contains(">Intro<span>Body</span></div>"), "{html}");
+    assert!(!html.contains("role=") && !html.contains("aria-label="));
+}
+
+#[test]
+fn optional_landmark_uses_only_the_caller_name() {
+    for is_scrollable in [true, false] {
+        for label in [None, Some("Primary content".to_owned())] {
+            let html = render_element(rsx! {
+                LayoutContent { role: "main", label: label.clone(), is_scrollable,
+                    article { h2 { "Caller heading" } p { "Caller content" } }
+                }
+            });
+            assert!(html.contains("role=\"main\""), "{html}");
+            assert_eq!(html.contains("aria-label="), label.is_some(), "{html}");
+            if let Some(label) = label {
+                assert!(html.contains(&format!("aria-label=\"{label}\"")), "{html}");
+            }
+            assert!(!html.contains("data-astryx-content-scroll"), "{html}");
+            assert!(
+                html.contains(
+                    "><article><h2>Caller heading</h2><p>Caller content</p></article></div>"
+                ),
+                "{html}"
+            );
+        }
+    }
+}
+
+#[test]
 fn every_explicit_spacing_step_publishes_a_local_override() {
     for (padding, token) in [
         (SpacingStep::Zero, "0"),

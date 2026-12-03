@@ -663,7 +663,11 @@
       "tests/layout_header.rs",
       "tests/layout_panel.browser.mjs",
       "tests/layout_panel.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ba8c5820d89db0ba49979ecae56aab243eedf1b2"
+    }
   },
   {
     "id": "LayoutContent-closure-05",

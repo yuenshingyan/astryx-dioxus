@@ -66,7 +66,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   // Resolve the published values as lengths; computed custom properties may still contain rem units.
   const geometry = await evaluate(`(() => {
     const edges = ['inline-start', 'inline-end', 'block-start', 'block-end'];
-    const ids = ['no-panels', 'start-panel', 'end-panel', 'both-panels', 'explicit', 'bleed', 'descendant', 'nested-layout'];
+    const ids = ['no-panels', 'start-panel', 'end-panel', 'both-panels', 'explicit', 'bleed', 'clipped', 'descendant', 'nested-layout',
+      ...['0', '0-5', '1', '1-5', '2', '3', '4', '5', '6', '8', '10'].map(step => 'padding-' + step)];
     const cases = ids.map(id => {
       const root = document.getElementById('layout-content-' + id);
       const css = getComputedStyle(root);
@@ -124,6 +125,34 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(cases.bleed.overflow, 'clip');
   assert.equal(cases.bleed.overflows, true);
   assert.equal(cases.bleed.scrollTop, 0);
+
+  // Disabling scrolling must not disable the arithmetic width/open-edge alignment.
+  assert.deepEqual(cases.clipped.box, [220, 0, 120]);
+  assert.deepEqual(cases.clipped.padding, [override, 120 + override, override, override]);
+  assert.deepEqual(cases.clipped.published, Array(4).fill(override));
+  assert.deepEqual(cases.clipped.child, [override, 120 + override]);
+  assert.equal(cases.clipped.overflow, 'clip');
+  assert.equal(cases.clipped.overflows, true);
+  assert.equal(cases.clipped.scrollTop, 0);
+
+  // Resolve every spacing step in a real Layout with a different enclosing inset.
+  // The header/footer are flush, so block overrides must also defeat collapse.
+  for (const [token, step] of [
+    ['0', 0], ['0-5', 0.5], ['1', 1], ['1-5', 1.5], ['2', 2], ['3', 3],
+    ['4', 4], ['5', 5], ['6', 6], ['8', 8], ['10', 10],
+  ]) {
+    const id = 'padding-' + token;
+    const actual = cases[id];
+    const inset = step * rem / 4;
+    const inline = step === 0 ? 0 : 120 + inset;
+    assert.deepEqual(actual.box, [0, 0, 120], id + ': scrollport reaches both open edges');
+    assert.deepEqual(actual.padding, [inline, inline, inset, inset], id + ': applied override plus gutter');
+    assert.deepEqual(actual.published, Array(4).fill(inset), id + ': base inset excludes gutter');
+    assert.deepEqual(actual.child, [inline, inline], id + ': direct child aligned');
+    assert.equal(actual.overflow, 'auto', id);
+    assert.equal(actual.overflows, true, id);
+    assert.equal(actual.scrollTop, 10, id);
+  }
   assert.deepEqual(exceptions, []);
   console.log('LayoutContent: translated names, root ref, scroll ownership, and logical inset geometry passed');
 });

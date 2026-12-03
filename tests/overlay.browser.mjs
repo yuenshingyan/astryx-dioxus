@@ -43,10 +43,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${root('hover')}.focus()`);
   await waitForVisibility('hover', 'visible');
 
+  // A focusable base child (not the container itself) must reveal both aliases.
+  // Keep it outside the hidden scrim, as required by the upstream hook docs.
+  for (const id of ['hover', 'controlled', 'focus']) {
+    await evaluate(`(() => {
+      const base = document.createElement('button');
+      base.id = 'overlay-${id}-base-focus';
+      base.textContent = 'Base focus target';
+      ${root(id)}.prepend(base);
+    })()`);
+  }
+  await evaluate(`document.getElementById('overlay-hover-base-focus').focus()`);
+  await waitForVisibility('hover', 'visible');
+  assert.equal(await evaluate(`${root('hover')}.matches(':focus')`), false,
+    'hover reveals from descendant focus, not just root focus');
+  await evaluate(`document.activeElement.blur()`);
+  await waitForVisibility('hover', 'hidden');
+
   await move(await point(root('focus')));
   assert.equal(await evaluate(visibility('focus')), 'hidden', 'focus-only ignores hover');
-  await evaluate(`${root('focus')}.focus()`);
+  await evaluate(`document.getElementById('overlay-focus-base-focus').focus()`);
   await waitForVisibility('focus', 'visible');
+  assert.equal(await evaluate(`${root('focus')}.matches(':focus')`), false,
+    'focus policy reveals from descendant focus');
   assert.deepEqual(await evaluate(`[
     getComputedStyle(${scrim('focus')}).backgroundColor,
     !!${scrim('focus')}.querySelector('[data-astryx-media]')
@@ -80,9 +99,26 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitForVisibility('controlled', 'visible');
   await move({x: 1, y: 1});
   await waitForVisibility('controlled', 'hidden');
-  await evaluate(`${root('controlled')}.focus()`);
+  await evaluate(`document.getElementById('overlay-controlled-base-focus').focus()`);
   await waitForVisibility('controlled', 'visible');
-  await evaluate(`${root('controlled')}.blur()`);
+  assert.equal(await evaluate(`${root('controlled')}.matches(':focus')`), false,
+    'hover-or-focus alias reveals from descendant focus');
+  await evaluate(`document.activeElement.blur()`);
+  // Remove test-only base controls before the native touch hit-testing checks.
+  await evaluate(`document.querySelectorAll('[id$="-base-focus"]').forEach(node => node.remove())`);
+
+  assert.deepEqual(await evaluate(`(() => {
+    const dark = ${scrim('showcase')};
+    const light = ${scrim('controlled')};
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = 'var(--color-overlay)';
+    dark.append(probe);
+    const matchesDarkToken = getComputedStyle(dark).backgroundColor === getComputedStyle(probe).backgroundColor;
+    probe.style.backgroundColor = 'color-mix(in srgb, white 60%, transparent)';
+    const matchesLightPaint = getComputedStyle(light).backgroundColor === getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return [matchesDarkToken, matchesLightPaint, getComputedStyle(dark).visibility];
+  })()`), [true, true, 'visible'], 'scrim paint contracts and default always policy');
 
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
   await waitFor(`matchMedia('(hover: none)').matches`);
