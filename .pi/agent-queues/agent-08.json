@@ -1659,7 +1659,11 @@
       "tests/input_group_closure.rs",
       "tests/input_group_text.browser.mjs",
       "tests/input_group_text.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "InputGroup-closure-05",
