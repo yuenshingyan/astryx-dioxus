@@ -1358,7 +1358,11 @@
       "tests/top_nav_mega_menu_item.rs",
       "tests/top_nav_menu.browser.mjs",
       "tests/top_nav_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "TopNav-parent-review",
