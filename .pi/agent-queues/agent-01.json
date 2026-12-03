@@ -2072,7 +2072,11 @@
       "tests/list_item.rs",
       "tests/list_item_closure.browser.mjs",
       "tests/list_item_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "ListItem-closure-13",
