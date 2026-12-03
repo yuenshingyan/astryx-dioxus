@@ -1663,7 +1663,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3dde3b92570a8bc576b625206d85822cb34e1f1a"
+    }
   },
   {
     "id": "ChatMessageBubble-closure-05",
