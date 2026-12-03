@@ -58,6 +58,16 @@ Chrome, and all executable Rust/browser suites were intentionally **not run**, p
 assignment; coordinator must run `file_input`, `file_input_closure`, and the
 library placement tests. No manual device or spoken-output checks were performed.
 
+Repair follow-up: integration checkpoint `8837bb23` failed before the closure
+assertions because the initial browser wait dereferenced the not-yet-mounted
+fixture. The wait now uses optional chaining and still requires the file input
+to exist. `node --check tests/file_input_closure.browser.mjs` passed. An offline
+Node VM harness executed the suite's actual initial wait expression and asserted
+that an absent fixture returns undefined without throwing, a fixture without an
+input returns null, and a mounted input satisfies the wait. No production files
+changed. Cargo and Chrome were not run; the coordinator must rerun the declared
+suites. This repair does not establish visual parity.
+
 **BLOCKED (pinned appearance):** No reproducible pinned upstream status-placement
 reference captures or raster comparisons are available in this assignment.
 Closure needs captures from the pinned release with documented theme, viewport,

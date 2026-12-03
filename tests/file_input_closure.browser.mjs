@@ -9,7 +9,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const input = `${root}.querySelector('input[type=file]')`;
   const text = `${root}.querySelector('.astryx-file-input__text').textContent`;
   const output = name => `document.getElementById('file-input-closure-${name}').textContent`;
-  await waitFor(input);
+  // Navigation can finish before Dioxus mounts the fixture; poll without dereferencing null.
+  await waitFor(`${root}?.querySelector('input[type=file]')`);
   assert.equal(await evaluate(`${input}.getAttribute('aria-label')`), 'Upload evidence');
   assert.equal(await evaluate(text), 'Choose evidence');
   assert.equal(await evaluate(`${input}.accept`), 'application/x-astryx-evidence,image/*,.proof');
