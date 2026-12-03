@@ -1479,7 +1479,11 @@
       "tests/create_animator.rs",
       "tests/create_animator_closure.browser.mjs",
       "tests/create_animator_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "createAnimator-closure-05",
