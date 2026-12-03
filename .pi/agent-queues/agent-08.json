@@ -684,7 +684,11 @@
       "tests/use_calendar_constraints.rs",
       "tests/use_calendar_constraints_closure.browser.mjs",
       "tests/use_calendar_constraints_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b4b756ec5984d71733796718d36055f9d94cf850"
+    }
   },
   {
     "id": "useCalendarConstraints-closure-05",
