@@ -1,5 +1,36 @@
 # SideNavItem checkpoint
 
+## SideNavItem-closure-01 verification follow-up
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(the commit itself only adjusts Stack Toast verification), `docs/queue-recovery.md`,
+and the pinned `SideNavItem.tsx` and `SideNavItem.doc.mjs` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The saved SideNavItem checkpoint
+below is still applicable. No production behavior was changed in this follow-up.
+
+Added `tests/side_nav_item_closure.rs` assertions for omitted enabled/unselected/md
+state, every explicit size with provider inheritance, filled-icon selection and
+outline fallback, and initially expanded boolean disclosure with matching
+`aria-controls`/group ID and mounted, non-hidden, non-inert children. The existing
+`side_nav_item.browser` suite now compares both nesting increments and the label
+offset against the resolved `--spacing-6` token in LTR and RTL, rather than merely
+checking equal positive increments. These are geometry assertions, not visual
+parity evidence.
+
+Local checks: standalone rustfmt on the new Rust suite, `node --check` on the
+browser suite, and `git diff --check`. Cargo and Chrome were not run, as requested;
+all runtime assertions remain for coordinator execution. The evidence manifest
+is `docs/closure-evidence/SideNavItem-closure-01.json`.
+
+**BLOCKED:** Requirement 03's configured uncontrolled API still needs the
+coordinator's public `SideNavItemCollapsible` re-export through `src/side_nav/mod.rs`
+and `src/lib.rs`, then a configured-default/notification integration test.
+Requirement 04's flyout still needs the submenu owner's compiling module before
+integration. Pinned appearance remains unverified: reproducible reference captures
+of the pinned upstream states and an executable output-comparison test are needed;
+DOM/geometry checks do not satisfy that prerequisite. No manual device or spoken
+output checks are claimed. Parent closure remains with the coordinator.
+
 Sources: [`SideNavItem.tsx`](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/SideNav/SideNavItem.tsx), `SideNavItem.doc.mjs`, `SideNav.test.tsx`, `NavItem/navItemStyles.stylex.ts`, and the `SideNavItemBasic` and `SideNavItemShowcase` templates and metadata at the same revision. Saved navigation work in `d66b5ada` supplied the depth context, inline disclosure, and row-action pattern. The earlier `4647898d` submenu was reviewed but not imported.
 
 ## Verification only
