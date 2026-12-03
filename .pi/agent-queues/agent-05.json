@@ -1057,7 +1057,11 @@
       "tests/radio_list_item_closure.browser.mjs",
       "tests/radio_list_item_closure.rs",
       "tests/radio_list_sync.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1ed668423515d0110ac26a1f656021c6b9bcb6e3"
+    }
   },
   {
     "id": "RadioListItem-closure-05",

@@ -1,0 +1,16 @@
+{
+  "assignment": "RadioListItem-closure-01",
+  "requirements": {
+    "RadioListItem:01": "Existing painted_rows_reflect_alignment_size_selection_and_availability asserts default center, explicit start/first-line, default enabled and individual native disabled. Added every_alignment_inherits_both_sizes_and_individual_disabled_state asserts all 12 size/alignment/disabled combinations. radio_list_item browser asserts disabled row clicks leave checked false and callback counts unchanged. Rust/browser execution deferred to coordinator; no raster parity claimed.",
+    "RadioListItem:02": "Inspected required value: String and label: ItemLabel component parameters (neither has a default). every_alignment_inherits_both_sizes_and_individual_disabled_state asserts rich/string label references, submitted value strings, selected express and unselected standard native checked attributes, and inherited sm/md for every alignment. Existing radio_list_item browser switches controlled shipping selection to express and asserts standard unchecked and selected row reflection. Execution deferred to coordinator.",
+    "RadioListItem:03": "Existing rich_content_names_and_describes_input_unless_a_name_is_overridden asserts leading accessory before input, input before rich label and trailing content after description. radio_list_item browser compares slot rectangles, clicks description link/button with only nested-action counts changing, then description text and accessory surfaces with radio callback/focus/selection assertions. No production change needed; execution deferred to coordinator. Geometry is behavioral coverage, not a visual parity comparison.",
+    "RadioListItem:04": "Existing rich_content_names_and_describes_input_unless_a_name_is_overridden asserts label IDs, typed override precedence, aria-label only once on native control, blank fallback and textless label override. Extended radio_list_item browser resolves #size-radio-group input[value=Large] through DOM.querySelector/DOM.describeNode, matches its backendDOMNodeId in Chrome AX, and asserts role radio, name Large and description Extra room (rather than selecting the first same-name radio across showcase groups), override includes visible Express words, textless Pick up in store is named, and painted row has no aria-label. Callers remain responsible for including visible words in their overrides. Execution deferred to coordinator. No spoken-output claim."
+  },
+  "rust": [
+    "radio_list_item",
+    "radio_list_item_closure"
+  ],
+  "browser": [
+    "radio_list_item"
+  ]
+}
