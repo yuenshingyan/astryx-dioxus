@@ -775,7 +775,11 @@
       "tests/citation_closure.browser.mjs",
       "tests/citation_closure.rs",
       "tests/fixtures/citation-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Citation-parent-review",
