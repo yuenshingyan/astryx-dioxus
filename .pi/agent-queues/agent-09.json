@@ -1685,7 +1685,11 @@
       "tests/v_stack.rs",
       "tests/v_stack_closure.browser.mjs",
       "tests/v_stack_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7ace5748ab6bfa42b6bbfa0cc2863cb75695f7cb"
+    }
   },
   {
     "id": "VStack-parent-review",

@@ -37,6 +37,76 @@ fn matches_stack_with_explicit_axis_and_precedence() {
 }
 
 #[test]
+fn caller_customization_preserves_family_theme_reflections_for_every_wrap() {
+    for (wrap, name) in [
+        (StackWrap::Nowrap, "nowrap"),
+        (StackWrap::Wrap, "wrap"),
+        (StackWrap::WrapReverse, "wrap-reverse"),
+    ] {
+        let html = render_element(rsx! {
+            VStack {
+                class: "caller-layout caller-spacing", style: "row-gap:13px;align-items:center",
+                gap: SpacingStep::Two, wrap,
+                span { "First" } span { "Second" }
+            }
+        });
+        for expected in [
+            "astryx-stack ",
+            "caller-layout caller-spacing",
+            "row-gap:13px;align-items:center",
+            "data-direction=\"vertical\"",
+            "data-gap=\"2\"",
+            &format!("data-wrap=\"{name}\""),
+        ] {
+            assert!(html.contains(expected), "{html}");
+        }
+        for absent in ["data-color=", "data-elevation=", "data-type="] {
+            assert!(!html.contains(absent), "{html}");
+        }
+    }
+}
+
+#[test]
+fn named_templates_keep_source_content_and_gap_composition() {
+    let html = render_element(rsx! { VStackExamples {} });
+    let basic = html.split_once("id=\"v-stack-basic\"").unwrap().1;
+    let basic = basic.split("<h3>").next().unwrap();
+    assert!(html.contains("<h3>VStack — Basic</h3>"), "{html}");
+    assert!(html.contains("<h3>V Stack</h3>"), "{html}");
+    let heading = basic.find("Weekly Report").unwrap();
+    let first = basic
+        .find("VStack arranges its children in a vertical column.")
+        .unwrap();
+    let second = basic
+        .find("The gap prop controls the spacing between each item.")
+        .unwrap();
+    assert!(heading < first && first < second, "{basic}");
+    assert_eq!(basic.matches("<h5").count(), 1, "{basic}");
+    assert_eq!(basic.matches("<p ").count(), 2, "{basic}");
+    assert_eq!(basic.matches("margin:0").count(), 2, "{basic}");
+    for step in [2, 4, 6] {
+        let marker = format!("id=\"v-stack-gap-{step}\"");
+        let (before, after) = html.split_once(&marker).unwrap();
+        let opening = format!(
+            "{}{}",
+            before.rsplit_once('<').unwrap().1,
+            after.split_once('>').unwrap().0
+        );
+        assert!(
+            opening.contains(&format!("data-gap=\"{step}\"")),
+            "{opening}"
+        );
+        assert!(before.contains(&format!("gap={step}")), "{before}");
+        let body = after.split("</div>").next().unwrap();
+        assert_eq!(body.matches("astryx-badge ").count(), 3, "{body}");
+        let first = body.find("Step 1").unwrap();
+        let second = body.find("Step 2").unwrap();
+        let third = body.find("Step 3").unwrap();
+        assert!(first < second && second < third, "{body}");
+    }
+}
+
+#[test]
 fn default_root_preserves_child_order_without_inventing_semantics_or_modifiers() {
     let html = render_element(rsx! {
         VStack {
