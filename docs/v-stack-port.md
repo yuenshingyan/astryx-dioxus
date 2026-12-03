@@ -83,6 +83,52 @@ layout assertions, not pinned appearance comparisons. No reference capture,
 visual parity, manual device, or spoken-output claim is made. Parent closure
 remains with the coordinator.
 
+## Closure assignment VStack-closure-17
+
+Reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, its saved VStack
+port notes, and `docs/queue-recovery.md` before extending coverage. The saved
+result already includes the required examples and native customization adapter;
+no production or showcase code changed. Re-downloaded the pinned VStack, Stack,
+VStack tests and both templates/metadata. All eight Git blob hashes matched the
+pinned upstream tree. Also inspected pinned `Stack.doc.mjs`: family theme targets
+reflect direction/gap/wrap, not color/elevation/type; the family playground has
+three padding-3 Cards at gap 2. The family default is horizontal; this VStack
+showcase intentionally uses its vertical specialization.
+
+- **17:** `caller_customization_preserves_family_theme_reflections_for_every_wrap`
+  asserts caller classes and inline layout declarations survive alongside the
+  family target and direction/gap/all three wrap reflections, without invented
+  variant attributes. Existing `v_stack.browser` waits for the actual mounted
+  nav's marker, checks its identity/children, and applies a family-target caller
+  rule yielding 10px row gap. It now also asserts inline CSS wins with 13px gap.
+  React StyleX objects/className/ref are adapted to native CSS/class/onmounted;
+  this is not literal React API compatibility.
+- **18:** Existing `showcase_includes_pinned_card_playground_and_item_composition`
+  checks three padding-3 Cards and two Items at gap 2. `v_stack.browser` measures
+  actual sibling gaps (8px) and computed padding plus border (12px at every Card
+  edge), in LTR and RTL. These are executable layout checks, awaiting coordinator
+  execution, not new claims that the pending live checks passed.
+- **19:** `named_templates_keep_source_content_and_gap_composition` asserts the
+  Basic heading and two paragraphs in order with zero paragraph margins. Existing
+  browser assertions compare every sibling's used separation to 12px; added
+  assertions require zero vertical margins on all three children.
+- **20:** The same SSR test asserts source gaps 2/4/6, ordered Badge labels and
+  named headings. Browser checks retain 8/16/24px vertical separation and now
+  assert the outer horizontal 40px gap, each caption-to-stack 8px separation,
+  Text captions and Badge children. Metadata supplies no additional presets.
+
+Local checks passed: `rustfmt --edition 2024 --check tests/v_stack.rs`,
+`node --check tests/v_stack.browser.mjs`, and `git diff --check`. Cargo and Chrome
+were not run, as instructed. Executable suites: `v_stack`, `v_stack.browser`.
+
+**BLOCKED (pinned appearance):** no reproducible pinned VStack reference captures
+are available in this worktree. Closure requires reference captures for Basic,
+V Stack, Cards and Items with recorded viewport/theme/font/browser settings and
+an executable pixel comparison against the Rust output, run by the coordinator
+or a separately authorized capture task. DOM and geometry assertions here do
+not prove visual parity. No manual device or spoken-output checks were performed.
+Parent closure remains with the coordinator.
+
 ## Blocked shared edge case
 
 A matching inline dimension declared with `!important` still wins over a sizing prop. Shared [`src/stack/stack.rs`](../src/stack/stack.rs) appends size declarations after caller CSS; that covers ordinary declarations, but priority defeats source order. Replacing the caller's matching declaration regardless of priority would need a change in that shared owner, outside this assignment.
