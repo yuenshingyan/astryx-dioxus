@@ -2218,7 +2218,11 @@
       "tests/overflow_list.rs",
       "tests/overflow_list_closure.browser.mjs",
       "tests/overflow_list_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "OverflowList-closure-05",
