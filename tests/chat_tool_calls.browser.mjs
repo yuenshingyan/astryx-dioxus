@@ -17,6 +17,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Input.dispatchKeyEvent', {type:'keyDown', key:' ', code:'Space', windowsVirtualKeyCode:32, text:' '});
   await send('Input.dispatchKeyEvent', {type:'keyUp', key:' ', code:'Space', windowsVirtualKeyCode:32});
   await waitFor(`!${panel}.hidden`);
+  await waitFor(`document.querySelector('#uncontrolled-tool-calls-request').textContent === 'Some(true)'`);
+  assert.equal(await evaluate(`${group}.textContent`), '2 tool calls');
+  await evaluate(`${group}.click()`);
+  await waitFor(`${panel}.hidden && document.querySelector('#uncontrolled-tool-calls-request').textContent === 'Some(false)'`);
+  assert.match(await evaluate(`${group}.textContent`), /Running.*edit.*formatDate\.ts.*2 tool calls/);
+  assert.doesNotMatch(await evaluate(`${group}.textContent`), /read/);
+  await evaluate(`${group}.click()`);
+  await waitFor(`!${panel}.hidden`);
+
+  // A controlled owner may reject the request: notifying is not an internal toggle.
+  const frozen = `document.querySelector('#controlled-tool-calls button')`;
+  assert.equal(await evaluate(`${frozen}.getAttribute('aria-expanded')`), 'false');
+  await evaluate(`${frozen}.click()`);
+  await waitFor(`document.querySelector('#controlled-tool-calls-request').textContent === 'Some(true)'`);
+  assert.equal(await evaluate(`${frozen}.getAttribute('aria-expanded')`), 'false');
+  assert.ok(await evaluate(`document.getElementById(${frozen}.getAttribute('aria-controls')).hidden`));
   assert.match(await evaluate(`${panel}.textContent`), /\+0/);
   await evaluate(`${detail}.click()`);
   await waitFor(`document.getElementById(${detail}.getAttribute('aria-controls'))?.textContent === 'Date formatter source'`);
@@ -27,6 +43,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`globalThis.completedCallRow = ${detail}`);
   await evaluate(`document.querySelector('#append-tool-call').click()`);
   await waitFor(`${streamedGroup}?.getAttribute('aria-expanded') === 'false'`);
+  assert.ok(await evaluate(`${single}.contains(globalThis.completedCallRow)`));
+  assert.match(await evaluate(`${streamedGroup}.textContent`), /Running.*edit.*formatDate\.ts/);
   assert.doesNotMatch(await evaluate(`${streamedGroup}.textContent`), /Streamed calls/);
   await evaluate(`${streamedGroup}.click()`);
   await waitFor(`${streamedGroup}.getAttribute('aria-expanded') === 'true'`);

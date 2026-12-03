@@ -19,3 +19,34 @@ Compared `src/chat/chat_tool_calls.rs` against Meta Astryx `476a3153417dbf75c565
 - **04 (arbitrary `data`):** Adding a field to the public `ChatToolCallItem` in `src/chat/chat_tool_calls.rs` breaks existing exhaustive struct literals. The project requires approval before that change. Callers can retain payloads separately by key without changing the component API.
 
 Animated transitions, controlled-close focus restoration, exact glyphs, and published visual parity were not part of this pass. The checklist stays open.
+
+## Closure follow-up: ChatToolCalls-closure-01
+
+Reviewed the applied `6f11bf524b9db79fc50d0c5c1df66fe7993be881` result saved in
+`f8e2af30:.pi/agent-queues/agent-01.json`, the recovery notes, and the pinned
+`packages/core/src/Chat/ChatToolCalls.tsx`, English doc, and
+`docs/specs/components/Chat/ChatToolCalls.spec.md`. No production changes were needed
+for the existing behavior in requirements 01–03 or the implemented portion of 04.
+
+- `tests/chat_tool_calls_closure.rs` asserts complete-only duration, error-only
+  message/title, all four status attributes, collapsed translated count/latest
+  target and error, controlled-open precedence/custom summary, lazy detail content,
+  and renderable zero addition/deletion/free-form statistics.
+- `tests/chat_tool_calls.browser.mjs` now also asserts uncontrolled true/false
+  callback requests, translated-count fallback on the expanded surface, latest-call
+  preview on collapse, and a controlled owner's rejected request leaving both
+  expansion and panel visibility unchanged. The existing accepted controlled
+  callback path, result expansion, and retained completed-row DOM identity/detail
+  state across a streaming append remain covered. The showcase adds observable
+  callback outputs and a fixed controlled owner solely to exercise that contract.
+- Checks run here: `rustfmt --edition 2024 --check tests/chat_tool_calls_closure.rs`,
+  `node --check tests/chat_tool_calls.browser.mjs`, and `git diff --check`.
+  Cargo and browser execution are intentionally deferred to the coordinator.
+
+**BLOCKED (04):** Arbitrary `data` is still absent from `ChatToolCallItem`.
+Prerequisite: explicit approval to add a public field (breaking exhaustive Rust
+struct literals), or approval of a backward-compatible public API adaptation.
+Key-indexed caller storage is not claimed as equivalent to retaining `data` on
+an item. No pinned visual comparison is claimed: reproducible reference captures
+and an executable raster comparison would be required before appearance closure.
+No manual device or spoken-output checks were performed.
