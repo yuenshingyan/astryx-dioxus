@@ -1586,7 +1586,11 @@
       "tests/nav_heading_menu_closure.rs",
       "tests/nav_heading_menu_item.browser.mjs",
       "tests/nav_heading_menu_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5fcd5a7f937654197af44699b22f6a162225804f"
+    }
   },
   {
     "id": "NavHeadingMenu-parent-review",

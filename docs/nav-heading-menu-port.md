@@ -71,3 +71,57 @@ browser suites await coordinator execution. No reproducible pinned appearance
 captures/comparison are supplied, so visual parity remains unverified. No manual
 device or spoken-output checks are claimed. Parent closure stays with the
 coordinator.
+
+## NavHeadingMenu-closure-05 audit (agent-02)
+
+Re-reviewed recovery notes and `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`:
+that saved commit only changes Stack Toast test routing, with no menu work to
+recover. Read the pinned `NavHeadingMenu.tsx` (blob
+`ecd02fa5d4f201937c1daa59a586b337f26eb00b`), `NavMenuContext.tsx`, menu spec,
+and SideNavHeading dismissal providers. Also retrieved the pinned
+`NavHeadingMenuShowcase.tsx` (`d2fb516fe29edc70c818945321dbf6a3abd37374`)
+and its template doc (`ee101d1c4c5e26c9df954f5af85d7373ebc83acd`) directly
+from revision `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+No reusable production component or CSS changed: hit-tested held selection,
+capture cancellation tracking, supported bubble-handler composition, mounted
+root ref, and the large SideNavHeading product-switcher recipe already exist.
+Added test-only key observations to the inline fixture, then extended
+`nav_heading_menu.browser.mjs` to assert non-cancelling capture/bubble callbacks
+alongside ArrowDown movement, bubble delivery after capture cancellation,
+release highlight cleanup, release-target hit testing without an intervening
+move event, exact action counts, and outside-release inertness/cleanup. Its
+existing assertions retain capture/bubble cancellation, descendant cancellation,
+root mounted ID, enabled/disabled slide highlighting, and Escape focus return.
+The popup assertions now navigate all three local destinations and assert that
+the expanded SideNavHeading stays open after selection.
+
+`named_showcase_supplies_large_product_switcher_to_side_nav_heading` in
+`nav_heading_menu_closure.rs` renders the actual named showcase and asserts Acme
+Platform's menu trigger, the named large menu and three large menuitem rows,
+Dashboard/Analytics/Settings hrefs, and matching local destination IDs. This
+verifies the recipe, not visual parity. The template doc names precisely this
+SideNavHeading product-switcher composition.
+
+**BLOCKED — NavHeadingMenu:05 (outside-release dismissal):** the current JS
+outside-release branch only clears highlighting and blurs; no callback is
+available. `SideNavHeading::HeadingMenu` owns `is_open` but supplies neither
+upstream close nor dismiss context. Prerequisite: coordinator authorization to
+edit `src/side_nav/side_nav_heading.rs` and, for the complete heading-host
+contract, `src/top_nav/top_nav_heading.rs`, and agreement to port the separate
+upstream-owned close/dismiss providers under `src/nav_menu/`. Expanded SideNav
+must dismiss on outside mouse release without closing on row selection. No DOM
+class inference, synthetic Escape, or direct Popover manipulation was added.
+The new outside-release test verifies no activation, not dismissal.
+
+Pinned appearance remains **unverified** for the showcase (:08): there are no
+reproducible pinned reference captures or image-comparison assertions for this
+menu. Prerequisite for a visual claim: pinned reference captures with recorded
+viewport/theme/font/state and an executable pixel comparison against the Rust
+render. DOM, computed geometry, and href assertions are not substitutes.
+
+Checks run: direct rustfmt (edition 2024) on the changed Rust test and fixture,
+Node syntax check of `nav_heading_menu.browser.mjs`, JSON validation, and
+`git diff --check`. Cargo and Chrome were deliberately not run; the declared
+Rust/browser suites require coordinator execution. No manual device or spoken
+output checks are claimed. Parent closure remains with the coordinator.
