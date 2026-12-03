@@ -551,7 +551,11 @@
       "tests/use_table_column_settings_closure.rs",
       "tests/use_table_column_settings_state.browser.mjs",
       "tests/use_table_column_settings_state.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e12b619980d9ae704b7fcdb5ae14d457a9a02c9e"
+    }
   },
   {
     "id": "useTableColumnSettings-parent-review",

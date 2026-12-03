@@ -17,7 +17,10 @@ The pinned implementation is a pure Table column transform; the toggle and reset
 
 - `tests/use_table_column_settings.rs`: controlled order and callback requests, invalid/duplicate keys, toggle guards and order, explicit and omitted defaults, grouping metadata, and labeled/disabled options.
 - `tests/use_table_column_settings.browser.mjs`: native MultiSelector DOM and accessible name, hide and re-show with append order, matching table headers/body, and essential Name retained even when omitted from a picker update.
-- The Rust and browser tests are delegated to the coordinator and have not been run. Manually compare the rendered toolbar and column widths at narrow and wide sizes and verify native picker keyboard operation and assistive-technology announcements.
+- Closure regression assertions additionally cover updated owner inputs for toggle/reset, invalid and duplicate defaults, ignored unknown toggles, deduplicated metadata, and empty SSR output with no initial callback. See `docs/closure-evidence/useTableColumnSettings-closure-01.json` for the requirement-to-assertion mapping.
+- Recovery review: `docs/queue-recovery.md` and saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` were inspected. The saved tip changes the Stack Toast verifier, not this hook; its column-settings Rust suite matches the starting worktree. Existing production behavior was retained.
+- The Rust and browser tests are delegated to the coordinator and have not been run for this closure. Only `git diff --check` and browser-suite JavaScript syntax checking were run locally. No Cargo command, browser, service, manual device check, or spoken-output check was run.
+- Requirements 01–04 concern a headless API with no standalone appearance variants. Empty SSR and browser DOM assertions are behavioral evidence, not visual parity evidence. No pinned appearance comparison is claimed; the toolbar/picker appearance limitation below remains outside this hook-only closure.
 
 ## Blocked parity
 

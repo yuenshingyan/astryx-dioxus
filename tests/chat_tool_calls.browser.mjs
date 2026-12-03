@@ -56,11 +56,39 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${streamedGroup}.click()`);
   await waitFor(`${streamedGroup}.getAttribute('aria-expanded') === 'false'`);
 
+  // Verify the named recipes themselves, not unrelated status examples on the page.
+  const section = `document.querySelector('#chat-tool-calls-examples')`;
+  assert.equal(await evaluate(`${section}.querySelector('h2').textContent`), 'ChatToolCalls');
+  const showcase = `${section}.querySelector('h2').nextElementSibling`;
+  assert.match(await evaluate(`${showcase}.textContent`), /git diff --stat.*read.*formatDate\.ts.*edit/s);
+  assert.equal(await evaluate(`${showcase}.querySelector('button').getAttribute('aria-expanded')`), 'true');
+  const statuses = `Array.from(${section}.querySelectorAll('h3')).find(h => h.textContent === 'ChatToolCalls — Statuses').nextElementSibling`;
+  assert.deepEqual(await evaluate(`Array.from(${statuses}.querySelectorAll('[data-status]'), el => el.dataset.status)`),
+    ['pending', 'running', 'complete', 'error']);
+  assert.equal(await evaluate(`${statuses}.querySelector('button').getAttribute('aria-expanded')`), 'true');
+  assert.ok(await evaluate(`Array.from(${statuses}.querySelectorAll('[data-status]')).every(el => el.getBoundingClientRect().height > 0 && el.closest('[hidden]') === null)`));
+
   const expandableRows = `Array.from(${expandable}.querySelectorAll('button[aria-expanded]'))`;
-  await evaluate(`${expandableRows}.find(button => button.textContent.includes('formatDate.ts')).click()`);
-  await waitFor(`${expandable}.querySelector('[data-diff="added"]') !== null`);
-  await evaluate(`${expandableRows}.find(button => button.textContent.includes('yarn test')).click()`);
-  await waitFor(`${expandable}.textContent.includes('14 passed')`);
+  const diffRow = `${expandableRows}.find(button => button.textContent.includes('formatDate.ts'))`;
+  const commandRow = `${expandableRows}.find(button => button.textContent.includes('yarn test'))`;
+  const result = row => `document.getElementById(${row}.getAttribute('aria-controls'))`;
+  assert.equal(await evaluate(`${diffRow}.getAttribute('aria-expanded')`), 'false');
+  assert.equal(await evaluate(`${commandRow}.getAttribute('aria-expanded')`), 'false');
+  assert.equal(await evaluate(`${expandable}.querySelectorAll('.astryx-chat-tool-calls__detail').length`), 0);
+  await evaluate(`${diffRow}.click()`);
+  await waitFor(`${result(diffRow)}?.querySelector('[data-diff="added"]') !== null && ${diffRow}.getAttribute('aria-expanded') === 'true'`);
+  assert.ok(await evaluate(`${result(diffRow)}.querySelector('[data-diff="removed"]') !== null`));
+  assert.match(await evaluate(`${result(diffRow)}.textContent`), /Intl\.DateTimeFormat/);
+  assert.equal(await evaluate(`${commandRow}.getAttribute('aria-expanded')`), 'false');
+  await evaluate(`${commandRow}.click()`);
+  await waitFor(`${result(commandRow)}?.textContent.includes('14 passed')`);
+  assert.match(await evaluate(`${result(commandRow)}.textContent`), /Test Suites: 2 passed, 2 total/);
+  await evaluate(`${diffRow}.click()`);
+  await waitFor(`!${diffRow}.hasAttribute('aria-controls')`);
+  assert.equal(await evaluate(`${expandable}.querySelector('[data-diff="added"]')`), null);
+  assert.equal(await evaluate(`${commandRow}.getAttribute('aria-expanded')`), 'true');
+  await evaluate(`${commandRow}.click()`);
+  await waitFor(`${expandable}.querySelectorAll('.astryx-chat-tool-calls__detail').length === 0`);
   assert.deepEqual(exceptions, []);
   console.log('ChatToolCalls: preview, keyboard disclosure, metadata, streaming identity, diff and command output passed');
 });
