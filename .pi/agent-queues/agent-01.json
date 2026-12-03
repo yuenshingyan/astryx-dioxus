@@ -731,7 +731,11 @@
       "tests/chat_tool_calls.rs",
       "tests/chat_tool_calls_closure.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "01b2641340ef659cee55e2c7db4999bad00dcf65"
+    }
   },
   {
     "id": "ChatToolCalls-closure-05",

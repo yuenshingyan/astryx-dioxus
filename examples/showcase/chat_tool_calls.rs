@@ -130,6 +130,8 @@ pub(super) fn ChatToolCallsExamples() -> Element {
     };
     let mut has_streamed = use_signal(|| false);
     let mut is_stream_expanded = use_signal(|| false);
+    let mut controlled_request = use_signal(|| None::<bool>);
+    let mut uncontrolled_request = use_signal(|| None::<bool>);
     let mut stream_calls = vec![read.clone()];
     if has_streamed() {
         stream_calls.push(edit.clone());
@@ -159,7 +161,22 @@ pub(super) fn ChatToolCallsExamples() -> Element {
                 onclick: move |_| has_streamed.set(true),
                 "Append tool call"
             }
-            div { id: "grouped-tool-calls", ChatToolCalls { calls: vec![read, edit] } }
+            div { id: "controlled-tool-calls",
+                ChatToolCalls {
+                    calls: vec![read.clone(), edit.clone()],
+                    is_expanded: false,
+                    default_is_expanded: true,
+                    on_expanded_change: move |next| controlled_request.set(Some(next)),
+                }
+                output { id: "controlled-tool-calls-request", "{controlled_request():?}" }
+            }
+            div { id: "grouped-tool-calls",
+                ChatToolCalls {
+                    calls: vec![read, edit],
+                    on_expanded_change: move |next| uncontrolled_request.set(Some(next)),
+                }
+                output { id: "uncontrolled-tool-calls-request", "{uncontrolled_request():?}" }
+            }
         }
     }
 }
