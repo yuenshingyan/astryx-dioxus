@@ -1827,7 +1827,11 @@
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs",
       "tests/fixtures/chat-message-bubble-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "ChatMessageBubble-parent-review",
