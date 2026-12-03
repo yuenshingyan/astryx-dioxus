@@ -646,7 +646,11 @@
       "tests/use_clickable_container.rs",
       "tests/use_clickable_container_closure.browser.mjs",
       "tests/use_clickable_container_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useClickableContainer-closure-05",
