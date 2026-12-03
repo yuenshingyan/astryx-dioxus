@@ -1702,7 +1702,11 @@
       "tests/use_overlay.rs",
       "tests/use_overlay_closure.browser.mjs",
       "tests/use_overlay_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useOverlay-parent-review",
