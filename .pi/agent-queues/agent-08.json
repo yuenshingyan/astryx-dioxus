@@ -916,7 +916,11 @@
       "tests/use_power_search_config.rs",
       "tests/use_power_search_config_closure.browser.mjs",
       "tests/use_power_search_config_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "usePowerSearchConfig-closure-05",
