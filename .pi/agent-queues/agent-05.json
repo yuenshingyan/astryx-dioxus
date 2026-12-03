@@ -1496,7 +1496,11 @@
       "tests/toolbar.rs",
       "tests/toolbar_closure.browser.mjs",
       "tests/toolbar_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Toolbar-closure-05",
