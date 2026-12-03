@@ -1,12 +1,12 @@
 # Token catalog capture fixture
 
-`reference.json.gz` contains React static markup for the four unmodified Token
+`reference.json.gz` contains React static markup for all six unmodified Token
 recipes, rendered in light and dark Neutral with upstream `Theme`. It also
 contains upstream reset, compiled StyleX, and compiled Neutral CSS in cascade
 order. The source is `meta/astryx@476a3153417dbf75c565f7df05b0784e94ddd59e`, not a
 live docsite deployment. Astryx source is MIT licensed; see
 [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md). The template's
-TagIcon is from Heroicons 2.2.0 (MIT).
+TagIcon, UserIcon, StarIcon, and ShieldCheckIcon are from Heroicons 2.2.0 (MIT).
 
 ## Regenerate
 
@@ -28,12 +28,14 @@ node tests/fixtures/token-closure/generate.mjs /path/to/built/upstream
 
 For a clean source archive from the pinned GitHub codeload URL rather than a
 Git checkout, append `--archive`. The generator checks Git blob hashes of the
-four templates, Token, reset, Neutral theme source, and upstream lockfile.
+six templates, Token, reset, Neutral theme source, and upstream lockfile.
 
 `tests/token_closure.browser.mjs` captures the fixture and the Dioxus examples
 with the same Chrome target, 1200 × 1600 viewport, DPR 1, and vendored Figtree
 font. It crops each example in an isolated 424px-wide frame on the theme surface;
-only the port's extra details readout is excluded from the idle comparison.
+the port's extra details readout and the removable recipe's third (Undo) group
+are excluded from the idle comparison. Both local additions are tested separately.
+The six idle recipes produce twelve light/dark raster comparisons.
 Each comparison checks raster dimensions and painted content, then bounds the
 fraction of painted pixels exceeding an RGB delta of 3 to 1%. This compares the
 rendered recipes, not the catalog's surrounding page or interactive states.

@@ -118,3 +118,37 @@ the four pinned Token template sources and metadata. Local verification for
 this repair is JavaScript syntax and diff whitespace only. Cargo and Chrome
 were not run, per assignment; coordinator rerun is required to establish that
 the native-input failure is resolved and to evaluate the raster comparisons.
+
+## Token-closure-09: entity glyphs and undoable selections
+
+Reviewed AGENTS.md, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast routing only).
+Read pinned Token implementation/contract and the TokenIcon/TokenRemovable
+sources and metadata at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **Token:09:** Replaced the Icon recipe's approximate illustrations with its
+  original Heroicons 2.2.0 User, Star, Tag, and ShieldCheck artwork. Preserved
+  labels, tones, ordering and Stack layout. Added a stable recipe ID.
+- **Token:10:** Removal and LIFO undo already exist; no reusable Token code or
+  removal behavior changed. Extended browser coverage from two synthetic
+  removals to all six selections via native Enter/Space, exact remaining lists
+  and last-removed readouts, complete reverse-order restoration, disabled Undo
+  at empty history, and a second native-pointer removal/keyboard-undo cycle.
+- Added `token_closure` SSR tests for decorative leading glyphs and the initial
+  six named removals/empty history. Extended the existing browser suite's
+  offline pixel comparison to both recipes in light and dark (twelve total
+  comparisons). Only the local Undo group is omitted from the pinned removable
+  idle capture; its behavior is tested separately.
+
+Regenerated the fixture from a clean pinned source archive with Node 22.23.2,
+pnpm 11.10.0 and the frozen upstream dependencies. The generator verifies all
+six template blob hashes. A local integrity check confirmed unchanged CSS,
+pin, and first-four recipe markup, plus six recipes in each theme mode.
+No project dependency was added, and no generated stylesheet was edited.
+
+Local checks: direct rustfmt on changed Rust files, JavaScript syntax checks,
+fixture generation/integrity, JSON parsing, and diff whitespace. Cargo, SSR
+execution, and Chrome were deliberately not run per assignment. The coordinator
+must run `token` and `token_closure` Rust/browser suites before asserting visual
+parity or behavioral verification. No manual device or spoken-output checks
+are claimed; parent closure remains with the coordinator.
