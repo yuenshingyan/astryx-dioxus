@@ -2134,7 +2134,11 @@
       "tests/text_area.rs",
       "tests/text_area_closure.browser.mjs",
       "tests/text_area_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "TextArea-parent-review",
