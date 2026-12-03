@@ -1610,7 +1610,11 @@
       "tests/use_scrollable_area.rs",
       "tests/use_scrollable_area_closure.browser.mjs",
       "tests/use_scrollable_area_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useScrollableArea-closure-05",
