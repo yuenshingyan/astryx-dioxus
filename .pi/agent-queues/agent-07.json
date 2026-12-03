@@ -1979,7 +1979,11 @@
       "tests/file_input.rs",
       "tests/file_input_closure.browser.mjs",
       "tests/file_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "FileInput-closure-05",
