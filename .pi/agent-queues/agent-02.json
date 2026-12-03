@@ -1893,7 +1893,11 @@
       "tests/layout_header.rs",
       "tests/layout_panel.browser.mjs",
       "tests/layout_panel.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Layout-parent-review",
