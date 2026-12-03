@@ -132,7 +132,7 @@ fn FilteringTable(
     }).collect();
     rsx! {
         section { id, aria_label: label.clone(),
-            Table { label, columns, data: TableData { rows, ..Default::default() }, filtering: plugin }
+            Table { label: label.clone(), columns, data: TableData { rows, ..Default::default() }, filtering: plugin }
             output { "{summary}" }
             Button { label: "Set name to Alice", onclick: move |_| state.on_filter_change.call(("name".into(), Some(TableFilterValue::Text("Alice".into())))) }
             Button { label: "Clear all filters", onclick: move |_| state.clear_all.call(()) }
