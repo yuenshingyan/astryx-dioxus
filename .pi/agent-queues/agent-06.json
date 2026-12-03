@@ -1995,7 +1995,11 @@
       "tests/pagination.rs",
       "tests/pagination_closure.browser.mjs",
       "tests/pagination_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Pagination-closure-13",
