@@ -3,6 +3,47 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{ElementSize, NavHeadingMenu, NavHeadingMenuItem};
 
+#[path = "../examples/showcase/nav_heading_menu.rs"]
+mod showcase;
+
+use showcase::NavHeadingMenuShowcase;
+
+#[test]
+fn named_showcase_supplies_large_product_switcher_to_side_nav_heading() {
+    let html = render_element(rsx! { NavHeadingMenuShowcase {} });
+    assert!(html.contains("id=\"nav-heading-menu-switcher\""), "{html}");
+    assert!(html.contains("Acme Platform"), "{html}");
+    assert!(html.contains("aria-haspopup=\"menu\""), "{html}");
+    // Popover content is rendered hidden on the server; inspect the actual supplied menu.
+    let menu_id = html
+        .find("id=\"nav-heading-menu-destinations\"")
+        .expect("the showcase supplies the product-switcher menu");
+    let menu_start = html[..menu_id].rfind("<div").expect("menu root");
+    let menu = html[menu_start..]
+        .split("</div>")
+        .next()
+        .expect("menu markup");
+    assert!(menu.contains("aria-label=\"Products\""), "{menu}");
+    assert!(menu.contains("role=\"menu\""), "{menu}");
+    assert_eq!(menu.matches("data-size=\"lg\"").count(), 4, "{menu}");
+    for (label, destination) in [
+        ("Dashboard", "dashboard"),
+        ("Analytics", "analytics"),
+        ("Settings", "settings"),
+    ] {
+        assert!(menu.contains(label), "{menu}");
+        assert!(
+            menu.contains(&format!("href=\"#nav-heading-menu-{destination}\"")),
+            "{menu}"
+        );
+        assert!(
+            html.contains(&format!("id=\"nav-heading-menu-{destination}\"")),
+            "{html}"
+        );
+    }
+    assert_eq!(menu.matches("role=\"menuitem\"").count(), 3, "{menu}");
+}
+
 #[test]
 fn each_menu_size_flows_to_all_rows_without_affecting_siblings() {
     for (size, name) in [

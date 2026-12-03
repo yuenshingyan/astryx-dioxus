@@ -8,6 +8,8 @@ pub(super) fn NavHeadingMenuItemExamples() -> Element {
     let mut captured = use_signal(|| 0);
     let mut bubbled = use_signal(|| 0);
     let mut mounted_id = use_signal(String::new);
+    let mut capture_keys = use_signal(String::new);
+    let mut bubble_keys = use_signal(String::new);
     rsx! {
         section { id: "nav-heading-menu-item-examples", "data-astryx-theme": "neutral",
             h2 { "NavHeadingMenuItem" }
@@ -25,12 +27,14 @@ pub(super) fn NavHeadingMenuItemExamples() -> Element {
                     }
                 },
                 onkeydown_capture: move |event: KeyboardEvent| {
+                    capture_keys.set(event.key().to_string());
                     if event.key() == Key::Character("a".into()) {
                         captured += 1;
                         event.prevent_default();
                     }
                 },
                 onkeydown: move |event: KeyboardEvent| {
+                    bubble_keys.set(event.key().to_string());
                     if event.key() == Key::Character("d".into()) {
                         bubbled += 1;
                         event.prevent_default();
@@ -43,7 +47,8 @@ pub(super) fn NavHeadingMenuItemExamples() -> Element {
                 NavHeadingMenuItem { id: "heading-menu-disabled", label: rsx! { "Unavailable" }, href: "#unavailable", is_disabled: true }
             }
             output { id: "heading-menu-host-events", hidden: true,
-                "data-captured": "{captured}", "data-bubbled": "{bubbled}", "data-mounted-id": "{mounted_id}"
+                "data-captured": "{captured}", "data-bubbled": "{bubbled}", "data-mounted-id": "{mounted_id}",
+                "data-capture-key": "{capture_keys}", "data-bubble-key": "{bubble_keys}"
             }
             if selected() > 0 { p { id: "heading-menu-selection", "data-selection-count": "{selected}", "Settings selected" } }
         }

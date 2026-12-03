@@ -24,12 +24,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   };
   await key('ArrowDown', 'ArrowDown', 40);
   await waitFor(`document.activeElement.id === 'heading-menu-dashboard'`);
+  assert.deepEqual(await evaluate(`[${hostEvents}.dataset.captureKey, ${hostEvents}.dataset.bubbleKey]`),
+    ['ArrowDown', 'ArrowDown'], 'non-cancelling host handlers compose with menu movement');
   await assertFocusOutline('heading-menu-dashboard');
   await evaluate(`document.activeElement.addEventListener('keydown', event => {
     ${hostEvents}.dataset.preventedAtRow = String(event.defaultPrevented);
   }, {once: true})`);
   await key('a', 'KeyA', 65);
   await waitFor(`${hostEvents}.dataset.captured === '1'`);
+  assert.equal(await evaluate(`${hostEvents}.dataset.bubbleKey`), 'a',
+    'capture cancellation does not silently remove the caller bubble handler');
   assert.equal(await evaluate(`${hostEvents}.dataset.preventedAtRow`), 'true');
   assert.equal(await evaluate('document.activeElement.id'), 'heading-menu-dashboard');
   await evaluate(`document.activeElement.addEventListener('keydown', event => {
@@ -83,15 +87,32 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     getComputedStyle(${menu}.firstElementChild).backgroundColor`), false);
   await release(settings);
   await waitFor(`${selection} === '2'`);
-  await press(settings);
+  assert.equal(await evaluate(`!${highlighted} && !${menu}.hasAttribute('data-astryx-nav-menu-held')`), true,
+    'release clears the transient held highlight');
+  // No move event: activation must hit-test the release rather than reuse the painted row.
+  await press(dashboard);
   await release(settings);
   await waitFor(`${selection} === '3'`);
+  assert.equal(await evaluate('location.hash'), '', 'the pressed link must not activate on a different release row');
+  await press(settings);
+  await release(settings);
+  await waitFor(`${selection} === '4'`);
   await press(settings);
   await mouse('mouseMoved', disabled, {buttons: 1});
   assert.equal(await evaluate(`!${highlighted}`), true);
   await release(disabled);
-  assert.equal(await evaluate(selection), '3');
+  assert.equal(await evaluate(selection), '4');
+  assert.equal(await evaluate(`!${highlighted} && !${menu}.hasAttribute('data-astryx-nav-menu-held')`), true);
   assert.equal(await evaluate('location.hash'), '');
+  const outside = {x: 1, y: 1};
+  assert.equal(await evaluate(`${menu}.contains(document.elementFromPoint(1, 1))`), false,
+    'the outside release point is not inside the menu');
+  await press(settings);
+  await mouse('mouseMoved', outside, {buttons: 1});
+  assert.equal(await evaluate(`!${highlighted}`), true);
+  await release(outside);
+  assert.equal(await evaluate(selection), '4', 'an outside release activates no row');
+  assert.equal(await evaluate(`!${menu}.hasAttribute('data-astryx-nav-menu-held')`), true);
 
   const trigger = `document.querySelector('#nav-heading-menu-switcher button[aria-haspopup="menu"]')`;
   const popup = `document.getElementById(${trigger}.getAttribute('aria-controls'))`;
@@ -115,6 +136,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`document.activeElement.textContent === 'Analytics'`);
   await key('Enter', 'Enter', 13);
   await waitFor(`location.hash === '#nav-heading-menu-analytics'`);
+  assert.equal(await evaluate(`${popup}.matches(':popover-open')`), true,
+    'expanded SideNavHeading preserves the popup after destination selection');
+  for (const destination of ['dashboard', 'settings']) {
+    await evaluate(`${destinations}.querySelector('[href="#nav-heading-menu-${destination}"]').focus()`);
+    await key('Enter', 'Enter', 13);
+    await waitFor(`location.hash === '#nav-heading-menu-${destination}'`);
+    assert.equal(await evaluate(`${popup}.matches(':popover-open')`), true);
+  }
   assert.deepEqual(exceptions, []);
   console.log('NavHeadingMenu: sizing, keyboard/ref composition, held press selection, and product switcher assertions passed');
 });

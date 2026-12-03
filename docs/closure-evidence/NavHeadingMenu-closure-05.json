@@ -1,0 +1,16 @@
+{
+  "assignment": "NavHeadingMenu-closure-05",
+  "requirements": {
+    "NavHeadingMenu:05": "PARTIAL / BLOCKED: nav_heading_menu browser asserts highlight follows Dashboard -> divider (none) -> Settings, exact callback increments on enabled release, no highlight or activation on disabled release, release-coordinate hit testing without a preceding move, held/highlight cleanup, and outside-release no activation. Dismissal is NOT verified or implemented: the outside-release branch only blurs and neither heading supplies close/dismiss context. Prerequisite: authorization for src/side_nav/side_nav_heading.rs and src/top_nav/top_nav_heading.rs changes plus upstream-owned distinct close/dismiss providers in src/nav_menu/. Expanded SideNav must dismiss outside without closing on selection. No production workaround added; browser suite awaits coordinator execution.",
+    "NavHeadingMenu:06": "Existing nav_heading_menu browser assertions wait for mountedId === heading-menu-products (root ref), assert capture A cancellation reaches the row as defaultPrevented while focus stays on Dashboard, bubble D cancellation retains disabled-row focus, and descendant ArrowUp cancellation still permits wrap to the disabled row. Extended assertions check captureKey and bubbleKey both equal ArrowDown while focus moves, and caller bubble receives a after capture cancellation. Test-only key observations added; reusable implementation unchanged. Awaiting coordinator execution.",
+    "NavHeadingMenu:07": "Pinned NavHeadingMenuShowcase.tsx blob d2fb516fe29edc70c818945321dbf6a3abd37374 at 476a3153417dbf75c565f7df05b0784e94ddd59e supplies a large menu to Acme Platform SideNavHeading. Existing Rust recipe already matches that composition with self-contained fragment destinations. Added named_showcase_supplies_large_product_switcher_to_side_nav_heading asserts trigger, named menu role, four lg size attributes (menu + three rows), three menuitems, Dashboard/Analytics/Settings hrefs and matching destination IDs. Browser compares 240px minimum and lg/12px row padding and now asserts all three actual hash navigations, with expanded popup remaining open. Suites unrun here.",
+    "NavHeadingMenu:08": "Existing NavHeadingMenuShowcase is the named SideNavHeading product-switcher popover identified by pinned template doc blob ee101d1c4c5e26c9df954f5af85d7373ebc83acd. nav_heading_menu browser asserts popup opens, focus enters, Escape closes and returns focus, and destination navigation works; named_showcase_supplies_large_product_switcher_to_side_nav_heading renders the actual example. These assert composition/interaction only, NOT pinned appearance. Visual comparison remains unverified: prerequisite is reproducible pinned captures with viewport/theme/font/state metadata and an executable image comparison against the Rust output. No captures, Chrome run, manual device checks, or spoken-output claims. Parent closure reserved for coordinator."
+  },
+  "rust": [
+    "nav_heading_menu",
+    "nav_heading_menu_closure"
+  ],
+  "browser": [
+    "nav_heading_menu"
+  ]
+}
