@@ -560,7 +560,11 @@
       "tests/use_table_filtering.rs",
       "tests/use_table_filtering_closure.browser.mjs",
       "tests/use_table_filtering_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c981e7ee6c094f81e0575b591d85354fc10644e9"
+    }
   },
   {
     "id": "useTableFiltering-parent-review",

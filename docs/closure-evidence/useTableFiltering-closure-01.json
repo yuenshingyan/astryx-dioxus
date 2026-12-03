@@ -1,0 +1,11 @@
+{
+  "assignment": "useTableFiltering-closure-01",
+  "requirements": {
+    "useTableFiltering:01": "defaults_to_popover_and_skips_unresolved_columns asserts the default enum and two named dialog triggers. resolves_default_and_explicit_operators_and_reads_values_by_column_key asserts both inline slots. The browser suite opens the default popover, edits both inline variants, and compares measured spacer heights against 32px and 28px; this is a geometry check, not pinned visual parity.",
+    "useTableFiltering:02": "resolves_default_and_explicit_operators_and_reads_values_by_column_key checks PowerSearch default and explicit operator selection, the seeded text and numeric values, and numeric bounds. The browser suite edits text, chooses Active, selects Design and Engineering, enters 2024-02-29, and commits numeric zero, asserting each resulting value in the managed readout.",
+    "useTableFiltering:03": "The Rust fixture supplies a required ReadSignal map and callback, uses different column and PowerSearch field keys, and verifies the column-key values. The browser suite checks external seeding, uncommitted and dismissed popover drafts, Apply, Reset, empty inline text, and a multi-select Reset that preserves status while removing team.",
+    "useTableFiltering:04": "The browser suite drives the Table plugin mounted with use_table_filter_state, asserts Bob is the only rendered row after Apply, and checks that Clear all in the compact table leaves the inline table's filter intact. The port notes identify the pinned API doc's isHiddenFromOverview flag and the Table examples that document the hook."
+  },
+  "rust": ["use_table_filtering_closure"],
+  "browser": ["use_table_filtering_closure"]
+}

@@ -6,6 +6,8 @@ mod use_table_column_settings;
 mod use_table_column_settings_state;
 #[path = "use_table_filter_state.rs"]
 mod use_table_filter_state;
+#[path = "use_table_filtering.rs"]
+mod use_table_filtering;
 #[path = "use_table_grouped_rows.rs"]
 mod use_table_grouped_rows;
 #[path = "use_table_infinite_scroll.rs"]
@@ -36,6 +38,7 @@ use self::use_table_column_resize::ColumnResizeHookUsage;
 use self::use_table_column_settings::TableColumnSettingsTable;
 use self::use_table_column_settings_state::ColumnVisibilityPicker;
 use self::use_table_filter_state::TableFilterStateExamples;
+use self::use_table_filtering::TableFilteringExamples;
 use self::use_table_grouped_rows::TableGroupedRowsTable;
 use self::use_table_infinite_scroll::{InfiniteScrollHookUsage, InfiniteScrollRecovery};
 use self::use_table_row_index::TableRowIndexTable;
@@ -97,6 +100,7 @@ pub(super) fn TableExamples() -> Element {
             TableTreeTable {}
             TableGroupedRowsTable {}
             TableFilterStateExamples {}
+            TableFilteringExamples {}
             TableRowIndexTable {}
             TableRowStatusTable {}
             TableSelectionExamples {}
