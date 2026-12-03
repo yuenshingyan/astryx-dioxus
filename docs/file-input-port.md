@@ -75,6 +75,54 @@ font, and state fixtures, plus an executable image comparison against the matchi
 Dioxus renders (including explicit attached dropzone). The new SSR matrix is only
 behavioral evidence, not visual parity. Parent closure remains coordinator-owned.
 
+## Closure-09 follow-up (agent-07)
+
+Reviewed `AGENTS.md`, the saved FileInput tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md` before
+editing. Re-read the pinned `FileInput.tsx`, API docs, component spec, and both
+CLI templates and their metadata at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The assigned behavior already exists;
+no reusable component, showcase, or stylesheet changes were needed.
+
+- **09:** Extended `file_input` browser assertions isolate hover from focus:
+  the reason is hidden without either, visible on pointer hover without focus,
+  hidden again on pointer exit, then visible on focused `aria-disabled` input.
+  Existing assertions verify focusability, description and form exclusion; new
+  assertions verify Enter/Space cancellation, Tab preservation, canceled drop,
+  and empty native selection. These check activation guards, not an OS dialog
+  or spoken output.
+- **10:** New Rust test
+  `width_and_container_overrides_target_the_field_not_the_control_or_native_input`
+  asserts the 350px width and container styles on the Field div, control styles
+  only on the visible entry div, and neither override on the native input.
+  Extended `compound_layouts_ignore_container_overrides_but_keep_control_overrides`
+  asserts control style/class targeting in both InputGroup and horizontal-labels
+  FormLayout while rejecting container overrides. Browser assertions check Basic's
+  measured 350px field/control widths, label containment, and absence of inline
+  width on the control/native input. This is layout evidence, not visual parity.
+- **11:** Existing browser picks reject unsupported types and oversized files,
+  accept a PDF, verify controlled native reset and clear twice, and assert helper
+  text. Added exact heading, single-file multiplicity, and acceptance of a DOCX
+  at the 5 MiB boundary. Upload remains caller-owned; no network upload is added.
+- **12:** Pinned metadata has no pattern description. Existing compact mode and
+  literal placeholder assertions are retained without inferring a dropzone from
+  its text. Added heading, single-file/default accept assertions, controlled pick,
+  native reset, and clear returning to the literal placeholder.
+
+Validation: `rustfmt --edition 2024 tests/file_input.rs`,
+`node --check tests/file_input.browser.mjs`, and `git diff --check` passed.
+Cargo, Chrome, and executable Rust/browser suites were **not run**, per assignment.
+Coordinator should run the existing `file_input` Rust and browser suites (and
+retain `file_input_closure` regression coverage). No manual device or spoken-output
+checks were performed. Parent closure remains coordinator-owned.
+
+**BLOCKED (pinned appearance, 09–12):** This worktree has no reproducible pinned
+upstream captures for the disabled hover/focus states, style-targeting/layout
+fixtures, or named Basic/Showcase examples. Prerequisite: captures from the pinned
+release with recorded theme, viewport, device scale, fonts, state and capture
+procedure, plus matching Dioxus captures and an executable raster comparison.
+No DOM/geometry assertion here is offered as a substitute for that comparison.
+
 ## Blocked / compatibility limits
 
 - `src/lib.rs` is outside this assignment. It needs to re-export `FileInputMode`, `FileInputSelection`, `FileInputStatusPlacement`, and `FileInputChangeAction` from the private FileInput module. The existing `FileInputProps` re-export exposes the controlled selection builders, so the named examples do not depend on that edit.

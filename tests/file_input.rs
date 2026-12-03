@@ -128,11 +128,11 @@ fn compound_layouts_ignore_container_overrides_but_keep_control_overrides() {
         rsx! {
             InputGroup { label: "Downloads",
                 FileInput { label: "Grouped", container_class: "grouped-field-override", container_style: "--grouped-outer:1",
-                    control_class: "grouped-control-override" }
+                    control_class: "grouped-control-override", control_style: "--grouped-control:1" }
             }
             FormLayout { direction: FormLayoutDirection::HorizontalLabels,
                 FileInput { label: "Horizontal", container_class: "horizontal-field-override", container_style: "--horizontal-outer:1",
-                    control_class: "horizontal-control-override" }
+                    control_class: "horizontal-control-override", control_style: "--horizontal-control:1" }
             }
         }
     });
@@ -144,7 +144,57 @@ fn compound_layouts_ignore_container_overrides_but_keep_control_overrides() {
     ] {
         assert!(!html.contains(fragment), "{html}");
     }
-    for fragment in ["grouped-control-override", "horizontal-control-override"] {
-        assert!(html.contains(fragment), "{html}");
+    for (class, style) in [
+        ("grouped-control-override", "--grouped-control:1"),
+        ("horizontal-control-override", "--horizontal-control:1"),
+    ] {
+        let control = html
+            .split('<')
+            .find(|tag| tag.starts_with("div ") && tag.contains(class))
+            .expect("control override belongs to a visible box");
+        assert!(control.contains("astryx-file-input__entry"), "{control}");
+        assert!(control.contains(style), "{control}");
     }
+    for input in html.split('<').filter(|tag| tag.starts_with("input ")) {
+        assert!(!input.contains("override"), "{input}");
+        assert!(!input.contains("style="), "{input}");
+    }
+}
+
+#[test]
+fn width_and_container_overrides_target_the_field_not_the_control_or_native_input() {
+    let html = render_file_inputs(|| {
+        rsx! {
+            FileInput { label: "Resume", width: Some(350.into()),
+                container_class: "resume-field", container_style: "--outer-probe:1",
+                control_class: "resume-control", control_style: "--inner-probe:2",
+                description: "PDF or Word document, up to 5 MB",
+                status: FieldStatusInput { status_type: InputStatusType::Warning,
+                    message: Some("Review resume".into()), message_id: None },
+            }
+        }
+    });
+    let field = html
+        .split('<')
+        .find(|tag| tag.starts_with("div ") && tag.contains("resume-field"))
+        .expect("field container");
+    assert!(field.contains("astryx-field astryx-file-input"), "{field}");
+    assert!(
+        field.contains("style=\"width:350px;--outer-probe:1\""),
+        "{field}"
+    );
+    assert!(!field.contains("--inner-probe"), "{field}");
+    let control = html
+        .split('<')
+        .find(|tag| tag.starts_with("div ") && tag.contains("resume-control"))
+        .expect("visible control box");
+    assert!(control.contains("astryx-file-input__entry"), "{control}");
+    assert!(control.contains("style=\"--inner-probe:2\""), "{control}");
+    assert!(!control.contains("width:"), "{control}");
+    let input = input_tag(&html);
+    for fragment in ["resume-field", "resume-control", "style=", "probe"] {
+        assert!(!input.contains(fragment), "{input}");
+    }
+    assert!(html.contains("PDF or Word document, up to 5 MB"), "{html}");
+    assert!(html.contains("Review resume"), "{html}");
 }
