@@ -750,7 +750,11 @@
       "tests/use_image_mode.rs",
       "tests/use_image_mode_closure.browser.mjs",
       "tests/use_image_mode_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useImageMode-parent-review",
