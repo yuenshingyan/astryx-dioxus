@@ -7,5 +7,5 @@
     "Breadcrumbs:04": "breadcrumbs.browser dispatches Enter, Space, and ArrowDown in a loop; each must open the controlled popover, set aria-expanded=true, and focus Design. Each Escape must close the popover, set aria-expanded=false, and restore trigger focus. current_crumb_can_control_a_menu_of_sibling_destinations asserts menu button semantics and aria-controls/labelledby association. These executable suites are declared for coordinator execution, not claimed run here."
   },
   "rust": ["breadcrumbs", "breadcrumbs_closure"],
-  "browser": ["breadcrumbs.browser"]
+  "browser": ["breadcrumbs"]
 }
