@@ -1,0 +1,17 @@
+{
+  "assignment": "ChatLayoutScrollButton-closure-01",
+  "requirements": {
+    "ChatLayoutScrollButton:01": "Existing production code unchanged. chat_layout_scroll_button asserts hidden inert markup, visible state, icon-only application naming, and expansion for arbitrary/localized labels in application_labels_are_open_ended_content_not_variants. chat_layout_scroll_button.browser asserts hidden/visible/expanded states, 32px compact geometry, larger labelled width, and opacity/max-width transition properties. Execution deferred to coordinator; pinned fade/expansion appearance comparison BLOCKED pending reproducible upstream captures and a raster comparison fixture.",
+    "ChatLayoutScrollButton:02": "Existing chat_layout Rust tests default_density_and_scroll_action_render_in_internal_mode, custom_action_replaces_the_default, and empty_layout_preserves_dock_and_omits_hidden_scroll_action assert default, replacement, and removal. chat_layout.browser asserts activation reaches the end, clears expansion/unread, and hands focus to the log; it also checks unread availability inside the compact threshold and no unread on pinned append or same-message resize. Pinned source/API review confirms no independent size/color enum. Suites not run by this worker.",
+    "ChatLayoutScrollButton:03": "Pinned ChatLayoutScrollButtonLabels.doc.mjs and template reviewed. chat_layout_scroll_button.browser compares the three button text/name pairs to generic Scroll to bottom, New messages, and 3 unread replies, asserts the explanatory caption and corresponding AX button names. New Rust application_labels_are_open_ended_content_not_variants asserts arbitrary labels are accepted as content. Named-template raster comparison remains BLOCKED: upstream rendered captures with reproducible theme/viewport/fonts/browser metadata and an allowed reference asset location are required.",
+    "ChatLayoutScrollButton:04": "Pinned ChatLayoutScrollButtonStates.doc.mjs and template reviewed. chat_layout_scroll_button.browser compares inertness, computed visibility, and text for hidden, visible icon, and expanded labelled states, and compares all three original captions. It checks Enter activation, immediate inert exit, settled opacity zero, and reduced-motion duration zero. These are not visual parity assertions; pinned rendered comparison is BLOCKED pending upstream reference captures and a raster comparison fixture. No manual device or spoken-output claims."
+  },
+  "rust": [
+    "chat_layout_scroll_button",
+    "chat_layout"
+  ],
+  "browser": [
+    "chat_layout_scroll_button",
+    "chat_layout"
+  ]
+}

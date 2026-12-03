@@ -475,7 +475,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4c2c057da6d16ee8a05742c39d54985574bf4cf3"
+    }
   },
   {
     "id": "ChatLayoutScrollButton-parent-review",
