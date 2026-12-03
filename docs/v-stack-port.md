@@ -15,6 +15,35 @@ The pinned tree has no standalone VStack spec; the owning [Stack spec](https://g
 
 The coordinator's integration run passed all seven SSR tests, including every explicit and alias alignment value and all eleven spacing steps for each gap/padding prop. The browser run passed the named-template, Card inset, and Item gap checks before stopping at a computed-style comparison: it serialized `flex-end` as `flow-end`. The repaired browser test measures the links against the logical content end in LTR and RTL and the static StackItem against its parent's cross-axis end. It still covers default stretch, wrapped column placement, logical padding, alias precedence, sizing, nested flex scrolling, theme/caller CSS, mounted-root identity, and native keyboard link activation. The repaired browser suite awaits the coordinator's rerun. Published screenshot comparisons, other browsers, and manual assistive-technology checks remain open.
 
+## Closure assignment VStack-closure-09
+
+Requirements VStack:09–12 already exist; no production or showcase changes were
+needed. The pinned `VStack.tsx` and `Stack.tsx` were downloaded again at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and their Git blob hashes matched
+`026c3912cf2706dab6feecd84fc996e3557fcb40` and
+`c56d72759ad2f6f86102228e22c3123530b32894`, respectively. The upstream wrapper
+forwards the padding props; Stack resolves edge over axis over uniform padding
+with nullish coalescing, retaining explicit zero. Reviewed the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (the Stack Toast browser-target repair)
+and `docs/queue-recovery.md`; neither supplies additional VStack changes to recover.
+
+The existing `v_stack` suite's
+`gap_and_every_padding_prop_accept_the_full_spacing_scale` asserts the exact
+spacing-token declaration and affected-edge count for every assigned prop and
+all eleven values. The added `v_stack_closure` suite's
+`assigned_padding_props_override_less_specific_values_at_every_spacing_step`
+asserts all four resolved edge tokens and padding modifiers against conflicting
+fallbacks for every value, including zero. It checks that inline edges affect
+only their own edge, block padding affects both block edges, and block-start
+wins over block padding without changing block-end.
+
+Local checks: standalone `rustfmt --edition 2024 --check tests/v_stack_closure.rs`,
+`git diff --check`, and `node --check tests/v_stack.browser.mjs` passed. Cargo
+and browser execution are deliberately deferred to the coordinator. This is SSR
+contract coverage, not a visual parity claim; no reference captures, visual
+comparison, device checks, or spoken-output checks were performed for this
+assignment. Parent closure remains with the coordinator.
+
 ## Blocked shared edge case
 
 A matching inline dimension declared with `!important` still wins over a sizing prop. Shared [`src/stack/stack.rs`](../src/stack/stack.rs) appends size declarations after caller CSS; that covers ordinary declarations, but priority defeats source order. Replacing the caller's matching declaration regardless of priority would need a change in that shared owner, outside this assignment.
