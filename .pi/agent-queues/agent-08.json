@@ -1815,7 +1815,11 @@
       "tests/form_layout.rs",
       "tests/form_layout_closure.browser.mjs",
       "tests/form_layout_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "FormLayout-parent-review",
