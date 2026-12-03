@@ -1991,7 +1991,11 @@
       "tests/lightbox.rs",
       "tests/lightbox_closure.browser.mjs",
       "tests/lightbox_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Lightbox-closure-13",
