@@ -1340,7 +1340,12 @@
       "tests/use_table_row_expansion.rs",
       "tests/use_table_row_expansion_closure.browser.mjs",
       "tests/use_table_row_expansion_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-03-useTableRowExpansion-closure-01"
+    }
   },
   {
     "id": "useTableRowExpansion-closure-05",
