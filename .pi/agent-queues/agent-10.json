@@ -1154,7 +1154,11 @@
       "tests/use_table_rows_virtualization.rs",
       "tests/use_table_rows_virtualization_closure.browser.mjs",
       "tests/use_table_rows_virtualization_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f4f9e132d19ed2bbcfa8816373df9fef1ba98162"
+    }
   },
   {
     "id": "useTableRowsVirtualization-closure-05",
