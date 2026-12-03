@@ -1123,7 +1123,11 @@
       "tests/empty_state_closure.browser.mjs",
       "tests/empty_state_closure.rs",
       "tests/fixtures/empty-state-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "EmptyState-closure-05",
