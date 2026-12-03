@@ -1352,7 +1352,11 @@
       "tests/use_table_sortable_state.rs",
       "tests/use_table_sortable_state_closure.browser.mjs",
       "tests/use_table_sortable_state_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useTableSortableState-parent-review",
