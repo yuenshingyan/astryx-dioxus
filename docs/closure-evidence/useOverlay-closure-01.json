@@ -11,6 +11,6 @@
     "overlay"
   ],
   "browser": [
-    "overlay.browser"
+    "overlay"
   ]
 }
