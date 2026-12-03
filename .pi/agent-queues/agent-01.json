@@ -1123,7 +1123,11 @@
       "tests/grid_closure.rs",
       "tests/grid_span.browser.mjs",
       "tests/grid_span.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Grid-closure-05",
