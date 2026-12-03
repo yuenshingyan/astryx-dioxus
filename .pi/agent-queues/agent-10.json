@@ -1367,7 +1367,11 @@
       "tests/toggle_button_closure.rs",
       "tests/toggle_button_group.browser.mjs",
       "tests/toggle_button_group.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "ToggleButton-parent-review",
