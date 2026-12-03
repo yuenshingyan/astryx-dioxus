@@ -26,3 +26,11 @@ Focused SSR coverage checks the medium default, inherited composer states, and n
 The default name now resolves through `InternationalizationProvider` using the pinned `@astryx.chatSendButton.send` and `@astryx.chatSendButton.stop` keys (FR1, FR2, AR2). Nonblank `send_label` and `stop_label` values still override their respective translations. Blank overrides defer to the catalog; missing or blank catalog entries fall back to English. Button still owns rendering the native control and its `aria-label`.
 
 Focused SSR coverage checks the state-specific translated names, explicit label precedence, and fallback behavior. The original checkpoint passed all five standard Rust checks, and Chrome verified send/stop transitions, retained focus, action order, disabled activation suppression, and the stop button's accessible name. ChatSystemMessage and showcase navigation regressions also passed at that checkpoint. This follow-up did not rerun browser checks. Published visual parity and manual assistive technology remain unverified.
+
+## State and override closure review
+
+The saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` already contains the built-in composer wiring and registry defaults from `709b7a39`. The SSR and browser suites cover the existing size, state, action and icon contracts. The browser suite now also clicks explicit send and stop controls inside a streaming composer and checks that neither composer fallback runs, the disabled send does not run, and the draft remains untouched. No reusable component code changed; the coordinator will run both suites.
+
+**BLOCKED (:02):** Caller-rendered controls still cannot inherit each omitted state prop. Approve a public `ChatSendButtonProps` change that distinguishes omission from explicit `true`/`false` (for example, optional boolean fields), or approve a compatible API that exposes that distinction. The built-in control and explicit overrides are not blocked.
+
+The declared assertions verify behavior, not appearance. A pinned visual comparison would require reproducible reference captures from a build of `476a3153417dbf75c565f7df05b0784e94ddd59e` and a browser test comparing them against port captures under matching settings.

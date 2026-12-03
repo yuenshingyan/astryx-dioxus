@@ -1426,7 +1426,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "870b8f6e89b3925822a558f703379ca08adf72be"
+    }
   },
   {
     "id": "ChatSendButton-closure-05",
