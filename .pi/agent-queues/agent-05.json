@@ -1011,7 +1011,11 @@
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs",
       "tests/fixtures/chat-dictation-button-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "ChatDictationButton-parent-review",
