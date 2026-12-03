@@ -2178,7 +2178,11 @@
       "tests/side_nav_item.rs",
       "tests/side_nav_section.browser.mjs",
       "tests/side_nav_section.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "SideNav-parent-review",
