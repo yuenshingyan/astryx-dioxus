@@ -2,6 +2,15 @@
 
 ## Closure follow-up: ChatToolCalls-closure-09
 
+Repair after integration checkpoint `d7720ba0`: the coordinator's log reports
+all seven `chat_tool_calls_closure` tests passing, then a timeout at Simple's
+Enter reopening assertion. The CDP keyDown omitted `text: '\r'`, required for
+the native button's default activation path (and supplied by neighboring chat
+suites). Added that text and an explicit `document.activeElement === header`
+assertion before dispatch; retained the expanded/panel-visible and `-8` assertions.
+No production changes. Repair checks: `node --check`, evidence JSON parsing, and
+`git diff --check`; Cargo and browser execution remain deferred to coordinator.
+
 Reviewed `f8e2af30:.pi/agent-queues/agent-01.json` (applied result
 `6f11bf524b9db79fc50d0c5c1df66fe7993be881`), that result's diff, and
 `docs/queue-recovery.md`. Re-read pinned `Chat/ChatToolCalls.tsx` and

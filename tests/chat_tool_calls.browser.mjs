@@ -98,7 +98,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.match(await evaluate(`${simpleHeader}.textContent`), /edit.*src\/components\/DataGrid\.test\.tsx.*3 tool calls/);
   assert.ok(await evaluate(`${inlineSimple}.getBoundingClientRect().height > 0 && !${inlineSimple}.closest('[hidden]')`));
   await evaluate(`${simpleHeader}.focus()`);
-  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  assert.ok(await evaluate(`document.activeElement === ${simpleHeader}`));
+  // Native buttons need Enter's text event for CDP's default activation path.
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
   await waitFor(`!${simplePanel}.hidden && ${simpleHeader}.getAttribute('aria-expanded') === 'true'`);
   assert.equal(await evaluate(`${simplePanel}.querySelector('.astryx-chat-tool-calls__removed').textContent`), '-8');
