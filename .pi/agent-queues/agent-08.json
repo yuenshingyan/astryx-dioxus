@@ -1380,7 +1380,11 @@
       "tests/use_grid_focus.rs",
       "tests/use_grid_focus_closure.browser.mjs",
       "tests/use_grid_focus_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useGridFocus-parent-review",
