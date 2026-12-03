@@ -3,6 +3,11 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{MetadataList, MetadataListItem, MetadataListOrientation, Token};
 
+use showcase::MetadataListExamples;
+
+#[path = "../examples/showcase/metadata_list.rs"]
+mod showcase;
+
 #[test]
 fn rich_tokens_remain_inside_native_definitions_in_both_orientations() {
     for orientation in [
@@ -39,6 +44,61 @@ fn rich_tokens_remain_inside_native_definitions_in_both_orientations() {
             !html.contains("role="),
             "native semantics must not be replaced: {html}"
         );
+    }
+}
+
+#[test]
+fn assigned_showcase_examples_render_pinned_rows_and_real_tokens() {
+    let html = render_element(rsx! { MetadataListExamples {} });
+    for (id, heading, expected_rows) in [
+        ("showcase", "MetadataList", 3),
+        ("multi", "MetadataList — Multi-Column", 6),
+    ] {
+        assert!(html.contains(&format!("<h3>{heading}</h3>")), "{html}");
+        let (_, example) = html
+            .split_once(&format!("id=\"metadata-list-{id}\""))
+            .unwrap();
+        let (list, _) = example.split_once("</dl>").unwrap();
+        assert_eq!(list.matches("<dt ").count(), expected_rows, "{list}");
+        assert_eq!(list.matches("<dd ").count(), expected_rows, "{list}");
+        for (label, value) in [
+            ("Name", "MetadataList"),
+            ("Status", "Active"),
+            ("Owner", "Joey"),
+        ] {
+            assert!(list.contains(&format!(">{label}</dt>")), "{list}");
+            assert!(list.contains(&format!(">{value}</dd>")), "{list}");
+        }
+        if id == "multi" {
+            assert!(
+                list.contains("astryx-metadata-list__items--multi"),
+                "{list}"
+            );
+            assert_eq!(
+                list.matches("astryx-metadata-list-item--stacked").count(),
+                6,
+                "{list}"
+            );
+            let (_, tags) = list.split_once(">Tags</dt>").unwrap();
+            let (definition, _) = tags.split_once("</dd>").unwrap();
+            assert_eq!(
+                definition.matches("class=\"astryx-token ").count(),
+                2,
+                "{definition}"
+            );
+            assert!(
+                definition.contains("component") && definition.contains("xds"),
+                "{definition}"
+            );
+            assert!(
+                list.contains(">Created</dt>") && list.contains(">Jan 15, 2026</dd>"),
+                "{list}"
+            );
+            assert!(
+                list.contains(">Priority</dt>") && list.contains(">Tier 1</dd>"),
+                "{list}"
+            );
+        }
     }
 }
 

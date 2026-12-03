@@ -1485,7 +1485,11 @@
       "tests/metadata_list_closure.rs",
       "tests/metadata_list_item.browser.mjs",
       "tests/metadata_list_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ce14ed9799ffb22c4c2c3c35c500efa2fc9409c4"
+    }
   },
   {
     "id": "MetadataList-parent-review",
