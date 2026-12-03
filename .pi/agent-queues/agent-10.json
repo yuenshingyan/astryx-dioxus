@@ -748,7 +748,12 @@
       "tests/citation_closure.browser.mjs",
       "tests/citation_closure.rs",
       "tests/fixtures/citation-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "env CARGO_INCREMENTAL=0 failed (exit 143).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/integration)\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-zd0AEz/check.log\nRepair stopped: worker exited with code 143",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-10-Citation-closure-01"
+    }
   },
   {
     "id": "Citation-closure-05",
