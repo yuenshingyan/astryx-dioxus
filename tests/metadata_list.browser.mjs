@@ -75,6 +75,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       if (tag === 'dl') assert.equal(node.name?.value ?? '', '');
     }
   }
+  // The rich Tags value must retain the same native pair, not just token paint.
+  for (const [tag, role] of [['dt', 'term'], ['dd', 'definition']]) {
+    const {nodeId} = await send('DOM.querySelector', {
+      nodeId: documentNode.nodeId,
+      selector: `#metadata-list-multi dl > div:nth-child(5) > ${tag}`,
+    });
+    const {nodes: [node]} = await send('Accessibility.getPartialAXTree', {nodeId, fetchRelatives: false});
+    assert.equal(node.ignored, false, `rich Tags ${tag}`);
+    assert.equal(node.role.value, role, `rich Tags ${tag}`);
+  }
   assert.deepEqual(exceptions, []);
   console.log('MetadataList: named examples, keyboard disclosure, wrapping, and native term/definition roles passed');
 });
