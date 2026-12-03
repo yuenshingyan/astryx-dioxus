@@ -44,6 +44,12 @@ Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/
 
 Local checks: standalone `rustfmt --edition 2024 tests/banner_closure.rs`, `node --check tests/banner_closure.browser.mjs`, JSON parsing, and `git diff --check`. Cargo and browser execution were deliberately not run under the assignment constraints; the coordinator must execute both `banner` and `banner_closure` suites. No manual device or spoken-output checks are claimed.
 
+### Integration repair
+
+The coordinator's integration log at `a964d1a6825b5c84c5aa76c29212e2a22fe50a2b` reports both focused Rust suites and `banner.browser` passing. `banner_closure.browser` failed during its first readiness poll because a chained `querySelector` dereferenced the not-yet-mounted Banner. The repair uses one descendant selector, so the existing optional attribute lookup returns false until the dismiss button mounts; dismissal and tooltip assertions are unchanged. Production code is unchanged.
+
+Repair checks run: `node --check tests/banner_closure.browser.mjs`, a Node VM evaluation of the actual readiness expression asserting false for an absent banner and an incomplete render and true for the mounted titled dismiss button, and `git diff --check`. Cargo and Chrome were not run; the coordinator must rerun the executable browser suite.
+
 ## Blocked items
 
 Pinned visual parity for requirements 01, 02, and 04 remains **BLOCKED**: reproducible Banner reference captures from upstream `476a3153417dbf75c565f7df05b0784e94ddd59e` and an executable raster comparison against the Rust output are missing. The coordinator must provide those captures (with theme, font, viewport and capture recipe) and run the output comparison; this worker was prohibited from starting Chrome. Existing DOM/computed-style assertions are not visual parity evidence. No parent closure is claimed.

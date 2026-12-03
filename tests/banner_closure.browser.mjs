@@ -6,8 +6,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8218'});
-  const banner = `document.querySelector('#banner-dismiss .astryx-banner-root')`;
-  const button = `${banner}.querySelector('.astryx-banner-dismiss')`;
+  // Navigation can return before the Banner mounts; keep the readiness probe null-safe.
+  const button = `document.querySelector('#banner-dismiss .astryx-banner-root .astryx-banner-dismiss')`;
   await waitFor(`${button}?.getAttribute('aria-label') === 'Dismiss Deployment complete'`);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
