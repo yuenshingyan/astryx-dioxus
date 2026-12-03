@@ -599,7 +599,11 @@
       "tests/use_animated_layout.rs",
       "tests/use_animated_layout_closure.browser.mjs",
       "tests/use_animated_layout_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useAnimatedLayout-parent-review",
