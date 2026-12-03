@@ -1009,7 +1009,11 @@
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs",
       "tests/fixtures/dropdown-menu-group-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "DropdownMenuGroup-parent-review",
