@@ -86,8 +86,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`[${query(rich)}, ${query(`${rich} .astryx-radio-list-item__control`)}, ${indicator(rich)}].map(el => getComputedStyle(el).outlineStyle)`), ['none', 'solid', 'none']);
   const {nodes} = await send('Accessibility.getFullAXTree');
   const express = nodes.find(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'Express delivery');
-  const richDefault = nodes.find(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'Large');
-  assert(richDefault, 'rich strong label names the native radio without an override');
+  // Other showcase groups also have a radio named Large; resolve this fixture by DOM identity.
+  const {root} = await send('DOM.getDocument');
+  const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector: '#size-radio-group input[value="Large"]'});
+  const {node: richDefaultInput} = await send('DOM.describeNode', {nodeId});
+  const richDefault = nodes.find(node => !node.ignored && node.backendDOMNodeId === richDefaultInput.backendNodeId);
+  assert.equal(richDefault?.role?.value, 'radio');
+  assert.equal(richDefault?.name?.value, 'Large', 'rich strong label names the native radio without an override');
   assert.equal(richDefault.description?.value, 'Extra room');
   assert.equal(await evaluate(`${query(`${rich} input`)}.getAttribute('aria-label').includes(${query(`${rich} strong`)}.textContent)`), true,
     'override preserves the visible label words');

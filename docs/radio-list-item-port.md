@@ -52,6 +52,18 @@ in favor of the assigned before-circle contract.
 Evidence: `docs/closure-evidence/RadioListItem-closure-01.json`. Parent checklist
 closure remains coordinator-owned.
 
+## Integration repair
+
+The coordinator's integration run at `e72f6c777024626cdef270030973c1a9017ff1cf`
+passed both focused SSR suites but failed the new rich-label AX description
+assertion: a global name lookup selected a different radio named `Large` from
+another showcase group. The browser test now resolves the Size fixture's native
+input through CDP DOM commands and matches its backend DOM node ID in the AX
+tree, then asserts its role, name `Large`, and description `Extra room` separately.
+No production code or expected accessibility contract changed. Local Node syntax,
+radio sync tests, JSON parsing and diff whitespace checks passed; Cargo and Chrome
+remain unrun locally per assignment and browser execution remains coordinator-owned.
+
 ## Blocked
 
 - **05:** The existing coarse input minimum remains 24px. The row-owned `::after` band needs the shared candidate scan in `src/utils/hit_area.js` (outside the assigned paths) to recognize presentational radio rows by their full rectangles instead of their 24px inputs. Without that change, an enlarged band can claim more than half the real row gap. No partial band or second geometry registry was added. With the shared change, use the row's `::after` for the band and decorate a child instead. Browser verification should cover actual taps into the gap in both orientations, short and tall rows, and disabled and fine-pointer cases.
