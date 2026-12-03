@@ -16,6 +16,65 @@ The checklist remains open. The implementation was compared with the [pinned Fil
 - Coordinator still needs to run Rust, Wasm, and browser checks and regenerate `assets/astryx.css`. Actual OS picker and drag/drop, async pending/clear, dropzone status placement and appearance, and spoken screen-reader feedback remain unverified. Successful custom-display picks use the shared announcement hook; there is no separate busy announcement in this port.
 - Historical native-picker Chrome checks verified label and description, required validity, form data/reset, the multiple attribute, disabled form exclusion, and loading activation guards. That evidence does not cover the new paths.
 
+## Closure-05 follow-up (agent-07)
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before editing. The existing implementation already
+covers the assigned behavior; no production logic or CSS was changed.
+Re-read pinned `FileInput.tsx`, `FileInput.doc.mjs`, and
+`docs/specs/components/FileInput/FileInput.spec.md` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **05:** `status_placement_renders_defaults_and_all_explicit_modes` renders
+  both modes with unset, attached, detached, and tooltip placement. It asserts
+  inline `data-variant`, tooltip trigger/hidden description instead of a message
+  box, and invalid/description associations. The existing
+  `dropzone_defaults_to_detached_but_keeps_explicit_placements` checks resolution.
+  Explicit attached dropzone is deliberately retained **at this revision**;
+  normalization to detached is a future minor-release promise, not current behavior.
+  Rust's `status_placement` is the explicit three-way adapter; legacy
+  `status_variant` cannot distinguish default attached from explicit attached.
+- **06:** `file_input_closure` SSR tests assert default singular/plural and
+  overridden placeholders, accessible name, hidden-label association, description
+  ID, help text, and preservation of arbitrary accept strings. Existing
+  `file_input` covers controlled plural labels; its browser suite covers the
+  singular default and custom placeholder. The new browser suite checks the
+  hidden accessible name, description, and caller help content (not spoken output).
+- **07:** `file_input_closure` browser assertions exercise arbitrary exact MIME,
+  wildcard MIME, case-insensitive custom extension, size boundary/rejection,
+  rejected filenames in error descriptions, and truncation to two files in both
+  value and action callback. Directory attributes are absent; this is not proof
+  of directory-entry filtering (see the existing limit below).
+- **08:** The new showcase fixture supplies a caller-owned future and an explicit
+  completion button, with no timer, network service, or upload implementation.
+  `file_input_closure` browser assertions verify immediate action counts/files,
+  pending `aria-busy`/spinner, blocked repeat picks, explicit completion, and an
+  empty-selection action on clear. This is the existing Dioxus task/optimistic
+  adapter for upstream React 19 transitions, not React execution in Rust.
+
+Validation in this worktree: standalone `rustfmt --edition 2024` on changed Rust
+files and `node --check tests/file_input_closure.browser.mjs` passed. Cargo,
+Chrome, and all executable Rust/browser suites were intentionally **not run**, per
+assignment; coordinator must run `file_input`, `file_input_closure`, and the
+library placement tests. No manual device or spoken-output checks were performed.
+
+Repair follow-up: integration checkpoint `8837bb23` failed before the closure
+assertions because the initial browser wait dereferenced the not-yet-mounted
+fixture. The wait now uses optional chaining and still requires the file input
+to exist. `node --check tests/file_input_closure.browser.mjs` passed. An offline
+Node VM harness executed the suite's actual initial wait expression and asserted
+that an absent fixture returns undefined without throwing, a fixture without an
+input returns null, and a mounted input satisfies the wait. No production files
+changed. Cargo and Chrome were not run; the coordinator must rerun the declared
+suites. This repair does not establish visual parity.
+
+**BLOCKED (pinned appearance):** No reproducible pinned upstream status-placement
+reference captures or raster comparisons are available in this assignment.
+Closure needs captures from the pinned release with documented theme, viewport,
+font, and state fixtures, plus an executable image comparison against the matching
+Dioxus renders (including explicit attached dropzone). The new SSR matrix is only
+behavioral evidence, not visual parity. Parent closure remains coordinator-owned.
+
 ## Blocked / compatibility limits
 
 - `src/lib.rs` is outside this assignment. It needs to re-export `FileInputMode`, `FileInputSelection`, `FileInputStatusPlacement`, and `FileInputChangeAction` from the private FileInput module. The existing `FileInputProps` re-export exposes the controlled selection builders, so the named examples do not depend on that edit.

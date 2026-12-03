@@ -2006,7 +2006,11 @@
       "tests/file_input.rs",
       "tests/file_input_closure.browser.mjs",
       "tests/file_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ed9e0c72ba643f97530499c253926099e8abe15f"
+    }
   },
   {
     "id": "FileInput-closure-09",
