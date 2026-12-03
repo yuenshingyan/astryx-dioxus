@@ -52,6 +52,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${editor}.value === '   Follow up '`);
   await evaluate(`${composerAction}.click()`);
   await waitFor(`${result} === 'Sent: Follow up' && ${editor}.value === ''`);
+  const overrides = `document.getElementById('chat-send-overrides')`;
+  const overrideActions = `${overrides}.querySelectorAll('button.astryx-chat-send-button')`;
+  assert.deepEqual(await evaluate(`Array.from(${overrideActions}, b => [b.id, b.dataset.variant, b.getAttribute('aria-disabled') === 'true'])`), [
+    ['chat-send-explicit', 'primary', false],
+    ['chat-send-explicit-disabled', 'primary', true],
+    ['chat-stop-explicit', 'secondary', false],
+    ['', 'secondary', false],
+  ]);
+  const overrideResult = `${overrides}.querySelector('output').textContent`;
+  await evaluate(`document.getElementById('chat-send-explicit-disabled').click(); document.getElementById('chat-send-explicit').click()`);
+  await waitFor(`${overrideResult} === 'Explicit send'`);
+  await evaluate(`document.getElementById('chat-stop-explicit').click()`);
+  await waitFor(`${overrideResult} === 'Explicit send, Explicit stop'`);
+  assert.equal(await evaluate(`${overrides}.querySelector('textarea').value`), 'Draft');
   assert.deepEqual(exceptions, []);
-  console.log('ChatSendButton: states at both sizes, standalone activation and callback order, and composer readiness/submit/stop passed');
+  console.log('ChatSendButton: both sizes, standalone callbacks, composer defaults, and explicit overrides passed');
 });

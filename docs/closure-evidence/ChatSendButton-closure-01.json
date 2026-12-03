@@ -1,0 +1,11 @@
+{
+  "assignment": "ChatSendButton-closure-01",
+  "requirements": {
+    "ChatSendButton:01": "missing_readiness_defaults_to_disabled_send asserts data-size=md with size omitted; stop_ignores_send_readiness_and_uses_selected_icon asserts data-size=sm for Small. The browser state matrix asserts data-size and variant for disabled send, ready send, and stop at each explicit size.",
+    "ChatSendButton:02": "missing_readiness_defaults_to_disabled_send asserts disabled primary Send outside context; composer_default_action_inherits_readiness_and_streaming_state asserts disabled primary Send for a blank draft, enabled primary Send for a nonblank draft, and enabled secondary Stop while streaming. The browser override matrix asserts explicit enabled and disabled primary Send next to the inherited secondary Stop in a streaming composer. BLOCKED for omitted state props on caller-rendered ChatSendButton controls: approval is required to distinguish omission from an explicit bool in the public API.",
+    "ChatSendButton:03": "The browser suite asserts standalone Enter and click transitions and the Send/Stop action-before-click results. The default composer button submits the trimmed current draft, clears the editor, routes stop to the composer handler, and ignores blank submission. Explicit send and stop in the streaming composer produce exactly the two explicit results without calling either composer fallback, activating disabled send, or clearing the draft.",
+    "ChatSendButton:04": "selected_state_uses_the_registry_unless_artwork_is_supplied registers distinguishable arrowUp and stop renderers and asserts the matching registry artwork for each state, then asserts arbitrary span artwork replaces each respective registry result. stop_ignores_send_readiness_and_uses_selected_icon asserts the send override is not rendered when stop is selected. These are rendering and registry assertions, not pixel comparisons."
+  },
+  "rust": ["chat_send_button"],
+  "browser": ["chat_send_button"]
+}
