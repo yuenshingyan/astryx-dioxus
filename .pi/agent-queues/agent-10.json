@@ -1444,7 +1444,11 @@
       "tests/mobile_nav_toggle.rs",
       "tests/mobile_nav_toggle_closure.browser.mjs",
       "tests/mobile_nav_toggle_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "MobileNavToggle-parent-review",
