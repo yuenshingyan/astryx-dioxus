@@ -44,6 +44,45 @@ contract coverage, not a visual parity claim; no reference captures, visual
 comparison, device checks, or spoken-output checks were performed for this
 assignment. Parent closure remains with the coordinator.
 
+## Closure assignment VStack-closure-13
+
+Reviewed the saved VStack result `db0ab091` recorded at `f8e2af30` and the
+recovery notes before extending tests. Re-downloaded the pinned VStack, Stack,
+and StackItem sources; their Git blob hashes match `026c3912cf2706dab6feecd84fc996e3557fcb40`,
+`c56d72759ad2f6f86102228e22c3123530b32894`, and
+`adf09881d759ee485b76a2b90c5d0e3184b97a0e`. Existing production behavior is
+unchanged.
+
+- **13:** Extended `assigned_padding_props_override_less_specific_values_at_every_spacing_step`
+  with explicit block-end overrides for all eleven steps in LTR and RTL. It
+  asserts the four resolved tokens and modifiers, retaining zero and leaving
+  other edges unchanged. The existing axis cases assert block padding overrides
+  uniform padding. `v_stack.browser` compares actual physical insets in both
+  directions, including block-end 0.5 over block 4 over uniform 3.
+- **14:** Added `every_dimension_accepts_open_numeric_and_css_values_after_caller_style`:
+  every dimension receives zero, fractional/large pixels, percentages, calc,
+  a caller variable, and inherit; assertions check exact physical declarations
+  after conflicting caller dimensions and preservation of unrelated color.
+  The existing browser suite checks used dimensions and normal inline precedence.
+  The `!important` limitation below remains BLOCKED; these tests do not close it.
+- **15:** Added `scrolling_is_opt_in_and_does_not_add_flex_resets_or_semantics`:
+  omission equals false, only true emits the scrollable modifier, and neither
+  injects min-size resets or accessibility semantics. The existing browser
+  suite asserts visible overflow by default, auto when enabled, the parent fill
+  StackItem's zero min-height and 56px remaining height, and actual scrollTop 60.
+- **16:** Existing `v_stack` SSR tests assert default div, child order and native
+  nav/section roots without wrappers. The browser suite asserts direct link
+  children of the native nav and individual static/end-aligned versus fill
+  StackItem geometry. No VStack variants were introduced.
+
+Local checks passed: standalone `rustfmt --edition 2024 --check tests/v_stack_closure.rs`,
+`node --check tests/v_stack.browser.mjs`, and `git diff --check`. No Cargo or
+browser execution was performed; declared suites `v_stack`, `v_stack_closure`,
+and `v_stack.browser` await coordinator execution. These are functional and
+layout assertions, not pinned appearance comparisons. No reference capture,
+visual parity, manual device, or spoken-output claim is made. Parent closure
+remains with the coordinator.
+
 ## Blocked shared edge case
 
 A matching inline dimension declared with `!important` still wins over a sizing prop. Shared [`src/stack/stack.rs`](../src/stack/stack.rs) appends size declarations after caller CSS; that covers ordinary declarations, but priority defeats source order. Replacing the caller's matching declaration regardless of priority would need a change in that shared owner, outside this assignment.

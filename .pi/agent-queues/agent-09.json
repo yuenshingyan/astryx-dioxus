@@ -1658,7 +1658,11 @@
       "tests/v_stack.rs",
       "tests/v_stack_closure.browser.mjs",
       "tests/v_stack_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b1fdaff26ba58d28863488bcbd0e62fa2d2af5b1"
+    }
   },
   {
     "id": "VStack-closure-17",
