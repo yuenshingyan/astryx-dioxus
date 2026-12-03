@@ -1222,7 +1222,11 @@
       "tests/side_nav_item_closure.rs",
       "tests/side_nav_section.browser.mjs",
       "tests/side_nav_section.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5f8a26a5b5b9380884bb1688f160086498395478"
+    }
   },
   {
     "id": "SideNavItem-closure-05",

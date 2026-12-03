@@ -1,0 +1,11 @@
+{
+  "assignment": "useTableColumnsVirtualization-closure-01",
+  "requirements": {
+    "useTableColumnsVirtualization:01": "BLOCKED: current Table lacks virtualization and the hook. Saved 09c413e0 test the_seed_plans_native_cells_not_the_table_width asserts 1200px floor, no 250px sizing, and seeded cell indices; saved browser assertions compare measured clientWidth 410 against seed 120. Neither suite is present or run here. Recover and reconcile 307902af plus 09c413e0 first.",
+    "useTableColumnsVirtualization:02": "BLOCKED: current Table lacks virtualization/id_key. Saved capability permits one column capability only; no rows capability exists. Requires separately owned src/utils/use_table_rows_virtualization.rs and Table integration before an executable [rows, columns] assertion can be written. Existing table suite asserts native nesting and accessible naming only, not this requirement.",
+    "useTableColumnsVirtualization:03": "BLOCKED: column implementation is absent. Historical SSR assertions check pinned indices 1 and 12, middle indices 2-4, missing Value 1/5, and full 24-cell fallback at width 1200. Saved browser compares start/end pin attributes, 100px track width, 1800px scroll width and all columns at viewport 1900. Recovery and execution required; no reference capture comparison exists and no appearance parity is claimed.",
+    "useTableColumnsVirtualization:04": "BLOCKED: runtime and fixture absent. Saved browser compares exact focused button identity after scroll, removal after transfer/departure, and anchor key/clip offsets after order (525/25), width (540/40), visibility (500/0) and pin (400/0). Historical verification was interrupted and suite has stray EOF identifier. Recover, repair and execute before credit; shared viewport integration also requires authorization for src/hooks/use_scrollable_area.rs and src/hooks/use_scrollable_area.js."
+  },
+  "rust": ["table"],
+  "browser": ["table"]
+}

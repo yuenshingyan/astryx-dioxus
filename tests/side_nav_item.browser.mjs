@@ -63,16 +63,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     // Projects has a leading icon, so compare the primary's logical padding plus the row inset.
     const inset = item => parseFloat(getComputedStyle(item).paddingInlineStart);
     const indents = [inset(rows[0]) + inset(${projects}), inset(rows[1]), inset(rows[2])];
-    return {edges, indents, nestedOffset: isRtl ? names[1].right - names[2].right : names[2].left - names[1].left};
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;inline-size:var(--spacing-6);block-size:0;visibility:hidden';
+    ${nav}.append(probe);
+    const step = probe.getBoundingClientRect().width;
+    probe.remove();
+    return {edges, indents, step, nestedOffset: isRtl ? names[1].right - names[2].right : names[2].left - names[1].left};
   })()`);
   for (const direction of ['ltr', 'rtl']) {
     await evaluate(`${nav}.dir = '${direction}'`);
-    const {edges, indents, nestedOffset} = await geometry();
+    const {edges, indents, step, nestedOffset} = await geometry();
     assert.ok(edges[0][1] > edges[0][0]);
     assert.deepEqual(edges, [edges[0], edges[0], edges[0]], `${direction}: rows span full width`);
-    assert.ok(indents[1] > indents[0]);
-    assert.equal(indents[1] - indents[0], indents[2] - indents[1]);
-    assert.equal(nestedOffset, indents[2] - indents[1]);
+    assert.ok(step > 0, `${direction}: nesting token resolves to a positive length`);
+    assert.equal(indents[1] - indents[0], step, `${direction}: first level uses --spacing-6`);
+    assert.equal(indents[2] - indents[1], step, `${direction}: second level uses --spacing-6`);
+    assert.equal(nestedOffset, step, `${direction}: label offset matches the nesting token`);
   }
   await evaluate(`${nav}.dir = 'ltr'`);
 

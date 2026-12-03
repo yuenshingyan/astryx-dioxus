@@ -936,7 +936,11 @@
       "tests/use_table_columns_virtualization.rs",
       "tests/use_table_columns_virtualization_closure.browser.mjs",
       "tests/use_table_columns_virtualization_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "98bf05741c4b8f52eff38340a1a64486399aa86e"
+    }
   },
   {
     "id": "useTableColumnsVirtualization-closure-05",
