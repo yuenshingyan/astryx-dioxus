@@ -2228,7 +2228,11 @@
       "tests/resize_handle.rs",
       "tests/resize_handle_closure.browser.mjs",
       "tests/resize_handle_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "ResizeHandle-closure-13",
