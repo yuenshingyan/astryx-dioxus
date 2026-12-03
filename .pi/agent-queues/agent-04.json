@@ -1379,7 +1379,11 @@
       "tests/mobile_nav_controller.mjs",
       "tests/mobile_nav_toggle.browser.mjs",
       "tests/mobile_nav_toggle.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "MobileNav-closure-09",
