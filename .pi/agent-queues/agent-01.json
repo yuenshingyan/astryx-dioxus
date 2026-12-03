@@ -891,7 +891,11 @@
       "tests/chat_tool_calls.rs",
       "tests/chat_tool_calls_closure.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7dc6d42718936076efcbae27019298f72079ba57"
+    }
   },
   {
     "id": "ChatToolCalls-parent-review",

@@ -1,5 +1,45 @@
 # ChatToolCalls checkpoint
 
+## Closure follow-up: ChatToolCalls-closure-09
+
+Repair after integration checkpoint `d7720ba0`: the coordinator's log reports
+all seven `chat_tool_calls_closure` tests passing, then a timeout at Simple's
+Enter reopening assertion. The CDP keyDown omitted `text: '\r'`, required for
+the native button's default activation path (and supplied by neighboring chat
+suites). Added that text and an explicit `document.activeElement === header`
+assertion before dispatch; retained the expanded/panel-visible and `-8` assertions.
+No production changes. Repair checks: `node --check`, evidence JSON parsing, and
+`git diff --check`; Cargo and browser execution remain deferred to coordinator.
+
+Reviewed `f8e2af30:.pi/agent-queues/agent-01.json` (applied result
+`6f11bf524b9db79fc50d0c5c1df66fe7993be881`), that result's diff, and
+`docs/queue-recovery.md`. Re-read pinned `Chat/ChatToolCalls.tsx` and
+`ChatToolCallsToolCallsWithNodes.{doc.mjs,tsx}` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The existing Simple recipe already
+renders the original inline `bash` / `git status` call followed by the expanded
+three-call DataGrid group. No production code or showcase changes were needed.
+
+- `simple_recipe_renders_single_inline_then_expanded_group_with_diff_stats` in
+  `chat_tool_calls_closure` isolates the named recipe, asserts the single complete
+  call has no disclosure/chevron, then checks the expanded three-call count,
+  targets, durations, and exactly two additions / one deletion marks.
+- `chat_tool_calls.browser` isolates the same recipe and compares the three rows'
+  name/target/status/additions/deletions/duration objects to exact expected data.
+  It asserts no inline disclosure, initial open state, pointer collapse with the
+  latest target preview, inline visibility while collapsed, and Enter reopening
+  with deletion stats retained. These are behavior assertions, not raster evidence.
+
+Checks: focused rustfmt check, browser JavaScript syntax check, and
+`git diff --check`. Cargo and browser execution are deferred to the coordinator;
+no Chrome, service, manual device checks, or spoken-output checks were performed.
+
+**BLOCKED (09 pinned appearance):** Reproducible upstream Simple reference
+captures and an executable Rust-output-to-reference raster comparison are absent.
+Prerequisite: captures from the pinned template with viewport, theme, fonts, and
+expanded/collapsed states recorded, plus a comparison test and an approved fixture
+path (no reference-fixture path is in this assignment's allowlist). No visual
+parity or parent closure is claimed.
+
 ## Closure follow-up: ChatToolCalls-closure-05 (05–08)
 
 Repair after integration checkpoint `69150e9b`: the arbitrary-name assertion
