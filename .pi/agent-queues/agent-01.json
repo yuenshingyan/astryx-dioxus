@@ -963,7 +963,11 @@
       "tests/use_table_infinite_scroll.rs",
       "tests/use_table_infinite_scroll_closure.browser.mjs",
       "tests/use_table_infinite_scroll_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useTableInfiniteScroll-closure-05",
