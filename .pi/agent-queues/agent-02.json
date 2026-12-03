@@ -1508,7 +1508,11 @@
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs",
       "tests/fixtures/chat-send-button-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "22c56b4caeac9801b33dfd595469e145f02cd6e3"
+    }
   },
   {
     "id": "ChatSendButton-parent-review",
