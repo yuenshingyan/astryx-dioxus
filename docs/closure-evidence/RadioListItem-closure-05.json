@@ -1,0 +1,15 @@
+{
+  "assignment": "RadioListItem-closure-05",
+  "requirements": {
+    "RadioListItem:05": "BLOCKED: current CSS only asserts a 24px coarse native input in radio_list_item; it does not implement or verify a row-owned 44px ::after band. Prerequisite: coordinator authorization/change to src/utils/hit_area.js, outside the allowed paths, to measure neighboring presentational radio rows by full row rectangles. Then register enabled rows with the shared watch, reserve row ::after for the invisible band and decorate a child; test short/tall rows, half-gap bounds, actual gap taps, disabled and fine pointers in both orientations. No partial production change or duplicate registry added.",
+    "RadioListItem:06": "Existing RadioListItemBasic/ShippingMethod already matches pinned template 13fcaaccfd9e213998cbd896e86e9e3b89157380 at 476a3153417dbf75c565f7df05b0784e94ddd59e. Extended radio_list_item browser suite asserts title RadioListItem — Basic, Shipping method group label, exact Standard/Express/Overnight labels, values and linked descriptions, initial standard checkedness, all enabled choices selected through description clicks with checked/data-selected agreement, direct input selection, ArrowDown selection and retained focus, and isolation from the Showcase group. Browser execution pending coordinator. Pinned appearance BLOCKED pending reproducible upstream reference captures with viewport/font/theme/state metadata and an executable raster comparison; DOM/content assertions are not visual parity.",
+    "RadioListItem:07": "Existing RadioListItemShowcase/ShippingMethod already matches pinned template 4fe801605366b6e15097b2cb605015e6d5398eac at 476a3153417dbf75c565f7df05b0784e94ddd59e. Extended radio_list_item browser suite asserts title RadioListItem, all four exact label/value/linked-description/disabled tuples including Same day / Not available in your area, initial standard selection, controlled checked/data-selected agreement after description clicks and keyboard navigation, no selection after disabled input or description clicks, and independent native group names and checkedness. Browser execution pending coordinator. Pinned appearance BLOCKED pending reproducible upstream reference captures and an executable raster comparison; no device or spoken-output claim."
+  },
+  "rust": [
+    "radio_list_item",
+    "radio_list_item_closure"
+  ],
+  "browser": [
+    "radio_list_item"
+  ]
+}

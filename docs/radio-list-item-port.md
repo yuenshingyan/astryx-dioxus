@@ -64,6 +64,46 @@ No production code or expected accessibility contract changed. Local Node syntax
 radio sync tests, JSON parsing and diff whitespace checks passed; Cargo and Chrome
 remain unrun locally per assignment and browser execution remains coordinator-owned.
 
+## RadioListItem-closure-05 verification follow-up
+
+Reviewed `AGENTS.md`, both radio port notes, `docs/queue-recovery.md`, and
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (the saved commit itself changes
+only the StackToast verifier). Fetched and read the pinned implementation,
+spec, Basic and Showcase templates at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` using the source paths and blob IDs
+above. The existing controlled shipping fixture matches both templates; no
+production or showcase changes were needed for **06–07**.
+
+Extended executable browser suite `radio_list_item` asserts exact group label,
+choice values, visible label/description references and disabled state against
+the pinned template content. It selects all three enabled choices through their
+descriptions and requires both native checkedness and controlled `data-selected`
+to agree. Direct input selection and ArrowDown must select Overnight and retain
+focus. The Showcase's disabled Same day input and description must not change
+selection. Each example must have its own shared native name, and selection in
+one must leave the other's checkedness unchanged. These are behavior/content
+assertions, not visual comparisons.
+
+**05 remains BLOCKED:** inspection confirms there is still no row-owned band.
+The exact prerequisite is coordinator authorization/change to the shared
+candidate scan in `src/utils/hit_area.js` (outside this assignment's allowlist),
+so neighboring presentational radio rows contribute their full rectangles, not
+only their inset native inputs. Then the row can register with the shared watch,
+use its `::after` for the band, and leave decoration to a child without adding a
+second geometry registry. The existing 24px input assertion is not evidence of
+44px row expansion or half-gap clamping.
+
+Pinned appearance is also **BLOCKED**: reproducible reference captures of both
+pinned examples (with capture viewport, font, theme and state metadata) and an
+executable raster comparison are required; neither is available here. The new
+content assertions do not close visual parity. No manual device or spoken-output
+check is claimed. Cargo and Chrome were not run per assignment; focused SSR
+`radio_list_item`, `radio_list_item_closure` and browser `radio_list_item` remain
+coordinator-run suites. Passed locally: `node --check tests/radio_list_item.browser.mjs`,
+`node tests/radio_list_sync.mjs`, evidence JSON parsing and `git diff --check`.
+Evidence: `docs/closure-evidence/RadioListItem-closure-05.json`. Parent closure is
+coordinator-owned.
+
 ## Blocked
 
 - **05:** The existing coarse input minimum remains 24px. The row-owned `::after` band needs the shared candidate scan in `src/utils/hit_area.js` (outside the assigned paths) to recognize presentational radio rows by their full rectangles instead of their 24px inputs. Without that change, an enlarged band can claim more than half the real row gap. No partial band or second geometry registry was added. With the shared change, use the row's `::after` for the band and decorate a child instead. Browser verification should cover actual taps into the gap in both orientations, short and tall rows, and disabled and fine-pointer cases.

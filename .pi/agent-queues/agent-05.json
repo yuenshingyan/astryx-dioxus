@@ -1090,7 +1090,11 @@
       "tests/radio_list_item_closure.browser.mjs",
       "tests/radio_list_item_closure.rs",
       "tests/radio_list_sync.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "77a83864573c0dad60079837dbcfbb50563b4751"
+    }
   },
   {
     "id": "RadioListItem-parent-review",
