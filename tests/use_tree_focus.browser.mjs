@@ -81,6 +81,35 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await checkKey('ArrowLeft', 'child');
   await checkKey('ArrowRight', 'branch');
 
+  // Default lookup follows live DOM order, not IDs, tabindex, or insertion history.
+  await evaluate(`fixture(\`<div id="tree" role="tree">
+    <button role="treeitem" id="one" aria-disabled="false" tabindex="0">One</button>
+    <button role="treeitem" id="two" tabindex="0">Two</button>
+    <button role="treeitem" id="three" tabindex="-1">Three</button>
+  </div>\`); el('one').focus(); el('tree').prepend(el('three'))`);
+  assert.deepEqual(await evaluate(`tabs()`), ['-1', '0', '0']);
+  await checkKey('Home', 'three');
+  await checkKey('ArrowDown', 'one');
+  await checkKey('ArrowDown', 'two');
+  await checkKey('ArrowUp', 'one');
+  assert.deepEqual(await evaluate(`tabs()`), ['-1', '0', '0']);
+
+  // Default aria-level is 1-based; Left chooses the nearest shallower ancestor.
+  await evaluate(`fixture(\`<div id="tree" role="tree">
+    <button role="treeitem" id="root" aria-expanded="true">Root</button>
+    <button role="treeitem" id="child" aria-level="2" aria-expanded="true">Child</button>
+    <button role="treeitem" id="grandchild" aria-level="3">Grandchild</button>
+    <button role="treeitem" id="sibling">Sibling</button>
+  </div>\`); el('root').focus()`);
+  await checkKey('ArrowRight', 'child');
+  await checkKey('ArrowRight', 'grandchild');
+  await checkKey('ArrowLeft', 'child');
+  await evaluate(`el('child').setAttribute('aria-expanded', 'false')`);
+  await checkKey('ArrowLeft', 'root');
+  await evaluate(`el('sibling').focus()`);
+  await checkKey('ArrowLeft', 'sibling');
+  await checkKey('ArrowRight', 'sibling');
+
   // The nearest custom target owns the event, not an outer containing row.
   await evaluate(`fixture(\`<div id="tree" role="tree">
     <div id="outer" class="row" tabindex="0" data-depth="1" data-tree-id="outer" aria-expanded="true">Outer
@@ -158,7 +187,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const [lang, locale] of [['en', 'en_US'], ['tr', 'tr_TR']]) {
     await send('Emulation.setLocaleOverride', {locale});
     for (const [input, label] of [['d', 'Đor'], ['l', 'Łódź'], ['o', 'Øre'], ['h', 'Ħal'],
-      ['t', 'Ŧal'], ['b', 'ƀar'], ['i', 'İzmir'], ['I', 'ıhlamur'], ['e', 'École']]) {
+      ['t', 'Ŧal'], ['b', 'ƀar'], ['i', 'İzmir'], ['I', 'ıhlamur'], ['e', 'École'],
+      ['D', 'đor'], ['L', 'łódź'], ['O', 'øre'], ['H', 'ħal'], ['T', 'ŧal'],
+      ['đ', 'Dora'], ['ł', 'Lodz'], ['ø', 'Orebro'], ['ħ', 'Hal'], ['ŧ', 'Tal'],
+      ['ƀ', 'Bar'], ['ı', 'Ihlamur'], ['İ', 'Izmir']]) {
       await evaluate(`fixture(\`<div id="tree" role="tree" lang="${lang}">
         <button id="start" role="treeitem">Start</button>
         <button id="skipped" role="treeitem" data-tree-disabled>${label}</button>
@@ -166,6 +198,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       </div>\`); el('start').focus()`);
       await checkKey(input, 'target');
     }
+    // A longer prefix refines the current match, then can move to another match.
+    await evaluate(`fixture(\`<div id="tree" role="tree" lang="${lang}">
+      <button id="start" role="treeitem">Start</button>
+      <button id="short" role="treeitem">Éclair</button>
+      <button id="long" role="treeitem">École</button>
+    </div>\`); el('start').focus()`);
+    assert.deepEqual(await evaluate(`['E', 'c', 'o'].map(input => [key(input), active()])`),
+      [[true, 'short'], [true, 'short'], [true, 'long']]);
+    await evaluate(`dom.configure(undefined, false, false); el('start').focus()`);
+    await checkKey('e', 'start', false);
   }
   await send('Emulation.setLocaleOverride', {locale: ''});
   await evaluate(`fixture(\`<div id="tree" role="tree">

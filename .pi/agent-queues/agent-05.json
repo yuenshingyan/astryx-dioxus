@@ -1134,7 +1134,11 @@
       "tests/use_tree_focus.rs",
       "tests/use_tree_focus_closure.browser.mjs",
       "tests/use_tree_focus_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3b07624d188d9185321aa5e4f4c0161a694afdc5"
+    }
   },
   {
     "id": "useTreeFocus-closure-05",
