@@ -39,6 +39,38 @@ No visual parity, device, or spoken-output claim is made: these four requirement
 are behavioral options of an unstyled hook, not a pinned appearance assignment.
 Parent closure and the existing integration limitation below remain coordinator-owned.
 
+## Closure assignment `useListFocus-closure-05`
+
+Reviewed `AGENTS.md`, these port notes, `docs/queue-recovery.md`, and the full
+pinned upstream `packages/core/src/hooks/useListFocus.ts` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` changes Stack Toast's verification
+runner, not this hook; recovery notes contain no additional hook patch.
+Requirements 05–08 already exist in the Rust bindings and DOM controller, so
+production code is unchanged.
+
+Extended `tests/use_list_focus.browser.mjs` with input/textarea × LTR/RTL × four
+arrows assertions for interior carets, backward selections, Shift selection at
+boundaries and boundary travel; all arrows in empty/nonempty contenteditables
+and descendant targets; omitted caret-guard navigation; default menuitem selector
+with and without nested boundaries; two-item submenu navigation without parent
+interference; Escape callback versus enclosing dismissal; and synchronous
+focusin roving synchronization versus the unmanaged no-op. Synthetic key events
+assert cancellation/focus/selection preservation; the existing native input
+ArrowRight assertion checks actual browser caret movement. Neither claims
+physical-device behavior or spoken output.
+
+Evidence: `docs/closure-evidence/useListFocus-closure-05.json`. Coordinator suites:
+`cargo test --locked --test use_list_focus` and
+`node tests/use_list_focus.browser.mjs`. The Rust suite checks defaults and SSR
+attachment of all three bindings; the browser suite executes the production DOM
+controller without needing a showcase server. Cargo and browser execution are
+explicitly deferred to the coordinator; only syntax, JSON and diff checks were
+run here. The optional Dioxus/Wasm showcase bridge retains the registration
+prerequisite below. No visual comparison is claimed or required for these
+behavior-only requirements of an unstyled hook. Parent closure remains with the
+coordinator.
+
 ## Blocked integration
 
 `examples/showcase.rs` is outside the assignment. It must declare `#[path = "showcase/use_list_focus.rs"] mod use_list_focus;`, import `use_list_focus::UseListFocusExamples`, and render `UseListFocusExamples {}` in the shared showcase. Until then, the examples are covered by the focused SSR fixture but are not reachable from the shared showcase, and the optional browser bridge check cannot be run there.

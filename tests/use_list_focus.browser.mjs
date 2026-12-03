@@ -245,6 +245,102 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     el('input').focus(); el('input').setSelectionRange(1, 1)`);
   await checkKey('ArrowLeft', 'textarea');
 
+  // Closure 05: both editor kinds retain every interior caret/selection, and only
+  // release navigation at the boundary in the requested direction.
+  for (const tag of ['input', 'textarea']) {
+    for (const direction of ['ltr', 'rtl']) {
+      await evaluate(`fixture('<div id="caret-matrix" dir="${direction}"><button id="caret-before">Before</button>' +
+        '${tag === 'input' ? '<input id="caret-editor" value="abcd">' : '<textarea id="caret-editor">ab&#10;d</textarea>'}' +
+        '<button id="caret-after">After</button></div>');
+        attach('caret-matrix', {items: 'button,input,textarea', orientation: 'both', caret: true});
+        el('caret-editor').focus()`);
+      for (const [keyName, boundary, destination] of [
+        ['ArrowLeft', direction === 'rtl' ? 4 : 0, direction === 'rtl' ? 'caret-after' : 'caret-before'],
+        ['ArrowRight', direction === 'rtl' ? 0 : 4, direction === 'rtl' ? 'caret-before' : 'caret-after'],
+        ['ArrowUp', 0, 'caret-before'],
+        ['ArrowDown', 4, 'caret-after'],
+      ]) {
+        await evaluate(`el('caret-editor').focus(); el('caret-editor').setSelectionRange(2, 2)`);
+        await checkKey(keyName, 'caret-editor', false);
+        assert.deepEqual(await evaluate(`[el('caret-editor').selectionStart, el('caret-editor').selectionEnd]`),
+          [2, 2], `${tag}/${direction}/${keyName}: interior synthetic event preserves caret`);
+        await evaluate(`el('caret-editor').setSelectionRange(0, 4, 'backward')`);
+        await checkKey(keyName, 'caret-editor', false);
+        assert.deepEqual(await evaluate(`[el('caret-editor').selectionStart, el('caret-editor').selectionEnd,
+          el('caret-editor').selectionDirection]`), [0, 4, 'backward'],
+          `${tag}/${direction}/${keyName}: preserves noncollapsed selection`);
+        await evaluate(`el('caret-editor').setSelectionRange(${boundary}, ${boundary})`);
+        assert.equal(await evaluate(`key('${keyName}', el('caret-editor'), {shiftKey: true})`), false,
+          `${tag}/${direction}/${keyName}: Shift selection is not consumed at boundary`);
+        await checkKey(keyName, destination);
+      }
+    }
+  }
+
+  // No arrow is taken from rich text, including an empty editor or a child target.
+  for (const content of ['', '<span id="rich-child">Draft</span>']) {
+    await evaluate(`fixture('<div id="rich"><button id="rich-before">Before</button>' +
+      '<div id="rich-editor" contenteditable="true">${content}</div><button>After</button></div>');
+      attach('rich', {items: 'button,[contenteditable]', orientation: 'both', caret: true});
+      el('rich-editor').focus()`);
+    for (const arrow of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+      await checkKey(arrow, 'rich-editor', false);
+      if (content) assert.equal(await evaluate(`key('${arrow}', el('rich-child'))`), false);
+    }
+  }
+
+  // Omitted caret guard is false: an interior caret does not stop list navigation.
+  await evaluate(`fixture('<div id="unguarded"><input id="unguarded-input" value="abcd">' +
+    '<textarea id="unguarded-textarea">abcd</textarea><button id="unguarded-after">After</button></div>');
+    attach('unguarded', {items: 'input,textarea,button'});
+    el('unguarded-input').focus(); el('unguarded-input').setSelectionRange(2, 2)`);
+  await checkKey('ArrowDown', 'unguarded-textarea');
+  await evaluate(`el('unguarded-textarea').setSelectionRange(1, 3)`);
+  await checkKey('ArrowDown', 'unguarded-after');
+
+  // Boundary is optional: without it, the default selector includes nested menuitems,
+  // but excludes ordinary buttons. With it, the two attached levels navigate separately.
+  await evaluate(`fixture('<div id="scope-outer" role="menu"><button id="scope-first" role="menuitem">First</button>' +
+    '<button id="scope-ignored">Not a menuitem</button><div id="scope-inner" role="menu">' +
+    '<button id="scope-one" role="menuitem">One</button><button id="scope-two" role="menuitem">Two</button></div>' +
+    '<button id="scope-last" role="menuitem">Last</button></div>'); attach('scope-outer'); el('scope-first').focus()`);
+  assert.deepEqual(await evaluate(`roots.get('scope-outer').getItems().map(item => item.id)`),
+    ['scope-first', 'scope-one', 'scope-two', 'scope-last']);
+  await checkKey('ArrowDown', 'scope-one');
+  await evaluate(`attach('scope-outer', {boundary: '[role="menu"]'});
+    attach('scope-inner', {boundary: '[role="menu"]'}); el('scope-first').focus()`);
+  await checkKey('ArrowDown', 'scope-last');
+  await evaluate(`el('scope-one').focus()`);
+  await checkKey('ArrowDown', 'scope-two');
+  await checkKey('ArrowDown', 'scope-one');
+
+  // A real enclosing dismissal handler acts only when Escape was left unconsumed.
+  assert.deepEqual(await evaluate(`(() => {
+    fixture('<div id="escape-layer"><div id="escape-list"><button id="escape-item" role="menuitem">Item</button></div></div>');
+    let callbacks = 0, dismissals = 0;
+    el('escape-layer').addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.defaultPrevented) ++dismissals;
+    });
+    attach('escape-list', {escape: () => ++callbacks}); el('escape-item').focus();
+    const consumed = key('Escape');
+    const handled = [callbacks, dismissals, active()];
+    attach('escape-list');
+    const passed = key('Escape');
+    return [consumed, handled, passed, callbacks, dismissals, active()];
+  })()`), [true, [1, 0, 'escape-item'], false, 1, 1, 'escape-item']);
+
+  // Attached focusin synchronizes roving immediately, without waiting for an observer.
+  // The same handler on an unmanaged list must be a synchronous no-op.
+  for (const roving of [false, true]) {
+    assert.deepEqual(await evaluate(`(() => {
+      fixture('<div id="focus-binding"><button id="focus-one" tabindex="0">One</button>' +
+        '<button id="focus-two" tabindex="-1">Two</button></div>');
+      attach('focus-binding', {items: 'button', roving: ${roving}});
+      el('focus-two').focus();
+      return [active(), tabs('focus-binding')];
+    })()`), ['focus-two', roving ? ['-1', '0'] : ['0', '-1']]);
+  }
+
   // When wired into the shared showcase, also exercise the Rust/Dioxus event bridge.
   if (process.env.USE_LIST_FOCUS_SHOWCASE_URL) {
     await send('Page.navigate', {url: process.env.USE_LIST_FOCUS_SHOWCASE_URL});
