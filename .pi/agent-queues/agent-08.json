@@ -1219,7 +1219,11 @@
       "tests/info_tip.rs",
       "tests/info_tip_closure.browser.mjs",
       "tests/info_tip_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "InfoTip-parent-review",
