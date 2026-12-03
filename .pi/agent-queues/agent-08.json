@@ -837,7 +837,11 @@
       "tests/breadcrumb_item_closure.rs",
       "tests/breadcrumbs.browser.mjs",
       "tests/breadcrumbs.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "BreadcrumbItem-closure-05",
