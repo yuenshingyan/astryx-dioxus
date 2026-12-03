@@ -75,3 +75,55 @@ the coordinator: its `slide_down_is_the_default_preset` assertion checks the
 entry-animation default and provides **no Container Reveal coverage**. It was
 not run. No unrelated browser suite is presented as Container Reveal evidence.
 Parent closure remains with the coordinator.
+
+## closure-05 follow-up audit (requirements 05–06; blocked)
+
+Reviewed the instructions, recovery notes, saved commit and pinned hook, docs,
+stylesheet again for assignment `useContainerReveal-closure-05`. `git ls-tree`
+and a source search across `src`, `examples`, and `tests` still find no hook,
+showcase, export, or Container Reveal test. No production changes were made.
+The broader showcase allowlist now resolves prerequisite 2 above, but does not
+resolve stylesheet ownership/registration or supply a base implementation.
+
+**05:** The pinned hook documentation explicitly recommends secondary
+edit/copy/remove row actions and card/media overlays (Thumbnail remove),
+100–250ms hover dwell, immediate keyboard/touch reveal, caller-owned
+`forceState` for drag/scroll/menu gates, and keeping essential actions visible.
+There are no executable local assertions for these behaviors. After the base
+port exists, tests must assert row/overlay visibility before/after dwell,
+immediate focus/coarse-pointer visibility even under inactive state, active
+menu persistence, suppressed hover during drag/scroll, and an always-visible
+essential action. These are requirements for future tests, not claimed tests.
+
+**06 has a pinned-source discrepancy requiring coordinator clarification.**
+The hook docs have no UI preset API or named inline examples, but it is not
+accurate to say the pinned tree has no associated templates. The complete
+GitHub recursive tree response (`truncated: false`) identifies:
+
+- `packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.doc.mjs`
+- `packages/cli/assets/templates/blocks/components/Hooks/useContainerRevealHookUsage.tsx`
+
+The former declares `exampleFor: 'useContainerReveal'`, `isReady: true`, and
+name `useContainerReveal — Reveal-on-hover Row Actions`; the latter implements
+`UseContainerRevealHookUsage` with file-row edit/delete buttons. Also reviewed
+`apps/storybook/stories/UseContainerReveal.stories.tsx`, which exports Reveal,
+InvertedConceal, PreserveLayout, NestedIsolation, ManyRows, ToggleEnabled,
+HoverIntentDelay, ForcedContainerState, and ForcedContentVisibility. These are
+Storybook stories, not inline examples in the hook docs. Do not add an absence
+assertion that contradicts these pinned sources. Clarify whether 06 means only
+the hook documentation's inline catalog or requires the associated CLI template.
+
+The pinned tree also contains candidate visual references at
+`.github/visual-baseline/shots/core-hooks-usecontainerreveal--reveal__neutral-dark.png`
+and the corresponding `neutral-light.png`. Their existence does not establish
+a reproducible capture recipe or a comparison against this missing port.
+Before appearance closure, provide/approve a reproducible capture recipe and
+reference use, then implement a real image comparison; none exists here.
+
+Verification: source/Git inspection only; no Cargo, Chrome, services, manual
+device checks, or spoken-output checks. No focused tests were added because
+there is no implementation to exercise, and source-absence tests would not
+verify interaction or appearance. The existing executable `use_entry_animation`
+Rust suite is declared only as a neighboring regression suite, not evidence
+for 05 or 06, and was not run. This audit and the evidence JSON record blockers,
+not a placeholder implementation or parent closure.

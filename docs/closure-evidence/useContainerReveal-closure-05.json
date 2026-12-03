@@ -1,0 +1,11 @@
+{
+  "assignment": "useContainerReveal-closure-05",
+  "requirements": {
+    "useContainerReveal:05": "BLOCKED: No local hook, export, showcase or focused tests exist (Git tree and src/examples/tests search inspected). Pinned useContainerReveal.doc.mjs recommends row edit/copy/remove, Thumbnail overlays, 100–250ms dwell, immediate keyboard/touch, forceState drag/scroll/menu gates and always-discoverable essential actions. No actual interaction assertions or image comparisons exist. Requires the base port plus approval for assets/styles source and order registration or an explicitly approved hook-local stylesheet adaptation; generated CSS remains coordinator-owned. Candidate pinned neutral-light/dark Reveal PNGs exist, but reproducible capture recipe/reference use and actual output comparison are still required.",
+    "useContainerReveal:06": "BLOCKED pending scope clarification: pinned hook docs expose no UI presets or own named inline examples, but the complete upstream tree contains useContainerRevealHookUsage.doc.mjs with exampleFor='useContainerReveal', isReady=true and named Reveal-on-hover Row Actions, plus its implementing TSX template. Storybook also exports named stories. An assertion of no associated templates would contradict the pinned source. No executable absence assertion or visual comparison is claimed; see docs/use-container-reveal-port.md for exact paths."
+  },
+  "rust": [
+    "use_entry_animation"
+  ],
+  "browser": []
+}
