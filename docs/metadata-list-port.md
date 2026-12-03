@@ -84,6 +84,24 @@ Repair checks: `node --check` passed for both declared browser suites and
 `git diff --check` passed. Cargo and Chrome were not run, per assignment; browser
 runtime and raster comparisons still require the coordinator rerun.
 
+### Capture event-root repair
+
+At integration checkpoint `fab320e77b95fe7d5aee0457ffd7223cba52c156`, the
+seven `metadata_list` and two `metadata_list_closure` Rust tests and the existing
+`metadata_list` browser suite passed. The capture suite failed its expanded
+Collapsible exact-pairs assertion: only the three collapsed rows remained.
+The fixture had moved the live nodes into a frame appended to `document.body`,
+outside Dioxus's delegated-event mount root. The capture frame now stays under
+the examples' original parent so native disclosure clicks can reach that root.
+After a click, the fixture waits for the requested `aria-expanded` state and
+fails explicitly if it is not reached before measuring or capturing. Exact row,
+geometry and PNG comparisons remain unchanged; no production code changed.
+
+Repair checks: `node --check` passed for both declared browser suites, evidence
+JSON parsed successfully, and `git diff --check` passed. Cargo and Chrome were
+not run per assignment. The coordinator must rerun the repaired browser suite;
+no completed raster comparison or manual assistive-technology check is claimed.
+
 ## API limitation
 
 Dioxus defaults omitted RSX children to empty and does not enforce their component type. `MetadataListItem` children remain a documented contract, as in the upstream `ReactNode` slot; strict enforcement is blocked on approval of a breaking API change that would need to preserve conditionals and keyed loops.

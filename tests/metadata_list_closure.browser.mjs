@@ -66,7 +66,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       'box-sizing:border-box;padding:16px;font:400 16px/1.5 Figtree,sans-serif;' +
       '-webkit-font-smoothing:antialiased;color:var(--color-text-primary);' +
       'background-color:var(--color-background-card)';
-    document.body.append(frame);
+    // Dioxus delegates events at its mount root. Keep relocated live lists
+    // inside their original ancestors so disclosure clicks still reach it.
+    targets.MetadataListBasicMetadata.parentElement.append(frame);
     window.captureMetadataList = async ({name, rows, width, scheme, isReference, isExpanded}) => {
       const isHorizontal = name === 'MetadataListHorizontalMetadata';
       const isCollapsible = name === 'MetadataListCollapsibleMetadata';
@@ -102,8 +104,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         const toggle = frame.querySelector('button');
         if (toggle && (toggle.getAttribute('aria-expanded') === 'true') !== isExpanded) {
           toggle.click();
+          // Wait for the requested reactive state, not just a fixed paint delay.
+          for (let tick = 0; tick < 120 &&
+            (toggle.getAttribute('aria-expanded') === 'true') !== isExpanded; tick++) {
+            await new Promise(resolve => requestAnimationFrame(resolve));
+          }
         }
-        if (toggle) toggle.blur();
+        if (toggle) {
+          if ((toggle.getAttribute('aria-expanded') === 'true') !== isExpanded) {
+            throw new Error(name + ': disclosure did not reach expanded=' + isExpanded);
+          }
+          toggle.blur();
+        }
       }
       // Move the pointer off both arms, and wait for reactive layout and paint.
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
