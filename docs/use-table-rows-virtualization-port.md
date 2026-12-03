@@ -1,5 +1,65 @@
 # Row virtualization closure recovery audit
 
+## Follow-up assignment `useTableRowsVirtualization-closure-05`
+
+Status: **BLOCKED**. Requirements `useTableRowsVirtualization:05` and
+`useTableRowsVirtualization:06` remain open; this is not parent closure.
+
+Re-read `AGENTS.md`, `docs/queue-recovery.md`, the saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and the pinned hook, consumer docs and
+normative module spec at `476a3153417dbf75c565f7df05b0784e94ddd59e` (paths below).
+The saved result changes Stack Toast verifier scripts only. Current
+`src/table/component.rs` and `src/table/data.rs` still render all data rows and
+have no row virtualization capability, range/gap planner, effective-pitch state,
+row measurement or virtual full-table metadata. Neither
+`src/utils/use_table_rows_virtualization.rs` nor its JS runtime exists. Full
+rendering today is not evidence of the unequal-height *fallback* from admitted
+windowing. No production change or placeholder test was added.
+
+- **05 — missing behavior and verification:** pinned FR17 adopts a common measured
+  row height within 0.75 CSS px when cells/row numbers do not overflow, retains the
+  declared minimum, and warns once per adopted pitch in development. Range, gaps,
+  total extent and first-visible anchor must all use that effective pitch.
+  Unequal heights must release fixed constraints and render every logical row.
+  There is no admitted virtualized state against which to test these transitions.
+  Needed browser assertions: bounded equal-height rows before/after 200% text or
+  zoom while scrolled; measured pitch equals range/gap/extent pitch; preserved
+  first-visible key/fraction; one development warning per pitch; unequal-height
+  transition mounts all rows without fixed constraints or clipping. No such test
+  currently exists, and ordinary table geometry assertions do not substitute.
+- **06 — partial legacy evidence only:** existing Rust suite `table`, test
+  `table_keeps_native_structure_and_names_its_scroll_region`, asserts native
+  tbody/tr/td nesting and table/viewport names. Existing browser suite `table`
+  asserts six native rows in the grid example, compact padding/borders,
+  horizontal scrolling, focus gating and named AX `group`/`table` nodes. Neither
+  asserts virtual header/data `aria-rowindex`, full `aria-rowcount`, hidden native
+  spacer rows, or their behavior after scrolling. Needed tests must compare
+  mounted indices to the complete logical dataset (including headers), exclude
+  gaps from accessible data, and retain native semantics rather than introduce
+  grid navigation or live announcements. The API must add no visual variant enum;
+  current Table enums are pre-existing appearance controls, not hook variants.
+  The pinned consumer boundary is explicit: mounted rows retain native semantics
+  and full-table positions; unmounted rows are **not promised screen-reader
+  discovery**. No manual AT or spoken-output claim is made.
+
+**Exact prerequisite:** coordinator-supplied compatible shared viewport/content
+geometry subscription, or authorization to extend
+`src/hooks/use_scrollable_area.rs` and `src/hooks/use_scrollable_area.js`, which are
+outside this assignment's allowlist. The existing internal mount-handler API
+exposes no geometry subscription to Table. The pinned FR11/PR4 shared-owner rule
+precludes implementing a second Table-local observer/scroll owner as a workaround.
+A Table-owned admitted row-window implementation with fixed-content validation,
+canonical logical metadata, measurement and anchor support is also required
+before 05/06 integration tests can execute against a real virtualized path.
+
+No pinned appearance comparison is claimed: reproducible pinned reference
+captures and an executable output comparison remain prerequisites for any such
+claim. No Cargo, Chrome, background service, manual device or spoken-output checks
+were run. Declared existing executable regression suites are Rust `table` and
+browser `table`, deferred to the coordinator; their assertions above are not
+new passing results or row-virtualization closure evidence.
+
+
 Assignment: `useTableRowsVirtualization-closure-01`. Status: **BLOCKED**, not migrated or verified.
 
 ## Sources and recovery reviewed

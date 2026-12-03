@@ -1213,7 +1213,11 @@
       "tests/use_table_rows_virtualization.rs",
       "tests/use_table_rows_virtualization_closure.browser.mjs",
       "tests/use_table_rows_virtualization_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "68f0e54bb8da1d6e473a543ecd179cf2f62ae6fe"
+    }
   },
   {
     "id": "useTableRowsVirtualization-parent-review",
