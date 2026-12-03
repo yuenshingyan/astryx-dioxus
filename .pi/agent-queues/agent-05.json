@@ -1395,7 +1395,11 @@
       "tests/checkbox_list_closure.rs",
       "tests/checkbox_list_item.browser.mjs",
       "tests/checkbox_list_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "CheckboxList-closure-05",
