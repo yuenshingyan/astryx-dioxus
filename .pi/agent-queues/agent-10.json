@@ -839,7 +839,11 @@
       "tests/command_palette_item.rs",
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "CommandPaletteInput-closure-05",
