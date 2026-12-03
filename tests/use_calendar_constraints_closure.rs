@@ -94,6 +94,78 @@ fn anchor_exception_belongs_only_to_minimum_span() {
 }
 
 #[test]
+fn scheduling_rules_combine_recurring_closures_with_exact_unavailable_dates() {
+    let holidays = [(2026.0, 5.0, 19.0)];
+    let blackouts = [(2026.0, 5.0, 20.0)];
+    let sold_out = [(2026.0, 5.0, 23.0)];
+    let is_open_weekday = |day: CalendarConstraintDate| day.get_day() != 1.0;
+    let is_available = |day: CalendarConstraintDate| {
+        let key = (day.get_full_year(), day.get_month(), day.get_date());
+        !holidays.contains(&key) && !blackouts.contains(&key) && !sold_out.contains(&key)
+    };
+    let rules: [&dyn Fn(CalendarConstraintDate) -> bool; 2] = [&is_open_weekday, &is_available];
+    let view = use_calendar_constraints(UseCalendarConstraintsOptions {
+        date_constraints: &rules,
+        ..Default::default()
+    })
+    .unwrap();
+
+    for candidate in [
+        date(2026, 6, 1),
+        date(2026, 6, 8),
+        date(2026, 6, 15),
+        date(2026, 6, 22),
+        date(2026, 6, 29),
+        date(2026, 6, 19), // Holiday.
+        date(2026, 6, 20), // Blackout.
+        date(2026, 6, 23), // Sold out.
+    ] {
+        assert!(view.is_date_disabled(candidate), "{candidate:?}");
+    }
+    for candidate in [
+        date(2026, 6, 18),
+        date(2026, 6, 21),
+        date(2026, 6, 24),
+        date(2026, 7, 19), // Same day number, different month.
+        date(2027, 6, 19), // Same month/day, different year.
+    ] {
+        assert!(!view.is_date_disabled(candidate), "{candidate:?}");
+    }
+}
+
+#[test]
+fn bespoke_range_availability_combines_season_span_and_weekly_closures() {
+    let is_open_weekday = |day: CalendarConstraintDate| day.get_day() != 1.0;
+    let rules: [&dyn Fn(CalendarConstraintDate) -> bool; 1] = [&is_open_weekday];
+    let options = UseCalendarConstraintsOptions {
+        min: Some("2026-06-05"),
+        max: Some("2026-06-25"),
+        max_range_span: Some(8), // Seven nights, counting both endpoints.
+        date_constraints: &rules,
+        ..Default::default()
+    };
+    let choosing_start = use_calendar_constraints(options).unwrap();
+    let choosing_end = use_calendar_constraints(UseCalendarConstraintsOptions {
+        range_anchor: Some(date(2026, 6, 10)),
+        ..options
+    })
+    .unwrap();
+    let completed_or_cancelled = use_calendar_constraints(options).unwrap();
+
+    assert!(!choosing_start.is_date_disabled(date(2026, 6, 25)));
+    assert!(!choosing_end.is_date_disabled(date(2026, 6, 17)));
+    assert!(choosing_end.is_date_disabled(date(2026, 6, 18)));
+    assert!(choosing_end.is_date_disabled(date(2026, 6, 15))); // Closed Monday.
+    assert!(!choosing_end.is_date_disabled(date(2026, 6, 16))); // Endpoint-only rule.
+    assert!(!completed_or_cancelled.is_date_disabled(date(2026, 6, 25)));
+    for view in [&choosing_start, &choosing_end, &completed_or_cancelled] {
+        assert!(view.is_date_disabled(date(2026, 6, 4)));
+        assert!(view.is_date_disabled(date(2026, 6, 26)));
+        assert!(view.is_date_disabled(date(2026, 6, 8)));
+    }
+}
+
+#[test]
 fn every_cell_check_runs_predicates_synchronously_against_current_caller_data() {
     let is_available = Cell::new(true);
     let calls = Cell::new(0);

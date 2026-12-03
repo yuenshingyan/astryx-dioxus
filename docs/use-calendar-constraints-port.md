@@ -43,6 +43,44 @@ already satisfies requirements 01–04; production code is unchanged.
   This stateless hook has no appearance to capture; no visual, manual-device,
   or spoken-output verification is claimed. Parent closure is unchanged.
 
+## Closure evidence: useCalendarConstraints-closure-05
+
+Reviewed `AGENTS.md`, the port notes, `docs/queue-recovery.md`, and the saved
+hook notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before extending tests.
+The pinned upstream hook, tests, and API documentation were re-read and their
+Git blob hashes verified. The Hotel Booking template source was also read and
+verified as blob `72677b3fe5d0ef36fabd773b60bc49dc9ebf4f16`; its metadata hash is
+recorded above. The API page has no named inline examples, but the literal claim
+that there are no associated templates is contradicted by that metadata.
+This assignment verifies the documented hook patterns, not Calendar's separately
+owned template rendering or picker interaction. Production code is unchanged.
+
+In executable Rust suite `use_calendar_constraints_closure`:
+
+- `scheduling_rules_combine_recurring_closures_with_exact_unavailable_dates`
+  asserts all five June 2026 Mondays are disabled, alongside distinct loaded
+  holiday, blackout, and sold-out dates. Neighboring open dates remain enabled;
+  the same day number in another month or year does not match an unavailable date.
+- `bespoke_range_availability_combines_season_span_and_weekly_closures` uses the
+  pinned template's June 5–25 season, closed Mondays, and eight-day inclusive
+  span (seven nights). It asserts unrestricted eligible starts before anchoring,
+  the exact span edge and rejection beyond it, retained closures and bounds,
+  and restored season availability after clearing the anchor. An enabled endpoint
+  beyond a closed Monday explicitly demonstrates that interior-date validation
+  remains caller-owned. This is a hook contract test, not a rendered range picker.
+- Existing `every_cell_check_runs_predicates_synchronously_against_current_caller_data`
+  asserts immediate availability changes from caller-owned loaded data and one
+  predicate invocation per check; no network work is introduced in predicates.
+
+The existing Node-executable adapter suite `use_calendar_constraints_closure`
+passed in UTC and America/Los_Angeles: native local civil fields (including DST
+and year 42) and independently mutable Date instances are compared explicitly.
+It does not execute the Rust/Wasm binding. Scoped rustfmt and `git diff --check`
+passed. Cargo, Chrome, shared checks, and Rust test execution were not run per
+assignment; the coordinator owns those runs. There is no hook appearance or DOM
+to capture, and no visual parity, manual-device, or spoken-output claim is made.
+Checklist and parent closure remain unchanged.
+
 ## Blocked
 
 - None for the assigned hook. Native Rust cannot supply a JavaScript object; the native civil-date fallback is documented above.
