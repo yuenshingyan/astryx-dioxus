@@ -102,6 +102,52 @@ JSON parsed successfully, and `git diff --check` passed. Cargo and Chrome were
 not run per assignment. The coordinator must rerun the repaired browser suite;
 no completed raster comparison or manual assistive-technology check is claimed.
 
+## MetadataList-closure-09 handoff (requirements 09–10 only)
+
+Read the recovery notes and compared the saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: the component and showcase
+already contain both assigned patterns unchanged. No production changes were
+needed. Re-read the pinned component, item, Multi-Column and Showcase templates
+and their docs, Token, HStack, Stack styles and Neutral token resolutions.
+The local upstream archive's MetadataList files and theme files were checked
+using Git blob SHA-1 against the tree for
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Additional template provenance:
+
+| Source | Git blob |
+| --- | --- |
+| MetadataListMultiColumnMetadata.tsx | `b0427676a67a00f5206caa088a7673425ac69b6b` |
+| MetadataListMultiColumnMetadata.doc.mjs | `e89aef5cc8fe61ef862badeecbea07b8e108c79f` |
+| MetadataListShowcase.tsx | `9198921d0177ddee07d4a536c5c5943878dddbf8` |
+| MetadataListShowcase.doc.mjs | `804df8554da829dfffab57e1cce48c587ba3968b` |
+
+`metadata_list_closure::assigned_showcase_examples_render_pinned_rows_and_real_tokens`
+imports the actual showcase module and checks both headings, native pair counts,
+exact scalar values, six stacked Multi-Column items and two actual tokens inside
+Tags. The existing `metadata_list.browser` suite already asserts headings, row
+contents, grid display, real token labels and native Tags accessibility roles.
+
+Extended `metadata_list_closure.browser`'s independent literal-token reference
+replay to both assigned examples. Showcase uses 420px/180px content widths;
+Multi-Column uses 600px/280px to verify two/one columns without inventing a
+responsive override below the pin's 280px minimum. Both light and dark compare
+actual PNG bytes, term/value boxes, grid-item boxes, token boxes, exact pairs,
+capture height and unclipped bounds. Multi-Column additionally requires two
+tokens and their 4px HStack gap. The reference paints Token using pinned default
+size, typography, radius and translucent Neutral background, independently of
+the port classes/variables. Existing deterministic frame, font and pixel-origin
+controls are retained. Captures are reproducibly regenerated in the comparison
+suite; these are source replays, not historical screenshots or an executed
+upstream React build. Surrounding catalog chrome is outside the capture.
+
+Local checks: standalone rustfmt (edition 2024, skip_children) and `node --check`
+for both declared browser suites, evidence JSON parsing, and `git diff --check`.
+No Cargo, Chrome, service, manual device or spoken-output check was run. Runtime
+and PNG comparisons await coordinator execution of the suites declared in
+`closure-evidence/MetadataList-closure-09.json`. No stylesheet, component,
+showcase, checklist or parent closure changed.
+
 ## API limitation
 
 Dioxus defaults omitted RSX children to empty and does not enforce their component type. `MetadataListItem` children remain a documented contract, as in the upstream `ReactNode` slot; strict enforcement is blocked on approval of a breaking API change that would need to preserve conditionals and keyed loops.

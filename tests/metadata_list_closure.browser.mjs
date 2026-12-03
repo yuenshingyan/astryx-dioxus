@@ -4,7 +4,9 @@ import {withTarget} from './card_metrics.mjs';
 // Independent, offline paint replay of Meta Astryx 476a3153417dbf75c565f7df05b0784e94ddd59e.
 // Sources: packages/core/src/MetadataList/{MetadataList,MetadataListItem}.tsx;
 // packages/cli/assets/templates/blocks/components/MetadataList/MetadataList{Basic,
-// Collapsible,Horizontal}Metadata.tsx; theme/tokens.stylex.ts; reset.css;
+// Collapsible,Horizontal,MultiColumn}Metadata.tsx and MetadataListShowcase.tsx;
+// Token/Token.tsx; HStack/HStack.tsx; Stack/{Stack.tsx,stack.stylex.ts};
+// theme/tokens.stylex.ts; reset.css;
 // packages/themes/neutral/src/{neutralTheme.ts,neutralPalettes.generated.ts}.
 // Literal token resolutions below deliberately do not use the port's CSS classes
 // or variables. This is a source replay, not an executed upstream React build.
@@ -22,6 +24,19 @@ const referenceStyle = `
 [data-list-reference] .horizontal > div { display:flex; flex-direction:column; gap:0.125rem; }
 [data-list-reference] .horizontal :is(dt,dd) { min-height:auto; }
 [data-list-reference] .horizontal dt { word-break:normal; }
+[data-list-reference] dl.multi { grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:1rem; align-items:normal; }
+[data-list-reference] .multi > div { display:flex; flex-direction:column; gap:0.125rem; }
+[data-list-reference] .multi :is(dt,dd) { min-height:auto; }
+[data-list-reference] .multi dt { word-break:normal; }
+[data-list-reference] .tags { display:flex; flex-direction:row; align-items:stretch; gap:0.25rem; }
+[data-list-reference] .token { display:inline-flex; align-items:center; gap:0.25rem;
+  padding:0 0.5rem; border:0 none; border-radius:0.375rem; font-family:inherit;
+  font-size:0.75rem; line-height:1.6667; font-weight:500; white-space:nowrap;
+  text-decoration:none; max-width:100%; overflow:hidden; height:24px;
+  background-color:light-dark(#0000000f,#ffffff1a); color:light-dark(#000,#fff); }
+[data-list-reference] .token > span { overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; min-width:0; unicode-bidi:isolate; }
 [data-list-reference] button { appearance:none; background-color:transparent;
   border-width:0; border-style:none; padding:0.5rem 0; cursor:pointer;
   color:light-dark(#1b1b1b,#f1f1f1); font-size:0.875rem; line-height:1.4286;
@@ -30,6 +45,10 @@ const referenceStyle = `
 const simpleRows = [['Name', 'MetadataList'], ['Status', 'Active'], ['Owner', 'Joey']];
 const allRows = [...simpleRows, ['Created', 'Jan 15, 2026'], ['Updated', 'Mar 26, 2026'], ['Priority', 'Tier 1']];
 const examples = {
+  MetadataListShowcase: {id: 'metadata-list-showcase', rows: simpleRows},
+  MetadataListMultiColumnMetadata: {id: 'metadata-list-multi', rows: [
+    ...simpleRows, ['Created', 'Jan 15, 2026'], ['Tags', 'componentxds'], ['Priority', 'Tier 1'],
+  ]},
   MetadataListBasicMetadata: {id: 'metadata-list-basic', rows: simpleRows},
   MetadataListCollapsibleMetadata: {id: 'metadata-list-collapsible', rows: allRows},
   MetadataListHorizontalMetadata: {id: 'metadata-list-horizontal', rows: [
@@ -71,6 +90,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     targets.MetadataListBasicMetadata.parentElement.append(frame);
     window.captureMetadataList = async ({name, rows, width, scheme, isReference, isExpanded}) => {
       const isHorizontal = name === 'MetadataListHorizontalMetadata';
+      const isMulti = name === 'MetadataListMultiColumnMetadata';
       const isCollapsible = name === 'MetadataListCollapsibleMetadata';
       frame.toggleAttribute('data-list-reference', isReference);
       frame.style.width = width + 'px';
@@ -80,13 +100,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         const root = document.createElement('div');
         const dl = document.createElement('dl');
         if (isHorizontal) dl.className = 'horizontal';
+        if (isMulti) dl.className = 'multi';
         const visible = isCollapsible && !isExpanded ? rows.slice(0, 3) : rows;
         for (const [label, value] of visible) {
           const term = document.createElement('dt');
           const definition = document.createElement('dd');
           term.textContent = label;
           definition.textContent = value;
-          if (isHorizontal) {
+          if (isMulti && label === 'Tags') {
+            const stack = document.createElement('div');
+            stack.className = 'tags';
+            for (const text of ['component', 'xds']) {
+              const token = document.createElement('span');
+              token.className = 'token';
+              const tokenLabel = document.createElement('span');
+              tokenLabel.textContent = text;
+              token.append(tokenLabel);
+              stack.append(token);
+            }
+            definition.replaceChildren(stack);
+          }
+          if (isHorizontal || isMulti) {
             const item = document.createElement('div');
             item.append(term, definition);
             dl.append(item);
@@ -128,6 +162,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       return {
         height,
         geometry: [...frame.querySelectorAll('dl,dt,dd,button')].map(box),
+        tokenGeometry: [...frame.querySelectorAll('.token,.astryx-token')].map(box),
+        itemGeometry: [...frame.querySelectorAll('dl > div')].map(box),
         rows: [...frame.querySelectorAll('dt')].map(dt => [dt.textContent, dt.nextElementSibling.textContent]),
         hasOverflow: frame.scrollWidth > frame.clientWidth || frame.scrollHeight > frame.clientHeight,
       };
@@ -151,7 +187,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   for (const [name, {rows}] of Object.entries(examples)) {
     for (const scheme of ['light', 'dark']) {
-      for (const contentWidth of [420, 180]) {
+      // The pin deliberately has a 280px minimum track, not a fluid phone track.
+      const widths = name === 'MetadataListMultiColumnMetadata' ? [600, 280] : [420, 180];
+      for (const contentWidth of widths) {
         for (const isExpanded of name === 'MetadataListCollapsibleMetadata' ? [false, true] : [false]) {
           const label = `${name}, ${scheme}, ${contentWidth}px, expanded=${isExpanded}`;
           const params = {name, rows, scheme, width: contentWidth + 32, isExpanded};
@@ -160,6 +198,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
           const expectedRows = name === 'MetadataListCollapsibleMetadata' && !isExpanded ? rows.slice(0, 3) : rows;
           assert.deepEqual(actual.rows, expectedRows, `${label}: exact visible term/definition pairs`);
           assert.deepEqual(actual.geometry, reference.geometry, `${label}: all row and toggle boxes`);
+          assert.deepEqual(actual.tokenGeometry, reference.tokenGeometry, `${label}: token boxes and gap`);
+          assert.deepEqual(actual.itemGeometry, reference.itemGeometry, `${label}: grid item boxes`);
+          if (name === 'MetadataListMultiColumnMetadata') {
+            assert.equal(actual.tokenGeometry.length, 2, `${label}: both real tokens captured`);
+            assert.equal(actual.tokenGeometry[1][0] - actual.tokenGeometry[0][0] - actual.tokenGeometry[0][2],
+              4, `${label}: HStack one-step token gap`);
+            assert.equal(actual.itemGeometry[0][1] === actual.itemGeometry[1][1], contentWidth === 600,
+              `${label}: two columns at 600px and one at 280px`);
+          }
           assert.equal(actual.height, reference.height, `${label}: capture height`);
           assert.ok(actual.png.equals(reference.png), `${label}: PNG differs from pinned-source replay`);
           if (name === 'MetadataListHorizontalMetadata') {
@@ -172,5 +219,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }
   }
   assert.deepEqual(exceptions, []);
-  console.log('MetadataList: Basic, Collapsible (both states), Horizontal match pinned-source PNGs in light/dark at two widths');
+  console.log('MetadataList: all five examples match pinned-source PNGs in light/dark at two widths, including Multi-Column token paint and grid');
 });
