@@ -2224,7 +2224,11 @@
       "tests/heading.rs",
       "tests/heading_closure.browser.mjs",
       "tests/heading_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Heading-closure-09",
