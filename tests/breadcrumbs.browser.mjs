@@ -21,6 +21,34 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const trail = document.querySelector('nav[aria-label="Breadcrumb, ' + name + ' separator"]');
     return [...trail.querySelectorAll('.astryx-breadcrumb-item__separator')].map(node => node.textContent.trim());
   })`), ['›', '→', '·'].map(mark => [mark, mark, mark]));
+  // Assert each catalog trail's destinations and static current page, not just its item count.
+  for (const [id, labels, hrefs] of [
+    ['breadcrumbs-default', ['Home', 'Projects', 'My Project'], ['/', '/projects']],
+    ['breadcrumbs-deep', ['Home', 'Products', 'Electronics', 'Phones', 'iPhone 15 Pro'],
+      ['/', '/products', '/products/electronics', '/products/electronics/phones']],
+  ]) {
+    assert.deepEqual(await evaluate(`(() => {
+      const trail = document.getElementById(${JSON.stringify(id)});
+      return [[...trail.querySelectorAll('li > .astryx-breadcrumb-item__content')].map(node => node.textContent.trim()),
+        [...trail.querySelectorAll('a')].map(node => node.getAttribute('href')),
+        [...trail.querySelectorAll('[aria-current="page"]')].map(node => [node.tagName, node.textContent.trim()])];
+    })()`), [labels, hrefs, [['SPAN', labels.at(-1)]]]);
+  }
+  assert.deepEqual(await evaluate(`['Chevron', 'Arrow', 'Dot'].map(name => {
+    const trail = document.querySelector('nav[aria-label="Breadcrumb, ' + name + ' separator"]');
+    const separators = [...trail.querySelectorAll('.astryx-breadcrumb-item__separator')];
+    return separators.map(node => [node.getAttribute('aria-hidden'), node.getClientRects().length > 0]);
+  })`), Array.from({length: 3}, () => [['true', false], ['true', true], ['true', true]]));
+  assert.deepEqual(await evaluate(`(() => {
+    const trail = document.querySelector('nav[aria-label="Breadcrumb, Arrow separator"]');
+    const arrow = trail.querySelector('li:nth-child(2) .astryx-breadcrumb-item__separator > span');
+    trail.dir = 'ltr';
+    const ltr = getComputedStyle(arrow).transform;
+    trail.dir = 'rtl';
+    const rtl = getComputedStyle(arrow).transform;
+    trail.removeAttribute('dir');
+    return [ltr, rtl];
+  })()`), ['none', 'matrix(-1, 0, 0, 1, 0, 0)']);
   assert.deepEqual(await evaluate(`(() => {
     const trail = document.getElementById('breadcrumbs-default');
     const [first, second] = trail.querySelectorAll('.astryx-breadcrumb-item__separator');
