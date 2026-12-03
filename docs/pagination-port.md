@@ -88,6 +88,87 @@ actually slices its rows. The examples use offline assets and children-mode Tabl
   forced-color states) remain open. The Cargo and browser suites were not run
   in this assignment.
 
+## Pagination-closure-01 behavioral evidence
+
+Reviewed `AGENTS.md`, `docs/queue-recovery.md`, and the saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before extending coverage. That commit's
+own diff concerns the Stack Toast verifier, not Pagination; its saved Pagination
+implementation already contains the assigned behaviors. Re-downloaded the pinned
+`Pagination.tsx` and English documentation and verified their Git blob hashes
+against the references above. No production Pagination or CSS changes were needed.
+
+Declared executable suites (execution deferred to the coordinator):
+
+- Existing `pagination` Rust integration suite: default numbered/ellipsis window,
+  default medium size, items-first count, nonfinite/negative/zero/fractional sizes,
+  cursor `has_more` bounds, editable box attributes, arbitrary selector options,
+  and disabled controls.
+- New `pagination_closure` Rust integration suite:
+  `six_displays_preserve_their_contract_at_both_sizes_and_disabled_states` checks
+  all six displays across Small/Medium and enabled/disabled, exact readouts,
+  radio counts/selection, editable values, selector options and attributes;
+  `controlled_page_clamps_to_one_and_items_override_even_a_zero_page_total`
+  checks lower-bound normalization, items precedence and omitted selector;
+  `nonfinite_and_subunit_page_sizes_keep_a_positive_page_count` checks negative
+  infinity, NaN, positive infinity, subunit and fractional normalization.
+- Existing `pagination` browser suite: editable input commits/clamps, dot
+  selection, count/compact transitions, size reset and unknown-total navigation.
+- New `pagination_closure` browser suite: a caller initially declines page
+  requests (the count stays unchanged while callbacks repeat), then accepts
+  updates; exact callback traces prove size-before-page ordering, resetting to
+  one from another page and while already on one. Its fixture uses arbitrary
+  options 3/17/41. All six disabled displays are activated programmatically and
+  must emit neither page nor size callbacks.
+
+The additional fixture lives in `examples/showcase/pagination.rs`. These are
+behavioral assertions, not a screenshot comparison or a visual-parity claim.
+`node --check tests/pagination_closure.browser.mjs`, standalone rustfmt and
+`git diff --check` passed locally. Cargo and browser execution were intentionally
+not run, per the assignment; the coordinator must run the declared suites.
+
+Pinned appearance remains BLOCKED: this worktree has no reproducible pinned
+React reference capture fixture/artifacts for the six displays in both sizes and
+enabled/disabled states. Those references and an executable output-image
+comparison against the same viewport/theme/font configuration are prerequisites
+to claiming visual parity. DOM/state assertions here do not close that gap.
+No manual device or spoken-output checks are claimed. Parent closure remains
+with the coordinator.
+
+## Pagination-closure-01 integration repair
+
+The coordinator's check at `c4f651c10115de8b0af2b8c8c91b3187caa98237`
+passed all 11 `pagination` and three `pagination_closure` Rust tests and the
+existing `pagination` browser suite. The new browser suite failed during its
+first readiness poll: the fixture root had not mounted, so calling
+`querySelector` on it threw before polling could continue. The scoped repair
+makes the root lookup optional as well as the navigation lookup; it does not
+change production behavior or weaken the ready-content condition.
+
+Local verification: `node --check tests/pagination_closure.browser.mjs`,
+`git diff --check`, and a Node VM check evaluating the actual suite's readiness
+expression against absent-root, absent-nav, pending-content and ready-content
+fixtures passed. The first three cases keep polling; only `31–40 of 95` is ready.
+No Cargo or Chrome was run locally. The repaired browser suite still requires
+coordinator execution. The pinned-appearance prerequisite above remains open.
+
+## Pagination-closure-01 selector assertion repair
+
+The coordinator's check at `8837bb23ac9431c8b0b9fd5e0273ea536271f133`
+passed both focused Rust suites and the existing browser suite. The closure
+browser then failed because its options assertion omitted the native Selector's
+intentional disabled placeholder. The fixture starts at size 10, outside the
+configured 3/17/41 choices; the placeholder has empty value and displays 10.
+The repaired assertion compares all four options' value, text, disabled and
+selected properties: only the placeholder is disabled/selected, and the three
+configured sizes remain enabled. No production code changed.
+
+Local `node --check tests/pagination_closure.browser.mjs` and `git diff --check`
+passed. A Node VM check of the actual option assertion accepted the expected
+placeholder plus choices and rejected a missing placeholder, an enabled
+placeholder, and an extra choice. Cargo and Chrome were not run; coordinator
+execution of the repaired suite remains required. Pinned visual comparison
+remains blocked on the reference prerequisites described above.
+
 ## Blocked
 
 - Pagination:07: Pagination rejects unsafe URLs through the shared filter, but

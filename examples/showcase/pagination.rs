@@ -26,6 +26,7 @@ pub(super) fn PaginationExamples() -> Element {
             PaginationPageSize {}
             PaginationVariants {}
             PaginationWithTable {}
+            PaginationClosureContracts {}
         }
     }
 }
@@ -164,6 +165,55 @@ fn PaginationWithTable() -> Element {
                 PaginationWithOptions { page: page(), total_items: PEOPLE.len() as u32, page_size: f64::from(PAGE_SIZE),
                     variant: PaginationDisplay::Count, size: PaginationSize::Small, label: "People pages",
                     on_change: move |next| page.set(next),
+                }
+            }
+        }
+    }
+}
+
+// Keep callback effects observable independently of whether the caller accepts a request.
+#[component]
+fn PaginationClosureContracts() -> Element {
+    let mut page = use_signal(|| 4u32);
+    let mut page_size = use_signal(|| 10u32);
+    let mut should_accept = use_signal(|| false);
+    let mut events = use_signal(Vec::<String>::new);
+    let event_text = events.read().join(",");
+    rsx! {
+        section { id: "pagination-closure-contracts",
+            h3 { "Pagination — Controlled contract" }
+            button { r#type: "button", onclick: move |_| should_accept.toggle(),
+                "data-accepting": should_accept().to_string(), "Toggle caller acceptance"
+            }
+            button { r#type: "button", onclick: move |_| page.set(2), "Set caller page to 2" }
+            output { id: "pagination-closure-events", "{event_text}" }
+            PaginationWithOptions {
+                label: "Controlled contract", page: page(), total_items: 95, total_pages: 1,
+                page_size: f64::from(page_size()), page_size_options: vec![3, 17, 41],
+                variant: PaginationDisplay::Count,
+                on_page_size_change: move |next| {
+                    events.write().push(format!("size:{next}"));
+                    page_size.set(next);
+                },
+                on_change: move |next| {
+                    events.write().push(format!("page:{next}"));
+                    if should_accept() { page.set(next); }
+                },
+            }
+            for (name, variant) in [
+                ("pages", PaginationDisplay::Pages),
+                ("count", PaginationDisplay::Count),
+                ("compact", PaginationDisplay::Compact),
+                ("dots", PaginationDisplay::Dots),
+                ("input", PaginationDisplay::Input),
+                ("none", PaginationDisplay::None),
+            ] {
+                PaginationWithOptions {
+                    key: "{name}", label: "Disabled {name}", page: 4, total_pages: 10,
+                    total_items: 95, variant, is_disabled: true, size: PaginationSize::Small,
+                    page_size_options: vec![3, 17, 41],
+                    on_change: move |next| events.write().push(format!("disabled:{next}")),
+                    on_page_size_change: move |next| events.write().push(format!("disabled-size:{next}")),
                 }
             }
         }
