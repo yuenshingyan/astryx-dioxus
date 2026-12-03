@@ -52,6 +52,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     attach('menu'); el('a').focus()`);
   await checkKey('ArrowRight', 'a', false);
   await checkKey('PageDown', 'a', false);
+  await checkKey('PageUp', 'a', false);
   await checkKey('ArrowDown', 'c');
   await checkKey('ArrowDown', 'a');
   await checkKey('ArrowUp', 'c');
@@ -80,6 +81,57 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await checkKey('ArrowRight', 'a');
   await checkKey('ArrowDown', 'c');
   await checkKey('ArrowUp', 'a');
+
+  // Closure 01/02: every orientation in both directions, including both non-wrapping edges.
+  for (const direction of ['ltr', 'rtl']) {
+    for (const orientation of ['horizontal', 'vertical', 'both']) {
+      await evaluate(`fixture('<div id="matrix" dir="${direction}">' +
+        '<button role="menuitem" disabled>Disabled first</button><button role="menuitem" id="m1">First</button>' +
+        '<button role="menuitem" aria-disabled="true">Disabled middle</button><button role="menuitem" id="m2">Last</button>' +
+        '<button role="menuitem" disabled>Disabled last</button></div>');
+        attach('matrix', {orientation: '${orientation}', wrap: false}); el('m1').focus()`);
+      const forward = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+      const backward = direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+      const pairs = orientation === 'horizontal' ? [[forward, backward]] :
+        orientation === 'vertical' ? [['ArrowDown', 'ArrowUp']] :
+          [[forward, backward], ['ArrowDown', 'ArrowUp']];
+      for (const [next, previous] of pairs) {
+        await checkKey(previous, 'm1');
+        await checkKey(next, 'm2');
+        await checkKey(next, 'm2');
+        await checkKey(previous, 'm1');
+      }
+      const ignored = orientation === 'horizontal' ? ['ArrowDown', 'ArrowUp'] :
+        orientation === 'vertical' ? ['ArrowLeft', 'ArrowRight'] : [];
+      for (const key of ignored) await checkKey(key, 'm1', false);
+      await checkKey('End', 'm2');
+      await checkKey('Home', 'm1');
+      await evaluate(`roots.get('matrix').setNavigation('${orientation}', true, false, false, false)`);
+      await checkKey('End', 'm1', false);
+      await evaluate(`el('m2').focus()`);
+      await checkKey('Home', 'm2', false);
+      for (const [next, previous] of pairs) {
+        await checkKey(next, 'm1');
+        await checkKey(previous, 'm2');
+      }
+    }
+  }
+
+  // Closure 04: roving=false must not write tabindex, even after dynamic changes or focus helpers.
+  await evaluate(`fixture('<div id="unmanaged"><button id="u1" tabindex="7">One</button>' +
+    '<button id="u2" tabindex="-1">Two</button><button id="u3">Three</button></div>');
+    attach('unmanaged', {items: 'button'});
+    window.tabWrites = [];
+    window.tabObserver = new MutationObserver(records => tabWrites.push(...records.map(r => r.target.id)));
+    tabObserver.observe(el('unmanaged'), {subtree: true, attributes: true, attributeFilter: ['tabindex']});
+    el('u1').focus(); key('ArrowDown'); key('End'); key('Home');
+    roots.get('unmanaged').focusItem(2); roots.get('unmanaged').focusFirst(); roots.get('unmanaged').focusLast();
+    el('u1').disabled = true; el('u2').setAttribute('aria-disabled', 'true');
+    el('unmanaged').insertAdjacentHTML('beforeend', '<button id="u4" tabindex="4">Four</button>');
+    el('u3').remove()`);
+  assert.deepEqual(await evaluate(`tabs('unmanaged')`), ['7', '-1', '4']);
+  assert.deepEqual(await evaluate(`tabWrites`), [], 'roving=false never writes tabindex');
+  await evaluate(`tabObserver.disconnect()`);
 
   // Only the nearest menu level owns its items and bubbled consumer keys.
   assert.deepEqual(await evaluate(`(() => {
@@ -123,7 +175,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await checkKey('PageDown', 'p6');
   assert.equal(await evaluate(`el('page').scrollTop`), 100);
   await checkKey('PageUp', 'p5');
+  assert.equal(await evaluate(`el('page').scrollTop`), 100, 'PageUp first reaches the visible enabled edge');
   await checkKey('PageUp', 'p1');
+  assert.equal(await evaluate(`el('page').scrollTop`), 0, 'PageUp then moves one viewport');
   await checkKey('PageUp', 'p1');
   await checkKey('PageDown', 'p2');
   await checkKey('PageDown', 'p6');
@@ -151,8 +205,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`[roots.get('roving').focusFirst(), roots.get('roving').focusLast()]`), [false, false]);
   await evaluate(`el('roving').insertAdjacentHTML('beforeend', '<button id="fresh">Fresh</button>')`);
   await waitFor(`el('fresh').getAttribute('tabindex') === '0'`);
+  // Re-enabling an earlier target keeps the existing stop; removing it promotes the repaired target.
+  await evaluate(`el('a').disabled = false; el('c').removeAttribute('aria-disabled')`);
+  await waitFor(`tabs('roving').join() === '-1,-1,0'`);
+  await evaluate(`el('fresh').focus()`);
+  await checkKey('ArrowUp', 'c');
+  assert.deepEqual(await evaluate(`tabs('roving')`), ['-1', '0', '-1']);
+  await evaluate(`el('c').remove()`);
+  await waitFor(`tabs('roving').join() === '0,-1'`);
+  await evaluate(`el('a').focus()`);
+  await checkKey('ArrowDown', 'fresh');
+  assert.deepEqual(await evaluate(`tabs('roving')`), ['-1', '0']);
   await evaluate(`roots.get('roving').disconnect(); el('a').disabled = false`);
-  assert.deepEqual(await evaluate(`tabs('roving')`), [null, null, null]);
+  assert.deepEqual(await evaluate(`tabs('roving')`), [null, null]);
 
   // Real native caret behavior, including a selection, direction and an empty editor.
   await evaluate(`fixture('<div id="editors"><button id="previous">Previous</button>' +

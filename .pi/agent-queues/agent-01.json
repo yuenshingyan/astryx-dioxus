@@ -1509,7 +1509,11 @@
       "tests/use_list_focus.rs",
       "tests/use_list_focus_closure.browser.mjs",
       "tests/use_list_focus_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "abc4e7781d7729f7edb56d91c787f35a1c49b83e"
+    }
   },
   {
     "id": "useListFocus-closure-05",

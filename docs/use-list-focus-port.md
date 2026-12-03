@@ -16,6 +16,29 @@ Source: Astryx revision `476a3153417dbf75c565f7df05b0784e94ddd59e`, [`hooks/useL
 - `tests/use_list_focus.browser.mjs` exercises the production DOM controller against actual Chromium layout: orientation and RTL, wrap and Home/End toggles, nested target ordering and ownership, Escape cancellation/passthrough, clamping and enabled focus results, scroll viewport edges and non-scrolling paging, Tab traversal and roving repair/cleanup, and caret/selection protection. Run `node tests/use_list_focus.browser.mjs` with the coordinator's CDP browser. It does not require a server for the controller cases. Set `USE_LIST_FOCUS_SHOWCASE_URL` to also exercise Dioxus mount, native key cancellation, focusin and Escape focus return after showcase registration.
 - Rust/Wasm compilation and both regression suites were not run in the agent worktree. The checklist remains open. After automated verification, manually check keyboard focus visibility and screen-reader roles/announcements, cross-browser (especially Safari/Firefox) native Tab order and paging, and multiline/RTL caret movement with physical keyboard layouts. Compare the examples' readability, focus ring and reflow visually once registered.
 
+## Closure assignment `useListFocus-closure-01`
+
+Reviewed the implementation, saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(a Stack Toast verification-runner change, not a missing hook patch), and
+`docs/queue-recovery.md` (no additional useListFocus recovery listed). Re-read
+`packages/core/src/hooks/useListFocus.ts` at the pinned revision above. All four
+assigned option behaviors already exist; no production code was changed.
+
+Extended `tests/use_list_focus.browser.mjs` with an orientation × LTR/RTL matrix,
+both wrapping endpoints, disabled first/last Home/End targets, both disabled paging
+keys, mirrored PageUp scroll-position assertions, unmanaged tabindex mutation
+observation, and roving re-enable/arrow/removal repair assertions. Evidence mapping:
+`docs/closure-evidence/useListFocus-closure-01.json`. Executable coordinator suites
+are `cargo test --locked --test use_list_focus` and
+`node tests/use_list_focus.browser.mjs`; no showcase URL is required for these
+controller assertions.
+
+Only JavaScript syntax, JSON parsing, and diff whitespace checks were run for this
+closure. Cargo and browser execution are deliberately deferred to the coordinator.
+No visual parity, device, or spoken-output claim is made: these four requirements
+are behavioral options of an unstyled hook, not a pinned appearance assignment.
+Parent closure and the existing integration limitation below remain coordinator-owned.
+
 ## Blocked integration
 
 `examples/showcase.rs` is outside the assignment. It must declare `#[path = "showcase/use_list_focus.rs"] mod use_list_focus;`, import `use_list_focus::UseListFocusExamples`, and render `UseListFocusExamples {}` in the shared showcase. Until then, the examples are covered by the focused SSR fixture but are not reachable from the shared showcase, and the optional browser bridge check cannot be run there.
