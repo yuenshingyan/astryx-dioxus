@@ -9,7 +9,7 @@
     "metadata_list_closure"
   ],
   "browser": [
-    "metadata_list.browser",
-    "metadata_list_closure.browser"
+    "metadata_list",
+    "metadata_list_closure"
   ]
 }
