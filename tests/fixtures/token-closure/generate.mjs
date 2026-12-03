@@ -22,6 +22,8 @@ const inputs = {
   [`${recipes}/TokenClickable.tsx`]: 'ac8ee64058b64cd14f1cc52348e20b641524c1b9',
   [`${recipes}/TokenColors.tsx`]: '2e94c9590b9f68119a0572b1b2f1767d0f3b0868',
   [`${recipes}/TokenEndContent.tsx`]: '8b8bcfdaab1811575d2fcd8f050dfc3bf936725d',
+  [`${recipes}/TokenIcon.tsx`]: 'd4005fc43bbbcbb315a35f2f570e35f91ab836e7',
+  [`${recipes}/TokenRemovable.tsx`]: '064d122b322567b807ddc97a060ede4ec125b921',
   'packages/core/src/Token/Token.tsx': '174c7fa8759f0021bf1806df365fae950e029817',
   'packages/core/src/reset.css': '45a6eacc096652deca44ca53b7c3a894e78302d9',
   'packages/themes/neutral/src/neutralTheme.ts': '69b053e64622468f34212b9b3b7dc274c8f38947',
@@ -39,7 +41,7 @@ const require = createRequire(join(core, 'package.json'));
 const {transformAsync} = require('@babel/core');
 const scratch = await mkdtemp(join(docsite, '.token-reference-'));
 try {
-  const recipeNames = ['Showcase', 'Clickable', 'Colors', 'EndContent'];
+  const recipeNames = ['Showcase', 'Clickable', 'Colors', 'EndContent', 'Icon', 'Removable'];
   for (const name of recipeNames) {
     const filename = join(source, recipes, `Token${name}.tsx`);
     const {code} = await transformAsync(await readFile(filename, 'utf8'), {

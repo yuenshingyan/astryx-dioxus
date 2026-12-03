@@ -118,3 +118,60 @@ the four pinned Token template sources and metadata. Local verification for
 this repair is JavaScript syntax and diff whitespace only. Cargo and Chrome
 were not run, per assignment; coordinator rerun is required to establish that
 the native-input failure is resolved and to evaluate the raster comparisons.
+
+## Token-closure-09: entity glyphs and undoable selections
+
+Reviewed AGENTS.md, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast routing only).
+Read pinned Token implementation/contract and the TokenIcon/TokenRemovable
+sources and metadata at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **Token:09:** Replaced the Icon recipe's approximate illustrations with its
+  original Heroicons 2.2.0 User, Star, Tag, and ShieldCheck artwork. Preserved
+  labels, tones, ordering and Stack layout. Added a stable recipe ID.
+- **Token:10:** Removal and LIFO undo already exist; no reusable Token code or
+  removal behavior changed. Extended browser coverage from two synthetic
+  removals to all six selections via native Enter/Space, exact remaining lists
+  and last-removed readouts, complete reverse-order restoration, disabled Undo
+  at empty history, and a second native-pointer removal/keyboard-undo cycle.
+- Added `token_closure` SSR tests for decorative leading glyphs and the initial
+  six named removals/empty history. Extended the existing browser suite's
+  offline pixel comparison to both recipes in light and dark (twelve total
+  comparisons). Only the local Undo group is omitted from the pinned removable
+  idle capture; its behavior is tested separately.
+
+Regenerated the fixture from a clean pinned source archive with Node 22.23.2,
+pnpm 11.10.0 and the frozen upstream dependencies. The generator verifies all
+six template blob hashes. A local integrity check confirmed unchanged CSS,
+pin, and first-four recipe markup, plus six recipes in each theme mode.
+No project dependency was added, and no generated stylesheet was edited.
+
+Local checks: direct rustfmt on changed Rust files, JavaScript syntax checks,
+fixture generation/integrity, JSON parsing, and diff whitespace. Cargo, SSR
+execution, and Chrome were deliberately not run per assignment. The coordinator
+must run `token` and `token_closure` Rust/browser suites before asserting visual
+parity or behavioral verification. No manual device or spoken-output checks
+are claimed; parent closure remains with the coordinator.
+
+### Token-closure-09 integration repair
+
+At integration checkpoint `69150e9b9fefb432413bbe92319b8d67de6e3437`,
+all nine focused Rust tests and the `token` browser suite passed. The closure
+suite reported only the removable idle rasters outside the unchanged 1% budget:
+254/14822 light and 238/14813 dark pixels exceeded RGB delta 3.
+
+Re-read the pinned Token implementation, Icon/Removable templates and metadata,
+fixture markup, recovery notes, and saved result. The port's Remove artwork was
+a bare fixed-pixel SVG with two diagonals in one path; upstream renders a
+shared extra-small decorative Icon containing two separate Lucide paths.
+Matched that structure, inherited color, 1em SVG dimensions, and round joins.
+Removal and undo logic, fixtures, capture frames and pixel thresholds are
+unchanged. The existing removable SSR test now checks all six extra-small
+icons and exact separate paths; the browser suite checks all six decorative
+12px SVGs, stroke width/joins and paths before the existing raster comparisons.
+
+Ran direct rustfmt, JavaScript syntax and diff whitespace checks. Cargo and
+Chrome were not run as instructed. This fixes an identified source mismatch;
+confirmation that it resolves the raster failure requires the coordinator's
+`token` and `token_closure` Rust/browser rerun. No manual device or spoken-output
+verification is claimed.

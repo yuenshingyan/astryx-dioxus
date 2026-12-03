@@ -12,6 +12,8 @@ const cases = [
   ['token-clickable', 'Token — Clickable', 96],
   ['token-colors', 'Token — Colors', 256],
   ['token-end-content', 'Token — End Content', 96],
+  ['token-icon', 'Token — Icon', 96],
+  ['token-removable', 'Token — Removable', 192],
 ];
 const tones = ['Default', 'Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Cyan', 'Blue', 'Purple', 'Pink', 'Gray'];
 const details = [
@@ -34,6 +36,8 @@ function stageRecipe(host, recipe, height, mode) {
   // The pinned clickable recipe has no details readout. Its local behavior is
   // tested separately, so the added output is not part of the idle raster.
   stage.querySelector('output')?.remove();
+  // Undo is a caller-owned addition, absent from the pinned two-group recipe.
+  if (recipe.id === 'token-removable') clone.lastElementChild.remove();
   host.append(stage);
 }
 
@@ -131,6 +135,83 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['Reviews', 'purple', true, 'purple', '3', true, true],
     ['Resolved', 'green', true, 'success', 'Done', true, true],
   ]);
+  assert.deepEqual(await recipe('token-icon', `return tokens.map(token => {
+    const icon = token.firstElementChild;
+    const label = icon.nextElementSibling;
+    return [label.textContent, token.dataset.color, icon.matches('.astryx-icon'),
+      icon.getAttribute('aria-hidden'), !!icon.querySelector('svg path'),
+      getComputedStyle(icon).color === getComputedStyle(token).color,
+      icon.getBoundingClientRect().right <= label.getBoundingClientRect().left];
+  });`), [
+    ['Sarah Chen', 'blue'], ['Featured', 'yellow'], ['Design', 'purple'], ['Verified', 'green'],
+  ].map(([label, tone]) => [label, tone, true, 'true', true, true, true]));
+
+  const selections = [
+    ['Status: Open', 'green'], ['Priority: High', 'red'], ['Team: Design', 'purple'],
+    ['Sarah Chen', 'blue'], ['Alex Rivera', 'blue'], ['Jordan Lee', 'blue'],
+  ];
+  const selectionState = () => recipe('token-removable', `return tokens.map(token => [
+    token.querySelector('.astryx-token__label').textContent, token.dataset.color,
+    token.querySelector('button').getAttribute('aria-label'), token.querySelector('button').type]);`);
+  const expectedSelections = entries => entries.map(([label, tone]) => [label, tone, `Remove ${label}`, 'button']);
+  const undo = q('#token-removable button:not(.astryx-token__remove)');
+  const removedOutput = `${q('#token-removable output')}.textContent`;
+  const activate = async (button, index) => {
+    await evaluate(`${button}.focus()`);
+    assert.equal(await evaluate(`document.activeElement === ${button}`), true);
+    const key = index % 2 === 0
+      ? {key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'}
+      : {key: ' ', code: 'Space', windowsVirtualKeyCode: 32, text: ' '};
+    await send('Input.dispatchKeyEvent', {...key, type: 'keyDown'});
+    await send('Input.dispatchKeyEvent', {...key, text: undefined, type: 'keyUp'});
+  };
+  assert.deepEqual(await selectionState(), expectedSelections(selections));
+  assert.deepEqual(await recipe('token-removable', `return tokens.map(token => {
+    const icon = token.querySelector('button > .astryx-icon');
+    const svg = icon?.querySelector('svg');
+    const bounds = svg?.getBoundingClientRect();
+    return [icon?.dataset.size, icon?.getAttribute('aria-hidden'),
+      svg?.getAttribute('stroke-width'), svg?.getAttribute('stroke-linejoin'),
+      [...(svg?.querySelectorAll('path') ?? [])].map(path => path.getAttribute('d')),
+      bounds?.width, bounds?.height];
+  });`), selections.map(() => ['xsm', 'true', '2', 'round', ['M18 6 6 18', 'm6 6 12 12'], 12, 12]),
+  'Each Remove uses the pinned decorative 12px close artwork before raster comparison');
+  assert.equal(await evaluate(`${undo}.disabled`), true);
+  assert.equal(await evaluate(removedOutput), '');
+  for (const [index, [label]] of selections.entries()) {
+    const button = q(`#token-removable [aria-label="Remove ${label}"]`);
+    await activate(button, index);
+    await waitFor(`!${button}`);
+    assert.deepEqual(await selectionState(), expectedSelections(selections.slice(index + 1)), `Remove only ${label}`);
+    assert.equal(await evaluate(removedOutput), `Last removed: ${label}.`);
+    assert.equal(await evaluate(`${undo}.disabled`), false);
+  }
+  for (let index = selections.length - 1; index >= 0; index--) {
+    await activate(undo, index);
+    await waitFor(q(`#token-removable [aria-label="Remove ${selections[index][0]}"]`));
+    assert.deepEqual(await selectionState(), expectedSelections(selections.slice(index)), 'Undo restores original group and order');
+    assert.equal(await evaluate(removedOutput), index ? `Last removed: ${selections[index - 1][0]}.` : '');
+  }
+  assert.equal(await evaluate(`${undo}.disabled`), true);
+  // A new cycle must not retain stale history or duplicate restored tokens.
+  const sarah = q('#token-removable [aria-label="Remove Sarah Chen"]');
+  const point = await evaluate(`(async () => {
+    const button = ${sarah};
+    button.scrollIntoView({block: 'center', behavior: 'instant'});
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const {x, y, width, height} = button.getBoundingClientRect();
+    const point = {x: x + width / 2, y: y + height / 2};
+    return {...point, isTarget: button.contains(document.elementFromPoint(point.x, point.y))};
+  })()`);
+  assert.equal(point.isTarget, true, 'Recipient Remove pointer target is unobscured');
+  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+    await send('Input.dispatchMouseEvent', {type, x: point.x, y: point.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1});
+  }
+  await waitFor(`${removedOutput} === 'Last removed: Sarah Chen.'`);
+  await activate(undo, 1);
+  await waitFor(`${undo}.disabled`);
+  assert.deepEqual(await selectionState(), expectedSelections(selections));
+
   await evaluate(`document.activeElement.blur(); window.scrollTo({left: 0, top: 0, behavior: 'instant'});`);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1000, y: 1000});
   await waitFor(`!document.querySelector('#token-clickable [data-astryx-press]')`);
@@ -187,5 +268,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   assert.deepEqual(differences, [], `Allowed 1% of painted pixels per recipe:\n${differences.join('\n')}`);
   assert.deepEqual(exceptions, []);
-  console.log('Token catalog: content, details, and eight pinned neutral raster comparisons passed');
+  console.log('Token catalog: content, details, category glyphs, six-selection LIFO undo, and twelve pinned neutral raster comparisons passed');
 });

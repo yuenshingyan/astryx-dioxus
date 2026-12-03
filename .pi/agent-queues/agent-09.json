@@ -1209,7 +1209,11 @@
       "tests/token.rs",
       "tests/token_closure.browser.mjs",
       "tests/token_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "bd6e378276a1133652744bd0bb22f223ea6c81d5"
+    }
   },
   {
     "id": "Token-parent-review",
