@@ -12,6 +12,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['Send', true, 'primary', 'sm'], ['Send', false, 'primary', 'sm'], ['Stop', false, 'secondary', 'sm'],
     ['Send', true, 'primary', 'md'], ['Send', false, 'primary', 'md'], ['Stop', false, 'secondary', 'md'],
   ]);
+  // These are recipe/content assertions, not visual-parity comparisons.
+  const recipeButtons = heading => `Array.from(Array.from(document.querySelectorAll('#chat-send-button-examples h3')).find(h => h.textContent === ${JSON.stringify(heading)}).nextElementSibling.querySelectorAll('button'))`;
+  const customButtons = recipeButtons('ChatSendButton — Custom Icon');
+  assert.deepEqual(await evaluate(`${customButtons}.map(b => [b.getAttribute('aria-label'), b.getAttribute('aria-disabled') === 'true', b.querySelector('svg path').getAttribute('d')])`), [
+    ['Send', false, 'm3 3 18 9-18 9 4-9zm4 9h14'],
+    ['Send', false, 'm5 12 4 4L19 6'],
+    ['Send', false, 'm12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'],
+    ['Stop', false, 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 9l6 6m0-6-6 6'],
+  ]);
+  const showcaseButtons = recipeButtons('Showcase');
+  assert.deepEqual(await evaluate(`${showcaseButtons}.map(b => [b.getAttribute('aria-label'), b.getAttribute('aria-disabled') === 'true', b.dataset.variant])`), [
+    ['Send', false, 'primary'], ['Send', false, 'primary'], ['Stop', false, 'secondary'],
+  ]);
+  assert.equal(await evaluate(`${showcaseButtons}[1].querySelector('svg path').getAttribute('d')`), 'm12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z');
   const action = `document.getElementById('chat-send-action')`;
   await evaluate(`${action}.focus()`);
   await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});

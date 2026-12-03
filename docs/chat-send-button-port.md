@@ -34,3 +34,37 @@ The saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` already contains th
 **BLOCKED (:02):** Caller-rendered controls still cannot inherit each omitted state prop. Approve a public `ChatSendButtonProps` change that distinguishes omission from explicit `true`/`false` (for example, optional boolean fields), or approve a compatible API that exposes that distinction. The built-in control and explicit overrides are not blocked.
 
 The declared assertions verify behavior, not appearance. A pinned visual comparison would require reproducible reference captures from a build of `476a3153417dbf75c565f7df05b0784e94ddd59e` and a browser test comparing them against port captures under matching settings.
+
+## Recipe closure review (:05–:08)
+
+Assignment `ChatSendButton-closure-05` reviewed the recovery notes, saved tree
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, current component/showcase/tests,
+and the pinned component, context, specification, and all four recipe metadata
+and TSX files. The saved implementation already supplies these recipe behaviors;
+no reusable component or showcase changes were needed. The subsequent explicit
+composer override example belongs to the earlier assignment and is retained.
+
+`chat_send_button_closure` renders the actual showcase module, rather than a
+separate recreation. It asserts the Custom Icon plane/check/sparkles/custom-stop
+paths, selected names and variants; Showcase's three ready/custom/streaming
+actions; and States' disabled/ready/streaming matrix at both sizes. An additional
+public-API test supplies arbitrary `strong`/`em` artwork and checks that only the
+selected state's content renders. The browser suite `chat_send_button` now checks
+the custom recipe artwork and Showcase tuples, alongside its existing two-size
+state matrix and context-driven composer typing/submission/stop checks.
+
+Validation here: `node --check tests/chat_send_button.browser.mjs`,
+`rustfmt --edition 2024 --check tests/chat_send_button_closure.rs`, and
+`git diff --check` passed. Cargo, Chrome, and runtime suites were not run, as
+requested; the coordinator must execute `chat_send_button` (Rust and browser)
+and `chat_send_button_closure` (Rust). No device or spoken-output claim is made.
+
+**BLOCKED (pinned appearance, :05–:08):** No reproducible captures of these
+pinned upstream recipes under matching theme/font/viewport/browser settings are
+available in this assignment. Supply those captures (including both sizes),
+their reproducible capture procedure, and a runnable reference build/capture
+path so an actual port-versus-reference pixel comparison can be added and run.
+DOM/path assertions do not establish visual parity. In particular, the existing
+locally authored outline glyphs are not the template's solid Heroicons; these
+tests preserve existing recipe behavior, not a claim of identical artwork.
+Parent closure remains with the coordinator.
