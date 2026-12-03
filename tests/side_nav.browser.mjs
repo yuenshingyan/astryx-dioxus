@@ -12,13 +12,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const geometry = await evaluate(`(() => {
     const rail = ${nav};
     const [top, scroll, bottom] = [...rail.children];
-    const before = [top.getBoundingClientRect().y, bottom.getBoundingClientRect().y];
+    const zones = [top.firstElementChild, document.getElementById('workspace-side-nav-top-content'),
+      document.getElementById('workspace-side-nav-footer'), bottom.querySelector('.astryx-side-nav__footer-icons')];
+    const before = zones.map(zone => zone.getBoundingClientRect().y);
+    const childBefore = scroll.firstElementChild.getBoundingClientRect().y;
     scroll.scrollTop = scroll.scrollHeight;
-    return {width: rail.clientWidth, offset: scroll.scrollTop, fixed: before.every((y, i) => y === [top, bottom][i].getBoundingClientRect().y), size: bottom.querySelector('button').dataset.size};
+    return {width: rail.clientWidth, offset: scroll.scrollTop,
+      fixed: zones.every((zone, i) => zone.getBoundingClientRect().y === before[i]),
+      childrenMoved: scroll.firstElementChild.getBoundingClientRect().y < childBefore,
+      placements: [top.contains(zones[1]), bottom.contains(zones[2]), bottom.contains(zones[3])],
+      sizes: [...bottom.querySelectorAll('button')].map(button => button.dataset.size)};
   })()`);
   assert.equal(geometry.width, 260);
-  assert.ok(geometry.offset > 0 && geometry.fixed);
-  assert.equal(geometry.size, 'sm');
+  assert.ok(geometry.offset > 0 && geometry.fixed && geometry.childrenMoved,
+    'only children scroll; header, topContent, footer and footerIcons stay stationary');
+  assert.deepEqual(geometry.placements, [true, true, true]);
+  assert.deepEqual(geometry.sizes, ['sm', 'lg'], 'footer icon controls inherit sm unless explicitly sized');
   assert.deepEqual(exceptions, []);
   console.log('SideNav: named landmark, independent middle scroll and footer sizing passed');
 });
