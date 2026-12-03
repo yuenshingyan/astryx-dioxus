@@ -2604,7 +2604,11 @@
       "tests/calendar.rs",
       "tests/calendar_closure.browser.mjs",
       "tests/calendar_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Calendar-parent-review",
