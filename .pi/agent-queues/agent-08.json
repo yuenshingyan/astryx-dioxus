@@ -1455,7 +1455,11 @@
       "tests/metadata_list_closure.rs",
       "tests/metadata_list_item.browser.mjs",
       "tests/metadata_list_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a5dfa68b803c7671e49e6d01dc5915e8c634dbb9"
+    }
   },
   {
     "id": "MetadataList-closure-09",

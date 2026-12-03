@@ -16,6 +16,92 @@ At the initial checkpoint, all five standard Rust checks passed. Chrome verified
 - `MetadataList:06–10`: browser coverage checks the five headings and row contents against the pin, including the real tokens in the `Tags` definition. Rendered visual comparison (including the token gap), live-limit focus, cross-browser behavior, and manual assistive-technology announcements still need verification.
 - No Rust build, browser test, or asset regeneration was run for this pass. The checklist remains open.
 
+## MetadataList-closure-05 handoff (requirements 05–08 only)
+
+Reviewed `docs/queue-recovery.md` and the saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before adding coverage. The saved
+component, showcase and `metadata_list.rs` tests are unchanged in this worktree;
+there was no missing production behavior to recover. Re-read the pinned component,
+item, documentation, three named templates and their documentation at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Neither MetadataList nor
+MetadataListItem introduces a color or size enum/prop; token color and size remain
+owned by Token, not the containing list.
+
+New focused coverage:
+
+- `metadata_list_closure::rich_tokens_remain_inside_native_definitions_in_both_orientations`
+  checks two native term/definition pairs, adjacent `dt`/`dd`, both actual Token
+  roots inside the Tags definition, and the following Owner pair in vertical
+  and horizontal modes. `metadata_list.browser.mjs` now also checks the actual
+  Tags term and rich definition are exposed as nonignored AX `term`/`definition`.
+- `metadata_list_closure::show_more_is_present_only_above_the_three_item_threshold`
+  checks two, three and four supplied items: only the last case has a disclosure,
+  and its visible prefix has three pairs. The existing browser suite checks
+  keyboard expand/collapse, focus retention, counts, exact headings and rows.
+- `metadata_list_closure.browser.mjs` contains an independent offline paint replay
+  of Basic, Collapsible and Horizontal. It moves the real showcase nodes into a
+  controlled Neutral capture frame, with bundled Figtree, 16px root size, DPR 1,
+  an 800×800 viewport and identical pixel origins. For each example it generates
+  reference and port PNGs at 420px and 180px content widths in light and dark,
+  asserts exact PNG byte equality and all term/value/toggle rectangles, checks
+  clip bounds and exact visible pairs, and checks Horizontal wraps only at the
+  narrow width. Collapsible is compared both collapsed and expanded. The replay
+  uses literal pinned spacing, typography and palette values, not port component
+  classes or token variables. Capture environment is shared; component CSS is
+  not. This covers component paint, not surrounding catalog headings/chrome,
+  and is not an executed upstream React build or a historical catalog capture.
+
+Replay provenance (Git blobs at the pin):
+
+| Source | Blob |
+| --- | --- |
+| MetadataListBasicMetadata.tsx | `a8fe072f1dca7cbae91ab1a906725b3a5dab5ac3` |
+| MetadataListCollapsibleMetadata.tsx | `d71d985326e98fad018d2f75e199f08c8e77de3e` |
+| MetadataListHorizontalMetadata.tsx | `b50126fe91cfec30887b7b25d347e7b14b432a50` |
+| MetadataList.tsx | `a3f85e1742b52bfdcd61306c59eb37d7635a55a7` |
+| MetadataListItem.tsx | `629f6364f1d4f9ddbf721e2d9b16d9972588150f` |
+| theme/tokens.stylex.ts | `ec6ecd40da08501602ad730274d028d79640a1c9` |
+| neutralTheme.ts | `69b053e64622468f34212b9b3b7dc274c8f38947` |
+| neutralPalettes.generated.ts | `da461a800635107c911c27676ad293e991158778` |
+
+Local checks: both browser files pass `node --check`; the new Rust file passes
+standalone `rustfmt --edition 2024 --check`; `git diff --check` passes. No Cargo,
+Chrome, browser runtime, device or spoken-output checks were run for this task.
+The evidence manifest declares existing and new suites for the coordinator;
+rendering and raster assertions await that run. No production code, styles,
+showcases, checklist or parent closure changed.
+
+### Integration assertion repair
+
+At integration checkpoint `56c845a7e1f1779b586eea764f6c509e4d8c6bf2`,
+both declared Rust suites passed (seven existing and two closure tests). The
+`metadata_list` browser suite then failed because its expected CDP list role was
+`descriptionList`, while Chromium returned `DescriptionList`. The assertion now
+uses the reported native AX spelling; it still requires a nonignored, unnamed
+list and exact term/definition roles. No production behavior changed.
+
+Repair checks: `node --check` passed for both declared browser suites and
+`git diff --check` passed. Cargo and Chrome were not run, per assignment; browser
+runtime and raster comparisons still require the coordinator rerun.
+
+### Capture event-root repair
+
+At integration checkpoint `fab320e77b95fe7d5aee0457ffd7223cba52c156`, the
+seven `metadata_list` and two `metadata_list_closure` Rust tests and the existing
+`metadata_list` browser suite passed. The capture suite failed its expanded
+Collapsible exact-pairs assertion: only the three collapsed rows remained.
+The fixture had moved the live nodes into a frame appended to `document.body`,
+outside Dioxus's delegated-event mount root. The capture frame now stays under
+the examples' original parent so native disclosure clicks can reach that root.
+After a click, the fixture waits for the requested `aria-expanded` state and
+fails explicitly if it is not reached before measuring or capturing. Exact row,
+geometry and PNG comparisons remain unchanged; no production code changed.
+
+Repair checks: `node --check` passed for both declared browser suites, evidence
+JSON parsed successfully, and `git diff --check` passed. Cargo and Chrome were
+not run per assignment. The coordinator must rerun the repaired browser suite;
+no completed raster comparison or manual assistive-technology check is claimed.
+
 ## API limitation
 
 Dioxus defaults omitted RSX children to empty and does not enforce their component type. `MetadataListItem` children remain a documented contract, as in the upstream `ReactNode` slot; strict enforcement is blocked on approval of a breaking API change that would need to preserve conditionals and keyed loops.
