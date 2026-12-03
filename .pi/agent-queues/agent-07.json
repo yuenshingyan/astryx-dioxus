@@ -2034,7 +2034,11 @@
       "tests/file_input_closure.browser.mjs",
       "tests/file_input_closure.rs",
       "tests/fixtures/file-input-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4f3f62ada33291183d6eb644658af9ac84b1f552"
+    }
   },
   {
     "id": "FileInput-parent-review",

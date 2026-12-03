@@ -1037,7 +1037,11 @@
       "tests/breadcrumbs.rs",
       "tests/breadcrumbs_closure.browser.mjs",
       "tests/breadcrumbs_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "73cdd2ac90a65aa5e62308dd25a3ab623d17d1c0"
+    }
   },
   {
     "id": "Breadcrumbs-closure-05",
