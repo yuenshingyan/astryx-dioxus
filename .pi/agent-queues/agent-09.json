@@ -1182,7 +1182,11 @@
       "tests/token.rs",
       "tests/token_closure.browser.mjs",
       "tests/token_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6f20492272216a1bf4e8b8f9a1845055c1a49775"
+    }
   },
   {
     "id": "Token-closure-09",
