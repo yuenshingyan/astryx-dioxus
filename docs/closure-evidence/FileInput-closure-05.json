@@ -8,9 +8,7 @@
   },
   "rust": [
     "file_input",
-    "file_input_closure",
-    "file_input::component::tests::dropzone_defaults_to_detached_but_keeps_explicit_placements",
-    "file_input::component::tests::status_placement_renders_defaults_and_all_explicit_modes"
+    "file_input_closure"
   ],
   "browser": [
     "file_input",
