@@ -1424,7 +1424,11 @@
       "tests/metadata_list_closure.rs",
       "tests/metadata_list_item.browser.mjs",
       "tests/metadata_list_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "MetadataList-closure-05",
