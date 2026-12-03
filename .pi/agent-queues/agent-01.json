@@ -1465,7 +1465,11 @@
       "tests/step_closure.rs",
       "tests/stepper.browser.mjs",
       "tests/stepper.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Step-parent-review",
