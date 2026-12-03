@@ -1302,7 +1302,11 @@
       "tests/tree_list.rs",
       "tests/tree_list_closure.browser.mjs",
       "tests/tree_list_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "TreeList-parent-review",
