@@ -62,6 +62,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(paint(disabled)), disabledRest);
   assert.equal(await evaluate(`getComputedStyle(${query(`${disabled} .astryx-item__content`)}).opacity`), '0.5');
   await count('standard:0:0:0');
+  assert.equal(await evaluate(`${query(`${disabled} input`)}.checked`), false,
+    'individually disabled row cannot select its radio');
 
   await click(`${rich} a`);
   await count('standard:0:0:1');
@@ -84,6 +86,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`[${query(rich)}, ${query(`${rich} .astryx-radio-list-item__control`)}, ${indicator(rich)}].map(el => getComputedStyle(el).outlineStyle)`), ['none', 'solid', 'none']);
   const {nodes} = await send('Accessibility.getFullAXTree');
   const express = nodes.find(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'Express delivery');
+  const richDefault = nodes.find(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'Large');
+  assert(richDefault, 'rich strong label names the native radio without an override');
+  assert.equal(richDefault.description?.value, 'Extra room');
+  assert.equal(await evaluate(`${query(`${rich} input`)}.getAttribute('aria-label').includes(${query(`${rich} strong`)}.textContent)`), true,
+    'override preserves the visible label words');
   assert.match(express?.description?.value ?? '', /Two days.*See details.*Delivery terms/);
   assert.equal(await evaluate(`${query(rich)}.hasAttribute('aria-label')`), false);
   assert(nodes.some(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'Pick up in store'));
