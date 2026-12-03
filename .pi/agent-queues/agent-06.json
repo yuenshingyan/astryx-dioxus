@@ -2206,7 +2206,11 @@
       "tests/icon_button_complete.rs",
       "tests/icon_closure.browser.mjs",
       "tests/icon_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Icon-closure-05",
