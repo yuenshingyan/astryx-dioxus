@@ -1535,7 +1535,11 @@
       "tests/dialog_header.rs",
       "tests/dialog_header_closure.browser.mjs",
       "tests/dialog_header_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "DialogHeader-closure-09",
