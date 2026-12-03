@@ -151,6 +151,24 @@ fixtures passed. The first three cases keep polling; only `31–40 of 95` is rea
 No Cargo or Chrome was run locally. The repaired browser suite still requires
 coordinator execution. The pinned-appearance prerequisite above remains open.
 
+## Pagination-closure-01 selector assertion repair
+
+The coordinator's check at `8837bb23ac9431c8b0b9fd5e0273ea536271f133`
+passed both focused Rust suites and the existing browser suite. The closure
+browser then failed because its options assertion omitted the native Selector's
+intentional disabled placeholder. The fixture starts at size 10, outside the
+configured 3/17/41 choices; the placeholder has empty value and displays 10.
+The repaired assertion compares all four options' value, text, disabled and
+selected properties: only the placeholder is disabled/selected, and the three
+configured sizes remain enabled. No production code changed.
+
+Local `node --check tests/pagination_closure.browser.mjs` and `git diff --check`
+passed. A Node VM check of the actual option assertion accepted the expected
+placeholder plus choices and rejected a missing placeholder, an enabled
+placeholder, and an extra choice. Cargo and Chrome were not run; coordinator
+execution of the repaired suite remains required. Pinned visual comparison
+remains blocked on the reference prerequisites described above.
+
 ## Blocked
 
 - Pagination:07: Pagination rejects unsafe URLs through the shared filter, but

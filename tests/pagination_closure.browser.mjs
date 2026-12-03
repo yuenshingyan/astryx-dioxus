@@ -14,7 +14,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const select = `${nav}.querySelector('select')`;
   await waitFor(`${nav}?.textContent.includes('31–40 of 95')`);
   assert.equal(await evaluate(`${nav}.dataset.size`), 'md');
-  assert.deepEqual(await evaluate(`Array.from(${select}.options, option => option.value)`), ['3', '17', '41']);
+  // Size 10 is not a configured choice, so Selector displays it as a disabled placeholder.
+  assert.deepEqual(await evaluate(`Array.from(${select}.options, option => ({
+    value: option.value, text: option.textContent, disabled: option.disabled, selected: option.selected,
+  }))`), [
+    {value: '', text: '10', disabled: true, selected: true},
+    {value: '3', text: '3', disabled: false, selected: false},
+    {value: '17', text: '17', disabled: false, selected: false},
+    {value: '41', text: '41', disabled: false, selected: false},
+  ]);
   assert.equal(await evaluate(events), '');
 
   // The same request is emitted again when the caller declines to publish it.
