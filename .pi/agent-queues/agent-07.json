@@ -1096,7 +1096,11 @@
       "tests/banner.rs",
       "tests/banner_closure.browser.mjs",
       "tests/banner_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c541c0276c2933fd0af04d1c352e1c9d7a8782ed"
+    }
   },
   {
     "id": "Banner-closure-05",
