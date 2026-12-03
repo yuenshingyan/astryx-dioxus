@@ -13,6 +13,7 @@ Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Selector/
 - **SelectorOption:03:** The rich `SelectorWithOptions` already calls `render_option` inside its owning option row. That row owns selection and disabled interaction; the helper remains passive. The legacy native `Selector` is unchanged.
 - `tests/selector_option.rs` covers rich slot order and passivity, semantic Icon presentation and artwork precedence, grouped trigger layout, and selection/disabled attributes on the owning popup rows rather than the helper.
 - `tests/selector_option.browser.mjs` covers the passive row's zero inset, truncation and trailing slot, one-line vs. stacked trigger height, InputGroup height and inline ellipsis, and keyboard selection through both named examples. Browser and Rust tests were not run in this worktree; the coordinator runs them and regenerates `assets/astryx.css`.
+- **SelectorOption:05:** The showcase uses the template's Heroicons 2.2.0 User outline (MIT; see `assets/licenses/heroicons.txt`). `tests/selector_option_closure.browser.mjs` captures and compares the four rendered rows against the [pinned React recipe](../tests/fixtures/selector-option-closure/README.md), pixel for pixel in Neutral light, LTR. It checks for paint in all three slots of each row. The capture excludes the owning Selector's chrome and positioning; the coordinator runs the comparison.
 - Manual comparison with the published examples (including RTL icon placement and truncation) and manual assistive-technology checks remain open.
 
 ## Blocked

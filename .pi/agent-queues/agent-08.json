@@ -637,7 +637,11 @@
       "tests/selector_option.rs",
       "tests/selector_option_closure.browser.mjs",
       "tests/selector_option_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4403d427dc2491e1c6b969ae05b29acb06f0892d"
+    }
   },
   {
     "id": "SelectorOption-parent-review",
