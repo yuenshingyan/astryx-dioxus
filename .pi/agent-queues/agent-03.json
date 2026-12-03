@@ -1401,7 +1401,11 @@
       "tests/use_table_row_expansion.rs",
       "tests/use_table_row_expansion_closure.browser.mjs",
       "tests/use_table_row_expansion_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useTableRowExpansion-closure-09",
