@@ -134,6 +134,23 @@ to claiming visual parity. DOM/state assertions here do not close that gap.
 No manual device or spoken-output checks are claimed. Parent closure remains
 with the coordinator.
 
+## Pagination-closure-01 integration repair
+
+The coordinator's check at `c4f651c10115de8b0af2b8c8c91b3187caa98237`
+passed all 11 `pagination` and three `pagination_closure` Rust tests and the
+existing `pagination` browser suite. The new browser suite failed during its
+first readiness poll: the fixture root had not mounted, so calling
+`querySelector` on it threw before polling could continue. The scoped repair
+makes the root lookup optional as well as the navigation lookup; it does not
+change production behavior or weaken the ready-content condition.
+
+Local verification: `node --check tests/pagination_closure.browser.mjs`,
+`git diff --check`, and a Node VM check evaluating the actual suite's readiness
+expression against absent-root, absent-nav, pending-content and ready-content
+fixtures passed. The first three cases keep polling; only `31–40 of 95` is ready.
+No Cargo or Chrome was run locally. The repaired browser suite still requires
+coordinator execution. The pinned-appearance prerequisite above remains open.
+
 ## Blocked
 
 - Pagination:07: Pagination rejects unsafe URLs through the shared filter, but

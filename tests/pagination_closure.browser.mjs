@@ -7,7 +7,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8225'});
   const root = `document.querySelector('#pagination-closure-contracts')`;
-  const nav = `${root}.querySelector('nav[aria-label="Controlled contract"]')`;
+  // Navigation may finish before Dioxus mounts the fixture; keep polling until both exist.
+  const nav = `${root}?.querySelector('nav[aria-label="Controlled contract"]')`;
   const events = `document.querySelector('#pagination-closure-events').textContent`;
   const next = `${nav}.querySelector('button[aria-label="Next page"]')`;
   const select = `${nav}.querySelector('select')`;
