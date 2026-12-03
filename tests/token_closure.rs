@@ -71,6 +71,11 @@ fn removable_recipe_starts_with_six_named_selections_and_empty_undo_history() {
         assert_eq!(recipe.matches(&remove).count(), 1, "{label}");
         assert!(recipe.contains(&format!(">{label}</span>")));
     }
+    assert_eq!(recipe.matches("data-size=\"xsm\"").count(), 6);
+    assert_eq!(recipe.matches("stroke-linejoin=\"round\"").count(), 6);
+    assert_eq!(recipe.matches("d=\"M18 6 6 18\"").count(), 6);
+    assert_eq!(recipe.matches("d=\"m6 6 12 12\"").count(), 6);
+    assert!(!recipe.contains("m6 6 12 12M18 6 6 18"));
     let undo = recipe.split_once("Undo last removal").unwrap().0;
     assert!(undo.rsplit_once("<button ").unwrap().1.contains("disabled"));
     assert!(!recipe.contains("Last removed:"));

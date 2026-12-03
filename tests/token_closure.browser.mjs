@@ -166,6 +166,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await send('Input.dispatchKeyEvent', {...key, text: undefined, type: 'keyUp'});
   };
   assert.deepEqual(await selectionState(), expectedSelections(selections));
+  assert.deepEqual(await recipe('token-removable', `return tokens.map(token => {
+    const icon = token.querySelector('button > .astryx-icon');
+    const svg = icon?.querySelector('svg');
+    const bounds = svg?.getBoundingClientRect();
+    return [icon?.dataset.size, icon?.getAttribute('aria-hidden'),
+      svg?.getAttribute('stroke-width'), svg?.getAttribute('stroke-linejoin'),
+      [...(svg?.querySelectorAll('path') ?? [])].map(path => path.getAttribute('d')),
+      bounds?.width, bounds?.height];
+  });`), selections.map(() => ['xsm', 'true', '2', 'round', ['M18 6 6 18', 'm6 6 12 12'], 12, 12]),
+  'Each Remove uses the pinned decorative 12px close artwork before raster comparison');
   assert.equal(await evaluate(`${undo}.disabled`), true);
   assert.equal(await evaluate(removedOutput), '');
   for (const [index, [label]] of selections.entries()) {

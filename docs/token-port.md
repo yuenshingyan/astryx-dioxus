@@ -152,3 +152,26 @@ execution, and Chrome were deliberately not run per assignment. The coordinator
 must run `token` and `token_closure` Rust/browser suites before asserting visual
 parity or behavioral verification. No manual device or spoken-output checks
 are claimed; parent closure remains with the coordinator.
+
+### Token-closure-09 integration repair
+
+At integration checkpoint `69150e9b9fefb432413bbe92319b8d67de6e3437`,
+all nine focused Rust tests and the `token` browser suite passed. The closure
+suite reported only the removable idle rasters outside the unchanged 1% budget:
+254/14822 light and 238/14813 dark pixels exceeded RGB delta 3.
+
+Re-read the pinned Token implementation, Icon/Removable templates and metadata,
+fixture markup, recovery notes, and saved result. The port's Remove artwork was
+a bare fixed-pixel SVG with two diagonals in one path; upstream renders a
+shared extra-small decorative Icon containing two separate Lucide paths.
+Matched that structure, inherited color, 1em SVG dimensions, and round joins.
+Removal and undo logic, fixtures, capture frames and pixel thresholds are
+unchanged. The existing removable SSR test now checks all six extra-small
+icons and exact separate paths; the browser suite checks all six decorative
+12px SVGs, stroke width/joins and paths before the existing raster comparisons.
+
+Ran direct rustfmt, JavaScript syntax and diff whitespace checks. Cargo and
+Chrome were not run as instructed. This fixes an identified source mismatch;
+confirmation that it resolves the raster failure requires the coordinator's
+`token` and `token_closure` Rust/browser rerun. No manual device or spoken-output
+verification is claimed.
