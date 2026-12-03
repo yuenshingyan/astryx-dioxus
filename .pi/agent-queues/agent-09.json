@@ -1253,7 +1253,11 @@
       "tests/collapsible_closure.rs",
       "tests/collapsible_group.browser.mjs",
       "tests/collapsible_group.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Collapsible-closure-05",
