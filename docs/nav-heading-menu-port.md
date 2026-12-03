@@ -29,3 +29,45 @@ composition, and pointer/touch behavior remained open at that checkpoint.
 - **Blocked integration:** `src/side_nav/side_nav_heading.rs` and `src/top_nav/top_nav_heading.rs` are outside the assignment. Both currently wrap supplied content in another `NavHeadingMenu`, and neither provides a close/dismiss callback. The showcase supports keyboard entry from the existing wrapper, but the redundant role remains. The heading owners need to supply selection close in TopNav and collapsed SideNav, and outside-release dismissal in expanded SideNav without closing it on selection. The menu does not infer these policies from CSS classes or manipulate Popover state itself.
 
 Browser and Rust tests have not run for this follow-up. Published visual comparison, touch/pen behavior (including scrolling when the menu overflows), cross-browser pointer behavior, and manual assistive-technology checks are open. The checklist remains open.
+
+## NavHeadingMenu-closure-01 audit
+
+Read `docs/queue-recovery.md` and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before making changes. That
+commit changes Stack Toast verification routing, not NavHeadingMenu; there is
+no menu patch there to repeat. Re-read pinned `NavHeadingMenu.tsx`,
+`NavMenuContext.tsx`, `NavHeadingMenuItem.tsx`, both heading implementations,
+and `docs/specs/components/NavMenu/NavHeadingMenu.spec.md` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+The size minimum, override ordering, size context, custom children, keyboard
+movement and activation already exist. No reusable component or CSS was changed.
+The showcase adds a focused size matrix and enabled/disabled callback counter.
+`tests/nav_heading_menu_closure.rs` asserts all three inherited sizes, default
+sibling isolation, owned roles/tab indexes, custom content, and arbitrary minimum
+precedence for each size. `tests/nav_heading_menu_closure.browser.mjs` compares
+computed minima (160/200/240px and a 123px calc override below the large minimum)
+and row block/inline padding (4/8, 8/8, 12/12px), then asserts exact callback counts
+for Enter/Space, disabled click/key inertness, wrap, Home/End and disabled-row
+typeahead. Existing `nav_heading_menu` browser coverage retains heading Escape
+close/focus return and link activation checks. These are behavior/geometry tests,
+not image comparisons or proof of pinned appearance.
+
+**BLOCKED — NavHeadingMenu:03:** The menu has no controlled open prop, as required,
+but neither heading supplies a selection-close context. Completing the contract
+requires permission to change `src/side_nav/side_nav_heading.rs` and
+`src/top_nav/top_nav_heading.rs`, and coordination of their close/dismiss
+providers with the upstream-owned NavMenu contexts. TopNavHeading and collapsed
+SideNavHeading must supply selection-close; expanded SideNavHeading must not.
+Do not replace that policy with DOM/class inspection or unconditional dismissal.
+Both heading owners also still wrap supplied NavHeadingMenu content in a second
+menu. The existing expanded SideNav showcase does not prove collapsed/TopNav
+selection-close policy.
+
+Checks run here: direct rustfmt (edition 2024) for the two added/changed Rust
+files, Node syntax check for the new browser suite, and `git diff --check`.
+Cargo and Chrome were deliberately not run per assignment; all declared Rust and
+browser suites await coordinator execution. No reproducible pinned appearance
+captures/comparison are supplied, so visual parity remains unverified. No manual
+device or spoken-output checks are claimed. Parent closure stays with the
+coordinator.
