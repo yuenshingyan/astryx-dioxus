@@ -2143,7 +2143,11 @@
       "tests/timer_closure.browser.mjs",
       "tests/timer_closure.rs",
       "tests/timer_scheduler.mjs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Timer-closure-05",
