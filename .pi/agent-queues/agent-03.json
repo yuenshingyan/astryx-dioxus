@@ -893,7 +893,11 @@
       "tests/table_selection_toolbar.rs",
       "tests/table_selection_toolbar_closure.browser.mjs",
       "tests/table_selection_toolbar_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "TableSelectionToolbar-closure-05",
