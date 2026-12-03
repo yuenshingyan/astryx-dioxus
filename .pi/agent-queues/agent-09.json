@@ -1580,7 +1580,11 @@
       "tests/v_stack.rs",
       "tests/v_stack_closure.browser.mjs",
       "tests/v_stack_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "VStack-closure-05",
