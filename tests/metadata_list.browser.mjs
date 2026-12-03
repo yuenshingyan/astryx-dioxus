@@ -64,7 +64,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   const {root: documentNode} = await send('DOM.getDocument');
   for (const example of ['basic', 'horizontal', 'multi']) {
-    const roles = [['dl', 'descriptionList'], ['dt', 'term'], ['dd', 'definition']];
+    // CDP exposes Chromium's native AX role spelling, not an ARIA role token.
+    const roles = [['dl', 'DescriptionList'], ['dt', 'term'], ['dd', 'definition']];
     for (const [tag, role] of roles) {
       const {nodeId} = await send('DOM.querySelector', {
         nodeId: documentNode.nodeId, selector: `#metadata-list-${example} ${tag}`,

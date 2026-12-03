@@ -71,6 +71,19 @@ The evidence manifest declares existing and new suites for the coordinator;
 rendering and raster assertions await that run. No production code, styles,
 showcases, checklist or parent closure changed.
 
+### Integration assertion repair
+
+At integration checkpoint `56c845a7e1f1779b586eea764f6c509e4d8c6bf2`,
+both declared Rust suites passed (seven existing and two closure tests). The
+`metadata_list` browser suite then failed because its expected CDP list role was
+`descriptionList`, while Chromium returned `DescriptionList`. The assertion now
+uses the reported native AX spelling; it still requires a nonignored, unnamed
+list and exact term/definition roles. No production behavior changed.
+
+Repair checks: `node --check` passed for both declared browser suites and
+`git diff --check` passed. Cargo and Chrome were not run, per assignment; browser
+runtime and raster comparisons still require the coordinator rerun.
+
 ## API limitation
 
 Dioxus defaults omitted RSX children to empty and does not enforce their component type. `MetadataListItem` children remain a documented contract, as in the upstream `ReactNode` slot; strict enforcement is blocked on approval of a breaking API change that would need to preserve conditionals and keyed loops.
