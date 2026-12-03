@@ -1082,7 +1082,11 @@
       "tests/use_table_grouped_rows.rs",
       "tests/use_table_grouped_rows_closure.browser.mjs",
       "tests/use_table_grouped_rows_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useTableGroupedRows-parent-review",
