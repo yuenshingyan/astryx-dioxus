@@ -2133,7 +2133,12 @@
       "tests/side_nav_item.rs",
       "tests/side_nav_section.browser.mjs",
       "tests/side_nav_section.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-07-SideNav-closure-05"
+    }
   },
   {
     "id": "SideNav-closure-09",
