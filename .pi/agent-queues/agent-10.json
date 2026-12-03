@@ -1259,7 +1259,11 @@
       "tests/use_container_reveal.rs",
       "tests/use_container_reveal_closure.browser.mjs",
       "tests/use_container_reveal_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e15de054f6534eed86251ed4b1b6b5240aa5fd6d"
+    }
   },
   {
     "id": "useContainerReveal-closure-05",

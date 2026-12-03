@@ -1,0 +1,11 @@
+{
+  "assignment": "useContainerReveal-closure-01",
+  "requirements": {
+    "useContainerReveal:01": "BLOCKED: no current hook or recovered implementation exists. No executable assertion covers default enabled, disabled no-styles/always-shown, or post-mount toggles. See docs/use-container-reveal-port.md for source review and required stylesheet/showcase permissions.",
+    "useContainerReveal:02": "BLOCKED: pinned containerReveal.stylex.ts defines dwell, active/inactive, focus and coarse-pointer branches, but the Rust tree has no implementation or assertions comparing opacity before/after dwell or focus/coarse overrides. Stylesheet registration is outside the allowed files.",
+    "useContainerReveal:03": "BLOCKED: no assertions compare natural/inverted opacity, layout-box preservation, shown/hidden overrides or hidden-to-focused visibility. Pinned source review confirms conceal variants are both opacity-only; this is source analysis, not tested Rust behavior.",
+    "useContainerReveal:04": "BLOCKED: no render-count, nested-scope, tab-order, accessibility-exposure, focus, coarse-pointer, reduced-motion assertions or screenshot comparisons exist for this missing hook. Reproducible pinned captures and an actual output comparison are still required; no visual, device or spoken-output parity is claimed. The declared existing use_entry_animation suite has slide_down_is_the_default_preset, which checks only EntryAnimationPreset::SlideDown and is not evidence for these requirements. No suites were run."
+  },
+  "rust": ["use_entry_animation"],
+  "browser": []
+}
