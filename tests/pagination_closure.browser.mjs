@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import {withTarget} from './card_metrics.mjs';
+
+// Behavioral coverage only: this suite does not assert pinned visual parity.
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8225'});
+  const root = `document.querySelector('#pagination-closure-contracts')`;
+  const nav = `${root}.querySelector('nav[aria-label="Controlled contract"]')`;
+  const events = `document.querySelector('#pagination-closure-events').textContent`;
+  const next = `${nav}.querySelector('button[aria-label="Next page"]')`;
+  const select = `${nav}.querySelector('select')`;
+  await waitFor(`${nav}?.textContent.includes('31–40 of 95')`);
+  assert.equal(await evaluate(`${nav}.dataset.size`), 'md');
+  assert.deepEqual(await evaluate(`Array.from(${select}.options, option => option.value)`), ['3', '17', '41']);
+  assert.equal(await evaluate(events), '');
+
+  // The same request is emitted again when the caller declines to publish it.
+  await evaluate(`${next}.click()`);
+  await waitFor(`${events} === 'page:5'`);
+  assert.match(await evaluate(`${nav}.textContent`), /31–40 of 95/);
+  await evaluate(`${next}.click()`);
+  await waitFor(`${events} === 'page:5,page:5'`);
+  assert.match(await evaluate(`${nav}.textContent`), /31–40 of 95/);
+
+  await evaluate(`${root}.querySelector('button[data-accepting]').click()`);
+  await waitFor(`${root}.querySelector('button[data-accepting]').dataset.accepting === 'true'`);
+  await evaluate(`Array.from(${root}.children).find(node => node.textContent === 'Set caller page to 2').click()`);
+  await waitFor(`${nav}.textContent.includes('11–20 of 95')`);
+  assert.equal(await evaluate(events), 'page:5,page:5');
+  await evaluate(`${next}.click()`);
+  await waitFor(`${nav}.textContent.includes('21–30 of 95')`);
+  assert.equal(await evaluate(events), 'page:5,page:5,page:3');
+
+  const changeSize = async value => {
+    await evaluate(`(() => {
+      const select = ${select};
+      select.value = '${value}';
+      select.dispatchEvent(new Event('change', {bubbles: true}));
+    })()`);
+  };
+  await changeSize(17);
+  await waitFor(`${nav}.textContent.includes('1–17 of 95')`);
+  assert.equal(await evaluate(events), 'page:5,page:5,page:3,size:17,page:1');
+  assert.equal(await evaluate(`${select}.value`), '17');
+  // A new size must still emit onChange(1) when already on page one.
+  await changeSize(41);
+  await waitFor(`${nav}.textContent.includes('1–41 of 95')`);
+  assert.equal(await evaluate(events), 'page:5,page:5,page:3,size:17,page:1,size:41,page:1');
+
+  const beforeDisabled = await evaluate(events);
+  for (const variant of ['pages', 'count', 'compact', 'dots', 'input', 'none']) {
+    const disabled = `${root}.querySelector('nav[aria-label="Disabled ${variant}"]')`;
+    assert.equal(await evaluate(`${disabled}.dataset.size`), 'sm');
+    assert.ok(await evaluate(`Array.from(${disabled}.querySelectorAll('button')).every(button => button.getAttribute('aria-disabled') === 'true')`));
+    assert.ok(await evaluate(`${disabled}.querySelector('select').disabled`));
+    if (variant === 'input') assert.ok(await evaluate(`${disabled}.querySelector('input').disabled`));
+    await evaluate(`(() => {
+      const nav = ${disabled};
+      nav.querySelectorAll('button').forEach(button => button.click());
+      const select = nav.querySelector('select');
+      select.value = '17';
+      select.dispatchEvent(new Event('change', {bubbles: true}));
+    })()`);
+  }
+  await evaluate(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))`);
+  assert.equal(await evaluate(events), beforeDisabled, 'disabled controls must emit neither page nor size callbacks');
+  assert.deepEqual(exceptions, []);
+  console.log('Pagination closure: controlled requests, caller updates, arbitrary sizes, callback order, reset on page one, disabled display matrix passed');
+});
