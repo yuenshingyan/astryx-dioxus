@@ -1939,7 +1939,11 @@
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs",
       "tests/fixtures/dropdown-menu-item-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "DropdownMenuItem-parent-review",
