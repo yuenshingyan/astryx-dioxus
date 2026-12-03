@@ -66,6 +66,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8136'});
   await waitFor(`document.querySelector('#token-end-content .astryx-badge')`);
+  await send('Page.bringToFront');
+  await waitFor(`document.hasFocus()`);
+  // The full showcase can still reflow as fonts load. Settle layout before
+  // scrolling to native input targets, rather than clicking stale coordinates.
+  await evaluate(`document.fonts.ready.then(() => void 0)`);
   const q = selector => `document.querySelector(${JSON.stringify(selector)})`;
   const readout = `${q('#token-clickable output')}.textContent`;
   assert.equal(await evaluate(readout), '');
@@ -86,11 +91,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const [index, [label, , description]] of details.entries()) {
     const button = q(`#token-clickable .astryx-token:nth-child(${index + 1}) button`);
     if (index < 2) {
-      const {x, y} = await evaluate(`(() => {
-        ${button}.scrollIntoView({block: 'center', behavior: 'instant'});
-        const {x, y, width, height} = ${button}.getBoundingClientRect();
-        return {x: x + width / 2, y: y + height / 2};
+      const point = await evaluate(`(async () => {
+        const button = ${button};
+        button.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'});
+        // Let the scroll reach the compositor before sending viewport input.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const {x, y, width, height} = button.getBoundingClientRect();
+        const point = {x: x + width / 2, y: y + height / 2};
+        const hit = document.elementFromPoint(point.x, point.y);
+        return {...point, isTarget: button.contains(hit), hit: hit?.outerHTML ?? null};
       })()`);
+      assert.equal(point.isTarget, true, `${label} pointer target must be unobscured: ${JSON.stringify(point)}`);
+      const {x, y} = point;
+      await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y});
       await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, x, y});
       await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, x, y});
     } else {

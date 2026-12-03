@@ -93,3 +93,28 @@ an offline fixture rendered from the exact pinned React templates, StyleX CSS,
 and Neutral theme. See [fixture regeneration](../tests/fixtures/token-closure/README.md).
 The details readout is a local addition, tested separately from the idle raster.
 The browser run is pending coordinator verification; parent closure stays open.
+
+### Integration repair: native pointer readiness
+
+The coordinator's check at `7525caf22b81fd2e8d379d8c6df27000aeea501d`
+passed all seven `token` Rust tests and the `token` browser suite, but
+`token_closure` timed out waiting for the first Bug details readout. It did not
+reach the raster comparisons. The closure suite previously dispatched pointer
+input immediately after scrolling, without activating the target, waiting for
+fonts/layout, or checking which element occupied the coordinates.
+
+The test now brings its own page to the foreground, checks document focus,
+waits for font readiness and two animation frames after scrolling, and asserts
+that `elementFromPoint` hits the intended button (or its label) before sending
+native mouse movement/press/release. An obstructed target fails with its hit
+markup and coordinates rather than a misleading details timeout. The exact
+four details assertions and eight raster comparisons remain unchanged; there
+are no activation retries or synthetic-click fallbacks. Production behavior
+and the pinned fixture are unchanged.
+
+Reviewed the supplied saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`:
+it changes Stack Toast suite routing, not Token. Also re-read recovery notes and
+the four pinned Token template sources and metadata. Local verification for
+this repair is JavaScript syntax and diff whitespace only. Cargo and Chrome
+were not run, per assignment; coordinator rerun is required to establish that
+the native-input failure is resolved and to evaluate the raster comparisons.
