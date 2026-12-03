@@ -6,6 +6,9 @@ use astryx_dioxus::{
     MessagesByLocale,
 };
 
+#[path = "../examples/showcase/chat_tool_calls.rs"]
+mod showcase;
+
 fn render_app(app: fn() -> Element) -> String {
     let mut dom = VirtualDom::new(app);
     dom.rebuild_in_place();
@@ -17,6 +20,63 @@ fn call(key: &str) -> ChatToolCallItem {
         key: key.into(),
         name: key.into(),
         ..Default::default()
+    }
+}
+
+#[test]
+fn arbitrary_names_and_rich_stats_are_content_not_style_variants() {
+    let html = render_app(|| {
+        rsx! {
+            ChatToolCalls { calls: vec![ChatToolCallItem {
+                name: "customer.review/v2 <custom>".into(),
+                stats: Some(rsx! { strong { "7 cache hits / 19 records" } }),
+                ..call("opaque-key")
+            }] }
+        }
+    });
+    assert!(html.contains("customer.review/v2 &lt;custom&gt;"), "{html}");
+    assert!(
+        html.contains("class=\"astryx-chat-tool-calls__name\""),
+        "{html}"
+    );
+    assert!(
+        html.contains("<strong>7 cache hits / 19 records</strong>"),
+        "{html}"
+    );
+    assert!(html.contains("data-status=\"complete\""), "{html}");
+    assert!(!html.contains("astryx-chat-tool-calls--customer"), "{html}");
+}
+
+#[test]
+fn named_showcase_and_statuses_render_the_existing_examples_together() {
+    let html = render_app(showcase::ChatToolCallsExamples);
+    let (named, remainder) = html
+        .split_once("ChatToolCalls — Expandable")
+        .expect("expandable heading");
+    assert!(named.contains("<h2>ChatToolCalls</h2>"), "{named}");
+    for expected in ["git diff --stat", "340ms", "formatDate.ts", "+12", "-3"] {
+        assert!(named.contains(expected), "missing {expected}: {named}");
+    }
+    let statuses = remainder
+        .split_once("ChatToolCalls — Statuses")
+        .expect("statuses heading")
+        .1
+        .split_once("ChatToolCalls — Simple")
+        .expect("simple heading")
+        .0;
+    assert!(statuses.contains("4 tool calls"), "{statuses}");
+    assert!(statuses.contains("aria-expanded=\"true\""), "{statuses}");
+    for status in ["pending", "running", "complete", "error"] {
+        assert_eq!(
+            statuses
+                .matches(&format!("data-status=\"{status}\""))
+                .count(),
+            1,
+            "{statuses}"
+        );
+    }
+    for target in ["yarn build", "yarn test", "src/App.tsx", "yarn lint"] {
+        assert!(statuses.contains(target), "{statuses}");
     }
 }
 

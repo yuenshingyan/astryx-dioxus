@@ -1,5 +1,40 @@
 # ChatToolCalls checkpoint
 
+## Closure follow-up: ChatToolCalls-closure-05 (05–08)
+
+Reviewed the saved `6f11bf524b9db79fc50d0c5c1df66fe7993be881` result recorded in
+`f8e2af30:.pi/agent-queues/agent-01.json` and `docs/queue-recovery.md` before
+extending tests. Re-read pinned `Chat/ChatToolCalls.tsx` and the Expandable,
+Showcase, and Statuses `.doc.mjs` metadata at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production code and examples
+already implement these assigned behaviors; neither was changed.
+
+- **05:** `arbitrary_names_and_rich_stats_are_content_not_style_variants` asserts
+  an escaped arbitrary tool name in the ordinary name class, rich `<strong>`
+  statistics, and the unchanged default complete status. Existing lazy-result
+  assertions remain in `result_detail_is_lazy_and_zero_stats_remain_renderable_caller_content`.
+- **06:** `chat_tool_calls.browser` now asserts initially absent detail panels,
+  click-revealed added/removed diff lines and `Intl.DateTimeFormat` content,
+  separately controlled command output (`14 passed` and two passing suites),
+  and independent closing/removal of both detail panels.
+- **07–08:** `named_showcase_and_statuses_render_the_existing_examples_together`
+  checks the named heading and original showcase targets/diff counts, then isolates
+  the Statuses recipe and asserts all four states once in its expanded group.
+  `chat_tool_calls.browser` also checks the named showcase, exact four-state DOM
+  order in the Statuses recipe, and that all four marks are displayed together.
+
+Checks run: rustfmt on the focused Rust file, `node --check` on the browser suite,
+and `git diff --check`. Cargo/full checks and browser execution are deferred to
+coordinator, not claimed passed. No manual device or spoken-output checks.
+
+**BLOCKED (pinned appearance):** No reproducible upstream raster captures for
+these named recipes and no executable output-to-reference raster comparison are
+available for this assignment. Prerequisite: capture fixtures at the pinned
+revision with recorded viewport/theme/font/state and a comparison test against
+rendered Rust output. DOM assertions above are behavioral evidence only, not
+visual parity. Parent closure remains with the coordinator.
+
+
 Compared `src/chat/chat_tool_calls.rs` against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Chat/ChatToolCalls.tsx`, its English doc and spec, and the four templates under `blocks/components/ChatToolCalls`. The component displays data without executing tools.
 
 ## Implemented
