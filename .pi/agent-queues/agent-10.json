@@ -1052,7 +1052,11 @@
       "tests/field_status_announcement.mjs",
       "tests/field_status_closure.browser.mjs",
       "tests/field_status_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "FieldStatus-closure-05",
