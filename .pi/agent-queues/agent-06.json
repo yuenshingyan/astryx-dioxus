@@ -1899,7 +1899,11 @@
       "tests/use_layer.rs",
       "tests/use_layer_closure.browser.mjs",
       "tests/use_layer_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useLayer-parent-review",
