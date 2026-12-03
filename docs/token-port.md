@@ -81,3 +81,15 @@ all six catalog templates with their titles.
   `assets/astryx.css` regeneration and all Rust builds, SSR and browser
   execution. This pass ran only targeted Rust formatting, JavaScript syntax,
   and diff whitespace checks. The checklist remains open.
+
+## Token-closure-05: catalog recipes
+
+The four recipes already present in the showcase retain their existing behavior.
+`TokenShowcase` now uses the pinned template’s Heroicons tag artwork rather than
+an approximation. `tests/token_closure.browser.mjs` checks the catalog headings,
+recipe content and states, keyboard and pointer details activation, and trailing
+badge placement. It also compares separate light/dark recipe screenshots to
+an offline fixture rendered from the exact pinned React templates, StyleX CSS,
+and Neutral theme. See [fixture regeneration](../tests/fixtures/token-closure/README.md).
+The details readout is a local addition, tested separately from the idle raster.
+The browser run is pending coordinator verification; parent closure stays open.

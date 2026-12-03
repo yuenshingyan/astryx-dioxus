@@ -1,0 +1,11 @@
+{
+  "assignment": "Token-closure-05",
+  "requirements": {
+    "Token:05": "token_closure asserts the Token heading and ordered Default, blue Removable (named Remove Removable), and purple Design (leading tag glyph) recipe. It compares light and dark recipe rasters against TokenShowcase rendered from the pinned React source.",
+    "Token:06": "token_closure asserts the Token — Clickable heading, four category buttons and tones, and exact details readouts after pointer clicks on Bug and Feature, Enter on Enhancement, and Space on Documentation. It compares idle light and dark rasters against pinned TokenClickable, excluding the local details readout.",
+    "Token:07": "token_closure asserts the Token — Colors heading and all eleven ordered names and tones in each Default and Disabled group, with opacity 1/0.5 and pointer events auto/none. It compares the light and dark wrapped matrices against pinned TokenColors pixel by pixel.",
+    "Token:08": "token_closure asserts the Token — End Content heading and the ordered Inbox/12/info, Reviews/3/purple, and Resolved/Done/success pairs, with each badge visibly trailing the label as the last child. It compares light and dark rasters against pinned TokenEndContent."
+  },
+  "rust": [],
+  "browser": ["token_closure"]
+}
