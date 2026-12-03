@@ -1137,7 +1137,11 @@
       "tests/use_pan_gesture.rs",
       "tests/use_pan_gesture_closure.browser.mjs",
       "tests/use_pan_gesture_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "usePanGesture-closure-05",
