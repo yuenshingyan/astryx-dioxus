@@ -26,6 +26,35 @@ Agent-01 ran targeted `rustfmt --check`, `node --check` on the browser script, `
 - Coordinator Rust and WASM checks and execution of the focused browser suite, including the existing 320 CSS px slot reflow case. Historical results above do not cover the new assertions.
 - Rendered comparison with the pinned templates, demo toast interaction, and manual assistive-technology and light/dark contrast verification.
 
-## Blocked items
+## Closure assignment ChatMessageBubble-closure-01 (requirements 01–04)
+
+Re-read the pinned `ChatMessageBubble.tsx` and component spec at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, the current implementation,
+existing SSR/browser suites, and recovery notes. The requested saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` changes only the Stack Toast
+verification target; it contains no additional bubble work to recover.
+
+No production changes: the four assigned behaviors already exist. Added
+`chat_message_bubble_closure` SSR coverage for all 72 sender/density/variant/group
+combinations and for first-name/last-metadata ordering around rich text and a
+native custom button. Existing `chat_message_bubble` browser assertions compare
+filled/ghost padding and transparency, sender-side corner arrays, density geometry,
+and name/surface/metadata inline insets. These are behavior/geometry assertions,
+**not image comparisons and not proof of pinned visual parity**.
+
+Local checks: targeted rustfmt, browser-script syntax, read-only stylesheet bundle
+check, and diff whitespace check. Cargo and Chrome were not run, as instructed;
+new SSR assertions and existing browser assertions require coordinator execution.
+
+**BLOCKED for pinned appearance:** no reproducible pinned ChatMessageBubble
+reference captures and executable image comparison are available in the reviewed
+component evidence. Prerequisite: coordinator-provided captures produced from
+upstream `476a3153417dbf75c565f7df05b0784e94ddd59e` with recorded fixture,
+theme, font, viewport, and capture procedure, plus a permitted comparison fixture
+location and execution of an actual Rust-output/reference image comparison.
+This assignment does not close parent visual verification or claim device or
+spoken-output testing.
+
+## Blocked items (historical implementation checkpoint)
 
 No implementation blockers for ChatMessageBubble:01–12. The density example passes density explicitly to each message because implicit list-to-message inheritance belongs to `src/chat/chat_message_list.rs` and `src/chat/chat_message.rs`, outside this component's assignment. The upstream Metadata example's clipboard action is outside the assigned slot pattern.
