@@ -128,6 +128,55 @@ fn every_explicit_spacing_step_publishes_a_local_override() {
 }
 
 #[test]
+fn named_recipes_retain_their_content_and_surrounding_bands() {
+    let html = render_element(rsx! { LayoutContentExamples {} });
+    let basic = html
+        .split_once("<h3>LayoutContent — Basic</h3>")
+        .unwrap()
+        .1
+        .split_once("<h3>LayoutContent</h3>")
+        .unwrap()
+        .0;
+    let showcase = html
+        .split_once("<h3>LayoutContent</h3>")
+        .unwrap()
+        .1
+        .split_once("<h3>Overflow naming</h3>")
+        .unwrap()
+        .0;
+
+    for (recipe, has_panel_and_footer) in [(basic, false), (showcase, true)] {
+        assert_eq!(
+            recipe.matches("class=\"astryx-layout-header ").count(),
+            1,
+            "{recipe}"
+        );
+        assert_eq!(
+            recipe.matches("class=\"astryx-layout-footer ").count(),
+            usize::from(has_panel_and_footer),
+            "{recipe}"
+        );
+        assert_eq!(
+            recipe.matches("astryx-layout-panel ").count(),
+            usize::from(has_panel_and_footer),
+            "{recipe}"
+        );
+        assert_eq!(
+            recipe.matches("data-divider=\"true\"").count(),
+            if has_panel_and_footer { 2 } else { 1 }
+        );
+        assert_eq!(
+            recipe.matches("astryx-layout-content--scrollable").count(),
+            1
+        );
+        assert!(!recipe.contains("--_layout-content-padding:"), "{recipe}");
+    }
+    assert!(basic.contains("LayoutContent fills the remaining space and scrolls when its content overflows, while the header stays fixed."));
+    assert!(showcase.contains("LayoutContent provides automatic padding and scroll containment. It fills the remaining space between the header and footer."));
+    assert!(showcase.contains("Content that overflows will scroll within this area while the header and footer remain fixed."));
+}
+
+#[test]
 fn showcase_patterns_render_named_native_roots_and_real_layout_slots() {
     let html = render_element(rsx! { LayoutContentExamples {} });
     for title in ["LayoutContent — Basic", "LayoutContent"] {
