@@ -1606,7 +1606,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "ChatMessage-closure-05",
