@@ -165,6 +165,81 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['nested'], ['first', 'last'], 0, false,
   ]);
 
+  // Closure 09: imperative results reflect actual focus, not just a matching selector.
+  async function imperative_focus_and_live_own_level_order() {
+    assert.deepEqual(await evaluate(`(() => {
+      fixture('<button id="outside">Outside</button><div id="api" role="menu">' +
+        '<span role="menuitem" id="unfocusable">No tabindex</span>' +
+        '<button role="menuitem" id="disabled-first" disabled>Disabled</button>' +
+        '<button role="menuitem" id="enabled-first">First</button>' +
+        '<div role="menu" id="api-inner"><button role="menuitem" id="excluded">Nested</button></div>' +
+        '<button role="menuitem" id="aria-disabled" aria-disabled="true">Unavailable</button>' +
+        '<button role="menuitem" id="enabled-last">Last</button>' +
+        '<button role="menuitem" id="disabled-last" disabled>Disabled</button></div>');
+      const api = attach('api', {boundary: '[role="menu"]'});
+      el('outside').focus();
+      api.focusItem(-2147483648); const low = active();
+      api.focusItem(2147483647); const high = active();
+      api.focusItem(3); const indexed = active();
+      const first = [api.focusFirst(), active()];
+      const last = [api.focusLast(), active()];
+      const before = api.getItems().map(item => item.id);
+      el('api').prepend(el('enabled-last'));
+      const after = api.getItems().map(item => item.id);
+      api.focusItem(0); const reordered = active();
+      el('enabled-first').disabled = true; el('enabled-last').disabled = true;
+      el('outside').focus();
+      const failed = [api.focusFirst(), api.focusLast(), active()];
+      el('api').replaceChildren();
+      api.focusItem(-1); api.focusItem(100);
+      return {low, high, indexed, first, last, before, after, reordered, failed,
+        empty: [api.getItems().length, api.focusFirst(), api.focusLast(), active()]};
+    })()`), {
+      low: 'outside', high: 'outside', indexed: 'aria-disabled',
+      first: [true, 'enabled-first'], last: [true, 'enabled-last'],
+      before: ['unfocusable', 'disabled-first', 'enabled-first', 'aria-disabled', 'enabled-last', 'disabled-last'],
+      after: ['enabled-last', 'unfocusable', 'disabled-first', 'enabled-first', 'aria-disabled', 'disabled-last'],
+      reordered: 'enabled-last', failed: [false, false, 'outside'], empty: [0, false, false, 'outside'],
+    }, 'focusItem clamps without skipping; edge helpers report actual enabled focus; getItems follows live own-level DOM order');
+  }
+  await imperative_focus_and_live_own_level_order();
+
+  // Closure 10: the hook moves focus; each pattern's consumer retains selection/activation.
+  async function composite_patterns_preserve_consumer_state() {
+    for (const pattern of [
+      {role: 'menu', itemRole: 'menuitem', orientation: 'vertical', roving: false, next: 'ArrowDown', state: 'aria-disabled'},
+      {role: 'toolbar', itemRole: 'button', orientation: 'horizontal', roving: true, next: 'ArrowRight', state: 'aria-pressed'},
+      {role: 'tablist', itemRole: 'tab', orientation: 'horizontal', roving: true, next: 'ArrowRight', state: 'aria-selected'},
+      {role: 'listbox', itemRole: 'option', orientation: 'vertical', roving: true, next: 'ArrowDown', state: 'aria-selected'},
+      {role: 'group', itemRole: 'button', orientation: 'both', roving: true, next: 'ArrowDown', state: 'aria-pressed'},
+    ]) {
+      await evaluate(`fixture('<div id="pattern" role="${pattern.role}">' +
+        '<button id="choice1" role="${pattern.itemRole}" ${pattern.state}="true">One</button>' +
+        '<button id="choice2" role="${pattern.itemRole}" ${pattern.state}="false">Two</button></div>');
+        attach('pattern', {items: 'button', orientation: '${pattern.orientation}', roving: ${pattern.roving}});
+        window.activations = 0; el('pattern').onclick = () => ++activations;
+        el('choice1').focus()`);
+      // Menu's aria-disabled first item remains programmatically focusable; navigation skips it.
+      await checkKey(pattern.next, 'choice2');
+      assert.deepEqual(await evaluate(`[el('choice1').getAttribute('${pattern.state}'),
+        el('choice2').getAttribute('${pattern.state}'), activations]`), ['true', 'false', 0], pattern.role);
+      assert.deepEqual(await evaluate(`tabs('pattern')`), pattern.roving ? ['-1', '0'] : [null, null], pattern.role);
+    }
+    await evaluate(`fixture('<div id="editor-toolbar" role="toolbar">' +
+      '<button id="editor-before">Before</button><input id="inline-editor" value="Draft">' +
+      '<button id="editor-after">After</button></div>');
+      attach('editor-toolbar', {items: 'button,input', orientation: 'horizontal', roving: true, caret: true});
+      el('editor-before').focus()`);
+    await checkKey('ArrowRight', 'inline-editor');
+    await evaluate(`el('inline-editor').setSelectionRange(2, 2)`);
+    await checkKey('ArrowRight', 'inline-editor', false);
+    assert.deepEqual(await evaluate(`tabs('editor-toolbar')`), ['-1', '0', '-1']);
+    await evaluate(`el('inline-editor').setSelectionRange(5, 5)`);
+    await checkKey('ArrowRight', 'editor-after');
+    assert.deepEqual(await evaluate(`tabs('editor-toolbar')`), ['-1', '-1', '0']);
+  }
+  await composite_patterns_preserve_consumer_state();
+
   // Real layout: a bordered 100px viewport contains three full 30px rows and one partial row.
   await evaluate(`fixture('<div id="page" role="listbox" style="height:100px;overflow:auto;border:3px solid;width:180px;scroll-behavior:smooth">' +
     Array.from({length: 10}, (_, i) => '<button role="option" id="p' + (i+1) + '" ' +
