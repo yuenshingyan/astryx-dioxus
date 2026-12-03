@@ -1553,7 +1553,11 @@
       "tests/nav_heading_menu_closure.rs",
       "tests/nav_heading_menu_item.browser.mjs",
       "tests/nav_heading_menu_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "50249b6f3623bf918e4df8cbe344cba05cc1bf75"
+    }
   },
   {
     "id": "NavHeadingMenu-closure-05",

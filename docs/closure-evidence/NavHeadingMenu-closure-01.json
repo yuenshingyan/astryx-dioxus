@@ -1,0 +1,17 @@
+{
+  "assignment": "NavHeadingMenu-closure-01",
+  "requirements": {
+    "NavHeadingMenu:01": "Existing implementation retained. each_menu_size_flows_to_all_rows_without_affecting_siblings asserts sm/md/lg context on menu and enabled/disabled rows plus default-md sibling isolation. nav_heading_menu_closure browser compares computed minimum widths 160/200/240px and inherited block/inline padding 4/8, 8/8, 12/12px. Suites not executed here; coordinator execution required. Computed geometry is not visual parity evidence.",
+    "NavHeadingMenu:02": "arbitrary_minimum_overrides_inline_style_for_every_size asserts calc(100px + 23px) is emitted after caller min-width:999px for every size; nav_heading_menu_closure browser asserts computed 123px minimum overrides the large 240px minimum. Both suites assert separator/custom content preservation. Existing nav_heading_menu browser opens the SideNavHeading-supplied menu, asserts lg inheritance and Analytics fragment navigation. TopNavHeading accepts supplied Element content by source inspection, but both headings still add a second menu wrapper. All runtime suites await coordinator execution.",
+    "NavHeadingMenu:03": "BLOCKED: source audit confirms NavHeadingMenu has no controlled open prop, but NavHeadingMenuContext only carries size and neither heading injects a close callback. Required prerequisite: permission to edit src/side_nav/side_nav_heading.rs and src/top_nav/top_nav_heading.rs, outside this assignment, to provide coordinated upstream-owned close/dismiss contexts for TopNav and collapsed SideNav selection-close while preserving expanded SideNav selection-stays-open policy. No test claims selection dismissal is implemented.",
+    "NavHeadingMenu:04": "Existing menu role assertion is in menu_owns_role_and_cascades_size_to_rows. Existing nav_heading_menu browser asserts ArrowDown/ArrowUp, Home/End, disabled typeahead, disabled link inertness and heading Escape close with trigger focus return. New nav_heading_menu_closure browser asserts both wrap directions, Home/End, first-character focus on disabled Unavailable, Enter/Space increment enabled callback count from 0 to 1 to 2, and disabled Enter/Space/click leave count at 2. No production changes; all Rust/browser runtime assertions remain unrun per assignment. Escape is currently supplied by the enclosing Popover, not a menu close context. No spoken-output or manual device verification claimed. Pinned visual parity remains unverified without reproducible reference captures and an actual output comparison."
+  },
+  "rust": [
+    "nav_heading_menu",
+    "nav_heading_menu_closure"
+  ],
+  "browser": [
+    "nav_heading_menu",
+    "nav_heading_menu_closure"
+  ]
+}

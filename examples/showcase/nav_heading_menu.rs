@@ -4,6 +4,7 @@ use astryx_dioxus::{ElementSize, NavHeadingMenu, NavHeadingMenuItem, SideNav, Si
 
 #[component]
 pub(super) fn NavHeadingMenuShowcase() -> Element {
+    let mut selection_count = use_signal(|| 0);
     rsx! {
         section { id: "nav-heading-menu-examples", "data-astryx-theme": "neutral",
             h2 { "NavHeadingMenu" }
@@ -24,6 +25,32 @@ pub(super) fn NavHeadingMenuShowcase() -> Element {
                     },
                     children: VNode::empty(),
                 }
+            }
+            div { id: "nav-heading-menu-size-matrix",
+                NavHeadingMenu { id: "heading-menu-size-sm", size: ElementSize::Small,
+                    "aria-label": "Small products",
+                    NavHeadingMenuItem { label: rsx! { "Small row" } }
+                }
+                NavHeadingMenu { id: "heading-menu-size-md", "aria-label": "Medium products",
+                    NavHeadingMenuItem { label: rsx! { "Medium row" } }
+                }
+                NavHeadingMenu { id: "heading-menu-size-lg", size: ElementSize::Large,
+                    "aria-label": "Large products",
+                    NavHeadingMenuItem { label: rsx! { "Large row" } }
+                }
+                NavHeadingMenu { id: "heading-menu-size-override", size: ElementSize::Large,
+                    min_width: Some("calc(100px + 23px)".into()), style: "min-width:999px",
+                    "aria-label": "Custom products", tabindex: -1,
+                    NavHeadingMenuItem { id: "heading-menu-closure-action", label: rsx! { "Activate" },
+                        on_select: move |_| selection_count += 1,
+                    }
+                    div { role: "separator" }
+                    span { "Custom content" }
+                    NavHeadingMenuItem { id: "heading-menu-closure-disabled", label: rsx! { "Unavailable" },
+                        is_disabled: true, on_select: move |_| selection_count += 100,
+                    }
+                }
+                output { id: "heading-menu-closure-count", "{selection_count}" }
             }
             // Local fragment destinations keep the example self-contained.
             p { id: "nav-heading-menu-dashboard", "Dashboard" }
