@@ -1081,7 +1081,11 @@
       "tests/field_status_closure.browser.mjs",
       "tests/field_status_closure.rs",
       "tests/fixtures/field-status-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "FieldStatus-parent-review",
