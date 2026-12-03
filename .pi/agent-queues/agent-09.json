@@ -1418,7 +1418,11 @@
       "tests/use_resizable.rs",
       "tests/use_resizable_closure.browser.mjs",
       "tests/use_resizable_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useResizable-parent-review",
