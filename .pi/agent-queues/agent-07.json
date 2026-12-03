@@ -1164,7 +1164,11 @@
       "tests/overlay.rs",
       "tests/overlay_closure.browser.mjs",
       "tests/overlay_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Overlay-closure-05",
