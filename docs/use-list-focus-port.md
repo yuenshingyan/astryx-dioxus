@@ -71,6 +71,47 @@ prerequisite below. No visual comparison is claimed or required for these
 behavior-only requirements of an unstyled hook. Parent closure remains with the
 coordinator.
 
+## Closure assignment `useListFocus-closure-09`
+
+Reviewed `AGENTS.md`, these notes, `docs/queue-recovery.md`, saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast runner only), and the full
+upstream `packages/core/src/hooks/useListFocus.ts` fetched from revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. No hook recovery is listed. Requirements
+09–10 already exist; production code and the five showcase examples are unchanged.
+
+Extended `tests/use_list_focus.browser.mjs` with
+`imperative_focus_and_live_own_level_order`: extreme clamping without skipping,
+actual enabled-focus success/failure, empty lists, disabled matches and live
+own-level DOM reordering. Existing nested consumer assertions verify Enter,
+Space and typeahead ownership. Added `composite_patterns_preserve_consumer_state`
+for all five pattern configurations: arrow focus does not activate or change
+consumer selection, roving patterns retain one stop, and the inline-editor
+horizontal toolbar defers interior caret movement but navigates at the boundary.
+The existing Rust `examples_render_their_named_patterns_and_accessible_roles`
+assertion renders the actual showcase components, not the controller fixtures.
+
+Evidence mapping: `docs/closure-evidence/useListFocus-closure-09.json`. Executable
+coordinator suites: `cargo test --locked --test use_list_focus` and
+`node tests/use_list_focus.browser.mjs` (controller cases need CDP, no server).
+Only JavaScript syntax, JSON parsing and diff whitespace checks were run locally;
+Cargo and browser execution are deferred as requested. No visual, manual-device,
+or spoken-output claim is made for this unstyled hook's behavioral requirements.
+The shared-showcase integration prerequisite below remains unchanged and is not
+claimed verified by the controller fixtures. Parent closure is coordinator-owned.
+
+### Closure 09 integration-check repair
+
+The coordinator's check at `3a05e8fe561babf3f2e20b9441173f349c189ce1`
+reported `[-1,-1]` instead of `[-1,0,-1]` in
+`composite_patterns_preserve_consumer_state`. The test's `tabs` helper queried
+only buttons, omitting the focused input. The helper now accepts a selector;
+both inline-toolbar assertions explicitly query `button,input`, matching the
+controller's target selector and checking all three tab stops in DOM order.
+Other button-only fixtures keep their existing default. Production code is
+unchanged. JavaScript syntax, selector-helper regression (without a browser),
+JSON parsing and whitespace checks were run locally; Cargo and browser reruns
+remain coordinator-owned and were not run here.
+
 ## Blocked integration
 
 `examples/showcase.rs` is outside the assignment. It must declare `#[path = "showcase/use_list_focus.rs"] mod use_list_focus;`, import `use_list_focus::UseListFocusExamples`, and render `UseListFocusExamples {}` in the shared showcase. Until then, the examples are covered by the focused SSR fixture but are not reachable from the shared showcase, and the optional browser bridge check cannot be run there.

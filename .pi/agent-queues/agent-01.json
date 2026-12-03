@@ -1569,7 +1569,11 @@
       "tests/use_list_focus.rs",
       "tests/use_list_focus_closure.browser.mjs",
       "tests/use_list_focus_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c2c6d056b1a8858c3b7dd2890a08908ac6ca151a"
+    }
   },
   {
     "id": "useListFocus-parent-review",
