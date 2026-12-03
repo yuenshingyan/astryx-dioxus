@@ -1,0 +1,17 @@
+{
+  "assignment": "useStreamingText-closure-01",
+  "requirements": {
+    "useStreamingText:01": "Production unchanged. Existing ssr_returns_the_full_target_for_instant_and_completed_streams asserts Natural is default. New natural_fast_and_capped_backlog_budgets_are_frame_driven passed under Node: exact first-frame lengths 2 natural, 4 fast, 6 backlog-scaled fast, 16 capped fast; no progress on arrival/ineligible frames or elapsed-time catch-up. New active_ssr_streams_have_no_clock_but_instant_returns_accumulated_target asserts instant returns the entire accumulated unfinished target; Rust execution deferred to coordinator.",
+    "useStreamingText:02": "Required target_text and is_streaming are explicit Rust function arguments. New accumulated_bursts_preserve_word_and_markdown_prefixes_until_completion passed: exact accumulated prefix sequence grows only after frames and completion immediately returns unfinished final syntax. New completed_targets_are_exact_for_every_speed_and_default asserts full Unicode/unfinished-Markdown output for false with None and every speed; active_ssr_streams_have_no_clock_but_instant_returns_accumulated_target asserts empty animated SSR prefixes versus full instant output. Existing use_streaming_text browser suite also asserts completion, clear and resume. Rust/Chrome suites not run here.",
+    "useStreamingText:03": "New Node suite passed: natural_fast_and_capped_backlog_budgets_are_frame_driven asserts arrival does not advance the cursor and delayed frames grant one tick only; accumulated_bursts_preserve_word_and_markdown_prefixes_until_completion compares every published output to complete word/emphasis/code/link/ZWJ/combining-text prefixes, withholding unterminated units even after 100 frames. Existing use_streaming_text browser suite compares exact split heading, fenced-code and task-marker prefix sequences. This is behavioral output comparison, not visual parity; no pinned-appearance claim.",
+    "useStreamingText:04": "Inspected browser.rs: ThemeName::use_theme supplies --duration-fast-min to tick_ms; reduced-motion or completed streams bypass animation during render. Shared use_theme resolves default tokens outside a provider; missing/invalid-token timing falls back to 50/8 ms. Existing motion_duration_scales_both_speeds_with_a_minimum_and_fallbacks asserts token conversion, minimum, fallback and instant None. New theme_cadence_updates_and_nonanimated_bypass_cancel_pending_frames passed under Node: 13/7 and 50/8 ms gates, immediate full-target bypass, cancellation, replacement and speed-change fresh credit. This does not claim live provider/media-query verification. Existing use_streaming_text browser suite asserts live reduced-motion bypass only when USE_STREAMING_TEXT_EXAMPLE_URL points to markdown_patterns; execution deferred. docs/use-streaming-text-port.md documents accumulated AI/chat/Markdown smoothing, instant/reduced motion, caller-owned transport and direct rendering for static text. No manual device, spoken-output or visual-parity claims."
+  },
+  "rust": [
+    "use_streaming_text",
+    "use_streaming_text_closure"
+  ],
+  "browser": [
+    "use_streaming_text",
+    "use_streaming_text_closure"
+  ]
+}

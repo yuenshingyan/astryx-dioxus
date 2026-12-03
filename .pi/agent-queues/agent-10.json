@@ -606,7 +606,11 @@
       "tests/use_streaming_text.rs",
       "tests/use_streaming_text_closure.browser.mjs",
       "tests/use_streaming_text_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e853f9087bda24e969e65828b95cc6053f5a002f"
+    }
   },
   {
     "id": "useStreamingText-parent-review",
