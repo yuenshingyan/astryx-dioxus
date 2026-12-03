@@ -1,0 +1,11 @@
+{
+  "assignment": "Breadcrumbs-closure-01",
+  "requirements": {
+    "Breadcrumbs:01": "default_and_supporting_variants_reach_every_item asserts the default API value and data-variant on the nav and both items for default/supporting. breadcrumbs.browser compares computed supporting font size against default. BLOCKED for pinned appearance: no reproducible pinned Breadcrumbs reference captures or pixel comparison baseline is available; computed typography is not visual parity.",
+    "Breadcrumbs:02": "arbitrary_separator_nodes_and_rich_item_children_are_preserved asserts repeated arbitrary em separator nodes inside aria-hidden wrappers and preserved strong/code children. default_and_supporting_variants_reach_every_item asserts built-in slash markup. breadcrumbs.browser asserts custom chevron/arrow/dot text, hidden first separator, and LTR none versus RTL matrix(-1, 0, 0, 1, 0, 0) slash transforms.",
+    "Breadcrumbs:03": "breadcrumbs suite: landmark_label_falls_back_unless_the_caller_names_it asserts Breadcrumb fallback and naming overrides; native_landmark_and_labelledby_override asserts nav/ol/li and labelledby precedence. breadcrumbs.browser asserts distinct nonempty trail labels, an exposed named navigation AX node, NAV/OL structure, and the Overview current-page marker. Closure SSR tests assert exactly one explicit aria-current=page.",
+    "Breadcrumbs:04": "breadcrumbs.browser dispatches Enter, Space, and ArrowDown in a loop; each must open the controlled popover, set aria-expanded=true, and focus Design. Each Escape must close the popover, set aria-expanded=false, and restore trigger focus. current_crumb_can_control_a_menu_of_sibling_destinations asserts menu button semantics and aria-controls/labelledby association. These executable suites are declared for coordinator execution, not claimed run here."
+  },
+  "rust": ["breadcrumbs", "breadcrumbs_closure"],
+  "browser": ["breadcrumbs.browser"]
+}

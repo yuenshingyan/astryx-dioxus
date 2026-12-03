@@ -56,7 +56,40 @@ verification remain open.
 **Implementation blockers:** None. No shared file changes are needed beyond the
 coordinator regenerating `assets/astryx.css` from the component CSS.
 
+## Breadcrumbs-closure-01 verification-only review
+
+Reviewed the saved baseline at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md`; that commit changes Stack Toast verification,
+not Breadcrumbs. The existing Breadcrumbs behavior and browser assertions
+already cover the four assigned requirements; production code is unchanged.
+Read the pinned Breadcrumbs/BreadcrumbItem source and Breadcrumbs contract
+from the recovered upstream tree at `/tmp/token-09-upstream`. Their Git blob
+hashes match the three pinned hashes recorded above.
+
+Added `tests/breadcrumbs_closure.rs`: the variant test checks the omitted
+variant default and propagation to both items, slash markup, and exactly one
+explicit current page. The arbitrary-node test checks decorative `em`
+separators and rich `strong`/`code` item children, rather than treating the
+catalog's three separator examples as a closed set. The existing
+`tests/breadcrumbs.browser.mjs` already checks all three menu opening keys,
+Escape dismissal and focus restoration, RTL transforms, labels, and computed
+variant sizing; it was not duplicated.
+
+Local checks: direct rustfmt on the new test, Node syntax check of the existing
+browser suite, JSON parsing of the evidence manifest, and Git whitespace check.
+Cargo and browser execution are deliberately deferred to the coordinator.
+No manual device or spoken-output checks were performed.
+
+**BLOCKED — pinned appearance:** no reproducible pinned Breadcrumbs reference
+captures or pixel-comparison baseline are available in the repository. Closing
+visual fidelity requires reference captures from the pinned upstream with
+recorded theme, font, viewport and browser settings, plus an executable image
+comparison against matching Rust output. Existing DOM/computed-style assertions
+are behavioral evidence only, not visual parity. Parent closure remains with
+the coordinator.
+
 ```sh
+cargo test --locked --test breadcrumbs_closure
 cargo test --locked --test breadcrumbs
 SHOWCASE_URL=http://127.0.0.1:8138 node tests/breadcrumbs.browser.mjs
 ```
