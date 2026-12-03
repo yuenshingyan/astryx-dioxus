@@ -2,6 +2,13 @@
 
 ## Closure follow-up: ChatToolCalls-closure-05 (05–08)
 
+Repair after integration checkpoint `69150e9b`: the arbitrary-name assertion
+expected named HTML entities, but the reported Dioxus SSR output uses numeric
+`&#60;`/`&#62;` entities. Updated the assertion to match that output and explicitly
+reject a raw `<custom>` tag. Production code is unchanged. Repair checks:
+focused rustfmt check and `git diff --check`; Cargo and Chrome remain deferred
+to the coordinator.
+
 Reviewed the saved `6f11bf524b9db79fc50d0c5c1df66fe7993be881` result recorded in
 `f8e2af30:.pi/agent-queues/agent-01.json` and `docs/queue-recovery.md` before
 extending tests. Re-read pinned `Chat/ChatToolCalls.tsx` and the Expandable,

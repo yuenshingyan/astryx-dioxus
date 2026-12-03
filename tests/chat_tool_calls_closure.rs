@@ -34,7 +34,11 @@ fn arbitrary_names_and_rich_stats_are_content_not_style_variants() {
             }] }
         }
     });
-    assert!(html.contains("customer.review/v2 &lt;custom&gt;"), "{html}");
+    assert!(
+        html.contains("customer.review/v2 &#60;custom&#62;"),
+        "{html}"
+    );
+    assert!(!html.contains("<custom>"), "{html}");
     assert!(
         html.contains("class=\"astryx-chat-tool-calls__name\""),
         "{html}"
