@@ -34,6 +34,37 @@ claims no pinned appearance parity: no reference captures or pixel comparisons
 were made, and computed geometry/DOM/AX assertions are not visual evidence.
 Parent closure remains with the coordinator.
 
+## Closure-05 — named recipes (05/06)
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and recovery notes before extending tests. The named examples, production component,
+and styles already implement the assigned behavior; none were changed. Re-read the
+pinned `LayoutContent.tsx`, spec, catalog, and both named template implementations
+and descriptors at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The upstream
+examples use `main`; the existing nested showcase deliberately keeps named regions
+instead, as documented above. The bounded frames are existing Rust showcase adapters.
+
+- Rust `layout_content`: added
+  `named_recipes_retain_their_content_and_surrounding_bands` to assert the original
+  text, Basic's header-only arrangement, Showcase's header/footer/panel arrangement,
+  header/footer dividers, default scrolling, and absence of an explicit padding
+  override. Existing named-root assertions remain in place.
+- Browser `layout_content`: extended the two named-recipe comparisons to check
+  automatic spacing-4 padding, direct-child insets, remaining-space bounds below
+  the header and above the footer, panel/content row heights, real overflow,
+  scroll-to-end distance and matching child displacement, stationary band rectangles,
+  unchanged ancestor/page scroll offsets, and return to the initial position.
+- Local checks: standalone rustfmt, Node syntax, JSON parsing, and diff whitespace.
+  Cargo, Chrome, and services were not run, per assignment; executable runtime
+  suites are declared for coordinator execution in the closure evidence JSON.
+
+**BLOCKED — pinned appearance:** this contribution has no matched reference
+captures or raster comparison for these two recipes. Closing visual parity requires
+captures from the pinned upstream and Rust using identical frame dimensions, theme,
+loaded font and viewport, with a reproducible test comparing their raster output.
+The geometry assertions above do not establish appearance parity. No manual device
+or spoken-output checks are claimed. Parent closure remains with the coordinator.
+
 ## Blockers and open checks
 
 No implementation blockers in the assigned paths. Browser and Rust test execution is deferred to the coordinator. Matched upstream/Rust visual comparisons, keyboard scrolling, other browser engines, and manual assistive-technology checks remain open. The context fixture does not exercise a real modal's CSS reset.
