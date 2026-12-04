@@ -1924,7 +1924,11 @@
       "tests/switch.rs",
       "tests/switch_closure.browser.mjs",
       "tests/switch_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Switch-closure-09",
