@@ -2731,7 +2731,11 @@
       "tests/drawer_closure.rs",
       "tests/drawer_header.browser.mjs",
       "tests/drawer_header.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Drawer-closure-13",
