@@ -2694,7 +2694,11 @@
       "tests/item.rs",
       "tests/item_closure.browser.mjs",
       "tests/item_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Item-closure-17",
