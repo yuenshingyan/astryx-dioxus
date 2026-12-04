@@ -2916,7 +2916,11 @@
       "tests/tokenizer_clear.rs",
       "tests/tokenizer_closure.browser.mjs",
       "tests/tokenizer_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Tokenizer-parent-review",
