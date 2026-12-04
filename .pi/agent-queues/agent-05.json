@@ -3003,7 +3003,11 @@
       "tests/selector_closure.rs",
       "tests/selector_option.browser.mjs",
       "tests/selector_option.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Selector-parent-review",
