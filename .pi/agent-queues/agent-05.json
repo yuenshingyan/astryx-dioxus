@@ -2397,7 +2397,11 @@
       "tests/internationalization_provider.rs",
       "tests/internationalization_provider_closure.browser.mjs",
       "tests/internationalization_provider_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "InternationalizationProvider-parent-review",
