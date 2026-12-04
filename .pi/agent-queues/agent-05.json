@@ -2795,7 +2795,11 @@
       "tests/drawer_header.browser.mjs",
       "tests/drawer_header.rs",
       "tests/fixtures/drawer-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Drawer-parent-review",
