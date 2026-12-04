@@ -1765,7 +1765,11 @@
       "tests/checkbox_input_closure.browser.mjs",
       "tests/checkbox_input_closure.rs",
       "tests/fixtures/checkbox-input-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "CheckboxInput-parent-review",
