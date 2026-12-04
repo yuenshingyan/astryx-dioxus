@@ -2009,7 +2009,11 @@
       "tests/timestamp.rs",
       "tests/timestamp_closure.browser.mjs",
       "tests/timestamp_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Timestamp-parent-review",
