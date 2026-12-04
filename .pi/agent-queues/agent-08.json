@@ -2449,7 +2449,11 @@
       "tests/code_block.rs",
       "tests/code_block_closure.browser.mjs",
       "tests/code_block_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "CodeBlock-closure-05",
