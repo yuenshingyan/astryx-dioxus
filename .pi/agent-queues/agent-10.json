@@ -1528,7 +1528,11 @@
       "tests/use_lightbox.rs",
       "tests/use_lightbox_closure.browser.mjs",
       "tests/use_lightbox_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useLightbox-parent-review",
