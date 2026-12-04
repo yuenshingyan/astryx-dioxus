@@ -1738,7 +1738,11 @@
       "tests/checkbox_input.rs",
       "tests/checkbox_input_closure.browser.mjs",
       "tests/checkbox_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "CheckboxInput-closure-09",
