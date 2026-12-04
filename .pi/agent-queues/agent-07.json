@@ -2392,7 +2392,11 @@
       "tests/outline.rs",
       "tests/outline_closure.browser.mjs",
       "tests/outline_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Outline-closure-17",
