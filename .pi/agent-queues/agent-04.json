@@ -2264,7 +2264,11 @@
       "tests/typeahead_closure.rs",
       "tests/typeahead_item.browser.mjs",
       "tests/typeahead_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Typeahead-closure-13",
