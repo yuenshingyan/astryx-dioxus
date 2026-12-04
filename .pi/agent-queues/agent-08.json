@@ -2313,7 +2313,11 @@
       "tests/segmented_control_item.browser.mjs",
       "tests/segmented_control_item.rs",
       "tests/segmented_control_keyboard.mjs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "SegmentedControl-closure-05",
