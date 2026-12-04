@@ -2619,7 +2619,11 @@
       "tests/markdown.rs",
       "tests/markdown_closure.browser.mjs",
       "tests/markdown_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Markdown-closure-09",
