@@ -2494,7 +2494,11 @@
       "tests/text_input.rs",
       "tests/text_tooltip.browser.mjs",
       "tests/text_truncation.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Text-closure-09",
