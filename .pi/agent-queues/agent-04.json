@@ -1587,7 +1587,11 @@
       "tests/radio_list_item.browser.mjs",
       "tests/radio_list_item.rs",
       "tests/radio_list_sync.mjs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "RadioList-closure-05",
