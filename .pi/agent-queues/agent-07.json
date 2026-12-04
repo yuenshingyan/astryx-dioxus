@@ -2540,7 +2540,11 @@
       "tests/date_time_input.rs",
       "tests/date_time_input_closure.browser.mjs",
       "tests/date_time_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "DateTimeInput-closure-17",
