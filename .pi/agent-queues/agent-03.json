@@ -2137,7 +2137,11 @@
       "tests/use_popover.rs",
       "tests/use_popover_closure.browser.mjs",
       "tests/use_popover_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "usePopover-parent-review",
