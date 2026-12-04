@@ -2469,7 +2469,11 @@
       "tests/power_search.rs",
       "tests/power_search_closure.browser.mjs",
       "tests/power_search_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "PowerSearch-closure-17",
