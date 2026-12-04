@@ -1681,7 +1681,11 @@
       "tests/use_keyboard_hint.rs",
       "tests/use_keyboard_hint_closure.browser.mjs",
       "tests/use_keyboard_hint_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useKeyboardHint-parent-review",
