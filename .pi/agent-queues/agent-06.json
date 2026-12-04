@@ -2727,7 +2727,11 @@
       "tests/list_closure.rs",
       "tests/list_item.browser.mjs",
       "tests/list_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "List-parent-review",
