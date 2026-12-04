@@ -2560,7 +2560,11 @@
       "tests/code_block_closure.browser.mjs",
       "tests/code_block_closure.rs",
       "tests/fixtures/code-block-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "CodeBlock-parent-review",
