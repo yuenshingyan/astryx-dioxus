@@ -2731,7 +2731,11 @@
       "tests/multi_selector.rs",
       "tests/multi_selector_closure.browser.mjs",
       "tests/multi_selector_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "MultiSelector-closure-25",
