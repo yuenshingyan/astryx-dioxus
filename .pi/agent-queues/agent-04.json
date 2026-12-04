@@ -2131,7 +2131,11 @@
       "tests/number_input.rs",
       "tests/number_input_closure.browser.mjs",
       "tests/number_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "NumberInput-closure-17",
