@@ -2246,7 +2246,11 @@
       "tests/dialog_closure.rs",
       "tests/dialog_header.browser.mjs",
       "tests/dialog_header.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Dialog-closure-13",
