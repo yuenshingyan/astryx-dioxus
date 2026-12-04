@@ -1857,7 +1857,11 @@
       "tests/theme.rs",
       "tests/theme_closure.browser.mjs",
       "tests/theme_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Theme-parent-review",
