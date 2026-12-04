@@ -1861,7 +1861,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/fixtures/command-palette-closure/"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "CommandPalette-parent-review",
