@@ -2316,7 +2316,11 @@
       "tests/bottom_sheet_closure.browser.mjs",
       "tests/bottom_sheet_closure.rs",
       "tests/bottom_sheet_switcher.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "BottomSheet-closure-21",
