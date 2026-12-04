@@ -3062,7 +3062,11 @@
       "tests/date_input.rs",
       "tests/date_input_closure.browser.mjs",
       "tests/date_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "DateInput-parent-review",
