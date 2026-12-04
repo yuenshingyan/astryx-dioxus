@@ -1464,7 +1464,11 @@
       "tests/use_combobox.rs",
       "tests/use_combobox_closure.browser.mjs",
       "tests/use_combobox_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "useCombobox-closure-05",
