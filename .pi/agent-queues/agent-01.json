@@ -2321,7 +2321,11 @@
       "tests/hover_card.rs",
       "tests/hover_card_closure.browser.mjs",
       "tests/hover_card_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "HoverCard-closure-13",
