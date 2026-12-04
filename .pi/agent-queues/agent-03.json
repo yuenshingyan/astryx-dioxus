@@ -2348,7 +2348,11 @@
       "tests/toast_closure.browser.mjs",
       "tests/toast_closure.rs",
       "tests/toast_host.rs"
-    ]
+    ],
+    "result": {
+      "state": "failed",
+      "reason": "worker exited with code 143"
+    }
   },
   {
     "id": "Toast-closure-09",
