@@ -2377,7 +2377,11 @@
       "tests/toast_closure.browser.mjs",
       "tests/toast_closure.rs",
       "tests/toast_host.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "00dc1876c2986839c7513f940fbd0e3f3c059ee1"
+    }
   },
   {
     "id": "Toast-closure-13",

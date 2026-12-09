@@ -22,6 +22,53 @@ An overwrite keeps the focus of a retained control. If a commit removes that con
 
 Ran scoped rustfmt, `git diff --check`, JavaScript syntax checks for the Dioxus eval wrappers and `tests/toast.browser.mjs`, and Node gesture and focus simulations. The coordinator owns Cargo checks/tests, CSS regeneration and bundle validation, and browser execution. The checklist stays open.
 
+## Toast-closure-09 focused follow-up
+
+Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md` before making changes. That saved result changes the
+private Stack Toast verification target, not these public Toast examples; no
+patch from it needs repeating here. Retrieved and read all four assigned
+`ToastAction`, `ToastDeduplication`, `ToastDismiss`, and `ToastStacking` `.tsx`
+and `.doc.mjs` files directly from Meta Astryx at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+The implementation already covers the assigned behavior; production code is
+unchanged. Existing showcase adaptations remain explicit: deterministic progress
+instead of random percentages, a local report anchor, Undo removes its inline
+preview, and upload operations use a unique ID and release the saved handle on
+hide. No modal registry or Toast-only modal substitute was added.
+
+Added executable suites (not executed in this worktree):
+
+- `toast_closure` Rust: `action_button_and_link_are_persistent_native_controls`
+  asserts native button/link markup and no duration;
+  `repeated_ignore_keeps_original_and_overwrite_replaces_only_its_slot` checks
+  eight collisions, two rows, original content/order and stale/ignored handles;
+  `long_operation_cleanup_is_idempotent_and_does_not_dismiss_the_next_operation`
+  checks persistence attributes, exactly-once Manual callbacks and isolation;
+  `repeated_queue_cycles_resurface_hidden_entries_and_leave_no_rows` checks
+  four overflow/resurface/drain cycles. SSR does not execute animations.
+- `toast_closure.browser`: waits beyond 5000 ms for both inline actions and the
+  hosted upload, activates the report link and Undo, checks repeated ignore IDs
+  and overwrite DOM-slot retention, exercises code/manual cleanup and restart,
+  and checks three ordered mount/settle/exit/removal cycles (nine unique IDs and
+  nine observed exiting transitions). It is a behavioral test, not a paint or
+  animation-curve comparison. Existing `toast`, `toast_host`, and `toast.browser`
+  remain declared regression suites.
+
+Ran standalone rustfmt on the new Rust test, Node syntax validation on the new
+browser suite, and `git diff --check`. Cargo and browser execution are intentionally
+deferred to the coordinator. No Chrome, background service, manual device check,
+or screen-reader output was used.
+
+Pinned appearance remains **BLOCKED**: this assignment has no reproducible
+public Toast Action/Deduplication/Dismiss/Stacking reference captures and no
+pixel-comparison test against those captures. The prerequisite is coordinator-
+provided or coordinator-authorized pinned reference captures with viewport,
+theme, fonts, and animation checkpoint metadata, plus execution of an actual
+output comparison. Private Stack Toast captures do not establish public Toast
+recipe parity. No visual closure is claimed by the DOM/SSR assertions above.
+
 ## Blocked
 
 - Toast:07 (modal): The existing top-layer popover uses the shared writer inside an identifiable active native modal. It does not guess when focus cannot identify the active modal and does not move renderer-owned cards. The viewport controls remain inert outside the modal. Full parity requires a shared Layer modal-outlet registry (`src/layer/modal_outlet.rs`, not present; registration/export in `src/layer/mod.rs`) and a renderer-safe host. Native presentation integration belongs in `src/dialog/dialog.js` (also used by AlertDialog), `src/drawer/use_drawer_dialog_presence.js`, `src/bottom_sheet/host.js`, and `src/mobile_nav/mobile_nav.js`. No Toast-only registry was added.
