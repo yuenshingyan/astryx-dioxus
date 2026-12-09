@@ -97,3 +97,40 @@ suite to confirm the repair against actual captures.
 Hardware scrolling, connected-device checks, spoken output, and full named Card
 visual parity are not claimed. Requirements 05–06 and parent closure remain with
 the coordinator. The checklist remains open.
+
+## Closure follow-up: requirements 05–06
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, the
+recovery notes, and the pinned upstream hook, hook documentation and delegated
+controller. Fresh downloads of the pinned hook and controller matched the saved
+upstream sources byte-for-byte. Production behavior already exists; production
+code, the custom Card recipe, and styles were left unchanged.
+
+Extended `use_press_feedback.browser.mjs` to observe actual listener registrations
+during production bridge mounts. Assertions require a nonempty first set attached
+only to document/window with live cleanup signals, no extra listeners on further
+mounts, live signals after partial disposal, all signals aborted after final
+disposal, and exactly one replacement set on remount. Existing nested ownership
+checks now include a disabled innermost marker: it clears outer paint and paints
+neither surface. The suite already covers an unregistered inner marker blocking
+ancestor fallthrough. This verifies delegated lifetime rather than inferring it
+only from singleton identity. Dioxus keeps mount/config bookkeeping, not reactive
+press state; the existing Rust suite asserts the custom paint owner and its
+mount/activation listeners.
+
+Requirement 06's local-only usage guidance is implemented and tested by the Card
+SSR assertions and the browser's coarse forced-`:active` no-paint assertion.
+The existing 30 independent source-derived PNG comparisons remain the visual
+comparison, not a DOM-only parity claim. Literal built-in parity is **BLOCKED**:
+interactive Item variants are absent from `src/item/component.rs`. The exact
+prerequisite is coordinator authorization and a scoped Item implementation/test
+assignment outside this worker's allowed files. Do not mark the presentational
+Item pressable to work around this. Button is marked; ClickableCard retains its
+dedicated container marker. Full Card visual parity and device checks are not
+claimed.
+
+Local checks passed: browser syntax (`node --check`), all three PNG comparator
+unit tests (`node --test tests/fixtures/use-press-feedback-closure/compare-png.test.mjs`),
+evidence JSON parsing, and `git diff --check`. Cargo and Chrome were not run by
+instruction. Coordinator must execute `use_press_feedback` Rust and browser suites;
+parent closure remains coordinator-owned.

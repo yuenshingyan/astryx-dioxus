@@ -1,0 +1,9 @@
+{
+  "assignment": "usePressFeedback-closure-05",
+  "requirements": {
+    "usePressFeedback:05": "Existing production behavior retained. use_press_feedback.browser asserts first mount installs only document/window listeners with live AbortSignals; subsequent mounts leave the listener count unchanged; partial disposal leaves signals live; final disposal aborts every signal and removes the runtime; remount installs exactly one replacement set. Nested-touch assertions verify only the inner surface paints, replaces existing outer paint, and a disabled or disposed marked inner surface never redirects to the ancestor. Rust bindings_mark_each_surface_without_adding_semantics_or_paint verifies distinct binding IDs and no initial press attribute. Browser execution remains pending coordinator; no claim of hardware testing.",
+    "usePressFeedback:06": "Custom-only recipe already exists: pressable_card_names_the_action_and_marks_the_paint_owner and pressable_card_mount_and_activation_listeners_target_the_paint_owner assert the non-interactive Card paint root, overlay class, marker, accessible toggle state, and caller-owned activation listeners. Existing browser assertion 'coarse CSS active and custom hover do not press' verifies no independent coarse active paint, and 30 source-derived decoded-PNG comparisons cover the three overlay compositions. BLOCKED for literal built-in Item parity: src/item/component.rs lacks upstream interactive Item variants; implementing those and their marker requires coordinator authorization for files outside this assignment. Button is already marked and ClickableCard uses its existing dedicated container marker. No built-in recipe or production CSS was changed. Full Card visual parity is not claimed."
+  },
+  "rust": ["use_press_feedback"],
+  "browser": ["use_press_feedback"]
+}
