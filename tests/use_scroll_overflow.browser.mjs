@@ -32,6 +32,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       strip.style.cssText = 'box-sizing:border-box;display:flex;width:200px;height:80px;overflow-x:' + overflow;
       for (const width of widths) addItem(width);
       window.reports = [];
+      window.callerMarkup = host.outerHTML;
       window.observer = new ScrollOverflowObserver(strip, (...edges) => reports.push(edges));
     };
     window.edges = () => reports.at(-1);
@@ -44,9 +45,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   };
   const afterLayout = async () => evaluate('afterFrames().then(() => null)');
 
-  for (const [direction, overflow] of [['ltr', 'auto'], ['rtl', 'scroll']]) {
+  for (const [direction, overflow] of [
+    ['ltr', 'auto'], ['ltr', 'scroll'], ['rtl', 'auto'], ['rtl', 'scroll'],
+  ]) {
     await evaluate(`setup('${direction}', [500], '${overflow}')`);
     assert.deepEqual(await evaluate('edges()'), start, 'measure immediately on attach');
+    await afterLayout();
+    assert.equal(await evaluate('host.outerHTML === callerMarkup'), true,
+      'attaching the hook leaves caller markup, styles, and attributes unchanged');
     for (const [offset, expected] of [
       ['1', start], ['2', middle], ['range() / 2', middle],
       ['range() - 1', end], ['range() - 2', middle], ['range()', end], ['0', start],
@@ -60,17 +66,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.equal(await evaluate(`Math.abs(strip.scrollLeft) === range()`), true);
   }
 
-  await evaluate('setup("ltr", [201])');
-  assert.equal(await evaluate('range()'), 1);
-  assert.deepEqual(await evaluate('edges()'), fits);
-  await evaluate('go(1)');
-  await afterLayout();
-  assert.deepEqual(await evaluate('reports'), [fits]);
-  await evaluate('strip.firstElementChild.style.width = "202px"');
-  // Both edges can be within 1px even when total overflow exceeds 1px.
-  await expectEdges([false, false, true]);
-  await evaluate('go(0)');
-  await expectEdges(start);
+  for (const direction of ['ltr', 'rtl']) {
+    await evaluate(`setup('${direction}', [201])`);
+    assert.equal(await evaluate('range()'), 1);
+    assert.deepEqual(await evaluate('edges()'), fits);
+    await evaluate('go(1)');
+    await afterLayout();
+    assert.deepEqual(await evaluate('reports'), [fits]);
+    await evaluate('strip.firstElementChild.style.width = "202px"');
+    // Both edges can be within 1px even when total overflow exceeds 1px.
+    await expectEdges([false, false, true]);
+    await evaluate('go(0)');
+    await expectEdges(start);
+  }
 
   await evaluate('setup()');
   await afterLayout();
@@ -79,6 +87,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await expectEdges(start);
   await evaluate('strip.lastElementChild.remove()');
   await expectEdges(fits);
+  // Newly inserted children must remain size-observed, not just measured on insertion.
+  await evaluate('window.newChild = addItem(0)');
+  await afterLayout();
+  assert.deepEqual(await evaluate('edges()'), fits);
+  await evaluate('newChild.style.width = "40px"');
+  await expectEdges(start);
+  await evaluate('newChild.style.width = "0px"');
+  await expectEdges(fits);
+  await evaluate('newChild.remove()');
+  await afterLayout();
   await evaluate('strip.firstElementChild.style.width = "140px"');
   await expectEdges(start);
   await evaluate('strip.style.width = "250px"');
