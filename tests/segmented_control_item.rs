@@ -166,4 +166,59 @@ fn showcase_renders_both_named_item_templates() {
     let html = render(&dom);
     assert!(html.contains("id=\"segmented-control-item-basic\">SegmentedControlItem — Basic<"));
     assert!(html.contains("id=\"segmented-control-item-showcase\">SegmentedControlItem<"));
+
+    let basic = html
+        .split_once("id=\"segmented-control-item-basic\"")
+        .unwrap()
+        .1
+        .split_once("<h2")
+        .unwrap()
+        .0;
+    let showcase = html
+        .split_once("id=\"segmented-control-item-showcase\"")
+        .unwrap()
+        .1
+        .split_once("<h3")
+        .unwrap()
+        .0;
+    for (template, labels, has_icons) in [
+        (basic, &["Board", "List", "Timeline"][..], false),
+        (showcase, &["Board", "List", "Timeline", "Chart"][..], true),
+    ] {
+        assert_eq!(template.matches("role=\"radiogroup\"").count(), 1);
+        assert!(template.contains("aria-label=\"View mode\""));
+        let buttons: Vec<_> = template
+            .split("<button ")
+            .skip(1)
+            .map(|part| part.split_once("</button>").unwrap().0)
+            .collect();
+        assert_eq!(buttons.len(), labels.len());
+        for (button, label) in buttons.iter().zip(labels) {
+            let (attributes, content) = button.split_once('>').unwrap();
+            assert!(attributes.contains("role=\"radio\""));
+            assert!(attributes.contains(&format!("data-value=\"{}\"", label.to_lowercase())));
+            assert!(content.contains(&format!(">{label}</span>")));
+            assert!(!attributes.contains("aria-label="));
+            let is_selected = *label == "Board";
+            assert!(attributes.contains(&format!("aria-checked=\"{is_selected}\"")));
+            assert_eq!(
+                tab_index(attributes),
+                Some(if is_selected { 0 } else { -1 })
+            );
+            assert_eq!(
+                attributes.contains("aria-disabled=\"true\""),
+                *label == "Chart"
+            );
+            assert_eq!(content.contains("<svg"), has_icons);
+            if has_icons {
+                let icon = content.find("astryx-segmented-control__icon").unwrap();
+                let text = content.find("astryx-segmented-control__label").unwrap();
+                assert!(icon < text);
+                assert!(content[..text].contains("aria-hidden=\"true\""));
+            } else {
+                assert!(!content.contains("astryx-segmented-control__icon"));
+            }
+        }
+    }
+    assert!(showcase.contains("astryx-center"));
 }

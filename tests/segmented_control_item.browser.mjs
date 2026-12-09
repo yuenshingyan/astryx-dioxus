@@ -50,6 +50,26 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${item(showcase, 'timeline')}.click()`);
   await waitFor(`${item(showcase, 'timeline')}.matches('[aria-checked=true]')`);
   assert.deepEqual(await evaluate(tabStops(showcase)), ['timeline']);
+  assert.deepEqual(await evaluate(checked(basic)), ['list'], 'showcase updates leave Basic unchanged');
+
+  // Exercise every enabled option in the actual templates, not a parallel fixture.
+  for (const value of ['timeline', 'board', 'list']) {
+    await evaluate(`${item(basic, value)}.click()`);
+    await waitFor(`${item(basic, value)}.matches('[aria-checked=true]')`);
+    assert.deepEqual(await evaluate(checked(basic)), [value]);
+    assert.deepEqual(await evaluate(tabStops(basic)), [value]);
+    assert.deepEqual(await evaluate(checked(showcase)), ['timeline']);
+  }
+  for (const value of ['list', 'board', 'timeline']) {
+    await evaluate(`${item(showcase, value)}.click()`);
+    await waitFor(`${item(showcase, value)}.matches('[aria-checked=true]')`);
+    assert.deepEqual(await evaluate(checked(showcase)), [value]);
+    assert.deepEqual(await evaluate(tabStops(showcase)), [value]);
+    assert.deepEqual(await evaluate(checked(basic)), ['list']);
+    await evaluate(`${item(showcase, 'chart')}.click()`);
+    assert.deepEqual(await evaluate(checked(showcase)), [value], 'Chart cannot replace any enabled selection');
+    assert.deepEqual(await evaluate(tabStops(showcase)), [value]);
+  }
 
   // The saved view starts on a disabled radio even though its neighbors are enabled.
   assert.deepEqual(await evaluate(tabStops(saved)), ['chart']);
