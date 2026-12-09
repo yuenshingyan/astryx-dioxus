@@ -16,6 +16,46 @@ Source-compared `DropdownMenuSubMenu.tsx`, its English API, and the `DropdownMen
 - `tests/dropdown_menu_sub_menu.browser.mjs` exercises hover reentry and late click, open/close notifications, trigger mount and handler delivery, content growth and viewport placement, nested drill-in and checkbox selection, dialog Tab and deferred blur, and an adaptive touch open after a pointer-kind change. The existing `tests/dropdown_sub_menu.browser.mjs` covers plain flyout naming and RTL navigation.
 - The coordinator runs SSR, browser and shared checks and regenerates `assets/astryx.css`; no browser or Rust build was run for this follow-up. Confirm real touch/pen and diagonal hover intent, placement in other engines and RTL, dark/forced-colors appearance, spinner announcements, and screen-reader exposure of nested dialogs. The checklist remains open.
 
+## Closure assignment `DropdownMenuSubMenu-closure-01`
+
+Requirements 01–04 already exist in production; this assignment changes tests only.
+Re-read the pinned source and spec (Git blob hashes `e303c2585051b5d1adda0e521203b3f48aa72efd`
+and `70d76c0c03e26042f4b43633026e6e38950e3623`, respectively), the earlier port notes,
+and `docs/queue-recovery.md`. Reviewed saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`:
+its diff only changes Stack Toast verification tooling, so there is no submenu patch to recover.
+
+- `dropdown_menu_sub_menu` now additionally asserts explicit flyout/drill-in serialization,
+  custom width and timing props, independent disabled/loading combinations, and exactly
+  one remaining caret versus two spinner rotors.
+- `dropdown_menu_sub_menu_closure` adds browser assertions at 149/150ms and 199/200ms
+  with a scoped virtual hover clock, plus 899/900ms and 1199/1200ms overrides. It asserts
+  synchronous Enter/Space/ArrowRight opening despite a 60-second hover delay, real
+  emulated touch activation within two seconds, loading spinner/caret replacement,
+  the short-content intrinsic 160px minimum, and disabled click/open-key/hover/touch rejection.
+- The existing `dropdown_menu_sub_menu` browser suite remains required: it checks forced
+  flyout and drill-in, adaptive coarse-pointer sampling across root reopen, custom 240px
+  minimum growing for long content, and viewport capping at 220px.
+
+Local checks passed: `node --check tests/dropdown_menu_sub_menu_closure.browser.mjs`,
+`rustfmt --check --edition 2024 tests/dropdown_menu_sub_menu.rs`, JSON parsing, and
+`git diff --check`. Cargo and browser execution are deferred to the coordinator as requested. These are
+behavioral/geometry assertions, not pinned appearance comparisons; no raster parity,
+manual device checks, or spoken output is claimed. No checklist or parent closure is changed.
+
+### Integration repair
+
+The coordinator's checkpoint `ef5903982226bd8aa80400d6e45ff3b6706bd288` passed all
+four focused Rust tests, but the existing browser suite timed out expecting checkbox
+selection to close the nested drill-in stack. `DropdownMenuCheckboxItem` defaults
+`has_close_on_select` to false. The browser test now waits for focus at each pushed
+view, asserts the checkbox becomes checked while the root and drilled view stay open,
+and explicitly unwinds each level with Escape before proceeding. Production code and
+the fixture's default checkbox behavior are unchanged.
+
+Repair checks: Node syntax checks for both declared browser suites, evidence JSON
+parsing, and `git diff --check`. Cargo and browser execution remain deferred to the
+coordinator; no Chrome, background service, or manual device testing was run.
+
 ## Blocked / out of scope
 
 - **08:** The dialog is still a DOM descendant of the *parent* menu. Moving regioned panels to an upstream-style sibling host needs approval for changing surface ownership. Diagonal hover uses a close delay rather than the upstream safe triangle.

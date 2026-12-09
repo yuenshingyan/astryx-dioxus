@@ -109,9 +109,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await press('ArrowLeft', 'ArrowLeft', 37);
   await waitFor(focused(projects));
   await press('Enter', 'Enter', 13);
+  await waitFor(focused(favorites));
   await press('Enter', 'Enter', 13);
+  await waitFor(focused(checkbox));
   await press('Enter', 'Enter', 13);
-  await waitFor(`!${drillRoot}.matches(':popover-open') && ${checkbox}.getAttribute('aria-checked') === 'true'`);
+  // Checkbox rows keep the menu open by default; selection is not a leaf
+  // command that dismisses the stack. Unwind each drilled view explicitly.
+  await waitFor(`${checkbox}.getAttribute('aria-checked') === 'true'`);
+  assert.ok(await evaluate(`${drillRoot}.matches(':popover-open') && ${favoritePanel}.hasAttribute('data-dropdown-drilled') && ${focused(checkbox)}`));
+  await press('Escape', 'Escape', 27);
+  await waitFor(focused(favorites));
+  await press('Escape', 'Escape', 27);
+  await waitFor(focused(projects));
+  await press('Escape', 'Escape', 27);
+  await waitFor(`!${drillRoot}.matches(':popover-open')`);
 
   const dialogButton = trigger('submenu-dialog-example');
   const labelRow = `${controlled(dialogButton)}.querySelector('[data-dropdown-sub-menu-trigger]')`;
