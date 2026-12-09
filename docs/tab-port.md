@@ -66,6 +66,48 @@ tabs, asserting false/false/false/true without exceptions. `node --check` and
 `git diff --check` also passed. Cargo and Chrome were not run, as requested;
 the coordinator must rerun the declared suites.
 
+## Tab-closure-05 review
+
+Reviewed `AGENTS.md`, the recovery notes, and the saved Tab files at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (whose tip commit concerns Stack Toast).
+Read pinned upstream `Tab.tsx`, `Tab.doc.mjs`, `TabShowcase.doc.mjs` /
+`TabShowcase.tsx`, and `TabWithSelectedIcon.doc.mjs` /
+`TabWithSelectedIcon.tsx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The assigned behavior already exists; no production or showcase changes were needed.
+The upstream TabShowcase recipe itself contains only Inbox with an info Badge;
+Archive/status and disabled Drafts are additional local coverage, not faithful
+copies of extra upstream recipe tabs.
+
+Extended the executable `tab` browser suite to assert:
+
+- **Tab:05:** the external tooltip's `data-tooltip-anchor` equals General's ID,
+  it is a following sibling of the tablist, its end-slot SVG is decorative,
+  and both `aria-controls` targets are real tabpanels with matching
+  `aria-labelledby`. `assertPanels` checks selection and visibility in both
+  directions. Existing checks retain focus-open popover and AX description
+  coverage (not spoken-output verification).
+- **Tab:06:** visible Inbox label, Badge count 3, Archive icon and StatusDot
+  end slot, alongside existing controlled selection and disabled behavior.
+- **Tab:07:** exact heading and Favorites/Recent labels, absence of a Recent
+  icon, and `assertStar` comparisons of viewBox, pinned path data, fill,
+  stroke and decorative semantics in selected/unselected/reselected states.
+
+Existing `tab` Rust tests already exercise selected/default icon fallback and
+passive Badge/StatusDot/Icon end slots; no duplicate Rust tests were added.
+`node --check tests/tab.browser.mjs` and `git diff --check` passed locally.
+Cargo, Chrome, device and assistive-technology execution were not performed;
+coordinator execution of the declared suites is required.
+
+**Pinned appearance for Tab:05–07 remains BLOCKED.** No reproducible pinned
+reference captures or raster comparison baseline for these examples was found.
+Prerequisite: captures of the pinned help recipe (both selected panels, tooltip
+open/closed), TabShowcase, and selected-icon recipe (Favorites/Recent selected),
+with recorded theme/tokens, light/dark modes, browser version, viewport, device
+scale, fonts and capture procedure, plus an executable comparison of Rust
+captures against those references under the same environment. The DOM, SVG
+attribute and AX checks above do not establish visual parity.
+Evidence and suite declarations: `docs/closure-evidence/Tab-closure-05.json`.
+
 ## Blocked
 
 **Tab:04 pinned appearance remains BLOCKED.** Prerequisite: reproducible reference

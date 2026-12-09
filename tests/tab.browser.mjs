@@ -20,13 +20,37 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Drafts' && node.properties.some(p => p.name === 'disabled' && p.value.value)));
 
-  const starFill = `${item('favorites')}.querySelector('svg').getAttribute('fill')`;
+  // The pinned TabShowcase contains Inbox + its info Badge; Archive/Drafts are
+  // additional local examples, not evidence of pinned visual parity.
+  assert.equal(await evaluate(`${item('inbox')}.querySelector('.astryx-tab__label > span').textContent`), 'Inbox');
+  assert.equal(await evaluate(`${item('inbox')}.querySelector('.astryx-tab__end .astryx-badge').textContent`), '3');
+  assert.ok(await evaluate(`${item('archive')}.querySelector('.astryx-tab__icon svg') !== null`));
+  assert.ok(await evaluate(`${item('archive')}.querySelector('.astryx-tab__end .astryx-status-dot') !== null`));
+
+  assert.equal(await evaluate(`document.querySelector('#tab-with-selected-icon h3').textContent`), 'Tab — Selected Icon');
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#tab-with-selected-icon .astryx-tab__label > span:first-child')].map(label => label.textContent)`),
+    ['Favorites', 'Recent']);
+  const star = `${item('favorites')}.querySelector('svg')`;
+  const starPath = 'm8 1.5 2 4.1 4.5.7-3.3 3.2.8 4.5-4-2.1L4 14l.8-4.5-3.3-3.2 4.5-.7L8 1.5Z';
+  const assertStar = async (fill, stroke) => {
+    assert.deepEqual(await evaluate(`(() => {
+      const svg = ${star};
+      return [svg.getAttribute('viewBox'), svg.getAttribute('fill'),
+        svg.getAttribute('stroke'), svg.querySelector('path').getAttribute('d'),
+        !!svg.closest('[aria-hidden="true"]')];
+    })()`), ['0 0 16 16', fill, stroke, starPath, true]);
+  };
+  await assertStar('currentColor', 'none');
+  assert.equal(await evaluate(`${item('recent')}.querySelector('.astryx-tab__icon')`), null);
+  const starFill = `${star}.getAttribute('fill')`;
   assert.equal(await evaluate(starFill), 'currentColor');
   await evaluate(`${item('recent')}.click()`);
   await waitFor(`${item('recent')}.getAttribute('aria-current') === 'true'`);
   assert.equal(await evaluate(starFill), 'none');
+  await assertStar('none', 'currentColor');
   await evaluate(`${item('favorites')}.click()`);
   await waitFor(`${starFill} === 'currentColor'`);
+  await assertStar('currentColor', 'none');
 
   const editor = item('app');
   assert.equal(await evaluate(`${editor}.closest('nav').getAttribute('aria-label')`), 'Open files');
@@ -56,9 +80,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`(() => {
     const tab = ${general};
     const list = tab.closest('[role="tablist"]');
-    return !list.contains(${tip}) &&
+    return ${tip}.getAttribute('data-tooltip-anchor') === tab.id &&
+      list.parentElement === ${tip}.parentElement &&
+      !!(list.compareDocumentPosition(${tip}) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      !list.contains(${tip}) &&
       !tab.querySelector('button, a[href], input, select, textarea, [tabindex], [contenteditable="true"]') &&
-      !!tab.querySelector('svg')?.closest('[aria-hidden="true"]');
+      !!tab.querySelector('.astryx-tab__end svg')?.closest('[aria-hidden="true"]');
   })()`), 'help stays outside the strip and the info glyph is decorative');
   await evaluate(`${general}.focus()`);
   await waitFor(`${tip}.matches(':popover-open')`);
@@ -67,10 +94,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     node.name?.value === 'General' && node.description?.value === 'Name, language, and time zone for this workspace.'));
   assert.deepEqual(await evaluate(`[${general}.getAttribute('aria-controls'), ${advanced}.getAttribute('aria-controls')]`),
     ['panel-general', 'panel-advanced']);
+  const assertPanels = async selected => {
+    assert.deepEqual(await evaluate(`(() => {
+      return [${general}, ${advanced}].map(tab => {
+        const panel = document.getElementById(tab.getAttribute('aria-controls'));
+        return [tab.dataset.tabValue, tab.getAttribute('aria-selected'), panel?.getAttribute('role'),
+          panel?.getAttribute('aria-labelledby') === tab.id, panel?.hidden];
+      });
+    })()`), [
+      ['general', String(selected === 'general'), 'tabpanel', true, selected !== 'general'],
+      ['advanced', String(selected === 'advanced'), 'tabpanel', true, selected !== 'advanced'],
+    ]);
+  };
+  await assertPanels('general');
   await evaluate(`${advanced}.focus()`);
   await enter();
   await waitFor(`${advanced}.getAttribute('aria-selected') === 'true' &&
     document.getElementById('panel-general').hidden && !document.getElementById('panel-advanced').hidden`);
+  await assertPanels('advanced');
+  await evaluate(`${general}.focus()`);
+  await enter();
+  await waitFor(`${general}.getAttribute('aria-selected') === 'true' &&
+    !document.getElementById('panel-general').hidden && document.getElementById('panel-advanced').hidden`);
+  await assertPanels('general');
   assert.deepEqual(exceptions, []);
   console.log('Tab: selection, icon swapping, scoped underline geometry, and external help passed');
 });
