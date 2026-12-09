@@ -1,0 +1,18 @@
+{
+  "assignment": "Toast-closure-09",
+  "requirements": {
+    "Toast:09": "Existing persistent actions verified by inspection against pinned ToastAction.tsx/doc.mjs. Added action_button_and_link_are_persistent_native_controls asserts native Undo/button and report/link markup and absence of data-duration. toast_closure.browser waits 5300 ms with focus outside the cards, asserts both actions remain, activates the report anchor, and asserts Undo successful appears. Tests not executed here. Pinned appearance BLOCKED: reproducible public Toast reference captures and an actual output comparison are missing.",
+    "Toast:10": "Existing ignore/overwrite behavior retained. repeated_ignore_keeps_original_and_overwrite_replaces_only_its_slot asserts eight collisions keep two rows, preserve the original offline notice and ordering, reject ignored content, and isolate stale dismiss handles. toast_closure.browser asserts one offline identity, six updated progress values, two rows, retained overwrite DOM node and changed entry IDs. Tests not executed here; no visual parity claim.",
+    "Toast:11": "Existing caller-owned upload handle cleanup retained. long_operation_cleanup_is_idempotent_and_does_not_dismiss_the_next_operation asserts no duration, removal, exactly-once Manual callbacks and next-operation isolation over four cycles. toast_closure.browser asserts persistence beyond 5000 ms, code dismissal to zero rows, repeated no-op cleanup, manual dismissal then code cleanup, and successful restart. Tests not executed here; no live network operation required.",
+    "Toast:12": "Existing stacking behavior retained. repeated_queue_cycles_resurface_hidden_entries_and_leave_no_rows asserts four overflow/resurface/drain cycles with max_visible=2 and ordering. toast_closure.browser asserts three ordered enter/settle/exit/removal cycles, nine distinct entry IDs, nine observed data-exiting transitions and empty queue after each cycle. Tests not executed here. Smooth-motion/pinned appearance comparison BLOCKED pending reproducible captures at defined animation checkpoints and an actual output-comparison test; DOM assertions do not prove visual parity."
+  },
+  "rust": [
+    "toast",
+    "toast_host",
+    "toast_closure"
+  ],
+  "browser": [
+    "toast",
+    "toast_closure"
+  ]
+}
