@@ -1,0 +1,11 @@
+{
+  "assignment": "RadioIndicator-closure-04",
+  "requirements": {
+    "RadioIndicator:04": "Production behavior already exists and is unchanged from saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb. Reviewed recovery notes and pinned RadioIndicator.tsx (eb6bc709c7402694aaa1baec5eab80bc9c087d2b) and isRenderable.ts (2238a00ac82d719ede5a18b59f15bc34fc5baa74). Existing absent_or_empty_scalar_children_keep_the_dot and replacement_children_are_not_inspected_recursively cover fallback and shallow replacement. Added shallow_empty_scalars_preserve_the_state_mark: each omitted/null/empty-text case asserts exactly one decorative root and dot count equal to checked state; boolean scalar cases use documented None normalization because raw booleans are not RSX children. Added shallow_accepted_children_replace_the_mark_in_both_states: empty components, retained fragments, empty elements, null descendants, zero, whitespace and text each suppress the dot in both states, with content assertions for visible output. Added shallow_children_selection_precedes_legacy_replacement: an empty-rendering component suppresses Legacy and the dot, whereas empty text preserves Legacy. Tests await coordinator execution; only rustfmt and diff checks ran locally. No appearance comparison or manual accessibility claim."
+  },
+  "rust": [
+    "radio_indicator",
+    "radio_indicator_closure"
+  ],
+  "browser": []
+}
