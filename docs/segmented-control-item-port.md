@@ -91,6 +91,46 @@ the contradictory input payload, but successful browser delivery and the
 Table-face comparison still require the coordinator's rerun; no browser pass or
 visual parity is claimed.
 
+## Closure assignment SegmentedControlItem-closure-05 (05–06)
+
+Reviewed `AGENTS.md`, both segmented-control port notes, `docs/queue-recovery.md`,
+and saved tree `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. The saved commit's own
+change concerns Stack Toast verification; its item implementation and showcase
+match the current production files. Retrieved and read the item implementation
+and both item TSX templates directly from upstream commit
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Both requested examples already exist;
+no production, example, or CSS changes were needed.
+
+- **05:** Extended `showcase_renders_both_named_item_templates` to assert the
+  actual Basic template has one named View mode radiogroup, exactly Board/List/
+  Timeline in order, no icons, visible labels, Board initially checked and the
+  sole Tab stop. Extended `segmented_control_item` browser assertions cycle all
+  enabled Basic options and compare the single checked value and Tab stop after
+  each update while the Showcase value stays unchanged.
+- **06:** The same SSR test checks the actual centered Showcase's four labels,
+  icon-before-text order and decorative icon hiding, Board initial selection,
+  and Chart as the only disabled option. Extended browser assertions cycle all
+  enabled Showcase options, compare its single checked value and Tab stop,
+  verify Basic stays unchanged, and assert disabled Chart cannot replace any
+  enabled selection. Existing content-array assertions check both templates'
+  exact value/label/icon/disabled combinations.
+
+Verification performed locally: direct `rustfmt --edition 2024` on the changed
+Rust test, browser-script `node --check`, the executable Node keyboard controller
+suite, evidence JSON parsing, and `git diff --check`. Cargo and Chrome were not
+run, as instructed. Coordinator execution is still required for the declared
+`segmented_control_item` Rust and browser suites. No manual device checks or
+spoken output are claimed.
+
+**BLOCKED — pinned appearance:** No reproducible reference captures of these two
+upstream templates are present in the saved contribution or current item
+fixtures. Prerequisite: coordinator-supplied captures rendered from the pinned
+upstream commit, with recorded theme, font, viewport, scale, and selected/disabled
+state, plus corresponding port captures and an executable image comparison.
+This assignment prohibits starting Chrome. DOM/content assertions above do not
+prove visual parity; no image comparison has been added or claimed, and parent
+closure remains with the coordinator.
+
 ## Pending verification
 
 - `cargo test --locked --test segmented_control_item --test segmented_control` covers the item examples and checked/disabled/tab-stop attributes, plus the existing group SSR cases.
