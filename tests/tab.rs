@@ -65,8 +65,9 @@ fn owning_list_controls_selection_and_hidden_labels_do_not_require_an_icon() {
         "{hidden}"
     );
     assert!(!hidden.contains(">Hidden label<"), "{hidden}");
-    assert!(visible.contains("tabindex=\"-1\""), "{visible}");
-    assert!(hidden.contains("tabindex=\"0\""), "{hidden}");
+    // Dioxus SSR emits numeric attribute values without quotes.
+    assert!(visible.contains("tabindex=-1"), "{visible}");
+    assert!(hidden.contains("tabindex=0"), "{hidden}");
 }
 
 #[test]

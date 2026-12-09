@@ -42,6 +42,16 @@ execution are intentionally delegated to the coordinator; no manual device or
 spoken-output checks were performed. Suite declarations and requirement evidence
 are in `docs/closure-evidence/Tab-closure-01.json`.
 
+## Integration assertion repair
+
+The coordinator's integration run at `7e835b80` passed five of six `tab` Rust
+checks. `owning_list_controls_selection_and_hidden_labels_do_not_require_an_icon`
+failed on the quoted `tabindex` expectation: Dioxus SSR emits the numeric
+attribute as `tabindex=-1` (and `tabindex=0`), not a quoted string. Updated only
+those two assertions to match numeric SSR serialization; selection, labels and
+production behavior are unchanged. Direct rustfmt and diff checks were run;
+Cargo and browser reruns remain coordinator-owned.
+
 ## Blocked
 
 **Tab:04 pinned appearance remains BLOCKED.** Prerequisite: reproducible reference
