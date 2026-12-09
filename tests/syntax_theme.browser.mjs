@@ -18,6 +18,40 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['github-light', 'rgb(255, 255, 255)', '#cf222e'],
   ]);
 
+  // Pinned template content/structure checks; these do not establish visual parity.
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#syntax-theme-examples h3'), node => node.textContent).slice(0, 4)`), [
+    'SyntaxTheme — Compact Preset',
+    'SyntaxTheme — Dark Preset',
+    'SyntaxTheme — Light Preset',
+    'useSyntaxTheme — Keyword color',
+  ]);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${presetBlocks}'), node => [
+    node.dataset.language,
+    // Source spans already include their original line separators.
+    Array.from(node.querySelectorAll('.astryx-code-block__source'), line => line.textContent).join(''),
+    node.querySelector('.astryx-code-block__header > span').textContent,
+  ])`), [
+    ['tsx', "async function save() {\n  await api.update(values);\n  toast.show('Saved');\n}", 'tsx'],
+    ['tsx', 'function greet(name: string) {\n  return `Hello, ${name}!`;\n}', 'Dracula preset — tsx'],
+    ['tsx', "const status = response.ok ? 'success' : 'error';\nconsole.log({status});", 'GitHub Light preset — tsx'],
+  ], 'Each named preset keeps the pinned TSX sample and header');
+  assert.deepEqual(await evaluate(`(() => {
+    const stack = document.querySelector('${roots}').firstElementChild;
+    return [stack.style.inlineSize, stack.style.maxInlineSize,
+      stack.firstElementChild.textContent];
+  })()`), ['360px', '100%', 'One Dark Pro preset'],
+  'Compact sample retains the pinned width cap and label');
+
+  const svgRoot = `document.querySelector('#syntax-theme-examples svg[role="img"][aria-label="Keyword color"]')`;
+  assert.deepEqual(await evaluate(`(() => {
+    const svg = ${svgRoot};
+    const text = svg.querySelector('text');
+    return [svg.closest('[data-astryx-syntax-theme]').dataset.astryxSyntaxTheme,
+      svg.getAttribute('width'), svg.getAttribute('height'),
+      text.getAttribute('x'), text.getAttribute('y'), text.getAttribute('direction'),
+      getComputedStyle(text).fontSize];
+  })()`), ['github-light', '120', '40', '0', '28', 'ltr', '24px'],
+  'Hook consumer remains inside GitHub Light with the pinned accessible SVG geometry');
   const svg = `document.querySelector('#syntax-theme-examples svg[role="img"][aria-label="Keyword color"] text')`;
   assert.deepEqual(await evaluate(`[${svg}.textContent, ${svg}.getAttribute('fill'), getComputedStyle(${svg}).fill]`), [
     'const', '#cf222e', 'rgb(207, 34, 46)',

@@ -54,6 +54,55 @@ image comparison against matching Rust captures. Existing computed-color/DOM
 assertions and the source-data comparison do not establish visual parity. Chrome
 was not started, and this follow-up does not close parent visual verification.
 
+## Closure follow-up: SyntaxTheme-closure-05
+
+Reviewed `AGENTS.md`, the saved baseline at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes, and all four
+pinned template `.tsx` / `.doc.mjs` pairs at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, plus upstream `SyntaxTheme.tsx`.
+The assigned examples already exist; no production changes were needed.
+The baseline-to-current showcase difference is the earlier closure-01 custom-token
+fixture, unrelated to these four examples.
+
+Extended the existing executable `syntax_theme.browser` suite with explicit
+assertions for the four documentation headings, exact TSX source lines and
+headers for each preset, compact 360px/100% sizing declarations and label,
+and the hook consumer's GitHub Light ancestor, SVG dimensions, text coordinates,
+LTR direction and 24px font. Existing assertions compare all three computed
+backgrounds/keyword variables and the hook's `const`, authored fill and computed
+fill. The existing Rust `syntax_theme` suite verifies the preset names/colors and
+nearest-provider hook lookup without sibling leakage. These are behavioral and
+source-contract assertions, **not image comparisons**.
+
+Checks run: `node --check tests/syntax_theme.browser.mjs`, `git diff --check`,
+and JSON parsing of the closure evidence. Cargo and browser execution are unrun
+as instructed and are delegated to the coordinator. No manual device or spoken
+output checks were performed.
+
+**BLOCKED (SyntaxTheme:05–08 pinned appearance):** reproducible reference captures
+of the four pinned upstream templates are absent. The prerequisite is actual
+upstream captures with recorded viewport, scheme, browser, fonts and capture
+procedure, and matching Rust captures compared by an executable image-comparison
+test. No placeholder baseline or self-comparison was added. DOM, authored sizing
+and computed-color checks do not close visual parity; parent closure remains
+with the coordinator.
+
+### Integration repair
+
+The coordinator's integration log at `7e835b80` reports all five `syntax_theme`
+Rust tests passing, then the browser source-content assertion failing because it
+inserted extra newlines between `.astryx-code-block__source` spans. Inspection of
+`src/code_block/component.rs` confirms each span already contains its original
+line separator. The assertion now concatenates spans with an empty separator,
+so the exact pinned source comparison retains whitespace rather than normalizing
+or discarding it. No production code changed.
+
+Repair checks: `node --check tests/syntax_theme.browser.mjs`, a Node assertion
+using the test's actual extraction expression with newline-bearing source spans,
+and `git diff --check`. Cargo and browser execution remain delegated to the
+coordinator; no Chrome or background service was started. The missing upstream
+image references and visual-comparison blocker above are unchanged.
+
 ## Blocked / outside assigned paths
 
 - The Rust APIs above are reachable through existing exports. Additional standalone exports named `define_theme`, `define_syntax_theme`, and `use_syntax_theme` would require `src/lib.rs`, outside the assignment. The general upstream `defineTheme` builder, CLI output, and root/portal synchronization are not part of this syntax slice.
