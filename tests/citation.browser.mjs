@@ -41,6 +41,38 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       ['label', true, true], ['label', true, true], ['label', true, true], ['label', true, false],
     ],
   });
+  const attribution = await evaluate(`(() => {
+    const headings = [...document.querySelectorAll('#citation-examples h3')];
+    const describe = root => [...root.querySelectorAll('.astryx-citation')].map(node => ({
+      text: node.querySelector('.astryx-citation__text')?.textContent ?? node.textContent,
+      name: node.getAttribute('aria-label'),
+      href: node.getAttribute('href'),
+      iconHidden: node.querySelector('.astryx-citation__icon')?.getAttribute('aria-hidden') ?? null,
+    }));
+    const footer = headings[2].nextElementSibling;
+    return {
+      showcase: describe(headings[1].nextElementSibling),
+      footerLabel: footer.querySelector('.astryx-text').textContent,
+      sources: describe(footer),
+    };
+  })()`);
+  assert.deepEqual(attribution, {
+    showcase: [
+      {text: 'React Documentation', name: 'Citation 1: React Documentation', href: 'https://react.dev', iconHidden: null},
+      {text: 'GitHub', name: 'Citation 2: GitHub', href: 'https://github.com', iconHidden: 'true'},
+      {text: 'Internal reference', name: 'Citation 3: Internal reference', href: null, iconHidden: null},
+      {text: '1', name: 'Citation 1: TypeScript Handbook', href: 'https://typescriptlang.org', iconHidden: null},
+      {text: '2', name: 'Citation 2: MDN Web Docs', href: 'https://developer.mozilla.org', iconHidden: null},
+      {text: '3', name: 'Citation 3: W3C Specification', href: null, iconHidden: null},
+    ],
+    footerLabel: 'Sources',
+    sources: [
+      {text: 'React Documentation', name: 'Citation 1: React Documentation', href: 'https://react.dev', iconHidden: 'true'},
+      {text: 'TypeScript Handbook', name: 'Citation 2: TypeScript Handbook', href: 'https://www.typescriptlang.org/docs/handbook/', iconHidden: 'true'},
+      {text: 'MDN Web Docs', name: 'Citation 3: MDN Web Docs', href: 'https://developer.mozilla.org', iconHidden: 'true'},
+      {text: 'W3C WAI-ARIA Specification', name: 'Citation 4: W3C WAI-ARIA Specification', href: 'https://www.w3.org/TR/wai-aria/', iconHidden: null},
+    ],
+  });
   await waitFor(`(() => {
     const images = [...document.querySelectorAll('#citation-examples .astryx-citation img')];
     return images.length === 2 && images.every(img => img.complete && img.naturalWidth > 0 && img.alt === '');
