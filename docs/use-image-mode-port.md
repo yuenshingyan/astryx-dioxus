@@ -47,6 +47,50 @@ frame-timing, or visual-parity claim is made. These requirements concern a
 non-rendering hook: the numeric reference comparison is not an appearance
 comparison and does not close photo-caption appearance or other requirements.
 
+## Closure assignment useImageMode-closure-05
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+`docs/queue-recovery.md`, and the hook/docs at pinned upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The production hook, bridge,
+and showcase implementation are unchanged from the saved tree. Requirement
+`useImageMode:05` already exists: request equality includes source, region and
+threshold; replacing the request cancels analysis; bridge failures send null;
+Rust applies the caller fallback. The public hook docs recommend `MediaTheme`
+and explicitly exclude rapidly changing video frames. No production edit needed.
+
+Extended focused evidence:
+
+- `use_image_mode` browser suite now asserts `disconnected: null` separately
+  from `blocked: null` for simulated network and CORS fetch rejection, alongside
+  existing HTTP/decode failure and CORS-mode assertions. These mocks exercise
+  rejection handling, not an actual cross-origin server's response headers.
+- Its mounted showcase case asserts a new fetch for each photo switch, fallback
+  while pending, `MediaTheme` light after analysis, dark after processed network
+  and CORS errors, and light after a later successful source. It waits for the
+  Eval acknowledgement (the request signal becomes aborted) before asserting
+  error fallback, so loading alone cannot satisfy those assertions.
+- `unresolved_image_fallback_pairs_with_explicit_media_theme` in the Rust
+  `use_image_mode_closure` suite asserts dark/light/off MediaTheme attributes and
+  retained caption content for all three fallback choices and absent/first/
+  replacement sources on SSR. This is not mounted fetch-error evidence.
+
+Local checks passed: `node --check tests/use_image_mode.browser.mjs`,
+`node --check tests/use_image_mode_closure.browser.mjs`,
+`rustfmt --edition 2024 --check tests/use_image_mode_closure.rs`, and
+`git diff --check`. Cargo and Chrome were not run, as instructed. Coordinator
+commands: `cargo test --locked --test use_image_mode --test use_image_mode_closure`
+and `node tests/use_image_mode.browser.mjs`; set `USE_IMAGE_MODE_SHOWCASE_URL`
+to a coordinator-served showcase containing the registered example to run the
+mounted integration assertions. Without it that part is skipped explicitly.
+
+BLOCKED: the mounted source-change/error-to-MediaTheme evidence requires
+registration and rendering of `UseImageModeExamples` in `examples/showcase.rs`
+(outside this assignment's allowed paths), a served build, and
+`USE_IMAGE_MODE_SHOWCASE_URL` pointing to it. The base bridge suite remains
+executable independently. No device, speech, visual parity, or video-performance
+claim is made; this non-rendering hook requirement does not close photo-caption
+appearance, and DOM attributes are not a visual comparison.
+
 ## Blocked / separately owned
 
 - `examples/showcase.rs` is outside the assignment. Register `examples/showcase/use_image_mode.rs` and render `UseImageModeExamples` there to expose the named example and enable its browser integration case.
