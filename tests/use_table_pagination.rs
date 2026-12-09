@@ -135,9 +135,24 @@ fn both_default_names_are_distinct_and_numeric_options_are_item_counts() {
             .count(),
         1
     );
-    assert_eq!(html.matches("<select").count(), 2);
-    assert_eq!(html.matches(">7</option>").count(), 2);
-    assert_eq!(html.matches(">11</option>").count(), 2);
+    let selectors = html.split("<select").skip(1).collect::<Vec<_>>();
+    assert_eq!(selectors.len(), 2);
+    for selector in selectors {
+        let content = selector.split_once("</select>").unwrap().0;
+        // The disabled placeholder also displays the current size; only
+        // value-bearing options represent consumer-supplied choices.
+        let choices = content
+            .split("<option")
+            .skip(1)
+            .map(|option| option.split_once("</option>").unwrap().0)
+            .filter(|option| !option.contains("value=\"\""))
+            .collect::<Vec<_>>();
+        assert_eq!(choices.len(), 2);
+        assert!(choices[0].contains("value=\"7\""));
+        assert!(choices[0].ends_with(">7"));
+        assert!(choices[1].contains("value=\"11\""));
+        assert!(choices[1].ends_with(">11"));
+    }
     assert!(html.matches("data-size=\"md\"").count() >= 2);
     assert!(!html.contains("data-size=\"7\""));
     assert!(!html.contains("data-size=\"11\""));

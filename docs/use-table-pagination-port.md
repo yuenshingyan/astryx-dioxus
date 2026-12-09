@@ -47,6 +47,19 @@ Local syntax/format checks: `node --check tests/use_table_pagination.browser.mjs
 standalone `rustfmt --edition 2024 --check` on changed Rust files, JSON parsing,
 and `git diff --check`.
 
+## Integration assertion repair
+
+The coordinator's integration run at `0464eed6` passed five pagination tests but
+failed `both_default_names_are_distinct_and_numeric_options_are_item_counts`:
+its text-only `>7</option>` count included each selector's disabled placeholder,
+which also displays the current size. The repaired test isolates each of the two
+selectors, excludes the empty-value placeholder, and checks exactly two choices
+in caller order with values and labels 7 and 11. Production code is unchanged.
+Standalone rustfmt, browser syntax, evidence JSON parsing and diff whitespace
+checks were rerun; Cargo and Chrome remain unrun per assignment instructions.
+The coordinator must rerun the declared executable suites. The requirement 07
+approval blocker above is unchanged.
+
 No pinned appearance requirement is assigned here and no visual parity is claimed.
 Logical spacing uses the pinned `--spacing-2` token in the Table-owned layout;
 no stylesheet or generated bundle is changed. The earlier saved patch's broad
