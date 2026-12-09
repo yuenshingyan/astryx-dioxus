@@ -22,3 +22,36 @@ The growing-transcript example can now switch between the root, a parent panel a
 ## Blocked items and handoff
 
 No known implementation blocker. The coordinator runs Cargo and browser checks and regenerates `assets/astryx.css`, which is outside the assigned paths. The checklist remains open.
+
+## ChatLayout-closure-01 follow-up
+
+Reviewed `AGENTS.md`, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (the saved commit changes the Stack
+Toast verification target, not ChatLayout). Re-read the pinned `ChatLayout.tsx`,
+`ChatLayout.doc.mjs`, component specification, and scroll hook. Requirements
+01–04 already have production implementations; no production changes made.
+
+Extended `chat_layout.browser` density comparisons to include the composer-inner
+width cap and blur mask, and require normal-flow, growing/non-shrinking message
+areas. Existing assertions cover centered empty content, custom/default/hidden
+actions, sticky/fixed dock placement, and real internal/parent/document scrolling.
+These are behavioral/style assertions, **not a visual parity comparison**.
+
+Added `chat_layout_closure.browser`, executable without Chrome via
+`node --test tests/chat_layout_closure.browser.mjs`. Its three passing tests run
+the actual scroll controller against mocked browser and bridge boundaries. They
+assert exclusive target ownership/reacquisition, no invalid-target root fallback,
+same-target following/action, anchor priority restoration, and listener/observer
+cleanup. They do not replace the existing real-browser suite.
+
+Checks run: all three Node controller tests passed; both browser scripts passed
+`node --check`; `git diff --check` passed. No Cargo or Chrome execution, services,
+manual device tests, or spoken-output verification were performed. Coordinator
+must execute declared Rust and real-browser suites.
+
+BLOCKED for pinned appearance: obtain reproducible upstream rendered captures for
+compact, balanced and spacious layouts (with pin provenance, viewport, theme,
+fonts and browser/version metadata), an approved reference asset location, and
+an executable image comparison against port captures. No captures/comparison are
+present here, so density/frosted-dock visual parity and parent closure remain open.
+See `docs/closure-evidence/ChatLayout-closure-01.json`.
