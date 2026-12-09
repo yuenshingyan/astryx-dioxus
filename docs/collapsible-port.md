@@ -35,3 +35,50 @@ Compared the component, its group and state hook, the spec and English docs, and
 - **04 (animated layout):** No shared `AnimatedLayout` handle or commit-time measurement protocol exists in the port. The upstream owners are the shared `hooks/useAnimatedLayout` and `motion/animatedLayout` modules, not Collapsible. The corresponding out-of-scope Rust work is `src/hooks/use_animated_layout.rs`, `src/hooks/mod.rs`, `src/motion/animated_layout.rs`, `src/motion/layout_change_snapshot.rs` (or a renderer-specific commit adapter), and `src/lib.rs`. A local height transition would not meet the shared layout contract.
 
 Targeted rustfmt, JavaScript syntax, and whitespace checks only. No Rust build, SSR execution, browser run, visual review, or CSS bundle regeneration was performed in this queue.
+
+## Collapsible-closure-01 evidence
+
+Reviewed the saved baseline at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+[queue recovery notes](queue-recovery.md) before extending tests. Re-fetched the
+pinned component, state hook, and spec; their Git blob hashes match the three
+source hashes recorded above. Existing implementation already supplies standalone
+and group state ownership, disabled behavior, explicit chevron placement, retained
+children, and immediate layout without a handle. No production code was changed.
+
+[The manifest](closure-evidence/Collapsible-closure-01.json) declares executable
+suites for coordinator execution:
+
+- `collapsible` SSR adds `disabled_default_open_keeps_trigger_and_children_visible`
+  (expanded, aria-disabled, visible retained children, no native disabled) and
+  `controlled_state_beats_conflicting_default_and_positions_order_the_chevron`
+  (both controlled states against opposite defaults, both positions, glyph paths,
+  decorative cue, one trigger, retained children).
+- `collapsible` browser now exercises explicit start and default end in both LTR
+  and RTL, open and closed. It compares glyph paths, computed rotations/scales,
+  and arrow/label centers, and verifies the trigger remains visible on close.
+  Its existing notification, disabled opacity/Tab skip, group-precedence, and
+  retained-input assertions remain in place.
+- The no-handle layout assertion now measures the following row in a
+  `MutationObserver` at the visibility commit and two frames later, for opening
+  and closing with normal motion preferences. It requires a nonzero displacement,
+  no running layout/content animations, and final position within 0.5px of the
+  commit position. Chevron rotation is intentionally allowed.
+- Existing `use_collapsible` Rust tests verify that controlled requests do not
+  change state until the owner applies them and that group-bound notifications
+  bypass standalone callbacks.
+
+**Not closure:** group position inheritance remains blocked on the public prop
+approval above. Animated layout remains blocked on approval and implementation of
+its shared upstream-owned hook/motion/commit infrastructure outside this task's
+allowed paths, followed by an approved Collapsible handle API. Pinned appearance
+is blocked on reproducible original captures (or a runnable pinned React/StyleX
+build) for matching start/end, open/closed, disabled, LTR/RTL and animated-layout
+states, with theme, fonts, viewport and device scale recorded. Once provided, a
+test must compare port captures to those references; these DOM/computed-style and
+geometry assertions do not prove visual parity. No reference images or raster
+comparisons are claimed here.
+
+Checks for this assignment: targeted `rustfmt --check`, `node --check`, manifest
+JSON parsing, and `git diff --check` only. Cargo, Chrome, SSR execution, the shared
+suite, and device/spoken-output checks were not run. Parent closure remains with
+the coordinator.
