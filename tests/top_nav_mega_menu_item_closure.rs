@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{LinkRenderProps, TopNavMegaMenuItem, TopNavRenderMode, TopNavRenderProvider};
 
@@ -42,18 +42,26 @@ fn optional_content_is_omitted_in_both_contexts() {
 #[test]
 fn custom_link_retains_destination_and_rich_content_in_both_contexts() {
     for mode in [TopNavRenderMode::Default, TopNavRenderMode::Drawer] {
-        let html = render_element(rsx! {
-            TopNavRenderProvider { mode,
-                TopNavMegaMenuItem {
-                    title: "Storage",
-                    description: "Object storage",
-                    href: "/storage",
-                    render_link: custom_link,
-                    tabindex: "-1",
-                    icon: rsx! { svg { "aria-hidden": "true" } },
+        // Construct the callback prop inside a component's Dioxus runtime.
+        let mut dom = VirtualDom::new_with_props(
+            |mode: TopNavRenderMode| {
+                rsx! {
+                    TopNavRenderProvider { mode,
+                        TopNavMegaMenuItem {
+                            title: "Storage",
+                            description: "Object storage",
+                            href: "/storage",
+                            render_link: custom_link,
+                            tabindex: "-1",
+                            icon: rsx! { svg { "aria-hidden": "true" } },
+                        }
+                    }
                 }
-            }
-        });
+            },
+            mode,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
         for expected in [
             "data-custom-link=\"true\"",
             "href=\"/storage\"",

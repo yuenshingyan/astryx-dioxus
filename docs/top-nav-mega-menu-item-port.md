@@ -52,6 +52,18 @@ Local checks: Node syntax checks for both browser suites, standalone rustfmt on
 the new Rust suite, and `git diff --check`. Cargo, Chrome, all runtime tests and
 shared checks were intentionally not run; the coordinator owns those checks.
 
+## Integration repair
+
+The coordinator's integration run reported that
+`custom_link_retains_destination_and_rich_content_in_both_contexts` panicked
+while constructing `render_link` outside a Dioxus runtime. The test now builds
+its props inside `VirtualDom::new_with_props`, rebuilds the DOM, and renders it
+with `dioxus_ssr::render`, matching the existing custom-link SSR test pattern.
+All destination, tabindex, rich-content and context assertions remain intact.
+Production code is unchanged. Standalone rustfmt and `git diff --check` were
+run for this repair; Cargo and browser execution remain coordinator-owned.
+The failed integration test has not been rerun locally.
+
 ## Blocked items
 
 No implementation prerequisite is missing for this scoped follow-up. Runtime and
