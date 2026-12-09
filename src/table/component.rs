@@ -77,7 +77,7 @@ pub fn Table(
     /// Optional leading status column in data mode. Use `TableRow` in the provided header.
     #[props(default)]
     row_status: Option<TableRowStatusPlugin>,
-    /// Optional controlled selection for flat data mode. Use `TableRow` in the header.
+    /// Optional controlled selection for flat or tree data mode. Use `TableRow` in the header.
     #[props(default)]
     selection: Option<TableSelectionPlugin>,
     /// Optional disclosure plugin for visible, preflattened data rows.

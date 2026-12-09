@@ -108,5 +108,35 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${rowCount} === 4 && ${isOpen(disclosure)}`);
   assert.equal(await evaluate(`document.activeElement === ${disclosure}`), true);
   assert.deepEqual(await evaluate(controlsOf(disclosure)), ['components', 'lib.rs']);
+  // Exercise the actual selection plugin, not a caller-rendered utility cell.
+  await evaluate(`document.getElementById('file-tree-selection').click()`);
+  await waitFor(`${root}.cells.length === 4 && !!${root}.querySelector('input[type=checkbox]')`);
+  assert.deepEqual(await evaluate(`Array.from(${table}.tHead.rows[0].cells, c => c.textContent.trim())`),
+    ['Select all rows', 'Name', 'Kind', 'Size']);
+  assert.equal(await evaluate(`${root}.cells[0].querySelector('.astryx-table-tree__cell') === null`), true);
+  assert.equal(await evaluate(`!!${root}.cells[1].querySelector('.astryx-table-tree__cell')`), true);
+  assert.equal(await evaluate(`parseFloat(getComputedStyle(${table}.tBodies[0].rows[1].cells[1].firstElementChild).paddingInlineStart)`),
+    await evaluate(`parseFloat(getComputedStyle(document.documentElement).fontSize)`));
+  assert.deepEqual(await evaluate(`(${disclosure}.getAttribute('aria-controls') ?? '').split(' ').map(id => document.getElementById(id)?.cells[1].textContent)`),
+    ['components', 'lib.rs']);
+  await evaluate(`${preference}.click()`);
+  await waitFor(`${root}.matches('.astryx-table-tree__clickable-row')`);
+  await evaluate(pointerClick(`${root}.querySelector('input[type=checkbox]')`));
+  await waitFor(`${root}.getAttribute('aria-selected') === 'true'`);
+  assert.equal(await evaluate(rowCount), 4, 'selection checkbox does not collapse an expandable row');
+  assert.equal(await evaluate(isOpen(disclosure)), true);
+  await evaluate(pointerClick(`${table}.tBodies[0].rows[2].cells[1]`));
+  assert.equal(await evaluate(rowCount), 4, 'selected-tree leaf rows remain inert');
+  await evaluate(pointerClick(`${root}.cells[1].querySelector('.astryx-table-tree__cell > span:last-child')`));
+  await waitFor(`${rowCount} === 2 && !(${isOpen(disclosure)})`);
+  assert.equal(await evaluate(`${root}.getAttribute('aria-selected')`), 'true', 'row expansion preserves selection');
+  assert.equal(await evaluate(`${disclosure}.hasAttribute('aria-controls')`), false);
+  await evaluate(`${disclosure}.focus()`);
+  for (const [key, code] of [['ArrowRight', 39], ['ArrowLeft', 37]]) {
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code: key, windowsVirtualKeyCode: code});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code: key, windowsVirtualKeyCode: code});
+  }
+  assert.equal(await evaluate(rowCount), 2, 'disclosures do not invent a treegrid arrow-key model');
+  assert.equal(await evaluate(`document.activeElement === ${disclosure}`), true);
   assert.deepEqual(exceptions, []);
 });

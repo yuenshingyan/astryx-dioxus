@@ -4,8 +4,8 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Table, TableCellScope, TableData, TableDataRow, TableHeader, TableHeaderCell, TableRow,
-    TableTreeExpandAllControl, TableTreeExpansion, TableTreeRowMeta, UseTableTreeDataConfig,
-    use_table_tree_data,
+    TableSelectionCallbacks, TableTreeExpandAllControl, TableTreeExpansion, TableTreeRowMeta,
+    UseTableTreeDataConfig, use_table_selection, use_table_tree_data,
 };
 
 struct FileNode {
@@ -113,6 +113,44 @@ pub(super) fn FileTreeWithExpandableFolders() -> Element {
     // The showcase owns its nested data and expansion; the plugin only decorates visible rows.
     let mut expanded = use_signal(|| HashSet::from(["src".to_owned()]));
     let mut has_row_click = use_signal(|| false);
+    let mut has_selection = use_signal(|| false);
+    let mut selected = use_signal(HashSet::<String>::new);
+    let selection = use_table_selection(TableSelectionCallbacks {
+        get_is_item_selected: Box::new(move |row| selected.read().contains(&row.id)),
+        on_select_item: Box::new(move |request| {
+            if request.is_selected {
+                selected.write().insert(request.item.id.clone());
+            } else {
+                selected.write().remove(&request.item.id);
+            }
+        }),
+        on_select_all: Box::new(move |request| {
+            if request.is_all_selected {
+                selected.set(HashSet::from(
+                    [
+                        "src",
+                        "src/components",
+                        "src/components/button.rs",
+                        "src/components/table.rs",
+                        "src/lib.rs",
+                        "Cargo.toml",
+                    ]
+                    .map(str::to_owned),
+                ));
+            } else {
+                selected.write().clear();
+            }
+        }),
+        get_is_all_selected: Box::new(move || selected.read().len() == 6),
+        get_is_indeterminate: Some(Box::new(move || {
+            let count = selected.read().len();
+            count > 0 && count < 6
+        })),
+        get_is_item_selectable: None,
+        get_is_item_enabled: None,
+        get_row_label: Some(Box::new(|row| row.id.clone())),
+        has_row_highlight: None,
+    });
     let mut folders_in_tree = HashSet::new();
     folders(FILES, &mut folders_in_tree);
     let mut view = FileTreeView {
@@ -183,6 +221,13 @@ pub(super) fn FileTreeWithExpandableFolders() -> Element {
                 onchange: move |event| has_row_click.set(event.checked()), }
             " Click rows to expand"
         }
-        Table { id: "file-tree-table", label: "Files", has_hover: true, data, tree }
+        label {
+            input { id: "file-tree-selection", r#type: "checkbox", checked: has_selection(),
+                onchange: move |event| has_selection.set(event.checked()), }
+            " Select files"
+        }
+        Table { id: "file-tree-table", label: "Files", has_hover: true, data, tree,
+            selection: has_selection().then_some(selection),
+        }
     }
 }

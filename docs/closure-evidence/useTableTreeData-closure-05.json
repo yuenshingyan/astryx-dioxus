@@ -1,0 +1,19 @@
+{
+  "assignment": "useTableTreeData-closure-05",
+  "requirements": {
+    "useTableTreeData:05": "Existing production aggregate behavior preserved. header_control_follows_aggregate_and_the_selected_column asserts None/Indeterminate offer Expand all with aria-expanded=false, All offers Collapse all with aria-expanded=true, exactly one control in the configured header, and no aria-controls. controls_reference_only_direct_visible_children_on_native_disclosures and both new composition tests assert the default header control is absent. Rust encodes enablement as Option<TableTreeExpandAllControl>, whose Some value requires aggregate state and both callbacks. use_table_tree_data browser exercises mixed-to-all and all-to-none commands, asserting visible row counts 6 and 2 and the resulting header names/state. Runtime execution deferred to coordinator.",
+    "useTableTreeData:06": "Existing production pointer guards preserved. disabled_tree_is_an_exact_no_op_even_with_options compares flat and disabled-tree HTML byte-for-byte even with row-click and aggregate options enabled. use_table_tree_data browser asserts default row clicks do nothing; opt-in pointer clicks expand/collapse; detail-zero clicks, nested button/link/input/editable targets, selected text and leaf rows do not toggle; disabling the preference removes activation. Added real selection-checkbox pointer activation assertion: aria-selected becomes true while the expanded tree remains at four rows; row expansion preserves that selection. Runtime execution deferred to coordinator.",
+    "useTableTreeData:07": "controls_reference_only_direct_visible_children_on_native_disclosures now inspects the native disclosure button opening tag for type=button, aria-expanded and aria-controls, and the row opening tag for their absence. Existing assertions require only direct visible child IDs, no collapsed aria-controls, no leaf button, no aria-level/treegrid, and distinct escaped IDs. indent_steps_and_explicit_column_placement checks spacing-3/4/6 indentation; use_table_tree_data browser checks computed indentation/RTL, native Enter/Space and focus retention, and now inert ArrowLeft/ArrowRight rather than invented treegrid navigation. BLOCKED for pinned appearance: reproducible upstream tree reference captures at 476a3153417dbf75c565f7df05b0784e94ddd59e (including compact focus ring and chevron states/motion) plus an executable reference-to-port image-output comparison are missing. DOM/geometry assertions are not visual parity; no manual device or spoken-output result is claimed.",
+    "useTableTreeData:08": "Fixed the actual composition gap: Table previously filtered selection out whenever tree was active. Tree decoration now precedes selection's utility cell, selection receives original application rows, and the combined native row retains tree IDs/click guards and selection attributes/wash. direct_preflattened_config_composes_selection_left_of_tree_without_losing_disclosure_ids and state_hook_config_composes_selection_left_of_tree_without_losing_disclosure_ids exercise both config sources and assert three header/body cells, selection before the decorated tree cell, undecorated callback inputs, valid child-ID controls, indentation and leaf inertness. use_table_tree_data browser now enables the actual selection plugin and checks header/cell order, computed indentation, child ID targets after composition, checkbox independence and preserved selection across collapse. These are executable behavioral suites, not pinned image comparisons; coordinator execution remains required."
+  },
+  "rust": [
+    "use_table_tree_data",
+    "use_table_tree_data_closure",
+    "use_table_tree_state",
+    "use_table_selection"
+  ],
+  "browser": [
+    "use_table_tree_data",
+    "use_table_selection"
+  ]
+}
