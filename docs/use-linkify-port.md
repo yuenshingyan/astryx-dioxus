@@ -71,6 +71,42 @@ spoken-output or visual-parity claim is made: no reproducible pinned appearance
 capture/comparison was added, and DOM assertions are behavioral evidence only.
 These four assigned requirements do not assign an appearance comparison.
 
+## Closure assignment useLinkify-closure-05
+
+Reviewed `AGENTS.md`, these component/provider/Link port notes, the saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier changes only), and
+`docs/queue-recovery.md`. Re-fetched the pinned `useLinkify.tsx`,
+`useLinkify.doc.mjs`, and `useLinkify.test.tsx` at the reference above. The existing
+`src/link/use_linkify.rs` and its `regex.js` already implement the assigned
+behavior; no production changes were needed.
+
+- **05:** New Rust suite `use_linkify_closure` adds
+  `plain_text_container_renders_external_urls_mailto_and_custom_links_without_markup_parsing`
+  and `every_detected_link_uses_the_nearest_provider_inside_the_text_container`.
+  Both require a direct paragraph root without div wrappers, escaped literal
+  `<b>` text, retained trailing text, and exactly four anchors in order: HTTP,
+  HTTPS, mailto, and a custom issue. Each URL requires `_blank` plus noopener and
+  noreferrer; email/custom links require no target. The provider case requires
+  its marker on every anchor, with an outer renderer that panics if called.
+  Existing browser suite `use_linkify` checks the comment and ticket containers,
+  all generated href/target/provider attributes, and keyboard ticket routing
+  without a location change. Those DOM checks are behavioral, not appearance proof.
+- **06:** Extended the executable scanner-only branch of `use_linkify` to reject
+  patterns with no flags or only `i`, `u`, or `y` as TypeError. It compares the
+  exact byte ranges and captures for two ticket matches inside a literal
+  markup-like string, and requires empty results (termination) for exclusively
+  zero-width global matches on nonempty and empty inputs. Existing assertions
+  also cover mixed empty/consuming matches, repeat scans and Unicode boundaries.
+
+Local checks passed: `node tests/use_linkify.browser.mjs --scanner-only`,
+`node --check tests/use_linkify.browser.mjs`,
+`rustfmt --edition 2024 --check tests/use_linkify_closure.rs`, and `git diff --check`.
+Rust suites `use_linkify_closure`, `use_linkify`, and `linkify`, plus the full
+browser suite `use_linkify`, are declared for coordinator execution. Cargo and
+Chrome were not run; no background service was started. These assigned behavior
+requirements have no pinned appearance claim, manual device check, or spoken
+output claim. The unrelated native regex API limitation below remains unchanged.
+
 ## Blocked
 
 Native/SSR does not expose an ECMAScript regex constructor. It still supports caller-supplied scanners and all existing resolution/rendering behavior. Adding a native regex engine would require approval and changes to `Cargo.toml` and `Cargo.lock`, both outside the assigned paths. A different regex dialect would also need an explicit compatibility decision.

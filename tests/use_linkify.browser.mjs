@@ -7,7 +7,18 @@ import {withTarget} from './card_metrics.mjs';
 const source = await readFile(new URL('../src/link/use_linkify/regex.js', import.meta.url));
 const {compileLinkifyRegex, scanLinkifyRegex} = await import(`data:text/javascript;base64,${source.toString('base64')}`);
 assert.throws(() => compileLinkifyRegex('(', 'g'), SyntaxError);
-assert.throws(() => scanLinkifyRegex('T1', compileLinkifyRegex('T1', '')), TypeError);
+for (const flags of ['', 'i', 'u', 'y']) {
+  assert.throws(() => scanLinkifyRegex('T1 T1', compileLinkifyRegex('T1', flags)), TypeError,
+    `non-global ${flags || '(no flags)'} must reject instead of stalling`);
+}
+assert.deepEqual(scanLinkifyRegex('<b>T1</b> T22', compileLinkifyRegex(String.raw`T(\d+)`, 'g')), [
+  {start: 3, end: 5, groups: ['1']},
+  {start: 10, end: 13, groups: ['22']},
+], 'scan the literal plain string, including markup-like delimiters, without pre-parsing');
+assert.deepEqual(scanLinkifyRegex('T1 T2', compileLinkifyRegex('(?:)', 'g')), [],
+  'an exclusively zero-width global pattern terminates without producing links');
+assert.deepEqual(scanLinkifyRegex('', compileLinkifyRegex('(?:)', 'g')), [],
+  'an empty-input zero-width match terminates');
 const regex = compileLinkifyRegex(String.raw`(?=(🦀))|T(\d+)(x)?`, 'gu');
 const expected = [
   {start: 7, end: 9, groups: [undefined, '1', undefined]},
