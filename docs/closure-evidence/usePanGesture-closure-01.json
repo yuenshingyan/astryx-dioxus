@@ -1,0 +1,11 @@
+{
+  "assignment": "usePanGesture-closure-01",
+  "requirements": {
+    "usePanGesture:01": "BLOCKED: no local hook, factory, or focused suite in current or saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb tree. Read pinned upstream tests 'reports nothing for a drag off its axis' (no callback), 'reports a vertical drag on the y axis, with nothing across it' (zero x translation/velocity), and 'reports both axes without an axis' (positive x/y translation); not executed and not local evidence. Requires approved shared src/gestures/ port and registration, or explicit ownership-relocation approval. See docs/use-pan-gesture-port.md.",
+    "usePanGesture:02": "BLOCKED: no local event API to test. Pinned upstream 'reports what its factory reports, through the latest onPan' asserts began/changed/ended and final translation {x:30,y:0}; factory horizontal test asserts initial translation 0 after threshold and cancellation test asserts velocity {x:0,y:0}. Read only. Local phase order, numerical px/s, release velocity and rest-to-zero comparisons await the shared gestures dependency; none is claimed passed.",
+    "usePanGesture:03": "BLOCKED: missing local recognizer/host. Read upstream 'is driven by a finger, a mouse and a pen alike (spec:AST-107 FR1, AST-094 FR43)' (three phase sequences) and 'reports nothing for a press or a long press' (no callback). No local exact 10pt boundary or selectable-text versus user-select:none assertion exists. Requires approved shared gestures infrastructure before meaningful focused input tests can be added.",
+    "usePanGesture:04": "BLOCKED: pinned PanGestureRecognizer.nativeTouchBehavior preserves the cross axis and allowedScrollTypes defaults to empty, but this is source review only. No local browser scroll-offset/pan-log comparison for restricted cross-axis touch, unrestricted touch, or trackpad scroll exists. Needs the approved gestures dependency and native browser input tests. No DOM-only, visual, device, or spoken-output parity claimed. Existing bottom_sheet suite is regression-only and proves none of these hook requirements."
+  },
+  "rust": ["bottom_sheet"],
+  "browser": []
+}
