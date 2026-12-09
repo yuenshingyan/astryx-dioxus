@@ -1,0 +1,14 @@
+{
+  "assignment": "useClipboard-closure-05",
+  "requirements": {
+    "useClipboard:05": "BLOCKED, not closed. Reviewed saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb and original b57dfcbdeb98ad1e4cccfbe9443d8ef4bd5e8dd3, recovery notes, current hook/consumers/tests, and freshly fetched upstream 476a3153417dbf75c565f7df05b0784e94ddd59e. Existing executable use_clipboard_closure.browser suite passed all five Node boundary tests: async_success_returns_true_without_copy_command asserts true, exact writeText payload, and zero command calls; reset_bridge_replacement_waits_full_window_and_disposal_clears_timer compares replacement deadline 3500, pending at 3499, empty timers at expiry/disposal. These are bridge assertions, not mounted composition or visual comparisons. Existing Rust defaults_to_silent_confirmation_for_two_seconds asserts default options; unsupported_clipboard_returns_false_without_feedback asserts false and no rendered announcement, but neither verifies successful icon/menu/text-button/value-chip patterns. CodeBlock keeps its tooltip on success while changing glyph, but still evaluates copy_code.js; Timestamp evaluates copy_timestamp.js and changes its tooltip on success. Neither shares the hook, unlike pinned consumers calling useClipboardCopy. Prerequisite: authorize edits to src/code_block/component.rs, src/timestamp/timestamp_hover_card.rs, src/code_block/copy_code.js, and src/timestamp/copy_timestamp.js to preserve failure contracts while sharing behavior. Further prerequisite: clarify template scope, because pinned packages/cli/assets/templates/blocks/components/Hooks/useClipboardHookUsage.doc.mjs explicitly declares exampleFor='useClipboard' despite the assignment's no-associated-template premise. The hook API doc has no named inline examples; separate Storybook stories do exist. Mounted pattern assertions and reproducible pinned image comparisons remain missing; no appearance parity, manual device checks, or spoken output claimed. Production unchanged; Cargo and Chrome not run by instruction. See docs/use-clipboard-port.md for exact verification boundaries; parent closure belongs to coordinator."
+  },
+  "rust": [
+    "use_clipboard",
+    "use_clipboard_closure"
+  ],
+  "browser": [
+    "use_clipboard",
+    "use_clipboard_closure"
+  ]
+}
