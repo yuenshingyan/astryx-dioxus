@@ -61,6 +61,43 @@ fn HStackLayoutProbes() -> Element {
     rsx! {
         details { id: "h-stack-layout-probes",
             summary { "Layout verification" }
+            for (name, value) in [
+                ("start", StackMainAlignment::Start),
+                ("center", StackMainAlignment::Center),
+                ("end", StackMainAlignment::End),
+                ("between", StackMainAlignment::Between),
+                ("around", StackMainAlignment::Around),
+                ("evenly", StackMainAlignment::Evenly),
+            ] {
+                for mode in ["explicit", "alias", "conflict"] {
+                    HStack { key: "main-{name}-{mode}", id: "h-stack-main-{name}-{mode}",
+                        h_align: if mode == "alias" { None } else { Some(value) },
+                        justify: if mode == "conflict" { Some(StackMainAlignment::End) } else if mode == "alias" { Some(value) } else { None },
+                        width: SizeValue::from(240), height: SizeValue::from(60),
+                        for index in 0..3 {
+                            span { key: "{index}", style: "flex:0 0 20px;min-height:10px" }
+                        }
+                    }
+                }
+            }
+            for (name, value) in [
+                ("default", None),
+                ("start", Some(StackCrossAlignment::Start)),
+                ("center", Some(StackCrossAlignment::Center)),
+                ("end", Some(StackCrossAlignment::End)),
+                ("stretch", Some(StackCrossAlignment::Stretch)),
+            ] {
+                for mode in ["explicit", "alias", "conflict"] {
+                    HStack { key: "cross-{name}-{mode}", id: "h-stack-cross-{name}-{mode}",
+                        v_align: if mode == "alias" { None } else { value },
+                        align: if mode == "conflict" && value.is_some() { Some(StackCrossAlignment::End) } else if mode == "alias" { value } else { None },
+                        width: SizeValue::from(240), height: SizeValue::from(60),
+                        for index in 0..3 {
+                            span { key: "{index}", style: "flex:0 0 20px;min-height:10px" }
+                        }
+                    }
+                }
+            }
             HStack { id: "h-stack-padding", padding: SpacingStep::Four,
                 padding_inline: SpacingStep::OneAndHalf, padding_inline_start: SpacingStep::Zero,
                 padding_block_end: SpacingStep::Half, "Logical padding"
