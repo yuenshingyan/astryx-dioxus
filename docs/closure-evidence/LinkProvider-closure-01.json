@@ -1,0 +1,11 @@
+{
+  "assignment": "LinkProvider-closure-01",
+  "requirements": {
+    "LinkProvider:01": "Existing required component/children signature has no finite variants. New provider_is_wrapperless_and_leaves_raw_anchors_untouched compares exact SSR output with only the three supplied children and no provider host; existing shared_link_provider_supports_native_fallback_nearest_provider_and_explicit_override verifies subtree Button routing. Raw HTML anchors intentionally are not rewritten.",
+    "LinkProvider:02": "Existing link_uses_the_nearest_provider_unless_overridden_or_disabled asserts per-anchor adapter and href for nested, explicit, sibling, disabled and native cases. New styled_links_reject_either_destination_without_router_or_fallback uses a panicking renderer for both explicit and provider paths on disabled Link, asserting no href/to and focusable disabled semantics.",
+    "LinkProvider:03": "PARTIAL / BLOCKED: styled_links_reject_either_destination_without_router_or_fallback asserts rejection of unsafe href with safe to and safe href with unsafe to, no href/to/target, retained children, role=link, aria-disabled=true, tabindex=0, and no router invocation (panicking renderer). Existing string-only destination API cannot accept supported structured objects or preserve their identity. Exact prerequisite: approve an identity-preserving public structured destination API for Link/LinkRenderProps and shared URL policy extension in src/utils/safe_url.rs (outside allowed scope), including protocol/host/path inspection. No structured-parity claim.",
+    "LinkProvider:04": "Existing link_provider.browser checks the exact Link Provider — Custom Link Component heading, accessible link name Go to dashboard, Enter/primary click producing /dashboard output with unchanged location, retained keyboard focus, and Ctrl/Meta default preservation. Added performance.timeOrigin equality assertions after each ordinary activation detect full document reloads even at the same URL. Behavioral evidence only; no pinned visual capture comparison or visual parity claim. Execution deferred to coordinator."
+  },
+  "rust": ["link_provider", "link_provider_closure"],
+  "browser": ["link_provider.browser"]
+}
