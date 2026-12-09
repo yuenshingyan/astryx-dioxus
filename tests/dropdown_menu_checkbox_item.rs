@@ -1,3 +1,8 @@
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use dioxus::core::Mutation;
+use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
@@ -24,6 +29,48 @@ fn checked_and_disabled_are_independent_and_rows_are_not_tab_stops() {
         "aria-disabled=\"true\"",
     ] {
         assert!(html.contains(attribute), "missing {attribute}: {html}");
+    }
+}
+
+#[test]
+fn activation_requests_inverse_without_committing_and_disabled_rows_emit_nothing() {
+    for value in [false, true] {
+        for is_disabled in [false, true] {
+            let requests = Rc::new(RefCell::new(Vec::new()));
+            let mut dom = VirtualDom::new_with_props(
+                |(value, is_disabled, requests): (bool, bool, Rc<RefCell<Vec<bool>>>)| {
+                    rsx! {
+                        DropdownMenuCheckboxItem { label: "Grid", value, is_disabled,
+                            on_change: move |checked| requests.borrow_mut().push(checked),
+                        }
+                    }
+                },
+                (value, is_disabled, requests.clone()),
+            );
+            let mutations = dom.rebuild_to_vec();
+            let row = mutations
+                .edits
+                .iter()
+                .find_map(|mutation| match mutation {
+                    Mutation::NewEventListener { name, id } if name == "click" => Some(*id),
+                    _ => None,
+                })
+                .expect("the checkbox row should listen for click");
+
+            // Without a caller commit, repeated requests must use the same controlled value.
+            for _ in 0..2 {
+                let click = Event::new(Rc::new(PlatformEventData::new(Box::new(()))), true);
+                dom.runtime().handle_event("click", click.into_any(), row);
+                dom.render_immediate_to_vec();
+                let html = render(&dom);
+                assert!(
+                    html.contains(&format!("aria-checked=\"{value}\"")),
+                    "{html}"
+                );
+            }
+            let expected = if is_disabled { vec![] } else { vec![!value; 2] };
+            assert_eq!(*requests.borrow(), expected);
+        }
     }
 }
 

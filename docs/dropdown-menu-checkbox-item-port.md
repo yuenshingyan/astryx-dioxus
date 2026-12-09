@@ -41,6 +41,31 @@ this worktree; focused execution is left to the coordinator.
 Manual screen-reader checks, touch/pen and cross-browser interaction, and
 published visual comparisons remain open. The checklist remains open.
 
+## Closure assignment DropdownMenuCheckboxItem-closure-01
+
+Re-read the pinned checkbox TSX and API doc at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, the current implementation,
+`docs/queue-recovery.md`, and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That saved result changes only
+Stack Toast queue verification, not this component. The existing checkbox
+behavior and browser assertions already address requirements **01–04**; no
+production changes were necessary.
+
+Added `activation_requests_inverse_without_committing_and_disabled_rows_emit_nothing`
+to the `dropdown_menu_checkbox_item` Rust suite. It dispatches two clicks for
+each checked/unchecked and enabled/disabled combination, asserting that enabled
+rows request the inverse twice, disabled rows emit no requests, and rendered
+`aria-checked` never changes without a caller commit. Existing browser assertions
+cover accepted updates, independent sibling state, keyboard/pointer disabled
+behavior, both close policies, slot content, and `onmounted` reaching the row root.
+
+Local checks: targeted rustfmt check, browser JavaScript syntax, and evidence JSON
+parsing only. Cargo and browser execution are deliberately left to the coordinator.
+No visual comparison, manual device check, or spoken-output check is claimed;
+DOM/slot assertions do not establish pinned appearance parity.
+
 ## Blocked implementation
 
-None for the assigned checkbox-item requirements.
+None for the assigned checkbox-item behavioral requirements. Visual parity remains
+outside this evidence: it requires reproducible pinned-reference captures and an
+actual output comparison before any appearance claim.
