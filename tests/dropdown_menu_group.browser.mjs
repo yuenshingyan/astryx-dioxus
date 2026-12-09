@@ -56,6 +56,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const name of ['Version history', 'Add to message']) {
     assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === name), name);
   }
+  assert.deepEqual(await evaluate(`Array.from(${menu(compound)}.children, child => ({
+    role: child.getAttribute('role'),
+    rows: Array.from(child.querySelectorAll('[role^="menuitem"]'), row => row.textContent.trim()),
+  }))`), [
+    {role: 'group', rows: ['Restore this version', 'Compare with current']},
+    {role: 'separator', rows: []},
+    {role: 'group', rows: ['As a link', 'As a snippet']},
+  ], 'Version preserves both named compound groups, divider, and all four pinned rows');
   const compoundLayout = await layout(compound);
   assert.deepEqual(compoundLayout[0].slice(0, 3), ['astryx-dropdown-menu-section-heading', '4px', '8px']);
   await press('v', 'KeyV', 86); // Only the heading matches.
@@ -66,6 +74,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(focused), 'As a link');
   await press('ArrowUp', 'ArrowUp', 38);
   assert.equal(await evaluate(focused), 'Compare with current');
+  await press('End', 'End', 35);
+  assert.equal(await evaluate(focused), 'As a snippet');
+  await down();
+  assert.equal(await evaluate(focused), 'Restore this version', 'wrap skips both headings and divider');
+  await press('Home', 'Home', 36);
+  assert.equal(await evaluate(focused), 'Restore this version');
   await press('a', 'KeyA', 65); // Matches a heading and a row; only the row is eligible.
   assert.equal(await evaluate(focused), 'As a link');
   await press('Enter', 'Enter', 13);

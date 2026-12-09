@@ -39,6 +39,37 @@ is not pinned visual parity. Pinned appearance remains BLOCKED pending reproduci
 upstream reference captures (with viewport/theme/font settings) and an executable
 pixel comparison against the Rust output. No device or spoken-output checks claimed.
 
+## Closure-05 follow-up
+
+Re-fetched `DropdownMenuGroup.tsx`, `renderDropdownItems.tsx`, and both named
+catalog templates from the pinned commit
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The template and group files match the
+previously reviewed local sources byte-for-byte. Reviewed saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier changes only)
+and `docs/queue-recovery.md` (no group recovery). Requirements 05–06 already
+exist; no production or showcase changes were necessary.
+
+Extended `dropdown_menu_group.browser` with an exact comparison of the Version
+menu's group/separator/group children and four row labels, End/Home focus
+assertions, and last-to-first wrapping that skips both headings and the divider.
+Existing assertions check heading names in the accessibility tree, cross-group
+arrows, heading exclusion from typeahead, and the As a link demo feedback.
+The existing `dropdown_menu_radio_group.browser` already compares the entire
+Run settings structure, initial radio/checkbox states, keyboard selection and
+independent toggles, keep-open behavior, and persistence across reopening.
+The data renderer and `DropdownMenuOption` have no selectable row alternatives;
+these titled selectable rows are compound-only, as documented upstream.
+
+Evidence and executable suite declarations are in
+`docs/closure-evidence/DropdownMenuGroup-closure-05.json`.
+Local checks: `node --check` for both declared browser suites, JSON parsing, and
+`git diff --check`. Cargo and browser execution were not run, as instructed;
+coordinator execution remains required. No manual device or spoken-output checks
+are claimed. Pinned appearance remains BLOCKED: supply reproducible upstream
+captures for both templates, including viewport/theme/font/open-state metadata,
+and an executable pixel comparison with Rust output. Existing DOM and computed
+style assertions do not satisfy that comparison.
+
 ## Pending and blocked
 
 No implementation blockers. Browser and Rust tests are pending coordinator runs; manual screen-reader announcements and screenshot comparison with the upstream catalog remain open. The checklist remains open.

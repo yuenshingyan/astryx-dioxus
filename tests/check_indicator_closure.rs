@@ -62,6 +62,40 @@ fn direct_radio_substitution_keeps_both_states_and_replacement_priority() {
 }
 
 #[test]
+fn small_selection_source_example_renders_the_actual_showcase_host() {
+    let mut dom = VirtualDom::new(|| rsx! { CheckIndicatorExamples {} });
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    let host_start = html.find("<button").unwrap();
+    let host = html[host_start..].split_once("</button>").unwrap().0;
+    let (attributes, content) = host.split_once('>').unwrap();
+    for expected in [
+        "id=\"check-example-host\"",
+        "type=\"button\"",
+        "aria-pressed=\"true\"",
+        "aria-busy=\"false\"",
+    ] {
+        assert!(attributes.contains(expected), "missing {expected}: {host}");
+    }
+    assert!(content.starts_with("Select this option<span"), "{host}");
+    let mark = content.split_once("<span").unwrap().1;
+    let root = mark.split_once('>').unwrap().0;
+    for expected in [
+        "id=\"check-example-selection\"",
+        "astryx-icon",
+        "data-size=\"sm\"",
+        "aria-hidden=\"true\"",
+    ] {
+        assert!(root.contains(expected), "missing {expected}: {host}");
+    }
+    assert!(mark.contains("<svg"), "{host}");
+    assert!(!mark.contains("astryx-spinner"), "{host}");
+    for unexpected in [" role=", " tabindex=", " aria-pressed=", " aria-busy="] {
+        assert!(!root.contains(unexpected), "{host}");
+    }
+}
+
+#[test]
 fn recipe_examples_name_the_family_paths_without_claiming_theme_installation() {
     let mut dom = VirtualDom::new(|| rsx! { CheckIndicatorExamples {} });
     dom.rebuild_in_place();
