@@ -20,6 +20,30 @@ No changes to `use_table_selection_state`'s selection rules or CheckboxInput's c
 
 Compare the two examples with upstream in light/dark themes; check sticky-cell wash and forced-colors presentation, and verify checkbox/selection announcements with a screen reader. The browser regression checks input identity, not exact component render counts. The checklist remains open.
 
+## Closure follow-up: useTableSelection-closure-01
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(the commit itself changes queue-verifier scripts), `docs/queue-recovery.md`,
+and the pinned upstream `useTableSelection.tsx` and `useTableSelection.doc.mjs`.
+Requirements 01–04 already exist; no production changes were needed.
+
+- `use_table_selection_closure` adds SSR assertions for omitted/false/true
+  indeterminate queries, all-selected precedence, default enabled/selectable
+  rows, default/explicit wash, and semantic selection after opting out.
+- `use_table_selection` now explicitly counts the default row checkboxes.
+- `use_table_selection.browser` adds row deselect/reselect requests (checking
+  that other row identities stay unchanged), and compares computed backgrounds
+  before/after a conflicting user stylesheet and after wash opt-out/restoration.
+  Existing assertions cover disabled/omitted rows and mixed/all/none transitions.
+
+Only `rustfmt --edition 2024` on the changed Rust tests, `node --check` on the
+browser suite, and `git diff --check` were run locally. Rust and browser suites
+are declared for coordinator execution; Cargo and Chrome were not run.
+
 ## Blocked items
 
-None identified within this assignment's paths.
+Pinned appearance is not established by these behavioral/cascade assertions.
+A reproducible light/dark upstream reference capture at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and an actual image-output comparison
+against the port are prerequisites to claiming visual parity. No manual device
+or spoken-output verification is claimed. Parent closure remains coordinator-owned.
