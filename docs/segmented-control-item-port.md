@@ -72,6 +72,25 @@ Repair checks: `node --check tests/segmented_control.browser.mjs`,
 Cargo and Chrome were not run, per assignment. The coordinator must rerun both
 declared browser suites; pinned appearance comparison remains unverified.
 
+### Follow-up after the repeated drag failure
+
+The latest coordinator log reaches the null-safe Table-face wait and times out;
+tracking alone did not establish a successful carried drag. The held-drag CDP
+helper was still sending `button: 'none'` for moves despite `buttons: 1`. It now
+sends `button: 'left'` consistently for held moves (unpressed hover remains
+`button: 'none', buttons: 0`). The browser assertions additionally require a
+carried Grid surface at pointerdown and inspect the delivered down/move events:
+same pointer ID, expected mouse/pen type, primary button held, and Table client
+coordinates within 1px. The unchanged-Grid and Table-face assertions remain;
+no behavior assertion was removed or replaced with event delivery alone.
+
+No component/CSS changes were made. Node syntax, the Node keyboard suite, an
+offline CDP-dispatch payload assertion for mouse and pen, JSON parsing, and diff
+whitespace checks passed locally. Cargo and Chrome were not run. This corrects
+the contradictory input payload, but successful browser delivery and the
+Table-face comparison still require the coordinator's rerun; no browser pass or
+visual parity is claimed.
+
 ## Pending verification
 
 - `cargo test --locked --test segmented_control_item --test segmented_control` covers the item examples and checked/disabled/tab-stop attributes, plus the existing group SSR cases.
