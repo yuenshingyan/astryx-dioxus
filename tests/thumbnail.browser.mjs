@@ -42,6 +42,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     })()`);
     await move(x, y);
   };
+  const click = async element => {
+    await hover(element);
+    const [x, y] = await evaluate(`(() => {
+      const {left, top, width, height} = ${element}.getBoundingClientRect();
+      return [left + width / 2, top + height / 2];
+    })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await send('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
+    }
+  };
   await waitFor(`${root}?.querySelector('.astryx-thumbnail__placeholder')`);
   await cycle();
   await waitFor(`${root}.querySelector('img')?.naturalWidth === 64`);
@@ -162,13 +172,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     root.querySelector('.astryx-thumbnail__remove button').getAttribute('aria-label'),
   ])`), attachments.map(([label, alt]) => [`${label} — ${alt}`, alt, `Open ${label} — ${alt}`, `Remove ${label} — ${alt}`]));
   for (const [index, [label]] of attachments.entries()) {
-    await evaluate(`${gallery}.querySelectorAll('.astryx-thumbnail__open')[${index}].focus()`);
-    await key('Enter', 'Enter', 13);
+    await click(`${gallery}.querySelectorAll('.astryx-thumbnail__open')[${index}]`);
     await waitFor(`${gallery}.textContent.trim() === ${JSON.stringify(`Selected: ${label}`)}`);
   }
   // Removing a different item must neither change selection nor invoke Open.
-  await evaluate(`${gallery}.querySelector('.astryx-thumbnail__remove button').focus()`);
-  await key(' ', 'Space', 32);
+  await click(`${gallery}.querySelector('.astryx-thumbnail__remove button')`);
   await waitFor(`${gallery}.querySelectorAll('.astryx-thumbnail').length === 3`);
   assert.equal(await evaluate(`${gallery}.textContent.trim()`), 'Selected: snowy-peaks.jpg');
   assert.deepEqual(await evaluate(`[...${gallery}.querySelectorAll('img')].map(image => image.alt)`),

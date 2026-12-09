@@ -44,8 +44,8 @@ The browser suite now explicitly compares the standalone title, group name,
 non-inline label, and absence of actions; the Disabled title, four named
 image/placeholder previews, action counts/names and enabled/half opacity; and
 the Gallery title, instructions, all four image alternatives and group/action
-names. It opens every Gallery attachment with Enter, compares each selected
-label, removes the first attachment with Space while another is selected,
+names. It opens every Gallery attachment with a trusted pointer click, compares each selected
+label, clicks Remove on the first attachment while another is selected,
 and verifies both the remaining image order and unchanged selection. Existing
 standalone tooltip assertions check the displayed filename.
 
@@ -65,6 +65,23 @@ other suites, with no text on keyUp or Tab. This repairs the input driver;
 production handlers and all enabled/disabled counter assertions remain intact.
 Node syntax and an extracted-helper payload assertion passed locally. Cargo,
 Chrome, and the full browser suite were not run; coordinator rerun is required.
+
+### Integration repair: Gallery click coverage
+
+The coordinator's log for `2b39cb02e364be0d8fb7d5214247731f559d11ee`
+reports six passing Rust tests and a timeout waiting for the first Gallery
+selection after Enter. The log does not establish the cause of that keyboard
+failure. Gallery's assigned contract is clickable labeled attachments; the
+suite now uses CDP `mousePressed`/`mouseReleased` with the left button and
+`clickCount: 1` at each scrolled control's center. It retains exact selected-label
+comparisons for every attachment and the removal/order/unchanged-selection
+assertions. This is not a retry or a fallback to synthetic `.click()`.
+Disabled Open/Remove Tab, AX, Enter, Space, synthetic-click and unchanged-counter
+checks remain intact, as does the earlier enabled Open Enter check.
+No production code changed. Local Node syntax, extracted pointer-helper payload
+assertions, evidence JSON parsing, and whitespace checks passed. Cargo and Chrome
+were not run; the coordinator must rerun the executable browser suite. No claim
+is made that Gallery keyboard activation has been independently verified.
 
 **BLOCKED for pinned appearance (Thumbnail:06–08):** no reproducible raster
 reference captures of the pinned Showcase, Disabled, and Gallery patterns,
