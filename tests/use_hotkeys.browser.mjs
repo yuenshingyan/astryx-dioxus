@@ -112,8 +112,24 @@ try {
     await evaluate(`${palette}.dispatchEvent(new Event('cancel', {cancelable: true}))`);
     await waitFor(`!${palette}.open`);
 
-    assert.equal(await press('ArrowDown', {altKey: true}), true);
+    // A control outside the hook's showcase subtree proves this is window-wide,
+    // not list/grid navigation tied to focus inside the registering component.
+    const outside = byId('hotkeys-outside-control');
+    await evaluate(`(() => {
+      const button = document.createElement('button');
+      button.id = 'hotkeys-outside-control';
+      button.textContent = 'Unrelated control';
+      document.body.append(button);
+      button.focus();
+      button.addEventListener('keydown', event => event.preventDefault(), {once: true});
+    })()`);
+    assert.equal(await press('ArrowDown', {altKey: true}, outside), true);
+    await project('Atlas'); // target's preventDefault suppresses the window callback
+    assert.equal(await press('ArrowDown', {}, outside), false, 'bare widget navigation is not registered');
+    assert.equal(await press('ArrowDown', {altKey: true}, outside), true, 'global shortcut bubbles from an unrelated focused control');
     await project('Beacon');
+    assert.equal(await evaluate(`document.activeElement === ${outside}`), true, 'global action does not move widget focus');
+    await evaluate(`${outside}.remove()`);
     assert.equal(await press('ArrowDown', {altKey: true}), true);
     await project('Cedar'); // the second press uses the new closure, not the initial index
     assert.equal(await press('ArrowUp', {altKey: true}), true);
@@ -156,7 +172,10 @@ try {
     })()`), [false, false, false]);
     assert.equal(await evaluate(`${help}.dataset.open`), 'false');
 
-    assert.equal(await press('?', {shiftKey: true, code: 'Slash'}), true, 'uses the produced character, not its physical key');
+    assert.equal(await press('/', {shiftKey: true, code: 'Slash'}), true, 'produced slash still matches Search, even with Shift');
+    assert.equal(await evaluate(`${help}.dataset.open`), 'false', 'Shift plus physical Slash does not substitute for produced question mark');
+    await evaluate(`${search}.blur()`);
+    assert.equal(await press('?', {shiftKey: true, code: 'KeyQ'}), true, 'produced question mark matches Help regardless of physical key code');
     await waitFor(`${help}.open`);
     assert.equal(await press('/', {code: 'Slash'}), false, 'search is suspended while help owns the keyboard');
     assert.equal(await press('k', init), false, 'help suspends the separate palette registration');
