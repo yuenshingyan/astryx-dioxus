@@ -16,6 +16,42 @@ Compared with Meta Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://g
 - `tests/use_calendar_days.rs` exercises default and compact grids, all seven starts, real filler dates, leap days, row grouping, aligned calendar years, native fallback, locale-vs-numbering independence, and invalid options. A private layout test covers one- and two-row short-month padding. `tests/use_calendar_days.browser.mjs` covers the Week starts on control, table headings, row layout, filler color and semantics, plus the Intl and Temporal host adapters. Real alternate-calendar adapter checks run only when the test browser supports those calendars.
 - Scoped formatting, JavaScript syntax, `git diff --check`, and direct Node adapter smoke checks passed; the smoke checks used Node Intl, missing Temporal, and a mock Temporal boundary. Rust tests/checks, browser tests, and CSS bundle verification were not run here. Manual comparison of the Month Grid against the upstream template (Typography, spacing, dark mode, and narrow layouts) and end-to-end Wasm checks with actual alternate calendars and debug warning counts remain open.
 
+## Closure assignment useCalendarDays-closure-01
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(the commit itself changes Stack Toast verification, not this hook),
+`docs/queue-recovery.md`, the current implementation, and the pinned upstream
+hook, hook API doc, calendar-system helper and PlainDate helper. Requirements
+01–04 already have implementation; no production behavior was changed.
+
+Additional focused assertions:
+
+- `provider_calendar_is_ignored_and_all_cells_keep_gregorian_fields` sets an
+  explicit Buddhist provider calendar and a French locale with a Hebrew calendar
+  extension. It asserts Gregorian defaults, French headers, six seven-cell rows,
+  flat/grouped identity, and every cell's ISO/PlainDate/day number/outside flag.
+- `unavailable_calendar_warns_once_per_identifier_in_development` uses an isolated
+  child test process to assert actual fallback grid equality and exactly one
+  diagnostic per unknown identifier in debug builds (zero in release builds).
+- `short_month_row_counts_cover_every_week_start_and_fixed_mode` covers five- and
+  six-day month layouts with all seven week starts, exact compact row counts,
+  fixed 42-cell counts, inside-day numbering and outside boundaries. This is a
+  Rust layout test, not a claim of native Temporal conversion.
+- The executable Node host suite `use_calendar_days_closure.browser.mjs` compares
+  bridge output against real Intl short/narrow names with a four-grapheme budget.
+  It also verifies missing Temporal, rejected calendars, probe caching, late host
+  replacement, calendar-relative month forwarding, Gregorian result fields and
+  supported-host invalid-field errors using a mock only at the host boundary.
+  The existing `use_calendar_days.browser.mjs` remains the actual browser suite;
+  its real alternate-calendar checks are conditional on host support.
+
+Ran: both Node host tests (passed), existing browser suite syntax check,
+standalone rustfmt on the new Rust suite, and `git diff --check` (passed).
+No Cargo, Chrome, server, manual device or spoken-output checks were run.
+Coordinator execution is required for Rust and actual browser suites. These
+requirements concern returned data, not pinned appearance; no visual parity is
+claimed and the Month Grid appearance work remains outside this assignment.
+
 ## Blocked
 
 - **03–04, native host parity:** Native Rust has no JavaScript Temporal or Intl host. Nonaligned calendars use the documented Gregorian fallback. For locales outside the pinned weekday table, native uses English; matching the browser's additional Intl locale coverage in native SSR would require an approved locale data/formatting backend (e.g. dependencies in `Cargo.toml` and `Cargo.lock`, both outside the assigned paths). Applications hydrating native SSR should avoid using an alternate browser-only calendar or a browser-only weekday locale as first-render data unless they handle that mismatch.

@@ -386,6 +386,49 @@ mod tests {
     use super::{PlainDate, lay_out_month};
 
     #[test]
+    fn short_month_row_counts_cover_every_week_start_and_fixed_mode() {
+        // Both Coptic and Ethiopic epagomenal months have five or six days.
+        // Calendar conversion is host-owned; this tests the shared Rust layout.
+        let first = PlainDate {
+            year: 2023,
+            month: 9,
+            day: 6,
+        };
+        for length in [5, 6] {
+            for week_starts_on in 0..7 {
+                let leading = (3 + 7 - usize::from(week_starts_on)) % 7;
+                for has_variable_row_count in [false, true] {
+                    let cells = lay_out_month(
+                        first,
+                        length,
+                        week_starts_on,
+                        has_variable_row_count,
+                        |date| Ok(date.day),
+                    )
+                    .unwrap();
+                    let rows = if has_variable_row_count {
+                        (leading + length).div_ceil(7)
+                    } else {
+                        6
+                    };
+                    assert_eq!(cells.len(), rows * 7);
+                    assert_eq!(cells[leading].date, first);
+                    assert_eq!(cells.iter().filter(|day| !day.is_outside).count(), length);
+                    for (index, cell) in cells.iter().enumerate() {
+                        assert_eq!(
+                            cell.is_outside,
+                            index < leading || index >= leading + length
+                        );
+                        if !cell.is_outside {
+                            assert_eq!(usize::from(cell.day_number), index - leading + 1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn short_thirteenth_month_needs_one_or_two_rows() {
         // Coptic Nasie 1739 starts on Wednesday September 6 and lasts six days.
         let first = PlainDate {
