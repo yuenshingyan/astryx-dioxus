@@ -50,6 +50,28 @@ not run; the coordinator must execute the declared Rust/browser suites. No manua
 device testing or spoken screen-reader output is claimed. Pinned appearance
 comparison remains outside this contract-only evidence and is still open below.
 
+## Integration repair (checkpoint `78595e7c`)
+
+The coordinator's log reports all three group SSR tests and all four item SSR
+tests passing. The shared group browser suite then failed in the mouse/pen drag
+check when it dereferenced a missing `data-segmented-face` element; the item
+browser suite had not run. This is not evidence of a completed browser pass.
+
+The group browser test now establishes Grid focus and an unpressed hover for
+each pointer type, measures coordinates after focus/scroll, asserts that the
+starting point hits Grid, and waits for the controller's tracking state before
+moving. It still requires the Table face while Grid remains checked, using a
+null-safe state predicate rather than throwing on an absent transient marker.
+No production code changed. This addresses input setup and gives an explicit
+state failure if tracking or the face is still absent; the underlying browser
+cause cannot be confirmed without the coordinator's rerun.
+
+Repair checks: `node --check tests/segmented_control.browser.mjs`,
+`node --check tests/segmented_control_item.browser.mjs`,
+`node tests/segmented_control_keyboard.mjs`, JSON parsing, and `git diff --check`.
+Cargo and Chrome were not run, per assignment. The coordinator must rerun both
+declared browser suites; pinned appearance comparison remains unverified.
+
 ## Pending verification
 
 - `cargo test --locked --test segmented_control_item --test segmented_control` covers the item examples and checked/disabled/tab-stop attributes, plus the existing group SSR cases.

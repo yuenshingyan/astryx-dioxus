@@ -160,13 +160,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const viewItem = value => option('View mode', value);
   await evaluate(`${view}.scrollIntoView({block: 'center'}); ${viewItem('grid')}.click()`);
   await waitFor(checked('View mode', 'grid'));
-  const grid = await center(viewItem('grid'));
-  const table = await center(viewItem('table'));
   for (const pointerType of ['mouse', 'pen']) {
+    // Establish the active pointer and focus before measuring. In particular,
+    // switching from mouse to pen must not reuse the previous pointer's hover
+    // position or coordinates captured before native button focus scrolled.
+    await evaluate(`${viewItem('grid')}.focus({preventScroll:true}); ${view}.scrollIntoView({block: 'center', behavior: 'instant'})`);
+    const grid = await center(viewItem('grid'));
+    const table = await center(viewItem('table'));
+    await send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved', ...grid, pointerType, button: 'none', buttons: 0,
+    });
+    assert.ok(await evaluate(`document.elementFromPoint(${grid.x}, ${grid.y})?.closest('[role=radio]') === ${viewItem('grid')}`), `${pointerType} drag starts on Grid`);
     await mouse('mousePressed', grid, pointerType);
+    await waitFor(`${view}.hasAttribute('data-segmented-tracking')`);
     await mouse('mouseMoved', table, pointerType);
     assert.ok(await evaluate(checked('View mode', 'grid')), 'a held drag does not commit');
-    assert.equal(await evaluate(`${view}.querySelector('[data-segmented-face]').dataset.value`), 'table');
+    await waitFor(`${view}.querySelector('[data-segmented-face]')?.dataset.value === 'table'`);
+    assert.equal(await evaluate(`${view}.querySelector('[data-segmented-face]')?.dataset.value`), 'table');
     await press('Escape', 27);
     await mouse('mouseReleased', table, pointerType);
     assert.ok(await evaluate(checked('View mode', 'grid')), 'Escape cancels even if release hits another option');
