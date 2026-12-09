@@ -1,0 +1,16 @@
+{
+  "assignment": "CommandPaletteInput-closure-01",
+  "requirements": {
+    "CommandPaletteInput:01": "Existing standalone_input_has_an_independent_name_and_no_popup_semantics asserts searchbox and absence of popup ARIA; inline_palette_owns_popup_semantics_and_groups_spinner_before_custom_content asserts contextual combobox and palette-owned controls. Browser command_palette_input asserts omitted bindings filter to Help, explicit value/callback leave the palette query unchanged, value-only with omitted callback filters to Help, a context reader follows that update, and callback-only receives Settings without filtering. explicit_empty_query_and_disabled_autofocus_are_preserved asserts explicit empty value. Production behavior unchanged; execution deferred to coordinator.",
+    "CommandPaletteInput:02": "Existing Rust standalone test asserts autofocus by default; inline_palette_owns_popup_semantics_and_groups_spinner_before_custom_content asserts inline suppression even with has_auto_focus=true. New explicit_empty_query_and_disabled_autofocus_are_preserved asserts explicit opt-out; blank_label_uses_translation_not_custom_placeholder asserts default data-autofocus. Browser command_palette_input waits for default-mounted standalone input to become active and asserts inline examples lack both autofocus attributes. Execution deferred to coordinator.",
+    "CommandPaletteInput:03": "labels_use_the_catalog_without_overriding_caller_text asserts Search… default, translated Search commands via fr-CA fallback, and caller label override independent of placeholder. blank_label_uses_translation_not_custom_placeholder asserts translated blank-label fallback and rejects placeholder-derived aria-label. Browser command_palette_input inspects AX searchbox name Search commands and custom Search files label. Execution deferred to coordinator.",
+    "CommandPaletteInput:04": "inline_palette_owns_popup_semantics_and_groups_spinner_before_custom_content asserts decorative small spinner precedes Clear search in trailing content. Browser command_palette_input asserts spinner is the first trailing child, K shortcut is retained, and shortcut geometry follows spinner; these are structural/layout assertions, not visual parity. Re-read pinned upstream props/docs: no input size/color variant is documented or added. No screenshot comparison or pinned appearance claim; execution deferred to coordinator."
+  },
+  "rust": [
+    "command_palette_input",
+    "command_palette_input_closure"
+  ],
+  "browser": [
+    "command_palette_input"
+  ]
+}

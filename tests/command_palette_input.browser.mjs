@@ -59,6 +59,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${controlled}.value`), 'Settings');
   assert.deepEqual(await evaluate(options(controlled)), commands, 'caller callback does not also edit palette query');
 
+  // Each explicit prop overrides only its own half of the context binding.
+  const valueOnly = element('command-query-value-only');
+  assert.equal(await evaluate(`${valueOnly}.value`), '', 'explicit empty value is not an omitted value');
+  await evaluate(`${valueOnly}.focus()`);
+  await send('Input.insertText', {text: 'Help'});
+  await waitFor(`${list(valueOnly)}?.querySelectorAll('[role=option]').length === 1`);
+  assert.deepEqual(await evaluate(options(valueOnly)), ['Help'], 'omitted callback still writes the palette query');
+  await waitFor(`${element('command-query-context-reader')}.value === 'Help'`);
+  assert.equal(await evaluate(`${element('command-query-context-reader')}.value`), 'Help', 'omitted value follows context updates');
+
+  const callbackOnly = element('command-query-callback-only');
+  assert.equal(await evaluate(`${callbackOnly}.value`), '', 'omitted value reads the initial context query');
+  await evaluate(`${callbackOnly}.focus()`);
+  await send('Input.insertText', {text: 'Settings'});
+  await waitFor(`${element('command-query-callback-only-value')}.textContent === 'Settings'`);
+  assert.deepEqual(await evaluate(options(callbackOnly)), commands, 'explicit callback replaces the context writer even when value is omitted');
+
   const toggle = element('command-query-busy');
   const trailing = end(controlled);
   const spinner = `${trailing}.querySelector('.astryx-command-palette-input__spinner')`;
