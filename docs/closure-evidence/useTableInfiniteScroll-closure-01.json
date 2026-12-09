@@ -1,0 +1,16 @@
+{
+  "assignment": "useTableInfiniteScroll-closure-01",
+  "requirements": {
+    "useTableInfiniteScroll:01": "Inspected required bool/bool/Fn()->Future<Result<(), TableLoadFailed>> signature and documented caller ownership in src/table/plugins/infinite_scroll/mod.rs against pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e. plugin_identity_survives_callback_and_controlled_config_updates compares every handle to the original across callback revisions and controlled configuration changes. flat_data_load_command_is_localized_and_outside_the_native_table mounts the handle in TablePlugins.infinite_scroll with caller-owned TableData. The future/Result is the Rust Promise fulfillment/rejection adaptation; rows, cursors, product errors and stale-response protection remain caller-owned.",
+    "useTableInfiniteScroll:02": "flat_data_load_command_is_localized_and_outside_the_native_table asserts French command text and an aria-hidden sentinel after the semantic table; exhaustion_children_and_nonflat_or_undeclared_body_modifiers_do_not_add_a_command asserts exhausted chrome absence. use_table_infinite_scroll.browser asserts native observation, final disconnect, sentinel/command removal, focused-command handoff to its shared viewport with identical page and viewport scroll offsets, and preservation of unrelated focus.",
+    "useTableInfiniteScroll:03": "only_a_post_settlement_false_commit_releases_the_latch asserts a stale Pending-render commit cannot release Settled state, controlled true remains busy, and a current false commit enables manual/current-epoch automatic requests. use_table_infinite_scroll.browser asserts controlled loading blocks activation, repeated clicks/Enter/Space do not overlap pending work, settlement cannot override controlled true, and false restores operation. Added automatic-pending/manual-double-click request-count assertion and same-node settlement assertions without a controlled true phase; existing visible product batches exercise immediate fulfillment/rearming.",
+    "useTableInfiniteScroll:04": "initially_busy_button_has_one_unpopulated_status_and_is_not_natively_disabled asserts one initially empty Button status and no native disabled attribute. use_table_infinite_scroll.browser compares command identity/focus during manual busy, counts exactly one status, checks its Loading content, and blocks keyboard requests. Added automatic busy assertions for non-disabled command, one status owned by that Button, and persistent command/status identity after settlement. Manual activation during automatic pending work leaves Requests: 1, verifying a shared latch. These are DOM/lifecycle assertions, not spoken-output or visual-parity evidence."
+  },
+  "rust": [
+    "use_table_infinite_scroll",
+    "use_table_infinite_scroll_closure"
+  ],
+  "browser": [
+    "use_table_infinite_scroll"
+  ]
+}

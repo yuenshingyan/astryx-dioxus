@@ -60,8 +60,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const recoveryButton = command(recoveryView);
   await evaluate(`${sentinel(recoveryView)}.scrollIntoView({block: 'center', behavior: 'instant'})`);
   await waitFor(`${control('request-count')}.textContent === 'Requests: 1' && !${control('settle-request')}.disabled`);
+  await waitFor(`${recoveryButton}?.getAttribute('aria-busy') === 'true'`);
+  await evaluate(`(() => {
+    window.automaticCommand = ${recoveryButton};
+    window.automaticStatus = automaticCommand.querySelector('[role=status]');
+    automaticCommand.click();
+    automaticCommand.click();
+  })()`);
+  assert.equal(await evaluate(`${control('request-count')}.textContent`), 'Requests: 1',
+    'manual activation cannot overlap an automatically started pending request');
+  assert.deepEqual(await evaluate(`[
+    automaticCommand.disabled, ${recoveryView}.querySelectorAll('[role=status]').length,
+    automaticStatus.closest('button') === automaticCommand
+  ]`), [false, 1, true], 'automatic loading uses the same focusable Button announcement owner');
   await evaluate(`${control('settle-request')}.click()`);
   await waitFor(`${control('settled-count')}.textContent === 'Settled: 1' && !${recoveryButton}?.hasAttribute('aria-busy')`);
+  assert.deepEqual(await evaluate(`[
+    automaticCommand === ${recoveryButton},
+    automaticStatus === ${recoveryButton}.querySelector('[role=status]')
+  ]`), [true, true], 'settlement without a controlled true phase preserves command and status identity');
   assert.deepEqual(await evaluate('recoveryObservation.map(([event]) => event)'), ['observe', 'disconnect'],
     'a rejected visible batch stays paused when caller rerenders replace the callback');
   await evaluate(`${recoveryButton}.click()`);
