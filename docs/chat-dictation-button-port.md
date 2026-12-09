@@ -65,6 +65,43 @@ Production code is unchanged. Standalone rustfmt, browser syntax, JSON parsing,
 and diff whitespace checks passed; Cargo and browser execution remain deferred
 to the coordinator.
 
+## Closure follow-up: ChatDictationButton-closure-05
+
+Reviewed `AGENTS.md`, `docs/queue-recovery.md`, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (unrelated Stack Toast verifier
+changes; no dictation patch to recover). Fetched the Basic and Showcase `.tsx`
+and `.doc.mjs` files, button source/doc, and both upstream hooks directly from
+`meta/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Requirements **05–06** already have implementation: `DictationComposer` calls
+`use_metered_chat_dictation` under the local name `use_chat_dictation`, passes its
+state/toggle to `ChatDictationButton` in `ChatComposer.send_actions`, and applies
+final results to its controlled draft. Both named examples share this component;
+the Showcase enables sounds and displays speaking/volume feedback. No production
+code or example changes were needed. This is the callback/textarea adaptation
+described above, not a claim of the upstream input-handle/ghost-text API.
+
+Extended the existing executable `chat_dictation_button` browser suite with a
+standard (unprefixed) SpeechRecognition boundary, alongside its existing prefixed
+recognition and mocked analyser coverage. New assertions cover no recognizer
+construction before activation, send-action containment in both named examples,
+continuous/interim configuration and locale, typing before dictation, interim
+text preserving the draft, trimmed finals appended exactly once using cumulative
+`resultIndex`, a final result after graceful stop, idle restoration, and sending
+the combined draft. Showcase speech-start/speech-end events must switch feedback
+between `Speaking detected` and `Listening…`. This new scenario deliberately has
+no AudioContext, checking that recognition still delivers results without audio
+feedback/metering. These are service-boundary mocks, not actual microphone or
+spoken-output evidence.
+
+Local checks: `node --check tests/chat_dictation_button.browser.mjs`, evidence JSON
+parsing, and `git diff --check`. Cargo and browser execution were not run, per the
+assignment; the coordinator must run `chat_dictation_button` and the declared
+Rust suites. Real microphone/permission/service verification remains **BLOCKED**
+until an authorized supporting browser with microphone access and the speech
+service is available. Pinned visual parity remains separately blocked below;
+no DOM assertion here is offered as an image comparison or parent closure.
+
 ## Blocked items
 
 Pinned visual parity remains **BLOCKED**: reproducible reference captures of the
