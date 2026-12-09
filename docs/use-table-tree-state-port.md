@@ -31,6 +31,18 @@ Local verification: standalone rustfmt and `git diff --check` only. Cargo and br
 execution are intentionally deferred to the coordinator. No appearance claim is made by
 this behavioral assignment; computed-style/DOM assertions are not visual comparisons.
 
+### Integration assertion repair
+
+The coordinator reported seven passing Rust tests and one failed disclosure-count
+assertion at integration checkpoint `fba8fd3ad43d36c2acd638b0fc03adfacfc4ab85`.
+`default_children_key_supports_string_function_ids_and_iterable_defaults` renders
+no header cells, so its only expanded disclosures belong to parent rows 3 and 1.
+Corrected the expected count from three to two; the depth-first row, deduplicated
+ID-set, and aggregate-state assertions remain unchanged. Rechecked the pinned
+upstream hook and prop docs; no production change is needed. Local verification
+for this repair: standalone rustfmt and `git diff --check`; Cargo and Chrome
+remain unrun by instruction.
+
 ## Blocked items
 
 None in the assigned scope. The existing standalone tree-data showcase is unchanged.

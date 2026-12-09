@@ -340,7 +340,8 @@ fn default_children_key_supports_string_function_ids_and_iterable_defaults() {
     .mount();
     probe.assert_view(&[8, 3, 7, 1, 0], &["3", "1"], TableTreeExpansion::All);
     let html = dioxus_ssr::render(&dom);
-    assert_eq!(html.matches("aria-expanded=\"true\"").count(), 3);
+    // This fixture has no header cells; only parents 3 and 1 render disclosures.
+    assert_eq!(html.matches("aria-expanded=\"true\"").count(), 2);
 }
 
 #[test]
