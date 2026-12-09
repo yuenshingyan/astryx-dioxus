@@ -22,8 +22,46 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       [...node.querySelectorAll('svg')].filter(svg => getComputedStyle(svg).display !== 'none').length,
       node.hasAttribute('aria-live')]);
   })()`), ['error','success','error','warning','success'].map(type => [type, 'true', 1, false]));
+  // Compare each named recipe independently: a flattened severity list can miss
+  // feedback accidentally moved from Basic into the general Showcase.
+  assert.deepEqual(await evaluate(`(() => {
+    const headings = [...document.querySelectorAll('#field-status-examples h2')];
+    return headings.map(heading => {
+      const statuses = [];
+      let explanation = '';
+      for (let node = heading.nextElementSibling; node && !/^H[23]$/.test(node.tagName); node = node.nextElementSibling) {
+        if (node.tagName === 'P') explanation += node.textContent;
+        for (const status of node.querySelectorAll('.astryx-field-status')) {
+          statuses.push([status.dataset.type, status.dataset.variant,
+            status.querySelector('.astryx-field-status__content > span:last-child').textContent]);
+        }
+      }
+      return [heading.textContent, explanation, statuses];
+    });
+  })()`), [
+    ['FieldStatus — Basic', 'Use detached feedback below a checkbox, switch, or custom control when overlap would be awkward.', [
+      ['error', 'detached', 'This field is required'],
+      ['success', 'detached', 'Your changes have been saved'],
+    ]],
+    ['FieldStatus', '', [
+      ['error', 'detached', 'This field is required'],
+      ['warning', 'detached', 'This username is already taken by another team'],
+      ['success', 'detached', 'Your changes have been saved'],
+    ]],
+  ]);
+  const assertAttached = async (type, message, invalid, describedBy = 'field-status-current') => {
+    assert.deepEqual(await evaluate(`(() => {
+      const status = ${current};
+      const input = document.getElementById('field-status-input');
+      return [status.dataset.type, status.dataset.variant, status.textContent,
+        status.querySelector('svg'), input.getAttribute('aria-invalid'),
+        input.getAttribute('aria-describedby')];
+    })()`), [type, 'attached', message, null, invalid, describedBy]);
+  };
+  assert.equal(await evaluate(current), null);
   await click();
   await waitFor(`${channel('polite')}.textContent.includes('Review your postal code')`);
+  await assertAttached('warning', 'Review your postal code', null);
   assert.deepEqual(await evaluate(`(() => {
     const css = getComputedStyle(${current});
     const input = document.getElementById('field-status-input');
@@ -32,16 +70,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`), ['none', true, false, 'field-status-current']);
   await click();
   await waitFor(`${channel('assertive')}.textContent === 'Review your postal code'`);
+  await assertAttached('error', 'Review your postal code', 'true');
   assert.equal(await evaluate(`${channel('assertive')}.getAttribute('role')`), 'alert');
   await click();
   await waitFor(`${channel('assertive')}.textContent === 'Enter a valid postal code'`);
+  await assertAttached('error', 'Enter a valid postal code', 'true');
   await click();
   await waitFor(`${current}.textContent.trim() === ''`);
+  await assertAttached('success', '', null, null);
   await click();
   await waitFor(`${channel('polite')}.textContent === 'Postal code verified'`);
-  assert.equal(await evaluate(`${current}.dataset.type`), 'success');
+  await assertAttached('success', 'Postal code verified', null);
   await click();
   await waitFor(`${current} === null`);
+  assert.deepEqual(await evaluate(`(() => {
+    const input = document.getElementById('field-status-input');
+    return [input.getAttribute('aria-describedby'), input.getAttribute('aria-invalid')];
+  })()`), [null, null]);
 
   // Mount and update the same visible description inside an existing polite log.
   await waitFor(`!${channel('polite')}.textContent && !${channel('assertive')}.textContent`);
