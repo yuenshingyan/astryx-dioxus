@@ -85,6 +85,27 @@ not run; the coordinator must run the declared suites. The existing ownership
 blocker below remains: full upstream region-host parity needs approval to change
 root surface ownership. No unapproved adaptation was attempted.
 
+### Closure-05 integration failure: awaiting AX diagnostics
+
+Checkpoint `717209fef19215039324e4f9c8c12bc515a71382` passed all seven
+focused Rust tests but failed the browser assertion `modal dialog is exposed with
+the trigger name`. This is an actual failed accessibility assertion, not evidence
+of passing requirement 08. The previous DOM assertions and focused-row wait passed;
+they do not establish AX exposure. The remaining browser assertions and closure
+browser suite were not reached by that run.
+
+The assertion is retained without relaxing its role, ignored-state, or exact-name
+checks. Its failure now reports every exposed dialog's AX name (including name
+sources) and backend DOM node ID, so the coordinator can distinguish missing role
+exposure from incorrect naming. No production repair is claimed without that
+result. Local verification is limited to Node syntax, JSON parsing and diff checks;
+Cargo and Chrome were not run, as instructed.
+
+BLOCKED: The coordinator must rerun `dropdown_menu_sub_menu` and provide the
+expanded AX failure diagnostic (or authorize browser investigation). If fixing
+exposure requires the upstream sibling surface host, approval to change root
+surface ownership is required before implementing that adaptation.
+
 ## Blocked / out of scope
 
 - **08:** The dialog is still a DOM descendant of the *parent* menu. Moving regioned panels to an upstream-style sibling host needs approval for changing surface ownership. Diagonal hover uses a close delay rather than the upstream safe triangle.

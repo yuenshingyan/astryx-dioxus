@@ -166,8 +166,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${labelRow}.getAttribute('aria-haspopup') === 'dialog' && ${dialog}.getAttribute('aria-modal') === 'true' && ${dialog}.getAttribute('aria-labelledby') === ${labelRow}.id && !${list}.contains(${field}) && !${list}.contains(${footer})`));
   assert.equal(await evaluate(`${dialog}.getAttribute('role')`), 'dialog');
   const {nodes: dialogNodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(dialogNodes.some(node => !node.ignored && node.role?.value === 'dialog' && node.name?.value === 'Choose label'),
-    'modal dialog is exposed with the trigger name');
+  const exposedDialogs = dialogNodes.filter(node => !node.ignored && node.role?.value === 'dialog');
+  assert.ok(exposedDialogs.some(node => node.name?.value === 'Choose label'),
+    `modal dialog is exposed with the trigger name; exposed dialogs: ${JSON.stringify(exposedDialogs.map(node => ({
+      name: node.name, backendDOMNodeId: node.backendDOMNodeId,
+    })))}`);
   await press('Tab', 'Tab', 9);
   await waitFor(focused(footer));
   await press('Tab', 'Tab', 9);
