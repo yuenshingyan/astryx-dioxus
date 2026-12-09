@@ -10,7 +10,7 @@
     "toggle_button_closure"
   ],
   "browser": [
-    "toggle_button.browser",
-    "toggle_button_closure.browser"
+    "toggle_button",
+    "toggle_button_closure"
   ]
 }
