@@ -1,0 +1,8 @@
+{
+  "assignment": "useImageMode-closure-05",
+  "requirements": {
+    "useImageMode:05": "Production unchanged after saved-tree and pinned-source review: SampleRequest source changes rerun the effect; bridge fetch uses CORS, failures return null, and Rust applies fallback. Public hook docs pair MediaTheme and warn against video frames. Existing executable use_image_mode browser suite results deepEqual asserts blocked:null, disconnected:null (added), missing:null, invalidImage:null, cors:true, and canceled/late aborted:true with no messages. Its extended optional mounted case asserts request counts on source replacement, dark loading fallback, light MediaTheme after decode, dark MediaTheme after consumed network/CORS failures, and light recovery after subsequent successful fetch. unresolved_image_fallback_pairs_with_explicit_media_theme asserts SSR dark/light/off attributes plus caption preservation for every fallback and absent/first/replacement source. Runtime suites NOT RUN per assignment; syntax, focused rustfmt and diff checks passed. BLOCKED mounted verification: coordinator must register/render UseImageModeExamples in examples/showcase.rs (outside allowed paths), serve the build, and set USE_IMAGE_MODE_SHOWCASE_URL. Without that variable the browser suite reports the mounted case skipped. No actual CORS server, manual device, video timing, or appearance parity claim; rejection mocks test error handling, DOM checks are not visual comparisons. See docs/use-image-mode-port.md for commands and limits."
+  },
+  "rust": ["use_image_mode", "use_image_mode_closure"],
+  "browser": ["use_image_mode"]
+}
