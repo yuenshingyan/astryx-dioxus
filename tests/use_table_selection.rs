@@ -100,6 +100,7 @@ fn with_state_helper() -> Element {
 fn state_helper_defaults_and_opt_out_preserve_selection_in_flat_data_only() {
     let html = render(with_state_helper);
     assert_eq!(html.matches(">Select row</label>").count(), 3);
+    assert_eq!(html.matches("type=\"checkbox\"").count(), 4);
     assert_eq!(html.matches("Select all rows").count(), 1);
     assert_eq!(html.matches("aria-selected=\"true\"").count(), 1);
     assert!(!html.contains("aria-disabled=\"true\""));

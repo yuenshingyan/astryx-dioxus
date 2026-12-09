@@ -1,0 +1,16 @@
+{
+  "assignment": "useTableSelection-closure-01",
+  "requirements": {
+    "useTableSelection:01": "Existing implementation retained. use_table_selection.browser asserts Alice Space selection, row deselect/reselect with Bob and Charlie unchanged, header mixed-to-all-to-none requests, and frozen Charlie retention. These observable transitions exercise item identity and desired true/false callback payloads and caller-owned queries. header_queries_cover_none_partial_all_and_all_precedes_mixed asserts query-driven header state. Suites await coordinator execution.",
+    "useTableSelection:02": "header_queries_cover_none_partial_all_and_all_precedes_mixed compares data-checked/data-mixed and aria-checked=mixed for omitted, explicit false, partial, and all-plus-partial queries; all takes precedence. Existing browser assertions check native checked/indeterminate through none/partial/all/none and omitted mixed-query behavior. Suites await coordinator execution.",
+    "useTableSelection:03": "selection_prepends_native_cells_and_renders_controlled_attributes asserts omitted Charlie input, preserved leading cell, and disabled Bob aria-disabled. omitted_row_predicates_render_enabled_checkboxes_with_query_owned_selection asserts one enabled checkbox per row with omitted predicates. Existing browser assertions verify disabled Charlie activation is inert and Summary has no input. Suites await coordinator execution.",
+    "useTableSelection:04": "default_and_explicit_highlight_paint_only_selected_rows_and_opt_out_keeps_semantics asserts one inline accent wash/overlay for default and true, none for false, and retained aria-selected/data-selected. use_table_selection.browser compares computed background before/after a conflicting user stylesheet, verifies opt-out lets that stylesheet win, and verifies restoration while selection persists. These are behavioral comparisons, not visual parity. BLOCKED for pinned appearance: reproducible upstream light/dark captures at 476a3153417dbf75c565f7df05b0784e94ddd59e plus an executable image-output comparison against the port are required. Suites await coordinator execution."
+  },
+  "rust": [
+    "use_table_selection",
+    "use_table_selection_closure"
+  ],
+  "browser": [
+    "use_table_selection.browser"
+  ]
+}

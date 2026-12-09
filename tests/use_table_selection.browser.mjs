@@ -43,10 +43,33 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${alice} === document.activeElement && ${bob} === window.tableSelectionBob`), true);
   assert.equal(await evaluate(wash(alice)), 'var(--color-accent-muted)');
   assert.equal(await evaluate(wash(bob)), '');
+  // A user stylesheet cannot replace the inline wash. This checks cascade
+  // behavior, not screenshot parity against the pinned upstream renderer.
+  const selectedColor = await evaluate(`getComputedStyle(${row(alice)}).backgroundColor`);
+  await evaluate(`(() => {
+    const style = document.createElement('style');
+    style.id = 'selection-userland-override';
+    style.textContent = '#table-selection-named table.astryx-table tbody tr[aria-selected="true"] { background-color: rgb(1, 2, 3); }';
+    document.head.append(style);
+  })()`);
+  assert.equal(await evaluate(`getComputedStyle(${row(alice)}).backgroundColor`), selectedColor);
+  assert.notEqual(selectedColor, 'rgb(1, 2, 3)');
   await click(washToggle);
   await waitFor(`${wash(alice)} === '' && ${alice}.checked && ${selected(alice)}`);
+  assert.equal(await evaluate(`getComputedStyle(${row(alice)}).backgroundColor`), 'rgb(1, 2, 3)',
+    'opting out returns background ownership to the user stylesheet');
   await click(washToggle);
   await waitFor(`${wash(alice)} === 'var(--color-accent-muted)'`);
+  assert.equal(await evaluate(`getComputedStyle(${row(alice)}).backgroundColor`), selectedColor);
+  await evaluate(`document.getElementById('selection-userland-override').remove()`);
+
+  // Row requests carry both item identity and the next (false/true) state.
+  await click(alice);
+  await waitFor(`!${alice}.checked && !(${selected(alice)}) && !${all}.indeterminate`);
+  assert.equal(await evaluate(`${bob}.checked`), false);
+  assert.equal(await evaluate(`${charlie}.checked`), true);
+  await click(alice);
+  await waitFor(`${alice}.checked && ${selected(alice)} && ${all}.indeterminate`);
 
   await click(all);
   await waitFor(`${all}.checked && !${all}.indeterminate && ${bob}.checked && ${selected(bob)}`);
