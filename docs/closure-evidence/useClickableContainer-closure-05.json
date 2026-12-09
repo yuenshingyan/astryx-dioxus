@@ -1,0 +1,12 @@
+{
+  "assignment": "useClickableContainer-closure-05",
+  "requirements": {
+    "useClickableContainer:05": "Verification-only; no production changes. Reviewed pinned 476a3153417dbf75c565f7df05b0784e94ddd59e hook, HookDoc/docsDense and PressableSurfaceRecipe story, saved f8e2af30 result, recovery notes and saved tip 5db48c01. Hook metadata contains no finite style catalogue or own named inline/template examples; the separately owned story supplies recipe styles. Existing public rustdoc explicitly references Core/Hooks/useClickableContainer. Added bare_hook_bindings_leave_markup_and_presentation_caller_owned, which compares full SSR output with <div>Caller content</div> after attaching all bindings, and public_usage_documentation_points_to_the_full_upstream_story_recipe, which asserts the public rustdoc's no-visual-styles statement, exact story path and full press-feedback/overlay/focus recipe reference. Verified showcase module registration and mounting already exist. Local rustfmt --edition 2024 --check tests/use_clickable_container.rs, node --check tests/use_clickable_container.browser.mjs and git diff --check passed. Rust and browser execution deferred to coordinator; no Cargo, Chrome, background service, manual-device or spoken-output checks. No visual parity claimed or required for this style-free hook metadata requirement; separate recipe appearance blockers remain outside this assignment. Parent closure is coordinator-owned."
+  },
+  "rust": [
+    "use_clickable_container"
+  ],
+  "browser": [
+    "use_clickable_container"
+  ]
+}

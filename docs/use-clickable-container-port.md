@@ -16,6 +16,34 @@ Reviewed saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (a Stack Toast 
 - **03:** Pointer binding cancels an existing shared controller press for nested touch hits except the primary control; it installs no controller itself. Browser assertions check same-element touch `backgroundImage`, nested-touch removal of `data-astryx-press`, unchanged nested-mouse CSS active tint, and preservation of a caller-owned press attribute without feedback. The no-feedback proxy also tests nested controls and selection veto.
 - **04:** Both headless recipes use the existing public `use_press_feedback` hook, shared `INTERACTION_OVERLAY_CSS` background-color class, a named native button/link inside `VisuallyHidden`, and same-element focus-within outline using shared focus tokens. Container marker and primary-action marker preserve the existing controller's container rules. SSR assertions verify native names/types, no surface role/tab stop, and same-element press/overlay markers. Browser assertions verify Tab focus, native Enter activation and outline width. `proxy_recipe_does_not_opt_into_press_feedback` asserts the alternative fixture has no press registration. Use `ClickableCard`/`SelectableCard` for standard cards; a single interactive element uses a native button/anchor.
 
+## Requirement 05: headless API and recipe reference
+
+Verification-only: the public hook already owns no finite UI style variants or
+named inline/template metadata. The pinned `useClickableContainer.doc.mjs`
+exports `docs` and `docsDense` with options, returned handlers and usage guidance,
+not hook-owned named examples/templates. Both usage blocks explicitly direct
+callers to `Core/Hooks/useClickableContainer`; the separately owned Storybook
+recipe supplies its own surface styles and two named stories. Its CLI project-card
+composition is not hook-owned template metadata. The Rust API likewise exposes
+refs/options/event bindings rather than a visual component or variant catalogue.
+
+`bare_hook_bindings_leave_markup_and_presentation_caller_owned` attaches all
+returned bindings and compares the complete SSR output with
+`<div>Caller content</div>`: no injected stylesheet, class, inline style, wrapper
+or control. `public_usage_documentation_points_to_the_full_upstream_story_recipe`
+asserts that the public hook's own rustdoc says it has no visual styles and
+explicitly references the exact story for the full press-feedback/overlay/focus
+recipe. These are API/documentation assertions, not visual-parity evidence.
+Existing `use_clickable_container` and `use_clickable_container.browser` suites
+remain executable; showcase registration and mounting were verified in
+`examples/showcase.rs` before any browser diagnosis (none was performed here).
+
+Local checks for 05 are recorded in its closure evidence. Cargo, Chrome, shared
+suites and new Rust test execution are deferred to the coordinator as requested.
+Requirement 05 needs no pinned appearance comparison because it supplies no own
+UI styles; the separate recipe appearance blockers below are unchanged and do
+not claim parent closure.
+
 ## Verification status and blockers
 
 The coordinator's repair report at integration checkpoint `4fd7d21` passed all three focused Rust tests, then stopped at the initial browser assertion (`outlineWidth`: actual 3, expected 0), before interaction assertions. The repair changes only the test: blur inherited autofocus, assert the quote is not `:focus-within` and has `outlineStyle === 'none'`, then assert both recipes' keyboard-focus outlines have positive width and match the shared width/style tokens. A width alone does not establish whether an outline paints. No production behavior was changed. The repaired suite still needs coordinator execution.
