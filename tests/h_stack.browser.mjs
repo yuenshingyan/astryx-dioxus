@@ -25,6 +25,22 @@ await withTarget(async ({send, evaluate, waitFor}) => {
       ['flex','row','space-between','normal','8px',['Start','Middle','End'],true],
       ['flex','row','normal','normal','8px',['Item 1','Item 2'],true],
     ]);
+    const source = await evaluate(`(() => {
+      const root = document.getElementById('h-stack-source-example');
+      const children = [...root.children];
+      const [first, second] = children.map(child => child.getBoundingClientRect());
+      return {
+        gap: root.getAttribute('data-gap'),
+        children: children.map(child => [child.tagName, child.textContent]),
+        measuredGap: Math.max(first.left, second.left) - Math.min(first.right, second.right),
+        sameLine: Math.abs(first.top - second.top) < 0.1,
+      };
+    })()`);
+    assert.equal(source.gap, '2', `source ${dir} explicit gap`);
+    assert.deepEqual(source.children, [['SPAN', 'Item 1'], ['SPAN', 'Item 2']]);
+    assert.ok(source.sameLine, `source ${dir} sibling items share a row`);
+    assert.ok(Math.abs(source.measuredGap - 8) < 0.1,
+      `source ${dir} measured gap: ${source.measuredGap}`);
     const gaps = await evaluate(`(() => {
       const [first, second, third] = [...document.querySelectorAll('#h-stack-basic > *')]
         .map(child => child.getBoundingClientRect());
@@ -98,6 +114,15 @@ await withTarget(async ({send, evaluate, waitFor}) => {
     assert.deepEqual(padding, ['0px', '6px', '16px', '2px',
       ...(dir === 'ltr' ? ['0px', '6px'] : ['6px', '0px'])]);
   }
+
+  // The source snippet's gap=2 is example data, not an HStack default.
+  assert.deepEqual(await evaluate(`(() => {
+    const root = document.getElementById('h-stack-flow-default');
+    const [first, second] = [...root.children].map(child => child.getBoundingClientRect());
+    return [root.hasAttribute('data-gap'), root.style.getPropertyValue('--_stack-gap'),
+      getComputedStyle(root).columnGap,
+      Math.max(first.left, second.left) - Math.min(first.right, second.right)];
+  })()`), [false, '', 'normal', 0]);
 
   const flow = await evaluate(`['default', 'nowrap', 'wrap', 'wrap-reverse', 'scroll'].map(mode => {
     const root = document.getElementById('h-stack-flow-' + mode);
