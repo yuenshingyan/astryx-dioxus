@@ -56,6 +56,40 @@ The SSR and browser tests were not run for this follow-up. Rendered comparison
 with the pinned examples (including narrow and RTL views) and spoken
 assistive-technology checks remain open. The migration checklist is unchanged.
 
+## DrawerHeader-closure-05 follow-up (requirements 05–08)
+
+Reviewed `AGENTS.md`, both Drawer port notes, recovery notes, and saved commit
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (queue tooling only). Re-read
+`Drawer/DrawerHeader.tsx`, `Drawer/DrawerHeader.doc.mjs` and the
+`DrawerHeaderShowcase.doc.mjs`/`.tsx` template pair from Meta Astryx pin
+`476a3153417dbf75c565f7df05b0784e94ddd59e` through raw GitHub URLs.
+The implementation already supplies the assigned behavior; no production or
+stylesheet changes were made.
+
+- Existing executable browser suite `drawer_header` covers single insets,
+  parent-owned naming/focus, controlled keyboard Close and both inline examples.
+- New Rust suite `drawer_header_closure` renders the actual showcase module.
+  `structured_showcase_renders_title_subtitle_close_and_body_without_an_overlay`
+  asserts ordered slots/body, one named Close, divider and panel width budget;
+  `inline_host_example_keeps_location_and_badge_without_a_close_action` checks
+  the host/location/Badge order and absence of Close and focus ownership markup.
+- Extended `drawer_header` browser assertions check the structured preview's
+  title/end adjacency, Close glyph, body, square corners and absence of a dialog.
+  Clicking the sample Close must leave the preview present and both real drawers
+  closed. This intentionally inert callback matches the pinned template.
+
+Validation: standalone rustfmt, `node --check tests/drawer_header.browser.mjs`,
+JSON parsing and `git diff --check` passed. Cargo and Chrome were not run, per
+assignment; the coordinator must execute Rust suites `drawer_header` and
+`drawer_header_closure`, and browser suite `drawer_header`.
+
+**BLOCKED (pinned appearance):** No reproducible rendered reference captures
+were available for these examples, and no raster parity is claimed. Closure
+requires captures of the pinned examples with recorded viewport, theme, font and
+direction, plus an executable comparison against Rust-rendered captures. The DOM,
+computed-style and source checks above are not substitutes. No manual device or
+spoken-output checks were performed. Parent closure remains with the coordinator.
+
 ## DrawerHeader-closure-03 recovery review
 
 Reviewed the saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
