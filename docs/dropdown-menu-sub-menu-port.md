@@ -56,6 +56,73 @@ Repair checks: Node syntax checks for both declared browser suites, evidence JSO
 parsing, and `git diff --check`. Cargo and browser execution remain deferred to the
 coordinator; no Chrome, background service, or manual device testing was run.
 
+## Closure assignment `DropdownMenuSubMenu-closure-05`
+
+Requirements 05–08 have existing production behavior; this follow-up leaves production,
+showcases, CSS, checklist, and parent closure unchanged. Reviewed `AGENTS.md`, both
+submenu port notes, recovery notes, and saved commit `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(the saved diff only repairs Stack Toast tooling, not submenu code). Re-read the pinned
+upstream source/spec; their cached files hash to `e303c2585051b5d1adda0e521203b3f48aa72efd`
+and `70d76c0c03e26042f4b43633026e6e38950e3623` in the tree at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- New Rust suite `dropdown_menu_sub_menu_closure` asserts required row content,
+  optional icon/description, compound nesting with checkbox/radio state, nested data
+  `items` conversion, and header-only/footer-only named modal surfaces.
+- Extended executable browser suite `dropdown_menu_sub_menu` asserts RTL inline-end
+  placement and edge auto-flip with swapped arrows, same-root-surface drill-in and
+  both Back labels, exposed dialog role/name, and that focus leaving without pointer
+  leave does not close the regioned flyout. Existing assertions cover keyboard focus,
+  Back/Left/Escape restoration, checkbox selection, Tab/Shift+Tab wrapping, ContextMenu
+  slot suppression (Rust), and deferred pointer/focus exit.
+- Evidence is recorded in `docs/closure-evidence/DropdownMenuSubMenu-closure-05.json`.
+  These are behavioral, semantic, and geometry tests, not reference raster comparisons.
+  No pinned appearance, manual device check, or spoken output is claimed.
+
+Local checks: Node syntax, standalone rustfmt check, evidence JSON parsing, and
+`git diff --check`. Cargo, browser execution, and shared checks were intentionally
+not run; the coordinator must run the declared suites. The existing ownership
+blocker below remains: full upstream region-host parity needs approval to change
+root surface ownership. No unapproved adaptation was attempted.
+
+### Closure-05 integration failure: awaiting AX diagnostics
+
+Checkpoint `717209fef19215039324e4f9c8c12bc515a71382` passed all seven
+focused Rust tests but failed the browser assertion `modal dialog is exposed with
+the trigger name`. This is an actual failed accessibility assertion, not evidence
+of passing requirement 08. The previous DOM assertions and focused-row wait passed;
+they do not establish AX exposure. The remaining browser assertions and closure
+browser suite were not reached by that run.
+
+The assertion is retained without relaxing its role, ignored-state, or exact-name
+checks. Its failure now reports every exposed dialog's AX name (including name
+sources) and backend DOM node ID, so the coordinator can distinguish missing role
+exposure from incorrect naming. No production repair is claimed without that
+result. Local verification is limited to Node syntax, JSON parsing and diff checks;
+Cargo and Chrome were not run, as instructed.
+
+### Closure-05 naming repair (checkpoint `0675d971`)
+
+The expanded diagnostic exposes a dialog, but its computed name is `›`: the
+`aria-labelledby` reference reaches the trigger after modal engagement makes it
+inert. This is a naming failure, not the previously suspected absent dialog role.
+The controller now captures the trigger label before hiding/inerting peers and
+uses that name directly on the dialog and its menu during modality. Closing
+restores both original naming attributes, alongside the existing inert cleanup.
+No nodes move and no root surface ownership changes.
+
+The browser suite retains the exact exposed AX role/name assertion (`Choose label`),
+asserts the active dialog and inner menu names, and asserts both original
+`aria-labelledby` references and trigger interactivity are restored on Escape.
+This repairs production naming rather than relaxing the failed AX comparison.
+The coordinator must execute it; this repair is not yet browser-verified.
+
+Local checks: `node --check` for the controller and both declared browser suites,
+evidence JSON parsing, and `git diff --check`. No Cargo, Chrome, background service,
+manual device test, or spoken-output check was run. The pinned source/spec caches
+were re-read and their Git blob hashes verified. The separate full upstream sibling
+surface ownership parity blocker remains; changing that ownership needs approval.
+
 ## Blocked / out of scope
 
 - **08:** The dialog is still a DOM descendant of the *parent* menu. Moving regioned panels to an upstream-style sibling host needs approval for changing surface ownership. Diagonal hover uses a close delay rather than the upstream safe triangle.

@@ -90,6 +90,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await press('Escape', 'Escape', 27);
   await send('Emulation.setDeviceMetricsOverride', {width:1200, height:1600, deviceScaleFactor:1, mobile:false});
 
+  // RTL swaps both logical placement and open/close arrows. Exercise the
+  // default inline-end side and a forced viewport flip, not just containment.
+  await evaluate(`${byId('submenu-flyout-example')}.dir = 'rtl'`);
+  for (const flipped of [false, true]) {
+    await evaluate(`${flyoutButton}.style.cssText += ';position:fixed;top:30%;${flipped ? 'left:8px;right:auto' : 'right:8px;left:auto'}'`);
+    await openRoot(flyoutButton);
+    await evaluate(`${row}.focus()`);
+    await press('ArrowLeft', 'ArrowLeft', 37);
+    await waitFor(`${open} && ${panel}.contains(document.activeElement)`);
+    assert.ok(await evaluate(`document.activeElement === ${panel}.querySelector('[role=menuitem]:not([data-dropdown-back])')`),
+      'RTL opening focuses the first child row');
+    const bounds = await evaluate(`(() => {
+      const child = ${panel}.getBoundingClientRect();
+      const parent = ${row}.getBoundingClientRect();
+      return {left:child.left, right:child.right, parentLeft:parent.left, parentRight:parent.right};
+    })()`);
+    assert.ok(bounds.left >= 0 && bounds.right <= 1200, 'RTL flyout remains viewport bounded');
+    assert.ok(flipped ? bounds.left >= bounds.parentRight - 1 : bounds.right <= bounds.parentLeft + 1,
+      `RTL ${flipped ? 'auto-flips to inline-start' : 'opens inline-end'}`);
+    await press('ArrowRight', 'ArrowRight', 39);
+    await waitFor(`!${open} && ${focused(row)}`);
+    assert.ok(await evaluate(`${controlled(flyoutButton)}.matches(':popover-open')`), 'close arrow closes only the child');
+    await press('Escape', 'Escape', 27);
+  }
+
   const drillButton = trigger('submenu-drill-example');
   const drillRoot = controlled(drillButton);
   const projects = `${drillRoot}.querySelector('[data-dropdown-sub-menu-trigger]')`;
@@ -100,8 +125,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await openRoot(drillButton);
   await press('Enter', 'Enter', 13);
   await waitFor(`${focused(favorites)} && ${projectPanel}.hasAttribute('data-dropdown-drilled') && !${projectPanel}.matches(':popover-open') && ${projects}.hidden`);
+  assert.equal(await evaluate(`${projectPanel}.querySelector('[data-dropdown-back]').textContent`), 'Back to Preferences');
+  assert.ok(await evaluate(`${projectPanel}.closest(':popover-open') === ${drillRoot} && ${drillRoot}.matches(':popover-open')`),
+    'first drill-in replaces rows inside the existing root surface');
   await press('ArrowRight', 'ArrowRight', 39);
   await waitFor(focused(checkbox));
+  assert.ok(await evaluate(`${favoritePanel}.closest(':popover-open') === ${drillRoot} && !${favoritePanel}.matches(':popover-open') && ${favorites}.hidden`),
+    'nested drill-in stays in the same surface and hides the previous rows');
   assert.equal(await evaluate(`${favoritePanel}.querySelector('[data-dropdown-back]').textContent`), 'Back to Projects');
   await press('ArrowUp', 'ArrowUp', 38);
   await press('Enter', 'Enter', 13);
@@ -133,7 +163,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await openRoot(dialogButton);
   await press('ArrowRight', 'ArrowRight', 39);
   await waitFor(`${dialog}.matches(':popover-open') && document.activeElement.textContent === 'Design'`);
-  assert.ok(await evaluate(`${labelRow}.getAttribute('aria-haspopup') === 'dialog' && ${dialog}.getAttribute('aria-modal') === 'true' && ${dialog}.getAttribute('aria-labelledby') === ${labelRow}.id && !${list}.contains(${field}) && !${list}.contains(${footer})`));
+  assert.ok(await evaluate(`${labelRow}.getAttribute('aria-haspopup') === 'dialog' && ${dialog}.getAttribute('aria-modal') === 'true' && ${dialog}.getAttribute('aria-label') === 'Choose label' && ${list}.getAttribute('aria-label') === 'Choose label' && !${list}.contains(${field}) && !${list}.contains(${footer})`));
+  assert.equal(await evaluate(`${dialog}.getAttribute('role')`), 'dialog');
+  const {nodes: dialogNodes} = await send('Accessibility.getFullAXTree');
+  const exposedDialogs = dialogNodes.filter(node => !node.ignored && node.role?.value === 'dialog');
+  assert.ok(exposedDialogs.some(node => node.name?.value === 'Choose label'),
+    `modal dialog is exposed with the trigger name; exposed dialogs: ${JSON.stringify(exposedDialogs.map(node => ({
+      name: node.name, backendDOMNodeId: node.backendDOMNodeId,
+    })))}`);
   await press('Tab', 'Tab', 9);
   await waitFor(focused(footer));
   await press('Tab', 'Tab', 9);
@@ -146,7 +183,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(focused(footer));
   await press('Escape', 'Escape', 27);
   await waitFor(`!${dialog}.matches(':popover-open') && ${focused(labelRow)}`);
+  assert.ok(await evaluate(`${dialog}.getAttribute('aria-labelledby') === ${labelRow}.id && ${list}.getAttribute('aria-labelledby') === ${labelRow}.id && !${dialog}.hasAttribute('aria-label') && !${list}.hasAttribute('aria-label') && !${labelRow}.inert`),
+    'closing restores both naming references and the trigger interactivity');
   await press('ArrowRight', 'ArrowRight', 39);
+  await waitFor(`${dialog}.matches(':popover-open')`);
+  await evaluate(`${field}.focus(); ${dialog}.dispatchEvent(new PointerEvent('pointerover', {bubbles:true, pointerType:'mouse'})); ${field}.blur()`);
+  assert.equal(await evaluate(`new Promise(resolve => setTimeout(() => resolve(${dialog}.matches(':popover-open')), 250))`), true,
+    'focus leaving alone does not close a pointer-occupied dialog');
   await evaluate(`${field}.focus(); ${leave(field)}`);
   assert.equal(await evaluate(`new Promise(resolve => setTimeout(() => resolve(${dialog}.matches(':popover-open') && ${focused(field)}), 250))`), true);
   await evaluate(`${field}.blur()`);
