@@ -13,10 +13,47 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `TopNav/TopNavMe
 | `:03` Basic | Standalone with the pinned heading, promotional copy, and CTA. The CTA now points to a separate Q2 changelog target in the showcase. |
 | `:04` Showcase | Existing Products menu and release example retained. The browser check identifies the card in that panel's featured slot and checks the scoped CTA's accessible name and release destination. |
 
+## Closure follow-up: TopNavMegaMenuFeaturedCard-closure-01
+
+Reviewed the current implementation without changing production code. Re-read the pinned
+component and both `.doc.mjs` and TSX templates directly at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. There are no finite visual
+variants. Children are inside the body after the CTA in the actual pinned JSX,
+not a separate sibling body. The Showcase documentation describes inside-menu usage,
+although its TSX is standalone; the existing showcase adaptation is retained.
+
+Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before editing. That tip changes only the Stack Toast
+verification target and its Python test; it contains no additional card recovery patch.
+The existing card tests and examples already contain the earlier content/image work.
+
+Extended `top_nav_featured_card` with
+`explicit_empty_and_whitespace_alt_are_decorative` (all three decorative attributes
+on the image, with meaningful title/description retained) and
+`empty_optional_values_do_not_create_image_description_or_cta` (empty/blank CTA
+pairs and absent image/description, preserving trailing caller content).
+Extended `top_nav_featured_card.browser` with exact pinned Basic/release copy,
+hrefs, headings, standalone Basic placement, and ordered body children. Existing
+assertions verify release placement in the opened menu's direct featured slot,
+AX informative-image naming/decorative exclusion, link names, and navigation.
+These DOM/AX/geometry assertions do **not** prove visual parity.
+
 ## Remaining verification
 
-The updated SSR and Chromium checks have not run in this assignment. The coordinator can run `cargo test --locked --test top_nav_featured_card` and `node tests/top_nav_featured_card.browser.mjs` (requires the running showcase and Chromium CDP). Rendered comparison of Basic and the open Showcase panel, and manual assistive-technology checks for the two image examples, remain verification-only.
+Cargo and Chrome were not run, as required by the assignment. The coordinator can run
+`cargo test --locked --test top_nav_featured_card` and
+`node tests/top_nav_featured_card.browser.mjs` (requires the running showcase and
+Chromium CDP). No manual device or spoken-output verification is claimed.
+
+BLOCKED: pinned visual closure requires reproducible upstream reference captures
+for Basic and the open Showcase menu, with viewport, theme, fonts, assets and capture
+procedure recorded, plus an executable comparison of Rust output against those
+captures. No such reference captures are available in this worktree; no raster
+comparison was added or claimed. The coordinator must supply/capture these references
+and run the output comparison before closing pinned appearance.
 
 ## Blocked and out-of-scope items
 
-No implementation blocker for `:01`–`:04`. The pinned card's parent-menu dismissal and focus return on keyboard, touch, and pen CTA activation remain outside this assignment.
+No production changes were needed for the assigned content/image contracts. Visual
+closure is blocked as specified above. The pinned card's parent-menu dismissal and
+focus return on keyboard, touch, and pen CTA activation remain outside this assignment.
