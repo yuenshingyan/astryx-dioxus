@@ -29,6 +29,12 @@ struct AdmissionConfig {
 
 type LoadCalls = Rc<Cell<usize>>;
 
+#[derive(Clone, Default)]
+struct AdmissionMounts {
+    owners: Rc<Cell<usize>>,
+    tables: Rc<Cell<usize>>,
+}
+
 fn admission_fixture() -> Element {
     let config = use_signal(|| AdmissionConfig {
         mode: AdmissionMode::Children,
@@ -36,23 +42,42 @@ fn admission_fixture() -> Element {
         dataset: 0,
     });
     use_context_provider(|| config);
-    rsx! { AdmissionOwner { key: "{config().dataset}" } }
+    // Dioxus reconciles keys in dynamic lists, not on a lone static child.
+    rsx! {
+        for dataset in [config().dataset] {
+            AdmissionOwner { key: "{dataset}" }
+        }
+    }
 }
 
 #[component]
 fn AdmissionOwner() -> Element {
     let config = use_context::<Signal<AdmissionConfig>>()();
     let calls = use_context::<LoadCalls>();
+    let mounts = use_context::<AdmissionMounts>();
+    use_hook(move || mounts.owners.set(mounts.owners.get() + 1));
     let plugin = use_table_infinite_scroll(true, false, move || {
         calls.set(calls.get() + 1);
         async { Ok(()) }
     });
+    rsx! {
+        for revision in [config.table_revision] {
+            AdmissionTable { key: "{revision}", plugin }
+        }
+    }
+}
+
+#[component]
+fn AdmissionTable(plugin: TableInfiniteScroll) -> Element {
+    let config = use_context::<Signal<AdmissionConfig>>()();
+    let mounts = use_context::<AdmissionMounts>();
+    use_hook(move || mounts.tables.set(mounts.tables.get() + 1));
     let plugins = TablePlugins {
         infinite_scroll: Some(plugin),
     };
     if config.mode == AdmissionMode::Children {
         return rsx! {
-            Table { key: "{config.table_revision}", plugins,
+            Table { plugins,
                 TableBody { TableRow { TableCell { "Preserved caller row" } } }
             }
         };
@@ -65,7 +90,7 @@ fn AdmissionOwner() -> Element {
         _ => None,
     };
     rsx! {
-        Table { key: "{config.table_revision}", plugins,
+        Table { plugins,
             data: TableData {
                 rows: vec![TableDataRow {
                     id: "preserved".into(),
@@ -119,8 +144,10 @@ fn admission_warning_subprocess() {
         return;
     }
     let calls = LoadCalls::default();
+    let mounts = AdmissionMounts::default();
     let mut dom = VirtualDom::new(admission_fixture);
     dom.provide_root_context(Rc::clone(&calls));
+    dom.provide_root_context(mounts.clone());
     dom.rebuild_in_place();
     let mut config = dom.in_runtime(|| {
         Runtime::current()
@@ -153,6 +180,16 @@ fn admission_warning_subprocess() {
             for _ in 0..12 {
                 dom.render_immediate_to_vec();
             }
+            assert_eq!(
+                mounts.owners.get(),
+                dataset as usize + 1,
+                "only dataset changes remount the hook owner"
+            );
+            assert_eq!(
+                mounts.tables.get(),
+                dataset as usize * modes.len() + revision + 1,
+                "every revision remounts the Table subtree"
+            );
             let html = dioxus_ssr::render(&dom);
             let is_admitted = matches!(
                 mode,

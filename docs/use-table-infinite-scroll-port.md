@@ -110,6 +110,24 @@ spoken-output checks ran. Suites are declared in
 has no visual style variants; no appearance comparison or visual-parity claim is
 made. Parent Table closure remains with the coordinator.
 
+### Assignment 09 integration repair
+
+The coordinator's integration run passed all three `use_table_infinite_scroll`
+render tests but failed the warning-count test: only one warning per reason was
+observed instead of two. The fixture put a key on a lone static component;
+Dioxus's keyed reconciliation applies to dynamic lists, so the dataset update
+had not actually remounted the hook owner. This was a fixture error, not evidence
+that production diagnostics needed changing.
+
+Changed only the fixture to render the owner and Table subtree through keyed
+single-item lists. `admission_warning_subprocess` now also counts mounts using
+`use_hook`: exactly one hook owner per dataset and a new Table subtree for every
+revision. These assertions ensure the warning-count comparison really tests
+hook-owner resets versus Table-only remounts. Production code is unchanged.
+Rust execution remains deferred to the coordinator; no Cargo or Chrome was run.
+Local repair checks: standalone rustfmt, `git diff --check`, JSON parsing and the
+three existing deterministic Node bridge tests.
+
 ## Blocked
 
 - **05 (row-windowed integration):** Table currently only owns an inline scroll area. Actual row windowing and its bounded shared block viewport are the separate Table/row-virtualization work. The observer selects a parent-declared block viewport, but the real windowed Table path cannot be exercised yet. Parent integration belongs in `src/table/component.rs` and the future Table row-windowing implementation.
