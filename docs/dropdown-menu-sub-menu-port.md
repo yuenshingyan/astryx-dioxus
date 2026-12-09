@@ -56,6 +56,35 @@ Repair checks: Node syntax checks for both declared browser suites, evidence JSO
 parsing, and `git diff --check`. Cargo and browser execution remain deferred to the
 coordinator; no Chrome, background service, or manual device testing was run.
 
+## Closure assignment `DropdownMenuSubMenu-closure-05`
+
+Requirements 05–08 have existing production behavior; this follow-up leaves production,
+showcases, CSS, checklist, and parent closure unchanged. Reviewed `AGENTS.md`, both
+submenu port notes, recovery notes, and saved commit `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(the saved diff only repairs Stack Toast tooling, not submenu code). Re-read the pinned
+upstream source/spec; their cached files hash to `e303c2585051b5d1adda0e521203b3f48aa72efd`
+and `70d76c0c03e26042f4b43633026e6e38950e3623` in the tree at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- New Rust suite `dropdown_menu_sub_menu_closure` asserts required row content,
+  optional icon/description, compound nesting with checkbox/radio state, nested data
+  `items` conversion, and header-only/footer-only named modal surfaces.
+- Extended executable browser suite `dropdown_menu_sub_menu` asserts RTL inline-end
+  placement and edge auto-flip with swapped arrows, same-root-surface drill-in and
+  both Back labels, exposed dialog role/name, and that focus leaving without pointer
+  leave does not close the regioned flyout. Existing assertions cover keyboard focus,
+  Back/Left/Escape restoration, checkbox selection, Tab/Shift+Tab wrapping, ContextMenu
+  slot suppression (Rust), and deferred pointer/focus exit.
+- Evidence is recorded in `docs/closure-evidence/DropdownMenuSubMenu-closure-05.json`.
+  These are behavioral, semantic, and geometry tests, not reference raster comparisons.
+  No pinned appearance, manual device check, or spoken output is claimed.
+
+Local checks: Node syntax, standalone rustfmt check, evidence JSON parsing, and
+`git diff --check`. Cargo, browser execution, and shared checks were intentionally
+not run; the coordinator must run the declared suites. The existing ownership
+blocker below remains: full upstream region-host parity needs approval to change
+root surface ownership. No unapproved adaptation was attempted.
+
 ## Blocked / out of scope
 
 - **08:** The dialog is still a DOM descendant of the *parent* menu. Moving regioned panels to an upstream-style sibling host needs approval for changing surface ownership. Diagonal hover uses a close delay rather than the upstream safe triangle.
