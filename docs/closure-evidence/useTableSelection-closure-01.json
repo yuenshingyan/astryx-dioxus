@@ -11,6 +11,6 @@
     "use_table_selection_closure"
   ],
   "browser": [
-    "use_table_selection.browser"
+    "use_table_selection"
   ]
 }
