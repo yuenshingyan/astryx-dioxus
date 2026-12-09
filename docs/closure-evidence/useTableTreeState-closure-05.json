@@ -9,6 +9,6 @@
     "use_table_tree_state"
   ],
   "browser": [
-    "use_table_tree_state.browser"
+    "use_table_tree_state"
   ]
 }
