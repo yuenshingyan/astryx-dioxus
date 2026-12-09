@@ -32,6 +32,17 @@ await withTarget(async ({send, evaluate, waitFor}) => {
         Math.max(a.left, b.left) - Math.min(a.right, b.right));
     })()`);
     for (const gap of gaps) assert.ok(Math.abs(gap - 8) < 0.1, `Basic ${dir} gap: ${gap}`);
+    const centers = await evaluate(`(() => {
+      const root = document.getElementById('h-stack-basic');
+      const box = root.getBoundingClientRect();
+      return [...root.children].map(child => {
+        const rect = child.getBoundingClientRect();
+        return (rect.top + rect.bottom - box.top - box.bottom) / 2;
+      });
+    })()`);
+    for (const offset of centers) {
+      assert.ok(Math.abs(offset) < 0.1, `Basic ${dir} vertical center offset: ${offset}`);
+    }
   }
   const frame = await evaluate(`(() => {
     const root = document.getElementById('h-stack-showcase');
@@ -57,7 +68,26 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   });
 
   await evaluate(`document.getElementById('h-stack-layout-probes').open = true`);
+  // Each numeric step is supplied by the closed Rust SpacingStep API, not a
+  // string-valued spacing prop. Verify resolved tokens in the actual cascade.
   for (const dir of ['ltr', 'rtl']) {
+    for (const [index, pixels] of [0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40].entries()) {
+      for (let prop = 0; prop < 8; prop++) {
+        const actual = await evaluate(`(() => {
+          const root = document.getElementById('h-stack-spacing-${index}-${prop}');
+          root.dir = '${dir}';
+          const s = getComputedStyle(root);
+          return [s.columnGap, s.paddingInlineStart, s.paddingInlineEnd,
+            s.paddingBlockStart, s.paddingBlockEnd];
+        })()`);
+        const padding = [40, 40, 40, 40];
+        for (const edge of [[], [0, 1, 2, 3], [0, 1], [0], [1], [2, 3], [2], [3]][prop]) {
+          padding[edge] = pixels;
+        }
+        assert.deepEqual(actual, [prop === 0 ? `${pixels}px` : 'normal',
+          ...padding.map(value => `${value}px`)], `${dir} spacing step ${index}, prop ${prop}`);
+      }
+    }
     const padding = await evaluate(`(() => {
       const root = document.getElementById('h-stack-padding');
       root.dir = '${dir}';

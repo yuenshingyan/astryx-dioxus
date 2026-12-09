@@ -98,6 +98,26 @@ fn HStackLayoutProbes() -> Element {
                     }
                 }
             }
+            for (index, step) in [
+                SpacingStep::Zero, SpacingStep::Half, SpacingStep::One,
+                SpacingStep::OneAndHalf, SpacingStep::Two, SpacingStep::Three,
+                SpacingStep::Four, SpacingStep::Five, SpacingStep::Six,
+                SpacingStep::Eight, SpacingStep::Ten,
+            ].into_iter().enumerate() {
+                for prop in 0..8 {
+                    HStack { key: "spacing-{index}-{prop}", id: "h-stack-spacing-{index}-{prop}",
+                        gap: if prop == 0 { Some(step) } else { None },
+                        padding: if prop == 1 { Some(step) } else { Some(SpacingStep::Ten) },
+                        padding_inline: if prop == 2 { Some(step) } else { None },
+                        padding_inline_start: if prop == 3 { Some(step) } else { None },
+                        padding_inline_end: if prop == 4 { Some(step) } else { None },
+                        padding_block: if prop == 5 { Some(step) } else { None },
+                        padding_block_start: if prop == 6 { Some(step) } else { None },
+                        padding_block_end: if prop == 7 { Some(step) } else { None },
+                        span { "A" } span { "B" }
+                    }
+                }
+            }
             HStack { id: "h-stack-padding", padding: SpacingStep::Four,
                 padding_inline: SpacingStep::OneAndHalf, padding_inline_start: SpacingStep::Zero,
                 padding_block_end: SpacingStep::Half, "Logical padding"
