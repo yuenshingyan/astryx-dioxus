@@ -49,6 +49,21 @@ The showcase's native button already passes the conditional state and `Indicator
 
 These paths are outside this assignment. The upstream code shown in the showcase is a source example, not a working Rust theme registration. The checklist stays open.
 
+## Closure follow-up: CheckIndicator-closure-05
+
+Reviewed the saved result at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md` before changing files. That commit only repairs the Stack Toast verifier target; it contains no CheckIndicator recovery patch. Re-read the pinned `CheckIndicator.tsx`, `RadioIndicator.tsx`, `Indicator.doc.mjs`, and `useIndicator.ts` from `meta/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Production code is unchanged. `tests/check_indicator_closure.rs` adds:
+
+- `direct_radio_substitution_keeps_both_states_and_replacement_priority`: the full two-state, two-size, enabled/disabled matrix asserts persistent radio roots, dot only when checked, reflected size/disabled state, pending content instead of either built-in mark, decorative roots and no control semantics. This is direct substitution, **not** global theme resolution or proof of unconditional mounting by production hosts.
+- `recipe_examples_name_the_family_paths_without_claiming_theme_installation`: renders the actual showcase and checks the named family recipes, their links, the radio mapping source, pending-first guidance, and the explicit theme-installation limitation.
+
+Existing executable suites remain `check_indicator` (Rust and browser) and `checkbox_indicator_closure` (browser). The latter's `assertThemeTargets` varies inherited tokens and checks the family restyle and BrandCheckbox pending-first branches; `assertDirectSingleSelectionExample` checks both radio states. Its raster comparison requires `CHECKBOX_INDICATOR_REFERENCE_HTML` from a locked upstream build and compares captured RGBA pixels, rather than treating these DOM checks as appearance proof. No reproducible reference render for the assigned recipes was supplied here, so pinned appearance is still BLOCKED, not verified.
+
+Requirements 05/08 remain BLOCKED on permission to edit theme registration/resolution in `src/theme/` and host wiring in `src/selector/with_options.rs` and `src/tab_list/tab_menu.rs`. Inspection still finds `is_selected.then(...)` around an inline Icon in Selector, not a resolved indicator mounted for every option. Requirement 07 additionally needs the family consumer wiring (including `src/checkbox_input/component.rs`) to install BrandCheckbox through the theme rather than direct composition. Requirement 06's scoped CSS adaptation exists, but actual `defineTheme({components})` recipe installation needs shared theme target override support outside this worktree's allowed paths. No new API or ownership adaptation has been introduced without approval.
+
+Local checks: direct rustfmt and `git diff --check` passed; `node --check` passed for `check_indicator.browser.mjs` and `checkbox_indicator_closure.browser.mjs`. Cargo, browser execution, captures, manual device checks, and spoken output were not run. The coordinator must execute the declared suites; no closure or appearance parity is claimed by this follow-up.
+
 ## Other parent-level gates
 
 - **Raster and cross-browser:** Coordinate with the integrator to capture the port's equivalent light/dark unchecked and checked cells and compare them against the pinned images. Disabled, busy and theme-provided artwork need corresponding upstream renders beyond these two fixtures. Run the standalone regression in a second browser engine.

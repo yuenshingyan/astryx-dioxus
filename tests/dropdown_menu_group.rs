@@ -3,7 +3,8 @@ use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
     DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuGroup, DropdownMenuItem,
-    DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSubMenu,
+    DropdownMenuItemData, DropdownMenuOption, DropdownMenuRadioGroup, DropdownMenuRadioItem,
+    DropdownMenuSubMenu,
 };
 
 #[test]
@@ -45,6 +46,76 @@ fn empty_title_does_not_override_the_caller_name() {
     assert!(!html.contains("astryx-dropdown-menu-section-heading"));
     let unnamed = render_element(rsx! { DropdownMenuGroup {} });
     assert_eq!(unnamed, "<div role=\"group\"></div>");
+}
+
+#[test]
+fn untitled_group_preserves_a_caller_supplied_label() {
+    let html = render_element(rsx! {
+        DropdownMenuGroup { "aria-label": "History", DropdownMenuItem { label: "Restore" } }
+    });
+    let (root, _) = html.split_once('>').unwrap();
+    assert!(root.contains("role=\"group\"") && root.contains("aria-label=\"History\""));
+    assert!(!html.contains("aria-labelledby") && !html.contains("section-heading"));
+}
+
+#[test]
+fn data_sections_share_compound_heading_markup_and_unnamed_behavior() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            DropdownMenu { label: "Data", items: vec![
+                DropdownMenuOption::Section {
+                    id: Some("history".into()), title: Some("History".into()),
+                    items: vec![DropdownMenuOption::Item(DropdownMenuItemData::new("Restore"))],
+                },
+                DropdownMenuOption::Section {
+                    id: None, title: None,
+                    items: vec![DropdownMenuOption::Item(DropdownMenuItemData::new("Archive"))],
+                },
+            ] }
+            DropdownMenu { label: "Compound",
+                DropdownMenuGroup { title: rsx! { "History" }, DropdownMenuItem { label: "Restore" } }
+                DropdownMenuGroup { DropdownMenuItem { label: "Archive" } }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let groups: Vec<_> = html.split("<div role=\"group\"").skip(1).collect();
+    assert_eq!(groups.len(), 4, "{html}");
+    let heading_markup: Vec<_> = [groups[0], groups[2]]
+        .into_iter()
+        .map(|group| {
+            let (root, content) = group.split_once('>').unwrap();
+            let heading_id = root
+                .split_once("aria-labelledby=\"")
+                .unwrap()
+                .1
+                .split('"')
+                .next()
+                .unwrap();
+            let prefix = format!("<div id=\"{heading_id}\"");
+            assert!(content.starts_with(&prefix), "{content}");
+            let heading = content
+                .strip_prefix(&prefix)
+                .unwrap()
+                .split_once("</div>")
+                .unwrap()
+                .0;
+            assert_eq!(
+                heading,
+                " class=\"astryx-dropdown-menu-section-heading\">History"
+            );
+            assert!(content.find("History").unwrap() < content.find("Restore").unwrap());
+            heading
+        })
+        .collect();
+    assert_eq!(heading_markup[0], heading_markup[1]);
+    for group in [groups[1], groups[3]] {
+        let (root, content) = group.split_once('>').unwrap();
+        assert!(!root.contains("aria-label"), "{root}");
+        assert!(!content.contains("section-heading"), "{content}");
+        assert!(content.contains("Archive"));
+    }
 }
 
 #[test]

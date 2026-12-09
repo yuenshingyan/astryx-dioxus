@@ -45,6 +45,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       titles.map(title => [title.textContent.trim(), title.parentElement.getAttribute('aria-labelledby') === title.id,
         title.getAttribute('role'), title.tabIndex, title.getClientRects().length > 0])];
   })()`), [true, 'history', [['Version history', true, null, -1, true], ['Add to message', true, null, -1, true]]]);
+  assert.deepEqual(await evaluate(`${headings(compound)}.map(title => [
+    title.hasAttribute('tabindex'), title.querySelectorAll(
+      'a,button,input,select,textarea,[tabindex],[contenteditable="true"],[role^="menuitem"]'
+    ).length,
+  ])`), [[false, 0], [false, 0]], 'titles are noninteractive content, not controls or menu rows');
+  assert.equal(await evaluate(`${history}.getAttribute('role')`), 'group',
+    'the mounted element and host attributes refer to the group root');
   const {nodes} = await send('Accessibility.getFullAXTree');
   for (const name of ['Version history', 'Add to message']) {
     assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === name), name);
@@ -71,6 +78,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await open(data, 'New document');
   assert.deepEqual(await evaluate(`${headings(data)}.map(heading => heading.textContent.trim())`), ['Create', 'Manage']);
   assert.deepEqual(await layout(data), compoundLayout);
+  assert.deepEqual(await evaluate(`${headings(data)}.map(heading => [
+    heading.parentElement.getAttribute('role'),
+    heading.parentElement.getAttribute('aria-labelledby') === heading.id,
+    heading.tabIndex,
+    heading.getAttribute('role'),
+  ])`), [['group', true, -1, null], ['group', true, -1, null]],
+  'data sections use the same non-row heading and group labelling as compound groups');
   await press('c', 'KeyC', 67);
   assert.equal(await evaluate(focused), 'New document');
   await down();
