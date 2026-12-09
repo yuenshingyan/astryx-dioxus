@@ -13,6 +13,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return await evaluate('location.href');
   };
   const initialUrl = await openExample();
+  const keyboardTimeOrigin = await evaluate('performance.timeOrigin');
   assert.equal(await evaluate(`document.querySelector('#link-provider-examples > h3').textContent`),
     'Link Provider — Custom Link Component');
 
@@ -40,9 +41,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
   await waitFor(`${result}.textContent.includes('/dashboard')`);
   assert.equal(await evaluate('location.href'), initialUrl);
+  assert.equal(await evaluate('performance.timeOrigin'), keyboardTimeOrigin,
+    'Enter must not reload the document, even at the same URL');
   assert.ok(await evaluate(`document.activeElement === ${link}`));
 
   const pointerUrl = await openExample();
+  const pointerTimeOrigin = await evaluate('performance.timeOrigin');
   const point = await evaluate(`(() => {
     const anchor = ${link};
     anchor.scrollIntoView({block: 'center', behavior: 'instant'});
@@ -53,6 +57,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Input.dispatchMouseEvent', {type: 'mouseReleased', ...point, button: 'left', clickCount: 1});
   await waitFor(`${result}.textContent.includes('/dashboard')`);
   assert.equal(await evaluate('location.href'), pointerUrl);
+  assert.equal(await evaluate('performance.timeOrigin'), pointerTimeOrigin,
+    'primary click must not reload the document, even at the same URL');
   assert.deepEqual(exceptions, []);
   console.log('LinkProvider: primary and Enter interception, modified click defaults, link semantics, and retained focus passed');
 });

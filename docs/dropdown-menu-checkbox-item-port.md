@@ -64,6 +64,34 @@ parsing only. Cargo and browser execution are deliberately left to the coordinat
 No visual comparison, manual device check, or spoken-output check is claimed;
 DOM/slot assertions do not establish pinned appearance parity.
 
+## Closure assignment DropdownMenuCheckboxItem-closure-05
+
+Reviewed the saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verification only), recovery notes, existing row/indicator/group
+implementation, and pinned upstream checkbox source and
+`DropdownMenuGroupWithSelectable.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. No production changes were needed
+for **05**: the row owns the checkbox role/state and the shared indicator is
+decorative. The family example already has Notify me and Retry on failure
+inside the titled On completion group.
+
+Added Rust test
+`titled_group_rows_own_checkbox_semantics_even_with_conflicting_attributes`:
+it checks both values and disabled states, rejects conflicting caller semantics,
+and asserts the shared marker is hidden from accessibility, has no control role,
+checked attribute or tab stop, and adds no native input. Extended the existing
+`dropdown_menu_checkbox_item` browser suite to compare both family rows' explicit
+label/state/group-title/marker tuples, resolve the visible group title, verify
+accessible checked states, and reject nested exposed controls beneath either row.
+These tests verify semantics, not pinned appearance.
+
+Local checks passed: targeted `rustfmt --edition 2024 --check`, `node --check`,
+`git diff --check`, and evidence JSON parsing. Cargo and browser execution were
+not run, as instructed; the coordinator must run the declared suites. No manual
+device or spoken-output checks are claimed. No visual parity claim is made;
+that still requires reproducible pinned-reference captures and a real output
+comparison. Parent checklist closure remains with the coordinator.
+
 ## Blocked implementation
 
 None for the assigned checkbox-item behavioral requirements. Visual parity remains
