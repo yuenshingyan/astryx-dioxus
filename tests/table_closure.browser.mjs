@@ -6,6 +6,33 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  // The terminal proportional column has no splitter but still participates
+  // in responsive layout. Run before any controlled resize freezes its width.
+  const resize = `document.getElementById('column-resize-rtl')`;
+  const resizeCell = key => `${resize}.querySelector('[data-column-key="${key}"]')`;
+  const columnWidth = key => evaluate(`${resizeCell(key)}.getBoundingClientRect().width`);
+  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1, `${actual} ≈ ${expected}`);
+  await waitFor(`${resize}?.querySelector('table')?.style.getPropertyValue('--_table-resize-table-width')`);
+  const originalWidth = await evaluate(`${resize}.getBoundingClientRect().width`);
+  const initialName = await columnWidth('name');
+  const initialEmail = await columnWidth('email');
+  const initialRole = await columnWidth('role');
+  assert.ok(originalWidth > 460, 'fixture has room above all proportional floors');
+  close(initialName, 160);
+  close(initialEmail, 2 * initialRole);
+  assert.equal(await evaluate(`${resizeCell('role')}.querySelector('[role=separator]')`), null);
+  assert.equal(await evaluate(`${resize}.querySelector('output').textContent.trim()`), '');
+  await evaluate(`${resize}.style.width = '${originalWidth - 60}px'`);
+  await waitFor(`Math.abs(${resizeCell('role')}.getBoundingClientRect().width - ${initialRole - 20}) < 1`);
+  close(await columnWidth('name'), initialName);
+  close(await columnWidth('email'), initialEmail - 40);
+  close(await columnWidth('role'), initialRole - 20);
+  close(await evaluate(`${resize}.querySelector('table').getBoundingClientRect().width`), originalWidth - 60);
+  assert.equal(await evaluate(`${resize}.querySelector('output').textContent.trim()`), '',
+    'responsive flex is not a caller width commit');
+  await evaluate(`${resize}.style.removeProperty('width')`);
+  await waitFor(`Math.abs(${resizeCell('role')}.getBoundingClientRect().width - ${initialRole}) < 1`);
+
   const viewport = `document.getElementById('quarterly-table').closest('.astryx-table-scroll-wrapper')`;
   await waitFor(`document.getElementById('quarterly-table') && ${viewport}.tabIndex === 0`);
   assert.deepEqual(await evaluate(`(() => {

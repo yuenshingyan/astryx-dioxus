@@ -1,9 +1,76 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
-    Avatar, Badge, Link, StatusDot, StatusDotVariant, Table, TableColumn, TableData, TableDataRow,
+    Avatar, Badge, Link, StatusDot, StatusDotVariant, Table, TableColumn, TableColumnWidth,
+    TableData, TableDataRow, TableResizeColumn, UseTableColumnResizeConfig,
+    use_table_column_resize,
 };
+
+#[test]
+fn static_width_configuration_renders_without_a_caller_callback() {
+    // This configuration is pure Rust data constructed outside a Dioxus scope.
+    // It is not evidence of React Server Component serialization support.
+    let plugin = use_table_column_resize(UseTableColumnResizeConfig {
+        columns: [
+            (
+                "name",
+                TableColumnWidth::Proportional {
+                    weight: 1.0,
+                    min_width: None,
+                },
+            ),
+            (
+                "email",
+                TableColumnWidth::Proportional {
+                    weight: 2.0,
+                    min_width: None,
+                },
+            ),
+            ("age", TableColumnWidth::Pixel(80.0)),
+        ]
+        .into_iter()
+        .map(|(key, width)| TableResizeColumn {
+            key: key.into(),
+            width: Some(width),
+            is_resizable: false,
+            label: None,
+        })
+        .collect(),
+        ..UseTableColumnResizeConfig::default()
+    });
+    let html = render_element(rsx! {
+        Table {
+            columns: ["name", "email", "age"].map(|key| TableColumn {
+                key: key.into(), header: rsx! { "{key}" },
+            }).to_vec(),
+            data: TableData {
+                rows: vec![TableDataRow {
+                    id: "alice".into(),
+                    cells: vec![rsx! { "Alice" }, rsx! { "alice@example.com" }, rsx! { "30" }],
+                }],
+                ..TableData::default()
+            },
+            column_resize: plugin,
+        }
+    });
+    let header = html.split_once("</thead>").expect("generated header").0;
+    for (key, declaration) in [
+        ("name", "--_table-resize-declared:120px"),
+        ("email", "--_table-resize-declared:120px"),
+        ("age", "--_table-resize-declared:80px"),
+    ] {
+        let cell = header
+            .split("<th ")
+            .find(|cell| cell.contains(&format!("data-column-key=\"{key}\"")))
+            .expect("keyed header");
+        let cell = cell.split_once("</th>").expect("header end").0;
+        assert!(cell.contains(declaration), "{cell}");
+    }
+    assert!(!html.contains("role=\"separator\""), "{html}");
+    assert!(html.contains("alice@example.com"), "{html}");
+    assert_eq!(html.matches("<td ").count(), 3, "{html}");
+}
 
 #[test]
 fn generated_table_preserves_rich_components_inside_native_cells() {

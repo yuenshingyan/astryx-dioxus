@@ -2549,7 +2549,11 @@
       "tests/table_row.rs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "68c518787d53979ce26afca6d553bda8b08a10f2"
+    }
   },
   {
     "id": "Table-closure-17",
