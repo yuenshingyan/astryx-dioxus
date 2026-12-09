@@ -5,5 +5,5 @@
     "CommandPaletteInput:06": "Behavior already implemented; production unchanged. named_recipes_render_custom_placeholder_and_display_only_mod_k_hint checks the actual showcase search field's custom placeholder and trailing display-only Mod+K hint. command_palette_input.browser independently exercises the showcase recipe's text input, accessible name, platform-specific shortcut image/keycaps, Profile filtering, preserved hint during editing, and restored Home/Settings/Profile/Help results after clearing. BLOCKED for pinned appearance: requires pinned upstream captures with viewport/theme/font/browser metadata and a runnable screenshot comparison against the Rust examples; none is claimed."
   },
   "rust": ["command_palette_input_closure", "command_palette_input"],
-  "browser": ["command_palette_input.browser"]
+  "browser": ["command_palette_input"]
 }
