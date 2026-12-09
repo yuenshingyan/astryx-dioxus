@@ -22,6 +22,49 @@ The proposed Rust paths below are **outside this assignment** and were not edite
 | List-owned interaction and geometry | `src/list/list_reorder_engine.rs`, `src/list/list_reorder_handle.rs`, `src/list/list_reorder_touch.rs`, `src/list/reorder_model.rs` |
 | Register the integration recipes if added to the shared showcase | `examples/showcase.rs` |
 
+## Closure assignment `createReorderable-closure-05` (blocked)
+
+Rechecked saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(including this note) and `docs/queue-recovery.md`. The saved result contains
+no implementation to recover. Fresh downloads of the factory, factory docs,
+List, ListItem, reorder context, engine, handle, touch layer and geometry from
+upstream `476a3153417dbf75c565f7df05b0784e94ddd59e` confirm the same ownership.
+The factory carries `listReorderEngine` under `REORDER_ENGINE`; upstream List
+accepts `reorderable`, and ListItem accepts `itemKey` and renders the session's
+handle. The current Rust List and ListItem still expose neither integration
+prop. A search of `src`, `examples`, and `tests` finds only reorder translation
+strings, not a factory, session, handle, or integration fixture.
+
+- **createReorderable:05 — BLOCKED:** no List-owned pointer session exists to
+  exercise hold/flick discrimination, immediate fine-pointer pickup, drag
+  preview/drop line, stationary siblings, edge scrolling, commit or cancel.
+  Prerequisite: authorize the List-owned paths listed above and the upstream
+  `src/reorderable/` factory namespace (or provide the integrated implementation).
+  Appearance additionally needs reproducible pinned reference captures and a
+  browser test comparing actual port captures with those references. Neither
+  captures nor a visual comparison exists; static DOM assertions are not parity.
+- **createReorderable:06 — BLOCKED:** no handle or mounted session exists for
+  click/Space/Enter mode, immediate arrow commits, retained moves on exit,
+  move/neighbour announcements, or tap-only move/Done controls. Requires the
+  same List integration authorization/implementation and a mounted fixture.
+- **createReorderable:07 — BLOCKED:** without a factory-carried engine and List
+  opt-in seam there is no opted-in counterpart for a plain-List loading test.
+  The documented List/handle recipes are behavioral integrations, not cosmetic
+  variants. Requires the same ownership-preserving integration and authorization
+  to register the fixture in `examples/showcase.rs`.
+
+Existing executable suites `list` (Rust: `tests/list.rs`) and `list`
+(browser: `tests/list.browser.mjs`) are declared by extension-free suite name as
+baseline suites only, not reorder evidence. Rust
+`list_defaults_are_unordered_balanced_padded_and_undivided` asserts the default
+unordered/balanced/padded/undivided markup;
+`ordered_list_composes_native_and_list_item_rows_without_taking_focus` asserts
+native row composition and absence of tabindex. The browser suite asserts
+native-row stacking, AX list naming and Tab navigation. None verifies :05–:07.
+No production code or speculative tests were added: testing a substitute
+utility would not exercise the required List behavior. No Cargo, Chrome,
+service, device, spoken-output, or screenshot check was run for this assignment.
+
 ## Verification only (not run)
 
 No behavior was changed, so no behavioral tests were added or run. Once the integration exists, Rust rendering tests should cover stable string and number keys, missing keys, and fixed rows omitting handles. Browser regressions should exercise same-task caller commits with the latest callback, no-op/cancel callback counts, fixed endpoints, focus and last-mounted routing (including unmount), keyboard/tap mode and announcements, DOM drag geometry and autoscroll, and loading no reorder asset for a plain List. Manual checks remain for native flick scrolling versus hold on touch and coarse pen, fine pen pickup, preview/drop-line appearance and cancellation against upstream, and announcement wording and focus with a screen reader. No browser, Rust build, or asset bundling was started.

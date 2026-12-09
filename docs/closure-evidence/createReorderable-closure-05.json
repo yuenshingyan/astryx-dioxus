@@ -1,0 +1,10 @@
+{
+  "assignment": "createReorderable-closure-05",
+  "requirements": {
+    "createReorderable:05": "BLOCKED: current List/ListItem have no reorderable/item_key props, factory, handle or List-owned pointer session. Reviewed saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb, recovery notes and pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e. No hold/flick, fine-pointer pickup, preview/drop-line, sibling-stationarity, autoscroll, drop or cancel assertion exists. Requires authorization for src/list/ and src/reorderable/ integration (outside allowed paths), or an integrated implementation. Visual parity additionally requires reproducible pinned reference captures and an actual port/reference image comparison; neither exists. No visual or device claim made.",
+    "createReorderable:06": "BLOCKED: no mounted List reorder session/handle to test click/Space/Enter, arrow commits, Escape/reactivation retaining moves, move/neighbour announcements or move/Done hint buttons. Requires ownership-preserving List integration authorization or implementation and a mounted fixture. Existing Rust ordered_list_composes_native_and_list_item_rows_without_taking_focus asserts native row composition and absence of tabindex only; list.browser asserts native-row Tab navigation and AX list naming only. These are baseline assertions, not reorder or spoken-output evidence.",
+    "createReorderable:07": "BLOCKED: pinned factory carries listReorderEngine under REORDER_ENGINE and List consumes it through its optional session; current port has neither seam nor opted-in List fixture. No executable factory-versus-plain-List asset-loading comparison exists. Requires authorization for src/reorderable/, src/list/ and examples/showcase.rs or an integrated implementation/fixture. Documented List/handle recipes are behavioral integrations, not cosmetic variants. Existing Rust list_defaults_are_unordered_balanced_padded_and_undivided asserts plain-list markup only and cannot establish loading isolation."
+  },
+  "rust": ["list"],
+  "browser": ["list"]
+}
