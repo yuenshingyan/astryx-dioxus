@@ -43,6 +43,38 @@ upstream hook and prop docs; no production change is needed. Local verification
 for this repair: standalone rustfmt and `git diff --check`; Cargo and Chrome
 remain unrun by instruction.
 
+## Closure assignment useTableTreeState-closure-05
+
+Reviewed `AGENTS.md`, `docs/queue-recovery.md`, the saved port notes and tests
+at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and the pinned upstream hook
+and English documentation linked above. Production already implements 05–07;
+no production or stylesheet changes were needed.
+
+- **05:** Existing `sortable_state_only_reorders_siblings_and_indent_reaches_the_selected_column`
+  asserts spacing-3/4/6 at depth two and the selected cell text. Added
+  `default_tree_presentation_uses_medium_indent_and_first_column` to assert the
+  untouched default decorates only the first cell of every row, uses spacing-4
+  at depths one and two, and does not use spacing-3/6.
+- **06:** Existing `default_is_read_once_and_all_commands_aggregate_hidden_branches`
+  asserts exact depth-first visible IDs, expansion sets, callback sets, and
+  None/Indeterminate/All states, including hidden expandable descendants and
+  irrelevant IDs. The returned tree config is passed directly through the tree
+  plugin and rendered by these tests. Flat data separately asserts None and no
+  tree markup.
+- **07:** Added `collapsed_subtrees_are_absent_from_rendered_rows_not_css_hidden`
+  to assert two versus five rendered rows and absence/presence of both cells of
+  every descendant over two expand/collapse cycles. Existing
+  `tests/use_table_tree_state.browser.mjs` asserts the old draft DOM node is
+  disconnected, reopening creates a different input, and its value and
+  cell-local draft flag reset. Persistent state must be lifted above visible
+  rows and keyed by row ID, as documented in the implementation section.
+
+No additional visual variant is introduced or claimed. These are behavioral
+assertions, not screenshot comparisons or evidence of pinned appearance parity.
+Local checks: standalone rustfmt, browser-script syntax, JSON parsing, and diff
+whitespace checks. Cargo and Chrome execution are deferred to the coordinator;
+no manual device or spoken-output check is claimed.
+
 ## Blocked items
 
 None in the assigned scope. The existing standalone tree-data showcase is unchanged.
