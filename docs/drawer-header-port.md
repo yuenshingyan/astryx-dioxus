@@ -55,3 +55,35 @@ outside this assignment (`src/dialog/dialog_header.rs`).
 The SSR and browser tests were not run for this follow-up. Rendered comparison
 with the pinned examples (including narrow and RTL views) and spoken
 assistive-technology checks remain open. The migration checklist is unchanged.
+
+## DrawerHeader-closure-03 recovery review
+
+Reviewed the saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(which changes Stack Toast queue verification, not DrawerHeader) and
+`docs/queue-recovery.md` before extending coverage. Re-read the pinned
+DrawerHeader and DialogHeader sources directly at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Production code is unchanged:
+the existing inheritance and compensation branches match DrawerHeader upstream.
+
+- `divider_overrides_both_layout_defaults_and_inherits_when_omitted` checks
+  all nine combinations of omitted/false/true divider and Layout default.
+- `end_compensation_overrides_the_close_button_default` checks each explicit
+  axis and automatic compensation with and without Close, with caller end content.
+- `compensation_does_not_create_an_empty_slot_and_applies_to_close_only_slots`
+  adds all four modes without caller end content: no slot without Close, and
+  exactly one named Close button with the expected compensation when present.
+- Existing executable browser suite `drawer_header.browser` compares computed
+  physical margins for every mode in LTR/RTL and the automatic Close case.
+  These are CSS behavior assertions, **not a raster/reference comparison**.
+
+Validation for this assignment: standalone rustfmt, Node syntax check, and
+`git diff --check` passed. No Cargo or browser execution was performed, as
+requested; the coordinator must run `drawer_header` and `drawer_header.browser`.
+
+**BLOCKED:** The DialogHeader explicit-true contrast in DrawerHeader:03
+contradicts the pinned source (both headers forward the optional divider).
+Closure needs a corrected requirement or an approved alternative upstream pin;
+no DialogHeader API or production behavior was changed. Pinned visual parity
+also remains unverified: reproducible pinned reference captures and an executable
+output comparison are prerequisites for any appearance claim. No manual device
+or spoken-output checks are claimed.
