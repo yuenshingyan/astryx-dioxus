@@ -1,0 +1,17 @@
+{
+  "assignment": "HStack-closure-05",
+  "requirements": {
+    "HStack:05": "Existing h_stack::all_spacing_steps_reach_gap_and_each_padding_tier asserts numeric reflection and token resolution for all eleven closed SpacingStep enum values at every padding tier and gap, including zero. New h_stack_closure::each_padding_edge_overrides_only_its_axis_and_preserves_other_edges selects each of four edges independently at all eleven steps over conflicting broad and axis values, asserting all four resolved tokens so opposite-edge and other-axis regressions cannot hide. Extended h_stack browser suite compares computed gap and four logical paddings for 88 Rust-rendered probes in both LTR and RTL to pixel values [0,2,4,6,8,12,16,20,24,32,40], with unrelated edges retaining broad padding. SpacingStep is the existing Rust enum adaptation of upstream numeric inputs, not a string-valued prop. Runtime execution is coordinator-owned and not claimed here.",
+    "HStack:06": "Existing h_stack::default_root_is_a_plain_div_with_no_implicit_gap_or_wrap asserts div and sibling children; aliases_and_native_root_pass_through_without_extra_semantics asserts custom nav, forwarded accessible label and anchor children with no extra wrapper. explicit_dimensions_follow_conflicting_caller_styles asserts width/height/max-width/min-height declarations follow caller style. Existing h_stack browser assertions require native NAV and actual children, dimension styles ['240px','32px','200px','40px'] and measured root/static/fill boxes [[200,40],[48,40],[144,40]], showing constraints win over inline style and StackItem fill consumes spare room. Production behavior already exists; no production changes. Runtime execution deferred to coordinator.",
+    "HStack:07": "Existing h_stack browser suite asserts exact HStack — Basic heading, three badge labels, horizontal sibling order in LTR/RTL, computed gap 8px and measured adjacent gaps 8px. Added assertion measures each child center against parent vertical center with less than 0.1px error in both directions. Pinned HStackBasic template re-read and matches current example. BLOCKED for pinned appearance: no reproducible upstream HStackBasic reference capture with viewport/DPR/theme/font provenance is available in the fixture set; a coordinator-provided reference capture and actual Rust-versus-reference image comparison are prerequisites. Geometry assertions do not prove visual parity; no visual comparison claimed.",
+    "HStack:08": "Existing h_stack browser suite asserts exact HStack heading, three labeled groups, gaps 8/16/8px, start/center/between alignment, horizontal order in both directions, outer vertical gap 24px, width 100% and max-width 400px. Pinned HStackShowcase template re-read and matches current example. BLOCKED for pinned appearance: reproducible upstream captures of this exact template at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/DPR/theme/font provenance, followed by coordinator execution of an actual Rust-versus-reference image comparison, are missing. Existing Stack recipe captures are not HStackShowcase references. No placeholder or DOM-only visual parity claim added. Runtime behavior tests await coordinator execution."
+  },
+  "rust": [
+    "h_stack",
+    "h_stack_closure"
+  ],
+  "browser": [
+    "h_stack",
+    "h_stack_closure"
+  ]
+}

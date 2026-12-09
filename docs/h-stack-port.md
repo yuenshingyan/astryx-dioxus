@@ -71,6 +71,55 @@ These are behavioral geometry tests, not pinned visual comparisons. No screensho
 parity, manual device checks, or spoken-output checks are claimed. Appearance
 closure is outside this assignment; parent closure remains with the coordinator.
 
+## HStack-closure-05 (HStack:05–08)
+
+Reviewed `AGENTS.md`, this port note, `docs/queue-recovery.md`, and the full saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only Stack Toast verifier routing;
+no HStack recovery patch). Re-fetched and read pinned upstream `HStack/HStack.tsx`,
+`Stack/Stack.tsx`, and both `HStackBasic.tsx` / `HStackShowcase.tsx` CLI templates
+at `476a3153417dbf75c565f7df05b0784e94ddd59e`; also reviewed the previously saved
+upstream HStack unit tests. The current implementation already delegates spacing,
+sizing, polymorphism and children to Stack. No production Rust or CSS changed.
+
+Focused assertions added:
+
+- `h_stack_closure::each_padding_edge_overrides_only_its_axis_and_preserves_other_edges`
+  independently selects each edge at every one of the eleven steps, against
+  conflicting broad and axis padding. It asserts all four resolved edge tokens,
+  including zero winning without changing the opposite edge or other axis.
+- `h_stack.browser` checks 88 Rust-rendered spacing probes in each of LTR and RTL:
+  all eleven steps independently supplied to gap and each of seven padding props.
+  Computed gap and all four logical paddings must match the explicit pixel scale
+  `[0,2,4,6,8,12,16,20,24,32,40]`; unrelated edges retain broad padding.
+  Existing `all_spacing_steps_reach_gap_and_each_padding_tier` also verifies every
+  edge over conflicting axis values. The Rust API uses the existing closed
+  `SpacingStep` enum for upstream numeric steps, not string spacing inputs.
+- `h_stack.browser` now measures each Basic child's vertical center relative to
+  its parent, in addition to existing horizontal order and measured 8px gaps.
+  Existing checks assert the exact named headings and Showcase's three rows,
+  8/16/8px gaps, start/center/between alignment and 400px outer cap.
+- Existing `h_stack` SSR tests assert default div, arbitrary native children,
+  custom nav with forwarded attributes/children, and all four dimension declarations
+  after conflicting inline style. Existing browser assertions require the actual
+  nav, native children, and the fill fixture's computed boxes
+  `[[200,40],[48,40],[144,40]]`, proving dimension precedence and spare-room fill.
+
+Checks run: standalone `rustfmt --edition 2024` on changed Rust files,
+`node --check` on both HStack browser suites, and `git diff --check` passed.
+Cargo, browser runtime, Chrome and background services were not run or started,
+per assignment. Declared suites require coordinator execution against rebuilt assets.
+No manual device or spoken-output checks are claimed.
+
+**BLOCKED for pinned appearance in HStack:07 and HStack:08:** no reproducible
+HStackBasic / HStackShowcase reference captures are present in the available fixture
+set. Existing Stack captures depict different recipes and cannot stand in for these
+examples. The prerequisite is upstream captures of these exact two templates at the
+pinned revision, with recorded viewport, DPR, theme, font assets and capture procedure,
+plus coordinator execution of a real image comparison against the Rust output.
+No baseline was fabricated from the port, and DOM/geometry assertions above are not
+claimed as appearance comparisons. No placeholder image test was added. Parent
+closure and the checklist remain coordinator-owned.
+
 ## Blocked items and open verification
 
 No implementation blockers or out-of-scope file changes identified. The Rust and live browser tests were not run in this worktree; the coordinator runs them. Visual comparison of both named examples against pinned upstream rendering, layout in other browser engines, and manual assistive-technology checks remain open. The checklist remains open.
