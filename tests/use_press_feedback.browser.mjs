@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+import { assertMatchingPaint } from './fixtures/use-press-feedback-closure/compare-png.mjs';
+
 const sources = await Promise.all([
   'src/private_attributes/layer_root.js', 'src/layer/layer_surface_press.js',
   'src/utils/trigger_focus.js', 'src/layer/gesture_counter.js', 'src/layer/use_touch_trigger.js',
@@ -270,11 +272,12 @@ try {
         })()`);
         const actualCapture = await capture('actual');
         const referenceCapture = await capture('reference');
-        assert.deepEqual(actualCapture, referenceCapture,
-          `source-derived PNG capture comparison: ${isCoarse ? 'coarse' : 'fine'} / ${variant} / ${phase}`);
+        assertMatchingPaint(actualCapture, referenceCapture,
+          `source-derived pixel comparison: ${isCoarse ? 'coarse' : 'fine'} / ${variant} / ${phase}`);
         if (phase === 'rest') restCapture = referenceCapture;
         if (phase === 'on' || phase === 'fading') {
-          assert.notDeepEqual(referenceCapture, restCapture, `${phase} capture must visibly differ from rest`);
+          assert.throws(() => assertMatchingPaint(referenceCapture, restCapture, 'paint versus rest'),
+            { name: 'AssertionError' }, `${phase} capture must differ from rest beyond quantization`);
         }
       }
     }

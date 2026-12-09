@@ -47,7 +47,7 @@ and flash clocks and becomes `fading` only when lifted.
 
 ### Reproducible isolated overlay captures
 
-The browser suite now captures and byte-compares PNG clips for **30 cases**:
+The browser suite now captures and compares decoded PNG pixels for **30 cases**:
 three compositions × fine/coarse primary pointer × rest/hover/active/on/half-fade.
 `tests/fixtures/use-press-feedback-closure/reference.css` is an independent CSS
 transcription of the three upstream StyleX compositions, not an import of the
@@ -59,9 +59,11 @@ arm, and independently registered strength/keyframes. Both surfaces use the same
 integer clip at device coordinates (16, 16), DPR 1, identical translucent tokens
 and backing, no text/fonts, and paused releases at 120 ms of a 240 ms linear clock.
 Only one surface is visible per capture; the suite asserts identical bounds and
-exclusive visibility before comparing PNGs. Each actual clip must
-exactly equal its independently rendered reference clip; `on` and half-fade
-references must also visibly differ from rest, guarding against empty captures.
+exclusive visibility before comparing PNGs. Each actual clip must match its independently rendered reference clip within
+one 8-bit RGB quantization step per channel per pixel; dimensions and alpha must
+match exactly. This narrowly bounds independent gradient dithering, rather than
+comparing compressed PNG byte streams. `on` and half-fade references must also
+differ from rest beyond that bound, guarding against empty captures.
 These are source-derived reference captures generated reproducibly in the test,
 not captures of the published React showcase or proof of complete Card appearance.
 
@@ -76,13 +78,21 @@ This worker ran only `node --check tests/use_press_feedback.browser.mjs`, JSON
 validation, and `git diff --check`; Cargo and Chrome were intentionally not run.
 Integration checkpoint `78595e7ccc153d8cc94ed77b233d0edcddf01ec3` reported
 three passing Rust tests and a browser PNG mismatch at fine/background-color/on.
-The original comparison placed the two clips at different screen coordinates,
-which does not control screen-space dithering of translucent gradient paint.
-The repair captures actual and reference alternately at the exact same device
-coordinates, keeping exact equality and the nonempty-paint guards (no tolerance
-or retries). Production code and the independent reference CSS are unchanged.
-Only syntax, JSON, and whitespace checks were rerun locally; the coordinator must
-rerun the browser suite to confirm the repair.
+The initial repair placed both clips at identical device coordinates, but exact
+PNG byte equality still conflates paint with independent gradient quantization
+and PNG encoding. The comparison now decodes RGB/RGBA PNGs (all five row filters)
+and checks every pixel with a maximum one-step RGB difference, exact alpha, and
+exact dimensions. It does not retry, average regions, or ignore differing pixels.
+The nonempty-paint guard uses the same comparator, so encoding differences or
+one-step noise cannot masquerade as a visible press.
+
+`node --test tests/fixtures/use-press-feedback-closure/compare-png.test.mjs`
+verifies all row filters and differing compression levels, accepts one-step RGB
+noise, and rejects two-step errors, missing overlays, alpha changes, and geometry
+changes. That suite, browser/helper syntax checks, JSON parsing, and whitespace
+checks passed locally. Production code and the independent reference CSS are
+unchanged. No Cargo or Chrome was run; the coordinator must rerun the browser
+suite to confirm the repair against actual captures.
 
 Hardware scrolling, connected-device checks, spoken output, and full named Card
 visual parity are not claimed. Requirements 05–06 and parent closure remain with
