@@ -37,12 +37,12 @@ pub(super) fn DropdownSubMenuStates() -> Element {
                         attributes: vec![
                             Attribute::new("data-testid", "resources-row", None, false),
                             Attribute::new("aria-description", "Caller row description", None, false),
-                            onclick(move |event| {
+                            onclick(move |event: MouseEvent| {
                                 event.prevent_default();
                                 event.stop_propagation();
                                 clicks += 1;
                             }),
-                            onkeydown(move |event| {
+                            onkeydown(move |event: KeyboardEvent| {
                                 event.prevent_default();
                                 event.stop_propagation();
                                 keys += 1;

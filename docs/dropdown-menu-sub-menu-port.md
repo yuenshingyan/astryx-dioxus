@@ -156,6 +156,16 @@ No reference-raster comparison, pinned appearance parity, manual device check or
 spoken output is claimed; requirement 09 is behavioral/API verification. Parent
 closure/checklist and unrelated ownership blockers remain unchanged.
 
+### Closure-09 integration compile repair
+
+Checkpoint `8c8b6ffff6b0697000c4e59ab5908c702cb3d26a` reported E0282 in
+`examples/showcase/dropdown_menu_sub_menu.rs`: the event builder in the caller
+attribute vector could not infer the closure parameter before `prevent_default`.
+The adversarial caller fixtures now explicitly use `MouseEvent` and `KeyboardEvent`.
+No library behavior or assertions changed. Standalone rustfmt, Node syntax, evidence
+JSON parsing and diff checks passed; Cargo and browser execution remain deferred to
+the coordinator as requested.
+
 ## Blocked / out of scope
 
 - **08:** The dialog is still a DOM descendant of the *parent* menu. Moving regioned panels to an upstream-style sibling host needs approval for changing surface ownership. Diagonal hover uses a close delay rather than the upstream safe triangle.
