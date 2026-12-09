@@ -16,6 +16,37 @@ Source audit: Meta Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://g
 - With `USE_IMAGE_MODE_SHOWCASE_URL` set after wiring the example, the same browser file also exercises the actual hook: fallback while a photo fetch is held, cancellation on source replacement, and `MediaTheme` switching to match the decoded photo.
 - Manual checks remain open: compare the caption placement, crop, and foreground contrast to the catalog on narrow and wide viewports; check the first client frame and switching in other browser engines. The checklist remains open.
 
+## Closure assignment useImageMode-closure-01
+
+Re-audited the pinned hook, hook docs, and upstream tests at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, plus the saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md`.
+The saved hook, browser suite, and port notes match the current baseline. No
+production changes were needed for requirements 01–04.
+
+Focused assertions added:
+
+- `server_render_preserves_every_fallback_for_absent_and_pending_sources` tests
+  all three fallback choices against absent, empty, whitespace, and present
+  sources. Rust `None` represents both JavaScript null and undefined source.
+  This is SSR evidence, not a mounted loading/error test.
+- `node tests/use_image_mode_closure.browser.mjs` decodes generated offline PNGs
+  and compares 64 RGB/threshold outcomes with the pinned APCA formula. It checks
+  whole-image and rounded normalized crop draw arguments on a non-square bitmap,
+  regional versus whole-image results, RGB averaging before APCA, and zero-pixel
+  crop failure. Guards reject DOM creation/insertion and common layout reads
+  during analysis. The existing browser suite separately checks null results on
+  HTTP, CORS and decode failure; Rust maps those unresolved results to the chosen
+  fallback. Its optional showcase case verifies mounted dark fallback while a
+  request is held, but requires `USE_IMAGE_MODE_SHOWCASE_URL`.
+
+Local checks: `node --check` on both browser suites and `git diff --check`.
+Cargo and browser execution were deliberately **not run**, per assignment; the
+coordinator must execute the declared suites. No manual device, spoken-output,
+frame-timing, or visual-parity claim is made. These requirements concern a
+non-rendering hook: the numeric reference comparison is not an appearance
+comparison and does not close photo-caption appearance or other requirements.
+
 ## Blocked / separately owned
 
 - `examples/showcase.rs` is outside the assignment. Register `examples/showcase/use_image_mode.rs` and render `UseImageModeExamples` there to expose the named example and enable its browser integration case.
