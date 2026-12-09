@@ -38,6 +38,31 @@ Rustfmt, browser JavaScript syntax, evidence JSON parsing, and diff whitespace c
 run for this follow-up; Cargo and browser execution are explicitly delegated to the
 coordinator. No visual, device, or spoken-output verification is claimed by this follow-up.
 
+## Closure follow-up: requirements 05–08
+
+Reviewed `AGENTS.md`, recovery notes, the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (production hook unchanged), and pinned
+upstream `useTableSortableState.tsx` and `.doc.mjs`. Existing production behavior
+was retained without changes.
+
+Extended `tests/use_table_sortable_state.rs` to assert sorted-copy allocation versus
+input identity, cached allocation/no repeated comparisons, complete input field
+preservation (including NaN bits), independent subset tie order, sibling sorting,
+empty and unsorted `apply_sort`, and `sort_config.sort == sort`. Explicit null and
+undefined equivalents (`Missing`) and NaN retain their mutual order in both
+directions. Status ranks override a missing accessor and reverse only that key;
+an unconfigured numeric key still uses its default comparison. Extended the existing
+browser suite with exact German descending and Swedish descending row orders after
+live provider changes, then restoration of original input order on clearing.
+
+Evidence and executable suite names are in
+`docs/closure-evidence/useTableSortableState-closure-05.json`. Rustfmt, JavaScript
+syntax, JSON parsing, and whitespace checks were run; Cargo and Chrome were not run
+as instructed and remain coordinator-owned. No appearance, manual device, or spoken
+output claim is made. Requirement 06 has browser assertions but native locale parity
+remains **BLOCKED** on approval of a native collation backend and permission to change
+`Cargo.toml`/`Cargo.lock`; the locale-independent native fallback is not parity.
+
 ## Limits / blockers
 
 - Native/SSR has deterministic natural text order, not locale-aware `Intl.Collator` parity. Exact native parity needs an approved collation backend (a dependency would require changes to out-of-scope `Cargo.toml` and `Cargo.lock`). Applications can supply per-key comparators when they need the same order across runtimes.
