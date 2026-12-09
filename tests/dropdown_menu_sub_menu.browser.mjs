@@ -28,6 +28,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   await openRoot(flyoutButton);
+  assert.equal(await evaluate(`${output}.textContent`), '', 'mounting and opening the root do not report a child transition');
+  assert.ok(await evaluate(`${row}.classList.contains('submenu-host-class') && ${row}.style.getPropertyValue('--submenu-host-marker').trim() === 'preserved' && ${row}.getAttribute('aria-description') === 'Caller row description'`),
+    'class, style and caller ARIA attributes reach the same row delivered to onmounted');
 
   // Entering the flyout cancels the first hide timer. Leaving again must
   // schedule a fresh hide, and both transitions only report once.
@@ -52,16 +55,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   // A disabled click is spent; an enabled caller still receives clicks but
   // not the keys owned by the submenu.
-  await evaluate(`${byId('submenu-unavailable')}.click(); ${row}.focus()`);
-  await press(' ', 'Space', 32);
-  await waitFor(`${open} && document.activeElement.getAttribute('role') === 'menuitem' && ${panel}.contains(document.activeElement)`);
-  await press('Escape', 'Escape', 27);
-  await waitFor(`!${open} && ${focused(row)}`);
+  await evaluate(`${byId('submenu-unavailable')}.click()`);
+  for (const [key, code, number] of [['Enter', 'Enter', 13], [' ', 'Space', 32], ['ArrowRight', 'ArrowRight', 39]]) {
+    await evaluate(`${byId('submenu-unavailable')}.focus()`);
+    await press(key, code, number);
+    assert.ok(await evaluate(`${byId('submenu-unavailable')}.getAttribute('aria-expanded') === 'false' && ${output}.dataset.clicks === '1' && ${output}.dataset.keys === '0'`),
+      `disabled ${code} cannot open or reach caller handlers`);
+    const before = await evaluate(`${output}.textContent`);
+    await evaluate(`${row}.focus()`);
+    await press(key, code, number);
+    await waitFor(`${open} && ${panel}.contains(document.activeElement) && ${output}.textContent === ${JSON.stringify(before + '+')}`);
+    assert.equal(await evaluate(`${output}.dataset.keys`), '0', `${code} is spent before the caller key handler`);
+    await press('Escape', 'Escape', 27);
+    await waitFor(`!${open} && ${focused(row)} && ${output}.textContent === ${JSON.stringify(before + '+-')}`);
+  }
   assert.deepEqual(await evaluate(`[${output}.dataset.clicks, ${output}.dataset.keys, ${byId('submenu-unavailable')}.getAttribute('aria-expanded')]`), ['1', '0', 'false']);
+  await evaluate(`${row}.dispatchEvent(new KeyboardEvent('keydown', {key:'F6', bubbles:true, cancelable:true}))`);
+  await waitFor(`${output}.dataset.keys === '1'`);
+  const beforeClick = await evaluate(`${output}.textContent`);
   await evaluate(`${row}.click()`);
-  await waitFor(`${open} && ${output}.dataset.clicks === '2'`);
-  await press('Escape', 'Escape', 27);
-  await press('Escape', 'Escape', 27);
+  await waitFor(`${open} && ${output}.dataset.clicks === '2' && ${output}.textContent === ${JSON.stringify(beforeClick + '+')}`);
+  assert.equal(await evaluate(`${row}.getAttribute('aria-expanded')`), 'true',
+    'caller preventDefault/stopPropagation cannot overwrite the already-completed open');
+  // Closing the root also reports the child close, exactly once.
+  await evaluate(`${controlled(flyoutButton)}.hidePopover()`);
+  await waitFor(`!${open} && ${output}.textContent === ${JSON.stringify(beforeClick + '+-')}`);
 
   // Move the same menu to the viewport's inline-end edge: its wide child
   // must remain viewport-bounded and flip clear of the parent row.
@@ -115,6 +133,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await press('Escape', 'Escape', 27);
   }
 
+  // Row host mutations must not leak into the separately identified menu.
+  await evaluate(`${row}.setAttribute('data-closure-marker', 'row')`);
+  assert.ok(await evaluate(`document.querySelector('[data-testid="resources-row"]') === ${row} && document.querySelector('[data-testid="resources-menu"]') === ${panel} && !${panel}.hasAttribute('data-closure-marker')`));
+
   const drillButton = trigger('submenu-drill-example');
   const drillRoot = controlled(drillButton);
   const projects = `${drillRoot}.querySelector('[data-dropdown-sub-menu-trigger]')`;
@@ -153,6 +175,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(focused(projects));
   await press('Escape', 'Escape', 27);
   await waitFor(`!${drillRoot}.matches(':popover-open')`);
+  const drillOutput = byId('submenu-drill-visibility');
+  await waitFor(`${drillOutput}.textContent === '+-+-'`);
+  await openRoot(drillButton);
+  await press('Enter', 'Enter', 13);
+  await waitFor(`${focused(favorites)} && ${drillOutput}.textContent === '+-+-+'`);
+  await evaluate(`${drillRoot}.hidePopover()`);
+  await waitFor(`${projects}.getAttribute('aria-expanded') === 'false' && !${projectPanel}.hasAttribute('data-dropdown-drilled') && ${drillOutput}.textContent === '+-+-+-'`);
 
   const dialogButton = trigger('submenu-dialog-example');
   const labelRow = `${controlled(dialogButton)}.querySelector('[data-dropdown-sub-menu-trigger]')`;

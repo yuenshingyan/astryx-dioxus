@@ -123,6 +123,39 @@ manual device test, or spoken-output check was run. The pinned source/spec cache
 were re-read and their Git blob hashes verified. The separate full upstream sibling
 surface ownership parity blocker remains; changing that ownership needs approval.
 
+## Closure assignment `DropdownMenuSubMenu-closure-09`
+
+Requirement 09 already has production behavior; no library code or CSS changed.
+Read `AGENTS.md`, both submenu port notes, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only Stack Toast tooling changes).
+Re-read the pinned upstream source and spec, verifying their cached Git blob hashes
+against the tree at `476a3153417dbf75c565f7df05b0784e94ddd59e`:
+`e303c2585051b5d1adda0e521203b3f48aa72efd` and
+`70d76c0c03e26042f4b43633026e6e38950e3623`.
+
+- Rust test `row_host_inputs_preserve_owned_popup_wiring_and_separate_menu_test_id`
+  asserts row class/style/data/ARIA forwarding, protected role/tabindex/popup and
+  disabled/loading state against caller attribute collisions, separate row/menu
+  test IDs, and matching controls/label references.
+- Extended `dropdown_menu_sub_menu` browser assertions verify mounted row identity,
+  caller class/style/ARIA, all three LTR opening keys being spent before caller
+  handlers, delivery of an unrelated F6 key, disabled click/key rejection, and
+  enabled opening even with caller preventDefault/stopPropagation. Existing hover
+  focus and menu test-ID assertions remain.
+- Exact callback histories assert no child notification on root-only open, one
+  report per hover/key/click transition, a close on root flyout dismissal, and
+  drill-in pop/root-reset notifications. The showcase only adds observable host
+  inputs, adversarial caller handlers and drill-in callback output.
+- Evidence: `docs/closure-evidence/DropdownMenuSubMenu-closure-09.json` declares
+  existing executable Rust/browser suite `dropdown_menu_sub_menu`.
+
+Local checks passed: standalone rustfmt checks for both modified Rust files,
+Node syntax check, JSON parsing and `git diff --check`. Cargo, Chrome, shared
+checks and runtime suite execution are intentionally deferred to the coordinator.
+No reference-raster comparison, pinned appearance parity, manual device check or
+spoken output is claimed; requirement 09 is behavioral/API verification. Parent
+closure/checklist and unrelated ownership blockers remain unchanged.
+
 ## Blocked / out of scope
 
 - **08:** The dialog is still a DOM descendant of the *parent* menu. Moving regioned panels to an upstream-style sibling host needs approval for changing surface ownership. Diagonal hover uses a close delay rather than the upstream safe triangle.

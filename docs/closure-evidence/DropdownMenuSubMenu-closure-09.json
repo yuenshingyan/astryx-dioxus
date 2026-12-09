@@ -1,0 +1,12 @@
+{
+  "assignment": "DropdownMenuSubMenu-closure-09",
+  "requirements": {
+    "DropdownMenuSubMenu:09": "Existing production behavior retained. Rust assertion row_host_inputs_preserve_owned_popup_wiring_and_separate_menu_test_id checks caller class/style/data/ARIA on the row, rejects hostile role/tabindex/popup-state/disabled/busy/controller overrides, and compares the row aria-controls to the separate menu ID and aria-labelledby to the row ID. Existing slots_and_test_id_target_the_menu_inside_a_dialog_but_not_in_context_menu checks regioned menu test-ID ownership. Executable browser suite dropdown_menu_sub_menu checks onmounted delivers the actual resources-row, class/style/ARIA forwarding, separate resources-menu identity, exact +/- visibility histories for hover, key opening, root-driven flyout close, drill-in pop and root-driven drill-in reset. It asserts Enter/Space/ArrowRight open and focus children without reaching caller key handlers, F6 reaches the caller, disabled clicks/keys never open or invoke caller handlers, and enabled click opens despite a caller preventing default and stopping propagation. These assertions are added/retained for coordinator execution, not claimed as runtime passes. No visual parity, manual-device or spoken-output claim is made."
+  },
+  "rust": [
+    "dropdown_menu_sub_menu"
+  ],
+  "browser": [
+    "dropdown_menu_sub_menu"
+  ]
+}

@@ -137,3 +137,48 @@ fn slots_and_test_id_target_the_menu_inside_a_dialog_but_not_in_context_menu() {
     assert!(!context.contains("Filter labels") && !context.contains("Manage labels"));
     assert!(tag_with(&context, "data-testid=\"labels-menu\"").contains("role=\"menu\""));
 }
+
+#[test]
+fn row_host_inputs_preserve_owned_popup_wiring_and_separate_menu_test_id() {
+    let html = render(|| {
+        rsx! {
+            DropdownMenu { label: "Actions",
+                DropdownMenuSubMenu {
+                    id: "host-row", label: "Resources", class: "caller-row",
+                    style: "--caller-marker: preserved", is_disabled: true,
+                    menu_data_test_id: "host-menu".to_owned(),
+                    attributes: vec![
+                        Attribute::new("data-testid", "host-row-test", None, false),
+                        Attribute::new("aria-description", "Caller description", None, false),
+                        Attribute::new("role", "button", None, false),
+                        Attribute::new("tabindex", "42", None, false),
+                        Attribute::new("aria-haspopup", "listbox", None, false),
+                        Attribute::new("aria-expanded", "true", None, false),
+                        Attribute::new("aria-controls", "caller-panel", None, false),
+                        Attribute::new("aria-disabled", "false", None, false),
+                        Attribute::new("aria-busy", "true", None, false),
+                        Attribute::new("data-dropdown-sub-menu-trigger", "false", None, false),
+                    ],
+                    DropdownMenuItem { label: "Guide" }
+                }
+            }
+        }
+    });
+    let row = tag_with(&html, "id=\"host-row\"");
+    assert!(row.contains("caller-row") && row.contains("--caller-marker: preserved"));
+    assert!(row.contains("data-testid=\"host-row-test\""));
+    assert!(row.contains("aria-description=\"Caller description\""));
+    assert!(row.contains("role=\"menuitem\""));
+    assert_eq!(numeric_attribute(row, "tabindex"), Some("-1"));
+    assert!(row.contains("aria-haspopup=\"menu\""));
+    assert!(row.contains("aria-expanded=\"false\""));
+    assert!(row.contains("aria-disabled=\"true\""));
+    assert!(!row.contains("aria-busy="));
+    assert!(row.contains("data-dropdown-sub-menu-trigger=\"true\""));
+    let menu = tag_with(&html, "data-testid=\"host-menu\"");
+    assert!(menu.contains("role=\"menu\"") && menu.contains("aria-labelledby=\"host-row\""));
+    let panel_id = numeric_attribute(menu, "id").expect("panel id");
+    assert_eq!(numeric_attribute(row, "aria-controls"), Some(panel_id));
+    assert_ne!(panel_id, "caller-panel");
+    assert!(!row.contains("host-menu") && !menu.contains("host-row-test"));
+}
