@@ -55,9 +55,11 @@ production rules. Source:
 `https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/utils/interactionOverlay.stylex.ts`
 (SHA-256 `0f6d6d1413e3e15cbbd9292e2c433f4581e82110179d76f4ec78bb5b95c8a8f8`).
 The fixture retains the upstream overlay tokens, image composition, coarse media
-arm, and independently registered strength/keyframes. Both surfaces use 96×48
-integer clips, DPR 1, identical translucent tokens and backing, no text/fonts,
-and paused releases at 120 ms of a 240 ms linear clock. Each actual clip must
+arm, and independently registered strength/keyframes. Both surfaces use the same 96×48
+integer clip at device coordinates (16, 16), DPR 1, identical translucent tokens
+and backing, no text/fonts, and paused releases at 120 ms of a 240 ms linear clock.
+Only one surface is visible per capture; the suite asserts identical bounds and
+exclusive visibility before comparing PNGs. Each actual clip must
 exactly equal its independently rendered reference clip; `on` and half-fade
 references must also visibly differ from rest, guarding against empty captures.
 These are source-derived reference captures generated reproducibly in the test,
@@ -72,6 +74,16 @@ CDP_URL=http://127.0.0.1:9222 node tests/use_press_feedback.browser.mjs
 
 This worker ran only `node --check tests/use_press_feedback.browser.mjs`, JSON
 validation, and `git diff --check`; Cargo and Chrome were intentionally not run.
+Integration checkpoint `78595e7ccc153d8cc94ed77b233d0edcddf01ec3` reported
+three passing Rust tests and a browser PNG mismatch at fine/background-color/on.
+The original comparison placed the two clips at different screen coordinates,
+which does not control screen-space dithering of translucent gradient paint.
+The repair captures actual and reference alternately at the exact same device
+coordinates, keeping exact equality and the nonempty-paint guards (no tolerance
+or retries). Production code and the independent reference CSS are unchanged.
+Only syntax, JSON, and whitespace checks were rerun locally; the coordinator must
+rerun the browser suite to confirm the repair.
+
 Hardware scrolling, connected-device checks, spoken output, and full named Card
 visual parity are not claimed. Requirements 05–06 and parent closure remain with
 the coordinator. The checklist remains open.

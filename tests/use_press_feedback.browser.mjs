@@ -194,7 +194,9 @@ try {
   await evaluate('unmount.outer()');
 
   // Source-derived reference captures, not a DOM/computed-style proxy for paint.
-  // Both clips use identical integer geometry and no text or platform fonts.
+  // Capture at the SAME device coordinates: Chromium can dither translucent
+  // gradients in screen space, so equal paint at two positions need not encode
+  // identical pixels. Alternate visibility, not geometry, between captures.
   await evaluate(`(() => {
     document.body.innerHTML = '';
     const style = document.createElement('style');
@@ -202,7 +204,7 @@ try {
       :root { --color-overlay-hover: rgba(20, 40, 60, .12); --color-overlay-pressed: rgba(30, 50, 70, .24); }
       body { margin: 0; background: white; }
       .sample { position: absolute; top: 16px; width: 96px; height: 48px; }
-      #actual { left: 16px; } #reference { left: 160px; }
+      #actual, #reference { left: 16px; visibility: hidden; }
     \`;
     document.head.append(style);
     CSS.registerProperty({ name: '--reference-press-alpha', syntax: '<number>', inherits: true, initialValue: '0' });
@@ -219,9 +221,20 @@ try {
     const { nodeId } = await send('DOM.querySelector', { nodeId: visualRoot.nodeId, selector: '#' + id });
     return nodeId;
   }));
-  const capture = async x => {
+  const capture = async id => {
+    const surfaces = await evaluate(`(() => {
+      return [el('actual'), el('reference')].map(surface => {
+        surface.style.visibility = surface.id === ${JSON.stringify(id)} ? 'visible' : 'hidden';
+        const box = surface.getBoundingClientRect();
+        return [surface.id, getComputedStyle(surface).visibility, box.x, box.y, box.width, box.height];
+      });
+    })()`);
+    assert.deepEqual(surfaces, [
+      ['actual', id === 'actual' ? 'visible' : 'hidden', 16, 16, 96, 48],
+      ['reference', id === 'reference' ? 'visible' : 'hidden', 16, 16, 96, 48],
+    ], 'reference and actual must occupy the same clip with exactly one visible');
     const { data } = await send('Page.captureScreenshot', {
-      format: 'png', clip: { x, y: 16, width: 96, height: 48, scale: 1 },
+      format: 'png', clip: { x: 16, y: 16, width: 96, height: 48, scale: 1 },
     });
     return Buffer.from(data, 'base64');
   };
@@ -255,8 +268,8 @@ try {
             }
           }
         })()`);
-        const actualCapture = await capture(16);
-        const referenceCapture = await capture(160);
+        const actualCapture = await capture('actual');
+        const referenceCapture = await capture('reference');
         assert.deepEqual(actualCapture, referenceCapture,
           `source-derived PNG capture comparison: ${isCoarse ? 'coarse' : 'fine'} / ${variant} / ${phase}`);
         if (phase === 'rest') restCapture = referenceCapture;
