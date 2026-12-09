@@ -154,6 +154,55 @@ fn divider_overrides_both_layout_defaults_and_inherits_when_omitted() {
 }
 
 #[test]
+fn compensation_does_not_create_an_empty_slot_and_applies_to_close_only_slots() {
+    for compensation in [
+        None,
+        Some(DrawerHeaderEdgeCompensation::Inline),
+        Some(DrawerHeaderEdgeCompensation::Block),
+        Some(DrawerHeaderEdgeCompensation::All),
+    ] {
+        for has_close in [false, true] {
+            let mut dom = VirtualDom::new_with_props(
+                |(compensation, has_close): (Option<DrawerHeaderEdgeCompensation>, bool)| {
+                    let close = has_close.then(|| EventHandler::new(|_: bool| {}));
+                    rsx! {
+                        DrawerHeader { title: rsx! { "Details" },
+                            on_open_change: close, end_content_edge_compensation: compensation,
+                        }
+                    }
+                },
+                (compensation, has_close),
+            );
+            dom.rebuild_in_place();
+            let html = render(&dom);
+            let slot = html.split_once("class=\"astryx-drawer-header-end-content\"");
+            if !has_close {
+                assert!(
+                    slot.is_none(),
+                    "compensation alone must not create a slot: {html}"
+                );
+                assert!(!html.contains("data-compensation"), "{html}");
+                assert!(!html.contains("<button"), "{html}");
+                continue;
+            }
+            let (_, slot) = slot.expect("close-only end slot");
+            let (attrs, contents) = slot.split_once('>').expect("end slot attributes");
+            let expected = match compensation {
+                Some(DrawerHeaderEdgeCompensation::Inline) => "inline",
+                Some(DrawerHeaderEdgeCompensation::Block) => "block",
+                Some(DrawerHeaderEdgeCompensation::All) | None => "all",
+            };
+            assert!(
+                attrs.contains(&format!("data-compensation=\"{expected}\"")),
+                "{html}"
+            );
+            assert!(contents.contains("aria-label=\"Close\""), "{html}");
+            assert_eq!(contents.matches("<button ").count(), 1, "{html}");
+        }
+    }
+}
+
+#[test]
 fn end_compensation_overrides_the_close_button_default() {
     for (compensation, expected) in [
         (None, None),
