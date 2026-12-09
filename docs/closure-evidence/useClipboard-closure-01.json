@@ -1,0 +1,17 @@
+{
+  "assignment": "useClipboard-closure-01",
+  "requirements": {
+    "useClipboard:01": "Existing defaults_to_silent_confirmation_for_two_seconds asserts announce=None and reset_after_ms=2000. New failed_copies_start_immediately_and_never_schedule_confirmation exercises localized/omitted options with duration 375 and asserts no rendered duration/style or confirmation on unsupported writes. reset_bridge_replacement_waits_full_window_and_disposal_clears_timer compares 2000ms and custom 400ms deadlines. BLOCKED: successful optional polite announcement versus omission needs a mounted Rust fixture or native Evaluator mock; neither bridge tests nor SSR prove this. No spoken output or visual parity claimed.",
+    "useClipboard:02": "async_success_returns_true_without_copy_command asserts true, exact writeText input, and zero copy commands. other_rejections_are_false_without_fallback_or_logging asserts false, zero commands/logs; failed_copies_start_immediately_and_never_schedule_confirmation asserts two production-hook failures return false, remain idle, and create no reset bridge. BLOCKED: successful production Rust is_copied transition, localized polite message, and failure preserving an already-active copied window need a mounted fixture or native Evaluator mock.",
+    "useClipboard:03": "Existing executable use_clipboard.browser suite asserts trusted mouse/Enter sandbox-policy fallback, exact native copy-event payload, focus/selection preservation, and command failure. New policy_or_missing_api_fallback_requires_command_and_writable_event compares success versus false/no-event/no-data/throw results for permissionsPolicy and featurePolicy, verifies listener removal and exact Unicode payload; permission_rejection_falls_back_only_while_gesture_is_active asserts fallback only for active gestures. Node boundary tests passed; existing Chrome suite not run locally. No OS clipboard readback claimed.",
+    "useClipboard:04": "reset_bridge_replacement_waits_full_window_and_disposal_clears_timer asserts replacement deadline 3500 after recopy at 1500, pending at 3499, resolved/null and no timers at 3500, custom deadline 3900, and no timer after cancellation. copy_after_owner_unmount_returns_false_without_starting_browser_work asserts retained production handle returns false after owner disposal without another eval. BLOCKED: bridge cancellation is test-driven; actual owner-task timer cancellation and rendered Copy/Copied or copy/check transitions still need mounted production-hook success coverage. Exact prerequisite: authorize registration in examples/showcase.rs outside scope, or approve direct serde_json dev-dependency in Cargo.toml for a Document/Evaluator mock. Production behavior was inspected, not reimplemented."
+  },
+  "rust": [
+    "use_clipboard",
+    "use_clipboard_closure"
+  ],
+  "browser": [
+    "use_clipboard",
+    "use_clipboard_closure"
+  ]
+}
