@@ -317,6 +317,48 @@ fn sortable_state_only_reorders_siblings_and_indent_reaches_the_selected_column(
 }
 
 #[test]
+fn default_tree_presentation_uses_medium_indent_and_first_column() {
+    let (probe, dom) = Probe {
+        default_ids: RefCell::new(vec!["3", "1"]),
+        ..Probe::default()
+    }
+    .mount();
+    probe.assert_view(&[8, 3, 7, 1, 0], &["3", "1"], TableTreeExpansion::All);
+    let html = dioxus_ssr::render(&dom);
+    let cells: Vec<_> = html.split("</td>").collect();
+    assert_eq!(html.matches("astryx-table-tree__cell").count(), 5);
+    for pair in cells[..10].chunks_exact(2) {
+        assert!(pair[0].contains("astryx-table-tree__cell"));
+        assert!(!pair[1].contains("astryx-table-tree__cell"));
+    }
+    assert!(html.contains("calc(1 * var(--spacing-4))"));
+    assert!(html.contains("calc(2 * var(--spacing-4))"));
+    assert!(!html.contains("var(--spacing-3)"));
+    assert!(!html.contains("var(--spacing-6)"));
+}
+
+#[test]
+fn collapsed_subtrees_are_absent_from_rendered_rows_not_css_hidden() {
+    let (probe, mut dom) = Probe::default().mount();
+    for is_expanded in [false, true, false, true] {
+        if is_expanded {
+            probe.expand();
+        } else {
+            probe.collapse();
+        }
+        dom.render_immediate_to_vec();
+        let html = dioxus_ssr::render(&dom);
+        assert_eq!(html.matches("<tr").count(), if is_expanded { 5 } else { 2 });
+        for id in [7, 1, 0] {
+            assert_eq!(html.contains(&format!("First {id}")), is_expanded);
+            assert_eq!(html.contains(&format!("Second {id}")), is_expanded);
+        }
+        assert!(html.contains("First 8"));
+        assert!(html.contains("First 3"));
+    }
+}
+
+#[test]
 fn flat_data_produces_no_tree_markup() {
     let (probe, dom) = Probe {
         data: RefCell::new(&[Row(8, &[]), Row(3, &[])]),
