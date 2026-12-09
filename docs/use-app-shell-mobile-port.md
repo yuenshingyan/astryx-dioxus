@@ -70,6 +70,22 @@ requires coordinator clarification/approval to interpret it as “no inline exam
 in the hook API doc; retain the separately owned AppShell template”, or a corrected
 requirement. No checklist or parent closure was changed.
 
+## Integration repair
+
+The coordinator's check at `78595e7ccc153d8cc94ed77b233d0edcddf01ec3`
+passed all eight `app_shell`, four `use_app_shell_mobile_closure`, and two
+`use_media_query` Rust tests. The browser reached the custom trigger's desktop
+transition, then timed out waiting for `button:disabled`. This selector conflicts
+with the existing Button contract: disabled controls remain focusable and expose
+`aria-disabled="true"` instead of native `disabled`.
+
+`app_shell.browser` now waits for that accessible disabled state and no dialog.
+It also asserts the unavailable trigger drops `aria-controls` and `aria-expanded`,
+then clicks it and asserts the drawer remains absent and the trigger remains
+ARIA-disabled. No production code changed. Ran `node --check` on the repaired
+suite and `git diff --check`; runtime browser verification remains with the
+coordinator. This repair does not resolve the :06 reference conflict above.
+
 ## Verification
 
 Ran standalone rustfmt on the added test and `git diff --check`. Cargo and browser
