@@ -92,11 +92,30 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   assert.equal(await evaluate(`${showcase}.textContent.includes('/review the changes in this file') && ${showcase}.textContent.includes('Reading the file now...')`), true);
   assert.equal(await evaluate(`${showcase}.parentElement.style.height`), '100dvh');
-  await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 740, deviceScaleFactor: 1, mobile: false});
-  await waitFor(`${showcase}.clientHeight === 740`);
-  await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 600, deviceScaleFactor: 1, mobile: false});
-  await waitFor(`${showcase}.clientHeight === 600`);
-  assert.equal(await evaluate(`Math.abs(${showcase}.querySelector('.astryx-chat-layout__dock').getBoundingClientRect().bottom - ${showcase}.getBoundingClientRect().bottom) <= 1`), true);
+  // Resize down AND back up: verifies dynamic height rather than an initial fit.
+  // This is viewport emulation, not a real mobile-toolbar/device check.
+  for (const height of [740, 600, 740]) {
+    await send('Emulation.setDeviceMetricsOverride', {width: 390, height, deviceScaleFactor: 1, mobile: false});
+    await waitFor(`${showcase}.clientHeight === ${height}`);
+    await evaluate(`${showcase}.parentElement.scrollIntoView({block: 'start'})`);
+    assert.equal(await evaluate(`(() => {
+      const layout = ${showcase}.getBoundingClientRect();
+      const composer = ${showcase}.querySelector('.astryx-chat-layout__composer').getBoundingClientRect();
+      return Math.abs(layout.top) <= 1 && Math.abs(layout.bottom - innerHeight) <= 1
+        && composer.top >= 0 && composer.bottom <= innerHeight + 1;
+    })()`), true, `100dvh composer must remain visible at 390 × ${height}`);
+    assert.deepEqual(await evaluate(`(() => {
+      const panel = document.getElementById('chat-layout-panel');
+      const host = panel.parentElement;
+      return [panel.dataset.density, host.getBoundingClientRect().height,
+        host.getBoundingClientRect().width <= 390,
+        panel.clientWidth <= host.clientWidth,
+        panel.querySelectorAll('article').length,
+        [...panel.querySelectorAll('article')].every(node => node.dataset.density === 'compact'),
+        !!panel.querySelector('.astryx-chat-composer')];
+    })()`), ['compact', 600, true, true, 4, true, true],
+    'Panel View retains compact conversation and composer at narrow width');
+  }
 
   const parent = `document.getElementById('chat-layout-transcript-host')`;
   const page = `document.scrollingElement`;
