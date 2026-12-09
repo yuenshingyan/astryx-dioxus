@@ -20,3 +20,45 @@ The latest follow-up adds the upstream debug-only warning: when `src` is present
 ```sh
 SHOWCASE_URL=http://127.0.0.1:8131 node tests/thumbnail.browser.mjs
 ```
+
+## Thumbnail-closure-05 evidence
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before making changes. The saved tip is a Stack
+verifier repair, not a new Thumbnail implementation. Re-read the pinned core
+`Thumbnail.tsx`, component spec, and the Showcase, Disabled, and Gallery TSX
+and metadata at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Existing production behavior and examples were retained without modification.
+All six embedded PNG occurrences in these three templates match the offline
+fixtures byte-for-byte (one Showcase, one Disabled, four Gallery).
+
+`tests/thumbnail.rs::decorative_image_and_separate_disabled_actions` already
+asserts two separate named, ARIA-disabled native buttons without native
+`disabled`. `tests/thumbnail.browser.mjs` already checks sequential Tab focus,
+AX button names and disabled properties, Enter/Space and synthetic-click
+suppression against Open/Remove counters. The follow-up additionally asserts
+`disabled === false` and `tabIndex === 0` for both controls. AX disabled
+properties are machine-readable availability evidence, not spoken-output proof.
+
+The browser suite now explicitly compares the standalone title, group name,
+non-inline label, and absence of actions; the Disabled title, four named
+image/placeholder previews, action counts/names and enabled/half opacity; and
+the Gallery title, instructions, all four image alternatives and group/action
+names. It opens every Gallery attachment with Enter, compares each selected
+label, removes the first attachment with Space while another is selected,
+and verifies both the remaining image order and unchanged selection. Existing
+standalone tooltip assertions check the displayed filename.
+
+Local checks: `node --check tests/thumbnail.browser.mjs`, embedded-PNG byte
+comparisons, and `git diff --check` passed. No Cargo, Chrome, background service,
+manual device check, or screen-reader session was run. The executable `thumbnail`
+Rust and browser suites are declared for coordinator execution.
+
+**BLOCKED for pinned appearance (Thumbnail:06–08):** no reproducible raster
+reference captures of the pinned Showcase, Disabled, and Gallery patterns,
+with recorded browser, viewport, DPR, theme, font readiness, and interaction
+state, are available in this assignment. Those captures and an executable
+comparison against matching Rust-rendered captures are prerequisites to visual
+closure. Matching PNG assets, DOM assertions, and opacity checks do not establish
+visual parity. No visual comparison is claimed; parent closure remains with
+the coordinator.
