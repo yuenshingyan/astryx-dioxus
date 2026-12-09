@@ -1,0 +1,16 @@
+{
+  "assignment": "useAppShellMobile-closure-05",
+  "requirements": {
+    "useAppShellMobile:05": "Existing production behavior retained. outside_provider_defaults_and_optional_toggle_are_safe asserts false mobile/enabled/open flags, absent drawer ID and optional toggle, three safe optional-callback invocations, unchanged state, successful rendering, and no standard toggle button/aria-controls outside a provider. sibling_provider_does_not_leak_mobile_state_into_outside_consumer asserts isolation from a mobile/open sibling provider. standard_shell_trigger_is_mobile_nav_toggle_linked_to_managed_drawer asserts one standard toggle and aria-controls equals the dialog ID. unrelated_media_query_does_not_inherit_shell_mobile_hint asserts an unrelated motion query retains its independent SSR false default inside a mobile provider. Existing app_shell.browser asserts standard-toggle click opens the drawer, aria-expanded becomes true, and Escape closes/restores focus; use_media_query.browser compares independent width/color/motion change logs. Coordinator integration check at 78595e7ccc153d8cc94ed77b233d0edcddf01ec3 passed all four closure Rust tests, eight app_shell tests, and two use_media_query tests. app_shell.browser reached the desktop custom-trigger transition but timed out on an obsolete native-disabled selector; repaired to wait for aria-disabled=true and absent dialog, assert absent aria-controls/aria-expanded, click the unavailable trigger, and assert the dialog remains absent and aria-disabled stays true. Repaired suite passed node --check; browser runtime and use_media_query.browser remain deferred to coordinator. Rust currently represents unavailable toggle as None; upstream open/close members belong to other assignments.",
+    "useAppShellMobile:06": "BLOCKED on requirement clarification: inspected pinned useAppShellMobile.doc.mjs has no inline examples, but packages/cli/assets/templates/blocks/components/AppShell/AppShellMobileHookUsage.doc.mjs explicitly sets exampleFor to useAppShellMobile and name to useAppShellMobile — Custom Mobile Trigger. A literal absence-of-associated-metadata assertion would contradict the required pin. No duplicate hook showcase or template metadata was added. Coordinator approval is needed to scope absence to inline hook API examples while retaining the separately owned AppShell template; see docs/use-app-shell-mobile-port.md. No visual comparison is claimed."
+  },
+  "rust": [
+    "use_app_shell_mobile_closure",
+    "app_shell",
+    "use_media_query"
+  ],
+  "browser": [
+    "app_shell",
+    "use_media_query"
+  ]
+}

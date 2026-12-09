@@ -98,7 +98,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await resize(768);
   await waitFor(`${shell}.querySelector('.astryx-app-shell-side') && !${drawer}`);
   assert.equal(await evaluate(`${toggle} === null`), true);
-  await waitFor(`${hookShell}.querySelector('button:disabled') && !${hookDrawer}`);
+  // Button uses aria-disabled so unavailable controls remain focusable.
+  const unavailableHookTrigger = `${hookShell}.querySelector('button[aria-disabled="true"]')`;
+  await waitFor(`${unavailableHookTrigger} && !${hookDrawer}`);
+  assert.equal(await evaluate(`${unavailableHookTrigger}.hasAttribute('aria-controls')`), false);
+  assert.equal(await evaluate(`${unavailableHookTrigger}.hasAttribute('aria-expanded')`), false);
+  await evaluate(`${unavailableHookTrigger}.click()`);
+  assert.equal(await evaluate(`${hookDrawer} === null`), true);
+  assert.equal(await evaluate(`${unavailableHookTrigger}.getAttribute('aria-disabled')`), 'true');
 
   const bannerShell = `Array.from(document.querySelectorAll('#app-shell-examples .astryx-app-shell')).find(shell => shell.previousElementSibling?.textContent === 'AppShell — With Banner')`;
   const dismiss = `(${bannerShell}).querySelector('button[aria-label="Dismiss System maintenance scheduled"]')`;
