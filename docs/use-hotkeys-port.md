@@ -44,6 +44,21 @@ No Cargo, Chrome, or preview service was run for this recovery, as instructed.
 Only JS syntax, focused rustfmt, and diff whitespace checks were run locally;
 all runtime assertions above are pending coordinator execution.
 
+## Integration assertion repair
+
+The coordinator run at `7e835b80` passed all four focused Rust tests but failed
+at the Search focus-order assertion (`[true, false]` versus `[true, true]`).
+The input was active without a new focus event, which can occur when dialog
+close restores focus. The browser suite now explicitly blurs Search and asserts
+it is not active before dispatching `/`. It then asserts all three observations:
+Search is active, a fresh focus event fired, and that event observed the original
+keydown already default-prevented. This preserves the ordering assertion instead
+of accepting an already-focused input. No production behavior changed.
+
+Local repair checks: `node --check tests/use_hotkeys.browser.mjs` and
+`git diff --check`. Cargo and browser execution remain coordinator-owned and were
+not run locally; the repaired browser assertions are not yet verified at runtime.
+
 The hook has no rendered output or appearance variants. These are behavioral and
 DOM assertions, not pinned screenshot comparisons. No visual parity, physical
 keyboard/device checks, focus-restoration audit, or spoken-output checks are

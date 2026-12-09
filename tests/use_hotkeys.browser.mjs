@@ -115,13 +115,21 @@ try {
     assert.equal(await press('ArrowUp', {altKey: true}), true);
     await project('Beacon');
 
+    // Dialog dismissal may restore focus to Search. Establish a fresh focus transition
+    // so the ordering assertion cannot mistake an already-focused input for a callback.
+    await evaluate(`${search}.blur()`);
+    assert.equal(await evaluate(`document.activeElement === ${search}`), false);
     assert.deepEqual(await evaluate(`(() => {
       const event = new KeyboardEvent('keydown', {key: '/', bubbles: true, cancelable: true});
+      let didFocus = false;
       let preventedAtFocus = false;
-      ${search}.addEventListener('focus', () => { preventedAtFocus = event.defaultPrevented; }, {once: true});
+      ${search}.addEventListener('focus', () => {
+        didFocus = true;
+        preventedAtFocus = event.defaultPrevented;
+      }, {once: true});
       window.dispatchEvent(event);
-      return [document.activeElement === ${search}, preventedAtFocus];
-    })()`), [true, true], 'search receives focus only after the original event is prevented');
+      return [document.activeElement === ${search}, didFocus, preventedAtFocus];
+    })()`), [true, true, true], 'search receives a fresh focus event only after the original event is prevented');
     assert.equal(await press('/', {}, search), false);
     assert.equal(await press('?', {shiftKey: true}, search), false);
     await send('Input.insertText', {text: '/?'});
