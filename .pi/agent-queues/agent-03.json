@@ -2404,7 +2404,11 @@
       "tests/toast_closure.browser.mjs",
       "tests/toast_closure.rs",
       "tests/toast_host.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d72256cb81e621f0c03cc9a93c0c9227a12d93d8"
+    }
   },
   {
     "id": "Toast-parent-review",

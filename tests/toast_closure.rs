@@ -4,8 +4,8 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    ShowToastFn, Toast, ToastCollisionBehavior, ToastDismissReason, ToastOptions, ToastViewport,
-    use_toast,
+    ShowToastFn, Toast, ToastCollisionBehavior, ToastDismissReason, ToastOptions, ToastType,
+    ToastViewport, use_toast,
 };
 
 thread_local! {
@@ -40,6 +40,64 @@ fn persistent(body: &str) -> ToastOptions {
 fn render(dom: &mut VirtualDom) -> String {
     dom.render_immediate_to_vec();
     dioxus_ssr::render(dom)
+}
+
+#[test]
+fn types_defaults_time_info_and_keep_error_persistent() {
+    let (mut dom, show) = setup();
+    let info = show(ToastOptions::new(rsx! { "Changes saved successfully." }));
+    let error = show(ToastOptions {
+        r#type: ToastType::Error,
+        ..ToastOptions::new(rsx! { "Failed to save changes." })
+    });
+    let html = render(&mut dom);
+    let rows: Vec<_> = html
+        .split("class=\"astryx-toast-viewport__row\"")
+        .skip(1)
+        .collect();
+    assert_eq!(rows.len(), 2, "{html}");
+    assert!(rows[0].contains("Changes saved successfully."));
+    assert!(rows[0].contains("data-type=\"info\""));
+    assert!(rows[0].contains("data-duration=\"5000\""));
+    assert!(rows[1].contains("Failed to save changes."));
+    assert!(rows[1].contains("data-type=\"error\""));
+    assert!(!rows[1].contains("data-duration="));
+    info();
+    assert!(render(&mut dom).contains("Failed to save changes."));
+    error();
+    assert!(!render(&mut dom).contains("data-toast-id="));
+}
+
+#[test]
+fn settings_save_id_replaces_success_with_failure_and_stale_undo_is_harmless() {
+    let (mut dom, show) = setup();
+    let success = || ToastOptions {
+        unique_id: Some("settings-save".into()),
+        end_content: Some(rsx! { button { r#type: "button", "Undo" } }),
+        ..persistent("Settings saved")
+    };
+    let stale_undo = show(success());
+    let current_undo = show(success());
+    let html = render(&mut dom);
+    assert_eq!(html.matches("data-toast-id=").count(), 1, "{html}");
+    assert!(html.contains("<button type=\"button\">Undo</button>"));
+    assert!(!html.contains("data-duration="));
+    let failure = show(ToastOptions {
+        unique_id: Some("settings-save".into()),
+        r#type: ToastType::Error,
+        ..ToastOptions::new(rsx! { "Could not save settings" })
+    });
+    stale_undo();
+    current_undo();
+    let html = render(&mut dom);
+    assert_eq!(html.matches("data-toast-id=").count(), 1, "{html}");
+    assert!(html.contains("Could not save settings"));
+    assert!(html.contains("data-type=\"error\""));
+    assert!(!html.contains("Settings saved"));
+    assert!(!html.contains(">Undo<"));
+    assert!(!html.contains("data-duration="));
+    failure();
+    assert!(!render(&mut dom).contains("data-toast-id="));
 }
 
 #[test]
