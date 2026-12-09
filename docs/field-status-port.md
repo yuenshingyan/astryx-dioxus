@@ -113,6 +113,27 @@ No reference captures were available to compare; layout/DOM assertions cannot
 close visual parity. No manual device, speech, or braille checks are claimed.
 Parent closure remains with the coordinator.
 
+### Integration assertion repair (05–06)
+
+The coordinator's check at `ba98d773c94ce36d0ec98e3d34e48e62cad903a8`
+reported both recipe SSR tests counting each severity twice. The existing detached
+icon also carries `data-type`, so counting that attribute over the entire section
+incorrectly counted icons as messages. Production rendering is unchanged.
+
+The recipe assertions now select opening `div` tags with the exact
+`astryx-field-status` class token, assert the message-root count and detached
+variant, and compare severity order on those roots only. The new
+`recipe_counts_ignore_nested_icon_severity_attributes` regression asserts that a
+nested icon and a similarly prefixed content class cannot inflate those counts.
+The Basic icon-container assertion and both recipes' text assertions remain.
+Re-read the pinned Basic, Showcase and core source, saved result, and recovery
+notes; no integration checkpoint was merged.
+
+Repair checks: rustfmt check, browser syntax check, announcement Node tests
+(5 passing), evidence JSON parsing, and `git diff --check` passed. Cargo and Chrome
+were not run as instructed; the repaired SSR suite awaits coordinator execution.
+The pinned-appearance prerequisite above is unchanged.
+
 ## Upstream example urgency outside assigned paths
 
 The pinned doc illustrates an **assertive** form summary, but the port's public `use_announce` only sends polite action announcements. The demo uses the existing polite API. Requirement FieldStatus:04 asks for one
