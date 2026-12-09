@@ -47,6 +47,7 @@ fn shallow_empty_scalars_preserve_the_state_mark() {
 fn shallow_accepted_children_replace_the_mark_in_both_states() {
     let empty_fragment = rsx! {};
     let absent_text: Option<&str> = None;
+    let zero = 0;
     let cases = [
         ("empty component", rsx! { EmptyChild {} }),
         ("retained empty fragment", rsx! { {empty_fragment} }),
@@ -55,7 +56,7 @@ fn shallow_accepted_children_replace_the_mark_in_both_states() {
             "element with null descendant",
             rsx! { span { {absent_text} } },
         ),
-        ("numeric zero", rsx! { {0} }),
+        ("numeric zero", rsx! { "{zero}" }),
         ("whitespace", rsx! { " " }),
         ("text", rsx! { "Pending" }),
     ];

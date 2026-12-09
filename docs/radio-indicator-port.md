@@ -33,7 +33,10 @@ Git blob hashes are `eb6bc709c7402694aaa1baec5eab80bc9c087d2b` and
 unchecked dot (zero) for omitted/absent slots and static/dynamic empty strings;
 `shallow_accepted_children_replace_the_mark_in_both_states` asserts no dot for an
 empty component, retained fragment, empty element, element with a null descendant,
-numeric zero, whitespace, and text, and checks observable content where present.
+numeric zero (via Dioxus text interpolation), whitespace, and text, and checks
+observable content where present. The integration compile failure from raw `{0}`
+was repaired with `"{zero}"`; the existing `>0</span>` output assertion is retained.
+Dioxus accepts interpolated numeric text, not an integer as a dynamic child.
 `shallow_children_selection_precedes_legacy_replacement` checks that even an
 empty-rendering component suppresses the legacy replacement, while an empty
 scalar falls back to it. Boolean scalar cases explicitly exercise the documented
