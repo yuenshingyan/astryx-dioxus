@@ -26,6 +26,42 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.equal(node.name?.value, name, selector);
   };
 
+  // Content contracts only: these DOM assertions are not a visual comparison.
+  const cardContent = async selector => evaluate(`(() => {
+    const card = ${query(selector)};
+    const body = card.querySelector('.astryx-top-nav-mega-menu-featured-card__body');
+    const title = body.querySelector('.astryx-top-nav-mega-menu-featured-card__title');
+    const description = body.querySelector('.astryx-top-nav-mega-menu-featured-card__description');
+    const link = body.querySelector('a');
+    return {
+      title: title.textContent,
+      description: description?.textContent ?? null,
+      label: link?.firstElementChild.textContent ?? null,
+      href: link?.getAttribute('href') ?? null,
+      order: [...body.children].map(child => child.className || child.tagName.toLowerCase()),
+      image: card.querySelector('img') !== null,
+    };
+  })()`);
+  const standardOrder = [
+    'astryx-top-nav-mega-menu-featured-card__title',
+    'astryx-top-nav-mega-menu-featured-card__description',
+    'astryx-top-nav-mega-menu-featured-card__link',
+  ];
+  assert.deepEqual(await cardContent('#featured-card-basic'), {
+    title: "What's New",
+    description: 'Check out the latest features and improvements in the Q2 release.',
+    label: 'Read the changelog', href: '#changelog', order: standardOrder, image: false,
+  });
+  assert.deepEqual(await evaluate(`(() => {
+    const section = document.querySelector('#top-nav-featured-card-examples');
+    return [...section.querySelectorAll('h2, h3')].slice(0, 3).map(heading => heading.textContent);
+  })()`), ['TopNavMegaMenuFeaturedCard', 'TopNavMegaMenuFeaturedCard — Basic', 'Top Nav Mega Menu Featured Card']);
+  assert.equal(await evaluate(`${query('#featured-card-basic')}.closest('.astryx-top-nav-mega-menu') === null`), true);
+  assert.deepEqual(await cardContent('#featured-card-informative'), {
+    title: 'Photo of the week', description: 'From the travel collection.',
+    label: null, href: null, order: [standardOrder[0], standardOrder[1], 'small'], image: true,
+  });
+  assert.equal(await evaluate(`${query('#featured-card-informative small')}.textContent`), 'Gallery picks are updated every Friday.');
   await assertAccessible(basicLink, 'link', 'Read the changelog');
   await evaluate(`${query(basicLink)}.click()`);
   await waitFor(`location.hash === '#changelog' && document.querySelector('#changelog:target') !== null`);
@@ -39,6 +75,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${panel}.matches(':popover-open')`);
   const featuredSlotCard = ':scope > .astryx-top-nav-mega-menu__featured > #featured-card-release';
   assert.equal(await evaluate(`${panel}.querySelector(${JSON.stringify(featuredSlotCard)}) !== null`), true);
+  assert.deepEqual(await cardContent('#featured-card-release'), {
+    title: 'Introducing v2.0',
+    description: 'Our biggest release yet with new components, faster builds, and a refreshed design language.',
+    label: 'Explore the release', href: '#release', order: standardOrder, image: false,
+  });
   await assertAccessible(releaseLink, 'link', 'Explore the release');
   await assertAccessible('#featured-card-rtl a', 'link', 'اقرأ المزيد');
   assert.deepEqual(await evaluate(`(() => {
