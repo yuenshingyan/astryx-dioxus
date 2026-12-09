@@ -48,6 +48,49 @@ and `git diff --check` were run. This is child-selection evidence only: no raste
 comparison, pinned-appearance closure, manual device check, or spoken-output
 verification is claimed.
 
+## Closure-09 follow-up (agent-01)
+
+Reviewed `AGENTS.md`, recovery notes, and the saved primitive, showcase and port
+notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before extending tests.
+Re-fetched `Indicator.doc.mjs`, `RadioIndicator.tsx`, and `useIndicator.ts` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; their blob hashes match the inventory.
+The named recipe installs `indicators: {check: RadioIndicator}`, not `radio`.
+`useIndicator` resolves that name through the nearest theme. Production code and
+showcase remain unchanged: neither native RadioList composition nor a CSS
+restyle implements this recipe.
+
+`direct_radio_composition_preserves_check_slot_inputs_in_every_state` in the
+existing `radio_indicator_closure` Rust suite checks the compatibility already
+present in the primitive: both selection states, both sizes, and both disabled
+values. It compares default check SVG presence against selection, asserts a radio
+circle in every case, counts zero/one dots, checks reflected size/state/disabled
+attributes and protected hidden semantics, and excludes input/role/tab-stop/state
+semantics. It does **not** test a theme resolver or claim installed replacement.
+The existing `radio_indicator` Rust suite checks the showcase's explicit
+no-theme-override caveat; the `radio_indicator` browser suite tests native radio
+hosts, not a themed Selector.
+
+**BLOCKED (RadioIndicator:09):** approval to expand the allowed edit scope to
+`src/theme/component.rs` (registry input/context), `src/lib.rs` (public exports),
+and `src/selector/with_options.rs` (resolve the check slot and mount it in both
+states), plus the other production check-slot owners
+`src/tab_list/tab_menu.rs` and `src/tokenizer/bottom_sheet.rs` for the pin's
+by-name replacement across hosts. The current Selector still constructs its
+inline check icon only when selected. A private registry under `src/indicator/`
+cannot change those owners or install the named recipe through the actual theme.
+No disconnected registry or placeholder implementation was added.
+
+No pinned-appearance claim is made. Such evidence additionally requires
+reproducible rendered reference captures at the pin (fixed browser version,
+viewport, device scale, theme and interaction state) and an executable comparison
+against actual Rust output images. Those references are not supplied; the DOM
+and computed-style assertions are not visual comparisons.
+
+Standalone rustfmt, Node syntax checking of the existing browser suite, JSON
+validation and `git diff --check` ran. Cargo and Chrome were intentionally not
+run; the coordinator must execute the declared suites. No manual device or
+spoken-output verification is claimed.
+
 ## Verification-only items
 
 PR #241 (`5f3a872`) passed full CI and eleven integrated Chrome suites, including the previous version of `tests/radio_indicator.browser.mjs`. The new SSR assertions and real-host browser assertions were not run in this queue; the coordinator runs the Rust and Chrome checks. Manual AT is still needed to verify a single announcement of the native radio's name and applicable selected/disabled state. Forced-color raster visibility and comparison to rendered upstream remain open; neither CSS computation nor a Chrome accessibility tree substitutes for those checks.
