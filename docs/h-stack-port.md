@@ -120,6 +120,34 @@ No baseline was fabricated from the port, and DOM/geometry assertions above are 
 claimed as appearance comparisons. No placeholder image test was added. Parent
 closure and the checklist remain coordinator-owned.
 
+## HStack-closure-09 (HStack:09)
+
+Read `AGENTS.md`, the recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` in full (Stack Toast routing only).
+Re-read pinned `HStack/HStack.tsx` and `Stack/Stack.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`: the source doc example explicitly
+supplies `gap={2}` with two sibling Items; neither component declares gap 2 as
+a default. The current source-example showcase and optional-gap implementation
+already preserve that contract. No production code or CSS changed.
+
+Extended existing executable suites:
+
+- `h_stack` Rust: `source_example_gap_two_is_explicit_not_a_universal_default`
+  asserts horizontal output and adjacent Item 1 / Item 2 sibling markup in both
+  cases, explicit `data-gap="2"` and `spacing-2` token in the example, and neither
+  gap reflection nor token when the prop is omitted.
+- `h_stack` browser: source example must contain exactly two SPAN siblings with
+  the expected labels, explicit gap 2, same-row placement and measured 8px gaps
+  in LTR and RTL. The existing real omitted-gap flow probe must have no gap
+  attribute or inline gap token, computed `normal` gap and zero measured gap.
+
+Checks: standalone rustfmt check, Node syntax check, JSON parsing and
+`git diff --check` passed. Cargo and browser execution are deliberately unrun;
+coordinator execution of declared suites remains required. No Chrome or background
+service was started. This requirement verifies the source example contract, not
+pinned appearance; no screenshot parity, manual device checks or spoken-output
+claims are made. Parent closure remains coordinator-owned.
+
 ## Blocked items and open verification
 
 No implementation blockers or out-of-scope file changes identified. The Rust and live browser tests were not run in this worktree; the coordinator runs them. Visual comparison of both named examples against pinned upstream rendering, layout in other browser engines, and manual assistive-technology checks remain open. The checklist remains open.
