@@ -78,7 +78,17 @@ the existing inheritance and compensation branches match DrawerHeader upstream.
 
 Validation for this assignment: standalone rustfmt, Node syntax check, and
 `git diff --check` passed. No Cargo or browser execution was performed, as
-requested; the coordinator must run `drawer_header` and `drawer_header.browser`.
+requested; the coordinator must run the Rust and browser suites named
+`drawer_header` (the browser file is `tests/drawer_header.browser.mjs`).
+
+### Integration evidence-name repair
+
+Corrected the evidence report's browser suite name from `drawer_header.browser`
+to `drawer_header`: the verifier appends `.browser.mjs` itself. No production
+code or assertions changed. `python3 scripts/verify_queue_contribution.py
+--require-closure-evidence --list` selects Rust `drawer_header` and browser
+`drawer_header` successfully. `git diff --check` also passed. Cargo and Chrome
+were not run; execution remains with the coordinator.
 
 **BLOCKED:** The DialogHeader explicit-true contrast in DrawerHeader:03
 contradicts the pinned source (both headers forward the optional divider).

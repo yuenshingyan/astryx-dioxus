@@ -5,5 +5,5 @@
     "DrawerHeader:04": "Existing end_compensation_overrides_the_close_button_default asserts inline/block/all attributes and automatic all only with Close, with caller content. Added compensation_does_not_create_an_empty_slot_and_applies_to_close_only_slots asserts no empty slot for every mode without Close, and expected compensation plus exactly one named button for close-only slots. Existing drawer_header.browser compares physical computed margins for all modes in LTR/RTL and automatic Close margins. Not a visual parity claim: reproducible pinned captures and an executable output comparison remain required for pinned appearance. Rust/browser execution deferred to coordinator."
   },
   "rust": ["drawer_header"],
-  "browser": ["drawer_header.browser"]
+  "browser": ["drawer_header"]
 }
