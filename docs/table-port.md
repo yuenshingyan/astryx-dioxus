@@ -70,4 +70,67 @@ its entire fixture in `VirtualDom::new`, rebuilds it, and renders that DOM with
 unchanged. This is a test-harness repair only; production code is unchanged.
 Cargo and Chrome remain unrun here; coordinator execution is still required.
 
+## Table-closure-13 audit (partial; BLOCKED)
+
+Read the Table family port notes, resize/column-virtualization port and recovery
+notes, `AGENTS.md`, and `docs/queue-recovery.md`. Reviewed saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: it changes only Stack Toast
+verification, with no Table work to recover. Read the upstream Table entry,
+component and consumer documentation and all three assigned template TSX/metadata
+pairs at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+No production code or showcase was changed.
+
+- **Table:13:** The pinned consumer guidance permits data, `pixel()`,
+  `proportional()` and function-free columns in RSC; any `renderCell`/function prop
+  requires a `"use client"` wrapper. This Rust library has no React RSC boundary,
+  keyed record column inference, or equivalent serialization contract. Widths
+  currently belong to the resize plugin, not `TableColumn`. New Rust assertion
+  `static_width_configuration_renders_without_a_caller_callback` constructs
+  the resize config outside a Dioxus scope, renders generated keyed headers with
+  120/120/80 px declarations, no separators, and all three native data cells.
+  This establishes only the existing pure configuration/SSR subset, not RSC
+  interoperability. Prerequisite: coordinator-approved Rust/Dioxus interpretation
+  of the RSC/function-prop requirement (or a React integration target and its
+  boundary tests); do not infer serializability from `Element` or `Callback`.
+- **Table:14:** Existing Team members rows and hover opt-in reproduce the text,
+  but not the source layout: upstream has a 600 px Card and weights 1:2:1 plus an
+  80 px Age column. Current `TableColumn` has no width field and the example uses
+  children mode without those declarations. Prerequisite: coordinator-approved
+  compatible Table-owned width/geometry API reconciled with resize and recovered
+  virtualization, plus reproducible pinned reference captures and a raster
+  comparison of the full example (including hover). Using an interactive resize
+  plugin solely to simulate base column sizing is not evidence of that API.
+- **Table:15:** Existing `use_table_column_resize` browser assertions check empty
+  output during pointer preview, exact changed-key patches after release, retained
+  widths, and RTL terminal proportional redistribution with no last splitter.
+  The new `table_closure` browser comparison shrinks the untouched RTL fixture by
+  60 px, requires fixed Name to stay 160 px, Email to shrink 40 px and last Role
+  20 px, verifies the table fills the new width, no splitter on Role and no commit
+  from layout alone, then restores and checks Role's initial width. This fills
+  the responsive-flex coverage gap without changing existing behavior. Both suites
+  remain unrun here. Pinned appearance remains BLOCKED pending reproducible
+  reference captures and an actual raster comparison of Draggable Columns;
+  these geometry/interaction assertions do not establish visual parity.
+- **Table:16:** Current Table has no column-virtualization capability/runtime or
+  Wide Table fixture. Sticky columns alone cannot establish horizontal windowing
+  or caller retention of all 121 columns and 40 readings. Prerequisite: reconcile
+  saved `307902af` / `09c413e0` with current rich `Element` headers and existing
+  selection/resize/filtering APIs using an approved compatible geometry API;
+  coordinate separately owned runtime/hook/export changes outside this allowlist.
+  Then add the pinned Sensor/120-month fixture and assertions for off-window
+  omission, pinned Sensor retention, changing horizontal windows, unchanged caller
+  data/definitions, and a reproducible reference-image comparison. Historical
+  uninstalled tests are not declared as executable evidence.
+
+Declared executable suites: Rust `table_closure`, `table`,
+`use_table_column_resize`; browser `table_closure`, `table`,
+`use_table_column_resize`. The coordinator must run these against the combined
+showcase. Local checks passed: `node --check tests/table_closure.browser.mjs`,
+standalone `rustfmt --edition 2024 --check tests/table_closure.rs`,
+`python3 -m json.tool docs/closure-evidence/Table-closure-13.json`, and
+`git diff --check`. These are syntax/format/evidence checks only; Cargo, Chrome,
+and all runtime suites were deliberately not run. No manual device, spoken-output, RSC boundary, or
+pinned visual-parity result is claimed. Parent closure remains with the
+coordinator. Evidence: `docs/closure-evidence/Table-closure-13.json`.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
