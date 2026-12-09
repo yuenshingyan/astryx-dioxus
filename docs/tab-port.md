@@ -52,6 +52,20 @@ those two assertions to match numeric SSR serialization; selection, labels and
 production behavior are unchanged. Direct rustfmt and diff checks were run;
 Cargo and browser reruns remain coordinator-owned.
 
+## Browser mount-wait repair
+
+The coordinator's `9ab98eb2` integration run passed all six `tab` Rust tests
+and the `tab` browser suite. `tab_closure` failed during its first poll because
+`tab-navigation-diagnostic` had not mounted yet: optional chaining guarded the
+tab result but not its root. The shared `waitFor` propagates evaluation errors,
+so it never reached a second poll. Made the root lookup null-safe; the existing
+selection predicate still requires the named tab to be selected before proceeding.
+No production code changed. A browser-free Node regression evaluated the actual
+suite predicate with an absent root, an absent tab, and mounted unselected/selected
+tabs, asserting false/false/false/true without exceptions. `node --check` and
+`git diff --check` also passed. Cargo and Chrome were not run, as requested;
+the coordinator must rerun the declared suites.
+
 ## Blocked
 
 **Tab:04 pinned appearance remains BLOCKED.** Prerequisite: reproducible reference

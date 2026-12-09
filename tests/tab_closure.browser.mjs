@@ -15,7 +15,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8226'});
   const root = `document.getElementById('tab-navigation-diagnostic')`;
-  const tab = value => `${root}.querySelector('[data-tab-value="${value}"]')`;
+  // Navigation completes before the WASM showcase mounts; keep polling until both exist.
+  const tab = value => `${root}?.querySelector('[data-tab-value="${value}"]')`;
   await waitFor(`${tab('named')}?.getAttribute('aria-current') === 'true'`);
   assert.equal(await evaluate(`${root}.dataset.development`), 'true',
     'panel_id diagnostic coverage requires a development showcase build');
