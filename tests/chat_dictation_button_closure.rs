@@ -11,6 +11,7 @@ fn both_sizes_render_as_ghost_icon_buttons_in_composer_send_actions() {
     let mut dom = VirtualDom::new(|| {
         rsx! {
             ChatComposer {
+                on_submit: |_| {},
                 send_actions: rsx! {
                     ChatDictationButton {
                         dictation: ChatDictationState::Idle,
@@ -81,6 +82,7 @@ fn hook_return_starts_unsupported_during_ssr_and_keeps_composer_available() {
         assert!(dictation.interim_transcript.is_empty());
         rsx! {
             ChatComposer {
+                on_submit: |_| {},
                 placeholder: "Type without speech support",
                 send_actions: rsx! {
                     ChatDictationButton {

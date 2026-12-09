@@ -44,6 +44,15 @@ booleans on the button props.
   `git diff --check`. No Cargo, browser, live microphone, device, or spoken-output
   checks were run. The coordinator must execute the declared Rust/browser suites.
 
+## Integration repair
+
+The coordinator's check at `e1dabbe34b4f89841e1a0cc72f7e65412073530c`
+reported E0061 in both closure-test composer fixtures: each omitted the required
+`ChatComposer.on_submit` prop. Added explicit no-op submit handlers to those two
+SSR fixtures only; production behavior and assertions are unchanged. Rechecked
+standalone rustfmt, browser JavaScript syntax, evidence JSON, and diff whitespace.
+Cargo and browser execution remain deferred to the coordinator as requested.
+
 ## Blocked items
 
 Pinned visual parity remains **BLOCKED**: reproducible reference captures of the
