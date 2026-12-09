@@ -1,7 +1,53 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{RadioIndicator, RadioIndicatorState};
+use astryx_dioxus::{CheckIndicator, IndicatorSize, RadioIndicator, RadioIndicatorState};
+
+#[test]
+fn direct_radio_composition_preserves_check_slot_inputs_in_every_state() {
+    // This verifies primitive compatibility, not the missing theme resolver or
+    // production host integration required by the pinned single-selection recipe.
+    for state in [RadioIndicatorState::Unchecked, RadioIndicatorState::Checked] {
+        for (size, expected_size) in [(IndicatorSize::Small, "sm"), (IndicatorSize::Medium, "md")] {
+            for is_disabled in [false, true] {
+                let check = render_element(rsx! {
+                    CheckIndicator { state, size, is_disabled }
+                });
+                let radio = render_element(rsx! {
+                    RadioIndicator { state, size, is_disabled }
+                });
+                let is_checked = state == RadioIndicatorState::Checked;
+                assert_eq!(check.contains("<svg"), is_checked, "{check}");
+                assert!(radio.starts_with("<span"), "{radio}");
+                assert!(radio.contains("astryx-radio-indicator "), "{radio}");
+                assert_eq!(radio.contains("data-checked="), is_checked, "{radio}");
+                assert_eq!(radio.contains("data-disabled="), is_disabled, "{radio}");
+                assert_eq!(
+                    radio.matches("astryx-radio-indicator-dot").count(),
+                    usize::from(is_checked),
+                    "{radio}"
+                );
+                assert_eq!(
+                    radio
+                        .matches(format!("data-size=\"{expected_size}\"").as_str())
+                        .count(),
+                    1 + usize::from(is_checked),
+                    "{radio}"
+                );
+                assert_eq!(radio.matches("aria-hidden=\"true\"").count(), 1, "{radio}");
+                for absent in [
+                    "<input",
+                    "role=",
+                    "tabindex=",
+                    "aria-checked=",
+                    "aria-disabled=",
+                ] {
+                    assert!(!radio.contains(absent), "{absent}: {radio}");
+                }
+            }
+        }
+    }
+}
 
 #[component]
 fn EmptyChild() -> Element {
