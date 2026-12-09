@@ -80,10 +80,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`(() => {
     const tab = ${general};
     const list = tab.closest('[role="tablist"]');
+    // The semantic strip is inside the TabList root with its paging controls.
+    const listRoot = list.closest('.astryx-tab-list');
     return ${tip}.getAttribute('data-tooltip-anchor') === tab.id &&
-      list.parentElement === ${tip}.parentElement &&
-      !!(list.compareDocumentPosition(${tip}) & Node.DOCUMENT_POSITION_FOLLOWING) &&
-      !list.contains(${tip}) &&
+      listRoot.parentElement === ${tip}.parentElement &&
+      !!(listRoot.compareDocumentPosition(${tip}) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      !listRoot.contains(${tip}) &&
       !tab.querySelector('button, a[href], input, select, textarea, [tabindex], [contenteditable="true"]') &&
       !!tab.querySelector('.astryx-tab__end svg')?.closest('[aria-hidden="true"]');
   })()`), 'help stays outside the strip and the info glyph is decorative');

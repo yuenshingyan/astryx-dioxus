@@ -108,6 +108,25 @@ captures against those references under the same environment. The DOM, SVG
 attribute and AX checks above do not establish visual parity.
 Evidence and suite declarations: `docs/closure-evidence/Tab-closure-05.json`.
 
+## Tab-closure-05 integration assertion repair
+
+The coordinator's `ca2c4f06` run passed all six `tab` Rust tests, then failed
+`tab` browser's help sibling assertion. The assertion confused the inner
+`role="tablist"` strip with the outer `.astryx-tab-list` root, which also owns
+paging controls. The showcase already renders Tooltip after the outer root.
+Updated only the browser predicate to compare that root's parent and document
+order and reject containment within the whole root. External anchor, decorative
+SVG, focus/description and panel assertions remain unchanged; no production
+code was changed.
+
+A browser-free Node regression evaluated the actual updated suite predicate:
+it accepts a Tooltip following the outer root and rejects a Tooltip nested in
+that root, preceding it, or anchored to another tab.
+`node --check tests/tab.browser.mjs` and `git diff --check` passed. Cargo and Chrome were not
+run; coordinator reruns of the declared `tab` suites remain required. The
+missing pinned reference captures/raster comparisons described above remain
+blocked; this repair does not claim visual parity.
+
 ## Blocked
 
 **Tab:04 pinned appearance remains BLOCKED.** Prerequisite: reproducible reference
