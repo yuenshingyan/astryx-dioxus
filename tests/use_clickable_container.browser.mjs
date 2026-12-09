@@ -31,10 +31,29 @@ await withTarget(async ({ send, evaluate, waitFor, pause, exceptions }) => {
       await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code });
     }
   };
-  const outline = id => evaluate(`parseFloat(getComputedStyle(${el(id)}).outlineWidth)`);
+  const expectFocusOutline = async id => {
+    const outline = await evaluate(`(() => {
+      const style = getComputedStyle(${el(id)});
+      return {
+        width: parseFloat(style.outlineWidth),
+        style: style.outlineStyle,
+        expectedWidth: parseFloat(style.getPropertyValue('--focus-outline-width')),
+        expectedStyle: style.getPropertyValue('--focus-outline-style').trim(),
+      };
+    })()`);
+    assert.ok(outline.width > 0, 'keyboard focus paints a nonzero surface outline');
+    assert.equal(outline.width, outline.expectedWidth, 'surface uses the shared focus width');
+    assert.equal(outline.style, outline.expectedStyle, 'surface uses the shared focus style');
+    assert.notEqual(outline.style, 'none');
+  };
 
   // The clipped descendants carry the names and keyboard entry points, not the roots.
-  assert.equal(await outline('ucc-quote'), 0);
+  // Establish focus explicitly rather than inheriting another showcase's autofocus.
+  await evaluate('document.activeElement?.blur()');
+  assert.equal(await evaluate(`${el('ucc-quote')}.matches(':focus-within')`), false);
+  // Width alone is not a visibility test: the coordinator reported 3px here,
+  // but an outline with style none does not paint regardless of its width.
+  assert.equal(await evaluate(`getComputedStyle(${el('ucc-quote')}).outlineStyle`), 'none');
   await evaluate(`{
     const before = document.createElement('button');
     before.id = 'ucc-before';
@@ -43,14 +62,14 @@ await withTarget(async ({ send, evaluate, waitFor, pause, exceptions }) => {
   }`);
   await key('Tab', 9);
   assert.equal(await evaluate('document.activeElement.textContent'), 'Jump to the quoted message');
-  assert.ok((await outline('ucc-quote')) > 0);
+  await expectFocusOutline('ucc-quote');
   await key('Enter', 13);
   await expectText('ucc-jumps', 'Jumped 1×');
   await key('Tab', 9);
   assert.equal(await evaluate('document.activeElement.id'), 'ucc-agenda-link');
   await key('Tab', 9);
   assert.equal(await evaluate('document.activeElement.textContent'), 'Open the quoted message');
-  assert.ok((await outline('ucc-link')) > 0);
+  await expectFocusOutline('ucc-link');
   await key('Enter', 13);
   await hash('#ucc-message-42');
   await evaluate(`${el('ucc-before')}.remove(); history.replaceState(null, '', location.pathname)`);
