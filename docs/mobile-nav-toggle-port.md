@@ -64,9 +64,48 @@ change is needed. The callback-order and owned-ARIA assertions are unchanged.
 This repair was checked with direct rustfmt and `git diff --check`; Cargo and
 Chrome were not run, as requested. Runtime confirmation remains coordinator-owned.
 
+## Closure assignment MobileNavToggle-closure-05 (requirements 05–07)
+
+Reviewed `AGENTS.md`, both mobile-nav port notes, recovery notes, and saved commit
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only the Stack Toast verifier repair).
+Fetched and read the toggle, AppShell mobile context, and both standalone template
+sources/metadata at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Existing production code and showcase examples already implement these requirements;
+neither was changed.
+
+- **05:** Existing `custom_content_and_host_attributes_reach_the_ghost_button`
+  checks class, inline style, ID, description and analytics attributes on the
+  native button, with replacement children and no fallback SVG. New
+  `mounted_ref_and_host_props_reach_the_same_native_button` asserts the mounted
+  and click listeners share one element ID, dispatches a typed mount notification,
+  checks the caller callback runs exactly once, and checks ID/class/style/title/
+  data attributes on the sole native button. This verifies Dioxus's `onmounted`
+  ref adapter dispatch, not actual browser element methods or React ref semantics.
+- **06:** Existing executable `mobile_nav_toggle` browser suite checks the exact
+  Basic heading, custom SVG, accessible name `Open menu`, Enter opening the linked
+  modal through context, Home/Settings links, Escape closing, and focus return.
+  Added assertions require the exact `viewColumns` path, host label and adjacent
+  `Page title` in a one-button custom row.
+- **07:** The same suite separately checks the standalone pattern's exact heading,
+  default menu path, `Open navigation` AX name, context-driven opening/closing and
+  focus restoration. Added row/label assertions apply to it too. Upstream metadata
+  lists `MobileNav`, `Button`, `SideNav`; this is pattern metadata, not additional
+  MobileNavToggle API and not an assertion of visual equivalence.
+
+Local checks: direct rustfmt on the changed Rust test, `node --check` on the browser
+suite, and `git diff --check`. No Cargo, Chrome, service, manual device check or
+spoken-output check was run. Coordinator must execute `mobile_nav_toggle_closure`,
+`mobile_nav_toggle` Rust and `mobile_nav_toggle` browser suites.
+
+Pinned appearance remains **BLOCKED**: provide reproducible upstream reference
+captures for both named examples at the pinned revision, with viewport/theme/state
+and capture provenance, plus a runnable output pixel-comparison fixture. No such
+reference artifacts are available here; DOM/glyph/AX assertions do not prove visual
+parity. No placeholder screenshot or non-comparing visual test was added.
+
 ## Still open
 
-- Coordinator run of the focused SSR and browser regressions, including the new caller-order test. Dedicated browser verification of caller click order and the mounted ref remains open.
+- Coordinator run of the focused SSR and browser regressions, including the new caller-order test. Dedicated browser verification of caller click order and native mounted-ref methods remains open; the closure-05 runtime test covers forwarded mount notification dispatch.
 - Published visual comparison (including hover/focus, light/dark, and LTR/RTL) and manual screen-reader verification remain open.
 
 ## Blocked

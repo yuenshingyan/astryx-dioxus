@@ -11,8 +11,8 @@ use astryx_dioxus::{
     MobileNavToggle,
 };
 
-// Only clicks are dispatched here; fail loudly if the fixture starts using
-// another platform event. This does not require the optional serialize feature.
+// Only clicks and mount notifications are dispatched here; fail loudly for
+// other platform events. This does not require the optional serialize feature.
 struct ClickEventConverter;
 
 macro_rules! unsupported_events {
@@ -32,6 +32,11 @@ impl html::HtmlEventConverter for ClickEventConverter {
             .into()
     }
 
+    fn convert_mounted_data(&self, event: &PlatformEventData) -> MountedData {
+        assert!(event.downcast::<()>().is_some(), "test mounted payload");
+        MountedData::new(())
+    }
+
     unsupported_events! {
         convert_animation_data => AnimationData,
         convert_cancel_data => CancelData,
@@ -43,7 +48,6 @@ impl html::HtmlEventConverter for ClickEventConverter {
         convert_image_data => ImageData,
         convert_keyboard_data => KeyboardData,
         convert_media_data => MediaData,
-        convert_mounted_data => MountedData,
         convert_pointer_data => PointerData,
         convert_resize_data => ResizeData,
         convert_scroll_data => ScrollData,
@@ -166,6 +170,61 @@ fn click_toggles_context_before_calling_the_caller_and_updates_owned_aria() {
         calls.borrow().as_slice(),
         ["toggle", "caller sees open", "toggle", "caller sees closed"]
     );
+}
+
+#[test]
+fn mounted_ref_and_host_props_reach_the_same_native_button() {
+    set_event_converter(Box::new(ClickEventConverter));
+    let mounted_count = Rc::new(RefCell::new(0));
+    let mut dom = VirtualDom::new_with_props(
+        |mounted_count: Rc<RefCell<usize>>| {
+            rsx! {
+                AppShellMobileProvider { state: AppShellMobileState {
+                    is_mobile: true,
+                    is_mobile_nav_enabled: true,
+                    ..Default::default()
+                },
+                    MobileNavToggle {
+                        id: "mounted-toggle",
+                        class: "toolbar-toggle",
+                        style: "margin-inline-start:4px",
+                        title: "Navigation action",
+                        "data-host-probe": "forwarded",
+                        onmounted: move |_| *mounted_count.borrow_mut() += 1,
+                    }
+                }
+            }
+        },
+        mounted_count.clone(),
+    );
+    let mutations = dom.rebuild_to_vec();
+    let listener = |event_name: &str| {
+        mutations.edits.iter().find_map(|mutation| match mutation {
+            Mutation::NewEventListener { name, id } if name == event_name => Some(*id),
+            _ => None,
+        })
+    };
+    let mounted = listener("mounted").expect("forwarded mounted listener");
+    assert_eq!(Some(mounted), listener("click"));
+    assert_eq!(*mounted_count.borrow(), 0);
+    let event = Event::new(Rc::new(PlatformEventData::new(Box::new(()))), false);
+    dom.runtime()
+        .handle_event("mounted", event.into_any(), mounted);
+    assert_eq!(*mounted_count.borrow(), 1);
+
+    let html = render(&dom);
+    assert_eq!(html.matches("<button ").count(), 1, "{html}");
+    let (button, _) = html.split_once('>').expect("native button opening tag");
+    assert!(button.starts_with("<button "), "{html}");
+    for expected in [
+        "id=\"mounted-toggle\"",
+        "toolbar-toggle",
+        "style=\"margin-inline-start:4px\"",
+        "title=\"Navigation action\"",
+        "data-host-probe=\"forwarded\"",
+    ] {
+        assert!(button.contains(expected), "missing {expected}: {html}");
+    }
 }
 
 #[test]
