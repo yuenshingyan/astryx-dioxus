@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{ContextMenu, DropdownMenu, DropdownMenuItem, DropdownMenuSubMenu};
+use astryx_dioxus::{
+    ContextMenu, DropdownMenu, DropdownMenuItem, DropdownMenuSubMenu,
+    DropdownMenuSubMenuPresentation,
+};
 
 fn render(component: fn() -> Element) -> String {
     let mut dom = VirtualDom::new(component);
@@ -44,6 +47,66 @@ fn default_submenu_discloses_a_collapsed_menu_with_hover_delays() {
         Some("200")
     );
     assert!(!menu.contains("data-sub-menu-width="));
+}
+
+#[test]
+fn explicit_presentations_width_and_hover_overrides_reach_the_panel() {
+    let html = render(|| {
+        rsx! {
+            DropdownMenu { label: "Actions",
+                DropdownMenuSubMenu { label: "Flyout",
+                    presentation: DropdownMenuSubMenuPresentation::Flyout,
+                    delay: 900, hide_delay: 1200, menu_width: "320px".to_owned(),
+                    DropdownMenuItem { label: "Archive" }
+                }
+                DropdownMenuSubMenu { label: "Drill in",
+                    presentation: DropdownMenuSubMenuPresentation::DrillIn,
+                    DropdownMenuItem { label: "Archive" }
+                }
+            }
+        }
+    });
+    let flyout = tag_with(&html, "data-dropdown-sub-menu=\"flyout\"");
+    assert_eq!(
+        numeric_attribute(flyout, "data-sub-menu-delay"),
+        Some("900")
+    );
+    assert_eq!(
+        numeric_attribute(flyout, "data-sub-menu-hide-delay"),
+        Some("1200")
+    );
+    assert!(flyout.contains("data-sub-menu-width=\"320px\""));
+    assert!(tag_with(&html, "data-dropdown-sub-menu=\"drill-in\"").contains("role=\"menu\""));
+}
+
+#[test]
+fn disabled_and_loading_are_independent_and_spinner_replaces_caret() {
+    let html = render(|| {
+        rsx! {
+            DropdownMenu { label: "Actions",
+                DropdownMenuSubMenu { id: "disabled", label: "Disabled", is_disabled: true,
+                    DropdownMenuItem { label: "Archive" }
+                }
+                DropdownMenuSubMenu { id: "loading", label: "Loading", has_spinner: true,
+                    DropdownMenuItem { label: "Archive" }
+                }
+                DropdownMenuSubMenu { id: "disabled-loading", label: "Disabled loading",
+                    is_disabled: true, has_spinner: true,
+                    DropdownMenuItem { label: "Archive" }
+                }
+            }
+        }
+    });
+    let disabled = tag_with(&html, "id=\"disabled\"");
+    assert!(disabled.contains("aria-disabled=\"true\""));
+    assert!(!disabled.contains("aria-busy="));
+    let loading = tag_with(&html, "id=\"loading\"");
+    assert!(loading.contains("aria-busy=\"true\""));
+    assert!(!loading.contains("aria-disabled="));
+    let both = tag_with(&html, "id=\"disabled-loading\"");
+    assert!(both.contains("aria-disabled=\"true\"") && both.contains("aria-busy=\"true\""));
+    assert_eq!(html.matches("astryx-dropdown-sub-menu__chevron").count(), 1);
+    assert_eq!(html.matches("astryx-spinner__rotor").count(), 2);
 }
 
 #[test]
