@@ -14,6 +14,31 @@ Source reviewed at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Drop
 
 The focused SSR tests cover naming, root props, row order, and supported compound child types. The browser test covers real keyboard focus across group boundaries, heading exclusion from typeahead, action feedback, mounted root access, computed heading parity between data and compound groups, and group names in the Chromium accessibility tree. The existing radio-group browser test also exercises selection in the selectable example.
 
+## Closure-01 follow-up
+
+Reviewed the pinned group implementation, spec, English documentation, and data
+renderer again at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The supplied saved tip
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` changes only Stack Toast queue verification,
+not DropdownMenuGroup. `docs/queue-recovery.md` has no group-specific recovery entry.
+No production changes were needed for requirements 01–04.
+
+Extended `dropdown_menu_group` SSR coverage with
+`untitled_group_preserves_a_caller_supplied_label` and
+`data_sections_share_compound_heading_markup_and_unnamed_behavior`: these assert
+caller naming, matching data/compound heading markup and title-before-row order,
+heading-ID labelling, and unnamed title-less sections. Extended
+`dropdown_menu_group.browser` to assert no focusable title descendants or explicit
+tabindex, that the mounted element is the group root, and equivalent data-section
+heading semantics. Existing tests cover all four compound child types, host props,
+visible titles, accessibility-tree names, and arrow/typeahead exclusion.
+
+Local checks: direct rustfmt on the changed Rust test, `node --check` on the browser
+suite, and `git diff --check`. Cargo and browser execution are deliberately deferred
+to the coordinator. Computed style equality between the two Rust rendering paths
+is not pinned visual parity. Pinned appearance remains BLOCKED pending reproducible
+upstream reference captures (with viewport/theme/font settings) and an executable
+pixel comparison against the Rust output. No device or spoken-output checks claimed.
+
 ## Pending and blocked
 
 No implementation blockers. Browser and Rust tests are pending coordinator runs; manual screen-reader announcements and screenshot comparison with the upstream catalog remain open. The checklist remains open.
