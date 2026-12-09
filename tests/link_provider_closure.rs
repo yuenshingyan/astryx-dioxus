@@ -49,7 +49,12 @@ fn styled_links_reject_either_destination_without_router_or_fallback() {
         assert!(!root.contains(" target="), "{root}");
         assert!(root.contains(" aria-disabled=\"true\""), "{root}");
         assert!(root.contains(" role=\"link\""), "{root}");
-        assert!(root.contains(" tabindex=\"0\""), "{root}");
+        let tab_indices: Vec<_> = root
+            .split_ascii_whitespace()
+            .filter_map(|attribute| attribute.strip_prefix("tabindex="))
+            .map(|value| value.trim_matches('"'))
+            .collect();
+        assert_eq!(tab_indices, ["0"], "{root}");
     }
     for label in ["Bad href", "Bad to", "Disabled"] {
         assert!(html.contains(label), "{html}");

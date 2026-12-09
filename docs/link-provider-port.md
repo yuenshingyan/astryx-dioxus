@@ -54,3 +54,14 @@ as requested; local checks here are syntax/static checks only. No visual parity,
 manual-device, or spoken-output claim is made. No reproducible pinned appearance
 capture/comparison was added; the browser DOM assertions are behavioral evidence,
 not visual evidence.
+
+### Integration assertion repair
+
+The coordinator's integration run passed both `link_provider` tests and the
+wrapperless closure test, but failed the destination-rejection test because its
+assertion required quoted `tabindex="0"` while Dioxus SSR emitted numeric
+`tabindex=0`. The assertion now extracts tabindex values and requires exactly
+`["0"]`, accepting either serialization without weakening the focusability or
+uniqueness check. No production code changed. A local Python probe verified this
+extraction against the reported root, quoted output, and missing, duplicate, and
+wrong-value negative cases. Rust and browser reruns remain coordinator-owned.
