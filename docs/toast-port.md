@@ -113,6 +113,22 @@ of rendered output against those references are required. The behavioral tests
 above do not compare pixels and do not establish visual parity. The existing
 private Stack Toast captures do not cover these public recipes.
 
+## Toast-closure-13 integration repair
+
+The coordinator reported all focused Rust suites and `toast.browser` passing,
+then `toast_closure.browser` failing because the Types info assertion read
+`data-type` from the viewport row. Inspected `src/toast/toast_viewport.rs`:
+rows own timing and queue identity; nested `.astryx-hosted-toast` cards own type.
+Corrected all three assigned type assertions (Types info/error and Settings
+failure) to query that card. Timing assertions remain on the row. Production
+code is unchanged. Re-read the pinned Types and Settings source/doc pairs and
+saved recovery result; no integration checkpoint was merged.
+
+Ran `node --check tests/toast_closure.browser.mjs`, JSON parsing of the evidence,
+and `git diff --check`. Cargo and browser execution remain coordinator-owned;
+this repair has not been browser-executed here. The missing pinned public recipe
+reference captures and executable visual comparison remain blockers, unchanged.
+
 ## Blocked
 
 - Toast:07 (modal): The existing top-layer popover uses the shared writer inside an identifiable active native modal. It does not guess when focus cannot identify the active modal and does not move renderer-owned cards. The viewport controls remain inert outside the modal. Full parity requires a shared Layer modal-outlet registry (`src/layer/modal_outlet.rs`, not present; registration/export in `src/layer/mod.rs`) and a renderer-safe host. Native presentation integration belongs in `src/dialog/dialog.js` (also used by AlertDialog), `src/drawer/use_drawer_dialog_presence.js`, `src/bottom_sheet/host.js`, and `src/mobile_nav/mobile_nav.js`. No Toast-only registry was added.

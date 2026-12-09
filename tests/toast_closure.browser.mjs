@@ -127,9 +127,10 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
     await click(`${inline(text)}.querySelector('button:not([aria-label=Dismiss])')`);
     await waitFor(`Boolean(${row(text)}) && ${row(text)}.hasAttribute('data-settled')`);
   }
-  assert.equal(await evaluate(`${row('Changes saved successfully.')}.dataset.type`), 'info');
+  // Type is owned by the card; timing and queue identity are owned by its row.
+  assert.equal(await evaluate(`${row('Changes saved successfully.')}.querySelector('.astryx-hosted-toast').dataset.type`), 'info');
   assert.equal(await evaluate(`${row('Changes saved successfully.')}.dataset.duration`), '5000');
-  assert.equal(await evaluate(`${row('Failed to save changes.')}.dataset.type`), 'error');
+  assert.equal(await evaluate(`${row('Failed to save changes.')}.querySelector('.astryx-hosted-toast').dataset.type`), 'error');
   assert.equal(await evaluate(`${row('Failed to save changes.')}.hasAttribute('data-duration')`), false);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 0, y: 0});
   await evaluate(`${id('toast-settings-save')}.focus()`);
@@ -188,7 +189,7 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   await editName('Rejected name');
   await replaceSave('Could not save settings');
   assert.equal(await evaluate(`${failure} === window.toastClosureSettings`), true);
-  assert.equal(await evaluate(`${failure}.dataset.type`), 'error');
+  assert.equal(await evaluate(`${failure}.querySelector('.astryx-hosted-toast').dataset.type`), 'error');
   assert.equal(await evaluate(`${failure}.hasAttribute('data-duration')`), false);
   assert.equal(await evaluate(`Boolean(${success})`), false);
   assert.equal(await evaluate(`${failure}.textContent.includes('Undo')`), false);
