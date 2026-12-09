@@ -1,0 +1,16 @@
+{
+  "assignment": "AvatarGroupOverflow-closure-05",
+  "requirements": {
+    "AvatarGroupOverflow:05": "Existing inline custom row is unchanged. assigned_showcase_rows_preserve_members_visible_text_and_numeric_count_names asserts second row has three ordered members, visible 12+, and aria-label 12 more, not +12. Existing avatar_group_overflow browser suite compares its Custom count text row tuple including name, text, 52px height and 12px overlap. Assertions await coordinator execution; pinned raster comparison BLOCKED pending reproducible upstream reference captures.",
+    "AvatarGroupOverflow:06": "Compared pinned AvatarGroupOverflowCustomText.doc.mjs and .tsx: Team members, three ordered members, count 12, children 12+. New SSR test asserts catalog heading and fourth-row content/count-derived name; existing avatar_group_overflow browser deepEqual compares Team members tuple. No production changes. Pinned appearance BLOCKED: upstream reference captures with viewport, DPR, theme, fonts and state metadata and actual image comparison are missing.",
+    "AvatarGroupOverflow:07": "Compared pinned AvatarGroupOverflowDefault.doc.mjs and .tsx: Reviewers, three ordered members and default +2. New SSR test asserts catalog heading and third-row +2 with 2 more name; existing avatar_group_overflow browser deepEqual compares Reviewers tuple and geometry. Execution deferred; pinned appearance BLOCKED pending reproducible pinned reference captures and real image comparison.",
+    "AvatarGroupOverflow:08": "Compared pinned AvatarGroupOverflowShowcase.doc.mjs and .tsx: three-member default +5 then two-member custom 12+. New SSR test asserts fifth/sixth rows, ordered membership, omitted Carol in custom row, +5/5 more and 12+/12 more. Existing avatar_group_overflow browser deepEqual compares both Showcase tuples. Execution deferred; pinned appearance BLOCKED pending reproducible upstream reference captures and an actual raster comparison, not DOM geometry."
+  },
+  "rust": [
+    "avatar_group_overflow_closure",
+    "avatar_group_overflow"
+  ],
+  "browser": [
+    "avatar_group_overflow"
+  ]
+}

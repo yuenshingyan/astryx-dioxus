@@ -48,6 +48,34 @@ and geometry assertions, **not raster comparisons**. Existing Rust tests also
 check that custom content does not replace the generated count name and that
 caller `aria-label` is ignored.
 
+### Closure assignment AvatarGroupOverflow-closure-05
+
+Reviewed AGENTS.md, both group port notes, recovery notes, and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only Stack Toast verifier changes).
+Re-read the pinned component, component docs/spec, and all three catalog `.doc.mjs`
+and `.tsx` pairs at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The existing implementation and showcase already provide requirements 05–08;
+production code is unchanged.
+
+Added `tests/avatar_group_overflow_closure.rs`, importing the actual showcase
+rather than duplicating its examples. Its test
+`assigned_showcase_rows_preserve_members_visible_text_and_numeric_count_names`
+asserts six rows in order, the catalog headings, three/three/three/three/three/two
+visible members in pinned order, large size, default `+2`/`+5`, custom `12+`
+with the unchanged numeric name `12 more`, static image semantics, and no roving
+marker/tab stop. Existing executable browser suite `avatar_group_overflow`
+asserts these same six row labels, members, text and names, plus 52px height
+and 12px overlap. Neither test is an image comparison.
+
+Local validation: standalone rustfmt and browser JavaScript syntax checks;
+JSON parsing and `git diff --check`. Cargo, browser assertions, Chrome, services,
+manual device checks, and spoken-output checks were not run. The coordinator
+must run the declared Rust/browser suites. Pinned appearance remains BLOCKED
+for all four assigned example requirements: supply reproducible upstream
+reference captures from the pin, including viewport, DPR, theme, fonts and state,
+and run a real port/reference image comparison. No captures or visual comparison
+are fabricated by this contribution; parent closure remains with the coordinator.
+
 ### Blocked
 
 Pinned appearance closure is BLOCKED: no reproducible pinned upstream rendered
