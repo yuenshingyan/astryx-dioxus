@@ -114,10 +114,11 @@ pub(super) fn FileTreeWithExpandableFolders() -> Element {
     let mut expanded = use_signal(|| HashSet::from(["src".to_owned()]));
     let mut has_row_click = use_signal(|| false);
     let mut has_selection = use_signal(|| false);
-    let mut selected = use_signal(HashSet::<String>::new);
+    let selected = use_signal(HashSet::<String>::new);
     let selection = use_table_selection(TableSelectionCallbacks {
         get_is_item_selected: Box::new(move |row| selected.read().contains(&row.id)),
         on_select_item: Box::new(move |request| {
+            let mut selected = selected;
             if request.is_selected {
                 selected.write().insert(request.item.id.clone());
             } else {
@@ -125,6 +126,7 @@ pub(super) fn FileTreeWithExpandableFolders() -> Element {
             }
         }),
         on_select_all: Box::new(move |request| {
+            let mut selected = selected;
             if request.is_all_selected {
                 selected.set(HashSet::from(
                     [
