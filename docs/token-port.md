@@ -1,5 +1,36 @@
 # Token checkpoint
 
+## Token-closure-01: remaining prop and semantic contracts
+
+Reviewed AGENTS.md, recovery notes, and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast routing only).
+Re-read pinned `Token.tsx` (verified blob
+`174c7fa8759f0021bf1806df365fae950e029817`), `TokenLink.tsx`, and
+`Token.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`, then inspected
+current Token rendering, surface delegation, CSS, examples and focused tests.
+The assigned behavior already exists; no production code or styles changed.
+
+- Added SSR coverage for all 132 size/color/disabled/hidden combinations and
+  a plain default metadata token without an implicit action or tab stop.
+- Extended `token` browser coverage to focus both disabled controls, send native
+  Enter/Space, click each, and assert the callback readout stays unchanged.
+  Added an assertion that the clickable span contains a real button with
+  transparent background, no border and inherited text color.
+- Retained existing AX name/description, shared provider/safe URL, slot order,
+  computed palette/size, ellipsis and RTL range-geometry assertions.
+- Reused the existing executable `token_closure` suite and its reproducible
+  pinned React fixture for twelve light/dark pixel comparisons (RGB delta 3,
+  1% painted-pixel budget). DOM checks alone are not appearance evidence.
+  The catalog fixture covers medium tokens; small/large dimensions are checked
+  separately, not claimed as screenshot parity.
+
+Local checks: direct rustfmt, JavaScript syntax, evidence JSON parsing, fixture
+pin/recipe integrity, and diff whitespace. Cargo and Chrome were not run, as
+instructed. The coordinator must execute `token` and `token_closure` Rust/browser
+suites; this pass does not claim runtime success, manual device checks, spoken
+output, or modified/provider-routed browser navigation. Parent closure remains
+with the coordinator.
+
 `src/token/` adds static, clickable, link, and link-with-remove tokens. The primary control and Remove are siblings. Disabled controls retain their tab stops, and disabled links have no destination. The component uses shared link rendering, URL validation, text direction, and press feedback. Custom color identifiers are reflected without built-in paint.
 
 Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Token.tsx` (Git blob `174c7fa8759f0021bf1806df365fae950e029817`), `TokenLink.tsx`, the Token spec, and six catalog templates. Showcase icons are local illustrations. Tokenizer naming-context integration is not ported.
