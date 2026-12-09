@@ -1,7 +1,9 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::{LinkRenderProps, Tab, TabList, TabMode};
+use astryx_dioxus::{
+    Badge, Icon, LinkRenderProps, StatusDot, StatusDotVariant, Tab, TabList, TabMode,
+};
 
 fn button_markup<'a>(html: &'a str, value: &str) -> &'a str {
     let marker = html.find(&format!("data-tab-value=\"{value}\"")).unwrap();
@@ -63,6 +65,8 @@ fn owning_list_controls_selection_and_hidden_labels_do_not_require_an_icon() {
         "{hidden}"
     );
     assert!(!hidden.contains(">Hidden label<"), "{hidden}");
+    assert!(visible.contains("tabindex=\"-1\""), "{visible}");
+    assert!(hidden.contains("tabindex=\"0\""), "{hidden}");
 }
 
 #[test]
@@ -90,6 +94,9 @@ fn list_pattern_controls_link_rendering_and_panel_association() {
         !html.contains("ignored-panel") && !html.contains("href=\"/ignored\""),
         "{html}"
     );
+    let navigation = html.split("</nav>").next().unwrap();
+    assert!(!navigation.contains("aria-controls="), "{navigation}");
+    assert!(!navigation.contains("aria-selected="), "{navigation}");
     for (value, is_selected) in [("general", true), ("advanced", false)] {
         let tab = button_markup(&html, value);
         assert!(
@@ -106,6 +113,82 @@ fn list_pattern_controls_link_rendering_and_panel_association() {
         );
         assert!(!tab.contains("aria-current="), "{tab}");
     }
+}
+
+fn icon_matrix(value: String) -> Element {
+    rsx! {
+        TabList { value, on_change: |_| {}, overflow: "visible",
+            Tab { value: "swap", label: "Saved", is_label_hidden: true,
+                icon: rsx! { span { "Default glyph" } },
+                selected_icon: rsx! { span { "Selected glyph" } },
+            }
+            Tab { value: "empty", label: "Empty selected icon",
+                icon: rsx! { span { "Fallback glyph" } }, selected_icon: rsx! {},
+            }
+        }
+    }
+}
+
+#[test]
+fn owning_value_selects_icon_and_empty_selected_icon_falls_back() {
+    for value in ["swap", "empty"] {
+        let mut dom = VirtualDom::new_with_props(icon_matrix, value.to_owned());
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let swap = button_markup(&html, "swap");
+        let (shown, absent) = if value == "swap" {
+            ("Selected glyph", "Default glyph")
+        } else {
+            ("Default glyph", "Selected glyph")
+        };
+        assert!(swap.contains(shown), "{swap}");
+        assert!(!swap.contains(absent), "{swap}");
+        assert!(swap.contains("aria-label=\"Saved\""), "{swap}");
+        assert!(!swap.contains("astryx-tab__label"), "{swap}");
+        assert!(swap.contains("aria-hidden=\"true\""), "{swap}");
+        let fallback = button_markup(&html, "empty");
+        assert!(fallback.contains("Fallback glyph"), "{fallback}");
+    }
+}
+
+#[test]
+fn passive_badge_status_and_decorative_info_remain_in_end_slot() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            TabList { value: "badge", on_change: |_| {}, overflow: "visible",
+                Tab { value: "badge", label: "Inbox", end_content: rsx! { Badge { label: "3" } } }
+                Tab { value: "status", label: "Archive", end_content: rsx! { StatusDot { label: "Synced", variant: StatusDotVariant::SUCCESS } } }
+                Tab { value: "info", label: "Settings", end_content: rsx! { Icon { icon: "info" } } }
+                Tab { value: "plain", label: "Plain" }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for (value, marker) in [
+        ("badge", "astryx-badge"),
+        ("status", "astryx-status-dot"),
+        ("info", "astryx-icon"),
+    ] {
+        let tab = button_markup(&html, value);
+        let end = tab.split_once("astryx-tab__end").unwrap().1;
+        assert!(end.contains(marker), "{tab}");
+        for interactive in [
+            "<button",
+            "<a ",
+            "<input",
+            "<select",
+            "<textarea",
+            "tabindex=",
+        ] {
+            assert!(!end.contains(interactive), "{tab}");
+        }
+        if value == "info" {
+            assert!(end.contains("aria-hidden=\"true\""), "{tab}");
+        }
+    }
+    assert!(html.contains("Synced"), "{html}");
+    assert!(!button_markup(&html, "plain").contains("astryx-tab__end"));
 }
 
 #[test]
