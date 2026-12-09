@@ -110,6 +110,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
           !!(badge.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING),
           drawer.querySelector('#drawer-header-readiness').textContent];
       })()`), ['us-east-1', 'Healthy', 'success', true, 'All 6 instances are passing readiness checks.']);
+      assert.deepEqual(await evaluate(`(() => {
+        const drawer = ${drawer};
+        const end = drawer.querySelector('.astryx-drawer-header-end-content');
+        const badge = end.querySelector('.astryx-badge');
+        const close = end.querySelector('button[aria-label="Close"]');
+        const statusRect = badge.getBoundingClientRect();
+        const closeRect = close.getBoundingClientRect();
+        return [badge.checkVisibility(), close.checkVisibility(),
+          statusRect.width > 0 && statusRect.height > 0,
+          closeRect.width > 0 && closeRect.height > 0,
+          statusRect.right <= closeRect.left,
+          end.querySelectorAll('button').length === 1];
+      })()`), [true, true, true, true, true, true],
+      'DrawerHeader:09: visible status precedes the trailing Close in the rendered LTR row (not raster parity)');
     }
 
     const {nodes} = await send('Accessibility.getFullAXTree');
@@ -121,6 +135,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
     await waitFor(`${drawer}.dataset.open === 'false' && !${drawer}.matches(':modal') && document.activeElement === ${trigger}`);
+
+    // Reopen the same controlled example and activate its visible exit with a
+    // real pointer path, independently of Escape/backdrop dismissal.
+    await evaluate(`${trigger}.click()`);
+    await waitFor(`${drawer}?.matches(':modal') && !${drawer}.getAnimations().length`);
+    const point = await evaluate(`(() => {
+      const close = ${drawer}.querySelector('button[aria-label="Close"]');
+      const rect = close.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      return {x, y, visible: close.checkVisibility(),
+        hit: close.contains(document.elementFromPoint(x, y))};
+    })()`);
+    assert.equal(point.visible, true, `${triggerId}: Close is visible after reopening`);
+    assert.equal(point.hit, true, `${triggerId}: Close is pointer reachable`);
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', x: point.x, y: point.y,
+      button: 'left', clickCount: 1});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x: point.x, y: point.y,
+      button: 'left', clickCount: 1});
+    await waitFor(`${drawer}.dataset.open === 'false' && !${drawer}.matches(':modal') && document.activeElement === ${trigger}`);
+    assert.equal(await evaluate(`${drawer}.dataset.open`), 'false',
+      `${triggerId}: visible Close requests false through the caller's controlled state`);
   }
   assert.deepEqual(exceptions, []);
   console.log('DrawerHeader: named examples, logical compensation, single inset, Drawer name and focus, and controlled close passed');

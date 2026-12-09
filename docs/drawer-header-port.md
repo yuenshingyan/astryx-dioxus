@@ -1,5 +1,35 @@
 # DrawerHeader checkpoint
 
+## DrawerHeader-closure-09 (requirements 09–10)
+
+Reviewed project instructions, both port notes, recovery notes and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast tooling only).
+Read `Drawer/DrawerHeader.tsx` and both assigned template `.doc.mjs`/`.tsx`
+pairs directly from Meta Astryx pin `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The existing implementation already renders status before Close and calls the
+caller with `false`; no production, showcase or CSS changes were necessary.
+
+Extended executable browser suite `drawer_header`:
+- **09:** Existing subtitle, success status, DOM order and readiness assertions
+  now also require visible, nonzero status/Close rectangles, status to the left
+  of Close in this LTR example, and one end-slot button.
+- **10:** After existing keyboard dismissal, reopen both controlled examples,
+  require visible Close and center-point hit testing, then dispatch pointer
+  press/release on Close. Require controlled `data-open=false`, removal from
+  modal presentation and launcher focus restoration again.
+
+Existing Rust suite `drawer_header` covers optional Close and the named native
+button/tooltip (`close_is_optional_and_title_is_a_level_two_heading` and
+`close_uses_a_named_native_button_and_matching_tooltip`).
+Cargo and Chrome were not run, as instructed; coordinator execution is required.
+No manual device or spoken-output checks are claimed. Parent closure remains
+with the coordinator.
+
+**BLOCKED (pinned appearance):** Reproducible captures of both pinned templates
+with viewport, theme, font and direction metadata, plus an executable comparison
+against Rust-rendered captures, are prerequisites. No such references were
+available; DOM visibility/geometry assertions do not establish visual parity.
+
 `src/drawer/drawer_header.rs` composes LayoutHeader, a native level-two Heading, optional subtitle and action slots, and an icon-only ghost Button when a close callback is provided. The button requests `false`; the surrounding surface owns its name, dismissal, and focus. End-slot compensation uses logical edges and defaults to both axes when a close button is present.
 
 Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Drawer/DrawerHeader.tsx` (`2486f5db193f3aa07ad739625c086d456a519413`), `DrawerHeader.doc.mjs`, its spec (`b4d7b0faff26116d608c7a8967c298a6f52491d3`), and the three catalog template pairs in `packages/cli/assets/templates/blocks/components/DrawerHeader/`.
