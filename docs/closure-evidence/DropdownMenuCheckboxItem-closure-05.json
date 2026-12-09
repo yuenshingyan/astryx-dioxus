@@ -1,0 +1,8 @@
+{
+  "assignment": "DropdownMenuCheckboxItem-closure-05",
+  "requirements": {
+    "DropdownMenuCheckboxItem:05": "Existing production behavior retained. Rust suite dropdown_menu_checkbox_item: titled_group_rows_own_checkbox_semantics_even_with_conflicting_attributes tests both checked states and disabled states under a titled DropdownMenuGroup; asserts exactly one menuitemcheckbox role and aria-checked, rejects caller role/checked/tabindex overrides, and asserts the shared indicator is aria-hidden with no role, checked attribute or tab stop, and no native input. Browser suite dropdown_menu_checkbox_item compares the pinned DropdownMenuGroupWithSelectable family's two checkbox rows against explicit label/state/title/decorative-marker tuples, resolves aria-labelledby to On completion, and asserts exactly one accessible menuitemcheckbox per label with the expected checked property and no nested exposed checkbox/menuitemcheckbox/button descendants. Existing Canvas display assertions also verify grouped semantics and decorative markers. These are semantic assertions, not visual comparisons; no appearance parity or manual spoken-output/device verification is claimed. Cargo and browser execution are deferred to the coordinator."
+  },
+  "rust": ["dropdown_menu_checkbox_item"],
+  "browser": ["dropdown_menu_checkbox_item"]
+}

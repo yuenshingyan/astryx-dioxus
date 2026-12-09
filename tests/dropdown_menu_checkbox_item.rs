@@ -6,7 +6,7 @@ use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::DropdownMenuCheckboxItem;
+use astryx_dioxus::{DropdownMenuCheckboxItem, DropdownMenuGroup};
 
 #[test]
 fn checked_and_disabled_are_independent_and_rows_are_not_tab_stops() {
@@ -70,6 +70,50 @@ fn activation_requests_inverse_without_committing_and_disabled_rows_emit_nothing
             }
             let expected = if is_disabled { vec![] } else { vec![!value; 2] };
             assert_eq!(*requests.borrow(), expected);
+        }
+    }
+}
+
+#[test]
+fn titled_group_rows_own_checkbox_semantics_even_with_conflicting_attributes() {
+    for value in [false, true] {
+        for is_disabled in [false, true] {
+            let mut dom = VirtualDom::new_with_props(
+                |(value, is_disabled)| {
+                    rsx! {
+                        DropdownMenuGroup { title: rsx! { "On completion" },
+                            DropdownMenuCheckboxItem { label: "Notify me", value, is_disabled,
+                                attributes: vec![
+                                    Attribute::new("role", "checkbox", None, false),
+                                    Attribute::new("aria-checked", "mixed", None, false),
+                                    Attribute::new("tabindex", "0", None, false),
+                                ],
+                            }
+                        }
+                    }
+                },
+                (value, is_disabled),
+            );
+            dom.rebuild_in_place();
+            let html = render(&dom);
+            assert_eq!(html.matches("role=\"group\"").count(), 1, "{html}");
+            assert!(html.contains("On completion"), "{html}");
+            assert!(html.contains("aria-labelledby=\"astryx-dropdown-menu-heading-"));
+            assert_eq!(html.matches("role=\"menuitemcheckbox\"").count(), 1);
+            assert_eq!(html.matches("aria-checked=").count(), 1);
+            assert!(html.contains(&format!("aria-checked=\"{value}\"")));
+            assert_eq!(html.matches("tabindex=\"-1\"").count(), 1);
+            assert!(!html.contains("role=\"checkbox\""));
+            assert!(!html.contains("aria-checked=\"mixed\""));
+            assert!(!html.contains("<input"));
+            let marker = html
+                .split('<')
+                .find(|tag| tag.contains("astryx-checkbox-indicator"))
+                .expect("shared checkbox indicator should be rendered");
+            assert!(marker.contains("aria-hidden=\"true\""), "{marker}");
+            assert!(!marker.contains("role="), "{marker}");
+            assert!(!marker.contains("aria-checked="), "{marker}");
+            assert!(!marker.contains("tabindex="), "{marker}");
         }
     }
 }
