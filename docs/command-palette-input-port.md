@@ -16,6 +16,36 @@ The standalone control already supported explicit values and callbacks, a native
 
 `tests/command_palette_input.rs` covers rendered roles, English and catalog names, label/placeholder independence, focus markup, the controlled value, and spinner/slot order. `tests/command_palette_input.browser.mjs` covers accessibility-tree naming, real focus and editing, inline examples, context filtering versus controlled callbacks, popup relationship cleanup, and pending-indicator placement and delay styling. Rust formatting, JavaScript syntax and whitespace were checked locally. No Rust build, Rust tests, browser, or asset regeneration was run; these checks are deferred to the coordinator. The checklist remains open. Visual comparison against the pinned examples, real screen-reader speech, and short versus sustained loading (including reduced motion) are still open.
 
+## Assigned behavior closure: CommandPaletteInput-closure-01
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md` before extending tests. Re-read the pinned upstream
+`CommandPaletteInput.tsx`, `CommandPaletteInput.doc.mjs`, and
+`CommandPaletteContext.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The assigned 01–04 behavior is already implemented; production code is unchanged.
+
+- `command_palette_input` (Rust) already asserts standalone searchbox versus
+  contextual combobox relationships, translated and overridden labels, autofocus
+  markup/suppression, and the decorative small spinner before a clear button.
+- `command_palette_input_closure` (Rust) adds
+  `explicit_empty_query_and_disabled_autofocus_are_preserved` and
+  `blank_label_uses_translation_not_custom_placeholder`: explicit empty value,
+  absent popup attributes/trailing wrapper, default placeholder, explicit focus
+  opt-out, and translated blank-label fallback independent of placeholder.
+- `command_palette_input.browser` adds independent binding cases: an explicit
+  empty value with omitted callback still filters results to Help; a sibling
+  input with omitted value observes the updated context query; an explicit
+  callback with omitted value receives Settings without filtering the palette.
+  Existing assertions exercise default mount focus, inline focus suppression,
+  AX searchbox naming, both explicit props, and spinner-before-shortcut order.
+
+Only JavaScript syntax, standalone rustfmt, and whitespace checks were run for
+this closure. Cargo and Chrome execution are deferred to the coordinator as
+requested. These are behavioral/structural assertions, not screenshot
+comparisons: no pinned appearance parity, device check, or spoken output is
+claimed. The source documents no input size/color variants; none were added.
+Parent closure and unrelated source-backed loading integration remain separate.
+
 ## Blocked integration
 
 This is a local-options palette. Automatic pending state from the saved source-backed palette is not integrated, and the pinned busy-start/outcome announcement timing is not verified. The source-backed integration needs `src/lib.rs`, `src/typeahead/base_typeahead.rs`, `src/typeahead/base_typeahead/search.rs`, `src/typeahead/mod.rs`, and `src/typeahead/types.rs`, which are outside this assignment. The caller-owned busy indicator does not run or manage requests.
