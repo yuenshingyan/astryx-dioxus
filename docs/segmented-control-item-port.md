@@ -11,6 +11,45 @@ Source compared at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: [item
 
 No component or CSS changes were needed for these rows. The item already requires `value` and `label`, derives its checked radio state from the group, and renders a visible label or uses that label as `aria-label` when hidden. An optional decorative icon precedes the text. The selected segment retains `tabindex="0"` even when individually disabled; it uses `aria-disabled`, not the native `disabled` attribute, and activation is guarded. The parent sets the `sm`/`md`/`lg` size and Hug/Fill layout; the item has no independent variants. Existing group tests cover the parent size attributes and Hug/Fill geometry.
 
+## Closure assignment SegmentedControlItem-closure-01 (01–04)
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before extending tests. The saved item implementation,
+examples, and browser coverage were already present; no production code or CSS
+needed changing. Re-read the pinned item implementation, item API, and group
+context at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **01:** The Rust item signature requires `value` and `label` and has no selected
+  boolean. `controlled_group_renders_one_checked_radio_and_preserves_content_names`
+  asserts radio/group roles, one checked item and one Tab stop. The item browser
+  suite asserts that clicking List updates only its owning group's checked radio
+  and Tab stop, leaving the other group's Board selection unchanged.
+- **02:** New SSR test
+  `visible_and_hidden_labels_preserve_names_and_optional_icon_order` covers all
+  four label/icon combinations: default visible text, omitted optional icon,
+  icon-before-label order, decorative icon hiding, and hidden labels supplied as
+  `aria-label` without a visible label span. Existing browser AX assertions compare
+  computed radio names to `Timeline` and `Grid`.
+- **03:** That new SSR test also asserts default-enabled attributes are absent.
+  `individually_disabled_selected_item_still_renders_as_the_tab_stop` asserts the
+  disabled selected Chart radio keeps `tabindex=0` without native `disabled`.
+  The existing browser suite checks blocked disabled activation, real Tab entry
+  to Chart, and End moving selection/focus to enabled List.
+- **04:** New SSR test
+  `parent_size_and_layout_matrix_keeps_the_same_controlled_item_contract` checks
+  all six sm/md/lg × Hug/Fill combinations: only the group publishes size/layout,
+  and every combination retains the same two radios, checked value and Tab stop.
+  The existing group browser suite compares Fill widths against its parent and
+  each other, and checks capped versus intrinsic Hug geometry. These are layout
+  contract assertions, not a pinned screenshot comparison or visual-parity claim.
+
+Local checks passed: direct `rustfmt --edition 2024` on the changed test,
+`node --check` on both existing browser suites, `node tests/segmented_control_keyboard.mjs`,
+and `git diff --check`. Cargo, Chrome, and the full shared suite were deliberately
+not run; the coordinator must execute the declared Rust/browser suites. No manual
+device testing or spoken screen-reader output is claimed. Pinned appearance
+comparison remains outside this contract-only evidence and is still open below.
+
 ## Pending verification
 
 - `cargo test --locked --test segmented_control_item --test segmented_control` covers the item examples and checked/disabled/tab-stop attributes, plus the existing group SSR cases.
