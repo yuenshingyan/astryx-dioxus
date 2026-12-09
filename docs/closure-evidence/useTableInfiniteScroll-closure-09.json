@@ -1,0 +1,13 @@
+{
+  "assignment": "useTableInfiniteScroll-closure-09",
+  "requirements": {
+    "useTableInfiniteScroll:09": "Existing production admission and diagnostic behavior is unchanged. Extended exhaustion_children_and_nonflat_or_undeclared_body_modifiers_do_not_add_a_command to assert preserved row content and no command/sentinel for children, undeclared body modifiers and every unsupported model (Tree, Grouped, Detail, Custom), while declared Flat admits the localized command. Added admission_warnings_are_development_only_and_deduplicated_per_reason_per_hook, which runs admission_warning_subprocess and captures actual native diagnostics: exactly one children and one row-model warning per hook owner (two owners), zero in release builds. The subprocess cycles all models and repeats reasons across callback updates and Table-only remounts, asserts command/sentinel presence equals flat admission, preserved caller/data rows, and zero render-triggered load calls. Only hook-owner remount resets warning history. Rust assertions await coordinator execution; Cargo and Chrome were not run. Existing deterministic bridge suite use_table_infinite_scroll_closure passed all three Node tests. Reviewed pinned upstream FR13/DEC-7, saved Git tip and recovery notes. No visual style variants exist for this requirement; no screenshot parity, device, or spoken-output claim is made. Parent Table closure stays with the coordinator."
+  },
+  "rust": [
+    "use_table_infinite_scroll",
+    "use_table_infinite_scroll_closure"
+  ],
+  "browser": [
+    "use_table_infinite_scroll_closure"
+  ]
+}

@@ -81,7 +81,10 @@ fn exhaustion_children_and_nonflat_or_undeclared_body_modifiers_do_not_add_a_com
         (Mode::Data, false),
         (Mode::Children, true),
         (Mode::Modified(None), true),
+        (Mode::Modified(Some(TableRowModel::Tree)), true),
         (Mode::Modified(Some(TableRowModel::Grouped)), true),
+        (Mode::Modified(Some(TableRowModel::Detail)), true),
+        (Mode::Modified(Some(TableRowModel::Custom)), true),
     ] {
         let html = render_element(rsx! { Fixture { mode, has_more, is_loading: true } });
         assert!(!html.contains("<button"), "{html}");
