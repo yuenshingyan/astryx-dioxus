@@ -1,0 +1,9 @@
+{
+  "assignment": "CommandPaletteInput-closure-05",
+  "requirements": {
+    "CommandPaletteInput:05": "Behavior already implemented; production unchanged. named_recipes_render_custom_placeholder_and_display_only_mod_k_hint renders the actual showcase and asserts the end-content recipe's custom placeholder, independent Search commands name, combobox role, trailing named Control + K image, two keycaps, and absence of buttons, tabindex, autofocus and aria-keyshortcuts. command_palette_input.browser asserts platform-specific Mod+K glyphs/name, hidden individual keycaps, noninteractive badge, Profile filtering and clear-to-four-results for this recipe. BLOCKED for pinned appearance: no reproducible upstream reference captures or pixel comparison are available; these DOM/SSR assertions do not establish visual parity.",
+    "CommandPaletteInput:06": "Behavior already implemented; production unchanged. named_recipes_render_custom_placeholder_and_display_only_mod_k_hint checks the actual showcase search field's custom placeholder and trailing display-only Mod+K hint. command_palette_input.browser independently exercises the showcase recipe's text input, accessible name, platform-specific shortcut image/keycaps, Profile filtering, preserved hint during editing, and restored Home/Settings/Profile/Help results after clearing. BLOCKED for pinned appearance: requires pinned upstream captures with viewport/theme/font/browser metadata and a runnable screenshot comparison against the Rust examples; none is claimed."
+  },
+  "rust": ["command_palette_input_closure", "command_palette_input"],
+  "browser": ["command_palette_input.browser"]
+}

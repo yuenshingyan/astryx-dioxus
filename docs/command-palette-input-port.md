@@ -46,6 +46,39 @@ comparisons: no pinned appearance parity, device check, or spoken output is
 claimed. The source documents no input size/color variants; none were added.
 Parent closure and unrelated source-backed loading integration remain separate.
 
+## Assigned recipe closure: CommandPaletteInput-closure-05
+
+Reviewed the saved examples at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and the recovery notes before changing tests. Re-read upstream
+`CommandPaletteInput.tsx`, `CommandPaletteInput.doc.mjs`, and both Basic and
+Showcase `.tsx`/`.doc.mjs` pairs at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Both pinned recipes have the same
+four commands, custom placeholder, and `Kbd keys="mod+k"` trailing content.
+The current examples already implement these; production code is unchanged.
+
+- `named_recipes_render_custom_placeholder_and_display_only_mod_k_hint` in
+  `command_palette_input_closure` renders the actual showcase module. For each
+  named input it asserts the custom placeholder, independent accessible name,
+  combobox role, trailing shortcut image/name and two keycaps, with no trailing
+  button, tab stop, autofocus or registered shortcut attribute.
+- `command_palette_input.browser` now checks both complete shortcut keycap
+  sequences and platform-specific accessible names, decorative individual keys,
+  and noninteractive hint markup. Each named recipe is independently edited to
+  `profile`, checked for the single Profile result and preserved hint, then
+  cleared and checked for all four original commands.
+
+Validation: standalone rustfmt, JavaScript syntax, JSON parsing and whitespace
+checks only. Cargo and Chrome were not run, per assignment; the declared Rust
+and existing executable browser suites are for coordinator execution. No manual
+device or spoken-output checks are claimed.
+
+**BLOCKED — pinned appearance:** this worktree has no reproducible reference
+captures for these pinned recipes. Completing visual evidence requires upstream
+captures at the pinned revision with recorded viewport, theme, font and browser
+settings, plus execution of an actual screenshot comparison against the Rust
+examples. No reference was fabricated and no DOM assertion is presented as a
+visual comparison. Parent closure remains with the coordinator.
+
 ## Blocked integration
 
 This is a local-options palette. Automatic pending state from the saved source-backed palette is not integrated, and the pinned busy-start/outcome announcement timing is not verified. The source-backed integration needs `src/lib.rs`, `src/typeahead/base_typeahead.rs`, `src/typeahead/base_typeahead/search.rs`, `src/typeahead/mod.rs`, and `src/typeahead/types.rs`, which are outside this assignment. The caller-owned busy indicator does not run or manage requests.
