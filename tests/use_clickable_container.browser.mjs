@@ -28,7 +28,12 @@ await withTarget(async ({ send, evaluate, waitFor, pause, exceptions }) => {
   const clearSelection = () => evaluate('getSelection().removeAllRanges()');
   const key = async (key, code) => {
     for (const type of ['keyDown', 'keyUp']) {
-      await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code });
+      // Chromium needs the Enter character as well as the key identity to run
+      // a native button/link's default activation (not just key listeners).
+      await send('Input.dispatchKeyEvent', {
+        type, key, code: key, windowsVirtualKeyCode: code,
+        ...(type === 'keyDown' && key === 'Enter' ? { text: '\r' } : {}),
+      });
     }
   };
   const expectFocusOutline = async id => {
