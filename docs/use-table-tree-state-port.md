@@ -14,6 +14,23 @@ Source: Astryx [`useTableTreeState.tsx`](https://github.com/meta/astryx/blob/476
 
 The existing tree plugin owns flat-mode pass-through, column selection/fallback, indentation tokens (`sm`/`md`/`lg` use spacing-3/4/6), and disclosure markup. The state hook adds no visual variant or CSS. SSR regressions exercise identities, flat output, ownership and callbacks, lazy data arrival, sibling sorting, aggregate states, and config forwarding. The browser regression checks default computed indent, row/header toggles, descendant expansion memory, and draft remount. Rust and browser tests await coordinator execution. Visual comparison of the named example with pinned upstream and a manual keyboard/assistive-technology smoke check remain open.
 
+## Closure assignment useTableTreeState-closure-01
+
+Reviewed the saved tree-state notes and tests at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+`docs/queue-recovery.md`, and the pinned hook and English prop documentation above.
+The saved commit itself changes queue-verifier scripts, not this hook. Current production
+behavior already implements requirements 01–04; no production changes were needed.
+
+Extended `tests/use_table_tree_state.rs` to exercise the untouched default `children` key,
+string-returning ID function, duplicate iterable defaults deduplicating into a set, and
+caller-owned child loading inside the notification in both ownership modes. The flat-data
+fixture now contains genuinely flat rows rather than hiding nested data behind an absent
+children key. Existing numeric/property ID and per-sibling `apply_sort` assertions remain.
+
+Local verification: standalone rustfmt and `git diff --check` only. Cargo and browser
+execution are intentionally deferred to the coordinator. No appearance claim is made by
+this behavioral assignment; computed-style/DOM assertions are not visual comparisons.
+
 ## Blocked items
 
 None in the assigned scope. The existing standalone tree-data showcase is unchanged.

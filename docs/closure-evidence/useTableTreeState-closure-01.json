@@ -1,0 +1,15 @@
+{
+  "assignment": "useTableTreeState-closure-01",
+  "requirements": {
+    "useTableTreeState:01": "default_children_key_supports_string_function_ids_and_iterable_defaults asserts depth-first rows [8,3,7,1,0] using the unmodified children-key default and a string-returning ID function. sortable_state_only_reorders_siblings_and_indent_reaches_the_selected_column covers property IDs; other probe tests use numeric-returning IDs. flat_data_produces_no_tree_markup now supplies truly flat data and asserts unchanged row order, no tree classes, and no aria-expanded. validates_ids_even_for_collapsed_rows_and_recovers_on_valid_data asserts duplicate and missing IDs are rejected. Required data and ID accessor are constructor parameters.",
+    "useTableTreeState:02": "default_is_read_once_and_all_commands_aggregate_hidden_branches asserts changing iterable defaults after mount does not reset expansion. default_children_key_supports_string_function_ids_and_iterable_defaults asserts repeated initial IDs deduplicate. controlled_requests_wait_for_the_owner_and_ignore_defaults asserts defaults do not affect controlled rows, callback requests do not mutate supplied expansion, and owner updates apply the requested set.",
+    "useTableTreeState:03": "change_callback_can_load_children_in_both_ownership_modes loads children inside the change notification, asserts exactly one notification per expand/collapse command and the requested ID sets, verifies loaded child visibility locally, and verifies controlled visibility waits for owner acceptance. lazy_override_allows_unloaded_parents_and_hides_suppressed_children asserts an unloaded parent can expand while a populated branch is suppressed.",
+    "useTableTreeState:04": "sortable_state_only_reorders_siblings_and_indent_reaches_the_selected_column composes sort.apply_sort for each group and asserts [3,1,0,7,8], preserving parent-child adjacency across three depths rather than globally sorting flattened rows."
+  },
+  "rust": [
+    "use_table_tree_state"
+  ],
+  "browser": [
+    "use_table_tree_state.browser"
+  ]
+}
