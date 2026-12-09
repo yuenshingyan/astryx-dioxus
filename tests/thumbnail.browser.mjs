@@ -23,7 +23,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const cycle = () => evaluate(`${query('#thumbnail-cycle')}.click()`);
   const key = async (key, code, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) {
-      await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode});
+      // Include the character payload so CDP exercises native button activation.
+      await send('Input.dispatchKeyEvent', {
+        type, key, code, windowsVirtualKeyCode,
+        ...(type === 'keyDown' && (key === 'Enter' || key === ' ')
+          ? {text: key === 'Enter' ? '\r' : ' '}
+          : {}),
+      });
     }
   };
   const move = (x, y) => send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y});
@@ -35,6 +41,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       return [left + width / 2, top + height / 2];
     })()`);
     await move(x, y);
+  };
+  const click = async element => {
+    await hover(element);
+    const [x, y] = await evaluate(`(() => {
+      const {left, top, width, height} = ${element}.getBoundingClientRect();
+      return [left + width / 2, top + height / 2];
+    })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await send('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
+    }
   };
   await waitFor(`${root}?.querySelector('.astryx-thumbnail__placeholder')`);
   await cycle();
@@ -77,6 +93,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const {nodes: [ax]} = await send('Accessibility.getPartialAXTree', {nodeId: node.nodeId, fetchRelatives: false});
     assert.deepEqual([ax.role.value, ax.name.value], ['button', name]);
     assert.equal(ax.properties.find(property => property.name === 'disabled')?.value.value, true);
+    assert.deepEqual(await evaluate(`[${element}.disabled, ${element}.tabIndex]`), [false, 0]);
     await key('Tab', 'Tab', 9);
     assert.equal(await evaluate(`document.activeElement === ${element}`), true);
     assert.equal(await evaluate(reveal), '1');
@@ -96,6 +113,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const sample = query('#thumbnail-showcase img');
   await waitFor(`${sample}?.naturalWidth === 64`);
   assert.deepEqual(await evaluate(`[${sample}.alt, getComputedStyle(${sample}).objectFit, ${sample}.offsetWidth, ${sample}.offsetHeight]`), ['Snowy mountain peaks', 'cover', 64, 64]);
+  assert.deepEqual(await evaluate(`[${query('#thumbnail-examples > h2')}.textContent,
+    ${query('#thumbnail-showcase')}.getAttribute('aria-label'),
+    ${query('#thumbnail-showcase')}.textContent.trim(),
+    ${query('#thumbnail-showcase')}.querySelectorAll('button').length]`),
+  ['Thumbnail', 'snowy-peaks.jpg — Snowy mountain peaks', '', 0]);
   await hover(sample);
   await waitFor(`[...document.querySelectorAll('[role=tooltip]')].some(tip => tip.textContent === 'snowy-peaks.jpg' && tip.getClientRects().length > 0)`);
   await move(0, 0);
@@ -107,6 +129,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     root.dataset.disabled ?? null, root.querySelector('button').getAttribute('aria-disabled'),
     getComputedStyle(root.querySelector('.astryx-thumbnail__remove')).opacity,
   ])`), [[null, null, '1'], [null, null, '1'], ['true', 'true', '0'], ['true', 'true', '0']]);
+  assert.deepEqual(await evaluate(`[${query('#thumbnail-disabled')}.previousElementSibling.textContent,
+    [...${query('#thumbnail-disabled')}.querySelectorAll('.astryx-thumbnail')].map(root => [
+      root.getAttribute('aria-label'), !!root.querySelector('img'),
+      !!root.querySelector('.astryx-thumbnail__placeholder'),
+      root.querySelectorAll('button').length,
+      root.querySelector('button').getAttribute('aria-label'),
+      getComputedStyle(root).opacity,
+    ])]`), ['Thumbnail — Disabled', [
+      ['golden-sunset.jpg — Golden sunset over mountains', true, false, 1, 'Remove golden-sunset.jpg — Golden sunset over mountains', '1'],
+      ['document.pdf', false, true, 1, 'Remove document.pdf', '1'],
+      ['golden-sunset.jpg — Golden sunset over mountains', true, false, 1, 'Remove golden-sunset.jpg — Golden sunset over mountains', '0.5'],
+      ['document.pdf', false, true, 1, 'Remove document.pdf', '0.5'],
+    ]]);
   const removable = query('#thumbnail-removable');
   assert.deepEqual(await evaluate(`[...${removable}.querySelectorAll('.astryx-thumbnail__remove')].map(node => getComputedStyle(node).opacity)`), ['1', '1', '1', '1']);
   assert.equal(await evaluate(`!!${removable}.querySelector('.astryx-thumbnail__open')`), false);
@@ -120,11 +155,32 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   assert.equal(await evaluate(`${removable}.textContent.trim()`), 'All removed.');
 
-  await evaluate(`${gallery}.querySelector('.astryx-thumbnail__open').click()`);
-  await waitFor(`${gallery}.textContent.includes('Selected: forest-night.jpg')`);
-  await evaluate(`${gallery}.querySelector('.astryx-thumbnail__remove button').click()`);
+  const attachments = [
+    ['forest-night.jpg', 'Forest at night under a crescent moon'],
+    ['misty-valley.jpg', 'Misty mountain valley'],
+    ['golden-sunset.jpg', 'Golden sunset over mountains'],
+    ['snowy-peaks.jpg', 'Snowy mountain peaks'],
+  ];
+  assert.deepEqual(await evaluate(`[${gallery}.parentElement.previousElementSibling.textContent,
+    ${gallery}.previousElementSibling.textContent]`),
+  ['Thumbnail — Gallery', 'Click to preview, dismiss to remove']);
+  await waitFor(`[...${gallery}.querySelectorAll('img')].length === 4 &&
+    [...${gallery}.querySelectorAll('img')].every(image => image.naturalWidth === 64)`);
+  assert.deepEqual(await evaluate(`[...${gallery}.querySelectorAll('.astryx-thumbnail')].map(root => [
+    root.getAttribute('aria-label'), root.querySelector('img').alt,
+    root.querySelector('.astryx-thumbnail__open').getAttribute('aria-label'),
+    root.querySelector('.astryx-thumbnail__remove button').getAttribute('aria-label'),
+  ])`), attachments.map(([label, alt]) => [`${label} — ${alt}`, alt, `Open ${label} — ${alt}`, `Remove ${label} — ${alt}`]));
+  for (const [index, [label]] of attachments.entries()) {
+    await click(`${gallery}.querySelectorAll('.astryx-thumbnail__open')[${index}]`);
+    await waitFor(`${gallery}.textContent.trim() === ${JSON.stringify(`Selected: ${label}`)}`);
+  }
+  // Removing a different item must neither change selection nor invoke Open.
+  await click(`${gallery}.querySelector('.astryx-thumbnail__remove button')`);
   await waitFor(`${gallery}.querySelectorAll('.astryx-thumbnail').length === 3`);
-  assert.equal(await evaluate(`${gallery}.textContent.trim()`), 'Selected: forest-night.jpg');
+  assert.equal(await evaluate(`${gallery}.textContent.trim()`), 'Selected: snowy-peaks.jpg');
+  assert.deepEqual(await evaluate(`[...${gallery}.querySelectorAll('img')].map(image => image.alt)`),
+    attachments.slice(1).map(([, alt]) => alt));
   const warnings = query('#thumbnail-warnings');
   assert.deepEqual(await evaluate('window.thumbnailWarnings'), []);
   const isDebug = await evaluate(`${warnings}.dataset.debug === 'true'`);
