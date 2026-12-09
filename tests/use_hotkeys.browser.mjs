@@ -69,6 +69,10 @@ const listenerCounts = () => evaluate('[window.__hotkeysAdded, window.__hotkeysR
 try {
   await send('Page.enable');
   await send('Runtime.enable');
+  // /json/new creates a background target. Chrome can update activeElement there
+  // without delivering focus events, so explicitly emulate an active page.
+  await send('Emulation.setFocusEmulationEnabled', {enabled: true});
+  await send('Page.bringToFront');
   for (const isApple of [true, false]) {
     const init = {ctrlKey: !isApple, metaKey: isApple};
     const opposite = {ctrlKey: isApple, metaKey: !isApple};
@@ -116,7 +120,8 @@ try {
     await project('Beacon');
 
     // Dialog dismissal may restore focus to Search. Establish a fresh focus transition
-    // so the ordering assertion cannot mistake an already-focused input for a callback.
+    // on a focused document so activeElement alone cannot stand in for a focus event.
+    assert.equal(await evaluate('document.hasFocus()'), true, 'CDP fixture has page focus before testing native focus ordering');
     await evaluate(`${search}.blur()`);
     assert.equal(await evaluate(`document.activeElement === ${search}`), false);
     assert.deepEqual(await evaluate(`(() => {

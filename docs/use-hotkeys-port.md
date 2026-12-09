@@ -59,6 +59,19 @@ Local repair checks: `node --check tests/use_hotkeys.browser.mjs` and
 `git diff --check`. Cargo and browser execution remain coordinator-owned and were
 not run locally; the repaired browser assertions are not yet verified at runtime.
 
+### Background-target focus repair
+
+Checkpoint `24a0ad97` again passed the four Rust tests but returned
+`[true, false, false]` for the strengthened focus-order comparison. Blurring alone
+does not establish document focus: Chrome can update `activeElement` in a
+background CDP target without delivering native focus events. The suite now
+explicitly enables `Emulation.setFocusEmulationEnabled` and calls
+`Page.bringToFront` after attaching to its new target. Before the ordering probe,
+it asserts `document.hasFocus()` is true. The fresh-focus and
+prevented-before-focus comparison remains `[true, true, true]`; no assertions
+were removed and no production code changed. This repair still requires the
+coordinator's browser run; no runtime pass is claimed locally.
+
 The hook has no rendered output or appearance variants. These are behavioral and
 DOM assertions, not pinned screenshot comparisons. No visual parity, physical
 keyboard/device checks, focus-restoration audit, or spoken-output checks are
