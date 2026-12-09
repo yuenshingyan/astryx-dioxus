@@ -57,6 +57,51 @@ PR #241 (`5f3a872`) passed full CI and eleven integrated Chrome suites, includin
 - **05 publicly supported passthrough:** The pinned type excludes `role`, `tabIndex` and naming attributes, even though a React spread can still forward them. Rust's existing `GlobalAttributes` passthrough remains unchanged; narrowing a public API needs approval. Do not pass a role, tab stop or interactive child to the indicator.
 - **06, 08, 09 theme-installed replacement:** Registry resolution belongs under `src/indicator/`, but the theme currently only provides stylesheet scoping and the theme/host changes are outside this assignment. Required files for the named recipe paths are `src/theme/component.rs` (theme registry input/context), `src/lib.rs` (public API exports), `src/checkbox_input/component.rs` (checkbox slot), `src/selector/with_options.rs` (resolve and mount the check slot in both states instead of the inline selected-only icon), and `src/radio_list/radio_list_item.rs` (whole radio replacement). Other existing slots would need the same wiring in `src/dropdown_menu/dropdown_menu_checkbox_item.rs`, `src/dropdown_menu/dropdown_menu_radio_item.rs`, `src/tab_list/tab_menu.rs`, and `src/tokenizer/bottom_sheet.rs`. No local registry was added that the production hosts cannot use.
 
+## Closure-05 follow-up (agent-01)
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md` before adding tests. Re-fetched the pinned
+`RadioIndicator.tsx`, `Indicator.doc.mjs`, and `types.ts`; their Git blob hashes
+match the inventory above. Production code, examples, and styles are unchanged.
+
+Added `every_radio_state_is_decorative_and_disabled_is_only_visual` to test both
+states, both sizes, and disabled/enabled roots: one protected hidden span, no
+input, role, tab stop, semantic checked/disabled attributes, or emitted keyboard
+attributes. `radio_visual_can_draw_where_the_default_unchecked_check_draws_nothing`
+compares SSR output of the default unchecked check and radio: the radio retains
+its circle without a dot. This is **not** a registry integration test.
+`showcase_distinguishes_css_restyling_from_family_replacement` asserts the two
+restyle selectors, the BrandCheckbox link, and the explicit no-theme-installation
+caveats. These assertions protect recipe documentation, not runtime replacement.
+The existing `radio_indicator` browser suite now also checks every standalone
+circle for hidden-span semantics, `tabIndex === -1`, and absence of interactive
+descendants. Existing computed hover/motion/forced-color and native-host keyboard
+assertions remain in that executable suite.
+
+Only standalone rustfmt, Node syntax checking, and `git diff --check` ran here;
+Cargo and Chrome were intentionally not run. Coordinator execution is required
+for all new SSR/browser assertions. No spoken output, device testing, raster
+comparison, or additional visual parity is claimed.
+
+Still **BLOCKED**, with prerequisites:
+
+- **05:** Approval to narrow the existing public `GlobalAttributes` API (especially
+  `role`/`tabindex`), followed by an implementation within an approved API scope.
+  A real manual AT session must record the owner's name/state announcement.
+  The coordinator must run the existing native-host keyboard/focus assertions.
+- **05 appearance:** Reproducible rendered upstream reference captures at the pin
+  (including forced-color raster, fixed Chrome version, viewport, device scale,
+  theme and interaction state), plus an actual output-image comparison test.
+  No such captures are supplied; DOM or computed-style assertions do not close
+  this item, and no synthetic reference was substituted.
+- **06/08:** Approval to edit the theme context/public exports and owning control
+  files listed above. A private registry under `src/indicator/` alone cannot
+  install `indicators.radio`, `indicators.check`, or `indicators.checkbox` in the
+  real hosts. Family-level replacement and its installed BrandCheckbox recipe
+  therefore remain unimplemented, not extra radio states. The pin's replacement
+  recipe uses shallow `isRenderable`, not a nullish check; the linked Rust example
+  uses explicit `Option<Element>` normalization and is only direct composition.
+
 Integrator, against a separately started showcase:
 
 ```sh
