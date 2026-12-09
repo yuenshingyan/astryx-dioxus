@@ -61,6 +61,29 @@ fn provider_calendar_is_ignored_and_all_cells_keep_gregorian_fields() {
 }
 
 #[test]
+fn data_only_hook_leaves_rendering_and_picker_semantics_to_the_caller() {
+    let mut dom = VirtualDom::new(|| {
+        let grid = use_calendar_days(UseCalendarDaysOptions::new(2026, 12)).unwrap();
+        assert_eq!(grid.days().iter().filter(|day| !day.is_outside).count(), 31);
+        // Obtaining the grid does not insert any rendering or picker behavior.
+        rsx! { output { "caller-only" } }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("<output>caller-only</output>"));
+    for unwanted in [
+        "<table",
+        "<button",
+        "role=",
+        "tabindex=",
+        "aria-selected=",
+        "2026-12-01",
+    ] {
+        assert!(!html.contains(unwanted), "unexpected hook markup: {html}");
+    }
+}
+
+#[test]
 fn unavailable_calendar_warns_once_per_identifier_in_development() {
     const CHILD: &str = "ASTRYX_CALENDAR_DAYS_WARNING_CHILD";
     if std::env::var_os(CHILD).is_some() {

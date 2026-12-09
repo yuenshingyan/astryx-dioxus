@@ -64,6 +64,49 @@ doc again: filler cells retain their actual Gregorian dates across year edges.
 Standalone rustfmt and `git diff --check` passed for the repair; Cargo and Chrome
 were not run, per assignment. Coordinator rerun is required.
 
+## Closure assignment useCalendarDays-closure-05
+
+Reviewed `AGENTS.md`, both calendar port notes, `docs/queue-recovery.md`, and
+saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier
+changes only). Re-read the pinned hook and fetched its API doc and Month Grid
+metadata at `476a3153417dbf75c565f7df05b0784e94ddd59e`; their Git blob IDs
+match those listed above. Production behavior already exists and is unchanged.
+
+- **05:** `defaults_to_sunday_first_and_six_rows_with_real_filler_dates` checks
+  previous-year filler, January in-month and February filler date/ISO/number/flag
+  tuples. `provider_calendar_is_ignored_and_all_cells_keep_gregorian_fields`
+  checks every cell against explicit Gregorian tuples with French headers and
+  an unrelated provider calendar. `provider_locale_controls_headers_but_not_numbering`
+  checks Monday-first French headings with December day 1. Added
+  `data_only_hook_leaves_rendering_and_picker_semantics_to_the_caller`: obtaining
+  the data renders only caller-supplied output, with no table, button, grid role,
+  tab stop or selected state inserted by the hook. The existing actual browser
+  suite `use_calendar_days` asserts column scopes, caption, seven-cell rows,
+  filler/in-month data and distinct text colors, absence of picker markup, and
+  Sunday/Monday control round trips. These are data/DOM contracts, **not visual
+  parity**. Selection, keyboard and accessible grid behavior remain caller-owned;
+  use `Calendar` for a full picker.
+- **06 — partially BLOCKED:** The pinned API doc has no `examples` field and
+  documents compact availability grids / mini calendars. But the pinned template
+  metadata explicitly names `useCalendarDays — Month Grid` and sets
+  `exampleFor: 'useCalendarDays'`. Exact upstream `.doc.mjs` fixtures are retained
+  in `tests/fixtures/use-calendar-days-closure/`. The executable Node test
+  `pinned_docs_have_no_inline_examples_but_do_have_associated_template_metadata`
+  verifies both Git blob hashes, imports the actual metadata, checks absence of
+  hook inline examples, checks both use cases and the Calendar recommendation,
+  and asserts the positive template association. It does not pretend the
+  association is absent. **Prerequisite:** coordinator/requirement-owner approval
+  to reconcile requirement 06's no-associated-template wording with the pinned
+  source (or supply an authorized different reference). No template was removed
+  and no checklist closure is claimed.
+
+Ran `node --test tests/use_calendar_days_closure.browser.mjs` (all three tests
+passed), existing browser suite syntax check, standalone rustfmt on the changed
+Rust suite, and `git diff --check`. Cargo/Rust execution and actual browser checks
+are deferred to the coordinator as requested. No Chrome, server, manual device,
+spoken-output or appearance comparison checks were run. No pinned-appearance
+claim is made by this assignment.
+
 ## Blocked
 
 - **03–04, native host parity:** Native Rust has no JavaScript Temporal or Intl host. Nonaligned calendars use the documented Gregorian fallback. For locales outside the pinned weekday table, native uses English; matching the browser's additional Intl locale coverage in native SSR would require an approved locale data/formatting backend (e.g. dependencies in `Cargo.toml` and `Cargo.lock`, both outside the assigned paths). Applications hydrating native SSR should avoid using an alternate browser-only calendar or a browser-only weekday locale as first-render data unless they handle that mismatch.

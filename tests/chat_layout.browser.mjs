@@ -59,13 +59,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const area = getComputedStyle(layout.querySelector('.astryx-chat-layout__messages'));
       const composer = getComputedStyle(layout.querySelector('.astryx-chat-layout__composer'));
       const blur = getComputedStyle(layout.querySelector('.astryx-chat-layout__blur'));
+      const inner = getComputedStyle(layout.querySelector('.astryx-chat-layout__composer-inner'));
       return [layout.dataset.density, area.maxWidth, area.paddingInlineStart,
-        composer.paddingInlineStart, composer.paddingBlockEnd, blur.height, blur.backdropFilter];
+        composer.paddingInlineStart, composer.paddingBlockEnd, blur.height, blur.backdropFilter,
+        inner.maxWidth, blur.maskImage, area.position, area.flexGrow, area.flexShrink];
     });
   })()`), [
-    ['balanced', '100%', '0px', '12px', '12px', '100px', 'blur(12px)'],
-    ['compact', '100%', '0px', '8px', '8px', '80px', 'blur(12px)'],
-    ['spacious', '800px', '16px', '16px', '12px', '120px', 'blur(12px)'],
+    ['balanced', '100%', '0px', '12px', '12px', '100px', 'blur(12px)',
+      '100%', 'linear-gradient(rgba(0, 0, 0, 0), rgb(0, 0, 0) 36px)', 'static', '1', '0'],
+    ['compact', '100%', '0px', '8px', '8px', '80px', 'blur(12px)',
+      '100%', 'linear-gradient(rgba(0, 0, 0, 0), rgb(0, 0, 0) 24px)', 'static', '1', '0'],
+    ['spacious', '800px', '16px', '16px', '12px', '120px', 'blur(12px)',
+      '800px', 'linear-gradient(rgba(0, 0, 0, 0), rgb(0, 0, 0) 48px)', 'static', '1', '0'],
   ]);
   assert.equal(await evaluate(`(() => {
     const layout = document.getElementById('chat-layout-empty');
