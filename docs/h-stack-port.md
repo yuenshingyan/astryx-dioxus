@@ -42,7 +42,7 @@ Added focused verification:
   and heights in fixed 240-by-60 frames with three 20px children. Omitted cross
   alignment must actually stretch children to 60px. Existing flow probes verify
   nowrap/wrap/wrap-reverse line order and real positive LTR/negative RTL scrolling.
-- Existing executable suites `h_stack` and `h_stack.browser` remain declared in
+- Existing executable suites `h_stack` (Rust and browser) remain declared in
   `docs/closure-evidence/HStack-closure-01.json`; they already cover every alignment
   spelling, default props, Basic LTR/RTL order, wrapping and scrolling.
 
@@ -51,6 +51,12 @@ Local checks: `node --check tests/h_stack_closure.browser.mjs`, standalone
 and `git diff --check` passed. Cargo and live browser execution were deliberately
 not run (assignment constraint); the coordinator must run the declared suites on
 its rebuilt showcase. No Chrome or background service was started.
+
+Repair validation: the evidence browser suite IDs are `h_stack` and
+`h_stack_closure`, without the `.browser.mjs` suffix expected to be appended by
+the queue verifier. `python3 scripts/verify_queue_contribution.py --require-closure-evidence --list`
+passed with the repaired report staged; this lists suites without executing Cargo
+or starting Chrome.
 
 These are behavioral geometry tests, not pinned visual comparisons. No screenshot
 parity, manual device checks, or spoken-output checks are claimed. Appearance

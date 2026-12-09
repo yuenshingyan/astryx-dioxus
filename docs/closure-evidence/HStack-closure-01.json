@@ -11,7 +11,7 @@
     "h_stack_closure"
   ],
   "browser": [
-    "h_stack.browser",
-    "h_stack_closure.browser"
+    "h_stack",
+    "h_stack_closure"
   ]
 }
