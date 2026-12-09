@@ -11,6 +11,19 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   const near = (actual, expected, label) => {
     assert.ok(Math.abs(actual - expected) < 0.1, `${label}: ${actual} != ${expected}`);
   };
+  // Compare computed values in the same engine: flex-start/flex-end may
+  // serialize as flow-start/flow-end. Geometry below remains independently fixed.
+  const referenceAlignment = (property, value, dir) => evaluate(`(() => {
+    const ref = document.createElement('div');
+    ref.dir = ${JSON.stringify(dir)};
+    ref.style.display = 'flex';
+    ref.style.flexDirection = 'row';
+    ref.style[${JSON.stringify(property)}] = ${JSON.stringify(value)};
+    document.body.append(ref);
+    const result = getComputedStyle(ref)[${JSON.stringify(property)}];
+    ref.remove();
+    return result;
+  })()`);
   for (const dir of ['ltr', 'rtl']) {
     for (const [name, first, step, css] of [
       ['start', 0, 20, 'flex-start'],
@@ -20,6 +33,7 @@ await withTarget(async ({send, evaluate, waitFor}) => {
       ['around', 30, 80, 'space-around'],
       ['evenly', 45, 65, 'space-evenly'],
     ]) {
+      const expectedJustify = await referenceAlignment('justifyContent', css, dir);
       for (const mode of ['explicit', 'alias', 'conflict']) {
         const label = `${dir} main ${name} ${mode}`;
         const actual = await evaluate(`(() => {
@@ -35,7 +49,7 @@ await withTarget(async ({send, evaluate, waitFor}) => {
             })};
         })()`);
         assert.equal(actual.direction, 'row', label);
-        assert.equal(actual.justify, css, label);
+        assert.equal(actual.justify, expectedJustify, `${label} pinned declaration`);
         actual.children.forEach(([offset, top, height], index) => {
           near(offset, first + step * index, label);
           near(top, 0, `${label} same row`);
@@ -50,6 +64,7 @@ await withTarget(async ({send, evaluate, waitFor}) => {
       ['end', 50, 10, 'flex-end'],
       ['stretch', 0, 60, 'stretch'],
     ]) {
+      const expectedAlign = await referenceAlignment('alignItems', css, dir);
       for (const mode of ['explicit', 'alias', 'conflict']) {
         const label = `${dir} cross ${name} ${mode}`;
         const actual = await evaluate(`(() => {
@@ -62,7 +77,7 @@ await withTarget(async ({send, evaluate, waitFor}) => {
               return [rect.top - box.top, rect.height];
             })};
         })()`);
-        assert.equal(actual.align, css, label);
+        assert.equal(actual.align, expectedAlign, `${label} pinned declaration`);
         actual.children.forEach(([actualTop, actualHeight]) => {
           near(actualTop, top, label);
           near(actualHeight, height, label);

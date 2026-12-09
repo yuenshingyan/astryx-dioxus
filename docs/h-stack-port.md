@@ -58,6 +58,15 @@ the queue verifier. `python3 scripts/verify_queue_contribution.py --require-clos
 passed with the repaired report staged; this lists suites without executing Cargo
 or starting Chrome.
 
+Integration repair (`0464eed614239392dd5db8efe1b79b5479906ca6`): the coordinator
+reported `flow-start` versus `flex-start` in the closure browser suite. The suite
+now compares `justifyContent` and `alignItems` with an independently created flex
+reference using the pinned upstream declarations in the same engine and direction,
+rather than requiring one computed-style serialization. All fixed child-offset,
+height, LTR/RTL, wrapping, and scrolling assertions remain unchanged. Production
+code is unchanged. Repair checks: `node --check tests/h_stack_closure.browser.mjs`
+and `git diff --check` passed; Cargo and browser execution remain coordinator-owned.
+
 These are behavioral geometry tests, not pinned visual comparisons. No screenshot
 parity, manual device checks, or spoken-output checks are claimed. Appearance
 closure is outside this assignment; parent closure remains with the coordinator.
