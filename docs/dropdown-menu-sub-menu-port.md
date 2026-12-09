@@ -42,6 +42,20 @@ Local checks passed: `node --check tests/dropdown_menu_sub_menu_closure.browser.
 behavioral/geometry assertions, not pinned appearance comparisons; no raster parity,
 manual device checks, or spoken output is claimed. No checklist or parent closure is changed.
 
+### Integration repair
+
+The coordinator's checkpoint `ef5903982226bd8aa80400d6e45ff3b6706bd288` passed all
+four focused Rust tests, but the existing browser suite timed out expecting checkbox
+selection to close the nested drill-in stack. `DropdownMenuCheckboxItem` defaults
+`has_close_on_select` to false. The browser test now waits for focus at each pushed
+view, asserts the checkbox becomes checked while the root and drilled view stay open,
+and explicitly unwinds each level with Escape before proceeding. Production code and
+the fixture's default checkbox behavior are unchanged.
+
+Repair checks: Node syntax checks for both declared browser suites, evidence JSON
+parsing, and `git diff --check`. Cargo and browser execution remain deferred to the
+coordinator; no Chrome, background service, or manual device testing was run.
+
 ## Blocked / out of scope
 
 - **08:** The dialog is still a DOM descendant of the *parent* menu. Moving regioned panels to an upstream-style sibling host needs approval for changing surface ownership. Diagonal hover uses a close delay rather than the upstream safe triangle.
