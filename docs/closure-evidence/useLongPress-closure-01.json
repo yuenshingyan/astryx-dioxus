@@ -10,7 +10,7 @@
     "use_long_press"
   ],
   "browser": [
-    "use_long_press.browser",
-    "use_long_press_closure.browser"
+    "use_long_press",
+    "use_long_press_closure"
   ]
 }
