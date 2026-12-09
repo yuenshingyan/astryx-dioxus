@@ -1,4 +1,6 @@
-use astryx_dioxus::{UseClickableContainerOptions, use_clickable_container_ref};
+use astryx_dioxus::{
+    UseClickableContainerOptions, use_clickable_container, use_clickable_container_ref,
+};
 use dioxus::prelude::*;
 
 #[path = "../examples/showcase/use_clickable_container.rs"]
@@ -56,6 +58,42 @@ fn story_recipes_name_native_controls_without_assigning_the_surface_a_role() {
     }
     assert!(html.contains("href=\"#ucc-message-42\""));
     assert!(html.contains("useClickableContainer — Clickable Project Card"));
+}
+
+#[test]
+fn bare_hook_bindings_leave_markup_and_presentation_caller_owned() {
+    let html = render(|| {
+        let bindings = use_clickable_container(UseClickableContainerOptions::new(
+            use_clickable_container_ref(),
+        ));
+        rsx! {
+            div {
+                onmounted: bindings.on_mounted,
+                onclick: bindings.on_click,
+                onmouseup: bindings.on_mouse_up,
+                onpointerdown: bindings.on_pointer_down,
+                "Caller content"
+            }
+        }
+    });
+    // No stylesheet, inline style, variant class, template wrapper or control is
+    // supplied by the hook. The browser-only mounted marker is not presentation.
+    assert_eq!(html, "<div>Caller content</div>");
+}
+
+#[test]
+fn public_usage_documentation_points_to_the_full_upstream_story_recipe() {
+    let source = include_str!("../src/hooks/use_clickable_container.rs");
+    let documentation = source
+        .split_once("/// Make the surface around a named control")
+        .unwrap()
+        .1
+        .split_once("pub fn use_clickable_container(")
+        .unwrap()
+        .0;
+    assert!(documentation.contains("no role, tab stop or visual styles of its own"));
+    assert!(documentation.contains("`Core/Hooks/useClickableContainer` story for the full"));
+    assert!(documentation.contains("headless press-feedback, overlay and focus-outline recipe"));
 }
 
 #[test]
