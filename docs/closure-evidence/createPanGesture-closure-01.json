@@ -1,0 +1,11 @@
+{
+  "assignment": "createPanGesture-closure-01",
+  "requirements": {
+    "createPanGesture:01": "BLOCKED: no local factory or focused suite in the current or saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb tree. Upstream tests 'reports nothing for a drag off its axis', 'reports a vertical drag on the y axis, with nothing across it', and 'reports both axes without an axis' assert no callback, zero orthogonal values, and positive two-axis translation respectively; these were read, not run, and do not verify a Rust port or native scrolling. Requires approval and allowlist expansion for upstream-owned src/gestures/ infrastructure, or explicit ownership-relocation approval.",
+    "createPanGesture:02": "BLOCKED: no local event implementation to exercise. Upstream 'reports a horizontal drag as began, changed and ended values, and hands out no recognizer' asserts phase order, exact public keys, initial translation 0 and final translation 30 after 40px movement; 'reports a cancelled drag as cancelled, with no velocity' asserts zero cancellation velocity. These are source-review findings only. Local px/s and release-after-rest comparisons await the approved gestures module.",
+    "createPanGesture:03": "BLOCKED: no local input recognizer. Upstream 'is driven by a finger, a mouse and a pen alike' checks three phase sequences and 'reports nothing for a press or a long press' asserts no callback. Not executed or claimed as local evidence. Exact 10pt claim and selectable-text/user-select-none assertions require an approved gestures port and focused input tests.",
+    "createPanGesture:04": "BLOCKED: no local factory or caller example. Pinned createPanGesture.doc.mjs specifies touch-action-only writes, original-position plus translation, and ended velocity for caller settling. No local style-mutation or caller-animation comparison exists. Requires permission to preserve upstream gestures ownership before implementation; no appearance, device, or spoken-output verification claimed. See docs/create-pan-gesture-port.md."
+  },
+  "rust": ["bottom_sheet"],
+  "browser": []
+}
