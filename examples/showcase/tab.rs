@@ -36,6 +36,25 @@ pub(super) fn TabExamples() -> Element {
             }
             EditorTabs {}
             SettingsTabs {}
+            NavigationDiagnostic {}
+        }
+    }
+}
+
+// Intentional invalid association exercises the documented development warning.
+#[component]
+fn NavigationDiagnostic() -> Element {
+    let mut value = use_signal(|| "named".to_owned());
+    rsx! {
+        div { id: "tab-navigation-diagnostic", "data-development": cfg!(debug_assertions).to_string(),
+            h3 { "Navigation ignores panel IDs (development diagnostic)" }
+            TabList { label: "Navigation diagnostic", value: value(), overflow: "visible",
+                on_change: move |next| value.set(next),
+                Tab { value: "named", label: "Named action", panel_id: "not-a-navigation-panel" }
+                Tab { value: "hidden", label: "Hidden action", is_label_hidden: true,
+                    icon: rsx! { Icon { icon: "check" } },
+                }
+            }
         }
     }
 }
