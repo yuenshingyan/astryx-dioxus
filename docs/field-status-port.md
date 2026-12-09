@@ -53,6 +53,18 @@ comparison and coordinator execution. Existing overlap and glyph DOM assertions
 prove layout/anatomy only, not visual parity. FieldStatus:02 appearance remains
 open; the behavior assertions must not be used to close it.
 
+## Contribution selection repair
+
+The closure evidence declares only `field_status` as a browser suite.
+`field_status_announcement` is a Node VM unit suite (`.mjs`), not a tracked
+`.browser.mjs` suite; its five passing tests remain supporting evidence in the
+requirement summaries and are run separately with `node --test`.
+The staged evidence passes `verify_queue_contribution.py --list
+--require-closure-evidence`, selecting Rust `field_status` and
+`field_status_closure` plus browser `field_status`, without launching Cargo or
+Chrome. No production behavior changed. The pinned-appearance blocker above
+remains open.
+
 ## Upstream example urgency outside assigned paths
 
 The pinned doc illustrates an **assertive** form summary, but the port's public `use_announce` only sends polite action announcements. The demo uses the existing polite API. Requirement FieldStatus:04 asks for one

@@ -7,5 +7,5 @@
     "FieldStatus:04": "Existing showcase compares current and prior errors, calls use_announce only on identical failures, and focuses first invalid input. field_status.browser observes every nonempty live-region write: first failure yields exactly the two field errors and retains submit focus; each of two identical repeat failures yields exactly one count/first-error summary, no field writes, preserved description node identity, and first-invalid focus. Changed errors produce no summary; repeating the remaining error focuses city. Browser execution deferred. Summary is polite per existing public use_announce API; assigned requirement does not specify summary urgency."
   },
   "rust": ["field_status", "field_status_closure"],
-  "browser": ["field_status", "field_status_announcement"]
+  "browser": ["field_status"]
 }
