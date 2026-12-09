@@ -53,6 +53,18 @@ SSR fixtures only; production behavior and assertions are unchanged. Rechecked
 standalone rustfmt, browser JavaScript syntax, evidence JSON, and diff whitespace.
 Cargo and browser execution remain deferred to the coordinator as requested.
 
+### Size assertion repair
+
+The coordinator's check at `45142c60e4d0695a9d57549367f681ef40432773`
+passed the four base tests and two closure tests but found three `data-size`
+occurrences instead of two in the idle control. The decorative microphone SVG
+also carries a size. The closure test now checks the wrapper and delegated
+button opening tags independently, including the button's ghost variant and
+accessible name, rather than counting size attributes across descendants.
+Production code is unchanged. Standalone rustfmt, browser syntax, JSON parsing,
+and diff whitespace checks passed; Cargo and browser execution remain deferred
+to the coordinator.
+
 ## Blocked items
 
 Pinned visual parity remains **BLOCKED**: reproducible reference captures of the

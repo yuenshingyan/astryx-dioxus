@@ -39,10 +39,20 @@ fn both_sizes_render_as_ghost_icon_buttons_in_composer_send_actions() {
         .zip(["md", "sm"])
     {
         let control = control.split_once("</button>").expect("toggle button").0;
-        // Each size appears on both the wrapper and the delegated Button.
-        assert_eq!(control.matches(&format!("data-size=\"{size}\"")).count(), 2);
-        assert!(control.contains("data-variant=\"ghost\""));
-        assert!(control.contains("aria-label=\"Start dictation\""));
+        let wrapper_attributes = control.split_once('>').expect("wrapper opening tag").0;
+        let button_attributes = control
+            .split_once("<button ")
+            .expect("delegated button")
+            .1
+            .split_once('>')
+            .expect("button opening tag")
+            .0;
+        // The decorative SVG also has a size; assert each control's own attributes.
+        let size_attribute = format!("data-size=\"{size}\"");
+        assert!(wrapper_attributes.contains(&size_attribute));
+        assert!(button_attributes.contains(&size_attribute));
+        assert!(button_attributes.contains("data-variant=\"ghost\""));
+        assert!(button_attributes.contains("aria-label=\"Start dictation\""));
         assert!(control.contains("<svg"));
     }
     assert!(!actions.contains("astryx-chat-dictation-button__meter"));
