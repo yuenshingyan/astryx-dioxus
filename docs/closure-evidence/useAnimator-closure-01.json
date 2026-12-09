@@ -1,0 +1,11 @@
+{
+  "assignment": "useAnimator-closure-01",
+  "requirements": {
+    "useAnimator:01": "BLOCKED: no local hook or attachable factory exists. Reviewed pinned useAnimator.test.tsx handle-identity, unchanged-render-count, shared-node-identity, replacement translation and unmounted rest-snapshot assertions; these are upstream assertions, not executed Rust-port evidence. Requires shared src/animator factory and src/motion engine outside the allowlist.",
+    "useAnimator:02": "BLOCKED: pinned AnimatorChannel and REST define x/y in px, scale resting at 1, rotate in degrees, opacity 0–1. No local channel/rest assertion exists; entry-animation preset names are not animator channels. Requires the public factory under its original owner.",
+    "useAnimator:03": "BLOCKED: pinned method-key assertion compares exactly animate/decay/get/getVelocity/set/stop and render-count assertion checks no rerender. Factory awaits spring/decay completion using missing shared motion owners. No local velocity, stop, promise-completion or curve comparison exists; no substitute engine was added.",
+    "useAnimator:04": "BLOCKED: reviewed pinned documentation requiring handler/effect invocation, drag release velocity, non-drag controls and focus transfer before exit. No local showcase or executable interaction assertion exists. Requires the real factory/engine first and permission to register the example in examples/showcase.rs. No visual, device or spoken-output claim is made."
+  },
+  "rust": ["use_entry_animation"],
+  "browser": []
+}
