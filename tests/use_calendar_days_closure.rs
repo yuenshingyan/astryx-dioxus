@@ -24,10 +24,19 @@ fn provider_calendar_is_ignored_and_all_cells_keep_gregorian_fields() {
             ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
         );
         assert_eq!(grid.days()[0].iso, "2026-11-29");
-        for cell in grid.days() {
-            assert_eq!(cell.date.year, 2026);
+        // Fixed rows include next-year filler dates, not just the requested year.
+        for (index, cell) in grid.days().iter().enumerate() {
+            let expected_date = match index {
+                0..=1 => (2026, 11, 29 + index as u8),
+                2..=32 => (2026, 12, index as u8 - 1),
+                _ => (2027, 1, index as u8 - 32),
+            };
+            assert_eq!(
+                (cell.date.year, cell.date.month, cell.date.day),
+                expected_date
+            );
             assert_eq!(cell.day_number, cell.date.day);
-            assert_eq!(cell.is_outside, cell.date.month != 12);
+            assert_eq!(cell.is_outside, !(2..=32).contains(&index));
             assert_eq!(
                 cell.iso,
                 format!(

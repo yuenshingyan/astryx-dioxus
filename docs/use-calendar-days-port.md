@@ -52,6 +52,18 @@ Coordinator execution is required for Rust and actual browser suites. These
 requirements concern returned data, not pinned appearance; no visual parity is
 claimed and the Month Grid appearance work remains outside this assignment.
 
+### Integration assertion repair
+
+The coordinator's Rust run exposed an incorrect year assertion in
+`provider_calendar_is_ignored_and_all_cells_keep_gregorian_fields`: the fixed
+December 2026 grid legitimately continues into January 2027. The test now checks
+all 42 Gregorian date tuples explicitly by cell position (November 29–30,
+December 1–31, January 1–9), and checks outside flags against the December cell
+range. Production code is unchanged. Reviewed the pinned upstream hook and API
+doc again: filler cells retain their actual Gregorian dates across year edges.
+Standalone rustfmt and `git diff --check` passed for the repair; Cargo and Chrome
+were not run, per assignment. Coordinator rerun is required.
+
 ## Blocked
 
 - **03–04, native host parity:** Native Rust has no JavaScript Temporal or Intl host. Nonaligned calendars use the documented Gregorian fallback. For locales outside the pinned weekday table, native uses English; matching the browser's additional Intl locale coverage in native SSR would require an approved locale data/formatting backend (e.g. dependencies in `Cargo.toml` and `Cargo.lock`, both outside the assigned paths). Applications hydrating native SSR should avoid using an alternate browser-only calendar or a browser-only weekday locale as first-render data unless they handle that mismatch.
