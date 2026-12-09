@@ -30,6 +30,47 @@ For ticket references, use `r"\bT(\d+)\b"` with `g` and a ticket destination bui
 - Coordinator to run `cargo test --locked --test use_linkify --test linkify`, the WebAssembly showcase check/build, and `node tests/use_linkify.browser.mjs` against the rebuilt showcase and an existing Chrome CDP target. The full browser run checks both detection modes, both template/reference examples, generated anchor attributes, plain text preservation, and client-side keyboard routing. No Rust or browser tests were run in this worktree.
 - Visual comparison of the rendered comment thread/ticket text (line wrapping and external-link indicator) and non-Chromium verification remain open.
 
+## Closure assignment useLinkify-closure-01
+
+Reviewed `AGENTS.md`, the saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`
+before changing tests. That commit changes the Stack Toast suite mapping, not
+useLinkify; the current tree already contains the regex adapter and ticket example.
+Re-read the pinned `useLinkify.tsx`, `useLinkify.doc.mjs`, and
+`useLinkify.test.tsx` directly from the reference above. No production code changed.
+
+- **01 / 04:** New `builtins_toggle_preserves_custom_references_and_interleaved_text`
+  compares the entire descriptor vector for default options and explicit true:
+  issue capture-built destination, HTTP, HTTPS, email, all separating text, and
+  trailing text. With false it requires only the issue link and leaves both URLs
+  and email in one unchanged text node. Empty input must equal `[Text("")]`.
+- **02:** Existing `labels_captures_and_external_flag` checks the issue capture,
+  label override and external flag; `earlier_url_beats_a_ticket_inside_it_without_parsing_markup`
+  checks ticket captures and an absent optional capture. The existing browser suite
+  checks capture-built ticket labels/destinations and default full-match issue labels.
+  Its executable scanner-only branch verifies global matching, syntax/non-global
+  rejection, repeated scans, optional captures and Unicode boundaries. The regex
+  constructor remains WebAssembly-only; native/SSR parity is blocked below.
+  These are custom project-reference patterns, not style presets.
+- **03:** Existing `stable_start_then_pattern_order_and_overlap_discard` requires
+  the custom destination to beat the builtin at the same start, preserves custom
+  pattern tie order, and checks an earlier match in a later pattern beats an
+  overlapping later start. The existing ticket-in-URL test requires the earlier
+  builtin URL to win over the embedded custom ticket.
+- **04:** Existing `plain_empty_and_disabled_are_unchanged` checks a one-element
+  empty/plain array; `rendered_nodes_use_links_and_escape_labels` checks the hook's
+  real Link rendering, safe text escaping and external target. Rust returns
+  descriptors plus a renderable fragment rather than a ReactNode array.
+
+Local checks passed: `node tests/use_linkify.browser.mjs --scanner-only`,
+`rustfmt --edition 2024 --check tests/use_linkify.rs`, and `git diff --check`.
+Declared suites: Rust `use_linkify` and `linkify`; browser `use_linkify`.
+Cargo, the rebuilt WebAssembly showcase, and full browser execution are deferred
+to the coordinator. No Chrome or background service was started. No manual-device,
+spoken-output or visual-parity claim is made: no reproducible pinned appearance
+capture/comparison was added, and DOM assertions are behavioral evidence only.
+These four assigned requirements do not assign an appearance comparison.
+
 ## Blocked
 
 Native/SSR does not expose an ECMAScript regex constructor. It still supports caller-supplied scanners and all existing resolution/rendering behavior. Adding a native regex engine would require approval and changes to `Cargo.toml` and `Cargo.lock`, both outside the assigned paths. A different regex dialect would also need an explicit compatibility decision.
