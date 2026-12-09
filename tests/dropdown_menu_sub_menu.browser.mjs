@@ -163,7 +163,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await openRoot(dialogButton);
   await press('ArrowRight', 'ArrowRight', 39);
   await waitFor(`${dialog}.matches(':popover-open') && document.activeElement.textContent === 'Design'`);
-  assert.ok(await evaluate(`${labelRow}.getAttribute('aria-haspopup') === 'dialog' && ${dialog}.getAttribute('aria-modal') === 'true' && ${dialog}.getAttribute('aria-labelledby') === ${labelRow}.id && !${list}.contains(${field}) && !${list}.contains(${footer})`));
+  assert.ok(await evaluate(`${labelRow}.getAttribute('aria-haspopup') === 'dialog' && ${dialog}.getAttribute('aria-modal') === 'true' && ${dialog}.getAttribute('aria-label') === 'Choose label' && ${list}.getAttribute('aria-label') === 'Choose label' && !${list}.contains(${field}) && !${list}.contains(${footer})`));
   assert.equal(await evaluate(`${dialog}.getAttribute('role')`), 'dialog');
   const {nodes: dialogNodes} = await send('Accessibility.getFullAXTree');
   const exposedDialogs = dialogNodes.filter(node => !node.ignored && node.role?.value === 'dialog');
@@ -183,6 +183,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(focused(footer));
   await press('Escape', 'Escape', 27);
   await waitFor(`!${dialog}.matches(':popover-open') && ${focused(labelRow)}`);
+  assert.ok(await evaluate(`${dialog}.getAttribute('aria-labelledby') === ${labelRow}.id && ${list}.getAttribute('aria-labelledby') === ${labelRow}.id && !${dialog}.hasAttribute('aria-label') && !${list}.hasAttribute('aria-label') && !${labelRow}.inert`),
+    'closing restores both naming references and the trigger interactivity');
   await press('ArrowRight', 'ArrowRight', 39);
   await waitFor(`${dialog}.matches(':popover-open')`);
   await evaluate(`${field}.focus(); ${dialog}.dispatchEvent(new PointerEvent('pointerover', {bubbles:true, pointerType:'mouse'})); ${field}.blur()`);

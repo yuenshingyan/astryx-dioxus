@@ -101,10 +101,27 @@ exposure from incorrect naming. No production repair is claimed without that
 result. Local verification is limited to Node syntax, JSON parsing and diff checks;
 Cargo and Chrome were not run, as instructed.
 
-BLOCKED: The coordinator must rerun `dropdown_menu_sub_menu` and provide the
-expanded AX failure diagnostic (or authorize browser investigation). If fixing
-exposure requires the upstream sibling surface host, approval to change root
-surface ownership is required before implementing that adaptation.
+### Closure-05 naming repair (checkpoint `0675d971`)
+
+The expanded diagnostic exposes a dialog, but its computed name is `›`: the
+`aria-labelledby` reference reaches the trigger after modal engagement makes it
+inert. This is a naming failure, not the previously suspected absent dialog role.
+The controller now captures the trigger label before hiding/inerting peers and
+uses that name directly on the dialog and its menu during modality. Closing
+restores both original naming attributes, alongside the existing inert cleanup.
+No nodes move and no root surface ownership changes.
+
+The browser suite retains the exact exposed AX role/name assertion (`Choose label`),
+asserts the active dialog and inner menu names, and asserts both original
+`aria-labelledby` references and trigger interactivity are restored on Escape.
+This repairs production naming rather than relaxing the failed AX comparison.
+The coordinator must execute it; this repair is not yet browser-verified.
+
+Local checks: `node --check` for the controller and both declared browser suites,
+evidence JSON parsing, and `git diff --check`. No Cargo, Chrome, background service,
+manual device test, or spoken-output check was run. The pinned source/spec caches
+were re-read and their Git blob hashes verified. The separate full upstream sibling
+surface ownership parity blocker remains; changing that ownership needs approval.
 
 ## Blocked / out of scope
 
