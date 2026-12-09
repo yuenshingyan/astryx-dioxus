@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{IndicatorSize, RadioIndicator, RadioIndicatorState};
+use astryx_dioxus::{CheckIndicator, IndicatorSize, RadioIndicator, RadioIndicatorState};
 
 #[path = "../examples/showcase/radio_indicator.rs"]
 mod showcase;
@@ -25,6 +25,64 @@ fn unchecked_retains_decorative_circle_without_a_dot() {
         "<input",
     ] {
         assert!(!html.contains(absent), "{html}");
+    }
+}
+
+#[test]
+fn every_radio_state_is_decorative_and_disabled_is_only_visual() {
+    for state in [RadioIndicatorState::Unchecked, RadioIndicatorState::Checked] {
+        for size in [IndicatorSize::Small, IndicatorSize::Medium] {
+            for is_disabled in [false, true] {
+                let html = render_element(rsx! {
+                    RadioIndicator { state, size, is_disabled, "aria-hidden": "false" }
+                });
+                assert!(html.starts_with("<span"), "{html}");
+                assert_eq!(html.matches("aria-hidden=\"true\"").count(), 1, "{html}");
+                assert!(!html.contains("aria-hidden=\"false\""), "{html}");
+                assert_eq!(html.contains("data-disabled="), is_disabled, "{html}");
+                for absent in [
+                    "<input",
+                    "role=",
+                    "tabindex=",
+                    "aria-checked=",
+                    "aria-disabled=",
+                    " disabled=",
+                    "autofocus=",
+                    "onkeydown=",
+                    "onkeyup=",
+                ] {
+                    assert!(!html.contains(absent), "{absent}: {html}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn radio_visual_can_draw_where_the_default_unchecked_check_draws_nothing() {
+    let check = render_element(rsx! { CheckIndicator { state: RadioIndicatorState::Unchecked } });
+    let radio = render_element(rsx! { RadioIndicator { state: RadioIndicatorState::Unchecked } });
+    assert!(!check.contains("<span"), "{check}");
+    assert!(!check.contains("<svg"), "{check}");
+    assert!(radio.contains("class=\"astryx-radio-indicator "), "{radio}");
+    assert!(radio.contains("aria-hidden=\"true\""), "{radio}");
+    assert!(!radio.contains("astryx-radio-indicator-dot"), "{radio}");
+    // Direct composition verifies the visual, not theme registry installation.
+}
+
+#[test]
+fn showcase_distinguishes_css_restyling_from_family_replacement() {
+    let html = render_element(rsx! { RadioIndicatorExamples {} });
+    for expected in [
+        "#radio-restyle .astryx-radio-indicator { border-width: 2px; }",
+        "#radio-restyle .astryx-radio-indicator-dot { border-radius: 2px; }",
+        "href=\"#ci-star\"",
+        "See BrandCheckbox in the CheckboxIndicator showcase.",
+        "not a new radio state or a theme-installed override",
+        "empty circle even on unselected options",
+        "does not install a theme override",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
     }
 }
 

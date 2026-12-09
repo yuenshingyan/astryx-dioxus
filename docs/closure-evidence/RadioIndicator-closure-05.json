@@ -1,0 +1,15 @@
+{
+  "assignment": "RadioIndicator-closure-05",
+  "requirements": {
+    "RadioIndicator:05": "Production behavior unchanged after reviewing saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb, recovery notes, and pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e. Added every_radio_state_is_decorative_and_disabled_is_only_visual: both states/sizes and disabled values assert one protected aria-hidden span and no input, role, tabindex, semantic checked/disabled or keyboard attributes. Expanded radio_indicator browser suite asserts hidden SPAN, tabIndex -1, no role/tabindex/semantic state or interactive descendants on standalone examples. Existing browser assertions compare scoped hover paint against baseline, reduced-motion transition duration to 0s, forced-color dot/fill inequality, native radio Tab/Shift+Tab/ArrowRight selection and owner outline versus no indicator outline. These suites were NOT executed here. BLOCKED: approval to narrow public GlobalAttributes role/tabindex passthrough; coordinator execution of native-host tests; manual AT name/state announcement evidence; reproducible pinned rendered captures and actual raster comparisons including forced colors. No DOM assertion is claimed as visual parity or spoken output.",
+    "RadioIndicator:06": "Added radio_visual_can_draw_where_the_default_unchecked_check_draws_nothing: compares SSR unchecked CheckIndicator (no span/svg) with RadioIndicator (hidden circle, no dot). Added showcase_distinguishes_css_restyling_from_family_replacement: asserts separate circle/dot CSS selectors and no-theme-installation caveats. Existing radio_indicator browser suite compares 2px borders/dot radius and muted disabled fill. Tests await coordinator execution. BLOCKED: installed indicators.radio whole replacement and indicators.check mapping require approved edits to src/theme/component.rs, src/lib.rs and actual owning controls (including src/selector/with_options.rs and src/radio_list/radio_list_item.rs), outside allowed files. Direct composition does not verify registry installation.",
+    "RadioIndicator:08": "Pinned Indicator.doc.mjs recipe reviewed: indicators.checkbox receives BrandCheckbox with token styles and shallow isRenderable children priority; it is not a third radio state. showcase_distinguishes_css_restyling_from_family_replacement asserts the actual #ci-star BrandCheckbox link and explicit direct-composition/no-new-radio-state caveat. Existing shallow_empty_scalars_preserve_the_state_mark and shallow_accepted_children_replace_the_mark_in_both_states cover the RadioIndicator shallow child adapter, not an installed custom checkbox. BLOCKED: approval to wire theme registry/context/public exports and checkbox owner in src/theme/component.rs, src/lib.rs and src/checkbox_input/component.rs (plus other named slots documented in port notes). Linked Option<Element> example is not claimed as a theme-installed replacement or a complete isRenderable port. No production placeholder added."
+  },
+  "rust": [
+    "radio_indicator",
+    "radio_indicator_closure"
+  ],
+  "browser": [
+    "radio_indicator"
+  ]
+}
