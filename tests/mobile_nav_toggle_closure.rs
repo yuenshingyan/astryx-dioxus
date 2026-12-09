@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use dioxus::core::Mutation;
-use dioxus::html::PlatformEventData;
+use dioxus::html::{self as html, PlatformEventData, set_event_converter};
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
@@ -11,8 +11,97 @@ use astryx_dioxus::{
     MobileNavToggle,
 };
 
+// Only clicks are dispatched here; fail loudly if the fixture starts using
+// another platform event. This does not require the optional serialize feature.
+struct ClickEventConverter;
+
+macro_rules! unsupported_events {
+    ($($method:ident => $data:ident),* $(,)?) => {
+        $(fn $method(&self, _: &PlatformEventData) -> html::$data {
+            panic!("unexpected event conversion: {}", stringify!($method));
+        })*
+    };
+}
+
+impl html::HtmlEventConverter for ClickEventConverter {
+    fn convert_mouse_data(&self, event: &PlatformEventData) -> MouseData {
+        event
+            .downcast::<TestMouseData>()
+            .expect("test click payload")
+            .clone()
+            .into()
+    }
+
+    unsupported_events! {
+        convert_animation_data => AnimationData,
+        convert_cancel_data => CancelData,
+        convert_clipboard_data => ClipboardData,
+        convert_composition_data => CompositionData,
+        convert_drag_data => DragData,
+        convert_focus_data => FocusData,
+        convert_form_data => FormData,
+        convert_image_data => ImageData,
+        convert_keyboard_data => KeyboardData,
+        convert_media_data => MediaData,
+        convert_mounted_data => MountedData,
+        convert_pointer_data => PointerData,
+        convert_resize_data => ResizeData,
+        convert_scroll_data => ScrollData,
+        convert_selection_data => SelectionData,
+        convert_toggle_data => ToggleData,
+        convert_touch_data => TouchData,
+        convert_transition_data => TransitionData,
+        convert_visible_data => VisibleData,
+        convert_wheel_data => WheelData,
+    }
+}
+
+#[derive(Clone)]
+struct TestMouseData;
+
+impl html::HasMouseData for TestMouseData {
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+}
+
+impl html::InteractionLocation for TestMouseData {
+    fn client_coordinates(&self) -> html::geometry::ClientPoint {
+        Default::default()
+    }
+    fn page_coordinates(&self) -> html::geometry::PagePoint {
+        Default::default()
+    }
+    fn screen_coordinates(&self) -> html::geometry::ScreenPoint {
+        Default::default()
+    }
+}
+
+impl html::InteractionElementOffset for TestMouseData {
+    fn element_coordinates(&self) -> html::geometry::ElementPoint {
+        Default::default()
+    }
+}
+
+impl html::ModifiersInteraction for TestMouseData {
+    fn modifiers(&self) -> html::Modifiers {
+        html::Modifiers::empty()
+    }
+}
+
+impl html::PointerInteraction for TestMouseData {
+    fn held_buttons(&self) -> html::input_data::MouseButtonSet {
+        Default::default()
+    }
+    fn trigger_button(&self) -> Option<html::input_data::MouseButton> {
+        Some(html::input_data::MouseButton::Primary)
+    }
+}
+
 #[test]
 fn click_toggles_context_before_calling_the_caller_and_updates_owned_aria() {
+    // SSR has no renderer to install the platform-to-HTML event conversion.
+    set_event_converter(Box::new(ClickEventConverter));
     let calls = Rc::new(RefCell::new(Vec::new()));
     let mut dom = VirtualDom::new_with_props(
         |calls: Rc<RefCell<Vec<&'static str>>>| {
@@ -55,7 +144,10 @@ fn click_toggles_context_before_calling_the_caller_and_updates_owned_aria() {
         .expect("the toggle button listens for click");
 
     for is_open in [true, false] {
-        let click = Event::new(Rc::new(PlatformEventData::new(Box::new(()))), true);
+        let click = Event::new(
+            Rc::new(PlatformEventData::new(Box::new(TestMouseData))),
+            true,
+        );
         dom.runtime()
             .handle_event("click", click.into_any(), button);
         dom.render_immediate_to_vec();

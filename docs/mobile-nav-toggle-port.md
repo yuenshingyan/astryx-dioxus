@@ -53,6 +53,17 @@ assignment. Supply those artifacts (including capture viewport/theme/state and
 pinned provenance) before claiming visual parity. No DOM assertion here is offered
 as visual evidence.
 
+## Integration repair
+
+The coordinator's focused run passed all six `mobile_nav_toggle` tests and the
+AppShell gating closure test, but the click-order test panicked before dispatch:
+SSR had not installed Dioxus's platform-event converter. The test now installs a
+click-only converter and supplies a typed mouse payload. Unexpected event kinds
+fail explicitly; no optional serialization feature, dependency, or production
+change is needed. The callback-order and owned-ARIA assertions are unchanged.
+This repair was checked with direct rustfmt and `git diff --check`; Cargo and
+Chrome were not run, as requested. Runtime confirmation remains coordinator-owned.
+
 ## Still open
 
 - Coordinator run of the focused SSR and browser regressions, including the new caller-order test. Dedicated browser verification of caller click order and the mounted ref remains open.
