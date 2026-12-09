@@ -69,6 +69,50 @@ theme, fonts, and animation checkpoint metadata, plus execution of an actual
 output comparison. Private Stack Toast captures do not establish public Toast
 recipe parity. No visual closure is claimed by the DOM/SSR assertions above.
 
+## Toast-closure-13 focused follow-up
+
+Reviewed `AGENTS.md`, these port notes, `docs/queue-recovery.md`, and the full
+saved diff at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier
+routing only). Retrieved and read `ToastTypes.tsx`, `ToastTypes.doc.mjs`,
+`useToastHookUsage.tsx`, and `useToastHookUsage.doc.mjs` from the raw Meta Astryx
+repository at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Both assigned examples already exist; no production changes were necessary.
+The Types previews deliberately persist, as in the pinned source; their triggers
+show default-timed info and persistent error. Settings uses `settings-save` for
+both success and failure. Its existing persistent Undo is an explicit timing
+adaptation (the pinned hook recipe uses default info timing), not claimed exact
+upstream behavior. No modal registry or Toast-only rehosting was added.
+
+Extended executable suites, **not executed here**:
+
+- `toast_closure`: `types_defaults_time_info_and_keep_error_persistent` asserts
+  two typed rows, info duration 5000, no error duration, and independent removal.
+  `settings_save_id_replaces_success_with_failure_and_stale_undo_is_harmless`
+  asserts one row after repeated success/failure, native Undo markup, no stale
+  success/Undo after failure, persistent error, and harmless stale handles.
+- `toast_closure.browser`: the Toast:13 block triggers both named Types previews,
+  checks type/duration, waits beyond five seconds with focus and pointer away,
+  observes info removal and retained error, then manually dismisses the error.
+  The Toast:14 block asserts replacement IDs and retained row identity across
+  repeated Save, one row, persistent Undo, original and advanced Undo targets,
+  success-to-error replacement, no stale Undo, persistent repeated failure,
+  error-to-success replacement, and that rejected edits never become saved
+  Undo targets. These checks extend the existing `toast.browser` coverage.
+
+Ran standalone `rustfmt --edition 2024 tests/toast_closure.rs`,
+`node --check tests/toast_closure.browser.mjs`, and `git diff --check`.
+No Cargo, Chrome, background service, device checks, or spoken-output checks
+were run; the coordinator owns execution of the declared suites.
+
+Pinned appearance for Toast:13 and Toast:14 remains **BLOCKED**: no reproducible
+reference captures of these two public recipes, with pinned revision, viewport,
+theme, fonts, and animation checkpoint metadata, are supplied. Coordinator-
+provided or authorized reference capture generation and an executable comparison
+of rendered output against those references are required. The behavioral tests
+above do not compare pixels and do not establish visual parity. The existing
+private Stack Toast captures do not cover these public recipes.
+
 ## Blocked
 
 - Toast:07 (modal): The existing top-layer popover uses the shared writer inside an identifiable active native modal. It does not guess when focus cannot identify the active modal and does not move renderer-owned cards. The viewport controls remain inert outside the modal. Full parity requires a shared Layer modal-outlet registry (`src/layer/modal_outlet.rs`, not present; registration/export in `src/layer/mod.rs`) and a renderer-safe host. Native presentation integration belongs in `src/dialog/dialog.js` (also used by AlertDialog), `src/drawer/use_drawer_dialog_presence.js`, `src/bottom_sheet/host.js`, and `src/mobile_nav/mobile_nav.js`. No Toast-only registry was added.

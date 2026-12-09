@@ -1,0 +1,16 @@
+{
+  "assignment": "Toast-closure-13",
+  "requirements": {
+    "Toast:13": "Existing Types implementation unchanged after reading both pinned ToastTypes source/doc files. toast_closure::types_defaults_time_info_and_keep_error_persistent asserts info data-type and duration 5000, error data-type and absent duration, and independent dismissal. toast_closure.browser Toast:13 triggers both named previews, checks persistent preview attributes, waits beyond 5000 ms without focus/hover holds, asserts real info removal and retained error, and manually dismisses error. Suites not executed here. BLOCKED for pinned appearance: reproducible public ToastTypes reference captures with revision, viewport, theme, font and animation metadata plus an executable rendered-output comparison are missing; DOM assertions are not visual comparisons.",
+    "Toast:14": "Existing Settings Saved implementation unchanged after reading both pinned useToastHookUsage source/doc files. toast_closure::settings_save_id_replaces_success_with_failure_and_stale_undo_is_harmless asserts a single settings-save row, native Undo, replacement by persistent error, removal of stale success/Undo and harmless stale dismiss handles. toast_closure.browser Toast:14 asserts changed notification IDs with retained DOM slot on repeated Save, one row, original Undo target after unchanged Save, advanced target after changed Save, Undo persistence beyond 5000 ms, success/error replacement, absent Undo on failure, repeated persistent failure, and rejected edits excluded from later Undo state. Suites not executed here. Persistent success Undo is an existing timing adaptation from upstream default timing. BLOCKED for pinned appearance: reproducible public useToastHookUsage reference captures with revision, viewport, theme, font and animation metadata plus an executable rendered-output comparison are missing."
+  },
+  "rust": [
+    "toast_closure",
+    "toast_host",
+    "toast"
+  ],
+  "browser": [
+    "toast_closure",
+    "toast"
+  ]
+}
