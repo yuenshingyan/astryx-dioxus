@@ -166,6 +166,26 @@ No library behavior or assertions changed. Standalone rustfmt, Node syntax, evid
 JSON parsing and diff checks passed; Cargo and browser execution remain deferred to
 the coordinator as requested.
 
+### Closure-09 native root dismissal repair
+
+Checkpoint `d4a73d33a5c97d3e85ffa268d03219b3b7c6c16e` passed all five focused
+Rust tests but timed out on the exact flyout callback history after the test called
+the root's native `hidePopover()`. The root controller's normal `hide()` calls
+`closeLevels()`, but native dismissal bypassed that helper. The submenu controller
+now also clears its open path on a closed root `toggle`, guarded by the current
+root visibility so a stale close event cannot clear a reopened menu. Normal
+controller closes already empty the path, so they do not produce duplicate reports.
+This stays within submenu state/reporting; root callback/focus ownership is unchanged.
+
+The existing browser regression retains its exact `+/-` histories for native root
+closure of both a flyout and a drill-in. It now also requires the closed root,
+collapsed trigger and cleared child open marker (plus cleared drill-in marker).
+The previous timeout is not claimed resolved at runtime until coordinator execution.
+
+Local checks: controller and browser Node syntax, evidence JSON parsing, cached
+pinned upstream source/spec Git blob hashes, and `git diff --check`. No Cargo,
+Chrome, background service, shared suite, visual comparison or manual testing was run.
+
 ## Blocked / out of scope
 
 - **08:** The dialog is still a DOM descendant of the *parent* menu. Moving regioned panels to an upstream-style sibling host needs approval for changing surface ownership. Diagonal hover uses a close delay rather than the upstream safe triangle.

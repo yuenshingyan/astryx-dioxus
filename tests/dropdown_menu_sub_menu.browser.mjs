@@ -77,9 +77,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${open} && ${output}.dataset.clicks === '2' && ${output}.textContent === ${JSON.stringify(beforeClick + '+')}`);
   assert.equal(await evaluate(`${row}.getAttribute('aria-expanded')`), 'true',
     'caller preventDefault/stopPropagation cannot overwrite the already-completed open');
-  // Closing the root also reports the child close, exactly once.
+  // Native root dismissal bypasses the root controller's hide() helper;
+  // it must still reset the child state and report the close exactly once.
   await evaluate(`${controlled(flyoutButton)}.hidePopover()`);
-  await waitFor(`!${open} && ${output}.textContent === ${JSON.stringify(beforeClick + '+-')}`);
+  await waitFor(`!${controlled(flyoutButton)}.matches(':popover-open') && !${open} && ${row}.getAttribute('aria-expanded') === 'false' && !${panel}.hasAttribute('data-sub-menu-open') && ${output}.textContent === ${JSON.stringify(beforeClick + '+-')}`);
 
   // Move the same menu to the viewport's inline-end edge: its wide child
   // must remain viewport-bounded and flip clear of the parent row.
@@ -181,7 +182,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await press('Enter', 'Enter', 13);
   await waitFor(`${focused(favorites)} && ${drillOutput}.textContent === '+-+-+'`);
   await evaluate(`${drillRoot}.hidePopover()`);
-  await waitFor(`${projects}.getAttribute('aria-expanded') === 'false' && !${projectPanel}.hasAttribute('data-dropdown-drilled') && ${drillOutput}.textContent === '+-+-+-'`);
+  await waitFor(`!${drillRoot}.matches(':popover-open') && ${projects}.getAttribute('aria-expanded') === 'false' && !${projectPanel}.hasAttribute('data-dropdown-drilled') && !${projectPanel}.hasAttribute('data-sub-menu-open') && ${drillOutput}.textContent === '+-+-+-'`);
 
   const dialogButton = trigger('submenu-dialog-example');
   const labelRow = `${controlled(dialogButton)}.querySelector('[data-dropdown-sub-menu-trigger]')`;

@@ -314,6 +314,12 @@ function createSubMenus({surface, root, trigger, isOpen, isSheet = () => false, 
   });
   listen(surface, 'toggle', event => {
     if (event.newState !== 'closed') return;
+    // Native root dismissal bypasses the controller's hide() path. Reset
+    // both flyouts and drilled views here too, reporting each close once.
+    if (event.target === surface) {
+      if (!isOpen()) closeLevels();
+      return;
+    }
     const level = levels.find(item => !item.drilled && item.panel === event.target);
     if (level && !level.panel.matches(':popover-open')) closeLevel(level, inside(level, doc.activeElement));
   }, {capture: true});
