@@ -7,5 +7,5 @@
     "SyntaxTheme:08": "syntax_theme.browser asserts the Keyword color heading, accessible SVG selector, GitHub Light ancestor, 120x40 dimensions, x=0/y=28, LTR direction, 24px font, const text, authored #cf222e fill and computed rgb(207, 34, 46) fill. hook_reads_the_nearest_region_and_does_not_leak_to_siblings in syntax_theme asserts hook lookup inside GitHub Light and absence outside providers. BLOCKED for pinned appearance pending reproducible upstream captures and executable image comparison. No spoken-output claim; suites unrun here."
   },
   "rust": ["syntax_theme"],
-  "browser": ["syntax_theme.browser"]
+  "browser": ["syntax_theme"]
 }
