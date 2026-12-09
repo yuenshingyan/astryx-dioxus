@@ -77,6 +77,57 @@ named integration/browser suites. The mocked block-axis case is not evidence of
 actual row-windowed integration. The blockers below remain; parent closure stays
 with the coordinator.
 
+## Closure assignment 09
+
+Re-read the pinned hook, module spec (FR13/DEC-7) and consumer docs at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; fetched references match the saved
+reference files. Reviewed saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verifier only) and `docs/queue-recovery.md` (no hook recovery patch).
+Production admission and per-hook/per-reason development diagnostics already
+exist, so production code is unchanged.
+
+Extended `exhaustion_children_and_nonflat_or_undeclared_body_modifiers_do_not_add_a_command`
+to cover every unsupported declaration: Tree, Grouped, Detail, Custom and None,
+as well as children mode. It asserts preserved row content and absence of both
+command and sentinel; explicit Flat remains admitted.
+
+Added `admission_warnings_are_development_only_and_deduplicated_per_reason_per_hook`
+and its executable `admission_warning_subprocess` fixture. The fixture cycles
+children, all unsupported declarations, declared Flat, and ordinary data mode;
+each update replaces the callback and remounts Table, while only a dataset change
+remounts the hook. It compares rendered command/sentinel presence with admission,
+checks preserved rows and zero render-triggered requests. The parent test captures
+the actual native diagnostic output and asserts exactly two children warnings and
+two row-model warnings for two hook owners in debug builds, zero in release.
+Repeated reasons and different unsupported models must not multiply warnings.
+These new Rust assertions await coordinator execution; they were not run here.
+
+Local checks: standalone rustfmt, `git diff --check`, and
+`node --test tests/use_table_infinite_scroll_closure.browser.mjs` (three existing
+bridge tests passed). No Cargo, Chrome, background service, manual-device or
+spoken-output checks ran. Suites are declared in
+`docs/closure-evidence/useTableInfiniteScroll-closure-09.json`. This requirement
+has no visual style variants; no appearance comparison or visual-parity claim is
+made. Parent Table closure remains with the coordinator.
+
+### Assignment 09 integration repair
+
+The coordinator's integration run passed all three `use_table_infinite_scroll`
+render tests but failed the warning-count test: only one warning per reason was
+observed instead of two. The fixture put a key on a lone static component;
+Dioxus's keyed reconciliation applies to dynamic lists, so the dataset update
+had not actually remounted the hook owner. This was a fixture error, not evidence
+that production diagnostics needed changing.
+
+Changed only the fixture to render the owner and Table subtree through keyed
+single-item lists. `admission_warning_subprocess` now also counts mounts using
+`use_hook`: exactly one hook owner per dataset and a new Table subtree for every
+revision. These assertions ensure the warning-count comparison really tests
+hook-owner resets versus Table-only remounts. Production code is unchanged.
+Rust execution remains deferred to the coordinator; no Cargo or Chrome was run.
+Local repair checks: standalone rustfmt, `git diff --check`, JSON parsing and the
+three existing deterministic Node bridge tests.
+
 ## Blocked
 
 - **05 (row-windowed integration):** Table currently only owns an inline scroll area. Actual row windowing and its bounded shared block viewport are the separate Table/row-virtualization work. The observer selects a parent-declared block viewport, but the real windowed Table path cannot be exercised yet. Parent integration belongs in `src/table/component.rs` and the future Table row-windowing implementation.
