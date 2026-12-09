@@ -163,3 +163,37 @@ test('disconnect_clears_timer_and_listeners_and_detached_target_does_not_report'
   assert.deepEqual(detached.log, [], 'detached DOM target cannot report');
   detached.detector.disconnect();
 });
+
+test('touch_supplements_contextmenu_without_synthesizing_it_or_replacing_visible_action', () => {
+  const f = fixture();
+  const opened = [];
+  let contextMenus = 0;
+  const button = new EventTarget();
+  // The caller owns both alternatives, just as in UseLongPressExamples.
+  f.target.addEventListener('contextmenu', event => {
+    contextMenus++;
+    opened.push([event.clientX, event.clientY]);
+  });
+  button.addEventListener('click', () => opened.push('visible action'));
+
+  f.touch('touchstart', 1000, [[81, 93]]);
+  f.touch('touchend', 1500, [[85, 97]]);
+  assert.deepEqual(f.log, [[81, 93]], 'touch reports the original viewport anchor without contextmenu');
+  assert.equal(contextMenus, 0, 'no native contextmenu is required or synthesized');
+
+  for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown', 'keyup', 'click']) {
+    const event = new Event(type, {cancelable: true});
+    assert.equal(f.target.dispatchEvent(event), true, `${type} default is not prevented`);
+  }
+  assert.deepEqual(f.log, [[81, 93]], 'non-touch input never invokes the long-press callback');
+  assert.equal(f.timers.size, 0, 'non-touch input does not arm a hold');
+
+  f.detector.configure(true, 500, 10);
+  const contextMenu = new Event('contextmenu', {cancelable: true});
+  Object.defineProperties(contextMenu, {clientX: {value: 140}, clientY: {value: 160}});
+  assert.equal(f.target.dispatchEvent(contextMenu), true, 'hook leaves contextmenu defaults to caller');
+  button.dispatchEvent(new Event('click'));
+  assert.deepEqual(opened, [[140, 160], 'visible action'], 'pointer anchor and visible action remain available with touch disabled');
+  assert.deepEqual(f.log, [[81, 93]], 'alternatives do not invoke the touch callback');
+  f.detector.disconnect();
+});
