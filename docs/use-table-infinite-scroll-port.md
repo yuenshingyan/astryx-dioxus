@@ -26,6 +26,57 @@ Added `plugin_identity_survives_callback_and_controlled_config_updates` in `test
 
 Validation in this worktree: standalone rustfmt, JavaScript syntax check, and `git diff --check` only. Rust and browser suites are declared in `docs/closure-evidence/useTableInfiniteScroll-closure-01.json` for coordinator execution; Cargo and Chrome were not run. No pinned-appearance, manual-device, or spoken-output claim is made by this behavioral assignment. Parent Table closure remains with the coordinator.
 
+## Closure assignment 05–08
+
+Reviewed the pinned hook, normative module spec and consumer docs at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, the saved tip
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only Stack Toast verifier changes),
+and `docs/queue-recovery.md` (no additional hook recovery patch). Existing
+production behavior is unchanged; the only module change registers unit tests.
+
+Added executable deterministic bridge tests in
+`tests/use_table_infinite_scroll_closure.browser.mjs`. They execute the actual
+`surface.js` in a Node VM with observer/task boundaries mocked, asserting:
+
+- `observer_root_is_only_the_declared_table_block_viewport_with_zero_lookahead`:
+  inline uses null root; block/both use precisely the Table viewport; zero margin
+  and threshold; no ancestor access; changed roots disconnect and unchanged roots
+  do not churn.
+- `visible_short_batches_reacquire_geometry_and_request_only_in_later_tasks`:
+  three visible epochs each require a fresh entry and a later timer task; stale
+  entries cannot request; exhaustion and cleanup clear pending tasks.
+- `absent_observer_leaves_manual_command_untouched`: no observer or timer and the
+  same available command. The existing real-browser suite actually activates it.
+
+Added native hook unit tests in
+`src/table/plugins/infinite_scroll/lifecycle_tests.rs`:
+`pending_callback_replacement_and_table_only_remount_do_not_reset_request`
+asserts one pending invocation and the latest callback on the next request;
+`rejection_and_unwinding_panics_pause_until_a_gated_manual_success` covers
+rejection, synchronous unwind and poll-time unwind, callback/Table replacement,
+controlled busy blocking, manual retry, and automatic recovery;
+`owner_reset_does_not_cancel_transport_or_accept_old_settlement` remounts the
+owner while work is pending, asserts that the transport future remains alive and
+completes, and that its rejection neither releases nor pauses the new latch.
+The caller must still guard its own row commits; keeping transport alive is not
+stale-data protection supplied by the hook.
+
+Extended `tests/use_table_infinite_scroll.browser.mjs` to assert no hook-owned
+alert after rejection and unchanged row count when the empty terminal retry
+removes the command/sentinel. The existing product scenario loads to exactly 20
+rows and exhausts. These are behavior assertions, not appearance comparisons.
+
+Local verification: `node --test tests/use_table_infinite_scroll_closure.browser.mjs`
+passes all three tests; standalone rustfmt checks, JavaScript syntax checks and
+`git diff --check` pass. No Cargo, Chrome, server, device, or screen-reader checks
+were run. Native Rust and real-browser assertions are declared for coordinator
+execution in `docs/closure-evidence/useTableInfiniteScroll-closure-05.json`.
+The colocated lifecycle tests require the coordinator's library unit-test run
+(`cargo test --locked --lib table::plugins::infinite_scroll`), in addition to the
+named integration/browser suites. The mocked block-axis case is not evidence of
+actual row-windowed integration. The blockers below remain; parent closure stays
+with the coordinator.
+
 ## Blocked
 
 - **05 (row-windowed integration):** Table currently only owns an inline scroll area. Actual row windowing and its bounded shared block viewport are the separate Table/row-virtualization work. The observer selects a parent-declared block viewport, but the real windowed Table path cannot be exercised yet. Parent integration belongs in `src/table/component.rs` and the future Table row-windowing implementation.

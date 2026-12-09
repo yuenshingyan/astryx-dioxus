@@ -75,6 +75,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   ]`), [false, 1, true], 'automatic loading uses the same focusable Button announcement owner');
   await evaluate(`${control('settle-request')}.click()`);
   await waitFor(`${control('settled-count')}.textContent === 'Settled: 1' && !${recoveryButton}?.hasAttribute('aria-busy')`);
+  assert.equal(await evaluate(`${recoveryView}.querySelectorAll('[role=alert]').length`), 0,
+    'a rejected caller batch adds no hook-owned product error chrome');
   assert.deepEqual(await evaluate(`[
     automaticCommand === ${recoveryButton},
     automaticStatus === ${recoveryButton}.querySelector('[role=status]')
@@ -133,9 +135,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${requests}.textContent === 'Requests: 2' && ${busy}`);
   await evaluate(`(() => {
     window.beforeExhaustion = [scrollX, scrollY, ${view}.scrollLeft, ${view}.scrollTop];
+    window.rowsBeforeTerminalBatch = ${view}.querySelector('table').tBodies[0].rows.length;
     ${settle}.click();
   })()`);
   await waitFor(`!${button} && document.activeElement === ${view}`);
+  assert.equal(await evaluate(`${view}.querySelector('table').tBodies[0].rows.length`),
+    await evaluate('rowsBeforeTerminalBatch'), 'empty terminal batch clears hasMore without appending rows');
   assert.equal(await evaluate(`!!${sentinel(view)}`), false);
   assert.deepEqual(await evaluate(`[scrollX, scrollY, ${view}.scrollLeft, ${view}.scrollTop]`), await evaluate('beforeExhaustion'));
   assert.deepEqual(exceptions, []);

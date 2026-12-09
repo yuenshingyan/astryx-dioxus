@@ -1,5 +1,8 @@
 mod surface;
 
+#[cfg(test)]
+mod lifecycle_tests;
+
 use std::cell::{Cell, RefCell};
 use std::future::{Future, poll_fn};
 use std::panic::{AssertUnwindSafe, catch_unwind};
