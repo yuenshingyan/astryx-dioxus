@@ -7,5 +7,5 @@
     "LinkProvider:04": "Existing link_provider.browser checks the exact Link Provider — Custom Link Component heading, accessible link name Go to dashboard, Enter/primary click producing /dashboard output with unchanged location, retained keyboard focus, and Ctrl/Meta default preservation. Added performance.timeOrigin equality assertions after each ordinary activation detect full document reloads even at the same URL. Behavioral evidence only; no pinned visual capture comparison or visual parity claim. Execution deferred to coordinator."
   },
   "rust": ["link_provider", "link_provider_closure"],
-  "browser": ["link_provider.browser"]
+  "browser": ["link_provider"]
 }

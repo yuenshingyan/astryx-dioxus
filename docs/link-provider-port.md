@@ -48,8 +48,8 @@ identity-preserving structured destination API for Link/LinkRenderProps and the
 shared URL policy extension (owned by `src/utils/safe_url.rs`, outside this
 assignment's allowed files). Do not claim this requirement closed with string tests.
 
-Declared executable suites: `link_provider`, `link_provider_closure`, and
-`link_provider.browser`. Cargo and browser execution are deferred to the coordinator
+Declared executable suites: Rust `link_provider` and `link_provider_closure`, and
+browser `link_provider` (the verifier appends `.browser.mjs`). Cargo and browser execution are deferred to the coordinator
 as requested; local checks here are syntax/static checks only. No visual parity,
 manual-device, or spoken-output claim is made. No reproducible pinned appearance
 capture/comparison was added; the browser DOM assertions are behavioral evidence,
