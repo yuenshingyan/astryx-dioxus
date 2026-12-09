@@ -87,6 +87,22 @@ test. No placeholder baseline or self-comparison was added. DOM, authored sizing
 and computed-color checks do not close visual parity; parent closure remains
 with the coordinator.
 
+### Integration repair
+
+The coordinator's integration log at `7e835b80` reports all five `syntax_theme`
+Rust tests passing, then the browser source-content assertion failing because it
+inserted extra newlines between `.astryx-code-block__source` spans. Inspection of
+`src/code_block/component.rs` confirms each span already contains its original
+line separator. The assertion now concatenates spans with an empty separator,
+so the exact pinned source comparison retains whitespace rather than normalizing
+or discarding it. No production code changed.
+
+Repair checks: `node --check tests/syntax_theme.browser.mjs`, a Node assertion
+using the test's actual extraction expression with newline-bearing source spans,
+and `git diff --check`. Cargo and browser execution remain delegated to the
+coordinator; no Chrome or background service was started. The missing upstream
+image references and visual-comparison blocker above are unchanged.
+
 ## Blocked / outside assigned paths
 
 - The Rust APIs above are reachable through existing exports. Additional standalone exports named `define_theme`, `define_syntax_theme`, and `use_syntax_theme` would require `src/lib.rs`, outside the assignment. The general upstream `defineTheme` builder, CLI output, and root/portal synchronization are not part of this syntax slice.

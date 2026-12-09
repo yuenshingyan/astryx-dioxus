@@ -27,7 +27,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   ]);
   assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${presetBlocks}'), node => [
     node.dataset.language,
-    Array.from(node.querySelectorAll('.astryx-code-block__source'), line => line.textContent).join('\\n'),
+    // Source spans already include their original line separators.
+    Array.from(node.querySelectorAll('.astryx-code-block__source'), line => line.textContent).join(''),
     node.querySelector('.astryx-code-block__header > span').textContent,
   ])`), [
     ['tsx', "async function save() {\n  await api.update(values);\n  toast.show('Saved');\n}", 'tsx'],
