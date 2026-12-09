@@ -16,9 +16,53 @@ Saved work already implements all eight assigned items. No component, CSS, or sh
 
 `tests/avatar_group_overflow.rs` now checks the static marker/tab-stop contract and a custom-text button's native type, inherited size/shape, and count-derived name. `tests/avatar_group_overflow.browser.mjs` now checks all six rows across the five examples, their overlap and height, and desktop Tab, Enter, Space, focus outline, hover paint, and accessibility-tree names. Source comparison and static checks do not establish rendered parity. At the previous checkpoint, Rust checks passed and Chrome covered count clamping, pill growth, custom names, and Enter activation; the expanded Rust and browser tests await the coordinator. Cross-browser shape/size, rendered comparison against upstream, touch behavior, and manual assistive technology remain open. The checklist stays open.
 
+### Closure assignment AvatarGroupOverflow-closure-01
+
+Re-read the pinned `AvatarGroupOverflow.tsx` (blob
+`9268d3582e43211e43ef1a39435f717aee1cce1d`),
+`docs/specs/components/AvatarGroup/AvatarGroupOverflow.spec.md`, and
+`AvatarGroupOverflow.doc.mjs`. Reviewed saved Git tip
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md`;
+that tip changes only the Stack Toast verification target, not this component.
+Production behavior already exists; no component, CSS, or showcase edits were needed.
+
+Added focused SSR assertions in `tests/avatar_group_overflow.rs`:
+
+- `static_overflow_inherits_each_group_shape_and_numeric_size` checks circle,
+  rounded, and square inheritance at 64px, negative 16px overlap, default `+5`,
+  and absence of tab stops and roving markers.
+- `consistent_localized_label_is_independent_of_short_custom_text` checks a
+  count-consistent caller label with `12+` content. Localized `label` and
+  `aria-labelledby` content remain caller-owned; arbitrary localized prose
+  cannot be validated against the numeric count by this component. A caller
+  must not supply a contradictory label.
+- `caller_slice_computes_default_hidden_count_and_preserves_order` checks
+  three visible members from five, omission of the hidden names, and `+2`
+  after the third avatar with accessible name `2 more`.
+
+The existing executable browser suite `avatar_group_overflow` asserts actual
+inline showcase membership/order and `+2`, wide-count growth at fixed height,
+static versus native button semantics, Tab skipping, Enter/Space callbacks,
+focus outline, hover paint, and accessibility-tree names. These are behavioral
+and geometry assertions, **not raster comparisons**. Existing Rust tests also
+check that custom content does not replace the generated count name and that
+caller `aria-label` is ignored.
+
 ### Blocked
 
-No implementation blocker for the assigned items. Browser runs, Rust build/test, and asset regeneration were intentionally left to the coordinator.
+Pinned appearance closure is BLOCKED: no reproducible pinned upstream rendered
+reference captures for AvatarGroupOverflow are present (the Avatar fixture
+folder contains portrait assets only). Prerequisite: provide captures from an
+executed upstream build at the pin, with viewport, DPR, theme, fonts, and state
+metadata, and permit the coordinator to capture the corresponding port states
+and run an actual image comparison. Neither DOM assertions nor a screenshot of
+the port compared to itself establishes parity. No visual comparison test is
+claimed complete. Cargo and Chrome execution are intentionally deferred to the
+coordinator; this assignment did not run either, start a service, or perform
+manual device or spoken-output checks. Local checks passed: standalone
+`rustfmt --edition 2024 --check tests/avatar_group_overflow.rs`, `node --check`
+on the existing overflow browser suite, JSON parsing of the evidence file,
+and `git diff --check`. These do not execute the Rust or browser assertions.
 
 ```sh
 SHOWCASE_URL=http://127.0.0.1:8140 node tests/avatar_group_overflow.browser.mjs

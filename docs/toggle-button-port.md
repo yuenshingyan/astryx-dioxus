@@ -64,3 +64,49 @@ Rust checks and `node tests/toggle_button.browser.mjs` against the rebuilt showc
 Rendered contrast, published visual comparison, and manual assistive-technology
 verification remain open. The pinned spec's hidden label copy issue is outside
 ToggleButton:01–07.
+
+## Closure-05 follow-up (requirements 05–07)
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before adding tests. Existing production behavior
+already implements the assigned label modes, icon swap/fallback, emphasis and
+spinner; no production or stylesheet changes were made.
+
+Re-read the pinned upstream runtime, API doc and spec. Downloaded files were
+verified as Git blobs against the tree for
+`476a3153417dbf75c565f7df05b0784e94ddd59e`:
+
+- `ToggleButton.tsx`: `42ef476a81a8dfa12bf559e649d09131d17cf5c3`
+- `ToggleButton.doc.mjs`: `38512544bef75c896b21600a80f0bee936c113c3`
+- `ToggleButton.spec.md`: `c0a99d41f63a08a1d83bf32f026568d48b9d9fbe`
+
+`tests/toggle_button_closure.rs` adds assertions for stable required names with
+changing visible children, inferred icon-only rendering, default icon fallback
+in both pressed states, and named busy/spinner markup. Existing
+`size_elevation_and_label_modes_are_reflected` covers labeled icons, explicit
+icon-only suppression of children and explicit versus automatic tooltip markup.
+Existing `toggle_button.browser` measures emphasis/width, checks the automatic
+popover text, the icon swap, stable AX names and an Action-pending spinner.
+
+`tests/toggle_button_closure.browser.mjs` adds final computed-paint contrast
+comparisons for the visible enabled Neutral showcase: labels >= 4.5, essential
+icons/spinner arcs >= 3, selected inset boundaries against fill and surround >= 3,
+and focus outlines against the surround >= 3. It forces rest, hover, active and
+focus-visible pseudo-states and composites solid alpha backgrounds/overlays.
+Unsupported non-solid paints fail rather than being silently ignored. Disabled
+samples are excluded. Label weight supplies the labeled selected-state cue;
+unselected controls are identified by text/artwork, not a ghost edge. This is a
+computed-paint audit, not raster sampling, full theme coverage, or visual parity.
+
+Local checks: standalone rustfmt, `node --check` and `git diff --check` passed.
+Rust execution and Chrome execution were deliberately not run, per assignment;
+the coordinator must run `toggle_button`, `toggle_button_closure` and their
+browser suites against a rebuilt showcase before interpreting assertions as
+passing evidence.
+
+**BLOCKED — pinned appearance:** no reproducible pinned ToggleButton reference
+captures with viewport, DPR, theme, font and state metadata were recovered.
+Provide those captures (or a runnable pinned reference plus an approved capture
+procedure) and allow coordinator browser execution so an actual raster comparison
+can be added and run. DOM/computed-style assertions do not close visual parity.
+No device checks or spoken-output verification were performed.
