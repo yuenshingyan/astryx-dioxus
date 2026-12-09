@@ -10,4 +10,54 @@ The naming follow-up verifies the emitted attributes and native nesting with `ca
 
 For positional data mode, pass `columns: Vec<TableColumn>` with `data` or `shared_data` to generate a single header row, even when the body is empty. Match the column order to each row's `cells`. An explicit data header overrides generation; without either input, data mode renders no header. See the [TableHeader checkpoint](table-header-port.md).
 
+## Table-closure-09 audit (partial; BLOCKED)
+
+Reviewed `AGENTS.md`, all eight Table family port notes, `docs/queue-recovery.md`,
+column-virtualization recovery notes, and the pinned `BaseTable.tsx`, `Table.tsx`
+and Table specification at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The requested saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+changes only Stack Toast verification, not Table. No production code was changed.
+
+- **Table:09:** Not implemented. `TableData::into_sections` constructs every cell;
+  Table has no virtualization opt-in. Unconditional full rendering is not proof
+  of admission fallback. Recovery notes identify `307902af` / `09c413e0`, but that
+  representation requires mandatory column widths and string headers, incompatible
+  with current rich `Element` headers and existing struct literals. Prerequisite:
+  coordinator-approved compatible column geometry/capability API and recovery of
+  the separately owned row/column virtualization integration. Shared hook files,
+  `src/lib.rs` exports and affected external callers are outside this allowlist;
+  their changes require coordinator authorization. Pins alone do not prove windowing.
+- **Table:10:** Existing `table` browser assertions cover inline scrolling,
+  conditional tab order and AX names. New `table_closure` browser assertions check
+  native section/row/cell ownership, actual ArrowRight scrolling, removing the
+  sequential stop after overflow disappears, and retention of existing focus.
+  Bounded row windowing and its vertical keyboard path remain blocked by the
+  missing capability/runtime integration above.
+- **Table:11:** New Rust assertion
+  `generated_table_preserves_rich_components_inside_native_cells` checks Avatar,
+  Link, Badge and StatusDot inside one generated native cell and a scoped header.
+  New browser assertions require SVG glyphs for unsorted/ascending/descending
+  controls and different ascending/descending glyph markup. Existing
+  `use_table_sortable_state` checks multi-sort priority descriptions, sort state
+  and row order; `use_table_selection` checks header/body checkbox names,
+  keyboard selection and indeterminate state. Its detail example is caller-owned,
+  not proof of the pinned expansion plugin. A general expansion/detail plugin and
+  default compact empty-state replacement/disable API are absent and remain open.
+- **Table:12:** Not implemented. No `row_index_start` / `row_count` props or global
+  ordinal construction exist. The new Rust test checks only the valid ordinary
+  native default (no inferred count or indices); it does not verify offset/count
+  behavior. An integrated implementation and focused offset/unknown-total/header
+  tests are still required independently of visible numbering.
+
+Declared executable suites: Rust `table`, `table_closure`; browser `table`,
+`table_closure`, `use_table_sortable_state`, `use_table_selection`. These are
+behavioral tests, not pinned reference-image comparisons. No visual parity,
+manual device testing or spoken output is claimed. Cargo and Chrome were not run;
+`node --check tests/table_closure.browser.mjs`, standalone
+`rustfmt --edition 2024 --check tests/table_closure.rs`, evidence JSON validation,
+and `git diff --check` passed (the first rustfmt check found formatting, corrected
+before rechecking).
+The coordinator must execute the suites and retains parent closure. Evidence is
+recorded in `docs/closure-evidence/Table-closure-09.json`.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
