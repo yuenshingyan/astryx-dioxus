@@ -1,0 +1,11 @@
+{
+  "assignment": "useScrollOverflow-closure-01",
+  "requirements": {
+    "useScrollOverflow:01": "Existing Rust no_argument_hook_is_inert_during_ssr calls use_scroll_overflow() without parameters, asserts all three booleans false, and compares exact caller-only HTML. Extended browser use_scroll_overflow asserts immediate [false,true,true] on attachment for auto/scroll in both directions and exact host.outerHTML equality after layout (no injected styles or attributes). Production code unchanged; suites declared, not run here.",
+    "useScrollOverflow:02": "Browser use_scroll_overflow compares start/middle/end boolean triples at offsets 0, 1, 2, range/2, range-2, range-1, and range, and asserts native RTL negative/LTR positive scrollLeft. Extended 201px/200px and 202px/200px cases in both directions assert 1px total overflow is false and the two-edge tolerance can yield [false,false,true]. Not run here.",
+    "useScrollOverflow:03": "Browser use_scroll_overflow waits for expected boolean triples after scroll, container resize, parent-driven resize, viewport breakpoint, child insertion/removal/resize, and gap/padding mutations. Added resize-after-insertion assertions for a new child growing 0 to 40px and shrinking back to 0px. Existing disconnect assertions compare reports before and after subtree removal. Not run here.",
+    "useScrollOverflow:04": "Existing Rust filter_strip_example_starts_fitting_with_named_controls asserts named add/remove/direction controls, mask-image:none, and absence of previous/next controls. Browser use_scroll_overflow asserts vertical-only scrollTop=50 leaves [false,false,false]. Its optional Rust/WASM branch checks button visibility, click paging and logical mask directions across LTR/RTL and removal back to fitting. BLOCKED: showcase registration outside allowed files and USE_SCROLL_OVERFLOW_SHOWCASE_URL are required to execute that branch. Pinned appearance additionally requires reproducible upstream/Rust captures and an executable pixel comparison; no visual parity is claimed from DOM checks. Suites not run here."
+  },
+  "rust": ["use_scroll_overflow"],
+  "browser": ["use_scroll_overflow"]
+}
