@@ -1,6 +1,7 @@
 // Host-boundary tests run with Node, without a server or Chrome. These do not
 // replace the Wasm/showcase suite or claim real alternate-calendar conversion.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 
@@ -8,6 +9,31 @@ const source = await readFile(new URL('../src/utils/use_calendar_days.js', impor
 const {intlWeekdayNames, temporalMonth, temporalDay} = await import(
   `data:text/javascript;base64,${source.toString('base64')}`
 );
+
+test('pinned_docs_have_no_inline_examples_but_do_have_associated_template_metadata', async () => {
+  // Exact pinned blobs, not a hand-authored reconstruction of the docs.
+  const fixtures = [
+    ['useCalendarDays.doc.mjs', '795b3634f107115b4d2d10e63a8275a58a100501'],
+    ['useCalendarDaysHookUsage.doc.mjs', 'ad867862a414f798b96a3ef8b59ed9f4969009fd'],
+  ];
+  const modules = [];
+  for (const [file, blob] of fixtures) {
+    const url = new URL(`./fixtures/use-calendar-days-closure/${file}`, import.meta.url);
+    const bytes = await readFile(url);
+    const actual = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+    assert.equal(actual, blob, 'fixture must match upstream 476a3153417dbf75c565f7df05b0784e94ddd59e');
+    modules.push(await import(url.href));
+  }
+  const [{docs}, {doc}] = modules;
+  assert.equal(Object.hasOwn(docs, 'examples'), false);
+  assert.match(docs.usage.description, /compact availability grid or a mini calendar/);
+  assert.match(docs.usage.description, /rendering, selection, keyboard navigation.*caller/);
+  assert.ok(docs.usage.bestPractices.some(item => !item.guidance &&
+    item.description.includes('use Calendar')));
+  // Requirement 06's absence claim conflicts with this pinned association.
+  assert.equal(doc.exampleFor, 'useCalendarDays');
+  assert.equal(doc.name, 'useCalendarDays — Month Grid');
+});
 
 test('weekday_host_uses_short_when_every_name_fits_and_narrow_otherwise', () => {
   const names = (locale, weekday) => {
