@@ -90,6 +90,20 @@ try {
       return Boolean(runtime()?.records.has(el(id)));
     };
     window.unmount = {};
+    // Observe real listener registrations, not just the singleton's identity.
+    // Keep tracking scoped to production mounts; CDP and test listeners are excluded.
+    window.mountListeners = [];
+    const addListener = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, handler, options) {
+      if (window.isTrackingMount) mountListeners.push({ target: this, type, signal: options?.signal });
+      return addListener.call(this, type, handler, options);
+    };
+    const mountProduction = window.mount;
+    window.mount = async id => {
+      window.isTrackingMount = true;
+      try { return await mountProduction(id); }
+      finally { window.isTrackingMount = false; }
+    };
     window.pointer = (id, action, type = 'touch', dy = 0) => {
       const element = el(id);
       const box = element.getBoundingClientRect();
@@ -104,9 +118,17 @@ try {
 
   assert.equal(await evaluate('Boolean(runtime())'), false);
   assert.equal(await evaluate('mount("direct")'), true);
+  assert.equal(await evaluate(`(() => {
+    window.firstListenerCount = mountListeners.length;
+    return firstListenerCount > 0
+      && mountListeners.every(({ target, signal }) =>
+        (target === document || target === window) && signal && !signal.aborted);
+  })()`), true, 'first mount installs only shared document/window listeners with live cleanup signals');
   assert.equal(await evaluate('window.firstRuntime = runtime(); mount("outer")'), true);
   assert.equal(await evaluate('mount("delayed")'), true);
   assert.equal(await evaluate('runtime() === firstRuntime'), true);
+  assert.equal(await evaluate('mountListeners.length'), await evaluate('firstListenerCount'),
+    'additional mounted surfaces add no listeners, including per-element listeners');
   assert.equal(await evaluate('matchMedia("(pointer: fine)").matches'), true);
   const { x, y } = await evaluate('(() => { const r = el("direct").getBoundingClientRect(); return { x:r.left+12, y:r.top+12 }; })()');
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
@@ -142,6 +164,13 @@ try {
   assert.equal(await evaluate('pointer("outer", "down")'), 'on', 'outside a scroller paints on touchdown');
   assert.deepEqual(await evaluate('[pointer("direct", "down"), state("outer")]'), ['on', null], 'the inner surface replaces existing outer paint');
   assert.equal(await evaluate('pointer("direct", "cancel")'), null);
+  assert.deepEqual(await evaluate(`(() => {
+    el('direct').setAttribute('aria-disabled', 'true');
+    pointer('outer', 'down');
+    const result = [pointer('direct', 'down'), state('outer')];
+    el('direct').removeAttribute('aria-disabled');
+    return result;
+  })()`), [null, null], 'disabled innermost marker owns the touch without painting or falling through to its ancestor');
   assert.deepEqual(await evaluate('[pointer("delayed", "down"), pointer("delayed", "up")]'), [null, 'on'], 'quick tap flashes at lift');
   await waitFor('state("delayed") === "fading"');
   // The next touch must start unpainted even while the preceding tap fades.
@@ -189,11 +218,18 @@ try {
     const description = el('direct').getAttribute('aria-describedby');
     return [runtime() === firstRuntime, description, state('direct'), pointer('direct', 'down'), state('outer')];
   })()`), [true, 'hint', null, null, null], 'disposing the inner binding does not redirect its marked press or change its description');
+  assert.equal(await evaluate('mountListeners.every(({ signal }) => !signal.aborted)'), true,
+    'disposing one surface keeps the shared listeners live for remaining surfaces');
   assert.equal(await evaluate('(async () => { await unmount.delayed(); await unmount.outer(); return Boolean(runtime()); })()'), false);
+  assert.equal(await evaluate('mountListeners.every(({ signal }) => signal.aborted)'), true,
+    'last unmount aborts every listener installed by the first mount');
   assert.equal(await evaluate('pointer("outer", "down")'), null, 'the last release removes the delegated writer');
   assert.equal(await evaluate('mount("outer")'), true);
   assert.equal(await evaluate('runtime() !== firstRuntime && pointer("outer", "down") === "on"'), true);
+  assert.equal(await evaluate('mountListeners.length === firstListenerCount * 2'), true,
+    'a new lifetime installs exactly one replacement listener set');
   await evaluate('unmount.outer()');
+  assert.equal(await evaluate('mountListeners.every(({ signal }) => signal.aborted)'), true);
 
   // Source-derived reference captures, not a DOM/computed-style proxy for paint.
   // Capture at the SAME device coordinates: Chromium can dither translucent
