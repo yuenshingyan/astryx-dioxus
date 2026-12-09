@@ -16,9 +16,50 @@ Compared the existing component, announcement hook, and catalog examples with Me
 
 The existing SSR test covers attributes and decorative glyphs; the Node bridge test covers urgency routing, empty and withdrawn messages, and enclosing live-region ownership. The expanded browser test covers both example titles, actual overlap, the decorative glyph, conditional mounts, type and message updates, enclosing log ownership, first vs. repeated submits, focus transfer to the first remaining invalid input, and forced colors. Rust and browser verification are for the coordinator. DOM writes cannot verify spoken output; manually check first/repeated submit speech and focus order in a screen reader, and compare both catalog presentations visually against upstream. Entry animation is not part of this assignment.
 
-## Blocked parity outside assigned paths
+## Closure evidence — FieldStatus-closure-01
 
-The pinned doc illustrates an **assertive** form summary, but the port's public `use_announce` only sends polite action announcements. The demo uses the existing polite API. Adding an urgency-aware public hook without breaking existing callers would require `src/hooks/use_announce/mod.rs`, `src/hooks/use_announce/announce_transition.js`, and `src/lib.rs`. Field errors still use the existing assertive channel.
+Reviewed the pinned component, hook, consumer documentation, and component spec at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Reviewed recovery notes and saved Git
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`; that commit changes Stack Toast
+verification routing, not FieldStatus. Existing FieldStatus behavior was retained;
+this closure adds tests only, not production or stylesheet changes.
+
+- `field_status_closure` adds `all_severities_preserve_description_and_presentation_contracts`
+  (all three severities, both variants, default attached, ID, message, glyph order,
+  decorative accessibility, and no root live-region attributes) and
+  `optional_id_and_empty_message_do_not_hide_the_description_root`.
+- `field_status_announcement` now explicitly compares the sequence of message/type
+  updates with expected assertive/polite writes, checks stale-message replacement,
+  disconnected/missing roots, and retains enclosing-live-region suppression checks.
+  These VM tests mock the shared writer boundary, not a browser or speech engine.
+- `field_status.browser` additionally asserts persistent channel node identity and
+  role/urgency, no focus move on first failure, two successive identical failed
+  submissions each producing exactly one summary and no field writes, and unchanged
+  description node identity. Existing assertions cover changed errors and focus to
+  the first remaining invalid field. These assertions await coordinator execution.
+
+Local checks: `node --test tests/field_status_announcement.mjs` passed (5 tests);
+`node --check tests/field_status.browser.mjs`,
+`rustfmt --edition 2024 --check tests/field_status_closure.rs`, JSON parsing of the
+evidence file, and `git diff --check` passed.
+Cargo and browser execution were intentionally not run per assignment. No device,
+screen-reader speech, or braille output is claimed.
+
+**BLOCKED — pinned appearance:** no reproducible upstream FieldStatus reference
+captures and actual image-output comparison are available in this assignment.
+The prerequisite is pinned upstream and port captures of attached/detached states
+with matching theme, font, viewport, and engine, plus an executable pixel/image
+comparison and coordinator execution. Existing overlap and glyph DOM assertions
+prove layout/anatomy only, not visual parity. FieldStatus:02 appearance remains
+open; the behavior assertions must not be used to close it.
+
+## Upstream example urgency outside assigned paths
+
+The pinned doc illustrates an **assertive** form summary, but the port's public `use_announce` only sends polite action announcements. The demo uses the existing polite API. Requirement FieldStatus:04 asks for one
+form-owned announcement via useAnnounce and does not specify its urgency; the
+existing test explicitly expects the public API's polite channel. Exact parity
+with the upstream example's assertive summary remains outside this assignment.
+Adding an urgency-aware public hook without breaking existing callers would require `src/hooks/use_announce/mod.rs`, `src/hooks/use_announce/announce_transition.js`, and `src/lib.rs`. Field errors still use the existing assertive channel.
 
 ```sh
 node --test tests/field_status_announcement.mjs
