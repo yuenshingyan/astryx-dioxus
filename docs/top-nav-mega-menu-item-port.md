@@ -64,6 +64,25 @@ Production code is unchanged. Standalone rustfmt and `git diff --check` were
 run for this repair; Cargo and browser execution remain coordinator-owned.
 The failed integration test has not been rerun locally.
 
+## Browser input-order repair
+
+The `c62bebf691951c0e9c91c9d85ba4e33622479e06` integration log reports
+all five focused Rust tests passing, then a timeout waiting for `Saved: 4`
+after the opt-out touch pick. The preceding keyboard/mouse/pen assertions
+completed. The browser suite now completes both touch picks before introducing
+pen input, avoiding a hovering emulated pen during touch dispatch. Pen/touch
+interference is an inferred harness cause, not a locally reproduced diagnosis.
+The touch helper additionally requires an observed trusted native click with
+`pointerType === 'touch'`, so a missing click fails separately from component
+state. Touch opt-out must retain the panel and increment Saved to 2; mouse/pen
+opt-out must increment it to 3/4. Default touch, keyboard and pen picks still
+must update Refresh, close the panel and return trigger focus. No production
+code, visual comparison or assertion tolerance changed.
+
+Local verification: `node --check` for both browser suites, fixture provenance
+hash verification, JSON parsing and `git diff --check`. No Cargo, Chrome or
+runtime tests were run; the coordinator must rerun the declared suites.
+
 ## Blocked items
 
 No implementation prerequisite is missing for this scoped follow-up. Runtime and
