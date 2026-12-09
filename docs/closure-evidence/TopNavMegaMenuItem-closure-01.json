@@ -1,0 +1,17 @@
+{
+  "assignment": "TopNavMegaMenuItem-closure-01",
+  "requirements": {
+    "TopNavMegaMenuItem:01": "Pinned props have no finite size/color/style variants. Existing static_and_link_forms_have_native_roots and drawer_context_keeps_rich_link_content_and_uses_native_action_rows assert roots and rich drawer content. New optional_content_is_omitted_in_both_contexts asserts empty description/absent icon omission and drawer modifier. Existing browser geometry asserts desktop 40px icons/two-column placement versus stacked drawer rows/32px icons. New browser closure suite compares actual item RGBA output with independent pinned-source core-theme replays in desktop and drawer modes (light/dark; rest/hover/active/focus); runtime results pending coordinator, not claimed passed.",
+    "TopNavMegaMenuItem:02": "Existing top_nav_mega_menu_item browser suite asserts native href and custom-renderer navigation, action updates, keyboard/pen/emulated-touch default closure with trigger focus, mouse retention, and keyboard opt-out result. Extended opt-out assertions require emulated-touch, mouse and pen picks to retain the open panel and increment Saved to 2/3/4 respectively. Following the c62bebf integration timeout at the touch assertion after pen input, both touch cases now precede pen input; tap also asserts the observed native click has isTrusted=true and pointerType=touch. Default touch still must update Refresh and close with trigger focus, and mouse/pen opt-out and keyboard/pen default assertions remain. This input-order repair is syntax-checked only; its runtime outcome and the inferred pen/touch interference remain pending coordinator verification. New custom_link_retains_destination_and_rich_content_in_both_contexts asserts custom renderer marker, href, tabindex and rich slots in both render contexts. The coordinator's integration run exposed callback construction outside a Dioxus runtime in this new SSR test; repaired by constructing the fixture inside VirtualDom::new_with_props, rebuilding and rendering with dioxus_ssr::render while preserving every assertion. Repair runtime rerun pending coordinator. No production changes or physical-device/spoken-output claims.",
+    "TopNavMegaMenuItem:03": "Pinned Basic source and metadata retained with SHA-256 provenance. Existing browser geometry asserts #edge/#storage, same-row grid, leading icons and icon dimensions. New closure browser suite captures Basic source replay and actual cloned Rust items in the same fixed 600x240 core stage, comparing every RGBA channel with <=1 RGB-level and exact-alpha tolerance for light/dark rest/hover/active/focus. Comparison authored but not run locally.",
+    "TopNavMegaMenuItem:04": "Pinned Showcase source/metadata retained; documented upstream standalone-grid versus metadata-requested menu placement adaptation unchanged. Existing browser asserts #edge/#storage/#cdn/#build, grid placement and rich accessible link name inside the menu. New closure browser suite compares four actual Rust tile rasters against pinned source replay for both schemes and four interaction states. This isolates item appearance, not parent menu chrome or published/Neutral appearance; runtime comparison pending coordinator."
+  },
+  "rust": [
+    "top_nav_mega_menu_item",
+    "top_nav_mega_menu_item_closure"
+  ],
+  "browser": [
+    "top_nav_mega_menu_item",
+    "top_nav_mega_menu_item_closure"
+  ]
+}
