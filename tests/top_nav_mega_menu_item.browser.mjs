@@ -61,8 +61,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const {x, y, width, height} = ${target}.getBoundingClientRect();
     return {x: x + width / 2, y: y + height / 2};
   })()`);
-  const click = async pointerType => {
-    const position = await point(refresh);
+  const click = async (pointerType, target = refresh) => {
+    const position = await point(target);
     for (const type of ['mousePressed', 'mouseReleased']) {
       await send('Input.dispatchMouseEvent', {type, button: 'left', clickCount: 1, pointerType, ...position});
     }
@@ -78,6 +78,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await focus(save);
   await enter();
   await waitFor(`${isOpen(actions)} && document.activeElement === ${save} && ${save}.textContent.includes('Saved: 1')`);
+  for (const [pointerType, count] of [['mouse', 2], ['pen', 3]]) {
+    await click(pointerType, save);
+    await waitFor(`${isOpen(actions)} && ${save}.textContent.includes('Saved: ${count}')`);
+  }
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [await point(save)]});
+  await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  await waitFor(`${isOpen(actions)} && ${save}.textContent.includes('Saved: 4')`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
   await focus(refresh);
   await enter();
   await waitFor(`${updates(2)} && ${closedAndFocused(actions)}`);

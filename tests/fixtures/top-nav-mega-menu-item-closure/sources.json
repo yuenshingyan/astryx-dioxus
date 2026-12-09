@@ -1,0 +1,13 @@
+{
+  "commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "method": "Independent static replay of pinned item styles, core tokens and recipe content. Browser suite captures replay and cloned Rust items in the same fixed core-theme stage, then compares every RGBA channel. Not a published-app capture or parent-menu comparison.",
+  "sources": {
+    "TopNavMegaMenuItem.tsx": "2e59585f95ec8dae98080cced5b4fd8ce6c933345c2b4c651ba7d6c19ffb4f5a",
+    "TopNavMegaMenuItemBasic.tsx": "77ad05a1332e223efc352beafb40fc2c62cc4377f5d434cd388a948624719d09",
+    "TopNavMegaMenuItemShowcase.tsx": "e44a9619b8789e4e84f8bb675c701fb962b1fd049c66e743b02db00e11a34083",
+    "tokens.stylex.ts": "a1b73d79c90b1c832e026064a78fe04c6271fa6c2c750edec0b441dbaa9e0818",
+    "navItemStyles.stylex.ts": "6fef4e181949b20b406f48b4652c98c92c7031f51030a4e1bd55195a9161f5c6",
+    "TopNavMegaMenuItemBasic.doc.mjs": "9f3ac4df3e19a76228d31a6b5c43376efb1f124b975e4715041e5a694b2680e3",
+    "TopNavMegaMenuItemShowcase.doc.mjs": "f43e66f4e6bf57d42d3ad90810042ab539bb2a68160d3689c0cd493466bf9435"
+  }
+}
