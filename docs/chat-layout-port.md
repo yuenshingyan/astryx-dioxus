@@ -55,3 +55,48 @@ fonts and browser/version metadata), an approved reference asset location, and
 an executable image comparison against port captures. No captures/comparison are
 present here, so density/frosted-dock visual parity and parent closure remain open.
 See `docs/closure-evidence/ChatLayout-closure-01.json`.
+
+## ChatLayout-closure-05 follow-up (requirements 05–07)
+
+Reviewed the recovery notes and saved commit `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(which changes Stack Toast queue verification, not ChatLayout). Read the pinned
+`ChatLayout.doc.mjs`, `ChatLayout.tsx`, `ChatLayoutPanelChat.tsx` and
+`ChatLayoutShowcase.tsx` and both template metadata files at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing host `100dvh`, compact
+panel and named showcase content already implement this assignment; production
+code was not changed.
+
+Added `tests/chat_layout_closure.rs`, rendering the actual showcase module:
+`full_page_showcase_uses_dynamic_viewport_height_on_host`,
+`panel_view_preserves_named_compact_review_conversation`, and
+`named_chat_layout_showcase_preserves_token_and_ghost_reply`. Extended
+`chat_layout.browser` to check shrink/re-expand viewport sizing, composer bounds
+inside the viewport, and compact panel containment/content at narrow widths.
+These are contract/geometry checks, not rendered appearance comparisons.
+
+Checks run: direct rustfmt for the new Rust test, JavaScript syntax check,
+three existing Node controller tests (`chat_layout_closure.browser`), JSON parse,
+and `git diff --check`. Cargo and Chrome were not run as instructed; coordinator
+must run `chat_layout`, `chat_layout_closure`, and `chat_layout.browser` against
+the combined build. No services, manual device tests or spoken-output checks.
+
+BLOCKED for pinned appearance of both named templates: obtain upstream rendered
+reference captures with pin provenance, viewport, theme, font and browser/version
+metadata, plus an executable image comparison of port output against those
+captures. No reference captures or image comparison are available here. Viewport
+emulation is not evidence of actual phone-toolbar behavior. Parent closure stays
+with the coordinator. Evidence: `docs/closure-evidence/ChatLayout-closure-05.json`.
+
+### Integration assertion repair
+
+The coordinator's `chat_layout.browser` run observed a 602px panel border box:
+600px content height plus two 1px borders. Repaired the narrow-panel assertion to
+compare `host.clientHeight` to 600, rather than comparing its border-box rectangle
+to the content-height declaration. Production code is unchanged. This preserves
+the exact height check without a tolerance or a stylesheet change.
+
+Checks run for the repair: `node --check tests/chat_layout.browser.mjs`, all three
+Node controller tests in `chat_layout_closure.browser`, JSON parsing, and
+`git diff --check` passed. Cargo and Chrome were not run; the repaired real-browser
+assertion still requires coordinator execution. The pinned appearance blocker
+above remains unchanged.
