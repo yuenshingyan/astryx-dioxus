@@ -15,6 +15,45 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/s
 - `tests/syntax_theme.rs` covers all ten preset names and representative colors, the mapping of all fourteen roles to CSS, mixed fixed/paired values, nearest-provider lookup and absence outside it, nested diff defaults, and invalid declaration boundaries. `tests/theme.rs` checks that theme-wide syntax is written only on the configured scope without a regional wrapper.
 - `tests/syntax_theme.browser.mjs` checks named Code Block preset paint, the SVG keyword's accessible name and fill, and computed precedence for theme-wide, regional, per-block, and sibling code before and after a Light/Dark switch. Rust and browser suites were not run in the queue worktree. Manual comparison with the published catalog for compact sizing, spacing, and dark/light appearance remains open.
 
+## Closure follow-up: SyntaxTheme-closure-01
+
+Reviewed the saved baseline at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before adding coverage. The syntax implementation,
+existing Rust/browser tests, and recovery notes are unchanged from that saved
+baseline. No production implementation changes were needed for requirements
+01–04. Re-read the four pinned source files listed above; upstream has twelve
+preset exports, but this assignment explicitly requests the ten named in the
+English documentation, not the two additional exports.
+
+- `all_documented_preset_roles_match_the_pinned_upstream_table` in
+  `tests/syntax_theme_closure.rs` asserts each preset's name, every role's authored
+  color, and every rendered CSS declaration (140 values). The independent expected
+  table was compared with the downloaded pinned `presets.ts` using Python: all
+  140 entries match. This is a source-data comparison, not visual evidence.
+- `every_role_preserves_fixed_and_paired_custom_data` asserts all fourteen roles
+  accept both variants, preserve caller-owned `var()`/`oklch()` expressions and
+  typed values, serialize pairs as `light-dark()`, and render supplied children.
+- `tests/syntax_theme_closure.browser.mjs` uses the added custom-token showcase
+  fixture. It asserts the role, child text, provider name, and computed inherited
+  color of all 28 children through Light → Dark → Light. Every paired role changes
+  and every fixed role stays fixed. The existing `syntax_theme` browser suite
+  covers theme-wide/regional/single-block/sibling precedence in both schemes;
+  the existing `theme` Rust suite asserts no regional wrapper for theme defaults.
+
+Checks run here: direct `rustfmt --edition 2024` on the changed Rust files,
+`node --check` on both syntax browser suites, `git diff --check`, and the pinned
+140-value reference-table comparison. Cargo and browser execution are deliberately
+unrun under the coordinator's instructions; no device or spoken-output checks
+were performed.
+
+**BLOCKED (pinned appearance evidence):** no reproducible upstream screenshot
+captures or pixel-comparison baseline for these syntax fixtures were supplied.
+Closure of appearance requires captures rendered from the pinned upstream source
+with recorded scheme, viewport, font and browser settings, plus an executable
+image comparison against matching Rust captures. Existing computed-color/DOM
+assertions and the source-data comparison do not establish visual parity. Chrome
+was not started, and this follow-up does not close parent visual verification.
+
 ## Blocked / outside assigned paths
 
 - The Rust APIs above are reachable through existing exports. Additional standalone exports named `define_theme`, `define_syntax_theme`, and `use_syntax_theme` would require `src/lib.rs`, outside the assignment. The general upstream `defineTheme` builder, CLI output, and root/portal synchronization are not part of this syntax slice.
