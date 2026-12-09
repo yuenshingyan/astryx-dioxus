@@ -17,6 +17,39 @@ Both templates now use `ChatComposer.send_actions` and the metered adapter for u
 - `tests/chat_dictation_button.browser.mjs` exercises both named examples through the browser API boundary, using mocks for speech and audio. It checks both meter sizes and slot placement, keyboard activation and focus, reduced motion, accessible names, typing and sending without browser speech support, listening feedback, interim/final draft behavior, graceful stop with track release, and a simulated permission error. These Rust and browser tests were not run in this worktree.
 - Manually compare the render of both sizes and both named examples to the pinned source. In a supporting browser, confirm real permission grant and denial, keyboard and pointer start/stop, audio cues, real speech and meter response, interim/final draft behavior, and capture cleanup on stop and unmount.
 
+## Closure follow-up: ChatDictationButton-closure-01
+
+Reviewed `AGENTS.md`, the recovery notes, and saved tip
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (queue-verifier changes, not a dictation
+patch). Re-read the pinned button, component doc, `useChatDictation`, and
+`useSpeechRecognition` sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The assigned behavior already exists; production code and examples are unchanged.
+The Rust adapter represents listening/volume/bands in `ChatDictation.state` and
+exposes `toggle` on the same hook return object, rather than duplicating upstream
+booleans on the button props.
+
+- `chat_dictation_button_closure` adds
+  `both_sizes_render_as_ghost_icon_buttons_in_composer_send_actions`,
+  `label_override_is_stable_while_listening_and_when_unsupported`, and
+  `hook_return_starts_unsupported_during_ssr_and_keeps_composer_available`.
+- `chat_dictation_button` browser coverage now changes analyser samples from loud
+  upper bands to a quiet low band. It asserts the first two bar scales against
+  the pinned square-root boost formula, clipping returns to zero, normal-motion
+  transitions target transform/background-color for 60ms, and activation starts
+  recognition exactly once. Existing assertions cover keyboard toggling, the
+  stable custom label, default state labels, both sizes and send-action placement,
+  unsupported hiding/disabled fallback, and typing/sending without support.
+- Ran `node --check tests/chat_dictation_button.browser.mjs`,
+  `rustfmt --edition 2024 --check tests/chat_dictation_button_closure.rs`, and
+  `git diff --check`. No Cargo, browser, live microphone, device, or spoken-output
+  checks were run. The coordinator must execute the declared Rust/browser suites.
+
 ## Blocked items
 
-None for the assigned button behavior. Inline ghost text and the full upstream dictation hook API are not claimed by this port.
+Pinned visual parity remains **BLOCKED**: reproducible reference captures of the
+pinned upstream small/medium controls in idle/listening states, with recorded theme,
+viewport and samples, plus an executable pixel comparison against Dioxus captures
+are still needed. Current geometry/style/DOM assertions do not prove appearance
+parity and are not presented as image comparisons. This follow-up does not close
+that verification or the parent checklist. Inline ghost text and the full upstream
+dictation hook API are not claimed by this port.
