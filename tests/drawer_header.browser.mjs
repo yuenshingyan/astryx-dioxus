@@ -21,6 +21,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       css.marginInlineEnd, css.marginBlockStart, css.marginBlockEnd];
   })()`), ['Host details', true, '1px', 'all', '-8px', '-8px', '-8px']);
 
+  // This checks the structured preview's behavior, not pinned raster parity.
+  assert.deepEqual(await evaluate(`(() => {
+    const band = ${preview};
+    const panel = band.closest('.astryx-layout-root');
+    const row = band.querySelector('.astryx-drawer-header');
+    const title = row.querySelector('.astryx-drawer-header-title-block');
+    const end = row.querySelector('.astryx-drawer-header-end-content');
+    const body = panel.querySelector('.astryx-layout-content');
+    return [row.children.length, row.firstElementChild === title,
+      title.nextElementSibling === end, end.querySelectorAll('button').length,
+      end.querySelectorAll('.astryx-drawer-header-close-icon').length,
+      body.textContent.trim(), getComputedStyle(panel).borderRadius,
+      panel.querySelectorAll('dialog').length];
+  })()`), [2, true, true, 1, 1, 'Drawer body content goes here.', '0px', 0]);
+  await evaluate(`${preview}.querySelector('button[aria-label="Close"]').click()`);
+  assert.deepEqual(await evaluate(`(() => {
+    const band = ${preview};
+    return [!!band, band.querySelector('h2').textContent,
+      document.querySelectorAll('#drawer-header-examples dialog[data-open="true"]').length];
+  })()`), [true, 'Host details', 0], 'preview Close is a sample callback, not an overlay dismissal');
+
   assert.deepEqual(await evaluate(`(() => {
     const band = ${inlineHost};
     const end = band.querySelector('.astryx-drawer-header-end-content');
