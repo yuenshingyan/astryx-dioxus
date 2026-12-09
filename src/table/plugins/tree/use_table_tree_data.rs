@@ -358,28 +358,34 @@ impl RowAction {
     }
 }
 
+#[derive(Clone, PartialEq)]
 pub(in crate::table) struct TreeRowProps {
     id: String,
     on_row_click: Option<RowAction>,
 }
 
 impl TreeRowProps {
-    pub(in crate::table) fn render(self, key: String, cells: Element) -> Element {
+    pub(in crate::table) fn render(
+        self,
+        key: String,
+        cells: Element,
+        mut attributes: Vec<Attribute>,
+    ) -> Element {
         let Self { id, on_row_click } = self;
         if let Some(on_row_click) = on_row_click {
             let row_id = id.clone();
+            attributes.push(onclick(move |event: MouseEvent| {
+                if allows_row_click(&event, &row_id) {
+                    on_row_click.toggle();
+                }
+            }));
             rsx! {
                 TableRow { key: "{key}", id, class: "astryx-table-tree__clickable-row",
-                    attributes: vec![onclick(move |event: MouseEvent| {
-                        if allows_row_click(&event, &row_id) {
-                            on_row_click.toggle();
-                        }
-                    })],
-                    {cells}
+                    attributes, {cells}
                 }
             }
         } else {
-            rsx! { TableRow { key: "{key}", id, {cells} } }
+            rsx! { TableRow { key: "{key}", id, attributes, {cells} } }
         }
     }
 }

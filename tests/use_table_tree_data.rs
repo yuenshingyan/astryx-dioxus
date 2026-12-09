@@ -143,6 +143,19 @@ fn controls_reference_only_direct_visible_children_on_native_disclosures() {
     );
     assert!(root.contains("aria-label=\"Collapse row\""));
     assert!(root.contains("aria-expanded=\"true\""));
+    let root_attributes = root.split_once('>').unwrap().0;
+    assert!(!root_attributes.contains("aria-expanded"));
+    assert!(!root_attributes.contains("aria-controls"));
+    let disclosure_attributes = root
+        .split_once("<button")
+        .unwrap()
+        .1
+        .split_once('>')
+        .unwrap()
+        .0;
+    assert!(disclosure_attributes.contains("type=\"button\""));
+    assert!(disclosure_attributes.contains("aria-expanded=\"true\""));
+    assert!(disclosure_attributes.contains("aria-controls="));
     assert!(unloaded.contains("aria-label=\"Expand row\""));
     assert!(unloaded.contains("aria-expanded=\"false\""));
     assert!(!unloaded.contains("aria-controls"));
