@@ -1,0 +1,9 @@
+{
+  "assignment": "useAnimator-closure-05",
+  "requirements": {
+    "useAnimator:05": "BLOCKED: no local hook, public factory or shared motion engine exists. Pinned createAnimator.decay splits translation through motion.decay(coast) from scale/rotate/opacity through motion.play(momentum); reducedMotionPlan holds travel until transparent and the engine selects a 200 ms coarse-pointer cross-fade or immediate fine-pointer landing without an opt-out. These are source findings, not executed port assertions. Required local comparisons are held travel versus transparent landing/restored opacity, immediate mouse completion, and mixed-decay translation momentum versus planned non-translation channels. Requires the upstream-owned src/animator factory and src/motion engine/curve/policy owners outside the allowlist, or explicit scope-expansion approval; relocating them under the hook needs ownership approval.",
+    "useAnimator:06": "BLOCKED: reviewed pinned AnimatorPlayingCards.tsx/doc.mjs; no local mounted example or animator exists. Required assertions are drag x/y/rotation tracking, gentle-release velocity spring-back and cancellation, horizontal flick above 1000 px/s with minimum 1600 px/s throw, no duplicate deal, keyboard Discard using planned animate rather than decay, and post-exit next-card label/polite discard announcement ordering. None currently executes against the port. Requires the real factory/shared engine first. Pinned appearance also needs reproducible upstream captures and an actual image comparison, not DOM assertions; no such reference is available here. No manual device or spoken-output claim is made. Saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb only modifies Stack Toast verification, with no animator patch to recover."
+  },
+  "rust": ["use_entry_animation"],
+  "browser": []
+}
