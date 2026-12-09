@@ -72,6 +72,31 @@ prevented-before-focus comparison remains `[true, true, true]`; no assertions
 were removed and no production code changed. This repair still requires the
 coordinator's browser run; no runtime pass is claimed locally.
 
+## Assigned closure follow-up: useHotkeys-closure-05
+
+Re-reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`'s saved agent-09
+result (three historical Rust passes, failed browser run, terminated repair), the
+recovery notes, and saved implementation tip `36bb9961`. The saved showcase is
+already declared, imported, and mounted in `examples/showcase.rs`; no integration
+or production changes were needed. Fetched `useHotkeys.ts` directly from the
+pinned upstream revision and compared it byte-for-byte with the saved reference;
+reviewed its docs and tests as well.
+
+For requirements 05–07, extended `use_hotkeys.browser` to assert that an earlier
+listener on an unrelated focused button can preempt the shortcut (project stays
+Atlas), that the same global shortcut otherwise updates the project to Beacon
+without moving that button's focus, and that bare ArrowDown remains unhandled.
+The button is outside the registering showcase subtree. Added contrasting
+punctuation probes: produced `/` with Shift and physical Slash invokes Search,
+not Help; produced `?` with physical KeyQ opens Help. These supplement the existing
+fresh-focus/default-prevention ordering, latest-callback, listener-count, cleanup,
+and exact SSR caller-only-markup assertions. Evidence mapping is in
+`docs/closure-evidence/useHotkeys-closure-05.json`.
+
+Local checks: `node --check tests/use_hotkeys.browser.mjs`, JSON parsing, and
+`git diff --check`. No Cargo, Chrome, browser runtime suite, background service,
+or full shared check suite was run; runtime verification remains coordinator-owned.
+
 The hook has no rendered output or appearance variants. These are behavioral and
 DOM assertions, not pinned screenshot comparisons. No visual parity, physical
 keyboard/device checks, focus-restoration audit, or spoken-output checks are
