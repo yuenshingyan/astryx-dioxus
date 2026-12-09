@@ -370,6 +370,8 @@ mod typeahead_item;
 mod typography_animation;
 #[path = "showcase/use_collator.rs"]
 mod use_collator;
+#[path = "showcase/use_input_container.rs"]
+mod use_input_container;
 #[path = "showcase/use_input_status_icon.rs"]
 mod use_input_status_icon;
 #[path = "showcase/use_interactive_role.rs"]
@@ -561,6 +563,7 @@ use tree_list::TreeListExamples;
 use tree_list_catalog::TreeListCatalogExamples;
 use typeahead::TypeaheadExamples;
 use typeahead_item::TypeaheadItemExamples;
+use use_input_container::UseInputContainerExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
 use use_interactive_role::UseInteractiveRoleHookUsage;
 use use_merged_refs::UseMergedRefsExamples;
@@ -1117,6 +1120,7 @@ fn App() -> Element {
             FileInputExamples {}
             TextAreaExamples {}
             TextInputExamples {}
+            UseInputContainerExamples {}
             NumberInputExamples {}
             TimeInputExamples {}
             CalendarExamples {}

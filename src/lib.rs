@@ -290,6 +290,9 @@ pub use hooks::use_grid_focus::{
 pub use hooks::use_image_mode::{
     ImageMode, ImageSampleRegion, UseImageModeOptions, use_image_mode,
 };
+pub use hooks::use_input_container::{
+    UseInputContainer, UseInputContainerOptions, use_input_wrapper as use_input_container,
+};
 pub use hooks::use_input_status_icon::{
     InputStatusVariant, UseInputStatusIcon, UseInputStatusIconOptions, use_input_status_icon,
 };
