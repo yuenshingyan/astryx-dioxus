@@ -86,3 +86,17 @@ metadata, plus an executable image comparison of port output against those
 captures. No reference captures or image comparison are available here. Viewport
 emulation is not evidence of actual phone-toolbar behavior. Parent closure stays
 with the coordinator. Evidence: `docs/closure-evidence/ChatLayout-closure-05.json`.
+
+### Integration assertion repair
+
+The coordinator's `chat_layout.browser` run observed a 602px panel border box:
+600px content height plus two 1px borders. Repaired the narrow-panel assertion to
+compare `host.clientHeight` to 600, rather than comparing its border-box rectangle
+to the content-height declaration. Production code is unchanged. This preserves
+the exact height check without a tolerance or a stylesheet change.
+
+Checks run for the repair: `node --check tests/chat_layout.browser.mjs`, all three
+Node controller tests in `chat_layout_closure.browser`, JSON parsing, and
+`git diff --check` passed. Cargo and Chrome were not run; the repaired real-browser
+assertion still requires coordinator execution. The pinned appearance blocker
+above remains unchanged.

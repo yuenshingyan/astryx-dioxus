@@ -107,7 +107,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.deepEqual(await evaluate(`(() => {
       const panel = document.getElementById('chat-layout-panel');
       const host = panel.parentElement;
-      return [panel.dataset.density, host.getBoundingClientRect().height,
+      // The 600px content box has a separate 1px border on each edge.
+      // Measuring the border box would incorrectly expect 600 instead of 602.
+      return [panel.dataset.density, host.clientHeight,
         host.getBoundingClientRect().width <= 390,
         panel.clientWidth <= host.clientWidth,
         panel.querySelectorAll('article').length,
