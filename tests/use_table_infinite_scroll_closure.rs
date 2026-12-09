@@ -1,6 +1,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use dioxus::core::Runtime;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{TableInfiniteScroll, use_table_infinite_scroll};
