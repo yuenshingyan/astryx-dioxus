@@ -26,6 +26,12 @@ Reviewed `AGENTS.md`, recovery notes, the saved `useClipboard` result in `f8e2af
 
 Remaining verification blocker for requirements 01/02/04: success-path reactive state, optional polite message versus silence, failure preserving a live copied window, and actual Rust-task cancellation on unmount are not exercised by the bridge suites. Prerequisite: permission to register and mount a clipboard fixture through `examples/showcase.rs` (outside the assigned paths), or approval to add `serde_json` as a direct dev-dependency in `Cargo.toml` for a native `Document`/`Evaluator` boundary mock. The current dependencies do not expose the JSON value type needed to implement that mock. Do not close the parent based on bridge coverage alone.
 
+### Integration test repair
+
+The coordinator's focused Rust run failed the immediate-write assertion because the fixture registered the legacy `DocumentContext` alias (`Arc<dyn Document>`). Dioxus 0.7.10's `document()` actually looks up `Rc<dyn Document>`, so eval used the no-op provider instead of recording the write. Both closure fixtures now register `Rc<dyn Document>`; the original immediate-write count and no-reset assertions remain intact. Production code is unchanged. Rechecked the pinned upstream source and saved result during repair.
+
+Repair checks: five Node boundary tests passed; direct rustfmt and `git diff --check` passed. Cargo and Chrome remain unrun by instruction; the coordinator must rerun the focused Rust suites. The success-path coverage blockers above remain unchanged.
+
 ## Blocked by assigned paths
 
 Upstream CodeBlock and Timestamp both use the private `useClipboardCopy` extension; it preserves failure feedback separately from the public hook's silent failure. The Dioxus consumers already have clipboard controls and independent feedback handling. Switching them to the shared implementation while preserving their failure contracts requires edits to `src/code_block/component.rs` and `src/timestamp/timestamp_hover_card.rs`, plus retiring their duplicate bridges in `src/code_block/copy_code.js` and `src/timestamp/copy_timestamp.js`. These paths are outside this assignment; the consumers and checklist remain unchanged.

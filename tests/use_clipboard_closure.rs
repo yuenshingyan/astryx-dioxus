@@ -4,7 +4,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
 
-use dioxus::document::{Document, DocumentContext, Eval, NoOpDocument};
+use dioxus::document::{Document, Eval, NoOpDocument};
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
@@ -45,7 +45,7 @@ fn failed_copies_start_immediately_and_never_schedule_confirmation() {
         let scripts = Arc::new(Mutex::new(Vec::new()));
         let handle = Rc::new(RefCell::new(None));
         let mut dom = VirtualDom::new(copy_control);
-        let document: DocumentContext = Arc::new(RecordingDocument {
+        let document: Rc<dyn Document> = Rc::new(RecordingDocument {
             scripts: scripts.clone(),
         });
         dom.provide_root_context(document);
@@ -97,7 +97,7 @@ fn copy_after_owner_unmount_returns_false_without_starting_browser_work() {
     let scripts = Arc::new(Mutex::new(Vec::new()));
     let handle = Rc::new(RefCell::new(None));
     let mut dom = VirtualDom::new(copy_control);
-    let document: DocumentContext = Arc::new(RecordingDocument {
+    let document: Rc<dyn Document> = Rc::new(RecordingDocument {
         scripts: scripts.clone(),
     });
     dom.provide_root_context(document);
