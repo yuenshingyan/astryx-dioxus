@@ -10,7 +10,7 @@
     "chat_layout_closure"
   ],
   "browser": [
-    "chat_layout.browser",
-    "chat_layout_closure.browser"
+    "chat_layout",
+    "chat_layout_closure"
   ]
 }
