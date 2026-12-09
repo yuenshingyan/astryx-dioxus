@@ -10,6 +10,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const click = () => evaluate(`document.getElementById('field-status-change').click()`);
   await waitFor(`${channel('assertive')}?.textContent.includes('This field is required')`);
   await waitFor(`${channel('polite')}?.textContent.includes('Your changes have been saved')`);
+  await evaluate(`window.fieldStatusChannels = [${channel('assertive')}, ${channel('polite')}]`);
+  assert.deepEqual(await evaluate(`[${channel('assertive')}, ${channel('polite')}].map(region =>
+    [region.getAttribute('role'), region.getAttribute('aria-live')])`),
+  [['alert', 'assertive'], ['status', 'polite']]);
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('#field-status-examples h2')].map(heading => heading.textContent)`),
     ['FieldStatus — Basic', 'FieldStatus']);
   assert.deepEqual(await evaluate(`(() => {
@@ -94,11 +98,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const field = document.getElementById(id);
     return [field.getAttribute('aria-invalid'), document.getElementById(field.getAttribute('aria-describedby'))?.textContent];
   })`), [['true', 'Enter your name'], ['true', 'Enter your city']]);
+  assert.equal(await evaluate('document.activeElement.id'), 'field-status-validation-submit');
+  await evaluate(`window.fieldStatusDescriptions = ['${name}-error', '${city}-error'].map(id => document.getElementById(id))`);
 
-  await submit();
-  await waitFor(`${polite}.textContent === '2 errors. Enter your name' && document.activeElement.id === '${name}'`);
-  await waitForClear();
-  assert.deepEqual(await takeWrites(), [['polite', '2 errors. Enter your name']]);
+  for (let repeat = 0; repeat < 2; repeat++) {
+    await submit();
+    await waitFor(`${polite}.textContent === '2 errors. Enter your name' && document.activeElement.id === '${name}'`);
+    await waitForClear();
+    assert.deepEqual(await takeWrites(), [['polite', '2 errors. Enter your name']]);
+    assert.equal(await evaluate(`window.fieldStatusDescriptions.every(node => node.isConnected && document.getElementById(node.id) === node)`), true);
+  }
 
   await evaluate(`document.getElementById('${name}').value = 'Ada'`);
   await submit();
@@ -114,6 +123,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitForClear();
   assert.deepEqual(await takeWrites(), [['polite', '1 error. Enter your city']]);
   await evaluate('window.fieldStatusObservers.forEach(observer => observer.disconnect())');
+  assert.equal(await evaluate(`window.fieldStatusChannels.every((node, index) =>
+    node.isConnected && node === [${assertive}, ${polite}][index])`), true);
 
   await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('.astryx-field-status')).outlineStyle`), 'solid');
