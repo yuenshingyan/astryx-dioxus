@@ -1,0 +1,11 @@
+{
+  "assignment": "DropdownMenuCheckboxItem-closure-01",
+  "requirements": {
+    "DropdownMenuCheckboxItem:01": "activation_requests_inverse_without_committing_and_disabled_rows_emit_nothing dispatches repeated clicks for both boolean values, asserts inverse callback payloads and unchanged aria-checked without a caller commit. The existing dropdown_menu_checkbox_item browser suite accepts Space/mouse updates and asserts grid and labels can both be checked and one can be unchecked without changing the other.",
+    "DropdownMenuCheckboxItem:02": "checked_and_disabled_are_independent_and_rows_are_not_tab_stops asserts only the disabled row has aria-disabled=true. activation_requests_inverse_without_committing_and_disabled_rows_emit_nothing asserts no callback for either disabled boolean state. The existing browser suite reaches Guides with ArrowDown and typeahead g, blocks Enter/Space/click changes and closure, and asserts hovering Guides preserves the previous enabled row focus.",
+    "DropdownMenuCheckboxItem:03": "closing_policy_is_owned_by_the_checkbox_row checks explicit false/true keep-open flags and rejects caller flag overrides. The existing browser suite toggles the default-policy grid and labels in one open session, then asserts true-policy snapping closes on Enter and mouse click, returns focus to the trigger, and preserves values on reopening.",
+    "DropdownMenuCheckboxItem:04": "The existing dropdown_menu_checkbox_item browser suite asserts Show grid label, secondary description, leading SVG Icon, trailing Canvas Badge, and data-mounted-root equal to the menuitemcheckbox row ID, set through onmounted on the actual root. These are content/root assertions, not visual comparisons; no pinned appearance parity is claimed. Reproducible reference captures and an output-comparison test remain prerequisites for any visual claim."
+  },
+  "rust": ["dropdown_menu_checkbox_item"],
+  "browser": ["dropdown_menu_checkbox_item"]
+}
