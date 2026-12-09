@@ -287,6 +287,7 @@ pub use hooks::use_focus_trap::{UseFocusTrap, UseFocusTrapOptions, use_focus_tra
 pub use hooks::use_grid_focus::{
     GridFocusElement, GridFocusNavigation, UseGridFocus, UseGridFocusOptions, use_grid_focus,
 };
+pub use hooks::use_hotkeys::{Hotkey, HotkeyEvent, use_hotkeys};
 pub use hooks::use_image_mode::{
     ImageMode, ImageSampleRegion, UseImageModeOptions, use_image_mode,
 };
