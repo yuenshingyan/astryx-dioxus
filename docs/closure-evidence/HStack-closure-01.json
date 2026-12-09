@@ -1,0 +1,17 @@
+{
+  "assignment": "HStack-closure-01",
+  "requirements": {
+    "HStack:01": "Existing HStack fixes StackDirection::Horizontal, with no direction prop. Existing h_stack::default_root_is_a_plain_div_with_no_implicit_gap_or_wrap asserts horizontal reflection; h_stack.browser compares actual Basic child order in LTR/RTL. New h_stack_closure::wrap_and_scroll_are_independent_and_direction_stays_horizontal asserts horizontal classes/reflection and absence of vertical class across both directions and wrap/scroll combinations. New h_stack_closure.browser asserts flexDirection=row and ascending inline-start offsets in both directions. Runtime suites await coordinator execution; no appearance parity claimed.",
+    "HStack:02": "Existing h_stack::both_spellings_accept_every_axis_value asserts classes and identical SSR for h_align versus justify for start/center/end/between/around/evenly. New every_explicit_main_alignment_wins_every_alias in h_stack_closure compares all 36 explicit/alias pairs to explicit-only SSR. New h_stack_closure.browser compares justifyContent and measured inline offsets [0,20,40], [90,110,130], [180,200,220], [0,110,220], [30,110,190], [45,110,175] for those six values through explicit, alias and conflict props in LTR/RTL. Runtime execution deferred to coordinator.",
+    "HStack:03": "Existing h_stack::both_spellings_accept_every_axis_value checks start/center/end/stretch through v_align and align. New every_explicit_cross_alignment_wins_every_alias in h_stack_closure compares all 16 explicit/alias pairs to explicit-only SSR. New h_stack_closure.browser compares top offsets 0/25/50/0 and child heights 10/10/10/60 for start/center/end/stretch through explicit, alias and conflict props in both directions; omitted alignment must yield top 0 and height 60, proving default stretching by layout rather than class alone. Runtime execution deferred to coordinator.",
+    "HStack:04": "Existing h_stack.browser compares flexWrap, overflowX, line-order signs and actual scrollLeft for omitted wrap, nowrap, wrap, wrap-reverse and scroll-enabled fixtures. New h_stack_closure::wrap_and_scroll_are_independent_and_direction_stays_horizontal covers all four wrap choices crossed with both scroll booleans in LTR/RTL, wrap classes/reflection, and omitted versus explicit-false scrolling equality. New h_stack_closure.browser checks all existing flow probes in both directions, including actual negative RTL and positive LTR scroll movement; default/false remain non-scrollable and nowrap. Runtime execution deferred to coordinator."
+  },
+  "rust": [
+    "h_stack",
+    "h_stack_closure"
+  ],
+  "browser": [
+    "h_stack.browser",
+    "h_stack_closure.browser"
+  ]
+}
