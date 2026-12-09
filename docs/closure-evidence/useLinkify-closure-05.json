@@ -1,0 +1,9 @@
+{
+  "assignment": "useLinkify-closure-05",
+  "requirements": {
+    "useLinkify:05": "Existing production behavior retained. New Rust assertions plain_text_container_renders_external_urls_mailto_and_custom_links_without_markup_parsing and every_detected_link_uses_the_nearest_provider_inside_the_text_container require a direct paragraph root, escaped literal markup, no div wrapper, retained trailing text, exactly four ordered anchors, HTTP/HTTPS hrefs with _blank and noopener/noreferrer, mailto email and custom issue without targets, and nearest-provider markers on every link. Existing use_linkify browser suite compares comment/ticket text and href/target/adapter arrays and asserts Enter routes a ticket without changing location. Rust and full browser execution are coordinator-owned; no visual parity claim.",
+    "useLinkify:06": "Passed node tests/use_linkify.browser.mjs --scanner-only. Assertions require TypeError for missing g with no flags or i/u/y; compare exact byte ranges and capture arrays for two matches in literal <b>T1</b> T22 without markup parsing; require zero-width-only global scans on empty/nonempty input to terminate with []; compare repeated scans and mixed zero-width/consuming Unicode scans. Production already uses matchAll and the WebAssembly constructor rejects missing g. Native scanner API remains application-owned, not a native ECMAScript regex implementation."
+  },
+  "rust": ["use_linkify_closure", "use_linkify", "linkify"],
+  "browser": ["use_linkify"]
+}
