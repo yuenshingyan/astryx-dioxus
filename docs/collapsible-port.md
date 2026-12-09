@@ -138,3 +138,54 @@ Checks performed here: `node --check tests/collapsible_closure.browser.mjs`,
 manifest JSON parsing, source blob hash comparison, and `git diff --check`.
 Cargo, Chrome, SSR execution and shared suites were deliberately not run per
 assignment instructions. Parent closure remains with the coordinator.
+
+## Collapsible-closure-09 evidence (09–11)
+
+Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+its existing showcase, and `docs/queue-recovery.md` before extending coverage.
+The three arrangements already exist; no production, showcase, or CSS changes
+were needed. Read the pinned component and all three TSX/doc pairs at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Re-fetched the template sources
+and verified their Git blob hashes against the pinned tree (TSX / doc):
+
+- CollapsibleShowcase: `2379a3ab3315265c94347215796ab119a5fd821a` /
+  `ff4c4926276412b115f726a89cc135968e70df1b`.
+- CollapsibleSingleAccordion: `8075024a58214d8484471cd5bd50831adced13d6` /
+  `c5cb5a629986befd64e763f9eb709c30ce9b630c`.
+- CollapsibleWithoutCard: `6d87a026521bd2380c75bb1db648d27c5854ae38` /
+  `fadad084b24e2b4509d0081975441eb6a3f7aca0`.
+
+Extended the existing executable `collapsible_closure` browser suite against the
+actual showcase, rather than recreating the examples in a separate fixture:
+
+- **09:** asserts one Card, three named body-semibold peers, Notifications
+  initially open with two paragraphs, exclusive selection of each row and
+  clear-to-none. `expectStates` checks every linked panel's hidden state.
+- **10:** asserts General initially open, exactly one disclosure in each of three
+  Sections, plain heading labels using computed large-size/semibold tokens,
+  exclusive switching through all Sections and clearing the selected Section.
+- **11:** asserts direct row/divider/row/divider/row order without Cards or group
+  chrome, all three standalone rows initially open and independent through
+  close/reopen cycles, body-semibold peer labels, and supporting metadata
+  immediately after and geometrically below each answer at a smaller text size.
+  Also checks all three metadata strings and inline `main` code.
+
+[Manifest](closure-evidence/Collapsible-closure-09.json) declares existing
+`collapsible` and `collapsible_group` Rust suites and the extended
+`collapsible_closure` browser suite for coordinator execution. Existing Rust
+assertions include `standalone_value_without_a_group_keeps_the_default_open_and_enabled`
+and `catalog_arrangements_render_cards_and_three_independent_density_groups`.
+Run the browser suite with the same CDP harness and `SHOWCASE_URL` as before.
+
+**BLOCKED for pinned appearance of 09–11:** provide reproducible original
+captures or a runnable pinned React/StyleX reference build for these three
+arrangements, including initial and exercised open states, with theme, fonts,
+viewport, device scale and capture procedure recorded. Then capture matching
+port output and add an actual reference-versus-port image-comparison test.
+No reference captures or raster comparison exist here; DOM, computed-style and
+geometry checks are not visual parity evidence. No manual device or spoken
+output checks are claimed.
+
+Checks: JavaScript syntax, manifest JSON parsing, pinned template blob hashes,
+and whitespace only. Cargo, Chrome, SSR execution and shared suites were not
+run per assignment instructions. Parent closure remains with the coordinator.
