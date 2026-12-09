@@ -27,4 +27,51 @@ Source pin: [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://github.com/meta
 - `examples/showcase.rs` must register the example for the shared showcase; this assignment can supply only its module and SSR coverage.
 - Literal built-in marker parity, if required as part of closing 06, is outside this assignment: `src/clickable_card/clickable_card.rs` uses its internal controller marker rather than the upstream spelling, and `src/item/component.rs` currently implements only the presentational Item, not upstream's interactive variants. No marker should be added to the static Item.
 
-The checklist remains open.
+## Closure follow-up: requirements 01–04
+
+Reviewed the saved Git tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md`. The hook/controller and focused tests at that saved
+result are unchanged in the current tree. No production changes were needed.
+Re-read the pinned hook, hook documentation, `pressFeedback.ts`,
+`pressGesture.ts`, and `interactionOverlay.stylex.ts` from upstream.
+
+The existing Rust suite `use_press_feedback` verifies the zero-argument public
+call, marker spreading without extra semantics, and that the Card paint owner
+receives the marker and mount listener. The existing browser suite
+`use_press_feedback.browser.mjs` verifies desktop CSS active paint without a
+controller attribute, coarse CSS active suppression, immediate coarse mouse and
+Space paint, immediate touch outside a scroller, lift flash, hold, fade
+interpolation, scroll cancellation without animation, and zero flick paint writes.
+It now additionally asserts that a scroller hold remains `on` beyond the onset
+and flash clocks and becomes `fading` only when lifted.
+
+### Reproducible isolated overlay captures
+
+The browser suite now captures and byte-compares PNG clips for **30 cases**:
+three compositions × fine/coarse primary pointer × rest/hover/active/on/half-fade.
+`tests/fixtures/use-press-feedback-closure/reference.css` is an independent CSS
+transcription of the three upstream StyleX compositions, not an import of the
+production rules. Source:
+`https://raw.githubusercontent.com/meta/astryx/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/core/src/utils/interactionOverlay.stylex.ts`
+(SHA-256 `0f6d6d1413e3e15cbbd9292e2c433f4581e82110179d76f4ec78bb5b95c8a8f8`).
+The fixture retains the upstream overlay tokens, image composition, coarse media
+arm, and independently registered strength/keyframes. Both surfaces use 96×48
+integer clips, DPR 1, identical translucent tokens and backing, no text/fonts,
+and paused releases at 120 ms of a 240 ms linear clock. Each actual clip must
+exactly equal its independently rendered reference clip; `on` and half-fade
+references must also visibly differ from rest, guarding against empty captures.
+These are source-derived reference captures generated reproducibly in the test,
+not captures of the published React showcase or proof of complete Card appearance.
+
+Coordinator execution against an existing Chromium CDP endpoint:
+
+```sh
+cargo test --locked --test use_press_feedback
+CDP_URL=http://127.0.0.1:9222 node tests/use_press_feedback.browser.mjs
+```
+
+This worker ran only `node --check tests/use_press_feedback.browser.mjs`, JSON
+validation, and `git diff --check`; Cargo and Chrome were intentionally not run.
+Hardware scrolling, connected-device checks, spoken output, and full named Card
+visual parity are not claimed. Requirements 05–06 and parent closure remain with
+the coordinator. The checklist remains open.

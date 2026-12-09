@@ -12,6 +12,8 @@ const css = (await Promise.all([
   'assets/styles/shared/container-press.css', 'src/utils/use_press_feedback/interaction_overlay.css',
 ].map(path => readFile(path, 'utf8')))).join('\n');
 
+const referenceCss = await readFile('tests/fixtures/use-press-feedback-closure/reference.css', 'utf8');
+
 const endpoint = process.env.CDP_URL ?? 'http://127.0.0.1:9222';
 const target = await (await fetch(`${endpoint}/json/new?about:blank`, { method: 'PUT' })).json();
 const socket = new WebSocket(target.webSocketDebuggerUrl);
@@ -147,6 +149,14 @@ try {
   await evaluate('el("scroll").scrollTop = 4');
   await waitFor('state("delayed") === null');
   assert.equal(await evaluate('el("delayed").getAnimations().length'), 0, 'scroll cancellation is not a release');
+  assert.equal(await evaluate('pointer("delayed", "down")'), null, 'scroller hold starts without paint');
+  await waitFor('state("delayed") === "on"');
+  assert.equal(await evaluate(`(async () => {
+    await new Promise(resolve => setTimeout(resolve, 200));
+    return state('delayed');
+  })()`), 'on', 'a held finger stays painted beyond the onset and flash clocks');
+  assert.equal(await evaluate('pointer("delayed", "up")'), 'fading', 'a held finger fades only at release');
+  await waitFor('state("delayed") === null');
   assert.equal(await evaluate(`(async () => {
     const observer = new MutationObserver(() => {});
     observer.observe(el('delayed'), { attributes: true, attributeFilter: ['data-astryx-press'] });
@@ -182,7 +192,81 @@ try {
   assert.equal(await evaluate('mount("outer")'), true);
   assert.equal(await evaluate('runtime() !== firstRuntime && pointer("outer", "down") === "on"'), true);
   await evaluate('unmount.outer()');
-  console.log('usePressFeedback browser contract passed');
+
+  // Source-derived reference captures, not a DOM/computed-style proxy for paint.
+  // Both clips use identical integer geometry and no text or platform fonts.
+  await evaluate(`(() => {
+    document.body.innerHTML = '';
+    const style = document.createElement('style');
+    style.textContent = ${JSON.stringify(referenceCss)} + \`
+      :root { --color-overlay-hover: rgba(20, 40, 60, .12); --color-overlay-pressed: rgba(30, 50, 70, .24); }
+      body { margin: 0; background: white; }
+      .sample { position: absolute; top: 16px; width: 96px; height: 48px; }
+      #actual { left: 16px; } #reference { left: 160px; }
+    \`;
+    document.head.append(style);
+    CSS.registerProperty({ name: '--reference-press-alpha', syntax: '<number>', inherits: true, initialValue: '0' });
+    for (const id of ['actual', 'reference']) {
+      const surface = document.createElement('div');
+      surface.id = id;
+      surface.setAttribute('data-astryx-pressable', '');
+      document.body.append(surface);
+    }
+  })()`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 700, y: 500 });
+  const { root: visualRoot } = await send('DOM.getDocument');
+  const visualNodes = await Promise.all(['actual', 'reference'].map(async id => {
+    const { nodeId } = await send('DOM.querySelector', { nodeId: visualRoot.nodeId, selector: '#' + id });
+    return nodeId;
+  }));
+  const capture = async x => {
+    const { data } = await send('Page.captureScreenshot', {
+      format: 'png', clip: { x, y: 16, width: 96, height: 48, scale: 1 },
+    });
+    return Buffer.from(data, 'base64');
+  };
+  for (const isCoarse of [false, true]) {
+    await send('Emulation.setTouchEmulationEnabled', { enabled: isCoarse, maxTouchPoints: 1 });
+    await waitFor(`matchMedia('(pointer: ${isCoarse ? 'coarse' : 'fine'})').matches`);
+    for (const [variant, reference] of [
+      ['background-color', 'color'], ['background-image', 'image'], ['pressed-background-color', 'custom'],
+    ]) {
+      let restCapture;
+      for (const phase of ['rest', 'hover', 'active', 'on', 'fading']) {
+        await Promise.all(visualNodes.map(nodeId => send('CSS.forcePseudoState', {
+          nodeId, forcedPseudoClasses: phase === 'active' ? ['hover', 'active'] : phase === 'hover' ? ['hover'] : [],
+        })));
+        await evaluate(`(() => {
+          const actual = el('actual'), reference = el('reference');
+          actual.className = 'sample astryx-interaction-overlay--${variant}';
+          reference.className = 'sample ref ref-${reference}';
+          for (const surface of [actual, reference]) {
+            surface.getAnimations().forEach(animation => animation.cancel());
+            surface.removeAttribute('data-astryx-press');
+            surface.style.backgroundColor = ${JSON.stringify(variant === 'background-image' ? 'rgb(100, 110, 120)' : '')};
+            if (${JSON.stringify(phase)} === 'on' || ${JSON.stringify(phase)} === 'fading') {
+              surface.setAttribute('data-astryx-press', ${JSON.stringify(phase)});
+            }
+          }
+          // Freeze the two independent animations at the same half-release.
+          for (const surface of [actual, reference]) {
+            for (const animation of surface.getAnimations()) {
+              animation.pause(); animation.currentTime = 120;
+            }
+          }
+        })()`);
+        const actualCapture = await capture(16);
+        const referenceCapture = await capture(160);
+        assert.deepEqual(actualCapture, referenceCapture,
+          `source-derived PNG capture comparison: ${isCoarse ? 'coarse' : 'fine'} / ${variant} / ${phase}`);
+        if (phase === 'rest') restCapture = referenceCapture;
+        if (phase === 'on' || phase === 'fading') {
+          assert.notDeepEqual(referenceCapture, restCapture, `${phase} capture must visibly differ from rest`);
+        }
+      }
+    }
+  }
+  console.log('usePressFeedback browser contract and 30 source-derived PNG comparisons passed');
 } finally {
   socket.close();
   await fetch(`${endpoint}/json/close/${target.id}`);
