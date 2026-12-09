@@ -18,6 +18,14 @@ Compared with [upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`](https://gith
 - `tests/use_table_infinite_scroll.browser.mjs`: native offscreen observation, zero-margin browser root, repeated visible appends, observer cleanup, failure pause across callback replacement, retry, no-observer fallback, latch/controlled loading, pointer and key blocking while busy, command identity, and focused/unrelated-focus exhaustion.
 - Still open: compare the rendered example with the upstream appearance (including narrow, wide/RTL, zoom, touch, and reduced motion), verify spoken timing with assistive technology, and exercise diagnostic deduplication and dataset remount isolation at runtime. The coordinator runs Rust/browser checks and regenerates `assets/astryx.css`.
 
+## Closure assignment 01–04
+
+Reviewed the current implementation and pinned hook source, module spec, and consumer docs at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The requested behavior already exists; no production changes were needed. The supplied saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` changes Stack Toast verification scripts, not this hook; `docs/queue-recovery.md` contains no separate infinite-scroll recovery patch.
+
+Added `plugin_identity_survives_callback_and_controlled_config_updates` in `tests/use_table_infinite_scroll_closure.rs`, comparing every returned handle with the first handle across callback revisions, controlled loading, and exhaustion/reavailability. Extended `tests/use_table_infinite_scroll.browser.mjs` to assert that manual double activation cannot overlap an automatic pending request, automatic loading keeps one Button-owned status, and both Button/status node identities survive settlement without a controlled true phase. Existing assertions cover localization, observation, busy keyboard blocking, controlled loading after settlement, exhaustion focus with unchanged scroll offsets, and unrelated focus preservation. The colocated `only_a_post_settlement_false_commit_releases_the_latch` test covers the stale-commit barrier directly.
+
+Validation in this worktree: standalone rustfmt, JavaScript syntax check, and `git diff --check` only. Rust and browser suites are declared in `docs/closure-evidence/useTableInfiniteScroll-closure-01.json` for coordinator execution; Cargo and Chrome were not run. No pinned-appearance, manual-device, or spoken-output claim is made by this behavioral assignment. Parent Table closure remains with the coordinator.
+
 ## Blocked
 
 - **05 (row-windowed integration):** Table currently only owns an inline scroll area. Actual row windowing and its bounded shared block viewport are the separate Table/row-virtualization work. The observer selects a parent-declared block viewport, but the real windowed Table path cannot be exercised yet. Parent integration belongs in `src/table/component.rs` and the future Table row-windowing implementation.
