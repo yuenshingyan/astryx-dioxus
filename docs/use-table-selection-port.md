@@ -48,10 +48,10 @@ and byte-compared them with the saved upstream sources; both match. Requirements
 05–07 already exist, so production code and showcase remain unchanged.
 
 - `selection_prepends_native_cells_and_renders_controlled_attributes` now asserts
-  named native labels, one hidden-label marker per selectable row, and no
+  named native labels, one hidden native label per selectable row, and no
   fallback name when `get_row_label` is supplied.
 - `state_helper_defaults_and_opt_out_preserve_selection_in_flat_data_only` now
-  also asserts hidden-label markers for all default-name controls.
+  also asserts hidden native labels for all default-name controls.
 - `use_table_selection.browser` now associates each native input with its own
   named/fallback label, checks hidden-label markers, and observes Bob's row for
   zero DOM mutations during Alice's keyboard toggle (also retaining input
@@ -66,6 +66,21 @@ Local checks: `rustfmt --edition 2024 tests/use_table_selection.rs`,
 Cargo and Chrome were not run, as required; executable suites are declared in
 `docs/closure-evidence/useTableSelection-closure-05.json` for the coordinator.
 No visual parity or spoken-output claim is made, and parent closure is unchanged.
+
+## Integration repair: useTableSelection-closure-05
+
+The coordinator reported two failures at integration checkpoint `27852d23`:
+the global `data-label-hidden` counts were doubled because CheckboxInput marks
+both its row wrapper and its native label. The assertions now use
+`hidden_label_count` to inspect only native `<label>` opening tags, keeping the
+expected one label per selectable row and four labels including the header.
+This fixes test scope rather than changing production markup or weakening the
+hidden-label contract. Evidence wording now names the scoped assertion.
+
+Re-read the recovery notes, saved result, current selection implementation, and
+pinned upstream source/doc before this repair. Local checks: standalone rustfmt,
+JavaScript syntax, evidence JSON parsing, and diff whitespace only. Cargo and
+Chrome remain unrun for coordinator execution.
 
 ## Blocked items
 

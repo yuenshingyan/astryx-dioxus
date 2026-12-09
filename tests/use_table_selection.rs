@@ -14,6 +14,17 @@ fn render(app: fn() -> Element) -> String {
     dioxus_ssr::render(&dom)
 }
 
+fn hidden_label_count(html: &str) -> usize {
+    html.split("<label ")
+        .skip(1)
+        .filter(|label| {
+            label
+                .split_once('>')
+                .is_some_and(|(attributes, _)| attributes.contains("data-label-hidden=\"true\""))
+        })
+        .count()
+}
+
 fn data() -> TableData {
     TableData {
         header: Some(rsx! { TableHeader { TableRow { TableHeaderCell { "Name" } } } }),
@@ -70,7 +81,7 @@ fn selection_prepends_native_cells_and_renders_controlled_attributes() {
     assert!(rows[0].contains(">Select Alice</label>"));
     assert!(rows[1].contains(">Select Bob</label>"));
     for row in &rows[..2] {
-        assert_eq!(row.matches("data-label-hidden=\"true\"").count(), 1);
+        assert_eq!(hidden_label_count(row), 1);
         assert_eq!(row.matches("type=\"checkbox\"").count(), 1);
     }
     assert!(!html.contains(">Select row</label>"));
@@ -105,7 +116,7 @@ fn with_state_helper() -> Element {
 fn state_helper_defaults_and_opt_out_preserve_selection_in_flat_data_only() {
     let html = render(with_state_helper);
     assert_eq!(html.matches(">Select row</label>").count(), 3);
-    assert_eq!(html.matches("data-label-hidden=\"true\"").count(), 4);
+    assert_eq!(hidden_label_count(&html), 4);
     assert_eq!(html.matches("type=\"checkbox\"").count(), 4);
     assert_eq!(html.matches("Select all rows").count(), 1);
     assert_eq!(html.matches("aria-selected=\"true\"").count(), 1);
