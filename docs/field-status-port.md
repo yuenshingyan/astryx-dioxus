@@ -65,6 +65,54 @@ The staged evidence passes `verify_queue_contribution.py --list
 Chrome. No production behavior changed. The pinned-appearance blocker above
 remains open.
 
+## Closure evidence — FieldStatus-closure-05 (05–06 only)
+
+Re-read `AGENTS.md`, recovery notes, and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification routing;
+no FieldStatus work to recover). Compared the existing examples and component with
+these pinned Meta Astryx sources at `476a3153417dbf75c565f7df05b0784e94ddd59e`:
+
+- `packages/cli/assets/templates/blocks/components/FieldStatus/FieldStatusBasic.tsx`
+  and `FieldStatusBasic.doc.mjs`;
+- the same directory's `FieldStatusShowcase.tsx` and `FieldStatusShowcase.doc.mjs`;
+- `packages/core/src/FieldStatus/FieldStatus.tsx`.
+
+Both named examples already exist. The pinned Basic contains only a detached
+error/success pair; checkbox/switch/custom-control usage is documentation guidance,
+not three missing interactive demos. The pinned Showcase source contains only the
+detached trio, while its metadata describes both variants. The port already adds
+an attached-control cycle. No production, example, or stylesheet changes were needed.
+
+Added focused assertions:
+
+- Rust `field_status_closure` now renders the actual showcase module.
+  `basic_recipe_preserves_pinned_detached_error_success_pair` checks the Basic
+  section's guidance, detached count, error/success severities, exact text/order
+  and icon-container count. `showcase_recipe_preserves_pinned_trio_and_initial_attached_control`
+  checks its separate detached trio, exact messages, labeled attached input,
+  change button, and initially absent attached message.
+- Browser `field_status` compares each heading-delimited recipe's ordered
+  `[severity, variant, message]` tuples independently. The `assertAttached` helper
+  compares attached type/variant/text, absence of duplicate SVG, and control
+  invalid/description attributes for warning, error, changed error, empty success,
+  and success; withdrawal must remove both attributes. Existing overlap and
+  decorative-glyph assertions remain. These are DOM/behavior checks, not image
+  comparisons or spoken-output checks.
+
+Local checks passed: `node --check tests/field_status.browser.mjs`,
+`node --test tests/field_status_announcement.mjs` (5 tests),
+`rustfmt --edition 2024 --check tests/field_status_closure.rs`, evidence JSON parsing,
+and `git diff --check`. Cargo and Chrome/browser execution were intentionally not
+run; the coordinator must execute declared Rust `field_status` and
+`field_status_closure` suites and browser `field_status`. No service was started.
+
+**BLOCKED — pinned appearance for 05–06:** reproducible pinned upstream and port
+captures under matching theme, font, viewport, and engine, plus an executable
+pixel/image-output comparison and coordinator execution, are still required.
+No reference captures were available to compare; layout/DOM assertions cannot
+close visual parity. No manual device, speech, or braille checks are claimed.
+Parent closure remains with the coordinator.
+
 ## Upstream example urgency outside assigned paths
 
 The pinned doc illustrates an **assertive** form summary, but the port's public `use_announce` only sends polite action announcements. The demo uses the existing polite API. Requirement FieldStatus:04 asks for one
