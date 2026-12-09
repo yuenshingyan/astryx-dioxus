@@ -8,6 +8,9 @@ use astryx_dioxus::{
     use_table_tree_data, use_table_tree_state,
 };
 
+#[path = "../examples/showcase/use_table_tree_data.rs"]
+mod file_tree_showcase;
+
 #[derive(Clone)]
 struct Node(&'static str, &'static [Node]);
 
@@ -143,6 +146,55 @@ fn assert_composed_tree(html: &str) {
     assert!(!rows[1].contains("aria-expanded"));
     assert!(!html.contains("treegrid"));
     assert!(!html.contains("aria-level"));
+}
+
+#[test]
+fn file_tree_showcase_passes_initial_visible_data_and_named_tree_plugin_to_table() {
+    let html = render_element(rsx! { file_tree_showcase::FileTreeWithExpandableFolders {} });
+    assert!(html.contains("File tree with expandable folders"));
+    assert!(html.contains("id=\"file-tree-table\""));
+    assert!(html.contains("aria-label=\"Files\""));
+    let body = html
+        .split_once("<tbody")
+        .unwrap()
+        .1
+        .split_once("</tbody>")
+        .unwrap()
+        .0;
+    let rows: Vec<_> = body
+        .split("</tr>")
+        .filter(|row| row.contains("<tr"))
+        .collect();
+    assert_eq!(
+        rows.len(),
+        4,
+        "only the initially expanded src's children are visible"
+    );
+    for (row, name) in rows
+        .iter()
+        .zip(["src", "components", "lib.rs", "Cargo.toml"])
+    {
+        assert!(row.contains(&format!(">{name}</span>")));
+        assert_eq!(row.matches("<td ").count(), 3);
+        assert!(row.contains("astryx-table-tree__cell"));
+    }
+    assert!(rows[0].contains("aria-label=\"Collapse src\""));
+    assert!(rows[0].contains("aria-expanded=\"true\""));
+    assert!(rows[1].contains("aria-label=\"Expand components\""));
+    assert!(
+        !rows[1].contains("Expand src/components"),
+        "identity is the human-readable name, not the idKey"
+    );
+    assert!(rows[1].contains("aria-expanded=\"false\""));
+    assert!(
+        rows[1].contains("-tree-src_2f_components\""),
+        "stable nested id accessor"
+    );
+    assert!(!body.contains(">button.rs</span>"));
+    assert!(!body.contains(">table.rs</span>"));
+    assert!(!rows[2].contains("<button"));
+    assert!(!rows[3].contains("<button"));
+    assert!(html.contains("aria-label=\"Expand all rows\""));
 }
 
 #[test]

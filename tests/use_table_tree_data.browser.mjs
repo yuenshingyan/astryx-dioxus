@@ -22,6 +22,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(nameOf(disclosure)), 'Collapse src');
   assert.equal(await evaluate(nameOf(head)), 'Expand all rows', 'mixed state offers expansion');
   assert.deepEqual(await evaluate(controlsOf(disclosure)), ['components', 'lib.rs']);
+  const visibleFiles = `Array.from(${table}.tBodies[0].rows, row => row.cells[0].textContent.trim())`;
+  assert.deepEqual(await evaluate(visibleFiles), ['src', 'components', 'lib.rs', 'Cargo.toml'],
+    'nested file data starts with src expanded and components collapsed');
+  const components = `${table}.tBodies[0].rows[1].querySelector('button')`;
+  assert.equal(await evaluate(nameOf(components)), 'Expand components', 'human name, not src/components id');
+  const componentsId = await evaluate(`${table}.tBodies[0].rows[1].id`);
+  assert.ok(componentsId.endsWith('-tree-src_2f_components'), 'idKey retains the full nested path');
+  await evaluate(`${components}.click()`);
+  await waitFor(`${rowCount} === 6`);
+  assert.deepEqual(await evaluate(visibleFiles),
+    ['src', 'components', 'button.rs', 'table.rs', 'lib.rs', 'Cargo.toml']);
+  assert.equal(await evaluate(nameOf(components)), 'Collapse components');
+  assert.deepEqual(await evaluate(controlsOf(components)), ['button.rs', 'table.rs']);
+  await evaluate(`${components}.click()`);
+  await waitFor(`${rowCount} === 4`);
+  assert.equal(await evaluate(`${table}.tBodies[0].rows[1].id`), componentsId,
+    'folder identity survives expansion changes');
+  assert.equal(await evaluate(`${components}.hasAttribute('aria-controls')`), false);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Collapse src'));
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'table' && node.name?.value === 'Files'));
