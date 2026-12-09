@@ -85,6 +85,35 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click('.astryx-top-nav-heading__popover:popover-open .astryx-top-nav-heading__close-menu');
   await waitFor(`!${shown(whole)} && ${focusedTrigger(whole)}`);
 
+  // Every passive part of a no-href header is a real pointer target, not
+  // just the title and badge. Closing between hits proves each opens it.
+  for (const part of [
+    '.astryx-top-nav-heading__logo',
+    '.astryx-top-nav-heading__secondary:first-child',
+    '.astryx-top-nav-heading__secondary:last-child',
+    'button[aria-haspopup="menu"]',
+  ]) {
+    await click(`${whole} ${part}`);
+    await waitFor(shown(whole));
+    await press('Escape', 27);
+    await waitFor(`!${shown(whole)} && ${focusedTrigger(whole)}`);
+  }
+
+  // The unlinked padding in mixed mode must still open the menu. Dispatch
+  // a physical hit in the row's end padding, outside every inline link.
+  const paddingPoint = await evaluate(`(() => {
+    const row = document.querySelector(${JSON.stringify(mixed)});
+    row.scrollIntoView({block: 'center', behavior: 'instant'});
+    const rect = row.getBoundingClientRect();
+    return {x: rect.right - 2, y: rect.top + rect.height / 2};
+  })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await send('Input.dispatchMouseEvent', {type, button: 'left', clickCount: 1, ...paddingPoint});
+  }
+  await waitFor(shown(mixed));
+  await press('Escape', 27);
+  await waitFor(`!${shown(mixed)} && ${focusedTrigger(mixed)}`);
+
   for (const [link, hash] of [
     ['.astryx-top-nav-heading__logo', '#top-nav-heading-crowded'],
     ['a[href="#top-nav-workspace-suite"]', '#top-nav-workspace-suite'],

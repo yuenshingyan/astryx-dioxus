@@ -1,0 +1,13 @@
+{
+  "assignment": "TopNavHeading-closure-01",
+  "requirements": {
+    "TopNavHeading:01": "Pinned TopNavHeading.tsx blob cade0cf0f6a9c200097e3e9b364ab47e9cd93296 and spec blob 6258af6ce95df71723c37f1250a212cb911e1800 expose content-driven configurations, not finite style variants. Existing implementation retained. top_nav_heading SSR test logo_slot_accepts_image_nav_icon_and_arbitrary_node_with_ordered_identity asserts all three artwork types, ordered suite/product/account/trailing status and absence of links/triggers. text_and_logo_links_keep_separate_destinations counts independent product/logo, suite and account hrefs; empty_menu_keeps_static_identity_with_image_and_trailing_status asserts stacked text and trailing Badge. Suites await coordinator execution; no visual parity claim.",
+    "TopNavHeading:04": "Existing implementation retained. top_nav_heading SSR test both_menu_modes_add_one_named_chevron_and_only_supplied_inline_destinations asserts one named SVG trigger in both menu modes and exactly the supplied inline destinations. top_nav_heading browser suite physically clicks no-href title, badge, logo, superheading, subheading and chevron and waits for :popover-open; clicks mixed-mode row padding and waits for opening; clicks each of four independent links, asserts its location hash and that the menu stays closed. Existing assertions compare both chevrons to 28x28 with SVG, test Enter/ArrowDown and Escape/focus return. Browser and Rust execution deferred to coordinator, not reported as passed. These are interaction/markup assertions, not raster comparisons."
+  },
+  "rust": [
+    "top_nav_heading"
+  ],
+  "browser": [
+    "top_nav_heading"
+  ]
+}
