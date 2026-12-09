@@ -48,6 +48,35 @@ models capture boundaries explicitly; it does not prove actual DOM propagation o
 WASM mounting. No visual parity, physical-device, or spoken-output claim is made:
 this hook has no independent appearance, and 01–04 request behavioral evidence.
 
+## Assigned closure evidence (05)
+
+For `useLongPress-closure-05`, reviewed the saved showcase and hook at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes, current implementation,
+and upstream `useLongPress.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Upstream explicitly describes the missing iOS Safari `contextmenu` event. The
+existing hook supplies touch detection without binding pointer/keyboard events;
+the caller supplies `contextmenu` and a native visible button. No production
+changes were needed.
+
+Added `touch_supplements_contextmenu_without_synthesizing_it_or_replacing_visible_action`
+to the deterministic Node suite. It asserts the original `[81,93]` touch anchor
+with zero `contextmenu` events, no hold callback/timer or default prevention from
+non-touch events, and independent `[140,160]` pointer and visible-button actions
+while touch detection is disabled. Extended `use_long_press.browser` with a
+real-DOM comparison of the touch log and zero contextmenu events, both pointer
+coordinates, the independent button log, and unchanged contextmenu default.
+The existing Rust `example_has_a_visible_alternative_and_starts_with_details_closed`
+asserts the native visible button in showcase markup.
+
+Local checks: `node --test tests/use_long_press_closure.browser.mjs` passed all
+eight tests; `node --check tests/use_long_press.browser.mjs` and `git diff --check`
+passed. Cargo and Chrome were not run, as requested. The coordinator must run
+`use_long_press` (Rust), `use_long_press.browser`, and `use_long_press_closure.browser`.
+These hook-boundary assertions do not demonstrate actual ContextMenu rendering,
+physical iOS Safari gesture arbitration, or showcase WASM mounting. No visual
+parity, manual-device, or spoken-output claim is made. Parent closure remains
+with the coordinator.
+
 ## Verification only (open)
 
 - `tests/use_long_press.rs` checks public defaults and the example's initial markup and visible alternative. `tests/use_long_press.browser.mjs` exercises the production native binding in Chrome: original coordinates, either-axis tolerance, disabled/custom options, early lift/cancel, multitouch on or off target, late input ordering, timer-only firing, no duplicate report, disconnect cleanup, and independent pointer/button events. These tests were not run in the assignment worktree.
