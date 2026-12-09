@@ -54,6 +54,18 @@ comparisons, and `git diff --check` passed. No Cargo, Chrome, background service
 manual device check, or screen-reader session was run. The executable `thumbnail`
 Rust and browser suites are declared for coordinator execution.
 
+### Integration repair: keyboard input payload
+
+The coordinator's check against `fd6fd16efcb058aad03e51d418daf8e25d1e1dba`
+passed all six `thumbnail` Rust tests, then timed out at the first enabled
+Open Enter activation (`thumbnail-opens === '1'`). The browser helper sent
+key codes without character text. It now sends `text: '\r'` for Enter and
+`text: ' '` for Space on keyDown, matching native CDP keyboard input used by
+other suites, with no text on keyUp or Tab. This repairs the input driver;
+production handlers and all enabled/disabled counter assertions remain intact.
+Node syntax and an extracted-helper payload assertion passed locally. Cargo,
+Chrome, and the full browser suite were not run; coordinator rerun is required.
+
 **BLOCKED for pinned appearance (Thumbnail:06–08):** no reproducible raster
 reference captures of the pinned Showcase, Disabled, and Gallery patterns,
 with recorded browser, viewport, DPR, theme, font readiness, and interaction

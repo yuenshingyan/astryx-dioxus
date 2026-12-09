@@ -23,7 +23,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const cycle = () => evaluate(`${query('#thumbnail-cycle')}.click()`);
   const key = async (key, code, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) {
-      await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode});
+      // Include the character payload so CDP exercises native button activation.
+      await send('Input.dispatchKeyEvent', {
+        type, key, code, windowsVirtualKeyCode,
+        ...(type === 'keyDown' && (key === 'Enter' || key === ' ')
+          ? {text: key === 'Enter' ? '\r' : ' '}
+          : {}),
+      });
     }
   };
   const move = (x, y) => send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y});
