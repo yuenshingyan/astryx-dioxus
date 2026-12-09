@@ -19,6 +19,35 @@ Compared Git blob hashes against the complete Meta Astryx tree at `476a3153417db
 - **Replace an indicator with your own component (08):** The pin installs `defineTheme({name: 'brand', indicators: {checkbox: BrandCheckbox}})`. Its `BrandCheckbox` uses a single hidden root, tokenized border/radius/foreground, and shallow `isRenderable(children)` ahead of the selected star. The RadioIndicator showcase links to the existing Rust token-styled BrandCheckbox, where callers pass `None` for a non-renderable scalar and pass the spinner as an element when pending. This demonstrates the custom checkbox directly, not a third radio state or a theme-installed replacement.
 - **Use radio visuals for single selection (09):** The pin installs `defineTheme({name: 'brand', indicators: {check: RadioIndicator}})`. Hosts resolve by name and mount the result for every option; the unchecked circle is visible because the host does not conditionally mount only on selection. The Rust showcase links to real native radios to show both visual states; the CheckboxIndicator showcase also shows direct side-by-side check and radio composition. Neither is a theme override. Replacing the component behind `radio` is yet another opt-in (`indicators.radio`), distinct from restyling the two CSS targets (06).
 
+## Closure 04 focused evidence
+
+Reviewed the saved `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` implementation and
+`docs/queue-recovery.md` before making changes. The saved and current child-selection
+implementations agree; no production change is needed for 04. Re-fetched
+`RadioIndicator.tsx` and `utils/isRenderable.ts` from the pinned revision; their
+Git blob hashes are `eb6bc709c7402694aaa1baec5eab80bc9c087d2b` and
+`2238a00ac82d719ede5a18b59f15bc34fc5baa74`.
+
+`tests/radio_indicator_closure.rs` adds per-case assertions in both selection states:
+`shallow_empty_scalars_preserve_the_state_mark` counts the checked dot (one) and
+unchecked dot (zero) for omitted/absent slots and static/dynamic empty strings;
+`shallow_accepted_children_replace_the_mark_in_both_states` asserts no dot for an
+empty component, retained fragment, empty element, element with a null descendant,
+numeric zero (via Dioxus text interpolation), whitespace, and text, and checks
+observable content where present. The integration compile failure from raw `{0}`
+was repaired with `"{zero}"`; the existing `>0</span>` output assertion is retained.
+Dioxus accepts interpolated numeric text, not an integer as a dynamic child.
+`shallow_children_selection_precedes_legacy_replacement` checks that even an
+empty-rendering component suppresses the legacy replacement, while an empty
+scalar falls back to it. Boolean scalar cases explicitly exercise the documented
+`None` normalization, not raw Rust booleans (which are not valid RSX children).
+
+These focused tests and the existing `radio_indicator` suite are declared for the
+coordinator; neither Cargo nor Chrome was run for this assignment. Direct rustfmt
+and `git diff --check` were run. This is child-selection evidence only: no raster
+comparison, pinned-appearance closure, manual device check, or spoken-output
+verification is claimed.
+
 ## Verification-only items
 
 PR #241 (`5f3a872`) passed full CI and eleven integrated Chrome suites, including the previous version of `tests/radio_indicator.browser.mjs`. The new SSR assertions and real-host browser assertions were not run in this queue; the coordinator runs the Rust and Chrome checks. Manual AT is still needed to verify a single announcement of the native radio's name and applicable selected/disabled state. Forced-color raster visibility and comparison to rendered upstream remain open; neither CSS computation nor a Chrome accessibility tree substitutes for those checks.
