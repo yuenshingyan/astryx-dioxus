@@ -3,6 +3,7 @@ pub(super) mod column_settings;
 pub(super) mod filtering;
 pub(super) mod grouped_rows;
 pub(super) mod infinite_scroll;
+pub(super) mod pagination;
 pub(super) mod row_index;
 pub(super) mod row_status;
 pub(super) mod selection;
