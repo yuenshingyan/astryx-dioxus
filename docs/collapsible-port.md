@@ -82,3 +82,59 @@ Checks for this assignment: targeted `rustfmt --check`, `node --check`, manifest
 JSON parsing, and `git diff --check` only. Cargo, Chrome, SSR execution, the shared
 suite, and device/spoken-output checks were not run. Parent closure remains with
 the coordinator.
+
+## Collapsible-closure-05 evidence (05–08)
+
+Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(including its existing showcase) and `docs/queue-recovery.md` before adding
+coverage. The four assigned examples and headless implementation already exist;
+no production, showcase, or CSS changes were needed. Re-fetched the four TSX
+and `.doc.mjs` templates and component/group/hook from upstream pin
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; downloaded Git blob hashes match
+the pinned tree. Assigned template hashes (TSX / doc):
+
+- Controlled: `77b339537e9dec0d403864dc65caec3004b58f26` /
+  `158ac55dee08831b620f9ece01b5096c294fbb87`.
+- FAQ: `15c9161ee1417ec3256a3da3f82c06e90c2c1ef3` /
+  `9eb63c24728911cc3f85918e1f046674e0009a4d`.
+- Custom Disclosure: `7c39201c603ef1121925fbb4ae009ed0452bbe65` /
+  `8fe14c971ea140ce75494560d0019375f7ea7d94`.
+- Multiple Mode: `667b38759852cdc8dbe871d0cde47ff00a76377b` /
+  `e131c1baaa1df4de628cef25f667e946afd1b06f`.
+
+The new executable `collapsible_closure` browser suite extends existing
+`collapsible` coverage against the actual showcase:
+
+- **05:** `expectStep` checks selection, linked panel visibility, indicator, and
+  boundary disabled state after Previous/Next, direct selection, boundary clicks,
+  and a rejected request to clear the current step.
+- **06:** all four FAQ questions must use body-semibold, share answer size,
+  receive balanced trigger/content spacing from the group, and have first-row
+  border suppression followed by token-width solid dividers. A temporary probe
+  resolves the rem spacing token to computed pixels before comparison. Selecting
+  Cancel exposes the export link; clicking again closes all rows.
+- **07:** two full custom-hook hide/show cycles check labels, expanded state,
+  stable controls ID, conditional region removal/recreation and its role/name,
+  without any Collapsible wrapper. Existing `use_collapsible` Rust tests cover
+  headless ownership and notifications; no duplicate Rust fixtures were added.
+- **08:** three direct Cards each contain exactly one disclosure. State checks
+  open all three, independently close each to reach none, then reopen two;
+  every step checks linked panel visibility as well as expanded state.
+
+[Manifest](closure-evidence/Collapsible-closure-05.json) declares `collapsible`
+and `use_collapsible` Rust suites, and `collapsible` / `collapsible_closure`
+browser suites for coordinator execution. Run the new browser script with the
+same target harness and `SHOWCASE_URL` as the existing suite.
+
+**BLOCKED for pinned appearance of 05–08:** supply reproducible captures or a
+runnable React/StyleX reference build at the pin for these four templates,
+including initial and exercised open states, with theme, fonts, viewport, device
+scale and capture procedure recorded. Then capture matching port output and add
+a test that actually compares those images. No such reference captures or visual
+comparison is present; DOM, geometry and computed-style checks do not establish
+visual parity. No manual device or spoken-output checks are claimed.
+
+Checks performed here: `node --check tests/collapsible_closure.browser.mjs`,
+manifest JSON parsing, source blob hash comparison, and `git diff --check`.
+Cargo, Chrome, SSR execution and shared suites were deliberately not run per
+assignment instructions. Parent closure remains with the coordinator.
