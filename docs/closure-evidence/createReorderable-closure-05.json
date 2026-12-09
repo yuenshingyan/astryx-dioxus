@@ -6,5 +6,5 @@
     "createReorderable:07": "BLOCKED: pinned factory carries listReorderEngine under REORDER_ENGINE and List consumes it through its optional session; current port has neither seam nor opted-in List fixture. No executable factory-versus-plain-List asset-loading comparison exists. Requires authorization for src/reorderable/, src/list/ and examples/showcase.rs or an integrated implementation/fixture. Documented List/handle recipes are behavioral integrations, not cosmetic variants. Existing Rust list_defaults_are_unordered_balanced_padded_and_undivided asserts plain-list markup only and cannot establish loading isolation."
   },
   "rust": ["list"],
-  "browser": ["list.browser"]
+  "browser": ["list"]
 }

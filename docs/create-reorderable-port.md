@@ -53,7 +53,8 @@ strings, not a factory, session, handle, or integration fixture.
   variants. Requires the same ownership-preserving integration and authorization
   to register the fixture in `examples/showcase.rs`.
 
-Existing executable suites `list` (Rust) and `list.browser` are declared as
+Existing executable suites `list` (Rust: `tests/list.rs`) and `list`
+(browser: `tests/list.browser.mjs`) are declared by extension-free suite name as
 baseline suites only, not reorder evidence. Rust
 `list_defaults_are_unordered_balanced_padded_and_undivided` asserts the default
 unordered/balanced/padded/undivided markup;
