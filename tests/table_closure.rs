@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::render;
 
 use astryx_dioxus::{
     Avatar, Badge, Link, StatusDot, StatusDotVariant, Table, TableColumn, TableData, TableDataRow,
@@ -7,23 +7,29 @@ use astryx_dioxus::{
 
 #[test]
 fn generated_table_preserves_rich_components_inside_native_cells() {
-    let html = render_element(rsx! {
-        Table {
-            columns: vec![TableColumn { key: "member".into(), header: rsx! { "Member" } }],
-            data: TableData {
-                rows: vec![TableDataRow {
-                    id: "alice".into(),
-                    cells: vec![rsx! {
-                        Avatar { name: "Alice" }
-                        Link { href: "/people/alice", "Alice profile" }
-                        Badge { label: "Engineer" }
-                        StatusDot { variant: StatusDotVariant::SUCCESS, label: "Online" }
+    // Build rich cell elements inside the runtime: Link creates callbacks while
+    // its props are constructed, before the Table itself is rendered.
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Table {
+                columns: vec![TableColumn { key: "member".into(), header: rsx! { "Member" } }],
+                data: TableData {
+                    rows: vec![TableDataRow {
+                        id: "alice".into(),
+                        cells: vec![rsx! {
+                            Avatar { name: "Alice" }
+                            Link { href: "/people/alice", "Alice profile" }
+                            Badge { label: "Engineer" }
+                            StatusDot { variant: StatusDotVariant::SUCCESS, label: "Online" }
+                        }],
                     }],
-                }],
-                ..TableData::default()
-            },
+                    ..TableData::default()
+                },
+            }
         }
     });
+    dom.rebuild_in_place();
+    let html = render(&dom);
     assert!(
         html.contains("<thead class=\"astryx-table-header\"><tr"),
         "{html}"

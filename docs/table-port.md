@@ -60,4 +60,14 @@ before rechecking).
 The coordinator must execute the suites and retains parent closure. Evidence is
 recorded in `docs/closure-evidence/Table-closure-09.json`.
 
+### Integration test repair
+
+The coordinator's integration run failed before the rich-cell assertions because
+`Link`'s default event handlers were constructed outside a Dioxus runtime.
+`generated_table_preserves_rich_components_inside_native_cells` now constructs
+its entire fixture in `VirtualDom::new`, rebuilds it, and renders that DOM with
+`dioxus_ssr::render`. All native markup, rich-content, and ARIA assertions are
+unchanged. This is a test-harness repair only; production code is unchanged.
+Cargo and Chrome remain unrun here; coordinator execution is still required.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
