@@ -1,0 +1,15 @@
+{
+  "assignment": "useClickableContainer-closure-01",
+  "requirements": {
+    "useClickableContainer:01": "Recovered the missing public API from saved tip 5db48c01. options_start_enabled_without_an_action_destination_or_delegate asserts enabled/no-action defaults with a required ref. use_clickable_container.browser asserts callback counts, href hash, exact _blank open arguments, delegated modifiers/counts, disabled proxy isolation, disabled normal/middle/Ctrl/Cmd href suppression, and re-enable behavior. Execution deferred to coordinator.",
+    "useClickableContainer:02": "Recovered showcase attaches all three returned handlers. use_clickable_container.browser asserts nested button/link activation leaves parent counts unchanged, inside selection blocks action and middle navigation, outside selection permits action, and middle/Ctrl/Cmd/target opens equal four exact [href, _blank, noopener] tuples. Added no-feedback selection veto assertion. Execution deferred to coordinator.",
+    "useClickableContainer:03": "use_clickable_container.browser asserts same-element touch backgroundImage is not none, nested touch pointer binding removes the parent press attribute, nested mouse active background differs from hover while its press attribute remains absent, and an unregistered surface retains caller-owned press state and nested click rules. Shared controller was already present and was not changed. These are behavioral paint assertions, not pinned visual comparisons; execution deferred.",
+    "useClickableContainer:04": "Registered and mounted the saved showcase before browser diagnosis. story_recipes_name_native_controls_without_assigning_the_surface_a_role asserts native button/link names, button type, absence of surface role/tabindex, and same-element press/overlay registration. Browser suite asserts Tab focus, outline width and Enter activation. proxy_recipe_does_not_opt_into_press_feedback asserts no registration on the no-feedback alternative. Recipe uses shared public press feedback and background-color overlay CSS. BLOCKED for pinned visual parity: matching upstream/port reference captures and an executable image comparison are missing; DOM/computed styles do not prove appearance parity. No browser/device/spoken-output result is claimed."
+  },
+  "rust": [
+    "use_clickable_container"
+  ],
+  "browser": [
+    "use_clickable_container"
+  ]
+}

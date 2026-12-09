@@ -368,6 +368,8 @@ mod typeahead;
 mod typeahead_item;
 #[path = "showcase/typography_animation.rs"]
 mod typography_animation;
+#[path = "showcase/use_clickable_container.rs"]
+mod use_clickable_container;
 #[path = "showcase/use_collator.rs"]
 mod use_collator;
 #[path = "showcase/use_hotkeys.rs"]
@@ -565,6 +567,7 @@ use tree_list::TreeListExamples;
 use tree_list_catalog::TreeListCatalogExamples;
 use typeahead::TypeaheadExamples;
 use typeahead_item::TypeaheadItemExamples;
+use use_clickable_container::UseClickableContainerExamples;
 use use_hotkeys::UseHotkeysExamples;
 use use_input_container::UseInputContainerExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
@@ -1181,6 +1184,7 @@ fn App() -> Element {
             ChatComposerTokenElementExamples {}
             ChatToolCallsExamples {}
             ClickableCardExamples {}
+            UseClickableContainerExamples {}
             UseInteractiveRoleHookUsage {}
             UseMergedRefsExamples {}
             SelectableCardExamples {}
