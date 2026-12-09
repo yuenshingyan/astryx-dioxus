@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
-    Badge, LinkProvider, LinkRenderProps, NavHeadingMenuItem, TopNav, TopNavHeading,
+    Badge, LinkProvider, LinkRenderProps, NavHeadingMenuItem, NavIcon, TopNav, TopNavHeading,
 };
 
 #[test]
@@ -139,6 +139,68 @@ fn menu_with_only_product_href_leaves_two_links_and_a_separate_chevron() {
         !html.contains("role=\"dialog\"") && !html.contains("aria-modal="),
         "{html}"
     );
+}
+
+#[test]
+fn logo_slot_accepts_image_nav_icon_and_arbitrary_node_with_ordered_identity() {
+    let logos = [
+        rsx! { img { src: "/product.svg", alt: "Product mark" } },
+        rsx! { NavIcon { icon: rsx! { span { "N" } } } },
+        rsx! { em { "Custom artwork" } },
+    ];
+    for (logo, marker) in logos.into_iter().zip([
+        "alt=\"Product mark\"",
+        "astryx-nav-icon",
+        "<em>Custom artwork</em>",
+    ]) {
+        let html = render_element(rsx! {
+            TopNavHeading {
+                logo, heading: "Product", superheading: "Suite", subheading: "Account",
+                header_end_content: rsx! { Badge { label: "Healthy" } },
+            }
+        });
+        assert!(html.contains(marker), "{html}");
+        let positions = [marker, "Suite", "Product</span>", "Account", "Healthy"]
+            .map(|text| html.find(text).expect("identity content"));
+        assert!(positions.windows(2).all(|pair| pair[0] < pair[1]), "{html}");
+        assert!(
+            !html.contains("<a ") && !html.contains("aria-haspopup"),
+            "{html}"
+        );
+    }
+}
+
+#[test]
+fn both_menu_modes_add_one_named_chevron_and_only_supplied_inline_destinations() {
+    for has_links in [false, true] {
+        let html = render_element(rsx! {
+            TopNavHeading {
+                heading: "Product", superheading: "Suite", subheading: "Account",
+                heading_href: has_links.then(|| "/product".to_owned()),
+                superheading_href: has_links.then(|| "/suite".to_owned()),
+                subheading_href: has_links.then(|| "/account".to_owned()),
+                menu: rsx! { NavHeadingMenuItem { label: rsx! { "Switch workspace" } } },
+            }
+        });
+        let (row, _) = html.split_once("popover=\"manual\"").expect("popup markup");
+        assert!(row.starts_with("<div"), "{html}");
+        assert_eq!(row.matches("<button ").count(), 1, "{html}");
+        assert_eq!(row.matches("<svg").count(), 1, "{html}");
+        assert!(row.contains("aria-label=\"Product, Open menu\""), "{html}");
+        assert!(row.contains("aria-haspopup=\"menu\""), "{html}");
+        assert_eq!(
+            row.matches("<a ").count(),
+            if has_links { 3 } else { 0 },
+            "{html}"
+        );
+        for href in ["/product", "/suite", "/account"] {
+            assert_eq!(
+                row.matches(&format!("href=\"{href}\"")).count(),
+                usize::from(has_links),
+                "{html}"
+            );
+        }
+    }
 }
 
 fn provider_link(props: LinkRenderProps) -> Element {
