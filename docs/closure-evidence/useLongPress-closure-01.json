@@ -1,0 +1,16 @@
+{
+  "assignment": "useLongPress-closure-01",
+  "requirements": {
+    "useLongPress:01": "Existing Rust test options_default_to_an_enabled_500_ms_hold_with_ten_px_allowance asserts enabled/500/10 defaults. Node test default_deadline_preserves_start_point_and_inclusive_axis_boundaries asserts a 500 ms timer, inclusive +/-10 px diagonal movement and original [24,32] coordinates despite different move/lift points; movement_in_each_direction_early_lift_cancel_and_multitouch_cancel asserts cancellation at +/-11 px on each axis. Required callback is enforced by UseLongPressOptions::new's EventHandler argument. Production code unchanged.",
+    "useLongPress:02": "disabled_handlers_are_inert_and_disabling_drops_pending_hold asserts zero callbacks and timers after all four handlers while disabled, cancellation of an already pending timer, and one callback after re-enabling with a custom deadline. Existing Rust defaults test asserts disabled is false.",
+    "useLongPress:03": "movement_in_each_direction_early_lift_cancel_and_multitouch_cancel compares callback log to [] and timer count to zero for movement, lift at 499 ms, touchcancel and second-finger starts on/off target. disconnect_clears_timer_and_listeners_and_detached_target_does_not_report asserts cleared timers, unbound starts and no detached-target callback. Existing use_long_press.browser verifies actual four-listener DOM capture and disconnect behavior. Inspected attributes -> onmounted -> use_binding, use_drop -> Binding::drop -> disconnect; Rust/WASM lifecycle execution remains coordinator verification, not a Node claim.",
+    "useLongPress:04": "delayed_start_waits_only_remaining_hold_and_reports_before_lift asserts a 200 ms remaining timer for a start handled 300 ms late, compares report/lift log exactly to [[24,32],'lift'] despite processing at clock 3000, and asserts no pending duplicate timer. completed_hold_survives_late_move_cancel_or_second_finger asserts one report after completed deadlines; late_timer_yields_to_early_stamped_lift_and_stationary_timer_fires_once asserts late timer yields so an early-stamped lift remains a tap. Existing real-DOM suite compares original-point report before child lift. Seven Node boundary tests passed locally; Chrome and Cargo intentionally unrun. No visual/device/spoken-output claims."
+  },
+  "rust": [
+    "use_long_press"
+  ],
+  "browser": [
+    "use_long_press.browser",
+    "use_long_press_closure.browser"
+  ]
+}
