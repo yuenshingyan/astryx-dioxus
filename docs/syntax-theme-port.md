@@ -103,6 +103,32 @@ and `git diff --check`. Cargo and browser execution remain delegated to the
 coordinator; no Chrome or background service was started. The missing upstream
 image references and visual-comparison blocker above are unchanged.
 
+## Closure follow-up: SyntaxTheme-closure-09
+
+Reviewed `AGENTS.md`, `docs/queue-recovery.md`, and the saved syntax notes at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before making changes. Re-read
+`packages/core/src/theme/SyntaxTheme.doc.mjs` directly from upstream commit
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Both its English and dense usage
+text say “validated against 11 community themes” but explicitly enumerate only
+`oneDarkPro, dracula, monokai, nord, tokyoNight, catppuccinMocha, githubLight, githubDark, solarizedLight, oneLight`.
+The validation count is not a preset inventory. No unnamed eleventh preset is
+inferred, and the existing ten-variant `SyntaxThemePreset` requires no change.
+
+Added `validation_count_does_not_infer_an_eleventh_documented_preset` to the
+existing executable Rust suite `syntax_theme_closure`. It checks the notes retain
+the 11-versus-ten qualification, compares the exact ten-name list with the pinned
+English list, checks every name appears in the documented inventory, and uses an
+exhaustive enum match without a wildcard so an extra variant requires review.
+Existing `all_documented_preset_roles_match_the_pinned_upstream_table` compares
+all fourteen colors for each of those ten presets. Production code is unchanged.
+
+Checks: direct `rustfmt --edition 2024 --check`, JSON parsing, pinned upstream
+English/dense list comparison, and `git diff --check`. Cargo and browser suites
+are unrun as instructed and delegated to the coordinator. Requirement 09 is a
+documentation/inventory contract, not pinned appearance; no visual parity,
+manual device testing, or spoken-output claim is made. The earlier appearance
+blockers are unchanged and parent closure remains with the coordinator.
+
 ## Blocked / outside assigned paths
 
 - The Rust APIs above are reachable through existing exports. Additional standalone exports named `define_theme`, `define_syntax_theme`, and `use_syntax_theme` would require `src/lib.rs`, outside the assignment. The general upstream `defineTheme` builder, CLI output, and root/portal synchronization are not part of this syntax slice.

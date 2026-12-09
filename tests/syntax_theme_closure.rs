@@ -5,6 +5,50 @@ use astryx_dioxus::{
     SyntaxColor, SyntaxTheme, SyntaxThemeDefinition, SyntaxThemePreset, SyntaxTokenValue,
 };
 
+#[test]
+fn validation_count_does_not_infer_an_eleventh_documented_preset() {
+    let notes = include_str!("../docs/syntax-theme-port.md");
+    assert!(
+        notes.contains("tokens were validated against 11 community themes but lists ten presets")
+    );
+    assert!(notes.contains("does not infer an eleventh preset"));
+
+    let presets = [
+        SyntaxThemePreset::OneDarkPro,
+        SyntaxThemePreset::Dracula,
+        SyntaxThemePreset::Monokai,
+        SyntaxThemePreset::Nord,
+        SyntaxThemePreset::TokyoNight,
+        SyntaxThemePreset::CatppuccinMocha,
+        SyntaxThemePreset::GitHubLight,
+        SyntaxThemePreset::GitHubDark,
+        SyntaxThemePreset::SolarizedLight,
+        SyntaxThemePreset::OneLight,
+    ];
+    // No wildcard: an added preset must explicitly reconsider this documentation contract.
+    let documented_names = presets.map(|preset| match preset {
+        SyntaxThemePreset::OneDarkPro => "oneDarkPro",
+        SyntaxThemePreset::Dracula => "dracula",
+        SyntaxThemePreset::Monokai => "monokai",
+        SyntaxThemePreset::Nord => "nord",
+        SyntaxThemePreset::TokyoNight => "tokyoNight",
+        SyntaxThemePreset::CatppuccinMocha => "catppuccinMocha",
+        SyntaxThemePreset::GitHubLight => "githubLight",
+        SyntaxThemePreset::GitHubDark => "githubDark",
+        SyntaxThemePreset::SolarizedLight => "solarizedLight",
+        SyntaxThemePreset::OneLight => "oneLight",
+    });
+    // Exact list from the pinned English usage description, not its validation count.
+    assert_eq!(
+        documented_names.join(", "),
+        "oneDarkPro, dracula, monokai, nord, tokyoNight, catppuccinMocha, githubLight, githubDark, solarizedLight, oneLight"
+    );
+    assert_eq!(documented_names.len(), 10);
+    for name in documented_names {
+        assert!(notes.contains(&format!("(`{name}`)")), "{name}");
+    }
+}
+
 const ROLES: [&str; 14] = [
     "keyword",
     "string",
