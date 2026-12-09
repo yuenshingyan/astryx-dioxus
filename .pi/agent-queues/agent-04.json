@@ -54,7 +54,6 @@
       "docs/use-locale-port.md",
       "examples/showcase/use_locale.rs",
       "src/i18n/",
-      "src/lib.rs",
       "src/utils/use_locale.js",
       "src/utils/use_locale.rs",
       "src/utils/use_locale/",
@@ -120,14 +119,19 @@
       "tests/table_body_closure.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
+      "tests/table_closure.browser.mjs",
+      "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
       "tests/table_footer.rs",
       "tests/table_header.browser.mjs",
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ],
@@ -164,11 +168,9 @@
       "docs/use-dev-warning-port.md",
       "examples/showcase.rs",
       "examples/showcase/use_dev_warning.rs",
-      "src/hooks/mod.rs",
       "src/hooks/use_dev_warning.js",
       "src/hooks/use_dev_warning.rs",
       "src/hooks/use_dev_warning/",
-      "src/lib.rs",
       "src/utils/use_dev_warning.js",
       "src/utils/use_dev_warning.rs",
       "src/utils/use_dev_warning/",
@@ -232,6 +234,7 @@
       "tests/layout_footer_closure.rs",
       "tests/layout_header.browser.mjs",
       "tests/layout_header.rs",
+      "tests/layout_header_closure.browser.mjs",
       "tests/layout_panel.browser.mjs",
       "tests/layout_panel.rs"
     ],
@@ -275,6 +278,7 @@
       "tests/layout_footer_closure.rs",
       "tests/layout_header.browser.mjs",
       "tests/layout_header.rs",
+      "tests/layout_header_closure.browser.mjs",
       "tests/layout_panel.browser.mjs",
       "tests/layout_panel.rs"
     ],
@@ -385,14 +389,19 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
+      "tests/table_closure.browser.mjs",
+      "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
       "tests/table_footer.rs",
       "tests/table_header.browser.mjs",
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs",
       "tests/use_table_sortable.browser.mjs",
@@ -573,9 +582,12 @@
       "tests/use_animator_closure.browser.mjs",
       "tests/use_animator_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -606,9 +618,12 @@
       "tests/use_animator_closure.browser.mjs",
       "tests/use_animator_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -675,6 +690,7 @@
       "tests/chat_composer_input.browser.mjs",
       "tests/chat_composer_token_element.browser.mjs",
       "tests/chat_composer_token_element.rs",
+      "tests/chat_composer_token_element_closure.browser.mjs",
       "tests/chat_dictation_button.browser.mjs",
       "tests/chat_dictation_button.rs",
       "tests/chat_layout.browser.mjs",
@@ -687,22 +703,29 @@
       "tests/chat_message.rs",
       "tests/chat_message_bubble.browser.mjs",
       "tests/chat_message_bubble.rs",
+      "tests/chat_message_bubble_closure.rs",
       "tests/chat_message_list.browser.mjs",
       "tests/chat_message_list.rs",
       "tests/chat_message_metadata.browser.mjs",
       "tests/chat_message_metadata.rs",
       "tests/chat_send_button.browser.mjs",
       "tests/chat_send_button.rs",
+      "tests/chat_send_button_closure.rs",
       "tests/chat_system_message.browser.mjs",
       "tests/chat_system_message.rs",
+      "tests/chat_system_message_closure.browser.mjs",
       "tests/chat_tokenized_text.browser.mjs",
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
-      "tests/chat_tool_calls.rs"
+      "tests/chat_tool_calls.rs",
+      "tests/chat_tool_calls_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -755,6 +778,7 @@
       "tests/chat_composer_input.browser.mjs",
       "tests/chat_composer_token_element.browser.mjs",
       "tests/chat_composer_token_element.rs",
+      "tests/chat_composer_token_element_closure.browser.mjs",
       "tests/chat_dictation_button.browser.mjs",
       "tests/chat_dictation_button.rs",
       "tests/chat_layout.browser.mjs",
@@ -767,23 +791,30 @@
       "tests/chat_message.rs",
       "tests/chat_message_bubble.browser.mjs",
       "tests/chat_message_bubble.rs",
+      "tests/chat_message_bubble_closure.rs",
       "tests/chat_message_list.browser.mjs",
       "tests/chat_message_list.rs",
       "tests/chat_message_metadata.browser.mjs",
       "tests/chat_message_metadata.rs",
       "tests/chat_send_button.browser.mjs",
       "tests/chat_send_button.rs",
+      "tests/chat_send_button_closure.rs",
       "tests/chat_system_message.browser.mjs",
       "tests/chat_system_message.rs",
+      "tests/chat_system_message_closure.browser.mjs",
       "tests/chat_tokenized_text.browser.mjs",
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs",
+      "tests/chat_tool_calls_closure.rs",
       "tests/fixtures/chat-layout-closure/"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -829,9 +860,12 @@
       "tests/tab_menu.browser.mjs",
       "tests/tab_menu.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -864,9 +898,12 @@
       "tests/tab_menu.browser.mjs",
       "tests/tab_menu.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -922,14 +959,19 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
+      "tests/table_closure.browser.mjs",
+      "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
       "tests/table_footer.rs",
       "tests/table_header.browser.mjs",
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs",
       "tests/use_table_columns_virtualization.browser.mjs",
@@ -983,14 +1025,19 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
+      "tests/table_closure.browser.mjs",
+      "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
       "tests/table_footer.rs",
       "tests/table_header.browser.mjs",
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs",
       "tests/use_table_columns_virtualization.browser.mjs",
@@ -1091,11 +1138,15 @@
       "tests/breadcrumbs_closure.browser.mjs",
       "tests/breadcrumbs_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "env CARGO_INCREMENTAL=0 failed (exit 143).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/integration)\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-WRsnyi/check.log\nRepair stopped: worker exited with code 143",
-      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-04-Breadcrumbs-closure-09"
-    }
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "env CARGO_INCREMENTAL=0 failed (exit 143).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/integration)\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-WRsnyi/check.log\nRepair stopped: worker exited with code 143",
+        "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-04-Breadcrumbs-closure-09"
+      }
+    },
+    "hold": "Review and recover saved work before retrying: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-04-Breadcrumbs-closure-09. Check Git worktree registrations if the path is missing."
   },
   {
     "id": "Breadcrumbs-parent-review",
@@ -1138,9 +1189,12 @@
       "tests/use_pan_gesture_closure.browser.mjs",
       "tests/use_pan_gesture_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1172,9 +1226,12 @@
       "tests/use_pan_gesture_closure.browser.mjs",
       "tests/use_pan_gesture_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1205,9 +1262,12 @@
       "tests/use_pan_gesture_closure.browser.mjs",
       "tests/use_pan_gesture_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1246,9 +1306,12 @@
       "tests/tree_list_closure.browser.mjs",
       "tests/tree_list_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1275,9 +1338,12 @@
       "tests/tree_list_closure.browser.mjs",
       "tests/tree_list_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1303,9 +1369,12 @@
       "tests/tree_list_closure.browser.mjs",
       "tests/tree_list_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1348,9 +1417,12 @@
       "tests/mobile_nav_toggle.browser.mjs",
       "tests/mobile_nav_toggle.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1380,9 +1452,12 @@
       "tests/mobile_nav_toggle.browser.mjs",
       "tests/mobile_nav_toggle.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1412,9 +1487,12 @@
       "tests/mobile_nav_toggle.browser.mjs",
       "tests/mobile_nav_toggle.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1460,14 +1538,18 @@
       "tests/typeahead.rs",
       "tests/typeahead_item.browser.mjs",
       "tests/typeahead_item.rs",
+      "tests/typeahead_item_closure.browser.mjs",
       "tests/use_combobox.browser.mjs",
       "tests/use_combobox.rs",
       "tests/use_combobox_closure.browser.mjs",
       "tests/use_combobox_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1500,14 +1582,18 @@
       "tests/typeahead.rs",
       "tests/typeahead_item.browser.mjs",
       "tests/typeahead_item.rs",
+      "tests/typeahead_item_closure.browser.mjs",
       "tests/use_combobox.browser.mjs",
       "tests/use_combobox.rs",
       "tests/use_combobox_closure.browser.mjs",
       "tests/use_combobox_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1539,14 +1625,18 @@
       "tests/typeahead.rs",
       "tests/typeahead_item.browser.mjs",
       "tests/typeahead_item.rs",
+      "tests/typeahead_item_closure.browser.mjs",
       "tests/use_combobox.browser.mjs",
       "tests/use_combobox.rs",
       "tests/use_combobox_closure.browser.mjs",
       "tests/use_combobox_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1586,11 +1676,15 @@
       "tests/radio_list_closure.rs",
       "tests/radio_list_item.browser.mjs",
       "tests/radio_list_item.rs",
+      "tests/radio_list_item_closure.rs",
       "tests/radio_list_sync.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1617,11 +1711,15 @@
       "tests/radio_list_closure.rs",
       "tests/radio_list_item.browser.mjs",
       "tests/radio_list_item.rs",
+      "tests/radio_list_item_closure.rs",
       "tests/radio_list_sync.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1649,11 +1747,15 @@
       "tests/radio_list_closure.rs",
       "tests/radio_list_item.browser.mjs",
       "tests/radio_list_item.rs",
+      "tests/radio_list_item_closure.rs",
       "tests/radio_list_sync.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1703,20 +1805,27 @@
       "tests/command_palette_closure.rs",
       "tests/command_palette_empty.browser.mjs",
       "tests/command_palette_empty.rs",
+      "tests/command_palette_empty_closure.browser.mjs",
       "tests/command_palette_footer.browser.mjs",
       "tests/command_palette_footer.rs",
       "tests/command_palette_group.browser.mjs",
       "tests/command_palette_group.rs",
+      "tests/command_palette_group_closure.browser.mjs",
       "tests/command_palette_input.browser.mjs",
       "tests/command_palette_input.rs",
       "tests/command_palette_item.browser.mjs",
       "tests/command_palette_item.rs",
+      "tests/command_palette_item_closure.browser.mjs",
       "tests/command_palette_list.browser.mjs",
-      "tests/command_palette_list.rs"
+      "tests/command_palette_list.rs",
+      "tests/command_palette_list_closure.browser.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1753,20 +1862,27 @@
       "tests/command_palette_closure.rs",
       "tests/command_palette_empty.browser.mjs",
       "tests/command_palette_empty.rs",
+      "tests/command_palette_empty_closure.browser.mjs",
       "tests/command_palette_footer.browser.mjs",
       "tests/command_palette_footer.rs",
       "tests/command_palette_group.browser.mjs",
       "tests/command_palette_group.rs",
+      "tests/command_palette_group_closure.browser.mjs",
       "tests/command_palette_input.browser.mjs",
       "tests/command_palette_input.rs",
       "tests/command_palette_item.browser.mjs",
       "tests/command_palette_item.rs",
+      "tests/command_palette_item_closure.browser.mjs",
       "tests/command_palette_list.browser.mjs",
-      "tests/command_palette_list.rs"
+      "tests/command_palette_list.rs",
+      "tests/command_palette_list_closure.browser.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1803,20 +1919,27 @@
       "tests/command_palette_closure.rs",
       "tests/command_palette_empty.browser.mjs",
       "tests/command_palette_empty.rs",
+      "tests/command_palette_empty_closure.browser.mjs",
       "tests/command_palette_footer.browser.mjs",
       "tests/command_palette_footer.rs",
       "tests/command_palette_group.browser.mjs",
       "tests/command_palette_group.rs",
+      "tests/command_palette_group_closure.browser.mjs",
       "tests/command_palette_input.browser.mjs",
       "tests/command_palette_input.rs",
       "tests/command_palette_item.browser.mjs",
       "tests/command_palette_item.rs",
+      "tests/command_palette_item_closure.browser.mjs",
       "tests/command_palette_list.browser.mjs",
-      "tests/command_palette_list.rs"
+      "tests/command_palette_list.rs",
+      "tests/command_palette_list_closure.browser.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1850,21 +1973,28 @@
       "tests/command_palette_closure.rs",
       "tests/command_palette_empty.browser.mjs",
       "tests/command_palette_empty.rs",
+      "tests/command_palette_empty_closure.browser.mjs",
       "tests/command_palette_footer.browser.mjs",
       "tests/command_palette_footer.rs",
       "tests/command_palette_group.browser.mjs",
       "tests/command_palette_group.rs",
+      "tests/command_palette_group_closure.browser.mjs",
       "tests/command_palette_input.browser.mjs",
       "tests/command_palette_input.rs",
       "tests/command_palette_item.browser.mjs",
       "tests/command_palette_item.rs",
+      "tests/command_palette_item_closure.browser.mjs",
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
+      "tests/command_palette_list_closure.browser.mjs",
       "tests/fixtures/command-palette-closure/"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1902,9 +2032,12 @@
       "tests/timestamp_closure.browser.mjs",
       "tests/timestamp_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1929,9 +2062,12 @@
       "tests/timestamp_closure.browser.mjs",
       "tests/timestamp_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1957,9 +2093,12 @@
       "tests/timestamp_closure.browser.mjs",
       "tests/timestamp_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1985,9 +2124,12 @@
       "tests/timestamp_closure.browser.mjs",
       "tests/timestamp_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2010,9 +2152,12 @@
       "tests/timestamp_closure.browser.mjs",
       "tests/timestamp_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2050,9 +2195,12 @@
       "tests/number_input_closure.browser.mjs",
       "tests/number_input_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2077,9 +2225,12 @@
       "tests/number_input_closure.browser.mjs",
       "tests/number_input_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2104,9 +2255,12 @@
       "tests/number_input_closure.browser.mjs",
       "tests/number_input_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2132,9 +2286,12 @@
       "tests/number_input_closure.browser.mjs",
       "tests/number_input_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2156,9 +2313,12 @@
       "tests/number_input_closure.browser.mjs",
       "tests/number_input_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2199,11 +2359,15 @@
       "tests/typeahead_closure.browser.mjs",
       "tests/typeahead_closure.rs",
       "tests/typeahead_item.browser.mjs",
-      "tests/typeahead_item.rs"
+      "tests/typeahead_item.rs",
+      "tests/typeahead_item_closure.browser.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2231,11 +2395,15 @@
       "tests/typeahead_closure.browser.mjs",
       "tests/typeahead_closure.rs",
       "tests/typeahead_item.browser.mjs",
-      "tests/typeahead_item.rs"
+      "tests/typeahead_item.rs",
+      "tests/typeahead_item_closure.browser.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2263,11 +2431,15 @@
       "tests/typeahead_closure.browser.mjs",
       "tests/typeahead_closure.rs",
       "tests/typeahead_item.browser.mjs",
-      "tests/typeahead_item.rs"
+      "tests/typeahead_item.rs",
+      "tests/typeahead_item_closure.browser.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2296,11 +2468,15 @@
       "tests/typeahead_closure.browser.mjs",
       "tests/typeahead_closure.rs",
       "tests/typeahead_item.browser.mjs",
-      "tests/typeahead_item.rs"
+      "tests/typeahead_item.rs",
+      "tests/typeahead_item_closure.browser.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2326,11 +2502,15 @@
       "tests/typeahead_closure.browser.mjs",
       "tests/typeahead_closure.rs",
       "tests/typeahead_item.browser.mjs",
-      "tests/typeahead_item.rs"
+      "tests/typeahead_item.rs",
+      "tests/typeahead_item_closure.browser.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2380,6 +2560,7 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
       "tests/table_closure.browser.mjs",
       "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
@@ -2388,14 +2569,19 @@
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2432,6 +2618,7 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
       "tests/table_closure.browser.mjs",
       "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
@@ -2440,14 +2627,19 @@
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2484,6 +2676,7 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
       "tests/table_closure.browser.mjs",
       "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
@@ -2492,8 +2685,10 @@
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ],
@@ -2537,6 +2732,7 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
       "tests/table_closure.browser.mjs",
       "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
@@ -2545,8 +2741,10 @@
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ],
@@ -2590,6 +2788,7 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
       "tests/table_closure.browser.mjs",
       "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
@@ -2598,8 +2797,10 @@
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ]
@@ -2639,6 +2840,7 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
       "tests/table_closure.browser.mjs",
       "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
@@ -2647,8 +2849,10 @@
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ]
@@ -2688,6 +2892,7 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
       "tests/table_closure.browser.mjs",
       "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
@@ -2696,8 +2901,10 @@
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ]
@@ -2737,6 +2944,7 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
       "tests/table_closure.browser.mjs",
       "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
@@ -2745,8 +2953,10 @@
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ]
@@ -2786,6 +2996,7 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
       "tests/table_closure.browser.mjs",
       "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
@@ -2794,8 +3005,10 @@
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ]
@@ -2835,6 +3048,7 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
       "tests/table_closure.browser.mjs",
       "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
@@ -2843,8 +3057,10 @@
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ]

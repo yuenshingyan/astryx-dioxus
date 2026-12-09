@@ -101,14 +101,18 @@
       "tests/table_cell.rs",
       "tests/table_cell_closure.browser.mjs",
       "tests/table_cell_closure.rs",
+      "tests/table_closure.browser.mjs",
+      "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
       "tests/table_footer.rs",
       "tests/table_header.browser.mjs",
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
     ],
@@ -493,10 +497,12 @@
       "tests/command_palette.rs",
       "tests/command_palette_empty.browser.mjs",
       "tests/command_palette_empty.rs",
+      "tests/command_palette_empty_closure.browser.mjs",
       "tests/command_palette_footer.browser.mjs",
       "tests/command_palette_footer.rs",
       "tests/command_palette_group.browser.mjs",
       "tests/command_palette_group.rs",
+      "tests/command_palette_group_closure.browser.mjs",
       "tests/command_palette_input.browser.mjs",
       "tests/command_palette_input.rs",
       "tests/command_palette_item.browser.mjs",
@@ -505,6 +511,7 @@
       "tests/command_palette_item_closure.rs",
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
+      "tests/command_palette_list_closure.browser.mjs",
       "tests/fixtures/command-palette-item-closure/"
     ],
     "result": {
@@ -543,10 +550,12 @@
       "tests/command_palette.rs",
       "tests/command_palette_empty.browser.mjs",
       "tests/command_palette_empty.rs",
+      "tests/command_palette_empty_closure.browser.mjs",
       "tests/command_palette_footer.browser.mjs",
       "tests/command_palette_footer.rs",
       "tests/command_palette_group.browser.mjs",
       "tests/command_palette_group.rs",
+      "tests/command_palette_group_closure.browser.mjs",
       "tests/command_palette_input.browser.mjs",
       "tests/command_palette_input.rs",
       "tests/command_palette_item.browser.mjs",
@@ -555,6 +564,7 @@
       "tests/command_palette_item_closure.rs",
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
+      "tests/command_palette_list_closure.browser.mjs",
       "tests/fixtures/command-palette-item-closure/"
     ],
     "result": {
@@ -764,9 +774,12 @@
       "tests/use_press_feedback_closure.browser.mjs",
       "tests/use_press_feedback_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -794,9 +807,12 @@
       "tests/use_press_feedback_closure.browser.mjs",
       "tests/use_press_feedback_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -844,9 +860,12 @@
       "tests/fixtures/code-source-manifest.json",
       "tests/fixtures/code-source-reference.html"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -881,9 +900,12 @@
       "tests/fixtures/code-source-manifest.json",
       "tests/fixtures/code-source-reference.html"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -983,14 +1005,19 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
+      "tests/table_closure.browser.mjs",
+      "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
       "tests/table_footer.rs",
       "tests/table_header.browser.mjs",
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs",
       "tests/use_table_row_status.browser.mjs",
@@ -998,9 +1025,12 @@
       "tests/use_table_row_status_closure.browser.mjs",
       "tests/use_table_row_status_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1042,14 +1072,19 @@
       "tests/table_body.rs",
       "tests/table_cell.browser.mjs",
       "tests/table_cell.rs",
+      "tests/table_cell_closure.browser.mjs",
+      "tests/table_closure.browser.mjs",
+      "tests/table_closure.rs",
       "tests/table_footer.browser.mjs",
       "tests/table_footer.rs",
       "tests/table_header.browser.mjs",
       "tests/table_header.rs",
       "tests/table_header_cell.browser.mjs",
       "tests/table_header_cell.rs",
+      "tests/table_header_cell_closure.browser.mjs",
       "tests/table_row.browser.mjs",
       "tests/table_row.rs",
+      "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs",
       "tests/use_table_row_status.browser.mjs",
@@ -1057,9 +1092,12 @@
       "tests/use_table_row_status_closure.browser.mjs",
       "tests/use_table_row_status_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1124,11 +1162,15 @@
       "tests/banner_closure.browser.mjs",
       "tests/banner_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "env CARGO_INCREMENTAL=0 failed (exit 143).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/integration)\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-WA6X6P/check.log\nRepair stopped: worker exited with code 143",
-      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-07-Banner-closure-05"
-    }
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "env CARGO_INCREMENTAL=0 failed (exit 143).\nstderr:\nChecking astryx-dioxus v0.1.0 (/private/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/integration)\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-WA6X6P/check.log\nRepair stopped: worker exited with code 143",
+        "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-07-Banner-closure-05"
+      }
+    },
+    "hold": "Review and recover saved work before retrying: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-07-Banner-closure-05. Check Git worktree registrations if the path is missing."
   },
   {
     "id": "Banner-parent-review",
@@ -1165,9 +1207,12 @@
       "tests/overlay_closure.browser.mjs",
       "tests/overlay_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1193,9 +1238,12 @@
       "tests/overlay_closure.browser.mjs",
       "tests/overlay_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1262,6 +1310,7 @@
       "tests/chat_composer_input.browser.mjs",
       "tests/chat_composer_token_element.browser.mjs",
       "tests/chat_composer_token_element.rs",
+      "tests/chat_composer_token_element_closure.browser.mjs",
       "tests/chat_dictation_button.browser.mjs",
       "tests/chat_dictation_button.rs",
       "tests/chat_layout.browser.mjs",
@@ -1272,6 +1321,7 @@
       "tests/chat_message.rs",
       "tests/chat_message_bubble.browser.mjs",
       "tests/chat_message_bubble.rs",
+      "tests/chat_message_bubble_closure.rs",
       "tests/chat_message_list.browser.mjs",
       "tests/chat_message_list.rs",
       "tests/chat_message_list_closure.browser.mjs",
@@ -1280,16 +1330,22 @@
       "tests/chat_message_metadata.rs",
       "tests/chat_send_button.browser.mjs",
       "tests/chat_send_button.rs",
+      "tests/chat_send_button_closure.rs",
       "tests/chat_system_message.browser.mjs",
       "tests/chat_system_message.rs",
+      "tests/chat_system_message_closure.browser.mjs",
       "tests/chat_tokenized_text.browser.mjs",
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
-      "tests/chat_tool_calls.rs"
+      "tests/chat_tool_calls.rs",
+      "tests/chat_tool_calls_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1343,6 +1399,7 @@
       "tests/chat_composer_input.browser.mjs",
       "tests/chat_composer_token_element.browser.mjs",
       "tests/chat_composer_token_element.rs",
+      "tests/chat_composer_token_element_closure.browser.mjs",
       "tests/chat_dictation_button.browser.mjs",
       "tests/chat_dictation_button.rs",
       "tests/chat_layout.browser.mjs",
@@ -1353,6 +1410,7 @@
       "tests/chat_message.rs",
       "tests/chat_message_bubble.browser.mjs",
       "tests/chat_message_bubble.rs",
+      "tests/chat_message_bubble_closure.rs",
       "tests/chat_message_list.browser.mjs",
       "tests/chat_message_list.rs",
       "tests/chat_message_list_closure.browser.mjs",
@@ -1361,17 +1419,23 @@
       "tests/chat_message_metadata.rs",
       "tests/chat_send_button.browser.mjs",
       "tests/chat_send_button.rs",
+      "tests/chat_send_button_closure.rs",
       "tests/chat_system_message.browser.mjs",
       "tests/chat_system_message.rs",
+      "tests/chat_system_message_closure.browser.mjs",
       "tests/chat_tokenized_text.browser.mjs",
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs",
+      "tests/chat_tool_calls_closure.rs",
       "tests/fixtures/chat-message-list-closure/"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1408,9 +1472,12 @@
       "tests/layer_provider_closure.browser.mjs",
       "tests/layer_provider_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1434,9 +1501,12 @@
       "tests/layer_provider_closure.browser.mjs",
       "tests/layer_provider_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1480,9 +1550,12 @@
       "tests/create_animator_closure.browser.mjs",
       "tests/create_animator_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1513,9 +1586,12 @@
       "tests/create_animator_closure.browser.mjs",
       "tests/create_animator_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1582,6 +1658,7 @@
       "tests/chat_composer_input.browser.mjs",
       "tests/chat_composer_token_element.browser.mjs",
       "tests/chat_composer_token_element.rs",
+      "tests/chat_composer_token_element_closure.browser.mjs",
       "tests/chat_dictation_button.browser.mjs",
       "tests/chat_dictation_button.rs",
       "tests/chat_layout.browser.mjs",
@@ -1592,6 +1669,7 @@
       "tests/chat_message.rs",
       "tests/chat_message_bubble.browser.mjs",
       "tests/chat_message_bubble.rs",
+      "tests/chat_message_bubble_closure.rs",
       "tests/chat_message_closure.browser.mjs",
       "tests/chat_message_closure.rs",
       "tests/chat_message_list.browser.mjs",
@@ -1600,16 +1678,22 @@
       "tests/chat_message_metadata.rs",
       "tests/chat_send_button.browser.mjs",
       "tests/chat_send_button.rs",
+      "tests/chat_send_button_closure.rs",
       "tests/chat_system_message.browser.mjs",
       "tests/chat_system_message.rs",
+      "tests/chat_system_message_closure.browser.mjs",
       "tests/chat_tokenized_text.browser.mjs",
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
-      "tests/chat_tool_calls.rs"
+      "tests/chat_tool_calls.rs",
+      "tests/chat_tool_calls_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1663,6 +1747,7 @@
       "tests/chat_composer_input.browser.mjs",
       "tests/chat_composer_token_element.browser.mjs",
       "tests/chat_composer_token_element.rs",
+      "tests/chat_composer_token_element_closure.browser.mjs",
       "tests/chat_dictation_button.browser.mjs",
       "tests/chat_dictation_button.rs",
       "tests/chat_layout.browser.mjs",
@@ -1673,6 +1758,7 @@
       "tests/chat_message.rs",
       "tests/chat_message_bubble.browser.mjs",
       "tests/chat_message_bubble.rs",
+      "tests/chat_message_bubble_closure.rs",
       "tests/chat_message_closure.browser.mjs",
       "tests/chat_message_closure.rs",
       "tests/chat_message_list.browser.mjs",
@@ -1681,16 +1767,22 @@
       "tests/chat_message_metadata.rs",
       "tests/chat_send_button.browser.mjs",
       "tests/chat_send_button.rs",
+      "tests/chat_send_button_closure.rs",
       "tests/chat_system_message.browser.mjs",
       "tests/chat_system_message.rs",
+      "tests/chat_system_message_closure.browser.mjs",
       "tests/chat_tokenized_text.browser.mjs",
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
-      "tests/chat_tool_calls.rs"
+      "tests/chat_tool_calls.rs",
+      "tests/chat_tool_calls_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1741,6 +1833,7 @@
       "tests/chat_composer_input.browser.mjs",
       "tests/chat_composer_token_element.browser.mjs",
       "tests/chat_composer_token_element.rs",
+      "tests/chat_composer_token_element_closure.browser.mjs",
       "tests/chat_dictation_button.browser.mjs",
       "tests/chat_dictation_button.rs",
       "tests/chat_layout.browser.mjs",
@@ -1751,6 +1844,7 @@
       "tests/chat_message.rs",
       "tests/chat_message_bubble.browser.mjs",
       "tests/chat_message_bubble.rs",
+      "tests/chat_message_bubble_closure.rs",
       "tests/chat_message_closure.browser.mjs",
       "tests/chat_message_closure.rs",
       "tests/chat_message_list.browser.mjs",
@@ -1759,17 +1853,23 @@
       "tests/chat_message_metadata.rs",
       "tests/chat_send_button.browser.mjs",
       "tests/chat_send_button.rs",
+      "tests/chat_send_button_closure.rs",
       "tests/chat_system_message.browser.mjs",
       "tests/chat_system_message.rs",
+      "tests/chat_system_message_closure.browser.mjs",
       "tests/chat_tokenized_text.browser.mjs",
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls.rs",
+      "tests/chat_tool_calls_closure.rs",
       "tests/fixtures/chat-message-closure/"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1834,9 +1934,12 @@
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1888,9 +1991,12 @@
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1940,9 +2046,12 @@
       "tests/dropdown_menu_sub_menu.rs",
       "tests/fixtures/dropdown-menu-item-closure/"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -1980,9 +2089,12 @@
       "tests/file_input_closure.browser.mjs",
       "tests/file_input_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2086,10 +2198,13 @@
       "tests/side_nav_collapse_button.rs",
       "tests/side_nav_heading.browser.mjs",
       "tests/side_nav_heading.rs",
+      "tests/side_nav_heading_closure.browser.mjs",
       "tests/side_nav_item.browser.mjs",
       "tests/side_nav_item.rs",
+      "tests/side_nav_item_closure.rs",
       "tests/side_nav_section.browser.mjs",
-      "tests/side_nav_section.rs"
+      "tests/side_nav_section.rs",
+      "tests/side_nav_section_closure.browser.mjs"
     ],
     "result": {
       "state": "applied",
@@ -2129,16 +2244,23 @@
       "tests/side_nav_collapse_button.rs",
       "tests/side_nav_heading.browser.mjs",
       "tests/side_nav_heading.rs",
+      "tests/side_nav_heading_closure.browser.mjs",
       "tests/side_nav_item.browser.mjs",
       "tests/side_nav_item.rs",
+      "tests/side_nav_item_closure.rs",
       "tests/side_nav_section.browser.mjs",
-      "tests/side_nav_section.rs"
+      "tests/side_nav_section.rs",
+      "tests/side_nav_section_closure.browser.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143",
-      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-07-SideNav-closure-05"
-    }
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143",
+        "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-07-SideNav-closure-05"
+      }
+    },
+    "hold": "Review and recover saved work before retrying: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-07-SideNav-closure-05. Check Git worktree registrations if the path is missing."
   },
   {
     "id": "SideNav-closure-09",
@@ -2174,14 +2296,20 @@
       "tests/side_nav_collapse_button.rs",
       "tests/side_nav_heading.browser.mjs",
       "tests/side_nav_heading.rs",
+      "tests/side_nav_heading_closure.browser.mjs",
       "tests/side_nav_item.browser.mjs",
       "tests/side_nav_item.rs",
+      "tests/side_nav_item_closure.rs",
       "tests/side_nav_section.browser.mjs",
-      "tests/side_nav_section.rs"
+      "tests/side_nav_section.rs",
+      "tests/side_nav_section_closure.browser.mjs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2219,9 +2347,12 @@
       "tests/overflow_list_closure.browser.mjs",
       "tests/overflow_list_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2246,9 +2377,12 @@
       "tests/overflow_list_closure.browser.mjs",
       "tests/overflow_list_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2274,9 +2408,12 @@
       "tests/overflow_list_closure.browser.mjs",
       "tests/overflow_list_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2314,9 +2451,12 @@
       "tests/outline_closure.browser.mjs",
       "tests/outline_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2341,9 +2481,12 @@
       "tests/outline_closure.browser.mjs",
       "tests/outline_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2368,9 +2511,12 @@
       "tests/outline_closure.browser.mjs",
       "tests/outline_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2393,9 +2539,12 @@
       "tests/outline_closure.browser.mjs",
       "tests/outline_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2420,9 +2569,12 @@
       "tests/outline_closure.browser.mjs",
       "tests/outline_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2460,9 +2612,12 @@
       "tests/date_time_input_closure.browser.mjs",
       "tests/date_time_input_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2487,9 +2642,12 @@
       "tests/date_time_input_closure.browser.mjs",
       "tests/date_time_input_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2514,9 +2672,12 @@
       "tests/date_time_input_closure.browser.mjs",
       "tests/date_time_input_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2541,9 +2702,12 @@
       "tests/date_time_input_closure.browser.mjs",
       "tests/date_time_input_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2569,9 +2733,12 @@
       "tests/date_time_input_closure.rs",
       "tests/fixtures/date-time-input-closure/"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2610,9 +2777,12 @@
       "tests/item_closure.browser.mjs",
       "tests/item_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2638,9 +2808,12 @@
       "tests/item_closure.browser.mjs",
       "tests/item_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2666,9 +2839,12 @@
       "tests/item_closure.browser.mjs",
       "tests/item_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2695,9 +2871,12 @@
       "tests/item_closure.browser.mjs",
       "tests/item_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2724,9 +2903,12 @@
       "tests/item_closure.browser.mjs",
       "tests/item_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {
@@ -2749,9 +2931,12 @@
       "tests/item_closure.browser.mjs",
       "tests/item_closure.rs"
     ],
-    "result": {
-      "state": "failed",
-      "reason": "worker exited with code 143"
+    "recovery": {
+      "source": "9126c77835f98ff8d38d367e00d346348a0a4882",
+      "previous_result": {
+        "state": "failed",
+        "reason": "worker exited with code 143"
+      }
     }
   },
   {

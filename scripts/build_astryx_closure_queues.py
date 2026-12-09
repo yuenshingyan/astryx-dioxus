@@ -169,6 +169,10 @@ def generate(entries, owners, previous, tracked, styles, lib, history_ref):
                     raise ValueError(f"Duplicate assignment of {requirement}.")
                 requirements_seen.add(requirement)
             prior = old.get(task["id"], {})
+            if prior.get("recovery") and prior.get("requirements") == task["requirements"]:
+                task["recovery"] = prior["recovery"]
+                if prior.get("hold") and not task.get("hold"):
+                    task["hold"] = prior["hold"]
             if prior.get("result") and prior.get("requirements") == task["requirements"]:
                 task["result"] = prior["result"]
     expected = {item["id"] for entry in entries for item in requirements_for(entry)}
