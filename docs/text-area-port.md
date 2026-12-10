@@ -2,6 +2,16 @@
 
 ## TextArea-closure-13 audit
 
+Integration repair for `0dfea8b1`: the browser suite's global AX name lookup
+selected another showcase component's “Error message” textbox (`sarah@`). The
+suite now resolves each recipe textarea through CDP `DOM.describeNode` and
+`Accessibility.getPartialAXTree`, asserts matching `backendDOMNodeId` and textbox
+role, then compares its accessible name, value and description. The Description
+and Meeting notes assertions use the same identity-scoped lookup. No production
+code changed. Node syntax, evidence JSON parsing and whitespace checks passed;
+Cargo and browser execution remain delegated to the coordinator. Existing counter
+and visual-reference blockers below remain unresolved.
+
 Reviewed `AGENTS.md`, recovery notes, the saved TextArea files at
 `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and the counter/shared utility at
 `79d8e87680aa53e384073b2c80390c970685006d`. Freshly read upstream

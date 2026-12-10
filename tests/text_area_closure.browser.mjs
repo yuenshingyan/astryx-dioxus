@@ -3,6 +3,20 @@ import {withTarget} from './card_metrics.mjs';
 
 // Behavioral coverage only. No raster reference or spoken-output claim.
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  // Names are shared with other showcase components; identify AX nodes by DOM identity.
+  const accessibleControl = async expression => {
+    const {result} = await send('Runtime.evaluate', {expression});
+    assert.ok(result.objectId, `Native control exists: ${expression}`);
+    try {
+      const {node: {backendNodeId}} = await send('DOM.describeNode', {objectId: result.objectId});
+      const {nodes} = await send('Accessibility.getPartialAXTree', {backendNodeId, fetchRelatives: false});
+      const control = nodes.find(node => !node.ignored && node.backendDOMNodeId === backendNodeId);
+      assert.equal(control?.role?.value, 'textbox');
+      return control;
+    } finally {
+      await send('Runtime.releaseObject', {objectId: result.objectId});
+    }
+  };
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8322'});
@@ -18,9 +32,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`(${showcase}).value === 'A description 😀🇺🇸'`);
   // A placeholder is not the accessible name and disappears independently of it.
   assert.equal(await evaluate(`(${showcase}).matches(':placeholder-shown')`), false);
-  const {nodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'textbox'
-    && node.name?.value === 'Description' && node.value?.value === 'A description 😀🇺🇸'));
+  const description = await accessibleControl(showcase);
+  assert.equal(description.name?.value, 'Description');
+  assert.equal(description.value?.value, 'A description 😀🇺🇸');
   // Select each named upstream recipe, not the separate event/form demo above it.
   const recipe = title => `Array.from(document.querySelectorAll('#text-area-examples h3')).find(node => node.textContent === ${JSON.stringify(title)}).nextElementSibling`;
   const states = recipe('TextArea — States');
@@ -74,9 +88,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await evaluate(`${control}.focus(); ${control}.select()`);
     await send('Input.insertText', {text: `Edited ${label}`});
     await waitFor(`${control}.value === ${JSON.stringify(`Edited ${label}`)}`);
-    const {nodes: validationNodes} = await send('Accessibility.getFullAXTree');
-    const textbox = validationNodes.find(node => !node.ignored && node.role?.value === 'textbox' && node.name?.value === label);
-    assert.ok(textbox, `Accessible validation textbox: ${label}`);
+    const textbox = await accessibleControl(control);
+    assert.equal(textbox.name?.value, label);
     assert.equal(textbox.value?.value, `Edited ${label}`);
     assert.equal(textbox.description?.value ?? '', message);
   }
@@ -93,8 +106,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`(${iconField}).focus()`);
   await send('Input.insertText', {text: 'Decision: ship\nAction: review'});
   await waitFor(`(${iconField}).value === 'Decision: ship\\nAction: review'`);
-  const {nodes: iconNodes} = await send('Accessibility.getFullAXTree');
-  const notes = iconNodes.find(node => !node.ignored && node.role?.value === 'textbox' && node.name?.value === 'Meeting notes');
+  const notes = await accessibleControl(iconField);
+  assert.equal(notes.name?.value, 'Meeting notes');
   assert.equal(notes?.description?.value, 'Capture key decisions and action items.');
   assert.equal(notes?.value?.value, 'Decision: ship\nAction: review');
   assert.deepEqual(exceptions, []);
