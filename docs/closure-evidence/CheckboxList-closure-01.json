@@ -1,0 +1,19 @@
+{
+  "assignment": "CheckboxList-closure-01",
+  "requirements": {
+    "CheckboxList:01": "Existing executable checkbox_list::density_and_style_slots_target_the_field_and_visual_control asserts balanced by default with no data-dividers, compact/spacious data-density, sm/md checkbox sizes and explicit dividers. New checkbox_list_closure::omitted_group_flags_leave_a_visible_label_and_editable_standalone_rows independently asserts balanced and absent dividers. These are attribute/contract assertions, not visual parity. BLOCKED for pinned appearance: reproducible rendered upstream reference captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with fixed browser, viewport, device scale, fonts, theme and states, plus an actual image comparison against Rust output, are required; no such reference capture/comparison exists in the reviewed CheckboxList evidence. Chrome was not started.",
+    "CheckboxList:02": "Reviewed pinned CheckboxList.tsx/CheckboxList.doc.mjs and current Option<Vec<String>>/on_change implementation; no group defaultValue is documented or added. Existing checkbox_list_item::collection_membership_overrides_standalone_state checks selected string identity and empty-array precedence; empty_collection_rejects_a_row_without_identity checks collection identity validation. Existing checkbox_list_item browser suite clicks a value-less group's standalone row and toggles controlled collection rows. New checkbox_list_closure browser suite uses a value-less required group, dispatches Space, asserts data-checked changes, native required clears/restores and submit count changes only when valid. No production change needed.",
+    "CheckboxList:03": "New omitted_group_flags_leave_a_visible_label_and_editable_standalone_rows asserts a resolvable visible label, no optional/required marker, no required/readonly attributes and absent aria-disabled/aria-readonly/aria-invalid for both rows. Existing required_marker_respects_layout_and_conflicting_optionality checks optional wins when both flags are true; group_availability_and_status_reach_each_checkbox checks disabled/read-only opt-ins. New checkbox_list_closure browser suite toggles optional on an explicitly required group: required is removed and empty submit succeeds, then optional is removed and empty submit blocks again. Existing optional precedence is retained, not a new API restriction.",
+    "CheckboxList:04": "Existing checkbox_list browser suite asserts empty submit count stays zero and focuses the first editable option after skipping disabled Excel, tracks focus after keyed reorder, clears required after selecting a different option, permits disabled/read-only group submission and restores validation when editable. New checkbox_list_closure browser suite additionally skips an individually read-only first option and disabled second option, asserts validity.valueMissing/focus/unchanged submit count, verifies standalone selection satisfies the group, and checks no invented error description without status. It resolves the existing required group's aria-describedby to the caller-supplied 'Select at least one format.' message. Existing detached_status_uses_one_resolvable_reference_even_with_an_invalid_id verifies detached caller status and ID association. Runtime suites are declared, not run here, per coordinator instruction. No manual device checks or spoken output claimed."
+  },
+  "rust": [
+    "checkbox_list",
+    "checkbox_list_item",
+    "checkbox_list_closure"
+  ],
+  "browser": [
+    "checkbox_list",
+    "checkbox_list_item",
+    "checkbox_list_closure"
+  ]
+}
