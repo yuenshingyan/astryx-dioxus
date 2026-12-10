@@ -70,7 +70,77 @@ function present(referenceHtml, scheme, themed, types, weights) {
   }));
 }
 
-async function comparePixels(expectedPng, actualPng, {width, height}) {
+// Independent reference declarations transcribed from pinned Heading + Text styles.
+function presentTreatments(isReference, scheme) {
+  document.getElementById('heading-closure-capture')?.remove();
+  const host = document.createElement('div');
+  host.id = 'heading-closure-capture';
+  host.style.cssText = `position:fixed;left:0;top:0;z-index:2147483647;width:1920px;height:1600px;overflow:hidden;` +
+    `color-scheme:${scheme};background:${scheme === 'light' ? '#fff' : '#181818'};` +
+    'color:rgb(90,60,120);font-family:Figtree,sans-serif;--font-family-heading:Figtree,sans-serif;';
+  document.body.append(host);
+  const root = isReference ? host.attachShadow({mode:'open'}) : host;
+  const style = document.createElement('style');
+  style.textContent = isReference ? `
+    h2 {margin:0;font-family:Figtree,sans-serif;font-size:20px;line-height:1.4;font-weight:600;
+      color:light-dark(#0A1317,#DFE2E5);display:block;overflow-wrap:break-word}
+  ` : '#heading-closure-capture [data-color="closure-brand"]{color:rgb(12,100,90)}';
+  root.append(style);
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(6,320px);grid-auto-rows:96px';
+  root.append(grid);
+  const cases = [];
+  const add = (key, text, css = '') => cases.push({key, text, css});
+  const short = 'Heading Ag 123';
+  const long = 'Heading Ag 123 long wrapping words for layout';
+  const colors = {
+    primary:'light-dark(#0A1317,#DFE2E5)', secondary:'light-dark(#4E606F,#AAAFB5)',
+    disabled:'light-dark(#A4B0BC,#6F747C)', placeholder:'light-dark(#4E606F,#AAAFB5)',
+    accent:'light-dark(#0064E0,#3E9EFB)', inherit:'inherit',
+    'closure-unknown':'light-dark(#0A1317,#DFE2E5)', 'closure-brand':'rgb(12,100,90)',
+  };
+  for (const [name, color] of Object.entries(colors)) add('color-' + name, short, `color:${color}`);
+  const single = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;word-break:break-all';
+  const multi = 'overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:normal;overflow-wrap:break-word';
+  const cap = 'text-box-edge:cap alphabetic;text-box-trim:trim-both;display:block';
+  for (const [name, css] of [['inline','display:inline'],['block','display:block'],
+    ['single',single],['multi',multi],['capsize',cap],['cap-multi',multi+';'+cap]]) {
+    add('display-' + name, long, css);
+  }
+  for (const dir of ['ltr','rtl']) {
+    for (const justify of ['start','center','end']) {
+      add(`justify-${dir}-${justify}`, short, `direction:${dir};text-align:${justify}`);
+    }
+  }
+  for (const wrap of ['wrap','nowrap','balance','pretty']) add('wrap-' + wrap, long, 'text-wrap:' + wrap);
+  for (const lines of [1,2]) {
+    for (const name of ['default','all','word']) {
+      const word = name === 'all' || (name === 'default' && lines === 1)
+        ? 'word-break:break-all' : 'word-break:normal;overflow-wrap:break-word';
+      add(`break-${lines}-${name}`, 'Heading abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ words',
+        (lines === 1 ? single : multi) + ';' + word);
+    }
+  }
+  const probes = [...document.querySelectorAll('#heading-treatment-matrix > .astryx-heading')];
+  if (probes.length !== cases.length) throw new Error('Missing actual treatment props');
+  for (const record of cases) {
+    const cell = document.createElement('div');
+    cell.style.cssText = 'width:320px;height:96px;overflow:hidden;text-align:start;direction:ltr';
+    const heading = isReference ? document.createElement('h2') :
+      probes.find(e => e.dataset.treatment === record.key).cloneNode(true);
+    if (isReference) {
+      heading.textContent = record.text;
+      heading.dataset.treatment = record.key;
+      heading.style.cssText = record.css;
+    }
+    heading.style.width = '280px';
+    cell.append(heading);
+    grid.append(cell);
+  }
+  return [...root.querySelectorAll('[data-treatment]')].map(e => ({key:e.dataset.treatment, text:e.textContent}));
+}
+
+async function comparePixels(expectedPng, actualPng, {width, height}, rows = 25, cellHeight = 64) {
   async function decode(png) {
     const image = new Image();
     image.src = 'data:image/png;base64,' + png;
@@ -83,10 +153,10 @@ async function comparePixels(expectedPng, actualPng, {width, height}) {
   const [expected, actual] = await Promise.all([decode(expectedPng), decode(actualPng)]);
   const background = expected.slice((width * height - 1) * 4);
   // Reject blank reference cells, not just a globally nonblank image.
-  for (let row = 0; row < 25; row++) {
+  for (let row = 0; row < rows; row++) {
     for (let column = 0; column < 6; column++) {
       let painted = false;
-      for (let y = row * 64; y < (row + 1) * 64 && !painted; y++) {
+      for (let y = row * cellHeight; y < (row + 1) * cellHeight && !painted; y++) {
         for (let x = column * 320; x < (column + 1) * 320 && !painted; x++) {
           const offset = (y * width + x) * 4;
           painted = background.some((value, channel) => expected[offset + channel] !== value);
@@ -126,6 +196,21 @@ try {
       const mismatch = await page.evaluate(`(${comparePixels})(${JSON.stringify(expected.data)},${JSON.stringify(actual.data)},${JSON.stringify(clip)})`);
       assert.equal(mismatch, null, `${scheme} themed=${themed}: pinned-source 150-cell RGBA comparison ${JSON.stringify(mismatch)}`);
     }
+  }
+  await page.waitFor('document.querySelectorAll("#heading-treatment-matrix > .astryx-heading").length === 30');
+  for (const scheme of ['light', 'dark']) {
+    await page.send('Emulation.setEmulatedMedia', {features:[{name:'prefers-color-scheme',value:scheme}]});
+    const captures = [];
+    for (const isReference of [true, false]) {
+      const metadata = await page.evaluate(`(${presentTreatments})(${isReference},${JSON.stringify(scheme)})`);
+      assert.equal(metadata.length, 30);
+      await page.evaluate('document.fonts.ready.then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))');
+      const {data} = await page.send('Page.captureScreenshot', {format:'png',clip,captureBeyondViewport:false});
+      captures.push({metadata,data});
+    }
+    assert.deepEqual(captures[1].metadata, captures[0].metadata);
+    const mismatch = await page.evaluate(`(${comparePixels})(${JSON.stringify(captures[0].data)},${JSON.stringify(captures[1].data)},${JSON.stringify(clip)},5,96)`);
+    assert.equal(mismatch, null, `${scheme}: 30 color/display/RTL/wrap/word-break cells RGBA comparison ${JSON.stringify(mismatch)}`);
   }
   assert.deepEqual(page.errors, []);
   console.log('PASS Heading closure: 150 semantic cases and exact source-derived raster comparisons in light/dark, default/custom tokens');

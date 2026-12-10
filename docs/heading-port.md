@@ -262,6 +262,46 @@ and diff whitespace. Mocked execution does not validate pixels or browser paint.
 Cargo and Chrome were not run; coordinator re-execution is required for the
 repaired browser comparison and shared suites.
 
+### Heading-closure-05 (agent-02)
+
+Scope: **Heading:05–08** only. Reviewed `AGENTS.md`, the saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (unrelated Stack Toast verifier
+routing), and recovery notes before editing. Re-read cached pinned Heading,
+Text styles and token source; Git blob hashes match the authority table and the
+cached pin tree. Existing implementation already provides these treatments;
+**no production Rust or CSS changes** were necessary.
+
+- Existing executable Rust suite `heading` asserts default primary/block,
+  all six color names, open custom-color primary fallback, and four wrap modes.
+- Extended executable Rust suite `heading_closure` adds
+  `display_and_word_break_precedence_cover_unclamped_single_and_multiline`
+  (36 prop combinations, exact layout-class selection, Capsize flag,
+  single/multiline defaults and both word-break overrides) and
+  `justify_default_and_explicit_start_do_not_override_inherited_alignment`
+  (default/start omission and selected center/end classes).
+- `HeadingClosureProbes` now mounts 30 actual treatment prop cases alongside
+  the existing 150 level/type/weight cases in both previews. Browser suite
+  `heading_closure` compares paired 1920×1600 PNG captures for these 30 cases
+  in light/dark: eight colors (including inherited ink, unknown custom-name
+  baseline, and caller-painted custom name), six display/Capsize treatments,
+  six logical alignment/direction pairs, four wraps, and six word-break cases.
+  Reference declarations are independently transcribed from the pinned source
+  in `presentTreatments`, rendered in a shadow root without production CSS.
+  Every decoded RGBA channel must match; every reference cell must paint text.
+  These are reproducible source-derived reference captures, not an independently
+  executed upstream React/StyleX build or a DOM-only visual-parity claim.
+  Figtree readiness, device scale 1, 16px root, fixed cell sizes, explicit
+  direction/parent ink, and two animation frames control capture conditions.
+  Multiline uses the source's clamp box; Capsize forces block even over it.
+
+Local checks: standalone rustfmt checks on changed Rust files, Node syntax
+checks for `heading_closure.browser.mjs` and `heading.browser.mjs`, evidence
+JSON parsing, upstream Git blob/tree comparison, and `git diff --check`.
+Cargo and Chrome were not run, as requested. The coordinator must execute the
+listed Rust/browser suites; no passed raster result, manual device check, or
+spoken output is claimed. Evidence: `closure-evidence/Heading-closure-05.json`.
+Parent closure remains with the coordinator.
+
 ### Blocked or outside the queue
 
 An independent upstream React/StyleX rendering comparison has not been run; the
