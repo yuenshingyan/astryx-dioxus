@@ -116,3 +116,19 @@ comparison against equivalently captured Rust output. Artwork/feedback adapters
 must be accounted for explicitly rather than silently masked. No placeholder
 baselines or DOM-only visual-parity assertions were added. Parent closure remains
 with the coordinator.
+
+### EmptyState-closure-05 integration repair
+
+The coordinator's `actual_showcase_patterns_have_specific_messages_and_next_steps_not_alerts`
+failure came from searching serialized SSR HTML for the compact recipe's raw
+`You're` text. Dioxus SSR uses HTML escaping for dynamic text (including the
+apostrophe). The test now serializes the full expected guidance with
+`render_element` before searching, preserving the exact-copy and
+heading-before-guidance-before-actions assertions. Failure diagnostics identify
+the recipe and expected serialized copy. Production code and recipes are unchanged;
+the pinned Compact source still contains the same full guidance.
+
+Repair checks: focused rustfmt, evidence JSON parsing, and `git diff --check`
+passed. Cargo and Chrome were not run by instruction; coordinator rerun of the
+declared suites remains required. The reference-capture/raster-comparison blocker
+above is unchanged.
