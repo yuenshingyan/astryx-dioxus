@@ -1,0 +1,11 @@
+{
+  "assignment": "CommandPalette-closure-09",
+  "requirements": {
+    "CommandPalette:09": "BLOCKED: pinned AutoGrouped uses auxiliaryData.group for Navigation Home/Settings and Actions New File/Save. Current CommandPaletteOption has only value/label; no data-group behavior exists to assert. Requires coordinator integration of saved 0109c0f source-backed API plus public exports and shared Typeahead lifecycle/factory outside the allowed paths. Composed Group tests are not parent grouping evidence.",
+    "CommandPalette:10": "Existing footer behavior, no production change. named_custom_footer_recipe_replaces_hints_with_supporting_tip_and_keycaps renders the actual showcase and asserts Home then Settings, one supporting tip below results, accessible Control + K with two keycaps, no default guidance or controls. command_palette.browser asserts home/settings values, single footer, supporting tip prefix/suffix, platform-specific shortcut name, two keycaps, no interactive/tab stops, and results-before-footer order. Execution deferred. Platform-aware Mod+K differs from pinned literal Command-K; no pinned appearance claim. Reproducible upstream captures with browser/font/theme/viewport/DPR metadata and an executed raster comparison are missing prerequisites.",
+    "CommandPalette:11": "BLOCKED: current parent has no controlled picker value or render_item; launcher highlight/on_select cannot verify persistent Light/Dark/System value and selected-only check. Requires saved source-backed API integration including out-of-scope src/lib.rs and shared src/typeahead lifecycle/factory, then persistent selection/check runtime assertions.",
+    "CommandPalette:12": "BLOCKED: parent filters label-only options and cannot render source metadata/shortcuts or search keywords. Requires saved source-backed API integration and recipe-level renderer/search tests. Pinned RichItems metadata requests icons/keywords but its TSX has only grouped labels and optional Kbd; a pinned icon/keyword reference or coordinator clarification is needed. Full-palette reference captures and executed raster comparison remain missing; standalone rich child assertions do not prove this parent recipe."
+  },
+  "rust": ["command_palette_closure", "command_palette_footer"],
+  "browser": ["command_palette"]
+}

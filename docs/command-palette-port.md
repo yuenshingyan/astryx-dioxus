@@ -60,6 +60,54 @@ lifecycle/factory sharing in the out-of-scope files listed below. No unrelated
 ownership changes or public API break was attempted. Parent closure remains with
 the coordinator.
 
+## Assigned recipe audit: CommandPalette-closure-09
+
+Reviewed `AGENTS.md`, all Command Palette port notes, `docs/queue-recovery.md`,
+and saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier
+only). Read the four assigned template `.doc.mjs` and `.tsx` pairs directly from
+Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`, and inspected the
+current parent, showcase, tests and saved `0109c0f` source-backed API.
+No production or showcase changes were needed for the existing footer.
+
+- **09 — BLOCKED:** upstream derives Navigation (Home, Settings) and Actions
+  (New File, Save) from `auxiliaryData.group`. The current parent's option has
+  only value/label and renders a flat list. Standalone composed Group assertions
+  do not establish data-driven parent grouping.
+- **10 — behavior covered, execution pending:**
+  `named_custom_footer_recipe_replaces_hints_with_supporting_tip_and_keycaps`
+  in `command_palette_closure` renders the actual showcase module, asserts two
+  commands in order, one tip below results, supporting Text, accessible Mod+K
+  hint with two keycaps, and absence of default guidance/interactive controls.
+  `command_palette.browser` now checks Home/Settings values, one footer,
+  supporting tip copy, platform-specific shortcut name, two keycaps, no controls
+  or tab stops, and results-before-footer document order. The local Mod+K hint
+  is a platform-aware adaptation of upstream's literal `⌘K`, not a registered
+  shortcut or a claim of exact pinned rendering.
+- **11 — BLOCKED:** upstream controls Light/Dark/System with initial `light`,
+  `value`, `onValueChange` and a selected-only check in `renderItem`. Current
+  `on_select` reports actions, and highlight is not persistent selection. It
+  cannot establish this picker recipe.
+- **12 — BLOCKED:** upstream metadata requests icons/shortcuts/keyword search;
+  its implementation renders four grouped labels with optional Kbd shortcuts
+  (`mod+,`, `mod+n`, `mod+p`) but no icon or explicit keyword field. The current
+  parent has neither a row renderer nor metadata search, so standalone rich
+  children tests cannot close this requirement. Icon/keyword expectations also
+  need a pinned reference or coordinator clarification beyond that template.
+
+For 09/11/12 the prerequisite remains coordinator integration of the saved
+additive source-backed API, its public exports and shared Typeahead lifecycle/
+static factory in the out-of-scope files listed below, followed by recipe-level
+runtime tests. Do not replace it with a second component-owned search engine.
+
+Validation: standalone rustfmt, `node --check` and JSON parsing plus
+`git diff --check`. Cargo and Chrome were not run by instruction; the declared
+executable suites await coordinator execution. No device checks or spoken output
+are claimed. **Pinned appearance is BLOCKED:** reproducible full-palette captures
+of these four upstream recipes with browser/font/theme/viewport/DPR metadata are
+missing. They and execution of an actual raster comparison are prerequisites;
+DOM assertions and unrelated child replay captures are not visual parity.
+Parent closure remains with the coordinator.
+
 ## Blocked integration
 
 The source-backed `CommandPaletteWithOptions` and the five supplemental patterns are saved at `0109c0f` (`agent-04/command-palette`, also in `b8eb2db`), but the source-backed changes are not in this worktree's base. Restoring them as a usable additive API requires `src/lib.rs` for public exports and `src/typeahead/base_typeahead.rs`, `src/typeahead/base_typeahead/search.rs`, `src/typeahead/mod.rs`, and `src/typeahead/types.rs` to make the Typeahead-owned request lifecycle and static factory reusable. These files are outside this assignment. The saved showcase's extra global shortcut uses `examples/showcase/command_palette_shortcut.js`, also outside the assignment; the pinned static example does not require a global shortcut.
