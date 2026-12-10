@@ -59,6 +59,52 @@ Core/Neutral palette captures for an actual paint comparison. The token sheet
 and generated bundle are outside this assignment's allowed changes. Neither
 DOM counts nor CSS token-string assertions close that visual gap.
 
+## Icon-closure-05 follow-up
+
+Reviewed `AGENTS.md`, this note, recovery notes, and the saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before changing tests. Re-read the
+pinned upstream `Icon.tsx`, `globalIconRegistry.tsx`, `useIcon.ts`, and `index.ts`
+at `476a3153417dbf75c565f7df05b0784e94ddd59e` via raw GitHub sources.
+Production Icon code is unchanged.
+
+- **Icon:06:** `named_and_direct_icons_apply_the_label_contract_to_the_exposed_root`
+  tests omitted, empty, and meaningful labels for both source modes, asserting
+  root hiding versus a single named image and no root hiding for that image.
+  `interactive_parents_name_the_control_without_naming_the_decorative_icon`
+  checks button, link, and IconButton names occur once, with hidden Icon roots
+  and no image role. These are rendered accessibility attributes, not spoken-output
+  or manual assistive-technology evidence.
+- **Icon:08:** `direct_artwork_composes_base_styles_before_xstyle_and_inline_style`
+  asserts base dimensions, class composition, and ordered base/xstyle/style
+  declarations. Existing `named_icons_compose_size_color_class_and_caller_styles`
+  covers named artwork. The live `icon_closure` browser suite now uses
+  `IconRefContract` in the showcase to assert the callback marks the actual SVG
+  (not the wrapper), handles named-to-direct replacement, reports null for a
+  text glyph and unmount, and composes computed size/color/opacity/class.
+  This suite also retains its independent pinned-search **RGBA pixel comparison**;
+  ref assertions and DOM checks do not themselves claim appearance parity.
+- **Icon:07 (partial):** existing `bootstrap_factories_can_make_artwork_on_another_thread`
+  asserts a bootstrap factory renders on another thread at explicit `lg`, while
+  `get_extended_icon` reads `md` inside a Small owner. Existing
+  `named_icons_render_registered_glyphs_and_omit_unknown_or_empty_entries`
+  verifies selected synchronous renderers can suppress artwork without fallback.
+- **BLOCKED Icon:05 and the theme/variant portion of Icon:07:** the current Icon
+  has no variant prop or theme registry; `IconRequest.variant` always receives
+  `None`. No inactive prop, finite artwork-name enum, or substitute Icon-owned
+  Theme provider was added. Prerequisite: authorize edits to upstream theme
+  owners `src/theme/component.rs`, `src/theme/mod.rs` and public exports in
+  `src/lib.rs`, and approve the Rust application-extensible variant API (Rust
+  has no TypeScript module augmentation). Integration must store each inherited
+  entry's defining-theme variant list and gate requests against both active
+  and defining lists, with scoped overrides before bootstrap/global defaults.
+  Those paths and that API decision are outside this assignment's authority.
+
+Local verification: direct rustfmt on the two changed Rust files, Node syntax
+checks for `icon_closure.browser.mjs` and `icon.browser.mjs`, and
+`git diff --check`. Cargo, Chrome, executable Rust/browser suites, device tests,
+and spoken-output checks were not run. Suites are declared for the coordinator
+in `docs/closure-evidence/Icon-closure-05.json`; parent closure remains open.
+
 ## Blocked items
 
 - **Icon:02,09 (paint):** `assets/styles/theme/tokens.css` owns the missing shared icon palette and info tokens. Core/Neutral additions are saved in `222bc1c`. Until integrated, the hue names retain their previous CSS named-color fallback and `info` falls back to the existing text-blue token. `assets/astryx.css` is the coordinator-generated bundle.
