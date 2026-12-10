@@ -132,8 +132,67 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.equal(await evaluate(`${hotel}.querySelectorAll('[aria-pressed="true"]').length`), 0);
     assert.equal(await evaluate(`Array.from(${hotel}.querySelectorAll('button')).some(b => b.textContent.trim() === 'Reset')`), false);
   }
+  async function verifyMonthPagerPendingFocusLifecycle() {
+    const pager = "document.querySelector('#use-calendar-navigation-month-pager')";
+    const label = `${pager}.querySelector('#calendar-month-pager-label')`;
+    const date = iso => `${pager}.querySelector('button[data-date="${iso}"]:enabled')`;
+    const control = name => `${pager}.querySelector('button[aria-label="${name} month"]')`;
+    const expectFocus = async (iso, month) => {
+      await waitFor(`${date(iso)} && document.activeElement === ${date(iso)} && ${label}.textContent.trim() === '${month}'`);
+      assert.equal(await evaluate(`${date(iso)}.getAttribute('aria-label')`), `${month} ${Number(iso.slice(-2))}`);
+    };
+    const arrow = async (key, windowsVirtualKeyCode) => {
+      for (const type of ['keyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
+      }
+    };
+    const page = async (name, month, iso) => {
+      await evaluate(`${control(name)}.focus(); ${control(name)}.click()`);
+      await waitFor(`${date(iso)} && ${label}.textContent.trim() === '${month}'`);
+      assert.equal(await evaluate(`document.activeElement === ${control(name)}`), true,
+        'a served pending target must not steal focus from a subsequent pager activation');
+    };
+
+    await waitFor(`${pager}?.querySelector('table')`);
+    assert.equal(await evaluate(`${label}.textContent.trim()`), 'June 2026');
+    assert.equal(await evaluate(`${label}.getAttribute('aria-live')`), 'polite');
+    assert.equal(await evaluate(`${pager}.querySelector('table').getAttribute('aria-labelledby')`), 'calendar-month-pager-label');
+    assert.equal(await evaluate(`${pager}.querySelectorAll('button[data-date]:enabled[tabindex="0"]').length`), 30);
+    await send('Page.bringToFront');
+    await waitFor('document.hasFocus()');
+    // Re-serve the identical ISO target after its button has been unmounted.
+    // This catches a pending target that was never cleared on focus or an effect
+    // that only responds to a different target string, rather than each request.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await evaluate(`${date('2026-06-30')}.focus()`);
+      await arrow('ArrowRight', 39);
+      await expectFocus('2026-07-01', 'July 2026');
+      await page('Previous', 'June 2026', '2026-06-30');
+      await page('Next', 'July 2026', '2026-07-01');
+      await page('Previous', 'June 2026', '2026-06-30');
+    }
+    for (const [month, iso] of [
+      ['July 2026', '2026-07-01'], ['August 2026', '2026-08-01'],
+      ['September 2026', '2026-09-01'], ['October 2026', '2026-10-01'],
+      ['November 2026', '2026-11-01'], ['December 2026', '2026-12-01'],
+    ]) await page('Next', month, iso);
+    await evaluate(`${date('2026-12-31')}.focus()`);
+    await arrow('ArrowRight', 39);
+    await expectFocus('2027-01-01', 'January 2027');
+    await arrow('ArrowLeft', 37);
+    await expectFocus('2026-12-31', 'December 2026');
+    await page('Next', 'January 2027', '2027-01-01');
+    await page('Next', 'February 2027', '2027-02-01');
+    await evaluate(`${date('2027-02-28')}.focus()`);
+    await arrow('ArrowRight', 39);
+    await expectFocus('2027-03-01', 'March 2027');
+    await arrow('ArrowLeft', 37);
+    await expectFocus('2027-02-28', 'February 2027');
+    assert.equal(await evaluate(`${pager}.querySelectorAll('button[data-date]:enabled').length`), 28);
+  }
   await verifyNamedSingleExample();
   await verifyHotelBookingRange();
+  await verifyMonthPagerPendingFocusLifecycle();
   assert.deepEqual(exceptions, []);
-  console.log('Calendar closure: controlled empty, callback-only selection, external set/clear, pointer/Space single selection, named Single, Hotel season/max-stay/Mondays/reset and navigation retention passed');
+  console.log('Calendar closure: controlled empty, callback-only selection, external set/clear, pointer/Space single selection, named Single, Hotel season/max-stay/Mondays/reset, Month Pager repeated pending focus/year rollover/February and navigation retention passed');
 });
