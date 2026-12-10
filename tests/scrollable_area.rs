@@ -45,6 +45,31 @@ fn inline_rail_showcase_separates_viewport_bleed_from_content_insets() {
 }
 
 #[test]
+fn file_panel_showcase_keeps_heading_and_three_file_grids_inside_fixed_viewport() {
+    let html = render_element(rsx! { ScrollableAreaExamples {} });
+    let (_, panel) = html.split_once("astryx-scrollable-area ").unwrap();
+    let (root, content) = panel.split_once('>').unwrap();
+    assert!(root.contains("id=\"scroll-area-block\""), "{root}");
+    assert!(root.contains("height:300px"), "{root}");
+    assert!(root.contains("role=\"region\""), "{root}");
+    let (content, _) = content
+        .split_once("ScrollableArea — Inline Rail</h3>")
+        .unwrap();
+    assert_eq!(content.matches("data-scroll-content").count(), 1);
+    assert_eq!(content.matches("data-variant=\"muted\"").count(), 12);
+    assert_eq!(content.matches("astryx-grid ").count(), 3);
+    assert!(content.contains("Workspace files</h3>"));
+    assert!(content.contains("12 files across 3 sections"));
+    for label in ["Recently opened", "Shared with you", "Archived"] {
+        assert!(content.contains(label), "{label}");
+    }
+    assert!(!content.contains("position:sticky"));
+    for edge in ["inline-start", "inline-end", "block-start", "block-end"] {
+        assert!(content.contains(&format!("--container-padding-{edge}:var(--spacing-4);")));
+    }
+}
+
+#[test]
 fn catalog_arrangements_render_panel_content_and_named_viewports() {
     let html = render_element(rsx! { ScrollableAreaExamples {} });
     let mut rest = html.as_str();
