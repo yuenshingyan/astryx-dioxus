@@ -7,5 +7,5 @@
     "useMultiCombobox:04": "Existing grid_actions_are_independent_and_setting_the_index_resets_the_cell asserts Action highlight and action ID, then set_highlighted_index resets to Option and option ID. New default_listbox_and_grid_rows_without_actions_keep_the_option_cell asserts setter(-1) yields index -1, Option cell and no active descendant. New close_resets_highlight_before_calling_the_caller asserts closing an Action resets to index -1 and Option. Execution deferred."
   },
   "rust": ["use_multi_combobox"],
-  "browser": ["use_multi_combobox.browser"]
+  "browser": ["use_multi_combobox"]
 }
