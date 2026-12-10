@@ -22,7 +22,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${defaultTrigger}.hasAttribute('aria-describedby')`), false,
     'same-label tooltip must not duplicate the accessible name');
 
+  const originalDirection = await evaluate('document.documentElement.getAttribute("dir")');
   for (const direction of ['ltr', 'rtl']) {
+    // Exercise whole-document RTL: fixed position-area resolves logical axes
+    // against its viewport containing block, not the fixture's local wrapper.
+    // Mixed-direction embedding is a separate shared DropdownMenu limitation.
+    await evaluate(`document.documentElement.setAttribute('dir', '${direction}')`);
+    assert.equal(await evaluate('getComputedStyle(document.documentElement).direction'), direction);
     for (const placement of ['above', 'below', 'start', 'end']) {
       for (const alignment of ['start', 'center', 'end']) {
         const label = `${direction} ${placement} ${alignment}`;
@@ -60,6 +66,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       }
     }
   }
+
+  await evaluate(originalDirection === null
+    ? 'document.documentElement.removeAttribute("dir")'
+    : `document.documentElement.setAttribute('dir', ${JSON.stringify(originalDirection)})`);
 
   const trigger = `${root}.querySelector('[data-testid=more-menu-nested]')`;
   const panel = panelFor(trigger);
