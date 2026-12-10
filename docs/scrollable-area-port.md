@@ -63,6 +63,40 @@ passed. Cargo and browser checks were not run. The checklist remains open for
 live geometry, keyboard/assistive-technology behavior, native gesture chaining,
 sticky positioning, and visual comparison of the six templates.
 
+## Closure assignment ScrollableArea-closure-01
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before adding tests. The assigned options already
+exist; no production code, CSS, generated bundle, or showcase was changed.
+Re-fetched the pinned component, hook and specification from Meta Astryx at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Git blob hashes match the component
+and hook cited above; the specification blob is
+`bb4fe4499e8d2e76f9063ae9427095ee18b9e0f5`. Defaults, active-axis overscroll,
+fitting sticky ownership, and viewport-only inherited-inset consumption agree
+with these sources.
+
+Added `tests/scrollable_area_closure.rs` for public defaults and identical
+content/published padding under both bleed settings. Added
+`tests/scrollable_area_closure.browser.mjs` for eighteen logical axis / writing
+mode / direction cases and native wheel chaining at nested viewport ends.
+Extended the existing browser suite to compare computed content padding with
+and without bleed while asserting the viewport width changes. Existing sticky
+geometry and overscroll precedence assertions remain executable in
+`tests/scrollable_area.browser.mjs`.
+
+Validation: JavaScript syntax checks, standalone rustfmt check on the new Rust
+test, JSON parsing and `git diff --check`. Cargo, Chrome, and the full shared
+checks were not run, per assignment; the coordinator must execute the declared
+Rust/browser suites. These assertions do not establish raster parity, manual
+device behavior, touch chaining, or spoken output.
+
+**BLOCKED (pinned appearance only):** need reproducible upstream reference
+captures at the pin with matching viewport/theme/font/scroll state and an
+executable raster comparison against the port. No such reference captures are
+available in the allowed files. DOM/geometry assertions are not visual evidence;
+parent closure remains with the coordinator. Requirement-level assertions and
+suite names are in `docs/closure-evidence/ScrollableArea-closure-01.json`.
+
 ## Agent-09 checklist review
 
 Compared the current worktree and saved ScrollableArea branches against the
