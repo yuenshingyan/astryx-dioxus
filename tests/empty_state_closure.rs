@@ -76,7 +76,16 @@ fn actual_showcase_patterns_have_specific_messages_and_next_steps_not_alerts() {
             assert!(pattern[controls..].contains(action), "{id}: {action}");
         }
         assert!(!pattern.contains("role=\"alert\""), "{id}: {pattern}");
-        assert!(!pattern.contains("aria-live="), "{id}: {pattern}");
+        // Caller-owned Buttons have their own polite status regions. Only the
+        // EmptyState message (before the action slot) must not be a live region.
+        assert!(
+            !pattern[..controls].contains("aria-live="),
+            "{id}: {pattern}"
+        );
+        if id == "showcase" {
+            assert!(pattern[controls..].contains("role=\"status\""));
+            assert!(pattern[controls..].contains("aria-live=\"polite\""));
+        }
         if id == "list" {
             assert!(pattern.contains("href=\"#empty-state-container\""));
         }

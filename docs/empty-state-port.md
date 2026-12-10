@@ -38,14 +38,15 @@ showcase, and CSS are unchanged.
 Added `empty_state_closure` SSR coverage of the actual showcase, not a second
 copy of the recipes. `actual_showcase_patterns_have_specific_messages_and_next_steps_not_alerts`
 asserts specific titles, guidance before controls, each named next-step label,
-the empty-list setup destination, and no alert/live markup for search results,
+the empty-list setup destination, no alerts, and no live markup before the action
+slot for search results,
 cleared inbox, empty list, and first-time setup. The title-only test asserts the
 default h3 and omission of every optional slot with no compact marker.
 
 Extended `empty_state.browser` to assert omitted-prop defaults, font size,
 line-height, weight and family stability across h1–h6 within both densities,
-and description-before-next-step order/no alert or live descendants in all five
-recipes. Its existing rendered-coordinate comparisons assert horizontal default
+and description-before-next-step order/no alerts in all five recipes. Live-region
+checks apply to the EmptyState root and message text, not caller-owned actions. Its existing rendered-coordinate comparisons assert horizontal default
 actions versus vertical compact actions and reduced padding/gap. Existing
 `empty_state` SSR tests assert decorative artwork, optional slots and heading
 semantics. These are contract/layout assertions, **not pixel comparisons**.
@@ -64,3 +65,17 @@ font, viewport, browser version and source provenance), plus coordinator browser
 execution of a real raster comparison against matching Rust renders. Chrome
 capture/execution is forbidden in this assignment. No fabricated baseline or
 DOM-only visual-parity claim is supplied; parent closure remains open.
+
+### Integration repair
+
+The coordinator's SSR run exposed an overbroad `aria-live` assertion: reusable
+Buttons legitimately render a polite status region inside the caller-owned action
+slot. Narrowed `actual_showcase_patterns_have_specific_messages_and_next_steps_not_alerts`
+to reject live markup before the action slot, retaining its whole-pattern alert
+check. Applied the same ownership boundary to `empty_state.browser`: reject alerts
+throughout, but check live attributes only on the EmptyState root and message text.
+No production behavior changed. Re-read the pinned EmptyState source; it likewise
+separates announced message text from caller-owned actions.
+
+Repair checks: focused rustfmt, Node syntax, JSON parsing and diff whitespace checks
+passed. Cargo and Chrome remain unrun by instruction; coordinator rerun required.

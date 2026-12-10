@@ -123,7 +123,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       return [!!description.textContent.trim(),
         !!(description.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING),
         !!actions.querySelector('button, a[href]'),
-        root.matches('[role="alert"], [aria-live]') || !!root.querySelector('[role="alert"], [aria-live]')];
+        root.matches('[role="alert"], [aria-live]') || !!root.querySelector(
+          '[role="alert"], .astryx-empty-state__text[aria-live], .astryx-empty-state__text [aria-live]')];
     })()`), [true, true, true, false], `${id}: guidance then next step, not an alert`);
   }
   await evaluate(`${pattern('list')}.querySelector('a[href="#empty-state-container"]').click()`);
