@@ -87,8 +87,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate('f.focus()'), ['a', false], 'pointer focus has no visible keyboard ring');
   assert.equal(await evaluate('f.focusOptions.preventScroll'), true);
   for (const chrome of ['heading', 'divider', 'disabled']) {
+    await mouse('mouseMoved', 'a');
+    assert.equal(await evaluate('f.focus()[0]'), 'a');
     await mouse('mouseMoved', chrome);
-    assert.deepEqual(await evaluate('f.focus()'), ['menu', false]);
+    assert.deepEqual(await evaluate('f.focus()'), ['menu', false], `${chrome} clears an enabled-row highlight`);
   }
   await mouse('mouseMoved', 'b');
   await mouse('mouseReleased', 'b');
@@ -176,6 +178,77 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor('!f.menu.hidden');
   await evaluate(`f.pointer('pointermove', 'trigger', {at: 'b'}); f.pointer('pointerup', 'trigger', {at: 'b'}); f.touch('touchend', 7)`);
   assert.equal(await evaluate('f.actions.at(-1)[0]'), 'b', 'explicit delay uses the settled drag model');
+
+  // Exercise both finger-like pointer types and both scroll contexts. Capture
+  // only the opening timer so threshold assertions need no wall-clock sleeps.
+  for (const kind of ['touch', 'pen']) {
+    for (const scroll of [false, true]) {
+      for (const delay of [undefined, 0, 525]) {
+        const expectedDelay = delay ?? (scroll ? 150 : 0);
+        assert.deepEqual(await evaluate(`(() => {
+          f.model.cancel(); f.menu.hidden = true;
+          document.getElementById('trigger-box').className = ${JSON.stringify(scroll ? 'scroll' : '')};
+          f.configure(true, ${delay});
+          const scheduled = [], set = window.setTimeout;
+          let fire;
+          window.setTimeout = (callback, ms) => {
+            scheduled.push(ms); fire = callback; return set(callback, ms);
+          };
+          const before = f.opens.length;
+          try { f.pointer('pointerdown', 'trigger', {kind: '${kind}'}); }
+          finally { window.setTimeout = set; }
+          const hiddenBeforeTimer = f.menu.hidden;
+          if (fire) fire();
+          const result = [scheduled, hiddenBeforeTimer, f.menu.hidden,
+            f.opens.length - before, f.opens.at(-1)];
+          f.model.cancel();
+          return result;
+        })()`), [expectedDelay ? [expectedDelay] : [], expectedDelay > 0, false, 1, kind],
+        `${kind}: scroll=${scroll}, delay=${delay}: opens once while held at the selected delay`);
+      }
+
+      assert.deepEqual(await evaluate(`(() => {
+        f.menu.hidden = true; f.configure(true, 525);
+        const before = f.opens.length;
+        f.pointer('pointerdown', 'trigger', {kind: '${kind}'});
+        f.pointer('pointerup', 'trigger', {kind: '${kind}'});
+        f.click('trigger');
+        return [f.opens.length - before, f.menu.hidden, f.clicks.at(-1)];
+      })()`), [0, false, false], `${kind}: early release opens by unclaimed click in scroll=${scroll}`);
+    }
+
+    for (const distance of [9, 10]) {
+      assert.deepEqual(await evaluate(`(() => {
+        f.menu.hidden = true; f.configure();
+        document.getElementById('trigger-box').className = '';
+        f.trigger.focus();
+        const before = f.actions.length;
+        f.pointer('pointerdown', 'trigger', {kind: '${kind}'});
+        f.pointer('pointermove', 'trigger', {kind: '${kind}', at: 'a'});
+        f.pointer('pointermove', 'trigger', {kind: '${kind}', at: 'a', dx: ${distance}});
+        const focused = f.focus()[0];
+        f.pointer('pointerup', 'trigger', {kind: '${kind}', at: 'a', dx: ${distance}});
+        return [focused, f.actions.length - before];
+      })()`), [distance === 10 ? 'a' : 'trigger', distance === 10 ? 1 : 0],
+      `${kind}: default handoff at ${distance}px controls highlight and release activation`);
+    }
+
+    assert.deepEqual(await evaluate(`(() => {
+      f.menu.hidden = true; f.configure();
+      const box = document.getElementById('trigger-box'); box.className = 'scroll';
+      const before = f.opens.length, set = window.setTimeout;
+      let fire;
+      window.setTimeout = (callback, ms) => { fire = callback; return set(callback, ms); };
+      try { f.pointer('pointerdown', 'trigger', {kind: '${kind}'}); }
+      finally { window.setTimeout = set; }
+      box.dispatchEvent(new Event('scroll'));
+      fire();
+      f.pointer('pointerup', 'trigger', {kind: '${kind}'});
+      box.className = '';
+      return [f.menu.hidden, f.opens.length - before];
+    })()`), [true, 0], `${kind}: ancestor scrolling cancels the content-touch hold even if its callback arrives late`);
+  }
+  await evaluate('f.configure(); f.menu.hidden = false');
 
   assert.deepEqual(await evaluate(`(() => {
     f.callbacks({highlight: row => {

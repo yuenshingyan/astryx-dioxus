@@ -1,0 +1,11 @@
+{
+  "assignment": "useMenuPress-closure-01",
+  "requirements": {
+    "useMenuPress:01": "Rust use_menu_press: options_default_to_enabled_with_no_trigger_or_delay_override asserts the required enabled-row selector and optional trigger callback; the_surface_marker_renders_even_without_a_browser_or_trigger asserts the bound menu marker without a trigger. Browser use_menu_press re-focuses enabled row a before each heading/divider/aria-disabled row and asserts focus returns to menu with no focus-visible ring.",
+    "useMenuPress:02": "Browser use_menu_press asserts mouse opens before lift, callback-false press hides the menu, its real trigger click is flagged and does not reopen, and non-pointer click still opens. Added held-opening matrix asserts exactly one open callback carrying touch or pen; Rust standalone rendering verifies trigger omission.",
+    "useMenuPress:03": "Browser use_menu_press asserts immediate mouse opening and drag activation of b. Added touch/pen by scroll-context matrix compares scheduled delays (none outside a scroller, 150 ms inside), visibility before and after the captured opening callback, callback count and pointer type. Ancestor-scroll cancellation asserts hidden=true and zero opens even when the canceled timer callback is delivered late.",
+    "useMenuPress:04": "Browser use_menu_press matrix compares explicit 0 and 525 ms overrides inside and outside scrollers for touch and pen. Early-release assertions compare zero press callbacks, menu opened by click, and unclaimed click flag in both contexts. Separate 9 px and 10 px cases compare focused element and activation-count delta for both touch and pen, proving no pick below the default threshold and one pick at it. Assertions added but runtime execution deferred to coordinator."
+  },
+  "rust": ["use_menu_press"],
+  "browser": ["use_menu_press"]
+}
