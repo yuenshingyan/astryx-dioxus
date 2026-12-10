@@ -154,6 +154,32 @@ fn catalog_arrangements_render_panel_content_and_named_viewports() {
 }
 
 #[test]
+fn two_axis_board_keeps_four_fixed_columns_and_heading_in_one_content_box() {
+    let html = render_element(rsx! { ScrollableAreaExamples {} });
+    let (_, board) = html
+        .split_once("ScrollableArea — Two-Axis Board</h3>")
+        .unwrap();
+    let (_, viewport) = board.split_once("astryx-scrollable-area ").unwrap();
+    let (root, content) = viewport.split_once('>').unwrap();
+    assert!(root.contains("id=\"scroll-area-catalog-board\""));
+    assert!(root.contains("data-scroll-axis=\"both\""));
+    assert!(root.contains("height:300px"));
+    assert_eq!(content.matches("data-scroll-content").count(), 1);
+    assert_eq!(content.matches("data-astryx-scroll-viewport").count(), 0);
+    assert_eq!(content.matches("width:180px").count(), 4);
+    assert_eq!(content.matches("data-variant=\"muted\"").count(), 16);
+    assert!(content.contains("Workspace board</h3>"));
+    for label in [
+        "Recently opened",
+        "Shared with you",
+        "Templates",
+        "Archived",
+    ] {
+        assert!(content.contains(label), "{label}");
+    }
+}
+
+#[test]
 fn native_viewport_owns_semantics_and_content_publishes_padding() {
     let html = render_element(rsx! { ScrollableArea {
         id: "viewport", label: "Files", role: ScrollableAreaRole::Region, axis: ScrollAxis::Both,

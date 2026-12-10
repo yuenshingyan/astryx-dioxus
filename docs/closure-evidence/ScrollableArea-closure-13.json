@@ -1,0 +1,9 @@
+{
+  "assignment": "ScrollableArea-closure-13",
+  "requirements": {
+    "ScrollableArea:13": "Existing catalog_arrangements_render_panel_content_and_named_viewports asserts 18 cards, three content boxes and three sticky labels. scrollable_area.browser compares Shared with you label pinning to the outer viewport against Templates label leaving with its always-boundary box. Extended scrollable_area_closure browser asserts both inner ranges <= 1px, neither effective nor tabbable, and computed clip/clip versus hidden/auto. Production already exists, unchanged. BLOCKED for pinned appearance: reproducible upstream reference captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with matched viewport/theme/fonts/platform/scroll states and an executable raster comparison are missing. Geometry does not prove appearance parity. Browser/Rust execution deferred to coordinator.",
+    "ScrollableArea:14": "Added two_axis_board_keeps_four_fixed_columns_and_heading_in_one_content_box: asserts both axis, 300px height, four 180px columns, 16 cards, heading inside one content box and no nested viewport. Extended scrollable_area_closure browser compares content width/height against client dimensions, independent native x/y offsets, exact heading travel versus each offset (<1px), stationary viewport and one content box/no nested column scrollers. Existing scrollable_area.browser asserts both effective axes and heading movement. Production already exists, unchanged. BLOCKED for pinned appearance: matched reproducible upstream captures and an executable raster comparison against port output are missing. Suites not executed here; no manual device or spoken-output claim."
+  },
+  "rust": ["scrollable_area", "scrollable_area_closure"],
+  "browser": ["scrollable_area", "scrollable_area_closure"]
+}

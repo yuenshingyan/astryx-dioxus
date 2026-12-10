@@ -218,6 +218,40 @@ arrangements. No such reference captures are available in the allowed fixtures.
 Geometry/DOM assertions do not establish visual parity; no visual parity or
 manual spoken-output claim is made.
 
+## Closure assignment ScrollableArea-closure-13
+
+Read the project instructions, recovery notes and saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. Retrieved and read the pinned
+component, hook, specification and both assigned templates at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, verifying their Git blob hashes.
+Sticky Passthrough is `24ce1f6f64cf3e4dbf8ae90dfe8fe2ea68e3ae92`;
+Two-Axis Board is `396437b5233b9db3bf273cb863c103fa46f98e89`.
+The arrangements and sticky/scroll behavior already exist, including browser
+pinning-versus-leaving and heading-travel assertions in the saved result.
+No production code, CSS, generated stylesheet or showcase changed.
+
+Added `two_axis_board_keeps_four_fixed_columns_and_heading_in_one_content_box`
+to the existing Rust suite: asserts four 180px columns, sixteen cards, both axes,
+300px viewport, heading placement and no nested viewport. Extended the closure
+browser suite to establish that both sticky sections actually fit and remain
+non-tabbable, while only Always retains hidden/auto rather than clip/clip.
+The board probe compares each heading coordinate delta with its native scroll
+offset independently, checks the other offset stays unchanged, and verifies a
+stationary viewport, oversized content and no nested column scrollers.
+Existing sticky pinning/leaving assertions remain in the main browser suite.
+
+Validation: Node syntax checks, standalone rustfmt, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome, background services and full shared checks
+were not run, per assignment. Coordinator must execute Rust suites
+`scrollable_area` / `scrollable_area_closure` and browser suites of the same
+names. Evidence is in `docs/closure-evidence/ScrollableArea-closure-13.json`.
+Parent closure remains with the coordinator.
+
+**BLOCKED (pinned appearance):** reproducible upstream captures at the pin with
+matching viewport/theme/fonts/platform/scroll states and an executable raster
+comparison against the rendered port are missing. DOM/geometry checks do not
+prove visual parity. No manual device checks or spoken output claimed.
+
 ### Closure-09 integration repair: suite identifiers
 
 Corrected this assignment's evidence `browser` entries to `scrollable_area` and
