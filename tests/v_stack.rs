@@ -212,6 +212,67 @@ fn explicit_axes_and_aliases_accept_every_documented_alignment() {
 }
 
 #[test]
+fn explicit_alignment_overrides_every_alias_without_changing_the_other_axis() {
+    let cross_values = [
+        StackCrossAlignment::Start,
+        StackCrossAlignment::Center,
+        StackCrossAlignment::End,
+        StackCrossAlignment::Stretch,
+    ];
+    let main_values = [
+        StackMainAlignment::Start,
+        StackMainAlignment::Center,
+        StackMainAlignment::End,
+        StackMainAlignment::Between,
+        StackMainAlignment::Around,
+        StackMainAlignment::Evenly,
+    ];
+    for cross in cross_values {
+        for main in main_values {
+            let expected = render_element(rsx! { VStack { h_align: cross, v_align: main } });
+            for cross_alias in cross_values {
+                // A cross-axis override must leave the main-axis alias effective.
+                let actual = render_element(rsx! {
+                    VStack { h_align: cross, align: cross_alias, justify: main }
+                });
+                assert_eq!(actual, expected, "{cross:?} over {cross_alias:?}; {main:?}");
+            }
+            for main_alias in main_values {
+                // A main-axis override must leave the cross-axis alias effective.
+                let actual = render_element(rsx! {
+                    VStack { v_align: main, justify: main_alias, align: cross }
+                });
+                assert_eq!(actual, expected, "{main:?} over {main_alias:?}; {cross:?}");
+                for cross_alias in cross_values {
+                    let actual = render_element(rsx! {
+                        VStack {
+                            h_align: cross, align: cross_alias,
+                            v_align: main, justify: main_alias,
+                        }
+                    });
+                    assert_eq!(actual, expected);
+                    assert_eq!(actual.matches("astryx-stack--align-").count(), 1);
+                    assert_eq!(actual.matches("astryx-stack--justify-").count(), 1);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn omitted_alignment_leaves_native_flex_defaults_without_axis_modifiers() {
+    let omitted = render_element(rsx! { VStack {} });
+    let absent = render_element(rsx! {
+        VStack { h_align: None, align: None, v_align: None, justify: None }
+    });
+    assert_eq!(omitted, absent);
+    assert!(omitted.contains("data-direction=\"vertical\""), "{omitted}");
+    for modifier in ["astryx-stack--align-", "astryx-stack--justify-"] {
+        assert!(!omitted.contains(modifier), "{omitted}");
+    }
+}
+
+#[test]
 fn gap_and_every_padding_prop_accept_the_full_spacing_scale() {
     let edges = ["inline-start", "inline-end", "block-start", "block-end"];
     for (step, name) in [
