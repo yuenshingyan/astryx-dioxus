@@ -48,8 +48,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#mobile-nav-examples > h3'), heading => heading.textContent)`), [
     'MobileNav — Basic Drawer', 'MobileNav — End Side Drawer', 'MobileNav', 'MobileNav — Without Title',
   ]);
+  assert.deepEqual(await evaluate(`(() => {
+    const button = ${trigger};
+    return [button.tagName, button.getAttribute('aria-label'), button.getAttribute('aria-controls'),
+      button.getAttribute('aria-haspopup'), button.querySelector('svg path')?.getAttribute('d')];
+  })()`), ['BUTTON', 'Open Navigation', basic, 'dialog', 'M4 6h16M4 12h16M4 18h16']);
   await placeTrigger('left');
   await open(basic);
+  assert.equal(await evaluate(`${trigger}.getAttribute('aria-expanded')`), 'true');
+  assert.deepEqual(await evaluate(`Array.from(${dialog}.querySelectorAll('.astryx-side-nav-section'), section => ({
+    title: section.querySelector('.astryx-side-nav-section__title').textContent,
+    items: Array.from(section.querySelectorAll('a'), link => link.textContent.trim()),
+    localLinks: Array.from(section.querySelectorAll('a'), link => link.getAttribute('href')),
+  }))`), [
+    {title: 'Main', items: ['Dashboard', 'Projects', 'Analytics'], localLinks: Array(3).fill('#mobile-nav-examples')},
+    {title: 'Settings', items: ['General', 'Team'], localLinks: Array(2).fill('#mobile-nav-examples')},
+  ], 'Basic Drawer preserves the pinned section/item recipe with offline local links');
+  assert.equal(await evaluate(`${dialog}.querySelector('a[aria-current="page"]').textContent.trim()`), 'Dashboard');
   assert.ok(await evaluate(`${dialog}.contains(document.activeElement)`));
   await edge(basic, 'left');
   assert.equal(await evaluate(`${panel}.getBoundingClientRect().width`), 320);
@@ -59,6 +74,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   await key('Escape', 27);
   await closedAndRestored(basic);
+  assert.equal(await evaluate(`${trigger}.getAttribute('aria-expanded')`), 'false');
 
   // Reopening from the other half recomputes placement. RTL flips logical side,
   // and an unfocused trigger can be found via its aria-controls reference.
@@ -211,6 +227,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${shellDialog}.open && ${shellToggle}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${shellToggle}`);
   await resize(768);
   await waitFor(`${shellRail} && !${shellToggle} && !${shellDialog}`);
+  assert.equal(await evaluate(`${shellRail}.closest('dialog')`), null,
+    'desktop SideNav is persistent page navigation, not a modal drawer');
+  await evaluate(`window.__mobileNavDesktopRail = ${shellRail}`);
+  await resize(1024);
+  await waitFor(`${shellRail} && !${shellToggle} && !${shellDialog}`);
+  assert.ok(await evaluate(`window.__mobileNavDesktopRail === ${shellRail}`),
+    'desktop resize retains the same SideNav instance');
+  await evaluate('delete window.__mobileNavDesktopRail');
   assert.deepEqual(exceptions, []);
   console.log('MobileNav: catalog drawers, logical placement, width cap, dismissal, touch hold, and responsive AppShell');
 });

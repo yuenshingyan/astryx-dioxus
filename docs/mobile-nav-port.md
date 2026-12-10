@@ -58,6 +58,58 @@ capture provenance) and a runnable output pixel-comparison fixture are missing.
 Supply those prerequisites before claiming pinned visual parity. No DOM or width
 assertion is offered as proof of appearance, and no placeholder capture was added.
 
+## Closure assignment MobileNav-closure-05 (requirements 05–08)
+
+Read `AGENTS.md`, both component notes, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier only;
+no MobileNav work to recover). Re-read pinned `MobileNav.tsx`,
+`MobileNavToggle.tsx`, `AppShellMobileContext.tsx`, `Layer/holdEntranceInput.ts`,
+and `MobileNavBasicMobileNav.tsx` plus its metadata at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production code implements
+the assigned behavior; production, examples, and styles were not changed.
+
+- **05:** Existing `mobile_nav` browser checks Escape, close-button and physical
+  backdrop dismissal, each followed by native closure and focus on the opener.
+  Extended `mobile_nav_controller` asserts backdrop requests exactly once, does
+  not close until caller state changes, and restores focus only after close.
+  A press originating inside content does not dismiss. Existing cancel cases
+  also assert caller-declined requests, native restoration, reopen, detached
+  opener and teardown behavior.
+- **06:** Extended `mobile_nav_controller` executes the production JS with a fake
+  animation promise and clock. For completion, cancellation and the 550ms cap it
+  asserts pointer down/move/click suppression, continued suppression of the same
+  drag and its release after settling, then a live new backdrop press. Close and
+  teardown also remove the hold and timer. Fine-primary-pointer and no-animation
+  controls install no hold. A detail-zero activation is not prevented; cancel
+  remains active. These are event-contract tests, not spoken-output evidence.
+  Existing `mobile_nav` browser uses real emulated touch/drag, keyboard Enter,
+  pointer-independent `.click()`, and reduced motion with actual hit testing.
+- **07:** Existing `shell_owns_expanded_state_and_control_reference` and
+  `mobile_context_supplies_open_state_and_drawer_id_when_omitted` cover context
+  state/IDs. Source review confirms the toggle accepts no `is_open` or
+  `on_open_change` prop. Existing `mobile_nav` browser exercises actual AppShell
+  at 767/768px; added assertions require a non-dialog desktop SideNav and retain
+  that same node on resize to 1024px. Existing toggle closure runtime tests cover
+  context callback ordering and gating.
+- **08:** Extended `mobile_nav` browser asserts the Basic Drawer menu button's
+  native tag, accessible label, linked dialog, popup semantics, menu path and
+  expanded-state changes; exact Main/Settings titles, all five ordered link
+  labels, local-link adaptations and selected Dashboard. Existing heading
+  assertion checks `MobileNav — Basic Drawer`. This verifies the recipe, not
+  pinned appearance.
+
+Local checks passed: `node tests/mobile_nav_controller.mjs`, `node --check` for
+both changed JS suites, and `git diff --check`. Cargo and Chrome were deliberately
+not run; Rust `mobile_nav`, `mobile_nav_toggle`, `mobile_nav_toggle_closure` and
+browser `mobile_nav` execution remain coordinator-owned. No background service,
+manual device or spoken-output checks were performed.
+
+Pinned Basic Drawer appearance remains **BLOCKED**: supply reproducible upstream
+reference captures at the pinned revision (viewport, theme, direction, open/closed
+state, fonts and capture provenance), plus a runnable pixel-output comparison
+fixture. No reference captures were available here, and no DOM assertion or
+placeholder non-comparing visual test is presented as visual parity evidence.
+
 ## Open verification and limits
 
 - Rust/SSR and browser suites were not run in the assignment worktree. The checklist remains open. Device/browser verification (especially iOS touch and focus behavior), manual assistive technology, and visual comparison with the published examples remain open.
