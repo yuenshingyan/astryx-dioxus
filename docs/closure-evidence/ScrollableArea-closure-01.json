@@ -11,7 +11,7 @@
     "scrollable_area_closure"
   ],
   "browser": [
-    "scrollable_area.browser",
-    "scrollable_area_closure.browser"
+    "scrollable_area",
+    "scrollable_area_closure"
   ]
 }
