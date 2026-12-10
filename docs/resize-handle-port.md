@@ -92,6 +92,16 @@ state recorded, are not supplied. Supply those references and execute a real
 reference/output image comparison before claiming appearance closure. The
 geometry assertions above do not establish visual parity.
 
+## ResizeHandle-closure-13 evidence repair
+
+Corrected the evidence browser suite identifier from `resize_handle.browser` to
+`resize_handle`; the verifier appends `.browser.mjs` itself. No production or test
+behavior changed. `python3 scripts/verify_queue_contribution.py
+--require-closure-evidence --list` selects Rust `resize_handle_closure` and browser
+`resize_handle` successfully. Node syntax checking and `git diff --check` also
+passed. Cargo, Chrome, and runtime suites were not run. The pinned-appearance
+reference/comparison blocker above remains unchanged.
+
 ## Remaining verification
 
 No new browser or build checks were run. Keep the checklist open for:
