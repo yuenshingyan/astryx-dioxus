@@ -1,0 +1,17 @@
+{
+  "assignment": "LayerProvider-closure-01",
+  "requirements": {
+    "LayerProvider:01": "PARTIAL: default_provider_has_no_empty_viewport_and_keeps_children_outside_one_nested_host asserts bottom-end, exactly five newest rows after seven enqueues and one nested host. explicit_viewport_supports_four_positions_and_nondefault_counts asserts four data-position values, exact limits 1/3/8/0 and newest-message membership through the separate ToastViewport API. BLOCKED: provider toast configuration is absent; authorize src/lib.rs public configuration export changes in addition to allowed src/layer work. No provider configuration equivalence is claimed.",
+    "LayerProvider:02": "provider_forwards_all_numeric_and_css_edges_to_layers_and_toasts asserts block-start 56px, block-end 2rem, inline-start 3vw and inline-end 24px on both Popover and toast viewport. Existing providers_with_no_usable_edges_leave_the_consumer_unreserved asserts no default reservation and explicit zero serialization. Existing layer_provider.browser compares actual panel width to viewport budget and panel bounds to reserved edges in LTR/RTL, then checks clearing restores below placement. These suites were not executed here; no pinned appearance claim.",
+    "LayerProvider:03": "PARTIAL: nonzero_toast_override_wins_only_its_edge_and_leaves_layer_unchanged checks top/bottom/start/end individually: override declaration is last, omitted provider declarations remain and the layer is unchanged. BLOCKED: src/toast/toast_viewport.rs discards Some(0), incorrectly inheriting the provider value; authorize edits to that out-of-allowlist module and test explicit zero replacement. No zero override success is claimed.",
+    "LayerProvider:04": "PARTIAL: default_provider_has_no_empty_viewport_and_keeps_children_outside_one_nested_host asserts no empty viewport before enqueue, main before viewport and one nested host. Existing nested_layer_provider_uses_one_host_and_custom_content_gets_resolved_settings verifies one region. BLOCKED: src/toast/use_toast.rs returns None outside a host, and the outlet directly imports the viewport rather than using Toast import registration. Authorize that out-of-allowlist hook edit and approve the Dioxus fallback renderer/root lifetime and registration ownership adaptation. Pinned appearance additionally requires reproducible pinned reference captures and an executable rendered-image comparison; neither DOM assertions nor geometry checks establish parity."
+  },
+  "rust": [
+    "layer_provider_closure",
+    "layer_provider",
+    "toast_host"
+  ],
+  "browser": [
+    "layer_provider.browser"
+  ]
+}
