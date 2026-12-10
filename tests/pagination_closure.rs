@@ -122,6 +122,49 @@ fn default_landmark_is_pagination_and_idle_has_no_transition_indicator() {
 }
 
 #[test]
+fn table_recipe_count_small_has_three_four_item_ranges_and_bounded_arrows() {
+    for (page, readout) in [(1, "1–4 of 12"), (2, "5–8 of 12"), (3, "9–12 of 12")] {
+        let mut dom = VirtualDom::new_with_props(
+            |page| {
+                rsx! {
+                    PaginationWithOptions {
+                        page, total_items: 12, page_size: 4.0,
+                        variant: PaginationDisplay::Count, size: PaginationSize::Small,
+                        label: "People pages", on_change: |_| {},
+                    }
+                }
+            },
+            page,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert!(tag(&html, "nav ").contains("data-size=\"sm\""), "{html}");
+        assert!(html.contains(readout), "{html}");
+        let buttons: Vec<_> = html
+            .split('<')
+            .filter_map(|part| part.split_once('>').map(|(tag, _)| tag))
+            .filter(|tag| tag.starts_with("button "))
+            .collect();
+        assert_eq!(buttons.len(), 2, "{html}");
+        for button in &buttons {
+            assert!(button.contains("data-size=\"sm\""), "{button}");
+        }
+        assert!(buttons[0].contains("aria-label=\"Previous page\""));
+        assert!(buttons[1].contains("aria-label=\"Next page\""));
+        assert_eq!(buttons[0].contains("aria-disabled=\"true\""), page == 1);
+        assert_eq!(buttons[1].contains("aria-disabled=\"true\""), page == 3);
+        for absent in [
+            "<select ",
+            "<input ",
+            "role=\"radio\"",
+            "aria-current=\"page\"",
+        ] {
+            assert!(!html.contains(absent), "{html}");
+        }
+    }
+}
+
+#[test]
 fn nonfinite_and_subunit_page_sizes_keep_a_positive_page_count() {
     for (page_size, expected) in [
         (f64::NEG_INFINITY, "Page 1 of 3"),
