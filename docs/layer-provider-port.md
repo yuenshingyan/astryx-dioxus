@@ -73,6 +73,24 @@ Cargo and browser suites are intentionally unrun and owned by the coordinator.
 No Chrome, service, manual device check, or spoken-output check was used.
 Parent closure remains with the coordinator.
 
+### Integration browser fixture repair
+
+Reviewed checkpoint `5e330bfb96a9ecd209e2cd881adf7f57123817bd` and its
+reported failure at `bottom reserve flips the panel above`. The fixture used
+`100vi` width with a start-aligned anchor at `45vw`: both below and above can
+fail the inline-axis fit, allowing the slide fallback instead of a block flip.
+The browser test now checks the wide surface's LTR/RTL reserved-edge bounds
+separately, then uses a 240px surface for the block-axis flip and clearing
+assertions. It waits two animation frames for native placement selection before
+reading those bounds; no assertion was removed and no production code changed.
+Re-read the saved upstream provider and spec in `/tmp/agent07-LayerProvider*`.
+
+Repair checks: `node --check tests/layer_provider.browser.mjs`, evidence JSON
+parse, and `git diff --check`. Cargo, Chrome, and the executable browser suite
+were not run, as requested; the coordinator must rerun the declared suites.
+The earlier coordinator log reports all nine focused Rust tests passing, but
+that is not a local rerun. All remaining prerequisite blockers above still apply.
+
 Repair: corrected the evidence browser suite identifier from
 `layer_provider.browser` to `layer_provider`; the verifier appends
 `.browser.mjs` itself. Re-read the pinned provider and inspected the current
