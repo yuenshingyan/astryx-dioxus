@@ -1,0 +1,11 @@
+{
+  "assignment": "Stepper-closure-01",
+  "requirements": {
+    "Stepper:01": "Existing required active_step: usize and children: Element props have no uncontrolled default API. default_layout_is_a_named_ordered_list_with_controlled_progress asserts preceding completion and one aria-current. every_active_index_derives_preceding_completed_steps asserts progress for active indices 0 through 3. stepper_closure browser asserts Next emits zero-based index 2 while the caller-fixed active index remains Profile (1). Execution pending coordinator.",
+    "Stepper:02": "default_layout_is_a_named_ordered_list_with_controlled_progress asserts horizontal/balanced defaults. orientation_density_and_indicator_position_matrix_is_rendered asserts all orientation x density x placement attributes. stepper_closure browser compares computed flexDirection, 4/8/12px density padding, and vertical non-collapse at 100px. Execution pending coordinator.",
+    "Stepper:03": "Existing default-layout test asserts separated default; orientation_density_and_indicator_position_matrix_is_rendered covers both positions. stepper_closure browser compares on-track computed gap to 0px and connector clipPath to inset(0px 8px) horizontally / inset(8px 0px) vertically, testing consumed zero connector-gap fallback. These are not raster comparisons; pinned appearance BLOCKED pending reproducible original captures and an executable matching raster comparison.",
+    "Stepper:04": "Existing default-layout test asserts 112px and WithLabelAndControls defaults; stepper browser asserts the default five-step 560px/559px boundary. stepper_closure browser asserts custom 100px-per-step equality/underflow at 300px/299px, summary presence for controls/label but absence for hidden, and exactly two controls only for WithLabelAndControls plus callback across all six combinations. Execution pending coordinator."
+  },
+  "rust": ["stepper", "stepper_closure"],
+  "browser": ["stepper", "stepper_closure"]
+}

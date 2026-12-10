@@ -2,8 +2,9 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Badge, BadgeVariant, Banner, BannerStatus, Button, ButtonVariant, Card, CardVariant,
-    SpacingStep, Step, StepIndicatorPreset, StepStatus, Stepper, StepperIndicatorPosition,
-    StepperOrientation, TextInput,
+    SpacingStep, Step, StepIndicatorPreset, StepStatus, Stepper, StepperCollapsedVariant,
+    StepperDensity, StepperHorizontalOptions, StepperIndicatorPosition, StepperOrientation,
+    TextInput,
 };
 
 #[component]
@@ -19,6 +20,7 @@ pub(super) fn StepperExamples() -> Element {
             StepperOnTrackVertical {}
             StepperStatus {}
             StepperWidthResponsiveCollapse {}
+            StepperClosureStates {}
             h3 { "Navigation states" }
             div { style: "max-width:640px",
                 Stepper { label: "Checkout progress", active_step: active(), on_step_click: move |next| active.set(next),
@@ -209,6 +211,52 @@ fn StepperWidthResponsiveCollapse() -> Element {
                 Step { step: 1_usize, label: "Shipping", description: "Where it goes" }
                 Step { step: 2_usize, label: "Delivery" }
                 Step { step: 3_usize, label: "Payment" }
+            }
+        }
+    }
+}
+
+#[component]
+fn StepperClosureStates() -> Element {
+    let mut requested = use_signal(|| 1_usize);
+    rsx! {
+        h3 { "Stepper — Collapse variants" }
+        p { id: "stepper-closure-request", "Requested step: {requested}" }
+        div { id: "stepper-closure-states",
+            for (variant_name, variant) in [
+                ("controls", StepperCollapsedVariant::WithLabelAndControls),
+                ("label", StepperCollapsedVariant::WithLabel),
+                ("hidden", StepperCollapsedVariant::HiddenLabel),
+            ] {
+                for can_navigate in [false, true] {
+                    div { key: "{variant_name}-{can_navigate}", style: "width:300px",
+                        Stepper { label: format!("Closure {variant_name} {can_navigate}"), active_step: 1_usize,
+                            horizontal_options: StepperHorizontalOptions {
+                                minimum_step_width: 100.0, collapsed_variant: variant,
+                            },
+                            on_step_click: can_navigate.then(|| EventHandler::new(move |next| requested.set(next))),
+                            Step { step: 0_usize, label: "Account" }
+                            Step { step: 1_usize, label: "Profile", description: "Your details" }
+                            Step { step: 2_usize, label: "Review" }
+                        }
+                    }
+                }
+            }
+            for (name, density) in [
+                ("compact", StepperDensity::Compact),
+                ("balanced", StepperDensity::Balanced),
+                ("spacious", StepperDensity::Spacious),
+            ] {
+                for orientation in [StepperOrientation::Horizontal, StepperOrientation::Vertical] {
+                    div { key: "{name}-{orientation:?}", style: "width:400px",
+                        Stepper { label: format!("Closure {name} {orientation:?}"), active_step: 1_usize,
+                            orientation, density, indicator_position: StepperIndicatorPosition::OnTrack,
+                            Step { step: 0_usize, label: "Account" }
+                            Step { step: 1_usize, label: "Profile" }
+                            Step { step: 2_usize, label: "Review" }
+                        }
+                    }
+                }
             }
         }
     }
