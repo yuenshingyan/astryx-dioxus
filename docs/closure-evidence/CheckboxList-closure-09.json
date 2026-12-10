@@ -1,0 +1,13 @@
+{
+  "assignment": "CheckboxList-closure-09",
+  "requirements": {
+    "CheckboxList:09": "Reviewed saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb and recovery notes, and fetched CheckboxListShowcase.doc.mjs/.tsx at 476a3153417dbf75c565f7df05b0784e94ddd59e. The existing notification showcase is unchanged; no production code changed. Extended executable browser suite checkbox_list: notificationOptions deepEqual compares Email/Push notification/SMS, their exact descriptions and initial checked states true/false/false; AX assertions compare each checkbox name, description and checked property. Existing group assertions check Notification preferences, group description and dividers; existing Tab/Space assertions select Push while retaining Email and focus. BLOCKED for pinned appearance: reproducible rendered upstream reference captures at the pin with fixed browser/version, viewport, device scale, fonts, theme and states, followed by an executable raster comparison against matching Rust captures, are required. No such comparison is present or claimed. Node syntax check only; runtime suite not run per instruction.",
+    "CheckboxList:10": "Fetched CheckboxListWithEndContent.doc.mjs/.tsx at the pin; existing showcase already supplies the original controlled Add-on packages list. Extended executable browser suite checkbox_list: expectedAddOns/addOnRows deepEqual compares Free tier/Pro tier/Enterprise, exact descriptions, true/false/false initial selections, trailing .astryx-item__end badge labels $0/mo/$9/mo/Custom and data-variant success/info/purple. AX assertions check group name and checkbox names/descriptions/checked values without badge text in names. Space selects Pro, deselects Free, and restores initial selection; deepEqual after each phase checks independent selection and unchanged badge content/variants. Divider assertion retained. BLOCKED for pinned appearance on the same reproducible upstream captures and actual image-comparison prerequisite as CheckboxList:09; DOM/AX/variant assertions are not visual parity. Cargo and Chrome were not run. No manual device or spoken-output checks claimed. Coordinator must run declared suites."
+  },
+  "rust": [
+    "checkbox_list"
+  ],
+  "browser": [
+    "checkbox_list"
+  ]
+}

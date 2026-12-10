@@ -12,6 +12,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(ax);
   assert.equal(ax.description?.value, 'Choose how you would like to be notified');
   assert.ok(await evaluate(`${group}.querySelector('ul').hasAttribute('data-dividers')`));
+  // Pinned CheckboxListShowcase: compare every option, not just the group name.
+  const notificationOptions = [
+    ['Email', 'Weekly digest every Monday', true],
+    ['Push notification', 'Instant alerts on your device', false],
+    ['SMS', 'Standard messaging rates apply', false],
+  ];
+  assert.deepEqual(await evaluate(`[...${group}.querySelectorAll('ul > li')].map(row => [
+    row.querySelector('.astryx-item__label').textContent.trim(),
+    row.querySelector('.astryx-item__description').textContent.trim(),
+    row.querySelector('input').checked,
+  ])`), notificationOptions);
+  for (const [name, description, checked] of notificationOptions) {
+    const option = nodes.find(node => !node.ignored && node.role?.value === 'checkbox' && node.name?.value === name);
+    assert.ok(option, `Notification checkbox: ${name}`);
+    assert.equal(option.description?.value, description);
+    assert.equal(option.properties?.find(prop => prop.name === 'checked')?.value?.value, String(checked));
+  }
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   const key = async (key, code, windowsVirtualKeyCode) => {
@@ -92,8 +109,47 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${bulk}.querySelectorAll('input')[2].focus()`);
   await space();
   await waitFor(`${selectAll}.indeterminate && ${bulk}.querySelectorAll(':checked').length === 1`);
-  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#checkbox-list-add-ons .astryx-item__end')]
-    .map(slot => slot.textContent.trim())`), ['$0/mo', '$9/mo', 'Custom']);
+  // Pinned WithEndContent: price/status must remain in each option's trailing slot,
+  // with its original semantic variant, not folded into the checkbox name.
+  const addOns = `document.getElementById('checkbox-list-add-ons')`;
+  const addOnRows = () => evaluate(`[...${addOns}.querySelectorAll('ul > li')].map(row => [
+    row.querySelector('.astryx-item__label').textContent.trim(),
+    row.querySelector('.astryx-item__description').textContent.trim(),
+    row.querySelector('input').checked,
+    row.querySelector('.astryx-item__end .astryx-badge__label').textContent.trim(),
+    row.querySelector('.astryx-item__end .astryx-badge').dataset.variant,
+  ])`);
+  const expectedAddOns = [
+    ['Free tier', 'Basic features included', true, '$0/mo', 'success'],
+    ['Pro tier', 'Advanced analytics and integrations', false, '$9/mo', 'info'],
+    ['Enterprise', 'Custom solutions and dedicated support', false, 'Custom', 'purple'],
+  ];
+  assert.deepEqual(await addOnRows(), expectedAddOns);
+  assert.ok(await evaluate(`${addOns}.querySelector('ul').hasAttribute('data-dividers')`));
+  const addOnAX = (await send('Accessibility.getFullAXTree')).nodes;
+  assert.ok(addOnAX.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === 'Add-on packages'));
+  for (const [name, description, checked] of expectedAddOns) {
+    const option = addOnAX.find(node => !node.ignored && node.role?.value === 'checkbox' && node.name?.value === name);
+    assert.ok(option, `Add-on checkbox name excludes badge: ${name}`);
+    assert.equal(option.description?.value, description);
+    assert.equal(property(option, 'checked'), String(checked));
+  }
+  const addOnInput = index => `${addOns}.querySelectorAll('input')[${index}]`;
+  await evaluate(`${addOnInput(1)}.focus()`);
+  await space();
+  await waitFor(`${addOnInput(1)}.checked`);
+  assert.deepEqual(await addOnRows(), expectedAddOns.map((row, index) => index === 1 ? [...row.slice(0, 2), true, ...row.slice(3)] : row));
+  await evaluate(`${addOnInput(0)}.focus()`);
+  await space();
+  await waitFor(`!${addOnInput(0)}.checked`);
+  assert.deepEqual(await addOnRows(), expectedAddOns.map((row, index) => [...row.slice(0, 2), index === 1, ...row.slice(3)]));
+  // Restore the named example while proving controlled state is reversible.
+  for (const index of [0, 1]) {
+    await evaluate(`${addOnInput(index)}.focus()`);
+    await space();
+    await waitFor(`${addOnInput(index)}.checked === ${index === 0}`);
+  }
+  assert.deepEqual(await addOnRows(), expectedAddOns);
 
   const form = `document.getElementById('checkbox-list-required-form')`;
   const required = `document.getElementById('checkbox-list-required')`;

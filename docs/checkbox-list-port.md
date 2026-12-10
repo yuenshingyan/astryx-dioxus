@@ -87,6 +87,39 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/s
   visual parity evidence. Evidence is in
   `docs/closure-evidence/CheckboxList-closure-05.json`.
 
+## Closure follow-up: CheckboxList-closure-09
+
+- Reviewed `AGENTS.md`, both port notes, recovery notes and saved Git result
+  `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. The named notification and
+  end-content examples are unchanged from that result; the later standalone
+  required fixture is unrelated and retained. No production/showcase code changed.
+- Fetched and read `CheckboxListShowcase.doc.mjs` / `.tsx` and
+  `CheckboxListWithEndContent.doc.mjs` / `.tsx` from
+  `packages/cli/assets/templates/blocks/components/CheckboxList/` at
+  `476a3153417dbf75c565f7df05b0784e94ddd59e`. **09** has no metadata description;
+  **10** describes contextual trailing price/status badges. The current examples
+  already match their labels, descriptions, initial selections and badge variants.
+- Extended executable browser suite `checkbox_list`: `notificationOptions`
+  compares all three visible label/description/initial-selection tuples and AX
+  checkbox names, descriptions and checked values. `expectedAddOns` / `addOnRows`
+  compare all three labels, descriptions, initial selections, trailing badge
+  labels and success/info/purple variants; AX assertions ensure badge text is not
+  folded into checkbox names. Space toggles Pro then Free independently, checks
+  unchanged badge content/variants after each update, and restores the original
+  selection. Both named lists assert dividers. These are behavioral assertions,
+  not visual comparisons.
+- **09–10 appearance BLOCKED:** no reproducible upstream rendered reference
+  captures or actual raster-comparison test are available in the reviewed saved
+  evidence. Required prerequisite: captures of both templates at the pinned
+  revision with browser/version, viewport, device scale, fonts, theme and selected
+  states fixed, then an executable comparison against matching Rust captures.
+  DOM, AX and badge variant checks do not establish pinned visual parity.
+- Validation: `node --check tests/checkbox_list.browser.mjs` and
+  `git diff --check`. Cargo, Chrome and all runtime suites were not run per
+  assignment; coordinator must run the declared suites. No manual device or
+  spoken-output checks are claimed. Evidence is in
+  `docs/closure-evidence/CheckboxList-closure-09.json`; parent closure stays open.
+
 ## Blocked / follow-up
 
 - **07:** The existing public `class` and `style` setters in `src/checkbox_list/component.rs` are retained as field aliases until their breaking removal is approved. No root styling props were added.
