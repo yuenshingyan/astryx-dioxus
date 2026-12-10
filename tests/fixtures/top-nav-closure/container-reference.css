@@ -1,0 +1,60 @@
+/* TopNav.tsx at 476a3153417dbf75c565f7df05b0784e94ddd59e, default mode.
+ * Independent transcription of styles.base/baseFlex/baseThreeRegion,
+ * leftSection/heading/startContent/centerContent/rightSection/endContent.
+ * spacing-1 = .25rem, spacing-2 = .5rem, spacing-4 = 1rem.
+ * Leaf component styles are deliberately held constant by the browser test.
+ */
+.pin-top-nav {
+  align-items: center;
+  width: 100%;
+  padding: .5rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+}
+.pin-leading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  flex: 1 1 0%;
+  min-width: fit-content;
+}
+.pin-heading { display: flex; align-items: center; flex-shrink: 1; }
+.pin-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+}
+.pin-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  flex-grow: 1000;
+  flex-shrink: 1;
+  flex-basis: min-content;
+  min-width: 0;
+  max-width: max-content;
+}
+.pin-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .25rem;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  min-width: fit-content;
+  max-width: 100%;
+}
+.pin-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .25rem;
+  flex: 1 1 0%;
+  min-width: fit-content;
+}
