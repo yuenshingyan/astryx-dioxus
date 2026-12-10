@@ -64,6 +64,22 @@ tracked executable `tests/thumbnail.browser.mjs`. No production or test assertio
 changed. Staged closure-evidence selection with `--list` passed locally; Cargo
 and Chrome were not run. The pinned-appearance prerequisites above remain open.
 
+### Thumbnail-closure-01 integration repair: SSR runtime
+
+The coordinator's check at `e3efe322ceddd945e290223235459abda42876ac`
+reported runtime panics in the three closure tests that construct callback props.
+`thumbnail_closure` now creates every test element inside a
+`VirtualDom::new_with_props` render function, rebuilds the DOM, then serializes
+with `dioxus_ssr::render`. The source/loading/disabled tuple is passed as props
+so each matrix case still asserts its original state. All four test names and
+all observable markup assertions are retained; production code is unchanged.
+
+Rechecked the recovered upstream TSX blob against the pinned blob ID and reviewed
+the saved Git result and recovery notes. Local rustfmt, whitespace checks, and
+evidence JSON parsing passed. Cargo and Chrome were not run, per assignment;
+the coordinator must rerun `thumbnail` and `thumbnail_closure`. The pinned
+appearance blocker above remains unchanged.
+
 ## Thumbnail-closure-05 evidence
 
 Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
