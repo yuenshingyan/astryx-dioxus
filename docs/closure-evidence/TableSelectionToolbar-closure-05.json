@@ -1,0 +1,14 @@
+{
+  "assignment": "TableSelectionToolbar-closure-05",
+  "requirements": {
+    "TableSelectionToolbar:05": "placement_is_caller_owned_and_summary_does_not_construct_a_table asserts no owned table/scroll wrapper, no default positioning and exact caller sticky-style forwarding. table_selection_toolbar asserts computed static in-flow placement, sibling rather than nested wrapper placement, stable table offset on selection and sticky bar position across a measured scroll delta. BLOCKED for pinned appearance: reproducible upstream reference captures and matching Rust captures with viewport/device scale/font/theme/state metadata and an executable image comparison are missing; DOM geometry is not visual parity.",
+    "TableSelectionToolbar:06": "table_selection_toolbar asserts app totals 12/11/9 against three loaded row checkboxes, explicit payloads {1, 4, 5, 6} and {4, 5, 6, 7}, exact query status=open with exclusions {4} or {}, same focused scope-button DOM identity beside Archive in both directions, complete clearing of all-matching and cross-page explicit picks, and empty exclusions on reselecting all. Existing enum-based showcase behavior required no production changes.",
+    "TableSelectionToolbar:07": "Inspected the recursive tree at upstream 476a3153417dbf75c565f7df05b0784e94ddd59e: no templates/blocks/components/TableSelectionToolbar directory or own metadata. Read Table/TableBulkActionsTable.tsx and .doc.mjs (Table: Bulk Actions) and Table/TableFloatingBulkActionsTable.tsx and .doc.mjs (Table: Floating Bulk Actions). Recorded source evidence in docs/table-selection-toolbar-port.md; no runtime assertion or visual comparison is claimed for this metadata fact."
+  },
+  "rust": [
+    "table_selection_toolbar"
+  ],
+  "browser": [
+    "table_selection_toolbar"
+  ]
+}

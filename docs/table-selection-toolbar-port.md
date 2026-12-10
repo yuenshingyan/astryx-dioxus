@@ -71,6 +71,48 @@ viewport, theme, font, selected state and size/surface metadata, and an
 executable image comparison against matching Rust captures. DOM attributes
 and slot geometry are behavioral evidence, not visual parity evidence.
 
+## Closure follow-up: TableSelectionToolbar-closure-05
+
+Reviewed saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (unrelated
+Stack Toast verifier changes) and the recovery notes before inspecting this
+implementation. Retrieved and read the toolbar source, API doc, spec, and both
+Table template sources and metadata from upstream commit
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production behavior meets
+the assigned behavioral requirements; no production code was changed.
+
+- **05:** `placement_is_caller_owned_and_summary_does_not_construct_a_table`
+  checks a standalone toolbar with an app count of 12000, no table or table
+  scroll wrapper, no default positioning, and exact caller sticky-style
+  forwarding. `table_selection_toolbar` now requires computed `static`
+  in-flow placement and explicitly rejects either a nested table/wrapper or
+  placement inside the table scroll wrapper. Its existing floating assertions
+  compare table offsets before/after selection and bar/table positions across
+  scroll deltas. These are layout behavior checks, not image comparisons.
+- **06:** Existing browser assertions cover exact explicit IDs, query plus
+  exclusions payloads, loaded page checkbox counts versus the app total,
+  all-matching complete clear, and identity/focus retention on the scope button
+  beside Archive. Extended `table_selection_toolbar` to check the exact
+  no-exclusions query payload, clearing explicit picks `{4, 5, 6, 7}` across
+  two pages, revisiting the cleared off-page picks, and selecting all again
+  with an empty exclusion set.
+- **07:** Inspected the pinned recursive Git tree: there is no
+  `packages/cli/assets/templates/blocks/components/TableSelectionToolbar/`
+  directory or metadata in it. Related metadata lives under `Table/`:
+  `TableBulkActionsTable.doc.mjs` names “Table: Bulk Actions” and
+  `TableFloatingBulkActionsTable.doc.mjs` names “Table: Floating Bulk Actions”.
+  Their sources compose the toolbar before Table, with floating placement
+  supplied by the caller's `xstyle`. These are inspected-source facts, not
+  runtime or visual assertions.
+
+Local verification is limited to standalone rustfmt, Node syntax checking,
+JSON parsing, and whitespace checks. Cargo and browser execution are deferred
+by assignment to the coordinator. No Chrome, service, manual device check, or
+spoken-output check was run. Pinned appearance remains **BLOCKED**: provide
+reproducible pinned upstream reference images with viewport, device scale,
+font, theme, selection and size/surface metadata, plus matching Rust captures
+and an executable pixel/image comparison. No DOM assertion here claims visual
+parity; parent closure remains with the coordinator.
+
 ## Verification pending
 
 `tests/table_selection_toolbar.rs` covers omission at zero, default/custom copy, all three surfaces, and size inheritance by both actions. `tests/table_selection_toolbar.browser.mjs` covers accessible names and keyboard clear, logical positioning in LTR/RTL, in-flow and sticky placement, the app count vs. loaded row checkboxes, page selection and exclusions, exact archive payloads, focus retention on the same scope button, and complete clearing across pages. Focused Rust and browser tests were not run in this assignment.

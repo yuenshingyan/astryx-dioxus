@@ -17,6 +17,49 @@ fn SizedSelection(size: ElementSize, variant: SectionVariant) -> Element {
 }
 
 #[test]
+fn placement_is_caller_owned_and_summary_does_not_construct_a_table() {
+    for style in ["", "position: sticky; inset-block-start: 16px;"] {
+        let mut dom = VirtualDom::new_with_props(
+            PlacementSelection,
+            PlacementSelectionProps {
+                style: style.to_owned(),
+            },
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert!(html.contains("12000 selected"), "{html}");
+        assert!(
+            !html.contains("<table"),
+            "toolbar must not own a table: {html}"
+        );
+        assert!(
+            !html.contains("astryx-table-scroll-wrapper"),
+            "toolbar must not create a table scroll wrapper: {html}"
+        );
+        if style.is_empty() {
+            assert!(!html.contains("sticky"), "{html}");
+            assert!(!html.contains("position:"), "{html}");
+        } else {
+            assert!(html.contains(style), "caller placement was lost: {html}");
+        }
+    }
+}
+
+#[component]
+fn PlacementSelection(style: String) -> Element {
+    rsx! {
+        TableSelectionToolbar {
+            style,
+            selection: TableSelectionSummary {
+                selected_count: 12000,
+                clear_selection: EventHandler::new(|()| {}),
+            },
+            start_content: rsx! { Button { label: "Archive" } },
+        }
+    }
+}
+
+#[test]
 fn zero_selection_omits_toolbar() {
     let mut dom = VirtualDom::new(|| {
         rsx! {
