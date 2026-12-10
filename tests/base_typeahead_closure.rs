@@ -51,6 +51,39 @@ fn named_combobox_has_linked_default_listbox_and_no_selected_token() {
 }
 
 #[test]
+fn default_metadata_rows_keep_one_option_per_result() {
+    let html = render(|| {
+        rsx! {
+            BaseTypeahead {
+                label: "Framework", value: None, on_change: |_| {},
+                options: vec![
+                    BaseTypeaheadOption {
+                        id: "react".into(), label: "React".into(),
+                        description: Some("UI library".into()),
+                    },
+                    BaseTypeaheadOption {
+                        id: "next".into(), label: "Next.js".into(),
+                        description: Some("Web framework".into()),
+                    },
+                ],
+            }
+        }
+    });
+    assert_eq!(html.matches("role=\"option\"").count(), 2, "{html}");
+    assert_eq!(html.matches("aria-selected=\"false\"").count(), 2, "{html}");
+    for (label, description) in [("React", "UI library"), ("Next.js", "Web framework")] {
+        let row = html
+            .split("role=\"option\"")
+            .skip(1)
+            .find(|row| row.contains(&format!(">{label}</span>")))
+            .expect("result option contains its visible label");
+        assert!(row.contains(&format!(">{description}</span>")), "{row}");
+        assert!(row.contains("astryx-typeahead-item__description"), "{row}");
+    }
+    assert!(!html.contains("aria-activedescendant="), "{html}");
+}
+
+#[test]
 fn null_selection_renders_an_empty_named_input() {
     let html = render(|| {
         rsx! {
