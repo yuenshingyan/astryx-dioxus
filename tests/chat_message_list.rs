@@ -4,7 +4,10 @@ use std::pin::Pin;
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{ChatDensity, ChatMessageList, ChatMessageListAlign, SpacingStep};
+use astryx_dioxus::{
+    ChatDensity, ChatMessage, ChatMessageList, ChatMessageListAlign, ChatMessageSender,
+    ChatSystemMessage, SpacingStep,
+};
 
 #[test]
 fn log_owns_semantics_and_reflects_streaming() {
@@ -101,15 +104,72 @@ fn every_supported_gap_overrides_the_density_default() {
         (SpacingStep::Eight, "8"),
         (SpacingStep::Ten, "10"),
     ] {
-        let html = render_element(rsx! { ChatMessageList { gap, "Message" } });
-        assert!(html.contains("data-density=\"balanced\""), "{html}");
-        assert!(
-            html.contains(&format!("--_chat-list-gap:var(--spacing-{suffix})")),
-            "{html}"
-        );
+        for (density, name) in [
+            (ChatDensity::Compact, "compact"),
+            (ChatDensity::Balanced, "balanced"),
+            (ChatDensity::Spacious, "spacious"),
+        ] {
+            let html = render_element(rsx! { ChatMessageList { density, gap, "Message" } });
+            assert!(html.contains(&format!("data-density=\"{name}\"")), "{html}");
+            assert!(
+                html.contains(&format!("--_chat-list-gap:var(--spacing-{suffix})")),
+                "{html}"
+            );
+        }
     }
     let html = render_element(rsx! { ChatMessageList { "Message" } });
     assert!(!html.contains("--_chat-list-gap"), "{html}");
+}
+
+#[test]
+fn list_density_variants_leave_omitted_gap_to_the_stylesheet() {
+    for (density, name) in [
+        (ChatDensity::Compact, "compact"),
+        (ChatDensity::Balanced, "balanced"),
+        (ChatDensity::Spacious, "spacious"),
+    ] {
+        let html = render_element(rsx! { ChatMessageList { density, "Message" } });
+        assert!(html.contains(&format!("data-density=\"{name}\"")), "{html}");
+        assert!(!html.contains("--_chat-list-gap"), "{html}");
+    }
+    let html = render_element(rsx! { ChatMessageList { "Message" } });
+    assert!(html.contains("data-density=\"balanced\""), "{html}");
+}
+
+#[test]
+fn bottom_is_default_and_only_top_omits_the_decorative_spacer() {
+    let default_html = render_element(rsx! { ChatMessageList { "Message" } });
+    let bottom_html = render_element(rsx! {
+        ChatMessageList { align: ChatMessageListAlign::Bottom, "Message" }
+    });
+    let top_html = render_element(rsx! {
+        ChatMessageList { align: ChatMessageListAlign::Top, "Message" }
+    });
+    assert_eq!(default_html, bottom_html);
+    assert!(
+        bottom_html.contains("__spacer\" aria-hidden=\"true\""),
+        "{bottom_html}"
+    );
+    assert!(!top_html.contains("__spacer"), "{top_html}");
+    assert!(top_html.contains("Message"), "{top_html}");
+}
+
+#[test]
+fn message_and_system_message_children_preserve_order_over_empty_state() {
+    let html = render_element(rsx! {
+        ChatMessageList { empty_state: rsx! { "No messages" },
+            ChatSystemMessage { "History begins" }
+            ChatMessage { sender: ChatMessageSender::User, "Question" }
+            ChatMessage { sender: ChatMessageSender::Assistant, "Answer" }
+        }
+    });
+    assert!(!html.contains("No messages"), "{html}");
+    assert!(html.contains("astryx-chat-system-message"), "{html}");
+    assert_eq!(html.matches("<article ").count(), 2, "{html}");
+    let system = html.find("History begins").unwrap();
+    let question = html.find("Question").unwrap();
+    let answer = html.find("Answer").unwrap();
+    assert!(system < question && question < answer, "{html}");
 }
 
 #[component]
