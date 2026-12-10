@@ -111,6 +111,63 @@ Local repair checks passed: both browser files' `node --check`, the isolated AX
 assertion regression, and `git diff --check`. No Cargo, Chrome, background service,
 or shared suite was run locally. Coordinator browser execution remains required.
 
+## TreeList-closure-05 verification follow-up
+
+Reviewed `AGENTS.md`, the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes, and the current
+implementation before editing. No additional TreeList recovery is recorded.
+Re-read the pinned component, item, types, spec, and the Showcase, File Tree With
+Icons, and Interactive Settings template/metadata pairs. All ten downloaded
+files matched blob hashes in the pinned Git tree. Production code and examples
+were left unchanged because the tree-local motion and requested recipes already
+exist.
+
+New/extended executable assertions (execution deferred to the coordinator):
+
+- Rust suite `tree_list_closure`, test
+  `pinned_showcase_recipes_keep_row_order_depth_disclosure_and_icon_slots`, compares
+  all three recipes' exact row order, structural depth and initial expansion
+  with the pinned templates; checks the Tree List/title headings, two initially
+  hidden Project files groups, four file-icon start slots, settings start/end
+  slots and the local documentation destination. Upstream no-op actions remain
+  caller-owned selection demos; upstream `#` is a local documentation fragment.
+- Browser suite `tree_list_closure` checks each file/settings label and start SVG,
+  collapses/reopens each branch, sends mouse presses to row padding, asserts
+  exclusive selection after each leaf action, clicks Documentation and checks
+  its hash destination without changing the selected settings action. Existing
+  `tree_list` keyboard assertions cover Enter activation of Advanced and the
+  documentation link.
+- Browser suite `tree_list` pauses and samples expansion and collapse. It now
+  compares all three animation timings to scoped `600ms`/`linear` glide tokens,
+  checks the chevron's forward/reverse rotation keyframes, partial child opacity
+  and intermediate following-row position at half-time. Content outside the
+  tree must already occupy its final position during that glide. Existing
+  assertions retain reversed opacity frames, inert collapse paint, reduced
+  motion's 200ms fade/no travel, and fine-pointer immediate placement.
+
+Local checks: standalone rustfmt check for `tests/tree_list_closure.rs`, Node
+syntax checks for both browser suites, JSON validation and `git diff --check`.
+No Cargo, Chrome, shared suite, background service, manual device check or spoken
+output was run. The new runtime assertions are not claimed as passing.
+
+**BLOCKED — TreeList:05 handle integration:** the current public TreeList props
+have no animated-layout handle and the shared hook/runtime are absent. Required
+prerequisite: coordinator-owned implementation of the separately owned
+`src/hooks/use_animated_layout.rs`, `src/hooks/mod.rs`,
+`src/motion/animated_layout.js` and `src/lib.rs` exports, plus approval to integrate
+its public handle here. Do not replace the shared infrastructure with a
+TreeList-local substitute. Mouse/pen/touch container-boundary coordination is
+not implemented or verified by the tree-local tests.
+
+**BLOCKED — TreeList:06–08 pinned appearance:** provide reproducible reference
+captures from the pinned upstream for the three matching recipes (initial,
+expanded/collapsed and selected/action states), with recorded viewport, scale,
+font, theme/tokens, pointer/motion settings and capture commands. Coordinator-run
+Rust captures and an executable pixel comparison against those references are
+also required. No reference captures or actual image comparison are available;
+DOM, AX, slot counts, animation keyframes and geometry do not prove appearance
+parity. Parent closure remains coordinator-owned.
+
 **BLOCKED — pinned appearance:** no reproducible captures from an executed
 `476a3153417dbf75c565f7df05b0784e94ddd59e` reference with matching fixtures,
 font/theme, viewport and scale are available for this assignment. Prerequisite:

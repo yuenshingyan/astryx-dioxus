@@ -5,6 +5,133 @@ use astryx_dioxus::{
     TreeList, TreeListDensity, TreeListItemData, TreeListVariant, TreeListWithOptions,
 };
 
+#[path = "../examples/showcase/tree_list_catalog.rs"]
+mod catalog;
+#[path = "../examples/showcase/tree_list.rs"]
+mod showcase;
+
+use catalog::TreeListCatalogExamples;
+use showcase::TreeListExamples;
+
+fn attribute<'a>(markup: &'a str, name: &str) -> Option<&'a str> {
+    markup
+        .split_once(&format!("{name}=\""))
+        .and_then(|(_, rest)| rest.split_once('"').map(|(value, _)| value))
+}
+
+#[test]
+fn pinned_showcase_recipes_keep_row_order_depth_disclosure_and_icon_slots() {
+    let mut project = VirtualDom::new(TreeListExamples);
+    project.rebuild_in_place();
+    let project_html = render(&project);
+    assert!(project_html.contains("<h2>Tree List</h2>"));
+
+    let mut catalog = VirtualDom::new(TreeListCatalogExamples);
+    catalog.rebuild_in_place();
+    let catalog_html = render(&catalog);
+    for title in [
+        "TreeList — File Tree With Icons",
+        "TreeList — Interactive Settings",
+    ] {
+        assert!(catalog_html.contains(&format!("<h3>{title}</h3>")));
+    }
+
+    // These are anatomy contracts against the pinned templates, not pixel comparisons.
+    for (html, name, expected, start_slots, end_slots) in [
+        (
+            project_html.as_str(),
+            "Project files",
+            vec![
+                ("src", "1", Some("true")),
+                ("components", "2", Some("false")),
+                ("Button.tsx", "3", None),
+                ("Card.tsx", "3", None),
+                ("List.tsx", "3", None),
+                ("App.tsx", "2", None),
+                ("index.tsx", "2", None),
+                ("public", "1", Some("false")),
+                ("favicon.ico", "2", None),
+                ("index.html", "2", None),
+                ("package.json", "1", None),
+                ("README.md", "1", None),
+            ],
+            0,
+            0,
+        ),
+        (
+            catalog_html.as_str(),
+            "File tree with icons",
+            vec![
+                ("src", "1", Some("true")),
+                ("App.tsx", "2", None),
+                ("index.tsx", "2", None),
+                ("package.json", "1", None),
+            ],
+            4,
+            0,
+        ),
+        (
+            catalog_html.as_str(),
+            "Interactive settings",
+            vec![
+                ("Settings", "1", Some("true")),
+                ("General", "2", None),
+                ("Advanced", "2", None),
+                ("Documentation", "1", None),
+            ],
+            1,
+            1,
+        ),
+    ] {
+        let tree = html
+            .split_once(&format!("role=\"tree\" aria-label=\"{name}\""))
+            .expect("named recipe tree")
+            .1
+            .split("role=\"tree\"")
+            .next()
+            .expect("tree content");
+        // SSR nesting is structural; the mounted focus controller adds aria-level.
+        let mut div_groups = Vec::new();
+        let mut depth = 1;
+        let mut rows = Vec::new();
+        for tag in tree
+            .split('<')
+            .filter_map(|part| part.split_once('>').map(|(tag, _)| tag))
+        {
+            if tag.starts_with("div ") {
+                if attribute(tag, "role") == Some("treeitem") {
+                    rows.push((
+                        attribute(tag, "aria-label").expect("row name"),
+                        depth.to_string(),
+                        attribute(tag, "aria-expanded"),
+                    ));
+                }
+                let is_group = attribute(tag, "role") == Some("group");
+                div_groups.push(is_group);
+                if is_group {
+                    depth += 1;
+                }
+            } else if tag == "/div" && div_groups.pop() == Some(true) {
+                depth -= 1;
+            }
+        }
+        assert_eq!(rows.len(), expected.len(), "{name}");
+        for ((label, depth, expansion), expected) in rows.iter().zip(expected) {
+            assert_eq!((*label, depth.as_str(), *expansion), expected, "{name}");
+        }
+        assert_eq!(tree.matches("astryx-tree-list__start").count(), start_slots);
+        assert_eq!(tree.matches("astryx-tree-list__end").count(), end_slots);
+        assert_eq!(
+            tree.matches("role=\"group\" hidden").count(),
+            if name == "Project files" { 2 } else { 0 },
+            "{name} initial disclosure"
+        );
+        if name == "Interactive settings" {
+            assert!(tree.contains("href=\"#tree-list-documentation\""));
+        }
+    }
+}
+
 fn hierarchy() -> Vec<TreeListItemData> {
     vec![
         TreeListItemData {

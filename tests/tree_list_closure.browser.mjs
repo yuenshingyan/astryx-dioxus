@@ -73,6 +73,48 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     };
   })()`);
   assert.deepEqual(slots, {start: true, end: true, href: '#tree-list-documentation'});
+
+  const recipeTree = name => `document.querySelector('[role=tree][aria-label="${name}"]')`;
+  const recipeRow = (name, label) => `${recipeTree(name)}.querySelector('[role=treeitem][aria-label="${label}"]')`;
+  const clickRow = async (name, label) => {
+    const {x, y} = await evaluate(`(() => {
+      const row = ${recipeRow(name, label)}.querySelector(':scope > .astryx-tree-list__row');
+      row.scrollIntoView({block: 'center'});
+      const rect = row.getBoundingClientRect();
+      // Hit the painted row padding, not the label's text node.
+      return {x: rect.right - 4, y: rect.top + rect.height / 2};
+    })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await send('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
+    }
+  };
+  for (const [name, labels] of [
+    ['File tree with icons', ['src', 'App.tsx', 'index.tsx', 'package.json']],
+    ['Interactive settings', ['Settings', 'General', 'Advanced', 'Documentation']],
+  ]) {
+    assert.deepEqual(await evaluate(`Array.from(${recipeTree(name)}.querySelectorAll('[role=treeitem]'))
+      .map(row => row.getAttribute('aria-label'))`), labels);
+    for (const label of labels.filter(label => label !== 'Documentation')) {
+      const expected = name === 'File tree with icons' || label === 'Settings';
+      assert.equal(await evaluate(`${recipeRow(name, label)}.querySelector(':scope > .astryx-tree-list__row > .astryx-tree-list__start svg') !== null`), expected);
+    }
+    const branchLabel = labels[0];
+    await clickRow(name, branchLabel);
+    await waitFor(`${recipeRow(name, branchLabel)}.getAttribute('aria-expanded') === 'false'`);
+    assert.equal(await evaluate(`${recipeRow(name, labels[1])}.getClientRects().length`), 0);
+    await clickRow(name, branchLabel);
+    await waitFor(`${recipeRow(name, labels[1])}.getClientRects().length > 0`);
+    for (const label of labels.slice(1).filter(label => label !== 'Documentation')) {
+      await clickRow(name, label);
+      await waitFor(`${recipeRow(name, label)}.getAttribute('aria-selected') === 'true'`);
+      assert.deepEqual(await evaluate(`Array.from(${recipeTree(name)}.querySelectorAll('[aria-selected="true"]'))
+        .map(row => row.getAttribute('aria-label'))`), [label], 'caller selection replaces the previous action row');
+    }
+  }
+  await clickRow('Interactive settings', 'Documentation');
+  await waitFor("location.hash === '#tree-list-documentation'");
+  assert.equal(await evaluate(`${recipeRow('Interactive settings', 'Advanced')}.getAttribute('aria-selected')`), 'true',
+    'following the documentation link does not select a different settings action');
   assert.deepEqual(exceptions, []);
-  console.log('TreeList closure: header/description AX names, guide independence, slots and reserved chevron geometry passed');
+  console.log('TreeList closure: AX names, guide/marker geometry, recipe anatomy, pointer row actions and documentation navigation passed');
 });
