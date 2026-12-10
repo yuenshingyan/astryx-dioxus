@@ -135,6 +135,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         const footer = layout.querySelector('.astryx-layout-footer');
         return [layout.id, {
           middle: insets(middle), scrollport: insets(content), panel: panel && insets(panel),
+          children: insets(content.firstElementChild),
           padding: [css.paddingInlineStart, css.paddingInlineEnd],
           scrolls: content.scrollHeight > content.clientHeight,
           bands: [insets(header), insets(footer)],
@@ -143,6 +144,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         }];
       }));
     })()`);
+    // Geometry assertions are behavioral evidence, not pinned raster comparisons.
+    for (const id of ['layout-no-panels-width', 'layout-start-width', 'layout-length-var',
+      'layout-both-width', 'layout-percent-width', 'layout-percent-math',
+      'layout-percent-calc', 'layout-percent-max', 'layout-percent-clamp', 'layout-bare-var']) {
+      assert.deepEqual(widths[id].bands, [[0, 0], [0, 0]], `${dir}: ${id} full-bleed bands`);
+      assert.deepEqual(widths[id].caps, [[120, 120], [120, 120]], `${dir}: ${id} centered band interiors`);
+      assert.deepEqual(widths[id].borders, ['1px', '1px'], `${dir}: ${id} band dividers`);
+    }
+    // Outer/open edges use padding=2 (8px); panel-adjacent inner edges
+    // retain spacing-4 (16px), independent of the Layout's outer padding.
+    for (const [id, insets] of [
+      ['layout-no-panels-width', [128, 128]],
+      ['layout-start-width', [256, 128]],
+      ['layout-length-var', [128, 256]],
+      ['layout-both-width', [256, 256]],
+    ]) {
+      assert.deepEqual(widths[id].children, insets, `${dir}: ${id} actual child aligns inside the frame`);
+    }
     const panelFree = widths['layout-no-panels-width'];
     assert.deepEqual(panelFree.scrollport, [0, 0], `${dir}: panel-free outer edges`);
     assert.deepEqual(panelFree.padding, ['128px', '128px']);
@@ -150,20 +169,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const startOnly = widths['layout-start-width'];
     assert.deepEqual(startOnly.scrollport, [240, 0], `${dir}: start-panel open edge`);
     assert.deepEqual(startOnly.panel, [120, 360], `${dir}: start panel aligned to the frame`);
-    assert.equal(startOnly.padding[1], '128px');
+    assert.deepEqual(startOnly.padding, ['16px', '128px']);
     assert.equal(startOnly.scrolls, true);
     const length = widths['layout-length-var'];
     assert.deepEqual(length.scrollport, [0, 240], `${dir}: end-panel open edge`);
     assert.deepEqual(length.panel, [360, 120], `${dir}: end panel aligned to the frame`);
-    assert.equal(length.padding[0], '128px');
+    assert.deepEqual(length.padding, ['128px', '16px']);
     assert.deepEqual(length.bands, [[0, 0], [0, 0]]);
     assert.deepEqual(length.caps, [[120, 120], [120, 120]], `${dir}: both band interiors align to the frame`);
     assert.deepEqual(length.borders, ['1px', '1px']);
     assert.equal(length.scrolls, true);
     assert.deepEqual(widths['layout-both-width'].middle, [120, 120]);
     assert.deepEqual(widths['layout-both-width'].scrollport, [240, 240]);
+    assert.deepEqual(widths['layout-both-width'].padding, ['16px', '16px']);
     assert.deepEqual(widths['layout-percent-math'].middle, [120, 120]);
     assert.deepEqual(widths['layout-percent-math'].scrollport, [120, 240]);
+    for (const [id, insets] of [
+      ['layout-percent-calc', [240, 120]],
+      ['layout-percent-max', [120, 240]],
+      ['layout-percent-clamp', [240, 240]],
+    ]) {
+      assert.deepEqual(widths[id].middle, [120, 120], `${dir}: ${id} percentage arithmetic constrains composition`);
+      assert.deepEqual(widths[id].scrollport, insets, `${dir}: ${id} does not extend through the open edge`);
+    }
     for (const id of ['layout-percent-width', 'layout-bare-var']) {
       assert.deepEqual(widths[id].scrollport, [120, 120], `${dir}: ${id} stays constrained`);
     }

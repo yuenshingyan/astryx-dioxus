@@ -79,6 +79,9 @@ fn WidthProbes() -> Element {
                 ("layout-both-width", SizeValue::from(360), true, true),
                 ("layout-percent-width", SizeValue::from("60%"), false, false),
                 ("layout-percent-math", SizeValue::from("min(400px, 60%)"), false, true),
+                ("layout-percent-calc", SizeValue::from("calc(100% - 240px)"), true, false),
+                ("layout-percent-max", SizeValue::from("max(240px, 60%)"), false, true),
+                ("layout-percent-clamp", SizeValue::from("clamp(240px, 60%, 400px)"), true, true),
                 ("layout-bare-var", SizeValue::from("var(--demo-frame)"), false, false),
                 ("layout-intrinsic-width", SizeValue::from("fit-content"), false, false),
             ] {

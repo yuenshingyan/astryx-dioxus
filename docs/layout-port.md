@@ -52,6 +52,46 @@ parity comparisons. This assignment makes no pinned appearance, manual device, o
 spoken-output claim. No implementation prerequisite is missing for :02–:04;
 parent closure and runtime verification remain with the coordinator.
 
+### Layout-closure-06 — content-width behavior verification
+
+Reviewed the saved Layout contribution `61939cf239150e7f9168886edfb18a2a022b089f`
+in the tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and the recovery notes.
+Re-fetched the pinned `Layout.tsx` and `Layout.spec.md`; their Git blob hashes
+match the source references above. Existing production behavior already implements
+:06–:07, so no component or CSS changes were made.
+
+- `layout_closure` adds a twelve-width/four-panel-combination SSR matrix asserting
+  width serialization and the aligned versus constrained path, plus arbitrary
+  pixel widths to ensure 640/960 remain recommendations rather than an enum.
+- The existing executable `layout` browser suite now compares actual child bounds
+  for zero/start/end/both panels, full-bleed band bounds, centered band interiors,
+  and divider widths across width probes in LTR and RTL. Added percentage-bearing
+  calc/max/clamp showcase probes complement the existing min, percentage,
+  intrinsic, bare-var, and guaranteed-length calc(var(...)) assertions.
+- Ran standalone rustfmt on the new Rust suite, Node syntax validation, JSON
+  parsing, and `git diff --check`. Cargo, Chrome, and services were not run,
+  per assignment; the coordinator owns runtime verification and parent closure.
+
+These checks measure behavior/geometry, not pinned appearance. No new reference
+capture or raster comparison, visual-parity claim, manual device check, or spoken
+output is supplied by this assignment.
+
+### Layout-closure-06 — integration assertion repair
+
+The coordinator's run at `b8f3a997cc692aeb0e018cd6451b10846b7e1a4b`
+passed all eight `layout` and both `layout_closure` Rust tests, then failed the
+new browser child-inset assertion: actual `[256,128]`, expected `[248,128]`.
+The test incorrectly treated Layout's 8px outer padding as the panel-adjacent
+inner inset. Existing CSS correctly keeps that inner inset at spacing-4 (16px).
+Corrected start/end/both child expectations to `[256,128]`, `[128,256]`, and
+`[256,256]` respectively, in both LTR and RTL; added explicit computed-padding
+comparisons for those inner edges. No production behavior was changed.
+
+Re-read the saved pin and region port notes before repairing. Local repair checks:
+Node syntax validation, JSON parsing, and `git diff --check`. No Cargo, Chrome,
+or service was started; the repaired browser suite awaits the coordinator run.
+These remain geometry assertions, not pinned appearance evidence.
+
 ### Blocked items
 
 None in the assigned implementation scope. The coordinator owns Rust and browser runs; the new probes have not been executed in either runtime. No new rendered, AX, or manual assistive-technology evidence is claimed.
