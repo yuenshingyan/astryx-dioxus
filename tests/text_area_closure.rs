@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::{FieldStatusInput, FieldStatusPlacement, InputStatusType, TextArea};
+use astryx_dioxus::{FieldStatusInput, FieldStatusPlacement, Icon, InputStatusType, TextArea};
 
 fn control_attributes(html: &str) -> &str {
     html.split_once("<textarea")
@@ -83,6 +83,106 @@ fn all_status_severities_link_only_nonempty_messages_in_both_supported_placement
                 }
             }
         }
+    }
+}
+
+#[test]
+fn label_help_description_placeholder_and_all_overlays_coexist() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            TextArea {
+                id: "composed", label: "Meeting notes", value: "",
+                description: "Capture decisions", placeholder: "What was discussed?",
+                label_tooltip: "Only share public notes", is_loading: true,
+                start_icon: rsx! { span { "Caller start content" } },
+                status: FieldStatusInput {
+                    status_type: InputStatusType::Warning,
+                    message: Some("Add detail".into()), message_id: None,
+                },
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let control = control_attributes(&html);
+    assert!(html.contains("for=\"composed\""), "{html}");
+    assert!(html.contains("Meeting notes"), "{html}");
+    assert!(
+        html.contains("aria-label=\"About Meeting notes\""),
+        "{html}"
+    );
+    assert!(html.contains("Only share public notes"), "{html}");
+    assert!(html.contains("id=\"composed-desc\""), "{html}");
+    assert!(html.contains("Capture decisions"), "{html}");
+    assert!(
+        control.contains("placeholder=\"What was discussed?\""),
+        "{html}"
+    );
+    assert!(
+        control.contains("aria-describedby=\"composed-desc composed-status\""),
+        "{html}"
+    );
+    assert!(html.contains("id=\"composed-status\""), "{html}");
+    assert!(html.contains("Add detail"), "{html}");
+    let (_, frame) = html
+        .split_once("class=\"astryx-text-area\"")
+        .expect("frame");
+    let (before, after) = frame.split_once("</textarea>").expect("native control");
+    assert!(before.contains("Caller start content"), "{html}");
+    assert!(
+        before.contains("astryx-text-area__icon\" aria-hidden=\"true\""),
+        "{html}"
+    );
+    assert!(after.contains("astryx-text-area__loading"), "{html}");
+    assert!(after.contains("astryx-text-area__status-icon"), "{html}");
+    assert!(control.contains("aria-busy=\"true\""), "{html}");
+    assert!(!control.contains("maxlength"), "{html}");
+}
+
+#[test]
+fn semantic_leading_icon_is_decorative_and_outside_native_text() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            TextArea { label: "Notes", value: "Unmodified",
+                start_icon: rsx! { Icon { icon: "warning" } },
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let (before, after) = html.split_once("<textarea").expect("native control");
+    assert!(
+        before.contains("astryx-text-area__icon\" aria-hidden=\"true\""),
+        "{html}"
+    );
+    assert!(before.contains("<svg"), "{html}");
+    assert!(after.contains(">Unmodified</textarea>"), "{html}");
+}
+
+#[test]
+fn native_utf16_caps_are_present_in_ssr_without_counter_or_controlled_truncation() {
+    for limit in [0_u32, 1, 2, 4] {
+        let mut dom = VirtualDom::new_with_props(
+            |limit: u32| {
+                rsx! {
+                    TextArea { id: "native-cap", label: "Notes", value: "😀🇺🇸\nStill controlled",
+                        html_max_length: limit,
+                    }
+                }
+            },
+            limit,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let control = control_attributes(&html);
+        assert!(control.contains(&format!("maxlength={limit}")), "{html}");
+        assert!(
+            html.contains(">😀🇺🇸\nStill controlled</textarea>"),
+            "{html}"
+        );
+        assert!(!html.contains("astryx-text-area-counter"), "{html}");
+        assert!(!control.contains("aria-invalid"), "{html}");
+        assert!(!control.contains("aria-describedby"), "{html}");
     }
 }
 
