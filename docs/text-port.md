@@ -261,6 +261,51 @@ whitespace checks only. Cargo, Chrome, browser execution and shared checks were
 not run, per assignment; the coordinator must execute the declared suites.
 Evidence mapping: `docs/closure-evidence/Text-closure-01.json`.
 
+## Text-closure-05 (agent-05)
+
+Verification-only for Text:05–08: existing production behavior was retained.
+Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (a Stack
+Toast verification-script change) and `docs/queue-recovery.md` before extending
+coverage. Downloaded and read upstream `Text.tsx` and `text.stylex.ts` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; `git hash-object` reproduced the two
+blob hashes in the authority table.
+
+Added four tests to `tests/text_closure.rs`:
+
+- `wrapping_alignment_and_word_break_cover_clamped_and_unclamped_text`: all
+  alignment/wrapping/word-break choices, including omitted defaults and their
+  interaction with zero, one and multiple lines.
+- `optical_and_decoration_flags_are_independent_and_default_off`: all eight flag
+  combinations with both display requests and all three line modes, omitted
+  false defaults, class precedence and dynamic multiline clamp.
+- `tooltip_defaults_and_all_placements_wait_for_measurement_and_interest`: both
+  booleans, default and all explicit placements, all line modes; SSR preserves
+  full text and emits no eager layer, title, description or tab stop.
+- `text_layout_css_contract_preserves_pinned_declarations_and_capsize_precedence`:
+  exact layout/decorative declarations, capsize's later block override and the
+  default start alignment's deliberate inheritance.
+
+Existing executable suites declared for coordinator execution: Rust `text`,
+`text_complete`, `text_closure`; browser `text.browser`,
+`text_truncation.browser`, `text_tooltip.browser` (names without `.mjs`). The
+browser assertions already test measured-overflow gating, single/multiline
+measurement, no-measurement zero/disabled states, logical placement geometry in
+LTR/RTL, and tooltip disable/re-enable cleanup. The evidence JSON names the
+specific assertions; static/SSR coverage does not establish measured layout.
+
+Ran direct rustfmt, `node --check` for those three browser suites, JSON
+validation and `git diff --check`. Cargo, Chrome, browser execution and shared
+checks were deliberately not run; the coordinator owns execution. No production
+code, CSS, generated stylesheet or checklist changed. No manual device or
+spoken-output claim is made.
+
+Pinned raster appearance remains **BLOCKED**: independently executed upstream
+reference captures at the pinned commit and a reproducible comparison against
+actual Rust output are prerequisites. The existing source-reconstructed fixture
+compares computed style and geometry, not captured raster appearance; this pass
+does not claim visual parity or parent closure. Evidence mapping:
+`docs/closure-evidence/Text-closure-05.json`.
+
 ## Verification
 
 Run from the project root with `CARGO_INCREMENTAL=0`; cargo checks used the
