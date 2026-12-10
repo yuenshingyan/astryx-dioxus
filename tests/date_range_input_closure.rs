@@ -15,7 +15,7 @@ fn loading_keeps_the_trigger_focusable_and_replaces_clear_with_spinner() {
             DateRangeInput {
                 id: "pending-range", label: "Report", is_loading: true,
                 value: DateRange { start: "2026-06-01".into(), end: "2026-06-30".into() },
-                on_change: |_| panic!("rendering must not request a change"),
+                on_change: |_| { panic!("rendering must not request a change"); },
             }
         }
     });

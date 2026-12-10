@@ -59,6 +59,17 @@ viewport/font settings, and permission for coordinator browser capture, followed
 by an actual raster comparison. No visual comparison, manual device check, or
 spoken-output check is claimed. Parent closure remains with the coordinator.
 
+### Integration compile repair
+
+The coordinator's focused run failed with E0277 because the panic-only
+`on_change` test callback inferred the never type (`!`), which does not implement
+Dioxus `SpawnIfAsync`. The callback now uses a unit-returning block with a
+semicolon after `panic!`, retaining the assertion that SSR must not emit a change. Production code and assertions are
+unchanged. Standalone `rustfmt --check tests/date_range_input_closure.rs` and
+`git diff --check` passed after this repair. Cargo and Chrome remain unrun here;
+the coordinator must rerun the declared focused suites. Requirements 10 and the
+pinned appearance portion of 12 retain the blockers above.
+
 ## Blocked by shared ownership
 
 - **03, 10:** Gregorian remains the only calendar, and the trigger still renders Gregorian ISO endpoints. Do not interpret this as the documented fallback: there is no calendar prop, provider default, or development warning yet. Calendar month/day and keyboard navigation are currently Gregorian-only. The shared port needs `src/calendar/range_calendar.rs`, `src/calendar/range_calendar.js`, and a calendar model/formatter (proposed upstream-owned `src/utils/calendar_system.rs` registered by `src/utils/mod.rs`), plus calendar resolution in `src/i18n/internationalization_provider.rs`, `src/i18n/internationalization_context.rs`, and `src/i18n/mod.rs`. `src/lib.rs` would need the public calendar type export. Those files are outside this assignment. An SSR-compatible implementation decision is also needed for localized dates and Temporal (particularly keeping Chinese and Dangi on the same implementation in SSR and the browser). A browser-only or prop-only implementation would not satisfy these requirements.
