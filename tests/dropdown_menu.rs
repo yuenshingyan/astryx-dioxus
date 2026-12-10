@@ -111,9 +111,73 @@ fn sheet_data_keeps_submenu_identity_and_exposes_dialog_disclosure() {
     assert_eq!(attr(trigger, "aria-controls"), attr(dialog, "id"));
     assert_eq!(attr(dialog, "role"), "dialog");
     assert_eq!(attr(dialog, "aria-modal"), "true");
+    assert_eq!(attr(dialog, "aria-labelledby"), attr(trigger, "id"));
+    let menu = html
+        .split('<')
+        .find(|tag| tag.contains("role=\"menu\""))
+        .expect("named menu inside sheet");
+    assert_eq!(attr(menu, "aria-labelledby"), attr(trigger, "id"));
+    assert_eq!(attr(dialog, "data-menu-list"), attr(menu, "id"));
     assert_eq!(attr(branch, "id"), "manage-actions");
     assert_eq!(html.matches("data-dropdown-sub-menu-trigger=").count(), 1);
     assert!(html.contains("data-dropdown-back"));
     assert!(html.contains(">Archive<"));
     assert!(html.contains(">Rename<"));
+}
+
+#[test]
+fn adaptive_data_publishes_policy_and_nested_back_rows_without_forcing_a_surface() {
+    let html = render(|| {
+        let child = DropdownMenuItemData {
+            id: Some("adaptive-favorites".into()),
+            items: Some(vec![DropdownMenuOption::Item(DropdownMenuItemData::new(
+                "Pin project",
+            ))]),
+            ..DropdownMenuItemData::new("Favorites")
+        };
+        let parent = DropdownMenuItemData {
+            id: Some("adaptive-projects".into()),
+            items: Some(vec![DropdownMenuOption::Item(child)]),
+            ..DropdownMenuItemData::new("Projects")
+        };
+        rsx! {
+            DropdownMenu { label: "Workspace", presentation: DropdownMenuPresentation::Adaptive,
+                items: vec![DropdownMenuOption::Item(parent)],
+            }
+        }
+    });
+    let trigger = html
+        .split('<')
+        .find(|tag| tag.starts_with("button "))
+        .expect("trigger");
+    let surface = html
+        .split('<')
+        .find(|tag| tag.contains("data-menu-presentation="))
+        .expect("adaptive surface");
+    assert_eq!(attr(surface, "data-menu-presentation"), "adaptive");
+    assert_eq!(attr(trigger, "aria-expanded"), "false");
+    assert_eq!(attr(trigger, "aria-haspopup"), "menu");
+    assert_eq!(attr(surface, "aria-labelledby"), attr(trigger, "id"));
+    assert!(!surface.contains("data-menu-sheet"));
+    let menu = html
+        .split('<')
+        .find(|tag| tag.contains("role=\"menu\""))
+        .expect("root menu");
+    assert_eq!(attr(trigger, "aria-controls"), attr(menu, "id"));
+    assert_eq!(html.matches("data-dropdown-back=").count(), 2);
+    assert_eq!(
+        html.matches("data-dropdown-sub-menu=\"adaptive\"").count(),
+        2
+    );
+    for id in ["adaptive-projects", "adaptive-favorites"] {
+        let branch = html
+            .split('<')
+            .find(|tag| tag.contains(&format!("id=\"{id}\"")))
+            .expect("stable nested branch");
+        assert_eq!(attr(branch, "aria-haspopup"), "menu");
+        assert_eq!(attr(branch, "aria-expanded"), "false");
+        let child_id = attr(branch, "aria-controls");
+        assert!(html.contains(&format!("id=\"{child_id}\"")));
+    }
+    assert!(html.contains(">Pin project<"));
 }
