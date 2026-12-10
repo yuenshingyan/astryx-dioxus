@@ -23,9 +23,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`!${active(input)}`));
   await press('Escape', 27);
   await waitFor(`!(${isOpen(input)})`);
+  assert.ok(await evaluate(`document.activeElement === ${input}`), 'Escape retains input focus for Enter reopening');
   await press('Enter', 13);
   await waitFor(isOpen(input));
   assert.ok(await evaluate(`!${input}.hasAttribute('aria-activedescendant')`));
+  assert.ok(await evaluate(`document.activeElement === ${input} && ${input}.value === ''`), 'Enter reopens without moving focus or editing the query');
   await press('PageDown', 34);
   await waitFor(`${active(input)}?.textContent.includes('Good first issue')`);
   await press('PageUp', 33);

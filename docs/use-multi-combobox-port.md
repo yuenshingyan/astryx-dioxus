@@ -125,6 +125,23 @@ manual device check or spoken-output check was started. These assignments are
 behavioral, not pinned appearance claims; no DOM assertion is offered as visual
 parity evidence. Parent closure and checklist remain with the coordinator.
 
+### Integration repair (checkpoint `bbb688e2`)
+
+The coordinator log reports all 12 focused Rust tests passed, but the browser
+suite timed out waiting for Enter to reopen Issue Labels after Escape. The
+showcase caller returned early for every Enter without a highlight, including
+while closed; this prevented the hook's existing search-opening behavior.
+Restricted that submission guard to the open state. No hook code changed.
+The browser regression now also asserts Escape retains input focus and Enter
+reopening preserves both focus and the empty query, alongside the existing
+open-state and absent-active-descendant assertions.
+
+Re-read the pinned hook and documentation, saved result and recovery notes.
+Ran standalone rustfmt, `node --check`, JSON parsing and `git diff --check` for
+this repair. Cargo, Chrome, services and shared suites were not run; browser
+re-execution remains with the coordinator. The earlier no-showcase-change note
+above describes the initial contribution, before this integration repair.
+
 ## Scope limits and blocked items
 
 No assigned checklist item requires an out-of-scope file. This is not a claim
