@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 const source = await readFile(new URL('../src/mobile_nav/mobile_nav.js', import.meta.url), 'utf8');
 
 // Exercise the actual controller without assuming the browser restores focus on close.
-async function mount({nativeRestore = false, startsOpen = false} = {}) {
+async function mount({nativeRestore = false, startsOpen = false, placement} = {}) {
   const document = {body: {focus: () => assert.fail('must not focus the body')}};
   const focusCalls = [];
   const makeOpener = name => ({
@@ -22,11 +22,13 @@ async function mount({nativeRestore = false, startsOpen = false} = {}) {
   let nativeOpener;
   const dialog = Object.assign(new EventTarget(), {
     ownerDocument: document,
-    dataset: {open: String(startsOpen)},
+    dataset: {open: String(startsOpen), ...(placement ? {side: placement.side ?? 'auto'} : {})},
+    id: 'navigation',
     isConnected: true,
     open: false,
     contains: node => node === panel,
     showModal() {
+      this.sideAtShowModal = this.dataset.resolvedSide;
       nativeOpener = document.activeElement;
       this.open = true;
       document.activeElement = panel;
@@ -36,7 +38,21 @@ async function mount({nativeRestore = false, startsOpen = false} = {}) {
       document.activeElement = nativeRestore ? nativeOpener : document.body;
     },
   });
-  document.activeElement = opener;
+  if (placement) {
+    const trigger = {
+      isConnected: true,
+      getBoundingClientRect: () => ({left: placement.center - 10, width: 20}),
+      getAttribute: () => 'other navigation extra',
+    };
+    Object.assign(opener, trigger);
+    document.querySelectorAll = () => placement.hasTrigger === false ? [] : [trigger];
+    document.defaultView = {
+      innerWidth: 1000,
+      getComputedStyle: () => ({direction: placement.direction}),
+      matchMedia: () => ({matches: false}),
+    };
+  }
+  document.activeElement = placement?.focused === false ? document.body : opener;
   document.querySelector = () => dialog;
   let mutate;
   let receive;
@@ -122,4 +138,31 @@ async function mount({nativeRestore = false, startsOpen = false} = {}) {
   await nav.unmount();
 }
 
-console.log('MobileNav controller: controlled cancel origin, focus restore, reopen, and teardown passed');
+// The real controller must resolve before showModal, including unfocused touch
+// triggers and the exact midpoint (inline-end in either direction).
+for (const direction of ['ltr', 'rtl']) {
+  for (const focused of [true, false]) {
+    for (const center of [100, 500, 900]) {
+      const expected = (direction === 'rtl' ? center > 500 : center < 500) ? 'start' : 'end';
+      const nav = await mount({startsOpen: true, placement: {direction, focused, center}});
+      assert.equal(nav.dialog.sideAtShowModal, expected, `${direction}, focused=${focused}, center=${center}`);
+      nav.setOpen(false);
+      nav.opener.getBoundingClientRect = () => ({left: 990 - center, width: 20});
+      nav.setOpen(true);
+      const reopened = focused && center !== 500 ? (expected === 'start' ? 'end' : 'start') : expected;
+      assert.equal(nav.dialog.sideAtShowModal, reopened, 'reopening recomputes the focused trigger position');
+      await nav.unmount();
+    }
+  }
+  const nav = await mount({startsOpen: true, placement: {direction, focused: false, hasTrigger: false}});
+  assert.equal(nav.dialog.sideAtShowModal, 'end', 'no trigger defaults to logical end');
+  await nav.unmount();
+}
+for (const side of ['start', 'end']) {
+  const nav = await mount({startsOpen: true, placement: {direction: 'rtl', center: 100, side}});
+  assert.equal(nav.dialog.dataset.side, side);
+  assert.equal(nav.dialog.sideAtShowModal, undefined, 'explicit side bypasses auto resolution');
+  await nav.unmount();
+}
+
+console.log('MobileNav controller: controlled cancel, focus, teardown, and auto placement matrix passed');

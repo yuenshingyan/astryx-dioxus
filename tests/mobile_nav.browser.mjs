@@ -108,6 +108,32 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await key('Escape', 27);
   await closedAndRestored(untitled);
 
+  // Exercise explicit logical sides independently of auto, and arbitrary widths
+  // on both sides of the cap. SSR tests verify these values enter via props;
+  // these runtime overrides isolate the existing controller/CSS geometry contract.
+  const originalStyle = await evaluate(`${dialog}.getAttribute('style')`);
+  for (const dir of ['ltr', 'rtl']) {
+    await direction(dir);
+    for (const side of ['start', 'end']) {
+      for (const viewport of [1000, 360]) {
+        await resize(viewport);
+        for (const width of [217, 413, 537]) {
+          await evaluate(`${dialog}.dataset.side = '${side}'; ${dialog}.style.setProperty('--_mobile-nav-width', '${width}px')`);
+          await open(basic);
+          const physicalEdge = (side === 'start') === (dir === 'ltr') ? 'left' : 'right';
+          await edge(basic, physicalEdge);
+          const actual = await evaluate(`${panel}.getBoundingClientRect().width`);
+          assert.ok(Math.abs(actual - Math.min(width, viewport * 0.85)) < 1,
+            `${dir}/${side}: width ${width} at ${viewport}px, got ${actual}`);
+          await key('Escape', 27);
+          await closedAndRestored(basic);
+        }
+      }
+    }
+  }
+  await evaluate(`${dialog}.dataset.side = 'auto'; ${dialog}.setAttribute('style', ${JSON.stringify(originalStyle)})`);
+  await direction('ltr');
+
   await resize(360);
   await placeTrigger('left');
   await open(basic);

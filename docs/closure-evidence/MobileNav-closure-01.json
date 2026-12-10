@@ -1,0 +1,11 @@
+{
+  "assignment": "MobileNav-closure-01",
+  "requirements": {
+    "MobileNav:01": "mobile_nav_controller executes the production controller and asserts sideAtShowModal for LTR/RTL, focused and aria-controls triggers at left/midpoint/right, no-trigger end fallback, reopen recomputation, and explicit-side bypass. mobile_nav browser compares physical drawer edges for start/end in LTR/RTL; existing cases check auto placement. Node passed; browser execution is coordinator-owned.",
+    "MobileNav:02": "plain_title_names_dialog_and_navigation_by_default asserts 320px; custom_header_overrides_text_without_overriding_explicit_label asserts 537px; explicit_start_custom_logo_search_and_section_children_are_preserved asserts 413px. mobile_nav browser compares getBoundingClientRect width to min(requested, 0.85 * viewport) for 217/413/537px at 1000/360px in both directions and sides. Rust/browser not run here. BLOCKED for pinned appearance: supply reproducible pinned upstream reference captures with viewport/theme/direction/state/provenance and a runnable pixel-output comparison fixture; geometry does not prove visual parity.",
+    "MobileNav:03": "explicit_standalone_open_state_does_not_require_app_shell asserts true/false data-open outside a provider. mobile_context_supplies_open_state_and_drawer_id_when_omitted asserts managed state/ID and explicit false precedence. Existing mobile_nav browser asserts actual AppShell context-driven opening/closing and standalone controlled examples. Executed mobile_nav_controller asserts native cancel only requests closure and caller state controls actual close.",
+    "MobileNav:04": "explicit_start_custom_logo_search_and_section_children_are_preserved asserts logo alt text, search input name, header-text suppression, section/item link and arbitrary article children. Existing plain_title_names_dialog_and_navigation_by_default and custom_header_overrides_text_without_overriding_explicit_label assert h2 naming and custom precedence; mobile_context_supplies_open_state_and_drawer_id_when_omitted asserts omitted heading/fallback names. Existing mobile_nav browser asserts two sections and close-only untitled header. Rust/browser execution deferred to coordinator."
+  },
+  "rust": ["mobile_nav"],
+  "browser": ["mobile_nav"]
+}
