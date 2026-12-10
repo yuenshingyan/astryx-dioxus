@@ -1,4 +1,6 @@
-use astryx_dioxus::{Heading, HeadingLevel, HeadingType, TextWeight};
+use astryx_dioxus::{
+    Heading, HeadingLevel, HeadingType, TextDisplay, TextJustify, TextWeight, WordBreak,
+};
 use dioxus::prelude::*;
 
 fn render(
@@ -14,6 +16,76 @@ fn render(
     );
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
+}
+
+#[test]
+fn display_and_word_break_precedence_cover_unclamped_single_and_multiline() {
+    for display in [TextDisplay::Inline, TextDisplay::Block] {
+        for max_lines in [0_u32, 1, 2] {
+            for has_capsize in [false, true] {
+                for word_break in [None, Some(WordBreak::BreakAll), Some(WordBreak::BreakWord)] {
+                    let mut dom = VirtualDom::new_with_props(
+                        |(display, max_lines, has_capsize, word_break)| {
+                            rsx! {
+                                Heading { level: HeadingLevel::Two, display, max_lines,
+                                    has_capsize, word_break, "Title" }
+                            }
+                        },
+                        (display, max_lines, has_capsize, word_break),
+                    );
+                    dom.rebuild_in_place();
+                    let html = dioxus_ssr::render(&dom);
+                    let treatment = match max_lines {
+                        1 => "single-line",
+                        2 => "multi-line",
+                        _ if has_capsize || display == TextDisplay::Block => "block",
+                        _ => "inline",
+                    };
+                    for candidate in ["inline", "block", "single-line", "multi-line"] {
+                        assert_eq!(
+                            html.contains(&format!("astryx-text--{candidate}")),
+                            candidate == treatment,
+                            "{html}"
+                        );
+                    }
+                    assert_eq!(html.contains("astryx-text--capsize"), has_capsize);
+                    for candidate in [WordBreak::BreakAll, WordBreak::BreakWord] {
+                        let resolved = word_break.unwrap_or(if max_lines == 1 {
+                            WordBreak::BreakAll
+                        } else {
+                            WordBreak::BreakWord
+                        });
+                        assert_eq!(
+                            html.contains(&format!("astryx-text--{}", candidate.as_str())),
+                            max_lines > 0 && candidate == resolved,
+                            "{html}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn justify_default_and_explicit_start_do_not_override_inherited_alignment() {
+    for justify in [TextJustify::Start, TextJustify::Center, TextJustify::End] {
+        let mut dom = VirtualDom::new_with_props(
+            |justify| rsx! { Heading { level: HeadingLevel::Two, justify, "Title" } },
+            justify,
+        );
+        dom.rebuild_in_place();
+        let html = dioxus_ssr::render(&dom);
+        assert!(!html.contains("astryx-text--justify-start"));
+        for candidate in [TextJustify::Center, TextJustify::End] {
+            assert_eq!(
+                html.contains(&format!("astryx-text--justify-{}", candidate.as_str())),
+                justify == candidate,
+                "{html}"
+            );
+        }
+    }
+    assert!(!render(HeadingLevel::Two, None, None).contains("astryx-text--justify-"));
 }
 
 #[test]

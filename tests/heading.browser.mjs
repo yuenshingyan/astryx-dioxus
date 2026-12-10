@@ -190,6 +190,17 @@ try {
   assert.equal(await page.evaluate(`!!document.querySelector('#heading-disabled-tip')[Symbol.for('astryx.dioxus.truncation')]`),false);
   await page.send('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:false});
   await checkCardGrid(1);
+  const nowrapProbe = await page.evaluate(`(() => {
+    const matrix = document.getElementById('heading-treatment-matrix');
+    const heading = matrix.querySelector('[data-treatment="wrap-nowrap"]');
+    const rect = matrix.getBoundingClientRect();
+    return {wrap:getComputedStyle(heading).textWrap,
+      overflows:heading.scrollWidth > heading.clientWidth,
+      containment:getComputedStyle(matrix).overflowX,
+      fits:rect.left >= 0 && rect.right <= document.documentElement.clientWidth};
+  })()`);
+  assert.deepEqual(nowrapProbe, {wrap:'nowrap', overflows:true, containment:'hidden', fits:true},
+    'nowrap remains unwrapped but its probe does not widen the preview');
   const tokens = await page.evaluate(`['heading-token','heading-token-flex-child','heading-token-banner'].map(id => {
     const heading = document.getElementById(id);
     const style = getComputedStyle(heading);

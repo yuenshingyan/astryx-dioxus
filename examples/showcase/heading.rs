@@ -1,7 +1,7 @@
 //! Pinned Heading templates, with native div adapters for unported Stack/Layout.
 use astryx_dioxus::{
     Banner, BannerStatus, Card, Heading, HeadingLevel, HeadingType, LayerPlacement, SizeValue,
-    Text, TextColor, TextDisplay, TextJustify, TextType, TextWeight, TextWrap,
+    Text, TextColor, TextDisplay, TextJustify, TextType, TextWeight, TextWrap, WordBreak,
 };
 use dioxus::prelude::*;
 
@@ -65,6 +65,44 @@ fn HeadingClosureProbes() -> Element {
         Some(TextWeight::Bold),
     ];
     rsx! {
+        // The nowrap probe intentionally overflows; keep it local to this test matrix.
+        section { id: "heading-treatment-matrix", "aria-label": "Heading treatment matrix",
+            style: "min-inline-size:0;overflow:hidden",
+            for (name, color) in ["primary", "secondary", "disabled", "placeholder", "accent", "inherit", "closure-unknown", "closure-brand"].into_iter().filter_map(|name| TextColor::new(name).ok().map(|color| (name, color))) {
+                Heading { level: HeadingLevel::Two, color,
+                    "data-treatment": "color-{name}", "Heading Ag 123" }
+            }
+            for (name, display, max_lines, has_capsize) in [
+                ("inline", TextDisplay::Inline, 0, false),
+                ("block", TextDisplay::Block, 0, false),
+                ("single", TextDisplay::Inline, 1, false),
+                ("multi", TextDisplay::Inline, 2, false),
+                ("capsize", TextDisplay::Inline, 0, true),
+                ("cap-multi", TextDisplay::Inline, 2, true),
+            ] {
+                Heading { level: HeadingLevel::Two, display, max_lines, has_capsize,
+                    has_truncate_tooltip: false, "data-treatment": "display-{name}",
+                    "Heading Ag 123 long wrapping words for layout" }
+            }
+            for dir in ["ltr", "rtl"] {
+                for justify in [TextJustify::Start, TextJustify::Center, TextJustify::End] {
+                    Heading { level: HeadingLevel::Two, justify, dir,
+                        "data-treatment": "justify-{dir}-{justify.as_str()}", "Heading Ag 123" }
+                }
+            }
+            for text_wrap in [TextWrap::Wrap, TextWrap::NoWrap, TextWrap::Balance, TextWrap::Pretty] {
+                Heading { level: HeadingLevel::Two, text_wrap,
+                    "data-treatment": "wrap-{text_wrap.as_str()}",
+                    "Heading Ag 123 long wrapping words for layout" }
+            }
+            for max_lines in [1_u32, 2] {
+                for (name, word_break) in [("default", None), ("all", Some(WordBreak::BreakAll)), ("word", Some(WordBreak::BreakWord))] {
+                    Heading { level: HeadingLevel::Two, max_lines, word_break,
+                        has_truncate_tooltip: false, "data-treatment": "break-{max_lines}-{name}",
+                        "Heading abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ words" }
+                }
+            }
+        }
         section { id: "heading-closure-matrix", "aria-label": "Heading contract matrix",
             for (type_index, heading_type) in types.into_iter().enumerate() {
                 for (weight_index, weight) in weights.into_iter().enumerate() {
