@@ -60,3 +60,58 @@ unrelated consumer/calendar/visual blockers below remain with the coordinator.
 `tests/internationalization_provider.rs` covers override precedence, English fallback, nesting, DOM absence, native direction (default, derived, explicit, script), and the calendar resolver (native default, locale keyword ignored, component override, unsupported calendar, and missing Temporal). A colocated test checks that every valid identifier survives provider normalization without Temporal. `tests/internationalization_provider.browser.mjs` covers live catalog and override selection, the picker's accessible name, page state retained across locale changes, real layout mirroring, and LTR → RTL → LTR sparkline redraws on the same canvas (computed direction, latest-point pixel, and clearing of the previous side). The sparkline redraws in a direction-dependent effect instead of relying on the canvas mounting again. Rust/SSR and browser execution are left to the coordinator.
 
 Open manual and visual checks: compare the layout and canvas with the pinned examples, confirm translated accessible names and announcements with a screen reader, check cross-engine `Intl.Locale`/SSR hydration, and verify real date controls with and without the appropriate Temporal runtime once their calendar wiring exists. Chevron visuals and the Persian/Japanese/Buddhist date examples cannot be checked yet.
+
+## Closure assignment 05 (requirements 05–08)
+
+Reviewed the saved provider/resolver/catalog/showcase at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and the recovery notes before
+adding tests. Re-read upstream `InternationalizationProvider.tsx`, its
+`.doc.mjs`, `useCalendarSystem.ts`, `utils/calendarSystem.ts`, the shipped-locale
+CLI template, and `locales/fr-FR.json` at the pinned commit. Existing provider
+behavior was retained; no production code or showcase was changed.
+
+- **05 (resolver only):** existing
+  `native_calendar_resolution_never_uses_locale_default_or_keyword` asserts
+  absent-provider/default Gregorian, fa-IR and Unicode ca independence, nested
+  reset, and component precedence. New
+  `all_calendar_ids_resolve_without_native_temporal_and_component_override_wins`
+  covers every supported identifier and a Japanese component override inside
+  every provider calendar. Neither test proves real date-control formatting,
+  parsing, or emitted ISO values under alternate calendars.
+- **06 (native resolver only):** that new test asserts all five aligned calendars
+  survive without Temporal, and all eleven others render Gregorian. Existing
+  `retaining_calendar_request_does_not_require_temporal` checks normalization
+  preserves all sixteen requests. Warning emission/deduplication and actual
+  browser Temporal/polyfill behavior are not asserted by these tests. Native
+  server integration still has no Temporal adapter.
+- **07 (partial):** new
+  `shipped_french_catalog_reaches_date_input_text_and_accessible_name` checks
+  the real DateInput's French placeholder and calendar-picker accessible name,
+  and absence of their English defaults. Existing browser assertions exercise
+  the same shipped catalog on EN → FR → EN. Calendar strings and alternate
+  calendar wiring for the named consumers remain incomplete; Schedule is absent.
+  The provider remains nonvisual with no size/color variants; no appearance,
+  screen-reader speech, or manual device parity is claimed.
+- **08:** existing showcase imports the generated `FR_FR` projection and supplies
+  both `locale` and `messages`. New
+  `shipped_french_catalog_matches_every_pinned_default_message` compares all 365
+  imported key/value pairs against an independently fetched pinned catalog
+  projection, not a hand-authored subset. Reproduction and source SHA-256 are in
+  `tests/fixtures/internationalization-provider-closure/README.md`. This proves
+  catalog content, not exact appearance or Selector parity of the upstream demo.
+
+BLOCKED for full 05–07: authorization to edit the consumer files listed above
+(and implement the missing upstream-owned Schedule), plus an approved native
+Temporal/polyfill integration, is required. Current allowed paths cannot wire
+these real components. Full 06 additionally needs executable browser fixtures
+for missing/supported/unsupported Temporal and warning assertions, and the
+native adapter. No dependency was added or approval assumed. Pinned visual
+comparisons require reproducible upstream and port captures plus an actual
+output-comparison test; none is claimed here.
+
+Checks run locally: direct rustfmt on the changed Rust test, exact Python
+comparison of all 365 catalog pairs, JavaScript syntax check of the existing
+browser suite, JSON parsing, and `git diff --check`. Cargo, Chrome, services,
+and the shared checks were not run per assignment instructions. Declared suites
+in `docs/closure-evidence/InternationalizationProvider-closure-05.json` are for
+coordinator execution; parent checklist closure remains with the coordinator.

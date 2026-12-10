@@ -1,0 +1,16 @@
+{
+  "assignment": "InternationalizationProvider-closure-05",
+  "requirements": {
+    "InternationalizationProvider:05": "PARTIAL/BLOCKED: existing native_calendar_resolution_never_uses_locale_default_or_keyword asserts omitted/default and Unicode ca calendars resolve to gregory, nested defaults reset, and component overrides win. New all_calendar_ids_resolve_without_native_temporal_and_component_override_wins checks every provider ID and Japanese component precedence. Actual alternate-calendar display and Gregorian ISO selection/emission are not covered: permission to edit Calendar/date-input/Timestamp/PowerSearch consumers and implement missing Schedule outside assigned paths is required.",
+    "InternationalizationProvider:06": "PARTIAL/BLOCKED: all_calendar_ids_resolve_without_native_temporal_and_component_override_wins asserts five aligned IDs survive without native Temporal and eleven others render gregory; existing retaining_calendar_request_does_not_require_temporal asserts normalization preserves all sixteen requests. No warning capture/deduplication or browser Temporal support comparison is claimed. Full closure requires missing/supported/unsupported browser Temporal fixtures with warning assertions and approval for a native server Temporal integration.",
+    "InternationalizationProvider:07": "PARTIAL/BLOCKED: shipped_french_catalog_reaches_date_input_text_and_accessible_name asserts French placeholder and picker aria-label and absence of English defaults on a real DateInput. Existing internationalization_provider browser suite checks EN/FR switching for both strings. Provider has no size/color variants or DOM wrapper. Complete Calendar/date-input/Timestamp/PowerSearch/Schedule strings and calendar formatting require consumer changes outside allowed paths and the missing Schedule implementation; no visual parity, spoken-output, or manual-device claim.",
+    "InternationalizationProvider:08": "Existing showcase imports generated FR_FR and passes locale plus messages. shipped_french_catalog_matches_every_pinned_default_message asserts exactly 365 entries and exact ordered key/value equality against an independently fetched projection of pinned upstream fr-FR.json; fixture README supplies URL, SHA-256, and reproduction. shipped_french_catalog_reaches_date_input_text_and_accessible_name checks rendered catalog consumption; existing internationalization_provider browser suite checks live EN to FR to EN placeholder and accessible-name changes. This is catalog/behavior evidence, not appearance parity of the upstream Selector demo. Rust/browser execution is deferred to coordinator."
+  },
+  "rust": [
+    "internationalization_provider",
+    "internationalization_provider_closure"
+  ],
+  "browser": [
+    "internationalization_provider"
+  ]
+}
