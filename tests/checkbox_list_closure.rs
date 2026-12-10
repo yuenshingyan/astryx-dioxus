@@ -1,7 +1,81 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{CheckboxIndicatorState, CheckboxList, CheckboxListItem};
+use astryx_dioxus::{
+    CheckboxIndicatorState, CheckboxList, CheckboxListItem, FieldStatusInput, InputStatusType,
+};
+
+#[test]
+fn every_status_supports_optional_messages_and_only_error_invalidates_items() {
+    for (status_type, expected_type) in [
+        (InputStatusType::Warning, "warning"),
+        (InputStatusType::Error, "error"),
+        (InputStatusType::Success, "success"),
+    ] {
+        for message in [None, Some(String::new()), Some("Status detail".to_owned())] {
+            let has_message = message.as_ref().is_some_and(|text| !text.is_empty());
+            let html = render_element(rsx! {
+                CheckboxList { label: "Channels", status: FieldStatusInput {
+                    status_type, message, message_id: Some("channel-status".into()),
+                },
+                    CheckboxListItem { label: "Email" }
+                    CheckboxListItem { label: "SMS" }
+                }
+            });
+            assert_eq!(
+                html.contains("data-variant=\"detached\""),
+                has_message,
+                "{html}"
+            );
+            assert_eq!(html.contains("Status detail"), has_message, "{html}");
+            assert_eq!(
+                html.contains("aria-describedby=\"channel-status\""),
+                has_message
+            );
+            if has_message {
+                assert!(
+                    html.contains(&format!("data-type=\"{expected_type}\"")),
+                    "{html}"
+                );
+                assert_eq!(html.matches("id=\"channel-status\"").count(), 1, "{html}");
+            }
+            let inputs: Vec<_> = html
+                .split("<input")
+                .skip(1)
+                .map(|input| input.split('>').next().unwrap())
+                .collect();
+            assert_eq!(inputs.len(), 2, "{html}");
+            for input in inputs {
+                assert_eq!(
+                    attribute(input, "aria-invalid"),
+                    (status_type == InputStatusType::Error).then_some("true"),
+                    "{input}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn disabled_message_is_not_an_individual_items_reason() {
+    let html = render_element(rsx! {
+        CheckboxList { label: "Channels", disabled_message: "Group maintenance",
+            CheckboxListItem { label: "Email", is_disabled: true }
+            CheckboxListItem { label: "SMS" }
+        }
+    });
+    assert!(!html.contains("Group maintenance") && !html.contains("role=\"tooltip\""));
+    assert!(!html.contains("aria-describedby="), "{html}");
+    let inputs: Vec<_> = html
+        .split("<input")
+        .skip(1)
+        .map(|input| input.split('>').next().unwrap())
+        .collect();
+    assert_eq!(inputs.len(), 2);
+    assert_eq!(attribute(inputs[0], "aria-disabled"), Some("true"));
+    assert_eq!(attribute(inputs[1], "aria-disabled"), None);
+    assert!(inputs.iter().all(|input| !input.contains(" disabled")));
+}
 
 fn attribute<'a>(html: &'a str, name: &str) -> Option<&'a str> {
     html.split_once(&format!(" {name}=\""))?.1.split('"').next()
