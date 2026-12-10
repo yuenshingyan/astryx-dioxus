@@ -15,6 +15,31 @@ Upstream at [`476a315`](https://github.com/meta/astryx/tree/476a3153417dbf75c565
 - `node tests/use_grid_focus.browser.mjs` uses the coordinator's Chromium CDP target. It covers actual DOM focus and native Tab, default and custom selectors, disabled/empty geometry, inner targets, row/grid edges, RTL, clamped helpers, edge callback payloads, Page key modifiers at the DOM boundary, and seeded/tab-stop repair and cleanup. With `USE_GRID_FOCUS_SHOWCASE_URL` it also checks Rust callback delivery, calendar month/year changes, and focus across rerenders.
 - Browser and Rust checks have not been run in this worktree. Manually check the rendered focus indicator and grid readability, keyboard entry/exit, and assistive-technology announcement of day and month changes. The checklist stays open.
 
+## Closure assignment useGridFocus-closure-01 (01–04)
+
+Reviewed the pinned `476a3153417dbf75c565f7df05b0784e94ddd59e`
+`useGridFocus.ts` and `useGridFocus.doc.mjs`, the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`.
+The current hook, bridge, Rust tests, and showcase are unchanged from that saved
+result. Requirements 01–04 already exist; no production changes were needed.
+
+Extended `use_grid_focus.browser` to assert that a custom selector with no
+predicate can focus empty and aria-disabled cells, retains a two-column stride,
+and focuses a wrapper itself rather than its button when no resolver is supplied.
+It asserts unchanged tab indices in focus-only mode. A second case asserts repair
+of duplicate initial and subsequently introduced zero stops, resolved-target-only
+stamping (no wrapper tabindex), and focusin synchronization after external focus.
+The existing suite supplies filtered disabled/empty geometry, seeded native Tab
+entry/exit, and removal/focusability repair assertions. Rust coverage remains in
+`use_grid_focus`, notably `options_require_columns_and_default_to_focus_only` and
+`examples_render_named_patterns_with_a_calendar_seed_and_accessible_labels`.
+
+Locally ran only `node --check tests/use_grid_focus.browser.mjs`, JSON parsing of
+the closure evidence, and `git diff --check`. Cargo and browser execution are
+intentionally deferred to the coordinator. These are behavioral assertions, not
+visual comparisons; no pinned appearance, device, or spoken-output claim is made.
+Parent closure and the checklist remain coordinator-owned.
+
 ## Blocked integration
 
 `examples/showcase.rs` is outside the assignment. The coordinator needs to declare `#[path = "showcase/use_grid_focus.rs"] mod use_grid_focus;`, import `use_grid_focus::UseGridFocusExamples`, and render `UseGridFocusExamples {}` to expose both examples and enable the optional browser integration probe.
