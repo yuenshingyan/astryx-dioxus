@@ -1,0 +1,11 @@
+{
+  "assignment": "Layout-closure-13",
+  "requirements": {
+    "Layout:13": "layout_closure browser assertions: File Browser title; start/end widths [120,120]; folders Documents/Projects/Downloads and Projects aria-current; Files muted Card copy; Details copy; logical panel adjacency and equal row bounds in LTR/RTL; header/middle slot order. Existing behavior retained. BLOCKED pinned appearance: matched upstream reference captures and executable raster comparison are missing.",
+    "Layout:14": "layout_closure browser assertions: Full Bleed Example title; computed padding 0px; table and Section edge offsets [0,0]; Files table accessible label, Name/Size headers and report.pdf/184 KB cells; original Section copy; divided bands and secondary Close at logical inline end in LTR/RTL. Existing layout browser also compares table/scrollport bounds. No image is in the pinned template; the existing Table is a documented adapter. BLOCKED pinned appearance: matched upstream reference captures and executable raster comparison are missing.",
+    "Layout:15": "layout_closure browser assertions: Projects heading shares its stack with 3 active Badge; 140px divided logical start List with Dashboard/Analytics/Settings and Dashboard current cue; Welcome back and original body text; Section ancestry; primary New Project at logical inline end; full-width divided bands and shared row bounds in LTR/RTL. Existing behavior retained. BLOCKED pinned appearance: matched upstream reference captures and executable raster comparison are missing.",
+    "Layout:16": "layout_closure browser assertions: Settings heading; 150px divided start panel role navigation; General/Account/Privacy/Notifications/Security rows and General current cue; General Settings and original copy; Card ancestry; header/middle/footer order and contiguous full-width bands; secondary Reset then primary Save Changes at logical inline end in LTR/RTL. Existing behavior retained. BLOCKED pinned appearance: matched upstream reference captures and executable raster comparison are missing; captures must record 4:3 framing, viewport, theme/mode, loaded font, direction and device scale. DOM/geometry is not visual parity."
+  },
+  "rust": ["layout"],
+  "browser": ["layout", "layout_closure"]
+}

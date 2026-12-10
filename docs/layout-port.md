@@ -153,6 +153,61 @@ parent closure remain with the coordinator. The pinned-appearance blocker above
 is unchanged; this repair supplies no raster comparison or manual device/speech
 claim.
 
+### Layout-closure-13 — Dual Panel, Full Bleed, Showcase and Sidebar
+
+Reviewed `AGENTS.md`, the four region port notes, `docs/queue-recovery.md`,
+the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and its applied
+Layout result `61939cf239150e7f9168886edfb18a2a022b089f`. Re-fetched and read
+`Layout.tsx`, `Layout.doc.mjs`, `Layout.spec.md`, and all four assigned templates
+and descriptors at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Template blobs:
+
+- Dual Panel: `45995b1f9ba8f181e9efd8be6e8c032e44437aa2`
+- Full Bleed: `a0a66e32273177312a18df5c7106c4fc3d6705e4`
+- Showcase: `892fc01bbe993c7b6a86d457c244ae47d03679a5`
+- Sidebar: `bd7825e85e8e99ca9b5215a5b0c1f4d73cd46a74`
+
+All four arrangements already exist. No production code, CSS or showcase was
+changed. The selected List rows remain static caller-owned `aria-current` adapters,
+not upstream ListItem selection behavior. Full Bleed retains the pinned muted
+Section and the existing additional Table; the pin itself has no table or image.
+
+New executable browser suite `layout_closure` checks the actual mounted recipes
+in LTR and RTL, restoring direction after every measurement:
+
+- **:13:** File Browser, two divided 120px logical panels, folder rows and Projects
+  current cue, Files lane with muted Card, Details text, shared row bounds, and
+  header-only slot topology.
+- **:14:** zero computed padding, table and Section edges equal to the scrollport
+  edges, Files table name/headers/cells, original Section text, divided header and
+  footer, and secondary Close at logical inline end.
+- **:15:** Projects heading and adjacent 3 active Badge, divided 140px start List,
+  Dashboard current cue, Welcome back/body copy, Section ancestry, and primary
+  New Project at logical inline end.
+- **:16:** Settings title, divided 150px navigation panel with five settings rows
+  and General current cue, General Settings/body copy, Card ancestry, full-width
+  header/footer, shared panel/content bounds, and secondary Reset/primary Save
+  Changes at logical inline end.
+
+Existing executable Rust suite `layout` retains slot/native-semantics coverage;
+existing browser suite `layout` retains the original Full Bleed table-bound check.
+Coordinator command for the new suite (using an already running showcase/browser):
+
+```sh
+SHOWCASE_URL=http://127.0.0.1:8128 node tests/layout_closure.browser.mjs
+```
+
+Local checks: Node syntax validation, evidence JSON parsing and `git diff --check`.
+Cargo, Chrome and services were not run, per assignment. Runtime execution and
+parent closure remain coordinator-owned. No manual device or speech claim is made.
+
+**BLOCKED — pinned appearance for :13–:16:** no matched reference captures of
+these four actual upstream templates or executable raster comparison are available
+in this contribution. Prerequisite: capture the pinned recipes and matched Rust
+output reproducibly with recorded 4:3 catalog framing, viewport, theme/mode,
+loaded font, direction and device scale, then compare decoded image output in an
+executable test. Account explicitly for the existing Table and selected-row
+adapters. The new DOM/geometry assertions do not establish visual parity.
+
 ### Blocked items
 
 None in the assigned implementation scope. The coordinator owns Rust and browser runs; the new probes have not been executed in either runtime. No new rendered, AX, or manual assistive-technology evidence is claimed.
