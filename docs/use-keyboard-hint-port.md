@@ -90,3 +90,54 @@ for requirements 02–04; pinned appearance needs reproducible reference capture
 and an actual output comparison, not DOM-only checks.
 
 Local checks: evidence JSON parsing and `git diff --check` only.
+
+## Follow-up audit: useKeyboardHint-closure-05
+
+**BLOCKED — requirements 05–08 remain unverified.** Re-read the instructions,
+recovery notes, saved Git record, and pinned hook, documentation, anchored-hint
+renderer, dismissal API, and five-star example for this assignment. The saved
+record still has only exit 143, not a recoverable implementation. Current
+`src/hooks/`, `src/utils/`, and hook test/showcase paths contain no implementation
+or executable hook suite. No production changes or placeholder tests were made.
+
+- **05:** upstream `onBlur` reanchors internal focus via `layer.ref`; Escape is
+  routed by `useLayerDismissal`, not the hint key handler. The current Layer API
+  still exposes only placement/provider/boundary support, not the shared
+  context-layer controller or document-scoped dismissal stack. There is no
+  port assertion for reanchoring, single-layer Escape dismissal, or retained focus.
+- **06:** upstream `renderAnchoredHint` renders a fixed, passive, below/start
+  surface through the context layer. The hook supplies Kbd arrows inside an
+  `aria-hidden` span; documentation requires unconditional last-child placement.
+  No port renderer, mounted fixture, reference capture, pixel comparison,
+  layout-invariance assertion, or accessibility-tree comparison exists. Kbd's
+  existing `aliases_symbols_unknown_text_and_duplicate_occurrences_render_without_loss`
+  asserts all four arrow glyphs, and
+  `server_output_is_a_single_named_image_with_non_apple_modifier_text` asserts
+  hidden individual glyphs and no tabindex. Those are prerequisite assertions,
+  **not** proof that the entire hint is hidden or visually faithful.
+- **07:** upstream example attaches focus/blur and calls `hint.onKeyDown(e)`
+  before `list.handleKeyDown(e)`. The hint key handler only dismisses on arrows;
+  it does not prevent default or stop propagation. There is no port API to
+  exercise handler order, event flags, or focus/blur attachment.
+- **08:** pinned Toolbar, TabList, and SegmentedControl sources import and call
+  `useKeyboardHint`. Current `src/toolbar/component.rs`,
+  `src/tab_list/component.rs`, and `src/segmented_control/` do not integrate it.
+  Existing roving navigation is not evidence of hint integration. Direct hook
+  usage must remain limited to custom roving-tabindex composites, not native
+  single controls.
+
+Exact prerequisites remain the shared upstream-owned APIs under `src/layer/`
+(context controller, dismissal stack/depth and module declarations) and
+`src/hooks/anchored_hint.rs`, with shared styles and bundle-order registration
+under `assets/styles/` as needed. Supply them or approve adaptation and access
+before implementing this hook. Requirement 08 additionally needs coordinator
+changes/path access to the three composite owners above, which this assignment
+cannot edit. A mounted custom fixture requires `examples/showcase.rs` wiring.
+Pinned appearance requires reproducible pinned-source reference captures and
+an executable image-output comparison; no DOM-only parity claim is made.
+
+Declared executable prerequisite suite: `kbd` (`cargo test --locked --test kbd`),
+not run here and not a hook closure suite. No Cargo, Chrome, background service,
+manual device check, or spoken-output check was run. Validation for this audit
+is evidence JSON parsing and `git diff --check` only. Parent closure remains
+with the coordinator.
