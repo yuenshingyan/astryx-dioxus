@@ -136,3 +136,50 @@ comparing the Dioxus output against those captures. Capture/browser execution is
 reserved for the coordinator. No visual parity, manual device checks or spoken
 output is claimed. Parent closure remains with the coordinator; evidence is in
 `docs/closure-evidence/Timer-closure-05.json`.
+
+## Timer-closure-09: inline, prominent, showcase and formats
+
+Reviewed `AGENTS.md`, recovery notes, saved Timer implementation/showcase at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and upstream component, spec,
+docs, `TimerShowcase` and `TimerFormats` source/metadata at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The assigned behavior already
+exists. Runtime, showcase and CSS remain unchanged.
+
+- **Timer:09:** Added `timer` test
+  `match_surrounding_text_keeps_copy_and_timer_in_inline_text_wrappers`, asserting
+  surrounding copy, nested spans, inherit type/color, no explicit size/weight,
+  and elapsed zero text. Extended `timer.browser` to compare computed color,
+  font size/weight/family and line height against the surrounding copy for the
+  actual **Match surrounding text** example, and require inline display on both
+  the Timer wrapper and native time. Previously computed inheritance was tested
+  only on the separate Inline template.
+- **Timer:10:** Added `timer` test
+  `prominent_elapsed_time_combines_body_large_primary_and_semibold`, asserting
+  all four overrides together on the wrapper and elapsed `0s`/`PT0S`. The live
+  suite also asserts the named example's body/lg/primary/semibold tuple.
+- **Timer:11–12:** Existing examples match pinned template composition; both
+  readings receive the same `long` origin, derived once from baseline minus
+  3,753,000ms. The live suite already checks named elapsed/clock output and their
+  represented-duration difference (allowing an asynchronous minute boundary).
+  Extended it to assert both Timer showcase readings are body/xl/primary/semibold
+  and both Formats readings are body/primary without size/weight overrides.
+  Source review establishes the shared origin; the tolerant live comparison
+  alone does not prove identical origins.
+
+Checks: `node --test tests/timer_scheduler.mjs` passed all six tests;
+`node --check tests/timer.browser.mjs`,
+`rustfmt --edition 2024 --check tests/timer.rs`, and `git diff --check` passed
+after correcting formatting.
+Cargo, Chrome, and the full shared suites were not run as instructed. Coordinator:
+run `cargo test --locked --test timer` and the existing `timer.browser` suite
+against the mounted showcase. No manual device or spoken-output checks claimed.
+
+**BLOCKED (pinned appearance, Timer:09–12):** Reproducible upstream reference
+captures and an actual rendered-output comparison fixture are missing. Exact
+prerequisite: captures of these four pinned examples with controlled clock,
+fonts, theme, viewport and browser engine, plus a test comparing the rendered
+Dioxus output against them. The coordinator must perform browser capture and
+comparison execution; Chrome is prohibited in this assignment. DOM/computed
+style assertions above are behavioral checks, not visual parity evidence.
+Parent closure remains with the coordinator; see
+`docs/closure-evidence/Timer-closure-09.json`.
