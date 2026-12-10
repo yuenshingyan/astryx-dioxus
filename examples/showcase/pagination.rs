@@ -1,3 +1,7 @@
+use std::future::Future;
+use std::pin::Pin;
+
+use dioxus::document::Eval;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
@@ -27,6 +31,7 @@ pub(super) fn PaginationExamples() -> Element {
             PaginationVariants {}
             PaginationWithTable {}
             PaginationClosureContracts {}
+            PaginationTransitionContract {}
         }
     }
 }
@@ -216,6 +221,53 @@ fn PaginationClosureContracts() -> Element {
                     on_page_size_change: move |next| events.write().push(format!("disabled-size:{next}")),
                 }
             }
+        }
+    }
+}
+
+// A manually released boundary makes overlapping loading actions deterministic and offline.
+#[component]
+fn PaginationTransitionContract() -> Element {
+    let mut page = use_signal(|| 1u32);
+    let mut requests = use_signal(Vec::<Eval>::new);
+    let mut events = use_signal(String::new);
+    use_drop(move || {
+        if let Ok(requests) = requests.try_peek() {
+            for request in requests.iter() {
+                let _ = request.send(false);
+            }
+        }
+    });
+    rsx! {
+        section { id: "pagination-transition-contract",
+            h3 { "Pagination — Transition contract" }
+            p { id: "pagination-transition-content", "Controlled content page {page}" }
+            PaginationWithOptions {
+                page: page(), total_pages: 4, variant: PaginationDisplay::Compact,
+                on_change: move |next| {
+                    page.set(next);
+                    events.write().push_str(&format!("change:{next};"));
+                },
+                change_action: move |next| -> Pin<Box<dyn Future<Output = ()>>> {
+                    events.write().push_str(&format!("action:{next};"));
+                    Box::pin(async move {
+                        let request = document::eval("await dioxus.recv();");
+                        requests.write().push(request);
+                        let _ = request.await;
+                        events.write().push_str(&format!("settled:{next};"));
+                    })
+                },
+            }
+            button { id: "pagination-finish-action", r#type: "button", disabled: requests.read().is_empty(),
+                onclick: move |_| {
+                    let mut requests = requests.write();
+                    if !requests.is_empty() {
+                        let _ = requests.remove(0).send(true);
+                    }
+                },
+                "Finish oldest page action"
+            }
+            output { id: "pagination-transition-events", "{events}" }
         }
     }
 }

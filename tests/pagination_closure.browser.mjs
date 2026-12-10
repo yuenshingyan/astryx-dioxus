@@ -75,6 +75,36 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   await evaluate(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))`);
   assert.equal(await evaluate(events), beforeDisabled, 'disabled controls must emit neither page nor size callbacks');
+  // Pagination:09: urgent change precedes async action; every outstanding action owns loading.
+  const transition = `document.querySelector('#pagination-transition-contract')`;
+  const transitionNav = `${transition}.querySelector('nav')`;
+  const trace = `document.querySelector('#pagination-transition-events').textContent`;
+  const live = `document.querySelector('[data-astryx-live-region="polite"]')`;
+  const advance = `${transitionNav}.querySelector('button[aria-label="Next page"]')`;
+  const finish = `document.querySelector('#pagination-finish-action')`;
+  assert.equal(await evaluate(`${transitionNav}.getAttribute('aria-label')`), 'Pagination');
+  assert.ok(await evaluate(`Boolean(${transition}.querySelector('#pagination-transition-content').compareDocumentPosition(${transitionNav}) & Node.DOCUMENT_POSITION_FOLLOWING)`));
+  assert.equal(await evaluate(`${transitionNav}.getAttribute('aria-busy')`), null);
+  assert.equal(await evaluate(`${transitionNav}.querySelectorAll('.astryx-spinner').length`), 0);
+  await evaluate(`${advance}.click()`);
+  await waitFor(`${trace} === 'change:2;action:2;' && !${finish}.disabled`);
+  await waitFor(`${live}?.textContent.includes('Page 2 of 4')`);
+  assert.equal(await evaluate(`${live}.getAttribute('aria-live')`), 'polite');
+  assert.equal(await evaluate(`${transitionNav}.getAttribute('aria-busy')`), 'true');
+  assert.equal(await evaluate(`${transitionNav}.querySelectorAll('.astryx-spinner').length`), 1);
+  assert.match(await evaluate(`${transition}.querySelector('p').textContent`), /content page 2/);
+  assert.notEqual(await evaluate(`${advance}.getAttribute('aria-disabled')`), 'true');
+  await evaluate(`${advance}.click()`);
+  await waitFor(`${trace} === 'change:2;action:2;change:3;action:3;'`);
+  await waitFor(`${live}?.textContent.includes('Page 3 of 4')`);
+  await evaluate(`${finish}.click()`);
+  await waitFor(`${trace}.endsWith('settled:2;')`);
+  assert.equal(await evaluate(`${transitionNav}.getAttribute('aria-busy')`), 'true', 'one outstanding action must keep loading');
+  assert.equal(await evaluate(`${transitionNav}.querySelectorAll('.astryx-spinner').length`), 1);
+  await evaluate(`${finish}.click()`);
+  await waitFor(`${trace}.endsWith('settled:2;settled:3;') && ${transitionNav}.getAttribute('aria-busy') === null`);
+  assert.equal(await evaluate(`${transitionNav}.querySelectorAll('.astryx-spinner').length`), 0);
+  assert.match(await evaluate(`${transition}.querySelector('p').textContent`), /content page 3/);
   assert.deepEqual(exceptions, []);
   console.log('Pagination closure: controlled requests, caller updates, arbitrary sizes, callback order, reset on page one, disabled display matrix passed');
 });

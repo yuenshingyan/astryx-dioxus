@@ -169,6 +169,76 @@ placeholder, and an extra choice. Cargo and Chrome were not run; coordinator
 execution of the repaired suite remains required. Pinned visual comparison
 remains blocked on the reference prerequisites described above.
 
+## Pagination-closure-09 evidence (agent-06)
+
+Reviewed the recovery notes and saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (its own diff is unrelated Stack
+Toast verifier work). Downloaded the five pinned Pagination component/doc/template
+sources from `meta/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`;
+`git hash-object` matched all five blob IDs listed above. The requested behavior
+already exists in `src/pagination/with_options.rs`; no production or CSS change
+was necessary.
+
+Extended executable suites (execution deferred to the coordinator):
+
+- `pagination_closure` Rust: added
+  `default_landmark_is_pagination_and_idle_has_no_transition_indicator`, asserting
+  the default nav label and absence of idle busy/spinner attributes.
+- `pagination_closure` browser: the new manually settled transition fixture checks
+  exact `change:2;action:2;change:3;action:3;` ordering, synchronous content updates,
+  shared polite region text, nav below controlled content, default name, and
+  enabled navigation while pending. Releasing the oldest of two actions must
+  retain busy/spinner; releasing both must remove them without reverting content.
+  The fixture releases pending eval boundaries on removal.
+- Existing `pagination` browser: checks every review's author/date/rating/quote,
+  card-before-nav order, transaction table headings/values and footer order,
+  exact size options, initial state of the four pinned variants and independence
+  after a compact change. Existing keyboard dots, size reset/new-total announcement,
+  input and cursor assertions remain. Input/None are additional API examples,
+  not counted as the four upstream variants.
+
+Local checks: both browser files passed `node --check`; standalone rustfmt ran on
+changed Rust files; `git diff --check` passed. No Cargo, Chrome, background server,
+manual device or spoken-output checks were run. These assertions are behavioral,
+not visual comparisons, and require coordinator execution.
+
+BLOCKED for pinned appearance of Pagination:10–12: there are no reproducible
+pinned React reference captures/artifacts for these three recipes and no matching
+output-image comparison in this worktree. Prerequisite: supply captures generated
+from the pinned templates with fixed viewport, theme, fonts and assets, plus an
+executable image comparison against Dioxus output under the same configuration.
+DOM assertions do not close appearance parity; no parent closure is claimed.
+
+## Pagination-closure-09 integration repair
+
+The coordinator's check at `23806f4b47b055b07a3e376e90ab974dcdd0239f`
+failed to compile the showcase because `Eval` is not exported by the Dioxus
+prelude. Added the explicit `dioxus::document::Eval` import to
+`examples/showcase/pagination.rs`, matching the existing showcase convention.
+The transition fixture and production behavior are unchanged. Confirmed the
+export in the installed Dioxus sources. Standalone rustfmt, both browser syntax
+checks, evidence JSON parsing and `git diff --check` passed locally. Cargo and
+Chrome were not run; coordinator execution of the declared suites remains
+required. The pinned-appearance blocker above remains unchanged.
+
+## Pagination-closure-09 transaction selector assertion repair
+
+The coordinator's check at `5aaae1c03fbf43f8d0af91472cd28461a0953791`
+passed both focused Rust suites, then failed the new transaction options assertion
+in the existing `pagination` browser suite. The shared native Selector always
+renders a disabled empty-value placeholder; this is intentional, not a Pagination
+regression. The repaired assertion compares every option's value, text, disabled
+and selected properties: the placeholder displays 10 and is unselected, and the
+four enabled choices are 10/25/50/100 with only 10 selected. Production code is
+unchanged. Re-read the pinned page-size template and confirmed its blob hash.
+
+Local `node --check tests/pagination.browser.mjs`, evidence JSON parsing and
+`git diff --check` passed. A Node VM check of the actual repaired assertion
+accepted the placeholder plus choices and rejected a missing or enabled
+placeholder, incorrect selection and an extra choice. No Cargo or Chrome was
+run; browser execution remains with the coordinator. The pinned-appearance
+prerequisites above remain blocked.
+
 ## Blocked
 
 - Pagination:07: Pagination rejects unsafe URLs through the shared filter, but
