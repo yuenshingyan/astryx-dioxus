@@ -382,6 +382,8 @@ mod use_input_status_icon;
 mod use_interactive_role;
 #[path = "showcase/use_merged_refs.rs"]
 mod use_merged_refs;
+#[path = "showcase/use_resizable.rs"]
+mod use_resizable;
 #[path = "showcase/use_translator.rs"]
 mod use_translator;
 #[path = "showcase/v_stack.rs"]
@@ -573,6 +575,7 @@ use use_input_container::UseInputContainerExamples;
 use use_input_status_icon::UseInputStatusIconExamples;
 use use_interactive_role::UseInteractiveRoleHookUsage;
 use use_merged_refs::UseMergedRefsExamples;
+use use_resizable::UseResizableExamples;
 use use_translator::UseTranslatorExamples;
 use v_stack::VStackExamples;
 use visually_hidden::VisuallyHiddenExamples;
@@ -1200,6 +1203,7 @@ fn App() -> Element {
             TabListExamples {}
             TabMenuExamples {}
             ResizeHandleExamples {}
+            UseResizableExamples {}
             GridSpanExamples {}
             HStackExamples {}
             VStackExamples {}

@@ -1,17 +1,32 @@
 const [id, vertical] = await dioxus.recv();
 let basis = null;
 let previous;
-const measure = () => {
-  const extent = id == null
-    ? (vertical ? window.innerHeight : window.innerWidth)
-    : (vertical ? basis?.clientHeight : basis?.clientWidth);
-  const result = extent > 0 ? extent : null;
+const publish = extent => {
+  const result = Number.isFinite(extent) && extent > 0 ? extent : null;
   if (result !== previous) {
     previous = result;
     dioxus.send(result);
   }
 };
-const resize = id == null ? null : new ResizeObserver(measure);
+const measure = () => {
+  if (id == null) return publish(vertical ? window.innerHeight : window.innerWidth);
+  if (!basis?.isConnected || !basis.getClientRects().length) return publish(null);
+  const style = getComputedStyle(basis);
+  const isSideways = /^(vertical|sideways)/.test(style.writingMode);
+  const isHeight = vertical !== isSideways;
+  const extent = isHeight
+    ? basis.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+    : basis.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  publish(extent);
+};
+const resize = id == null ? null : new ResizeObserver(entries => {
+  const entry = entries.find(entry => entry.target === basis);
+  if (!entry) return;
+  if (!basis.isConnected || !basis.getClientRects().length) return publish(null);
+  const box = entry.contentBoxSize?.[0];
+  if (box) return publish(vertical ? box.blockSize : box.inlineSize);
+  measure();
+});
 const retarget = () => {
   const next = document.getElementById(id);
   if (next !== basis) {
