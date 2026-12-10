@@ -1,0 +1,11 @@
+{
+  "assignment": "RadioList-closure-09",
+  "requirements": {
+    "RadioList:09": "radio_list browser compares Plan, exact Free/free/$0/mo, Pro/pro/$9/mo and Enterprise/enterprise/Custom tuples with prices queried from each row's .astryx-item__end. Selects every price tier and asserts exactly one native checked input and one controlled data-selected row. Existing implementation unchanged. Pinned raster appearance BLOCKED: reproducible upstream captures with viewport/font/theme/state metadata and an executable output-image comparison are missing.",
+    "RadioList:10": "radio_list browser compares the scoped notification-radio-group label, exact email/Email, sms/SMS and push/Push notification choices, initially empty enabled state, shared nonblank native name and distinct names across templates. Selecting every choice must update native checkedness and controlled row selection. Existing implementation unchanged; no visual parity claim.",
+    "RadioList:11": "radio_list browser resolves the descriptions group's aria-describedby to Choose how you would like to be notified and each radio's own aria-describedby to its exact pinned helper text. Compares all labels/values and initially unchecked states, then selects every option. Existing AX assertions verify group helper and SMS description. Pinned raster appearance remains BLOCKED on reference captures and executable image comparison.",
+    "RadioList:12": "radio_list browser asserts required and invalid group ARIA, no initial selection, exact referenced error text, and required/valueMissing/checkValidity for all three inputs. After selecting SMS it waits for invalid ARIA and description removal, asserts every native input is valid but still required, and asserts the error text is absent. Existing implementation unchanged. No visual parity, manual-device or spoken-output claim."
+  },
+  "rust": ["radio_list", "radio_list_closure"],
+  "browser": ["radio_list", "radio_list_sync"]
+}
