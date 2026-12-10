@@ -25,6 +25,16 @@ Added `dropdown_menu_item_closure` SSR assertions for omitted defaults, destruct
 
 **BLOCKED — pinned appearance:** computed-color and DOM assertions are not a visual comparison. Completion requires reproducible upstream reference captures at the pin and a permitted rendered-output comparison using matched theme, viewport, fonts and states. No reference raster comparison, manual device check or spoken-output verification is claimed. Parent closure remains with the coordinator.
 
+## DropdownMenuItem-closure-09
+
+Reviewed AGENTS.md, this port note, `docs/queue-recovery.md`, and the saved result at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. The current item implementation and showcase are unchanged from that saved result. Read the pinned item source and downloaded the Showcase template and its doc at `476a3153417dbf75c565f7df05b0784e94ddd59e`; the Showcase source blob is `639f9a737b16d864ac00c3b8e6e716d869a91d1c`.
+
+The assigned compound-icon/description showcase already exists, so production code is unchanged. Existing `dropdown_menu_item` browser assertions compare the ordered labels, descriptions (including absent Share description), icon presence, heading, variants and single non-nested-control row contract. Extended that executable suite to activate all four showcase rows individually and assert the corresponding output, dismissal and restored trigger focus. Existing `dropdown_menu_item_closure::supporting_slots_are_optional_presentational_content_of_one_row` verifies optional/populated supporting slots and one menuitem/tab stop. The local showcase intentionally adds destructive Delete and observable callback feedback relative to the upstream no-op callbacks/default Delete.
+
+Checks run: `node --check tests/dropdown_menu_item.browser.mjs`, evidence JSON parsing, and `git diff --check`. No Cargo, Chrome, background service, browser execution, manual device check or spoken-output verification was run or claimed. Execution of the declared Rust/browser suites remains with the coordinator.
+
+**BLOCKED — pinned Showcase appearance:** completion needs reproducible upstream reference captures at the pinned revision with matched theme, fonts, viewport and open/focus state, plus a permitted test comparing actual rendered output against those captures. No such reference comparison is available here; DOM assertions are not visual parity evidence. Parent closure remains with the coordinator.
+
 ## DropdownMenuItem-closure-05
 
 Reviewed AGENTS.md, the recovery notes, and the saved item, Basic fixture, and browser suites at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. These production files are unchanged from that saved result. Re-read the pinned item source (`b071ec07156946795330d201ddd971afb293da8b`), authoritative spec (`87db28318fcbff91a99129957047de91dd41600d`), and Basic template (`ab4746ee855de837920afb9a1abfb81f15b839bb`) at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected current item, shared keyboard activation and parent navigation, Item slot rendering, and the cooperating LinkProvider example. Assigned behavior already exists; production code is unchanged.
