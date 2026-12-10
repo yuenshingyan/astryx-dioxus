@@ -21,11 +21,70 @@ fn defaults_render_enabled_editor_and_empty_disabled_send() {
     let html = render_composer(|| rsx! { ChatComposer { on_submit: |_| {} } });
     let editor = opening_tag(&html, "textarea");
     assert!(editor.contains("aria-label=\"Message\""), "{html}");
+    assert!(
+        editor.contains("placeholder=\"Type a message...\""),
+        "{html}"
+    );
     assert!(!editor.contains("disabled"), "{html}");
     let action = opening_tag(&html, "button");
     assert!(action.contains("aria-label=\"Send\""), "{html}");
     assert!(action.contains("aria-disabled=\"true\""), "{html}");
     assert!(!html.contains("aria-label=\"Stop\""), "{html}");
+}
+
+#[test]
+fn all_seven_slots_render_in_composition_order_and_replace_defaults() {
+    let html = render_composer(|| {
+        rsx! {
+            ChatComposer { on_submit: |_| {},
+                drawer: rsx! { span { "slot-drawer" } },
+                header_actions: rsx! { span { "slot-header-actions" } },
+                header_context: rsx! { span { "slot-header-context" } },
+                input: rsx! { input { "aria-label": "Custom editor" } },
+                footer_actions: rsx! { span { "slot-footer-actions" } },
+                send_actions: rsx! { span { "slot-send-actions" } },
+                send_button: rsx! { button { "Custom send" } },
+            }
+        }
+    });
+    let positions = [
+        "slot-drawer",
+        "astryx-chat-composer__body",
+        "slot-header-actions",
+        "slot-header-context",
+        "Custom editor",
+        "slot-footer-actions",
+        "slot-send-actions",
+        "Custom send",
+    ]
+    .map(|marker| {
+        html.find(marker)
+            .unwrap_or_else(|| panic!("missing {marker}: {html}"))
+    });
+    assert!(positions.windows(2).all(|pair| pair[0] < pair[1]), "{html}");
+    assert!(!html.contains("<textarea"), "{html}");
+    assert!(!html.contains("aria-label=\"Send\""), "{html}");
+}
+
+#[test]
+fn input_and_send_replacements_are_independent() {
+    let custom_input = render_composer(|| {
+        rsx! { ChatComposer { on_submit: |_| {}, input: rsx! { input { "aria-label": "Custom" } } } }
+    });
+    assert!(!custom_input.contains("<textarea"), "{custom_input}");
+    assert!(
+        custom_input.contains("aria-label=\"Send\""),
+        "{custom_input}"
+    );
+    let custom_send = render_composer(|| {
+        rsx! { ChatComposer { on_submit: |_| {}, send_button: rsx! { button { "Custom" } } } }
+    });
+    assert!(custom_send.contains("<textarea"), "{custom_send}");
+    assert!(
+        !custom_send.contains("aria-label=\"Send\""),
+        "{custom_send}"
+    );
+    assert_eq!(custom_send.matches("astryx-chat-composer__row").count(), 1);
 }
 
 #[test]
