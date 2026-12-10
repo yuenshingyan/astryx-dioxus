@@ -14,6 +14,76 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/s
 - **List:08 (static), List:13 (static)**: Updates without an animation handle remain immediate. ListItem still delegates static label, description, and start/end slots to Item. List still clips inline overflow without introducing a scroll container.
 - **Verification only**: Run the coordinator's stylesheet bundle, Rust/WASM checks, and `tests/list.browser.mjs` / `tests/list_item.browser.mjs`. Still needed: rendered comparisons with the pinned examples, manual assistive technology, and cross-engine geometry (especially RTL, asymmetric padding, nested hosts, and the supported Dialog, BottomSheet, Section, and ScrollableArea hosts). No browser or Rust build was run for this assignment.
 
+## Closure assignment List-closure-01
+
+Reviewed the saved baseline `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+`docs/queue-recovery.md`, and the recovered `e0454060` / saved `6175572b`
+ListItem showcase contributions before adding tests. Current `src/list/`,
+`src/item/component.rs`, List showcase, and existing List suites match that
+baseline. No production, stylesheet, or example changes were needed.
+
+Re-fetched the pinned List source/spec, ListItem source and Item source at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Git blob IDs:
+List `8fba297c4b35125380a641ec851b1419de72d546`, spec
+`6da3048131f681eebd74b590df4090496de7ff8d`, ListItem
+`e21993d1e4c317d28a66700cf8b786db10e154c7`, Item
+`33a18f0c2710315510d38ea5edbbb9460bfbc4bc`.
+
+- **List:01**: `list_settings_reach_every_row_in_all_density_divider_marker_edge_combinations`
+  asserts density on the list and both rows across all 96 combinations.
+  `list_closure.browser` compares block padding against 4/8/12px for
+  compact/balanced/spacious, independently of edge, dividers and direction.
+  **44px interactive target remains BLOCKED**: upstream ListItem attaches
+  `useTouchHitArea` only for enabled onClick/href/interactiveRef rows; shared
+  Item and Rust ListItem have no equivalent action surface. Prerequisite is
+  Item-owned action/delegation support in `src/item/component.rs` (outside
+  this assignment's allowed paths), then ListItem forwarding and attachment
+  to the existing `src/utils/touch_hit_area.rs` owner. Only then can tests
+  assert coarse-pointer reach toward 44px, neighbor clamping, actual hit
+  routing and unchanged visible geometry against a fine-pointer baseline.
+- **List:02**: The same Rust matrix asserts divider omission/presence on
+  the list and both row classes. `list_closure.browser` compares 2px versus
+  zero gap and 1px divider borders only between rows, never after the last.
+  `list_headers_have_distinct_ids_and_override_only_their_own_list_name`
+  checks separate header IDs, association with header text, consumer-name
+  override only with a header, preserved caller name without a header and
+  no naming attribute for an unnamed list. Existing `list.browser` checks
+  the accessible list name `Setup resources` in the AX tree.
+- **List:03**: The matrix asserts native ul/ol, explicit list role, all four
+  marker settings, decorative marker hiding and native default start 1.
+  `ordered_starts_accept_signed_boundaries_without_limiting_row_count`
+  checks 137 rows at six starts including zero, negative, 98, and both i32
+  boundaries, exact counter reset without subtraction overflow, and native
+  start omission only for 1. Existing `list` covers mixed caller-owned li
+  rows and 105 rows across digit counts. This is not shared counter-column
+  alignment evidence (that remains the separate Item-owner blocker below).
+- **List:04**: The matrix checks all four edges, including padded default
+  in existing `list_defaults_are_unordered_balanced_padded_and_undivided`.
+  `list_closure.browser` compares row start/end and first-content starts
+  against explicit expected offsets for 192 probes: label, circle marker,
+  real showcase SVG icon, and Avatar; all densities/edges/divider states in
+  LTR and RTL with asymmetric 24px/32px host insets. It asserts leading
+  anatomy, not the label, sits on the host content line for flush/outset/bleed.
+  The probes clone actual rendered rows and change their CSS settings;
+  Rust independently verifies the prop-to-markup inheritance. Existing
+  `list.browser` covers themed and unsupported-host geometry.
+
+These are SSR, accessibility-tree and CSS geometry assertions, **not pinned
+visual comparisons**. No reproducible List reference captures or runnable
+port/reference image comparison were found in the saved contribution or
+`tests/fixtures/`. Pinned appearance closure is **BLOCKED** on original
+captures at the pinned revision with viewport, DPR, theme, fonts, state and
+capture recipe metadata, plus an executable comparison of actual port output
+against those references. No visual parity is claimed.
+
+Ran standalone `rustfmt --edition 2024 tests/list_closure.rs`, syntax checks
+for `tests/list.browser.mjs` and `tests/list_closure.browser.mjs`, evidence
+JSON parsing and `git diff --check`. Cargo, Chrome, services, full shared
+checks and raster comparisons were not run, as requested. Coordinator suites:
+`list`, `list_closure` (Rust), `list.browser`, `list_closure.browser` (browser).
+No manual device or spoken-output checks are claimed. Parent closure remains
+with the coordinator.
+
 ## Blocked implementation
 
 - **List:01 (44px interactive target), List:13 (interactive and swipe rows), List:16 (message row activation)**: `src/item/component.rs` must supply the native action surface, associated state and accessible name, and the swipe integration. The shared touch geometry controller already exists at `src/utils/touch_hit_area.rs`; it needs an actual row action to extend. See [ListItem](list-item-port.md).
