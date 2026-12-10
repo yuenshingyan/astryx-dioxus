@@ -131,6 +131,21 @@ Compared the [MoreMenu implementation](https://github.com/meta/astryx/blob/476a3
   establishes pinned visual parity. Shared sheet chrome/motion differences below
   remain outside this assignment.
 
+## Integration repair (MoreMenu-closure-05)
+
+- Reviewed checkpoint `dc56c802b6d1ba3e872e93088e9a43649c32aadf` failure
+  without merging it. `presentation_and_controlled_state_remain_independent`
+  expected `bottom-sheet`, but shared DropdownMenu intentionally renders the
+  internal `data-menu-presentation="sheet"` token for `BottomSheet`.
+- Corrected only that expected token. All 12 policy/state combinations,
+  controlled metadata and disclosure assertions remain intact; no production
+  behavior changed. Re-read the pinned upstream wrapper and saved result.
+- Checks: targeted `rustfmt --check`, static comparison of all four expected
+  tokens against the shared controller mapping, evidence JSON parsing and
+  `git diff --check`. Cargo and Chrome were not run, as requested; the
+  coordinator must rerun declared suites. Adaptive policy and pinned visual
+  comparison blockers above remain unresolved.
+
 ## Blocked outside assigned paths
 
 - **05 — Adaptive breakpoint:** `src/dropdown_menu/dropdown_menu.js` currently uses `(max-width: 639px) and (pointer: coarse)`. The shared policy needs a coarse **primary** pointer and either width below the active theme's md breakpoint (768 px by default) or height below 500 px. It must be fixed in the shared controller, not overridden in MoreMenu.

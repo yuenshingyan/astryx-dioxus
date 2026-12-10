@@ -37,10 +37,9 @@ fn presentation_and_controlled_state_remain_independent() {
         .filter(|tag| tag.contains(" data-menu-presentation=\""))
         .collect();
     assert_eq!(panels.len(), 12);
-    for (panels, presentation) in
-        panels
-            .chunks_exact(3)
-            .zip(["default", "popover", "bottom-sheet", "adaptive"])
+    for (panels, presentation) in panels
+        .chunks_exact(3)
+        .zip(["default", "popover", "sheet", "adaptive"])
     {
         for (panel, state) in panels.iter().zip([None, Some("false"), Some("true")]) {
             assert_eq!(attr(panel, "data-menu-presentation"), presentation);
