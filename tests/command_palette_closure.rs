@@ -9,6 +9,58 @@ mod command_palette_examples;
 use command_palette_examples::CommandPaletteExamples;
 
 #[test]
+fn static_showcase_renders_five_pinned_commands_with_keyboard_guidance() {
+    let mut dom = VirtualDom::new(|| rsx! { CommandPaletteExamples {} });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let (_, recipe) = html
+        .split_once("id=\"command-palette-examples\"")
+        .expect("named static showcase");
+    let (preview, _) = recipe
+        .split_once("id=\"command-palette-trigger\"")
+        .expect("additional modal launcher follows static preview");
+
+    assert!(preview.contains("Command Palette"), "{preview}");
+    assert!(preview.contains("role=\"combobox\""), "{preview}");
+    assert!(
+        preview.contains("aria-label=\"Search commands\""),
+        "{preview}"
+    );
+    assert!(preview.contains("role=\"listbox\""), "{preview}");
+    assert_eq!(preview.matches("role=\"option\"").count(), 5, "{preview}");
+    let mut remaining = preview;
+    for (value, label) in [
+        ("home", "Home"),
+        ("settings", "Settings"),
+        ("profile", "Profile"),
+        ("dashboard", "Dashboard"),
+        ("help", "Help"),
+    ] {
+        let (_, row) = remaining
+            .split_once(&format!("data-value=\"{value}\""))
+            .unwrap_or_else(|| panic!("missing ordered command {value}: {preview}"));
+        let (row, after) = row.split_once("</div>").expect("command row boundary");
+        assert!(row.contains(label), "missing label {label}: {row}");
+        remaining = after;
+    }
+    assert_eq!(preview.matches("data-highlighted=").count(), 1, "{preview}");
+    assert_eq!(
+        preview.matches("aria-selected=\"false\"").count(),
+        5,
+        "{preview}"
+    );
+    for hint in ["Navigate", "Select", "Close"] {
+        assert!(remaining.contains(hint), "missing hint {hint}: {remaining}");
+    }
+    for fragment in ["<dialog ", "aria-modal=", "autofocus"] {
+        assert!(
+            !preview.contains(fragment),
+            "unexpected {fragment}: {preview}"
+        );
+    }
+}
+
+#[test]
 fn named_custom_footer_recipe_replaces_hints_with_supporting_tip_and_keycaps() {
     let mut dom = VirtualDom::new(|| rsx! { CommandPaletteExamples {} });
     dom.rebuild_in_place();

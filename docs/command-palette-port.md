@@ -108,6 +108,44 @@ missing. They and execution of an actual raster comparison are prerequisites;
 DOM assertions and unrelated child replay captures are not visual parity.
 Parent closure remains with the coordinator.
 
+## Assigned static recipe audit: CommandPalette-closure-13
+
+Reviewed `AGENTS.md`, all seven Command Palette port notes, recovery notes, and
+saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier
+changes only). Read `CommandPaletteShowcase.doc.mjs` and its `.tsx` directly
+from upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`. The pinned recipe
+is an open inline palette with Home, Settings, Profile, Dashboard and Help;
+it does not register a global keyboard shortcut. The existing local showcase
+already has these five commands, plus a separate modal launcher. No production
+or showcase code changed.
+
+- **13 — behavior assertions added, execution pending:**
+  `static_showcase_renders_five_pinned_commands_with_keyboard_guidance` in
+  `command_palette_closure` renders the actual showcase and isolates the static
+  preview before the extra launcher. It asserts the five ordered values/labels,
+  query/list roles, independent query name, one highlight, five unselected rows,
+  Navigate/Select/Close guidance, and no dialog, modal semantics or autofocus.
+  `command_palette.browser` now independently focuses that inline query,
+  compares all five value/label pairs in order, and activates every command with
+  Enter while asserting the reported identifier and retained preview. ArrowDown
+  wraps Help to Home; ArrowUp wraps Home to Help then moves to Dashboard.
+  Each active-state assertion requires query focus, a contained active descendant,
+  exactly one matching highlight, no persistent selection and no dialog.
+  Mixed-case `DaSh` filters to Dashboard; Enter reports `dashboard`; clearing
+  restores the exact five ordered commands and initial Home highlight.
+- **Pinned appearance — BLOCKED:** no reproducible full-palette upstream
+  reference captures were found. Closure requires captures of this pinned recipe
+  with recorded viewport, theme, Figtree/font configuration, browser version and
+  DPR, plus an executed test comparing the actual Rust output against those
+  captures. Existing child-only source replays do not establish full static
+  palette parity. No screenshot reference or visual claim was fabricated.
+
+Validation: standalone rustfmt, JavaScript syntax, evidence JSON parsing and
+`git diff --check` only. Cargo and Chrome were not run by instruction; the
+existing executable `command_palette_closure` Rust and `command_palette` browser
+suites await coordinator execution. No manual device or spoken-output checks
+are claimed. Parent checklist closure remains with the coordinator.
+
 ## Blocked integration
 
 The source-backed `CommandPaletteWithOptions` and the five supplemental patterns are saved at `0109c0f` (`agent-04/command-palette`, also in `b8eb2db`), but the source-backed changes are not in this worktree's base. Restoring them as a usable additive API requires `src/lib.rs` for public exports and `src/typeahead/base_typeahead.rs`, `src/typeahead/base_typeahead/search.rs`, `src/typeahead/mod.rs`, and `src/typeahead/types.rs` to make the Typeahead-owned request lifecycle and static factory reusable. These files are outside this assignment. The saved showcase's extra global shortcut uses `examples/showcase/command_palette_shortcut.js`, also outside the assignment; the pinned static example does not require a global shortcut.

@@ -125,6 +125,52 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const inline = "document.querySelector('#command-palette-examples [role=combobox]')";
   assert.equal(await evaluate(`document.getElementById(${inline}.getAttribute('aria-controls')).querySelectorAll('[role=option]').length`), 5);
   assert.equal(await evaluate(`${inline}.hasAttribute('data-autofocus') || ${inline}.closest('dialog') !== null`), false);
+  // Exercise the pinned static inline recipe itself, independently of the extra modal.
+  const inlineList = `document.getElementById(${inline}.getAttribute('aria-controls'))`;
+  const inlineActive = `document.getElementById(${inline}.getAttribute('aria-activedescendant'))`;
+  const pinnedCommands = [
+    ['home', 'Home'], ['settings', 'Settings'], ['profile', 'Profile'],
+    ['dashboard', 'Dashboard'], ['help', 'Help'],
+  ];
+  assert.deepEqual(await evaluate(`[...${inlineList}.querySelectorAll('[role=option]')]
+    .map(row => [row.dataset.value, row.textContent])`), pinnedCommands);
+  await evaluate(`${inline}.focus()`);
+  const assertInlineActive = async value => {
+    await waitFor(`${inlineActive}?.dataset.value === ${JSON.stringify(value)}`);
+    assert.deepEqual(await evaluate(`(() => {
+      const query = ${inline};
+      const list = ${inlineList};
+      return [document.activeElement === query, list.contains(${inlineActive}),
+        [...list.querySelectorAll('[data-highlighted]')].map(row => row.dataset.value),
+        list.querySelectorAll('[aria-selected=true], [data-selected]').length,
+        query.closest('dialog') === null];
+    })()`), [true, true, [value], 0, true]);
+  };
+  for (const [value] of pinnedCommands) {
+    await assertInlineActive(value);
+    await press('Enter', 13);
+    await waitFor(`${selectedOutput}.textContent === ${JSON.stringify(value)}`);
+    // Inline selection reports the identifier without removing the preview.
+    assert.equal(await evaluate(`${inlineList}.querySelectorAll('[role=option]').length`), 5);
+    await press('ArrowDown', 40);
+  }
+  await assertInlineActive('home');
+  await press('ArrowUp', 38);
+  await assertInlineActive('help');
+  await press('ArrowUp', 38);
+  await assertInlineActive('dashboard');
+  await send('Input.insertText', {text: 'DaSh'});
+  await waitFor(`${inlineList}.querySelectorAll('[role=option]').length === 1`);
+  await assertInlineActive('dashboard');
+  assert.equal(await evaluate(`${inlineActive}.textContent`), 'Dashboard');
+  await press('Enter', 13);
+  await waitFor(`${selectedOutput}.textContent === 'dashboard'`);
+  await evaluate(`${inline}.select()`);
+  await press('Backspace', 8);
+  await waitFor(`${inlineList}.querySelectorAll('[role=option]').length === 5`);
+  assert.deepEqual(await evaluate(`[...${inlineList}.querySelectorAll('[role=option]')]
+    .map(row => [row.dataset.value, row.textContent])`), pinnedCommands);
+  await assertInlineActive('home');
   const footer = "document.querySelector('#command-palette-custom-footer .astryx-command-palette-footer')";
   assert.match(await evaluate(`${footer}.textContent`), /Pro tip: use.* to open anywhere/);
   assert.equal(await evaluate(`${footer}.textContent.includes('Navigate')`), false);
