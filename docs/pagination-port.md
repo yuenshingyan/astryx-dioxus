@@ -221,6 +221,24 @@ checks, evidence JSON parsing and `git diff --check` passed locally. Cargo and
 Chrome were not run; coordinator execution of the declared suites remains
 required. The pinned-appearance blocker above remains unchanged.
 
+## Pagination-closure-09 transaction selector assertion repair
+
+The coordinator's check at `5aaae1c03fbf43f8d0af91472cd28461a0953791`
+passed both focused Rust suites, then failed the new transaction options assertion
+in the existing `pagination` browser suite. The shared native Selector always
+renders a disabled empty-value placeholder; this is intentional, not a Pagination
+regression. The repaired assertion compares every option's value, text, disabled
+and selected properties: the placeholder displays 10 and is unselected, and the
+four enabled choices are 10/25/50/100 with only 10 selected. Production code is
+unchanged. Re-read the pinned page-size template and confirmed its blob hash.
+
+Local `node --check tests/pagination.browser.mjs`, evidence JSON parsing and
+`git diff --check` passed. A Node VM check of the actual repaired assertion
+accepted the placeholder plus choices and rejected a missing or enabled
+placeholder, incorrect selection and an extra choice. No Cargo or Chrome was
+run; browser execution remains with the coordinator. The pinned-appearance
+prerequisites above remain blocked.
+
 ## Blocked
 
 - Pagination:07: Pagination rejects unsafe URLs through the shared filter, but

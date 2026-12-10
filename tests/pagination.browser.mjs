@@ -93,7 +93,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const expected of ['Date', 'Description', 'Amount', 'Payment received', '$2,450.00', 'Subscription renewal', '$99.00', 'Refund issued', '-$180.00', 'Invoice paid', '$1,200.00']) {
     assert.ok(transactionText.includes(expected), expected);
   }
-  assert.deepEqual(await evaluate(`Array.from(${transactions}.querySelector('select').options, option => option.value)`), ['10', '25', '50', '100']);
+  // The native Selector retains a disabled placeholder even when a choice is selected.
+  assert.deepEqual(await evaluate(`Array.from(${transactions}.querySelector('select').options, option => ({
+    value: option.value, text: option.textContent, disabled: option.disabled, selected: option.selected,
+  }))`), [
+    {value: '', text: '10', disabled: true, selected: false},
+    {value: '10', text: '10', disabled: false, selected: true},
+    {value: '25', text: '25', disabled: false, selected: false},
+    {value: '50', text: '50', disabled: false, selected: false},
+    {value: '100', text: '100', disabled: false, selected: false},
+  ]);
   await evaluate(`${button(transactions, 'Next page')}.click()`);
   await waitFor(`${transactions}.textContent.includes('11–20 of 350')`);
   await waitFor(`(${announcement}).includes('Page 2 of 35')`);
