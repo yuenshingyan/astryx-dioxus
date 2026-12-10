@@ -3,7 +3,10 @@ use std::collections::HashSet;
 
 use dioxus::prelude::*;
 
-use astryx_dioxus::{Table, TableDataRow, UseTableGroupedRowsConfig, use_table_grouped_rows};
+use astryx_dioxus::{
+    Table, TableDataRow, UseTableGroupedRowsConfig, UseTableGroupedRowsResult,
+    use_table_grouped_rows,
+};
 
 const ROWS: [(&str, &str); 5] = [
     ("Zeta", "Zara"),
@@ -152,6 +155,50 @@ fn CustomGroups(is_collapsed: bool) -> Element {
         );
     }
     rsx! { Table { data: result.data, grouped: result.plugin } }
+}
+
+#[test]
+fn returned_data_plugin_and_id_key_render_only_the_supplied_prefix() {
+    for loaded in 0..=3 {
+        let html = dioxus_ssr::render_element(rsx! { SuppliedPrefix { loaded } });
+        assert_eq!(html.contains("Zara"), loaded > 0);
+        assert_eq!(html.contains("Zoë"), loaded > 1);
+        assert_eq!(html.contains("Bea"), loaded > 2);
+        assert_eq!(html.contains("Collapse group Zeta"), loaded > 0);
+        assert_eq!(html.contains("Collapse group Beta"), loaded > 2);
+        if loaded > 0 {
+            let count = loaded.min(2);
+            assert!(html.contains(&format!("({count})")));
+        }
+    }
+}
+
+#[component]
+fn SuppliedPrefix(loaded: usize) -> Element {
+    // The hook groups exactly the caller's slice, without sorting by key or name.
+    let ordered = [ROWS[0], ROWS[3], ROWS[1]];
+    let UseTableGroupedRowsResult {
+        data,
+        plugin,
+        id_key,
+    } = use_table_grouped_rows(UseTableGroupedRowsConfig {
+        data: &ordered[..loaded],
+        columns: &[&|(_, name)| rsx! { "{name}" }],
+        group_by: &|(team, _)| (*team).to_owned(),
+        collapsed_groups: &HashSet::new(),
+        on_toggle_group: use_callback(|_: String| {}),
+        render_group_header: None,
+        get_row_key: Some(&|(_, name)| (*name).to_owned()),
+        group_order: &[],
+    });
+    assert_eq!(
+        keys(&data.rows, id_key),
+        ordered[..loaded]
+            .iter()
+            .map(|(_, name)| *name)
+            .collect::<Vec<_>>()
+    );
+    rsx! { Table { data, grouped: plugin } }
 }
 
 fn keys(rows: &[TableDataRow], key: fn(&TableDataRow) -> &str) -> Vec<&str> {
