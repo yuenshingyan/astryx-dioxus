@@ -62,6 +62,77 @@ fn enterprise_recipe_keeps_icon_links_and_primary_upgrade_in_separate_slots() {
 }
 
 #[test]
+fn multiple_dropdown_recipe_keeps_two_independent_named_popups_and_pricing() {
+    let html = render_recipes();
+    assert!(html.contains("TopNav — Multiple Dropdowns"), "{html}");
+    let nav = navigation(&html, "Products and resources");
+    assert_eq!(nav.matches("aria-haspopup=\"menu\"").count(), 2, "{nav}");
+    assert_eq!(nav.matches("aria-expanded=\"false\"").count(), 2, "{nav}");
+    assert_eq!(nav.matches("role=\"menu\"").count(), 2, "{nav}");
+    assert_eq!(nav.matches("role=\"menuitem\"").count(), 5, "{nav}");
+    let controls = nav
+        .split("aria-controls=\"")
+        .skip(1)
+        .map(|suffix| suffix.split_once('"').expect("control id").0)
+        .collect::<Vec<_>>();
+    assert_eq!(controls.len(), 2, "{nav}");
+    assert_ne!(controls[0], controls[1], "peers must own distinct panels");
+    for id in controls {
+        assert!(nav.contains(&format!("id=\"{id}\"")), "{nav}");
+        assert!(
+            nav.contains(&format!("aria-labelledby=\"{id}-trigger\"")),
+            "{nav}"
+        );
+    }
+    let labels = [
+        "Products",
+        "Analytics",
+        "Track behavior",
+        "Security",
+        "Enterprise protection",
+        "Resources",
+        "Documentation",
+        "API Reference",
+        "Community Forum",
+        "Pricing",
+    ];
+    let positions = labels.map(|label| nav.find(label).expect("recipe content"));
+    assert!(positions.windows(2).all(|pair| pair[0] < pair[1]), "{nav}");
+    assert!(!nav.contains("astryx-top-nav__end"), "{nav}");
+}
+
+#[test]
+fn logo_recipe_keeps_brand_in_one_link_and_profile_in_end_slot() {
+    let html = render_recipes();
+    assert!(html.contains("TopNav — With Logo"), "{html}");
+    let nav = navigation(&html, "Workspace navigation");
+    let (heading, rest) = nav.split_once("astryx-top-nav__start").expect("start");
+    assert_eq!(heading.matches("<a ").count(), 1, "{heading}");
+    assert!(heading.contains("href=\"#top-nav-with-logo\""), "{heading}");
+    let brand = heading.split_once("<a ").expect("brand link").1;
+    let brand = brand.split_once("</a>").expect("closed brand link").0;
+    assert!(
+        brand.contains("<svg") && brand.contains("My App"),
+        "{brand}"
+    );
+    assert!(brand.contains("aria-hidden=\"true\""), "{brand}");
+    assert!(!brand.contains("<button"), "{brand}");
+    let (links, end) = rest.split_once("astryx-top-nav__end").expect("end");
+    assert_eq!(links.matches("<a ").count(), 3, "{links}");
+    assert_eq!(links.matches("aria-current=\"page\"").count(), 1, "{links}");
+    let positions =
+        ["Overview", "Analytics", "Reports"].map(|label| links.find(label).expect("destination"));
+    assert!(
+        positions.windows(2).all(|pair| pair[0] < pair[1]),
+        "{links}"
+    );
+    assert_eq!(end.matches("<button ").count(), 1, "{end}");
+    assert!(end.contains("aria-label=\"Profile\""), "{end}");
+    assert!(end.contains("astryx-button--ghost"), "{end}");
+    assert!(end.contains("<svg"), "{end}");
+}
+
+#[test]
 fn center_without_end_keeps_a_balancing_region() {
     let mut dom = VirtualDom::new(|| {
         rsx! {

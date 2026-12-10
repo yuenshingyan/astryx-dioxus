@@ -52,6 +52,8 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
     ['top-nav-enterprise-dashboard', 'TopNav — Enterprise Dashboard'],
     ['top-nav-hover-menu', 'TopNav — Hover Menu'],
     ['top-nav-marketing-navigation', 'TopNav — Mega Menu'],
+    ['top-nav-multiple-dropdowns', 'TopNav — Multiple Dropdowns'],
+    ['top-nav-with-logo', 'TopNav — With Logo'],
   ]) {
     assert.equal(await evaluate(`${select(`#${id} h3`)}.textContent`), title);
   }
@@ -125,7 +127,47 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   await waitFor(`${open(products)} && ${panel(products)}.contains(document.activeElement)`);
   await hover(resources);
   await waitFor(`${open(resources)} && ${closed(products)}`);
-  assert.match(await evaluate(`${panel(resources)}.textContent`), /Documentation/);
+  assert.deepEqual(await evaluate(`[...${panel(resources)}.querySelectorAll('[role=menuitem]')].map(row => [
+    row.textContent.trim(), row.getAttribute('href'), !!row.querySelector('svg'),
+    !!row.querySelector('.astryx-nav-heading-menu-item__description')])`), [
+    ['Documentation', '#top-nav-multiple-dropdowns', false, false],
+    ['API Reference', '#top-nav-multiple-dropdowns', false, false],
+    ['Community Forum', '#top-nav-multiple-dropdowns', false, false],
+  ]);
+  assert.deepEqual(await evaluate(`[...${panel(products)}.querySelectorAll('[role=menuitem]')].map(row => [
+    row.querySelector('.astryx-nav-heading-menu-item__label').textContent,
+    row.querySelector('.astryx-nav-heading-menu-item__description').textContent,
+    !!row.querySelector('svg[aria-hidden=true]'), row.getAttribute('href')])`), [
+    ['Analytics', 'Track behavior', true, '#top-nav-multiple-dropdowns'],
+    ['Security', 'Enterprise protection', true, '#top-nav-multiple-dropdowns'],
+  ]);
+  const multiple = select('#top-nav-multiple-dropdowns nav');
+  const assertOnlyOpen = async trigger => {
+    assert.ok(await evaluate(open(trigger)));
+    assert.equal(await evaluate(`${multiple}.querySelectorAll('[popover]:popover-open').length`), 1,
+      'exactly one peer popup is visible');
+  };
+  await assertOnlyOpen(resources);
+  // End the first keyboard-to-hover case before exercising pure hover switches.
+  await hover(select('#top-nav-multiple-dropdowns h3'));
+  await waitFor(closed(resources));
+  // The controller deliberately suppresses re-entry for 300ms after closing.
+  await pause(350);
+  const pricing = `${multiple}.querySelector('.astryx-top-nav__start > a')`;
+  await evaluate(`${pricing}.focus()`);
+  for (const [next, previous] of [[products, resources], [resources, products], [products, resources]]) {
+    await hover(next);
+    await waitFor(`${open(next)} && ${closed(previous)}`);
+    await assertOnlyOpen(next);
+    assert.ok(await evaluate(`document.activeElement === ${pricing}`), 'hover switching does not steal focus');
+    await pause(350);
+  }
+  // Activating either peer must also replace the current popup and focus its first row.
+  for (const [next, previous] of [[resources, products], [products, resources]]) {
+    await pressEnter(next);
+    await waitFor(`${open(next)} && ${closed(previous)} && document.activeElement === ${panel(next)}.querySelector('[role=menuitem]')`);
+    await assertOnlyOpen(next);
+  }
 
   const marketing = select('#top-nav-marketing-navigation nav');
   const mega = select('#top-nav-marketing-navigation button[aria-controls]');
@@ -163,10 +205,40 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
 
   const logo = select('#top-nav-with-logo .astryx-top-nav__heading a');
   assert.equal(await evaluate(`${logo}.getAttribute('href')`), '#top-nav-with-logo');
-  assert.ok(await evaluate(`!!${logo}.querySelector('svg')`));
+  assert.ok(await evaluate(`!!${logo}.querySelector('svg[aria-hidden=true]')`));
+  assert.equal(await evaluate(`${logo}.textContent.trim()`), 'My App');
+  assert.equal(await evaluate(`${logo}.querySelectorAll('a,button,input,[tabindex]').length`), 0,
+    'brand is one link, without nested interactive controls');
+  const workspace = select('#top-nav-with-logo nav');
+  assert.deepEqual(await evaluate(`[...${workspace}.querySelector('.astryx-top-nav__start').querySelectorAll('a')].map(a => [a.textContent.trim(), a.getAttribute('aria-current')])`),
+    [['Overview', 'page'], ['Analytics', null], ['Reports', null]]);
+  const click = async node => {
+    await hover(node);
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1,
+      ...await evaluate(`(() => { const r = ${node}.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`)});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1,
+      ...await evaluate(`(() => { const r = ${node}.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`)});
+  };
+  // Observe native activation, then cancel only navigation to keep the fixture mounted.
+  await evaluate(`window.topNavBrandPicks = []; ${logo}.addEventListener('click', event => {
+    window.topNavBrandPicks.push({href: event.currentTarget.getAttribute('href'),
+      trusted: event.isTrusted, cancelled: event.defaultPrevented});
+    event.preventDefault();
+  })`);
+  for (const target of [`${logo}.querySelector('svg')`, `${logo}.querySelector('.astryx-top-nav-heading__title')`]) {
+    await click(target);
+  }
+  await pressEnter(logo);
+  assert.deepEqual(await evaluate('window.topNavBrandPicks'), Array.from({length: 3}, () =>
+    ({href: '#top-nav-with-logo', trusted: true, cancelled: false})),
+  'logo artwork, title and Enter activate the brand link');
   const profile = select('#top-nav-with-logo button[aria-label=Profile]');
-  await evaluate(`${profile}.click()`);
-  await waitFor("[...document.querySelectorAll('.astryx-hosted-toast')].some(toast => toast.textContent.includes('Demo: your profile menu would open here'))");
+  assert.ok(await evaluate(`${profile}.classList.contains('astryx-button--ghost') && !!${profile}.querySelector('svg[aria-hidden=true]')`));
+  for (const activate of [pressEnter, click]) {
+    await evaluate(`document.querySelectorAll('.astryx-hosted-toast').forEach(toast => toast.dataset.topNavPrior = 'true')`);
+    await activate(profile);
+    await waitFor("[...document.querySelectorAll('.astryx-hosted-toast:not([data-top-nav-prior])')].some(toast => toast.textContent.includes('Demo: your profile menu would open here'))");
+  }
   assert.deepEqual(exceptions, []);
   console.log('TopNav: landmark, wrapping, and seven showcase compositions passed');
 });
