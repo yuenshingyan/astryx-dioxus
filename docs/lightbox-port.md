@@ -27,6 +27,6 @@ The five templates are present in `examples/showcase/lightbox.rs`: `LightboxGall
 ### Blocked or outside this assignment
 
 - **Lightbox:02, :08:** The configured API enforces plain-text captions. Enforcing the same on `LightboxMedia.caption: Option<Element>` would break the original `Lightbox` API and requires approval.
-- **Lightbox:10:** The example demonstrates the showcase-local hook. Adopting a standalone library `use_lightbox` is separately tracked; its library root re-export needs `src/lib.rs`, which is outside this assignment's paths.
+- **Lightbox:10 (subsequent useLightbox assignment):** The Gallery Grid now uses the standalone library `use_lightbox` re-exported from the library root. Video and Zoom also exercise the hook. See [useLightbox port notes](use-lightbox-port.md) for the API adaptation and declared, not locally executed, hook suites.
 
 The checklist remains open. Full upstream presentation parity is not claimed: the native Dialog adapter and existing caption geometry remain in place instead of the upstream layer stack, shared caption band, and animated pager/dismissal chrome.
