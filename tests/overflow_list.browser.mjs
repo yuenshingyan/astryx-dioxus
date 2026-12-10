@@ -103,7 +103,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(newest.length > 0 && newest.length <= trailing.length);
   assert.deepEqual(newest, steps.slice(-newest.length), 'further shrink keeps the newest/end steps');
   assert.equal(narrowIndicator, `+${steps.length - newest.length} more`);
-  await evaluate(`${node('overflow-list-start-frame')}.style.width = '600px'`);
+  // The Card is a flex child of the pinned 300px Center; widening only
+  // the Card lets flex-shrink keep it at 300px, so grow the constraint too.
+  await evaluate(`document.querySelector('#overflow-list-collapse-from-start .astryx-center').style.width = '600px'; ${node('overflow-list-start-frame')}.style.width = '600px'`);
+  assert.ok(await evaluate(`${node('overflow-list-start-frame')}.getBoundingClientRect().width >= 599`), 'grow-back fixture actually provides 600px rather than shrinking inside the 300px Center');
   await waitFor(matches(startNames, steps));
 
   const badges = row('overflow-list-badge-frame');

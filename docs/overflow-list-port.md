@@ -112,6 +112,17 @@ it. The fixture now renders a clone, retaining the original for the key
 assertion. No production code changed. Standalone rustfmt, browser syntax, JSON
 parsing and whitespace checks passed; Cargo and Chrome remain coordinator-only.
 
+Browser integration repair (`aede4992500b33def5450ac10f1cbdca7684d619`):
+all seven focused Rust tests passed in the coordinator run. The browser timed out
+waiting for all five steps after setting the start-edge Card to 600px: its pinned
+300px Center remained unchanged, allowing flex-shrink to constrain the Card.
+The test now widens both Center and Card, asserts the Card's actual bounding width
+is at least 599px, then compares all five ordered step labels. No library or
+showcase production code changed. Re-read the pinned implementation, docs and both
+assigned CLI templates for this repair. Browser syntax, evidence JSON and whitespace
+checks passed locally; Cargo and Chrome were not run, and repaired runtime
+verification remains coordinator-owned.
+
 **Pinned appearance remains BLOCKED:** reproducible upstream reference captures
 for the capped and start-edge examples, including viewport, DPR, theme, fonts and
 state metadata, and an executable reference-versus-port image comparison are
