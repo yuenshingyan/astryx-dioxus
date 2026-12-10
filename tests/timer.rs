@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{TextColor, TextSize, TextType, TextWeight, Timer, TimerFormat};
+use astryx_dioxus::{Text, TextColor, TextSize, TextType, TextWeight, Timer, TimerFormat};
 
 #[test]
 fn native_time_owns_duration_and_receives_attributes() {
@@ -118,6 +118,57 @@ fn initial_duration_is_single_and_quiet_for_both_formats_and_explicit_origins() 
             assert!(!html.contains(" role="), "{html}");
         }
     }
+}
+
+#[component]
+fn MatchSurroundingTextFixture() -> Element {
+    rsx! {
+        Text {
+            "Processing for "
+            Timer { text_type: TextType::INHERIT, color: TextColor::INHERIT }
+        }
+    }
+}
+
+#[test]
+fn match_surrounding_text_keeps_copy_and_timer_in_inline_text_wrappers() {
+    // Build nested component children inside the SSR runtime, not before it starts.
+    let html = render_element(rsx! { MatchSurroundingTextFixture {} });
+    assert!(html.starts_with("<span"), "{html}");
+    assert!(html.contains("Processing for <span"), "{html}");
+    let timer = html
+        .split_once("Processing for ")
+        .expect("surrounding copy")
+        .1;
+    let wrapper = timer_wrapper(timer);
+    assert!(wrapper.contains("data-type=\"inherit\""), "{html}");
+    assert!(wrapper.contains("data-color=\"inherit\""), "{html}");
+    assert!(!wrapper.contains("data-size="), "{html}");
+    assert!(!wrapper.contains("astryx-text--weight-"), "{html}");
+    assert!(timer.contains("0s</time></span></span>"), "{html}");
+}
+
+#[test]
+fn prominent_elapsed_time_combines_body_large_primary_and_semibold() {
+    let html = render_element(rsx! {
+        Timer {
+            text_type: TextType::BODY,
+            size: TextSize::Large,
+            color: TextColor::PRIMARY,
+            weight: TextWeight::Semibold,
+        }
+    });
+    let wrapper = timer_wrapper(&html);
+    for expected in [
+        "data-type=\"body\"",
+        "data-size=\"lg\"",
+        "data-color=\"primary\"",
+        "astryx-text--weight-semibold",
+    ] {
+        assert!(wrapper.contains(expected), "{html}");
+    }
+    assert!(html.contains("datetime=\"PT0S\""), "{html}");
+    assert!(html.contains("0s</time>"), "{html}");
 }
 
 #[test]

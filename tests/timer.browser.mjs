@@ -31,19 +31,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       const [elapsed, clock] = readings('h3', title);
       return [elapsed.textContent, clock.textContent, ${elapsedSeconds('clock')} - ${elapsedSeconds('elapsed')}];
     };
+    const matchesCopy = time => {
+      const copy = time.parentElement.parentElement;
+      return ['color', 'fontSize', 'fontWeight', 'fontFamily', 'lineHeight']
+        .every(prop => getComputedStyle(time)[prop] === getComputedStyle(copy)[prop])
+        && getComputedStyle(time).display === 'inline'
+        && getComputedStyle(time.parentElement).display === 'inline';
+    };
     const [inline] = readings('h3', 'Timer — Inline');
     const copy = inline.parentElement.parentElement;
-    const matchesCopy = ['color', 'fontSize', 'fontWeight', 'fontFamily', 'lineHeight']
-      .every(prop => getComputedStyle(inline)[prop] === getComputedStyle(copy)[prop]);
+    const matching = sample('Match surrounding text');
     return {
       elapsed: [sample('Elapsed duration').textContent, typography(sample('Elapsed duration'))],
       stopwatch: sample('Stopwatch clock').textContent,
       previousStart: ${elapsedSeconds("sample('Operation that started before mount')")},
-      match: typography(sample('Match surrounding text')),
+      match: [typography(matching), matchesCopy(matching),
+        matching.parentElement.parentElement.textContent.startsWith('Processing for ')],
       prominent: typography(sample('Prominent elapsed time')),
       showcase: pair('Timer'),
       formats: pair('Timer — Formats'),
-      inline: [copy.textContent.startsWith('Processing for '), matchesCopy, typography(inline)],
+      pairTypography: ['Timer', 'Timer — Formats'].map(title => readings('h3', title).map(typography)),
+      inline: [copy.textContent.startsWith('Processing for '), matchesCopy(inline), typography(inline)],
       typography: readings('h3', 'Timer — Typography').map(typography),
     };
   })()`);
@@ -51,8 +59,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(examples.elapsed[1], ['supporting', 'secondary', null, null]);
   assert.match(examples.stopwatch, /^\d+:\d{2}$/);
   assert.ok(examples.previousStart >= 128);
-  assert.deepEqual(examples.match, ['inherit', 'inherit', null, null]);
+  assert.deepEqual(examples.match, [['inherit', 'inherit', null, null], true, true]);
   assert.deepEqual(examples.prominent, ['body', 'primary', 'lg', 'semibold']);
+  assert.deepEqual(examples.pairTypography, [
+    [['body', 'primary', 'xl', 'semibold'], ['body', 'primary', 'xl', 'semibold']],
+    [['body', 'primary', null, null], ['body', 'primary', null, null]],
+  ]);
   for (const [elapsed, clock, secondsDifference] of [examples.showcase, examples.formats]) {
     assert.match(elapsed, /^1h \d{2}m$/);
     assert.match(clock, /^1:\d{2}:\d{2}$/);
