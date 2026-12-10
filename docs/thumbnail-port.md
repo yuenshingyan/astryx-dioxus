@@ -150,3 +150,47 @@ comparison against matching Rust-rendered captures are prerequisites to visual
 closure. Matching PNG assets, DOM assertions, and opacity checks do not establish
 visual parity. No visual comparison is claimed; parent closure remains with
 the coordinator.
+
+## Thumbnail-closure-09 evidence
+
+Reviewed `AGENTS.md`, the saved Git tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`
+before extending the existing executable `thumbnail` browser suite. Re-read
+pinned core/spec and Removable/States metadata and TSX at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. All six downloaded files match
+the pinned tree's Git blob IDs. Removable TSX is
+`62e5047deeb35e8839d7a4cf4d35149469b473b9`; States TSX is
+`906bd663a0fb87db5706fb1f20dce6913e4ca852`. All five embedded PNG
+occurrences match existing offline fixtures byte-for-byte. Production code,
+showcase, CSS, and generated styles remain unchanged.
+
+- **Thumbnail:09:** Existing previews already remove independently and show
+  the empty state. Added exact heading/caption, ordered group/image/action
+  names, one Remove per image, always-visible mode, and absence-of-Open
+  assertions. Computed paint is compared against resolved `--color-overlay`
+  and `--color-on-dark` tokens, not merely against the other buttons. Trusted
+  pointer clicks remove a middle item first, then compare remaining image
+  order after each removal and the final `All removed.` text. The pinned
+  metadata and template comments still mention APCA; the core and English
+  contract specify fixed scrim/on-dark paint. No APCA prop/mode was added.
+- **Thumbnail:10:** Existing four-state artwork matrix remains. Added exact
+  heading, lifecycle text, ordered captions, names, image alternatives and
+  no-action assertions; both images must decode, Uploading and Loaded must
+  share their source, and the upload overlay must be hidden with no exposed
+  progressbar. Existing `thumbnail` SSR tests assert placeholder/skeleton
+  exclusivity and retained named uploading image/decorative spinner;
+  `thumbnail_closure` covers the source/loading/disabled matrix.
+
+Local Node syntax, pinned blob checks, PNG byte comparisons, JSON parsing, and
+whitespace checks passed. Cargo, Chrome, services, manual device checks, and
+spoken-output checks were not run. Coordinator executable suites:
+`cargo test --locked --test thumbnail --test thumbnail_closure` and
+`SHOWCASE_URL=http://127.0.0.1:8131 node tests/thumbnail.browser.mjs`.
+The added browser assertions await coordinator execution.
+
+**BLOCKED for pinned appearance (Thumbnail:09–10):** reproducible reference
+captures of pinned Removable and all four States, recording browser/version,
+viewport, DPR, theme, font readiness, animation timing and interaction state,
+and an executable raster comparison against matching Rust captures are missing.
+Asset equality and DOM/computed-paint assertions are not visual parity evidence.
+No visual closure is claimed; parent closure remains with the coordinator.

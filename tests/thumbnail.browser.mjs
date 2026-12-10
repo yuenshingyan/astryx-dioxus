@@ -139,6 +139,26 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await hover(sample);
   await waitFor(`[...document.querySelectorAll('[role=tooltip]')].some(tip => tip.textContent === 'snowy-peaks.jpg' && tip.getClientRects().length > 0)`);
   await move(0, 0);
+  const states = query('#thumbnail-states');
+  await waitFor(`[...${states}.querySelectorAll('img')].length === 2 &&
+    [...${states}.querySelectorAll('img')].every(image => image.naturalWidth === 64)`);
+  assert.deepEqual(await evaluate(`[${states}.previousElementSibling.textContent,
+    ${states}.firstElementChild.textContent,
+    [...${states}.querySelectorAll('.astryx-thumbnail')].map(root => [
+      root.getAttribute('aria-label'), root.nextElementSibling.textContent,
+      root.querySelector('img')?.alt ?? null, root.querySelectorAll('button').length,
+    ])]`), ['Thumbnail — States', 'Lifecycle: empty → uploading → processing → loaded', [
+      ['report.pdf', 'Placeholder', null, 0],
+      ['uploading.jpg', 'Skeleton', null, 0],
+      ['misty-valley.jpg — Misty mountain valley', 'Uploading', 'Misty mountain valley', 0],
+      ['misty-valley.jpg — Misty mountain valley', 'Loaded', 'Misty mountain valley', 0],
+    ]]);
+  assert.deepEqual(await evaluate(`(() => {
+    const previews = ${states}.querySelectorAll('.astryx-thumbnail');
+    const upload = previews[2].querySelector('.astryx-thumbnail__upload');
+    return [previews[2].querySelector('img').src === previews[3].querySelector('img').src,
+      upload.getAttribute('aria-hidden'), !!upload.querySelector('[role=progressbar]')];
+  })()`), [true, 'true', false]);
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('#thumbnail-states .astryx-thumbnail')].map(root => [
     !!root.querySelector('img'), !!root.querySelector('.astryx-thumbnail__placeholder'),
     !!root.querySelector('.astryx-skeleton'), !!root.querySelector('.astryx-thumbnail__upload .astryx-spinner__rotor'),
@@ -163,13 +183,44 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const removable = query('#thumbnail-removable');
   assert.deepEqual(await evaluate(`[...${removable}.querySelectorAll('.astryx-thumbnail__remove')].map(node => getComputedStyle(node).opacity)`), ['1', '1', '1', '1']);
   assert.equal(await evaluate(`!!${removable}.querySelector('.astryx-thumbnail__open')`), false);
-  assert.equal(await evaluate(`new Set([...${removable}.querySelectorAll('button')].map(button => {
-    const style = getComputedStyle(button);
-    return style.backgroundColor + ' / ' + style.color;
-  })).size`), 1);
-  for (let remaining = 3; remaining >= 0; remaining--) {
-    await evaluate(`${removable}.querySelector('button').click()`);
-    await waitFor(`${removable}.querySelectorAll('.astryx-thumbnail').length === ${remaining}`);
+  const removableItems = [
+    ['forest-night.jpg', 'Forest at night under a crescent moon'],
+    ['misty-valley.jpg', 'Misty mountain valley'],
+    ['golden-sunset.jpg', 'Golden sunset over mountains'],
+    ['snowy-peaks.jpg', 'Snowy mountain peaks'],
+  ];
+  await waitFor(`[...${removable}.querySelectorAll('img')].length === 4 &&
+    [...${removable}.querySelectorAll('img')].every(image => image.naturalWidth === 64)`);
+  assert.deepEqual(await evaluate(`[${removable}.parentElement.previousElementSibling.textContent,
+    ${removable}.previousElementSibling.textContent,
+    [...${removable}.querySelectorAll('.astryx-thumbnail')].map(root => [
+      root.getAttribute('aria-label'), root.querySelector('img').alt,
+      root.querySelector('button').getAttribute('aria-label'),
+      root.querySelectorAll('button').length,
+      root.querySelector('.astryx-thumbnail__remove').hasAttribute('data-reveal'),
+    ])]`), ['Thumbnail — Removable', 'Remove buttons use a fixed scrim on light and dark images',
+    removableItems.map(([label, alt]) => [`${label} — ${alt}`, alt, `Remove ${label} — ${alt}`, 1, false])]);
+  // Resolve the actual shared tokens, rather than only checking that paints match each other.
+  // This verifies fixed paint, not raster parity or image-luminance/APCA behavior.
+  assert.deepEqual(await evaluate(`[...${removable}.querySelectorAll('button')].map(button => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'background-color:var(--color-overlay);color:var(--color-on-dark)';
+    button.append(probe);
+    const actual = getComputedStyle(button);
+    const expected = getComputedStyle(probe);
+    const result = [actual.backgroundColor === expected.backgroundColor,
+      actual.color === expected.color, actual.backgroundColor !== 'rgba(0, 0, 0, 0)'];
+    probe.remove();
+    return result;
+  })`), Array.from({length: 4}, () => [true, true, true]));
+  // Remove a middle item first: length alone would miss a callback deleting the wrong item.
+  const remainingItems = [...removableItems];
+  for (const index of [1, 2, 0, 0]) {
+    await click(`${removable}.querySelectorAll('button')[${index}]`);
+    remainingItems.splice(index, 1);
+    await waitFor(`${removable}.querySelectorAll('.astryx-thumbnail').length === ${remainingItems.length}`);
+    assert.deepEqual(await evaluate(`[...${removable}.querySelectorAll('img')].map(image => image.alt)`),
+      remainingItems.map(([, alt]) => alt));
   }
   assert.equal(await evaluate(`${removable}.textContent.trim()`), 'All removed.');
 

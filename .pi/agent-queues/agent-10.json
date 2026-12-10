@@ -2240,7 +2240,11 @@
       "tests/thumbnail.rs",
       "tests/thumbnail_closure.browser.mjs",
       "tests/thumbnail_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "762f60fcff73a6c6b744ed510fb2838a75ba2c6d"
+    }
   },
   {
     "id": "Thumbnail-parent-review",
