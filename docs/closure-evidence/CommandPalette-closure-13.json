@@ -1,0 +1,8 @@
+{
+  "assignment": "CommandPalette-closure-13",
+  "requirements": {
+    "CommandPalette:13": "Existing static recipe verified by inspection against pinned CommandPaletteShowcase.doc.mjs/.tsx at 476a3153417dbf75c565f7df05b0784e94ddd59e; no production changes. Added static_showcase_renders_five_pinned_commands_with_keyboard_guidance to render the actual showcase and assert ordered Home/Settings/Profile/Dashboard/Help values and labels, combobox/listbox roles, query name, one highlight, five unselected rows, keyboard guidance, and no modal/autofocus. Extended existing command_palette browser suite to compare all five ordered value/label pairs in the inline preview, activate each with Enter and assert its output identifier and retained preview, assert ArrowDown/ArrowUp wrap and reverse movement with focused query/contained active descendant/single highlight/no selection, filter mixed-case DaSh to Dashboard, activate it, and clear back to the exact five commands with Home active. Execution awaits coordinator; Cargo and Chrome were not run. BLOCKED for pinned appearance: reproducible full-palette reference captures of this pinned static recipe with viewport/theme/font/browser/DPR metadata and an executed actual-output raster comparison are required. DOM assertions and child-only replays are not visual parity; no manual device or spoken-output claims."
+  },
+  "rust": ["command_palette_closure"],
+  "browser": ["command_palette"]
+}
