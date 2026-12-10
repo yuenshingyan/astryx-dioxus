@@ -88,6 +88,51 @@ Standalone rustfmt, Node syntax validation, radio sync tests, evidence JSON pars
 and whitespace checks passed locally. Cargo and Chrome were not run per assignment;
 the coordinator must rerun `radio_list_closure` and the declared suites.
 
+## RadioList-closure-05 verification follow-up
+
+Reviewed `AGENTS.md`, both radio port notes, recovery notes and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (its own patch only changes the
+StackToast verifier). Read the cached pinned RadioList implementation and spec;
+Git blob hashes match `929627caeee7921dca6c57e03adb9bd9a42b51c1` and
+`3e8c21b2246a669932098036edf71e5f70c49440`. Fetched and read the horizontal
+example at `476a3153417dbf75c565f7df05b0784e94ddd59e`; its blob hash is
+`303ba9bd3dc897ffff5efdaa6ed13353aa0f5554`. Assigned behavior already exists;
+production, showcase and styles are unchanged.
+
+- **05:** `radio_list_closure` adds
+  `explicit_and_generated_names_group_every_radio_without_cross_group_collisions`:
+  explicit name on both options, shared nonblank omitted names, distinct names
+  across groups, native radio type, no custom tabindex and controlled checkedness.
+  Browser `radio_list` now compares exact native FormData entries for the explicit
+  name, and checks horizontal/default groups have distinct generated names.
+- **06:** Existing SSR and browser suites cover group-only reason gating,
+  individually disabled inputs, focusable aria-disabled radios, tooltip/AX reason,
+  blocked pointer/keyboard selection and disabled form omission. Added a browser
+  assertion that enabling the group leaves its individually disabled item disabled.
+- **07:** Existing SSR tests cover Field/control style destinations and ignored
+  container props in InputGroup/horizontal-label layouts. Existing browser tests
+  exercise native arrow selection/focus, AX radio semantics and computed >=3:1
+  circle edge/fill contrast at rest, hover and press for both selection states in
+  all three shipped themes and both schemes. This is computed-color testing, not
+  visual parity or spoken-output evidence.
+- **08:** Extended browser assertions compare exact pinned horizontal content,
+  initial Medium selection, row/20px layout, aligned row tops and actual 20px
+  inter-row gaps, shared native names, and one controlled checked choice after
+  selecting Small, Large and Medium. These assertions do not compare pixels.
+
+Passed locally: `node --check tests/radio_list.browser.mjs`,
+`node tests/radio_list_sync.mjs`, standalone rustfmt on the changed Rust test,
+evidence JSON parsing, and `git diff --check`. No Cargo, Chrome, background
+service, manual device check or spoken-output check was run. Coordinator must
+execute Rust `radio_list`, `radio_list_closure` and browser `radio_list`, plus
+shared checks. Evidence: `docs/closure-evidence/RadioList-closure-05.json`.
+Parent closure remains coordinator-owned.
+
+Pinned horizontal appearance remains **BLOCKED**: reproducible pinned upstream
+reference captures with viewport/font/theme/state metadata and an executable
+raster-output comparison are missing. Neither content nor geometry assertions
+substitute for that comparison.
+
 ## Blocked
 
 - **02 (compile-time requirement):** Making `value` and `on_change` mandatory would break the published caller-owned-radio mode and needs approval. All five named examples pass both props. The checklist stays open.
