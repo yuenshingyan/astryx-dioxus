@@ -160,3 +160,21 @@ Cargo, Chrome, background services, captures, manual device and spoken-output
 checks were not run. Coordinator must execute `chat_composer_closure` (Rust and
 browser) and existing `chat_composer` browser coverage, plus the shared checks.
 No checklist or parent closure is changed.
+
+### Integration repair
+
+The coordinator's integration check at `fbcce087de36e148c814285508ed0ae33a11ae74`
+reported 7 passing SSR tests and one failure in
+`footer_actions_recipe_has_both_menu_triggers_and_mic_before_send`. The test
+incorrectly required `aria-label` on text menu triggers. The captured SSR output
+and existing DropdownMenu implementation show visible Auto/Settings labels;
+these text buttons derive their accessible names from content. Corrected only
+the test to extract the two menu-trigger buttons in order and assert their
+visible label spans, retaining explicit Microphone/Send icon-button labels and
+mic-before-Send order. Production behavior is unchanged.
+
+Repair checks: direct rustfmt, assertions against the coordinator's saved SSR
+failure output, JSON parsing, Node syntax check, and `git diff --check`. No Cargo,
+Chrome or services were run; coordinator must rerun the declared suites. The
+Flat API/re-export approval and reproducible pinned visual references described
+above remain blockers.

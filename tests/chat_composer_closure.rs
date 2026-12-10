@@ -36,10 +36,27 @@ fn footer_actions_recipe_has_both_menu_triggers_and_mic_before_send() {
         "chat-composer-full-featured",
     );
     assert!(html.contains("ChatComposer — Footer Actions"), "{html}");
-    for label in ["Auto", "Settings", "Microphone", "Send"] {
+    let menu_buttons: Vec<_> = html
+        .split("<button")
+        .skip(1)
+        .filter_map(|tail| tail.split_once("</button>").map(|(button, _)| button))
+        .filter(|button| {
+            button
+                .split_once('>')
+                .is_some_and(|(attributes, _)| attributes.contains("aria-haspopup=\"menu\""))
+        })
+        .collect();
+    assert_eq!(menu_buttons.len(), 2, "{html}");
+    // Text buttons use visible content for their name; only icon-only actions need aria-label.
+    for (button, label) in menu_buttons.iter().zip(["Auto", "Settings"]) {
+        assert!(
+            button.contains(&format!("class=\"astryx-button__label\">{label}</span>")),
+            "{button}"
+        );
+    }
+    for label in ["Microphone", "Send"] {
         assert!(html.contains(&format!("aria-label=\"{label}\"")), "{html}");
     }
-    assert_eq!(html.matches("aria-haspopup=\"menu\"").count(), 2, "{html}");
     assert!(html.find("aria-label=\"Microphone\"") < html.find("aria-label=\"Send\""));
 }
 
