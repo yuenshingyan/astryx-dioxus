@@ -15,6 +15,28 @@ Compared with [Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`](https://github
 - `tests/use_table_grouped_rows.browser.mjs`: native row and spanning-cell semantics, disclosure accessibility tree/name/state, keyboard and pointer toggling with retained keyboard focus, custom header stickiness, and append-only pagination with partial/total counts and existing DOM identity preserved.
 - Rust and browser tests were not run in this worktree. Compare the example against the upstream light and dark references, and manually verify screen-reader announcements, RTL, focus-ring paint and horizontal pinning across browsers. The checklist remains open.
 
+## Closure assignment 01 (requirements 01–04)
+
+Reviewed the pinned hook, API metadata and behavioral tests again at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, plus `docs/queue-recovery.md` and saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That saved commit changes the Stack
+Toast verification target only; it contains no grouped-row patch to recover.
+No production changes were needed for these four behavioral requirements.
+
+Added `custom_header_receives_each_key_full_count_and_controlled_collapse_state`
+to assert all custom renderer arguments for both controlled snapshots, content
+after the chevron, visible/hidden members and flattened positional fallback IDs.
+Extended `use_table_grouped_rows.browser` to assert that the collapsed header
+retains its spanning cell, label/count and chevron with disclosure ARIA only on
+the button, and that custom content follows the button. Existing tests cover
+stable real-row keys after reorder, explicit/first-seen section ordering, and
+keyboard/pointer requests wired to caller-owned collapse state.
+
+Cargo and browser suites were deliberately not run in this assignment; the
+coordinator runs them on the combined commit. These are behavioral assertions,
+not a pinned screenshot comparison, manual device check or spoken-output claim.
+Visual parity and parent closure remain outside this assignment.
+
 ## Blocked / compatibility
 
 - Literal upstream `Table.plugins` / `Table.idKey` wiring is not used. Adding a required field to the public Rust `TablePlugins` struct would break existing complete literals, including those in `examples/showcase/use_table_infinite_scroll.rs` and `tests/use_table_infinite_scroll.rs` (outside this assignment). The additive adapter above preserves existing callers. `TablePlugins.infinite_scroll` continues to admit only flat data; the grouped showcase demonstrates pagination at the caller boundary instead.
