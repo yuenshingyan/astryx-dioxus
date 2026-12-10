@@ -16,8 +16,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   const {nodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'tree' && node.name?.value === 'Project files'));
-  assert.ok(!nodes.some(node => !node.ignored && node.role?.value === 'treeitem' && node.name?.value === 'Button.tsx'));
+  const projectTree = nodes.find(node => !node.ignored && node.role?.value === 'tree' && node.name?.value === 'Project files');
+  assert.ok(projectTree, 'Project files has an accessible tree');
+  // Catalog trees can expose another Button.tsx; only this tree's branch is collapsed.
+  const nodesById = new Map(nodes.map(node => [node.nodeId, node]));
+  const descendants = node => (node.childIds ?? []).flatMap(id => {
+    const child = nodesById.get(id);
+    assert.ok(child, `AX child ${id} is present`);
+    return [child, ...descendants(child)];
+  });
+  const projectItems = descendants(projectTree).filter(node => !node.ignored && node.role?.value === 'treeitem');
+  assert.ok(projectItems.some(node => node.name?.value === 'App.tsx'), 'expanded Project files children are exposed');
+  assert.ok(!projectItems.some(node => node.name?.value === 'Button.tsx'), 'collapsed Project files children are excluded');
   // Tab starts on the first enabled city and on the selected nested project row.
   for (const [heading, stop] of [['h3', city('El Paso')], ['h2', row('App.tsx')]]) {
     await waitFor(`${stop}?.tabIndex === 0`);

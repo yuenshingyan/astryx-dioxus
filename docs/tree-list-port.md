@@ -91,6 +91,26 @@ run; the coordinator must compile/run both Rust suites and execute both browser
 suites against its built showcase. No manual device or spoken-output checks are
 claimed.
 
+### Integration assertion repair
+
+Reviewed coordinator failure at `c7b87a6aaee1b3579301425bbedc0b1c101f2998`
+without merging it. Its log reports all six `tree_list` and both
+`tree_list_closure` Rust tests passed. The browser suite stopped at the
+page-wide assertion excluding `Button.tsx`: the Variants catalog deliberately
+exposes a different row with that same label. Production rendering is unchanged.
+
+`tests/tree_list.browser.mjs` now traverses the Project files AX node's
+`childIds` and asserts that its expanded `App.tsx` is exposed while its collapsed
+`Button.tsx` is absent. This preserves the accessibility contract without
+rejecting identically named rows in other trees. An isolated Node execution of
+the actual assertion block passed a synthetic AX graph with an exposed catalog
+`Button.tsx`; negative controls rejected an exposed Project files `Button.tsx`
+and a missing expanded `App.tsx`.
+
+Local repair checks passed: both browser files' `node --check`, the isolated AX
+assertion regression, and `git diff --check`. No Cargo, Chrome, background service,
+or shared suite was run locally. Coordinator browser execution remains required.
+
 **BLOCKED — pinned appearance:** no reproducible captures from an executed
 `476a3153417dbf75c565f7df05b0784e94ddd59e` reference with matching fixtures,
 font/theme, viewport and scale are available for this assignment. Prerequisite:
