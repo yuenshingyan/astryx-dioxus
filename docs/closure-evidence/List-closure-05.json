@@ -7,5 +7,5 @@
     "List:08": "Added reconciliation_keys_without_a_layout_handle_do_not_hold_insert_remove_or_reorder: live VirtualDom inserts/reorders/removes Dioxus-keyed rows, exact next-render order and counts, no data-item-key, animation/transform styles, inert or aria-hidden exit remnants. Existing unkeyed_list_items_insert_reorder_and_remove_on_the_next_render_without_handles in list_item_closure checks itemKey-less immediate SSR updates. Reconciliation keys are not itemKey; SSR does not prove compositor timing. Keyed shared insert/remove/reorder animation and reduced-motion travel removal remain BLOCKED on owner-preserving src/motion/animated_layout.rs, src/hooks/use_animated_layout.rs, src/hooks/mod.rs and src/lib.rs registration/exports outside allowed paths, followed by List snapshot/identity integration and executable normal/reduced-motion browser timing assertions. No passing animation or reduced-motion claim. Cargo and Chrome intentionally unrun; coordinator executes declared suites."
   },
   "rust": ["list", "list_closure", "list_item_closure"],
-  "browser": ["list.browser", "list_closure.browser"]
+  "browser": ["list", "list_closure"]
 }
