@@ -76,6 +76,22 @@ These checks measure behavior/geometry, not pinned appearance. No new reference
 capture or raster comparison, visual-parity claim, manual device check, or spoken
 output is supplied by this assignment.
 
+### Layout-closure-06 — integration assertion repair
+
+The coordinator's run at `b8f3a997cc692aeb0e018cd6451b10846b7e1a4b`
+passed all eight `layout` and both `layout_closure` Rust tests, then failed the
+new browser child-inset assertion: actual `[256,128]`, expected `[248,128]`.
+The test incorrectly treated Layout's 8px outer padding as the panel-adjacent
+inner inset. Existing CSS correctly keeps that inner inset at spacing-4 (16px).
+Corrected start/end/both child expectations to `[256,128]`, `[128,256]`, and
+`[256,256]` respectively, in both LTR and RTL; added explicit computed-padding
+comparisons for those inner edges. No production behavior was changed.
+
+Re-read the saved pin and region port notes before repairing. Local repair checks:
+Node syntax validation, JSON parsing, and `git diff --check`. No Cargo, Chrome,
+or service was started; the repaired browser suite awaits the coordinator run.
+These remain geometry assertions, not pinned appearance evidence.
+
 ### Blocked items
 
 None in the assigned implementation scope. The coordinator owns Rust and browser runs; the new probes have not been executed in either runtime. No new rendered, AX, or manual assistive-technology evidence is claimed.
