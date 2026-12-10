@@ -2,6 +2,13 @@
 
 ## Lightbox-closure-01 verification follow-up
 
+Integration repair: annotated the State ownership showcase's `on_open_change`
+closure parameter as `bool` to resolve E0282 reported at checkpoint
+`4109f8df216a9ac4c97b36110910c6a319233a24`. This preserves the existing
+close-request behavior. Direct rustfmt, browser-suite syntax, evidence JSON parsing,
+and diff whitespace checks passed; compilation and browser execution remain
+coordinator-owned and were not run for this repair.
+
 Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
 (including its existing Lightbox tests and port notes) and `docs/queue-recovery.md`.
 Re-read `Lightbox.tsx` and `Lightbox.doc.mjs` from upstream revision

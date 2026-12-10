@@ -233,7 +233,7 @@ fn LightboxStateOwnership() -> Element {
             }
             if is_open() {
                 LightboxWithOptions { is_open: is_open(),
-                    on_open_change: move |next| { if !next { close_requests += 1; } },
+                    on_open_change: move |next: bool| { if !next { close_requests += 1; } },
                     media: items,
                     index: if is_controlled() { Some(index()) } else { None },
                     default_index: 1,
