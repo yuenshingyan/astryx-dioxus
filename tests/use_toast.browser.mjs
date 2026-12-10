@@ -36,7 +36,26 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(closeError);
   await waitFor(`!(${error}) && ${lastDismissal}.endsWith('Manual')`);
   assert.equal(await evaluate(`Boolean(${standard})`), true);
+  // Stress the existing standard layout without adding a production-only test trigger.
+  // This checks containment, not pinned appearance or a hardware safe area.
+  await send('Emulation.setDeviceMetricsOverride', {width: 240, height: 850, deviceScaleFactor: 1, mobile: false});
+  await evaluate(`(${standard}).querySelector('.astryx-hosted-toast__body').textContent = 'Report ready ' + 'LongStatusToken'.repeat(40)`);
+  await waitFor(`(${standard})?.hasAttribute('data-settled')`);
+  assert.equal(await evaluate(`(() => {
+    const row = ${standard};
+    const body = row.querySelector('.astryx-hosted-toast__body');
+    const close = row.querySelector('[aria-label=Dismiss]');
+    const rect = row.getBoundingClientRect();
+    const button = close.getBoundingClientRect();
+    const style = getComputedStyle(row.closest('.astryx-toast-viewport'));
+    return rect.left > 0 && rect.right < innerWidth
+      && parseFloat(style.paddingInlineStart) > 0 && parseFloat(style.paddingInlineEnd) > 0
+      && parseFloat(style.paddingBlockStart) > 0 && parseFloat(style.paddingBlockEnd) > 0
+      && body.scrollWidth === body.clientWidth && body.getBoundingClientRect().height > 40
+      && button.width > 0 && button.left >= rect.left && button.right <= rect.right;
+  })()`), true, 'long unbroken messages wrap inside viewport gutters and retain the close control');
   await click(`(${standard}).querySelector('[aria-label=Dismiss]')`);
+  await send('Emulation.setDeviceMetricsOverride', {width: 1200, height: 1600, deviceScaleFactor: 1, mobile: false});
 
   // Keep the cursor away from the top-end card so hover cannot pause it.
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1, y: 1});
@@ -121,6 +140,39 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     });
   }
   assert.equal(await evaluate(`Boolean(${error})`), true);
+  // Trusted CDP pen input exercises native pointer capture (synthetic pointer
+  // IDs cannot acquire capture). Observe cancellation after the real listener.
+  const pen = async (item, dx, dy) => {
+    const point = await evaluate(`(() => {
+      const card = ${card(item)};
+      const rect = card.getBoundingClientRect();
+      window.__toastPenCanceled = [];
+      card.addEventListener('pointermove', event => {
+        if (event.pointerType === 'pen') window.__toastPenCanceled.push(event.defaultPrevented);
+      }, {signal: (window.__toastPenAudit = new AbortController()).signal});
+      // Start in padding, not on the custom layout's interactive close button.
+      return {x: rect.left + 8, y: ${dy} > 0 ? rect.top + 8 : rect.bottom - 8};
+    })()`);
+    const dispatch = (type, x, y) => send('Input.dispatchMouseEvent', {
+      type, x, y, pointerType: 'pen', button: 'left', buttons: type === 'mouseReleased' ? 0 : 1,
+      clickCount: type === 'mouseMoved' ? 0 : 1,
+    });
+    await dispatch('mousePressed', point.x, point.y);
+    await dispatch('mouseMoved', point.x, point.y - 5);
+    await dispatch('mouseMoved', point.x + dx, point.y + dy);
+    const canceled = await evaluate('window.__toastPenCanceled');
+    await dispatch('mouseReleased', point.x + dx, point.y + dy);
+    await evaluate('window.__toastPenAudit.abort()');
+    return canceled;
+  };
+  for (const [dx, dy] of [[70, -10], [0, 70]]) {
+    assert.deepEqual(await pen(error, dx, dy), [false, false], 'pen horizontal/opposite intent stays native');
+    assert.equal(await evaluate(`Boolean(${error})`), true);
+  }
+  assert.deepEqual(await pen(error, 0, -70), [false, true], 'pen cancels only after dominant upward intent');
+  await waitFor(`!(${error}) && ${lastDismissal}.endsWith('Manual')`);
+  await click(errorTrigger);
+  await waitFor(`(${error})?.hasAttribute('data-settled')`);
   assert.deepEqual(await gesture(error, -1, 'swipe'), {
     slopCanceled: false, moveCanceled: true, multiCanceled: false, offset: '-70px', exit: '-120%',
   });
@@ -133,6 +185,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     slopCanceled: false, moveCanceled: true, multiCanceled: false, offset: '70px', exit: '120%',
   });
   await waitFor(`!(${offline})`);
+
+  // The same pen intent follows the bottom edge, not a fixed upward direction.
+  await click(errorTrigger);
+  await waitFor(`(${error})?.hasAttribute('data-settled')`);
+  // Reuse the callback-bearing custom row with bottom placement for this
+  // isolated adapter check; restore the showcase placement immediately after.
+  await evaluate(`document.querySelector(${JSON.stringify(top)}).dataset.position = 'bottom-end'`);
+  assert.deepEqual(await pen(error, 0, -70), [false, false], 'bottom pen rejects upward intent');
+  assert.deepEqual(await pen(error, 0, 70), [false, true], 'bottom pen claims downward intent');
+  await waitFor(`!(${error}) && ${lastDismissal}.endsWith('Manual')`);
+  await evaluate(`document.querySelector(${JSON.stringify(top)}).dataset.position = 'top-end'`);
   assert.deepEqual(exceptions, []);
   console.log('useToast: shared/custom and standard layout, dismissal reasons, modal routing, and touch intent');
 });
