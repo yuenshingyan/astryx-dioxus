@@ -61,6 +61,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(reveal), '0');
   await hover(open);
   await waitFor(`${reveal} === '1'`);
+  assert.deepEqual(await evaluate(`(() => {
+    const surface = ${root}.querySelector('.astryx-thumbnail__surface');
+    const slot = ${remove}.parentElement;
+    const surfaceRect = surface.getBoundingClientRect();
+    const slotRect = slot.getBoundingClientRect();
+    const slotStyle = getComputedStyle(slot);
+    return [slotStyle.position,
+      Math.abs(slotRect.top - surfaceRect.top - parseFloat(slotStyle.top)) < 0.1,
+      Math.abs(surfaceRect.right - slotRect.right - parseFloat(slotStyle.right)) < 0.1,
+      !!${remove}.querySelector('svg path')];
+  })()`), ['absolute', true, true, true]);
   const overlay = `getComputedStyle(${open}.parentElement, '::after').backgroundColor`;
   await waitFor(`${overlay} !== 'rgba(0, 0, 0, 0)'`);
   await move(0, 0);
@@ -79,6 +90,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`document.getElementById('thumbnail-opens').textContent`), '1');
   await waitFor(`document.querySelector('[data-astryx-live-region="polite"]')?.textContent.includes('Loading')`);
   assert.equal(await evaluate(`!!${root}.querySelector('[role=progressbar]')`), false);
+  assert.deepEqual(await evaluate(`(() => {
+    const upload = ${root}.querySelector('.astryx-thumbnail__upload');
+    const image = ${root}.querySelector('img');
+    return [!!image, upload.getAttribute('aria-hidden'),
+      !!upload.querySelector('.astryx-spinner__rotor'),
+      getComputedStyle(upload).backgroundColor !== 'rgba(0, 0, 0, 0)'];
+  })()`), [true, 'true', true, true]);
   await cycle();
   await waitFor(`!${open}.hasAttribute('aria-disabled')`);
   await evaluate(`${disabledToggle}.click(); ${disabledToggle}.focus()`);
