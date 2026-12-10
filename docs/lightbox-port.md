@@ -1,5 +1,32 @@
 # Lightbox implementation checkpoint
 
+## Lightbox-closure-13: Zoom recipe verification
+
+Reviewed the saved implementation, showcase, tests and port notes at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md` before
+extending the existing `lightbox` browser suite. Re-read revision-pinned raw
+upstream `LightboxZoom.tsx`, `Lightbox.doc.mjs` and `useZoomStage.ts` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The Zoom recipe already supplies
+`has_zoom`, the coastline media/caption and caller-owned visibility through the
+library hook. Production code and showcase are unchanged.
+
+For **Lightbox:13**, the existing CDP mouse sequence asserts off-center double-click
+zooms to 2x with negative horizontal translation, and drag increases translation.
+Added assertions that dragging preserves scale and modal visibility; the second
+double-click restores the complete affine matrix to `[1, 0, 0, 1, 0, 0]` (not just
+the pressed flag). The test now closes directly while mouse-zoomed, waits for no
+modal and restored thumbnail focus, and reopens to assert an identity transform
+and unpressed zoom surface. The existing executable Rust `lightbox` suite covers
+configured image zoom markup and closed-viewer media absence; runtime interactions
+remain browser assertions, not SSR claims.
+
+Local checks: `node --check tests/lightbox.browser.mjs`, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome, background services, manual devices and spoken
+output were not run; executable suites are declared for coordinator execution.
+This assignment verifies behavior only, not pinned appearance. No reproducible
+upstream raster reference or screenshot comparison is supplied or claimed.
+Parent closure remains coordinator-owned.
+
 ## Lightbox-closure-09: named recipe verification
 
 Reviewed the saved component, showcase, browser coverage and notes at

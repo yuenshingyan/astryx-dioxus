@@ -194,6 +194,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const zoomed = `${stage}.getAttribute('aria-pressed') === 'true'`;
   const offsetX = `new DOMMatrix(getComputedStyle(${image}).transform).m41`;
   const scale = `new DOMMatrix(getComputedStyle(${image}).transform).a`;
+  const transform = () => evaluate(`(() => {
+    const m = new DOMMatrix(getComputedStyle(${image}).transform);
+    return [m.a, m.b, m.c, m.d, m.e, m.f];
+  })()`);
   const zoomCenter = await center(stage);
   const zoomPoint = {...zoomCenter, x: zoomCenter.x + 30};
   const doubleClickAt = async at => {
@@ -209,8 +213,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await mouse('mouseMoved', {...zoomCenter, x: zoomCenter.x + 80}, {buttons: 1});
   await mouse('mouseReleased', {...zoomCenter, x: zoomCenter.x + 80}, {button: 'left', clickCount: 1});
   assert.ok(await evaluate(offsetX) > beforeDrag, 'drag pans the image');
+  assert.equal(await evaluate(scale), 2, 'mouse drag preserves zoom scale');
+  assert.equal(await evaluate(`Boolean(${panel})`), true, 'pan keeps the viewer open');
   await doubleClickAt(zoomPoint);
   await waitFor(`!(${zoomed})`);
+  assert.deepEqual(await transform(), [1, 0, 0, 1, 0, 0],
+    'double-click after pan resets scale and both translations');
+  // Close directly from a mouse-zoomed state, not only after keyboard/touch input.
+  await doubleClickAt(zoomPoint);
+  await waitFor(zoomed);
+  await evaluate(`${close}.click()`);
+  await waitFor(`!${panel} && document.activeElement === ${zoomTrigger}`);
+  assert.equal(await evaluate("document.querySelector('#lightbox-examples dialog:modal')"), null,
+    'Close exits the Zoom recipe viewer');
+  await openBy(zoomTrigger);
+  await waitFor(`${image}?.naturalWidth > 0 && ${stage}.getAttribute('aria-pressed') === 'false'`);
+  assert.deepEqual(await transform(), [1, 0, 0, 1, 0, 0],
+    'reopening starts fitted without stale zoom or pan');
   await evaluate(`${stage}.focus()`);
   await press('Enter', 13);
   await waitFor(zoomed);
