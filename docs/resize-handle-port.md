@@ -43,6 +43,16 @@ tokens, viewport, scale and state, then execute an actual reference/output image
 comparison. Geometry/DOM assertions do not close visual parity. No device or
 spoken-output verification is claimed. Parent closure remains with the coordinator.
 
+## Integration repair
+
+The coordinator reported E0382 in the option matrix: the component prop closures
+moved `pane_id` and `id` while sibling attributes still borrowed them. Both props
+now receive clones, matching the existing `SizeExample` ownership pattern. This
+changes only showcase string ownership, not handle behavior. Standalone rustfmt,
+Node syntax checking, evidence JSON parsing, and `git diff --check` passed after
+the repair. Cargo and Chrome were not run; compilation remains for the coordinator.
+The pinned-appearance blocker above is unchanged.
+
 ## Remaining verification
 
 No new browser or build checks were run. Keep the checklist open for:

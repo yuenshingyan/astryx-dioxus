@@ -164,7 +164,7 @@ fn HandleOptionExample(is_vertical: bool, variant: HandleCase) -> Element {
         div { id: id.clone(), style: frame_style,
             div { id: pane_id.clone(), style: pane_style, "{axis} case {index}" }
             ResizeHandleWithOptions {
-                resizable: region, controls: pane_id, label: id,
+                resizable: region, controls: pane_id.clone(), label: id.clone(),
                 direction,
                 position: if is_overlay { ResizeHandlePosition::Overlay } else { ResizeHandlePosition::Inline },
                 pill_placement,
