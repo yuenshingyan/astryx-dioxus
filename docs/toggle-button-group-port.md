@@ -73,6 +73,15 @@ capture procedure), then add and run an actual output/raster comparison. Existin
 DOM/layout checks are not evidence of visual parity. Parent closure remains
 with the coordinator.
 
+## Integration compile repair
+
+The coordinator's WASM showcase check reported E0277 in `ControlledRequests`:
+its member Action probe inferred `Pin<Box<anonymous async future>>` instead of
+`Pin<Box<dyn Future<Output = ()>>>`. The probe now declares the required return
+type explicitly, preserving its event counter and ready future. Component code,
+public APIs and assertions are unchanged. Standalone rustfmt and
+`git diff --check` passed; Cargo and browser execution remain coordinator-owned.
+
 ## Prior blockers (still open)
 
 - **04 — Touch slide and measured targets:** the active worktree has Button's individual press behavior but no shared tracking for ToggleButtonGroup. Saved commit `9ffb263` includes a router integration in `src/hooks/use_press_feedback/press_feedback.js` and a bridge in `src/hooks/use_group_press_tracking.js`, both outside the assigned paths. The saved CSS also lives in the unassigned `assets/styles/components/button-states-group-icon.css`; the coordinator can instead place the rules in the assigned group stylesheet before regenerating `assets/astryx.css`. No partial touch wiring was applied. Once integrated, check release over a different member, release outside, pointer cancellation, one activation per release, and finger growth toward 44px capped by half the gap (including next to disabled controls), with no visual growth.

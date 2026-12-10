@@ -1,3 +1,6 @@
+use std::future::Future;
+use std::pin::Pin;
+
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
@@ -51,7 +54,7 @@ fn ControlledRequests() -> Element {
             },
                 ToggleButton { id: "toggle-deferred-grid", label: "Deferred grid", value: "grid", is_pressed: false,
                     on_pressed_change: move |_| member_events += 1,
-                    pressed_change_action: move |_| {
+                    pressed_change_action: move |_| -> Pin<Box<dyn Future<Output = ()>>> {
                         member_events += 1;
                         Box::pin(async {})
                     },
