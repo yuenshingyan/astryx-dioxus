@@ -31,6 +31,32 @@ fn showcase_single_date_opens_on_value_without_emitting_a_change() {
 }
 
 #[test]
+fn named_single_example_keeps_january_first_focus_and_fifteenth_selection() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! { Calendar { default_focused_date: "2026-01-01", value: "2026-01-15" } }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let button = |iso: &str| {
+        let date = format!("data-date=\"{iso}\"");
+        html.split('<')
+            .find(|tag| tag.starts_with("button ") && tag.contains(&date))
+            .expect("January date button")
+    };
+
+    assert!(html.contains("January 2026"));
+    assert_eq!(html.matches("role=\"grid\"").count(), 1);
+    assert_eq!(html.matches("aria-selected=\"true\"").count(), 1);
+    assert!(
+        button("2026-01-01")
+            .split([' ', '>'])
+            .any(|attr| attr == "tabindex=0")
+    );
+    assert!(button("2026-01-15").contains("Thursday, January 15, 2026, selected"));
+    assert!(!button("2026-01-01").contains(", selected"));
+}
+
+#[test]
 fn explicit_empty_controlled_selection_renders_one_unselected_month() {
     let mut dom = VirtualDom::new(|| {
         rsx! { Calendar { default_focused_date: "2026-04-15", value: None::<String> } }

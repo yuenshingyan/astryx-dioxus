@@ -78,6 +78,62 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.equal(await evaluate(`${singleDay('2026-04-18')}.getAttribute('aria-label')`), 'Saturday, April 18, 2026');
   }
   await verifyInteractiveSingleDate();
+
+  async function verifyNamedSingleExample() {
+    const single = "document.querySelector('#calendar-single')";
+    const date = iso => `${single}.querySelector('button[data-date="${iso}"]')`;
+    assert.equal(await evaluate(`${single}.querySelectorAll('[role=grid]').length`), 1);
+    assert.ok(await evaluate(`${single}.textContent.includes('Selected: 2026-01-15')`));
+    assert.equal(await evaluate(`${date('2026-01-01')}.tabIndex`), 0);
+    assert.equal(await evaluate(`${date('2026-01-15')}.getAttribute('aria-label')`), 'Thursday, January 15, 2026, selected');
+    await evaluate(`${date('2026-01-16')}.click()`);
+    await waitFor(`${single}.textContent.includes('Selected: 2026-01-16')`);
+    assert.equal(await evaluate(`${date('2026-01-15')}.closest('td').getAttribute('aria-selected')`), 'false');
+    await evaluate(`${single}.querySelector('[aria-label="Next month"]').click()`);
+    await waitFor(`${single}.textContent.includes('February 2026')`);
+    assert.ok(await evaluate(`${single}.textContent.includes('Selected: 2026-01-16')`));
+    await evaluate(`${single}.querySelector('[aria-label="Previous month"]').click()`);
+    await waitFor(`${date('2026-01-16')}?.closest('td').getAttribute('aria-selected') === 'true'`);
+  }
+
+  async function verifyHotelBookingRange() {
+    const hotel = "document.querySelector('#calendar-hotel-booking')";
+    const date = day => `${hotel}.querySelector('button[data-date="2026-06-${String(day).padStart(2, '0')}"]')`;
+    const summary = text => waitFor(`${hotel}.textContent.includes(${JSON.stringify(text)})`);
+    const disabledDates = () => evaluate(`Array.from(${hotel}.querySelectorAll('button[data-date]:disabled'), b => Number(b.dataset.date.slice(-2)))`);
+    const baseline = [1, 2, 3, 4, 8, 15, 22, 26, 27, 28, 29, 30];
+    await waitFor(`${hotel}?.querySelector('table')`);
+    assert.deepEqual(await disabledDates(), baseline);
+    assert.deepEqual(await evaluate(`Array.from(${hotel}.querySelector('tbody').rows, r => r.cells.length)`), [7, 7, 7, 7, 7]);
+    assert.equal(await evaluate(`${hotel}.querySelectorAll('button[data-date]').length`), 30);
+    await summary('Pick a check-in date');
+    await evaluate(`${date(4)}.click(); ${date(8)}.click()`);
+    await summary('Pick a check-in date');
+    assert.equal(await evaluate(`${hotel}.querySelectorAll('[aria-pressed="true"]').length`), 0);
+    await evaluate(`${date(5)}.click()`);
+    await summary('Check-in: Jun 5 (pick check-out)');
+    assert.equal(await evaluate(`${date(12)}.disabled`), false); // Seven nights, inclusive span eight.
+    assert.equal(await evaluate(`${date(13)}.disabled`), true);
+    await evaluate(`${date(13)}.click()`);
+    await summary('Check-in: Jun 5 (pick check-out)');
+    await evaluate(`${date(12)}.click()`);
+    await summary('Booked: Jun 5 – Jun 12');
+    assert.deepEqual(await disabledDates(), baseline); // Completed booking releases the anchor.
+    assert.deepEqual(await evaluate(`Array.from(${hotel}.querySelectorAll('[aria-pressed="true"]'), b => b.dataset.date)`), ['2026-06-05', '2026-06-12']);
+    await evaluate(`${date(25)}.click()`);
+    await summary('Check-in: Jun 25 (pick check-out)');
+    await evaluate(`${date(24)}.click()`); // Earlier date restarts check-in rather than committing.
+    await summary('Check-in: Jun 24 (pick check-out)');
+    await evaluate(`${date(24)}.click()`); // Same-day selection stays an anchor.
+    await summary('Check-in: Jun 24 (pick check-out)');
+    await evaluate(`Array.from(${hotel}.querySelectorAll('button')).find(b => b.textContent.trim() === 'Reset').click()`);
+    await summary('Pick a check-in date');
+    assert.deepEqual(await disabledDates(), baseline);
+    assert.equal(await evaluate(`${hotel}.querySelectorAll('[aria-pressed="true"]').length`), 0);
+    assert.equal(await evaluate(`Array.from(${hotel}.querySelectorAll('button')).some(b => b.textContent.trim() === 'Reset')`), false);
+  }
+  await verifyNamedSingleExample();
+  await verifyHotelBookingRange();
   assert.deepEqual(exceptions, []);
-  console.log('Calendar closure: controlled empty, callback-only selection, external set/clear, pointer/Space single selection and navigation retention passed');
+  console.log('Calendar closure: controlled empty, callback-only selection, external set/clear, pointer/Space single selection, named Single, Hotel season/max-stay/Mondays/reset and navigation retention passed');
 });
