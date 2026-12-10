@@ -12,7 +12,6 @@
   ],
   "browser": [
     "carousel",
-    "carousel_closure",
-    "carousel_wheel"
+    "carousel_closure"
   ]
 }

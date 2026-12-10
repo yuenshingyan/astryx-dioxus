@@ -146,6 +146,21 @@ held and were not changed or assessed by this assignment. Evidence is recorded
 in `docs/closure-evidence/Carousel-closure-05.json`; parent closure is left to the
 coordinator.
 
+## Carousel-closure-05 evidence declaration repair
+
+The integration verifier rejected `carousel_wheel` in the evidence's `browser`
+array: it is a standalone Node controller check (`tests/carousel_wheel.mjs`),
+not a tracked `*.browser.mjs` suite. Removed only that suite declaration; its
+executed assertions remain documented in the requirement summaries. The declared
+browser suites remain `carousel` and `carousel_closure`, alongside the same Rust
+suites. No production or test behavior changed, and no integration checkpoint was
+merged.
+
+Repair checks: staged closure-evidence selection (`--require-closure-evidence
+--list`), the standalone Node controller check, and `git diff --check` passed.
+Cargo and Chrome were not run. The pinned Cards visual-reference blocker above
+remains unchanged.
+
 ## Blocked requirements
 
 `Carousel:04` and `Carousel:11` can use the new `CarouselWithSnapPaging` companion, which preserves `CarouselProps.has_snap: bool`. The exact `Carousel { has_snap: paging }` spelling remains blocked on approval for a public API change. Browser and physical-input verification for the paging companion and example are still open.
