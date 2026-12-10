@@ -67,6 +67,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       ${byId(id)}.querySelector('output').textContent === 'Delete requested'`);
   }
 
+  // Every compound row must remain an action, not merely display its slots.
+  for (const [index, label] of ['Edit', 'Duplicate', 'Share', 'Delete'].entries()) {
+    await open(showcase);
+    await evaluate(`${rows(showcase)}[${index}].click()`);
+    await waitFor(`!${isOpen(showcase)} && document.activeElement === ${trigger(showcase)} &&
+      ${byId(showcase)}.querySelector('output').textContent === ${JSON.stringify(`${label} requested`)}`);
+  }
+
   const main = 'dropdown-menu-examples';
   await open(main);
   const disabled = `${rows(main)}[1]`;
