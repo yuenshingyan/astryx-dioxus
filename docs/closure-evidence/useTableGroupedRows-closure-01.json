@@ -1,0 +1,11 @@
+{
+  "assignment": "useTableGroupedRows-closure-01",
+  "requirements": {
+    "useTableGroupedRows:01": "Required Rust config fields accept flat data, group_by, caller-owned collapsed_groups and on_toggle_group. groups_once_and_keeps_unlisted_sections_in_first_seen_order asserts one section per distinct arbitrary key. use_table_grouped_rows.browser asserts keyboard collapse and row-click expansion through the showcase caller-owned state callback, with unaffected sections retained.",
+    "useTableGroupedRows:02": "keeps_the_header_when_every_member_is_hidden_and_omits_it_for_empty_input asserts retained collapsed header/count and absent member. use_table_grouped_rows.browser compares expanded and collapsed member lists and asserts a single colspan=2 cell, retained chevron and label/count, null row role/aria-expanded, and button aria-expanded false/true plus accessible name and AX button role.",
+    "useTableGroupedRows:03": "use_table_grouped_rows.browser compares exact default header text Design Systems (3) and custom Infra text in both states, and asserts custom content is after the button. custom_header_receives_each_key_full_count_and_controlled_collapse_state asserts exact renderer (key,count,collapsed) tuples for every section under both controlled snapshots and custom content after the chevron without default label markup.",
+    "useTableGroupedRows:04": "stable_row_keys_follow_the_item_after_reordering asserts caller keys match real items in both input orders. groups_once_and_keeps_unlisted_sections_in_first_seen_order asserts explicit Beta before first-seen Zeta/Alpha/Delta, ignores absent/repeated order entries, and checks positional fallback IDs. custom_header_receives_each_key_full_count_and_controlled_collapse_state additionally compares exact flattened positional IDs for expanded and collapsed snapshots."
+  },
+  "rust": ["use_table_grouped_rows"],
+  "browser": ["use_table_grouped_rows.browser"]
+}

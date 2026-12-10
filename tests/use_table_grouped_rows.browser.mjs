@@ -36,6 +36,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${designToggle}.getAttribute('aria-expanded') === 'false'`);
   assert.equal(await evaluate(`document.activeElement === ${designToggle}`), true);
   assert.equal(await evaluate(`${designToggle}.getAttribute('aria-label')`), 'Expand group Design Systems');
+  assert.deepEqual(await evaluate(`[
+    ${designHeader}.cells.length, ${designHeader}.cells[0].colSpan,
+    ${designHeader}.getAttribute('aria-expanded'), ${designHeader}.getAttribute('role'),
+    ${designHeader}.cells[0].textContent.trim(),
+    ${designToggle}.firstElementChild.getBoundingClientRect().width > 0
+  ]`), [1, 2, null, null, 'Design Systems (3)', true]);
   assert.deepEqual(await evaluate(rowTexts(groups)), ['Design Systems (3)', 'Infra (2)', 'Max Ross', 'Mia Cole', 'Growth (1)', 'Leo Nash']);
   await evaluate(`${designHeader}.cells[0].click()`);
   await waitFor(`${designToggle}.getAttribute('aria-expanded') === 'true'`);
@@ -58,6 +64,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       getComputedStyle(button).position,
       getComputedStyle(inner).position];
   })()`), [true, true, true, true, 'sticky', 'static']);
+  assert.deepEqual(await evaluate(`(() => {
+    const inner = ${custom}.rows[2].cells[0].firstElementChild;
+    return [inner.firstElementChild.tagName,
+      inner.firstElementChild.getAttribute('aria-expanded'),
+      inner.children.length > 1,
+      inner.lastElementChild.textContent.trim()];
+  })()`), ['BUTTON', 'false', true, 'Infra — 2 people (hidden)']);
   await evaluate(`${custom}.rows[2].querySelector('button').click()`);
   await waitFor(`${rowTexts(custom)}[2] === 'Infra — 2 people' && ${rowTexts(custom)}[3] === 'Max Ross'`);
 

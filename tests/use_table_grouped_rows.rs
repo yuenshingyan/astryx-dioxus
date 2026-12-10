@@ -1,3 +1,4 @@
+use std::cell::RefCell;
 use std::collections::HashSet;
 
 use dioxus::prelude::*;
@@ -95,6 +96,62 @@ fn KeyedGroups() -> Element {
         );
     }
     rsx! {}
+}
+
+#[test]
+fn custom_header_receives_each_key_full_count_and_controlled_collapse_state() {
+    for is_collapsed in [false, true] {
+        let html = dioxus_ssr::render_element(rsx! { CustomGroups { is_collapsed } });
+        let button = html.find("astryx-table-grouped-row__disclosure").unwrap();
+        let content = html.find("custom-Zeta-2").unwrap();
+        assert!(button < content, "custom content follows the chevron");
+        assert!(!html.contains("astryx-table-grouped-row__label"));
+        assert_eq!(html.contains("Zara"), !is_collapsed);
+        assert_eq!(html.contains("Zoë"), !is_collapsed);
+        assert!(html.contains("Bea"), "other groups remain expanded");
+    }
+}
+
+#[component]
+fn CustomGroups(is_collapsed: bool) -> Element {
+    let calls = RefCell::new(Vec::new());
+    let render_header = |key: &str, count: usize, collapsed: bool| {
+        calls.borrow_mut().push((key.to_owned(), count, collapsed));
+        rsx! { span { "custom-{key}-{count}" } }
+    };
+    let collapsed_groups = if is_collapsed {
+        HashSet::from(["Zeta".to_owned()])
+    } else {
+        HashSet::new()
+    };
+    let result = use_table_grouped_rows(UseTableGroupedRowsConfig {
+        data: &ROWS,
+        columns: &[&|(_, name)| rsx! { "{name}" }],
+        group_by: &|(team, _)| (*team).to_owned(),
+        collapsed_groups: &collapsed_groups,
+        on_toggle_group: use_callback(|_: String| {}),
+        render_group_header: Some(&render_header),
+        get_row_key: None,
+        group_order: &[],
+    });
+    assert_eq!(
+        *calls.borrow(),
+        vec![
+            ("Zeta".to_owned(), 2, is_collapsed),
+            ("Beta".to_owned(), 1, false),
+            ("Alpha".to_owned(), 1, false),
+            ("Delta".to_owned(), 1, false),
+        ]
+    );
+    if is_collapsed {
+        assert_eq!(keys(&result.data.rows, result.id_key), ["2", "4", "6"]);
+    } else {
+        assert_eq!(
+            keys(&result.data.rows, result.id_key),
+            ["1", "2", "4", "6", "8"]
+        );
+    }
+    rsx! { Table { data: result.data, grouped: result.plugin } }
 }
 
 fn keys(rows: &[TableDataRow], key: fn(&TableDataRow) -> &str) -> Vec<&str> {
