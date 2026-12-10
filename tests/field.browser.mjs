@@ -39,6 +39,40 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const control = document.getElementById('field-email');
     return [getComputedStyle(status).zIndex, status.offsetWidth, control.offsetWidth];
   })()`), ['-1', 320, 320]);
+  // Whole-field sizing is a geometry contract, not a raster-parity claim.
+  for (const direction of ['ltr', 'rtl']) {
+    for (const width of [320, 160, 96]) {
+      assert.ok(await evaluate(`(() => {
+        const input = document.getElementById('field-email');
+        const field = input.closest('.astryx-field');
+        field.style.width = '${width}px';
+        field.dir = '${direction}';
+        const parts = [field.querySelector('.astryx-field-label__group'),
+          field.querySelector('.astryx-field__control-status'), input,
+          document.getElementById('field-email-status')];
+        const bounds = field.getBoundingClientRect();
+        return Math.abs(bounds.width - ${width}) < 1
+          && getComputedStyle(field).minWidth === '0px'
+          && parts.every(part => {
+            const box = part.getBoundingClientRect();
+            return Math.abs(box.left - bounds.left) < 1
+              && Math.abs(box.right - bounds.right) < 1;
+          });
+      })()`), `label/control/status edges align at ${width}px ${direction}`);
+    }
+  }
+  await evaluate(`(() => {
+    const field = document.getElementById('field-email').closest('.astryx-field');
+    field.style.width = '320px';
+    field.removeAttribute('dir');
+  })()`);
+  assert.deepEqual(await evaluate(`['field-filter-query', 'field-contact', 'field-password',
+    'field-username', 'field-backup', 'field-work-email', 'field-handle', 'field-key'].map(id => {
+      const input = document.getElementById(id);
+      const field = input.closest('.astryx-field');
+      return [input.labels.length, !!field, !!field.parentElement.closest('.astryx-field'),
+        field.querySelectorAll('.astryx-field').length];
+    })`), Array.from({length: 8}, () => [1, true, false, 0]));
   const axNodes = async () => (await send('Accessibility.getFullAXTree')).nodes.filter(node => !node.ignored);
   const email = (await axNodes()).find(node => node.role?.value === 'textbox' &&
     node.description?.value === 'We will never share your email. Enter a valid email address.');
