@@ -19,6 +19,45 @@ Compared against [Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`](https://
 - **05 (literal callback invocation constraint):** The checklist says the renderer receives only hidden items and is called only while overflowing; the pinned implementation deliberately also calls it with all items for sizing, even when the visible list fits. If the checklist must also govern measurement invocations, a decision on an alternate sizing contract is needed. This assignment keeps the upstream measurement behavior and does not claim strict invocation parity.
 - React keys are represented by Dioxus root keys; the existing `Element` type does not enforce a single root or a supplied key. The scope does not include changing the public item or notification props shape.
 
+## Closure assignment `OverflowList-closure-01`
+
+Re-read the pinned `OverflowList.tsx` and `OverflowList.doc.mjs` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Reviewed saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (a Stack Toast runner mapping fix,
+not an OverflowList implementation) and `docs/queue-recovery.md` before editing.
+No production changes were needed for existing single-row behavior.
+
+- **01 (partial):** Existing browser suite `overflow_list` checks end-prefix and
+  start-suffix retention on shrink and self-width grow-back. Added explicit default
+  `data-collapse=end` assertion. **BLOCKED:** `observeParent` is absent. Permission
+  to edit `src/hooks/use_overflow.js`, `src/hooks/use_overflow.rs` and `src/lib.rs`
+  is required for the shared controller and behavior re-export, as well as approval
+  for extending public `OverflowListProps` (existing struct literals would need
+  new fields). No duplicate component-local controller was introduced.
+- **02:** Existing `each_gap_uses_its_shared_spacing_token` asserts all eleven
+  token mappings. Browser assertions now compare computed default gap to `8px`
+  before and after collapse; existing badge example asserts `4px` for gap 1.
+- **03:** Added SSR assertions for default floor zero, uncapped 17-item order,
+  zero cap, arbitrary 11/13 bounds, floor-over-cap, `usize::MAX` clamping, empty
+  input, and exact retained indices on both collapse edges. Counts remain Rust
+  nonnegative integer item counts, not a finite set of presets.
+- **04 (partial):** Added browser comparisons of computed `row`/`nowrap` and
+  child rectangles (left-to-right, common vertical center) before and after
+  collapse. These verify existing horizontal single-line behavior only.
+  **BLOCKED:** no `max_rows` prop or bounded-row packing exists. The same shared
+  hook/export scope and public-props approval above are prerequisites. Explicit
+  `maxRows=1` and `maxRows>1` cannot currently be exercised via the public API.
+
+Coordinator suites: Rust `overflow_list`, browser `overflow_list`. Cargo and Chrome
+were not run for this assignment as instructed; added assertions await coordinator
+execution. Local `node --check tests/overflow_list.browser.mjs`,
+`rustfmt --edition 2024 --check tests/overflow_list.rs`, JSON parsing, and
+`git diff --check` passed. Geometry/token assertions are not pinned visual parity. No reproducible
+pinned reference captures or image-comparison fixture were supplied; appearance
+closure would additionally require reference captures with viewport, DPR, theme,
+font and state metadata and an executable reference-versus-port raster comparison.
+No manual device or spoken-output checks are claimed.
+
 ## Verification
 
 `tests/overflow_list.rs` adds SSR assertions for the default gap, all spacing tokens, uncapped fit-state markup, the inert copy, and floor-over-cap precedence. `tests/overflow_list.browser.mjs` covers shrink/grow, indicator geometry and accessibility exposure, notification deduplication, same-count reorder, callback replacement without a repeat report, visible DOM identity on reorder, start-edge retention, badge resize, the fixed cap despite ample width, and keyboard opening, menu contents, and Escape focus return for both dropdown examples. The coordinator's first SSR run passed the spacing and bounds tests, but the fit-state fixture constructed its callback before Dioxus had a runtime. The fixture now creates it during the root render and checks that the indicator appears only in the sizing copy. The repaired SSR test and browser suite are pending coordinator verification. Earlier single-row Chrome results predate the notification, keyed wrapper and example changes.
