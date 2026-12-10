@@ -29,6 +29,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
 
   assert.deepEqual(await evaluate(`(() => {
+    // Section puts caller styles on its outer wrapper, not the inner padding box.
+    const overlay = document.querySelector('#MediaThemeImageOverlay .astryx-media-theme').closest('.astryx-section-wrapper');
+    const scrim = document.querySelector('#MediaThemeLightScrim .astryx-media-theme').closest('.astryx-section-wrapper');
+    const gradient = getComputedStyle(overlay), light = getComputedStyle(scrim);
+    return [gradient.backgroundImage.includes('linear-gradient('), gradient.position,
+      light.backgroundColor, light.position, light.top, light.left,
+      [...document.querySelectorAll('#MediaThemeImageOverlay img, #MediaThemeLightScrim img')]
+        .map(img => [img.alt, img.naturalWidth > 0, getComputedStyle(img).objectFit])];
+  })()`), [true, 'absolute', 'rgba(255, 255, 255, 0.82)', 'absolute', '16px', '16px',
+    [['Landscape', true, 'cover'], ['Bright room', true, 'cover']]],
+  'caller-owned gradient and light scrim retain loaded offline image backdrops');
+
+  assert.deepEqual(await evaluate(`(() => {
     const overlay = document.getElementById('MediaThemeShowcase');
     const icon = overlay.querySelector('.astryx-icon');
     return [icon.getAttribute('aria-hidden'), getComputedStyle(icon).color, !!icon.querySelector('svg'),
@@ -54,7 +67,35 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return [css.colorScheme, css.borderTopWidth, css.borderTopLeftRadius];
   })()`), ['light', '0px', '10px']);
 
+  // Local media tokens remain local under either reader color preference.
+  // These are inheritance assertions, not a pinned appearance comparison.
   const documentMode = await evaluate(`document.documentElement.getAttribute('data-theme')`);
+  for (const preference of ['dark', 'light']) {
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-color-scheme', value: preference}]});
+    for (const [id, , scheme, foreground, actions] of examples) {
+      assert.deepEqual(await evaluate(`(() => {
+        const media = document.getElementById(${JSON.stringify(id)}).querySelector('.astryx-media-theme');
+        const css = getComputedStyle(media);
+        const text = media.querySelector('.astryx-text');
+        return [getComputedStyle(text).color,
+          getComputedStyle(text).getPropertyValue('--color-text-primary') === css.getPropertyValue('--color-text-primary'),
+          [...media.querySelectorAll('button')].map(button => [
+            getComputedStyle(button).colorScheme,
+            getComputedStyle(button).getPropertyValue('--color-text-primary') === css.getPropertyValue('--color-text-primary')
+          ])];
+      })()`), [foreground, true, actions.map(() => [scheme, true])],
+      `${id}: child token inheritance with ${preference} reader preference`);
+    }
+    assert.deepEqual(await evaluate(`(() => {
+      const ambient = document.getElementById('media-theme-ambient');
+      const css = getComputedStyle(ambient);
+      return [css.colorScheme, css.borderTopWidth, css.borderTopLeftRadius,
+        ambient.closest('[data-astryx-theme]').dataset.astryxTheme,
+        document.documentElement.getAttribute('data-theme')];
+    })()`), ['light', '0px', '10px', 'media-docs', documentMode],
+    'media overrides do not leak into the ambient sibling or change the app theme');
+  }
+  await send('Emulation.setEmulatedMedia', {features: []});
   await evaluate(`window.retainedWrapper = ${root}; window.retained = document.getElementById('media-theme-retained'); retained.value = 'Keep this'`);
   await next();
   await waitFor(`!${root}.hasAttribute('data-astryx-media')`);
