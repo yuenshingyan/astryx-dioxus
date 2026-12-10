@@ -142,6 +142,31 @@ against the corresponding Rust output. No such capture/comparison is present;
 the coordinator must supply or authorize that reference workflow. The existing
 DOM/geometry assertions are not represented as image comparisons.
 
+## Closure follow-up: Code-closure-05
+
+Code:05–07 already exist in `examples/code_patterns.rs`; no production change
+was needed. Reviewed the recovery notes and saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(the unrelated Stack Toast runner fix). Read the three pinned template/doc pairs
+and independently verified all 17 source files against the manifest's Git blob
+hashes using the local upstream archive.
+
+Extended executable suite `code.browser` with explicit full-prose and ordered
+code-text assertions for Inline, Showcase and Content Types. Each example must
+retain primary ink and omitted size, with no controls, keycaps, preformatted
+blocks, authored roles or tab stops. This protects the distinction between
+content strings such as `secondary` or `Ctrl+Shift+P` and visual props/actions.
+Added Rust test `technical_content_is_plain_children_not_a_style_or_action` in
+suite `code`, covering the 13 assigned technical strings with native root,
+unchanged text and identical defaults.
+
+Passed locally: direct rustfmt, Node syntax check, Git whitespace check and the
+17 pinned blob hash comparisons. Cargo and browser execution are intentionally
+unrun; the coordinator must run the declared suites. No device or speech checks
+are claimed. **BLOCKED for pinned appearance:** reproducible upstream
+React/StyleX captures at the pin (with viewport/theme/font/state metadata) and an
+executable image comparison against Rust output are still required. The existing
+source-projection metrics are not raster evidence; parent closure stays open.
+
 ## Verification
 
 - **Verification-only (Code:01–03, 05):** The existing component already

@@ -41,6 +41,29 @@ try {
   assert.equal(await evaluate('document.getElementById("code-rtl").dir'),'ltr');
   assert.equal(await evaluate('document.getElementById("code-dir").dir'),'rtl');
  }
+ // Exact prose and native children are separate contracts from the source-projection metrics.
+ const inlinePatterns=await evaluate(`['code-inline','code-showcase','code-content'].map(id=>{
+  const root=document.getElementById(id);
+  return {
+   prose:[...root.querySelectorAll('.astryx-text')].map(text=>text.textContent),
+   code:[...root.querySelectorAll('code')].map(code=>[code.textContent,code.dataset.color,code.getAttribute('data-size')]),
+   actions:root.querySelectorAll('button,a,input,kbd,pre,[role],[tabindex]').length,
+  };
+ })`);
+ assert.deepEqual(inlinePatterns,[
+  {
+   prose:['Use useStatefor local state and useEffectfor side effects. If you need shared state across components, consider useContextor a state management library.'],
+   code:['useState','useEffect','useContext'].map(text=>[text,'primary',null]),actions:0,
+  },
+  {
+   prose:['Run npm install @astryxdesign/core to add the package.','Use the variant prop to switch between primary, secondary, and ghost styles.'],
+   code:['npm install @astryxdesign/core','variant','primary','secondary','ghost'].map(text=>[text,'primary',null]),actions:0,
+  },
+  {
+   prose:['Variable: const count = 0','Terminal: yarn build --watch','CSS property: border-radius: 8px','File path: packages/core/src/CodeBlock/Code.tsx','Keyboard shortcut: Ctrl+Shift+P'],
+   code:['const count = 0','yarn build --watch','border-radius: 8px','packages/core/src/CodeBlock/Code.tsx','Ctrl+Shift+P'].map(text=>[text,'primary',null]),actions:0,
+  },
+ ],'Code:05–07 preserve pinned prose, sentence snippets and content examples without interpreting text as visual variants or controls');
  const stackFrames=await evaluate(`['code-showcase','code-content','code-sizes'].map(id=>{
   const stack=document.getElementById(id).querySelector('.astryx-stack');
   const style=getComputedStyle(stack);
