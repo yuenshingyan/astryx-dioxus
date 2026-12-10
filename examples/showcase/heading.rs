@@ -103,6 +103,20 @@ fn HeadingClosureProbes() -> Element {
                 }
             }
         }
+        section { id: "heading-decoration-matrix", "aria-label": "Heading decoration and clamp matrix",
+            style: "min-inline-size:0;overflow:hidden",
+            Heading { level: HeadingLevel::Two, "data-decoration": "default", "Heading Ag 123 long wrapping words for layout" }
+            Heading { level: HeadingLevel::Two, has_capsize: false, has_strikethrough: false,
+                max_lines: 0, "data-decoration": "explicit-false", "Heading Ag 123 long wrapping words for layout" }
+            Heading { level: HeadingLevel::Two, has_capsize: true,
+                "data-decoration": "capsize", "Heading Ag 123 long wrapping words for layout" }
+            Heading { level: HeadingLevel::Two, has_strikethrough: true,
+                "data-decoration": "strike", "Heading Ag 123 long wrapping words for layout" }
+            Heading { level: HeadingLevel::Two, max_lines: 1, has_truncate_tooltip: false,
+                "data-decoration": "single", "Heading Ag 123 long wrapping words for layout" }
+            Heading { level: HeadingLevel::Two, max_lines: 2, has_truncate_tooltip: false,
+                "data-decoration": "multi", "Heading Ag 123 long wrapping words for layout" }
+        }
         section { id: "heading-closure-matrix", "aria-label": "Heading contract matrix",
             for (type_index, heading_type) in types.into_iter().enumerate() {
                 for (weight_index, weight) in weights.into_iter().enumerate() {

@@ -326,6 +326,57 @@ background service, manual device check or speech check was run. Coordinator
 browser re-execution is still required; the reported Rust passes are from the
 checkpoint, not a local rerun. No integration checkpoint was merged.
 
+### Heading-closure-09 (agent-02)
+
+Scope: **Heading:09–12** only. Reviewed `AGENTS.md`, recovery notes, and saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before editing (that result is
+only Stack Toast verifier routing/tests). Downloaded Heading, shared Text styles,
+and both HeadingCardGrid TSX/doc files from pin
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; verified their Git blob hashes
+against the pinned tree. The grid doc blob is
+`bc507d272da91219c816a93f2b0eb8cf445f310c`.
+
+All assigned behavior already exists; **no production Rust/CSS changes**.
+`children: Element` remains a required component argument (no default); the
+existing rich-child tests and new independent-toggle test verify preservation,
+not a compile-fail test for omitted children.
+
+- Rust suite `heading`: new
+  `decoration_flags_are_independent_and_zero_lines_is_unclamped` checks all four
+  independent Capsize/strike pairs, rich children, absence of clamp classes and
+  inline clamp at zero, and byte-equal omitted versus explicit defaults.
+  Existing `native_levels_have_required_baseline_and_no_synthetic_semantics`,
+  `clamp_and_shared_layout_precedence`, and
+  `placement_disabled_tooltip_and_native_passthrough` retain default, positive
+  clamp, placement metadata and passthrough coverage. Suite `heading_closure`
+  already covers display/Capsize/line-limit precedence.
+- Browser suite `heading` adds explicit-default equality, computed optical trim
+  and a smaller trimmed box, independent strike decoration, zero/two-line clamp,
+  and disabled-tooltip hover staying closed while the text still clips. Existing
+  checks exercise default-above and all four explicit placements (logical sides
+  in both directions), ordinary long tokens, caller `min-width:0`, Banner's
+  supported private wrap propagation, and 3-column/1-column Card Grid reflow with
+  actual heading/description overflow. Token checks now require no clamp. URL
+  selection accepts the coordinator's `SHOWCASE_URL` before isolated `HEADING_URL`.
+- Browser suite `heading_closure` adds paired reference/actual PNG captures for
+  six decoration/clamp cases and the grid's six title/description nodes at
+  controlled 218px and 268px text widths, in light/dark. `presentClosureSubset`
+  independently transcribes pinned text styles into a shadow root; `comparePixels`
+  rejects blank reference cells and compares every decoded RGBA channel. Fixed
+  1920×1600 capture, scale 1, bundled Figtree, 16px root, font readiness and two
+  frames make these reproducible. Optical trim support is explicitly required.
+  Grid text captures test typography/ellipsis/clipping, not Card chrome or a
+  pixel-identical upstream responsive layout: the pinned TSX has only one card;
+  the responsive example follows its doc's description. These are source-derived
+  reference captures, not an independently executed React/StyleX baseline.
+
+Local checks passed: standalone rustfmt on changed Rust files, Node syntax for
+both browser suites, evidence JSON parsing, pinned blob validation and diff
+whitespace. Cargo, Chrome and background services were deliberately not run.
+Coordinator execution of declared suites remains required; no raster pass,
+manual device checks or spoken output is claimed. Evidence:
+`closure-evidence/Heading-closure-09.json`. Parent closure stays with coordinator.
+
 ### Blocked or outside the queue
 
 An independent upstream React/StyleX rendering comparison has not been run; the
