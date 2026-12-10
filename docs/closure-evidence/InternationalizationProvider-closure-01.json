@@ -8,8 +8,7 @@
   },
   "rust": [
     "internationalization_provider_closure",
-    "internationalization_provider",
-    "retaining_calendar_request_does_not_require_temporal"
+    "internationalization_provider"
   ],
   "browser": [
     "internationalization_provider"
