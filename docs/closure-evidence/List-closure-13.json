@@ -7,5 +7,5 @@
     "List:16": "PARTIAL / BLOCKED: list.browser recipe assert.deepEqual now compares exact ordered sender/preview strings, named 40x40 Avatars, unread badges 2/null/5, start/content/end slot order and divider widths 1/1/0px. Upstream Message List rows all have onClick; shared Item action/press support in src/item/component.rs is required before faithful ListItem forwarding and activation tests. Appearance additionally requires reproducible pinned Message List captures with viewport/DPR/theme/fonts/state/capture recipe metadata and an executable actual port/reference raster comparison. No visual parity claimed."
   },
   "rust": ["list", "list_item"],
-  "browser": ["list.browser"]
+  "browser": ["list"]
 }
