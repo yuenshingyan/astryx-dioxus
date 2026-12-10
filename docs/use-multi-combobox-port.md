@@ -177,6 +177,38 @@ No pinned appearance requirement is assigned here; DOM assertions are not
 presented as visual comparisons. Parent closure and checklist remain with the
 coordinator.
 
+## Closure assignment useMultiCombobox-closure-13 (:13)
+
+Read project instructions, both port notes, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (unrelated Stack Toast test routing).
+Fetched and read pinned `MultiSelector/hooks.ts` and `useMultiCombobox.doc.mjs`
+at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The current hook already gates
+active descendants on visibility and highlight; the Issue Labels caller already
+uses `use_announce` on changed queries and keeps selection toggles open. No
+production or showcase changes were needed.
+
+Extended existing executable suites:
+
+- Rust `use_multi_combobox`, test
+  `active_descendant_requires_open_and_highlight_and_toggles_keep_both`: checks
+  the closed/open × unhighlighted/highlighted matrix, including retained highlight
+  while closed; three successive Enter callbacks keep visibility, active ID and
+  highlight unchanged without calling close; Escape clears the ID and highlight.
+- Browser `use_multi_combobox`: compares actual option counts with `3 labels`,
+  `1 label` and `No labels match` in the shared polite atomic status channel for
+  changed queries. Checks repeated removal/addition retain open state, focus and
+  active ID; open-empty and closed controls omit `aria-activedescendant`.
+  Existing assertions cover unhighlighted search opening and grid dismissal.
+  Existing `multi_selector` browser coverage additionally uses real CDP pointer
+  clicks to remove an option while retaining open state and input focus.
+
+Ran standalone rustfmt, `node --check`, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome, services and shared checks were not run, per
+assignment; executable test results remain for the coordinator. These behavioral
+assertions do not prove spoken output or pinned visual parity, neither of which
+is claimed. No manual device checks were performed. Parent closure and checklist
+remain with the coordinator. Evidence: `closure-evidence/useMultiCombobox-closure-13.json`.
+
 ## Scope limits and blocked items
 
 No assigned checklist item requires an out-of-scope file. This is not a claim

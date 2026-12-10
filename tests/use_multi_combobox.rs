@@ -151,6 +151,54 @@ fn fixture(probe: Rc<Probe>) -> Element {
 }
 
 #[test]
+fn active_descendant_requires_open_and_highlight_and_toggles_keep_both() {
+    let (probe, mut dom) = Probe {
+        has_search: true,
+        ..Probe::default()
+    }
+    .mount();
+    let mut visibility = probe
+        .visibility
+        .borrow()
+        .expect("caller visibility mounted");
+    for is_open in [false, true] {
+        visibility.set(is_open);
+        for index in [-1, 1] {
+            probe.binding().set_highlighted_index(index);
+            dom.render_immediate_to_vec();
+            assert_eq!(probe.binding().highlighted_index, index);
+            assert_eq!(
+                probe.binding().active_descendant_id.as_deref(),
+                (is_open && index == 1).then_some("test-list-item-1")
+            );
+        }
+    }
+
+    for count in 1..=3 {
+        assert!(!probe.key(Key::Enter));
+        dom.render_immediate_to_vec();
+        assert!(
+            *visibility.peek(),
+            "toggle must not close caller visibility"
+        );
+        assert_eq!(probe.closes.get(), 0);
+        assert_eq!(probe.binding().highlighted_index, 1);
+        assert_eq!(
+            probe.binding().active_descendant_id.as_deref(),
+            Some("test-list-item-1")
+        );
+        assert_eq!(probe.toggles.borrow().as_slice(), vec!["apple"; count]);
+    }
+
+    assert!(!probe.key(Key::Escape));
+    dom.render_immediate_to_vec();
+    assert!(!*visibility.peek());
+    assert_eq!(probe.binding().highlighted_index, -1);
+    assert_eq!(probe.binding().active_descendant_id, None);
+    assert_eq!(probe.closes.get(), 1);
+}
+
+#[test]
 fn opening_refusal_preserves_highlight_and_hook_close_resets_it() {
     let (probe, mut dom) = Probe::default().mount();
     assert_eq!(probe.binding().highlighted_index, -1);
