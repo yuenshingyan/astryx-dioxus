@@ -113,7 +113,11 @@ fn text_heading_levels_uses_heading_family_for_all_six_native_levels() {
 #[test]
 fn inline_body_code_keeps_order_and_default_text_has_no_heading_role() {
     let html = render_element(|| rsx! { TextExamples {} });
+    assert!(html.contains(">Text — Inline</h3>"), "{html}");
     let group = example_group(&html, "tx-inline", "<h3");
+    assert!(group.contains("data-type=\"body\""), "{group}");
+    assert!(group.contains("astryx-text--block"), "{group}");
+    assert!(group.contains("astryx-text--inline"), "{group}");
     let before = group.find("Design tokens are ").expect("body prefix");
     let code = group.find("data-type=\"code\"").expect("nested code type");
     let word = group.find("themeable").expect("code content");
@@ -124,6 +128,133 @@ fn inline_body_code_keeps_order_and_default_text_has_no_heading_role() {
     assert_eq!(group.matches("<span ").count(), 2, "{group}");
     assert!(!group.contains("role=\"heading\""), "{group}");
     assert!(!group.contains("aria-level"), "{group}");
+}
+
+#[test]
+fn text_types_pattern_preserves_seven_samples_captions_and_decorations() {
+    let html = render_element(|| rsx! { TextExamples {} });
+    assert!(html.contains(">Text — Types</h3>"), "{html}");
+    let group = example_group(&html, "tx-types", "<h3");
+    let roots: Vec<_> = group.split("<span ").skip(1).collect();
+    assert_eq!(roots.len(), 14, "{group}");
+    for (index, (text_type, caption, sample)) in [
+        (
+            "body",
+            "Body text",
+            "Body text for paragraphs and general content",
+        ),
+        (
+            "large",
+            "Large text",
+            "Large text for introductions and callouts",
+        ),
+        (
+            "label",
+            "Label text",
+            "Label text for form fields and section titles",
+        ),
+        (
+            "supporting",
+            "Supporting text",
+            "Supporting text for captions and metadata",
+        ),
+        ("code", "Code text", "const theme = defineTheme({})"),
+        (
+            "body",
+            "Strikethrough",
+            "Body text with strikethrough decoration",
+        ),
+        ("body", "Tabular numbers", "1,234.56  78.90  100,000.00"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let label = roots[index * 2];
+        assert!(label.contains("data-type=\"supporting\""), "{label}");
+        assert!(label.contains("data-color=\"secondary\""), "{label}");
+        assert!(label.contains(&format!(">{caption}</span>")), "{label}");
+        let sample_root = roots[index * 2 + 1];
+        assert!(
+            sample_root.contains(&format!("data-type=\"{text_type}\"")),
+            "{sample_root}"
+        );
+        assert!(sample_root.contains("astryx-text--block"), "{sample_root}");
+        assert!(
+            sample_root.contains(&format!(">{sample}</span>")),
+            "{sample_root}"
+        );
+        assert_eq!(
+            sample_root.contains("astryx-text--strikethrough"),
+            index == 5
+        );
+        assert_eq!(
+            sample_root.contains("astryx-text--tabular-numbers"),
+            index == 6
+        );
+    }
+    assert_eq!(group.matches("data-text-pattern=\"types\"").count(), 7);
+}
+
+#[test]
+fn text_weight_pattern_preserves_four_ordered_body_weights() {
+    let html = render_element(|| rsx! { TextExamples {} });
+    assert!(html.contains(">Text — Weight</h3>"), "{html}");
+    let group = example_group(&html, "tx-weight", "<h3");
+    let roots: Vec<_> = group.split("<span ").skip(1).collect();
+    assert_eq!(roots.len(), 4, "{group}");
+    for (root, (weight, label)) in roots.iter().zip([
+        ("normal", "Normal"),
+        ("medium", "Medium"),
+        ("semibold", "Semibold"),
+        ("bold", "Bold"),
+    ]) {
+        assert!(root.contains("data-type=\"body\""), "{root}");
+        assert!(root.contains("astryx-text--block"), "{root}");
+        assert!(
+            root.contains(&format!("astryx-text--weight-{weight}")),
+            "{root}"
+        );
+        assert!(root.contains(&format!(">{label}</span>")), "{root}");
+    }
+    assert_eq!(group.matches("data-text-pattern=\"weight\"").count(), 4);
+}
+
+#[test]
+fn text_truncation_pattern_preserves_constraints_labels_and_full_content() {
+    let html = render_element(|| rsx! { TextExamples {} });
+    assert!(html.contains(">Text — Truncation</h3>"), "{html}");
+    let group = example_group(&html, "tx-truncation", "<h3");
+    assert!(group.contains("max-width:300px"), "{group}");
+    assert!(group.contains("gap:16px"), "{group}");
+    assert_eq!(
+        group
+            .matches("border:1px solid var(--color-border);padding:8px")
+            .count(),
+        3
+    );
+    let roots: Vec<_> = group.split("<span ").skip(1).collect();
+    assert_eq!(roots.len(), 6, "{group}");
+    for (index, label) in ["1 line", "2 lines", "3 lines"].into_iter().enumerate() {
+        let caption = roots[index * 2];
+        assert!(caption.contains("data-type=\"supporting\""), "{caption}");
+        assert!(caption.contains("data-color=\"secondary\""), "{caption}");
+        assert!(caption.contains(&format!(">{label}</span>")), "{caption}");
+        let root = roots[index * 2 + 1];
+        assert!(root.contains("data-type=\"body\""), "{root}");
+        assert!(root.contains("The design system provides a consistent set of typography tokens, spacing scales, and color palettes that ensure every surface in the product feels cohesive regardless of which team built it."), "{root}");
+        if index == 0 {
+            assert!(root.contains("astryx-text--single-line"), "{root}");
+            assert!(root.contains("astryx-text--break-all"), "{root}");
+        } else {
+            assert!(root.contains("astryx-text--multi-line"), "{root}");
+            assert!(root.contains("astryx-text--break-word"), "{root}");
+            assert!(
+                root.contains(&format!("-webkit-line-clamp:{}", index + 1)),
+                "{root}"
+            );
+        }
+    }
+    assert_eq!(group.matches("data-text-pattern=\"truncation\"").count(), 3);
 }
 
 #[test]

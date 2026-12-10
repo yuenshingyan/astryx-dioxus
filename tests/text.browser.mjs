@@ -48,6 +48,40 @@ try {
     text: 'Design tokens are themeable and shared across every surface.',
     types: ['body','code'], codeDisplay: 'inline', orderedOnOneLine: true, heading: false,
   }, 'mixed body/code preserves inline sequence and does not invent heading semantics');
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#tx-weight [data-text-pattern="weight"]'), e => {
+    const s = getComputedStyle(e);
+    return [e.textContent, e.dataset.type, s.fontWeight, s.display];
+  })`), [
+    ['Normal','body','400','block'], ['Medium','body','500','block'],
+    ['Semibold','body','600','block'], ['Bold','body','700','block'],
+  ], 'Text — Weight paints all four ordered body weights');
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#tx-types [data-text-pattern="types"]'), e => {
+    const s = getComputedStyle(e);
+    return [e.dataset.type, s.display, s.textDecorationLine, s.fontVariantNumeric];
+  })`), [
+    ['body','block','none','normal'], ['large','block','none','normal'],
+    ['label','block','none','normal'], ['supporting','block','none','normal'],
+    ['code','block','none','normal'], ['body','block','line-through','normal'],
+    ['body','block','none','tabular-nums'],
+  ], 'Text — Types keeps five types and independent decoration/tabular samples');
+  assert.equal(await evaluate(`(() => {
+    const group = document.getElementById('tx-truncation');
+    const samples = [...group.querySelectorAll('[data-text-pattern="truncation"]')];
+    return samples.length === 3 && getComputedStyle(group).maxWidth === '300px' &&
+      group.getBoundingClientRect().width <= 300 &&
+      samples.every((e, index) => {
+        const s = getComputedStyle(e), lines = index + 1;
+        const height = e.getBoundingClientRect().height;
+        const lineHeight = parseFloat(s.lineHeight);
+        const range = document.createRange(); range.selectNodeContents(e);
+        const isClipped = lines === 1 ? e.scrollWidth > e.clientWidth :
+          range.getBoundingClientRect().height > height + 1;
+        return s.overflow === 'hidden' && isClipped &&
+          Math.abs(height - lines * lineHeight) <= 1 &&
+          (lines === 1 ? s.whiteSpace === 'nowrap' && s.textOverflow === 'ellipsis' :
+            s.webkitLineClamp === String(lines) && s.webkitBoxOrient === 'vertical');
+      });
+  })()`), true, 'Text — Truncation constrains width and actually clips at one, two and three line heights');
   await waitFor('document.getElementById("tx-hook-build").dataset.hookState === "true"');
   // Reference fixture is reconstructed directly from the authority, not a
   // published-catalog capture or independently executed React/StyleX build.

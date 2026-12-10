@@ -362,6 +362,46 @@ class-token regression check using the reported failing markup, and diff whitesp
 checks passed. Cargo and Chrome were not run; coordinator suite execution remains
 required. The pinned raster-reference blocker above is unchanged.
 
+## Text-closure-13 (agent-05)
+
+Verification-only for Text:13–16. Read `AGENTS.md`, this port's notes,
+`docs/queue-recovery.md` and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast suite routing, not a
+Text patch). Downloaded and read all four assigned `.tsx`/`.doc.mjs` pairs,
+`Text.tsx` and `text.stylex.ts` at the pinned commit
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The two core files reproduce the
+Git blob hashes in the authority table. Existing production patterns preserve
+Inline's nested code, Truncation's constrained 1/2/3-line content, Types' five
+types plus two decoration samples, and Weight's four weights. No production
+code, CSS, generated stylesheet or checklist changed.
+
+Extended `inline_body_code_keeps_order_and_default_text_has_no_heading_role`
+with the published pattern heading and outer body/block, nested inline checks.
+Added `text_truncation_pattern_preserves_constraints_labels_and_full_content`,
+`text_types_pattern_preserves_seven_samples_captions_and_decorations` and
+`text_weight_pattern_preserves_four_ordered_body_weights` to `tests/text_closure.rs`.
+These render the actual showcase and assert ordered pinned content, captions,
+classes, constraints, clamp values and independent decoration flags.
+
+Extended browser suite `text` with explicit computed four-weight and seven-type
+assertions and an actual clipping assertion for the constrained one-/two-/three-
+line samples (overflow, line-height-multiple height, ellipsis or line clamp).
+The existing mixed-inline Range assertion and light/dark source-reconstructed
+content/style/geometry comparisons remain. Executable suites declared for the
+coordinator: Rust `text`, `text_closure`; browser `text` on `text_patterns`.
+Evidence: `docs/closure-evidence/Text-closure-13.json`.
+
+Ran direct rustfmt, JavaScript syntax, JSON parsing and diff whitespace checks.
+Cargo, Chrome, browser execution and shared suites were not run, as instructed.
+No manual device or spoken-output checks are claimed. Parent closure remains
+with the coordinator.
+
+**BLOCKED for pinned appearance:** independently executed upstream reference
+captures at the pin with reproducible font/theme/viewport settings, plus an
+executable raster comparison against actual Rust output, are missing. DOM,
+computed style and Range checks do not prove visual parity. No placeholder
+captures or visual certification were added.
+
 ## Verification
 
 Run from the project root with `CARGO_INCREMENTAL=0`; cargo checks used the
