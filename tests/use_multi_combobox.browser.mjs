@@ -32,9 +32,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${active(input)}?.textContent.includes('Good first issue')`);
   await press('PageUp', 33);
   await waitFor(`${active(input)}?.textContent.includes('Bug')`);
+  await send('Input.insertText', {text: 'a'});
+  await waitFor(`${input}.value === 'a' && ${live}?.textContent === '3 labels'`);
+  assert.equal(await evaluate("document.querySelectorAll('#multi-combobox-issue-labels [role=option]').length"), 3,
+    'plural announcement matches the changed query result count');
+  assert.ok(await evaluate(`${live}.getAttribute('role') === 'status' && ${live}.getAttribute('aria-live') === 'polite' && ${live}.getAttribute('aria-atomic') === 'true'`),
+    'result counts use the shared useAnnounce polite atomic channel');
+  await evaluate(`${input}.select()`);
   await send('Input.insertText', {text: 'doc'});
   await waitFor(`${active(input)}?.textContent.includes('Documentation')`);
   await waitFor(`${live}?.textContent === '1 label'`);
+  assert.equal(await evaluate("document.querySelectorAll('#multi-combobox-issue-labels [role=option]').length"), 1,
+    'singular announcement matches the changed query result count');
   await press(' ', 32, {code: 'Space', text: ' '});
   await waitFor(`${input}.value === 'doc '`);
   assert.equal(await evaluate(`${active(input)}.getAttribute('aria-checked')`), 'false');
@@ -52,11 +61,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await press('Enter', 13);
   await waitFor(`${active(input)}?.getAttribute('aria-checked') === 'true'`);
   assert.ok(await evaluate(`${isOpen(input)} && document.activeElement === ${input}`));
+  const toggledId = await evaluate(`${input}.getAttribute('aria-activedescendant')`);
+  for (const checked of ['false', 'true']) {
+    await press('Enter', 13);
+    await waitFor(`${active(input)}?.getAttribute('aria-checked') === '${checked}'`);
+    assert.ok(await evaluate(`${isOpen(input)} && document.activeElement === ${input}`),
+      'both removal and addition keep the multiselect open and focused');
+    assert.equal(await evaluate(`${input}.getAttribute('aria-activedescendant')`), toggledId,
+      'toggling retains the active option');
+  }
   await send('Input.insertText', {text: 'zzz'});
   await waitFor(`${live}?.textContent === 'No labels match'`);
+  assert.equal(await evaluate("document.querySelectorAll('#multi-combobox-issue-labels [role=option]').length"), 0,
+    'empty announcement matches the changed query result count');
   await waitFor(`!${input}.hasAttribute('aria-activedescendant')`);
+  assert.ok(await evaluate(isOpen(input)), 'open with no results has no active descendant');
   await press('Escape', 27);
   await waitFor(`!(${isOpen(input)})`);
+  assert.ok(await evaluate(`!${input}.hasAttribute('aria-activedescendant')`),
+    'closed control omits the attribute rather than rendering an empty ID');
   await evaluate(`${input}.click()`);
   assert.ok(await evaluate(`!(${isOpen(input)}) && !${input}.hasAttribute('aria-activedescendant')`));
 
