@@ -1,7 +1,88 @@
+use dioxus::dioxus_core::consume_context_from_scope;
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{List, ListDensity, ListEdge, ListItem, ListMarkerStyle};
+
+#[component]
+fn StaticKeyedUpdates() -> Element {
+    let phase = use_context_provider(|| Signal::new(0_u8));
+    let labels = match phase() {
+        0 => vec!["Alpha", "Beta"],
+        1 => vec!["Beta", "Gamma", "Alpha"],
+        _ => vec!["Gamma"],
+    };
+    rsx! {
+        List {
+            for label in labels {
+                ListItem { key: "{label}", label }
+            }
+        }
+    }
+}
+
+#[test]
+fn reconciliation_keys_without_a_layout_handle_do_not_hold_insert_remove_or_reorder() {
+    let mut dom = VirtualDom::new(StaticKeyedUpdates);
+    dom.rebuild_in_place();
+    let mut phase = dom
+        .in_runtime(|| consume_context_from_scope::<Signal<u8>>(ScopeId::APP).expect("test phase"));
+    for (next_phase, labels) in [
+        (0, vec!["Alpha", "Beta"]),
+        (1, vec!["Beta", "Gamma", "Alpha"]),
+        (2, vec!["Gamma"]),
+    ] {
+        if next_phase != 0 {
+            dom.in_runtime(|| phase.set(next_phase));
+            dom.render_immediate_to_vec();
+        }
+        let html = render(&dom);
+        let rows = html.split("<li ").skip(1).collect::<Vec<_>>();
+        assert_eq!(rows.len(), labels.len(), "{html}");
+        for (row, label) in rows.iter().zip(labels) {
+            assert!(row.contains(&format!(">{label}</span>")), "{html}");
+        }
+        for absent in [
+            "data-item-key",
+            "animation:",
+            "transform:",
+            "inert",
+            "aria-hidden",
+        ] {
+            assert!(!html.contains(absent), "unexpected {absent}: {html}");
+        }
+    }
+}
+
+#[test]
+fn only_bleed_publishes_corner_handoff_on_the_container_child() {
+    for edge in [
+        ListEdge::Padded,
+        ListEdge::Flush,
+        ListEdge::Outset,
+        ListEdge::Bleed,
+    ] {
+        for has_header in [false, true] {
+            let header = has_header.then(|| rsx! { "Header" });
+            let html = render_element(rsx! {
+                List { edge, header,
+                    ListItem { label: "First" }
+                    ListItem { label: "Last" }
+                }
+            });
+            assert_eq!(
+                html.matches("data-container-corner=").count(),
+                usize::from(edge == ListEdge::Bleed),
+                "{html}"
+            );
+            if edge == ListEdge::Bleed {
+                let root = html.split('>').next().unwrap();
+                assert!(root.contains("data-container-corner="), "{html}");
+                assert_eq!(html.starts_with("<div "), has_header, "{html}");
+            }
+        }
+    }
+}
 
 #[test]
 fn list_settings_reach_every_row_in_all_density_divider_marker_edge_combinations() {

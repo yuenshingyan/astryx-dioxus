@@ -87,6 +87,127 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     if (metric.kind !== 'label') assert.ok(metric.labelStart > metric.contentStart, `leading content precedes label: ${context}`);
     assert.equal(metric.markerKind, metric.kind === 'marker' ? 'circle' : null);
   }
+  // These exercise the CSS bridge, not complete Dialog/BottomSheet lifecycles
+  // or pinned appearance. Host-owned padding publication is independently owned.
+  const bridges = await evaluate(`(() => {
+    const outer = document.createElement('div');
+    outer.className = 'astryx-card';
+    outer.style.cssText = 'width:400px;--container-padding-inline-start:40px;--container-padding-inline-end:48px';
+    document.getElementById('list-examples').append(outer);
+    const output = [];
+    const hosts = [
+      ['card', 'astryx-card', true, ''],
+      ['section', 'astryx-section', true, ''],
+      ['dialog', 'astryx-dialog', true, '--_dialog-padding:10px;'],
+      ['sheet', 'astryx-bottom-sheet__content', true, ''],
+      ['layout', 'astryx-layout-content', true, '--_layout-content-padding:12px;'],
+      ['scroll', 'astryx-scrollable-area__content', true, ''],
+      ['drawer', 'astryx-drawer', false, ''],
+      ['automatic-content', 'astryx-layout-content', false, ''],
+      ['automatic-panel', 'astryx-layout-panel', false, ''],
+      ['popover', 'astryx-popover', false, ''],
+    ];
+    try {
+      for (const [name, className, supported, extra] of hosts) {
+        const host = document.createElement('div');
+        host.className = className;
+        host.style.cssText = extra + '--container-padding-inline-start:12px;--container-padding-inline-end:20px';
+        outer.append(host);
+        const wrapper = document.createElement('div');
+        host.append(wrapper);
+        const list = document.getElementById('settings-list').cloneNode(true);
+        list.removeAttribute('id');
+        wrapper.append(list);
+        for (const direction of ['ltr', 'rtl']) {
+          host.dir = direction;
+          for (const edge of ['outset', 'bleed']) {
+            list.dataset.edge = edge;
+            for (const row of list.children) row.className = 'astryx-item astryx-list-item astryx-list-item--' + edge;
+            for (const padding of [0, 7]) {
+              wrapper.style.paddingInline = padding + 'px';
+              const css = getComputedStyle(list);
+              output.push({name, supported, direction, edge, padding,
+                margins: [parseFloat(css.marginInlineStart), parseFloat(css.marginInlineEnd)]});
+            }
+          }
+        }
+        host.remove();
+      }
+      const list = document.getElementById('settings-list').cloneNode(true);
+      list.removeAttribute('id');
+      document.getElementById('list-examples').append(list);
+      for (const edge of ['outset', 'bleed']) {
+        list.dataset.edge = edge;
+        const css = getComputedStyle(list);
+        output.push({name: 'standalone', supported: false, edge,
+          margins: [parseFloat(css.marginInlineStart), parseFloat(css.marginInlineEnd)]});
+      }
+      list.remove();
+      return output;
+    } finally { outer.remove(); }
+  })()`);
+  assert.equal(bridges.length, 82);
+  for (const probe of bridges) {
+    const expected = !probe.supported ? [0, 0] : probe.name === 'dialog' ? [-10, -10] : [-12, -20];
+    assert.deepEqual(probe.margins.map(value => value === 0 ? 0 : value), expected,
+      `nearest host only; intervening padding is not added: ${JSON.stringify(probe)}`);
+  }
+
+  const themesAndCorners = await evaluate(`(() => {
+    const host = document.createElement('div');
+    host.className = 'astryx-card';
+    host.style.cssText = 'width:400px;border:0;--_card-padding-inline-start:24px;--_card-padding-inline-end:32px;--_card-padding-block-start:4px;--_card-padding-block-end:6px;--_card-radius:20px';
+    const list = document.getElementById('settings-list').cloneNode(true);
+    list.removeAttribute('id');
+    host.append(list);
+    document.getElementById('list-examples').append(host);
+    const themes = [], corners = [];
+    try {
+      for (const direction of ['ltr', 'rtl']) {
+        host.dir = direction;
+        for (const edge of ['padded', 'flush', 'outset', 'bleed']) {
+          list.dataset.edge = edge;
+          for (const row of list.children) row.className = 'astryx-item astryx-list-item astryx-list-item--' + edge;
+          for (const inset of [5, 40]) {
+            list.style.setProperty('--astryx-item-padding-inline', inset + 'px');
+            const css = getComputedStyle(list.firstElementChild);
+            themes.push({direction, edge, inset, padding: [parseFloat(css.paddingInlineStart), parseFloat(css.paddingInlineEnd)]});
+          }
+        }
+      }
+      list.style.removeProperty('--astryx-item-padding-inline');
+      list.dataset.edge = 'bleed';
+      list.setAttribute('data-container-corner', 'true');
+      for (const row of list.children) row.className = 'astryx-item astryx-list-item astryx-list-item--bleed';
+      const before = document.createElement('div'), after = document.createElement('div');
+      for (const hasBefore of [false, true]) {
+        for (const hasAfter of [false, true]) {
+          if (hasBefore) host.prepend(before); else before.remove();
+          if (hasAfter) host.append(after); else after.remove();
+          const first = getComputedStyle(list.firstElementChild);
+          const middle = getComputedStyle(list.children[1]);
+          const last = getComputedStyle(list.lastElementChild);
+          corners.push({hasBefore, hasAfter,
+            start: [parseFloat(first.borderStartStartRadius), parseFloat(first.borderStartEndRadius)],
+            middle: [parseFloat(middle.borderStartStartRadius), parseFloat(middle.borderEndEndRadius)],
+            end: [parseFloat(last.borderEndStartRadius), parseFloat(last.borderEndEndRadius)]});
+        }
+      }
+      return {themes, corners};
+    } finally { host.remove(); }
+  })()`);
+  assert.equal(themesAndCorners.themes.length, 16);
+  for (const probe of themesAndCorners.themes) {
+    assert.deepEqual(probe.padding, probe.edge === 'bleed'
+      ? [Math.max(24, probe.inset), Math.max(32, probe.inset)] : [probe.inset, probe.inset],
+    `theme replaces density/flush source in every mode: ${JSON.stringify(probe)}`);
+  }
+  assert.equal(themesAndCorners.corners.length, 4);
+  for (const probe of themesAndCorners.corners) {
+    assert.deepEqual(probe.start, probe.hasBefore ? [0, 0] : [16, 16], 'start corner only at first container child');
+    assert.deepEqual(probe.end, probe.hasAfter ? [0, 0] : [14, 14], 'end corner only at last container child');
+    assert.deepEqual(probe.middle, [0, 0], 'interior bleed row stays square');
+  }
   assert.deepEqual(exceptions, []);
   console.log('List closure: density, divider boundaries and first-content edge alignment in LTR/RTL');
 });
