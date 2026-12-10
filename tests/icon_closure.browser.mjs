@@ -105,9 +105,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       ...Array.from({length: 10}, (_, index) =>
         [`#IconNonSemanticColors > :nth-child(${index + 1}) .astryx-icon`, 'search']),
     ];
-    for (const [selector, glyph] of cases) {
-      const reference = await capture('md', 1.25, 16, true, selector, pinnedGlyph(glyph));
-      const actual = await capture('md', 1.25, 16, false, selector);
+    cases.push(...['success', 'warning', 'error', 'info'].map((glyph, index) =>
+      [`#IconStatusIcons > :nth-child(${index + 1}) .astryx-icon`, glyph, 1]));
+    for (const [selector, glyph, rem = 1.25] of cases) {
+      const size = rem === 1 ? 'sm' : 'md';
+      const reference = await capture(size, rem, 16, true, selector, pinnedGlyph(glyph));
+      const actual = await capture(size, rem, 16, false, selector);
       const result = await evaluate(`(${comparePixels})(${JSON.stringify(reference)}, ${JSON.stringify(actual)})`);
       assert.ok(result.painted, `${selector}: reference is blank`);
       assert.ok(result.matches, `${selector}: normalized-paint RGBA differs from pinned ${glyph}`);
@@ -151,5 +154,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`window.__iconClosurePreviousSvg.isConnected`), false);
   await evaluate(`delete window.__iconClosurePreviousSvg`);
   assert.deepEqual(exceptions, []);
-  console.log('Icon closure: pinned size and showcase glyph RGBA comparisons (controlled paint, not palette parity); live SVG refs and composed styles');
+  console.log('Icon closure: pinned size, showcase and four status glyph RGBA comparisons (controlled paint, not palette parity); live SVG refs and composed styles');
 });
