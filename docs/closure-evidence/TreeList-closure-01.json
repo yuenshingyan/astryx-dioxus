@@ -1,0 +1,17 @@
+{
+  "assignment": "TreeList-closure-01",
+  "requirements": {
+    "TreeList:01": "Existing behavior unchanged. tree_list::density_is_independent_of_guides asserts balanced and lineGuides defaults. Added tree_list_closure::all_six_density_guide_combinations_preserve_recursive_anatomy asserts compact/balanced/spacious crossed with lineGuides/noGuides, exact density attributes and guide-modifier counts with unchanged recursive anatomy. Browser tree_list_closure compares both guide variants' computed indentation and guide background presence/absence. Executable suites await coordinator execution; pinned appearance BLOCKED pending reproducible pinned reference captures and an executed image comparison, not DOM assertions.",
+    "TreeList:02": "Existing recursive ID/label/children/is_expanded implementation unchanged; no top-level controlled expansion pair added. all_six_density_guide_combinations_preserve_recursive_anatomy checks reused IDs at different depths, one expanded and one collapsed branch, retained deep leaf and hidden group. flat_tree_ignores_leaf_expansion_and_uses_balanced_defaults asserts no expansion attributes/groups for flat leaves, even with is_expanded=true. Existing tree_list::row_styles_target_the_painted_surface_and_flat_rows_have_no_marker asserts nested/root path-specific CSS class and inline style on painted div/anchor surfaces. Existing native adapter uses class for native/compiled style classes rather than a React StyleX runtime. Rust execution deferred.",
+    "TreeList:03": "Existing tree_list::header_names_the_tree_and_descriptions_leave_row_names_intact asserts header aria-labelledby and independent label/description IDs, including destination description association. renders_the_named_catalog_patterns asserts start/end slots and native destination markup. Added browser tree_list_closure asserts AX tree name Resource library, four exact AX item names/descriptions, start/end SVG slots, branch glyph path and guide presence/absence without changing indentation. Browser execution deferred; these are anatomy/accessibility checks, not visual parity evidence.",
+    "TreeList:04": "Existing tree_list::density_is_independent_of_guides asserts marker reservation even for wholly collapsed branches; row_styles_target_the_painted_surface_and_flat_rows_have_no_marker and new flat_tree_ignores_leaf_expansion_and_uses_balanced_defaults assert flush flat-tree markup. Added browser tree_list_closure compares equal nonzero branch/root-leaf marker widths before/after collapse and asserts leaf marker has no glyph. Existing renders_the_named_catalog_patterns checks About initially selected; existing tree_list browser activates Advanced and the Documentation link and checks navigation selection. Pinned documentation and Interactive Settings/Navigation Tree metadata were read and hash-verified; preexpanded branches and action/link examples already exist. No production change. Browser/Rust execution deferred. Appearance BLOCKED until matching pinned captures and pixel comparison are supplied and executed."
+  },
+  "rust": [
+    "tree_list",
+    "tree_list_closure"
+  ],
+  "browser": [
+    "tree_list",
+    "tree_list_closure"
+  ]
+}
