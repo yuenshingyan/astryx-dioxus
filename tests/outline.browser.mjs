@@ -42,6 +42,10 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   await press('Enter', 'Enter', 13, '\r');
   await waitFor(`location.hash === '#outline-tokens' && document.activeElement?.id === 'outline-tokens'`);
   await pause(1250);
+  // This fixture deliberately supplies active_id without accepting selections.
+  // Navigation must not override caller state even after the scroll settles.
+  assert.equal(await evaluate(`${current(nav)}.hash`), '#outline-theming', 'a controlled caller can decline a selection');
+  assert.equal(await evaluate(`${nav}.querySelectorAll('[aria-current="location"]').length`), 1);
 
   const density = mode => element(`#outline-examples nav[aria-label="Table of contents, ${mode} density"]`);
   const densities = `[${density('default')}, ${density('compact')}]`;
@@ -52,6 +56,23 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   })`;
   const [standard, compact] = await evaluate(geometry);
   assert.ok(standard.row > compact.row && compact.row > 0);
+  const [defaultRows, compactRows] = await evaluate(`${densities}.map(nav => [...nav.querySelectorAll('a')].map(link => {
+    const style = getComputedStyle(link);
+    return {hash: link.hash, label: link.textContent, level: link.dataset.level,
+      indent: style.paddingInlineStart, end: style.paddingInlineEnd,
+      font: style.fontSize, leading: style.lineHeight, weight: style.fontWeight,
+      blockStart: parseFloat(style.paddingBlockStart), blockEnd: parseFloat(style.paddingBlockEnd)};
+  }))`);
+  assert.equal(defaultRows.length, 5);
+  assert.equal(compactRows.length, 5);
+  for (let index = 0; index < defaultRows.length; index++) {
+    const {blockStart: defaultStart, blockEnd: defaultEnd, ...defaultContent} = defaultRows[index];
+    const {blockStart: compactStart, blockEnd: compactEnd, ...compactContent} = compactRows[index];
+    assert.deepEqual(compactContent, defaultContent, 'compact retains destinations, order, indentation and typography');
+    assert.ok(compactStart < defaultStart && compactEnd < defaultEnd, 'compact reduces both block paddings');
+    assert.ok(Math.abs((standard.row - compact.row) - (defaultStart + defaultEnd - compactStart - compactEnd)) <= 1,
+      'row height reduction comes from padding, not smaller text');
+  }
   for (const {row, height, delta} of [standard, compact]) {
     assert.ok(Math.abs(row - height) <= 1 && Math.abs(delta) <= 1);
   }
@@ -192,6 +213,9 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   await evaluate(`${pane}.outlineRestoreScroll()`);
   await evaluate(`${pane}.scrollTo({top: ${pane}.scrollHeight, behavior: 'instant'})`);
   await waitFor(`${current(scopedNav)}?.hash === '#outline-panel-reference'`);
+  await evaluate(`${basicPane}.scrollTo({top: 0, behavior: 'instant'})`);
+  await waitFor(`${current(basicNav)}?.hash === '#spy-intro'`);
+  assert.equal(await evaluate(`${current(scopedNav)}.hash`), '#outline-panel-reference', 'scrolling a different pane cannot replace the explicit panel selection');
 
   await evaluate(`${domExample}.querySelector('button').click()`);
   await waitFor(`${domExample}.querySelector('a[href="#new-section-1"]') && ${element('#new-section-1')}`);

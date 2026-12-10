@@ -125,6 +125,47 @@ viewport, fonts, theme, and active/scroll state specified, matching port capture
 and an executable image comparison; these geometry assertions are not that
 comparison.
 
+## Outline-closure-09 review
+
+Reviewed `AGENTS.md`, the recovery notes, saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+and preserved Outline commits `704e381a` and `971df8a0` before editing. The saved
+result itself changes Stack Toast verification, not Outline; its Outline component
+blob matches the current component. The earlier closure-09 queue record contains
+only worker exit 143, not a replacement patch to recover. Read pinned Outline,
+scroll-spy and spec sources; freshly fetched Density, Controlled, heading-links
+plugin and Markdown hook sources and matched their Git blobs to the pinned tree.
+
+No production changes are needed for 09, 10 or 12. Extended the existing executable
+`outline` suites (`tests/outline.rs` and `tests/outline.browser.mjs`):
+
+- **09:** Compare all five density rows' destinations/order, labels, levels,
+  indentation and typography. Assert reduced block padding explains the measured
+  row-height reduction. Retain marker alignment/movement assertions. These are
+  geometry checks, not pinned appearance evidence.
+- **10:** `controlled_id_is_authoritative_including_empty_and_unmatched_values`
+  asserts explicit, empty and unmatched caller IDs versus the uncontrolled first
+  item fallback. Browser assertion checks a caller that does not accept selections:
+  navigating to Tokens leaves Theming current. Existing callback-driven selection,
+  caller buttons and scroll/resize assertions remain.
+- **11 — BLOCKED:** Current Markdown still lacks the canonical heading-links
+  plugin/projection, namespace and streaming finality API; the source-derived hook
+  cannot be supplied correctly within this assignment's allowed files. Integrate
+  that Markdown dependency (or authorize edits under `src/markdown/`) before
+  testing shared heading identity, namespace isolation and streaming finality.
+  DOM extraction is not a substitute. See the hook audit linked above.
+- **12:** Retain explicit sibling panel ref, 40px fixed-header activation/landing,
+  heading margin and unchanged viewport assertions. Add independent-pane isolation:
+  scrolling Basic to Introduction cannot replace the panel's Reference selection.
+
+Local checks: direct `rustfmt --edition 2024` on the changed Rust test, JavaScript
+syntax, JSON parsing/evidence shape, pinned Git blob comparisons and whitespace.
+Cargo, browser execution, and shared suites are left to the coordinator, as
+requested; no service was started. No manual device or spoken-output checks.
+**Pinned compact appearance remains BLOCKED:** provide reproducible upstream
+captures at the pinned revision (viewport, fonts, theme, density and active state),
+matching port captures and an executable image comparison. No DOM/geometry check
+here establishes visual parity. Parent closure remains with the coordinator.
+
 ## Blocked
 
 - **11, 19:** `src/markdown/component.rs` and `src/markdown/mod.rs` lack the shared heading-links extension and streaming finality API. The renderer and `use_outline_from_markdown` need the same namespaced, depth-first heading IDs and finality, including IDs consumed by nested headings that Outline does not list. Do not substitute a separate slugger or hand-maintained destinations.
