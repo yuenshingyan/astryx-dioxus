@@ -15,6 +15,18 @@ Baseline: [upstream hook](https://github.com/meta/astryx/blob/476a3153417dbf75c5
 - `tests/use_table_row_status.browser.mjs`: rendered gutter and dot dimensions, distinct glyphs, CSS token resolution and raw paint inheritance, AX header and image names, and real pointer hover/dismissal of the supplemental tooltip.
 - Manual comparison against the original in light/dark themes and forced colors, cross-engine tooltip behavior, and VoiceOver table navigation remain open. The coordinator runs the tests and regenerates `assets/astryx.css`.
 
+## Closure assignment `useTableRowStatus-closure-01`
+
+Reviewed the pinned hook and public docs at `476a3153417dbf75c565f7df05b0784e94ddd59e`, the current implementation, `docs/queue-recovery.md`, and saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That saved result changes only the Stack Toast verification target, not row status; no recovery patch was replayed.
+
+Production code is unchanged. Added `tests/use_table_row_status_closure.rs`:
+
+- `required_getter_receives_the_undecorated_item_and_none_leaves_an_empty_cell` records the callback item ID/cell count, checks the empty leading cell, and preserves both caller cells.
+- `every_named_paint_is_a_dot_without_icon_and_keeps_released_icon_mapping` covers all ten named paints in both branches, checks no SVG for dots, compares explicit clock SVG output with shared `Icon`, and asserts each released icon paint mapping (including orange/yellow to warning).
+- `arbitrary_css_paint_is_not_restricted_to_named_choices` checks named CSS, hex, RGB, and CSS-variable values as dot backgrounds and inherited icon paint.
+
+Existing `use_table_row_status` Rust/browser suites remain executable declarations for coordinator verification, including semantic names/tones, distinct glyphs, the empty cell, and measured 8×8 dot bounds. Cargo and browser execution are deliberately deferred. These are contract/geometry checks, not pinned visual comparisons; no screenshot, manual-device, or spoken-output parity is claimed. Active-theme artwork remains blocked as below. Shipped palette parity additionally needs the shared tokens and reproducible pinned reference captures plus an executable output comparison; none is supplied by this assignment.
+
 ## Blocked shared dependencies
 
 - **02 and 05, theme-supplied artwork:** The existing `Icon` resolves built-ins and global overrides, but the active-theme glyph registry has not landed. The saved Icon work (`222bc1c`) needs integration in `src/icon/global_icon_registry.rs`, `src/icon/icon.rs`, `src/theme/component.rs`, and `src/theme/mod.rs`. Row status uses the shared path rather than creating its own registry.
