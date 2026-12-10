@@ -1,5 +1,46 @@
 # Lightbox implementation checkpoint
 
+## Lightbox-closure-09: named recipe verification
+
+Reviewed the saved component, showcase, browser coverage and notes at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, the recovery notes, and the current
+implementation before extending tests. Re-read the revision-pinned raw sources in
+Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`:
+`packages/core/src/Lightbox/{Lightbox.tsx,Lightbox.doc.mjs,useLightbox.tsx}` and
+`packages/cli/assets/templates/blocks/components/Lightbox/{LightboxGallery,LightboxHookUsage,LightboxShowcase,LightboxVideo}.tsx`.
+All four requested recipes already exist; production code and showcase are unchanged.
+The Gallery uses explicit caller-owned state rather than upstream's hook; the
+Gallery Grid now uses the public library hook (not the older saved local adapter).
+
+Extended the existing executable `lightbox_closure` browser suite:
+
+- **Lightbox:09:** iterate all four thumbnails, compare loaded image alt and exact
+  counter with the selected index, then browse to a neighbour. A retained dialog
+  marker and zero native close events assert that browsing keeps the modal session.
+- **Lightbox:10:** compare all six triggers' alt, role, tab index, popup type and
+  initial visibility. Each chosen index opens via click, Enter or Space; an
+  unrelated key leaves it closed. Exact image/counter and all six `aria-expanded`
+  values identify the selected item. Escape restores focus and clears visibility.
+- **Lightbox:11:** compare the dialog rectangle with `[0, 0, innerWidth, innerHeight]`,
+  and assert the loaded image's exact alt and caller caption text. This is a
+  fullscreen/content contract, **not** a visual comparison.
+- **Lightbox:12:** with zoom requested for video, assert native controls/inline
+  playback, disabled image zoom, unclaimed keyboard/wheel/double-click events,
+  unchanged transform after synthetic mouse drag, and no zoom pressed state.
+  Synthetic events are not native-control scrubbing or device evidence.
+
+Existing `lightbox` Rust tests assert controlled gallery index/counter, plain-text
+caption rendering and native video controls even with zoom requested. Existing
+`lightbox` browser coverage also checks actual video playback time advancement,
+paused/no-autoplay defaults, fullscreen bounds, Gallery Grid keys, and gallery
+button/key/swipe browsing. These suites are declared for coordinator execution.
+
+Local checks: Node syntax for `tests/lightbox{,_closure}.browser.mjs`, evidence JSON
+parsing, and `git diff --check`. Cargo, Chrome, services, physical devices and spoken
+output were not run. No pinned appearance claim is made: there are no reproducible
+upstream reference captures or pixel comparisons for these recipes in this change.
+Presentation limits recorded below remain open; parent closure is coordinator-owned.
+
 ## Lightbox-closure-05 verification follow-up
 
 Integration repair after the reported `2.33333 != 3` scale assertion failure:
