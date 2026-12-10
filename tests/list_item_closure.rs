@@ -1,7 +1,51 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{ItemAlign, ItemLabel, List, ListDensity, ListEdge, ListItem};
+
+#[component]
+fn UnkeyedUpdates() -> Element {
+    let phase = use_context_provider(|| Signal::new(0_u8));
+    let labels = match phase() {
+        0 => vec!["Alpha", "Beta"],
+        1 => vec!["Beta", "Alpha", "Gamma"],
+        _ => vec!["Gamma"],
+    };
+    rsx! {
+        List {
+            for label in labels {
+                ListItem { label }
+            }
+        }
+    }
+}
+
+#[test]
+fn unkeyed_list_items_insert_reorder_and_remove_on_the_next_render_without_handles() {
+    let mut dom = VirtualDom::new(UnkeyedUpdates);
+    dom.rebuild_in_place();
+    let mut phase = dom
+        .in_runtime(|| consume_context_from_scope::<Signal<u8>>(ScopeId::APP).expect("test phase"));
+    for (next_phase, labels) in [
+        (0, vec!["Alpha", "Beta"]),
+        (1, vec!["Beta", "Alpha", "Gamma"]),
+        (2, vec!["Gamma"]),
+    ] {
+        if next_phase != 0 {
+            dom.in_runtime(|| phase.set(next_phase));
+            dom.render_immediate_to_vec();
+        }
+        let html = render(&dom);
+        let rows = html.split("<li ").skip(1).collect::<Vec<_>>();
+        assert_eq!(rows.len(), labels.len(), "{html}");
+        for (row, label) in rows.iter().zip(&labels) {
+            assert!(row.contains(&format!(">{label}</span>")), "{html}");
+        }
+        for absent in ["<button", "<a ", "tabindex", "data-item-key", "animation:"] {
+            assert!(!html.contains(absent), "unexpected {absent}: {html}");
+        }
+    }
+}
 
 #[test]
 fn list_item_inherits_each_density_and_edge_for_every_alignment() {

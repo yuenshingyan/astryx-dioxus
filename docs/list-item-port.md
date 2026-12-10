@@ -73,6 +73,52 @@ Cargo and Chrome were deliberately not run; executable suites `list_item`,
 `list_item_closure`, and `list_item.browser.mjs` are declared for the coordinator.
 No manual device or spoken-output verification is claimed.
 
+## Closure assignment ListItem-closure-05
+
+Reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes,
+`e0454060`, and saved `6175572b`; `src/list/` and `src/item/` have no diff
+from that saved baseline. No production changes were made. Re-read the pinned
+ListItem source/spec (blob IDs above), and fetched Item/Item.tsx,
+Swipe/createSwipe.ts and Swipe/swipeHost.ts directly at the same revision.
+Their Git blob IDs are respectively `33a18f0c2710315510d38ea5edbbb9460bfbc4bc`,
+`de727b39dcdd8b171f4cd1b708fe4c9490ad1691`, and
+`506b544c923cfdf768a690843dd235b29d1c9702`.
+
+- **:05**: `standalone_list_item_defaults_have_no_state_or_optional_anatomy`
+  already asserts native static `li`, no anchor/button/tabindex. Invisible
+  actions, target/rel and shared safe URL behavior remain blocked on Item's
+  action API in `src/item/component.rs` (outside allowed paths). Existing
+  Link helpers alone do not make ListItem a link.
+- **:06**: Slot controls remain caller-owned, as asserted by
+  `inherits_list_settings_and_keeps_actions_caller_owned`; this does not prove
+  delegated surface activation. Item lacks `interactiveRef` and its precedence
+  over onClick/href. Prerequisite: Item-owned delegation using the existing
+  clickable-container hook, followed by ListItem forwarding and browser tests
+  of surface activation, nested controls and one Tab stop.
+- **:07**: Added
+  `unkeyed_list_items_insert_reorder_and_remove_on_the_next_render_without_handles`:
+  a live VirtualDom signal inserts/reorders/removes rows, checks ordered labels
+  and row counts on the next render, and asserts no button, anchor, tabindex,
+  identity attribute or inline animation. This is SSR update evidence only,
+  not compositor timing evidence. Explicit item identity, motion and reorder
+  integration remain blocked on the shared owners listed below; React/Dioxus
+  reconciliation keys are not substitutes for itemKey.
+- **:08**: No Swipe module or Item attachment exists. No passing swipe test is
+  claimed. Prerequisite: the Swipe-owned createSwipe/host/layer runtime and
+  public registration outside allowed paths, then Item attachment and keyed
+  ListItem forwarding. Leading/trailing, reveal/commit, all three action
+  variants, disabled entries, removal hold and callback identity require that
+  runtime before meaningful interaction tests can be written.
+
+Ran `rustfmt --edition 2024 tests/list_item_closure.rs`,
+`node --check tests/list_item.browser.mjs`, and `git diff --check` only.
+Cargo, Chrome, full checks, manual device and spoken-output checks were not run.
+Coordinator suites: `list_item`, `list_item_closure`, `list_item.browser`.
+These suites do not compare pixels: no reproducible pinned reference captures
+or runnable raster comparison for these states were found. Visual parity is
+not claimed; it requires original captures with viewport/DPR/theme/font/state
+metadata and an actual output comparison.
+
 ## Blocked implementation
 
 - **ListItem:02–03, :05 (interactive), :06**, and the interactive/example states in **:12–14**: The pinned spec (FR1, AR2) and `Item/Item.tsx` place disabled focusability and activation cancellation, selected state (`aria-current`, not `aria-selected` for a listitem), invisible native actions, and nested-control delegation in Item. The prerequisite is `src/item/component.rs`; it must keep caller-owned slot controls independent of the row action and use the existing `src/utils/safe_url.rs`, `src/link/compute_target_and_rel.rs`, and `src/hooks/use_clickable_container.rs` for shared URL, `_blank`, and delegation rules. Do not implement a separate ListItem-only action surface.
