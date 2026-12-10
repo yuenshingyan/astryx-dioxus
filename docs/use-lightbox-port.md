@@ -1,5 +1,31 @@
 # useLightbox assigned-contract port
 
+## Trigger closure follow-up (useLightbox-closure-05)
+
+Reviewed the saved result and recovery notes above again. Verified the cached
+upstream hook and doc against the pinned tree's blob hashes
+`22044d4c5d997b4f6615ccc5474ad07e2a372bb4` and
+`df0f136fef54ac944d70e72d276762c11046300a`. The existing public hook already
+implements requirements 05–07; no production code was changed.
+
+The Gallery Grid now also renders a default `trigger_props()` thumbnail alongside
+its indexed thumbnails and the same single returned viewer. Rust suite
+`use_lightbox`, test `hook_trigger_contract_has_button_semantics_and_indexed_wiring`,
+now asserts the rendered role/tabindex/popup attributes for both trigger forms,
+one dialog, and no closed-state image. Existing state tests remain unchanged.
+New browser suite `use_lightbox_closure` exercises actual mouse click, Enter and
+Space on both trigger forms, exact media/counters (indexed 3/6, default 1/6), next
+and previous navigation, hook-observable expanded state, one modal/active image,
+initial close-button focus, Escape/close-button dismissal, and originating-trigger
+focus restoration. Indexed activation runs first so default activation also proves
+reset to zero after retaining a nonzero index on dismissal.
+
+Standalone rustfmt, Node syntax and diff whitespace checks are local checks only;
+Cargo and Chrome are deliberately not run. Coordinator execution is required for
+Rust `use_lightbox` and browser `use_lightbox_closure` (existing `use_lightbox` and
+`lightbox` suites remain relevant). This is behavioral coverage, not an appearance
+comparison; no pinned visual parity, device testing or spoken output is claimed.
+
 ## Reference and recovery
 
 Read `packages/core/src/Lightbox/useLightbox.tsx` and `useLightbox.doc.mjs` at

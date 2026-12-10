@@ -109,15 +109,37 @@ fn hook_forwards_video_autoplay_only_on_open_and_never_enables_video_zoom() {
 #[test]
 fn hook_trigger_contract_has_button_semantics_and_indexed_wiring() {
     fn app() -> Element {
-        let hook = use_lightbox(UseLightboxOptions::new(Vec::<LightboxItem>::new()));
-        for trigger in [hook.trigger_props(), hook.get_trigger_props(3)] {
-            assert_eq!(trigger.role, "button");
-            assert_eq!(trigger.tab_index, 0);
-            assert_eq!(trigger.has_popup, "dialog");
+        let hook = use_lightbox(UseLightboxOptions::new([
+            LightboxItem::image("/first.png", "First"),
+            LightboxItem::image("/second.png", "Second"),
+        ]));
+        let triggers = [hook.trigger_props(), hook.get_trigger_props(1)];
+        let viewer = hook.element;
+        rsx! {
+            for (index, trigger) in triggers.into_iter().enumerate() {
+                div {
+                    id: "trigger-{index}",
+                    role: trigger.role,
+                    tabindex: trigger.tab_index,
+                    "aria-haspopup": trigger.has_popup,
+                    onclick: trigger.onclick,
+                    onkeydown: trigger.onkeydown,
+                    "Open media"
+                }
+            }
+            {viewer}
         }
-        hook.element
     }
     let mut dom = VirtualDom::new(app);
     dom.rebuild_in_place();
-    assert!(!render(&dom).contains("<img"));
+    let html = render(&dom);
+    assert_eq!(html.matches("role=\"button\"").count(), 2, "{html}");
+    assert_eq!(html.matches("tabindex=\"0\"").count(), 2, "{html}");
+    assert_eq!(
+        html.matches("aria-haspopup=\"dialog\"").count(),
+        2,
+        "{html}"
+    );
+    assert_eq!(html.matches("<dialog").count(), 1, "{html}");
+    assert!(!html.contains("<img"), "{html}");
 }

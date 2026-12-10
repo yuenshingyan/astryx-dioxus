@@ -1,0 +1,10 @@
+{
+  "assignment": "useLightbox-closure-05",
+  "requirements": {
+    "useLightbox:05": "Existing trigger_props delegates to get_trigger_props(0); indexed callbacks capture their supplied index. No production change needed. Browser use_lightbox_closure asserts Headphones/3 / 6 for indexed activation and Backpack/1 / 6 for default activation on click, Enter and Space; indexed runs first to verify default reset after nonzero selection. Existing Rust hook_owns_visibility_index_and_reopening_defaults_to_zero asserts retained index on close and zero on default reopen. New browser assertions await coordinator execution; no browser pass claimed.",
+    "useLightbox:06": "Extended Rust hook_trigger_contract_has_button_semantics_and_indexed_wiring renders both returned trigger forms and asserts two role=button, tabindex=0 and aria-haspopup=dialog attributes. Browser use_lightbox_closure asserts each trigger's actual attributes, then uses Input.dispatchMouseEvent and Input.dispatchKeyEvent for click, Enter and Space activation with exact selected media/counter checks. Standalone rustfmt and Node syntax checks passed; Cargo and Chrome not run per instruction.",
+    "useLightbox:07": "Showcase renders the existing returned element once alongside default and indexed triggers without extra visibility/index state. Rust hook_trigger_contract_has_button_semantics_and_indexed_wiring asserts exactly one dialog and no closed-state image. Browser use_lightbox_closure asserts exactly one modal and one image, initial close-button focus, next/previous exact media and counters, next writing hook-observable aria-expanded, Escape and close-button dismissal clearing expanded state, and document.activeElement returning to the originating thumbnail. Existing executable use_lightbox and lightbox suites remain declared. Runtime checks require coordinator execution. Behavioral assertions are not raster comparisons; no appearance parity, manual device checks or spoken output claimed. No production changes or prerequisites blocked this behavioral assignment."
+  },
+  "rust": ["use_lightbox", "lightbox"],
+  "browser": ["use_lightbox_closure", "use_lightbox", "lightbox"]
+}
