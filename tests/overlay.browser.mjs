@@ -40,12 +40,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const scrim = root.querySelector(':scope > .astryx-overlay-scrim');
     const hostStyle = getComputedStyle(root);
     const scrimStyle = getComputedStyle(scrim);
-    return [hostStyle.position, hostStyle.overflow, scrimStyle.position,
-      scrimStyle.alignItems, scrimStyle.justifyContent, scrim.parentElement === root];
+    // Chrome versions serialize flex-start/end as either flex-* or flow-*.
+    // Canonicalize only those equivalents, and require a flex container below.
+    const flexAlignment = value => value === 'flow-start' ? 'flex-start'
+      : value === 'flow-end' ? 'flex-end' : value;
+    return [hostStyle.position, hostStyle.overflow, scrimStyle.position, scrimStyle.display,
+      flexAlignment(scrimStyle.alignItems), flexAlignment(scrimStyle.justifyContent),
+      scrim.parentElement === root];
   })`), [
-    ['relative', 'clip', 'absolute', 'center', 'center', true],
-    ['relative', 'clip', 'absolute', 'flex-start', 'flex-start', true],
-    ['relative', 'clip', 'absolute', 'flex-end', 'flex-start', true],
+    ['relative', 'clip', 'absolute', 'flex', 'center', 'center', true],
+    ['relative', 'clip', 'absolute', 'flex', 'flex-start', 'flex-start', true],
+    ['relative', 'clip', 'absolute', 'flex', 'flex-end', 'flex-start', true],
   ], 'bounded root positioning and all three alignment contracts (not a visual parity assertion)');
   assert.deepEqual(await evaluate(`['showcase', 'strip'].map(id => {
     const root = document.getElementById('overlay-' + id);

@@ -44,6 +44,17 @@ All four assigned contracts already have production implementations; none was ch
   The pinned visual comparison and other parent-closure limits above remain open;
   this focused audit does not claim visual parity or close the parent component.
 
+### Integration assertion repair
+
+The coordinator's `b60f33557bb673437744c3f32e2aa786b1a9afa1` run passed
+all seven `overlay` Rust tests but failed the browser alignment assertion:
+Chrome serialized `flex-start`/`flex-end` as `flow-start`/`flow-end`.
+The browser assertion now canonicalizes only these two equivalent values and
+also requires `display: flex`; center/start/end expectations remain distinct.
+Re-read the pinned Overlay and OverlayScrim source; no production change is needed.
+`node --check tests/overlay.browser.mjs` and `git diff --check` passed locally.
+Cargo and Chrome execution remain coordinator-owned and were not run here.
+
 ## Blocked
 
 - **08 — useOverlay — Product Quick View:** The saved Card-owned example in `ef9c7af` / `abfac3c` still needs the crate-root hook export in `src/lib.rs` and the pinned image `tests/fixtures/overlay/light-product-1.png`. Both are outside this assignment. No substitute example was added. Verify pointer hit testing of the link above the revealed bottom strip and Tab order from the image link to Quick view once the example can be wired in.
