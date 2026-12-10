@@ -27,6 +27,36 @@ The coordinator's focused SSR run reported three passing tests and a runtime pan
 
 At integration checkpoint `d899ed69231adf393febac292ee3b56d461d775c`, all four focused SSR tests passed. The browser log identifies line 103: the second custom-slot hover timed out. Inspection of `src/hooks/use_menu_hover.js` shows a deliberate 300 ms post-close re-entry guard (`closedAt`), so the immediate synthetic pointer entry was ignored rather than scheduling the 320 ms show timer. The test now waits 350 ms between the completed close assertion and the independent preview-confirmation gesture. This is not a retry: the original default/override delay measurements, exact callback sequence, preview pinning and subsequent close assertions remain intact. No production code changed. Validation here: `node --check tests/top_nav_mega_menu.browser.mjs`, evidence JSON parsing and `git diff --check`; runtime execution remains delegated to the coordinator under the no-Cargo/no-Chrome instruction.
 
+### Closure-05: Showcase items and featured card
+
+Reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only the Stack Toast
+verification-target repair), `docs/queue-recovery.md`, the current implementation,
+and the pinned `TopNavMegaMenu.tsx`, `TopNavMegaMenuShowcase.doc.mjs` and
+`TopNavMegaMenuShowcase.tsx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The named Showcase already supplies all four items and the featured card; no
+production changes were needed. The existing local-fragment destinations and
+outline-artwork adaptation are retained.
+
+Extended the executable `top_nav_mega_menu` browser suite with an exact ordered
+comparison of the four item titles/descriptions and decorative 20px artwork,
+Products trigger text, a single direct featured-slot card, exact What's New/Q2
+copy and CTA text/href, absent card image and decorative search artwork. The
+suite also activates that scoped CTA and waits for the matching changelog target.
+Existing assertions cover all five destination hashes, the accessible Products
+group/CTA and desktop featured-slot geometry. These assertions verify content,
+composition and navigation, **not** pinned visual parity.
+
+Local validation: `node --check tests/top_nav_mega_menu.browser.mjs`, evidence
+JSON parsing and `git diff --check`. Cargo and Chrome were not run, per assignment;
+Rust/browser runtime execution is delegated to the coordinator. No manual device
+checks or spoken output are claimed.
+
+BLOCKED for `TopNavMegaMenu:05` pinned appearance: reproducible upstream captures
+of the open Showcase (recording viewport, theme, fonts, assets and capture
+procedure), matching port captures and an executable image comparison are
+missing. Supply those references and run the comparison before closing visual
+parity; the existing DOM/geometry checks cannot substitute for it.
+
 ### Blocked items
 
 - No implementation blocker for 01–05. Execution of SSR/browser tests is deferred to the coordinator. Pinned visual closure is BLOCKED until reproducible reference captures and an executable image comparison against the Rust output are available; the existing geometry assertions do not establish visual parity.

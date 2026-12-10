@@ -42,6 +42,41 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   await waitFor(`${panel}.matches(':popover-open') && ${trigger}.getAttribute('aria-expanded') === 'true'`);
   assert.deepEqual(await evaluate(`[...${panel}.querySelectorAll('a[href]')].map(link => link.hash)`),
     ['#mega-deploy', '#mega-docs', '#mega-api', '#mega-security', '#mega-changelog']);
+  // Pinned Showcase content/composition contract, not a visual-parity test.
+  assert.deepEqual(await evaluate(`(() => {
+    const nav = ${trigger}.closest('nav');
+    const items = ${panel}.querySelector(':scope > .astryx-top-nav-mega-menu__items');
+    const featured = ${panel}.querySelector(':scope > .astryx-top-nav-mega-menu__featured');
+    const card = featured.querySelector(':scope > .astryx-top-nav-mega-menu-featured-card');
+    const cta = card.querySelector('a');
+    return {
+      trigger: ${trigger}.textContent.trim(),
+      items: [...items.querySelectorAll('a')].map(link => ({
+        title: link.querySelector('.astryx-top-nav-mega-menu-item__title').textContent,
+        description: link.querySelector('.astryx-top-nav-mega-menu-item__description').textContent,
+        artwork: !!link.querySelector('svg[aria-hidden="true"][width="20"][height="20"]'),
+      })),
+      featuredCount: featured.children.length,
+      title: card.querySelector('.astryx-top-nav-mega-menu-featured-card__title').textContent,
+      description: card.querySelector('.astryx-top-nav-mega-menu-featured-card__description').textContent,
+      label: cta.firstElementChild.textContent,
+      href: cta.getAttribute('href'),
+      image: card.querySelector('img') !== null,
+      searchArtwork: !!nav.querySelector('svg[aria-hidden="true"] path[d^="M21 21"]'),
+    };
+  })()`), {
+    trigger: 'Products',
+    items: [
+      {title:'Deploy', description:'Ship to production in seconds', artwork:true},
+      {title:'Documentation', description:'Guides, references, and tutorials', artwork:true},
+      {title:'API', description:'Programmatic access to all features', artwork:true},
+      {title:'Security', description:'Enterprise-grade protection', artwork:true},
+    ],
+    featuredCount: 1,
+    title: "What's New",
+    description: 'Check out our latest features and improvements in the Q2 release.',
+    label: 'Read the changelog', href: '#mega-changelog', image: false, searchArtwork: true,
+  });
   const geometry = await evaluate(`(() => {
     const nav = ${trigger}.closest('nav').getBoundingClientRect();
     const surface = ${panel}.getBoundingClientRect();
@@ -62,6 +97,14 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   await evaluate(`${trigger}.click()`);
   await waitFor(`${panel}.matches(':popover-open')`);
   await evaluate("document.getElementById('mega-deploy').click()");
+  await waitFor(closed);
+  await evaluate(`${trigger}.click()`);
+  await waitFor(isOpen(panel));
+  await evaluate(`${panel}.querySelector('.astryx-top-nav-mega-menu__featured a').click()`);
+  await waitFor("location.hash === '#mega-changelog' && document.querySelector('#mega-changelog:target') !== null");
+  // The card's parent-dismissal contract is separate from this showcase recipe.
+  await evaluate(`${trigger}.focus()`);
+  await key('Escape', 27);
   await waitFor(closed);
 
   const basic = triggerFor('Main navigation');
