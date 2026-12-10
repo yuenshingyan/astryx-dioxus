@@ -119,6 +119,39 @@ Local repair checks: Node syntax validation, evidence JSON parsing, and
 the coordinator must rerun executable suite `chat_composer_drawer`. Pinned raster
 comparison remains blocked on the reference captures described above.
 
+## Closure-09 context-budget follow-up
+
+Reviewed `AGENTS.md`, recovery notes, saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (queue-verifier changes only),
+and the pinned `ChatComposerDrawer.tsx` and `ChatComposerDrawerWithProgress`
+`.tsx`/`.doc.mjs` pair at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The existing example already places a hidden-label **Context usage** ProgressBar
+at 42% in `header_context`, alongside Mention/Attach header actions and three
+attachment tokens. No production changes were needed.
+
+Extended executable browser suite `chat_composer_drawer` with
+`assertHeaderBudget` checks in expanded, collapsed, and reopened states:
+exactly one meter; min/current/max/value text `0/42/100/42%`; associated label
+**Context usage**; containment in the composer header row, outside the inert
+drawer; positive layout dimensions; accessible name in the AX tree; and Mention
+and Attach in the same header, accessible and focusable. The test also compares
+the three token names to the pinned template before/after disclosure, the initial
+count to 3, and the initial disclosure name to **Collapse Attachments**.
+These are behavioral assertions, not raster comparisons.
+
+Local verification: `node --check tests/chat_composer_drawer.browser.mjs`, JSON
+parsing, and `git diff --check`. Cargo, Chrome, and executable suites were not run
+as instructed; the coordinator must execute declared suite `chat_composer_drawer`.
+No manual device checks, spoken output, or parent closure are claimed.
+
+**BLOCKED — pinned appearance for 09:** reproducible raster references of the
+pinned With Progress template are not available in this worktree. Required:
+upstream expanded/collapsed captures with recorded viewport, theme, fonts,
+browser and capture settings, matching Dioxus captures, and an executable image
+comparison. The existing 7rem progress width and local action adaptations have
+not been visually compared to upstream. Chrome capture is prohibited for this
+assignment; DOM/AX checks cannot substitute for that prerequisite.
+
 ## Blocked items
 
 None for the four assigned functional requirements. Exact upstream attachment
