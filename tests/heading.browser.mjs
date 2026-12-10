@@ -7,6 +7,52 @@ const fixture = await openTextPage();
 const url = process.env.SHOWCASE_URL ?? process.env.HEADING_URL ?? 'http://127.0.0.1:8086';
 const selectors = ['#heading-showcase', '#heading-page', '#heading-card', '#heading-truncation', '#text-heading-levels'];
 const describe = `JSON.stringify([...document.querySelectorAll('${selectors.map(s=>s+' h1,'+s+' h2,'+s+' h3,'+s+' h4,'+s+' h5,'+s+' h6').join(',')}')].map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {text:e.textContent,tag:e.tagName,width:r.width,height:r.height,font:s.fontSize,leading:s.lineHeight,weight:s.fontWeight,family:s.fontFamily,color:s.color,display:s.display,wrap:s.overflowWrap,word:s.wordBreak,white:s.whiteSpace,ellipsis:s.textOverflow,clamp:s.webkitLineClamp}}))`;
+async function checkRecipes() {
+  const recipes = await page.evaluate(`(() => {
+    const page = document.querySelector('#heading-page');
+    const showcase = document.querySelector('#heading-showcase');
+    return {
+      showcase: [...showcase.children].map(e => ({tag:e.tagName, text:e.textContent})),
+      page: [...page.children].map(group => ({
+        tag:group.firstElementChild.tagName, heading:group.firstElementChild.textContent,
+        text:group.lastElementChild.textContent, breaks:group.querySelectorAll('br').length,
+        supporting:group.lastElementChild.classList.contains('astryx-text--type-supporting'),
+        display:getComputedStyle(group.lastElementChild).display,
+      })),
+      truncation: ['heading-single','heading-multi'].map(id => {
+        const e = document.getElementById(id), s = getComputedStyle(e);
+        const height = e.getBoundingClientRect().height;
+        const original = e.style.webkitLineClamp;
+        e.style.webkitLineClamp = 'none';
+        const fullHeight = e.getBoundingClientRect().height;
+        e.style.webkitLineClamp = original;
+        return {tag:e.tagName, text:e.textContent, overflow:s.overflowY,
+          ellipsis:s.textOverflow, clamp:s.webkitLineClamp,
+          lines:height / parseFloat(s.lineHeight), horizontal:e.scrollWidth > e.clientWidth,
+          vertical:fullHeight > height};
+      }),
+    };
+  })()`);
+  assert.deepEqual(recipes.showcase, Array.from({length:6}, (_,i) =>
+    ({tag:'H' + (i+1),text:'Heading Level ' + (i+1)})), 'Heading showcase metadata has its six-level example');
+  assert.deepEqual(recipes.page, [
+    {tag:'H1',heading:'Dashboard Overview',text:'Last updated 5 minutes ago',breaks:0,supporting:true,display:'block'},
+    {tag:'H2',heading:'Recent Activity',text:"Here's what's been happening in your workspace.",breaks:0,supporting:false,display:'block'},
+    {tag:'H3',heading:'Today',text:'• Project Alpha updated• 3 new comments• Task completed',breaks:2,supporting:false,display:'block'},
+  ], 'page hierarchy preserves h1–h3 and their supporting/body text');
+  const [single,multi] = recipes.truncation;
+  assert.equal(single.tag, 'H2');
+  assert.equal(single.text, 'Very Long Heading That Will Be Truncated To One Line With Ellipsis');
+  assert.equal(single.overflow, 'hidden');
+  assert.equal(single.ellipsis, 'ellipsis');
+  assert.ok(single.horizontal && Math.abs(single.lines - 1) < 0.05, 'single-line example actually clips overflowing text');
+  assert.equal(multi.tag, 'H2');
+  assert.equal(multi.text, 'Very Long Heading That Will Be Truncated To Two Lines To Keep Card Layout Compact');
+  assert.equal(multi.overflow, 'hidden');
+  assert.equal(multi.clamp, '2');
+  assert.ok(multi.vertical && Math.abs(multi.lines - 2) < 0.05, 'multi-line example actually clips after two lines');
+}
+
 async function checkCardGrid(columns) {
   const grid = await page.evaluate(`(() => {
     const root = document.querySelector('#heading-card-grid');
@@ -93,6 +139,7 @@ try {
     }
   }
   await checkCardGrid(3);
+  await checkRecipes();
   assert.deepEqual(await page.evaluate(`['showcase','page','truncation'].map(id=>document.getElementById('heading-'+id).getAttribute('aria-label'))`),
     ['Heading', 'Heading — Page Hierarchy', 'Heading — Truncation']);
   await page.evaluate(`document.documentElement.dataset.astryxTheme='neutral'`);
@@ -225,6 +272,7 @@ try {
   await page.send('Input.dispatchMouseEvent', {type:'mouseMoved',x:999,y:0});
   await page.send('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:false});
   await checkCardGrid(1);
+  await checkRecipes();
   const nowrapProbe = await page.evaluate(`(() => {
     const matrix = document.getElementById('heading-treatment-matrix');
     const heading = matrix.querySelector('[data-treatment="wrap-nowrap"]');

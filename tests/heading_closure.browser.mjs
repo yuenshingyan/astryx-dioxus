@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {openTextPage} from './internal/text_cdp.mjs';
 
 const reference = readFileSync(new URL('./fixtures/heading-closure/reference.html', import.meta.url), 'utf8');
+const recipeReference = readFileSync(new URL('./fixtures/heading-source-reference.html', import.meta.url), 'utf8');
 const types = [null, 'display-1', 'display-2', 'display-3', 'closure-hero'];
 const weights = [null, 'normal', 'medium', 'semibold', 'bold'];
 const clip = {x: 0, y: 0, width: 1920, height: 1600, scale: 1};
@@ -191,6 +192,44 @@ function presentClosureSubset(isReference, scheme, kind, width) {
   });
 }
 
+// Compare the complete three assigned recipes, including supporting text, gaps,
+// frame borders and clipping. At 240px, use the port's documented shrink adapter;
+// 300px preserves the pin's fixed truncation frame width.
+function presentRecipes(referenceHtml, scheme) {
+  document.getElementById('heading-closure-capture')?.remove();
+  const host = document.createElement('div');
+  host.id = 'heading-closure-capture';
+  host.style.cssText = `position:fixed;left:0;top:0;z-index:2147483647;width:1920px;height:1600px;overflow:hidden;` +
+    `color-scheme:${scheme};background:${scheme === 'light' ? '#fff' : '#181818'};` +
+    'font-family:Figtree,sans-serif;--font-family-heading:Figtree,sans-serif;';
+  document.body.append(host);
+  const source = referenceHtml === null ? document : new DOMParser().parseFromString(referenceHtml, 'text/html');
+  const root = referenceHtml === null ? host : host.attachShadow({mode:'open'});
+  if (referenceHtml !== null) {
+    root.append(source.querySelector('style').cloneNode(true));
+    const adapter = document.createElement('style');
+    adapter.textContent = '#heading-truncation > div{width:min(300px,100%) !important}';
+    root.append(adapter);
+  }
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(6,320px);grid-auto-rows:500px';
+  root.append(grid);
+  const metadata = [];
+  for (const width of [300,240]) {
+    for (const id of ['heading-showcase','heading-page','heading-truncation']) {
+      const section = source.querySelector('#' + id).cloneNode(true);
+      section.style.width = width + 'px';
+      const cell = document.createElement('div');
+      cell.style.cssText = 'width:320px;height:500px;overflow:hidden;direction:ltr;text-align:start';
+      cell.append(section); grid.append(cell);
+      metadata.push({id,width,headings:[...section.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+        .map(e => ({tag:e.tagName,text:e.textContent})),
+        supporting:[...section.querySelectorAll('.text,.astryx-text')].map(e => e.textContent)});
+    }
+  }
+  return metadata;
+}
+
 async function comparePixels(expectedPng, actualPng, {width, height}, rows = 25, cellHeight = 64) {
   async function decode(png) {
     const image = new Image();
@@ -281,8 +320,22 @@ try {
       assert.equal(mismatch,null,`${scheme} ${kind} width=${width}: exact source-derived RGBA comparison ${JSON.stringify(mismatch)}`);
     }
   }
+  for (const scheme of ['light','dark']) {
+    await page.send('Emulation.setEmulatedMedia', {features:[{name:'prefers-color-scheme',value:scheme}]});
+    const captures = [];
+    for (const html of [recipeReference,null]) {
+      const metadata = await page.evaluate(`(${presentRecipes})(${JSON.stringify(html)},${JSON.stringify(scheme)})`);
+      assert.equal(metadata.length,6);
+      await page.evaluate('document.fonts.ready.then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))');
+      const {data} = await page.send('Page.captureScreenshot', {format:'png',clip,captureBeyondViewport:false});
+      captures.push({metadata,data});
+    }
+    assert.deepEqual(captures[1].metadata,captures[0].metadata, 'assigned recipe native headings and supporting text match the reference');
+    const mismatch = await page.evaluate(`(${comparePixels})(${JSON.stringify(captures[0].data)},${JSON.stringify(captures[1].data)},${JSON.stringify(clip)},1,500)`);
+    assert.equal(mismatch,null,`${scheme}: showcase/page hierarchy/truncation at 300px and 240px exact RGBA comparison ${JSON.stringify(mismatch)}`);
+  }
   assert.deepEqual(page.errors, []);
-  console.log('PASS Heading closure: 150 semantic cases and exact source-derived raster comparisons in light/dark, default/custom tokens');
+  console.log('PASS Heading closure: semantic matrix and exact source-derived raster comparisons including showcase, page hierarchy and truncation');
 } finally {
   await page.close();
 }
