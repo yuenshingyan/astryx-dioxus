@@ -15,6 +15,40 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/s
 - `tests/checkbox_list.rs` adds checks for required marker rules, disabled and read-only attributes, reason reference order, error state, density/checkbox size, and style slot targets. `tests/checkbox_list.browser.mjs` adds bulk selection, trailing content, native submit and focus across keyed reorder, disabled tooltip discovery by keyboard and mouse hover, and disabled/read-only activation guards. `tests/checkbox_list_item.browser.mjs` retains the standalone and pending interaction coverage. Browser and Rust tests were not run in the assignment worktree.
 - Manual screen-reader speech, disabled-reason behavior on physical touch devices, and matched upstream visuals (including compact sizing, read-only paint, and the three templates) remain open.
 
+## Closure follow-up: CheckboxList-closure-01
+
+- Reviewed `AGENTS.md`, both CheckboxList port notes, recovery notes and saved
+  `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. The assigned production files and
+  existing CheckboxList suites are unchanged from that saved result. Re-read
+  pinned `CheckboxList.tsx`, `CheckboxListContext.tsx`, `requiredGroup.ts` and
+  `CheckboxList.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+- No production changes: the requested defaults, collection/standalone modes,
+  optional precedence and native validation are already present.
+- Added `tests/checkbox_list_closure.rs` for omitted defaults and standalone
+  checked state. Added `StandaloneRequiredClosureExample` and
+  `tests/checkbox_list_closure.browser.mjs` to assert validation skips both an
+  individually read-only and disabled option, standalone selection clears and
+  restores required, optional overrides required, and status remains caller-owned.
+- Evidence and executable suite names are in
+  `docs/closure-evidence/CheckboxList-closure-01.json`. Cargo and Chrome were not
+  run, as requested; the coordinator must execute the declared suites.
+- No appearance closure is claimed. Pinned appearance remains **BLOCKED** on
+  reproducible upstream rendered reference captures (fixed browser, viewport,
+  device scale, fonts, theme and states) and an actual image comparison with
+  Rust output. DOM/attribute assertions do not establish visual parity. No
+  manual device or spoken-output checks were performed.
+
+### Integration assertion repair
+
+- The coordinator's integration run passed all seven `checkbox_list` tests but
+  failed the new closure test's document-wide absence check for
+  `data-label-hidden`. CheckboxListItem intentionally hides its native labels.
+- Scoped that check to the opening attributes of the group label resolved by
+  `aria-labelledby`; production code is unchanged. Replayed the captured failing
+  HTML with Python: the visible group passes despite hidden row labels, and a
+  hidden-group mutation fails. This is an assertion replay, not a Rust suite run.
+- Cargo and Chrome remain unrun here; the coordinator must rerun declared suites.
+
 ## Blocked / follow-up
 
 - **07:** The existing public `class` and `style` setters in `src/checkbox_list/component.rs` are retained as field aliases until their breaking removal is approved. No root styling props were added.

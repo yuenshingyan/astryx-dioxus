@@ -25,6 +25,7 @@ pub(super) fn CheckboxListExamples() -> Element {
             EndContentExample {}
             h3 { "Required, disabled, and read-only groups" }
             RequiredGroupExample {}
+            StandaloneRequiredClosureExample {}
             h3 { "CheckboxListItem states" }
             CheckboxList { label: "Access options", id: "checkbox-list-item-states",
                 CheckboxListItem { label: rsx! { strong { "Team access" } }, description: Some("Some teams have access".into()),
@@ -91,6 +92,31 @@ fn EndContentExample() -> Element {
             CheckboxListItem { label: "Enterprise", value: "enterprise", description: Some("Custom solutions and dedicated support".into()),
                 end_content: rsx! { Badge { variant: BadgeVariant::PURPLE, label: "Custom" } },
             }
+        }
+    }
+}
+
+#[component]
+fn StandaloneRequiredClosureExample() -> Element {
+    let mut is_checked = use_signal(|| false);
+    let mut is_optional = use_signal(|| false);
+    let mut submissions = use_signal(|| 0);
+    rsx! {
+        form { id: "checkbox-list-closure-form",
+            onsubmit: move |event| { event.prevent_default(); submissions += 1; },
+            CheckboxList { id: "checkbox-list-closure-standalone", label: "Standalone required channels",
+                is_required: true, is_optional: is_optional(),
+                CheckboxListItem { label: "Read-only channel", is_read_only: true }
+                CheckboxListItem { label: "Disabled channel", is_disabled: true }
+                CheckboxListItem { label: "Editable channel",
+                    is_checked: if is_checked() { CheckboxIndicatorState::Checked } else { CheckboxIndicatorState::Unchecked },
+                    on_check: move |checked| is_checked.set(checked),
+                }
+            }
+            button { r#type: "submit", "Submit standalone channels" }
+            button { id: "checkbox-list-closure-optionality", r#type: "button",
+                onclick: move |_| is_optional.toggle(), "Toggle optional group" }
+            output { id: "checkbox-list-closure-submissions", "{submissions}" }
         }
     }
 }
