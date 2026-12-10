@@ -1,5 +1,48 @@
 # TextArea checkpoint
 
+## TextArea-closure-05 audit
+
+Integration repair: explicitly typed the keyboard-hints example's `onkeydown`
+closure parameter as `KeyboardEvent`, matching TextArea's existing callback prop.
+This addresses the reported E0282 at integration checkpoint `151d37a7` without
+changing handler behavior. `git diff --check` passed; Cargo and Chrome remain
+unrun per assignment, so compilation and executable suites require coordinator
+verification. The pinned-appearance prerequisite below remains unchanged.
+
+Reviewed `AGENTS.md`, recovery notes, and the saved TextArea implementation at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`; its component is unchanged in this
+worktree. Freshly read upstream `TextArea.tsx`, `TextArea.doc.mjs`, and
+`Field/textEntryTraits.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Requirements 05–08 already have production support; no production or CSS edits
+were needed.
+
+Extended `tests/text_area.rs` with exact native-token assertions for every
+EnterKeyHint, InputMode, and AutoCapitalize variant, omitted default hints,
+unmodified controlled content, and unchanged multi-token autocomplete. Extended
+`tests/text_area.browser.mjs` to assert read-only edit prevention, retained form
+value, opacity/color regression checks, disabled precedence and native tab stop.
+Existing hover/focus reason and send-key newline assertions are retained.
+`examples/showcase/text_area.rs` adds a keyboard-hints example for the browser
+suite: numeric mode accepts letters/emoji, and only the caller's explicit Enter
+handler prevents the newline. This is deliberately separate from the default
+Return-as-line-break example.
+
+Evidence and executable suites are declared in
+`docs/closure-evidence/TextArea-closure-05.json`. Cargo, Chrome, background
+services, and device/spoken-output checks were not run. The coordinator must run
+the declared Rust and browser suites. Standalone rustfmt, Node syntax checking,
+evidence JSON parsing, and whitespace checks were run locally.
+
+BLOCKED for pinned appearance: no reproducible upstream read-only/disabled
+reference captures or matching raster-comparison fixture are available. Exact
+prerequisite is captures rendered at the pinned revision with fixed theme,
+fonts, browser, viewport and scale, plus a test comparing identically configured
+port captures against them. Computed DOM/CSS checks above do not prove visual
+parity. Actual iOS/Android key labels, keyboard layouts, default sentence
+capitalization and alias behavior remain browser/device-owned and unobserved;
+observational closure requires coordinator-provided device execution/captures.
+Parent closure remains with the coordinator.
+
 `src/text_area/` composes Field with a native vertically resizable textarea. It supports caller-controlled text, configurable rows and size, optional start icon, native UTF-16 length limits, and linked field descriptions and status. A disabled field is focusable but read-only and omitted from form data; a read-only field still submits.
 
 Sources at Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `TextArea/TextArea.tsx` (`03620f0362599897d75f8a6175021f28cce24c2e`), its English API and spec (`5b3934c97253e8f0065dc798201f7ef19490eb46`), `hooks/useInputStatusIcon.tsx`, `Field/fieldStatusPlacement.ts`, `utils/characters.ts`, and the five `blocks/components/TextArea` templates. The prior verification below describes the checkpoint before the agent-05 follow-up.

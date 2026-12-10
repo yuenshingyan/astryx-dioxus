@@ -56,6 +56,7 @@ fn textarea_forwards_optional_keyboard_hints_to_the_native_control() {
         "enterkeyhint",
         "inputmode",
         "autocapitalize",
+        "autocomplete",
         "maxlength",
     ] {
         assert!(!control("default").contains(attribute), "{html}");
@@ -68,6 +69,111 @@ fn textarea_forwards_optional_keyboard_hints_to_the_native_control() {
         "autocapitalize=\"off\"",
     ] {
         assert!(control("code").contains(attribute), "{html}");
+    }
+}
+
+#[test]
+fn textarea_forwards_every_enter_key_label() {
+    for (hint, token) in [
+        (EnterKeyHint::Enter, "enter"),
+        (EnterKeyHint::Done, "done"),
+        (EnterKeyHint::Go, "go"),
+        (EnterKeyHint::Next, "next"),
+        (EnterKeyHint::Previous, "previous"),
+        (EnterKeyHint::Search, "search"),
+        (EnterKeyHint::Send, "send"),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |hint: EnterKeyHint| {
+                rsx! {
+                    TextArea { id: "hint", label: "Hint", value: "First\nSecond", enter_key_hint: hint }
+                }
+            },
+            hint,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert!(
+            control_attributes(&html, "hint").contains(&format!("enterkeyhint=\"{token}\"")),
+            "{html}"
+        );
+        assert!(html.contains(">First\nSecond</textarea>"), "{html}");
+    }
+}
+
+#[test]
+fn textarea_input_modes_do_not_validate_or_rewrite_controlled_text() {
+    for (mode, token) in [
+        (InputMode::None, "none"),
+        (InputMode::Text, "text"),
+        (InputMode::Tel, "tel"),
+        (InputMode::Url, "url"),
+        (InputMode::Email, "email"),
+        (InputMode::Numeric, "numeric"),
+        (InputMode::Decimal, "decimal"),
+        (InputMode::Search, "search"),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |mode: InputMode| {
+                rsx! {
+                    TextArea { id: "mode", label: "Mode", value: "letters 😀 + 1.2\nnot-an-email", input_mode: mode }
+                }
+            },
+            mode,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let control = control_attributes(&html, "mode");
+        assert!(
+            control.contains(&format!("inputmode=\"{token}\"")),
+            "{html}"
+        );
+        assert!(
+            !control.contains("pattern=") && !control.contains("aria-invalid"),
+            "{html}"
+        );
+        assert!(
+            html.contains(">letters 😀 + 1.2\nnot-an-email</textarea>"),
+            "{html}"
+        );
+    }
+}
+
+#[test]
+fn textarea_preserves_capitalization_aliases_and_autocomplete_tokens() {
+    for (capitalization, token) in [
+        (AutoCapitalize::Off, "off"),
+        (AutoCapitalize::None, "none"),
+        (AutoCapitalize::On, "on"),
+        (AutoCapitalize::Sentences, "sentences"),
+        (AutoCapitalize::Words, "words"),
+        (AutoCapitalize::Characters, "characters"),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |capitalization: AutoCapitalize| {
+                rsx! {
+                    TextArea { id: "caps", label: "Capitalization", value: "lowercase. still lowercase.",
+                        auto_capitalize: capitalization, autocomplete: "section-notes shipping street-address",
+                    }
+                }
+            },
+            capitalization,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let control = control_attributes(&html, "caps");
+        assert!(
+            control.contains(&format!("autocapitalize=\"{token}\"")),
+            "{html}"
+        );
+        assert!(
+            control.contains("autocomplete=\"section-notes shipping street-address\""),
+            "{html}"
+        );
+        assert!(
+            html.contains(">lowercase. still lowercase.</textarea>"),
+            "{html}"
+        );
     }
 }
 

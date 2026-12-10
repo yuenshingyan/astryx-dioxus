@@ -68,6 +68,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${lastEvent} === 'Blurred' && document.activeElement === ${disabled} && ${reason}?.matches(':popover-open')`);
   await send('Input.insertText', {text: 'blocked'});
   assert.deepEqual(await evaluate(`[document.activeElement.id, document.activeElement.value, document.activeElement.getAttribute('aria-disabled')]`), ['disabled-area', 'Unavailable', 'true']);
+  assert.deepEqual(await evaluate(`[${disabled}.readOnly, ${disabled}.disabled, ${disabled}.tabIndex, ${disabled}.hasAttribute('name'), ${disabled}.parentElement.hasAttribute('data-readonly')]`), [true, false, 0, false, false]);
+  const readOnly = `document.getElementById('read-only-area')`;
+  await evaluate(`${readOnly}.focus(); ${readOnly}.select()`);
+  await send('Input.insertText', {text: 'must not replace reference'});
+  assert.deepEqual(await evaluate(`[${readOnly}.value, ${readOnly}.readOnly, ${readOnly}.hasAttribute('aria-disabled'), ${readOnly}.name]`), ['Reference notes', true, false, 'reference']);
+  // Computed-state regression only: this is not a pinned raster comparison.
+  assert.deepEqual(await evaluate(`(() => {
+    const field = ${readOnly}.closest('.astryx-text-area-field');
+    const opacities = [];
+    for (let node = ${readOnly}; node; node = node.parentElement) {
+      opacities.push(getComputedStyle(node).opacity);
+      if (node === field) break;
+    }
+    return [opacities.every(value => value === '1'), getComputedStyle(${readOnly}).color === getComputedStyle(${input}).color];
+  })()`), [true, true]);
+  assert.deepEqual(await evaluate(`Array.from(new FormData(document.getElementById('text-area-form')))`), [['reference', 'Reference notes']]);
   const {nodes} = await send('Accessibility.getFullAXTree');
   const error = nodes.find(node => !node.ignored && node.role?.value === 'textbox' && node.name?.value.startsWith('Error message (detached)'));
   assert.match(error?.description?.value ?? '', /Explain the issue.*Enter a description/);
@@ -87,6 +103,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(`[${action}.value, ${action}.getAttribute('aria-busy')]`), ['Newer edit', 'true']);
   await evaluate(`${finish}.click()`);
   await waitFor(`${action}.value === 'Saved note' && !${action}.hasAttribute('aria-busy')`);
+  const keyboard = `document.getElementById('text-area-keyboard')`;
+  await evaluate(`document.getElementById('text-area-keyboard-example').open = true; ${keyboard}.focus()`);
+  assert.deepEqual(await evaluate(`[${keyboard}.getAttribute('enterkeyhint'), ${keyboard}.getAttribute('inputmode'), ${keyboard}.getAttribute('autocapitalize'), ${keyboard}.getAttribute('autocomplete')]`), ['done', 'numeric', 'off', 'section-notes shipping street-address']);
+  await send('Input.insertText', {text: 'lowercase letters 😀 + 1.2. still lowercase.'});
+  await waitFor(`document.getElementById('text-area-keyboard-value').textContent === 'lowercase letters 😀 + 1.2. still lowercase.'`);
+  assert.equal(await evaluate(`${keyboard}.validity.valid`), true);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\\r'});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  await waitFor(`document.getElementById('text-area-keyboard-enter-count').textContent === '1'`);
+  assert.equal(await evaluate(`${keyboard}.value`), 'lowercase letters 😀 + 1.2. still lowercase.');
   assert.deepEqual(exceptions, []);
   console.log('TextArea: multiline editing, disabled reason, form semantics, and optimistic edits passed');
 });
