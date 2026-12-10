@@ -40,6 +40,37 @@ The declared suites are `use_menu_press` (Rust and browser); browser command:
 These are behavioral assertions, not visual parity evidence; no appearance,
 physical-device or spoken-output claim is made for this assignment.
 
+## Closure assignment `useMenuPress-closure-05` (05–08)
+
+Reviewed `AGENTS.md`, recovery notes, saved tip
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (queue verifier changes only), and
+upstream `useMenuPress.ts` plus `menuPressGesture.ts` fetched from the pinned
+`476a3153417dbf75c565f7df05b0784e94ddd59e` raw GitHub URLs. Inspected the Rust
+options/bindings and native controller; assigned behavior already exists, so
+production code was not changed.
+
+Extended the existing executable browser suite `use_menu_press`:
+
+- For mouse, touch and pen, disabled trigger/menu gestures compare opening,
+  activation and dismissal deltas to zero and retain trigger focus. Disabling
+  a live enabled gesture prevents release activation.
+- Every heading/divider/disabled null-highlight assertion now checks root
+  `preventScroll`, alongside existing row `preventScroll` and native pointer
+  `:focus-visible` assertions. Custom callbacks run on actual combobox/listbox/
+  option roles, assert `aria-activedescendant`, and retain combobox DOM focus
+  through native press/release.
+- A pointer-type × release-destination matrix compares action count, dismissal
+  count and menu visibility for outside, divider, disabled row, trigger and a
+  different enabled row. The enabled release row gets exactly one marked click
+  with button 2 and the release modifier tuple (including a shift value different
+  from pointerdown), not a click on the press origin.
+
+Declared suites: Rust `use_menu_press` and browser `use_menu_press`.
+`node --check tests/use_menu_press.browser.mjs`, evidence JSON parsing and
+`git diff --check` passed locally; Cargo and browser runtime execution are
+reserved for the coordinator. These requirements are behavioral; no visual
+parity, physical-device checks or spoken-output claim is made.
+
 ## Blocked outside this assignment
 
 - **13 and 12 on existing components:** The checklist describes upstream integration, not this checkout. The Dioxus dropdown/submenu (including its adaptive menu-sheet path) and context menu already have component-owned gesture code. This port neither duplicates that work inside those components nor replaces it. Shared-hook wiring would require `src/dropdown_menu/component.rs`, `src/dropdown_menu/dropdown_menu.js`, `src/dropdown_menu/dropdown_submenus.js`, `src/context_menu/component.rs`, `src/context_menu/context_menu.js`, `src/selector/with_options.rs`, and `src/selector/selector_runtime.js`. Updating their surface touch-action declarations would require `assets/styles/components/dropdown-menu.css`, `assets/styles/components/modal-and-popover.css`, and `assets/styles/components/selector.css`.
