@@ -1,0 +1,11 @@
+{
+  "assignment": "LayoutPanel-closure-01",
+  "requirements": {
+    "LayoutPanel:01": "Existing layout_panel browser assertions compare physical LTR/RTL borders on start-slot navigation/showcase panels and end-slot geometry panels; the divider faces main content and switches physical sides. New side_slot_dividers_are_explicit_and_independent_of_layout_defaults asserts one start and one end panel. No production change. Pinned raster parity is BLOCKED: matching upstream reference captures and an executable pixel comparison are absent; DOM/computed-style checks are not visual parity.",
+    "LayoutPanel:02": "New side_slot_dividers_are_explicit_and_independent_of_layout_defaults asserts divider and shared-gap counts for both Layout defaults crossed with explicit false/true, plus omitted panel defaults. Existing layout_panel browser assertion 'only the handle draws a line' checks data-divider on the adjacent handle and zero panel borders. No production change.",
+    "LayoutPanel:03": "Existing default_panel_scrolls_without_inventing_a_landmark asserts default scroll class/measurement without invented SSR semantics. New disabled_scrolling_does_not_measure_or_discard_optional_semantics checks disabled measurement and all optional role/label combinations. Extended layout_panel browser suite asserts default AX group name Content before switching locale to Contenu and compares both overflow axes to clip with measurement absent for four non-scrollable panels. Existing suite sets scrollTop to 30 and checks custom AX names. Runtime execution deferred to coordinator.",
+    "LayoutPanel:04": "Existing explicit_inset_replaces_the_automatic_gap_for_every_step checks all eleven spacing tokens and absence of collapsed gap and inherited divider. Existing layout_panel browser 'automatic and explicit insets, divider, and child bleed' compares four logical inset values, margins and full-bleed alignment in LTR/RTL, including zero and 1.5 padding. No production change. Pinned appearance remains BLOCKED pending reproducible upstream captures and an actual raster comparison."
+  },
+  "rust": ["layout_panel", "layout_panel_closure"],
+  "browser": ["layout_panel"]
+}

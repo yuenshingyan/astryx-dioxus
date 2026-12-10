@@ -23,6 +23,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const translated = `document.getElementById('layout-panel-translated')`;
   const explicit = `document.getElementById('layout-panel-explicit-scroll-label')`;
   await waitFor(`${translated}?.getAttribute('aria-label') === 'Content' && ${explicit}?.getAttribute('role') === 'group'`);
+  assert.deepEqual(await ax('layout-panel-translated'), ['group', 'Content']);
   await evaluate(`document.getElementById('layout-panel-switch-locale').click()`);
   await waitFor(`${translated}.getAttribute('aria-label') === 'Contenu'`);
   assert.deepEqual(await ax('layout-panel-translated'), ['group', 'Contenu']);
@@ -44,6 +45,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`document.getElementById('layout-panel-toggle-width').click()`);
   await waitFor(`${panel}.getAttribute('role') === 'group'`);
   await waitFor(`${divided}.offsetWidth === 160`);
+
+  assert.deepEqual(await evaluate(`['gap', 'divider', 'explicit', 'bleed'].map(part => {
+    const node = document.getElementById('layout-panel-' + part);
+    const css = getComputedStyle(node);
+    return [css.overflowX, css.overflowY, node.hasAttribute('data-astryx-panel-scroll')];
+  })`), Array.from({length: 4}, () => ['clip', 'clip', false]),
+  'is_scrollable=false clips both axes without registering scroll measurement');
 
   for (const dir of ['ltr', 'rtl']) {
     const geometry = await evaluate(`(() => {
