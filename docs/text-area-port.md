@@ -29,3 +29,35 @@ The keyboard follow-up forwards `has_auto_correct` as `autocorrect="on"` or `"of
 - **10, 13 (soft counter and its named example):** Saved work at `79d8e87` includes the counter and example, but its shared dependency-free grapheme implementation requires `src/utils/mod.rs`, `src/utils/characters.rs`, `src/utils/characters/tables.rs`, and the package export in `src/lib.rs`. Its generated tables also require `docs/unicode-data-license.txt` and `scripts/generate_grapheme_tables.py`. These paths were outside this assignment. Do not substitute scalar counts or use the native limit to stand in for the example.
 
 The checklist is unchanged and remains open.
+
+## TextArea-closure-01 audit
+
+Reviewed the TextArea implementation and tests saved in Git at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes, and freshly fetched
+`packages/core/src/TextArea/TextArea.tsx` and `TextArea.doc.mjs` at pinned upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The saved behavior is already present;
+no production, showcase, or CSS change was needed for the supported cases.
+
+Added `tests/text_area_closure.rs` to cover every severity in attached/detached
+placement with absent, empty, and nonempty messages; it checks error semantics,
+message linkage, glyph ownership and placement attributes. It also checks boolean
+defaults, loading without disabled editing, explicit spellcheck false/autofocus,
+and hidden optional labels with required precedence. Existing `text_area` Rust
+and browser suites remain declared in
+`docs/closure-evidence/TextArea-closure-01.json`. The browser suite already asserts
+mounted-ref focus, focus/blur/paste delivery, controlled edits, form submission,
+callback ordering and out-of-order optimistic completions. These are executable
+assertions, not new claims of successful execution.
+
+Ran standalone rustfmt on the new test file, Node syntax checking of
+`tests/text_area.browser.mjs`, JSON parsing of the evidence, and `git diff --check`.
+Cargo, Chrome, services, shared suites and device/assistive-technology checks were
+not run, per assignment. Coordinator execution is required.
+
+Remaining prerequisites: tooltip placement still requires the public compatibility
+approval and shared-owner edits described above (outside the allowed paths).
+Pinned visual closure requires reproducible reference captures at the pinned
+revision and an executable raster comparison against the port; no such TextArea
+fixture was supplied or generated here. DOM/SSR attributes do not prove visual
+parity or native autofocus behavior. No manual device or spoken-output claims are
+made. Parent closure remains with the coordinator.
