@@ -1,14 +1,29 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {withTarget} from './card_metrics.mjs';
 
-// Offline reference: svgProps + defaultIcons.search, expanded without port code,
-// from meta/astryx@476a3153417dbf75c565f7df05b0784e94ddd59e/
-// packages/core/src/Icon/defaultIcons.tsx. IconSize.stylex.ts supplies the rem scale.
-const pinnedSearch = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-  fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-  stroke-linejoin="round" width="1em" height="1em" aria-hidden="true">
-  <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-</svg>`;
+// Offline pinned sources, not port-generated SVG. Captures are reproduced in a
+// shadow root with no port stylesheet, then compared channel-for-channel.
+const fixtures = new URL('./fixtures/icon-closure/', import.meta.url);
+const manifest = JSON.parse(readFileSync(new URL('sources.json', fixtures), 'utf8'));
+assert.equal(manifest.revision, '476a3153417dbf75c565f7df05b0784e94ddd59e');
+for (const [path, expected] of Object.entries(manifest.sha256)) {
+  const data = readFileSync(new URL(path.split('/').at(-1), fixtures));
+  assert.equal(createHash('sha256').update(data).digest('hex'), expected, path);
+}
+const source = readFileSync(new URL('./fixtures/icon-closure/defaultIcons.tsx', import.meta.url), 'utf8');
+function pinnedGlyph(name) {
+  const body = source.match(new RegExp(`\\n  ${name}: \\(\\s*<svg \\{\\.\\.\\.(svgProps|solidSvgProps)\\}([^>]*)>([\\s\\S]*?)</svg>`));
+  assert.ok(body, `pinned fallback exists: ${name}`);
+  const strokeWidth = body[2].includes('strokeWidth={2}') ? 2 : 1.5;
+  const paint = body[1] === 'solidSvgProps' ? 'fill="currentColor"'
+    : `fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"`;
+  const artwork = body[3].replaceAll('fillRule=', 'fill-rule=').replaceAll('clipRule=', 'clip-rule=');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${paint}
+    width="1em" height="1em" aria-hidden="true">${artwork}</svg>`;
+}
+const pinnedSearch = pinnedGlyph('search');
 
 async function comparePixels(expected, actual) {
   async function decode(data) {
@@ -34,7 +49,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const clip = {x: 16, y: 16, width: 48, height: 48, scale: 1};
   const originalRootStyle = await evaluate('document.documentElement.getAttribute("style")');
 
-  async function capture(size, rem, rootSize, isReference) {
+  async function capture(size, rem, rootSize, isReference,
+    selector = `#IconSizes [data-size="${size}"]`, glyph = pinnedSearch) {
     const dimensions = await evaluate(`(() => {
       const frame = document.createElement('div');
       frame.id = 'icon-closure-raster-frame';
@@ -45,10 +61,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       });
       if (${isReference}) {
         // Shadow isolation prevents the port's SVG rules from styling the reference.
-        frame.attachShadow({mode: 'open'}).innerHTML = ${JSON.stringify(pinnedSearch)};
+        frame.attachShadow({mode: 'open'}).innerHTML = ${JSON.stringify(glyph)};
         frame.style.fontSize = '${rootSize * rem}px';
       } else {
-        frame.append(document.querySelector('#IconSizes [data-size="${size}"]').cloneNode(true));
+        const icon = document.querySelector(${JSON.stringify(selector)}).cloneNode(true);
+        // Isolate artwork/size parity from the separately blocked theme palette.
+        icon.style.color = 'rgb(12, 34, 56)';
+        frame.append(icon);
       }
       document.body.append(frame);
       const icon = ${isReference} ? frame.shadowRoot.querySelector('svg') : frame.firstElementChild;
@@ -77,6 +96,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         assert.ok(result.painted, `${size}, root ${rootSize}: reference is blank`);
         assert.ok(result.matches, `${size}, root ${rootSize}: RGBA pixels differ from pinned search`);
       }
+    }
+    await evaluate(`document.documentElement.style.fontSize = '16px'`);
+    const cases = [
+      ['#IconShowcase .astryx-icon', 'search'],
+      ...['search', 'menu', 'info', 'clock', 'calendar', 'success', 'error', 'warning']
+        .map((glyph, index) => [`#IconSemanticColors > :nth-child(${index + 1}) .astryx-icon`, glyph]),
+      ...Array.from({length: 10}, (_, index) =>
+        [`#IconNonSemanticColors > :nth-child(${index + 1}) .astryx-icon`, 'search']),
+    ];
+    for (const [selector, glyph] of cases) {
+      const reference = await capture('md', 1.25, 16, true, selector, pinnedGlyph(glyph));
+      const actual = await capture('md', 1.25, 16, false, selector);
+      const result = await evaluate(`(${comparePixels})(${JSON.stringify(reference)}, ${JSON.stringify(actual)})`);
+      assert.ok(result.painted, `${selector}: reference is blank`);
+      assert.ok(result.matches, `${selector}: normalized-paint RGBA differs from pinned ${glyph}`);
     }
   } finally {
     await evaluate(originalRootStyle === null
@@ -117,5 +151,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`window.__iconClosurePreviousSvg.isConnected`), false);
   await evaluate(`delete window.__iconClosurePreviousSvg`);
   assert.deepEqual(exceptions, []);
-  console.log('Icon closure: pinned search RGBA captures; live SVG refs on named/direct mount, replacement, no SVG and detach; composed styles');
+  console.log('Icon closure: pinned size and showcase glyph RGBA comparisons (controlled paint, not palette parity); live SVG refs and composed styles');
 });

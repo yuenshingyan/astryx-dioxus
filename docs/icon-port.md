@@ -105,6 +105,46 @@ checks for `icon_closure.browser.mjs` and `icon.browser.mjs`, and
 and spoken-output checks were not run. Suites are declared for the coordinator
 in `docs/closure-evidence/Icon-closure-05.json`; parent closure remains open.
 
+## Icon-closure-09 follow-up
+
+Reviewed `AGENTS.md`, the recovery notes, saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+current implementation and all four assigned pinned catalog templates at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, plus `Icon.tsx`,
+`IconSize.stylex.ts`, and `defaultIcons.tsx`. The recipes already match their
+source props; production and showcase code are unchanged.
+
+- `icon_closure::assigned_showcase_recipes_preserve_palette_roles_glyphs_and_size_order`
+  now renders the **actual** showcase module. It asserts the ordered ten hue
+  token declarations/captions/search glyphs, eight semantic role declarations
+  and captions with ordered artwork, single primary/md search showcase, and
+  xsm/sm/md/lg size order/captions/search glyphs. Token assertions do not prove paint.
+- `tests/fixtures/icon-closure/` stores the four unchanged upstream templates,
+  fallback SVG source, size source, and revision/SHA-256 manifest. The browser
+  suite checks the hashes before using the offline reference.
+- `icon_closure` browser retains its four-size comparison at 16px and 20px roots
+  and extends it to the single showcase, ten hue glyphs and eight semantic
+  glyphs. The independent SVG reference is expanded from pinned source (including
+  solid paths/fill rules and the menu's 2px stroke), isolated from port CSS by a
+  shadow root, and captured at runtime with `Page.captureScreenshot`. Each pair
+  must have matching dimensions, nonblank reference paint and every RGBA channel
+  equal. Both sides use controlled `rgb(12, 34, 56)` paint: this is an artwork/size
+  comparison, **not palette parity or a full-layout comparison**.
+
+Local checks: direct rustfmt formatting/check, Node syntax check, offline SVG
+expansion checks for eight glyphs, pinned fixture hashes, and `git diff --check`.
+Cargo and Chrome were not run; declared Rust/browser suites await coordinator
+execution. No device checks or spoken-output claims. Evidence is in
+`docs/closure-evidence/Icon-closure-09.json`; parent closure remains open.
+
+**BLOCKED: Icon:09–10 palette paint (and Icon:11 primary theme-paint comparison)**
+requires coordinator integration of pinned Core/Neutral shared icon tokens in
+`assets/styles/theme/tokens.css`, regeneration of `assets/astryx.css`, and supplied
+or authorized reproducible pinned theme-paint reference captures with actual
+comparisons. The ten hue icon tokens are still missing. Neither allowed component
+CSS edits nor a locally invented palette is an acceptable substitute for the
+shared theme owner. The saved palette integration is noted in `222bc1c`; review it
+rather than repeating that work. Token/bundle paths are outside this assignment.
+
 ## Blocked items
 
 - **Icon:02,09 (paint):** `assets/styles/theme/tokens.css` owns the missing shared icon palette and info tokens. Core/Neutral additions are saved in `222bc1c`. Until integrated, the hue names retain their previous CSS named-color fallback and `info` falls back to the existing text-blue token. `assets/astryx.css` is the coordinator-generated bundle.

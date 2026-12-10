@@ -1,6 +1,11 @@
 use astryx_dioxus::{Icon, IconButton, IconDefaultSizeProvider, IconSize};
 use dioxus::prelude::*;
 
+#[path = "../examples/showcase/icon.rs"]
+mod icon_showcase;
+
+use icon_showcase::IconExamples;
+
 fn render(component: fn() -> Element) -> String {
     let mut dom = VirtualDom::new(component);
     dom.rebuild_in_place();
@@ -34,6 +39,107 @@ const COLORS: [(&str, &str); 20] = [
     ("pink", "var(--color-icon-pink,pink)"),
     ("purple", "var(--color-icon-purple,purple)"),
 ];
+
+// Render the actual catalog, not a test-only reconstruction of its props.
+#[test]
+fn assigned_showcase_recipes_preserve_palette_roles_glyphs_and_size_order() {
+    let html = render(IconExamples);
+    let recipe = |id: &str| {
+        html.split(&format!("id=\"{id}\""))
+            .nth(1)
+            .expect("assigned recipe is mounted")
+            .split("<h2")
+            .next()
+            .expect("recipe content")
+    };
+    let hues = recipe("IconNonSemanticColors");
+    let palette = [
+        "blue", "red", "green", "gray", "cyan", "teal", "yellow", "orange", "pink", "purple",
+    ];
+    let color_order = |markup: &str| -> Vec<String> {
+        markup
+            .split("<span")
+            .filter_map(|part| {
+                let tag = part.split('>').next()?;
+                if !tag.contains("class=\"astryx-icon ") {
+                    return None;
+                }
+                Some(tag.split("color:").nth(1)?.split(';').next()?.to_owned())
+            })
+            .collect()
+    };
+    let expected_colors = |colors: &[&str]| -> Vec<String> {
+        colors
+            .iter()
+            .map(|color| {
+                COLORS
+                    .iter()
+                    .find(|(name, _)| name == color)
+                    .expect("documented color")
+                    .1
+                    .to_owned()
+            })
+            .collect()
+    };
+    assert_eq!(color_order(hues), expected_colors(&palette));
+    assert_eq!(hues.matches("<svg").count(), 10);
+    assert_eq!(hues.matches("M21 21l-4.35-4.35").count(), 10);
+    for color in palette {
+        assert!(hues.contains(&format!(">{color}</")), "{color}: {hues}");
+    }
+
+    let roles = recipe("IconSemanticColors");
+    let semantic = [
+        "primary",
+        "secondary",
+        "tertiary",
+        "disabled",
+        "accent",
+        "success",
+        "error",
+        "warning",
+    ];
+    assert_eq!(color_order(roles), expected_colors(&semantic));
+    assert_eq!(roles.matches("<svg").count(), 8);
+    for color in semantic {
+        assert!(roles.contains(&format!(">{color}</")), "{color}: {roles}");
+    }
+    // Independent pinned artwork markers, ordered as in IconSemanticColors.tsx.
+    let mut remainder = roles;
+    for marker in [
+        "M21 21l-4.35-4.35",
+        "M4 6h16M4 12h16M4 18h16",
+        "M12 3a9 9 0 100 18 9 9 0 000-18zm0 4",
+        "M12 7v5l3 3",
+        "M16 2v4M8 2v4M3 10h18",
+        "M12 3a9 9 0 100 18 9 9 0 000-18zm4.06",
+        "M12 3a9 9 0 100 18 9 9 0 000-18zm-2.47",
+        "M10.29 3.86L2.07 19.05",
+    ] {
+        remainder = remainder
+            .split_once(marker)
+            .expect("ordered semantic glyph")
+            .1;
+    }
+
+    let showcase = recipe("IconShowcase");
+    assert_eq!(showcase.matches("<svg").count(), 1);
+    assert!(showcase.contains("M21 21l-4.35-4.35"));
+    assert_eq!(color_order(showcase), expected_colors(&["primary"]));
+    assert!(showcase.contains("data-size=\"md\""));
+
+    let sizes = recipe("IconSizes");
+    let size_order: Vec<_> = sizes
+        .split("data-size=\"")
+        .skip(1)
+        .map(|part| part.split('"').next().expect("size value"))
+        .collect();
+    assert_eq!(size_order, ["xsm", "sm", "md", "lg"]);
+    assert_eq!(sizes.matches("M21 21l-4.35-4.35").count(), 4);
+    for size in size_order {
+        assert!(sizes.contains(&format!(">{size}</")), "{size}: {sizes}");
+    }
+}
 
 #[test]
 fn direct_artwork_composes_base_styles_before_xstyle_and_inline_style() {
