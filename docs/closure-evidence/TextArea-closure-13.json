@@ -11,7 +11,7 @@
     "text_area_closure"
   ],
   "browser": [
-    "text_area.browser",
-    "text_area_closure.browser"
+    "text_area",
+    "text_area_closure"
   ]
 }
