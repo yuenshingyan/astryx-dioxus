@@ -34,4 +34,33 @@ The original port passed the five standard Rust checks, including the full Cargo
 
 ### Blocked verification
 
-- **Grid:06–10:** Rendered appearance comparison still needs upstream captures of all five pinned templates at matching viewport, theme, and font settings. The pinned source comparison is not a rendered baseline.
+- **Grid:06–08:** Rendered appearance comparison still needs upstream captures at matching viewport, theme, and font settings. The pinned source comparison is not a rendered baseline.
+- **Grid:09–10:** Reproducible upstream references and an executable decoded-pixel comparison are now available below; rendered parity remains unverified until the coordinator runs it.
+
+### Grid-closure-09: verification-only follow-up
+
+Reviewed the saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md` before editing. That tip changes Stack Toast suite routing,
+not Grid. The current `GridShowcase` and `GridWithGridSpan` already match the
+pinned templates, so no production Rust, showcase, or CSS changes were made.
+
+`tests/grid_closure.rs` mounts the actual `GridExamples` showcase. Its two tests
+assert the Grid heading, three fixed tracks, 400px width, gap-2, twelve direct
+unsized default Cards and ordered Item labels; and the Column Spanning heading,
+three tracks, gap-4, 500px cap, nine ordered Cards, two cyan featured surfaces,
+label/supporting text, two gap-1 vertical stacks, first two-row span, and final
+`1 / -1` column span. Neither composition adds a role or tab stop.
+
+`tests/grid.browser.mjs` already measures the featured item's two-row extent and
+the summary's full-grid width. New `tests/grid_closure.browser.mjs` captures both
+complete original React templates and actual Dioxus grids in LTR and RTL, checks
+equal geometry/content/variants, and requires nonblank captures and zero differing
+decoded RGBA pixels. The [offline reference and recipe](../tests/fixtures/grid-closure/README.md)
+pin the original templates, built Core/Neutral/reset styles, Figtree, viewport,
+DPR, theme, origin, and crop. No DOM assertion is counted as appearance parity.
+
+Locally verified: upstream Git blobs against the pinned GitHub tree, byte-identical
+repeat reference generation, direct rustfmt, JavaScript syntax, and diff whitespace.
+Cargo and Chrome were deliberately not run; the coordinator must run `grid_closure`
+and `grid` Rust suites, and `grid_closure` and `grid` browser suites. Pixel parity,
+manual device/AT checks, other engines, and parent Grid closure are not claimed.

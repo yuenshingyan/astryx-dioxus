@@ -1,0 +1,9 @@
+{
+  "assignment": "Grid-closure-09",
+  "requirements": {
+    "Grid:09": "Existing GridShowcase composition retained without production changes. grid_showcase_keeps_twelve_direct_default_cards_in_three_columns mounts GridExamples and asserts the Grid title, repeat(3, 1fr), gap-2 on both axes, 400px width, twelve direct unsized default Cards, Item 1–12 order, and no added role/tab stop. grid_closure browser suite captures original pinned React GridShowcase and actual Dioxus #grid-fixed in Neutral light LTR/RTL, requires equal full-grid bounds/content/variants, nonblank captures, and zero differing decoded RGBA pixels. Offline reference generation was repeated byte-identically; pixel comparison is executable but unrun here, pending coordinator Chrome.",
+    "Grid:10": "Existing GridWithGridSpan composition retained without production changes. grid_column_spanning_keeps_featured_rows_and_full_width_summary asserts the Column Spanning title, three tracks, gap-4, 100% width/500px cap, nine ordered Cards with pinned label/supporting copy, cyan featured surfaces, two gap-1 stacks, first span 2 rows and final 1 / -1 columns. Existing grid browser suite measures featured two-row extent and summary full-grid width. grid_closure compares the complete pinned React GridWithGridSpan against actual Dioxus #grid-with-span in LTR/RTL, asserting equal geometry/content/variants and zero differing decoded RGBA pixels in nonblank full-grid crops. Rust and browser execution are deferred to the coordinator; no visual, device, or spoken-output pass is claimed."
+  },
+  "rust": ["grid", "grid_closure"],
+  "browser": ["grid", "grid_closure"]
+}
