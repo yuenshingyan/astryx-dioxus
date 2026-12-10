@@ -1,0 +1,17 @@
+{
+  "assignment": "ScrollableArea-closure-05",
+  "requirements": {
+    "ScrollableArea:05": "every_padding_prop_accepts_every_step_and_publishes_its_affected_edges asserts all 77 prop/spacing pairs and each affected/unaffected published edge; explicit_zero_edges_override_axes_and_axes_override_uniform_padding asserts zero is an override, not omission. defaults_render_a_block_group_with_zero_insets_and_no_bleed verifies default zero. scrollable_area_closure.browser compares computed logical padding against resolved published insets and numeric spacing pixels for eleven steps in horizontal-tb and vertical-rl. Assertions added, not executed here beyond syntax/format checks.",
+    "ScrollableArea:06": "scrollable_area_closure.browser asserts unrequested inline overflow neither labels nor tabs nor contains a block viewport, then grows requested-axis content and asserts tabindex=0, viewport-only Changing files label, and auto/contain physical overscroll. Existing scrollable_area.browser dispatches native Tab and ArrowRight, asserts effective-only naming, focused overflow-loss tabindex=-1 without focus movement, blur removal, and containment remapping. Browser execution deferred to coordinator.",
+    "ScrollableArea:07": "native_viewport_owns_semantics_and_content_publishes_padding asserts exactly two divs and children inside content. scrollable_area_closure.browser asserts computed display=block, both minimum sizes=100%, content geometry at least client dimensions, block content width equals viewport versus inline/both intrinsic width >=720, a 50%-height child remains its 12px intrinsic height, and flex/grid viewports retain exactly one block formatting child. Existing scrollable_area.browser verifies live child growth and overflow loss; new unrequested-overflow transition also exercises observation. Browser execution deferred.",
+    "ScrollableArea:08": "native_viewport_owns_semantics_and_content_publishes_padding asserts numeric height and arbitrary calc width, min() max-width and var() min-height declarations remain viewport-owned and children render inside content. Public component docs and pinned source require caller-owned hook structure for direct flex/grid or definite percentage-height semantics; closure browser asserts the wrapper does not silently provide those semantics. Existing native Tab/ArrowRight and closure wheel-input assertions exercise operability, with added computed checks rejecting scrollbar-width:none and hidden scrollbar pseudo-elements. BLOCKED for pinned appearance/platform affordance parity: reproducible upstream reference captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with matching viewport, theme, fonts, pointer/platform and scroll state, plus an executable raster comparison against the port, are still required. DOM/CSS checks are not visual proof; no manual device or spoken-output claim."
+  },
+  "rust": [
+    "scrollable_area",
+    "scrollable_area_closure"
+  ],
+  "browser": [
+    "scrollable_area.browser",
+    "scrollable_area_closure.browser"
+  ]
+}
