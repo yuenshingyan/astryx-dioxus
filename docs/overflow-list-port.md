@@ -158,7 +158,7 @@ code was changed: the three single-row examples already exist.
   exact visible prefix and `+N` remainder at 170px, gap 4px, and all five
   ordered tags at 640px. Added assertions for the named heading, computed
   horizontal resize/hidden overflow/80px minimum, nonempty retained tags and
-  remainder, in-row bounds and common top, further 120px prefix/count and
+  remainder, in-row bounds and common vertical center, further 120px prefix/count and
   monotonic retained count, and removal of the count badge on grow-back.
 - **11 — Dropdown Actions:** Existing `overflow_list` compares all six actions
   at 700px, prefix retention at 200px, trigger count and exact hidden suffix
@@ -185,3 +185,15 @@ assertions await coordinator execution. Local `node --check
  tests/overflow_list.browser.mjs`, evidence JSON parsing and `git diff --check`
 passed. No background service, manual device or spoken-output check was run.
 Parent closure remains coordinator-owned.
+
+Integration repair for checkpoint `77a40fdedd103fee728cb7b16a394e834be1f1af`:
+the coordinator's seven Rust tests passed, but the added badge geometry assertion
+incorrectly required equal top edges. Visible items have block wrappers containing
+inline-flex badges, whereas the count badge is a direct flex child; their heights
+can differ under the existing `align-items: center`. The browser assertion now
+compares vertical centers and explicitly checks nowrap, ordered non-overlapping
+rectangles and horizontal containment. It retains the exact prefix/count checks;
+no production code changed. Local browser syntax, evidence JSON parsing and
+whitespace checks passed. Cargo and Chrome were not run; the repaired runtime
+assertion awaits coordinator execution. Multi-row/API-scope and pinned-reference
+blockers above remain unchanged.

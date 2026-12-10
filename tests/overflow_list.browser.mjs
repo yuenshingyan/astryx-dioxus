@@ -129,9 +129,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const row = ${badges};
     const boxes = Array.from(row.children, child => child.getBoundingClientRect());
     const bounds = row.getBoundingClientRect();
-    return boxes.every(box => box.left >= bounds.left - 1 && box.right <= bounds.right + 1)
-      && boxes.every(box => Math.abs(box.top - boxes[0].top) < 1);
-  })()`), 'collapsed badges and count fit on one visible row');
+    // Items have block wrappers; the count Badge is a direct flex child.
+    // Their heights can differ, so align-items:center does not align tops.
+    const center = box => (box.top + box.bottom) / 2;
+    return getComputedStyle(row).flexWrap === 'nowrap'
+      && boxes.every(box => box.left >= bounds.left - 1 && box.right <= bounds.right + 1)
+      && boxes.every((box, index) => index === 0 || box.left >= boxes[index - 1].right)
+      && boxes.every(box => Math.abs(center(box) - center(boxes[0])) < 1);
+  })()`), 'collapsed badges and count fit in order on one center-aligned visible row');
   await evaluate(`${node('overflow-list-badge-frame')}.style.width = '120px'`);
   await settle();
   const narrowBadges = await evaluate(badgeNames);
