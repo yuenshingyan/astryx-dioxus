@@ -73,6 +73,46 @@ capture procedure), then add and run an actual output/raster comparison. Existin
 DOM/layout checks are not evidence of visual parity. Parent closure remains
 with the coordinator.
 
+## Closure-05 follow-up (requirements 05–07)
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before extending coverage. The named horizontal,
+vertical and related ToggleButton family examples already exist; production
+code, showcase code and styles were not changed.
+
+Downloaded and read all three assigned metadata files and their TSX templates
+at `476a3153417dbf75c565f7df05b0784e94ddd59e`. All six downloaded Git blob hashes
+match the pinned recursive tree manifest. Template hashes:
+
+- Showcase: `2777a2d2558e6e85e237367f9dda269870866b90`
+- Vertical: `dc5e469c10fff18c9f1a8e8a1a157540336913c1`
+- Related family: `159ca8097155fb24462c65de4bc2a0151bd8e622`
+
+Extended executable suite `toggle_button_group` (`tests/toggle_button_group.browser.mjs`)
+now exercises selection changes in each named recipe, rather than relying on
+separate generic fixtures. It asserts ordered labels, initial Grid/Active state,
+row/column direction for both groups, exclusive selection/deselection, multiple
+append/removal, and view/filter and cross-recipe independence. For the distinct
+“ToggleButton — Group” example, it asserts the heading, exact accessible names,
+initial List/Bold state, horizontal icon-only SVG members, single deselection,
+multiple add/remove and independent state. These are behavior assertions, not
+appearance comparisons. Existing Rust suite `toggle_button_group` remains
+executable coverage for the component contract.
+
+Local checks: pinned blob verification, `node --check tests/toggle_button_group.browser.mjs`,
+JSON parsing of the closure evidence and `git diff --check`. Cargo and browser
+execution were not run, as requested; the coordinator must run the declared
+suites against the rebuilt showcase. No device or spoken-output checks claimed.
+
+**BLOCKED — pinned appearance for 05–07:** no reproducible pinned captures were
+recovered. Required prerequisite: reference captures carrying viewport, DPR,
+theme, font and interaction-state metadata, or a runnable pinned reference with
+an approved capture procedure. Then add and run a test comparing actual output
+or rasters, including the local family SVG adaptation. DOM/layout checks do not
+close this gap. Evidence is recorded in
+`docs/closure-evidence/ToggleButtonGroup-closure-05.json`; parent closure remains
+with the coordinator.
+
 ## Integration compile repair
 
 The coordinator's WASM showcase check reported E0277 in `ControlledRequests`:
