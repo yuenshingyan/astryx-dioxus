@@ -1,7 +1,74 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::CommandPalette;
+use astryx_dioxus::{CommandPalette, CommandPaletteOption, SizeValue};
+
+#[test]
+fn custom_label_and_open_ended_dimensions_reach_the_dialog() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            div {
+                CommandPalette {
+                    is_open: true,
+                    on_open_change: |_| {},
+                    on_select: |_| {},
+                    options: Vec::new(),
+                    label: "Find project files",
+                    width: SizeValue::from("min(92vw, 52rem)"),
+                    max_height: SizeValue::from("calc(100dvh - 5rem)"),
+                }
+                CommandPalette {
+                    is_open: true,
+                    on_open_change: |_| {},
+                    on_select: |_| {},
+                    options: Vec::new(),
+                    width: SizeValue::from(720),
+                    max_height: SizeValue::from(360),
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+
+    for fragment in [
+        "aria-label=\"Find project files\"",
+        "--_dialog-width:min(92vw, 52rem)",
+        "--_dialog-max-height:calc(100dvh - 5rem)",
+        "--_dialog-width:720px",
+        "--_dialog-max-height:360px",
+    ] {
+        assert!(html.contains(fragment), "missing {fragment}: {html}");
+    }
+    assert_eq!(html.matches("<dialog ").count(), 2, "{html}");
+}
+
+#[test]
+fn populated_inline_preview_has_highlight_without_modal_or_autofocus() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            CommandPalette {
+                is_open: true,
+                is_inline: true,
+                on_open_change: |_| {},
+                on_select: |_| {},
+                options: vec![CommandPaletteOption {
+                    value: "home".into(),
+                    label: "Home".into(),
+                }],
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+
+    assert!(html.contains("role=\"combobox\""), "{html}");
+    assert!(html.contains("aria-activedescendant="), "{html}");
+    assert!(html.contains("data-highlighted="), "{html}");
+    for fragment in ["<dialog ", "aria-modal=", "autofocus"] {
+        assert!(!html.contains(fragment), "unexpected {fragment}: {html}");
+    }
+}
 
 #[test]
 fn parent_preserves_rich_bootstrap_and_replaces_input_and_footer_slots() {
