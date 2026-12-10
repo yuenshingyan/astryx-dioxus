@@ -15,6 +15,31 @@ Compared against Astryx [`useMenuPress.ts`](https://github.com/meta/astryx/blob/
 - `tests/use_menu_press.browser.mjs`: mouse open/drag and trigger click guard, default focus and `preventScroll`, non-row highlight clearing, pointer identity and release modifiers, touch-end click suppression and outside release rules, pen/contextmenu and 10 px handoff, scroller/default and explicit delays, early tap, custom listbox highlight and activation, disabled/canceled gestures, root and custom edge scrolling, and native touch pan. Set `MENU_PRESS_SHOWCASE_URL` to additionally exercise real Rust/Wasm bindings in the registered showcase.
 - Manual checks remain open for physical finger/pen handoff and scroll-vs-press, two-finger page pinch over both fitting and scrolling surfaces, focus-visible in WebKit/Firefox, keyboard and screen-reader use of both examples, and their visual review. No browser or Rust build was started in this worktree.
 
+## Closure assignment `useMenuPress-closure-01` (01–04)
+
+Reviewed the current Rust bindings and browser controller against upstream
+`useMenuPress.ts` and `menuPressGesture.ts` at the pin above. The assigned behavior
+already exists; no production changes were needed. Reviewed recovery notes and
+saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: that commit only changes the
+Stack Toast queue verifier, not this hook, so no recovery patch was reapplied.
+
+Extended `tests/use_menu_press.browser.mjs` to re-highlight an enabled row before
+**each** heading/divider/disabled-row clearing assertion. Added a touch/pen ×
+scrolling/non-scrolling × unset/zero/525 ms override matrix comparing the actual
+scheduled delay, pre-timer visibility, held-open visibility, callback count and
+pointer type. Added explicit-delay early-release click assertions in both scroll
+contexts, 9 px versus 10 px highlight/activation comparisons for both pointer
+types, and ancestor-scroll cancellation including a late timer callback.
+The existing suite checks mouse down/drag, callback-false close and click guarding;
+the Rust suite checks required menu bindings/selector defaults without a trigger.
+
+Local checks: `node --check tests/use_menu_press.browser.mjs` and `git diff --check`
+passed. Cargo and browser execution are deliberately deferred to the coordinator.
+The declared suites are `use_menu_press` (Rust and browser); browser command:
+`node tests/use_menu_press.browser.mjs` with the coordinator's CDP target configured.
+These are behavioral assertions, not visual parity evidence; no appearance,
+physical-device or spoken-output claim is made for this assignment.
+
 ## Blocked outside this assignment
 
 - **13 and 12 on existing components:** The checklist describes upstream integration, not this checkout. The Dioxus dropdown/submenu (including its adaptive menu-sheet path) and context menu already have component-owned gesture code. This port neither duplicates that work inside those components nor replaces it. Shared-hook wiring would require `src/dropdown_menu/component.rs`, `src/dropdown_menu/dropdown_menu.js`, `src/dropdown_menu/dropdown_submenus.js`, `src/context_menu/component.rs`, `src/context_menu/context_menu.js`, `src/selector/with_options.rs`, and `src/selector/selector_runtime.js`. Updating their surface touch-action declarations would require `assets/styles/components/dropdown-menu.css`, `assets/styles/components/modal-and-popover.css`, and `assets/styles/components/selector.css`.
