@@ -10,6 +10,6 @@
     "chat_message_list"
   ],
   "browser": [
-    "chat_message_list.browser"
+    "chat_message_list"
   ]
 }
