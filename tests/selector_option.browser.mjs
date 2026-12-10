@@ -82,6 +82,35 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`${trigger}.getAttribute('aria-expanded') === 'false' && ${value}.textContent === 'Viewer'`);
     assert.ok(await evaluate(`document.activeElement === ${trigger}`));
   }
+  // Disabled/selected state lives on the Selector row, never the render_option helper.
+  const ownerTrigger = `document.querySelector('#selector-option-ownership [role=combobox]')`;
+  const ownerValue = `${ownerTrigger}.querySelector('.astryx-rich-selector__value')`;
+  const ownerList = `document.getElementById(${ownerTrigger}.getAttribute('aria-controls'))`;
+  await evaluate(`${ownerTrigger}.focus()`);
+  await press('ArrowDown', 40);
+  await waitFor(`${ownerList}.closest(':popover-open') !== null`);
+  assert.deepEqual(await evaluate(`Array.from(${ownerList}.querySelectorAll('[role=option]'), row => {
+    const helper = row.querySelector('.astryx-selector-option');
+    return [row.getAttribute('aria-disabled'), row.getAttribute('aria-selected'),
+      helper.hasAttribute('aria-disabled'), helper.hasAttribute('aria-selected'),
+      helper.hasAttribute('role'), helper.hasAttribute('tabindex')];
+  })`), [
+    ['true', 'false', false, false, false, false],
+    [null, 'true', false, false, false, false],
+    [null, 'false', false, false, false, false],
+  ]);
+  // Clicking the disabled helper bubbles to the owning row, which rejects selection.
+  await evaluate(`${ownerList}.querySelector('[aria-disabled=true] .astryx-selector-option').click()`);
+  await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  assert.equal(await evaluate(`${ownerValue}.textContent`), 'Editor');
+  assert.equal(await evaluate(`${ownerTrigger}.getAttribute('aria-expanded')`), 'true');
+  await press('Home', 36);
+  await waitFor(`document.getElementById(${ownerTrigger}.getAttribute('aria-activedescendant'))?.textContent.includes('Editor')`);
+  assert.equal(await evaluate(`document.getElementById(${ownerTrigger}.getAttribute('aria-activedescendant')).getAttribute('aria-disabled')`), null,
+    'Home must skip the disabled Admin row');
+  await evaluate(`${ownerList}.querySelectorAll('[role=option]')[2].querySelector('.astryx-selector-option').click()`);
+  await waitFor(`${ownerTrigger}.getAttribute('aria-expanded') === 'false' && ${ownerValue}.textContent === 'Viewer'`);
+  assert.ok(await evaluate(`document.activeElement === ${ownerTrigger}`));
   assert.deepEqual(exceptions, []);
-  console.log('SelectorOption: Item slots, trigger layouts and both interactive render_option examples passed');
+  console.log('SelectorOption: slots, trigger layouts, Basic/showcase selection and owning-row disabled interaction passed');
 });

@@ -24,7 +24,7 @@ fn role_icon() -> Element {
 }
 
 #[component]
-fn RoleSelector(has_icon: bool) -> Element {
+fn RoleSelector(has_icon: bool, #[props(default)] is_admin_disabled: bool) -> Element {
     let mut value = use_signal(|| Some("editor".to_owned()));
     let count = if has_icon {
         ROLES.len()
@@ -37,6 +37,7 @@ fn RoleSelector(has_icon: bool) -> Element {
         .map(|(value, label, description)| {
             SelectorOptionData {
                 description: Some(description.to_owned()),
+                is_disabled: is_admin_disabled && value == "admin",
                 ..SelectorOptionData::new(value, label)
             }
             .into()
@@ -66,6 +67,10 @@ pub(super) fn SelectorOptionExamples() -> Element {
             div { id: "selector-option-basic",
                 h3 { "SelectorOption — Basic" }
                 RoleSelector { has_icon: false }
+            }
+            div { id: "selector-option-ownership",
+                h3 { "Owning row interaction" }
+                RoleSelector { has_icon: false, is_admin_disabled: true }
             }
             h3 { "Layout and content slots" }
             div { id: "selector-option-descriptions", style: "max-width:200px",
