@@ -25,3 +25,57 @@ At the original checkpoint, all five standard Rust checks passed. Chrome verifie
 ```sh
 SHOWCASE_URL=http://127.0.0.1:8133 node tests/empty_state.browser.mjs
 ```
+
+## EmptyState-closure-01
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(including its EmptyState tests/showcase) and `docs/queue-recovery.md` before
+editing. Re-read the pinned implementation, authoritative spec, English docs,
+and all four TSX templates at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Requirements 01–04 already have implementation and examples; production Rust,
+showcase, and CSS are unchanged.
+
+Added `empty_state_closure` SSR coverage of the actual showcase, not a second
+copy of the recipes. `actual_showcase_patterns_have_specific_messages_and_next_steps_not_alerts`
+asserts specific titles, guidance before controls, each named next-step label,
+the empty-list setup destination, no alerts, and no live markup before the action
+slot for search results,
+cleared inbox, empty list, and first-time setup. The title-only test asserts the
+default h3 and omission of every optional slot with no compact marker.
+
+Extended `empty_state.browser` to assert omitted-prop defaults, font size,
+line-height, weight and family stability across h1–h6 within both densities,
+and description-before-next-step order/no alerts in all five recipes. Live-region
+checks apply to the EmptyState root and message text, not caller-owned actions. Its existing rendered-coordinate comparisons assert horizontal default
+actions versus vertical compact actions and reduced padding/gap. Existing
+`empty_state` SSR tests assert decorative artwork, optional slots and heading
+semantics. These are contract/layout assertions, **not pixel comparisons**.
+
+Checks run for this assignment: `node --check tests/empty_state.browser.mjs`,
+`rustfmt --edition 2024 --check tests/empty_state_closure.rs`, and
+`git diff --check` passed. Cargo, Chrome, and all executable Rust/browser suites
+were deliberately not run, per coordinator instructions. The coordinator should
+run `empty_state`, `empty_state_closure`, and `empty_state.browser` with the
+shared checks. No manual device or spoken-output verification is claimed.
+
+**BLOCKED — pinned appearance evidence:** no EmptyState reference captures were
+present in `tests/fixtures/`. Exact prerequisite: reproducible captures of the
+pinned upstream default/compact states and four named patterns (recording theme,
+font, viewport, browser version and source provenance), plus coordinator browser
+execution of a real raster comparison against matching Rust renders. Chrome
+capture/execution is forbidden in this assignment. No fabricated baseline or
+DOM-only visual-parity claim is supplied; parent closure remains open.
+
+### Integration repair
+
+The coordinator's SSR run exposed an overbroad `aria-live` assertion: reusable
+Buttons legitimately render a polite status region inside the caller-owned action
+slot. Narrowed `actual_showcase_patterns_have_specific_messages_and_next_steps_not_alerts`
+to reject live markup before the action slot, retaining its whole-pattern alert
+check. Applied the same ownership boundary to `empty_state.browser`: reject alerts
+throughout, but check live attributes only on the EmptyState root and message text.
+No production behavior changed. Re-read the pinned EmptyState source; it likewise
+separates announced message text from caller-owned actions.
+
+Repair checks: focused rustfmt, Node syntax, JSON parsing and diff whitespace checks
+passed. Cargo and Chrome remain unrun by instruction; coordinator rerun required.
