@@ -1,0 +1,11 @@
+{
+  "assignment": "ChatComposer-closure-01",
+  "requirements": {
+    "ChatComposer:01": "Source audit against pinned ChatComposer.tsx and FR6: current Rust ChatComposer has no density prop; upstream compact reduces padding/gap and spacious aliases balanced. NOT CLOSED: no density rendering assertion or visual comparison exists. Requires density implementation and reproducible pinned appearance references; no parity is claimed.",
+    "ChatComposer:02": "BLOCKED for visual closure: current implementation has no elevation prop or keyboard-only editor focus ring. No pixel comparison was performed. Exact prerequisite: reproducible pinned captures with declared theme/font/viewport for both elevations at rest, hover, keyboard-editor focus, pointer-editor focus and action focus, plus permission to store reference fixtures outside the allowed paths for an actual image-comparison suite. DOM assertions are not offered as appearance evidence.",
+    "ChatComposer:03": "Existing chat_composer browser suite asserts uncontrolled blank gating, trimmed button/Enter submissions and draft clearing. New chat_composer_closure browser suite asserts controlled editor on_change text, owner replacement of value, trimmed button/Enter on_submit output, empty clear requests, and retention of a fixed controlled value when the owner declines clearing. Browser execution deferred to coordinator; no production changes.",
+    "ChatComposer:04": "defaults_render_enabled_editor_and_empty_disabled_send asserts enabled textarea, named disabled Send and no Stop by default; disabled_nonempty_composer_disables_editor_and_send asserts disabled editing/send; disabled_editor_keeps_stop_enabled_even_without_callback asserts named enabled Stop while editing is disabled with optional on_stop omitted. Existing chat_composer browser suite exercises Send-to-Stop transition and on_stop re-enabling editing. NOT CLOSED for default token capability: shared ChatComposerInput is still a textarea; prerequisite is integrated rich token editor and serialized-token round-trip support. New tests unrun; coordinator must execute declared suites."
+  },
+  "rust": ["chat_composer_closure", "chat_send_button"],
+  "browser": ["chat_composer", "chat_composer_closure"]
+}
