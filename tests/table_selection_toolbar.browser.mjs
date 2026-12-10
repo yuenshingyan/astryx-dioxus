@@ -54,7 +54,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(nodes.some(n => n.role?.value === 'toolbar' && n.name?.value === 'Bulk actions'));
   assert.ok(nodes.some(n => n.role?.value === 'button' && n.name?.value === 'Unselect All'));
   assert.equal(await evaluate(`${inFlowSurface}.nextElementSibling === ${inFlow}.querySelector('.astryx-table-scroll-wrapper')`), true);
-  assert.equal(await evaluate(`getComputedStyle(${inFlowSurface}).position === 'sticky'`), false);
+  assert.equal(await evaluate(`getComputedStyle(${inFlowSurface}).position`), 'static');
+  assert.equal(await evaluate(`${toolbar}.querySelector('table, .astryx-table-scroll-wrapper')`), null);
+  assert.equal(await evaluate(`${toolbar}.closest('.astryx-table-scroll-wrapper')`), null);
   const positions = `(() => {
     const start = ${toolbar}.querySelector('.astryx-toolbar__start button').getBoundingClientRect();
     const [count, clear] = [...${toolbar}.querySelector('.astryx-toolbar__end').children].map(el => el.getBoundingClientRect());
@@ -158,6 +160,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${matches(actions, '9 of 12 matching selected')} && ${counts(matching, 0, 4)}`);
   await click(`${checkboxes(matching)}[0]`);
   await waitFor(`${matches(actions, 'All 12 matching selected')} && ${counts(matching, 4, 4)}`);
+  await click(archive);
+  await waitFor(`${request}.textContent.trim() === 'Archive request: query status=open; excluded IDs {}'`);
+
+  // Clear explicit picks on two pages as well as the all-matching mode above.
+  await click(scope);
+  await waitFor(`${matches(actions, '3 selected')} && ${counts(matching, 4, 4)}`);
+  await click(next);
+  await waitFor(`${pageRows('Report 7')} && ${counts(matching, 0, 4)}`);
+  await click(`${checkboxes(matching)}[1]`);
+  await waitFor(matches(actions, '4 selected'));
+  await click(archive);
+  await waitFor(`${request}.textContent.trim() === 'Archive request: selected IDs {4, 5, 6, 7}'`);
+  await click(`${actions}.querySelector('.astryx-toolbar__end button')`);
+  await waitFor(`!${actions} && ${counts(matching, 0, 4)}`);
+  await click(previous);
+  await waitFor(`${pageRows('Report 4')} && !${actions} && ${counts(matching, 0, 4)}`);
+  await click(`${checkboxes(matching)}[0]`);
+  await waitFor(matches(scope, 'Select all 12 matching'));
+  await click(scope);
+  await waitFor(matches(actions, 'All 12 matching selected'));
+  await click(archive);
+  await waitFor(`${request}.textContent.trim() === 'Archive request: query status=open; excluded IDs {}'`);
 
   assert.deepEqual(exceptions, []);
   console.log('TableSelectionToolbar: named actions, logical slots, caller placement, keyboard focus, server-page selection and clear passed');
