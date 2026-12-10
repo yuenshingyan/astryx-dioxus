@@ -33,6 +33,51 @@ Reused saved RadioList work from `dc6cf83` after checking `RadioList.tsx`, `Radi
 - Local checks: `node tests/radio_list_sync.mjs`, browser-script syntax, `rustfmt --check` on changed Rust sources, and `git diff --check`. Static sRGB contrast for shipped core, Astryx and Neutral light/dark body, surface and card tokens is at least 5.64:1 for the unselected edge against the backdrop, 3.50:1 for selected fill against the backdrop and 3.41:1 for the dot against the fill. This is not a raster check and does not cover custom colors.
 - Coordinator verification pending: Rust/SSR, generated `assets/astryx.css`, and `SHOWCASE_URL=… node tests/radio_list.browser.mjs` for templates, native form/keyboard behavior, group reasons in Chrome AX, and computed circle contrast. No local browser, build, upstream visual replay, or spoken-output check was run.
 
+## RadioList-closure-01 verification follow-up
+
+Reviewed `AGENTS.md`, both radio port notes, `docs/queue-recovery.md`, and the
+saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (that commit itself
+only repairs the StackToast verifier). Re-fetched the pinned RadioList source
+and spec at `476a3153417dbf75c565f7df05b0784e94ddd59e`; their Git blob hashes
+match `929627caeee7921dca6c57e03adb9bd9a42b51c1` and
+`3e8c21b2246a669932098036edf71e5f70c49440`. Existing behavior covers the
+assigned state rendering; no production or showcase changes were needed.
+
+Focused SSR suite `radio_list_closure` adds:
+
+- `omitted_flags_are_false_and_default_layout_is_vertical_medium`: omitted
+  flags, default orientation/size, group label reference, native radio type,
+  and exactly the controlled Express choice checked.
+- `both_orientations_and_sizes_propagate_to_every_control`: all four
+  orientation/size pairs and inherited size on both painted rows.
+- `hidden_disabled_required_and_optional_flags_resolve_consistently`: all 16
+  combinations of hidden label, disabled, and required/optional flags; label
+  reference retained, native disabled/required matches group ARIA, and optional
+  takes precedence over required without rendering both markers.
+- `all_status_types_with_and_without_messages_keep_help_and_width_on_field`:
+  warning/error/success with and without messages, only error invalid, exact
+  description-reference counts and existing targets, tooltip name/content,
+  message severity and placement after the group, and width on the Field rather
+  than the group/input.
+
+Existing suites `radio_list` (SSR) and `radio_list` (browser) remain declared.
+The browser suite compares computed column/8px and row/20px layouts, selects
+through native arrow keys with exactly one checked radio, verifies controlled
+checked-state reflection, and tests required validation clearing. These are
+behavior/layout assertions, not visual parity comparisons.
+
+Passed locally: `node tests/radio_list_sync.mjs`, browser syntax validation,
+standalone `rustfmt --edition 2024` on the new test, and `git diff --check`.
+Cargo and Chrome were not run, as instructed; all SSR and browser execution is
+coordinator-owned. No manual device or spoken-output check is claimed. Evidence:
+`docs/closure-evidence/RadioList-closure-01.json`. Parent closure remains with
+the coordinator.
+
+Pinned appearance remains **BLOCKED**: reproducible reference captures from the
+pinned implementation, with viewport/font/theme/state metadata, and an executable
+raster comparison against the port are prerequisites. Neither is available here;
+DOM attributes and computed layout assertions do not establish visual parity.
+
 ## Blocked
 
 - **02 (compile-time requirement):** Making `value` and `on_change` mandatory would break the published caller-owned-radio mode and needs approval. All five named examples pass both props. The checklist stays open.
