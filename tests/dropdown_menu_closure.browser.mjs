@@ -11,6 +11,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor('document.hasFocus()');
   // Close the initially-open preview through its controller.
   await waitFor("document.querySelector('#dropdown-menu-showcase [role=menu]')?.matches(':popover-open')");
+  assert.deepEqual(await evaluate(`(() => {
+    const region = document.getElementById('dropdown-menu-showcase');
+    const menu = region.querySelector('[role=menu]');
+    const trigger = document.getElementById(menu.getAttribute('aria-labelledby'));
+    return [region.querySelector('h3').textContent, trigger.textContent.trim(),
+      trigger.getAttribute('aria-expanded'), menu.contains(document.activeElement),
+      [...menu.querySelectorAll('[role=menuitem]')].map(row => row.textContent.trim()),
+      document.querySelector('#dropdown-menu-actions button').getAttribute('aria-expanded')];
+  })()`), ['DropdownMenu', 'Actions', 'true', false, ['Edit', 'Duplicate', 'Delete'], 'false'],
+  'preview alone starts open without taking focus; ordinary Actions retains the closed API default');
   await evaluate(`document.querySelector('#dropdown-menu-showcase [role=menu]')?.dispatchEvent(
     new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}))`);
   await waitFor("!document.querySelector('#dropdown-menu-showcase [role=menu]')?.matches(':popover-open')");
@@ -219,6 +229,69 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`document.getElementById(${icon}.getAttribute('aria-controls')).dispatchEvent(
     new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}))`);
   await waitFor(`${icon}.getAttribute('aria-expanded') === 'false'`);
+
+  // Permissions and titled categories are checked on the named recipes, not
+  // surrogate fixtures. Opening is driven by trusted keyboard input below.
+  const recipePress = async (key, code, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode});
+    }
+  };
+  const disabledTrigger = `document.querySelector('#dropdown-menu-disabled button')`;
+  const disabledMenu = `document.getElementById(${disabledTrigger}.getAttribute('aria-controls'))`;
+  const feedback = `document.querySelector('#dropdown-menu-sections + output')`;
+  await evaluate(`${disabledTrigger}.scrollIntoView({block:'center'}); ${disabledTrigger}.focus()`);
+  await recipePress('ArrowDown', 'ArrowDown', 40);
+  await waitFor(`${disabledMenu}.matches(':popover-open') && document.activeElement.textContent.trim() === 'Invite member'`);
+  assert.deepEqual(await evaluate(`(() => {
+    const region = document.getElementById('dropdown-menu-disabled');
+    return [region.querySelector('h3').textContent, region.querySelector('p').textContent,
+      [...${disabledMenu}.children].map(row => [row.getAttribute('role'), row.textContent.trim(),
+        row.getAttribute('aria-disabled') === 'true'])];
+  })()`), ['DropdownMenu — Disabled',
+    'Ownership transfer and team deletion require administrator permission.', [
+      ['menuitem', 'Invite member', false], ['menuitem', 'Edit roles', false],
+      ['separator', '', false], ['menuitem', 'Transfer ownership', true],
+      ['menuitem', 'Delete team', true],
+    ]], 'permission explanation and enabled/disabled action rows match the named recipe');
+  const beforeDisabled = await evaluate(`${feedback}.textContent`);
+  for (const label of ['Transfer ownership', 'Delete team']) {
+    await evaluate(`[...${disabledMenu}.querySelectorAll('[role=menuitem]')]
+      .find(row => row.textContent.trim() === ${JSON.stringify(label)}).focus()`);
+    await recipePress('Enter', 'Enter', 13);
+    assert.deepEqual(await evaluate(`[${disabledMenu}.matches(':popover-open'), ${feedback}.textContent]`),
+      [true, beforeDisabled], 'permission-disabled Enter neither selects nor dismisses');
+    await evaluate(`document.activeElement.click()`);
+    assert.deepEqual(await evaluate(`[${disabledMenu}.matches(':popover-open'), ${feedback}.textContent]`),
+      [true, beforeDisabled], 'permission-disabled click neither selects nor dismisses');
+  }
+  await evaluate(`${disabledMenu}.querySelector('[role=menuitem]').focus()`);
+  await recipePress('Enter', 'Enter', 13);
+  await waitFor(`!${disabledMenu}.matches(':popover-open') && ${feedback}.textContent === 'Last action: Invite member'`);
+
+  const sectionsTrigger = `document.querySelector('#dropdown-menu-sections button')`;
+  const sectionsMenu = `document.getElementById(${sectionsTrigger}.getAttribute('aria-controls'))`;
+  assert.deepEqual(await evaluate(`(() => {
+    const region = document.getElementById('dropdown-menu-sections');
+    return [region.querySelector('h3').textContent, ${sectionsTrigger}.textContent.trim(),
+      [...${sectionsMenu}.querySelectorAll('[role=group]')].map(group => {
+        const title = document.getElementById(group.getAttribute('aria-labelledby'));
+        return [title.textContent, title.hasAttribute('tabindex'),
+          [...group.querySelectorAll('[role=menuitem]')].map(row => row.textContent.trim())];
+      })];
+  })()`), ['DropdownMenu — Sections', 'File', [
+    ['Create', false, ['New document', 'New spreadsheet', 'New folder']],
+    ['Manage', false, ['Share', 'Move', 'Archive']],
+  ]], 'Create and Manage visibly title and accessibly name their action groups');
+  await evaluate(`${sectionsTrigger}.scrollIntoView({block:'center'}); ${sectionsTrigger}.focus()`);
+  await recipePress('ArrowDown', 'ArrowDown', 40);
+  await waitFor(`${sectionsMenu}.matches(':popover-open') && document.activeElement.textContent.trim() === 'New document'`);
+  for (const label of ['New spreadsheet', 'New folder', 'Share', 'Move', 'Archive']) {
+    await recipePress('ArrowDown', 'ArrowDown', 40);
+    await waitFor(`document.activeElement.textContent.trim() === ${JSON.stringify(label)}`);
+  }
+  await recipePress('Enter', 'Enter', 13);
+  await waitFor(`!${sectionsMenu}.matches(':popover-open') && ${feedback}.textContent === 'Last action: Archive'`);
 
   const adaptive = `document.querySelector('#dropdown-menu-adaptive button')`;
   const surface = `document.querySelector('#dropdown-menu-adaptive [data-menu-list]')`;
