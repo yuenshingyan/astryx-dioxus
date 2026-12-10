@@ -33,6 +33,55 @@ The Filter bar now uses a wrapping HStack, a growing production TextInput, and t
 - Field:19: Neighbor-clamped touch growth needs shared `src/hooks/use_press_feedback/press_feedback.js` and `src/button/button.rs` integration, not a CSS-only hit-band override. Popup keep-open capture also needs the popup owner (e.g. the value-clear path in `src/selector/with_options.rs`, which currently explicitly closes) and Layer trigger integration. These files are outside this assignment.
 - Field:20: Public InputClearButton export and caller styling/data seams still require API approval and the root re-export in `src/lib.rs`, outside this assignment.
 
+## Field-closure-05 (:05–08 only)
+
+Re-read project instructions, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification routing,
+not a saved Field patch). Downloaded and read `Field.tsx`, `FieldLabel.tsx` and
+`Field.doc.mjs` at the pin above; component Git blob hashes match this document
+and the FieldLabel notes. Current behavior already implements the assigned
+contracts, so production code, examples and CSS were not changed.
+
+Focused assertions added to executable Rust suite `field_closure`:
+
+- `native_and_group_fields_preserve_caller_owned_description_wiring`: native/group
+  labels with generated/explicit description and status IDs; unique targets,
+  matching caller `aria-describedby`, group `aria-labelledby`, preserved child
+  value/checked/invalid attributes, and no generated targets when overridden.
+- `caller_artwork_precedes_label_and_help_is_an_external_named_button`: arbitrary
+  caller artwork before text, decorative semantics preserved, help outside the
+  label and before the control, `type=button` and exact `About Digest` name.
+  Existing `field` additionally checks a semantic `Icon` element in this slot.
+- `width_belongs_to_field_root_and_standalone_text_input_has_one_shell`: percentage
+  width on the Field root only for attached/detached, and a standalone TextInput
+  renders exactly one shell, one native label association and one control ID.
+
+Browser `field` now compares label-group, control-wrapper, input and attached
+status left/right edges with the root at 320/160/96px in LTR/RTL and asserts the
+root's zero minimum width. It also checks eight production-input showcase hosts
+have one label, no ancestor Field and no descendant Field. Existing tests exercise
+filter shrink/wrap at 900/320/120px, explicit detached IDs, computed AX descriptions
+and names. These are geometry and semantic assertions, not image comparisons.
+Existing browser `field_label` verifies real popover preview on hover/focus and
+pinning on click, CDP-emulated tap, Enter and Space, checking an empty transient
+control focus/click/input/change log and unchanged checkbox state after each.
+
+Local checks: standalone rustfmt check, Node syntax checks for `field` and
+`field_label`, evidence JSON parsing and `git diff --check`. Cargo and Chrome
+were intentionally not run; all rendered assertions await coordinator execution.
+No manual device or spoken-output checks are claimed. Parent closure remains
+coordinator-owned.
+
+**BLOCKED — strict pinned appearance:** the whole Field/control/status surface
+still needs reproducible pinned upstream and port captures in the same engine,
+font, theme and viewport, plus an executable image-output comparison and
+coordinator execution. Existing label-only comparisons cannot prove whole-field
+parity or open-help paint. The shared InfoTip glyph mismatch documented in
+[field-label-port.md](field-label-port.md) additionally requires permission to
+change `src/info_tip/component.rs`, outside this assignment, for full help-trigger
+raster parity. No public prop change is made: semantic names are supplied as
+`Icon` elements and arbitrary caller elements remain supported.
+
 ## Field-closure-01 (:01–04 only)
 
 Reviewed `AGENTS.md`, recovery notes, and saved result
