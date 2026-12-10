@@ -27,6 +27,52 @@ The three interactive upstream recipes are shown as static content examples. The
 - `tests/list_item.rs` covers alignment forwarding and default semantics, inherited List settings, string clamp attributes, rich content without default clamp attributes, and a caller-owned slot control. `tests/list_item.browser.mjs` adds geometry checks for both slots in all three alignments, observed string overflow and rich wrapping, and content checks for the four named recipes. The existing divider and LTR/RTL counter probes remain in place.
 - The recovery passed the CSS bundle check, Rust formatting, the WASM examples build, both `list_item` Rust tests, and `tests/list_item.browser.mjs` in Chrome. The browser suite checked the contents of all four recipes. The Basic recipe is verified as a label/description collection. The remaining recipes still lack the interactive states noted above. Manual screen-reader checks and visual comparison with the pinned examples remain open. Device checks for swipe are deferred until the swipe runtime exists.
 
+## Closure assignment ListItem-closure-01
+
+Reviewed the saved baseline at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and the recovery notes (`e0454060`, recovered from `6175572b`). The current
+ListItem, Item, and existing focused ListItem tests are unchanged from that
+baseline. Re-read the pinned `List/ListItem.tsx` and
+`docs/specs/components/List/ListItem.spec.md` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`: FR1/AR2 delegate disabled and
+selected semantics to Item, rather than defining another ListItem action model.
+
+No production changes were needed for **:01** and **:04**.
+`tests/list_item_closure.rs` adds these assertions:
+
+- `list_item_inherits_each_density_and_edge_for_every_alignment`: all 36
+  density/edge/alignment combinations, inherited row attributes and edge classes,
+  and no independent size/color attributes.
+- `standalone_list_item_defaults_have_no_state_or_optional_anatomy`: native `li`,
+  center/balanced defaults, single-line string clamp, no description/slots/marker,
+  and no default disabled/current/selected state or row action.
+- `list_item_keeps_rich_clamping_and_slot_anatomy_caller_owned`: no automatic
+  clamp on rich content, retained caller wrapping/two-line clamp, start avatar
+  before the label/description and trailing badge/chevron/count/time after them.
+
+Existing `list_item` Rust and browser suites additionally assert two string
+clamps, rich label/description markup, both-slot alignment geometry, observed
+ellipsis overflow, rich wrapping, actual Icon/Avatar/Badge showcase content,
+and inherited compact/spacious/flush settings. These are behavioral/DOM checks,
+**not pinned visual comparisons**. No reproducible pinned reference captures
+with viewport, DPR, theme, fonts and state metadata, or runnable image comparison
+for these rows, were found in the saved contribution. Appearance closure remains
+blocked on those references and a real port/reference raster comparison.
+
+**:02–03 remain blocked**: neither ListItem nor shared Item has `is_disabled`,
+`is_selected`, or a row action API. Attribute passthrough cannot supply
+focusable-disabled activation cancellation or controlled selected semantics.
+Prerequisite: owner-preserving shared Item implementation in
+`src/item/component.rs` (outside this assignment's allowed paths), followed by
+ListItem forwarding and enabled/disabled/selected keyboard and pointer tests.
+No ListItem-local substitute or passing state test is claimed.
+
+For this assignment only `rustfmt --edition 2024 tests/list_item_closure.rs`,
+`node --check tests/list_item.browser.mjs`, and `git diff --check` were run.
+Cargo and Chrome were deliberately not run; executable suites `list_item`,
+`list_item_closure`, and `list_item.browser.mjs` are declared for the coordinator.
+No manual device or spoken-output verification is claimed.
+
 ## Blocked implementation
 
 - **ListItem:02–03, :05 (interactive), :06**, and the interactive/example states in **:12–14**: The pinned spec (FR1, AR2) and `Item/Item.tsx` place disabled focusability and activation cancellation, selected state (`aria-current`, not `aria-selected` for a listitem), invisible native actions, and nested-control delegation in Item. The prerequisite is `src/item/component.rs`; it must keep caller-owned slot controls independent of the row action and use the existing `src/utils/safe_url.rs`, `src/link/compute_target_and_rel.rs`, and `src/hooks/use_clickable_container.rs` for shared URL, `_blank`, and delegation rules. Do not implement a separate ListItem-only action surface.
