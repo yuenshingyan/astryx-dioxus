@@ -71,6 +71,45 @@ must not emit a change. Production code and assertions are unchanged. Standalone
 the coordinator must rerun the declared focused suites. Requirements 10 and the
 pinned appearance portion of 12 retain the blockers above.
 
+## Closure follow-up: DateRangeInput-closure-13
+
+Reviewed `AGENTS.md`, this record, `docs/queue-recovery.md`, and the full saved
+Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification
+only; no DateRangeInput patch to recover). Re-read pinned
+`packages/core/src/DateRangeInput/DateRangeInput.tsx` and both
+`DateRangeInputWithPresets` and `DateRangeInputWithValidation` `.doc.mjs`/`.tsx`
+templates from Meta Astryx revision `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Production and showcase behavior already exist; neither was changed. Added
+`validation_states_describe_the_range_and_only_error_is_invalid` to the existing
+Rust `date_range_input_closure` suite: all three template statuses retain their
+committed dates, message ID/description association and clear control; only error
+sets `aria-invalid`. Added browser suite `date_range_input_closure`: selects all
+four report presets, checks exact ordered labels, labeled action group, summary
+and controlled trigger updates, dismissal, focus restoration, active preset on
+reopening, and clear-to-empty. For each validation example it checks original
+range/message/severity, error-only invalidity, resolved description IDs, and
+retention of caller-owned status after clearing; all remain openable. Existing
+executable suites `date_range_input` (Rust/browser) remain declared as regression
+coverage. These assertions are pending coordinator execution, not pass claims.
+
+**13/14 pinned appearance remains BLOCKED.** Required prerequisite: reproducible
+upstream reference captures (or an approved pinned render harness) for these two
+patterns, with fixed clock/timezone/locale/theme/viewport/fonts and matched Rust
+captures, followed by an actual raster-comparison test. None is available here;
+no DOM assertion is presented as visual parity. The previous claim that fixed
+preset dates preserve upstream inclusive spans is too strong: at a June 30 clock,
+upstream `daysAgo(7)` starts June 23 (eight inclusive days), whereas this showcase
+uses June 24 (seven inclusive days); the same one-day difference applies to the
+other windows. The tests explicitly verify the current fixed-window adaptation,
+not exact upstream date output or layout. No production adjustment was made for
+this verification-only assignment. Parent closure remains with the coordinator.
+
+Local checks: `node --check tests/date_range_input_closure.browser.mjs`, standalone
+`rustfmt --edition 2024 --check tests/date_range_input_closure.rs`, and
+`git diff --check` passed. Cargo, Chrome, full shared checks, visual comparisons,
+manual devices and spoken output were not run.
+
 ## Blocked by shared ownership
 
 - **03, 10:** Gregorian remains the only calendar, and the trigger still renders Gregorian ISO endpoints. Do not interpret this as the documented fallback: there is no calendar prop, provider default, or development warning yet. Calendar month/day and keyboard navigation are currently Gregorian-only. The shared port needs `src/calendar/range_calendar.rs`, `src/calendar/range_calendar.js`, and a calendar model/formatter (proposed upstream-owned `src/utils/calendar_system.rs` registered by `src/utils/mod.rs`), plus calendar resolution in `src/i18n/internationalization_provider.rs`, `src/i18n/internationalization_context.rs`, and `src/i18n/mod.rs`. `src/lib.rs` would need the public calendar type export. Those files are outside this assignment. An SSR-compatible implementation decision is also needed for localized dates and Temporal (particularly keeping Chinese and Dangi on the same implementation in SSR and the browser). A browser-only or prop-only implementation would not satisfy these requirements.
