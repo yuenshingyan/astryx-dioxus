@@ -84,6 +84,69 @@ checks and raster comparisons were not run, as requested. Coordinator suites:
 No manual device or spoken-output checks are claimed. Parent closure remains
 with the coordinator.
 
+## Closure assignment List-closure-05
+
+Reviewed saved baseline `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+`docs/queue-recovery.md`, recovery `e0454060` and saved `6175572b`.
+Current List production and showcase files match the saved baseline. Re-fetched
+List.tsx, List.spec.md and listLayoutUpdates.ts at the pinned revision; List
+and spec blob IDs match those recorded above. No production or CSS changes
+were needed for existing static behavior.
+
+Extended executable suites `list_closure` and `list_closure.browser`:
+
+- **List:05:** `only_bleed_publishes_corner_handoff_on_the_container_child`
+  checks all four edges with/without a header, including the wrapper versus
+  native-list corner attribute. Browser `themesAndCorners.corners` assertions
+  compare both logical start/end radii against 16px/14px (20px host radius
+  less retained 4px/6px block padding), zero for interior rows, and zero when
+  preceding/following siblings remove the relevant boundary. Existing
+  `list.browser` checks the header suppresses only the start corner, flush
+  offsets, outset reach and bleed reaching both container edges. Existing
+  `list_closure.browser` checks divider borders and logical geometry in RTL.
+- **List:06:** Browser `bridges` compares 82 computed margin pairs: nearest
+  Card/Section/Dialog/BottomSheet/explicit Layout/ScrollableArea CSS hosts,
+  nested inside a differently padded outer Card; LTR/RTL; outset/bleed;
+  with/without 7px intervening wrapper padding. Supported hosts must read
+  -12px/-20px (Dialog -10px/-10px), not the outer -40px/-48px or wrapper
+  padding. Drawer, automatic LayoutContent/LayoutPanel and Popover reset to
+  zero; standalone also reads zero. These deliberately configured CSS bridge
+  probes do **not** establish full host-component applied-padding publication,
+  overlay lifecycle or scroll interaction correctness.
+- **List:07:** Browser `themesAndCorners.themes` compares actual inline row
+  padding in all four modes, both directions, at 5px and 40px theme overrides;
+  flush takes the theme value, and bleed keeps the maximum of theme and each
+  host inset. Deprecated alias/explicit-edge precedence remains **BLOCKED**:
+  approval is required to change public `ListProps.edge` from `ListEdge` to
+  an omission-preserving type such as `Option<ListEdge>`, then implement and
+  test the alias and explicit-Padded precedence. No inert alias was added.
+- **List:08:**
+  `reconciliation_keys_without_a_layout_handle_do_not_hold_insert_remove_or_reorder`
+  updates a live VirtualDom, asserting exact row order/count on the next render
+  and no held/inert/animated row markup. Dioxus reconciliation keys are not
+  upstream `itemKey`. Existing `list_item_closure` tests the unkeyed path with
+  `unkeyed_list_items_insert_reorder_and_remove_on_the_next_render_without_handles`.
+  These are SSR updates, not browser timing assertions. Keyed shared motion
+  and reduced-motion travel removal remain **BLOCKED** on the shared
+  animated-layout owner and hook/export paths listed below (outside allowed
+  paths), followed by List snapshot/identity integration and browser timing
+  comparisons with normal and reduced motion.
+
+Full appearance closure for :05–07 remains **BLOCKED**: no reproducible pinned
+List reference captures or runnable port/reference raster comparison were
+found. Prerequisites: original captures at the pin with viewport, DPR, theme,
+fonts, state and capture recipe metadata, plus a test comparing actual port
+output with those captures. Geometry/DOM checks do not prove visual parity.
+Highlight paint also requires shared Item's action/selected state support in
+`src/item/component.rs`; static row-box geometry alone cannot verify it.
+
+Ran standalone rustfmt on `tests/list_closure.rs`, Node syntax checks on
+`tests/list.browser.mjs` and `tests/list_closure.browser.mjs`, evidence JSON
+parsing and `git diff --check`. Cargo, Chrome, services, full shared suites,
+manual device checks and spoken-output checks were not run. Coordinator suites:
+`list`, `list_closure`, `list_item_closure` (Rust), `list.browser`,
+`list_closure.browser` (browser). Parent closure remains with the coordinator.
+
 ## Blocked implementation
 
 - **List:01 (44px interactive target), List:13 (interactive and swipe rows), List:16 (message row activation)**: `src/item/component.rs` must supply the native action surface, associated state and accessible name, and the swipe integration. The shared touch geometry controller already exists at `src/utils/touch_hit_area.rs`; it needs an actual row action to extend. See [ListItem](list-item-port.md).
