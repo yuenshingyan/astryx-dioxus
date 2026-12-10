@@ -8,6 +8,10 @@ fn render(component: fn() -> Element) -> String {
     dioxus_ssr::render(&dom)
 }
 
+fn reject_rendered_change(_: Option<DateRange>) {
+    panic!("rendering must not request a change");
+}
+
 #[test]
 fn loading_keeps_the_trigger_focusable_and_replaces_clear_with_spinner() {
     let html = render(|| {
@@ -15,7 +19,7 @@ fn loading_keeps_the_trigger_focusable_and_replaces_clear_with_spinner() {
             DateRangeInput {
                 id: "pending-range", label: "Report", is_loading: true,
                 value: DateRange { start: "2026-06-01".into(), end: "2026-06-30".into() },
-                on_change: |_| { panic!("rendering must not request a change"); },
+                on_change: reject_rendered_change,
             }
         }
     });
