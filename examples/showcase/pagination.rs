@@ -1,6 +1,7 @@
 use std::future::Future;
 use std::pin::Pin;
 
+use dioxus::document::Eval;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{

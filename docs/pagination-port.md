@@ -209,6 +209,18 @@ from the pinned templates with fixed viewport, theme, fonts and assets, plus an
 executable image comparison against Dioxus output under the same configuration.
 DOM assertions do not close appearance parity; no parent closure is claimed.
 
+## Pagination-closure-09 integration repair
+
+The coordinator's check at `23806f4b47b055b07a3e376e90ab974dcdd0239f`
+failed to compile the showcase because `Eval` is not exported by the Dioxus
+prelude. Added the explicit `dioxus::document::Eval` import to
+`examples/showcase/pagination.rs`, matching the existing showcase convention.
+The transition fixture and production behavior are unchanged. Confirmed the
+export in the installed Dioxus sources. Standalone rustfmt, both browser syntax
+checks, evidence JSON parsing and `git diff --check` passed locally. Cargo and
+Chrome were not run; coordinator execution of the declared suites remains
+required. The pinned-appearance blocker above remains unchanged.
+
 ## Blocked
 
 - Pagination:07: Pagination rejects unsafe URLs through the shared filter, but
