@@ -1,0 +1,14 @@
+{
+  "assignment": "useLayer-closure-01",
+  "requirements": {
+    "useLayer:01": "BLOCKED: src/layer/use_layer.rs contains only LayerPlacement; there is no public use_layer hook/controller or renderer. No context-trigger or fixed-x/y/undefined-ref assertion exists. Prerequisite: supply/port the upstream-owned shared context/fixed runtime and public render/trigger API under src/layer/ and export it through src/lib.rs. Saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb only repairs Stack Toast verifier routing; recovery notes have no useLayer implementation.",
+    "useLayer:02": "Partial only: use_layer_closure::shared_placement_defaults_to_source_above_not_popover_below asserts LayerPlacement::default() == Above and as_str() == above. Existing text_complete::placements_are_additive_and_keep_existing_boolean_callers asserts above/below/start/end spellings and Text placement attributes. These do not test context positioning. BLOCKED on the absent context renderer/alignment API; prerequisite: supply/port it and assert all four placements by three alignments, including above/center defaults, through the public hook.",
+    "useLayer:03": "BLOCKED: no hook anchor/custom render API exists, so no executable assertion checks position-anchor retention, omission of derived placement/alignment styles, caller inset/anchor-size cover, or caller-owned RTL. Prerequisite: the shared public context renderer with anchor/custom selection and caller-style merging. Popover and private tooltip behavior are not claimed as hook evidence.",
+    "useLayer:04": "BLOCKED: no hook render API exists for numeric/CSS offset, flush zero default, flip-safe placement-axis margins, or div/span selection; no corresponding hook assertions exist. Prerequisite: supply/port that shared renderer and add actual gap/flip and tag assertions. Pinned appearance additionally requires reproducible pinned reference captures with viewport/direction/theme/font/animation metadata and an executable rendered-image comparison, or authorization to generate them. No visual parity, manual device check, or spoken output is claimed. Production unchanged; Cargo and Chrome were not run. See docs/use-layer-port.md."
+  },
+  "rust": [
+    "use_layer_closure",
+    "text_complete"
+  ],
+  "browser": []
+}
