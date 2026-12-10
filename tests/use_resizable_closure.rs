@@ -43,7 +43,7 @@ fn exact_pixel_and_percentage_forms() {
 #[test]
 fn defaults_and_unbounded_maximum_render_with_matching_directions() {
     let options = ResizableOptions::default();
-    assert_eq!(options.direction, ResizeDirection::Horizontal);
+    assert!(matches!(options.direction, ResizeDirection::Horizontal));
     assert_eq!(options.default_size, pixel(250.0));
     assert_eq!(options.min_size, pixel(50.0));
     assert_eq!(options.max_size, None);

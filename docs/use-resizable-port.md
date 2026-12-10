@@ -61,6 +61,14 @@ browser suite, and `git diff --check`. Cargo and Chrome were **not run**, as ins
 all executable Rust/browser assertions await the coordinator's combined checks.
 No raster comparison, visual parity, manual device check, or spoken-output claim is made.
 
+Integration repair: the coordinator reported E0277 in
+`defaults_and_unbounded_maximum_render_with_matching_directions` because `assert_eq!`
+requires `ResizeDirection: Debug`. Replaced only that assertion with `matches!`,
+preserving the Horizontal-default check without changing the public enum or production
+code. Showcase registration and all browser geometry comparisons remain unchanged.
+Direct rustfmt, browser syntax, evidence JSON validation, and `git diff --check` passed
+for the repair. Cargo and Chrome remain unrun locally; coordinator re-execution is required.
+
 **BLOCKED — requirement 03 public helper access:** `src/lib.rs` declares `mod resizable`
 privately. Approval to edit that file is needed to expose the saved strict
 `astryx_dioxus::resizable::utils::percent(value, ResizePercentLimit)` entry point.
