@@ -116,6 +116,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(id('accept'));
   await waitFor(`${busy(syncInput)} === null && ${checked(syncInput)} && !(${spinner(sync)})`);
 
+  // A second item remains interactive during the first item's pending action.
+  await space(syncInput);
+  await waitFor(`${count('change-requests')} === '3' && ${busy(syncInput)} === 'true' && !${checked(syncInput)}`);
+  assert.ok(await evaluate(`${busy(backup)} === null && !(${spinner(backup)})`));
+  await space(`${backup} input`);
+  await waitFor(`${count('change-requests')} === '4' && ${checked(`${backup} input`)} && ${busy(`${backup} input`)} === 'true'`);
+  assert.ok(await evaluate(`${busy(sync)} === 'true' && ${spinner(sync)} && ${spinner(backup)} && !${checked(syncInput)}`));
+  await click(id('settle'));
+  await waitFor(`${busy(sync)} === null && ${busy(syncInput)} === null && !(${spinner(sync)})`);
+  assert.ok(await evaluate(`${busy(backup)} === 'true' && ${busy(`${backup} input`)} === 'true' && ${spinner(backup)}`));
+  await click(id('accept'));
+  await waitFor(`${busy(backup)} === null && ${busy(`${backup} input`)} === null && !(${spinner(backup)})`);
+  assert.ok(await evaluate(`!${checked(syncInput)} && ${checked(`${backup} input`)} && ${count('change-requests')} === '4'`));
+
   const alignments = await evaluate(`[...document.querySelectorAll('${id('alignment')} li')].map(row => {
     const input = row.querySelector('input').getBoundingClientRect();
     const label = row.querySelector('.astryx-item__label').getBoundingClientRect();

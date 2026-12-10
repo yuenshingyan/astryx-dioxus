@@ -73,6 +73,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const bulk = `document.getElementById('checkbox-list-select-all')`;
   const selectAll = `${bulk}.querySelector('input')`;
   await waitFor(`${selectAll}.indeterminate`);
+  assert.deepEqual(await evaluate(`[...${bulk}.querySelectorAll('input')].map(input => [input.labels[0].textContent, input.checked, input.indeterminate])`), [
+    ['Select all', false, true],
+    ['Transaction history', true, false],
+    ['Account statements', false, false],
+    ['Tax documents', false, false],
+    ['Invoices', false, false],
+  ]);
+  const bulkAX = await send('Accessibility.getFullAXTree');
+  const allAX = bulkAX.nodes.find(node => !node.ignored && node.role?.value === 'checkbox' && node.name?.value === 'Select all');
+  assert.equal(property(allAX, 'checked'), 'mixed');
   assert.equal(await evaluate(`${bulk}.querySelectorAll(':checked').length`), 1);
   await evaluate(`${selectAll}.focus()`);
   await space();
@@ -145,8 +155,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${required}.querySelector('[aria-disabled="true"]').labels[0].textContent`), 'Excel');
   await evaluate(`${pdf}.focus()`);
   await space();
+  await evaluate(`${pdf}.click()`);
   assert.ok(await evaluate(`!${pdf}.checked && getComputedStyle(${pdf}.nextElementSibling).opacity === '1'
     && !${pdf}.closest('li').classList.contains('astryx-checkbox-list-item--disabled')`));
+  assert.ok(await evaluate(`[${required}, ...${required}.querySelectorAll('input')].every(element =>
+    (element.getAttribute('aria-describedby') ?? '').split(/\\s+/).filter(Boolean)
+      .every(id => document.getElementById(id)?.getAttribute('role') !== 'tooltip'))`));
   await submit();
   await waitFor(`${count} === '3'`);
   await clickById('checkbox-list-edit');

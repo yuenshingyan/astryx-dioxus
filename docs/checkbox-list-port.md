@@ -49,6 +49,44 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/s
   hidden-group mutation fails. This is an assertion replay, not a Rust suite run.
 - Cargo and Chrome remain unrun here; the coordinator must rerun declared suites.
 
+## Closure follow-up: CheckboxList-closure-05
+
+- Reviewed the recovery notes and saved `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`;
+  existing assigned behavior and prior tests are retained, with no production changes.
+  Re-fetched pinned `CheckboxList.tsx`, `CheckboxListContext.tsx`, documentation,
+  and `CheckboxListSelectAllPattern.doc.mjs` / `.tsx` at the revision above.
+- **05:** Extended `checkbox_list_item` browser assertions to activate a second
+  item while the first action is pending, check both optimistic values and
+  per-row/input busy/spinner state, settle one action while the other stays busy,
+  and assert final accepted selection. Existing tests cover declined/accepted
+  actions and same-item repeat activation guards.
+- **06:** Added `disabled_message_is_not_an_individual_items_reason`: a reason
+  without group disabling produces neither tooltip nor description references,
+  even with a disabled child. Extended the existing read-only browser case to
+  reject native click as well as Space and remove tooltip description references.
+  Existing tests cover focusable disabled options and hover/focus discovery.
+- **07:** Added
+  `every_status_supports_optional_messages_and_only_error_invalidates_items`
+  across warning/error/success and absent/empty/nonempty messages. It checks
+  detached status, one message ID, description reference and per-input invalidity.
+  Existing tests cover label/description, children, width and style-slot targets.
+  **BLOCKED:** upstream accepts no root styling props, but public legacy `class`
+  and `style` aliases remain. Exact prerequisite: approval to remove those public
+  setters (a breaking API change); this assignment does not silently remove them.
+- **08:** Extended `checkbox_list` browser assertions to check all five original
+  labels and initial checked/mixed states and the AX `checked=mixed` property of
+  Select all. Existing Space interactions assert partial → all → none → partial.
+- Validation performed here: direct rustfmt on the changed Rust test, Node syntax
+  checks of both changed browser suites, and `git diff --check`. Cargo and Chrome
+  were not run per instruction; the coordinator must execute the declared suites.
+  No manual device or spoken-output checks were performed.
+- Pinned appearance remains **BLOCKED**: reproducible rendered upstream captures
+  at the pin, with browser/version, viewport, scale, fonts, theme and states fixed,
+  and an actual image-comparison test against Rust output are required. No raster
+  comparison is present or claimed; DOM, AX and computed-opacity checks are not
+  visual parity evidence. Evidence is in
+  `docs/closure-evidence/CheckboxList-closure-05.json`.
+
 ## Blocked / follow-up
 
 - **07:** The existing public `class` and `style` setters in `src/checkbox_list/component.rs` are retained as field aliases until their breaking removal is approved. No root styling props were added.
