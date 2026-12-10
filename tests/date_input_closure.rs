@@ -112,6 +112,73 @@ fn every_policy_and_legacy_override_has_a_picker_on_initial_fine_pointer() {
 }
 
 #[test]
+fn field_boolean_defaults_leave_a_populated_date_editable_and_without_clear() {
+    let html = render(|| {
+        rsx! {
+            DateInput { id: "boolean-defaults", label: "Default date", value: "2028-02-29" }
+        }
+    });
+    let input = input_tag(&html, "boolean-defaults");
+    for absent in [
+        "readonly",
+        " disabled",
+        "required",
+        "aria-disabled",
+        "aria-busy",
+    ] {
+        assert!(!input.contains(absent), "Unexpected {absent}: {input}");
+    }
+    let label = html
+        .split('<')
+        .find(|tag| tag.starts_with("label ") && tag.contains("for=\"boolean-defaults\""))
+        .expect("Visible label associated with the default date input");
+    assert!(label.contains("Default date"), "{label}");
+    for absent in [
+        "data-label-hidden",
+        "astryx-field-label__marker",
+        "astryx-spinner",
+        "astryx-input-clear-button",
+    ] {
+        assert!(!html.contains(absent), "Unexpected {absent}: {html}");
+    }
+}
+
+#[test]
+fn field_help_width_and_existing_styling_seams_target_their_rendered_elements() {
+    let html = render(|| {
+        rsx! {
+            DateInput { id: "seams", label: "Departure", description: "Choose departure day",
+                label_tooltip: "The first day away", width: Some(320.into()),
+                class: "container-probe", style: "margin-top:7px;",
+                control_class: "control-probe", control_style: "letter-spacing:2px;" }
+        }
+    });
+    let container = html
+        .split('<')
+        .find(|tag| tag.contains("container-probe"))
+        .expect("DateInput container");
+    assert!(container.starts_with("div "), "{container}");
+    assert!(container.contains("astryx-field astryx-date-input container-probe"));
+    assert!(
+        container.contains("width:320px;margin-top:7px;"),
+        "{container}"
+    );
+    let input = input_tag(&html, "seams");
+    assert!(
+        input.contains("aria-describedby=\"seams-description\""),
+        "{input}"
+    );
+    assert!(html.contains("id=\"seams-description\""));
+    assert!(html.contains("Choose departure day"));
+    assert!(html.contains("aria-label=\"About Departure\""));
+    assert!(html.contains("The first day away"));
+    // Record the existing Rust contract, not upstream visual-control parity:
+    // these seams currently target the semantic input rather than its bordered box.
+    assert!(input.contains("astryx-date-input__control control-probe"));
+    assert!(input.contains("style=\"letter-spacing:2px;\""));
+}
+
+#[test]
 fn committed_format_vocabulary_and_default_are_exact() {
     let html = render(|| {
         rsx! {
