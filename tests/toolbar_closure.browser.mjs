@@ -1,20 +1,23 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
-// Deliberately required: running only the showcase must not silently skip these recipes.
-const url = process.env.TOOLBAR_PATTERNS_URL;
-assert.ok(url, 'Serve the toolbar_patterns example and set TOOLBAR_PATTERNS_URL');
+// The coordinator serves showcase; standalone runs can still target toolbar_patterns.
+// Both mount the same recipes, and neither route may silently skip the assertions.
+const is_standalone = Boolean(process.env.TOOLBAR_PATTERNS_URL);
+const url = process.env.TOOLBAR_PATTERNS_URL ?? process.env.SHOWCASE_URL;
+assert.ok(url, 'Set SHOWCASE_URL or TOOLBAR_PATTERNS_URL to the served example');
+const scope = is_standalone ? '' : '#toolbar-patterns ';
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url});
-  const toolbar = label => `[role="toolbar"][aria-label="${label}"]`;
+  const toolbar = label => `${scope}[role="toolbar"][aria-label="${label}"]`;
   const get = selector => `document.querySelector(${JSON.stringify(selector)})`;
   const bulk = toolbar('Bulk actions');
   await waitFor(`${get(bulk)}?.querySelectorAll('button').length === 3`);
   for (const title of ['Bulk Actions', 'Card Header', 'Sizes', 'Table Filter', 'Tab Navigation']) {
-    assert.ok(await evaluate(`Array.from(document.querySelectorAll('h2')).some(h => h.textContent === ${JSON.stringify(`Toolbar — ${title}`)})`));
+    assert.ok(await evaluate(`Array.from(document.querySelectorAll('${scope}h2')).some(h => h.textContent === ${JSON.stringify(`Toolbar — ${title}`)})`));
   }
   assert.equal(await evaluate(`${get(bulk)}.parentElement.dataset.variant`), 'muted');
   assert.equal(await evaluate(`${get(bulk)}.dataset.size`), 'sm');
@@ -23,9 +26,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     [['Delete', 'sm'], ['Archive', 'sm'], ['Deselect all', 'sm']]);
   await evaluate(`Array.from(${get(bulk)}.querySelectorAll('button')).find(b => b.textContent.trim() === 'Deselect all').click()`);
   await waitFor(`${get(bulk)} === null`);
-  assert.equal(await evaluate(`document.querySelectorAll('table[aria-label="Users"] tbody tr').length`), 5, 'deselect does not delete rows');
-  assert.equal(await evaluate(`document.querySelectorAll('table[aria-label="Users"] input:checked').length`), 0);
-  await evaluate(`document.querySelector('table[aria-label="Users"] input').click()`);
+  assert.equal(await evaluate(`document.querySelectorAll('${scope}table[aria-label="Users"] tbody tr').length`), 5, 'deselect does not delete rows');
+  assert.equal(await evaluate(`document.querySelectorAll('${scope}table[aria-label="Users"] input:checked').length`), 0);
+  await evaluate(`document.querySelector('${scope}table[aria-label="Users"] input').click()`);
   await waitFor(`${get(bulk)}?.textContent.includes('1 selected')`);
   assert.equal(await evaluate(`${get(bulk)}.dataset.size`), 'sm', 'remounted batch toolbar keeps its size');
 

@@ -12,12 +12,14 @@ use self::table_filter::TableFilter;
 #[path = "toolbar_patterns/table_filter.rs"]
 mod table_filter;
 
-fn main() {
-    dioxus::launch(App);
+/// Launch the standalone Toolbar recipes.
+pub fn main() {
+    dioxus::launch(ToolbarPatterns);
 }
 
+/// Catalog recipes shared with the showcase so coordinator suites exercise the same UI.
 #[component]
-fn App() -> Element {
+pub fn ToolbarPatterns() -> Element {
     rsx! {
         document::Style { "{STYLES}" }
         main { style: "display:grid;gap:var(--spacing-4);max-inline-size:500px;margin:auto",

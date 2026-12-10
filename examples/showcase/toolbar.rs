@@ -2,6 +2,11 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{Button, ElementSize, SectionDivider, Toolbar, ToolbarOrientation};
 
+use self::patterns::ToolbarPatterns;
+
+#[path = "../toolbar_patterns.rs"]
+pub mod patterns;
+
 #[component]
 pub(super) fn ToolbarExamples() -> Element {
     rsx! {
@@ -23,6 +28,7 @@ pub(super) fn ToolbarExamples() -> Element {
                 start_content: rsx! { Button { label: "Align" } },
                 end_content: rsx! { Button { label: "Distribute" } },
             }
+            div { id: "toolbar-patterns", ToolbarPatterns {} }
         }
     }
 }

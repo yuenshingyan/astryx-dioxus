@@ -182,6 +182,24 @@ and toolbar-level sizing already exist; no production files were changed.
   Card Header notices retain generic wording instead of upstream's user-specific
   wording. Parent closure remains with the coordinator.
 
+### Coordinator-route repair
+
+The integration log at checkpoint `90db5a80` reports all eight Toolbar SSR tests
+and the existing showcase browser suite passing, then fails before closure
+assertions because the runner supplies only `SHOWCASE_URL`. The runner's mapping
+is outside this assignment's file scope. The showcase now mounts the existing
+`ToolbarPatterns` component from the standalone example under `#toolbar-patterns`;
+no recipes or component behavior are duplicated. The closure suite accepts
+`SHOWCASE_URL` as well as the explicit standalone URL, scopes its recipe/table
+queries on the showcase route, and keeps every existing assertion mandatory.
+
+Declared commands now include `SHOWCASE_URL=<served showcase URL> node
+tests/toolbar_closure.browser.mjs` without additional preview configuration.
+Direct rustfmt, Node syntax, JSON parsing, and diff whitespace checks passed for
+this repair. Cargo and Chrome were not run, and no services were started;
+coordinator runtime verification is still required. Pinned image comparison
+remains blocked by the reference captures and comparison prerequisite above.
+
 ### Blocked by file scope
 
 - **09:** The existing native field-as-chip displays the field name or full
