@@ -30,6 +30,66 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   assert.equal(panel.viewportTravel, 0, 'scrolling content does not move the panel');
   assert.notEqual(panel.headingPosition, 'sticky');
 
+  // The fitting sections must differ in sticky ownership, not in scroll range.
+  await waitFor(`document.getElementById('scroll-area-catalog-hold')?.dataset.overflowY === 'auto'`);
+  const fittingSections = await evaluate(`['pass', 'hold'].map(id => {
+    const viewport = document.getElementById('scroll-area-catalog-' + id);
+    const css = getComputedStyle(viewport);
+    return {range: viewport.scrollHeight - viewport.clientHeight,
+      overflow: [css.overflowX, css.overflowY], tab: viewport.getAttribute('tabindex'),
+      effective: viewport.dataset.scrollableBlock === 'true'};
+  })`);
+  for (const section of fittingSections) {
+    assert.ok(section.range <= 1, 'sticky comparison uses fitting content, not two overflowing sections');
+    assert.equal(section.effective, false);
+    assert.equal(section.tab, null, 'fitting sticky boundary does not add a keyboard stop');
+  }
+  assert.deepEqual(fittingSections.map(section => section.overflow),
+    [['clip', 'clip'], ['hidden', 'auto']], 'only always retains a fitting scroll boundary');
+
+  await waitFor(`(() => {
+    const board = document.getElementById('scroll-area-catalog-board');
+    return board?.dataset.scrollableInline === 'true' && board.dataset.scrollableBlock === 'true';
+  })()`);
+  const boardGeometry = await evaluate(`(() => {
+    const viewport = document.getElementById('scroll-area-catalog-board');
+    const heading = viewport.querySelector('h3');
+    const content = viewport.querySelector(':scope > [data-scroll-content]');
+    const snapshot = () => {
+      const box = heading.getBoundingClientRect(), frame = viewport.getBoundingClientRect();
+      return {x: viewport.scrollLeft, y: viewport.scrollTop, left: box.left, top: box.top,
+        frameLeft: frame.left, frameTop: frame.top};
+    };
+    viewport.scrollTo(0, 0);
+    const start = snapshot();
+    viewport.scrollLeft = 80;
+    const inline = snapshot();
+    viewport.scrollTop = 40;
+    const both = snapshot();
+    const result = {start, inline, both, width: content.getBoundingClientRect().width,
+      clientWidth: viewport.clientWidth, height: viewport.scrollHeight,
+      clientHeight: viewport.clientHeight, viewports: viewport.querySelectorAll('[data-astryx-scroll-viewport]').length,
+      directContent: viewport.children.length, headingOwner: heading.closest('[data-astryx-scroll-viewport]') === viewport};
+    viewport.scrollTo(0, 0);
+    return result;
+  })()`);
+  assert.ok(boardGeometry.width > boardGeometry.clientWidth, 'intrinsic board exceeds the inline viewport');
+  assert.ok(boardGeometry.height > boardGeometry.clientHeight, 'board exceeds the block viewport');
+  assert.equal(boardGeometry.viewports, 0, 'no nested column scrollers');
+  assert.equal(boardGeometry.directContent, 1, 'one observed content box');
+  assert.equal(boardGeometry.headingOwner, true, 'heading belongs to the board viewport');
+  assert.ok(boardGeometry.inline.x > 0 && boardGeometry.both.y > 0, 'both native axes move');
+  assert.equal(boardGeometry.inline.y, 0, 'inline scroll leaves block offset alone');
+  assert.equal(boardGeometry.both.x, boardGeometry.inline.x, 'block scroll leaves inline offset alone');
+  for (const sample of [boardGeometry.inline, boardGeometry.both]) {
+    assert.ok(Math.abs(boardGeometry.start.left - sample.left - sample.x) < 1,
+      'board heading inline travel equals native offset');
+    assert.ok(Math.abs(boardGeometry.start.top - sample.top - sample.y) < 1,
+      'board heading block travel equals native offset');
+    assert.equal(sample.frameLeft, boardGeometry.start.frameLeft, 'viewport does not travel inline');
+    assert.equal(sample.frameTop, boardGeometry.start.frameTop, 'viewport does not travel in block');
+  }
+
   // SSR covers the public prop matrix; here compare applied padding to the
   // published inset geometry, including fractional steps and writing modes.
   const paddingGeometry = await evaluate(`(() => {
