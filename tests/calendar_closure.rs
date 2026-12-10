@@ -4,6 +4,31 @@ use dioxus_ssr::render;
 use astryx_dioxus::Calendar;
 
 #[test]
+fn showcase_single_date_opens_on_value_without_emitting_a_change() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Calendar {
+                value: "2026-04-15",
+                on_change: move |_| panic!("rendering must not request a selection change"),
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let selected = html
+        .split('<')
+        .find(|tag| tag.starts_with("button ") && tag.contains("data-date=\"2026-04-15\""))
+        .expect("selected date button");
+
+    assert!(html.contains("April 2026"));
+    assert_eq!(html.matches("role=\"grid\"").count(), 1);
+    assert_eq!(html.matches("aria-selected=\"true\"").count(), 1);
+    assert!(selected.contains("aria-label=\"Wednesday, April 15, 2026, selected\""));
+    assert!(selected.split([' ', '>']).any(|attr| attr == "tabindex=0"));
+    assert!(!selected.contains("disabled"));
+}
+
+#[test]
 fn explicit_empty_controlled_selection_renders_one_unselected_month() {
     let mut dom = VirtualDom::new(|| {
         rsx! { Calendar { default_focused_date: "2026-04-15", value: None::<String> } }
