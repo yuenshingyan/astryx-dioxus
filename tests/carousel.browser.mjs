@@ -48,6 +48,46 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }
   }
 
+  // SSR covers prop-to-token mapping; this checks the mounted CSS geometry and actual
+  // native snap settling for every documented padding, independently of the handle.
+  const spacing = [['0', 0], ['0-5', 2], ['1', 4], ['1-5', 6], ['2', 8],
+    ['3', 12], ['4', 16], ['5', 20], ['6', 24], ['8', 32], ['10', 40]];
+  const savedStyle = await evaluate(`${workflow}.getAttribute('style')`);
+  for (const [token, pixels] of spacing.slice(0, 7)) {
+    await evaluate(`${workflow}.style.setProperty('--_carousel-gap', 'var(--spacing-${token})')`);
+    assert.equal(await evaluate(`getComputedStyle(${scroller}).columnGap`), `${pixels}px`);
+    const geometry = await evaluate(`(() => {
+      const [a, b] = ${scroller}.children;
+      const first = a.getBoundingClientRect(), second = b.getBoundingClientRect();
+      return {gap: second.left - first.right, top: second.top - first.top};
+    })()`);
+    assert.ok(Math.abs(geometry.gap - pixels) <= 1, `horizontal gap ${token}: ${JSON.stringify(geometry)}`);
+    assert.equal(geometry.top, 0, `horizontal row ${token}`);
+  }
+  for (const direction of ['ltr', 'rtl']) {
+    await evaluate(`${workflow}.dir = '${direction}'`);
+    for (const [token, pixels] of spacing) {
+      await evaluate(`${workflow}.style.setProperty('--_carousel-padding', 'var(--spacing-${token})')`);
+      for (const property of ['paddingInlineStart', 'paddingInlineEnd', 'scrollPaddingInlineStart', 'scrollPaddingInlineEnd']) {
+        assert.equal(await evaluate(`getComputedStyle(${scroller})['${property}']`), `${pixels}px`, `${direction} ${token} ${property}`);
+      }
+      const alignment = `(() => {
+        const row = ${scroller}, item = row.children[1].getBoundingClientRect();
+        const viewport = row.getBoundingClientRect();
+        return ${direction === 'rtl' ? 'viewport.right - item.right' : 'item.left - viewport.left'};
+      })()`;
+      await evaluate(`(() => {
+        const row = ${scroller};
+        const delta = (${alignment} - ${pixels}) * ${direction === 'rtl' ? -1 : 1};
+        // Request an off-stop offset: native snap must settle back to the padded start.
+        row.scrollBy({left: delta + ${direction === 'rtl' ? -11 : 11}, behavior: 'instant'});
+      })()`);
+      await waitFor(`Math.abs(${alignment} - ${pixels}) <= 1`);
+    }
+  }
+  await evaluate(`${workflow}.removeAttribute('dir'); ${workflow}.setAttribute('style', ${JSON.stringify(savedStyle)}); ${scroller}.scrollTo({left: 0, behavior: 'instant'})`);
+  await waitFor(`Math.abs(${scroller}.scrollLeft) <= 1`);
+
   const loop = `document.querySelector('#carousel-loop-example [role="region"]')`;
   const loopScroll = `${loop}.querySelector('.astryx-carousel__scroller')`;
   const loopNext = `${loop}.querySelector('[data-carousel-step=next]')`;
