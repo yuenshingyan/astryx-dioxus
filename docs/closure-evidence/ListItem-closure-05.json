@@ -7,5 +7,5 @@
     "ListItem:08": "BLOCKED: inspected pinned Swipe/createSwipe.ts and swipeHost.ts and Item attachment; no Rust Swipe runtime or Item attachment exists and no passing swipe assertion is claimed. Prerequisite: Swipe-owned create_swipe, swipe_host, swipe_actions_layer modules and src/lib.rs registration outside allowed paths, plus Item-owned attachment; then ListItem itemKey forwarding and interaction assertions for leading/trailing, reveal/commit, neutral/accent/destructive, disabled entries, removal hold and callback itemKey. No reference captures or raster comparison exist for these states; pinned appearance additionally requires reproducible original captures with viewport/DPR/theme/fonts/state metadata and a real output comparison, not DOM assertions."
   },
   "rust": ["list_item", "list_item_closure"],
-  "browser": ["list_item.browser"]
+  "browser": ["list_item"]
 }
