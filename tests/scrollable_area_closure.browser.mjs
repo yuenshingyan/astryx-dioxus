@@ -6,6 +6,30 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8142'});
   await waitFor(`['block','inline','both'].every(id =>
     document.getElementById('scroll-area-' + id)?.hasAttribute('data-overflow-x'))`);
+  await waitFor(`document.getElementById('scroll-area-block').dataset.scrollableBlock === 'true'`);
+  const panel = await evaluate(`(() => {
+    const viewport = document.getElementById('scroll-area-block');
+    const heading = viewport.querySelector('h3');
+    viewport.scrollTop = 0;
+    const before = heading.getBoundingClientRect().top;
+    const bounds = viewport.getBoundingClientRect();
+    viewport.scrollTop = 100;
+    const result = {height: bounds.height, offset: viewport.scrollTop,
+      headingTravel: before - heading.getBoundingClientRect().top,
+      viewportTravel: viewport.getBoundingClientRect().top - bounds.top,
+      cards: viewport.querySelectorAll('.astryx-card').length,
+      headingPosition: getComputedStyle(heading).position};
+    viewport.scrollTop = 0;
+    return result;
+  })()`);
+  assert.equal(panel.height, 300, 'file panel retains the pinned 300px viewport');
+  assert.equal(panel.cards, 12, 'all three file grids stay in the viewport');
+  assert.equal(panel.offset, 100, 'file panel has real block overflow');
+  assert.ok(Math.abs(panel.headingTravel - panel.offset) < 1,
+    'ordinary panel heading travels exactly with the scroll content');
+  assert.equal(panel.viewportTravel, 0, 'scrolling content does not move the panel');
+  assert.notEqual(panel.headingPosition, 'sticky');
+
   // SSR covers the public prop matrix; here compare applied padding to the
   // published inset geometry, including fractional steps and writing modes.
   const paddingGeometry = await evaluate(`(() => {
@@ -130,27 +154,36 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
     delete window.scrollableClosureRestore;
   })()`);
   // Real wheel input distinguishes gesture chaining from merely correct CSS.
-  for (const policy of ['allow', 'contain']) {
+  for (const [policy, direction] of [
+    ['allow', 1], ['contain', 1], ['catalog-allow', 1], ['catalog-contain', -1],
+  ]) {
+    const isContained = policy.endsWith('contain');
     await waitFor(`document.getElementById('scroll-area-${policy}')?.dataset.scrollableBlock === 'true'`);
     const point = await evaluate(`(() => {
       const inner = document.getElementById('scroll-area-${policy}');
       const outer = inner.parentElement.closest('[data-astryx-scroll-viewport]');
       inner.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
-      inner.scrollTop = inner.scrollHeight;
+      inner.scrollTop = ${direction} > 0 ? inner.scrollHeight : 0;
       const rect = inner.getBoundingClientRect();
-      return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2,
-        before: outer.scrollTop, remaining: outer.scrollHeight - outer.clientHeight - outer.scrollTop};
+      const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+      return {x, y, hitsInner: inner.contains(document.elementFromPoint(x, y)),
+        before: outer.scrollTop, remaining: ${direction} > 0
+          ? outer.scrollHeight - outer.clientHeight - outer.scrollTop : outer.scrollTop,
+        policy: getComputedStyle(inner).overscrollBehaviorY};
     })()`);
+    assert.equal(point.hitsInner, true, `${policy}: wheel coordinates hit the inner viewport`);
+    assert.equal(point.policy, isContained ? 'contain' : 'auto', `${policy}: effective edge policy`);
     assert.ok(point.remaining > 20, `${policy}: ancestor must have room to receive a chained gesture`);
+    await pause(100);
     await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: point.x, y: point.y});
-    await send('Input.dispatchMouseEvent', {type: 'mouseWheel', x: point.x, y: point.y, deltaX: 0, deltaY: 80});
+    await send('Input.dispatchMouseEvent', {type: 'mouseWheel', x: point.x, y: point.y, deltaX: 0, deltaY: direction * 80});
     const outer = `document.getElementById('scroll-area-${policy}').parentElement.closest('[data-astryx-scroll-viewport]')`;
-    if (policy === 'allow') {
+    if (!isContained) {
       await waitFor(`${outer}.scrollTop > ${point.before} + 1`);
     } else {
       // Allow compositor input to settle before checking that the ancestor stayed still.
       await pause(500);
-      assert.equal(await evaluate(`${outer}.scrollTop`), point.before, 'contain stops wheel chaining at the inner end');
+      assert.equal(await evaluate(`${outer}.scrollTop`), point.before, `${policy}: contain stops wheel chaining at the inner boundary`);
     }
     await pause(500);
   }

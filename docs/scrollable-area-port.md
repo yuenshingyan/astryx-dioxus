@@ -173,3 +173,57 @@ comparison of all six named arrangements still need verification.
 **Blocked items:** No implementation blockers or required out-of-scope file
 changes identified. The coordinator owns browser/Rust runs and regeneration of
 `assets/astryx.css`; the migration checklist remains open.
+
+## Closure assignment ScrollableArea-closure-09
+
+Reviewed `AGENTS.md`, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before extending tests. Retrieved
+and read the pinned component, hook, specification and four assigned templates
+at `476a3153417dbf75c565f7df05b0784e94ddd59e`; verified downloaded files against
+the Git tree blob hashes. The four template blobs are `5836cea981ba7ed117e6a49661842251e3868030`
+(Inline Rail), `522855fb0930459fce07648cdccb2dcf5e6fbf77` (Overscroll),
+`52156cfb5c927a6d1a412efbd51cc1a578b6be1c` (Showcase), and
+`e82a4bb00f5ad6860227c4b8e2135d8d851f52d6` (Sticky Section Labels).
+All four arrangements already exist; production code, CSS and showcase are unchanged.
+
+Added `file_panel_showcase_keeps_heading_and_three_file_grids_inside_fixed_viewport`
+to `tests/scrollable_area.rs`: asserts 300px region, one content box, three
+grids/twelve cards, heading placement, section labels and four content insets.
+Extended `tests/scrollable_area_closure.browser.mjs` to compare actual panel
+height and heading travel with the native scroll offset while viewport position
+stays fixed. Native wheel cases now also target the named catalog allow/contain
+arrangement, asserting ancestor movement versus unchanged ancestor offset with
+room to scroll. The named contained viewport is tested at its start with an
+upward gesture, where its ancestor has room; the simpler containment fixture
+still tests the end with a downward gesture.
+
+Existing `tests/scrollable_area.browser.mjs` already compares rail edge/heading
+alignment and exercises Tab/ArrowRight scrolling, and asserts sticky section
+label pinning then release inside its viewport. Those assertions were retained,
+not replaced with implementation checks.
+
+Validation run: standalone rustfmt check on `tests/scrollable_area.rs`, Node
+syntax checks on both browser suites, evidence JSON parsing and `git diff --check`.
+Cargo, Chrome, full shared checks and manual/device/assistive-technology checks
+were not run, per assignment. The coordinator must execute Rust suites
+`scrollable_area` / `scrollable_area_closure` and browser suites
+`scrollable_area.browser` / `scrollable_area_closure.browser`. Evidence is in
+`docs/closure-evidence/ScrollableArea-closure-09.json`; parent closure remains
+with the coordinator.
+
+**BLOCKED (pinned appearance):** need reproducible upstream reference captures
+at the pin with matched viewport/theme/fonts/platform/scroll states and an
+executable raster comparison against rendered port output for the four assigned
+arrangements. No such reference captures are available in the allowed fixtures.
+Geometry/DOM assertions do not establish visual parity; no visual parity or
+manual spoken-output claim is made.
+
+### Closure-09 integration repair: suite identifiers
+
+Corrected this assignment's evidence `browser` entries to `scrollable_area` and
+`scrollable_area_closure`. The contribution verifier appends `.browser.mjs`, so
+including `.browser` in the identifier incorrectly selected nonexistent files.
+Validated the staged evidence with
+`python3 scripts/verify_queue_contribution.py --require-closure-evidence --list`
+and `git diff --check`. No production or test assertions changed; Cargo and
+Chrome remain coordinator-owned. The pinned-appearance blocker above remains.

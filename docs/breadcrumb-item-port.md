@@ -82,6 +82,49 @@ were not run. Declared coordinator suites: Rust `breadcrumb_item`,
 `breadcrumb_item_closure`, `breadcrumbs`; browser `breadcrumb_item`, `breadcrumbs`.
 Parent closure remains coordinator-owned.
 
+## BreadcrumbItem-closure-05 review
+
+Reviewed the saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verifier changes only) and `docs/queue-recovery.md`. Re-fetched
+BreadcrumbItem source/spec and both catalog TSX/descriptor pairs directly from
+`meta/astryx` revision `476a3153417dbf75c565f7df05b0784e94ddd59e`;
+their Git blob hashes match the table above. Inspected the current item, shared
+DropdownMenu implementation, showcase, and existing focused tests. No production
+or showcase change was necessary.
+
+- **BreadcrumbItem:05 — partially covered, BLOCKED:** the existing executable
+  `breadcrumbs` browser suite opens the actual Teams breadcrumb menu separately
+  with Enter, Space, and ArrowDown, asserts first-row focus and expanded state,
+  then dismisses with Escape and asserts collapsed state and trigger focus.
+  This suite was not run locally. The item has no `menu_size` input; its
+  variant-derived `ButtonSize` is passed as `trigger_size`. This is not the
+  required independent `sm`/`md`/`lg` row-size contract. Prerequisite: a shared
+  More Menu/DropdownMenu trigger and independent row-sizing API decision and
+  implementation by their owners, with approval for any public API/re-export
+  adaptation outside this assignment. No breadcrumb-local substitute was added.
+- **BreadcrumbItem:06 — behavior present:** `breadcrumb_item` browser assertions
+  compare Basic's exact Home `/`, Settings `/settings`, and static Profile
+  `SPAN` with `aria-current="page"` against the pinned template.
+- **BreadcrumbItem:07 — behavior present:** extended `breadcrumb_item` browser
+  assertions compare all four caption/ordered-label arrays, and now every row's
+  element kind, exact href, current marker, single-current count, and parent
+  variant. Existing assertions check the small decorative icon and actual
+  Enter/Space action callbacks. Custom link support belongs to metadata, not a
+  fifth pinned row; the router fixture remains separate.
+
+**BLOCKED — :06/:07 pinned appearance:** no reproducible reference captures are
+available for Basic and the four Showcase trails. Required prerequisite: captures
+from the pinned revision with theme, fonts, viewport and browser settings
+recorded, and an executable image comparison consuming matching Rust captures.
+DOM and semantic assertions above are not visual parity. No placeholder capture
+or comparison was committed. Live comparison remains pending.
+
+Local checks: Node syntax, evidence JSON parsing, upstream blob hash comparison,
+and Git whitespace. Cargo and Chrome/browser execution were not run, as directed;
+no manual device or spoken-output checks are claimed. Coordinator suites: Rust
+`breadcrumb_item`, `breadcrumb_item_closure`, `breadcrumbs`; browser
+`breadcrumb_item`, `breadcrumbs`. Parent closure remains coordinator-owned.
+
 ### Agent-08 verification only
 
 - **BreadcrumbItem:01 (non-menu), :02–:03:** The baseline includes native link, action, and plain/current branches, mounted last-item detection with explicit opt-out, label/icon content, and per-item `render_link` precedence over LinkProvider for non-current links. Existing SSR and browser tests cover those branches. `tests/breadcrumb_item.browser.mjs` now also checks keyboard activation of the forwarded custom anchor, Space activation of an action, and the decorative icon's ARIA attribute.
