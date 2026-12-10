@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    DateInput, DateInputFormat, DateInputPresentation, FieldStatusInput, FieldStatusPlacement,
-    InputStatusType,
+    DateInput, DateInputFormat, DateInputPresentation, EntryErrorBehavior, FieldStatusInput,
+    FieldStatusPlacement, FormLayout, InputStatusType,
 };
 
 #[component]
@@ -89,6 +89,20 @@ pub(super) fn DateInputExamples() -> Element {
                         on_change: move |value| validation.write()[index] = value }
                 }
             }
+            div { id: "date-input-policy-examples",
+                h3 { "Entry error timing" }
+                DateInputPolicyExample { id: "date-policy-default" }
+                DateInputPolicyExample { id: "date-policy-complete", behavior: EntryErrorBehavior::Complete }
+                DateInputPolicyExample { id: "date-policy-deferred", behavior: EntryErrorBehavior::BlurOrEnter }
+                FormLayout { default_entry_error_behavior: EntryErrorBehavior::BlurOrEnter,
+                    DateInputPolicyExample { id: "date-policy-inherited" }
+                    DateInputPolicyExample { id: "date-policy-override", behavior: EntryErrorBehavior::Complete }
+                    FormLayout { default_entry_error_behavior: EntryErrorBehavior::Complete,
+                        DateInputPolicyExample { id: "date-policy-nearest" }
+                        DateInputPolicyExample { id: "date-policy-override-deferred", behavior: EntryErrorBehavior::BlurOrEnter }
+                    }
+                }
+            }
             h3 { "Native date field" }
             form { onsubmit: move |event| event.prevent_default(),
                 DateInput { label: "Start date", value: date(), html_name: "start", width: Some(320.into()),
@@ -110,5 +124,20 @@ pub(super) fn DateInputExamples() -> Element {
                 }
             }
         }
+    }
+}
+
+#[component]
+fn DateInputPolicyExample(id: String, behavior: Option<EntryErrorBehavior>) -> Element {
+    let mut value = use_signal(|| None::<String>);
+    let mut rejection = use_signal(|| "none".to_owned());
+    rsx! {
+        DateInput { id: id.clone(), label: id.clone(),
+            presentation: DateInputPresentation::Popover, entry_error_behavior: behavior,
+            value: value(), on_change: move |next| value.set(next),
+            on_entry_error_change: move |error| rejection.set(error.map_or_else(
+                || "none".to_owned(), |error| format!("{:?}:{}", error.kind, error.text))) }
+        output { id: "{id}-report", "{rejection}" }
+        output { id: "{id}-value", "{value().unwrap_or_default()}" }
     }
 }

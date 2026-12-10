@@ -1,0 +1,11 @@
+{
+  "assignment": "DateInput-closure-05",
+  "requirements": {
+    "DateInput:05": "BLOCKED: inspected DateInput and shared single-date Calendar: month-count/week-start props are absent, and the grid is one Gregorian month with Sunday-first headers. No 1/2-month or 0..6/sun..sat comparison is claimed. Prerequisite: approved shared src/calendar/ support outside assignment scope, then DateInput wiring and grid assertions.",
+    "DateInput:06": "BLOCKED: DateInput has no calendar prop and still parses/formats Gregorian dates. Current InternationalizationProvider already provides CalendarSystem/use_calendar_system; the missing prerequisite is approved calendar-aware shared single-date Calendar support, followed by DateInput integration and assertions for all 16 calendars and provider fallback. No unsupported calendar matrix is claimed.",
+    "DateInput:07": "date_input_closure.browser compares aria-invalid, status presence, callback kind/text and committed value for seven default/explicit/inherited/nearest/override policy fixtures. It asserts complete-date error timing before and after Enter, deferred stale-report retention, valid/empty error clearing, and partial-text rejection on blur under both policies. Production policy handling was already present and unchanged. Coordinator execution required; no spoken-output claim.",
+    "DateInput:08": "field_boolean_defaults_leave_a_populated_date_editable_and_without_clear asserts six false defaults through absent hidden-label/optionality markers, required/readonly/disabled/busy attributes, clear and spinner. field_help_width_and_existing_styling_seams_target_their_rendered_elements asserts label/description association, About Departure info-button name, 320px field width and existing class/style targets. Existing date_input and date_input.browser assert opt-in disabled/loading/clear states. BLOCKED for full parity: control styling currently targets the semantic input rather than upstream's bordered visual control; approval to change that public styling target or add an approved seam is required. Pinned appearance also requires reproducible pinned reference captures and a real visual comparison test; none is claimed."
+  },
+  "rust": ["date_input", "date_input_closure"],
+  "browser": ["date_input.browser", "date_input_closure.browser"]
+}
