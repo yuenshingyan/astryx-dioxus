@@ -1,0 +1,10 @@
+{
+  "assignment": "useTableRowStatus-closure-05",
+  "requirements": {
+    "useTableRowStatus:05": "Extended uses_all_shared_icon_names_and_resolves_custom_colors_as_paint_only compares SVG output for all 29 assigned explicit names with the corresponding shared Icon at ExtraSmall size and asserts caller aria-label and tooltip presence. This verifies glyph delegation, not pinned visual parity. Production unchanged; Rust execution deferred to coordinator.",
+    "useTableRowStatus:06": "Existing names_the_header_and_image_and_preserves_the_empty_column_cells asserts role-img labels, tooltip text, clipped header markup, English Row status fallback and French translation via @astryx.table.rowStatus.columnHeader. Existing executable use_table_row_status browser suite asserts computed header clipping and 28px width, AX columnheader/image names, no redundant image description, and pointer hover tooltip opening, exact Failed text, and dismissal. Extended custom-marker assertions cover names and tooltip presence for every explicit glyph and semantic-named dots. Browser/Rust execution deferred; no screenshot, manual-device, or spoken-output claim.",
+    "useTableRowStatus:07": "New use_hook_memoized_getter_preserves_plugin_identity_across_renders asserts two component renders yield equal plugin identity with the use_hook-retained Rc getter (Rust useCallback equivalent). Existing callback_allocation_is_the_plugins_stable_identity asserts same-allocation equality and replacement inequality. New identical_paint_keeps_caller_labels_and_blank_labels_do_not_render_markers asserts distinct caller aria-label and tooltip text survive identical blue paint for dots and explicit info icons, and blank labels render no role-img, SVG/dot, or tooltip. Production unchanged; execution deferred to coordinator."
+  },
+  "rust": ["use_table_row_status", "use_table_row_status_closure"],
+  "browser": ["use_table_row_status"]
+}

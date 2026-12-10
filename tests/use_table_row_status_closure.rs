@@ -6,7 +6,7 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
     Icon, IconSize, Table, TableData, TableDataRow, TableRowStatus, TableRowStatusColor,
-    TableRowStatusGetter, UseTableRowStatusConfig, use_table_row_status,
+    TableRowStatusGetter, TableRowStatusPlugin, UseTableRowStatusConfig, use_table_row_status,
 };
 
 fn paints() -> [(TableRowStatusColor, &'static str, &'static str); 10] {
@@ -65,12 +65,16 @@ fn paints() -> [(TableRowStatusColor, &'static str, &'static str); 10] {
 }
 
 #[component]
-fn Marker(color: TableRowStatusColor, icon: Option<String>) -> Element {
+fn Marker(
+    color: TableRowStatusColor,
+    icon: Option<String>,
+    #[props(default = "Caller label".to_owned())] label: String,
+) -> Element {
     let get_status: TableRowStatusGetter = Rc::new(move |_| {
         Some(TableRowStatus::Custom {
             color: color.clone(),
             icon: icon.clone(),
-            label: "Caller label".to_owned(),
+            label: label.clone(),
         })
     });
     let row_status = use_table_row_status(UseTableRowStatusConfig { get_status });
@@ -177,4 +181,48 @@ fn required_getter_receives_the_undecorated_item_and_none_leaves_an_empty_cell()
         html.contains(">First</td>") && html.contains(">Second</td>"),
         "{html}"
     );
+}
+
+#[test]
+fn identical_paint_keeps_caller_labels_and_blank_labels_do_not_render_markers() {
+    for icon in [None, Some("info".to_owned())] {
+        for label in ["Awaiting review", "Review rejected"] {
+            let html = render_element(rsx! {
+                Marker { color: TableRowStatusColor::Blue, icon: icon.clone(), label }
+            });
+            assert_eq!(html.matches("role=\"img\"").count(), 1, "{html}");
+            assert!(html.contains(&format!("aria-label=\"{label}\"")), "{html}");
+            assert!(html.contains("role=\"tooltip\""), "{html}");
+            assert!(html.contains(&format!(">{label}</span>")), "{html}");
+        }
+        for label in ["", " \t\n "] {
+            let html = render_element(rsx! {
+                Marker { color: TableRowStatusColor::Blue, icon: icon.clone(), label }
+            });
+            assert!(html.contains("astryx-table-row-status"), "{html}");
+            assert!(!html.contains("role=\"img\""), "{html}");
+            assert!(!html.contains("role=\"tooltip\""), "{html}");
+            assert!(!html.contains("<svg"), "{html}");
+            assert!(!html.contains("astryx-table-row-status__dot"), "{html}");
+        }
+    }
+}
+
+fn memoized_getter_probe(plugins: Rc<RefCell<Vec<TableRowStatusPlugin>>>) -> Element {
+    let get_status = use_hook(|| -> TableRowStatusGetter { Rc::new(|_| None) });
+    let plugin = use_table_row_status(UseTableRowStatusConfig { get_status });
+    plugins.borrow_mut().push(plugin);
+    rsx! {}
+}
+
+#[test]
+fn use_hook_memoized_getter_preserves_plugin_identity_across_renders() {
+    let plugins = Rc::new(RefCell::new(Vec::new()));
+    let mut dom = VirtualDom::new_with_props(memoized_getter_probe, Rc::clone(&plugins));
+    dom.rebuild_in_place();
+    dom.mark_dirty(ScopeId::APP);
+    dom.render_immediate_to_vec();
+    let plugins = plugins.borrow();
+    assert_eq!(plugins.len(), 2);
+    assert!(plugins[0] == plugins[1]);
 }
