@@ -169,6 +169,10 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
     await assertOnlyOpen(next);
   }
 
+  // End the keyboard-opened case before scrolling into another recipe.
+  await pressEnter(products);
+  await waitFor(`${closed(products)} && ${closed(resources)}`);
+
   const marketing = select('#top-nav-marketing-navigation nav');
   const mega = select('#top-nav-marketing-navigation button[aria-controls]');
   await evaluate(`${marketing}.style.width = '760px'`);
@@ -202,6 +206,10 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
     'promotion image has loaded, not merely an alt attribute');
   assert.equal(await evaluate(`${panel(mega)}.lastElementChild.querySelector('a').getAttribute('href')`), '#top-nav-marketing-navigation');
   assert.deepEqual(await evaluate(`[...${marketing}.lastElementChild.querySelectorAll('a')].map(a => a.textContent.trim())`), ['Sign in', 'Get started']);
+  // A manual popover remains in the top layer while its anchor scrolls away.
+  // Finish its hover lifecycle before pointer-testing the following recipe.
+  await hover(select('#top-nav-marketing-navigation h3'));
+  await waitFor(closed(mega));
 
   const logo = select('#top-nav-with-logo .astryx-top-nav__heading a');
   assert.equal(await evaluate(`${logo}.getAttribute('href')`), '#top-nav-with-logo');
@@ -213,11 +221,21 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   assert.deepEqual(await evaluate(`[...${workspace}.querySelector('.astryx-top-nav__start').querySelectorAll('a')].map(a => [a.textContent.trim(), a.getAttribute('aria-current')])`),
     [['Overview', 'page'], ['Analytics', null], ['Reports', null]]);
   const click = async node => {
-    await hover(node);
-    await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1,
-      ...await evaluate(`(() => { const r = ${node}.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`)});
-    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1,
-      ...await evaluate(`(() => { const r = ${node}.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`)});
+    await evaluate(`${node}.scrollIntoView({block: 'center', behavior: 'instant'})`);
+    await hover(node, false);
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    // Check the hit area, not just DOM presence: top-layer panels can cover it.
+    const point = `(() => {
+      const node = ${node};
+      const r = node.getBoundingClientRect();
+      const x = r.x + r.width / 2, y = r.y + r.height / 2;
+      const control = node.closest('a,button') ?? node;
+      return {x, y, reachable: control.contains(document.elementFromPoint(x, y))};
+    })()`;
+    assert.ok(await evaluate(`${point}.reachable`), `${node} is reachable by pointer`);
+    const {x, y} = await evaluate(point);
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', buttons: 1, clickCount: 1, x, y});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', buttons: 0, clickCount: 1, x, y});
   };
   // Observe native activation, then cancel only navigation to keep the fixture mounted.
   await evaluate(`window.topNavBrandPicks = []; ${logo}.addEventListener('click', event => {
@@ -225,8 +243,11 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
       trusted: event.isTrusted, cancelled: event.defaultPrevented});
     event.preventDefault();
   })`);
-  for (const target of [`${logo}.querySelector('svg')`, `${logo}.querySelector('.astryx-top-nav-heading__title')`]) {
+  const brandTargets = [`${logo}.querySelector('svg')`, `${logo}.querySelector('.astryx-top-nav-heading__title')`];
+  for (const [index, target] of brandTargets.entries()) {
     await click(target);
+    assert.equal(await evaluate('window.topNavBrandPicks.length'), index + 1,
+      `${target} produces its own native brand activation`);
   }
   await pressEnter(logo);
   assert.deepEqual(await evaluate('window.topNavBrandPicks'), Array.from({length: 3}, () =>

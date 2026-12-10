@@ -116,6 +116,27 @@ references instead. The existing `top_nav_closure` container-only RGBA comparato
 does not cover these recipes or their leaf artwork; DOM, state and geometry
 checks cannot close this visual boundary. No new visual parity claim is made.
 
+### TopNav-closure-09 integration repair
+
+At checkpoint `fbcce087de36e148c814285508ed0ae33a11ae74`, the coordinator
+reported both focused Rust suites passing (2 + 6 tests), then the browser brand
+assertion saw only one of three expected native activations. The test left the
+keyboard-opened Products popup and later the hovered mega panel open before
+scrolling to the logo recipe. A top-layer panel intercepting pointer input is an
+inferred cause, not a locally reproduced diagnosis.
+
+The browser suite now explicitly closes both peer menus after the switching
+cases, finishes the mega panel's hover lifecycle and waits for its closed state
+before testing the logo. The click helper uses instant scrolling, waits two
+animation frames, asserts that the intended control owns the center-point hit,
+and uses the same coordinates for pointer press/release. Artwork and title clicks
+each assert their own new native activation before the aggregate three-activation
+comparison; no interaction assertion was removed or relaxed. Production code is
+unchanged. Local repair checks: Node syntax, evidence JSON parsing, pinned fixture
+hash validation and `git diff --check`. Cargo, Chrome and runtime tests were not
+run; the coordinator must rerun `top_nav`. The pinned-appearance blocker above
+remains unchanged.
+
 ## TopNav-closure-01 evidence boundary
 
 - Reviewed saved tree `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md` before editing. That commit changes only Stack Toast verification; the existing TopNav tests/layout and seven compositions were retained without production edits.
