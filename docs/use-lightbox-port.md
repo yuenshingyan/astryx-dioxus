@@ -74,6 +74,21 @@ mock check verifies successful waits remain unchanged and failing waits preserve
 the cause and include the actual selection/loading diagnostics. No production
 repair is justified from the available log, and none is claimed.
 
-BLOCKED: The coordinator must rerun `lightbox` with these diagnostics and supply
-the resulting actual values (or a passing run), then run `use_lightbox`. Cargo and
-Chrome were not run locally as instructed; browser correctness remains unverified.
+### Counter-selector repair (checkpoint `8fa414417669e2a5f309d8daa39eb2dd1ac75586`)
+
+The supplied rerun resolves the ambiguity: the modal was open, Modern building
+was decoded (`naturalWidth: 1000`), and the dialog contained `2 / 4`, but the
+selected counter was empty. Each navigation Button contains its own empty
+`role="status"` indicator (`src/button/button.rs`). The descendant selector picked
+that indicator before the actual pager, a direct child of the navigation row
+(`src/lightbox/component.rs`). This is a test-selector failure, not missing hook
+behavior.
+
+Both browser suites and the failure diagnostic now select
+`.astryx-lightbox__navigation > [role="status"]`. The existing assertions still
+require exact gallery positions (including 2 / 4, and 3 / 6 → 4 / 6 → 1 / 6),
+image selection/decoding, navigation and hook ownership; none were relaxed.
+No production code changed. Node syntax checks, a static selector-consistency
+check against both suites and their diagnostic, and `git diff --check` passed.
+Cargo and Chrome were not run locally as instructed. The coordinator must rerun
+both declared browser suites; this repair does not claim a browser pass.

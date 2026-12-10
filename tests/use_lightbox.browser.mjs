@@ -9,7 +9,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const panel = "document.querySelector('#lightbox-examples dialog:modal')";
   const image = `${panel}?.querySelector('img')`;
   const stage = `${panel}?.querySelector('.astryx-lightbox__stage')`;
-  const counter = `${panel}?.querySelector('.astryx-lightbox__navigation [role="status"]')`;
+  // Ignore the nested role=status indicators owned by navigation buttons.
+  const counter = `${panel}?.querySelector('.astryx-lightbox__navigation > [role="status"]')`;
   const headphones = "document.querySelector('#lightbox-hook-grid img[alt=\"Headphones\"]')";
   await waitFor(headphones);
   await evaluate(`${headphones}.click()`);

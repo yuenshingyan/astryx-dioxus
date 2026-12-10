@@ -76,7 +76,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${panel} && document.activeElement === ${longTrigger}`);
 
   const stage = `${panel}.querySelector('.astryx-lightbox__stage')`;
-  const counter = `${panel}.querySelector('.astryx-lightbox__navigation [role="status"]')`;
+  // Buttons also contain an empty role=status indicator; select the pager itself.
+  const counter = `${panel}.querySelector('.astryx-lightbox__navigation > [role="status"]')`;
   const previous = `${panel}.querySelector('.astryx-lightbox__navigation button:first-child')`;
   const next = `${panel}.querySelector('.astryx-lightbox__navigation button:last-child')`;
   const select = selector => `document.querySelector(${JSON.stringify(selector)})`;
@@ -104,7 +105,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
             alt: img.alt, src: img.src, currentSrc: img.currentSrc,
             complete: img.complete, naturalWidth: img.naturalWidth,
           } : null,
-          counter: dialog?.querySelector('.astryx-lightbox__navigation [role="status"]')?.textContent,
+          counter: dialog?.querySelector('.astryx-lightbox__navigation > [role="status"]')?.textContent,
           focused: document.activeElement?.outerHTML,
         };
       })()`);
