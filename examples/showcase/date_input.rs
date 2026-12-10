@@ -18,6 +18,7 @@ pub(super) fn DateInputExamples() -> Element {
     let mut validation =
         use_signal(|| ["2026-01-25", "2026-12-25", "2026-03-10"].map(|date| Some(date.to_owned())));
     let custom = use_callback(|iso: String| format!("Ship by {iso}"));
+    let readable_custom = use_callback(|iso: String| iso.replace('-', "/"));
     let selected = event_date().map_or_else(
         || "No date selected".to_owned(),
         |date| format!("Selected: {date}"),
@@ -61,6 +62,14 @@ pub(super) fn DateInputExamples() -> Element {
                         presentation: DateInputPresentation::Popover,
                         value: formatted(), on_change: move |value| formatted.set(value) }
                 }
+            }
+            div {
+                h3 { "Readable custom format" }
+                DateInput { id: "date-input-readable-custom", label: "Readable custom date",
+                    description: "Custom output must be readable as a date to recommit it.",
+                    format: DateInputFormat::Custom(readable_custom),
+                    presentation: DateInputPresentation::Popover, width: Some(320.into()),
+                    value: formatted(), on_change: move |value| formatted.set(value) }
             }
             div {
                 h3 { "Description" }

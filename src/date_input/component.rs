@@ -802,7 +802,64 @@ pub(crate) fn is_valid_date(value: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_valid_date, reject_date};
+    use super::{
+        DateInputNativePicker, DateInputPresentation, Surface, is_valid_date, reject_date,
+    };
+
+    #[test]
+    fn picker_policies_resolve_for_both_pointer_types() {
+        for (policy, fine, coarse) in [
+            (
+                DateInputPresentation::Popover,
+                Surface::Popover,
+                Surface::Popover,
+            ),
+            (
+                DateInputPresentation::BottomSheet,
+                Surface::Sheet,
+                Surface::Sheet,
+            ),
+            (
+                DateInputPresentation::Native,
+                Surface::Native,
+                Surface::Native,
+            ),
+            (
+                DateInputPresentation::AdaptiveBottomSheet,
+                Surface::Popover,
+                Surface::Sheet,
+            ),
+            (
+                DateInputPresentation::AdaptiveNative,
+                Surface::Popover,
+                Surface::Native,
+            ),
+        ] {
+            assert!(Surface::resolve(policy, false, false) == fine);
+            assert!(Surface::resolve(policy, true, false) == coarse);
+        }
+        assert_eq!(
+            DateInputPresentation::default(),
+            DateInputPresentation::AdaptiveNative
+        );
+        assert_eq!(
+            DateInputNativePicker::default(),
+            DateInputNativePicker::Touch
+        );
+        for (legacy, expected) in [
+            (
+                DateInputNativePicker::Touch,
+                DateInputPresentation::AdaptiveNative,
+            ),
+            (DateInputNativePicker::Always, DateInputPresentation::Native),
+            (
+                DateInputNativePicker::Never,
+                DateInputPresentation::AdaptiveBottomSheet,
+            ),
+        ] {
+            assert_eq!(DateInputPresentation::from(legacy), expected);
+        }
+    }
 
     #[test]
     fn native_edits_must_respect_inclusive_date_bounds() {
