@@ -146,6 +146,41 @@ Compared the [MoreMenu implementation](https://github.com/meta/astryx/blob/476a3
   coordinator must rerun declared suites. Adaptive policy and pinned visual
   comparison blockers above remain unresolved.
 
+## MoreMenu-closure-09 follow-up (agent-06)
+
+- Reviewed `AGENTS.md`, recovery notes and saved result at
+  `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before editing. Recovery notes
+  contain no additional MoreMenu patch; the saved wrapper matches the current
+  wrapper. All four assigned recipes already exist; production/example code
+  is unchanged.
+- Read pinned `MoreMenu.tsx`, `MoreMenu.doc.mjs`, and Default, Showcase,
+  With Dividers and With Sections templates at
+  `476a3153417dbf75c565f7df05b0784e94ddd59e`. Default and Showcase have
+  Edit/Duplicate/Delete text rows; Dividers separates Delete; Sections places
+  Edit/Duplicate under Actions and Delete under Danger zone. The local divider
+  recipe additionally marks Delete destructive (upstream does not set that
+  variant). Local icon paths are not upstream Heroicons artwork. These
+  differences are not treated as visual parity.
+- Extended executable browser suite `more_menu` with a four-recipe loop:
+  asserts exact headings and ghost/secondary variants, opens each with Enter,
+  asserts expanded state and ordered actions, checks text-only flat
+  Default/Showcase rows and exact section-title-to-row associations, navigates
+  Edit → Duplicate → Delete across separators/headings, then asserts Escape
+  closes, resets disclosure and returns focus. Existing assertions retain
+  precise divider ordering, destructive Delete, and observable Showcase
+  Duplicate callback output. This is behavior coverage only.
+- Checks run: `node --check tests/more_menu.browser.mjs`, evidence JSON parsing,
+  and `git diff --check`. Cargo, Chrome, background services and shared suites
+  were not run, per assignment. No manual device or spoken-output checks claimed.
+  Coordinator suites: Rust `more_menu`; browser `more_menu`.
+- **BLOCKED — 09–12 pinned appearance:** no reproducible reference captures for
+  these four pinned upstream recipes and corresponding executable raster
+  comparison are available. Required prerequisite: pinned-renderer reference
+  images plus matching Rust output at identical theme, fonts, viewport, scale
+  and open/closed state, with a runnable image comparator and agreed tolerances.
+  DOM and keyboard assertions do not prove visual parity. Parent closure remains
+  with the coordinator.
+
 ## Blocked outside assigned paths
 
 - **05 — Adaptive breakpoint:** `src/dropdown_menu/dropdown_menu.js` currently uses `(max-width: 639px) and (pointer: coarse)`. The shared policy needs a coarse **primary** pointer and either width below the active theme's md breakpoint (768 px by default) or height below 500 px. It must be fixed in the shared controller, not overridden in MoreMenu.

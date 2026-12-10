@@ -1,0 +1,11 @@
+{
+  "assignment": "MoreMenu-closure-09",
+  "requirements": {
+    "MoreMenu:09": "more_menu browser recipe loop asserts Default heading, ghost trigger, ordered Edit/Duplicate/Delete, no row SVGs/groups/separators, Enter opening, ArrowDown navigation and Escape dismissal/focus return. Production already exists. Browser execution deferred to coordinator. BLOCKED appearance: requires reproducible pinned upstream reference captures and matching Rust captures with executable raster comparison at identical theme/fonts/viewport/scale/state.",
+    "MoreMenu:10": "more_menu browser asserts Showcase heading, ghost trigger, text-only ordered overflow actions, opening/disclosure/navigation/dismissal; existing keyboard selection assertion verifies Duplicate output and focus return. Production unchanged. Browser execution deferred. BLOCKED pinned appearance pending reference captures and executable matching-output raster comparison.",
+    "MoreMenu:11": "more_menu browser asserts menuitem/menuitem/separator/menuitem order and destructive Delete; added open recipe loop asserts secondary trigger, exact action order, ArrowDown skips separator and Escape resets disclosure/focus. Existing production unchanged. Browser execution deferred. Local destructive variant and icon artwork differ from pinned template; BLOCKED appearance pending reproducible pinned reference captures and executable raster comparison.",
+    "MoreMenu:12": "more_menu browser asserts group accessible titles Actions/Danger zone; added recipe loop compares exact group membership [{Actions: Edit, Duplicate}, {Danger zone: Delete}], secondary trigger, keyboard traversal past headings and dismissal/focus return. Production unchanged. Browser execution deferred. BLOCKED appearance pending reproducible pinned reference captures and executable raster comparison; local artwork is not upstream Heroicons."
+  },
+  "rust": ["more_menu"],
+  "browser": ["more_menu"]
+}

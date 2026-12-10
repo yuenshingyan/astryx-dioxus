@@ -45,6 +45,47 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const sectionMenu = controlledPanel(`${root}.querySelector('#more-menu-with-sections button')`);
   assert.deepEqual(await evaluate(`[...${sectionMenu}.querySelectorAll('[role=group]')].map(group => document.getElementById(group.getAttribute('aria-labelledby')).textContent)`), ['Actions', 'Danger zone']);
 
+  // Exercise the named recipes while open; hidden DOM alone does not prove
+  // their keyboard behavior. These are not pinned appearance comparisons.
+  for (const [id, heading, variant] of [
+    ['more-menu-default', 'MoreMenu — Default', 'ghost'],
+    ['more-menu-showcase', 'MoreMenu', 'ghost'],
+    ['more-menu-with-dividers', 'MoreMenu — With Dividers', 'secondary'],
+    ['more-menu-with-sections', 'MoreMenu — With Sections', 'secondary'],
+  ]) {
+    const section = `${root}.querySelector('#${id}')`;
+    const recipeTrigger = `${section}.querySelector('button[aria-haspopup=menu]:not(:disabled)')`;
+    const recipePanel = controlledPanel(recipeTrigger);
+    assert.equal(await evaluate(`${section}.querySelector('h2,h3').textContent`), heading);
+    assert.equal(await evaluate(`${recipeTrigger}.getAttribute('data-variant')`), variant);
+    await evaluate(`${recipeTrigger}.scrollIntoView({block:'center'}); ${recipeTrigger}.focus()`);
+    await press('Enter', 13, '\r');
+    await waitFor(`${recipePanel}.matches(':popover-open') && ${recipeTrigger}.getAttribute('aria-expanded') === 'true' && document.activeElement.textContent.trim() === 'Edit'`);
+    assert.deepEqual(await evaluate(`[...${recipePanel}.querySelectorAll('[role=menuitem]')].map(row => row.textContent.trim())`),
+      ['Edit', 'Duplicate', 'Delete'], `${id}: ordered overflow actions`);
+    if (id === 'more-menu-default' || id === 'more-menu-showcase') {
+      assert.equal(await evaluate(`${recipePanel}.querySelectorAll('[role=menuitem] svg, [role=separator], [role=group]').length`), 0,
+        `${id}: text-only ungrouped actions`);
+    }
+    if (id === 'more-menu-with-sections') {
+      assert.deepEqual(await evaluate(`[...${recipePanel}.querySelectorAll('[role=group]')].map(group => ({
+        title: document.getElementById(group.getAttribute('aria-labelledby')).textContent,
+        actions: [...group.querySelectorAll('[role=menuitem]')].map(row => row.textContent.trim()),
+      }))`), [
+        {title: 'Actions', actions: ['Edit', 'Duplicate']},
+        {title: 'Danger zone', actions: ['Delete']},
+      ], 'titled groups contain their own safe/destructive actions');
+    }
+    await press('ArrowDown', 40);
+    await waitFor("document.activeElement.textContent.trim() === 'Duplicate'");
+    await press('ArrowDown', 40);
+    await waitFor("document.activeElement.textContent.trim() === 'Delete'");
+    assert.equal(await evaluate(`${recipePanel}.contains(document.activeElement)`), true,
+      `${id}: keyboard skips separators and section headings`);
+    await press('Escape', 27);
+    await waitFor(`!${recipePanel}.matches(':popover-open') && ${recipeTrigger}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${recipeTrigger}`);
+  }
+
   const sheetSection = `${root}.querySelector('#more-menu-bottom-sheet')`;
   const sheetTrigger = `${sheetSection}.querySelector('[data-testid=project-actions-trigger]')`;
   const sheet = controlledPanel(sheetTrigger);
