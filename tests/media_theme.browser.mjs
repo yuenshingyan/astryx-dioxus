@@ -64,7 +64,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${root}.dataset.astryxMedia === 'light'`);
   await evaluate(`${probe}.style.setProperty('--color-text-primary', '#949494')`);
   await waitFor(`!${root}.hasAttribute('data-astryx-media') && getComputedStyle(${root}).color === getComputedStyle(${probe}).color`);
-  await evaluate(`${probe}.style.removeProperty('--color-text-primary')`);
+  // Readability follows the theme's on-colors, not a hard-coded black/white side.
+  await evaluate(`${probe}.style.setProperty('--color-text-primary', '#fff');
+    ${probe}.style.setProperty('--color-on-dark', '#000');
+    ${probe}.style.setProperty('--color-on-light', '#fff')`);
+  await waitFor(`${root}.dataset.astryxMedia === 'dark'`);
+  await evaluate(`${probe}.style.setProperty('--color-on-dark', '#fff');
+    ${probe}.style.setProperty('--color-on-light', '#000')`);
+  await waitFor(`${root}.dataset.astryxMedia === 'light'`);
+  await evaluate(`${probe}.style.setProperty('--color-on-dark', '#000')`);
+  await waitFor(`${root}.dataset.astryxMedia === 'dark'`); // Ties go to dark.
+  await evaluate(`['--color-text-primary', '--color-on-dark', '--color-on-light']
+    .forEach(token => ${probe}.style.removeProperty(token))`);
+
+  await evaluate(`${probe}.style.backgroundImage = 'url(' + document.querySelector('#MediaThemeImageOverlay img').src + ')'`);
+  await waitFor(`${root}.dataset.astryxMedia === 'dark'`); // Default fallback on image paint.
+  await evaluate(`${probe}.style.backgroundImage = 'none'`);
+  await waitFor(`!${root}.hasAttribute('data-astryx-media')`);
 
   await next();
   await waitFor(`${root}.dataset.astryxMedia === 'light' && getComputedStyle(${probe}).backgroundImage.includes('linear-gradient')`);
@@ -78,6 +94,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await next();
   await waitFor(`${root}.dataset.astryxMediaMode === 'off' && !${root}.hasAttribute('data-astryx-media')`);
   assert.equal(await evaluate(`${root} === retainedWrapper && document.getElementById('media-theme-retained') === retained && retained.value === 'Keep this'`), true);
+  assert.deepEqual(await evaluate(`(() => {
+    const wrapper = ${root}, surface = ${probe};
+    const css = getComputedStyle(wrapper), ambient = getComputedStyle(surface);
+    return [css.color === ambient.color, css.colorScheme === ambient.colorScheme,
+      css.getPropertyValue('--color-text-primary') === ambient.getPropertyValue('--color-text-primary'),
+      css.backgroundColor, css.backgroundImage, getComputedStyle(surface).backgroundColor];
+  })()`), [true, true, true, 'rgba(0, 0, 0, 0)', 'none', 'rgb(255, 255, 255)'],
+  'Off restores ambient tokens/scheme without removing the caller-owned surface');
   assert.equal(await evaluate(`document.documentElement.getAttribute('data-theme')`), documentMode);
   assert.deepEqual(exceptions, []);
   console.log('MediaTheme: named examples, local overrides, automatic contrast and fallback, and retained DOM identity');
