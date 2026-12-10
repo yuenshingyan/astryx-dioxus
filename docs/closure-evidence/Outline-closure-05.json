@@ -1,0 +1,15 @@
+{
+  "assignment": "Outline-closure-05",
+  "requirements": {
+    "Outline:05": "Existing implementation retained. outline::renders_named_navigation_and_encodes_fragment_ids asserts nav and default aria-label=Table of contents; outline::renders_all_heading_levels_in_one_ordered_tab_sequence asserts input order and no tabindex. outline browser suite asserts a named navigation AX node, successive real Tab focus on every remaining link and Tab exit, Enter fragment/heading focus, controlled Space selection, and managed Space navigation under reduced motion. Rust/browser execution is pending coordinator; no spoken-output claim.",
+    "Outline:06": "Existing implementation retained. outline browser suite now positions a heading 4px before/after the activation line in both the auto nearest pane (omitted offset=0) and explicit sibling pane (offset=40). It asserts current links on both sides and on reverse scrolling; nonzero computed scroll-margin-top; zero-offset landing equals pane top+clientTop+heading margin; explicit landing equals pane top+clientTop+40+heading margin; and unchanged window.scrollY. It asserts the explicit pane does not contain its Outline. These are behavior/geometry comparisons, not pinned visual parity. Browser execution pending coordinator.",
+    "Outline:07": "Existing implementation retained. outline browser suite compares the exact ordered start/end log after wheel interruption, asserts remaining distance from the requested landing at end (resolution is not arrival), and asserts reduced-motion scrollTo uses instant and reaches its requested top synchronously. A deliberately stalled external scrollTo triggers a second navigation in the first scroll call, before timeout can run; the exact final log must pair both starts once, the second resolves by fallback without moving scrollTop, and late scrollend/wheel plus a further timeout interval must not add ends. Browser execution pending coordinator; the stalled-scroll case is explicitly simulated, not a device check.",
+    "Outline:08": "Existing Basic example retained. outline::showcase_renders_pinned_patterns_with_matching_fragment_targets asserts the Basic scroll-tracking recipe is rendered. outline browser suite asserts initial spy-intro, scroll-only transition to spy-install after crossing its margin activation line, reverse transition to spy-intro, and corresponding Last change callback text without caller-controlled active_id. Existing smooth link selection additionally asserts spy-reference current/hash/callback. Browser/Rust execution pending coordinator. No pinned appearance claim: BLOCKED for visual parity until reproducible pinned upstream Basic captures with viewport/fonts/theme/state metadata and matching port captures are available for an actual image comparison."
+  },
+  "rust": [
+    "outline"
+  ],
+  "browser": [
+    "outline"
+  ]
+}

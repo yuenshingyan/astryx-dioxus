@@ -77,6 +77,54 @@ and active state specified) and run an image comparison against matching port
 captures. There is no such reference/comparison in this contribution; geometry
 assertions must not be reported as visual parity. Parent closure stays open.
 
+## Outline-closure-05 review
+
+Reviewed the saved Outline contribution at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, its preserved `704e381a` and
+`971df8a0` navigation work, recovery notes, and current implementation before
+editing. Read cached pinned `Outline.tsx`, `useScrollSpy.ts`, and
+`Outline.spec.md`; their Git blob hashes match the recursive tree for
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and the table above. Production
+behavior already exists; no production code or showcase replacement was needed.
+
+Extended the existing executable `outline` browser suite
+(`tests/outline.browser.mjs`), retaining the existing `outline` Rust suite:
+
+- **Outline:05:** Existing SSR assertions check the default named nav and flat
+  native Tab sequence. Browser assertions inspect the named navigation AX node,
+  successive Tab focus and exit, and Enter fragment/heading focus. Space now also
+  exercises managed reduced-motion navigation, in addition to caller-owned
+  controlled selection. This does not claim spoken output.
+- **Outline:06:** Compare current links with headings positioned 4px before and
+  after their activation lines, including reverse scrolling. The Basic pane
+  omits offset (0); the explicit sibling pane uses 40px. Landing comparisons use
+  each heading's computed scroll margin, scrollport border, and offset. Assert
+  the explicit pane is not the Outline's ancestor and viewport scroll stays
+  unchanged for pane navigation.
+- **Outline:07:** Exact callback log comparisons cover wheel interruption and
+  instant navigation, with a remaining-distance assertion proving interrupted
+  end does not imply arrival. Record reduced-motion `scrollTo` behavior and
+  position synchronously: it must request `instant` and already be at the target
+  when the call returns. An explicitly simulated non-arriving external
+  `scrollTo` starts a second navigation synchronously inside the first request,
+  guaranteeing supersession before fallback can run. Assert the ordered paired
+  log, timeout resolution without movement, resumed tracking, and no duplicate
+  ends after late scrollend/wheel and another timeout interval.
+- **Outline:08:** The unchanged Basic example is uncontrolled. Browser assertions
+  check initial Introduction, Installation after crossing the activation line,
+  Introduction on reverse scroll, and matching change-notification text. The
+  existing smooth link selection checks current/hash/callback for Reference.
+
+Local checks: `node --check tests/outline.browser.mjs`, JSON parsing/evidence
+shape, pinned source blob comparisons, and `git diff --check`. Cargo and Chrome
+were not run, no background service was started, and browser/SSR execution is
+left to the coordinator. No device or assistive-technology checks are claimed.
+Parent closure remains open. Pinned visual parity remains **BLOCKED** pending
+reproducible upstream Basic reference captures at the pinned revision with
+viewport, fonts, theme, and active/scroll state specified, matching port captures,
+and an executable image comparison; these geometry assertions are not that
+comparison.
+
 ## Blocked
 
 - **11, 19:** `src/markdown/component.rs` and `src/markdown/mod.rs` lack the shared heading-links extension and streaming finality API. The renderer and `use_outline_from_markdown` need the same namespaced, depth-first heading IDs and finality, including IDs consumed by nested headings that Outline does not list. Do not substitute a separate slugger or hand-maintained destinations.

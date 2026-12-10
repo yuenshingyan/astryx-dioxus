@@ -10,6 +10,14 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode});
   };
   const motion = value => send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value}]});
+  // Positive delta puts the heading just below its activation line; negative
+  // delta passes it. Read live positions so this does not depend on font metrics.
+  const placeAtLine = (pane, id, offset, delta) => evaluate(`(() => {
+    const pane = ${pane}, heading = document.getElementById(${JSON.stringify(id)});
+    const margin = parseFloat(getComputedStyle(heading).scrollMarginTop) || 0;
+    pane.scrollTo({top: pane.scrollTop + heading.getBoundingClientRect().top
+      - pane.getBoundingClientRect().top - pane.clientTop - ${offset} - margin - ${delta}, behavior: 'instant'});
+  })()`);
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await motion('no-preference');
@@ -92,13 +100,24 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   const basicPane = element('#outline-basic-pane');
   const basicNav = `${basicPane}.querySelector('nav')`;
   assert.equal(await evaluate(`${current(basicNav)}.hash`), '#spy-intro');
-  await evaluate(`(() => {
-    const pane = ${basicPane};
-    const heading = ${element('#spy-install')};
-    pane.scrollTop += heading.getBoundingClientRect().top - pane.getBoundingClientRect().top;
-  })()`);
+  const basicOuterTop = await evaluate('window.scrollY');
+  assert.ok(await evaluate(`parseFloat(getComputedStyle(${element('#spy-install')}).scrollMarginTop) > 0`));
+  await placeAtLine(basicPane, 'spy-install', 0, 4);
+  await pause(150);
+  assert.equal(await evaluate(`${current(basicNav)}.hash`), '#spy-intro', 'heading below the zero-offset margin line is not yet current');
+  await placeAtLine(basicPane, 'spy-install', 0, -4);
   await waitFor(`${current(basicNav)}.hash === '#spy-install' && ${element('#outline-basic-notification')}.textContent.includes('spy-install')`);
+  await placeAtLine(basicPane, 'spy-install', 0, 4);
+  await waitFor(`${current(basicNav)}.hash === '#spy-intro' && ${element('#outline-basic-notification')}.textContent.includes('spy-intro')`);
+  assert.equal(await evaluate('window.scrollY'), basicOuterTop, 'auto tracking uses the nearest pane, not the viewport');
   assert.equal(await evaluate(`${current(controlled)}.hash`), '#ctrl-details');
+
+  await motion('reduce');
+  await evaluate(`${link(basicNav, 'spy-install')}.click()`);
+  await waitFor(`${current(basicNav)}.hash === '#spy-install' && location.hash === '#spy-install'`);
+  assert.ok(await evaluate(`Math.abs(${element('#spy-install')}.getBoundingClientRect().top - ${basicPane}.getBoundingClientRect().top - ${basicPane}.clientTop - parseFloat(getComputedStyle(${element('#spy-install')}).scrollMarginTop)) <= 1`), 'omitted offset lands at the heading scroll margin');
+  assert.equal(await evaluate('window.scrollY'), basicOuterTop, 'zero-offset navigation moves only the nearest pane');
+  await motion('no-preference');
 
   // An uncontrolled link selection must report through the same public callback
   // as a spy change. Do not interrupt this default smooth navigation.
@@ -121,12 +140,23 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   const pane = element('#outline-scoped-pane');
   const scopedNav = `${scoped}.querySelector('nav')`;
   const log = `${scoped}.dataset.navigationLog`;
+  assert.ok(await evaluate(`!${pane}.contains(${scopedNav})`), 'explicit pane is not an ancestor of the outline');
+  await placeAtLine(pane, 'outline-panel-settings', 40, 4);
+  await pause(150);
+  assert.equal(await evaluate(`${current(scopedNav)}.hash`), '#outline-panel-overview');
+  await placeAtLine(pane, 'outline-panel-settings', 40, -4);
+  await waitFor(`${current(scopedNav)}?.hash === '#outline-panel-settings'`);
+  await placeAtLine(pane, 'outline-panel-settings', 40, 4);
+  await waitFor(`${current(scopedNav)}?.hash === '#outline-panel-overview'`);
+  await evaluate(`${pane}.scrollTo({top: 0, behavior: 'instant'})`);
+  await pause(150);
   // Interrupt the real smooth scroll as soon as it starts, without racing the animation duration.
   await evaluate(`(() => {
     const pane = ${pane};
     pane.scrollTo = function (options) {
       delete this.scrollTo;
       this.dataset.firstScrollBehavior = options.behavior;
+      this.dataset.requestedTop = options.top;
       Element.prototype.scrollTo.call(this, options);
       this.dispatchEvent(new WheelEvent('wheel', {deltaY: 80}));
     };
@@ -135,15 +165,31 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   const interrupted = 'start outline-panel-reference; end outline-panel-reference';
   await waitFor(`${log} === '${interrupted}' && ${element('#outline-panel-reference .outline-example-arrival')}`);
   assert.equal(await evaluate(`${pane}.dataset.firstScrollBehavior`), 'smooth');
+  assert.ok(await evaluate(`Math.abs(${pane}.scrollTop - Number(${pane}.dataset.requestedTop)) > 1`), 'end resolves an interrupted scroll without claiming arrival');
 
   await motion('reduce');
   const outerTop = await evaluate('window.scrollY');
-  await evaluate(`${link(scopedNav, 'outline-panel-settings')}.click()`);
+  await evaluate(`(() => {
+    const pane = ${pane}, original = pane.scrollTo;
+    pane.scrollTo = function (options) {
+      this.dataset.reducedBehavior = options.behavior;
+      const result = original.call(this, options);
+      this.dataset.reducedTop = this.scrollTop;
+      this.dataset.reducedRequestedTop = options.top;
+      return result;
+    };
+    pane.outlineRestoreScroll = () => { pane.scrollTo = original; };
+    ${link(scopedNav, 'outline-panel-settings')}.focus({preventScroll: true});
+  })()`);
+  await press(' ', 'Space', 32, ' ');
   const resolved = `${interrupted}; start outline-panel-settings; end outline-panel-settings`;
   const settings = element('#outline-panel-settings');
   await waitFor(`${log} === '${resolved}' && ${current(scopedNav)}?.hash === '#outline-panel-settings'`);
   assert.ok(await evaluate(`Math.abs(${settings}.getBoundingClientRect().top - ${pane}.getBoundingClientRect().top - ${pane}.clientTop - 40 - parseFloat(getComputedStyle(${settings}).scrollMarginTop)) <= 1`));
   assert.equal(await evaluate('window.scrollY'), outerTop);
+  assert.equal(await evaluate(`${pane}.dataset.reducedBehavior`), 'instant', 'reduced motion must request an instant jump');
+  assert.ok(await evaluate(`Math.abs(Number(${pane}.dataset.reducedTop) - Number(${pane}.dataset.reducedRequestedTop)) <= 1`), 'reduced motion reaches the requested position synchronously in scrollTo');
+  await evaluate(`${pane}.outlineRestoreScroll()`);
   await evaluate(`${pane}.scrollTo({top: ${pane}.scrollHeight, behavior: 'instant'})`);
   await waitFor(`${current(scopedNav)}?.hash === '#outline-panel-reference'`);
 
@@ -153,6 +199,39 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   await waitFor(`location.hash === '#new-section-1' && document.activeElement.id === 'new-section-1'`);
   await pause(1250);
   assert.equal(await evaluate(log), resolved, 'interrupted and instant navigation must not end twice');
+
+  // Simulate an external scroll implementation that never arrives or emits
+  // scrollend. This deterministically exercises supersession and timeout,
+  // rather than hoping two clicks beat the browser's smooth animation.
+  await motion('no-preference');
+  await evaluate(`${pane}.scrollTo({top: 0, behavior: 'instant'})`);
+  await waitFor(`${current(scopedNav)}?.hash === '#outline-panel-overview'`);
+  await evaluate(`(() => {
+    const pane = ${pane}, original = pane.scrollTo;
+    pane.dataset.stalledScrolls = '0';
+    pane.scrollTo = function (options) {
+      if (options.behavior === 'smooth') {
+        this.dataset.stalledScrolls = String(Number(this.dataset.stalledScrolls) + 1);
+        if (this.dataset.stalledScrolls === '1') {
+          // Supersede in the same task, before a settle timeout can possibly run.
+          ${link(scopedNav, 'outline-panel-settings')}.click();
+        }
+        return;
+      }
+      return original.call(this, options);
+    };
+    pane.outlineRestoreScroll = () => { pane.scrollTo = original; };
+    ${link(scopedNav, 'outline-panel-reference')}.click();
+  })()`);
+  await waitFor(`${pane}.dataset.stalledScrolls === '2'`);
+  const allResolved = `${resolved}; start outline-panel-reference; end outline-panel-reference; start outline-panel-settings; end outline-panel-settings`;
+  await waitFor(`${log} === '${allResolved}'`);
+  assert.equal(await evaluate(`${pane}.scrollTop`), 0, 'timeout resolves even when scrolling never arrives');
+  assert.equal(await evaluate(`${current(scopedNav)}.hash`), '#outline-panel-overview', 'tracking resumes after unresolved arrival');
+  await evaluate(`${pane}.dispatchEvent(new Event('scrollend')); ${pane}.dispatchEvent(new WheelEvent('wheel'))`);
+  await pause(1300);
+  assert.equal(await evaluate(log), allResolved, 'supersession, fallback, late scrollend and wheel cannot duplicate end');
+  await evaluate(`${pane}.outlineRestoreScroll()`);
   assert.deepEqual(exceptions, []);
   console.log('Outline: naming, Tab/Enter/Space, density indicator, controlled and scoped tracking, navigation callbacks, and DOM headings passed');
 });
