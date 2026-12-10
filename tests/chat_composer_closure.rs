@@ -3,6 +3,11 @@ use dioxus_ssr::render;
 
 use astryx_dioxus::ChatComposer;
 
+#[path = "../examples/showcase/chat_composer.rs"]
+mod composer_examples;
+
+use composer_examples::ChatComposerExamples;
+
 fn render_composer(component: fn() -> Element) -> String {
     let mut dom = VirtualDom::new(component);
     dom.rebuild_in_place();
@@ -14,6 +19,92 @@ fn opening_tag<'a>(html: &'a str, tag: &str) -> &'a str {
         .and_then(|(_, tail)| tail.split_once('>'))
         .map(|(attributes, _)| attributes)
         .unwrap_or_else(|| panic!("missing {tag}: {html}"))
+}
+
+fn render_showcase_recipe(id: &str, next_id: &str) -> String {
+    let html = render_composer(|| rsx! { ChatComposerExamples {} });
+    html.split_once(&format!("id=\"{id}\""))
+        .and_then(|(_, recipe)| recipe.split_once(&format!("id=\"{next_id}\"")))
+        .map(|(recipe, _)| recipe.to_owned())
+        .unwrap_or_else(|| panic!("missing recipe boundaries {id}, {next_id}: {html}"))
+}
+
+#[test]
+fn footer_actions_recipe_has_both_menu_triggers_and_mic_before_send() {
+    let html = render_showcase_recipe(
+        "chat-composer-footer-actions",
+        "chat-composer-full-featured",
+    );
+    assert!(html.contains("ChatComposer — Footer Actions"), "{html}");
+    let menu_buttons: Vec<_> = html
+        .split("<button")
+        .skip(1)
+        .filter_map(|tail| tail.split_once("</button>").map(|(button, _)| button))
+        .filter(|button| {
+            button
+                .split_once('>')
+                .is_some_and(|(attributes, _)| attributes.contains("aria-haspopup=\"menu\""))
+        })
+        .collect();
+    assert_eq!(menu_buttons.len(), 2, "{html}");
+    // Text buttons use visible content for their name; only icon-only actions need aria-label.
+    for (button, label) in menu_buttons.iter().zip(["Auto", "Settings"]) {
+        assert!(
+            button.contains(&format!("class=\"astryx-button__label\">{label}</span>")),
+            "{button}"
+        );
+    }
+    for label in ["Microphone", "Send"] {
+        assert!(html.contains(&format!("aria-label=\"{label}\"")), "{html}");
+    }
+    assert!(html.find("aria-label=\"Microphone\"") < html.find("aria-label=\"Send\""));
+}
+
+#[test]
+fn full_featured_recipe_composes_five_files_progress_and_custom_editor() {
+    let html = render_showcase_recipe("chat-composer-full-featured", "chat-composer-attachments");
+    assert!(html.contains("ChatComposer — Full Featured"), "{html}");
+    for file in [
+        "design-spec.pdf",
+        "requirements.docx",
+        "wireframes.fig",
+        "api-spec.yaml",
+        "user-research.csv",
+    ] {
+        assert!(
+            html.contains(&format!("aria-label=\"Remove {file}\"")),
+            "{html}"
+        );
+    }
+    for label in [
+        "Mention",
+        "Attach file",
+        "Full featured message",
+        "Microphone",
+    ] {
+        assert!(html.contains(&format!("aria-label=\"{label}\"")), "{html}");
+    }
+    assert!(html.contains("Context window"), "{html}");
+    assert!(html.contains("aria-valuenow=\"50\""), "{html}");
+    assert!(
+        html.contains("placeholder=\"Ask me anything...\""),
+        "{html}"
+    );
+    assert_eq!(html.matches("<textarea").count(), 1, "{html}");
+    assert_eq!(html.matches("aria-haspopup=\"menu\"").count(), 2, "{html}");
+}
+
+#[test]
+fn named_showcase_retains_pinned_placeholder_and_width() {
+    let html = render_showcase_recipe("chat-composer-showcase", "chat-composer-footer-actions");
+    assert!(
+        html.contains("inline-size:450px;max-inline-size:100%"),
+        "{html}"
+    );
+    assert!(html.contains("placeholder=\"Type a message…\""), "{html}");
+    assert_eq!(html.matches("<textarea").count(), 1, "{html}");
+    assert!(html.contains("aria-label=\"Send\""), "{html}");
+    assert!(!html.contains("aria-haspopup"), "{html}");
 }
 
 #[test]

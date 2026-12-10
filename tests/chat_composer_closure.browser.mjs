@@ -68,6 +68,89 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   assert.equal(await evaluate(`${attachments}.querySelectorAll('button[aria-label^="Remove "]').length`), 0);
   assert.equal(await evaluate(`${attachments}.querySelector('textarea').value`), 'Retained draft');
+  // Recipes 10/11: real menu opening/selection, not merely slot markers.
+  const press = async (key, code, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode});
+  };
+  for (const id of ['chat-composer-footer-actions', 'chat-composer-full-featured']) {
+    const recipe = `document.getElementById('${id}')`;
+    const triggers = `${recipe}.querySelectorAll('button[aria-haspopup="menu"]')`;
+    assert.equal(await evaluate(`${triggers}.length`), 2);
+    for (const [index, labels] of [
+      ['Auto', 'Model A', 'Model B', 'Model C'],
+      ['Preferences', 'Keyboard shortcuts', 'About'],
+    ].entries()) {
+      const trigger = `${triggers}[${index}]`;
+      const menu = `document.getElementById(${trigger}.getAttribute('aria-controls'))`;
+      await evaluate(`${trigger}.scrollIntoView({block:'center'}); ${trigger}.focus()`);
+      await press('ArrowDown', 'ArrowDown', 40);
+      await waitFor(`${menu}.matches(':popover-open')`);
+      assert.deepEqual(await evaluate(`[...${menu}.querySelectorAll('[role="menuitem"]')].map(node => node.textContent.trim())`), labels);
+      await press('End', 'End', 35);
+      await waitFor(`document.activeElement.textContent.trim() === ${JSON.stringify(labels.at(-1))}`);
+      await press('Enter', 'Enter', 13);
+      await waitFor(`!${menu}.matches(':popover-open') && document.activeElement === ${trigger} && ${recipe}.querySelector('output[data-action]').textContent === ${JSON.stringify(labels.at(-1))}`);
+    }
+    const mic = `${recipe}.querySelector('button[aria-label="Microphone"]')`;
+    assert.equal(await evaluate(`${mic}.disabled`), false);
+    assert.ok(await evaluate(`${mic}.closest('.astryx-chat-composer__send-actions') !== null`));
+    assert.ok(await evaluate(`Boolean(${mic}.compareDocumentPosition(${recipe}.querySelector('button[aria-label="Send"]')) & Node.DOCUMENT_POSITION_FOLLOWING)`));
+    // Pinned mic is a button-only demo. Do not claim speech capture/output.
+    await evaluate(`${mic}.focus()`);
+    await press('Enter', 'Enter', 13);
+    assert.equal(await evaluate(`document.activeElement === ${mic}`), true);
+    if (id === 'chat-composer-footer-actions') {
+      await evaluate(`${recipe}.querySelector('textarea').focus()`);
+      await send('Input.insertText', {text: '  Footer draft  '});
+      await evaluate(`${recipe}.querySelector('button[aria-label="Send"]').click()`);
+      await waitFor(`${recipe}.querySelector('output[data-submit]').textContent === 'Footer draft' && ${recipe}.querySelector('textarea').value === ''`);
+    }
+  }
+
+  const full = "document.getElementById('chat-composer-full-featured')";
+  const full_editor = `${full}.querySelector('textarea')`;
+  assert.equal(await evaluate(`${full}.querySelector('h3').textContent`), 'ChatComposer — Full Featured');
+  assert.equal(await evaluate(`${full_editor}.placeholder`), 'Ask me anything...');
+  const progress = `${full}.querySelector('[role="progressbar"]')`;
+  assert.equal(await evaluate(`${progress}.getAttribute('aria-valuenow')`), '50');
+  assert.equal(await evaluate(`document.getElementById(${progress}.getAttribute('aria-labelledby')).textContent`), 'Context window');
+  const full_files = ['design-spec.pdf', 'requirements.docx', 'wireframes.fig', 'api-spec.yaml', 'user-research.csv'];
+  for (const file of full_files) assert.ok(await evaluate(`${full}.querySelector(${JSON.stringify(`button[aria-label="Remove ${file}"]`)}) !== null`));
+  for (const [label, message] of [['Mention', 'Demo: a mention picker would open here'], ['Attach file', 'Demo: a file picker would open here']]) {
+    await evaluate(`${full}.querySelector('button[aria-label="${label}"]').click()`);
+    await waitFor(`${full}.querySelector('output[data-action]').textContent === ${JSON.stringify(message)}`);
+  }
+  await evaluate(`${full_editor}.focus()`);
+  await send('Input.insertText', {text: '  Full recipe draft  '});
+  const full_disclosure = `${full}.querySelector('button[aria-controls]:not([aria-haspopup])')`;
+  const full_region = `document.getElementById(${full_disclosure}.getAttribute('aria-controls'))`;
+  await evaluate(`${full_disclosure}.click()`);
+  await waitFor(`${full_region}.inert`);
+  assert.equal(await evaluate(`${full_editor}.value`), '  Full recipe draft  ');
+  assert.equal(await evaluate(`${progress}.getAttribute('aria-valuenow')`), '50');
+  assert.ok(await evaluate(`${full}.querySelector('button[aria-label="Microphone"]').closest('[inert]') === null`));
+  await evaluate(`${full_disclosure}.click()`);
+  await waitFor(`!${full_region}.inert`);
+  await evaluate(`${full}.querySelector('button[aria-label="Remove design-spec.pdf"]').click()`);
+  await waitFor(`${full}.querySelector('.astryx-badge').textContent.trim() === '4'`);
+  assert.equal(await evaluate(`${full}.querySelectorAll('button[aria-label^="Remove "]').length`), 4);
+  assert.equal(await evaluate(`${full_editor}.value`), '  Full recipe draft  ');
+  await evaluate(`${full}.querySelector('button[aria-label="Send"]').click()`);
+  await waitFor(`${full}.querySelector('output[data-submit]').textContent === 'Full recipe draft' && ${full_editor}.value === '' && ${full}.querySelector('button[aria-label="Stop"]')`);
+  await evaluate(`${full}.querySelector('button[aria-label="Stop"]').click()`);
+  await waitFor(`${full}.querySelector('button[aria-label="Send"]')`);
+  await evaluate(`${full_editor}.focus()`);
+  await send('Input.insertText', {text: '  Custom editor Enter  '});
+  await press('Enter', 'Enter', 13);
+  await waitFor(`${full}.querySelector('output[data-submit]').textContent === 'Custom editor Enter' && ${full_editor}.value === '' && ${full}.querySelector('button[aria-label="Stop"]')`);
+
+  // Recipe 12 already existed: verify its pin-specific placeholder and framing.
+  const showcase = "document.getElementById('chat-composer-showcase')";
+  assert.equal(await evaluate(`${showcase}.querySelector('textarea').placeholder`), 'Type a message…');
+  assert.equal(await evaluate(`${showcase}.style.inlineSize`), '450px');
+  assert.equal(await evaluate(`${showcase}.style.maxInlineSize`), '100%');
+  assert.equal(await evaluate(`${showcase}.querySelectorAll('textarea').length`), 1);
+  assert.equal(await evaluate(`${showcase}.querySelectorAll('[aria-haspopup="menu"]').length`), 0);
   assert.deepEqual(exceptions, []);
-  console.log('ChatComposer closure: draft ownership, seven-slot composition, and removable six-file attachment drawer passed');
+  console.log('ChatComposer closure: draft ownership, slot composition, attachment recipes, footer/full menus and named showcase passed (not visual parity)');
 });
