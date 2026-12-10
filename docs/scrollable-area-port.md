@@ -217,3 +217,13 @@ executable raster comparison against rendered port output for the four assigned
 arrangements. No such reference captures are available in the allowed fixtures.
 Geometry/DOM assertions do not establish visual parity; no visual parity or
 manual spoken-output claim is made.
+
+### Closure-09 integration repair: suite identifiers
+
+Corrected this assignment's evidence `browser` entries to `scrollable_area` and
+`scrollable_area_closure`. The contribution verifier appends `.browser.mjs`, so
+including `.browser` in the identifier incorrectly selected nonexistent files.
+Validated the staged evidence with
+`python3 scripts/verify_queue_contribution.py --require-closure-evidence --list`
+and `git diff --check`. No production or test assertions changed; Cargo and
+Chrome remain coordinator-owned. The pinned-appearance blocker above remains.

@@ -7,5 +7,5 @@
     "ScrollableArea:12": "Existing catalog_arrangements_render_panel_content_and_named_viewports asserts three section-local sticky labels and twelve cards inside the 300px named sticky viewport. scrollable_area.browser scrolls that viewport and asserts first label pins within 1px of viewport top, then moves above it when its section ends. No production changes needed. Pinned appearance remains BLOCKED on reproducible reference captures and an executable output raster comparison; DOM/sticky geometry alone does not prove visual parity."
   },
   "rust": ["scrollable_area", "scrollable_area_closure"],
-  "browser": ["scrollable_area.browser", "scrollable_area_closure.browser"]
+  "browser": ["scrollable_area", "scrollable_area_closure"]
 }
