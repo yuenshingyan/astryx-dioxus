@@ -8,7 +8,7 @@
     "base_typeahead_closure"
   ],
   "browser": [
-    "base_typeahead.browser",
-    "base_typeahead_closure.browser"
+    "base_typeahead",
+    "base_typeahead_closure"
   ]
 }
