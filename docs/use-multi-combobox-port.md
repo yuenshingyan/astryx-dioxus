@@ -91,6 +91,40 @@ requirements do not assert pinned appearance, manual device behavior, or spoken
 output. No visual parity claim or DOM-as-visual evidence is made. Parent closure
 and the checklist remain with the coordinator.
 
+## Closure assignment useMultiCombobox-closure-05 (:05–08)
+
+Reviewed `AGENTS.md`, both MultiSelector port notes, recovery notes, and saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (unrelated Stack Toast
+verification routing). Read pinned `MultiSelector/hooks.ts` and
+`useMultiCombobox.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`
+and inspected the current hook and navigation module. Assigned behavior already
+exists; production code and showcase were not changed.
+
+Added focused tests to the existing executable `use_multi_combobox` Rust suite:
+
+- `opening_modes_choose_enabled_edges_or_leave_search_unhighlighted`: all opening
+  routes in both search modes, with disabled first and last rows.
+- `navigation_skips_disabled_rows_and_activation_never_closes`: disabled interior
+  rows, forced disabled highlights, both arrow directions, clamped endpoints,
+  all four boundary keys, persistent Enter/Space toggles, Escape and Tab reset.
+- `repeated_letters_cycle_after_current_and_prefix_refines_without_space`:
+  single-letter search after the current item, repeated-letter cycling,
+  multi-letter refinement, Space toggle and reset on close.
+- `search_edit_keys_and_letters_do_not_move_an_open_highlight`: default edit
+  actions, no typeahead/clear/toggle side effects and PageUp/PageDown boundaries.
+
+Extended `use_multi_combobox.browser` to assert Enter opening has no highlight
+and Home/End change the actual input caret without changing active descendant.
+Its existing query insertion, Space, Delete/Backspace and paging assertions remain.
+Evidence is recorded in `closure-evidence/useMultiCombobox-closure-05.json`.
+
+Ran standalone rustfmt on the Rust test file, `node --check` on the browser
+suite, JSON parsing, and `git diff --check`. Cargo, browser execution and all
+shared checks are deferred to the coordinator as requested. No Chrome, server,
+manual device check or spoken-output check was started. These assignments are
+behavioral, not pinned appearance claims; no DOM assertion is offered as visual
+parity evidence. Parent closure and checklist remain with the coordinator.
+
 ## Scope limits and blocked items
 
 No assigned checklist item requires an out-of-scope file. This is not a claim

@@ -21,6 +21,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${input}.focus(); ${input}.click()`);
   await waitFor(isOpen(input));
   assert.ok(await evaluate(`!${active(input)}`));
+  await press('Escape', 27);
+  await waitFor(`!(${isOpen(input)})`);
+  await press('Enter', 13);
+  await waitFor(isOpen(input));
+  assert.ok(await evaluate(`!${input}.hasAttribute('aria-activedescendant')`));
   await press('PageDown', 34);
   await waitFor(`${active(input)}?.textContent.includes('Good first issue')`);
   await press('PageUp', 33);
@@ -33,12 +38,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${active(input)}.getAttribute('aria-checked')`), 'false');
   await press('Backspace', 8);
   await waitFor(`${input}.value === 'doc'`);
+  const beforeCaretKeys = await evaluate(`${input}.getAttribute('aria-activedescendant')`);
   await press('Home', 36);
   await waitFor(`${input}.selectionStart === 0`);
+  assert.equal(await evaluate(`${input}.getAttribute('aria-activedescendant')`), beforeCaretKeys);
   await press('Delete', 46);
   await waitFor(`${input}.value === 'oc' && ${active(input)}?.textContent.includes('Documentation')`);
   await press('End', 35);
   await waitFor(`${input}.selectionStart === 2`);
+  assert.equal(await evaluate(`${input}.getAttribute('aria-activedescendant')`), beforeCaretKeys);
   await press('Enter', 13);
   await waitFor(`${active(input)}?.getAttribute('aria-checked') === 'true'`);
   assert.ok(await evaluate(`${isOpen(input)} && document.activeElement === ${input}`));
