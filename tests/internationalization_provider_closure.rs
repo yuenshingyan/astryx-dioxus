@@ -17,6 +17,40 @@ fn WrapperDirectionProbe() -> Element {
     rsx! { output { "{direction}" } }
 }
 
+#[test]
+fn ambient_direction_uses_nearest_provider_not_dom_direction() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            div { dir: "rtl",
+                section { id: "outside-direction", WrapperDirectionProbe {} }
+                InternationalizationProvider { locale: "ar",
+                    section { id: "outer-direction", WrapperDirectionProbe {} }
+                    InternationalizationProvider { locale: "ar", dir: Some(InternationalizationProviderProps::LTR),
+                        div { id: "inner-direction", dir: "rtl", WrapperDirectionProbe {} }
+                    }
+                    section { id: "restored-direction", WrapperDirectionProbe {} }
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for (id, expected) in [
+        ("outside-direction", "ltr"),
+        ("outer-direction", "rtl"),
+        ("inner-direction", "ltr"),
+        ("restored-direction", "rtl"),
+    ] {
+        let section = html
+            .split(&format!("id=\"{id}\""))
+            .nth(1)
+            .unwrap_or_else(|| panic!("Missing {id}: {html}"));
+        let output = section.split("</output>").next().unwrap_or_default();
+        assert!(output.ends_with(&format!("<output>{expected}")), "{html}");
+    }
+    assert_eq!(html.matches(" dir=\"rtl\"").count(), 2, "{html}");
+}
+
 fn mirrored_locale_case(locale: String) -> Element {
     let dir = InternationalizationProviderProps::get_locale_direction(&locale);
     rsx! {

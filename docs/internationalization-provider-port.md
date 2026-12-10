@@ -163,6 +163,94 @@ Cargo, Chrome, background services, and shared suites were not run, per task
 instructions; the JSON declares executable suites for coordinator execution.
 Parent closure remains with the coordinator.
 
+## Closure assignment 17 (requirements 17–18)
+
+Read `AGENTS.md`, these notes and `docs/queue-recovery.md`; reviewed the saved
+showcase and port notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before
+adding verification. Fetched and read the pinned provider, provider docs,
+`useDirection.ts`, `InternationalizationProvider04Calendar.tsx` and
+`useDirectionHookUsage.tsx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Existing production code and showcase were left unchanged.
+
+- **17 — BLOCKED:** the pinned template switches Gregorian/Japanese/Buddhist
+  calendars around a shared ISO value (`2026-10-30`) used by Calendar and
+  DateInput. Current `src/calendar/component.rs` uses Gregorian month/grid
+  arithmetic and labels; `src/date_input/locale.js` explicitly formats and parses
+  Gregorian dates. Neither consumes the provider's calendar resolver. Existing
+  `all_calendar_ids_resolve_without_native_temporal_and_component_override_wins`
+  verifies aligned calendar resolution and non-aligned native fallback only,
+  not real alternate-calendar control output or shared-value interaction.
+  Authorization to edit `src/calendar/` and `src/date_input/` (including
+  formatting/parsing/navigation helpers) is required. Japanese and Buddhist
+  need no Temporal dependency; broader non-aligned calendar verification needs
+  approved supported/missing Temporal fixtures in browser and server hosts.
+  No placeholder calendar demo or resolver-only fidelity claim was added.
+- **18 (behavior):** the existing showcase reads ambient context in Sparkline
+  and redraws the same canvas on EN → AR → EN. Existing browser assertions check
+  host `Intl.Locale`, wrapper/computed/context direction, latest-point alpha and
+  clearing of the opposite side. Added full bitmap comparisons asserting RTL
+  differs from initial LTR and the LTR round trip restores the drawing (with the
+  rasterization tolerance documented below). New SSR
+  `ambient_direction_uses_nearest_provider_not_dom_direction` checks default LTR
+  inside a DOM RTL wrapper, outer derived RTL, nested explicit LTR despite DOM
+  RTL, and restored outer RTL scope. These tests verify behavior without
+  modifying the implementation.
+
+**Pinned appearance remains BLOCKED:** reproducible captures of the pinned
+upstream and port plus an executable reference-output comparison are required.
+The bitmap round-trip is a redraw regression check, not an upstream comparison.
+The current sparkline insets its x endpoints by 4px whereas the pinned source
+uses 0/width, and the pinned canvas has a border and radius absent in the port;
+no exact appearance parity is asserted. No device or spoken-output checks were
+performed. Parent closure remains with the coordinator.
+
+Local checks: standalone rustfmt on the changed Rust suite, Node syntax check,
+evidence JSON parsing and `git diff --check`. Cargo, Chrome, background services
+and shared suites were not run per assignment; the evidence declares existing
+executable suites for coordinator execution.
+
+### Assignment 17 integration repair
+
+The coordinator's check at `03e3fe1b4b7072f9c63bd4192b3168ce0d995b4a`
+passed both declared Rust suites but failed the exact RGBA round-trip assertion.
+The logged differences include edge alpha and unpremultiplied color rounding;
+canvas readback can change raster backends, so byte identity is not a stable
+contract. Production drawing remains unchanged. `assertSameCanvasDrawing` now
+compares every pixel in both directions using premultiplied RGBA, a one-pixel
+neighborhood and a maximum per-channel difference of 32/255. This allows local
+antialiasing variation without averaging away a missing or displaced segment.
+The existing latest-point, cleared-opposite-side, direction and identity checks
+remain exact. This is still only a redraw regression check, not pinned parity.
+
+Local repair checks: Node syntax check, synthetic comparator checks (identical
+and edge-jittered output accepted; blank, mirrored, missing-segment and wrong-color
+output rejected), evidence JSON parse and `git diff --check`. Cargo and Chrome
+were not run; combined-suite execution remains with the coordinator. Requirement
+17 and pinned appearance prerequisites above remain BLOCKED.
+
+### Assignment 17 second integration repair
+
+The check log for checkpoint `bbb688e2530912fd59a62fd21d0323bab780aa15`
+again passed the Rust suites but rejected the canvas round trip near (141, 15).
+The previous per-pixel coverage tolerance was still raster-backend-sensitive.
+`assertSameCanvasDrawing` now compares stroke support bidirectionally: each
+pixel with alpha at least 32 must have a pixel within one pixel in the other
+bitmap with alpha at least 32 and RGB channels within 8. Coverage magnitudes
+are deliberately not compared; the low-alpha fringe is ignored. The reference
+must contain visible stroke pixels. This checks geometry and color, not identical
+antialiasing or pinned upstream appearance. Endpoint alpha, opposite-side
+clearing, canvas identity, direction and RTL bitmap-difference assertions remain.
+No production code changed.
+
+`assertCanvasComparatorRegressionCases` runs before the browser checks. It accepts
+identical output and a one-pixel shift with coverage changed from 255 to 80;
+it rejects blank output, a missing segment, a mirrored stroke, a two-pixel shift
+and a wrong-color stroke. Local checks: these synthetic cases executed under
+Node without importing the browser harness, Node syntax, evidence JSON parsing
+and diff whitespace. Cargo, Chrome and shared suites were not run. Coordinator
+browser execution is still required; no passing browser result is claimed.
+Requirement 17 and pinned-appearance blockers remain unchanged.
+
 ## Closure assignment 13 (requirements 13–16)
 
 Read `AGENTS.md`, these notes and `docs/queue-recovery.md`; reviewed the saved

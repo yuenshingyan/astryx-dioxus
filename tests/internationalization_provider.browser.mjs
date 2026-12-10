@@ -1,6 +1,66 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
+function assertSameCanvasDrawing(actual, expected, width, height) {
+  assert.equal(actual.length, width * height * 4);
+  assert.equal(expected.length, actual.length);
+  // Readback can switch raster backends, changing edge coverage substantially.
+  // Compare colored stroke support, not coverage: every pixel with alpha >= 32
+  // must have a same-color neighbor within one pixel, in both directions.
+  // Low-alpha fringe is ignored; missing/displaced segments cannot average away.
+  assert.ok(expected.some((value, index) => index % 4 === 3 && value >= 32),
+    'The reference drawing must contain a visible stroke');
+  const matches = (source, target, x, y) => {
+    const sourceIndex = (y * width + x) * 4;
+    if (source[sourceIndex + 3] < 32) return true;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const tx = x + dx;
+        const ty = y + dy;
+        if (tx < 0 || ty < 0 || tx >= width || ty >= height) continue;
+        const targetIndex = (ty * width + tx) * 4;
+        if (target[targetIndex + 3] < 32) continue;
+        const hasSameColor = [0, 1, 2].every(channel =>
+          Math.abs(source[sourceIndex + channel] - target[targetIndex + channel]) <= 8);
+        if (hasSameColor) return true;
+      }
+    }
+    return false;
+  };
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      assert.ok(matches(actual, expected, x, y) && matches(expected, actual, x, y),
+        `LTR round trip drawing differs near (${x}, ${y})`);
+    }
+  }
+}
+
+function assertCanvasComparatorRegressionCases() {
+  const width = 20;
+  const height = 10;
+  const drawing = ({alpha = 255, dy = 0, missing = false, mirrored = false,
+    color = [0, 100, 224]} = {}) => {
+    const pixels = Array(width * height * 4).fill(0);
+    for (let x = 2; x < 18; x++) {
+      if (missing && x >= 8 && x <= 12) continue;
+      const y = (mirrored ? 7 - Math.floor(x / 3) : Math.floor(x / 3)) + dy;
+      pixels.splice((y * width + x) * 4, 4, ...color, alpha);
+    }
+    return pixels;
+  };
+  const reference = drawing();
+  const compare = actual => assertSameCanvasDrawing(actual, reference, width, height);
+  compare(reference);
+  // Large coverage changes and a one-pixel raster shift preserve stroke geometry.
+  compare(drawing({alpha: 80, dy: 1}));
+  for (const invalid of [Array(reference.length).fill(0), drawing({missing: true}),
+    drawing({mirrored: true}), drawing({dy: 2}), drawing({color: [224, 0, 0]})]) {
+    assert.throws(() => compare(invalid), /LTR round trip drawing differs/);
+  }
+}
+
+assertCanvasComparatorRegressionCases();
+
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
@@ -78,13 +138,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     })()`);
   };
   await checkSparkline('ltr', 196, 4);
+  // This is a redraw regression comparison, not a pinned upstream visual reference.
+  const canvasPixels = `Array.from(${canvas}.getContext('2d').getImageData(0, 0, 200, 60).data)`;
+  const initialLtrPixels = await evaluate(canvasPixels);
   await evaluate(`void (window.i18nTestCanvas = ${canvas})`);
   await evaluate(`${hook}.querySelector('[data-value="ar"]').click()`);
   await checkSparkline('rtl', 4, 196);
+  assert.notDeepEqual(await evaluate(canvasPixels), initialLtrPixels, 'RTL redraw changes the canvas bitmap');
   assert.equal(await evaluate(`${canvas} === window.i18nTestCanvas`), true);
   await evaluate(`${hook}.querySelector('[data-value="en"]').click()`);
   await checkSparkline('ltr', 196, 4);
   assert.equal(await evaluate(`${canvas} === window.i18nTestCanvas`), true);
+  assertSameCanvasDrawing(await evaluate(canvasPixels), initialLtrPixels, 200, 60);
 
   assert.deepEqual(exceptions, []);
   console.log('InternationalizationProvider: shipped/local catalogs, sparse overrides, layout direction and canvas drawing passed');
