@@ -348,6 +348,20 @@ source-reconstructed computed-style/geometry comparisons are not visual parity.
 No placeholder captures were added, and parent closure remains with the
 coordinator.
 
+### Text-closure-09 integration repair
+
+Checkpoint `04047c55013fc14cf914d4f52563ede5341cf343` exposed an overbroad
+substring assertion in the Heading composition test. Heading intentionally shares
+`astryx-text--color-*` and display modifiers; these do not make it a Text root.
+The test now parses the class attribute into whitespace-delimited tokens, requires
+exact `astryx-heading` and matching level tokens, and rejects only the exact
+`astryx-text` root token. Native h1–h6 and sample-content assertions remain.
+No production code changed. Re-read the pinned Heading levels template and checked
+current Heading class construction. Direct rustfmt, JSON validation, a standalone
+class-token regression check using the reported failing markup, and diff whitespace
+checks passed. Cargo and Chrome were not run; coordinator suite execution remains
+required. The pinned raster-reference blocker above is unchanged.
+
 ## Verification
 
 Run from the project root with `CARGO_INCREMENTAL=0`; cargo checks used the

@@ -90,9 +90,23 @@ fn text_heading_levels_uses_heading_family_for_all_six_native_levels() {
             .split_once(&format!("</h{level}>"))
             .expect("closed heading")
             .0;
-        assert!(root.contains("astryx-heading"), "{root}");
+        let classes: Vec<_> = root
+            .split_once("class=\"")
+            .expect("heading classes")
+            .1
+            .split_once('"')
+            .expect("closed class attribute")
+            .0
+            .split_whitespace()
+            .collect();
+        assert!(classes.contains(&"astryx-heading"), "{root}");
+        assert!(
+            classes.contains(&format!("astryx-heading--level-{level}").as_str()),
+            "{root}"
+        );
         assert!(root.contains(&format!(">Heading {level}")), "{root}");
-        assert!(!root.contains("astryx-text"), "{root}");
+        // Heading shares Text modifiers, but must not become a Text root.
+        assert!(!classes.contains(&"astryx-text"), "{root}");
     }
 }
 
