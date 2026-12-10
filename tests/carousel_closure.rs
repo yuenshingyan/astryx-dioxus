@@ -3,9 +3,10 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{Carousel, CarouselSlide};
 
-#[test]
-fn custom_names_preserve_carousel_and_slide_semantics() {
-    let html = render_element(rsx! {
+#[component]
+fn CustomNamedCarousel() -> Element {
+    // Callback props must be constructed while the SSR component runtime is active.
+    rsx! {
         Carousel {
             label: "Featured articles",
             previous_label: "Earlier articles",
@@ -16,7 +17,12 @@ fn custom_names_preserve_carousel_and_slide_semantics() {
                 CarouselSlide { key: "a".to_owned(), content: rsx! { "First article" } },
             ],
         }
-    });
+    }
+}
+
+#[test]
+fn custom_names_preserve_carousel_and_slide_semantics() {
+    let html = render_element(rsx! { CustomNamedCarousel {} });
     for attribute in [
         "role=\"region\"",
         "aria-roledescription=\"carousel\"",

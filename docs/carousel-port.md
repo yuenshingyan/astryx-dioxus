@@ -161,6 +161,22 @@ Repair checks: staged closure-evidence selection (`--require-closure-evidence
 Cargo and Chrome were not run. The pinned Cards visual-reference blocker above
 remains unchanged.
 
+## Carousel-closure-05 SSR runtime repair
+
+Integration checkpoint `04047c55013fc14cf914d4f52563ede5341cf343` reported a
+Dioxus runtime panic in `custom_names_preserve_carousel_and_slide_semantics`.
+The test constructed its `slide_label` callback in the outer `rsx!` before
+`render_element` established a runtime. Moved that fixture into
+`CustomNamedCarousel`, rendered by the SSR runtime. All custom region, navigation
+and slide-name assertions, wrapper count, rendered-order and absent-live-region
+assertions remain unchanged. No production code changed and no integration
+checkpoint was merged.
+
+Repair checks: standalone rustfmt, `node tests/carousel_wheel.mjs`, JSON parsing
+and `git diff --check` passed. Cargo and Chrome were not run as instructed;
+coordinator rerun of `carousel` and `carousel_closure` remains required. The
+pinned Cards reference-capture/raster-comparison blocker remains unchanged.
+
 ## Blocked requirements
 
 `Carousel:04` and `Carousel:11` can use the new `CarouselWithSnapPaging` companion, which preserves `CarouselProps.has_snap: bool`. The exact `Carousel { has_snap: paging }` spelling remains blocked on approval for a public API change. Browser and physical-input verification for the paging companion and example are still open.
