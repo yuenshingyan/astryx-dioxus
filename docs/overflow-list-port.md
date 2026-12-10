@@ -134,3 +134,54 @@ is presented as visual parity. Parent closure is left to the coordinator.
 `tests/overflow_list.rs` adds SSR assertions for the default gap, all spacing tokens, uncapped fit-state markup, the inert copy, and floor-over-cap precedence. `tests/overflow_list.browser.mjs` covers shrink/grow, indicator geometry and accessibility exposure, notification deduplication, same-count reorder, callback replacement without a repeat report, visible DOM identity on reorder, start-edge retention, badge resize, the fixed cap despite ample width, and keyboard opening, menu contents, and Escape focus return for both dropdown examples. The coordinator's first SSR run passed the spacing and bounds tests, but the fit-state fixture constructed its callback before Dioxus had a runtime. The fixture now creates it during the root render and checks that the indicator appears only in the sizing copy. The repaired SSR test and browser suite are pending coordinator verification. Earlier single-row Chrome results predate the notification, keyed wrapper and example changes.
 
 Manual checks remain open: compare the named examples against the pinned originals, including theme and RTL; exercise resize handles and keyboard/screen-reader behavior across engines; check focus when a focused item collapses. Upstream first-paint timing, batched measurement, and resize-loop deferral are not claimed by this Dioxus controller.
+
+
+## Closure assignment `OverflowList-closure-09`
+
+Read `AGENTS.md`, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast runner mapping,
+not missing OverflowList work). Re-read pinned core `OverflowList.tsx`,
+`OverflowList.doc.mjs` and the four assigned CLI templates at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected the existing component,
+showcase, CSS, shared measurement controller and focused suites. No production
+code was changed: the three single-row examples already exist.
+
+- **09 — Multi-row Tags: BLOCKED.** The pinned template uses ten info tags,
+  gap 1, `maxRows={2}`, a neutral `+N` badge and a 260px resizable Card.
+  The port has no `max_rows` prop, row-height measurement, bounded row packing
+  or named multi-row showcase. Required prerequisites: permission to modify
+  `src/hooks/use_overflow.js` and `src/hooks/use_overflow.rs` (outside this
+  assignment's allowlist), and approval to extend the public
+  `OverflowListProps` API used by existing struct literals. No fake two-row
+  CSS-only example or duplicate component-local controller was added.
+- **10 — Badge Tags:** Existing browser suite `overflow_list` compares the
+  exact visible prefix and `+N` remainder at 170px, gap 4px, and all five
+  ordered tags at 640px. Added assertions for the named heading, computed
+  horizontal resize/hidden overflow/80px minimum, nonempty retained tags and
+  remainder, in-row bounds and common top, further 120px prefix/count and
+  monotonic retained count, and removal of the count badge on grow-back.
+- **11 — Dropdown Actions:** Existing `overflow_list` compares all six actions
+  at 700px, prefix retention at 200px, trigger count and exact hidden suffix
+  menu labels, ArrowDown opening, Escape focus return and trigger removal on
+  grow-back. Added the named heading and computed horizontal resize/hidden
+  overflow/100px minimum assertions. These are toolbar behavior checks, not
+  action-business-logic or visual-parity claims.
+- **12 — Showcase:** Existing `overflow_list` compares all five buttons at
+  400px, the ordered prefix at 170px and exact `+N more` text, then grow-back
+  and indicator removal via exact button-list comparison. Added the exact
+  `OverflowList` heading assertion. Existing Rust suite `overflow_list` checks
+  fit-state indicator absence and hidden renderer entries with original
+  children/keys/indices for both collapse edges.
+
+**Pinned appearance for 09–12 remains BLOCKED:** no reproducible upstream
+reference captures for these four examples were supplied. Required prerequisite:
+reference images with pinned revision, viewport, DPR, theme, fonts and state
+metadata plus an executable reference-versus-port raster comparison. DOM,
+computed-style and rectangle assertions above do not prove visual parity.
+
+Declared executable coordinator suites: Rust `overflow_list`, browser
+`overflow_list`. Cargo and Chrome were intentionally not run; all browser
+assertions await coordinator execution. Local `node --check
+ tests/overflow_list.browser.mjs`, evidence JSON parsing and `git diff --check`
+passed. No background service, manual device or spoken-output check was run.
+Parent closure remains coordinator-owned.

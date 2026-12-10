@@ -18,6 +18,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const expectReport = text => `${report} === ${JSON.stringify(text)}`;
   const settle = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))');
   await waitFor(exact(labels));
+  assert.equal(await evaluate(`${node('overflow-list-showcase')}.querySelector('h3').textContent.trim()`), 'OverflowList');
   await evaluate('document.fonts.ready.then(() => true)');
   await settle();
   const singleLineGeometry = `(() => {
@@ -110,16 +111,36 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(matches(startNames, steps));
 
   const badges = row('overflow-list-badge-frame');
+  assert.equal(await evaluate(`${node('overflow-list-badge-tags')}.querySelector('h3').textContent.trim()`), 'OverflowList — Badge Tags');
+  assert.deepEqual(await evaluate(`(() => {
+    const style = getComputedStyle(${node('overflow-list-badge-frame')});
+    return [style.resize, style.overflowX, style.minWidth];
+  })()`), ['horizontal', 'hidden', '80px'], 'badge row exposes the pinned horizontal resize affordance');
   const badgeNames = texts(badges, ':scope > *');
   const allBadges = ['React', 'TypeScript', 'StyleX', 'Storybook', 'Vitest'];
   assert.equal(await evaluate(`getComputedStyle(${badges}).columnGap`), '4px');
   await evaluate(`${node('overflow-list-badge-frame')}.style.width = '170px'`);
   await waitFor(`${badgeNames}.at(-1)?.startsWith('+')`);
   const foldedBadges = await evaluate(badgeNames);
+  assert.ok(foldedBadges.length > 1 && foldedBadges.length <= allBadges.length, 'badge fixture retains tags and collapses a nonempty remainder');
   assert.deepEqual(foldedBadges.slice(0, -1), allBadges.slice(0, foldedBadges.length - 1));
   assert.equal(foldedBadges.at(-1), `+${allBadges.length - foldedBadges.length + 1}`);
+  assert.ok(await evaluate(`(() => {
+    const row = ${badges};
+    const boxes = Array.from(row.children, child => child.getBoundingClientRect());
+    const bounds = row.getBoundingClientRect();
+    return boxes.every(box => box.left >= bounds.left - 1 && box.right <= bounds.right + 1)
+      && boxes.every(box => Math.abs(box.top - boxes[0].top) < 1);
+  })()`), 'collapsed badges and count fit on one visible row');
+  await evaluate(`${node('overflow-list-badge-frame')}.style.width = '120px'`);
+  await settle();
+  const narrowBadges = await evaluate(badgeNames);
+  assert.ok(narrowBadges.length <= foldedBadges.length, 'further shrink cannot reveal additional tags');
+  assert.deepEqual(narrowBadges.slice(0, -1), allBadges.slice(0, narrowBadges.length - 1));
+  assert.equal(narrowBadges.at(-1), `+${allBadges.length - narrowBadges.length + 1}`);
   await evaluate(`${node('overflow-list-badge-frame')}.style.width = '640px'`);
   await waitFor(matches(badgeNames, allBadges));
+  assert.equal(await evaluate(`${badges}.children.length`), allBadges.length, 'grow-back removes the count badge');
 
   const actions = ['Save', 'Edit', 'Duplicate', 'Share', 'Archive', 'Delete'];
   const capped = row('overflow-list-capped-frame');
@@ -151,6 +172,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await checkRemainderMenu(capped, actions.slice(3));
 
   const toolbarFrame = node('overflow-list-dropdown-frame');
+  assert.equal(await evaluate(`${node('overflow-list-dropdown-actions')}.querySelector('h3').textContent.trim()`), 'OverflowList — Dropdown Actions');
+  assert.deepEqual(await evaluate(`(() => {
+    const style = getComputedStyle(${toolbarFrame});
+    return [style.resize, style.overflowX, style.minWidth];
+  })()`), ['horizontal', 'hidden', '100px'], 'toolbar exposes the pinned horizontal resize affordance');
   await evaluate(`${toolbarFrame}.style.width = '700px'`);
   await waitFor(matches(ordinaryButtons(toolbar), actions));
   await evaluate(`${toolbarFrame}.style.width = '200px'`);
