@@ -20,6 +20,53 @@ Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/
 
 Automatic mobile bar/drawer placement and full upstream menu focus/hover parity are separate integration work.
 
+## TopNav-closure-05 (:05–08)
+
+Agent-01 reviewed `AGENTS.md`, all TopNav component port notes,
+`docs/queue-recovery.md`, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only Stack Toast verifier routing).
+Retrieved and read all four assigned `.doc.mjs` / `.tsx` pairs at the pin.
+They are preserved in `tests/fixtures/top-nav-closure/`, with source paths,
+SHA-256 and Git blob hashes in `recipes-provenance.json`.
+The four compositions already exist; production code and CSS are unchanged.
+Existing adaptations include local fragment destinations, replacement outline
+artwork and application-specific landmark labels.
+
+Focused coverage added:
+
+- `top_nav_closure` imports the actual showcase module.
+  `centered_recipe_places_selected_links_between_heading_and_end_controls`
+  checks heading/center/end boundaries, ordered Home/Products/About anchors,
+  current-page state, balanced end and Search/Profile controls.
+  `enterprise_recipe_keeps_icon_links_and_primary_upgrade_in_separate_slots`
+  checks three SVGs (brand and two destinations), Dashboard selection,
+  Search/Notifications and the primary Upgrade CTA in the end slot.
+- Existing executable browser suite `top_nav` now asserts all four exact catalog
+  titles, centered link/utility order, Dashboard selection, primary CTA styling,
+  and Enter-triggered fresh Search/Profile/Notifications toast feedback.
+  It compares every hover product's ordered title/description/decorative SVG/href
+  and every mega product's ordered title/description/decorative SVG, plus exact
+  promotional copy, loaded image, CTA href and Sign in/Get started controls.
+  Existing assertions verify wide centered flanks, narrow wrapping, hover handoff
+  without stealing focus, full bar-width mega bounds and promotion placement.
+
+Local checks: direct rustfmt with child traversal disabled, Node syntax check,
+fixture hash/JSON checks and `git diff --check`. Cargo, Chrome and runtime tests
+were not run, per assignment; the coordinator must execute the declared suites.
+No manual device or spoken-output verification is claimed.
+
+**BLOCKED for full pinned appearance on :05–08:** source copies and DOM/geometry
+assertions are not visual evidence. The existing `top_nav_closure` browser suite
+actually compares RGBA output against independent container CSS, but deliberately
+holds leaf artwork/styles constant and covers only ordinary/centered wrappers;
+it does not certify these complete recipes. Required prerequisite: reproducible
+reference captures of all four pinned compositions (hover menu and mega panel
+open), recording viewport/DPR, browser, Neutral theme, font readiness and original
+icon/image assets, plus an executable reference-versus-Rust image comparison run
+by the coordinator. An approved complete independent source replay could replace
+the reference capture source. No full-recipe raster comparator is claimed here.
+Parent closure remains coordinator-owned.
+
 ## TopNav-closure-01 evidence boundary
 
 - Reviewed saved tree `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md` before editing. That commit changes only Stack Toast verification; the existing TopNav tests/layout and seven compositions were retained without production edits.
