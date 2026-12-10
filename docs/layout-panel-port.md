@@ -88,6 +88,42 @@ Navigation raster captures at the pinned revision, with recorded viewport, theme
 font and scale, and an executable comparison of Rust output to those captures.
 None is available here; geometry and DOM assertions do not prove visual parity.
 
+## Closure assignment LayoutPanel-closure-09
+
+Reviewed `AGENTS.md`, the recovery notes, the saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast tooling only),
+and the current panel/showcase/tests. Fetched and read the upstream component,
+component documentation, specification and `LayoutPanelShowcase.tsx`/`.doc.mjs`
+at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The Showcase source SHA-256 is
+`f67f6339a335e0b11cf87bab6fee3d48c91052fc3852281d7ac968eac3919e6b`;
+its doc hash is `64a6364741079feb439031a2da953c6754e6a70628d5827473dadcbd6e338fcb`.
+The source uses one 140px navigation panel, four list rows, muted cards in the
+header/content/footer, and dividers on the header, panel and footer. The doc's
+sidebar/detail/secondary-content description is a usage description, not three
+separate templates.
+
+The existing `LayoutPanelShowcase` already renders this arrangement; no production
+or showcase changes were needed. Extended executable browser suite `layout_panel`
+with the `Dashboard navigation` AX name and the assertion
+`LayoutPanelShowcase retains the pinned sidebar/content/header/footer arrangement`
+at 400px and 220px layout widths. It checks fill mode, slot order, exactly one
+panel, fixed 140px width, content beside the panel, full-width header/footer above
+and below the middle row, three muted cards, and all three dividers. Existing
+assertions check the four row labels and Overview's current-page cue. The cue is
+still demo styling rather than upstream ListItem selected-state paint.
+
+Checks run: `node --check tests/layout_panel.browser.mjs` and `git diff --check`.
+Cargo and browser runtime suites were not run, as instructed; the coordinator
+must execute the declared suites. No manual device or spoken-output checks are
+claimed. Parent closure remains with the coordinator.
+
+**BLOCKED (09 pinned appearance):** a reproducible capture of the actual upstream
+Showcase at the pinned revision is missing. Prerequisite: reference raster(s)
+with recorded viewport, theme, fonts and device scale, plus an executable image
+comparison against the Rust Showcase at the same settings. DOM, geometry and
+computed styles are not visual parity evidence. No synthetic port screenshot is
+substituted for that reference.
+
 ## Blocked
 
 - **05–06 (hand-built or hook-backed props and motion):** The Rust Resizable API exposes a region, not the shared upstream props form. The hook/handle also lack the upstream pane-lending and edge-reveal lifecycle. This needs the Resizable owner's `src/resizable/use_resizable.rs`, `src/resizable/resize_handle.rs`, and `src/resizable/mod.rs`, a Resizable-owned counterpart to `resizablePane.ts` (`src/resizable/resizable_pane.rs`), and `src/lib.rs` for any new public props export. Those paths are outside this assignment. A separate LayoutPanel-only controller would bypass the same-region handle contract. Once that work lands, verify motion direction and reduced-motion behavior in the browser.

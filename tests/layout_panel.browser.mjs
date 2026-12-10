@@ -119,6 +119,48 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       rows: ['Overview','Analytics','Reports','Settings'], current: 'Overview', hasContent: true, hasHeader: true, hasFooter: true},
   ]);
 
+  assert.deepEqual(await ax('layout-panel-showcase'), ['navigation', 'Dashboard navigation']);
+  for (const width of [400, 220]) {
+    assert.deepEqual(await evaluate(`(() => {
+      const panel = document.getElementById('layout-panel-showcase');
+      const layout = panel.closest('.astryx-layout');
+      const previous = layout.style.width;
+      layout.style.width = '${width}px';
+      const inner = layout.querySelector('.astryx-layout__inner');
+      const header = inner.querySelector('.astryx-layout-header');
+      const footer = inner.querySelector('.astryx-layout-footer');
+      const content = inner.querySelector('.astryx-layout-content');
+      const middle = inner.querySelector('.astryx-layout__middle');
+      const box = node => node.getBoundingClientRect();
+      const result = {
+        fill: layout.dataset.height,
+        slotOrder: [...inner.children].map(node =>
+          node === header ? 'header' : node === middle ? 'middle' : node === footer ? 'footer' : 'unexpected'),
+        panelCount: layout.querySelectorAll('.astryx-layout-panel').length,
+        fixedWidth: box(panel).width,
+        besideContent: box(content).left >= box(panel).right - 0.1,
+        sameRow: Math.abs(box(panel).top - box(middle).top) < 0.1,
+        headerAbove: box(header).bottom <= box(middle).top + 0.1,
+        footerBelow: box(footer).top >= box(middle).bottom - 0.1,
+        frameSpans: [header, footer].every(node =>
+          Math.abs(box(node).left - box(middle).left) < 0.1 &&
+          Math.abs(box(node).right - box(middle).right) < 0.1),
+        mutedCards: [header, content, footer].map(node =>
+          node.querySelectorAll('.astryx-card[data-variant="muted"]').length),
+        dividers: [header, panel, footer].map(node =>
+          node === panel ? node.classList.contains('astryx-layout-panel--divider') :
+            node.getAttribute('data-divider') === 'true'),
+      };
+      layout.style.width = previous;
+      return result;
+    })()`), {
+      fill: 'fill', slotOrder: ['header', 'middle', 'footer'], panelCount: 1,
+      fixedWidth: 140, besideContent: true, sameRow: true,
+      headerAbove: true, footerBelow: true, frameSpans: true,
+      mutedCards: [1, 1, 1], dividers: [true, true, true],
+    }, `LayoutPanelShowcase retains the pinned sidebar/content/header/footer arrangement at width ${width}`);
+  }
+
   assert.deepEqual(await ax('layout-panel-navigation'), ['navigation', 'Example navigation']);
   for (const width of [400, 220]) {
     assert.deepEqual(await evaluate(`(() => {
