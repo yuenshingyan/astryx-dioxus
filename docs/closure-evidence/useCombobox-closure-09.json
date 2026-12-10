@@ -1,0 +1,10 @@
+{
+  "assignment": "useCombobox-closure-09",
+  "requirements": {
+    "useCombobox:09": "BLOCKED: base fc0b1664 contains no standalone use_combobox hook or suite. Reviewed saved recovery 03224b9a: Delete/Backspace branch gates on !has_search, !is_open and value.is_some(), then invokes on_clear. This source inspection is not an executed callback-count assertion or a use_typeahead-first/fallback comparison. Prerequisite: coordinator integrate the recovered hook and resolve its recorded browser failure before focused key-matrix/composition testing. Requested f8e2af3084dc5cf820d73b6f300644979d4c2bbb only changes Stack Toast verifier scripts.",
+    "useCombobox:10": "BLOCKED: recovered caller fixture is absent from the assigned base. Pinned upstream useComboboxHookUsage.tsx sets first enabled match or -1 and announces count/No one matches, with empty text beside listbox. No current executable new-query index, polite-live-region text, or non-option-sibling assertions exercise this hook. Prerequisite: integrate the standalone hook and caller fixture before extending those assertions. No DOM or visual parity claim.",
+    "useCombobox:11": "BLOCKED: no current hook/example; recovered fixture uses native styled input under Typeahead, not TextInput under Selector. Current TextInput lacks native combobox attribute spread and blur forwarding. Exact prerequisites: approval/allowlist expansion for src/text_input/component.rs and necessary public exports/tests, plus examples/showcase/selector.rs registration of useComboboxHookUsage. Then assert field focus across arrows/Enter/Escape, empty headless SSR, and in-flow/dialog usage. Existing dependency Rust assertions defaults_require_only_labels_and_match_callback and country_example_keeps_dom_order_and_separates_focus_from_selection do not prove this requirement. No reference captures/comparisons, device checks or speech checks performed. See docs/use-combobox-port.md for recovery audit."
+  },
+  "rust": ["use_typeahead"],
+  "browser": ["use_typeahead"]
+}
