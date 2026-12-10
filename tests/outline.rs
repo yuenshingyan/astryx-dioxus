@@ -80,6 +80,15 @@ fn renders_all_heading_levels_in_one_ordered_tab_sequence() {
     assert_eq!(html.matches("<li>").count(), 6, "{html}");
     assert!(!html.contains("tabindex"), "{html}");
     assert!(!html.contains("aria-expanded"), "{html}");
+    assert!(!html.contains("role=\"tree"), "{html}");
+    let labels: Vec<_> = html
+        .split("<a ")
+        .skip(1)
+        .map(|link| link.split_once("</a>").expect("complete link").0)
+        .collect();
+    for (index, link) in labels.iter().enumerate() {
+        assert!(link.contains(&format!("Heading {}", index + 1)), "{link}");
+    }
     let links: Vec<_> = html
         .split("<a ")
         .skip(1)
