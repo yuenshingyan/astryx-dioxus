@@ -99,6 +99,18 @@ approval that the documented stylesheet-backed equivalent satisfies the intended
 contract. Current behavior tests do not establish that missing authoring API.
 Parent closure remains with the coordinator.
 
+### Integration repair
+
+The coordinator's integration run failed in
+`media_children_preserve_the_ambient_theme_and_sibling_in_all_theme_modes`
+because constructing reactive component props in `rsx!` before `render_element`
+entered a Dioxus runtime. The fixture now builds that tree inside
+`VirtualDom::new_with_props`, rebuilds it, and calls `dioxus_ssr::render`, matching
+the existing Theme tests. All six mode combinations and assertions are retained;
+production code is unchanged. Direct rustfmt and whitespace checks were run;
+Cargo and browser execution remain deferred to the coordinator. The integration
+failure is not claimed resolved by an executed Rust test here.
+
 ## Blocked / separately owned
 
 - **03 (image pixels):** Core MediaTheme is not supposed to sample CSS background images. Upstream's separate `useImageMode` samples a caller-provided image URL, then the caller can pass the resulting side as an explicit mode. There is no Rust port of that hook in this baseline. Adding it would need `src/hooks/use_image_mode.rs`, `src/hooks/mod.rs`, and `src/lib.rs` (all outside this assignment). The MediaTheme fallback for CSS images stays in place; no hook was moved into the theme module.
