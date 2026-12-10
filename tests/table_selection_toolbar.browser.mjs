@@ -12,6 +12,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     `(${checkboxes(region)}.length === ${total} && [...${checkboxes(region)}].filter(input => input.checked).length === ${checked})`;
   const matches = (toolbar, text) => `${toolbar}?.textContent.includes(${JSON.stringify(text)})`;
   const click = target => evaluate(`${target}.click()`);
+  const assertToolbarContract = async (target, size, variant) => {
+    const contract = await evaluate(`(() => {
+      const toolbar = ${target};
+      return {
+        size: toolbar.dataset.size,
+        variant: toolbar.dataset.variant,
+        actionSizes: [...toolbar.querySelectorAll('button')].map(button => button.dataset.size),
+        startActions: toolbar.querySelectorAll('.astryx-toolbar__start button').length,
+        end: [...toolbar.querySelector('.astryx-toolbar__end').children].map(node => node.tagName),
+      };
+    })()`);
+    assert.equal(contract.size, size);
+    assert.equal(contract.variant, variant);
+    assert.ok(contract.startActions > 0, 'product actions occupy logical-start slot');
+    assert.deepEqual(contract.end, ['SPAN', 'BUTTON'], 'count precedes complete-clear at end');
+    assert.ok(contract.actionSizes.length > 1);
+    assert.ok(contract.actionSizes.every(actionSize => actionSize === size), JSON.stringify(contract));
+  };
   const press = async (key, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) {
       await send('Input.dispatchKeyEvent', {
@@ -29,6 +47,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(`${checkboxes(inFlow)}[1]`);
   await click(`${checkboxes(inFlow)}[3]`);
   await waitFor(matches(toolbar, '2 selected'));
+  await assertToolbarContract(toolbar, 'sm', 'muted');
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(n => n.role?.value === 'toolbar' && n.name?.value === 'Bulk actions'));
   assert.ok(nodes.some(n => n.role?.value === 'button' && n.name?.value === 'Unselect All'));
@@ -59,6 +78,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const unselectedTableTop = await evaluate(`${tableTop} + ${floating}.scrollTop`);
   await click(`${checkboxes(floating)}[1]`);
   await waitFor(matches(floatingToolbar, '1 selected'));
+  await assertToolbarContract(floatingToolbar, 'md', 'section');
   assert.equal(await evaluate(`${floatingSurface}.nextElementSibling === ${floating}.querySelector('.astryx-table-scroll-wrapper')`), true);
   assert.equal(await evaluate(`getComputedStyle(${floatingSurface}).position`), 'sticky');
   const floatingGeometry = `[
@@ -88,6 +108,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(`${checkboxes(matching)}[1]`);
   await waitFor(`${matches(actions, '1 selected')} && !${scope} && ${checkboxes(matching)}[0].indeterminate`);
   assert.equal(await evaluate(`${actions}.getAttribute('aria-label')`), 'Report bulk actions');
+  await assertToolbarContract(actions, 'lg', 'transparent');
+  assert.equal(await evaluate(`${actions}.querySelector('.astryx-toolbar__end button').textContent.trim()`), 'Clear report selection');
   await click(next);
   await waitFor(`${pageRows('Report 4')} && ${counts(matching, 0, 4)} && ${matches(actions, '1 selected')}`);
   await click(`${checkboxes(matching)}[0]`);
