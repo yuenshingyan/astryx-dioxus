@@ -3,6 +3,80 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{ChatDensity, ChatMessage, ChatMessageBubble, ChatMessageSender};
 
+#[component]
+fn NonRenderingSlot() -> Element {
+    rsx! {}
+}
+
+#[test]
+fn skipped_auxiliary_values_omit_wrappers_and_keep_sender_fallback() {
+    // Rust slots are Option<Element>; absent and empty conditional branches
+    // represent React's null/boolean nodes, not the text "true" or "false".
+    for slot in [
+        None,
+        Some(rsx! { "" }),
+        Some(rsx! { if false { "Not rendered" } }),
+        Some(rsx! { if true {} }),
+    ] {
+        let html = render_element(rsx! {
+            ChatMessage { sender: ChatMessageSender::User,
+                avatar: slot.clone(), name: slot.clone(), metadata: slot,
+                "Body remains"
+            }
+        });
+        for absent in [
+            "__avatar",
+            "__name",
+            "__metadata",
+            "aria-labelledby",
+            "Not rendered",
+        ] {
+            assert!(!html.contains(absent), "unexpected {absent}: {html}");
+        }
+        assert!(html.contains("aria-label=\"Message from user\""), "{html}");
+        assert!(html.contains("Body remains"), "{html}");
+    }
+}
+
+#[test]
+fn non_rendering_components_keep_slots_for_dom_collapse_and_fallback() {
+    let html = render_element(rsx! {
+        ChatMessage { sender: ChatMessageSender::Assistant,
+            avatar: rsx! { NonRenderingSlot {} },
+            name: rsx! { NonRenderingSlot {} },
+            metadata: rsx! { NonRenderingSlot {} },
+            "Body remains"
+        }
+    });
+    for present in [
+        "astryx-chat-message__avatar",
+        "astryx-chat-message__name",
+        "astryx-chat-message__metadata",
+        "aria-labelledby=",
+        "aria-label=\"Message from assistant\"",
+        "Body remains",
+    ] {
+        assert!(html.contains(present), "missing {present}: {html}");
+    }
+    // SSR cannot prove CSS collapse or the computed accessible name; the
+    // chat_message browser suite checks the EmptyMessageSlot fixture for both.
+}
+
+#[test]
+fn numeric_zero_is_visible_in_all_auxiliary_slots() {
+    let html = render_element(rsx! {
+        ChatMessage { sender: ChatMessageSender::Assistant,
+            avatar: rsx! { "{0}" }, name: rsx! { "{0}" }, metadata: rsx! { "{0}" },
+            "Body remains"
+        }
+    });
+    for slot in ["__avatar", "__name", "__metadata"] {
+        assert!(html.contains(slot), "missing {slot}: {html}");
+    }
+    assert_eq!(html.matches(">0<").count(), 3, "{html}");
+    assert!(html.contains("aria-labelledby="), "{html}");
+}
+
 #[test]
 fn explicit_density_and_sender_reach_article_and_bubble() {
     for (sender, sender_name) in [

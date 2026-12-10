@@ -92,6 +92,74 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     showcaseGroups: ['first', 'last'], showcaseStatus: 'read', showcaseAssistant: true,
   });
 
+  // Scope the AX assertion to the empty-name article, rather than accepting
+  // the same fallback on an unrelated assistant article elsewhere in the page.
+  await send('DOM.enable');
+  const {root} = await send('DOM.getDocument');
+  const {nodeId} = await send('DOM.querySelector', {
+    nodeId: root.nodeId, selector: '#chat-message-empty-slots',
+  });
+  const {nodes: emptyAX} = await send('Accessibility.getPartialAXTree', {nodeId});
+  assert.ok(emptyAX.some(node => !node.ignored && node.role?.value === 'article' &&
+    node.name?.value === 'Message de : assistant'), 'empty name resolves to translated fallback');
+
+  const collapsedGeometry = await evaluate(`(() => {
+    const article = document.getElementById('chat-message-empty-slots');
+    const body = article.querySelector('.astryx-chat-message__body');
+    const bounds = node => {
+      const r = node.getBoundingClientRect();
+      return [r.x, r.y, r.width, r.height];
+    };
+    const before = [bounds(article), bounds(body)];
+    article.querySelectorAll('.astryx-chat-message__avatar, .astryx-chat-message__name, .astryx-chat-message__metadata')
+      .forEach(node => node.remove());
+    return {before, after: [bounds(article), bounds(body)]};
+  })()`);
+  assert.deepEqual(collapsedGeometry.before, collapsedGeometry.after,
+    'non-rendering slots leave no avatar gap or name/metadata space');
+
+  const composition = await evaluate(`(() => {
+    const ghostList = document.getElementById('chat-message-ghost');
+    const articles = [...ghostList.querySelectorAll('article')];
+    const grouped = [...document.querySelectorAll('#chat-message-multi-bubble article')];
+    const radii = article => [...article.querySelectorAll('.astryx-chat-message-bubble')].map(bubble => {
+      const style = getComputedStyle(bubble);
+      const isUser = article.dataset.sender === 'user';
+      return [style[isUser ? 'borderStartEndRadius' : 'borderStartStartRadius'],
+        style[isUser ? 'borderEndEndRadius' : 'borderEndStartRadius']].map(parseFloat);
+    });
+    const directions = ['ltr', 'rtl'].map(dir => {
+      grouped.forEach(article => article.dir = dir);
+      return grouped.map(radii);
+    });
+    grouped.forEach(article => article.removeAttribute('dir'));
+    return {
+      ghostOnChildrenOnly: articles.every(article => !article.hasAttribute('data-variant')) &&
+        articles.map(article => article.querySelector('.astryx-chat-message-bubble').dataset.variant).join(',') === 'ghost,filled,ghost',
+      customChildPreserved: !!articles[0].querySelector('.astryx-chat-message-bubble > div'),
+      directions,
+      slots: grouped.map(article => ({
+        names: article.querySelectorAll('.astryx-chat-message-bubble__name').length,
+        metadata: article.querySelectorAll('.astryx-chat-message-bubble__metadata').length,
+        lastOwnsMetadata: [...article.querySelectorAll('.astryx-chat-message-bubble')].at(-1)
+          ?.nextElementSibling?.classList.contains('astryx-chat-message-bubble__metadata') ?? false,
+      })),
+    };
+  })()`);
+  assert.equal(composition.ghostOnChildrenOnly, true, 'ghost belongs to bubble, not article');
+  assert.equal(composition.customChildPreserved, true, 'ghost preserves caller div');
+  for (const [user, assistant] of composition.directions) {
+    assert.ok(user[0][0] > user[0][1], 'first user bubble reduces only trailing corner');
+    assert.deepEqual(user[1], [user[0][1], user[0][1]], 'middle reduces both connecting corners');
+    assert.deepEqual(user[2], [user[0][1], user[0][0]], 'last reverses first corners');
+    assert.ok(assistant[0][0] > assistant[0][1], 'assistant groups on logical start');
+    assert.deepEqual(assistant[1], [assistant[0][1], assistant[0][0]]);
+  }
+  assert.deepEqual(composition.slots, [
+    {names: 0, metadata: 1, lastOwnsMetadata: true},
+    {names: 1, metadata: 1, lastOwnsMetadata: true},
+  ]);
+
   const row = `document.querySelector('#chat-message-reactive .astryx-chat-message-metadata')`;
   assert.equal(await evaluate(`${row}.dataset.user`), 'true');
   await evaluate(`document.getElementById('chat-message-toggle').click()`);
