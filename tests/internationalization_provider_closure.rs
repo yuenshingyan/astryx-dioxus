@@ -219,6 +219,58 @@ fn shipped_french_catalog_reaches_date_input_text_and_accessible_name() {
     );
 }
 
+fn sparse_override_case(locale: String) -> Element {
+    let messages = MessagesByLocale::from([(
+        "fr-FR".into(),
+        FR_FR
+            .iter()
+            .map(|&(key, text)| (key.into(), text.into()))
+            .collect(),
+    )]);
+    let overrides = MessagesByLocale::from([(
+        "fr-FR".into(),
+        [(
+            "@astryx.dateInput.placeholder".into(),
+            "Choose just this date".into(),
+        )]
+        .into(),
+    )]);
+    assert_eq!(overrides["fr-FR"].len(), 1);
+    rsx! {
+        InternationalizationProvider { locale, messages, overrides,
+            DateInput { label: "Start date", presentation: DateInputPresentation::Popover }
+        }
+    }
+}
+
+#[test]
+fn single_key_override_preserves_shipped_catalog_and_other_locale_defaults() {
+    for (locale, placeholder, picker, absent) in [
+        (
+            "fr-FR",
+            "Choose just this date",
+            "Ouvrir le calendrier",
+            "Sélectionner une date",
+        ),
+        (
+            "en",
+            "Select a date",
+            "Open calendar",
+            "Choose just this date",
+        ),
+    ] {
+        let mut dom = VirtualDom::new_with_props(sparse_override_case, locale.to_owned());
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert!(
+            html.contains(&format!("placeholder=\"{placeholder}\"")),
+            "{html}"
+        );
+        assert!(html.contains(&format!("aria-label=\"{picker}\"")), "{html}");
+        assert!(!html.contains(absent), "{html}");
+    }
+}
+
 #[test]
 fn omitted_catalogs_and_absent_provider_both_use_english() {
     let mut dom = VirtualDom::new(|| {

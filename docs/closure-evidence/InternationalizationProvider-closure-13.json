@@ -1,0 +1,16 @@
+{
+  "assignment": "InternationalizationProvider-closure-13",
+  "requirements": {
+    "InternationalizationProvider:13": "BLOCKED: Calendar uses Gregorian MONTHS, date arithmetic and labels and does not consume the calendar resolver; DateInput formatting likewise does not consume it. all_calendar_ids_resolve_without_native_temporal_and_component_override_wins asserts Japanese resolver selection only, not Japanese rendering or shared controlled ISO updates. Prerequisite: authorization to modify src/calendar/ and src/date_input/ formatting, parsing and navigation consumers, followed by real shared-value interaction tests. No placeholder showcase was added.",
+    "InternationalizationProvider:14": "Existing InternationalizationProvider01ShippedLocale imports FR_FR and switches locale live. internationalization_provider.browser asserts EN -> FR -> EN placeholders and picker accessible names, caller lang=fr-FR, and retained input node identity. shipped_french_catalog_matches_every_pinned_default_message compares all 365 catalog pairs against the pinned independent reference; shipped_french_catalog_reaches_date_input_text_and_accessible_name checks actual French consumer output. Full upstream Selector recipe fidelity remains BLOCKED pending authorization to translate src/selector/component.rs; DateInput is an alternative, not appearance parity.",
+    "InternationalizationProvider:15": "single_key_override_preserves_shipped_catalog_and_other_locale_defaults asserts exactly one override key, overridden French placeholder, unoverridden shipped French picker name, and English defaults outside the override locale. internationalization_provider.browser asserts the showcase sparse placeholder override and unchanged picker label through EN -> PT -> EN. Pinned Selector recipe fidelity remains BLOCKED pending authorization to edit src/selector/component.rs, which does not consume the placeholder translation key.",
+    "InternationalizationProvider:16": "Existing InternationalizationProvider03RtlDirection pairs provider dir and VStack dir. internationalization_provider.browser compares previous-button/page-one bounding-box order in LTR -> RTL -> LTR, verifies the dir owner is an astryx-stack, retains page 3 on RTL switch, advances to page 4 in RTL, and retains page 4 when returning LTR. derived_direction_matches_provider_context_and_caller_dom_wrapper checks matching context and caller DOM direction. Chevron mirroring remains BLOCKED: src/pagination/component.rs renders text-only Previous/Next buttons; authorization to port real directional icons there is required. Pinned appearance additionally needs reproducible upstream/port captures and an executable image comparison; no DOM or geometry check is claimed as visual parity."
+  },
+  "rust": [
+    "internationalization_provider",
+    "internationalization_provider_closure"
+  ],
+  "browser": [
+    "internationalization_provider.browser"
+  ]
+}
