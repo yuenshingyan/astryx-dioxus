@@ -1,5 +1,18 @@
 # Date Input
 
+## DateInput-closure-09 evidence
+
+Reviewed `AGENTS.md`, recovery notes, saved DateInput files at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and pinned `DateInput.tsx`, `DateInput.doc.mjs`, and `useTypedDate.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing component behavior was retained: no production Rust, JS, or CSS changes.
+
+- `DateInput:09`: `date_input_closure.browser` now uses a caller-released future. It compares the exact `change:ISO,action:ISO` event order, unchanged caller value versus optimistic displayed value, spinner/readonly/aria-busy, retained focus, absent clear/picker controls, ignored pending edits/Enter/open attempts, and `change:none,action:none` on clear. The controlled API uses `Option<String>` (`None` corresponds to upstream undefined); no `defaultValue` API is documented here or upstream.
+- `DateInput:10`: the same suite asserts disabled input focusability, readonly/aria-disabled, described-by association, blocked opening, actual computed tooltip visibility on focus and CDP mouse hover, and clear focus restoration. `disabled_and_busy_surfaces_remain_focusable_without_clear_controls` adds SSR assertions for typed/native/sheet surfaces, no native disabled or negative tabindex, and busy-only aria-busy/spinners.
+- `DateInput:11`: browser comparisons cover all five error kinds, exact typed text, ISO payload only for range/unavailable, both range violations, accepted inclusive endpoints, null on accepted/empty edits and when switching away from the typed surface, and unchanged callback count after repeated identical rejection/Enter. These test rejection enforcement, not predicate-disabled grid-cell appearance; that existing shared Calendar limitation remains with its owner.
+- `DateInput:12`: existing seven policy fixtures now also assert entry `data-status` timing, retained computed border color/message/ARIA during still-wrong deferred edits, and actual assertive live-region text mutation after commitment (not spoken output). Existing assertions cover immediate complete invalid dates, partial-entry blur, and immediate accepted/empty clearing. New native fixtures check range rejection waits for Enter and blur under both policies. The all-category callback matrix additionally verifies unreadable/incomplete wait while nonexistent/range/unavailable report immediately under complete.
+
+Local checks: direct rustfmt on the changed Rust files, Node syntax checking, evidence JSON parsing, and `git diff --check`. Cargo, Chrome, background services, manual device checks, and spoken-output checks were not run. Coordinator must execute `date_input`, `date_input_closure`, `date_input.browser`, and `date_input_closure.browser`; runtime success is not claimed.
+
+**Pinned appearance BLOCKED:** reproducible upstream DateInput captures at the pinned revision (matching fixtures, fonts/theme, viewport and browser settings) and an executable port-versus-reference image comparison are missing. Computed CSS/DOM assertions above are behavioral evidence only, not visual parity. Parent closure remains with the coordinator.
+
 ## DateInput-closure-05 evidence
 
 Reviewed the saved DateInput implementation and port notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes, current implementation, and pinned upstream `DateInput.tsx` / `DateInput.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. No production code changed; this contribution adds focused executable assertions and showcase policy fixtures.

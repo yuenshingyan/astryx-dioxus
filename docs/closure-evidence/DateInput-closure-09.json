@@ -1,0 +1,11 @@
+{
+  "assignment": "DateInput-closure-09",
+  "requirements": {
+    "DateInput:09": "date_input_closure.browser compares change:2028-02-13,action:2028-02-13 ordering, retained controlled 2028-02-12 versus optimistic February 13, 2028, busy spinner/readonly/focus, absent picking/clearing controls, ignored pending edits/open attempts, and change:none,action:none on clear. Controlled Option<String> has no documented defaultValue API. Runtime delegated to coordinator.",
+    "DateInput:10": "disabled_and_busy_surfaces_remain_focusable_without_clear_controls asserts all three surfaces retain focusability with readonly/aria-disabled and no native disabled/negative tabindex; date_input_closure.browser asserts disabled described-by, computed tooltip visibility on focus and mouse hover, blocked opening and clear focus restoration. Runtime delegated to coordinator.",
+    "DateInput:11": "date_input_closure.browser compares all five error-kind/text/date payloads, min/max violations, inclusive accepted bounds, unavailable predicate rejection, unchanged callback count for repeated identical rejection, and none on accepted/empty edits and typed-surface departure. Shared Calendar predicate-disabled grid appearance is not established. Runtime delegated to coordinator.",
+    "DateInput:12": "date_input_closure.browser asserts seven policy fixtures' report/message/aria-invalid/data-status timing, retained deferred message/computed border/ARIA while still wrong, actual assertive live-region text mutation after commit, accepted/empty clearing, complete-category immediate versus unreadable/incomplete delayed reporting, and native Enter/blur range rejection under both policies. These are not spoken-output or visual-parity checks. Runtime delegated to coordinator. BLOCKED for pinned appearance: supply reproducible pinned upstream captures with matching fixtures/fonts/theme/viewport/browser and an executable image comparison."
+  },
+  "rust": ["date_input", "date_input_closure"],
+  "browser": ["date_input.browser", "date_input_closure.browser"]
+}

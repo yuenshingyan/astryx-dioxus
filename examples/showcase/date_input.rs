@@ -1,3 +1,9 @@
+use std::cell::RefCell;
+use std::future::{Future, poll_fn};
+use std::pin::Pin;
+use std::rc::Rc;
+use std::task::{Poll, Waker};
+
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
@@ -103,6 +109,7 @@ pub(super) fn DateInputExamples() -> Element {
                     }
                 }
             }
+            DateInputClosureExample {}
             h3 { "Native date field" }
             form { onsubmit: move |event| event.prevent_default(),
                 DateInput { label: "Start date", value: date(), html_name: "start", width: Some(320.into()),
@@ -139,5 +146,73 @@ fn DateInputPolicyExample(id: String, behavior: Option<EntryErrorBehavior>) -> E
                 || "none".to_owned(), |error| format!("{:?}:{}", error.kind, error.text))) }
         output { id: "{id}-report", "{rejection}" }
         output { id: "{id}-value", "{value().unwrap_or_default()}" }
+    }
+}
+
+// Completion stays caller-owned and deterministic: no timer or network service.
+#[component]
+fn DateInputClosureExample() -> Element {
+    let mut value = use_signal(|| Some("2028-02-12".to_owned()));
+    let mut events = use_signal(Vec::<String>::new);
+    let gate = use_hook(|| Rc::new(RefCell::new((false, None::<Waker>))));
+    let action_gate = gate.clone();
+    let action = Callback::new(
+        move |next: Option<String>| -> Pin<Box<dyn Future<Output = ()>>> {
+            events
+                .write()
+                .push(format!("action:{}", next.as_deref().unwrap_or("none")));
+            action_gate.borrow_mut().0 = false;
+            let gate = action_gate.clone();
+            Box::pin(async move {
+                poll_fn(move |ctx| {
+                    let mut state = gate.borrow_mut();
+                    if state.0 {
+                        Poll::Ready(())
+                    } else {
+                        state.1 = Some(ctx.waker().clone());
+                        Poll::Pending
+                    }
+                })
+                .await;
+                value.set(next);
+            })
+        },
+    );
+    let mut rejection = use_signal(|| "none".to_owned());
+    let mut reports = use_signal(|| 0);
+    let mut is_picker_only = use_signal(|| false);
+    let mut is_disabled = use_signal(|| false);
+    rsx! {
+        div { id: "date-input-closure-09",
+            h3 { "Caller-owned date transition and rejection details" }
+            DateInput { id: "date-closure-action", label: "Transition date", has_clear: true,
+                presentation: DateInputPresentation::Popover, value: value(), change_action: action,
+                on_change: move |next: Option<String>| events.write().push(format!("change:{}", next.as_deref().unwrap_or("none"))) }
+            output { id: "date-closure-events", {events().join(",")} }
+            output { id: "date-closure-controlled", "{value().unwrap_or_default()}" }
+            button { id: "date-closure-release", r#type: "button", onclick: move |_| {
+                let waker = { let mut state = gate.borrow_mut(); state.0 = true; state.1.take() };
+                if let Some(waker) = waker { waker.wake(); }
+            }, "Complete date transition" }
+            DateInput { id: "date-closure-errors", label: "Constrained date",
+                presentation: if is_picker_only() { DateInputPresentation::BottomSheet } else { DateInputPresentation::Popover },
+                min: "2028-02-10", max: "2028-02-25",
+                date_constraints: vec![Callback::new(|date: String| date != "2028-02-20")],
+                on_entry_error_change: move |error: Option<DateInputEntryError>| {
+                    reports += 1;
+                    rejection.set(error.map_or_else(|| "none".to_owned(), |error| format!("{:?}|{}|{}", error.kind, error.text, error.date.unwrap_or_default())));
+                } }
+            output { id: "date-closure-rejection", "{rejection}" }
+            output { id: "date-closure-reports", "{reports}" }
+            button { id: "date-closure-surface", r#type: "button", onclick: move |_| is_picker_only.toggle(), "Toggle typed surface" }
+            DateInput { id: "date-closure-disabled", label: "Locked date", value: "2028-02-12",
+                presentation: DateInputPresentation::Popover, is_disabled: is_disabled(), has_clear: true,
+                disabled_message: "Date changes are locked for this example." }
+            button { id: "date-closure-lock", r#type: "button", onclick: move |_| is_disabled.toggle(), "Toggle disabled date" }
+            for (id, behavior) in [("date-native-complete", EntryErrorBehavior::Complete), ("date-native-deferred", EntryErrorBehavior::BlurOrEnter)] {
+                DateInput { id, label: id, presentation: DateInputPresentation::Native,
+                    value: "2028-02-12", min: "2028-02-10", max: "2028-02-25", entry_error_behavior: behavior }
+            }
+        }
     }
 }
