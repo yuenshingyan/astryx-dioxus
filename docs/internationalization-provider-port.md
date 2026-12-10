@@ -162,3 +162,44 @@ standalone rustfmt, JavaScript syntax, evidence JSON parse, and diff whitespace.
 Cargo, Chrome, background services, and shared suites were not run, per task
 instructions; the JSON declares executable suites for coordinator execution.
 Parent closure remains with the coordinator.
+
+## Closure assignment 13 (requirements 13–16)
+
+Read `AGENTS.md`, these notes and `docs/queue-recovery.md`; reviewed the saved
+showcase and notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before changing
+anything. Fetched and read the pinned provider, its docs (including the shared
+Japanese date example), and CLI templates 01–04 at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production behavior and
+showcase were retained.
+
+- **13 — BLOCKED:** Calendar still uses Gregorian month/grid arithmetic and
+  DateInput does not pass a calendar to formatting/parsing. Japanese resolver
+  coverage is not evidence of Japanese date display or shared controlled ISO
+  updates. Authorization to edit `src/calendar/` and `src/date_input/`, including
+  their formatting, parsing and navigation helpers, is required. Japanese itself
+  does not need a new Temporal dependency. No nonfunctional example was added.
+- **14:** existing browser assertions check shipped French text and picker names
+  on EN → FR → EN; added an assertion that the same input node survives the
+  round trip. Existing catalog reference test compares all 365 pinned messages.
+- **15:** new
+  `single_key_override_preserves_shipped_catalog_and_other_locale_defaults`
+  asserts exactly one override key, its rendered French placeholder, the
+  unoverridden shipped French picker name, and unaffected English defaults.
+  Existing browser checks exercise the showcase override EN → PT → EN.
+  For both 14 and 15, DateInput demonstrates the provider contract, not the
+  pinned Selector recipe: full recipe fidelity remains blocked on authorization
+  to implement placeholder translation in `src/selector/component.rs`.
+- **16 (partial):** extended the existing browser suite to assert the direction
+  owner is the VStack/Stack root, advance page 3 → 4 while RTL, switch back to
+  LTR, compare bounding-box order again, and preserve page 4. Provider/context
+  direction SSR assertions already exist. **Chevron mirroring is BLOCKED**:
+  `src/pagination/component.rs` has text-only controls; authorization to port
+  directional icons in that consumer is required.
+
+Evidence: `docs/closure-evidence/InternationalizationProvider-closure-13.json`.
+Local checks passed: standalone rustfmt, Node syntax check, JSON parse and
+`git diff --check`. Cargo, Chrome, background services and shared suites were
+not run, as instructed; declared executable suites await coordinator execution.
+No pinned visual parity, manual device or spoken-output claim is made. Visual
+parity needs reproducible upstream/port captures and an actual output comparison,
+not these DOM/geometry assertions. Parent closure stays with the coordinator.

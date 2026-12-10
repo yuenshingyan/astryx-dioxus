@@ -10,11 +10,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const shippedInput = `${shipped}?.querySelector('input')`;
   const shippedPicker = `${shipped}?.querySelector('.astryx-date-input__picker')`;
   await waitFor(`${shippedInput}?.placeholder === 'Select a date'`);
+  await evaluate(`void (window.i18nShippedInput = ${shippedInput})`);
   await evaluate(`${shipped}.querySelector('[data-value="fr-FR"]').click()`);
   await waitFor(`${shippedInput}?.placeholder === 'Sélectionner une date' && ${shippedPicker}?.ariaLabel === 'Ouvrir le calendrier'`);
   assert.equal(await evaluate(`${shippedInput}.closest('[lang]').lang`), 'fr-FR');
   await evaluate(`${shipped}.querySelector('[data-value="en"]').click()`);
   await waitFor(`${shippedInput}?.placeholder === 'Select a date' && ${shippedPicker}?.ariaLabel === 'Open calendar'`);
+  assert.equal(await evaluate(`${shippedInput} === window.i18nShippedInput`), true);
 
   const override = `document.getElementById('i18n-overrides')`;
   await waitFor(`${override}?.querySelector('input')?.placeholder === 'Choose a date…'`);
@@ -50,6 +52,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${rtl}.querySelector('[dir]')?.dir === 'rtl'`);
   assert.equal(await evaluate(previousLeftOfPageOne), false);
   assert.equal(await evaluate(`${rtl}.querySelector('[aria-current=page]').textContent.trim()`), '3');
+  assert.equal(await evaluate(`${rtl}.querySelector('[dir]').classList.contains('astryx-stack')`), true);
+  await evaluate(`${rtl}.querySelector('nav').lastElementChild.click()`);
+  await waitFor(`${rtl}.querySelector('[aria-current=page]')?.textContent.trim() === '4'`);
+  await evaluate(`${rtl}.querySelector('[data-value="en"]').click()`);
+  await waitFor(`${rtl}.querySelector('[dir]')?.dir === 'ltr'`);
+  assert.equal(await evaluate(previousLeftOfPageOne), true);
+  assert.equal(await evaluate(`${rtl}.querySelector('[aria-current=page]').textContent.trim()`), '4');
 
   const hook = `document.getElementById('i18n-direction-hook')`;
   const canvas = `${hook}?.querySelector('canvas')`;
