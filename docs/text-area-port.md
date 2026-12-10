@@ -1,5 +1,68 @@
 # TextArea checkpoint
 
+## TextArea-closure-13 audit
+
+Integration repair for `0dfea8b1`: the browser suite's global AX name lookup
+selected another showcase component's “Error message” textbox (`sarah@`). The
+suite now resolves each recipe textarea through CDP `DOM.describeNode` and
+`Accessibility.getPartialAXTree`, asserts matching `backendDOMNodeId` and textbox
+role, then compares its accessible name, value and description. The Description
+and Meeting notes assertions use the same identity-scoped lookup. No production
+code changed. Node syntax, evidence JSON parsing and whitespace checks passed;
+Cargo and browser execution remain delegated to the coordinator. Existing counter
+and visual-reference blockers below remain unresolved.
+
+Reviewed `AGENTS.md`, recovery notes, the saved TextArea files at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and the counter/shared utility at
+`79d8e87680aa53e384073b2c80390c970685006d`. Freshly read upstream
+`TextArea.tsx` and all four assigned `TextAreaCharacterCount`, `TextAreaStates`,
+`TextAreaValidation`, and `TextAreaWithIcon` template sources and docs at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Production behavior and the three supported recipes already exist; no component,
+showcase, or CSS changes were needed. Extended `text_area_closure.browser` with:
+
+- **14:** exact recipe label/value/placeholder and required/disabled/busy state
+  matrix, decorative spinner presence, accepted required-field editing,
+  disabled edit prevention with retained focus/tab stop, and loading-field
+  restoration of declined edits. The pinned loading example intentionally has a
+  no-op change handler; the existing `text_area.browser` separately verifies
+  accepted edits while loading and retained focus.
+- **15:** exact four initial values, severities, invalid semantics, attached
+  message text/ID associations and on-control glyphs, including an error with no
+  message or description ID. Edits to every field remain controlled; AX-tree
+  assertions check native accessible names, edited values and exact descriptions.
+  Existing Rust severity/placement/message matrix assertions remain declared.
+- **16:** pinned compose example starts empty, has the expected description and
+  placeholder, and a decorative leading SVG outside the textarea; new multiline
+  editing and AX name/value/description assertions extend the existing checks.
+  The upstream doc mentions chat as a possible hint, but the actual pinned
+  template renders only the compose pencil; no extra chat example was invented.
+
+**BLOCKED 13:** `max_length` and the shared grapheme counter are absent. Recovering
+only the local example would not compile or implement under/over-limit behavior.
+Prerequisite: coordinator recovery/approval of the saved shared owner/export
+files `src/utils/mod.rs`, `src/utils/characters.rs`,
+`src/utils/characters/tables.rs`, `src/lib.rs`, plus
+`docs/unicode-data-license.txt` and `scripts/generate_grapheme_tables.py`, all
+outside this assignment's allowlist (or approval of an alternative shared
+segmentation dependency/owner). Then recover the counter/example and test counts
+under/over 280, untruncated edits, invalid/error styling and non-color warning.
+No scalar-count or native-maxlength substitute was added.
+
+**BLOCKED pinned appearance (13–16):** no reproducible pinned upstream reference
+captures or executable raster-comparison fixture are available. Prerequisite:
+reference captures at the pinned revision with fixed browser, fonts, theme,
+viewport and device scale, and a test comparing equivalently configured port
+captures against those references. Behavioral/AX assertions above are not visual
+parity evidence.
+
+Node syntax checking, evidence JSON parsing and `git diff --check` were run.
+Cargo, Chrome, services, manual device checks and spoken-output checks were not
+run. Declared Rust/browser suites require coordinator execution; this audit does
+not claim they passed. Parent closure and the checklist remain with the
+coordinator.
+
 ## TextArea-closure-09 audit
 
 Reviewed `AGENTS.md`, `docs/queue-recovery.md`, the saved implementation and
