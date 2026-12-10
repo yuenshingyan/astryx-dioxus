@@ -1,0 +1,18 @@
+{
+  "assignment": "useToast-closure-01",
+  "requirements": {
+    "useToast:01": "PARTIAL/BLOCKED: use_toast_closure::hook_resolves_both_types_and_every_auto_hide_override calls the zero-argument hook in a LayerProvider child and asserts removal by its returned imperative dismiss function. toast_host::nested_layer_provider_uses_one_host_and_custom_content_gets_resolved_settings asserts one shared region and exactly-once Manual dismissal. Inspection of src/toast/use_toast.rs confirms None without a host, unlike pinned useToast.tsx's renderer-created fallback. Prerequisites: approval for a renderer-specific fallback integration/dependency (Cargo.toml outside the allowed scope) and approval/decision for changing Option<ShowToastFn> compatibility. No fallback closure claimed.",
+    "useToast:02": "use_toast_closure::hook_resolves_both_types_and_every_auto_hide_override asserts all six Info/Error by None/true/false combinations via resolved renderer props and duration attributes. default_options_and_empty_unique_ids_do_not_deduplicate asserts Info defaults. toast_host::hosted_toasts_allow_timed_errors_and_persistent_info additionally asserts standard card types and explicit timing overrides. Suites not executed here.",
+    "useToast:03": "use_toast_closure::hook_resolves_both_types_and_every_auto_hide_override asserts resolved duration 5000 in all six cases. persistent_action_ignores_duration_and_manual_dismiss_is_idempotent asserts native Undo markup, no timer attribute with is_auto_hide=false despite duration=25, and exactly one Manual callback. Existing toast.browser compares the default info duration to 5000 and waits for actual expiry; use_toast.browser compares explicit duration to 1500 and waits for Automatic dismissal. docs/use-toast-port.md requires persistent essential messages/actions or equivalent untimed access; hover/focus pauses alone are not WCAG 2.2.1 compliance. Behavioral suites are unrun here; no blanket application WCAG claim.",
+    "useToast:04": "toast_host::queue_overwrites_in_place_and_resurfaces_hidden_entries asserts a nonempty job ID's Ignore leaves no ignored content, default overwrite replaces in place before Newest, ignored/stale dismiss functions do not remove replacement, and hidden entries resurface. use_toast_closure::default_options_and_empty_unique_ids_do_not_deduplicate asserts Overwrite default and two independent empty-ID rows even with Ignore requested. Existing toast.browser compares the repeated Ignore ID and checks progress replacement content. Suites not executed here."
+  },
+  "rust": [
+    "use_toast_closure",
+    "toast_host",
+    "toast_closure"
+  ],
+  "browser": [
+    "toast",
+    "use_toast"
+  ]
+}

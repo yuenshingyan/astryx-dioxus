@@ -20,6 +20,47 @@ Use short, nonblocking save, delete, or status feedback. Put critical errors req
 
 No Rust build/tests, browser execution, or asset regeneration were run here; those are coordinator-owned. The checklist stays open.
 
+## useToast-closure-01 focused review
+
+Read `AGENTS.md`, both Toast port notes, `docs/queue-recovery.md`, and the full
+saved diff at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only Stack Toast
+verification routing; no public hook patch to repeat). Retrieved and read
+`Toast/useToast.tsx`, `Toast/useToast.doc.mjs`, `Toast/types.ts`, and
+`Layer/toastHost.tsx` directly from Meta Astryx at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Production code is unchanged. Hosted behavior already exists. Added the
+`use_toast_closure` Rust suite:
+
+- `hook_resolves_both_types_and_every_auto_hide_override`: six cases assert the
+  resolved type, automatic/persistent setting, default 5000 ms, matching row
+  duration attribute, and removal by the returned imperative function.
+- `persistent_action_ignores_duration_and_manual_dismiss_is_idempotent`:
+  native Undo button remains in a row with no duration despite a supplied 25 ms
+  duration; repeated imperative dismissal reports Manual exactly once.
+- `default_options_and_empty_unique_ids_do_not_deduplicate`: asserts Info and
+  Overwrite defaults, unspecified timing options, and independent dismissal of
+  two empty-ID entries even with Ignore requested.
+
+Existing `toast_host` checks nonempty-ID overwrite/ignore, stale/ignored handles,
+explicit 1400 ms timed errors, persistent info, and nested LayerProvider sharing.
+Existing `toast.browser` checks real default info expiry, persistent error,
+programmatic dismissal and repeated ID collisions. Existing `use_toast.browser`
+checks explicit 1500 ms expiry and Manual/Automatic callback reasons. These are
+executable declarations, not execution results for this worktree. SSR absence
+of a duration attribute is not itself proof of elapsed-time persistence or WCAG
+conformance; applications must retain essential information/actions without a
+time limit as documented above.
+
+Ran standalone rustfmt on the new suite, Node syntax checks on `toast.browser`
+and `use_toast.browser`, JSON parsing of closure evidence, and `git diff --check`.
+Cargo and browser execution are deferred to the coordinator. No Chrome, service,
+manual device checks, spoken-output checks, or visual comparison was run.
+The assigned requirements do not request pinned appearance; no visual parity is
+claimed. Requirement 01 remains partially **BLOCKED**, for the exact renderer
+and API approvals below; a DOM-only substitute would not mount arbitrary
+caller-supplied Dioxus content faithfully.
+
 ## Blocked
 
 - **01 (no-host fallback):** Upstream mounts a second React DOM root on the first show call. This crate does not select a Dioxus renderer, and a hook alone cannot insert arbitrary Dioxus elements into its caller's tree. `use_toast()` still returns `None` without a host. A renderer-specific fallback requires an approved renderer integration (`Cargo.toml` is outside this assignment) and a compatibility decision before changing the existing `Option<ShowToastFn>` API.
