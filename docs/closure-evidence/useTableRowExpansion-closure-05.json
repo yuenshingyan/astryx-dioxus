@@ -1,0 +1,11 @@
+{
+  "assignment": "useTableRowExpansion-closure-05",
+  "requirements": {
+    "useTableRowExpansion:05": "BLOCKED: current worktree has no row-expansion plugin, exports or executable hook tests. Historical 6895a336 tests localizes_chevron_identity_but_keeps_menu_action_generic and controlled_keys_insert_native_detail_rows_and_span_utility_columns assert trimmed localized identity, blank generic expansion, generic menu copy and omitted-label Expand row/Collapse row; they are not installed or run here. Recover base plugin/Table integration first, then cover both states and Table-only provider locale updates. Existing table suite's native-structure/name assertion does not verify expansion names.",
+    "useTableRowExpansion:06": "BLOCKED: recover saved 6d55b667, listener fix 27c8dffa and SSR fix 6895a336 with current Table integration before chevron/right-click panel assertions can execute. Pinned source routes both actions through onToggle(key); documentation records order details, forms, charts and nested tables versus same-column children using tree APIs. Existing table browser expected-array comparison covers ordinary grid geometry only, not panel toggles.",
+    "useTableRowExpansion:07": "BLOCKED: shared AnimatedLayout handle/runtime is absent (saved port notes identify src/utils/use_animated_layout.rs). Land that separate dependency and recover the base expansion plugin before testing coordinated subsequent-row/content/divider glide and panel entrance, absent-handle jumps, reduced-motion touch fade/mouse immediacy and column/grid immediacy. No reproducible pinned reference captures or actual raster comparisons are available; existing DOM/geometry assertions do not prove visual parity.",
+    "useTableRowExpansion:08": "BLOCKED: saved MasterDetailOrderRows has controlled HashSet toggle, stable order ID/customer name, OrderDetails and Table expansion wiring, but neither plugin nor example is installed. Recover base plugin and examples/showcase/use_table_row_expansion.rs plus registration in examples/showcase/table.rs. Required runtime assertions: named Ada control opens only A-104 details, both actions collapse, and a second expanded order remains independent. Current table suites do not verify this recipe."
+  },
+  "rust": ["table"],
+  "browser": ["table"]
+}
