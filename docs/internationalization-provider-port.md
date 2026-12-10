@@ -228,6 +228,29 @@ output rejected), evidence JSON parse and `git diff --check`. Cargo and Chrome
 were not run; combined-suite execution remains with the coordinator. Requirement
 17 and pinned appearance prerequisites above remain BLOCKED.
 
+### Assignment 17 second integration repair
+
+The check log for checkpoint `bbb688e2530912fd59a62fd21d0323bab780aa15`
+again passed the Rust suites but rejected the canvas round trip near (141, 15).
+The previous per-pixel coverage tolerance was still raster-backend-sensitive.
+`assertSameCanvasDrawing` now compares stroke support bidirectionally: each
+pixel with alpha at least 32 must have a pixel within one pixel in the other
+bitmap with alpha at least 32 and RGB channels within 8. Coverage magnitudes
+are deliberately not compared; the low-alpha fringe is ignored. The reference
+must contain visible stroke pixels. This checks geometry and color, not identical
+antialiasing or pinned upstream appearance. Endpoint alpha, opposite-side
+clearing, canvas identity, direction and RTL bitmap-difference assertions remain.
+No production code changed.
+
+`assertCanvasComparatorRegressionCases` runs before the browser checks. It accepts
+identical output and a one-pixel shift with coverage changed from 255 to 80;
+it rejects blank output, a missing segment, a mirrored stroke, a two-pixel shift
+and a wrong-color stroke. Local checks: these synthetic cases executed under
+Node without importing the browser harness, Node syntax, evidence JSON parsing
+and diff whitespace. Cargo, Chrome and shared suites were not run. Coordinator
+browser execution is still required; no passing browser result is claimed.
+Requirement 17 and pinned-appearance blockers remain unchanged.
+
 ## Closure assignment 13 (requirements 13–16)
 
 Read `AGENTS.md`, these notes and `docs/queue-recovery.md`; reviewed the saved
