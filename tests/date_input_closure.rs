@@ -36,15 +36,33 @@ fn all_sizes_and_supported_status_placements_render_each_severity() {
                 status_type: InputStatusType::Warning, message: Some("Default status".into()), message_id: None } }
         }
     });
-    for size in ["sm", "lg"] {
-        assert_eq!(html.matches(&format!("data-size=\"{size}\"")).count(), 6);
-    }
-    assert_eq!(html.matches("data-size=\"md\"").count(), 7);
-    for (severity, count) in [("warning", 7), ("error", 6), ("success", 6)] {
-        // Check the DateInput entry, not the nested FieldStatus decoration.
+    // Mounted picker markup also has size/status attributes; only the DateInput
+    // entry owns the field attributes under test.
+    let entries: Vec<_> = html
+        .split('<')
+        .filter_map(|part| part.split_once('>'))
+        .map(|(tag, _)| tag)
+        .filter(|tag| tag.starts_with("div ") && tag.contains("class=\"astryx-date-input__entry\""))
+        .collect();
+    assert_eq!(entries.len(), 19);
+    for (size, count) in [("sm", 6), ("md", 7), ("lg", 6)] {
         assert_eq!(
-            html.matches(&format!("data-status=\"{severity}\"")).count(),
-            count
+            entries
+                .iter()
+                .filter(|tag| tag.contains(&format!("data-size=\"{size}\"")))
+                .count(),
+            count,
+            "DateInput entry size {size}"
+        );
+    }
+    for (severity, count) in [("warning", 7), ("error", 6), ("success", 6)] {
+        assert_eq!(
+            entries
+                .iter()
+                .filter(|tag| tag.contains(&format!("data-status=\"{severity}\"")))
+                .count(),
+            count,
+            "DateInput entry severity {severity}"
         );
     }
     assert_eq!(html.matches("data-variant=\"attached\"").count(), 10);

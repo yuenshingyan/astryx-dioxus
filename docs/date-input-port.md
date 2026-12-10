@@ -11,6 +11,10 @@ Reviewed the saved DateInput files and notes at `f8e2af3084dc5cf820d73b6f3006449
 
 Local checks: direct `rustfmt --edition 2024` on changed Rust files, Node syntax check of `tests/date_input_closure.browser.mjs`, and `git diff --check`. Cargo and Chrome were not run, per assignment; coordinator must run `date_input`, `date_input_closure`, the library unit test above, and both browser suites. No OS-picker/device/spoken-output checks were performed. **Pinned appearance remains BLOCKED:** no reproducible pinned DateInput reference captures and comparing visual test were supplied or created. DOM/state assertions here do not prove visual parity. Parent closure remains with the coordinator.
 
+### Integration assertion repair
+
+The coordinator's integration run at `b509e56c170438e6fe9945b90e7b948961eef67a` reported 34 global `data-size="sm"` matches rather than six: nested picker controls share that attribute. `all_sizes_and_supported_status_placements_render_each_severity` now selects the 19 `astryx-date-input__entry` divs before counting size and severity attributes. It still requires six small, seven medium (including the default), six large, seven warning, six error, and six success entries. No production behavior changed. Re-read the pinned upstream DateInput source/docs and recovery notes for this repair. Direct rustfmt and `git diff --check` were run; Cargo/browser execution remains delegated to the coordinator.
+
 ## Queue follow-up
 
 Reviewed DateInput, its native and touch surfaces, the typed-entry and presentation helpers, and the six examples at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
