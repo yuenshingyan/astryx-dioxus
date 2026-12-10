@@ -78,7 +78,7 @@ fn TextAreaKeyboardHintsExample() -> Element {
                 auto_capitalize: AutoCapitalize::Off,
                 autocomplete: "section-notes shipping street-address",
                 on_change: move |next| value.set(next),
-                onkeydown: move |event| {
+                onkeydown: move |event: KeyboardEvent| {
                     if event.key() == Key::Enter {
                         event.prevent_default();
                         enter_count += 1;

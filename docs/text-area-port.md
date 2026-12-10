@@ -2,6 +2,13 @@
 
 ## TextArea-closure-05 audit
 
+Integration repair: explicitly typed the keyboard-hints example's `onkeydown`
+closure parameter as `KeyboardEvent`, matching TextArea's existing callback prop.
+This addresses the reported E0282 at integration checkpoint `151d37a7` without
+changing handler behavior. `git diff --check` passed; Cargo and Chrome remain
+unrun per assignment, so compilation and executable suites require coordinator
+verification. The pinned-appearance prerequisite below remains unchanged.
+
 Reviewed `AGENTS.md`, recovery notes, and the saved TextArea implementation at
 `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`; its component is unchanged in this
 worktree. Freshly read upstream `TextArea.tsx`, `TextArea.doc.mjs`, and
