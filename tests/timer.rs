@@ -107,6 +107,20 @@ fn typography_options_are_forwarded_to_the_text_wrapper() {
 }
 
 #[test]
+fn initial_duration_is_single_and_quiet_for_both_formats_and_explicit_origins() {
+    for (format, label) in [(TimerFormat::Elapsed, "0s"), (TimerFormat::Clock, "0:00")] {
+        for start_time in [None, Some(1_000.0)] {
+            let html = render_element(rsx! { Timer { format, start_time } });
+            assert_eq!(html.matches("<time ").count(), 1, "{html}");
+            assert_eq!(html.matches("datetime=\"PT0S\"").count(), 1, "{html}");
+            assert!(html.contains(&format!(">{label}</time>")), "{html}");
+            assert!(!html.contains("aria-live"), "{html}");
+            assert!(!html.contains(" role="), "{html}");
+        }
+    }
+}
+
+#[test]
 fn caller_can_opt_into_live_announcements_on_time_element() {
     let html = render_element(rsx! { Timer { "aria-live": "polite" } });
     let (wrapper, time) = html.split_once("<time").expect("native time element");
