@@ -177,6 +177,48 @@ and `git diff --check` passed. Cargo and Chrome were not run as instructed;
 coordinator rerun of `carousel` and `carousel_closure` remains required. The
 pinned Cards reference-capture/raster-comparison blocker remains unchanged.
 
+## Carousel-closure-09 verification
+
+Reviewed `AGENTS.md`, recovery notes and saved Git checkpoint
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before inspecting the current
+implementation. Fetched the Carousel implementation/specification and both
+assigned template metadata/TSX files from `facebook/astryx` revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, verifying their Git blob digests.
+`CarouselShowcase.doc.mjs` is `2cb704e8ebcbf3060c368a36284351c41cd83898`;
+`CarouselSnap.doc.mjs` is `e3e7bd19ee2b433750259790abd659c418181e1b`.
+Their TSX blobs are `77085094b1df4356ffe6fda46ce5aa6719b12ab5` and
+`e42e1a5080dfcac764883ad987d3570e740d152c`, respectively.
+The existing examples already implement `Carousel:09` and `Carousel:10`;
+no production Rust, showcase or CSS was changed. The Workflow source explicitly
+sets `hasButtons={false}` despite its metadata's generic reference to arrows.
+
+Extended `carousel_closure` browser assertions to compare all five Workflow
+heading/description pairs and all five Team name/role pairs in order, count
+Team Avatars and buttons, and check Workflow's lack of buttons. Both rows must
+use native mandatory snapping, expose start alignment on every slide, and have
+no paging attachment. In LTR and RTL, off-stop absolute scroll targets for each
+subsequent card must settle within 1px of its measured start, clamped at the
+trailing range where full start alignment would leave empty space. Team Previous
+and Next clicks must actually move away from their respective edges, with the
+corresponding button visibility transitions. Existing `carousel` browser checks
+keyboard browsing and accessible region/slide names; existing `carousel` and
+`carousel_closure` SSR suites check semantics.
+
+Passed locally: `node --check tests/carousel_closure.browser.mjs`,
+`node tests/carousel_wheel.mjs`, JSON parsing and `git diff --check`.
+Cargo, Chrome and shared checks were not run, as instructed. The coordinator must
+run declared `carousel` and `carousel_closure` Rust/browser suites. No background
+service was started and no manual device or spoken-output checks are claimed.
+Hook-valued paging and onboarding were not changed or assessed.
+
+Pinned appearance for both recipes remains **BLOCKED**: provide reproducible
+captures of the pinned original Workflow and Team rows, including viewport,
+theme, fonts and scroll-state setup, and execute a raster comparison against
+matching port captures. No such references/comparison exist here. Geometry and
+DOM assertions do not establish visual parity. Evidence is recorded in
+`docs/closure-evidence/Carousel-closure-09.json`; parent closure stays with the
+coordinator.
+
 ## Blocked requirements
 
 `Carousel:04` and `Carousel:11` can use the new `CarouselWithSnapPaging` companion, which preserves `CarouselProps.has_snap: bool`. The exact `Carousel { has_snap: paging }` spelling remains blocked on approval for a public API change. Browser and physical-input verification for the paging companion and example are still open.
