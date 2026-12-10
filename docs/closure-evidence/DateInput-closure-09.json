@@ -7,5 +7,5 @@
     "DateInput:12": "date_input_closure.browser asserts seven policy fixtures' report/message/aria-invalid/data-status timing, retained deferred message/computed border/ARIA while still wrong, actual assertive live-region text mutation after commit, accepted/empty clearing, complete-category immediate versus unreadable/incomplete delayed reporting, and native Enter/blur range rejection under both policies. These are not spoken-output or visual-parity checks. Runtime delegated to coordinator. BLOCKED for pinned appearance: supply reproducible pinned upstream captures with matching fixtures/fonts/theme/viewport/browser and an executable image comparison."
   },
   "rust": ["date_input", "date_input_closure"],
-  "browser": ["date_input.browser", "date_input_closure.browser"]
+  "browser": ["date_input", "date_input_closure"]
 }
