@@ -147,6 +147,72 @@ manual device checks and spoken-output checks were not run. Coordinator suites:
 `list`, `list_closure`, `list_item_closure` (Rust), `list.browser`,
 `list_closure.browser` (browser). Parent closure remains with the coordinator.
 
+## Closure assignment List-closure-09
+
+Reviewed `AGENTS.md`, both List port notes, saved baseline
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, `docs/queue-recovery.md`,
+and recovery `e0454060` / saved `6175572b`. Current `src/list/`, List showcase,
+`tests/list.rs` and `tests/list.browser.mjs` have no diff from that baseline.
+No production code was changed: List remains static, with no `reorderable`
+prop, and ListItem has neither `itemKey` nor disabled-state forwarding.
+
+Re-fetched the pinned List source/spec and reorder sources from Meta Astryx at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. List/spec/ListItem hashes match
+those above. Additional Git blob IDs: `reorderable/createReorderable.ts`
+`5622dcea0541f638b752e56c93033a74245e7f29`, `List/listReorderContext.ts`
+`3b18fd378668f7bcceb34e8374242e466d04087b`, `List/listReorderEngine.tsx`
+`0e0c6c8017808ed478e113ffc3335e8bee3f4486`, `List/ListReorderHandle.tsx`
+`d13bff27873b55be77f51a07e63da55b70838345`, `List/ListReorderTouch.ts`
+`d50ca84e5823a56f6166cb8960fe3dfe08979065`.
+
+- **List:09 — BLOCKED.** There is no shared Reorderable module or root export.
+  Upstream's factory owns the callback, eligibility and programmatic entry API;
+  the engine stays List-owned. Prerequisite: permission to implement
+  `src/reorderable/create_reorderable.rs`, `src/reorderable/mod.rs`, and register
+  and re-export them in `src/lib.rs`, all outside this assignment's allowlist.
+  Then integrate List sessions, explicit row identity and fixed-row bounds in
+  `src/list/`, with caller-applied `{key,to}` assertions. A List-local public
+  factory would violate ownership; no inert props were added.
+- **List:10 — BLOCKED.** The missing adapter/session prevents meaningful
+  hold-versus-flick, immediate mouse pickup, pointer-copy, insertion-line,
+  edge-scroll, exactly-one-drop, cancellation and pointer-specific settlement
+  tests. Prerequisite: the above shared adapter and List-owned engine/handle/
+  touch integration, using upstream shared motion/gesture owners rather than
+  inventing a static CSS substitute. No gesture or animation is claimed.
+- **List:11 — BLOCKED.** There is no handle or reorder mode. Prerequisite:
+  the shared adapter and List session/handle integration, followed by executable
+  click/Space/Enter `aria-pressed`, per-arrow caller-commit, and Escape/second
+  activation tests that assert committed order is retained.
+- **List:12 — BLOCKED.** Catalog announcement strings exist but no reorder
+  session consumes them. Prerequisite: the adapter's `start(key)`, List-owned
+  handle/hint/session, and Item-owned disabled-state forwarding in
+  `src/item/component.rs` (also outside allowed paths), then assertions of
+  committed position/neighbors, fixed-row refusal, tap Move/Done, caller-start
+  focus and disabled focusable/inert behavior. Strings alone are not evidence
+  of announcements; no spoken output is claimed.
+
+Extended existing executable Rust suite `list_closure`, test
+`reconciliation_keys_without_a_layout_handle_do_not_hold_insert_remove_or_reorder`,
+to assert no `<button`, `aria-pressed` or `data-astryx-reordering` across its
+three caller-driven keyed orders. Existing assertions compare row count/order
+and absence of item identity, transforms and held rows. This verifies only the
+non-opted-in static path, not any positive :09–12 behavior. Existing executable
+browser suite `list.browser` asserts native row stacking, caller Tab order and
+list AX naming; it does not test reordering. Positive reorder tests cannot
+execute against the absent APIs and were not replaced with source-text tests.
+
+Pinned appearance remains BLOCKED on reproducible original captures at the pin
+(viewport, DPR, theme, fonts, state and capture recipe metadata), and an
+executable comparison of actual port output against those references. No such
+List reorder captures/comparison were found. DOM assertions are not visual parity.
+
+Ran standalone rustfmt on `tests/list_closure.rs`, Node syntax checks on
+`tests/list.browser.mjs` and `tests/list_closure.browser.mjs`, evidence JSON
+parsing and `git diff --check`. Cargo, Chrome, services, shared suites, raster
+comparisons and manual device checks were not run. Coordinator suites:
+`list`, `list_closure` (Rust), `list.browser`, `list_closure.browser` (browser).
+Parent closure remains with the coordinator.
+
 ## Blocked implementation
 
 - **List:01 (44px interactive target), List:13 (interactive and swipe rows), List:16 (message row activation)**: `src/item/component.rs` must supply the native action surface, associated state and accessible name, and the swipe integration. The shared touch geometry controller already exists at `src/utils/touch_hit_area.rs`; it needs an actual row action to extend. See [ListItem](list-item-port.md).

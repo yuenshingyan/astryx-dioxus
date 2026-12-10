@@ -1,0 +1,11 @@
+{
+  "assignment": "List-closure-09",
+  "requirements": {
+    "List:09": "BLOCKED: List has no reorderable prop, ListItem has no itemKey, and the shared factory/root export is absent. Requires permission for src/reorderable/create_reorderable.rs, src/reorderable/mod.rs and src/lib.rs, then List-owned session/identity integration. Extended reconciliation_keys_without_a_layout_handle_do_not_hold_insert_remove_or_reorder asserts exact row count/order and no <button, aria-pressed or data-astryx-reordering for three caller-driven keyed orders without opt-in. This is static-path evidence only; eligibility, fixed bounds and onReorder({key,to}) are not verified.",
+    "List:10": "BLOCKED: no reorder session, handle or touch engine exists. Requires the shared adapter above and List-owned engine/handle/touch integration using shared gesture/motion owners before executable hold/flick, immediate mouse drag, pointer-copy, insertion-line, edge-autoscroll, one-drop/cancel and touch-glide/mouse-settlement assertions can run. No passing gesture or motion comparison is claimed. Pinned appearance additionally requires reproducible original captures with viewport/DPR/theme/font/state/capture metadata and an actual port/reference raster comparison; neither is supplied.",
+    "List:11": "BLOCKED: handle mode does not exist. Requires the shared adapter and List session/handle integration before click/Space/Enter aria-pressed toggling, Up/Down per-move caller commits and Escape/second-activation retained-order assertions. The extended static-path test asserts absence of aria-pressed without opt-in, not positive keyboard behavior.",
+    "List:12": "BLOCKED: reorder catalog strings exist but no session consumes them. Requires the shared factory start(key), List-owned session/handle/hint and Item-owned disabled state in src/item/component.rs (outside allowed paths), then committed position/neighbors, fixed-row refusal, Move/Done tap controls, caller-start focus and focusable/inert disabled-handle assertions. No announcement, device or spoken-output checks are claimed. Existing list.browser asserts native-row stacking and caller Tab order, not reordering or visual parity."
+  },
+  "rust": ["list", "list_closure"],
+  "browser": ["list", "list_closure"]
+}

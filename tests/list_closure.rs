@@ -42,7 +42,11 @@ fn reconciliation_keys_without_a_layout_handle_do_not_hold_insert_remove_or_reor
         for (row, label) in rows.iter().zip(labels) {
             assert!(row.contains(&format!(">{label}</span>")), "{html}");
         }
+        // Reconciliation keys alone must not opt static rows into reorder UI.
         for absent in [
+            "<button",
+            "aria-pressed",
+            "data-astryx-reordering",
             "data-item-key",
             "animation:",
             "transform:",
