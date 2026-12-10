@@ -47,6 +47,43 @@ Within a CheckboxList, rows now also inherit compact checkbox sizing, group disa
   not establish visual parity. No manual device or spoken-output checks were
   performed. Parent closure remains with the coordinator.
 
+## Closure follow-up: CheckboxListItem-closure-05
+
+- Read project instructions, both port notes, recovery notes, and saved Git result
+  `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. Reviewed current code against that
+  result: assigned production behavior and named examples already exist; later
+  closure-01 and CheckboxList tests are retained. No production changes needed.
+- Re-fetched and read pinned `CheckboxListItem.tsx`, its English documentation,
+  `docs/specs/components/CheckboxList/CheckboxListItem.spec.md`, and both
+  `CheckboxListItemBasic` / `CheckboxListItemShowcase` `.doc.mjs` and `.tsx`
+  templates under `packages/cli/assets/templates/blocks/components/CheckboxListItem/`.
+  The documented coarse/fine policy differs from pinned implementation/spec;
+  requirement 05 follows the assigned policy, as already documented above.
+- **05:** Existing `checkbox_list_item` browser suite holds the fine-pointer box
+  and asserts box paint without row paint. For coarse box, label and description
+  it asserts shared row/box paint, one alternating checked change per release,
+  and removal of both paints. These computed-style tests are not raster parity.
+- **06:** Strengthened `aria_label_replaces_rich_label_reference_without_naming_the_row`
+  to render the actual Recommended Badge beside Pro plan. Browser `checkboxAX`
+  resolves the exact inline example input via DOM and its partial AX tree, asserts
+  `Pro plan Recommended option`, visible-word inclusion, retained badge text and
+  no row aria-label. AX assertions do not claim actual spoken output.
+- **07–08:** Existing example tuple comparison checks all labels, descriptions,
+  initial selections, disabled Beta and divider differences. Added exact-input AX
+  name/description/checked/disabled assertions for all seven rows. Basic retains
+  controlled label-click and Space changes; Showcase now toggles Marketing via
+  description and Space, rejects Beta label/description/box clicks and Space, and
+  asserts the final four-item selection stays `[true, true, false, false]`.
+- Validation: direct rustfmt, Node syntax check and `git diff --check` only.
+  Cargo, Chrome and runtime suites were not run, per assignment. Coordinator must
+  run `checkbox_list_item` Rust and browser suites listed in the evidence JSON.
+- **Pinned appearance BLOCKED:** missing reproducible upstream rendered reference
+  captures at the pin, with browser/version, viewport, scale, fonts, theme and
+  interaction states fixed, and an executable image-comparison test against
+  matching Rust output. No reference raster or image comparison is claimed;
+  DOM, AX and computed paint cannot establish visual parity. No manual device
+  checks or spoken-output checks were performed. Parent closure is coordinator-owned.
+
 ## Blocked outside the assigned paths
 
 - The upstream CheckboxList context also resets at an overlay's layer boundary. That requires a reset in `src/layer/layer_scoped_context.rs`, which was not assigned. Ordinary nesting with a new CheckboxList still supplies its own context.
