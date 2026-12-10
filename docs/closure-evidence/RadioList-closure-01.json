@@ -1,0 +1,16 @@
+{
+  "assignment": "RadioList-closure-01",
+  "requirements": {
+    "RadioList:01": "Existing behavior unchanged. Added omitted_flags_are_false_and_default_layout_is_vertical_medium asserts vertical/md defaults; both_orientations_and_sizes_propagate_to_every_control asserts all four orientation/size pairs and size on both rows. Existing radio_list browser compares computed flexDirection/gap to column/8px and row/20px. SSR/browser execution deferred to coordinator. BLOCKED for pinned appearance: reproducible pinned reference captures with viewport/font/theme/state metadata and an executable raster comparison are missing; these DOM/layout assertions do not prove visual parity.",
+    "RadioList:02": "Existing controlled_groups_have_distinct_native_names_and_one_selected_option asserts shared native names within groups, distinct names across groups, exactly the matching choice checked and no choice for empty value. Added omitted_flags_are_false_and_default_layout_is_vertical_medium asserts named RadioListItem children render native radios with only Express checked. Existing radio_list browser ArrowRight selects Large, retains focus, asserts exactly one checked input and data-radio-checked controlled reflection. Inspected required label and children props. BLOCKED: value and on_change remain optional to preserve published caller-owned-native-radio mode; coordinator approval for a breaking public API change is required to make them mandatory. No production code changed; SSR/browser execution deferred to coordinator.",
+    "RadioList:03": "Added omitted_flags_are_false_and_default_layout_is_vertical_medium asserts hidden/disabled/required/optional defaults are false. hidden_disabled_required_and_optional_flags_resolve_consistently asserts all 16 hidden/disabled/required/optional combinations: retained label ID reference, disabled group ARIA and native controls, required group ARIA and native controls, and optional marker precedence with no required marker when both flags are true. Existing field_part_styles_target_the_outer_field_and_the_radiogroup also covers optional precedence inside FormLayout. Execution deferred to coordinator.",
+    "RadioList:04": "Added all_status_types_with_and_without_messages_keep_help_and_width_on_field asserts warning/error/success crossed with message presence, only error sets aria-invalid, exactly one description reference without message/two with message and existing targets, tooltip accessible name About Delivery and content Compare methods, message severity data-type and placement after radiogroup, and width:320px on the Field but not group/input. Existing group_links_name_and_descriptions_without_imposing_native_validation checks caller and generated description wiring. No production changes needed. SSR execution deferred to coordinator; no raster, manual-device or spoken-output claim. Pinned appearance requires the reference capture/comparison prerequisites recorded under RadioList:01."
+  },
+  "rust": [
+    "radio_list",
+    "radio_list_closure"
+  ],
+  "browser": [
+    "radio_list"
+  ]
+}
