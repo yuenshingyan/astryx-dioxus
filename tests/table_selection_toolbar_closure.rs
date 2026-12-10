@@ -7,7 +7,7 @@ use dioxus_ssr::render;
 
 use astryx_dioxus::{
     Button, ElementSize, SectionVariant, Table, TableData, TableDataRow, TableSelectionIdKey,
-    TableSelectionState, TableSelectionSummary, TableSelectionToolbar,
+    TableSelectionState, TableSelectionSummary, TableSelectionToolbar, TableSelectionUpdate,
     UseTableSelectionStateConfig, use_table_selection, use_table_selection_state,
 };
 
@@ -79,7 +79,9 @@ fn paired_selection(probe: Rc<SelectionProbe>) -> Element {
         data: &data.rows,
         id_key: TableSelectionIdKey::function(|row: &TableDataRow| row.id.clone()),
         selected_keys: probe.keys.borrow().clone(),
-        set_selected_keys: EventHandler::new(move |update| update(&mut receiver.keys.borrow_mut())),
+        set_selected_keys: EventHandler::new(move |update: TableSelectionUpdate| {
+            update(&mut receiver.keys.borrow_mut())
+        }),
         get_is_item_selectable: None,
         get_is_item_enabled: None,
     })

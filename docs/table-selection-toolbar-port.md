@@ -49,6 +49,12 @@ Verification run locally: standalone rustfmt on the new Rust suite and
 execution are intentionally deferred to the coordinator; these assertions have
 not been executed here. No manual device or spoken-output checks were made.
 
+Integration repair: the coordinator reported E0282 in the closure suite's
+controlled setter callback. Annotated its argument with the existing public
+`TableSelectionUpdate` type; no production code or assertions changed.
+Standalone rustfmt, JSON parsing of the evidence manifest, and `git diff --check`
+passed locally. Cargo and browser execution remain deferred to the coordinator.
+
 **BLOCKED — pinned appearance:** no reproducible reference captures of the
 pinned TableSelectionToolbar and matching Rust screenshot comparison fixture
 are available. Closing appearance requires pinned upstream captures with
