@@ -138,3 +138,65 @@ Field's attached/detached surfaces with matching engine, theme, font and viewpor
 an executable image-output comparison, and coordinator execution are required.
 DOM/AX/overlap assertions do not establish that parity. Label-only reference
 comparisons cannot close the whole Field/status surface.
+
+## Field-closure-13 (:13–16 only)
+
+Read the project instructions, component notes, InputClearButton handoff, recovery
+notes and saved `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` result (Stack Toast
+verification routing, not a Field patch). Downloaded and read Field.tsx,
+InputClearButton.tsx, FieldStatusVariants.tsx and FieldWithDescription.tsx at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The component hashes match the
+recorded blobs. The example blobs are respectively
+`a35c9a77305a67ddcf9a1d654ef8473fe92adc64` and
+`9b6675435f92c72dd51570a624bb8b59fbc0dc05`.
+
+Existing production behavior is retained; no component, CSS or example changed.
+The pinned examples use Center/VStack; the port uses FormLayout (horizontal labels
+for Description), adds email/password native types and password help, and replaces
+the API-key-shaped sample value with `example-key`. These are adaptations, not
+strict visual equivalence.
+
+Added to executable Rust suite `field_closure`:
+
+- `validation_recipe_preserves_three_pinned_messages_and_control_semantics` renders
+  the actual showcase and checks three Field shells, initial values, labels, exact
+  helpers/messages, error/warning/success attached roots, unique message IDs,
+  description-reference order and error-only invalid semantics.
+- `description_recipe_keeps_helper_text_outside_the_native_label` renders the
+  Description recipe and checks both pinned helpers, labels excluding helpers,
+  supporting-text IDs and references, types/placeholders, and no status/invalid
+  semantics. The password constraint and confirmation-link data-use text are the
+  two helpers in the pinned source; no additional format example is invented.
+- `text_input_clear_separates_localized_context_tooltip_and_decorative_glyph`
+  checks a French TextInput inside a form: contextual `Effacer Projets`, generic
+  `Effacer` in a separately referenced tooltip, native non-submit button, no
+  tabindex override, one affordance and decorative glyph.
+
+Browser `field` adds exact validation value/invalid/message/helper comparisons,
+Description label/type/placeholder/reference/helper tuples, and computed AX
+name/description checks for the validation trio and the confirmation-link field.
+Existing executable `input_clear_button` Rust/browser and `text_input` Rust suites
+are declared in the evidence for coordinator verification: they cover separate
+English/French name and tooltip, visibility policy, shared clear geometry/ink,
+press cancellation, native Enter/Space/mouse activation and input-focus return.
+AX and DOM checks do not establish spoken output or tooltip visibility.
+
+Local checks: standalone rustfmt check on `tests/field_closure.rs`, Node syntax
+checks on both declared browser suites, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome and rendered tests are intentionally unrun;
+coordinator execution is required. No service, device or speech test was run.
+Parent closure remains coordinator-owned.
+
+**BLOCKED — strict appearance:** reproducible upstream and port captures of these
+recipes and Clear in matched engine, font, theme and viewport, plus an executable
+image-output comparison, are required. No new visual reference or comparison is
+available here; DOM/AX/geometry assertions are not a substitute. The documented
+recipe layout adaptations also prevent claiming literal source-layout parity.
+
+**BLOCKED — full InputClearButton parity:** the shared Button/press neighbor-clamped
+hit-growth and popup-owner keep-open integrations require changes outside these
+allowed paths; public export/styling seams require API approval and permission to
+change `src/lib.rs` and shared owners. See the InputClearButton handoff for exact
+integration ownership. Live generic-tooltip verification and assistive-technology
+name/description/focus observation with locale override remain open, as do real
+iOS keyboard/touch/scroll checks. This assignment does not close those gates.
