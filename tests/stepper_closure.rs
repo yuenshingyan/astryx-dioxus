@@ -2,8 +2,56 @@ use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
-    Step, StepStatus, Stepper, StepperDensity, StepperIndicatorPosition, StepperOrientation,
+    Step, StepIndicatorPreset, StepStatus, Stepper, StepperDensity, StepperIndicatorPosition,
+    StepperOrientation,
 };
+
+#[test]
+fn indicator_modes_resolve_each_phase_and_preserve_custom_glyphs() {
+    for active_step in 0..=4_usize {
+        for (indicator, has_custom) in [
+            (StepIndicatorPreset::None, false),
+            (StepIndicatorPreset::Auto, false),
+            (StepIndicatorPreset::Number, false),
+            (StepIndicatorPreset::Auto, true),
+        ] {
+            let html = render_element(rsx! {
+                Stepper { active_step, orientation: StepperOrientation::Vertical,
+                    for index in 0..4_usize {
+                        Step { step: index, label: format!("Step {index}"), indicator,
+                            custom_indicator: has_custom.then(|| rsx! { svg { "data-glyph": "caller" } }),
+                        }
+                    }
+                }
+            });
+            let steps: Vec<_> = html.split("<li ").skip(1).collect();
+            assert_eq!(steps.len(), 4);
+            for (index, step) in steps.iter().enumerate() {
+                if indicator == StepIndicatorPreset::None {
+                    assert!(!step.contains("astryx-step__indicator"), "{html}");
+                    continue;
+                }
+                let kind = if has_custom {
+                    "custom"
+                } else if indicator == StepIndicatorPreset::Number || index > active_step {
+                    "number"
+                } else if index == active_step {
+                    "current"
+                } else {
+                    "completed"
+                };
+                assert!(
+                    step.contains(&format!("data-indicator=\"{kind}\"")),
+                    "{html}"
+                );
+                assert_eq!(step.contains("data-glyph=\"caller\""), has_custom, "{html}");
+                if kind == "number" {
+                    assert!(step.contains(&format!(">{}</span>", index + 1)), "{html}");
+                }
+            }
+        }
+    }
+}
 
 #[test]
 fn every_active_index_derives_preceding_completed_steps() {
