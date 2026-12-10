@@ -227,3 +227,20 @@ failure output, JSON parsing, Node syntax check, and `git diff --check`. No Carg
 Chrome or services were run; coordinator must rerun the declared suites. The
 Flat API/re-export approval and reproducible pinned visual references described
 above remain blockers.
+
+### Streaming keyboard integration repair (79fb52d2)
+
+The coordinator reported all 10 focused SSR tests and `chat_composer.browser`
+passing, but `chat_composer_closure.browser` timed out waiting for the second
+Streaming Stop callback. The final Enter used the generic raw-key helper,
+which omits Enter's text. Replaced only that activation with CDP keyDown including
+`text: '\r'` and keyUp, matching the existing executable ChatSendButton browser
+suite's native button activation. Added an explicit focused-Stop assertion before
+activation; retained the exact second callback count and Send/Stop replacement
+assertions. No synthetic click substitutes for this keyboard check, no retries
+were added, and production code is unchanged.
+
+Repair checks: Node syntax check, evidence JSON parse and `git diff --check`.
+Cargo, Chrome and services were not run; browser execution remains coordinator-owned.
+The status API/re-export approval and pinned visual reference blockers for
+requirements 13–15 remain unchanged.

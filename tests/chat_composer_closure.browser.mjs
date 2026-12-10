@@ -197,7 +197,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await press('Enter', 'Enter', 13);
   await waitFor(`${streamingStop} && ${streaming}.querySelector('output[data-submit]').textContent === 'Restart streaming' && ${streamingEditor}.value === ''`);
   await evaluate(`${streamingStop}.focus()`);
-  await press('Enter', 'Enter', 13);
+  assert.equal(await evaluate(`document.activeElement === ${streamingStop}`), true);
+  // CDP needs Enter's text to generate native button activation, not only a raw key event.
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
   await waitFor(`${streamingSend} && !${streamingStop} && ${stopCount} === '2'`);
   assert.deepEqual(exceptions, []);
   console.log('ChatComposer closure: draft ownership, slots, attachments, menus, showcase, Simple submission and Streaming Stop passed (not visual parity)');
