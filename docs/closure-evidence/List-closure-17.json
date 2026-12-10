@@ -5,5 +5,5 @@
     "List:18": "Partial; production recipe already exists unchanged. Extended list.browser: assert.deepEqual(assignedRecipes.showcase) compares all three ordered labels and exact descriptions to pinned ListShowcase, native UL/LI with list role, balanced/padded/no-divider/no-marker defaults, no explicit start, and no controls or counter increments. Existing Rust list_defaults_are_unordered_balanced_padded_and_undivided verifies the default public contract. BLOCKED for pinned appearance: reproducible original ListShowcase captures at revision 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport, DPR, theme, fonts, state and capture recipe metadata, plus an executable actual-port/reference raster comparison, are missing. No visual parity, manual device or spoken-output checks are claimed. New browser assertions await coordinator execution."
   },
   "rust": ["list"],
-  "browser": ["list.browser"]
+  "browser": ["list"]
 }
