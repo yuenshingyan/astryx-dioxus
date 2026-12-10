@@ -346,7 +346,48 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }
   }
 
+  // Closure 09–12: dispatch on a node outside the menu, not merely on the
+  // original row with changed coordinates. Only the claimed pointer may act.
+  assert.deepEqual(await evaluate(`(() => {
+    f.model.cancel(); f.configure(); f.callbacks(); f.menu.hidden = false;
+    const before = f.actions.length;
+    f.pointer('pointerdown', 'a');
+    f.pointer('pointermove', 'outside', {id: 88, at: 'b'});
+    f.pointer('pointerup', 'outside', {id: 88, at: 'b'});
+    const foreign = [f.focus()[0], f.actions.length - before];
+    f.pointer('pointermove', 'outside', {at: 'b'});
+    const tracked = f.focus()[0];
+    f.pointer('pointerup', 'outside', {at: 'b'});
+    const syntheticClickPassed = f.click('a');
+    const result = [foreign, tracked, f.actions.length - before,
+      f.actions.at(-1).slice(0, 2), syntheticClickPassed];
+    return [...result, f.click('a', 0), f.actions.at(-1).slice(0, 2)];
+  })()`), [['a', 0], 'b', 1, ['b', true], false, true, ['a', false]],
+  'document capture follows off-row events by pointerId; one marked action, no stray click, unmarked detail-zero click');
+
+  assert.deepEqual(await evaluate(`(() => {
+    const before = f.actions.length;
+    f.pointer('pointerdown', 'a'); f.touch('touchstart', 71);
+    f.pointer('pointerup', 'outside', {at: 'b'});
+    return [f.touch('touchend', 72), f.touch('touchend', 71), f.actions.length - before,
+      f.actions.at(-1).slice(0, 2)];
+  })()`), [true, false, 1, ['b', true]],
+  'after activation only the claimed touchend is canceled to prevent a compatibility click');
+
+  for (const kind of ['mouse', 'touch', 'pen']) {
+    assert.deepEqual(await evaluate(`(() => {
+      f.model.cancel(); f.menu.hidden = false;
+      const before = [f.actions.length, f.dismisses];
+      f.pointer('pointerdown', 'a', {kind: '${kind}'});
+      f.menu.hidden = true; f.model.cancel();
+      f.pointer('pointermove', 'outside', {kind: '${kind}', at: 'b'});
+      f.pointer('pointerup', 'outside', {kind: '${kind}'});
+      return [f.actions.length - before[0], f.dismisses - before[1], f.menu.hidden];
+    })()`), [0, 0, true], `${kind}: host close plus cancel detaches document tracking without action or dismissal`);
+  }
+
   await evaluate(`(() => {
+    f.menu.hidden = false;
     const inner = document.getElementById('inner');
     for (let i = 0; i < 12; i++) {
       const row = document.createElement('button');
@@ -376,6 +417,85 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor('f.inner.scrollTop < 135');
   assert.equal(await evaluate('f.menu.scrollTop'), 0, 'custom scroller scrolls instead of the menu root');
   await evaluate(`f.model.cancel(); f.inner.scrollTop = 0; f.inner.style.maxHeight = 'none'; f.inner.style.overflow = 'visible'; f.callbacks()`);
+
+  // Drive interval callbacks explicitly: the pointer remains held and still,
+  // so every tick must scroll and re-hit-test without another pointermove.
+  for (const custom of [false, true]) {
+    for (const edge of ['top', 'bottom', 'center']) {
+      assert.deepEqual(await evaluate(`(() => {
+        f.model.cancel();
+        f.menu.scrollTop = 0;
+        f.inner.style.maxHeight = ${JSON.stringify(custom ? '160px' : 'none')};
+        f.inner.style.overflowY = ${JSON.stringify(custom ? 'auto' : 'visible')};
+        const scroller = ${custom ? 'f.inner' : 'f.menu'};
+        scroller.scrollTop = 80;
+        f.callbacks({scroller: ${custom ? '() => scroller' : 'undefined'},
+          highlight: row => f.highlights.push(row ? row.id || row.textContent : null)});
+        const rect = scroller.getBoundingClientRect();
+        const y = ${edge === 'top' ? 'rect.top + 2' : edge === 'bottom' ? 'rect.bottom - 2' : '(rect.top + rect.bottom) / 2'};
+        const x = rect.left + 10;
+        const start = scroller.scrollTop;
+        const set = window.setInterval, clear = window.clearInterval;
+        let tick, scheduled = [], cleared = false;
+        window.setInterval = (callback, ms) => { tick = callback; scheduled.push(ms); return 987654; };
+        window.clearInterval = id => { if (id === 987654) cleared = true; else clear(id); };
+        try {
+          f.menu.dispatchEvent(new PointerEvent('pointerdown', {pointerId: 7, pointerType: 'mouse',
+            isPrimary: true, button: 0, clientX: x, clientY: y, bubbles: true, cancelable: true}));
+          const immediate = scroller.scrollTop - start;
+          for (let i = 0; i < 8; i++) tick?.();
+          const moved = scroller.scrollTop - start;
+          const hit = document.elementFromPoint(x, y)?.closest('[role=menuitem]');
+          const matchesHit = f.highlights.at(-1) === (hit?.id || hit?.textContent || null);
+          f.model.cancel();
+          return [scheduled, immediate, moved, matchesHit, cleared,
+            ${custom ? 'f.menu.scrollTop === 0' : 'true'}];
+        } finally { window.setInterval = set; window.clearInterval = clear; }
+      })()`), [edge === 'center' ? [] : [16], edge === 'top' ? -6 : edge === 'bottom' ? 6 : 0,
+        edge === 'top' ? -54 : edge === 'bottom' ? 54 : 0, true, edge !== 'center', true],
+      `${custom ? 'custom scroller' : 'overflowing root'} ${edge}: held edge ticks re-hit-test, center stays still, cancel clears timer`);
+    }
+  }
+  assert.deepEqual(await evaluate(`(() => {
+    f.model.cancel(); f.menu.scrollTop = 0;
+    f.inner.style.maxHeight = 'none'; f.inner.style.overflow = 'visible';
+    f.callbacks({scroller: () => null});
+    const set = window.setInterval, scheduled = [];
+    window.setInterval = (callback, ms) => { scheduled.push(ms); return set(callback, ms); };
+    try { f.pointer('pointerdown', 'menu', {kind: 'mouse', dy: 78}); f.model.cancel(); }
+    finally { window.setInterval = set; }
+    f.callbacks();
+    return [scheduled, f.menu.scrollTop];
+  })()`), [[], 0], 'explicit null scroller disables autoscroll even when the root overflows');
+
+  assert.deepEqual(await evaluate(`(() => {
+    f.menu.className = ''; f.callbacks();
+    const set = window.setInterval, scheduled = [];
+    window.setInterval = (callback, ms) => { scheduled.push(ms); return set(callback, ms); };
+    try { f.pointer('pointerdown', 'menu', {kind: 'mouse', dy: f.menu.clientHeight / 2 - 2}); f.model.cancel(); }
+    finally { window.setInterval = set; }
+    return [f.menu.scrollHeight <= f.menu.clientHeight + 1, scheduled, f.menu.scrollTop];
+  })()`), [true, [], 0], 'fitting root has no default autoscroller');
+
+  assert.deepEqual(await evaluate(`(() => {
+    const results = [];
+    for (const scroll of [false, true]) {
+      f.menu.className = scroll ? 'scroll' : '';
+      const action = getComputedStyle(f.menu).touchAction;
+      f.pointer('pointerdown', 'a');
+      const touches = [new Touch({identifier: 7, target: f.menu}), new Touch({identifier: 8, target: f.menu})];
+      const pan = new TouchEvent('touchmove', {touches: touches.slice(0, 1), bubbles: true, cancelable: true});
+      const pinch = new TouchEvent('touchmove', {touches, bubbles: true, cancelable: true});
+      f.menu.dispatchEvent(pan); f.menu.dispatchEvent(pinch);
+      const before = f.actions.length;
+      f.pointer('pointerdown', 'outside', {id: 8, isPrimary: false});
+      f.pointer('pointerup', 'outside', {at: 'b'});
+      results.push([action, pan.defaultPrevented, pinch.defaultPrevented, f.actions.length - before]);
+    }
+    return results;
+  })()`), [['pinch-zoom', false, false, 0], ['pan-y pinch-zoom', false, false, 0]],
+  'fitting/scrolling touch-action preserves browser arbitration; menu touches are not locked and a second pointer cancels picking');
+  await evaluate('f.model.cancel(); f.menu.className = "scroll"; f.callbacks()');
 
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 2});
   const start = await evaluate('f.point("menu")');
