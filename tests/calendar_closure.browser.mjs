@@ -39,6 +39,45 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${root}.querySelectorAll(':scope > button')[1].click()`);
   await waitFor(`${selected}.length === 0`);
   assert.equal(await evaluate(`${grid}.querySelectorAll('button[aria-label$=", selected"]').length`), 0);
+  async function verifyInteractiveSingleDate() {
+    const showcase = "document.querySelector('#calendar-examples > .astryx-calendar')";
+    const singleGrid = `${showcase}.querySelector('[role=grid]')`;
+    const singleDay = iso => `${singleGrid}.querySelector('button[data-date="${iso}"]')`;
+    const selectedDates = `${singleGrid}.querySelectorAll('[aria-selected="true"] button')`;
+    const expectSelection = async (iso, label) => {
+      await waitFor(`${selectedDates}.length === 1 && ${selectedDates}[0].dataset.date === '${iso}'`);
+      assert.equal(await evaluate(`${singleDay(iso)}.getAttribute('aria-label')`), label);
+    };
+
+    await expectSelection('2026-04-15', 'Wednesday, April 15, 2026, selected');
+    // Exercise an actual pointer activation, not just a DOM .click().
+    await evaluate(`${singleDay('2026-04-18')}.scrollIntoView({block: 'center'})`);
+    const {x, y} = await evaluate(`(() => {
+      const rect = ${singleDay('2026-04-18')}.getBoundingClientRect();
+      return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2};
+    })()`);
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', x, y, button: 'left', clickCount: 1});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x, y, button: 'left', clickCount: 1});
+    await expectSelection('2026-04-18', 'Saturday, April 18, 2026, selected');
+    assert.equal(await evaluate(`${singleDay('2026-04-15')}.closest('td').getAttribute('aria-selected')`), 'false');
+
+    await evaluate(`${showcase}.querySelector('[aria-label="Next month"]').click()`);
+    await waitFor(`${singleGrid}.querySelector('button[data-date="2026-05-01"][data-day]')`);
+    assert.equal(await evaluate(`${selectedDates}.length`), 0);
+    await evaluate(`${showcase}.querySelector('[aria-label="Previous month"]').click()`);
+    await expectSelection('2026-04-18', 'Saturday, April 18, 2026, selected');
+
+    await send('Page.bringToFront');
+    await waitFor('document.hasFocus()');
+    await evaluate(`${singleDay('2026-04-19')}.focus()`);
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32});
+    }
+    await expectSelection('2026-04-19', 'Sunday, April 19, 2026, selected');
+    assert.equal(await evaluate(`document.activeElement === ${singleDay('2026-04-19')}`), true);
+    assert.equal(await evaluate(`${singleDay('2026-04-18')}.getAttribute('aria-label')`), 'Saturday, April 18, 2026');
+  }
+  await verifyInteractiveSingleDate();
   assert.deepEqual(exceptions, []);
-  console.log('Calendar closure: controlled empty, callback-only selection, external set/clear and navigation retention passed');
+  console.log('Calendar closure: controlled empty, callback-only selection, external set/clear, pointer/Space single selection and navigation retention passed');
 });
