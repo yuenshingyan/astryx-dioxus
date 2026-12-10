@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     ButtonGroup, ButtonSize, DropdownMenuAlignment, DropdownMenuItemData, DropdownMenuOption,
-    LayerPlacement, MoreMenu, SizeProvider, Toolbar,
+    DropdownMenuPresentation, LayerPlacement, MoreMenu, SizeProvider, Toolbar,
 };
 
 fn render(component: fn() -> Element) -> String {
@@ -16,6 +16,46 @@ fn attr<'a>(tag: &'a str, name: &str) -> &'a str {
         .and_then(|(_, rest)| rest.split_once('"'))
         .expect("rendered attribute")
         .0
+}
+
+#[test]
+fn presentation_and_controlled_state_remain_independent() {
+    let html = render(|| {
+        rsx! {
+            for presentation in [None, Some(DropdownMenuPresentation::Popover), Some(DropdownMenuPresentation::BottomSheet), Some(DropdownMenuPresentation::Adaptive)] {
+                for is_menu_open in [None, Some(false), Some(true)] {
+                    MoreMenu { presentation, is_menu_open,
+                        on_open_change: move |_| {},
+                        items: vec![DropdownMenuOption::Item(DropdownMenuItemData::new("Duplicate"))],
+                    }
+                }
+            }
+        }
+    });
+    let panels: Vec<_> = html
+        .split('<')
+        .filter(|tag| tag.contains(" data-menu-presentation=\""))
+        .collect();
+    assert_eq!(panels.len(), 12);
+    for (panels, presentation) in
+        panels
+            .chunks_exact(3)
+            .zip(["default", "popover", "bottom-sheet", "adaptive"])
+    {
+        for (panel, state) in panels.iter().zip([None, Some("false"), Some("true")]) {
+            assert_eq!(attr(panel, "data-menu-presentation"), presentation);
+            match state {
+                Some(state) => assert_eq!(attr(panel, "data-menu-controlled"), state),
+                None => assert!(!panel.contains("data-menu-controlled=")),
+            }
+        }
+    }
+    let expanded: Vec<_> = html
+        .split('<')
+        .filter(|tag| tag.starts_with("button ") && tag.contains(" aria-expanded=\""))
+        .map(|tag| attr(tag, "aria-expanded"))
+        .collect();
+    assert_eq!(expanded, ["false", "false", "true"].repeat(4));
 }
 
 #[test]
