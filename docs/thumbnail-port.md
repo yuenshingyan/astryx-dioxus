@@ -21,6 +21,40 @@ The latest follow-up adds the upstream debug-only warning: when `src` is present
 SHOWCASE_URL=http://127.0.0.1:8131 node tests/thumbnail.browser.mjs
 ```
 
+## Thumbnail-closure-01 evidence
+
+Reviewed `AGENTS.md`, this port record, the saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`
+before extending tests. Re-read the pinned `Thumbnail.tsx` and component spec
+from the recovered upstream tree at `476a3153417dbf75c565f7df05b0784e94ddd59e`;
+the local TSX Git blob matches `6306fa60fd78198b17ea9e73565303eee4473590`.
+All assigned behavior already exists; production code and CSS are unchanged.
+
+`thumbnail_closure` adds assertions for omitted versus explicit false flags,
+all eight source/loading/disabled combinations (artwork and independent action
+availability), both removal modes without a callback, and alt-only group/action
+names with an exposed image. Existing `thumbnail` assertions cover explicit
+hover/always modes, decorative image attributes, separate disabled actions,
+and placeholder/skeleton/upload markup. The existing browser suite additionally
+checks the remove slot's top-right placement and close glyph, plus a nontransparent
+upload scrim containing a decorative spinner over the retained image. Its existing
+hover/focus/coarse-pointer reveal, tooltip text, names, and warning-count assertions
+remain in place. Warning coverage requires coordinator execution against both
+debug and release builds. These are DOM, computed-style, and interaction assertions,
+not raster comparisons or spoken-output evidence.
+
+Local `rustfmt --edition 2024 tests/thumbnail_closure.rs`, Node syntax check, JSON
+parse, and whitespace checks passed. Cargo, Chrome, background services, manual
+device checks, and spoken-output checks were not run. Coordinator suites:
+`cargo test --locked --test thumbnail --test thumbnail_closure` and
+`SHOWCASE_URL=http://127.0.0.1:8131 node tests/thumbnail.browser.mjs`.
+
+**BLOCKED for pinned appearance (Thumbnail:02–03):** reproducible reference
+captures from the pinned upstream states, recording browser/version, viewport,
+DPR, theme, fonts, animation timing and hover/focus/pointer state, plus an
+executable comparison against corresponding Rust captures are missing. No
+visual parity is claimed. Parent closure remains with the coordinator.
+
 ## Thumbnail-closure-05 evidence
 
 Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
