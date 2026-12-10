@@ -1,0 +1,11 @@
+{
+  "assignment": "DateInput-closure-01",
+  "requirements": {
+    "DateInput:01": "all_sizes_and_supported_status_placements_render_each_severity asserts sm/md/lg counts, medium and attached defaults, warning/error/success entry attributes, attached/detached counts, and error-only aria-invalid. BLOCKED: tooltip requires a shared FieldStatusPlacement/FieldStatus implementation outside the allowed files and approval for any public API change. No pinned visual comparison exists; reproducible upstream DateInput captures and an output-comparing test are prerequisites for appearance closure.",
+    "DateInput:02": "picker_policies_resolve_for_both_pointer_types asserts all five presentation policies on fine and coarse pointers and AdaptiveNative default. every_policy_and_legacy_override_has_a_picker_on_initial_fine_pointer asserts date input for native, readonly dialog trigger for sheet, and editable combobox/dialog for popover and both adaptive policies on initial fine render. The public enum has no typed-only alternative. Tests added, execution deferred to coordinator; no device or appearance claim.",
+    "DateInput:03": "picker_policies_resolve_for_both_pointer_types asserts Touch default and Touch/Always/Never conversion to AdaptiveNative/Native/AdaptiveBottomSheet. every_policy_and_legacy_override_has_a_picker_on_initial_fine_pointer asserts all 15 explicit policy and legacy combinations, plus default and each legacy-only render. Existing implementation retained.",
+    "DateInput:04": "committed_format_vocabulary_and_default_are_exact compares Feb 29, 2028; February 29, 2028 (including default); Tue, Feb 29, 2028; Gregorian ISO; and slash-ISO custom output. date_input_closure browser suite asserts unformatted partial drafts, unchanged committed sibling, draft retention until Enter, readable formatter-output recommit, and unreadable custom rejection without ISO mutation. BLOCKED: named formats currently force Gregorian; field-calendar support requires the shared provider/calendar-aware grid APIs outside assignment scope. Browser and Rust execution deferred to coordinator."
+  },
+  "rust": ["date_input", "date_input_closure"],
+  "browser": ["date_input", "date_input_closure"]
+}

@@ -1,5 +1,16 @@
 # Date Input
 
+## DateInput-closure-01 evidence
+
+Reviewed the saved DateInput files and notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, plus `docs/queue-recovery.md`, before adding tests. Re-read pinned `DateInput.tsx`, `DateInput.doc.mjs`, `DateInput/useCalendarPresentation.ts`, and `utils/inputPresentation.ts` from `facebook/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production behavior was retained.
+
+- `DateInput:01`: `all_sizes_and_supported_status_placements_render_each_severity` asserts all three size markers, all three entry severities, attached/detached counts, default medium/attached, and error-only `aria-invalid`. **BLOCKED:** tooltip is absent from the shared `FieldStatusPlacement`. Prerequisite: coordinator-approved implementation in the shared Field/FieldStatus APIs outside this assignment's file scope; changing DateInput's prop type would break its public API.
+- `DateInput:02`: `picker_policies_resolve_for_both_pointer_types` checks all five policies for fine/coarse pointers and the adaptive-native default. `every_policy_and_legacy_override_has_a_picker_on_initial_fine_pointer` asserts native date inputs, readonly sheet triggers, and editable popover comboboxes with dialog pickers (no typed-only policy). These are routing/SSR tests, not device or visual evidence.
+- `DateInput:03`: the same tests assert all three legacy mappings, Touch default, and every explicit-policy/legacy combination on the initial fine-pointer render.
+- `DateInput:04`: `committed_format_vocabulary_and_default_are_exact` compares named, ISO, custom, and default Gregorian output. `date_input_closure.browser` asserts partial drafts leave the committed value unchanged, acknowledgement preserves a draft until Enter, all readable formatter outputs recommit, and unreadable custom output rejects without changing the ISO value. A readable slash-ISO custom showcase supplements the upstream `Ship by` example (which is deliberately not readable by the current parser). **BLOCKED:** field-calendar named formatting requires the shared calendar-aware grid/provider API noted above; current `locale.js` explicitly uses Gregorian. SystemDate remains Gregorian ISO.
+
+Local checks: direct `rustfmt --edition 2024` on changed Rust files, Node syntax check of `tests/date_input_closure.browser.mjs`, and `git diff --check`. Cargo and Chrome were not run, per assignment; coordinator must run `date_input`, `date_input_closure`, the library unit test above, and both browser suites. No OS-picker/device/spoken-output checks were performed. **Pinned appearance remains BLOCKED:** no reproducible pinned DateInput reference captures and comparing visual test were supplied or created. DOM/state assertions here do not prove visual parity. Parent closure remains with the coordinator.
+
 ## Queue follow-up
 
 Reviewed DateInput, its native and touch surfaces, the typed-entry and presentation helpers, and the six examples at `476a3153417dbf75c565f7df05b0784e94ddd59e`.

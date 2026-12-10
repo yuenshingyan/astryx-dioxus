@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {withTarget} from './card_metrics.mjs';
+
+// Behavioral checks only. These do not establish pinned visual parity.
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8325'});
+  const root = "document.getElementById('date-input-examples')";
+  await waitFor(`${root}?.querySelector('#date-input-readable-custom')`);
+  const field = label => `${root}.querySelector('input[id="' + Array.from(${root}.querySelectorAll('label')).find(label => label.textContent.trim() === ${JSON.stringify(label)}).htmlFor + '"]')`;
+  const edit = (target, text) => evaluate(`${target}.value = ${JSON.stringify(text)}; ${target}.dispatchEvent(new Event('input', {bubbles:true}))`);
+  const enter = target => evaluate(`${target}.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true, cancelable:true}))`);
+  const expected = [
+    ['Short month (date)', 'Feb 29, 2028'],
+    ['Long month (date_long, default)', 'February 29, 2028'],
+    ['With weekday (date_weekday)', 'Tue, Feb 29, 2028'],
+    ['ISO 8601 (system_date)', '2028-02-29'],
+    ['Readable custom date', '2028/02/29'],
+  ];
+  const short = field(expected[0][0]);
+  await evaluate(`${short}.focus()`);
+  await edit(short, '2028-02-');
+  assert.equal(await evaluate(`${short}.value`), '2028-02-', 'A partial draft is not formatted');
+  assert.equal(await evaluate(`${field(expected[1][0])}.value`), 'March 21, 2026', 'A partial draft does not change the committed value');
+  await edit(short, '2028-02-29');
+  await waitFor(`${field(expected[1][0])}.value === 'February 29, 2028'`);
+  assert.equal(await evaluate(`${short}.value`), '2028-02-29', 'A controlled acknowledgement retains the draft until commitment');
+  await enter(short);
+  await waitFor(`${short}.value === 'Feb 29, 2028'`);
+  for (const [label, text] of expected) {
+    const target = field(label);
+    assert.equal(await evaluate(`${target}.value`), text, label);
+    // Re-enter the formatter's exact output: every readable output recommits.
+    await edit(target, text);
+    await enter(target);
+    await waitFor(`${target}.value === ${JSON.stringify(text)} && !${target}.hasAttribute('aria-invalid')`);
+  }
+  const unreadable = field('Custom function');
+  assert.equal(await evaluate(`${unreadable}.value`), 'Ship by 2028-02-29');
+  await edit(unreadable, 'Ship by 2028-02-29');
+  await enter(unreadable);
+  await waitFor(`${unreadable}.getAttribute('aria-invalid') === 'true'`);
+  assert.equal(await evaluate(`${field('ISO 8601 (system_date)')}.value`), '2028-02-29', 'Unreadable custom output cannot silently change the committed value');
+  await edit(unreadable, '2028-02-29');
+  await enter(unreadable);
+  await waitFor(`!${unreadable}.hasAttribute('aria-invalid')`);
+  assert.deepEqual(exceptions, []);
+  console.log('DateInput closure: committed-only formatting, named/ISO/custom recommit and unreadable custom rejection');
+});
