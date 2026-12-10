@@ -168,6 +168,48 @@ fn toolbar_names_three_slots_and_passes_size_to_buttons() {
 }
 
 #[test]
+fn center_only_toolbar_keeps_three_lanes_even_with_vertical_navigation() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Toolbar { label: "Centered actions", orientation: ToolbarOrientation::Vertical,
+                center_content: rsx! { Button { label: "Center action" } },
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("aria-label=\"Centered actions\""), "{html}");
+    assert!(html.contains("aria-orientation=\"vertical\""), "{html}");
+    assert!(html.contains("data-center=\"true\""), "{html}");
+    let start = html.find("class=\"astryx-toolbar__start\"").unwrap();
+    let center = html.find("class=\"astryx-toolbar__center\"").unwrap();
+    let end = html.find("class=\"astryx-toolbar__end\"").unwrap();
+    assert!(start < center && center < end, "{html}");
+    assert!(!html[start..center].contains("Center action"), "{html}");
+    assert!(html[center..end].contains("Center action"), "{html}");
+    assert!(!html[end..].contains("Center action"), "{html}");
+}
+
+#[test]
+fn start_only_toolbar_omits_center_and_end_lanes() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Toolbar { label: "Start actions",
+                start_content: rsx! { Button { label: "Apply" } },
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("aria-label=\"Start actions\""), "{html}");
+    assert!(html.contains("class=\"astryx-toolbar__start\""), "{html}");
+    assert!(html.contains("Apply"), "{html}");
+    assert!(!html.contains("astryx-toolbar__center"), "{html}");
+    assert!(!html.contains("astryx-toolbar__end"), "{html}");
+    assert!(!html.contains("data-center="), "{html}");
+}
+
+#[test]
 fn tabbed_toolbar_delegates_rail_selection_and_size() {
     let mut dom = VirtualDom::new(|| {
         rsx! {
