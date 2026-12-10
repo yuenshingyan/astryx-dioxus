@@ -94,6 +94,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${selectedOutput}.textContent`), '');
   await press('Enter', 13);
   await waitFor(`!${modal} && document.activeElement === ${trigger} && ${selectedOutput}.textContent === 'help'`);
+  // The caller receives the close request and controls reopening. A new session
+  // must not retain the previous query or dispatch another command on Escape.
+  await evaluate(`${trigger}.click()`);
+  await waitFor(`${input} && document.activeElement === ${input}`);
+  assert.equal(await evaluate(`${input}.value`), '');
+  assert.equal(await evaluate(`${results}.querySelectorAll('[role=option]').length`), 5);
+  assert.equal(await evaluate(current), 'Home');
+  await press('Escape', 27);
+  await waitFor(`!${modal} && document.activeElement === ${trigger}`);
+  assert.equal(await evaluate(`${selectedOutput}.textContent`), 'help');
   const inline = "document.querySelector('#command-palette-examples [role=combobox]')";
   assert.equal(await evaluate(`document.getElementById(${inline}.getAttribute('aria-controls')).querySelectorAll('[role=option]').length`), 5);
   assert.equal(await evaluate(`${inline}.hasAttribute('data-autofocus') || ${inline}.closest('dialog') !== null`), false);
