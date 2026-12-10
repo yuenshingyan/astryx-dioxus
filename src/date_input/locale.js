@@ -65,7 +65,10 @@ function buildLexicon(locale) {
 // ambiguity: if the day is the last unfinished field, don't pad it yet.
 export function canonicalDateEntry(text, locale) {
   const normalized = normalize(text);
-  if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(normalized)) return normalized;
+  // A leading four-digit year is unambiguous, including custom formatter
+  // output with slashes. Resolve it before the locale's numeric field order.
+  const yearFirst = /^(\d{4})[ /.\-]+(\d{1,2})[ /.\-]+(\d{1,2})$/.exec(normalized);
+  if (yearFirst) return `${yearFirst[1]}-${yearFirst[2]}-${yearFirst[3]}`;
   try {
     const entry = normalize(text, locale);
     if (lastLexicon?.locale !== locale) lastLexicon = buildLexicon(locale);

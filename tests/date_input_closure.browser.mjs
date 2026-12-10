@@ -1,5 +1,18 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {withTarget} from './card_metrics.mjs';
+
+// Exercise the actual browser adapter without needing a WASM module URL.
+const localeSource = await readFile(new URL('../src/date_input/locale.js', import.meta.url), 'utf8');
+const {canonicalDateEntry} = await import(`data:text/javascript;base64,${Buffer.from(localeSource).toString('base64')}`);
+for (const locale of ['en-US', 'en-GB', 'fr-FR']) {
+  for (const text of ['2028/02/29', '2028-02-29', '2028.02.29', '2028 02 29']) {
+    assert.equal(canonicalDateEntry(text, locale), '2028-02-29', `Year-first custom output: ${locale}, ${text}`);
+  }
+  assert.equal(canonicalDateEntry('2028/02/2', locale), '2028-02-2', 'Keep a partial final day unpadded');
+}
+assert.equal(canonicalDateEntry('02/29/2028', 'en-US'), '2028-02-29', 'Keep month-first locale entry');
+assert.equal(canonicalDateEntry('29/02/2028', 'en-GB'), '2028-02-29', 'Keep day-first locale entry');
 
 // Behavioral checks only. These do not establish pinned visual parity.
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
