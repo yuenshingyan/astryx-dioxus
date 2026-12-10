@@ -22,6 +22,38 @@ SHOWCASE_URL=http://127.0.0.1:8147 node tests/media_theme.browser.mjs
 
 Published screenshot comparisons, keyboard/focus visibility over the images, manual assistive-technology checks, other browser engines, and visual confirmation of the first client frame remain open. The checklist remains open.
 
+## Closure assignment MediaTheme-closure-01
+
+Reviewed the saved Git tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before extending coverage. Re-read the pinned
+`packages/core/src/theme/MediaTheme.tsx`, `MediaTheme.doc.mjs`,
+`hooks/useAutoMediaMode.ts`, `hooks/mediaSide.ts`, `hooks/useImageMode.ts`, and
+`theme/onMediaTokens.ts`. No production changes were necessary for modes,
+fallback attributes, automatic CSS-backdrop contrast, or stable wrapper rendering.
+
+- `explicit_modes_ignore_fallback_and_keep_the_wrapper` now tests every explicit
+  mode with **both** fallback values; each case asserts a div, retained child
+  markup, and the expected media attribute (absent for Off).
+- `media_theme.browser` additionally checks the default dark fallback on an image
+  and recovery after removing it, custom on-colors selecting either side, the
+  dark tie-break, and Off restoring ambient color/token/scheme while the caller's
+  white background remains painted. Existing threshold, light fallback, local
+  token/scheme, and actual DOM identity/input-value assertions are retained.
+- Executed here: direct `rustfmt --edition 2024 tests/media_theme.rs`,
+  `node --check tests/media_theme.browser.mjs`, and `git diff --check`.
+  Cargo and browser execution are intentionally deferred to the coordinator.
+  Declared executable suites: `media_theme` (Rust and browser).
+
+SSR assertions verify initial rendered fallback attributes, **not** the first
+painted client frame. No reproducible pinned rendered reference captures or
+image-comparison harness for these examples were supplied or produced here;
+computed-style assertions are behavioral checks, not visual parity evidence.
+Pinned appearance needs reference captures at the pinned revision with recorded
+viewport, DPR, theme, fonts, and state, plus a reference/port raster comparison
+executed by the coordinator. No device or spoken-output checks are claimed.
+Image-pixel sampling remains blocked on the separately owned hook port described
+below; do not treat this assignment as full parent closure.
+
 ## Blocked / separately owned
 
 - **03 (image pixels):** Core MediaTheme is not supposed to sample CSS background images. Upstream's separate `useImageMode` samples a caller-provided image URL, then the caller can pass the resulting side as an explicit mode. There is no Rust port of that hook in this baseline. Adding it would need `src/hooks/use_image_mode.rs`, `src/hooks/mod.rs`, and `src/lib.rs` (all outside this assignment). The MediaTheme fallback for CSS images stays in place; no hook was moved into the theme module.
