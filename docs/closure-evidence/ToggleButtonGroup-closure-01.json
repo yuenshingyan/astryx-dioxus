@@ -1,0 +1,18 @@
+{
+  "assignment": "ToggleButtonGroup-closure-01",
+  "requirements": {
+    "ToggleButtonGroup:01": "Existing controlled-only enum adapter retained: Single carries Option<String>, Multiple carries Vec<String>, each with its matching callback; no defaultValue API. New empty_and_unmatched_controlled_values_leave_members_unpressed asserts four empty/unmatched selections override member is_pressed=true. New toggle_button_group_closure browser suite asserts exact Some(None), Some(Some(\"list\")), ordered append [\"bold\",\"italic\"] and removal [\"italic\"] requests, unchanged pressed state before caller application and updated state afterward. Existing toggle_button_group browser suite asserts single deselection and multiple add/remove. Execution deferred to coordinator, not claimed passing.",
+    "ToggleButtonGroup:02": "Existing defaults_and_member_overrides_use_the_group_contract asserts horizontal/vertical attributes, md/lg/sm member sizes and enabled/disabled defaults and overrides; group_owns_member_state_and_stops_at_layer_boundary asserts disabled group inheritance. Existing toggle_button_group browser suite compares computed column direction, sm/md child sizes and both disabled-group aria-disabled values. New closure browser suite asserts clicking a disabled member leaves request and pressed state unchanged. No production changes; execution deferred to coordinator.",
+    "ToggleButtonGroup:03": "Existing group_owns_member_state_and_stops_at_layer_boundary asserts role=group, trimmed owned label, ignored forwarded label/role, pressed-state ownership and layer isolation. blank_group_name_returns_a_recoverable_render_error asserts blank-name error. defaults_and_member_overrides_use_the_group_contract asserts explicit child size precedence. New only_value_bearing_members_use_multiple_selection asserts pressed sequence true,false,true for selected, unselected and unvalued standalone members. New closure browser suite asserts contradictory member state is ignored, zero member callback/Action events, no aria-busy and activation via deferred group request. Execution deferred to coordinator.",
+    "ToggleButtonGroup:04": "BLOCKED: current group has no shared press-slide tracking; inspected shared press_feedback.js groupOwner recognizes ButtonGroup only and use_group_press_tracking.js is absent. Saved 9ffb263 requires edits to src/hooks/use_press_feedback/press_feedback.js and src/hooks/use_group_press_tracking.js outside this assignment's allowlist. Prerequisite: coordinator review/integration of those saved shared hooks or explicit authorization for those paths, followed by real touch slide-highlight, release-over-member, outside-release, cancellation and measured 44px/half-neighbor-gap target assertions without visual growth. No partial production wiring or passing touch evidence claimed. Pinned appearance also BLOCKED: provide reproducible pinned captures with viewport/DPR/theme/font/state metadata or runnable pinned reference and approved capture procedure; an actual output/raster comparison must then be added and run. DOM checks do not establish parity."
+  },
+  "rust": [
+    "toggle_button_group",
+    "toggle_button_group_closure"
+  ],
+  "browser": [
+    "toggle_button_group",
+    "toggle_button_group_closure",
+    "toggle_button"
+  ]
+}
