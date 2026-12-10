@@ -197,3 +197,18 @@ no production code changed. Local browser syntax, evidence JSON parsing and
 whitespace checks passed. Cargo and Chrome were not run; the repaired runtime
 assertion awaits coordinator execution. Multi-row/API-scope and pinned-reference
 blockers above remain unchanged.
+
+Integration repair for checkpoint `ded61664bd8ed00a44e29289d5c5d70121a05efe`:
+the coordinator again passed all seven Rust tests but failed the badge geometry
+assertion. Inspection found that waiting only for `+N` can accept the old 300px
+collapsed state immediately after requesting 170px, before ResizeObserver and
+Dioxus commit the new count. The test now waits for both an indicator and
+horizontal containment at each shrink (170px and 120px), rather than sampling a
+potentially stale count or relying on three animation frames. Persistent overflow
+still fails the bounded wait; exact prefix/count, nowrap, non-overlap and centered
+geometry assertions remain. Geometry is now compared as named fields for useful
+failure diagnostics. This is a test synchronization repair, not a production
+change or a claim of runtime success. Re-read the six pinned source/doc/template
+files for this repair. Local Node syntax, JSON and whitespace checks passed;
+Cargo and Chrome were not run. Runtime verification remains coordinator-owned.
+The multi-row/API-scope and pinned-reference prerequisites remain BLOCKED.

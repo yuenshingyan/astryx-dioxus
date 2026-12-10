@@ -119,26 +119,33 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const badgeNames = texts(badges, ':scope > *');
   const allBadges = ['React', 'TypeScript', 'StyleX', 'Storybook', 'Vitest'];
   assert.equal(await evaluate(`getComputedStyle(${badges}).columnGap`), '4px');
+  // An indicator can already exist at 300px. Its presence alone does not
+  // acknowledge a new width: ResizeObserver and the Dioxus render are async.
+  const badgeGeometry = `(() => {
+    const row = ${badges};
+    const boxes = Array.from(row.children, child => child.getBoundingClientRect());
+    const bounds = row.getBoundingClientRect();
+    const center = box => (box.top + box.bottom) / 2;
+    return {
+      wrap: getComputedStyle(row).flexWrap,
+      contained: boxes.every(box => box.left >= bounds.left - 1 && box.right <= bounds.right + 1),
+      ordered: boxes.every((box, index) => index === 0 || box.left >= boxes[index - 1].right),
+      centered: boxes.every(box => Math.abs(center(box) - center(boxes[0])) < 1),
+    };
+  })()`;
+  const waitForBadgeFit = () => waitFor(`${badgeNames}.at(-1)?.startsWith('+') && (${badgeGeometry}).contained`);
   await evaluate(`${node('overflow-list-badge-frame')}.style.width = '170px'`);
-  await waitFor(`${badgeNames}.at(-1)?.startsWith('+')`);
+  await waitForBadgeFit();
   const foldedBadges = await evaluate(badgeNames);
   assert.ok(foldedBadges.length > 1 && foldedBadges.length <= allBadges.length, 'badge fixture retains tags and collapses a nonempty remainder');
   assert.deepEqual(foldedBadges.slice(0, -1), allBadges.slice(0, foldedBadges.length - 1));
   assert.equal(foldedBadges.at(-1), `+${allBadges.length - foldedBadges.length + 1}`);
-  assert.ok(await evaluate(`(() => {
-    const row = ${badges};
-    const boxes = Array.from(row.children, child => child.getBoundingClientRect());
-    const bounds = row.getBoundingClientRect();
-    // Items have block wrappers; the count Badge is a direct flex child.
-    // Their heights can differ, so align-items:center does not align tops.
-    const center = box => (box.top + box.bottom) / 2;
-    return getComputedStyle(row).flexWrap === 'nowrap'
-      && boxes.every(box => box.left >= bounds.left - 1 && box.right <= bounds.right + 1)
-      && boxes.every((box, index) => index === 0 || box.left >= boxes[index - 1].right)
-      && boxes.every(box => Math.abs(center(box) - center(boxes[0])) < 1);
-  })()`), 'collapsed badges and count fit in order on one center-aligned visible row');
+  // Item wrappers and the direct count Badge can have different heights.
+  assert.deepEqual(await evaluate(badgeGeometry), {
+    wrap: 'nowrap', contained: true, ordered: true, centered: true,
+  }, 'collapsed badges and count fit in order on one center-aligned visible row');
   await evaluate(`${node('overflow-list-badge-frame')}.style.width = '120px'`);
-  await settle();
+  await waitForBadgeFit();
   const narrowBadges = await evaluate(badgeNames);
   assert.ok(narrowBadges.length <= foldedBadges.length, 'further shrink cannot reveal additional tags');
   assert.deepEqual(narrowBadges.slice(0, -1), allBadges.slice(0, narrowBadges.length - 1));
