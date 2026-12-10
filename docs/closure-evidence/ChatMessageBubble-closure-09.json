@@ -7,5 +7,5 @@
     "ChatMessageBubble:12": "Existing examples.variants deep equality asserts filled and ghost for both user and assistant, filled 12px block/16px inline padding and nontransparent paint, ghost 0px block/16px inline padding and transparency. Existing Rust matrix asserts variant/sender reflection. Pinned Variants doc requests all four combinations although its TSX only renders two; current showcase already supplies all four. Execution pending coordinator; visual parity remains BLOCKED by missing pinned reference captures and actual raster comparison."
   },
   "rust": ["chat_message_bubble_closure", "chat_message_bubble"],
-  "browser": ["chat_message_bubble.browser"]
+  "browser": ["chat_message_bubble"]
 }
