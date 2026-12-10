@@ -9,7 +9,9 @@ fn showcase_single_date_opens_on_value_without_emitting_a_change() {
         rsx! {
             Calendar {
                 value: "2026-04-15",
-                on_change: move |_| panic!("rendering must not request a selection change"),
+                on_change: move |_| {
+                    panic!("rendering must not request a selection change");
+                },
             }
         }
     });
