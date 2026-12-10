@@ -210,7 +210,72 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return [content.scrollTop > 0, header.getBoundingClientRect().top === top,
       footer.getBoundingClientRect().bottom === bottom];
   })()`), [true, true, true], 'only the Basic Card body scrolls');
-  assert.equal(await evaluate(`document.querySelector('#layout-content-only :is(.astryx-layout-header, .astryx-layout-footer)') === null`), true);
+  assert.deepEqual(await evaluate(`(() => {
+    const layout = document.getElementById('layout-basic');
+    const content = layout.querySelector('.astryx-layout-content');
+    const header = layout.querySelector('.astryx-layout-header');
+    const footer = layout.querySelector('.astryx-layout-footer');
+    const card = layout.closest('.astryx-card');
+    return [header.querySelector('h4').textContent,
+      Array.from(footer.querySelectorAll('button'), button => button.textContent.trim()),
+      [header.dataset.divider, footer.dataset.divider], card.getBoundingClientRect().height,
+      header.getBoundingClientRect().bottom === content.getBoundingClientRect().top,
+      content.getBoundingClientRect().bottom === footer.getBoundingClientRect().top];
+  })()`), ['Card Title', ['Cancel', 'Save'], ['true', 'true'], 300, true, true],
+  'LayoutBasicCardLayout keeps its divided title/body/action-footer arrangement');
+  assert.deepEqual(await evaluate(`(() => {
+    const layout = document.getElementById('layout-content-only');
+    const content = layout.querySelector('.astryx-layout-content');
+    const css = getComputedStyle(content);
+    return [!!layout.closest('.astryx-card'), content.querySelector('h4').textContent,
+      layout.querySelectorAll('.astryx-layout-header, .astryx-layout-footer, .astryx-layout-panel').length,
+      layout.querySelectorAll('.astryx-layout-content').length,
+      [css.paddingInlineStart, css.paddingInlineEnd, css.paddingBlockStart, css.paddingBlockEnd],
+      content.textContent.includes("A layout can have just content without header or footer.")];
+  })()`), [true, 'Simple Content', 0, 1, ['16px', '16px', '16px', '16px'], true],
+  'LayoutContentOnlyLayout is a minimal inset Card with no surrounding bands');
+
+  // Exercise the named recipe itself, not only the separate width probes.
+  for (const width of [600, 320]) {
+    for (const dir of ['ltr', 'rtl']) {
+      const recipe = await evaluate(`(() => {
+        const layout = document.getElementById('layout-width');
+        const originalStyle = layout.getAttribute('style');
+        const originalDir = layout.getAttribute('dir');
+        try {
+          layout.style.width = '${width}px';
+          layout.dir = '${dir}';
+          const box = layout.getBoundingClientRect();
+          const content = layout.querySelector('.astryx-layout-content');
+          const header = layout.querySelector('.astryx-layout-header');
+          const footer = layout.querySelector('.astryx-layout-footer');
+          const insets = node => {
+            const rect = node.getBoundingClientRect();
+            return [rect.left - box.left, box.right - rect.right];
+          };
+          return {
+            title: header.querySelector('h4').textContent,
+            actions: Array.from(footer.querySelectorAll('button'), button => button.textContent.trim()),
+            bands: [insets(header), insets(footer)],
+            caps: [insets(header.firstElementChild), insets(footer.firstElementChild)],
+            child: insets(content.firstElementChild), scrollport: insets(content),
+            dividers: [getComputedStyle(header).borderBlockEndWidth, getComputedStyle(footer).borderBlockStartWidth],
+          };
+        } finally {
+          if (originalStyle === null) layout.removeAttribute('style'); else layout.setAttribute('style', originalStyle);
+          if (originalDir === null) layout.removeAttribute('dir'); else layout.setAttribute('dir', originalDir);
+        }
+      })()`);
+      const gutter = Math.max(0, (width - 360) / 2);
+      assert.equal(recipe.title, 'Centered Form');
+      assert.deepEqual(recipe.actions, ['Cancel', 'Submit']);
+      assert.deepEqual(recipe.bands, [[0, 0], [0, 0]], `${dir}/${width}: named recipe full-bleed bands`);
+      assert.deepEqual(recipe.dividers, ['1px', '1px']);
+      assert.deepEqual(recipe.caps, [[gutter, gutter], [gutter, gutter]], `${dir}/${width}: centered 360px cap`);
+      assert.deepEqual(recipe.child, [gutter + 16, gutter + 16], `${dir}/${width}: actual readable content inset`);
+      assert.deepEqual(recipe.scrollport, [0, 0], `${dir}/${width}: open-edge content scrollport`);
+    }
+  }
   assert.deepEqual(await evaluate(`(() => {
     const content = document.querySelector('#layout-bleed .astryx-layout-content');
     const table = content.querySelector('table');
@@ -230,6 +295,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return [heading.textContent, pad(main), pad(content), pad(heading.parentElement),
       box.left - main.getBoundingClientRect().left, box.right - panel.getBoundingClientRect().right];
   })()`), ['Orders', '0px', '16px', '16px', 0, 0]);
+
+  assert.deepEqual(await evaluate(`(() => {
+    const page = document.getElementById('layout-orders');
+    const content = page.querySelector('.astryx-layout-content');
+    const panel = page.querySelector('.astryx-layout-panel--end');
+    const header = page.querySelector('.astryx-layout-header');
+    const box = node => node.getBoundingClientRect();
+    return [page.querySelectorAll('[role=main]').length,
+      panel.querySelector('h2').textContent, box(panel).width,
+      content.textContent.trim(), panel.textContent.includes('Shipped · 3 items · $184.00'),
+      box(header).bottom === box(content).top, box(content).top === box(panel).top,
+      box(content).right === box(panel).left,
+      [getComputedStyle(panel).paddingInlineStart, getComputedStyle(panel).paddingInlineEnd]];
+  })()`), [0, 'Order #1042', 320,
+    'Select an order to see its shipping and payment details.', true, true, true, true,
+    ['16px', '16px']], 'Orders page retains the inset details panel beside the content below its header');
 
   const {root} = await send('DOM.getDocument');
   async function landmark(selector) {

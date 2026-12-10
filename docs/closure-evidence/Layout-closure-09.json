@@ -1,0 +1,11 @@
+{
+  "assignment": "Layout-closure-09",
+  "requirements": {
+    "Layout:09": "Existing layout browser suite asserts Orders h1, AppShell-owned main AX role, Order details complementary AX name, full-bleed main padding 0px and page-edge offsets 0, default header/content/panel inset 16px. Added 'Orders page retains the inset details panel beside the content below its header' compares 320px panel width, row adjacency, order text and absence of nested main. Runtime pending coordinator; pinned appearance BLOCKED: matched upstream/Rust reference captures and executable raster comparison are missing.",
+    "Layout:10": "Existing layout browser assertion 'only the Basic Card body scrolls' checks positive scrollTop and stationary header/footer. Added 'LayoutBasicCardLayout keeps its divided title/body/action-footer arrangement' asserts Card Title, Cancel/Save, both divider flags, 300px Card height and contiguous header/body/footer bounds. Runtime pending coordinator; pinned appearance BLOCKED pending reproducible matched captures and raster comparison.",
+    "Layout:11": "Added layout browser assertion 'LayoutContentOnlyLayout is a minimal inset Card with no surrounding bands' checks Card ancestry, Simple Content h4, exactly one content region, no header/footer/panel, four 16px insets and pinned body text. Runtime pending coordinator; pinned appearance BLOCKED pending reproducible matched captures and raster comparison.",
+    "Layout:12": "Extended layout browser suite exercises the actual Centered Form recipe at 600px and 320px in LTR/RTL. 'named recipe full-bleed bands', 'centered 360px cap', 'actual readable content inset' and 'open-edge content scrollport' compare band, inner wrapper, direct content child and scrollport rectangles; also assert 1px dividers and Cancel/Submit. Runtime pending coordinator; these are geometry assertions, not visual evidence. Pinned appearance BLOCKED pending matched captures and executable raster comparison."
+  },
+  "rust": ["layout", "layout_closure"],
+  "browser": ["layout"]
+}
