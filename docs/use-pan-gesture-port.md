@@ -82,3 +82,71 @@ open SSR with closed SSR and checks the accessible name; it does not prove any
 usePanGesture requirement. No local focused browser suite exists to declare.
 This values-only hook has no assigned appearance variant; no capture or visual
 parity is claimed. Parent closure remains with the coordinator.
+
+## Follow-up audit: usePanGesture-closure-05
+
+Status: **BLOCKED**, not a completed port. Re-read the instructions, recovery
+notes, this audit, and the createPanGesture dependency audit (including its
+closure-05 findings). Reviewed the saved Git change and searched current
+`src`, `tests`, and `examples`: no public hook, factory, or focused pan suite
+exists. The saved change only adjusts Stack Toast verification. No production
+code was changed and no placeholder tests were added.
+
+Fetched and read the hook, hook documentation, factory, and factory/hook tests
+from `meta/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The findings below are source review, not executed local evidence:
+
+- **usePanGesture:05:** The hook's return type is `void`. Its attachment is
+  keyed by node and axis; the committed handler ref updates separately.
+  Teardown sets `isForwarding = false` before `gesture.destroy()`, suppressing
+  the factory's cancellation callback. Upstream `reports what its factory
+  reports, through the latest onPan` asserts the old handler is never called,
+  phases are began/changed/ended, and final translation is `{x: 30, y: 0}`.
+  The two `calls onPan from no effect` tests assert that phases remain
+  began/changed after active-drag unmount or axis replacement.
+  `follows the element when the ref moves to a new node` asserts no events on
+  the old node and began/changed/ended on the new one. `attaches once under
+  StrictMode and removes every listener at unmount` compares live listener
+  count with its baseline. Local tests must additionally measure attachment
+  identity/count across handler-only updates and active-drag node replacement;
+  none of these assertions currently exists locally.
+- **usePanGesture:06:** Pinned documentation instructs consumers to add
+  translation to the position saved at began and pass ended velocity to their
+  settling animation. The hook reports values only: it supplies neither an
+  animation nor size/color variants. No local consumer exists to assert a
+  nonzero starting offset plus translation or the release-velocity handoff.
+- **usePanGesture:07:** Pinned accessibility guidance requires equivalent
+  buttons, arrow keys, or a menu for keyboard and AT (WCAG 2.5.7); reduced-motion
+  settle/throw must reach its destination without travel. No local consumer
+  exists for keyboard activation/result equivalence, accessible-name checks,
+  or reduced-motion intermediate-frame/destination comparisons. No manual
+  device or spoken-output checks are claimed.
+- **usePanGesture:08:** Pinned guidance prefers BottomSheet `snapPoints` and
+  Carousel `hasSnap`. The non-React equivalent is
+  `createPanGesture(element, options)` returning `{destroy}`. Upstream
+  `reports a horizontal drag as began, changed and ended values, and hands out
+  no recognizer` asserts `Object.keys(gesture)` equals `['destroy']`.
+  `removes every listener it added on destroy, and a destroy mid-drag cancels
+  the drag once` compares listener count to baseline, cancellation phases,
+  unchanged event count after later input, and idempotent destruction. These
+  are upstream assertions only, not evidence for a local equivalent API.
+
+### Prerequisite and checks
+
+Provide the completed shared upstream-owned gestures factory/host/recognizer
+port, or approve and expand the allowlist for `src/gestures/` and its necessary
+motion dependencies and module registration. Alternatively explicitly approve
+relocating that ownership to hooks/utils. The existing allowlist does not grant
+that ownership-change approval. A consumer and focused behavior tests depend on
+that API; fabricating a private engine or tests against absent symbols would not
+close these requirements.
+
+No Cargo, Chrome, background service, device, or spoken-output checks were run.
+Existing executable Rust suite `bottom_sheet` is declared for coordinator
+regression checks only. Its
+`initially_open_standalone_sheet_renders_closed_on_the_server` compares requested
+open SSR with closed SSR and asserts the accessible name; it proves none of
+05–08. No local focused browser suite exists. No pinned appearance claim is
+made: any future named-example appearance closure needs reproducible pinned
+reference captures and an actual rendered-output comparison, not a DOM check.
+Parent closure remains with the coordinator.
