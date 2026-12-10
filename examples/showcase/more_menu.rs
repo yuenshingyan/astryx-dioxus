@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    ButtonVariant, DropdownMenuItemData, DropdownMenuItemVariant, DropdownMenuOption,
-    DropdownMenuPresentation, MoreMenu,
+    ButtonVariant, DropdownMenuAlignment, DropdownMenuItemData, DropdownMenuItemVariant,
+    DropdownMenuOption, DropdownMenuPresentation, LayerPlacement, MoreMenu,
 };
 
 const ACTIONS: [&str; 3] = ["Edit", "Duplicate", "Delete"];
@@ -161,6 +161,58 @@ fn MoreMenuBottomSheet() -> Element {
     }
 }
 
+// Keep anchors away from viewport edges so the logical-axis checks do not
+// accidentally exercise the shared Layer fallback policy instead.
+#[component]
+fn MoreMenuClosureMatrix() -> Element {
+    let mut action = use_signal(|| "No nested action selected");
+    rsx! {
+        section { id: "more-menu-closure",
+            h3 { "MoreMenu — Logical placement and nested actions" }
+            for direction in ["ltr", "rtl"] {
+                for (placement_name, placement) in [
+                    ("above", LayerPlacement::Above), ("below", LayerPlacement::Below),
+                    ("start", LayerPlacement::Start), ("end", LayerPlacement::End),
+                ] {
+                    for (alignment_name, alignment) in [
+                        ("start", DropdownMenuAlignment::Start),
+                        ("center", DropdownMenuAlignment::Center),
+                        ("end", DropdownMenuAlignment::End),
+                    ] {
+                        div { dir: direction, style: "display:flex;justify-content:center;padding:48px",
+                            MoreMenu { label: "{direction} {placement_name} {alignment_name}",
+                                placement, alignment,
+                                "data-closure-placement": placement_name,
+                                "data-closure-alignment": alignment_name,
+                                "data-closure-direction": direction,
+                                items: vec![DropdownMenuOption::Item(DropdownMenuItemData::new("Edit document"))],
+                            }
+                        }
+                    }
+                }
+            }
+            MoreMenu { label: "Nested project actions",
+                "data-testid": "more-menu-nested",
+                icon: rsx! { span { "data-testid": "more-menu-custom-icon", "◆" } },
+                items: vec![
+                    DropdownMenuOption::Item(DropdownMenuItemData::new("Edit")),
+                    DropdownMenuOption::Divider,
+                    DropdownMenuOption::Section { id: None, title: Some("Project".to_owned()),
+                        items: vec![DropdownMenuOption::Item(DropdownMenuItemData {
+                            items: Some(vec![DropdownMenuOption::Item(DropdownMenuItemData {
+                                onclick: Some(EventHandler::new(move |_| action.set("Archive selected"))),
+                                ..DropdownMenuItemData::new("Archive")
+                            })]),
+                            ..DropdownMenuItemData::new("Manage")
+                        })],
+                    },
+                ],
+            }
+            output { "{action()}" }
+        }
+    }
+}
+
 #[component]
 pub(super) fn MoreMenuExamples() -> Element {
     rsx! {
@@ -170,6 +222,7 @@ pub(super) fn MoreMenuExamples() -> Element {
             MoreMenuWithDividers {}
             MoreMenuWithSections {}
             MoreMenuBottomSheet {}
+            MoreMenuClosureMatrix {}
         }
     }
 }
