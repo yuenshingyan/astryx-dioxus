@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    ButtonVariant, DropdownMenuAlignment, DropdownMenuItemData, DropdownMenuItemVariant,
+    Button, ButtonVariant, DropdownMenuAlignment, DropdownMenuItemData, DropdownMenuItemVariant,
     DropdownMenuOption, DropdownMenuPresentation, LayerPlacement, MoreMenu,
 };
 
@@ -161,6 +161,29 @@ fn MoreMenuBottomSheet() -> Element {
     }
 }
 
+#[component]
+fn MoreMenuControlledRequests() -> Element {
+    let mut is_menu_open = use_signal(|| false);
+    let mut request = use_signal(|| "No request");
+    let mut primary_action = use_signal(|| "Not saved");
+    rsx! {
+        section { id: "more-menu-controlled-requests",
+            h3 { "MoreMenu — Caller-owned visibility" }
+            Button { label: "Save project", onclick: move |_| primary_action.set("Saved") }
+            Button { label: "Open from parent", onclick: move |_| is_menu_open.set(true) }
+            Button { label: "Close from parent", onclick: move |_| is_menu_open.set(false) }
+            MoreMenu { label: "Secondary project actions", is_menu_open: is_menu_open(),
+                presentation: DropdownMenuPresentation::Popover,
+                on_open_change: move |is_open| request.set(if is_open { "Open requested" } else { "Close requested" }),
+                "data-testid": "controlled-request-trigger",
+                items: vec![DropdownMenuOption::Item(DropdownMenuItemData::new("Duplicate project"))],
+            }
+            output { "data-testid": "menu-request", "{request()}" }
+            output { "data-testid": "primary-action", "{primary_action()}" }
+        }
+    }
+}
+
 // Keep anchors away from viewport edges so the logical-axis checks do not
 // accidentally exercise the shared Layer fallback policy instead.
 #[component]
@@ -222,6 +245,7 @@ pub(super) fn MoreMenuExamples() -> Element {
             MoreMenuWithDividers {}
             MoreMenuWithSections {}
             MoreMenuBottomSheet {}
+            MoreMenuControlledRequests {}
             MoreMenuClosureMatrix {}
         }
     }

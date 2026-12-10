@@ -75,6 +75,77 @@ Compared the [MoreMenu implementation](https://github.com/meta/astryx/blob/476a3
   JSON parsing, and `git diff --check`. No Cargo, Chrome, background service,
   or manual device/spoken-output checks were run; coordinator rerun required.
 
+## MoreMenu-closure-05 follow-up (agent-06)
+
+- Read `AGENTS.md`, these port notes, `docs/queue-recovery.md`, and the saved
+  tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. The saved wrapper,
+  original Rust tests, and Bottom Sheet example already implement the forwarding
+  contracts; subsequent closure-01 work adds the logical geometry matrix.
+  Recovery notes contain no additional MoreMenu patch. No production code was
+  changed or repeated.
+- Re-read pinned `MoreMenu.tsx`, `MoreMenu.doc.mjs`, and the
+  `MoreMenuBottomSheet.tsx` template at revision
+  `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+- **05:** Existing `forwards_logical_placement_alignment_and_presentation_policy`
+  checks omission versus popover/adaptive. New
+  `presentation_and_controlled_state_remain_independent` covers all four
+  presentation policies crossed with absent/false/true controlled state (12
+  cases), asserting presentation metadata, controlled-state presence/value,
+  and trigger disclosure. The adaptive breakpoint defect below remains blocked.
+- **06:** `tests/more_menu.browser.mjs` now checks refused controlled open and
+  close requests, callback output, unchanged visibility/disclosure on refusal,
+  and parent-prop-driven opening/closing. The new caller-owned visibility
+  showcase keeps a working Save action outside the secondary menu. Existing
+  browser assertions cover internal keyboard opening/selection/closing and
+  accepted controlled sheet requests. Shared `onDown`/`onMove` inspection confirms
+  omission uses a 150 ms scroll delay and 10 px post-open pick movement while
+  explicit popover uses a 500 ms hold. These timing paths were **not executed**;
+  this assignment does not claim touch-device verification.
+- **07:** Existing
+  `custom_icon_disabled_state_and_host_data_preserve_owned_disclosure` asserts
+  host data reaches the trigger once while attempted caller ID/name/disclosure
+  overrides do not render. The browser suite additionally asserts Save is
+  operable outside the menu and absent from its secondary actions.
+- **08:** The browser suite now asserts the exact Bottom Sheet heading, a
+  nonzero visible trigger before opening, four named project actions in order,
+  in addition to the existing dialog/modal, bottom-edge geometry, callback and
+  focus-return assertions. This is observable behavior, not appearance parity.
+- Checks run: targeted `rustfmt --edition 2024` and `rustfmt --check`,
+  `node --check` on both browser suites, evidence JSON parsing, and
+  `git diff --check`. Cargo, Chrome, background services, shared suites,
+  device checks and spoken-output checks were not run. Coordinator executable
+  suites: Rust `more_menu`, `more_menu_closure`; browser `more_menu`,
+  `more_menu_closure`.
+- **BLOCKED — 05 shared adaptive policy:** authorization to modify
+  `src/dropdown_menu/dropdown_menu.js` and its shared theme breakpoint source
+  is required; the wrapper must not fork shared policy. The implementation
+  currently matches coarse primary pointer AND width <=639px, missing default
+  md=768px, active-theme md, and height <500px. Coordinator should run boundary
+  coverage for coarse/fine pointer, widths 767/768 and heights 499/500 after
+  shared repair.
+- **BLOCKED — 08 pinned appearance:** no reproducible reference captures or
+  executable raster comparator are available. Required prerequisite: pinned
+  upstream and Rust captures with identical theme, fonts, viewport and sheet
+  state, approved reference asset/comparator paths (outside this allowlist),
+  and an actual output comparison. No DOM assertion or geometry assertion here
+  establishes pinned visual parity. Shared sheet chrome/motion differences below
+  remain outside this assignment.
+
+## Integration repair (MoreMenu-closure-05)
+
+- Reviewed checkpoint `dc56c802b6d1ba3e872e93088e9a43649c32aadf` failure
+  without merging it. `presentation_and_controlled_state_remain_independent`
+  expected `bottom-sheet`, but shared DropdownMenu intentionally renders the
+  internal `data-menu-presentation="sheet"` token for `BottomSheet`.
+- Corrected only that expected token. All 12 policy/state combinations,
+  controlled metadata and disclosure assertions remain intact; no production
+  behavior changed. Re-read the pinned upstream wrapper and saved result.
+- Checks: targeted `rustfmt --check`, static comparison of all four expected
+  tokens against the shared controller mapping, evidence JSON parsing and
+  `git diff --check`. Cargo and Chrome were not run, as requested; the
+  coordinator must rerun declared suites. Adaptive policy and pinned visual
+  comparison blockers above remain unresolved.
+
 ## Blocked outside assigned paths
 
 - **05 — Adaptive breakpoint:** `src/dropdown_menu/dropdown_menu.js` currently uses `(max-width: 639px) and (pointer: coarse)`. The shared policy needs a coarse **primary** pointer and either width below the active theme's md breakpoint (768 px by default) or height below 500 px. It must be fixed in the shared controller, not overridden in MoreMenu.
