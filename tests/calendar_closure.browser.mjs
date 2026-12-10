@@ -9,7 +9,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const grid = `${root}.querySelector('[role=grid]')`;
   const selected = `${grid}.querySelectorAll('[aria-selected="true"]')`;
   const day = n => `${grid}.querySelector('button[data-date="2026-04-${n}"]')`;
-  await waitFor(grid);
+  // Navigation resolves before the showcase necessarily mounts. Poll without
+  // dereferencing the fixture until it exists; later assertions require the grid.
+  await waitFor(`${root}?.querySelector('[role=grid]')`);
   assert.equal(await evaluate(`${root}.querySelectorAll('[role=grid]').length`), 1);
   assert.equal(await evaluate(`${selected}.length`), 0);
   assert.equal(await evaluate(`${grid}.tBodies[0].rows.length`), 6);
