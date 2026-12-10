@@ -100,3 +100,39 @@ actual rendered output against those captures. Capture/comparison execution
 must be performed by the coordinator because this assignment prohibits Chrome.
 No visual, manual-device, or spoken-output verification is claimed; parent
 closure remains with the coordinator.
+
+## Timer-closure-05: semantic cadence and named examples
+
+Reviewed `AGENTS.md`, recovery notes, saved Timer files at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and pinned component/spec/docs.
+The cached upstream component and spec match Git blobs `141a7d65f04b0c814a70ada5005a04f3efa31786`
+and `a52d290b7b90acd5d2819647505eb7da8fcda624` respectively. Runtime and named
+examples already implement Timer:05–08; production, showcase, and CSS are unchanged.
+
+- Added `timer_scheduler` test “elapsed ticks write synchronized duration only
+  at visible second or minute boundaries”. It compares exact text/duration
+  pairs, second deadlines, the hour transition, and a full minute deadline with
+  no intervening writes or replacement timeout. All six scheduler tests passed.
+  The bridge directly owns text/dateTime writes; isolated scheduler coverage is
+  not a live Dioxus render-count measurement.
+- Added `timer` test
+  `initial_duration_is_single_and_quiet_for_both_formats_and_explicit_origins`:
+  exactly one time, PT0S, selected-format zero text, no role or aria-live.
+  Existing tests cover caller opt-in live semantics and default typography.
+- Existing `timer.browser` checks the three named examples, explicit prior
+  origin, native duration updates, quiet ancestry and stable DOM/text identity.
+  These assertions are behavioral evidence, not appearance comparisons.
+
+Checks run: `node --test tests/timer_scheduler.mjs` (6 passed),
+`node --check tests/timer.browser.mjs`,
+`rustfmt --edition 2024 --check tests/timer.rs`, and `git diff --check` passed.
+Cargo and Chrome were not run as instructed. The coordinator must execute the
+`timer` Rust suite and `timer.browser` live suite, plus shared checks.
+
+**BLOCKED (pinned appearance):** Timer:06–08 lack reproducible pinned reference
+captures and an actual rendered-output comparison test. Prerequisite: upstream
+captures with fixed clock, fonts, theme, viewport and browser engine, and a test
+comparing the Dioxus output against those captures. Capture/browser execution is
+reserved for the coordinator. No visual parity, manual device checks or spoken
+output is claimed. Parent closure remains with the coordinator; evidence is in
+`docs/closure-evidence/Timer-closure-05.json`.

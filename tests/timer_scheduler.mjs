@@ -93,6 +93,34 @@ test('display boundaries, delayed ticks, and future timeout clamp', async () => 
   await stop(bridge);
 });
 
+test('elapsed ticks write synchronized duration only at visible second or minute boundaries', async () => {
+  const bridge = startBridge();
+  await bridge.send(['timer', [null, false]]);
+  bridge.check('0s', 'PT0S', 1000);
+  assert.deepEqual(bridge.writes, []);
+  bridge.tick(1000);
+  bridge.check('1s', 'PT1S', 1000);
+  assert.deepEqual(bridge.writes, ['1s', 'PT1S']);
+  bridge.tick(1000);
+  bridge.check('2s', 'PT2S', 1000);
+  assert.deepEqual(bridge.writes.slice(-2), ['2s', 'PT2S']);
+
+  await bridge.send([bridge.now - 3_599_000, false]);
+  bridge.check('59m 59s', 'PT3599S', 1000);
+  bridge.tick(1000);
+  bridge.check('1h 00m', 'PT3600S', 60_000);
+  const writesAtHour = bridge.writes.length;
+  const [minuteTimeout] = bridge.timers.keys();
+  bridge.advance(59_999);
+  bridge.check('1h 00m', 'PT3600S', 1);
+  assert.equal(bridge.writes.length, writesAtHour, 'no hidden-second DOM writes');
+  assert.deepEqual([...bridge.timers.keys()], [minuteTimeout], 'no hidden-second wakeups');
+  bridge.tick(1);
+  bridge.check('1h 01m', 'PT3660S', 60_000);
+  assert.deepEqual(bridge.writes.slice(writesAtHour), ['1h 01m', 'PT3660S']);
+  await stop(bridge);
+});
+
 test('clock displays minute and hour rollovers at second precision', async () => {
   const bridge = startBridge();
   await bridge.send(['timer', [bridge.now - 59_750, true]]);
