@@ -293,13 +293,38 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }
 
     const finger = (dx, id) => ({...c, x: c.x + dx, id});
+    // CDP contact IDs are not DOM pointer IDs. Record the second pointer so the
+    // selective-release bridge below addresses the pointer tracked by the viewer.
+    await evaluate(`(() => {
+      const surface = ${stage};
+      const ids = [];
+      surface.addEventListener('pointerdown', function record(event) {
+        ids.push(event.pointerId);
+        if (ids.length === 2) {
+          surface.dataset.closureSecondPointer = String(event.pointerId);
+          surface.removeEventListener('pointerdown', record);
+        }
+      });
+    })()`);
     await touch('touchStart', finger(-30, 1), finger(30, 2));
     await touch('touchMove', finger(-90, 1), finger(90, 2));
     await waitFor(`${scale} > 2`);
     const pinchScale = await evaluate(scale);
-    // CDP's touchMove supplies the active contacts; omitting id=2 lifts only it.
-    // touchEnd requires an empty list and would lift both fingers.
-    await touch('touchMove', finger(-90, 1));
+    // CDP touchMove updates contacts; omission does NOT lift the other finger.
+    // touchEnd requires an empty list and lifts both. Explicitly exercise the
+    // viewer's selective pointerup transition, then continue with native CDP moves.
+    // This bridge is synthetic pointer coverage, not a native one-finger-lift test.
+    await evaluate(`(() => {
+      const surface = ${stage};
+      const pointerId = Number(surface.dataset.closureSecondPointer);
+      if (!pointerId) throw new Error('Missing second pinch pointer');
+      surface.dispatchEvent(new PointerEvent('pointerup', {
+        bubbles: true, pointerId, pointerType: 'touch', button: 0,
+        clientX: ${c.x + 90}, clientY: ${c.y},
+      }));
+      delete surface.dataset.closureSecondPointer;
+    })()`);
+    assert.equal(await evaluate(scale), pinchScale, 'lifting one pointer preserves pinch scale');
     const panStart = await evaluate(offsetX);
     // Fixed event spacing makes release velocity independent of CDP round-trip latency.
     const time = Date.now() / 1000;

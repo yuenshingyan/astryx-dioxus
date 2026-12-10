@@ -2,6 +2,19 @@
 
 ## Lightbox-closure-05 verification follow-up
 
+Integration repair after the reported `2.33333 != 3` scale assertion failure:
+CDP `touchMove` does not release an omitted contact. The fixture had left both
+pointers in the pinch recognizer, so its supposed pan changed the pinch span.
+The repaired test records the real second DOM pointer ID and explicitly dispatches
+its `pointerup` before continuing CDP moves. It retains the exact unchanged-scale,
+translation, post-release momentum, and non-dismissal assertions at both viewport
+sizes, and adds an unchanged-scale assertion immediately after selective release.
+This transition is **synthetic pointer coverage**, not native selective-contact
+release or physical-device evidence. CDP still supplies the pinch, subsequent
+moves and final all-contact release. Production code is unchanged. Node syntax,
+evidence JSON parsing and diff checks passed; Cargo and Chrome were not run.
+Coordinator runtime rerun is required.
+
 Reviewed the saved Lightbox implementation, browser/SSR suites, and port notes at
 `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, plus `docs/queue-recovery.md`, before
 extending tests. Re-read upstream `Lightbox.tsx`, `Lightbox.doc.mjs`, and
@@ -14,7 +27,9 @@ double-tap zoom in/back, exact centered 2x keyboard toggles, reset, pinch-to-sin
 finger continuation, post-release momentum, short-drag rejection and fitted-photo
 downward dismissal at 390×844 and 820×1180 with mobile/touch emulation. Momentum
 asserts translation continues after release; event timestamps fix the input velocity
-independently of CDP latency. Existing assertions exercise close/Escape, buttons and
+independently of CDP latency. The selective lift uses the synthetic pointerup bridge
+described above because CDP cannot express that lift with an omitted move contact.
+Existing assertions exercise close/Escape, buttons and
 arrows, pointer-anchored double-click, ctrl-wheel, mouse drag and wheel/arrow pan.
 `lightbox_closure.browser` additionally asserts no interactive descendants inside
 the configured caller caption text and verifies the active image's alt text.
