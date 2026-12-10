@@ -128,6 +128,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const footer = "document.querySelector('#command-palette-custom-footer .astryx-command-palette-footer')";
   assert.match(await evaluate(`${footer}.textContent`), /Pro tip: use.* to open anywhere/);
   assert.equal(await evaluate(`${footer}.textContent.includes('Navigate')`), false);
+  const isApple = await evaluate(`(() => {
+    const platform = navigator.userAgentData?.platform?.trim();
+    return platform && platform.toLowerCase() !== 'unknown'
+      ? /mac/i.test(platform) : /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? '');
+  })()`);
+  await waitFor(`${footer}.querySelector('[role=img]')?.getAttribute('aria-label') === ${JSON.stringify(isApple ? 'Command + K' : 'Control + K')}`);
+  assert.deepEqual(await evaluate(`(() => {
+    const recipe = document.getElementById('command-palette-custom-footer');
+    const footer = ${footer};
+    const tip = footer.querySelector('[data-type=supporting]');
+    const hint = footer.querySelector('[role=img]');
+    return {
+      values: [...recipe.querySelectorAll('[role=option]')].map(row => row.dataset.value),
+      footerCount: recipe.querySelectorAll('.astryx-command-palette-footer').length,
+      supportingTip: tip?.textContent.startsWith('Pro tip: use ') && tip.textContent.endsWith(' to open anywhere'),
+      hintName: hint?.getAttribute('aria-label'),
+      keyCount: hint?.querySelectorAll('kbd').length,
+      interactive: footer.querySelector('button, a[href], input, [tabindex]') !== null,
+      afterResults: Boolean(recipe.querySelector('.astryx-command-palette-list').compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING),
+    };
+  })()`), {
+    values: ['home', 'settings'], footerCount: 1, supportingTip: true,
+    hintName: isApple ? 'Command + K' : 'Control + K',
+    keyCount: 2, interactive: false, afterResults: true,
+  });
   const customModal = "document.querySelector('#command-palette-custom-dimensions dialog:modal')";
   await evaluate("document.getElementById('command-palette-custom-dimensions-trigger').click()");
   await waitFor(`${customModal}?.querySelector('[role=combobox]') === document.activeElement`);

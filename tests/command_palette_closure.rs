@@ -3,6 +3,50 @@ use dioxus_ssr::render;
 
 use astryx_dioxus::{CommandPalette, CommandPaletteOption, SizeValue};
 
+#[path = "../examples/showcase/command_palette.rs"]
+mod command_palette_examples;
+
+use command_palette_examples::CommandPaletteExamples;
+
+#[test]
+fn named_custom_footer_recipe_replaces_hints_with_supporting_tip_and_keycaps() {
+    let mut dom = VirtualDom::new(|| rsx! { CommandPaletteExamples {} });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let (_, recipe) = html
+        .split_once("id=\"command-palette-custom-footer\"")
+        .expect("named custom footer recipe");
+    let (recipe, _) = recipe.split_once("</section>").expect("recipe boundary");
+    assert!(
+        recipe.contains("CommandPalette — Custom Footer"),
+        "{recipe}"
+    );
+    assert_eq!(recipe.matches("role=\"option\"").count(), 2, "{recipe}");
+    let (_, after_home) = recipe.split_once("Home").expect("Home command");
+    let (_, after_settings) = after_home.split_once("Settings").expect("Settings command");
+    let (_, footer) = after_settings
+        .split_once("class=\"astryx-command-palette-footer\"")
+        .expect("footer below commands");
+    let (footer, _) = footer.split_once("</div>").expect("footer boundary");
+    for fragment in [
+        "Pro tip: use ",
+        " to open anywhere",
+        "data-type=\"supporting\"",
+        "role=\"img\"",
+        "aria-label=\"Control + K\"",
+    ] {
+        assert!(footer.contains(fragment), "missing {fragment}: {footer}");
+    }
+    assert_eq!(recipe.matches("Pro tip: use ").count(), 1, "{recipe}");
+    assert_eq!(footer.matches("<kbd ").count(), 2, "{footer}");
+    for fragment in ["Navigate", "Select", "Close", "<button", "tabindex="] {
+        assert!(
+            !footer.contains(fragment),
+            "unexpected {fragment}: {footer}"
+        );
+    }
+}
+
 #[test]
 fn custom_label_and_open_ended_dimensions_reach_the_dialog() {
     let mut dom = VirtualDom::new(|| {
