@@ -97,3 +97,66 @@ Cargo, browser execution, services, screenshots, device and spoken-output checks
 were not run. Coordinator should run `chat_composer_closure` (Rust and browser),
 `chat_composer.browser`, and `chat_composer_drawer.browser`; full shared checks
 remain coordinator-owned. Parent closure stays open.
+
+## ChatComposer-closure-09 audit
+
+Read `AGENTS.md`, the composer/input/drawer/dictation port notes, recovery notes
+(no verified composer recovery), and the saved Git tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That commit changes the Stack Toast
+verifier, not composer recipes. Fetched and reviewed the composer source, doc,
+spec, and all four assigned `.tsx`/`.doc.mjs` pairs directly from Meta Astryx at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **09 — BLOCKED:** There is still no elevation API or keyboard-only body focus
+  treatment. Adding an enum-first elevation API with an accessible public type
+  needs permission to edit excluded `src/lib.rs` for its re-export. No fake Flat
+  recipe or CSS-only substitute was added. Pinned text-input rest/hover/focus
+  treatment must be implemented before comparing it.
+- **10 — behavior added, execution pending:** Added the named **ChatComposer —
+  Footer Actions** recipe, model menu (Auto, Model A/B/C), settings menu
+  (Preferences, Keyboard shortcuts, About), and medium ghost microphone button
+  in send actions. The pinned mic has no click handler: this is deliberately not
+  a speech-recognition demo. Menu selections report locally instead of the
+  upstream no-op callbacks. `footer_actions_recipe_has_both_menu_triggers_and_mic_before_send`
+  asserts two menu triggers and mic/Send order. The browser suite opens both
+  menus by ArrowDown, compares every item label, selects the last item by End +
+  Enter, checks closure and restored trigger focus, and submits a trimmed draft.
+- **11 — composition added, execution pending:** Added the named **ChatComposer —
+  Full Featured** recipe with the five pinned filenames, removable drawer,
+  Mention/Attach file actions, Context window progress at 50, custom input,
+  footer menus, mic and default Send/Stop. The custom input is explicitly wired
+  to a caller-owned draft; it is **not** proof of the missing public context
+  contract. `full_featured_recipe_composes_five_files_progress_and_custom_editor`
+  checks filenames, progress value, labels and exactly one custom editor. The
+  browser suite checks all menu labels/keyboard selection, header callback
+  output, drawer inert collapse/reopen, 5→4 attachment count, draft preservation,
+  retained progress value/persistent mic, and trimmed Send/Enter submission with clear
+  and Stop restoration. No automatic timeout is added; the local simulation
+  stops on explicit Stop rather than upstream's 3-second timer. Header demos
+  report via output rather than Toast. Default sendButton remains the fallback,
+  as in the pinned recipe; "all slots" does not mean a replacement sendButton.
+- **12 — existing behavior retained:** The original first composer already had
+  the pinned 450px/max-100% wrapper and `Type a message…` placeholder. Only an ID
+  was added for stable targeting; its production implementation is unchanged.
+  `named_showcase_retains_pinned_placeholder_and_width` asserts those values,
+  one editor and no menus; the browser suite asserts the same named fixture.
+  Existing `chat_composer` browser coverage exercises blank gating, trimmed
+  button/Enter submission, clearing and Stop while the editor is disabled.
+
+These are behavioral/composition adapters, not faithful appearance ports. Menu
+triggers currently omit the upstream sparkles/settings artwork, and the native
+textarea does not match the upstream rich editor's sizing. **Pinned visual parity
+for 09–12 is BLOCKED:** supply reproducible captures from the pinned upstream
+runtime with recorded theme, fonts, viewport and rest/hover/pointer-editor-focus/
+keyboard-editor-focus/action-focus states (including open menus and drawer
+states), then add actual pixel comparisons against Dioxus output. No reference
+images or visual-comparison results were available or fabricated. DOM assertions
+above are not offered as visual evidence. Fixtures may be stored under the
+allowed `tests/fixtures/chat-composer-closure/` once references exist.
+
+Local checks: direct rustfmt on the changed example and Rust suite, Node syntax
+check for `chat_composer_closure.browser`, evidence JSON parse and `git diff --check`.
+Cargo, Chrome, background services, captures, manual device and spoken-output
+checks were not run. Coordinator must execute `chat_composer_closure` (Rust and
+browser) and existing `chat_composer` browser coverage, plus the shared checks.
+No checklist or parent closure is changed.
