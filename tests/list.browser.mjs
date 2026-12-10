@@ -23,19 +23,52 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const messages = examples.querySelector('#list-messages');
     return {
       titles: [...examples.querySelectorAll('h2, h3')].slice(0, 5).map(title => title.textContent),
-      descriptions: [...basic.querySelectorAll('.astryx-item__description')].map(description => description.textContent),
-      bullets: [...bullets.querySelectorAll('[data-kind]')].map(marker => marker.dataset.kind),
-      avatars: messages.querySelectorAll('.astryx-avatar').length,
-      previews: messages.querySelectorAll('.astryx-item__description').length,
-      unread: [...messages.children].map(row => row.querySelector('.astryx-badge')?.textContent ?? null),
+      basic: [...basic.children].map(row => [
+        row.tagName,
+        row.querySelector('.astryx-item__label').textContent,
+        row.querySelector('.astryx-item__description').textContent,
+        row.querySelectorAll('a, button, [tabindex]').length,
+      ]),
+      bullets: [...bullets.children].map(row => {
+        const marker = row.querySelector('[data-kind]');
+        const paint = getComputedStyle(marker, '::before');
+        return [row.querySelector('.astryx-item__label').textContent,
+          marker.dataset.kind, marker.getAttribute('aria-hidden'),
+          paint.width, paint.height, paint.borderRadius,
+          paint.backgroundColor === getComputedStyle(marker).color];
+      }),
+      messages: [...messages.children].map(row => {
+        const avatar = row.querySelector('.astryx-avatar');
+        const rect = avatar.getBoundingClientRect();
+        return {
+          label: row.querySelector('.astryx-item__label').textContent,
+          preview: row.querySelector('.astryx-item__description').textContent,
+          avatar: [avatar.getAttribute('aria-label'), rect.width, rect.height],
+          unread: row.querySelector('.astryx-badge')?.textContent ?? null,
+          anatomy: [...row.children].map(part => part.className),
+          divider: getComputedStyle(row).borderBlockEndWidth,
+        };
+      }),
     };
   })()`), {
     titles: ['List', 'List — Basic', 'List — Bulleted Features', 'List — Message List', 'List — Ordered Steps'],
-    descriptions: ['Manage your alerts', 'Control your data', 'Password and 2FA'],
-    bullets: ['disc', 'disc', 'disc'],
-    avatars: 3,
-    previews: 3,
-    unread: ['2', null, '5'],
+    basic: [
+      ['LI', 'Notifications', 'Manage your alerts', 0],
+      ['LI', 'Privacy', 'Control your data', 0],
+      ['LI', 'Security', 'Password and 2FA', 0],
+    ],
+    bullets: ['Accessible by default', 'Themeable with StyleX', 'Composable and extensible']
+      .map(label => [label, 'disc', 'true', '6px', '6px', '50%', true]),
+    messages: [
+      ['Alex Johnson', 'Hey, are we still on for lunch tomorrow?', '2'],
+      ['Sam Rivera', 'I pushed the latest changes to the repo', null],
+      ['Jordan Lee', 'Can you review the design spec when you get a chance?', '5'],
+    ].map(([label, preview, unread], index) => ({
+      label, preview, avatar: [label, 40, 40], unread,
+      anatomy: ['astryx-item__start', 'astryx-item__content',
+        ...(unread === null ? [] : ['astryx-item__end'])],
+      divider: index === 2 ? '0px' : '1px',
+    })),
   });
   assert.equal(await evaluate(`(() => {
     const rows = [...document.querySelectorAll('#native-rows-list > li')];

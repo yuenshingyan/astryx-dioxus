@@ -1,0 +1,11 @@
+{
+  "assignment": "List-closure-13",
+  "requirements": {
+    "List:13": "PARTIAL / BLOCKED: list::list_item_children_keep_start_label_description_end_order_without_a_row_action asserts ordered start/label/description/end anatomy, one native li, one caller-owned button and no row anchor/tabindex. Existing list_item inheritance/rich-content tests and list.browser overflowX=clip assertion cover static contracts only. Real interactive/static row distinction and swipe clipping require shared Item action/press support in src/item/component.rs, Swipe runtime in src/swipe/ and registration/export in src/lib.rs (outside allowed paths), then ListItem forwarding and actual interaction/translated-row clipping assertions.",
+    "List:14": "PARTIAL / appearance BLOCKED: list.browser recipe assert.deepEqual now compares all three ordered Basic labels and descriptions, LI roots and zero focus targets. No production changes. Pinned visual closure requires reproducible original Basic captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/DPR/theme/fonts/state/capture recipe metadata and an executable actual port/reference raster comparison; DOM assertions are not appearance evidence.",
+    "List:15": "PARTIAL / appearance BLOCKED: list.browser recipe assert.deepEqual now compares all three feature labels, disc kind, aria-hidden=true and computed pseudo-element 6px width/height, 50% radius and marker-color fill. No raster comparison exists. Prerequisite: reproducible pinned Bulleted Features captures with viewport/DPR/theme/fonts/state/capture recipe metadata plus an executable actual port/reference image comparison.",
+    "List:16": "PARTIAL / BLOCKED: list.browser recipe assert.deepEqual now compares exact ordered sender/preview strings, named 40x40 Avatars, unread badges 2/null/5, start/content/end slot order and divider widths 1/1/0px. Upstream Message List rows all have onClick; shared Item action/press support in src/item/component.rs is required before faithful ListItem forwarding and activation tests. Appearance additionally requires reproducible pinned Message List captures with viewport/DPR/theme/fonts/state/capture recipe metadata and an executable actual port/reference raster comparison. No visual parity claimed."
+  },
+  "rust": ["list", "list_item"],
+  "browser": ["list.browser"]
+}
