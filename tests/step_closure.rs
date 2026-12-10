@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
     Step, StepIndicatorPreset, StepStatus, Stepper, StepperDensity, StepperOrientation,
@@ -8,18 +8,25 @@ use astryx_dioxus::{
 #[test]
 fn optional_slots_preserve_full_label_and_keep_child_controls_outside_summary() {
     for has_slots in [false, true] {
-        let description = has_slots.then(|| "Description beneath the label".to_owned());
-        let end_content = has_slots.then(|| rsx! { span { "2 min" } });
-        let html = render_element(rsx! {
-            Stepper { active_step: 0_usize, orientation: StepperOrientation::Vertical,
-                on_step_click: |_| {},
-                Step { step: 0_usize, label: "A complete label that must not be shortened in the DOM",
-                    description, end_content, is_optional: has_slots,
-                    input { "aria-label": "Child field" }
-                    button { r#type: "button", "Child action" }
+        let mut dom = VirtualDom::new_with_props(
+            |has_slots: bool| {
+                let description = has_slots.then(|| "Description beneath the label".to_owned());
+                let end_content = has_slots.then(|| rsx! { span { "2 min" } });
+                rsx! {
+                    Stepper { active_step: 0_usize, orientation: StepperOrientation::Vertical,
+                        on_step_click: |_| {},
+                        Step { step: 0_usize, label: "A complete label that must not be shortened in the DOM",
+                            description, end_content, is_optional: has_slots,
+                            input { "aria-label": "Child field" }
+                            button { r#type: "button", "Child action" }
+                        }
+                    }
                 }
-            }
-        });
+            },
+            has_slots,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
         let (_, summary) = html.split_once("<button").unwrap();
         let (summary, after_summary) = summary.split_once("</button>").unwrap();
         assert!(summary.contains("A complete label that must not be shortened in the DOM"));
@@ -53,24 +60,31 @@ fn optional_slots_preserve_full_label_and_keep_child_controls_outside_summary() 
 #[test]
 fn vertical_workflow_renders_only_caller_gated_active_fields_and_actions() {
     for active_step in [0_usize, 1] {
-        let html = render_element(rsx! {
-            Stepper { active_step, orientation: StepperOrientation::Vertical,
-                on_step_click: |_| {},
-                Step { step: 0_usize, label: "Billing address",
-                    description: "Used for invoices and tax calculation",
-                    if active_step == 0 {
-                        input { "aria-label": "Street" }
-                        input { "aria-label": "City" }
-                        button { "Save address" }
+        let mut dom = VirtualDom::new_with_props(
+            |active_step: usize| {
+                rsx! {
+                    Stepper { active_step, orientation: StepperOrientation::Vertical,
+                        on_step_click: |_| {},
+                        Step { step: 0_usize, label: "Billing address",
+                            description: "Used for invoices and tax calculation",
+                            if active_step == 0 {
+                                input { "aria-label": "Street" }
+                                input { "aria-label": "City" }
+                                button { "Save address" }
+                            }
+                        }
+                        Step { step: 1_usize, label: "Review address",
+                            if active_step == 1 {
+                                button { "Edit address" }
+                            }
+                        }
                     }
                 }
-                Step { step: 1_usize, label: "Review address",
-                    if active_step == 1 {
-                        button { "Edit address" }
-                    }
-                }
-            }
-        });
+            },
+            active_step,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
         assert_eq!(
             html.contains("aria-label=\"Street\""),
             active_step == 0,

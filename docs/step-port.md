@@ -86,6 +86,17 @@ with recorded viewport/device scale, theme, fonts, browser version and capture
 recipe, followed by a real raster comparison test against the Rust output. Current
 DOM, geometry and AX assertions do not establish visual parity.
 
+### Integration repair
+
+The coordinator's integration run reported three passing tests and two runtime
+panics in `step_closure`: both new clickable fixtures constructed `on_step_click`
+outside a Dioxus runtime. Those fixtures now use `VirtualDom::new_with_props`,
+`rebuild_in_place`, and SSR `render`, matching the existing clickable Step test.
+Both slot-presence cases and both active indices retain their original assertions.
+No production or browser changes were needed. Direct rustfmt, browser syntax and
+whitespace checks passed; Cargo and Chrome were not run, per assignment. The
+coordinator must rerun the declared suites; runtime success is not claimed.
+
 ## Blocked pending coordinator verification
 
 The Rust and browser tests were not run. The coordinator must regenerate `assets/astryx.css` before running the browser suites. Manual comparisons to the pinned examples remain open in light/dark and forced colors, including mixed-density rails and narrow/RTL layouts. Screen-reader announcement checks remain open; the browser test checks the accessibility tree, not spoken output.
