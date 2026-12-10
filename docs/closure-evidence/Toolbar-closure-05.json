@@ -7,5 +7,5 @@
     "Toolbar:08": "toolbar_closure.browser asserts sm/md/lg on both child buttons in each Sizes row, equal nonzero icon/text button heights within each row, and strictly increasing heights across sizes. Existing explicit_sizes_cascade_and_section_owns_variants_and_divider_edges and toolbar_defaults_to_horizontal_medium_and_delegates_transparent_chrome assert inherited Button/TextInput/TabList/Selector sizes without child size props. New toolbar_size_is_scoped_to_its_children_not_siblings checks provider isolation. Runtime checks await coordinator. BLOCKED for pinned appearance by missing reproducible upstream images and actual output image comparison; geometry is not visual parity."
   },
   "rust": ["toolbar"],
-  "browser": ["toolbar_closure.browser", "toolbar.browser"]
+  "browser": ["toolbar_closure", "toolbar"]
 }
