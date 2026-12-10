@@ -173,12 +173,44 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     'Reopening reveals the restored file and preserves every other token');
 
   const progress = byId('chat-drawer-progress');
-  await click(toggle(progress));
-  await waitFor(`${region(toggle(progress))}.inert`);
+  const progressToggle = toggle(progress);
+  const progressRegion = region(progressToggle);
   const meter = select(progress, '[role="progressbar"]');
-  assert.equal(await evaluate(`${meter}.getAttribute('aria-valuenow')`), '42');
-  assert.ok(await evaluate(`${meter}.getBoundingClientRect().width > 0 && !${region(toggle(progress))}.contains(${meter})`));
-  assert.ok(await axHas('Context usage'));
+  const header = `${meter}.closest('.astryx-chat-composer__row')`;
+  await waitFor(`${progressToggle}?.getAttribute('aria-expanded') === 'true'`);
+  assert.deepEqual(await evaluate(removableFiles(progressRegion)), fileNames.slice(0, 3),
+    'With Progress starts expanded with the three pinned attachment tokens');
+  assert.equal(await evaluate(`${progressToggle}.getAttribute('aria-label')`), 'Collapse Attachments');
+  assert.equal(await evaluate(`${select(progress, '.astryx-chat-composer-drawer__summary .astryx-badge')}.textContent.trim()`), '3');
+
+  const assertHeaderBudget = async state => {
+    assert.equal(await evaluate(`${progress}.querySelectorAll('[role="progressbar"]').length`), 1);
+    assert.deepEqual(await evaluate(`['aria-valuemin', 'aria-valuenow', 'aria-valuemax', 'aria-valuetext'].map(name => ${meter}.getAttribute(name))`),
+      ['0', '42', '100', '42%'], `${state}: context budget is 42 of 100, not attachment count`);
+    assert.equal(await evaluate(`document.getElementById(${meter}.getAttribute('aria-labelledby')).textContent`), 'Context usage');
+    assert.ok(await evaluate(`Boolean(${header}) && !${progressRegion}.contains(${meter}) && !${meter}.closest('[inert]')`),
+      `${state}: budget belongs to the composer header, outside inert drawer content`);
+    assert.ok(await evaluate(`${meter}.getBoundingClientRect().width > 0 && ${meter}.getBoundingClientRect().height > 0`),
+      `${state}: budget retains layout (behavioral check, not visual parity)`);
+    for (const label of ['Mention', 'Attach']) {
+      const action = select(header, `button[aria-label="${label}"]`);
+      assert.ok(await evaluate(`Boolean(${action}) && !${progressRegion}.contains(${action})`),
+        `${state}: ${label} shares the budget header outside the drawer`);
+      await evaluate(`${action}.focus()`);
+      assert.ok(await evaluate(`document.activeElement === ${action}`), `${state}: ${label} remains focusable`);
+      assert.ok(await axHas(label));
+    }
+    assert.ok(await axHas('Context usage'), `${state}: context usage remains in the accessibility tree`);
+  };
+  await assertHeaderBudget('expanded');
+  await click(progressToggle);
+  await waitFor(`${progressRegion}.inert`);
+  await assertHeaderBudget('collapsed');
+  await click(progressToggle);
+  await waitFor(`!${progressRegion}.inert && ${progressToggle}.getAttribute('aria-expanded') === 'true'`);
+  await assertHeaderBudget('reopened');
+  assert.deepEqual(await evaluate(removableFiles(progressRegion)), fileNames.slice(0, 3),
+    'With Progress preserves all attachments across collapse/reopen');
 
   assert.deepEqual(exceptions, []);
   console.log('ChatComposerDrawer: disclosure, inert content, controlled summary, and five showcase patterns passed');
