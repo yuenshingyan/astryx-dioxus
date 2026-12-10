@@ -25,6 +25,7 @@ pub(super) fn CalendarExamples() -> Element {
                 on_change: move |date| selected.set(Some(date)),
             }
             CalendarSingleExample {}
+            CalendarControlledEmptyExample {}
             UseCalendarDaysMonthGrid {}
             UseCalendarNavigationMonthPager {}
             CalendarNavigationBrowserProbes {}
@@ -33,6 +34,34 @@ pub(super) fn CalendarExamples() -> Element {
             }
             div { id: "calendar-leap-year", h3 { "Leap-year keyboard navigation" }
                 Calendar { default_focused_date: "2024-02-29" }
+            }
+        }
+    }
+}
+
+#[component]
+fn CalendarControlledEmptyExample() -> Element {
+    let mut selected = use_signal(|| None::<String>);
+    let mut reported = use_signal(String::new);
+    rsx! {
+        div { id: "calendar-controlled-empty",
+            h3 { "Controlled empty selection" }
+            p { "The caller can record a selection without accepting it." }
+            output { "data-reported": "true", "{reported}" }
+            button {
+                r#type: "button",
+                onclick: move |_| selected.set(Some("2026-04-20".to_owned())),
+                "Set April 20"
+            }
+            button {
+                r#type: "button",
+                onclick: move |_| selected.set(None),
+                "Clear selection"
+            }
+            Calendar {
+                default_focused_date: "2026-04-15",
+                value: selected(),
+                on_change: move |date| reported.set(date),
             }
         }
     }
