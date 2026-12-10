@@ -149,3 +149,81 @@ Local checks for this audit: evidence JSON parsing, declared Rust suite path and
 assertion-name validation, and `git diff --check`. Cargo, Chrome, browser/Rust
 suite execution, background services, and the full shared checks were not run,
 as requested; the coordinator owns execution.
+
+## useLayer-closure-09: content, inheritance, and composition audit
+
+Assignment `useLayer-closure-09` (agent-06), requirements :09–:12. Read
+`AGENTS.md`, the README workflow, both Layer port notes and recovery notes.
+Reviewed the full saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`:
+only Stack Toast verifier routing changed; there is no hook work to recover.
+Fetched and read the complete pinned `Layer/useLayer.tsx`, `useLayer.doc.mjs`,
+`layerScopedContext.tsx` and `layerTextReset.stylex.ts` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Hook/doc blob hashes match those
+recorded above.
+
+Inspected current `src/layer/use_layer.rs`, `src/layer/mod.rs`,
+`src/layer/layer_scoped_context.rs`, public exports and tracked hook test/example
+paths. The public module still exports only `LayerPlacement`; neither a
+context/fixed hook/controller nor its render props or renderer exists. There
+is no useLayer showcase or executable browser fixture. The separate
+`LayerContentBoundary` resets contexts without a DOM wrapper, but is not a
+hook renderer or body-text reset. Production code was not changed.
+
+- **useLayer:09 — BLOCKED:** pinned `readPortalWritingContext` preserves only
+  lost direction/writing-mode values, explicitly avoids custom-property
+  snapshots, and uses the nearest safe host for live theme inheritance.
+  `showPopoverElement` supplies an HTML trigger as the native invoker `source`
+  for sequential focus order; native top-layer promotion escapes clipping and
+  stacking independently of the host. Prerequisite: port the shared hook,
+  safe-host mount resolver and native show runtime, then add a runnable fixture
+  asserting live custom-property updates, JSX-position writing context, actual
+  Tab order and hit-tested escape from clipping/stacking at inline and
+  corrective-portal hosts. No existing enum or provider test verifies these.
+- **useLayer:10 — BLOCKED:** pinned `renderContext` accepts arbitrary children,
+  merges StyleX/class/inline styles (caller inline styles last), and forwards
+  `role`, `aria-label`, `onMouseEnter` and `onMouseLeave` on the container.
+  Prerequisite: shared public context/fixed render API with approved Rust
+  styling adaptation and executable fixture, then assert rich child rendering,
+  style precedence, accessible role/name and exact enter/leave callback behavior.
+  Do not substitute standalone Popover behavior or a JS simulation.
+- **useLayer:11 — partial supporting evidence, BLOCKED:** pinned context return
+  publishes `anchorId`; both returns publish unique `id`. Both renderers apply
+  `layerTextReset.reset` before consumer styles and wrap only their children in
+  `LayerContentBoundary`. Existing Rust suite `button_group_complete` contains
+  `layer_boundary_ends_surface_defaults_but_allows_new_inner_providers`: it
+  asserts exactly two disabled/grouped members (outer and inner), one explicit
+  high elevation, and an inner large size. Its
+  `layer_boundary_resets_icon_defaults_without_discarding_application_routing`
+  asserts retained application router markup, medium icon size `1.25rem` and
+  absence of inherited large `1.5rem`. These assertions exercise the separate
+  boundary only, not either absent hook mode. Prerequisite: shared renderer,
+  unique IDs/anchor wiring and theme-body text reset, then assert unique sibling
+  ARIA targets, anchor composition and body typography/group-owned state reset
+  in **both** modes, retaining unrelated contexts and explicit props. The
+  existing tests already cover the available boundary subset; no redundant
+  boundary test was added or represented as hook completion.
+- **useLayer:12 — BLOCKED:** pinned usage describes custom popovers, hover cards,
+  tooltips and fixed-coordinate overlays, prefers higher-level APIs for standard
+  cases, and assigns complete accessibility behavior to the caller. Prerequisite:
+  the public context/fixed hook API and its runtime before adding four real,
+  executable caller-owned pattern examples. There is no hook example to extend;
+  documentation-only recipes or existing higher-level components would not
+  demonstrate this hook. No placeholder examples were added.
+
+Declared existing executable Rust suites for coordinator execution:
+`button_group_complete` (the two boundary assertions above) and
+`use_layer_closure` (`shared_placement_defaults_to_source_above_not_popover_below`
+asserts `Above` and `above` only). Neither establishes the missing hook contract.
+No useLayer browser suite is declared because no executable fixture exists.
+
+Pinned appearance is independently **BLOCKED**: supply reproducible pinned
+reference captures with viewport, direction/writing mode, theme, font and
+animation metadata (or authorize their generation), and the hook fixture for an
+actual rendered-image comparison. No DOM assertion, geometry check or source
+inspection proves visual parity. No manual device or spoken-output check is
+claimed. Parent closure remains coordinator-owned.
+
+Local checks: JSON parsing, declared suite paths and assertion-name validation,
+and `git diff --check`. Cargo, Chrome, Rust/browser suite execution, background
+services and full shared checks were intentionally not run; execution belongs
+to the coordinator.

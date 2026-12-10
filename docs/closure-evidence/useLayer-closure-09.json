@@ -1,0 +1,14 @@
+{
+  "assignment": "useLayer-closure-09",
+  "requirements": {
+    "useLayer:09": "BLOCKED: inspected pinned readPortalWritingContext and showPopoverElement against the current enum-only use_layer module. No executable hook assertion covers live CSS variables, JSX direction/writing mode, Tab order or top-layer clipping/stacking escape. Prerequisite: shared public hook, safe-host resolver and native invoker-aware show runtime plus browser fixture. No visual comparison exists; reproducible pinned captures with viewport/writing-context/theme/font/animation metadata (or authorization to generate them) and an actual rendered-image comparison are also required.",
+    "useLayer:10": "BLOCKED: pinned renderContext forwards children, StyleX/class/inline styles, role, aria-label and enter/leave handlers; current public render API and renderer are absent. Prerequisite: port shared context/fixed render API with approved Rust styling adaptation, then assert rich content, style precedence, accessible role/name and exact pointer callback behavior through the actual hook. No substitute Popover or source-text assertion is claimed.",
+    "useLayer:11": "PARTIAL supporting evidence, BLOCKED for hook: existing button_group_complete assertions layer_boundary_ends_surface_defaults_but_allows_new_inner_providers count two disabled/grouped members, one explicit high elevation and an inner large size; layer_boundary_resets_icon_defaults_without_discarding_application_routing asserts retained router markup, medium 1.25rem and no large 1.5rem icon. These test only the independent LayerContentBoundary. Prerequisite: both hook renderers with unique id/anchorId wiring and theme-body text reset, then assert sibling ID uniqueness/ARIA targets, anchor composition and typography/group-state isolation in both modes while retaining unrelated contexts and explicit props. Suites were not executed locally.",
+    "useLayer:12": "BLOCKED: pinned usage assigns full accessibility behavior to callers, recommends higher-level APIs for standard cases, and lists custom popover, hover card, tooltip and fixed-coordinate patterns. Current hook/runtime/example fixture is absent. Prerequisite: shared public context/fixed runtime before implementing and asserting four real caller-owned pattern examples; no executable pattern or accessibility completion is claimed. See docs/use-layer-port.md for the audit and exact verification boundaries."
+  },
+  "rust": [
+    "button_group_complete",
+    "use_layer_closure"
+  ],
+  "browser": []
+}
