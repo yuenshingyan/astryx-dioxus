@@ -1,7 +1,112 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{DropdownMenuItem, DropdownMenuItemTarget, DropdownMenuItemVariant};
+use astryx_dioxus::{
+    DropdownMenuItem, DropdownMenuItemTarget, DropdownMenuItemVariant, LinkProvider,
+    LinkRenderProps,
+};
+
+fn closure_link(props: LinkRenderProps) -> Element {
+    rsx! {
+        a {
+            href: props.href, target: props.target, rel: props.rel, onclick: props.onclick,
+            "data-closure-adapter": "true", ..props.attributes, {props.children}
+        }
+    }
+}
+
+#[test]
+fn supporting_slots_are_optional_presentational_content_of_one_row() {
+    let minimal = render_element(rsx! { DropdownMenuItem { label: "Archive" } });
+    assert!(minimal.contains("Archive"));
+    for slot in [
+        "astryx-item__start",
+        "astryx-item__description",
+        "astryx-item__end",
+    ] {
+        assert!(!minimal.contains(slot), "unexpected {slot}: {minimal}");
+    }
+
+    for href in [None, Some("#archive".to_owned())] {
+        let html = render_element(rsx! {
+            DropdownMenuItem {
+                label: "Archive", description: Some("Move to storage".into()), href,
+                icon: rsx! { svg { "data-slot": "leading" } },
+                end_content: rsx! { span { "data-slot": "trailing", "Ctrl+A" } },
+            }
+        });
+        for expected in [
+            "Archive",
+            "Move to storage",
+            "Ctrl+A",
+            "astryx-item__start",
+            "astryx-item__description",
+            "astryx-item__end",
+            "data-slot=\"leading\"",
+            "data-slot=\"trailing\"",
+        ] {
+            assert!(html.contains(expected), "missing {expected}: {html}");
+        }
+        assert_eq!(html.matches("role=\"menuitem\"").count(), 1, "{html}");
+        assert_eq!(html.matches("tabindex=").count(), 1, "{html}");
+        assert!(html.contains("tabindex=\"-1\""));
+        for control in [
+            "<button",
+            "<input",
+            "<select",
+            "<textarea",
+            "contenteditable=",
+        ] {
+            assert!(!html.contains(control), "nested control {control}: {html}");
+        }
+        assert!(html.matches("<a ").count() <= 1, "nested anchor: {html}");
+    }
+}
+
+#[test]
+fn host_attributes_and_style_reach_action_native_and_provider_roots() {
+    for (href, has_provider) in [
+        (None, false),
+        (Some("#archive".to_owned()), false),
+        (Some("#archive".to_owned()), true),
+    ] {
+        let row = rsx! {
+            DropdownMenuItem {
+                label: "Archive", href, id: "closure-row", class: "caller-row",
+                style: "font-weight: 600", "data-purpose": "archive", "aria-label": "Archive item",
+                role: "button", tabindex: "0",
+            }
+        };
+        let html = if has_provider {
+            render_element(rsx! { LinkProvider { component: closure_link, {row} } })
+        } else {
+            render_element(row)
+        };
+        let root = html.split('>').next().expect("rendered root");
+        for expected in [
+            "role=\"menuitem\"",
+            "tabindex=\"-1\"",
+            "id=\"closure-row\"",
+            "caller-row",
+            "astryx-dropdown-menu-item",
+            "style=\"font-weight: 600\"",
+            "data-purpose=\"archive\"",
+            "aria-label=\"Archive item\"",
+        ] {
+            assert!(
+                root.contains(expected),
+                "missing root input {expected}: {html}"
+            );
+        }
+        assert!(!root.contains("role=\"button\""));
+        assert!(!root.contains("tabindex=\"0\""));
+        assert_eq!(root.contains("data-closure-adapter=\"true\""), has_provider);
+        if has_provider {
+            assert!(root.starts_with("<a "));
+            assert!(root.contains("href=\"#archive\""));
+        }
+    }
+}
 
 #[test]
 fn omitted_props_render_enabled_default_action_with_default_close_policy() {
