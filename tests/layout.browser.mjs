@@ -227,12 +227,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const layout = document.getElementById('layout-content-only');
     const content = layout.querySelector('.astryx-layout-content');
     const css = getComputedStyle(content);
+    const cardCss = getComputedStyle(layout.closest('.astryx-card'));
+    const edges = ['InlineStart', 'InlineEnd', 'BlockStart', 'BlockEnd'];
+    // The enclosing Neutral Card publishes its physical inset: spacing-3
+    // (12px) minus its 1px border, not Layout's standalone spacing-4 fallback.
+    const cardInsets = edges.map(edge => cardCss['padding' + edge]);
     return [!!layout.closest('.astryx-card'), content.querySelector('h4').textContent,
       layout.querySelectorAll('.astryx-layout-header, .astryx-layout-footer, .astryx-layout-panel').length,
       layout.querySelectorAll('.astryx-layout-content').length,
       [css.paddingInlineStart, css.paddingInlineEnd, css.paddingBlockStart, css.paddingBlockEnd],
-      content.textContent.includes("A layout can have just content without header or footer.")];
-  })()`), [true, 'Simple Content', 0, 1, ['16px', '16px', '16px', '16px'], true],
+      content.textContent.includes("A layout can have just content without header or footer."),
+      cardInsets, edges.map(edge => parseFloat(cardCss['padding' + edge]) + parseFloat(cardCss['border' + edge + 'Width']))];
+  })()`), [true, 'Simple Content', 0, 1, ['11px', '11px', '11px', '11px'], true,
+    ['11px', '11px', '11px', '11px'], [12, 12, 12, 12]],
   'LayoutContentOnlyLayout is a minimal inset Card with no surrounding bands');
 
   // Exercise the named recipe itself, not only the separate width probes.

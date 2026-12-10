@@ -112,7 +112,7 @@ Extended existing executable browser suite `layout` (`tests/layout.browser.mjs`)
 - **Layout:10:** retains positive body scrolling with stationary bands. Adds exact
   title/actions, both divider flags, 300px Card height and contiguous band/body bounds.
 - **Layout:11:** checks Card ancestry, Simple Content, exactly one content region,
-  no header/footer/panel, four default 16px insets and the original body text.
+  no header/footer/panel, inherited Card insets and the original body text.
 - **Layout:12:** measures the actual Centered Form recipe, not only width probes,
   at 600px and 320px in LTR/RTL. Compares full-width band/scrollport edges, centered
   360px inner caps, direct-child readable insets, 1px dividers and Cancel/Submit.
@@ -131,6 +131,27 @@ catalog recipes with recorded frame dimensions (including catalog 4:3 framing),
 viewport, theme/mode, loaded font, direction and device scale, then compare the
 matched Rust rasters in an executable test. DOM, AX and geometry assertions above
 are not visual parity evidence and must not close pinned appearance.
+
+### Layout-closure-09 — integration assertion repair
+
+The coordinator's check at `8cb84575b44f7497d5aaeaeae0d40944a60b0378`
+passed eight `layout` and two `layout_closure` Rust tests, then found Content
+Only's four insets were 11px rather than the test's assumed 16px. Re-read the
+recovery notes, region port notes, and pinned `Layout.tsx`, `Card.tsx`, and
+`LayoutContentOnlyLayout.tsx`. The recipe has an unmodified default Card. Layout
+inherits a padding container's inset rather than its standalone spacing-4 fallback.
+The current Neutral Card uses spacing-3 (12px) less its 1px border. Corrected
+`LayoutContentOnlyLayout is a minimal inset Card with no surrounding bands` to
+compare content padding and Card padding with four 11px values, and separately
+assert all four Card border-plus-padding insets are 12px. This retains an explicit
+expected-value assertion rather than merely comparing two potentially wrong boxes.
+No production code, stylesheet, or showcase changed.
+
+Local repair checks: Node syntax validation, JSON parsing, and `git diff --check`.
+Cargo, Chrome, and services were not run, as instructed. Runtime verification and
+parent closure remain with the coordinator. The pinned-appearance blocker above
+is unchanged; this repair supplies no raster comparison or manual device/speech
+claim.
 
 ### Blocked items
 
