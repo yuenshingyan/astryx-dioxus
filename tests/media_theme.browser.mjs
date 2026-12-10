@@ -29,8 +29,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
 
   assert.deepEqual(await evaluate(`(() => {
-    const overlay = document.querySelector('#MediaThemeImageOverlay .astryx-media-theme').parentElement;
-    const scrim = document.querySelector('#MediaThemeLightScrim .astryx-media-theme').parentElement;
+    // Section puts caller styles on its outer wrapper, not the inner padding box.
+    const overlay = document.querySelector('#MediaThemeImageOverlay .astryx-media-theme').closest('.astryx-section-wrapper');
+    const scrim = document.querySelector('#MediaThemeLightScrim .astryx-media-theme').closest('.astryx-section-wrapper');
     const gradient = getComputedStyle(overlay), light = getComputedStyle(scrim);
     return [gradient.backgroundImage.includes('linear-gradient('), gradient.position,
       light.backgroundColor, light.position, light.top, light.left,

@@ -111,6 +111,23 @@ production code is unchanged. Direct rustfmt and whitespace checks were run;
 Cargo and browser execution remain deferred to the coordinator. The integration
 failure is not claimed resolved by an executed Rust test here.
 
+### Browser selector repair (integration checkpoint `6145c84f`)
+
+The coordinator reported both focused Rust suites passing, then a browser failure
+in `caller-owned gradient and light scrim retain loaded offline image backdrops`.
+The assertion read each MediaTheme's immediate parent, Section's inner padding
+box. Section applies caller styles to its outer `.astryx-section-wrapper` instead.
+The test now selects that closest wrapper for both examples, retaining the exact
+gradient, absolute positioning, scrim color, offsets and loaded-image assertions.
+No production code or expected values changed. Rechecked the pinned upstream
+MediaTheme and Image Overlay sources and current Section two-box rendering.
+
+Executed for this repair: `node --check tests/media_theme.browser.mjs`, evidence
+JSON parsing, and `git diff --check`. Cargo and Chrome were not run; the
+coordinator must rerun `media_theme` browser verification. The reported Rust
+passes are coordinator results, not local execution. Appearance and authoring
+API prerequisites listed above remain blocked.
+
 ## Blocked / separately owned
 
 - **03 (image pixels):** Core MediaTheme is not supposed to sample CSS background images. Upstream's separate `useImageMode` samples a caller-provided image URL, then the caller can pass the resulting side as an explicit mode. There is no Rust port of that hook in this baseline. Adding it would need `src/hooks/use_image_mode.rs`, `src/hooks/mod.rs`, and `src/lib.rs` (all outside this assignment). The MediaTheme fallback for CSS images stays in place; no hook was moved into the theme module.
