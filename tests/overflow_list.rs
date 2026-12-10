@@ -47,7 +47,7 @@ fn renderer_entries_fixture(collapse_from: OverflowCollapseFrom) -> Element {
                     for item in hidden {
                         div { "data-hidden-index": "{item.index}",
                             "data-child-key": item.child.as_ref().ok().and_then(|node| node.key.clone()),
-                            {item.child}
+                            {item.child.clone()}
                         }
                     }
                 }

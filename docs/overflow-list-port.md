@@ -106,6 +106,12 @@ Cargo and Chrome were intentionally not run. Local syntax/format validation:
 `rustfmt --edition 2024 --check tests/overflow_list.rs examples/showcase/overflow_list.rs`,
 JSON parsing and `git diff --check`. Runtime assertions await coordinator execution.
 
+Integration repair: the coordinator reported E0382 in the renderer-entry SSR
+fixture because RSX consumed `item.child` while its key attribute also borrowed
+it. The fixture now renders a clone, retaining the original for the key
+assertion. No production code changed. Standalone rustfmt, browser syntax, JSON
+parsing and whitespace checks passed; Cargo and Chrome remain coordinator-only.
+
 **Pinned appearance remains BLOCKED:** reproducible upstream reference captures
 for the capped and start-edge examples, including viewport, DPR, theme, fonts and
 state metadata, and an executable reference-versus-port image comparison are
