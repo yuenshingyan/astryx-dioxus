@@ -57,6 +57,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     f.focus = () => [document.activeElement.id, document.activeElement.matches(':focus-visible')];
     const focus = byId('a').focus;
     byId('a').focus = function (options) { f.focusOptions = options; focus.call(this, options); };
+    menu.focus = function (options) { f.rootFocusOptions = options; focus.call(this, options); };
     f.point = id => {
       const {x, y, height} = byId(id).getBoundingClientRect();
       return {x: Math.round(x + 10), y: Math.round(y + height / 2)};
@@ -91,6 +92,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.equal(await evaluate('f.focus()[0]'), 'a');
     await mouse('mouseMoved', chrome);
     assert.deepEqual(await evaluate('f.focus()'), ['menu', false], `${chrome} clears an enabled-row highlight`);
+    assert.equal(await evaluate('f.rootFocusOptions.preventScroll'), true,
+      `${chrome}: null highlight focuses the root with preventScroll`);
   }
   await mouse('mouseMoved', 'b');
   await mouse('mouseReleased', 'b');
@@ -251,6 +254,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate('f.configure(); f.menu.hidden = false');
 
   assert.deepEqual(await evaluate(`(() => {
+    f.menu.setAttribute('role', 'listbox');
+    f.trigger.setAttribute('role', 'combobox');
+    f.trigger.setAttribute('aria-controls', 'menu');
+    for (const id of ['a', 'b', 'c']) document.getElementById(id).setAttribute('role', 'option');
+    f.model.configure('[role=option]', true);
     f.callbacks({highlight: row => {
       f.highlights.push(row?.id ?? null);
       if (row) f.trigger.setAttribute('aria-activedescendant', row.id);
@@ -267,6 +275,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await mouse('mousePressed', 'b');
   assert.equal(await evaluate('f.focus()[0]'), 'trigger', 'native mousedown cannot move listbox focus');
   await mouse('mouseReleased', 'b');
+  assert.deepEqual(await evaluate(`[f.menu.getAttribute('role'), f.trigger.getAttribute('role'),
+    f.trigger.getAttribute('aria-controls'), document.getElementById('b').getAttribute('role'), f.focus()[0]]`),
+  ['listbox', 'combobox', 'menu', 'option', 'trigger'],
+  'aria-activedescendant listbox callbacks preserve combobox DOM focus through native press and release');
+  await evaluate(`(() => {
+    f.menu.setAttribute('role', 'menu'); f.trigger.removeAttribute('role'); f.trigger.removeAttribute('aria-controls');
+    f.trigger.removeAttribute('aria-activedescendant');
+    for (const id of ['a', 'b', 'c']) document.getElementById(id).setAttribute('role', 'menuitem');
+    f.configure();
+  })()`);
 
   assert.deepEqual(await evaluate(`(() => {
     f.configure(false); f.menu.hidden = true;
@@ -283,6 +301,50 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     f.pointer('pointerup', 'a', {at: 'b'});
     return [disabled, f.highlights];
   })()`), [true, ['a', 'a', null]], 'cancel and a second pointer end tracking without acting');
+
+  // Closure 05–08: compare outcomes against per-gesture baselines so these
+  // cases do not depend on action totals from the opening/handoff tests.
+  for (const kind of ['mouse', 'touch', 'pen']) {
+    assert.deepEqual(await evaluate(`(() => {
+      f.model.cancel(); f.callbacks(); f.configure(false); f.menu.hidden = true;
+      const before = [f.opens.length, f.actions.length, f.dismisses];
+      f.pointer('pointerdown', 'trigger', {kind: '${kind}'});
+      f.pointer('pointerup', 'trigger', {kind: '${kind}', at: 'b'});
+      const triggerStayedClosed = f.menu.hidden;
+      f.menu.hidden = false; f.trigger.focus();
+      f.pointer('pointerdown', 'a', {kind: '${kind}'});
+      f.pointer('pointermove', 'a', {kind: '${kind}', at: 'b'});
+      f.pointer('pointerup', 'a', {kind: '${kind}', at: 'outside'});
+      return [triggerStayedClosed, f.menu.hidden, f.focus()[0],
+        f.opens.length - before[0], f.actions.length - before[1], f.dismisses - before[2]];
+    })()`), [true, false, 'trigger', 0, 0, 0],
+    `${kind}: isEnabled=false disables trigger opening, menu highlight, activation and dismissal`);
+
+    assert.deepEqual(await evaluate(`(() => {
+      f.configure(); f.menu.hidden = false;
+      const before = [f.actions.length, f.dismisses];
+      f.pointer('pointerdown', 'a', {kind: '${kind}'});
+      const focused = f.focus()[0];
+      f.configure(false);
+      f.pointer('pointerup', 'a', {kind: '${kind}', at: 'b'});
+      return [focused, f.actions.length - before[0], f.dismisses - before[1]];
+    })()`), ['a', 0, 0], `${kind}: disabling a live enabled gesture cancels release activation`);
+
+    for (const destination of ['outside', 'divider', 'disabled', 'trigger', 'b']) {
+      assert.deepEqual(await evaluate(`(() => {
+        f.configure(); f.menu.hidden = false;
+        const before = [f.actions.length, f.dismisses];
+        f.pointer('pointerdown', 'a', {kind: '${kind}', shiftKey: true});
+        f.pointer('pointerup', 'a', {kind: '${kind}', at: '${destination}',
+          button: 2, ctrlKey: true, altKey: true, metaKey: true, shiftKey: false});
+        return [f.menu.hidden, f.actions.length - before[0], f.dismisses - before[1],
+          f.actions.length > before[0] ? f.actions.at(-1) : null];
+      })()`), [kind === 'mouse' && destination === 'outside', destination === 'b' ? 1 : 0,
+        kind === 'mouse' && destination === 'outside' ? 1 : 0,
+        destination === 'b' ? ['b', true, 2, false, true, true, true, 0] : null],
+      `${kind}: release at ${destination} determines action/dismissal, with release rather than down modifiers`);
+    }
+  }
 
   await evaluate(`(() => {
     const inner = document.getElementById('inner');
