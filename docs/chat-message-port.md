@@ -48,6 +48,47 @@ run; the coordinator must run the declared `chat_message`,
 `chat_message_closure` Rust suites and `chat_message` browser suite. Parent closure
 remains with the coordinator.
 
+### ChatMessage-closure-05 follow-up
+
+Reviewed the saved ChatMessage contribution `9d49326a53c2f8886abbecc939d30e0ef3dc496f`
+as preserved at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, the recovery notes,
+and the current implementation. Re-read `ChatMessage.tsx`, its authoritative
+spec, and `ChatMessage{AvatarName,Ghost,MultiBubble}.{doc.mjs,tsx}` directly
+from upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Existing production code and showcase already implement the assigned behavior;
+neither was changed.
+
+Extended the `chat_message_closure` Rust suite with:
+
+- `skipped_auxiliary_values_omit_wrappers_and_keep_sender_fallback`: absent,
+  empty text and empty conditional branches omit avatar/name/metadata wrappers
+  and `aria-labelledby`, while retaining body and sender fallback. Rust's
+  `Option<Element>`/empty RSX branches represent the null/boolean-node cases;
+  rendering the strings `"true"`/`"false"` would not test those cases.
+- `non_rendering_components_keep_slots_for_dom_collapse_and_fallback`: caller
+  components returning no nodes retain the three wrappers and the name reference,
+  alongside the fallback label. CSS/accessible-name behavior requires the browser.
+- `numeric_zero_is_visible_in_all_auxiliary_slots`: zero remains visible in all
+  three wrappers and retains the name reference, guarding against truthiness skips.
+
+Extended the existing executable `chat_message` browser suite: the partial AX
+query targets the empty-name article itself and asserts `Message de : assistant`;
+removing its collapsed wrappers must not change article or body bounds. Existing
+`bubbleOwner`/`rawOwner` assertions cover Avatar & Name ownership. New composition
+assertions check ghost only on bubble children, preservation of the custom div,
+logical connecting-corner reduction for first/middle/last in LTR and RTL, and
+one metadata slot owned by each final bubble. These complement the existing
+group-order, transparent-background and 16px inline-inset assertions. **None of
+these DOM/layout assertions establishes pinned visual parity.**
+
+Local checks passed: direct `rustfmt --edition 2024 tests/chat_message_closure.rs`,
+`node --check tests/chat_message.browser.mjs`, and `git diff --check`.
+Cargo and Chrome were not run, per assignment. The coordinator must execute
+Rust suites `chat_message` and `chat_message_closure` and browser suite
+`chat_message`. No manual device checks or spoken output are claimed. Parent
+closure remains with the coordinator; appearance for `:06–08` remains blocked by
+the reproducible reference/capture-comparison prerequisite below.
+
 ### Blocked
 
 - Pinned appearance: no reproducible upstream reference captures or executable
