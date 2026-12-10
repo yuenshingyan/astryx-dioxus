@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
     DropdownMenuItem, DropdownMenuItemTarget, DropdownMenuItemVariant, LinkProvider,
@@ -70,18 +70,26 @@ fn host_attributes_and_style_reach_action_native_and_provider_roots() {
         (Some("#archive".to_owned()), false),
         (Some("#archive".to_owned()), true),
     ] {
-        let row = rsx! {
-            DropdownMenuItem {
-                label: "Archive", href, id: "closure-row", class: "caller-row",
-                style: "font-weight: 600", "data-purpose": "archive", "aria-label": "Archive item",
-                role: "button", tabindex: "0",
-            }
-        };
-        let html = if has_provider {
-            render_element(rsx! { LinkProvider { component: closure_link, {row} } })
-        } else {
-            render_element(row)
-        };
+        // Converting the provider renderer into a Callback requires a Dioxus runtime.
+        let mut dom = VirtualDom::new_with_props(
+            |(href, has_provider): (Option<String>, bool)| {
+                let row = rsx! {
+                    DropdownMenuItem {
+                        label: "Archive", href, id: "closure-row", class: "caller-row",
+                        style: "font-weight: 600", "data-purpose": "archive", "aria-label": "Archive item",
+                        role: "button", tabindex: "0",
+                    }
+                };
+                if has_provider {
+                    rsx! { LinkProvider { component: closure_link, {row} } }
+                } else {
+                    row
+                }
+            },
+            (href, has_provider),
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
         let root = html.split('>').next().expect("rendered root");
         for expected in [
             "role=\"menuitem\"",

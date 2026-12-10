@@ -36,4 +36,8 @@ Reviewed AGENTS.md, the recovery notes, and the saved item, Basic fixture, and b
 
 Checks run: direct rustfmt on the two changed Rust test files, Node syntax checks for both declared browser suites, JSON parsing, and `git diff --check`. No Cargo, Chrome, browser execution or background service was run; full suites are deferred to the coordinator.
 
+### Integration repair
+
+The coordinator reported that `host_attributes_and_style_reach_action_native_and_provider_roots` panicked while constructing the provider renderer callback outside a Dioxus runtime. The fixture now constructs all three cases inside `VirtualDom::new_with_props`, rebuilds the DOM, and renders it with `dioxus_ssr::render`. All root, style, owned-semantics and provider assertions are retained; production code is unchanged. Direct rustfmt, JSON parsing and `git diff --check` were run for this repair. Cargo and Chrome were not run; execution of the declared suites remains with the coordinator.
+
 **BLOCKED:** Adapter-independent ref composition still needs approval and scope to change shared `src/link/types.rs` and its adapters; the existing cooperating adapter forwards mount through host attributes, but arbitrary adapters can mask it. Pinned Basic appearance requires reproducible upstream rasters with matched theme, viewport, fonts and open/focus state, and a permitted test comparing rendered output. No DOM assertion is presented as visual parity. No manual device or spoken-output verification is claimed. Parent closure remains with the coordinator.
