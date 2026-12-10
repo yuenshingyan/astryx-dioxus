@@ -10,6 +10,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const panel = name => `${root}.querySelector('[role=dialog][aria-label="${name}"]')`;
   const edge = (name, key) => `${panel(name)}.style.getPropertyValue('--_astryx-layer-inset-${key}')`;
   await waitFor(toggle);
+  const bar = "document.getElementById('layer-provider-bottom-bar')";
+  assert.equal(await evaluate(`getComputedStyle(${bar}).position`), 'fixed');
+  assert.equal(await evaluate(`${bar}.getBoundingClientRect().height`), 56);
+  assert.equal(await evaluate(`${bar}.getBoundingClientRect().bottom`), await evaluate('innerHeight'));
   assert.equal(await evaluate(edge('Inherited inset', 'block-end')), '56px');
   assert.equal(await evaluate(edge('Local inset', 'inline-start')), '24px');
   assert.equal(await evaluate(edge('Local inset', 'block-end')), '');
@@ -47,6 +51,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   // :popover-open first becomes true.
   await settlePlacement();
   assert.ok(await evaluate(`${surface}.bottom < ${anchor}.top`), 'bottom reserve flips the panel above');
+  assert.ok(await evaluate(`${surface}.bottom <= ${bar}.getBoundingClientRect().top`), 'flipped layer clears the actual persistent bottom bar');
   assert.ok(await evaluate(`${surface}.right <= innerWidth - 80 + 1`), 'panel clears inline-end in LTR');
   await evaluate(`${root}.dir = 'rtl'`);
   await settlePlacement();
@@ -54,6 +59,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   await evaluate(`${toggle}.click()`);
   await waitFor(`!${inherited}.hasAttribute('data-layer-inset') && !${inherited}.matches(':popover-open')`);
+  assert.equal(await evaluate(bar), null, 'clearing the example reservation removes its bar');
   // Updating the provider rewrites the surface's inline style; preserve the
   // same width so clearing tests only the reservation, not a new width.
   await evaluate(`${inherited}.style.setProperty('--_popover-width', '240px'); ${trigger}.click()`);

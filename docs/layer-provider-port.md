@@ -97,3 +97,53 @@ Repair: corrected the evidence browser suite identifier from
 implementation; no production or test behavior changed. Validated the staged
 report with `python3 scripts/verify_queue_contribution.py --list
 --require-closure-evidence` (selection only, no Cargo or Chrome).
+
+## LayerProvider-closure-05: nested ownership and examples
+
+Reviewed the recovery notes and full saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verifier routing only). Read the saved pinned provider and spec;
+re-fetched `packages/core/src/Layer/LayerProvider.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and byte-compared it with the saved
+source. Inspected the local provider, host, Popover, content boundary and inset CSS.
+No production code changed: nested providers already share the root toast queue.
+
+- **:05 partial:** added
+  `nested_inset_changes_only_subtree_layers_and_keeps_one_root_owned_toast_viewport`
+  to `layer_provider_closure`. It enqueues from below two nested providers and
+  asserts exactly one viewport, five newest rows, bottom-end default, root 56px
+  inset on viewport and sibling/root layers, and only 120px on the nested layer.
+  The app main precedes the viewport. Arbitrary outer toast configuration cannot
+  be tested through LayerProvider because its `toast` prop is absent.
+- **:06 partial / blocked:** existing `layer_provider` browser assertions check
+  the actual inline viewport cap, opposite-side flip, reserved bounds in LTR/RTL,
+  and restoration after clearing. They do not test safe-area emulation or slide
+  when neither side fits. Inspection finds `--_popover-gutter-*` uses
+  `max(spacing-2, safe-area)` in `assets/styles/components/modal-and-popover.css`,
+  not the assigned spacing-4. Also `src/popover/component.rs` renders `{content}`
+  directly, without `LayerContentBoundary`. No content-only membership/body-text
+  reset is claimed. Prerequisite: authorize edits to Popover and its source CSS
+  (and stylesheet regeneration) outside this assignment's allowlist, then add
+  runtime cap/flip/slide, content-boundary and body-typography assertions. Do not
+  put resets around application children to compensate.
+- **:07 blocked:** topEnd/maxVisible 3 is a provider configuration example,
+  not a default. `explicit_viewport_supports_four_positions_and_nondefault_counts`
+  covers those values on the separate ToastViewport API only. Prerequisite:
+  implement/approve the provider toast API and authorize any required public
+  export edits in `src/lib.rs`; only then add the exact provider-around-app
+  example. No substitute viewport example is labeled equivalent.
+- **:08:** the existing 56px block-end example now renders an actual fixed,
+  56px persistent bottom bar while reservation is enabled. The existing toggle
+  removes both bar and reservation. Additional `layer_provider` browser
+  assertions compare its height/bottom to 56px/innerHeight, check the flipped
+  panel bottom against the actual bar top, and assert removal on clearing.
+  The example text explicitly states this is not a provider default.
+
+Pinned appearance remains **BLOCKED**: reproducible pinned reference captures
+with viewport/theme/font/animation metadata and an executable rendered-image
+comparison are missing. Geometry and SSR are not visual-parity evidence.
+No manual device or spoken-output checks were performed. Parent closure stays
+with the coordinator. Declared executable suites: Rust `layer_provider_closure`,
+`layer_provider`; browser `layer_provider`. Cargo and Chrome were not run.
+Local checks passed: standalone rustfmt on the changed Rust files,
+`node --check tests/layer_provider.browser.mjs`, evidence JSON parsing and
+`git diff --check`. Full shared checks remain coordinator-owned.

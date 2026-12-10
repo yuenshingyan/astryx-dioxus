@@ -1,0 +1,16 @@
+{
+  "assignment": "LayerProvider-closure-05",
+  "requirements": {
+    "LayerProvider:05": "PARTIAL: nested_inset_changes_only_subtree_layers_and_keeps_one_root_owned_toast_viewport enqueues seven notices below two nested providers and asserts one viewport, five newest rows, bottom-end default, root 56px inset on viewport/root/sibling layers, nested 120px inset only on subtree layer, and main before viewport. Production behavior already exists. BLOCKED for arbitrary outer toast configuration: LayerProvider has no toast prop; prerequisite is approved provider configuration API and authorization for required src/lib.rs public exports. Tests declared, not executed locally.",
+    "LayerProvider:06": "PARTIAL: existing layer_provider browser suite compares actual surface width to viewport budget, LTR/RTL reserved bounds, above-anchor flip and below-anchor restoration after clearing. BLOCKED: modal-and-popover.css uses max(spacing-2, safe-area), not spacing-4; Popover renders content directly without LayerContentBoundary. Authorize src/popover/component.rs and source CSS edits plus generated bundle regeneration, then verify content-only membership/body typography reset, safe-area gutters and neither-side-fits slide. No application-subtree reset was added. Existing geometry assertions do not prove pinned appearance; prerequisite is reproducible pinned reference captures with viewport/theme/font/animation metadata and an executable rendered-image comparison.",
+    "LayerProvider:07": "BLOCKED: exact provider toast topEnd/maxVisible 3 around app example requires the missing LayerProvider toast configuration API. Authorize the required public export changes outside this allowlist and approve the API. Existing explicit_viewport_supports_four_positions_and_nondefault_counts asserts top-end and three newest rows on ToastViewport only; it is not provider-API evidence or an alternative default. No misleading substitute example was added.",
+    "LayerProvider:08": "examples/showcase/layer_provider.rs now renders a fixed 56px bottom bar for the existing block_end 56 reservation; toggle removes both, and example text says this is not a provider default. layer_provider browser suite asserts computed fixed positioning, height 56, bottom equal innerHeight, flipped panel bottom at or above actual bar top, and bar removal on reservation clearing. Existing SSR provider_forwards_all_numeric_and_css_edges_to_layers_and_toasts verifies block-end serialization on layers and viewport; nested ownership test verifies root 56px viewport reservation. Browser assertions are declared for coordinator execution, not locally run; no pinned visual parity claimed."
+  },
+  "rust": [
+    "layer_provider_closure",
+    "layer_provider"
+  ],
+  "browser": [
+    "layer_provider"
+  ]
+}
