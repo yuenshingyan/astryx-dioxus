@@ -53,7 +53,16 @@ try {
  })`;
  const toggleSize='document.getElementById("code-match-parent-size").click()';
  const allSizeSamples=predicate=>`(${sizeSamples}).filter(${predicate}).length===4`;
+ assert.deepEqual(await evaluate(`[...document.querySelectorAll('#code-sizes .astryx-stack > *')].map(parent=>[parent.tagName,parent.textContent])`),[
+  ['H3','Heading with inline code'],['SPAN','Body text with inline code'],
+  ['SPAN','Supporting text with inline code'],['SPAN','Label text with inline code'],
+ ],'Text Sizes retains all four pinned prose contexts');
  const defaultSizes=await evaluate(sizeSamples);
+ assert.equal(await evaluate(`[...document.querySelectorAll('#code-sizes code')].every(code=>{
+  const style=getComputedStyle(code),parent=getComputedStyle(code.parentElement);
+  return Math.abs(parseFloat(style.lineHeight)/parseFloat(style.fontSize)-
+   parseFloat(parent.lineHeight)/parseFloat(parent.fontSize))<0.001;
+ })`),true,'omitted size inherits unitless leading in every context (not parent pixel height)');
  assert.deepEqual(defaultSizes.map(sample=>sample.slice(0,3)),[
   [null,'14px','17px'],[null,'14px','14px'],[null,'14px','12px'],[null,'14px','14px'],
  ]);
@@ -66,6 +75,12 @@ try {
  assert.deepEqual(await evaluate(`(()=>{const e=document.getElementById('code-inherit'),p=e.parentElement,s=getComputedStyle(e),ps=getComputedStyle(p);return [s.color===ps.color,s.fontSize===ps.fontSize,s.lineHeight===ps.lineHeight]})()`),[true,true,true]);
  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#code-extra p > code[data-size=inherit]')).map(e=>getComputedStyle(e).fontSize)`),['24px','12px','14px','18px','24px']);
  assert.equal(await evaluate('getComputedStyle(document.getElementById("code-secondary")).color===getComputedStyle(document.getElementById("code-primary")).color'),false);
+ assert.deepEqual(await evaluate(`['primary','secondary'].map(color=>{
+  const code=document.getElementById('code-'+color),probe=document.createElement('span');
+  probe.style.color='var(--color-text-'+color+')';code.parentElement.append(probe);
+  const matches=getComputedStyle(code).color===getComputedStyle(probe).color;
+  probe.remove();return [code.dataset.color,matches];
+ })`),[['primary',true],['secondary',true]],'color variants use their named shared ink, not merely different colors');
  assert.deepEqual(await evaluate(`(()=>{const e=document.getElementById('code-native');return [e.tagName,e.classList.contains('consumer-class'),e.style.opacity,e.dataset.testid,e.textContent]})()`),['CODE',true,'0.75','native-code','const count = 0']);
  await evaluate('document.getElementById("code-native").click()');await until('document.getElementById("code-events").textContent==="1:true"');
  const point=await evaluate(`(()=>{const e=document.querySelector('#code-native strong');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);

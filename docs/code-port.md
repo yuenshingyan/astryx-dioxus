@@ -105,6 +105,43 @@ The upstream spec records testing gaps around wrapper roots, default typography,
 paint, owned reflection precedence and RTL browser behavior. The new SSR/browser
 checks explicitly cover these; upstream coverage is not presumed sufficient.
 
+## Closure follow-up: Code-closure-01
+
+Inspected the current implementation without changing production code. The saved
+Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` changes only the Stack Toast
+verification runner and its test; it contains no Code patch to recover.
+`docs/queue-recovery.md` lists no Code recovery candidate. All 17 source blobs
+in the existing manifest were independently checked against the local upstream
+source tree, including Code.tsx, its spec, and CodeAcrossTextSizes metadata and
+implementation; all matched the recorded pinned blob IDs. The projection SHA256
+also matched.
+
+The existing executable suites are `code` (Rust), `code.browser` (CDP, isolated
+`code_patterns` example), and `code.contrast` (Node contrast model). Added
+`color_and_size_axes_are_independent_and_never_add_actions` exercises all six
+color/size combinations, rich children, a single native root, and absence of
+controls, links, focus targets or authored accessible names. Extended browser
+assertions check each named primary/secondary ink against its token, the four
+Text Sizes context roots/content, and inherited line height even with omitted
+size. Existing browser assertions compare default/inherited/restored font sizes
+in all four contexts. Metadata's automatic-parent-sizing description conflicts
+with the omitted-size template and component implementation; the existing
+explicit inheritance toggle exposes this distinction without altering defaults.
+
+Local follow-up checks: direct rustfmt on `tests/code.rs`, Node syntax check,
+8/8 contrast-model cases, and manifest hash verification passed. Cargo, Chrome,
+preview servers and the CDP suite were not run, per assignment. Runtime suites
+are deferred to the coordinator; no device or spoken-output checks are claimed.
+
+**BLOCKED — pinned appearance:** the checked-in HTML is a manual source
+projection, not a reproducible capture of the upstream React/StyleX renderer.
+Its computed geometry/paint comparison does not prove visual parity. Closure
+requires upstream renderer captures at the pinned commit with reproducible
+viewport, theme, font and state metadata, plus an executable image comparison
+against the corresponding Rust output. No such capture/comparison is present;
+the coordinator must supply or authorize that reference workflow. The existing
+DOM/geometry assertions are not represented as image comparisons.
+
 ## Verification
 
 - **Verification-only (Code:01–03, 05):** The existing component already
