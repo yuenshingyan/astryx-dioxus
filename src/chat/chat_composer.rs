@@ -18,8 +18,10 @@ pub fn ChatComposer(
     #[props(default)] drawer: Option<Element>,
     #[props(default)] header_actions: Option<Element>,
     #[props(default)] header_context: Option<Element>,
+    #[props(default)] input: Option<Element>,
     #[props(default)] footer_actions: Option<Element>,
     #[props(default)] send_actions: Option<Element>,
+    #[props(default)] send_button: Option<Element>,
 ) -> Element {
     let mut local = use_signal(String::new);
     let is_local = value.is_none();
@@ -64,14 +66,22 @@ pub fn ChatComposer(
                         div { {header_context} }
                     }
                 }
-                ChatComposerInput { label: input_label, placeholder, value: draft, is_disabled,
-                    on_change: update, on_submit,
+                if let Some(input) = input {
+                    {input}
+                } else {
+                    ChatComposerInput { label: input_label, placeholder, value: draft, is_disabled,
+                        on_change: update, on_submit,
+                    }
                 }
                 div { class: "astryx-chat-composer__row",
                     div { {footer_actions} }
                     div { class: "astryx-chat-composer__send-actions",
                         {send_actions}
-                        ComposerSendButton {}
+                        if let Some(send_button) = send_button {
+                            {send_button}
+                        } else {
+                            ComposerSendButton {}
+                        }
                     }
                 }
             }
