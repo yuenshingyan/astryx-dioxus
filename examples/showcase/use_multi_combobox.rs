@@ -117,8 +117,9 @@ pub(super) fn UseMultiComboboxHookUsage() -> Element {
                         onclick: move |_| on_trigger_click.call(()),
                         onblur: move |_| { open.set(false); blur_combobox.set_highlighted_index(-1); },
                         onkeydown: move |event: KeyboardEvent| {
-                            // Preserve caret motion and form submission when there is nothing to toggle.
-                            if matches!(event.key(), Key::Home | Key::End) || (event.key() == Key::Enter && !has_active) {
+                            // Closed Enter must reach the hook to open without a highlight.
+                            // Only preserve submission when the open list has nothing to toggle.
+                            if matches!(event.key(), Key::Home | Key::End) || (event.key() == Key::Enter && is_open && !has_active) {
                                 return;
                             }
                             on_key_down.call(event);

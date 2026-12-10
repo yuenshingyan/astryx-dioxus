@@ -404,6 +404,161 @@ fn default_listbox_and_grid_rows_without_actions_keep_the_option_cell() {
     }
 }
 
+fn choices_with_disabled_edges_and_middle() -> Vec<SelectorChoice> {
+    ["Archived", "Apple", "Apricot", "Banana", "Closed"]
+        .into_iter()
+        .enumerate()
+        .map(|(index, label)| SelectorChoice {
+            value: label.to_lowercase(),
+            label: label.into(),
+            is_disabled: matches!(index, 0 | 2 | 4),
+        })
+        .collect()
+}
+
+#[test]
+fn opening_modes_choose_enabled_edges_or_leave_search_unhighlighted() {
+    for has_search in [false, true] {
+        // None represents a trigger press rather than a keyboard event.
+        for opening in [
+            None,
+            Some(Key::Enter),
+            Some(Key::ArrowDown),
+            Some(Key::ArrowUp),
+            Some(Key::Character(" ".into())),
+        ] {
+            let (probe, mut dom) = Probe {
+                has_search,
+                items: RefCell::new(Some(choices_with_disabled_edges_and_middle())),
+                ..Probe::default()
+            }
+            .mount();
+            let expected = match &opening {
+                Some(Key::Character(_)) if has_search => None,
+                Some(Key::ArrowUp) => Some(3),
+                Some(Key::ArrowDown) => Some(1),
+                _ if has_search => Some(-1),
+                _ => Some(1),
+            };
+            if let Some(key) = opening {
+                assert_eq!(probe.key(key), expected.is_none());
+            } else {
+                probe.binding().on_trigger_click.call(());
+            }
+            dom.render_immediate_to_vec();
+            assert_eq!(probe.opens.get(), usize::from(expected.is_some()));
+            assert_eq!(probe.binding().highlighted_index, expected.unwrap_or(-1));
+            assert!(probe.toggles.borrow().is_empty());
+            assert_eq!(probe.closes.get(), 0);
+        }
+    }
+}
+
+#[test]
+fn navigation_skips_disabled_rows_and_activation_never_closes() {
+    let (probe, mut dom) = Probe {
+        items: RefCell::new(Some(choices_with_disabled_edges_and_middle())),
+        ..Probe::default()
+    }
+    .mount();
+    assert!(!probe.key(Key::ArrowDown));
+    dom.render_immediate_to_vec();
+    for (key, expected) in [
+        (Key::ArrowDown, 3),
+        (Key::ArrowDown, 3),
+        (Key::ArrowUp, 1),
+        (Key::ArrowUp, 1),
+        (Key::End, 3),
+        (Key::Home, 1),
+        (Key::PageDown, 3),
+        (Key::PageUp, 1),
+    ] {
+        assert!(!probe.key(key));
+        dom.render_immediate_to_vec();
+        assert_eq!(probe.binding().highlighted_index, expected);
+    }
+    for index in [0, 2, 4] {
+        probe.binding().set_highlighted_index(index);
+        for key in [Key::Enter, Key::Character(" ".into())] {
+            assert!(!probe.key(key));
+        }
+    }
+    assert!(probe.toggles.borrow().is_empty());
+    probe.binding().set_highlighted_index(3);
+    for key in [Key::Enter, Key::Character(" ".into())] {
+        assert!(!probe.key(key));
+        dom.render_immediate_to_vec();
+        assert_eq!(probe.binding().highlighted_index, 3);
+        assert_eq!(
+            probe.binding().active_descendant_id.as_deref(),
+            Some("test-list-item-3")
+        );
+        assert_eq!(probe.closes.get(), 0);
+    }
+    assert_eq!(probe.toggles.borrow().as_slice(), ["banana", "banana"]);
+    for key in [Key::Escape, Key::Tab] {
+        assert_eq!(probe.key(key.clone()), key == Key::Tab);
+        dom.render_immediate_to_vec();
+        assert_eq!(probe.binding().highlighted_index, -1);
+        assert_eq!(probe.binding().active_descendant_id, None);
+        if key == Key::Escape {
+            assert!(!probe.key(Key::ArrowUp));
+            dom.render_immediate_to_vec();
+        }
+    }
+    assert_eq!(probe.closes.get(), 2);
+}
+
+#[test]
+fn repeated_letters_cycle_after_current_and_prefix_refines_without_space() {
+    let (probe, mut dom) = Probe::default().mount();
+    probe.binding().on_trigger_click.call(());
+    dom.render_immediate_to_vec();
+    for (letter, expected) in [("a", 2), ("a", 1), ("a", 2), ("p", 2), ("r", 2)] {
+        assert!(!probe.key(Key::Character(letter.into())));
+        dom.render_immediate_to_vec();
+        assert_eq!(probe.binding().highlighted_index, expected);
+    }
+    assert!(!probe.key(Key::Character(" ".into())));
+    assert_eq!(probe.toggles.borrow().as_slice(), ["apricot"]);
+    assert_eq!(probe.closes.get(), 0);
+    assert!(!probe.key(Key::Escape));
+    dom.render_immediate_to_vec();
+    assert!(!probe.key(Key::Character("b".into())));
+    dom.render_immediate_to_vec();
+    assert_eq!(probe.binding().highlighted_index, 3);
+}
+
+#[test]
+fn search_edit_keys_and_letters_do_not_move_an_open_highlight() {
+    let (probe, mut dom) = Probe {
+        has_search: true,
+        has_value: true,
+        ..Probe::default()
+    }
+    .mount();
+    assert!(!probe.key(Key::ArrowDown));
+    dom.render_immediate_to_vec();
+    for key in [
+        Key::Character("b".into()),
+        Key::Character(" ".into()),
+        Key::Backspace,
+        Key::Delete,
+    ] {
+        assert!(probe.key(key));
+        dom.render_immediate_to_vec();
+        assert_eq!(probe.binding().highlighted_index, 1);
+    }
+    assert!(probe.toggles.borrow().is_empty());
+    assert_eq!(probe.clears.get(), 0);
+    assert_eq!(probe.opens.get(), 1);
+    for (key, expected) in [(Key::PageDown, 3), (Key::PageUp, 1)] {
+        assert!(!probe.key(key));
+        dom.render_immediate_to_vec();
+        assert_eq!(probe.binding().highlighted_index, expected);
+    }
+}
+
 #[test]
 fn grid_actions_are_independent_and_setting_the_index_resets_the_cell() {
     let (probe, mut dom) = Probe {
