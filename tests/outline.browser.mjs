@@ -59,10 +59,33 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   const controlledStatus = element('#outline-controlled-example');
   await evaluate(`${link(controlled, 'ctrl-results')}.focus({preventScroll: true})`);
   const pageTop = await evaluate('window.scrollY');
+  // Observe every scrolling API used by managed or native-style navigation.
+  await evaluate(`(() => {
+    window.outlineScrollCalls = [];
+    window.outlineScrollRestores = [];
+    for (const [owner, names] of [[window, ['scrollTo', 'scrollBy']], [Element.prototype, ['scrollTo', 'scrollBy', 'scrollIntoView']]]) {
+      for (const name of names) {
+        const original = owner[name];
+        owner[name] = function (...args) {
+          window.outlineScrollCalls.push(name);
+          return original.apply(this, args);
+        };
+        window.outlineScrollRestores.push(() => { owner[name] = original; });
+      }
+    }
+  })()`);
   await press(' ', 'Space', 32, ' ');
   await waitFor(`location.hash === '#ctrl-results' && document.activeElement.id === 'ctrl-results' && ${controlledStatus}.textContent.includes('Active section: Results')`);
   assert.equal(await evaluate('window.scrollY'), pageTop);
   assert.equal(await evaluate(`${current(controlled)}.hash`), '#ctrl-results');
+  assert.deepEqual(await evaluate('window.outlineScrollCalls'), [], 'has_scroll_on_click=false must not request scrolling');
+  await evaluate('window.outlineScrollRestores.forEach(restore => restore())');
+  // The controlled headings are in the viewport, not the basic example's pane.
+  // Move that actual scroll root and fire resize: neither may replace active_id.
+  await evaluate(`window.scrollTo({top: 0, behavior: 'instant'}); window.dispatchEvent(new Event('resize'))`);
+  await pause(150);
+  assert.equal(await evaluate(`${current(controlled)}.hash`), '#ctrl-results', 'controlled active_id disables viewport spy');
+  assert.ok(await evaluate(`${controlledStatus}.textContent.includes('Active section: Results')`));
   await evaluate(`${controlledStatus}.querySelector('button').click()`);
   await waitFor(`${current(controlled)}.hash === '#ctrl-details' && ${controlledStatus}.textContent.includes('Active section: Details')`);
 
@@ -76,6 +99,23 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   })()`);
   await waitFor(`${current(basicNav)}.hash === '#spy-install' && ${element('#outline-basic-notification')}.textContent.includes('spy-install')`);
   assert.equal(await evaluate(`${current(controlled)}.hash`), '#ctrl-details');
+
+  // An uncontrolled link selection must report through the same public callback
+  // as a spy change. Do not interrupt this default smooth navigation.
+  await evaluate(`(() => {
+    const pane = ${basicPane};
+    const original = pane.scrollTo;
+    pane.scrollTo = function (options) {
+      pane.dataset.selectionBehavior = options.behavior;
+      return original.call(this, options);
+    };
+    pane.outlineRestoreScroll = () => { pane.scrollTo = original; };
+    ${link(basicNav, 'spy-reference')}.click();
+  })()`);
+  await waitFor(`location.hash === '#spy-reference' && ${current(basicNav)}.hash === '#spy-reference' && ${element('#outline-basic-notification')}.textContent.includes('spy-reference')`);
+  assert.equal(await evaluate(`${basicPane}.dataset.selectionBehavior`), 'smooth', 'scroll-on-click defaults to smooth');
+  assert.ok(await evaluate(`${basicPane}.scrollTop > 0`));
+  await evaluate(`${basicPane}.outlineRestoreScroll()`);
 
   const scoped = element('#outline-scoped-example');
   const pane = element('#outline-scoped-pane');

@@ -1,0 +1,15 @@
+{
+  "assignment": "Outline-closure-01",
+  "requirements": {
+    "Outline:01": "Existing behavior retained. outline::indicator_uses_the_visible_row_and_stays_hidden_without_a_match asserts default/compact density and visible active-row index. outline.browser compares indicator height/top against the current row at both densities before and after a transition. Browser execution is pending coordinator. BLOCKED for pinned appearance: a reproducible upstream reference capture at 476a3153417dbf75c565f7df05b0784e94ddd59e with specified viewport/fonts/theme/density/active state and an actual port-versus-reference image comparison are missing; DOM geometry is not visual parity.",
+    "Outline:02": "outline::renders_all_heading_levels_in_one_ordered_tab_sequence asserts one list, six input-ordered links with matching fragments, labels and levels 1–6, indents [1,1,2,3,4,4], no tree/expansion semantics and no tabindex. outline::showcase_renders_pinned_patterns_with_matching_fragment_targets checks unique matching heading targets. Rust execution pending coordinator.",
+    "Outline:03": "outline.browser asserts uncontrolled scroll-spy current link and callback text, then uncontrolled link selection hash/current/callback after smooth landing. Controlled Space selection must update callback-driven status/current; moving the viewport and dispatching resize must preserve controlled active_id. Existing controlled Previous button assertion verifies caller-driven active state. Browser execution pending coordinator.",
+    "Outline:04": "outline.browser records the uncontrolled pane scrollTo behavior and asserts smooth with has_scroll_on_click omitted. For false it asserts an empty recorded scrollTo/scrollBy/scrollIntoView call list, unchanged window.scrollY, and updated fragment, current link and callback-driven status. Browser execution pending coordinator."
+  },
+  "rust": [
+    "outline"
+  ],
+  "browser": [
+    "outline.browser"
+  ]
+}

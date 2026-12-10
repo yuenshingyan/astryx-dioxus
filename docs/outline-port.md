@@ -40,6 +40,43 @@ Reused the preserved mounted-ref navigation and DOM observer contributions (`704
 - Focused SSR assertions cover the six-level flat list and named examples. Existing SSR assertions cover density, marker markup, and pinned arrangement. Run `tests/outline.rs` with the coordinator's Rust checks.
 - `tests/outline.browser.mjs` covers Tab/Enter/Space and heading focus, indicator height/alignment and movement at both densities, controlled link updates without scrolling, automatic/explicit pane tracking, wheel interruption and instant resolution, and the appended DOM heading link. This browser coverage is authored, not run. Published visual parity, forced colors, assistive technology, and browser listener cleanup are not verified. The upstream spec's coarse-pointer cross-fade is not part of this jump-instantly implementation.
 
+## Outline-closure-01 review
+
+Reviewed the preserved contribution at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(including `971df8a0`, `704e381a`, and the subsequent SSR correction), the recovery
+notes, and freshly fetched pinned `Outline.tsx`, `useScrollSpy.ts`, and
+`Outline.spec.md`. The implementation and existing Outline suites at the saved
+result are unchanged at this task's starting point. The two implementation blobs
+match the hashes above. No replacement production code is necessary for 01–04.
+
+- **Outline:01:** `indicator_uses_the_visible_row_and_stays_hidden_without_a_match`
+  checks the default/compact markers and active-row index. `outline.browser`
+  compares row versus indicator height/top at both densities, then waits for a
+  transition and verifies alignment after selection. These are geometry checks,
+  **not a pinned appearance comparison**.
+- **Outline:02:** `renders_all_heading_levels_in_one_ordered_tab_sequence` checks
+  one flat list, six links in input order, matching IDs, labels, levels, the
+  pinned `[1, 1, 2, 3, 4, 4]` indent mapping, and absence of tree/expansion roles.
+  The showcase test checks links against unique document fragment targets.
+- **Outline:03:** `outline.browser` checks spy scroll changes and callback text;
+  it now also lets an uncontrolled link's default smooth scroll settle and
+  checks its current link, fragment, and callback text. Controlled selection is
+  checked via callback-driven status and current link; viewport scrolling and
+  resize must not replace the controlled selection.
+- **Outline:04:** `outline.browser` now records the uncontrolled pane's actual
+  `scrollTo` behavior (`smooth` with the prop omitted). For caller-owned scrolling
+  it asserts no `scrollTo`, `scrollBy`, or `scrollIntoView` calls on window or
+  elements, unchanged viewport position, and updated hash/current/status.
+
+Local checks: JavaScript syntax, direct rustfmt check of `tests/outline.rs`, JSON
+parsing, and whitespace checks only. Cargo and browser execution are deliberately
+left to the coordinator. No device or spoken-output checks were performed.
+Pinned appearance remains **BLOCKED**: obtain a reproducible upstream Outline
+reference capture at the pinned revision (with viewport, fonts, theme, density,
+and active state specified) and run an image comparison against matching port
+captures. There is no such reference/comparison in this contribution; geometry
+assertions must not be reported as visual parity. Parent closure stays open.
+
 ## Blocked
 
 - **11, 19:** `src/markdown/component.rs` and `src/markdown/mod.rs` lack the shared heading-links extension and streaming finality API. The renderer and `use_outline_from_markdown` need the same namespaced, depth-first heading IDs and finality, including IDs consumed by nested headings that Outline does not list. Do not substitute a separate slugger or hand-maintained destinations.
