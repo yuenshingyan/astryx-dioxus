@@ -111,6 +111,17 @@ fn controlled_page_clamps_to_one_and_items_override_even_a_zero_page_total() {
 }
 
 #[test]
+fn default_landmark_is_pagination_and_idle_has_no_transition_indicator() {
+    let html = render_case(PaginationDisplay::Compact, PaginationSize::Medium, false);
+    assert!(
+        tag(&html, "nav ").contains("aria-label=\"Pagination\""),
+        "{html}"
+    );
+    assert!(!tag(&html, "nav ").contains("aria-busy"), "{html}");
+    assert!(!html.contains("astryx-spinner"), "{html}");
+}
+
+#[test]
 fn nonfinite_and_subunit_page_sizes_keep_a_positive_page_count() {
     for (page_size, expected) in [
         (f64::NEG_INFINITY, "Page 1 of 3"),

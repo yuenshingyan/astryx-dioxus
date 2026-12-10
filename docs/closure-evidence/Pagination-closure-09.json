@@ -1,0 +1,11 @@
+{
+  "assignment": "Pagination-closure-09",
+  "requirements": {
+    "Pagination:09": "Existing implementation retained. pagination_closure Rust test default_landmark_is_pagination_and_idle_has_no_transition_indicator asserts default nav label Pagination and no idle busy/spinner. pagination_closure browser asserts change:2;action:2;change:3;action:3; ordering, content-before-nav document order, polite live-region page text, busy/spinner through overlapping actions, navigation enabled while pending, and loading cleared only after both manual settlements. Browser execution deferred to coordinator; no spoken-output claim.",
+    "Pagination:10": "pagination browser now compares all four review author/date/rating/quote expectations and card-before-nav order; existing ArrowRight/End/wrap assertions verify selected dot/focus and review updates. Pinned template blob bf09b749e0f43b5fea34e64bc90c4351ef8be624 verified. BLOCKED visual parity: reproducible pinned React captures with fixed viewport/theme/fonts/assets and an executable Dioxus image comparison are missing.",
+    "Pagination:11": "pagination browser asserts transaction headings/amounts/descriptions, table-before-nav footer placement, exact 10/25/50/100 options, page advancement, size reset to 1–25 of 350 and updated Page 1 of 14 announcement. Pinned template blob d15a5e9c00c3f7d5f58997ce0fa703faa1b366c2 verified. BLOCKED visual parity on the same reference capture and executable image-comparison prerequisite.",
+    "Pagination:12": "pagination browser compares initial selected dot Page 3, compact Page 5 of 10, count 21–40 of 200 and numbered page 3; advancing compact to 6 leaves count and pages unchanged. Existing Input/None interaction assertions remain additional API coverage, not part of the four upstream variants. Pinned template blob 29909da985f380d1cdbeeb72cf3ac2ea6a1b2501 verified. BLOCKED pinned appearance without reproducible reference captures and actual output-image comparison."
+  },
+  "rust": ["pagination", "pagination_closure"],
+  "browser": ["pagination", "pagination_closure"]
+}

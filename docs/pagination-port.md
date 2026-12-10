@@ -169,6 +169,46 @@ placeholder, and an extra choice. Cargo and Chrome were not run; coordinator
 execution of the repaired suite remains required. Pinned visual comparison
 remains blocked on the reference prerequisites described above.
 
+## Pagination-closure-09 evidence (agent-06)
+
+Reviewed the recovery notes and saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (its own diff is unrelated Stack
+Toast verifier work). Downloaded the five pinned Pagination component/doc/template
+sources from `meta/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`;
+`git hash-object` matched all five blob IDs listed above. The requested behavior
+already exists in `src/pagination/with_options.rs`; no production or CSS change
+was necessary.
+
+Extended executable suites (execution deferred to the coordinator):
+
+- `pagination_closure` Rust: added
+  `default_landmark_is_pagination_and_idle_has_no_transition_indicator`, asserting
+  the default nav label and absence of idle busy/spinner attributes.
+- `pagination_closure` browser: the new manually settled transition fixture checks
+  exact `change:2;action:2;change:3;action:3;` ordering, synchronous content updates,
+  shared polite region text, nav below controlled content, default name, and
+  enabled navigation while pending. Releasing the oldest of two actions must
+  retain busy/spinner; releasing both must remove them without reverting content.
+  The fixture releases pending eval boundaries on removal.
+- Existing `pagination` browser: checks every review's author/date/rating/quote,
+  card-before-nav order, transaction table headings/values and footer order,
+  exact size options, initial state of the four pinned variants and independence
+  after a compact change. Existing keyboard dots, size reset/new-total announcement,
+  input and cursor assertions remain. Input/None are additional API examples,
+  not counted as the four upstream variants.
+
+Local checks: both browser files passed `node --check`; standalone rustfmt ran on
+changed Rust files; `git diff --check` passed. No Cargo, Chrome, background server,
+manual device or spoken-output checks were run. These assertions are behavioral,
+not visual comparisons, and require coordinator execution.
+
+BLOCKED for pinned appearance of Pagination:10–12: there are no reproducible
+pinned React reference captures/artifacts for these three recipes and no matching
+output-image comparison in this worktree. Prerequisite: supply captures generated
+from the pinned templates with fixed viewport, theme, fonts and assets, plus an
+executable image comparison against Dioxus output under the same configuration.
+DOM assertions do not close appearance parity; no parent closure is claimed.
+
 ## Blocked
 
 - Pagination:07: Pagination rejects unsafe URLs through the shared filter, but
