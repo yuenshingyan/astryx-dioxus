@@ -1,9 +1,12 @@
+use std::rc::Rc;
+use std::thread;
+
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
-    Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, InternationalizationProvider,
-    MessagesByLocale, TextInput,
+    Field, FieldStatusInput, FieldStatusPlacement, IconEntry, IconSize, InputStatusType,
+    InternationalizationProvider, MessagesByLocale, TextInput, register_icons,
 };
 
 #[path = "../examples/showcase/field.rs"]
@@ -16,6 +19,39 @@ fn tag_with_id<'a>(html: &'a str, id: &str) -> &'a str {
         .filter_map(|fragment| fragment.split_once('>').map(|(tag, _)| tag))
         .find(|tag| tag.contains(&format!(" id=\"{id}\"")))
         .expect("element with expected ID")
+}
+
+#[test]
+fn text_input_clear_resolves_close_registry_override_at_small_size() {
+    // Registry entries are thread-local; isolate the override from other SSR tests.
+    thread::spawn(|| {
+        register_icons([(
+            "close".into(),
+            IconEntry::Renderer(Rc::new(|request| {
+                assert_eq!(request.size, IconSize::Small);
+                assert_eq!(request.variant, None);
+                rsx! { svg { "data-field-clear-override": "", path { d: "M1 1h8v8H1z" } } }
+            })),
+        )])
+        .expect("valid registry key");
+        let html = render_element(rsx! {
+            TextInput { label: "Search", value: "design systems", has_clear: true }
+        });
+        let clear = html
+            .split_once("astryx-input-clear-button")
+            .expect("clear affordance")
+            .1
+            .split_once("</button>")
+            .expect("clear button end")
+            .0;
+        assert_eq!(clear.matches("data-field-clear-override=").count(), 1);
+        assert!(clear.contains("astryx-input-clear-icon"), "{clear}");
+        assert!(clear.contains("aria-hidden=\"true\""), "{clear}");
+        assert!(clear.contains("--color-icon-secondary"), "{clear}");
+        assert!(clear.contains("M1 1h8v8H1z"), "{clear}");
+    })
+    .join()
+    .expect("isolated registry assertion");
 }
 
 #[test]

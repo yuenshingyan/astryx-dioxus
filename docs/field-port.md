@@ -33,6 +33,66 @@ The Filter bar now uses a wrapping HStack, a growing production TextInput, and t
 - Field:19: Neighbor-clamped touch growth needs shared `src/hooks/use_press_feedback/press_feedback.js` and `src/button/button.rs` integration, not a CSS-only hit-band override. Popup keep-open capture also needs the popup owner (e.g. the value-clear path in `src/selector/with_options.rs`, which currently explicitly closes) and Layer trigger integration. These files are outside this assignment.
 - Field:20: Public InputClearButton export and caller styling/data seams still require API approval and the root re-export in `src/lib.rs`, outside this assignment.
 
+## Field-closure-17 (:17–20 only)
+
+Reviewed `AGENTS.md`, all three Field component notes, the InputClearButton
+handoff, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast routing, no Field
+patch to recover). Downloaded and read Field.tsx, InputClearButton.tsx,
+TextInput.tsx, Field/index.ts and TextInputSearch.tsx at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The component and Search Git blob
+hashes match the recorded pin. Existing production behavior was retained; no
+component, example or stylesheet changed.
+
+New focused evidence (rendered execution is deferred to the coordinator):
+
+- Rust `field_closure` adds
+  `text_input_clear_resolves_close_registry_override_at_small_size`: isolated
+  thread-local `close` override receives Small/no variant; its unique artwork
+  renders exactly once inside Clear with the canonical decorative glyph target
+  and secondary-color fallback. Existing `text_input` tests cover editable,
+  nonempty and opt-in visibility and localization.
+- Browser `field_closure` compares actual button/glyph dimensions, nonshrinking
+  flex and secondary ink for pinned Search, busy TextInput and clearable
+  NumberInput at 300/96px LTR/RTL. These are geometry checks, not visual parity.
+- The same suite asserts reduced-motion native mouse press has no transform or
+  transition, pointer clear clicks exactly once, page scroll stays unchanged,
+  and focus runs with `preventScroll` while the click event is still dispatching.
+  Retyping restores Clear; a detail-zero programmatic click returns focus before
+  `click()` returns. Existing `text_input` browser checks shared typing/Clear
+  callback/action ordering and cancellation; `input_clear_button` browser checks
+  Enter/Space, mouse, cancellation policy and the pinned Search arrangement.
+
+Local checks: standalone rustfmt check on `tests/field_closure.rs`, Node syntax
+check on `tests/field_closure.browser.mjs`, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome and rendered tests were intentionally not run;
+no service was started. No device or spoken-output checks are claimed. The
+coordinator owns parent closure and integrated execution.
+
+**BLOCKED — Field:17 device evidence:** requires a physical iOS WebKit device,
+focused and unfocused touch Clear cases with one change, input focus, retained
+or raised software keyboard and unchanged page/visual viewport position.
+Desktop CDP cannot establish real iOS keyboard retention.
+
+**BLOCKED — Field:18 appearance:** requires reproducible pinned upstream and
+port captures with matching engine, theme, font and viewport, and an executable
+image-output comparison. No reference capture or pixel comparison was produced
+here. Three-host geometry cannot establish every host or raster parity.
+
+**BLOCKED — Field:19 shared owners:** the pin's half-gap/PART_REACH=2 hit growth
+must integrate with both shared Button hit surface and press JS retargeting;
+keep-open pointer-down/click capture must integrate with Layer triggers and
+popup owners (including Selector's explicit close path). Permission and shared
+changes in `src/hooks/use_press_feedback/press_feedback.js`,
+`src/button/button.rs`, Layer and `src/selector/with_options.rs` are prerequisites,
+then native neighbor-not-stolen/exactly-once and open-popup retention tests.
+Those paths are outside this assignment; a local CSS band is not a substitute.
+
+**BLOCKED — Field:20 public API:** registry override exists and now has focused
+coverage; public export and caller styling/data seams do not. Approval of the
+public InputClearButton export/props and permission to edit `src/lib.rs` and
+required shared owners are prerequisites. No public API was changed.
+
 ## Field-closure-05 (:05–08 only)
 
 Re-read project instructions, recovery notes and saved result
