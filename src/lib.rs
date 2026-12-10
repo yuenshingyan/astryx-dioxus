@@ -367,7 +367,8 @@ pub use layout::{
 };
 pub use lightbox::{
     Lightbox, LightboxItem, LightboxMedia, LightboxMediaType, LightboxProps, LightboxSource,
-    LightboxWithOptions, LightboxWithOptionsProps,
+    LightboxTriggerProps, LightboxWithOptions, LightboxWithOptionsProps, UseLightbox,
+    UseLightboxOptions, use_lightbox,
 };
 #[cfg(target_arch = "wasm32")]
 pub use link::LinkifyRegexError;
