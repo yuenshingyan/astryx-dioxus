@@ -52,6 +52,30 @@ fn explicit_empty_content_suppresses_shorthand_and_empty_regions_open_all_edges(
 }
 
 #[test]
+fn omitted_and_conditional_regions_have_identical_open_edges() {
+    let omitted = render_element(rsx! { Layout { LayoutContent { "Body" } } });
+    let conditional = render_element(rsx! { Layout {
+        header: rsx! { if false { LayoutHeader { "Hidden header" } } },
+        start: rsx! { if false { LayoutPanel { "Hidden start" } } },
+        end: rsx! { if false { LayoutPanel { "Hidden end" } } },
+        footer: rsx! { if false { LayoutFooter { "Hidden footer" } } },
+        LayoutContent { "Body" }
+    } });
+    for html in [&omitted, &conditional] {
+        assert!(!html.contains("Hidden"), "{html}");
+        for edge in ["header", "start", "end", "footer"] {
+            assert!(
+                html.contains(&format!("astryx-layout-content--open-{edge}")),
+                "{html}"
+            );
+        }
+        assert!(!html.contains("class=\"astryx-layout-panel"), "{html}");
+        assert!(!html.contains("class=\"astryx-layout-header"), "{html}");
+        assert!(!html.contains("class=\"astryx-layout-footer"), "{html}");
+    }
+}
+
+#[test]
 fn outer_padding_uses_the_full_public_spacing_scale() {
     for (padding, token) in [
         (SpacingStep::Zero, "0"),

@@ -6,6 +6,32 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8128'});
   await waitFor(`document.getElementById('layout-test-content')?.getAttribute('role') === 'group'`);
+  // SSR checks the public prop-to-token mapping; resolve every token here on
+  // the existing composed regions, without adding a second layout implementation.
+  for (const [token, pixels] of [['0', 0], ['0-5', 2], ['1', 4], ['1-5', 6],
+    ['2', 8], ['3', 12], ['4', 16], ['5', 20], ['6', 24], ['8', 32], ['10', 40]]) {
+    const result = await evaluate(`(() => {
+      const layout = document.getElementById('layout-slot-changes');
+      const inner = layout.firstElementChild;
+      const original = inner.getAttribute('style');
+      try {
+        for (const axis of ['x', 'y']) inner.style.setProperty('--layout-padding-own-outer-' + axis, 'var(--spacing-${token})');
+        const header = getComputedStyle(layout.querySelector('.astryx-layout-header__inner'));
+        const footer = getComputedStyle(layout.querySelector('.astryx-layout-footer__inner'));
+        const panel = getComputedStyle(layout.querySelector('.astryx-layout-panel'));
+        const content = getComputedStyle(layout.querySelector('.astryx-layout-content'));
+        return {
+          outer: [header.paddingInlineStart, header.paddingInlineEnd, header.paddingBlockStart,
+            footer.paddingInlineStart, footer.paddingInlineEnd, footer.paddingBlockEnd,
+            panel.paddingInlineStart],
+          inner: [header.paddingBlockEnd, footer.paddingBlockStart, panel.paddingInlineEnd,
+            content.paddingBlockStart, content.paddingBlockEnd],
+        };
+      } finally { inner.setAttribute('style', original); }
+    })()`);
+    assert.deepEqual(result.outer, Array(7).fill(`${pixels}px`), `spacing-${token}: own outer edges`);
+    assert.deepEqual(result.inner, Array(5).fill('16px'), `spacing-${token}: inner gaps stay independent`);
+  }
   assert.deepEqual(await evaluate(`(() => {
     const root = document.getElementById('layout-slot-changes');
     const panel = document.getElementById('layout-test-panel');
@@ -82,6 +108,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return [getComputedStyle(outer).paddingInlineStart, getComputedStyle(nested).paddingInlineStart,
       getComputedStyle(nested).maxWidth];
   })()`), ['0px', '24px', 'none']);
+
+  assert.deepEqual(await evaluate(`(() => {
+    const nested = document.querySelector('#layout-nested-default-inset .astryx-layout-content');
+    const css = getComputedStyle(nested);
+    return [css.paddingInlineStart, css.paddingInlineEnd, css.paddingBlockStart, css.paddingBlockEnd];
+  })()`), ['16px', '16px', '16px', '16px'], 'nested Layout ignores parent padding=0 and uses spacing-4 without a padding container');
 
   for (const dir of ['ltr', 'rtl']) {
     const widths = await evaluate(`(() => {

@@ -26,6 +26,32 @@ The assigned examples and behavior were present in the saved work and match the 
 - **Layout:06–07:** Browser probes cover full-width header/footer dividers, zero/one/two panels in LTR and RTL, percentage and percentage math, intrinsic and bare-variable fallback, and length-valued `calc(var(...))`. SSR also covers an arbitrary numeric width outside the documented recommendations.
 - **Layout:09–16:** The browser probes now check Orders landmarks and insets, Basic Card scrolling, Content Only's absent bands, and Full Bleed's table bounds. All seven named templates still need rendered comparison against the pin; do not treat presence or geometry assertions as visual sign-off.
 
+### Layout-closure-02 — behavior verification only
+
+Reviewed the saved Layout result `61939cf239150e7f9168886edfb18a2a022b089f`
+from the queue tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md`. Re-read the pinned Layout source and specification;
+the local upstream copies hash to the Git blobs recorded above. Existing production
+behavior was retained, with no component or CSS changes.
+
+- `layout` Rust suite adds `omitted_and_conditional_regions_have_identical_open_edges`
+  for all four surrounding regions, including end. Omission/`Option::None` is the
+  Rust adapter for JS null/undefined; a false conditional supplies an empty Element.
+  Existing tests cover shorthand, explicit-content precedence, and all eleven tokens.
+- `layout` browser suite now resolves all eleven own-outer tokens on composed regions,
+  comparing seven outer insets with their pixel values while five internal gaps stay
+  at 16px. SSR separately verifies the actual prop-to-token mapping. A new nested
+  showcase probe checks the spacing-4 fallback without a padding container; the
+  existing nested Section probe checks the enclosing 24px inset instead.
+- Existing browser height probes compare constrained fill with growing auto and
+  actual overflow; the live slot probe compares edge geometry after region removal.
+
+Cargo, Chrome, and services are reserved for the coordinator and were not run.
+These are executable behavior/geometry assertions, not reference captures or visual
+parity comparisons. This assignment makes no pinned appearance, manual device, or
+spoken-output claim. No implementation prerequisite is missing for :02–:04;
+parent closure and runtime verification remain with the coordinator.
+
 ### Blocked items
 
 None in the assigned implementation scope. The coordinator owns Rust and browser runs; the new probes have not been executed in either runtime. No new rendered, AX, or manual assistive-technology evidence is claimed.
