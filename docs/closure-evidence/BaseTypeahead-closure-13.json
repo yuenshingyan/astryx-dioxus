@@ -1,0 +1,14 @@
+{
+  "assignment": "BaseTypeahead-closure-13",
+  "requirements": {
+    "BaseTypeahead:13": "BLOCKED: pinned Menu source requires listbox-to-radio-editor dialog handoff, Apply, handleRef.open() from the applied filter button, and Escape focus return. Standalone BaseTypeahead has no menu, handle, or open callback; no test claims these behaviors. Requires approval of the held standalone engine/rendering adaptation and scope for caller migrations in src/power_search/value_editor.rs and src/tokenizer/component.rs and exports in src/lib.rs, or approval of an additive standalone API design avoiding those migrations. TypeaheadWithOptions is not substituted as evidence. Pinned recipe captures with viewport/theme/font/state metadata and an executable Rust-output raster comparison are also missing.",
+    "BaseTypeahead:14": "PARTIAL / BLOCKED: default_metadata_rows_keep_one_option_per_result asserts labels and descriptions, two option roles, two initially unselected states, and no collapsed active descendant. base_typeahead.browser compares all three existing framework metadata row texts and unselected states, asserts zero nested options, ArrowUp/ArrowDown wrapping via active-descendant text, exactly one selected option, and input focus retention; existing filtering and Enter assertions remain. These cover default rows, not the absent upstream renderItem custom renderer. Completion requires approved standalone renderer API coordinated with the held engine adaptation (and export scope if new public types are needed). No pinned capture/output raster comparison exists; reproducible references and comparison fixtures are required. Suites were not run with Cargo or Chrome."
+  },
+  "rust": [
+    "base_typeahead_closure"
+  ],
+  "browser": [
+    "base_typeahead.browser",
+    "base_typeahead_closure.browser"
+  ]
+}
