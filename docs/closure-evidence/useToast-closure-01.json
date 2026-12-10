@@ -12,7 +12,7 @@
     "toast_closure"
   ],
   "browser": [
-    "toast.browser",
-    "use_toast.browser"
+    "toast",
+    "use_toast"
   ]
 }
