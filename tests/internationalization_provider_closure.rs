@@ -11,6 +11,67 @@ mod fr_fr;
 
 use fr_fr::FR_FR;
 
+#[component]
+fn WrapperDirectionProbe() -> Element {
+    let direction = InternationalizationProviderProps::use_direction().as_str();
+    rsx! { output { "{direction}" } }
+}
+
+fn mirrored_locale_case(locale: String) -> Element {
+    let dir = InternationalizationProviderProps::get_locale_direction(&locale);
+    rsx! {
+        InternationalizationProvider { locale: locale.clone(), dir: Some(dir),
+            div { lang: locale, dir: dir.as_str(), WrapperDirectionProbe {} }
+        }
+    }
+}
+
+#[test]
+fn derived_direction_matches_provider_context_and_caller_dom_wrapper() {
+    for (locale, expected) in [("en", "ltr"), ("ar-SA", "rtl"), ("fa-IR", "rtl")] {
+        let mut dom = VirtualDom::new_with_props(mirrored_locale_case, locale.to_owned());
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert!(html.contains(&format!("lang=\"{locale}\"")), "{html}");
+        assert!(html.contains(&format!("dir=\"{expected}\"")), "{html}");
+        assert!(
+            html.contains(&format!("<output>{expected}</output>")),
+            "{html}"
+        );
+        assert_eq!(html.matches(" dir=").count(), 1, "{html}");
+    }
+}
+
+#[test]
+fn typed_unshipped_local_catalog_falls_back_per_key_without_leaking_scope() {
+    let mut dom = VirtualDom::new(|| {
+        let messages: MessagesByLocale = MessagesByLocale::from([(
+            "sw".into(),
+            [("@astryx.pagination.next".into(), "Ukurasa unaofuata".into())].into(),
+        )]);
+        rsx! {
+            section { id: "local-sw",
+                InternationalizationProvider { locale: "sw-KE", messages,
+                    Pagination { page: 2, total_pages: 3, on_change: |_| {} }
+                }
+            }
+            section { id: "outside-sw",
+                Pagination { page: 2, total_pages: 3, on_change: |_| {} }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let sections: Vec<_> = html.split("</section>").take(2).collect();
+    assert_eq!(sections.len(), 2, "{html}");
+    assert!(sections[0].contains("Ukurasa unaofuata"), "{html}");
+    assert!(sections[0].contains("Previous page"), "{html}");
+    assert!(!sections[0].contains("Next page"), "{html}");
+    assert!(sections[1].contains("Next page"), "{html}");
+    assert!(sections[1].contains("Previous page"), "{html}");
+    assert!(!sections[1].contains("Ukurasa unaofuata"), "{html}");
+}
+
 fn locale_case(locale: String) -> Element {
     let messages = MessagesByLocale::from([
         (

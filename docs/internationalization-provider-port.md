@@ -115,3 +115,50 @@ browser suite, JSON parsing, and `git diff --check`. Cargo, Chrome, services,
 and the shared checks were not run per assignment instructions. Declared suites
 in `docs/closure-evidence/InternationalizationProvider-closure-05.json` are for
 coordinator execution; parent checklist closure remains with the coordinator.
+
+## Closure assignment 09 (requirements 09–12)
+
+Read `AGENTS.md`, these port notes, and `docs/queue-recovery.md`; inspected the
+saved provider/showcase/notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+before adding verification. Re-fetched and read `InternationalizationProvider.tsx`
+and its `.doc.mjs` from upstream at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. No production or showcase changes
+were needed for the behavior that already exists.
+
+- **09:** new SSR test
+  `derived_direction_matches_provider_context_and_caller_dom_wrapper` asserts
+  EN, AR-SA and FA-IR wrapper direction equals the descendant context value,
+  checks the caller-owned language, and counts exactly one DOM direction
+  attribute (the provider adds none). Existing executable browser suite
+  `internationalization_provider.browser` checks Pagination control bounding-box
+  order reverses under RTL, page 3 survives, and the context canvas direction and
+  wrapper direction equal host `Intl.Locale` through EN → AR → EN. These are
+  behavior checks, not pinned visual parity.
+- **10 — BLOCKED:** `src/selector/component.rs` still renders its literal/caller
+  placeholder, never translating `@astryx.selector.placeholder`. Authorization
+  to edit that consumer is required to support the pinned sparse locale-keyed
+  Selector override. Existing DateInput override tests are not proof of this
+  requirement; passing the text directly as a Selector prop would bypass it.
+- **11:** new SSR test
+  `typed_unshipped_local_catalog_falls_back_per_key_without_leaking_scope`
+  supplies an explicitly typed `MessagesByLocale` local Swahili map, asserts
+  sw-KE → sw next-label lookup, missing-key English Previous fallback, and
+  English labels outside the provider without catalog leakage. Existing
+  `internationalization_provider.browser` tests the typed local Portuguese
+  showcase PT → EN → PT while keeping page 3. No shipped catalog is imported
+  by either local example.
+- **12 — BLOCKED:** `src/calendar/component.rs` is explicitly Gregorian, uses
+  Gregorian month/grid arithmetic, and never consumes the calendar resolver.
+  Authorization to edit the Calendar implementation and its navigation helpers
+  (including `src/calendar/calendar_focus.js`) is required, together with an
+  approved browser Temporal/polyfill fixture for Persian date conversion.
+  A resolver-only Gregorian fallback assertion cannot establish Persian display
+  or Gregorian ISO selection/storage. No fake Persian example was added.
+
+No pinned-appearance claim is made: reproducible pinned upstream and port
+captures plus an executable output comparison are still required for that
+claim. No device checks or spoken-output checks were performed. Local checks:
+standalone rustfmt, JavaScript syntax, evidence JSON parse, and diff whitespace.
+Cargo, Chrome, background services, and shared suites were not run, per task
+instructions; the JSON declares executable suites for coordinator execution.
+Parent closure remains with the coordinator.
