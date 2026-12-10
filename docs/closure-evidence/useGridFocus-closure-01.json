@@ -1,0 +1,11 @@
+{
+  "assignment": "useGridFocus-closure-01",
+  "requirements": {
+    "useGridFocus:01": "Existing Rust test options_require_columns_and_default_to_focus_only asserts columns=4 and the exact default selector. Existing executable browser suite use_grid_focus.browser asserts default-selector ArrowRight destinations d then e (excluding disabled b and tabindex=-1 c). Added custom-selector scenario asserts two-column ArrowUp from disabled to a and ArrowDown back to disabled, with data-cell matches independent of tabindex.",
+    "useGridFocus:02": "Existing use_grid_focus.browser wrapper scenario asserts ArrowDown n1 -> n7 across empty position n4 and ArrowUp n7 -> n1, retaining disabled/empty geometry with a predicate. Added no-predicate scenario asserts ArrowRight a -> empty -> disabled, proving every custom match remains eligible, including an empty cell and an aria-disabled cell.",
+    "useGridFocus:03": "Added use_grid_focus.browser scenario asserts ArrowUp focuses wrapper a rather than its inner button when the resolver is omitted. Existing wrapper scenario resolves gridcell buttons and asserts active element n7 after ArrowDown. Added roving resolved-target scenario asserts every wrapper lacks tabindex while buttons carry [0,-1,-1].",
+    "useGridFocus:04": "Existing Rust defaults test asserts has_roving_tab_index=false; examples_render_named_patterns_with_a_calendar_seed_and_accessible_labels asserts one seeded 0 and 29 -1 attributes. Browser focus-only cases assert caller tab indices remain unchanged. Existing browser native Tab assertions enter seeded b then exit to after; focusin updates the stop and removal/focusability changes repair it. Added duplicate-seed scenario asserts [0,-1,-1] on configure and after an externally introduced second seed, then [-1,-1,0] after programmatic focus through the attached focusin handler."
+  },
+  "rust": ["use_grid_focus"],
+  "browser": ["use_grid_focus"]
+}

@@ -60,6 +60,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`grid.configure(3, '[', false)`);
   assert.equal(await evaluate(`grid.focusFirst()`), false);
 
+  // A custom selector is independent of tabindex. Without a predicate or resolver,
+  // every matched cell is a destination, including empty and aria-disabled cells.
+  await evaluate(`setup('<div id="grid">' +
+    '<div data-cell id="a" tabindex="-1"><button id="inner">Inner</button></div>' +
+    '<div data-cell id="empty" tabindex="-1"></div>' +
+    '<div data-cell id="disabled" aria-disabled="true" tabindex="-1">Disabled by application</div>' +
+    '<div data-cell id="last" tabindex="-1">Last</div></div>', {
+      columns: 2, selector: '[data-cell]',
+    }); el('a').focus()`);
+  await check('ArrowRight', 'empty');
+  await check('ArrowRight', 'disabled');
+  await check('ArrowUp', 'a'); // Two-column stride, focusing the wrapper, not its button.
+  await check('ArrowDown', 'disabled');
+  assert.deepEqual(await evaluate(`tabs('a', 'empty', 'disabled', 'last', 'inner')`),
+    ['-1', '-1', '-1', '-1', null]);
+
   // Wrappers occupy all positions: (disabled, 1, 2), (3, empty, 5), (6, 7).
   await evaluate(`setup('<div id="grid" role="grid">' + Array.from({length: 8}, (_, i) =>
     '<div role="gridcell">' + (i === 4 ? '' : '<button id="n' + i + '" ' + (i === 0 ? 'disabled' : '') +
@@ -129,6 +145,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`el('fresh').getAttribute('tabindex') === '0'`);
   await evaluate(`grid.disconnect(); el('c').parentElement.removeAttribute('aria-disabled')`);
   assert.deepEqual(await evaluate(`tabs('b', 'c', 'fresh')`), ['0', null, null]);
+
+  // Duplicate caller seeds are repaired to exactly one stop on resolved targets,
+  // never on the wrappers. Repair also handles a later externally introduced seed.
+  await evaluate(`setup('<div id="grid">' +
+    '<div data-cell><button id="a" tabindex="0">A</button></div>' +
+    '<div data-cell><button id="b" tabindex="0">B</button></div>' +
+    '<div data-cell><button id="c">C</button></div></div>', {
+      selector: '[data-cell]', roving: true, resolve: cell => cell.querySelector('button'),
+    })`);
+  assert.deepEqual(await evaluate(`tabs('a', 'b', 'c')`), ['0', '-1', '-1']);
+  assert.equal(await evaluate(`Array.from(el('grid').children).every(cell => !cell.hasAttribute('tabindex'))`), true);
+  await evaluate(`el('b').setAttribute('tabindex', '0')`);
+  await waitFor(`tabs('a', 'b', 'c').join() === '0,-1,-1'`);
+  await evaluate(`el('c').focus()`); // The attached focusin handler follows external focus.
+  assert.deepEqual(await evaluate(`tabs('a', 'b', 'c')`), ['-1', '-1', '0']);
 
   // The default selector must keep generic cells after it stamps them -1.
   await evaluate(`setup('<div id="grid"><span id="a" tabindex="0">A</span><span id="b" tabindex="1">B</span>' +
