@@ -1,50 +1,16 @@
 use dioxus::prelude::*;
 
 use super::ResizeDirection;
+use super::utils::percent as bounded_percent;
+pub use super::utils::{ResizePercentLimit, ResizeSize, pixel};
 
 const FALLBACK_BASIS: f64 = 1200.0;
 
-/// A pixel bound applied to a percentage measurement.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum ResizePercentLimit {
-    /// The percentage cannot resolve below these pixels.
-    Floor(f64),
-    /// The percentage cannot resolve above these pixels.
-    Ceiling(f64),
-}
-
-/// A structured measurement for a resizable region.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum ResizeSize {
-    /// An absolute pixel size.
-    Pixels(f64),
-    /// A percentage of the region's sizing basis, with an optional pixel limit.
-    Percent(f64, Option<ResizePercentLimit>),
-}
-
-/// Construct an absolute size in pixels.
-pub const fn pixel(value: f64) -> ResizeSize {
-    ResizeSize::Pixels(value)
-}
-
 /// Construct a relative size (for example, `40.0` means 40 percent).
 pub const fn percent(value: f64, limit: Option<ResizePercentLimit>) -> ResizeSize {
-    ResizeSize::Percent(value, limit)
-}
-
-impl ResizeSize {
-    fn resolve(self, basis: f64) -> f64 {
-        match self {
-            Self::Pixels(value) => nonnegative(value),
-            Self::Percent(value, limit) => {
-                let value = nonnegative(nonnegative(value) / 100.0 * basis);
-                match limit {
-                    Some(ResizePercentLimit::Floor(floor)) => value.max(nonnegative(floor)),
-                    Some(ResizePercentLimit::Ceiling(ceiling)) => value.min(nonnegative(ceiling)),
-                    None => value,
-                }
-            }
-        }
+    match limit {
+        Some(limit) => bounded_percent(value, limit),
+        None => ResizeSize::Percent(value, None),
     }
 }
 
@@ -268,10 +234,11 @@ impl RegionState {
         self.threshold = nonnegative(options.collapse_threshold);
         // Keep the last real sizing basis while its element is temporarily unavailable.
         self.basis = measured_basis.unwrap_or(self.basis);
-        self.max = options.max_size.map(|max| max.resolve(self.basis));
+        self.max = options.max_size.and_then(|max| max.resolve(self.basis));
         self.min = options
             .min_size
             .resolve(self.basis)
+            .unwrap_or(50.0)
             .min(self.max.unwrap_or(f64::INFINITY));
         self.snaps = options
             .snaps
@@ -283,7 +250,7 @@ impl RegionState {
         self.snaps.sort_by(f64::total_cmp);
         self.snaps.dedup();
         if !self.has_initial_size {
-            self.size = self.snap(options.default_size.resolve(self.basis));
+            self.size = self.snap(options.default_size.resolve(self.basis).unwrap_or(250.0));
             self.has_initial_size = measured_basis.is_some()
                 || matches!(options.default_size, ResizeSize::Pixels(_)
                 if !matches!(options.min_size, ResizeSize::Percent(..)) &&
@@ -371,4 +338,79 @@ fn use_basis(id: Option<String>, direction: ResizeDirection) -> Signal<Option<f6
         }
     });
     measurement
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{RegionState, ResizableOptions, ResizePercentLimit, percent, pixel};
+
+    #[test]
+    fn percentage_default_resolves_once_and_live_bounds_clamp_selection() {
+        let options = ResizableOptions {
+            default_size: "40%".parse().unwrap(),
+            min_size: "10%".parse().unwrap(),
+            max_size: Some("80%".parse().unwrap()),
+            ..ResizableOptions::default()
+        };
+        let mut state = RegionState::new(&options);
+        state.sync(&options, Some(500.0));
+        assert_eq!(
+            (state.size, state.min, state.max),
+            (200.0, 50.0, Some(400.0))
+        );
+        state.sync(&options, Some(1000.0));
+        assert_eq!(
+            (state.size, state.min, state.max),
+            (200.0, 100.0, Some(800.0))
+        );
+        state.sync(&options, Some(3000.0));
+        assert_eq!(state.size, 300.0);
+        state.sync(&options, Some(100.0));
+        assert_eq!((state.size, state.min, state.max), (80.0, 10.0, Some(80.0)));
+        state.sync(&options, Some(1000.0));
+        assert_eq!(state.size, 100.0);
+    }
+
+    #[test]
+    fn pixel_default_stays_selected_when_percentage_bounds_first_measure() {
+        let options = ResizableOptions {
+            default_size: pixel(200.0),
+            min_size: "10%".parse().unwrap(),
+            ..ResizableOptions::default()
+        };
+        let mut state = RegionState::new(&options);
+        state.sync(&options, Some(500.0));
+        assert_eq!(state.size, 200.0);
+        state.set_size(275.0);
+        state.sync(&options, Some(1000.0));
+        assert_eq!(state.size, 275.0);
+    }
+
+    #[test]
+    fn percentage_pixel_limits_remain_live_without_reselecting_default() {
+        let options = ResizableOptions {
+            default_size: percent(40.0, Some(ResizePercentLimit::Floor(333.0))),
+            min_size: percent(40.0, Some(ResizePercentLimit::Floor(333.0))),
+            max_size: Some(percent(90.0, Some(ResizePercentLimit::Ceiling(900.0)))),
+            ..ResizableOptions::default()
+        };
+        let mut state = RegionState::new(&options);
+        state.sync(&options, Some(500.0));
+        assert_eq!(
+            (state.size, state.min, state.max),
+            (333.0, 333.0, Some(450.0))
+        );
+        state.sync(&options, Some(2000.0));
+        assert_eq!(
+            (state.size, state.min, state.max),
+            (800.0, 800.0, Some(900.0))
+        );
+        state.sync(&options, None);
+        assert_eq!(state.size, 800.0);
+        state.sync(&options, Some(500.0));
+        assert_eq!(
+            (state.size, state.min, state.max),
+            (450.0, 333.0, Some(450.0))
+        );
+    }
 }

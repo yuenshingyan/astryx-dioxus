@@ -1,0 +1,11 @@
+{
+  "assignment": "useResizable-closure-01",
+  "requirements": {
+    "useResizable:01": "defaults_and_unbounded_maximum_render_with_matching_directions asserts Horizontal default and both separator orientations; mismatched_handle_direction_is_disabled asserts aria-disabled=true and no tabindex=0. use_resizable_closure browser compares actual 20px inline and 125px block regions against a vertical-writing content box with padding, and compares 135px height after ArrowDown. Suites await coordinator execution; no visual parity claim.",
+    "useResizable:02": "exact_pixel_and_percentage_forms asserts f64/i32/u32 conversions equal pixel(42), exact 172.5px parsing, and rejection of whitespace/compound/invalid pixel forms. defaults_and_unbounded_maximum_render_with_matching_directions asserts 250px default, 50px minimum, None maximum, and a 1400px selection with explicit Infinity maximum via aria-valuenow/aria-valuemax. Recovered parser and fixed Infinity resolution; executable assertions not run locally.",
+    "useResizable:03": "exact_pixel_and_percentage_forms asserts atomic 40% has no pixel bound and rejects invalid percent strings. required_single_percentage_limit_resolves_floor_or_ceiling asserts the strict internal helper resolves 40% at bases 500/1000 to 333/400 and 10% at bases 1000/5000 to 100/400. percentage_floor_and_ceiling_resolve_in_rendered_values asserts rendered values 333/400. BLOCKED: publishing the saved required-XOR helper needs approval to edit src/lib.rs (currently private mod resizable), outside the allowlist. Legacy root percent(value, Option<...>) remains compatible and still permits None; replacing it instead needs breaking-API approval.",
+    "useResizable:04": "percentage_default_resolves_once_and_live_bounds_clamp_selection asserts fixed 200px selection after basis 500 to 1000, then live lower/upper clamps at bases 3000/100. percentage_pixel_limits_remain_live_without_reselecting_default asserts floor/ceiling and unavailable-basis retention. use_resizable_closure browser retains saved geometry comparisons for initial 333px after widening/replacement, floor 333 to 400 to 2000, ceiling 50/75/100 and max 400, and viewport default 120px after viewport resize. Tests are declared, not claimed executed."
+  },
+  "rust": ["use_resizable_closure"],
+  "browser": ["use_resizable_closure", "resize_handle"]
+}
