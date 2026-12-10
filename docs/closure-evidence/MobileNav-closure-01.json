@@ -7,5 +7,5 @@
     "MobileNav:04": "explicit_start_custom_logo_search_and_section_children_are_preserved asserts logo alt text, search input name, header-text suppression, section/item link and arbitrary article children. Existing plain_title_names_dialog_and_navigation_by_default and custom_header_overrides_text_without_overriding_explicit_label assert h2 naming and custom precedence; mobile_context_supplies_open_state_and_drawer_id_when_omitted asserts omitted heading/fallback names. Existing mobile_nav browser asserts two sections and close-only untitled header. Rust/browser execution deferred to coordinator."
   },
   "rust": ["mobile_nav"],
-  "browser": ["mobile_nav", "mobile_nav_controller"]
+  "browser": ["mobile_nav"]
 }
