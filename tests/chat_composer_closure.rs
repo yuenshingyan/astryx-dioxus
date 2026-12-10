@@ -108,6 +108,45 @@ fn named_showcase_retains_pinned_placeholder_and_width() {
 }
 
 #[test]
+fn simple_recipe_uses_default_placeholder_and_empty_send_guard() {
+    let html = render_showcase_recipe("chat-composer-simple", "chat-composer-streaming");
+    assert!(html.contains("ChatComposer — Simple"), "{html}");
+    assert!(
+        html.contains("inline-size:450px;max-inline-size:100%"),
+        "{html}"
+    );
+    assert!(
+        opening_tag(&html, "textarea").contains("placeholder=\"Type a message...\""),
+        "{html}"
+    );
+    let send = opening_tag(&html, "button");
+    assert!(send.contains("aria-label=\"Send\""), "{html}");
+    assert!(send.contains("aria-disabled=\"true\""), "{html}");
+    assert_eq!(html.matches("<textarea").count(), 1, "{html}");
+}
+
+#[test]
+fn streaming_recipe_starts_with_pinned_draft_and_enabled_send() {
+    let html = render_showcase_recipe("chat-composer-streaming", "chat-composer-fixed");
+    assert!(html.contains("ChatComposer — Streaming"), "{html}");
+    assert!(html.contains("Send a message to start streaming"), "{html}");
+    assert!(
+        html.contains("Click the send button to start streaming."),
+        "{html}"
+    );
+    let editor = opening_tag(&html, "textarea");
+    assert!(
+        editor.contains("placeholder=\"Send a message to start streaming...\""),
+        "{html}"
+    );
+    assert!(!editor.contains("disabled"), "{html}");
+    let send = opening_tag(&html, "button");
+    assert!(send.contains("aria-label=\"Send\""), "{html}");
+    assert!(!send.contains("aria-disabled=\"true\""), "{html}");
+    assert!(!html.contains("aria-label=\"Stop\""), "{html}");
+}
+
+#[test]
 fn defaults_render_enabled_editor_and_empty_disabled_send() {
     let html = render_composer(|| rsx! { ChatComposer { on_submit: |_| {} } });
     let editor = opening_tag(&html, "textarea");
