@@ -11,7 +11,7 @@
     "use_resizable_closure"
   ],
   "browser": [
-    "resize_handle_closure.browser",
-    "resize_handle.browser"
+    "resize_handle_closure",
+    "resize_handle"
   ]
 }
