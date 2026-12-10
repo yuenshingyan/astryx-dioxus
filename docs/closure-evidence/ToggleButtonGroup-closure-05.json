@@ -1,0 +1,14 @@
+{
+  "assignment": "ToggleButtonGroup-closure-05",
+  "requirements": {
+    "ToggleButtonGroup:05": "Existing named showcase retained without production changes. Extended executable toggle_button_group browser suite asserts Toggle Button Group heading, List/Grid/Board and Active/Pending/Closed order, initial Grid/Active pressed vectors, horizontal direction for both groups, exclusive Board selection, repeated Board deselection, List selection, filter append/remove vectors, and independence between view/filter and horizontal/vertical recipe state. Source and metadata Git blobs verified against upstream 476a3153417dbf75c565f7df05b0784e94ddd59e. Browser execution deferred to coordinator. BLOCKED for pinned appearance: no reproducible pinned reference captures with viewport/DPR/theme/font/state metadata or runnable reference with approved capture procedure recovered; provide those before adding and running an actual output/raster comparison. DOM assertions are not visual parity evidence.",
+    "ToggleButtonGroup:06": "Extended toggle_button_group browser suite asserts ToggleButtonGroup — Vertical heading, column direction for BOTH single and multiple groups, ordered labels, initial Grid/Active selection, exclusive selection and deselection, multiple append to all three filters then removal of Active, and unchanged view state during filter changes. Existing ViewAndStatusFilters implementation retained. Vertical template and metadata verified against pinned Git blobs. Execution deferred to coordinator. BLOCKED for pinned appearance pending reproducible reference captures or runnable pinned reference plus approved capture procedure and actual output/raster comparison; computed direction does not prove appearance.",
+    "ToggleButtonGroup:07": "Extended toggle_button_group browser suite targets the distinct ToggleButton — Group family example under toggle-button-examples. Assertions check exact heading, accessible member names List view/Grid view/Table view and Bold/Italic/Underline/Strikethrough, initial List/Bold pressed vectors, horizontal direction for both groups, SVG artwork with no visible label wrapper, exclusive Grid selection/deselection, Bold+Italic selection then Bold removal, and independent view/formatting state. Family template and related metadata verified against pinned Git blobs. No production changes; browser execution deferred to coordinator. BLOCKED for pinned appearance: local SVG adaptation is not a proven match; reproducible pinned reference captures (viewport/DPR/theme/font/state) or runnable pinned reference with approved capture procedure are required before an actual output/raster comparison can be added and run. No manual device or spoken-output checks claimed."
+  },
+  "rust": [
+    "toggle_button_group"
+  ],
+  "browser": [
+    "toggle_button_group"
+  ]
+}
