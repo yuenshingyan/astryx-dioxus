@@ -1,0 +1,11 @@
+{
+  "assignment": "createAnimator-closure-01",
+  "requirements": {
+    "createAnimator:01": "BLOCKED: no local factory exists. Pinned upstream assertions reviewed: 'reads every channel at rest: identity' compares the five rest values and zero velocities; 'set puts values in place at once and writes them to the element' compares px translation, unit scale, degree rotation and opacity styles. Documentation requires one animator per element and no sizing ownership. These are source findings, not executed port evidence. Requires shared motion engine and approval for upstream owner paths outside the allowlist.",
+    "createAnimator:02": "BLOCKED: no local spring implementation or focused executable suite. Pinned 'animate plays the springs.stateChange role on each channel' compares values/velocities against solveSpring; supplied/inherited velocity test compares 900 px/s trajectory and retarget velocity; arrival test checks pending then resolved with targets; takeover test compares settlement order and position continuity. These upstream assertions were reviewed, not run. Requires shared engine, spring curves and stateChange role under approved owners.",
+    "createAnimator:03": "BLOCKED: no local decay or set behavior to exercise. Pinned decay tests compare x/y samples and rest positions against solveDecay, mixed-channel completion/takeover, lower opacity endpoint 0, and immediate set styles/settlement. Local upper endpoint 1 and drag-following assertions remain required. No passing local assertion is claimed. Requires shared coast/decay engine and ownership approval.",
+    "createAnimator:04": "BLOCKED: no local sampling, freeze or disposal API. Pinned stop test compares held snapshot after 2000 ms, zero velocity and promise settlement; destroy tests assert cancelled animations, no new animation records, inert calls and matched listener removal/addition counts. Local displayed-style preservation comparison remains required. Requires shared motion owner implementation or allowlist expansion; relocating it needs explicit approval. No visual, device or spoken-output claim is made."
+  },
+  "rust": ["use_entry_animation"],
+  "browser": []
+}
