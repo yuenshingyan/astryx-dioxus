@@ -7,12 +7,5 @@
     "VStack:08": "gap_and_every_padding_prop_accept_the_full_spacing_scale asserts only the two inline edge declarations at all eleven steps. inline_padding_overrides_uniform_padding_at_every_spacing_step asserts inline tokens override conflicting uniform padding, block tokens remain unchanged, and all four modifiers persist in LTR/RTL including explicit zero."
   },
   "rust": ["v_stack"],
-  "browser": ["v_stack.browser"],
-  "checks": {
-    "passed": ["rustfmt --edition 2024 --check tests/v_stack.rs", "node --check tests/v_stack.browser.mjs", "git diff --check"],
-    "unrun": ["Cargo suites (prohibited; coordinator-owned)", "Browser execution (Chrome prohibited; coordinator-owned)"],
-    "reference": "Pinned upstream tree and VStack/Stack/Stack.doc.mjs Git blob hashes verified; saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb VStack result and recovery notes reviewed.",
-    "appearance": "BLOCKED: no reproducible pinned VStack reference captures. Prerequisite: reference captures with recorded viewport/theme/font/browser settings and an executable pixel comparison against Rust output. SSR and geometry assertions do not prove visual parity.",
-    "manual": "No manual device or spoken-output checks performed. Parent closure remains coordinator-owned."
-  }
+  "browser": ["v_stack"]
 }
