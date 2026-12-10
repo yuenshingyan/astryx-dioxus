@@ -64,6 +64,35 @@ fn drawer_is_initially_collapsed_and_items_adapt_to_context() {
     );
 }
 
+#[component]
+fn DelayOverrideFixture() -> Element {
+    // EventHandler construction requires the runtime entered by component rendering.
+    rsx! {
+        TopNavMegaMenu { label: "Resources", delay: 320, hide_delay: 420,
+            on_open_change: move |_is_open| {},
+            items: rsx! { p { "Arbitrary resources" } },
+        }
+    }
+}
+
+#[test]
+fn desktop_delay_overrides_preserve_uncontrolled_initial_state() {
+    let html = render_element(rsx! { DelayOverrideFixture {} });
+    for expected in [
+        "aria-expanded=\"false\"",
+        "data-open=\"false\"",
+        "data-show-delay=\"320\"",
+        "data-hide-delay=\"420\"",
+        "<p>Arbitrary resources</p>",
+    ] {
+        assert!(html.contains(expected), "{expected}: {html}");
+    }
+    assert!(
+        !html.contains("astryx-top-nav-mega-menu__featured"),
+        "{html}"
+    );
+}
+
 #[test]
 fn mobile_bar_omits_the_mega_menu() {
     let html = render_element(rsx! {

@@ -71,6 +71,16 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   assert.equal(await evaluate(`document.activeElement === ${basic}`), true);
   assert.deepEqual(await evaluate(`[...${basicPanel}.querySelectorAll('a[href]')].map(link => link.hash)`),
     ['#mega-deploy', '#mega-docs']);
+  assert.equal(await evaluate(`${basic}.textContent.trim()`), 'Products');
+  assert.deepEqual(await evaluate(`[...${basicPanel}.querySelectorAll('a[href]')].map(link => ({
+    title: link.querySelector('.astryx-top-nav-mega-menu-item__title').textContent,
+    description: link.querySelector('.astryx-top-nav-mega-menu-item__description').textContent,
+    artwork: !!link.querySelector('svg[aria-hidden="true"]'),
+  }))`), [
+    {title:'Deploy', description:'Ship to production in seconds', artwork:true},
+    {title:'Documentation', description:'Guides, references, and tutorials', artwork:true},
+  ]);
+  assert.equal(await evaluate(`${basicPanel}.querySelector('.astryx-top-nav-mega-menu__featured') === null`), true);
   // Cross the gap between trigger and panel without closing the hover preview.
   await evaluate(`${pointer(basic, 'pointerleave')}; ${pointer(basicPanel, 'pointerenter')}`);
   await pause(300);
@@ -89,6 +99,19 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${customPanel}.querySelector('aside').textContent`), 'Latest resources');
   await timedChange(custom, customPanel, 'pointerleave', false, 420);
   assert.equal(await evaluate(changes), 'open closed');
+  // The controller ignores re-entry for 300 ms after a close to prevent a
+  // disappearing panel from reopening itself. Start a separate hover gesture
+  // after that guard, rather than treating an ignored enter as a lost timer.
+  await pause(350);
+  // Confirming a hover preview must not emit a duplicate open notification.
+  await timedChange(custom, customPanel, 'pointerenter', true, 320);
+  await evaluate(`${custom}.click(); ${pointer(custom, 'pointerleave')}`);
+  await pause(470);
+  assert.equal(await evaluate(isOpen(customPanel)), true);
+  assert.equal(await evaluate(changes), 'open closed open');
+  await evaluate(`${custom}.click()`);
+  await waitFor(`!${isOpen(customPanel)}`);
+  await waitFor(`${changes} === 'open closed open closed'`);
 
   await send('Emulation.setDeviceMetricsOverride', {width:400, height:800, deviceScaleFactor:1, mobile:false});
   const drawer = "document.getElementById('mega-menu-demo-drawer')";
