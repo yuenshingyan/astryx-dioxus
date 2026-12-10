@@ -45,6 +45,58 @@ an actual raster comparison against the port. No such captures/comparison are
 included in this assignment; DOM/SVG assertions are not a substitute. Parent
 closure remains with the coordinator.
 
+## Step-closure-05 (requirements 05–08)
+
+Reviewed `AGENTS.md`, recovery notes, saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (verification-script changes, not a
+missing Step patch), and pinned `Step.tsx`, `StepShowcase.tsx` / `.doc.mjs`, and
+`StepContent.tsx` / `.doc.mjs` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production code already
+provides these behaviors and was left unchanged. The pinned Content Slot recipe
+is a single always-active Step; the Rust showcase extends it to caller-gated
+billing/review steps, consistent with the template documentation's full-flow advice.
+
+Focused evidence added (runtime execution deferred):
+
+- `step_closure::optional_slots_preserve_full_label_and_keep_child_controls_outside_summary`
+  checks both present/absent description, optional cue and trailing content, intact
+  label text, content-derived navigation name, description association, slot order,
+  and child inputs/buttons outside the summary button.
+- `step_closure::vertical_workflow_renders_only_caller_gated_active_fields_and_actions`
+  checks Street/City/Save versus Edit content for both active indices, while both
+  step labels remain rendered.
+- Browser suite `step` now asserts exactly one Step in the vertical Setup progress
+  owner with current indicator, label, optional cue, trailing `2 min`, and description
+  below the row. Its ellipsis check also asserts hidden overflow and intact label.
+  Billing checks include pinned placeholders, exclusive Save/Edit controls, empty
+  inactive slots, and the typed street draft restored after Save/Edit. Existing
+  assertions compare label/description/content text edges, check child controls are
+  outside the navigation button, inspect the full AX button name when clipped, and
+  compare exact input identity plus local draft before/after responsive collapse.
+
+Passed here: direct `rustfmt --edition 2024 tests/step_closure.rs`,
+`node --check tests/step.browser.mjs`, and `git diff --check`. Cargo, Chrome, services,
+manual device checks and spoken-output checks were not run. Coordinator suites:
+Rust `step` and `step_closure`; browser `step`. No CSS or showcase changes were
+needed. Parent closure is not claimed.
+
+**BLOCKED for pinned appearance:** no reproducible upstream reference captures are
+available for these recipes. Prerequisite: captures from the pinned React recipes
+with recorded viewport/device scale, theme, fonts, browser version and capture
+recipe, followed by a real raster comparison test against the Rust output. Current
+DOM, geometry and AX assertions do not establish visual parity.
+
+### Integration repair
+
+The coordinator's integration run reported three passing tests and two runtime
+panics in `step_closure`: both new clickable fixtures constructed `on_step_click`
+outside a Dioxus runtime. Those fixtures now use `VirtualDom::new_with_props`,
+`rebuild_in_place`, and SSR `render`, matching the existing clickable Step test.
+Both slot-presence cases and both active indices retain their original assertions.
+No production or browser changes were needed. Direct rustfmt, browser syntax and
+whitespace checks passed; Cargo and Chrome were not run, per assignment. The
+coordinator must rerun the declared suites; runtime success is not claimed.
+
 ## Blocked pending coordinator verification
 
 The Rust and browser tests were not run. The coordinator must regenerate `assets/astryx.css` before running the browser suites. Manual comparisons to the pinned examples remain open in light/dark and forced colors, including mixed-density rails and narrow/RTL layouts. Screen-reader announcement checks remain open; the browser test checks the accessibility tree, not spoken output.

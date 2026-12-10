@@ -1,0 +1,8 @@
+{
+  "assignment": "LayoutPanel-closure-09",
+  "requirements": {
+    "LayoutPanel:09": "Existing LayoutPanelShowcase implements the pinned 140px sidebar plus content, header and footer; no production changes. Executable browser suite layout_panel asserts Dashboard navigation AX name, four row labels and Overview current-page cue. Added comparison 'LayoutPanelShowcase retains the pinned sidebar/content/header/footer arrangement' at widths 400 and 220: fill mode, header/middle/footer order, exactly one panel, fixed width, beside-content and frame geometry, three muted cards and three dividers. Runtime execution is deferred to coordinator. BLOCKED for pinned appearance: missing reproducible actual upstream Showcase raster captures at revision 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/theme/fonts/scale metadata and an executable image comparison to matching Rust output. DOM assertions do not establish visual parity. See docs/layout-panel-port.md for source hashes and review."
+  },
+  "rust": ["layout_panel"],
+  "browser": ["layout_panel"]
+}

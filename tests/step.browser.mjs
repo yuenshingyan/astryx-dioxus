@@ -14,6 +14,39 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const setup = `${section}.querySelector('ol[aria-label="Setup progress"] li')`;
   assert.match(await evaluate(`${setup}.textContent`), /Connect a repository.*Optional.*2 min.*Astryx reads/);
   assert.equal(await evaluate(`${setup}.getAttribute('aria-current')`), 'step');
+  // All documented parts belong to the same single Step in its owning list.
+  assert.deepEqual(await evaluate(`(() => {
+    const step = ${setup};
+    const row = step.querySelector('.astryx-step__row');
+    const label = row.querySelector('.astryx-step__label');
+    const optional = row.querySelector('.astryx-step__optional');
+    const trailing = row.lastElementChild;
+    const description = step.querySelector('.astryx-step__description');
+    return {
+      count: step.parentElement.children.length,
+      orientation: step.parentElement.dataset.orientation,
+      indicator: !!row.querySelector('.astryx-step__indicator[data-indicator="current"]'),
+      label: label.textContent,
+      optional: optional.textContent,
+      trailing: trailing.textContent,
+      trailingAfterLabel: trailing.getBoundingClientRect().left >= label.getBoundingClientRect().right,
+      description: description.textContent,
+      descriptionBelow: description.getBoundingClientRect().top >= row.getBoundingClientRect().bottom,
+    };
+  })()`), {
+    count: 1,
+    orientation: 'vertical',
+    indicator: true,
+    label: 'Connect a repository',
+    optional: '•Optional',
+    trailing: '2 min',
+    trailingAfterLabel: true,
+    description: 'Astryx reads your build settings from the default branch',
+    descriptionBelow: true,
+  });
+  assert.deepEqual(await evaluate(`Array.from(${billing}.querySelectorAll('input'), node => node.placeholder)`), ['1 Hacker Way', 'Menlo Park']);
+  assert.equal(await evaluate(`${billing}.querySelectorAll('.astryx-step__content button').length`), 1);
+  assert.equal(await evaluate(`${billing}.querySelector('.astryx-step__content button').textContent`), 'Save address');
 
   const address = `${billing}.querySelector('li:first-child')`;
   const label = `${address}.querySelector('.astryx-step__label')`;
@@ -51,6 +84,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${label}.scrollWidth > ${label}.clientWidth`), true);
   assert.equal(await evaluate(`getComputedStyle(${label}).textOverflow`), 'ellipsis');
   assert.equal(await evaluate(`getComputedStyle(${label}).whiteSpace`), 'nowrap');
+  assert.equal(await evaluate(`getComputedStyle(${label}).overflowX`), 'hidden');
+  assert.equal(await evaluate(`${label}.textContent`), 'Billing address');
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === 'Billing address'));
   await evaluate(`${billing}.style.width = '100%'`);
@@ -91,12 +126,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return [width, height, ${label}.getBoundingClientRect().left];
   })()`;
   const currentGeometry = await evaluate(markerGeometry);
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
+  await evaluate(`${form}.querySelector('input').focus()`);
+  await send('Input.insertText', {text: '42 Test Street'});
+  await waitFor(`${form}.querySelector('input').value === '42 Test Street'`);
   await evaluate(`${form}.querySelector('button').click()`);
   await waitFor(`${billing}.querySelector('li:last-child').matches('[aria-current="step"]') && !${billing}.querySelector('input')`);
+  assert.deepEqual(await evaluate(`Array.from(${billing}.querySelectorAll('.astryx-step__content button'), node => node.textContent)`), ['Edit address']);
+  assert.equal(await evaluate(`${address}.querySelector('.astryx-step__content').children.length`), 0);
   assert.equal(await evaluate(`!!${addressMarker}.querySelector('svg path')`), true);
   assert.deepEqual(await evaluate(markerGeometry), currentGeometry);
   await evaluate(`${billing}.querySelector('li:last-child .astryx-step__content button').click()`);
   await waitFor(`${address}.matches('[aria-current="step"]') && !!${billing}.querySelector('input')`);
+  assert.equal(await evaluate(`${form}.querySelector('input').value`), '42 Test Street');
+  assert.equal(await evaluate(`${billing}.querySelector('li:last-child .astryx-step__content').children.length`), 0);
+  assert.deepEqual(await evaluate(`Array.from(${billing}.querySelectorAll('.astryx-step__content button'), node => node.textContent)`), ['Save address']);
 
   // Resize the real observer target and verify the exact input node and its
   // component-local draft survive collapse. No caller-owned draft is involved.
