@@ -7,14 +7,9 @@
     "TextArea:08": "textarea_preserves_capitalization_aliases_and_autocomplete_tokens asserts all six exact autocapitalize tokens including off/none and on/sentences aliases, unchanged lowercase controlled content, and unchanged multi-token autocomplete. textarea_forwards_optional_keyboard_hints_to_the_native_control asserts omitted capitalization on the default control. text_area.browser checks the raw off and multi-token autocomplete attributes and unchanged inserted lowercase text. Browser-owned iOS sentence defaults and touch-keyboard capitalization/suggestions are not claimed; their observation requires device execution."
   },
   "rust": [
-    "text_area",
-    "textarea_forwards_every_enter_key_label",
-    "textarea_input_modes_do_not_validate_or_rewrite_controlled_text",
-    "textarea_preserves_capitalization_aliases_and_autocomplete_tokens",
-    "textarea_forwards_optional_keyboard_hints_to_the_native_control",
-    "only_disabled_textarea_links_the_reason_and_loses_its_name"
+    "text_area"
   ],
   "browser": [
-    "text_area.browser"
+    "text_area"
   ]
 }
