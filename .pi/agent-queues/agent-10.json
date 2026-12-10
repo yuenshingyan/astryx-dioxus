@@ -2463,7 +2463,11 @@
       "tests/carousel_closure.rs",
       "tests/carousel_wheel.mjs",
       "tests/fixtures/carousel-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7d91df903aa020628e568d55be1529853a372a16"
+    }
   },
   {
     "id": "Carousel-closure-11",

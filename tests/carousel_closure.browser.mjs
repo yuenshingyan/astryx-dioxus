@@ -56,6 +56,67 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
     await waitFor(`${strip}.scrollLeft * ${sign} > 1`);
   }
 
+  // These are the two native-snap recipes, not the held onboarding/paging recipe.
+  for (const [label, content] of [
+    ['Workflow steps', [
+      ['Design', 'Create wireframes and prototypes.'],
+      ['Develop', 'Build components and pages.'],
+      ['Test', 'Write tests and fix bugs.'],
+      ['Deploy', 'Ship to production.'],
+      ['Monitor', 'Track performance and errors.'],
+    ]],
+    ['Team members', [
+      ['Alice Chen', 'Engineering Lead'],
+      ['Bob Smith', 'Product Designer'],
+      ['Carol Davis', 'Product Manager'],
+      ['Andrew Thomas', 'Design Manager'],
+      ['Gina Wilson', 'Software Engineer'],
+    ]],
+  ]) {
+    const region = `document.querySelector('#carousel-examples [role=region][aria-label="${label}"]')`;
+    const track = `${region}.querySelector('.astryx-carousel__scroller')`;
+    await waitFor(`${track}.tabIndex === 0`);
+    assert.equal(await evaluate(`${track}.hasAttribute('data-snap-paging')`), false, `${label}: native snap only`);
+    assert.equal(await evaluate(`${region}.querySelectorAll('button').length`), label === 'Workflow steps' ? 0 : 2);
+    if (label === 'Workflow steps') {
+      assert.deepEqual(await evaluate(`Array.from(${track}.children, slide => [slide.querySelector('h5').textContent, slide.querySelector('.astryx-text--type-supporting').textContent])`), content,
+        'all five pinned workflow headings and supporting descriptions in order');
+    } else {
+      assert.deepEqual(await evaluate(`Array.from(${track}.children, slide => [slide.querySelector('.astryx-text').textContent, slide.querySelector('.astryx-badge').textContent])`), content,
+        'all five pinned team names and role badges in order');
+      assert.equal(await evaluate(`${track}.querySelectorAll('.astryx-avatar').length`), 5, 'one Avatar per team card');
+    }
+    assert.equal(await evaluate(`getComputedStyle(${track}).scrollSnapType`), 'inline mandatory');
+    assert.deepEqual(await evaluate(`Array.from(${track}.children, slide => getComputedStyle(slide).scrollSnapAlign)`), Array(5).fill('start'));
+    // Off-stop absolute targets must settle to each item's start, or the scroll
+    // range at the trailing end. Check real geometry, not just the snap attribute.
+    for (const direction of ['ltr', 'rtl']) {
+      const sign = direction === 'ltr' ? 1 : -1;
+      await evaluate(`${region}.dir = '${direction}'; ${track}.scrollTo({left: 0, behavior: 'instant'})`);
+      await waitFor(`Math.abs(${track}.scrollLeft) <= 1`);
+      for (let index = 1; index < 5; index++) {
+        const target = await evaluate(`(() => {
+          const track = ${track}, item = track.children[${index}].getBoundingClientRect();
+          const viewport = track.getBoundingClientRect();
+          const delta = ${sign} === 1 ? item.left - viewport.left : viewport.right - item.right;
+          return Math.min(Math.abs(track.scrollLeft) + delta, track.scrollWidth - track.clientWidth);
+        })()`);
+        await evaluate(`${track}.scrollTo({left: ${sign} * (${target} + 11), behavior: 'instant'})`);
+        await waitFor(`Math.abs(${track}.scrollLeft * ${sign} - ${target}) <= 1`);
+      }
+      if (label === 'Team members') {
+        await waitFor(`${region}.querySelector('[data-carousel-step=next]').hidden && !${region}.querySelector('[data-carousel-step=previous]').hidden`);
+        await evaluate(`${region}.querySelector('[data-carousel-step=previous]').click()`);
+        await waitFor(`${track}.scrollLeft * ${sign} < ${track}.scrollWidth - ${track}.clientWidth - 1`);
+        await evaluate(`${track}.scrollTo({left: 0, behavior: 'instant'})`);
+        await waitFor(`${region}.querySelector('[data-carousel-step=previous]').hidden && !${region}.querySelector('[data-carousel-step=next]').hidden`);
+        await evaluate(`${region}.querySelector('[data-carousel-step=next]').click()`);
+        await waitFor(`${track}.scrollLeft * ${sign} > 1`);
+      }
+    }
+    await evaluate(`${region}.removeAttribute('dir'); ${track}.scrollTo({left: 0, behavior: 'instant'})`);
+  }
+
   const cards = `document.querySelector('#carousel-examples [aria-label="Feature cards"][role=region]')`;
   const cardsStrip = `${cards}.querySelector('.astryx-carousel__scroller')`;
   const previous = `${cards}.querySelector('[data-carousel-step=previous]')`;
@@ -97,5 +158,5 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   for (const name of ['next', 'previous', 'index', 'last']) await click(name);
   await query(false, false);
   assert.deepEqual(exceptions, []);
-  console.log('Carousel closure: mounted handle lifecycle, native wheel defaults, Cards snap/edges/idle/fit passed');
+  console.log('Carousel closure: handle lifecycle, native wheel, Workflow browsing, Team start snaps in LTR/RTL, Cards edges/idle/fit passed');
 });
