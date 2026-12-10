@@ -26,6 +26,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${disabled}.focus(); ${disabled}.click()`);
   assert.equal(await evaluate(current), 'Review');
   assert.equal(await evaluate(`document.activeElement === ${disabled}`), true);
+  for (const [key, code, virtualKey, text] of [
+    ['Enter', 'Enter', 13, '\r'], [' ', 'Space', 32, ' '],
+  ]) {
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode: virtualKey, text});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode: virtualKey});
+    assert.equal(await evaluate(current), 'Review', `disabled activation with ${code}`);
+    assert.equal(await evaluate(`document.activeElement === ${disabled}`), true);
+  }
+  const disabledAX = await send('Accessibility.getFullAXTree');
+  assert.ok(disabledAX.nodes.some(node => !node.ignored && node.role?.value === 'button'
+    && node.name?.value === 'Confirm'
+    && node.properties?.some(property => property.name === 'disabled' && property.value?.value === true)));
   assert.equal(await evaluate(`${checkout}.querySelectorAll('[aria-current=step]').length`), 1);
   assert.equal(await evaluate(`getComputedStyle(${setup}).flexDirection`), 'column');
   assert.equal(await evaluate(`${setup}.querySelectorAll('button').length`), 0);
@@ -103,10 +115,30 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${motion}.dataset.fillRuns = '0'; ${motion}.addEventListener('transitionrun', event => {
     if (event.pseudoElement === '::before' && event.target.classList.contains('astryx-step__connector')) {
       ${motion}.dataset.fillRuns = String(Number(${motion}.dataset.fillRuns) + 1);
+      // Freeze the actual CSS transition before polling can miss a short
+      // duration. Sampling its timeline proves paint interpolation, not just
+      // the presence of a linear timing-function declaration.
+      for (const animation of event.target.getAnimations({subtree: true})) animation.pause();
     }
   }); ${stepButton(motion, 3)}.click()`);
   await waitFor(`${activeLabel(motion)} === 'Review' && ${motion}.dataset.fillRuns === '1'`);
   assert.equal(await evaluate(`${activeFill}.transitionTimingFunction`), 'linear');
+  const samples = await evaluate(`(() => {
+    const connector = ${motion}.querySelector('.astryx-step__connector[data-animate]');
+    const animation = connector.getAnimations({subtree: true})[0];
+    if (!animation) return null;
+    const duration = Number(animation.effect.getTiming().duration);
+    const scales = [0.25, 0.5, 0.75].map(fraction => {
+      animation.currentTime = duration * fraction;
+      return new DOMMatrixReadOnly(getComputedStyle(connector, '::before').transform).a;
+    });
+    return {duration, scales};
+  })()`);
+  assert.ok(samples && samples.duration > 0, 'one-step advance must animate actual fill');
+  for (const [index, expected] of [0.25, 0.5, 0.75].entries()) {
+    assert.ok(Math.abs(samples.scales[index] - expected) < 0.02,
+      `constant-speed fill at ${expected}: ${samples.scales}`);
+  }
   await evaluate(`${stepButton(motion, 2)}.click()`);
   await waitFor(`${activeLabel(motion)} === 'Payment' && !${animated}`);
   assert.equal(await evaluate(`${activeFill}.transform`), 'none');
@@ -116,12 +148,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${activeLabel(motion)} === 'Payment' && !${animated}`);
   assert.equal(await evaluate(`${activeFill}.transform`), 'none');
 
+  // Change motion preference during an in-flight (paused) single advance.
+  await evaluate(`${stepButton(motion, 3)}.click()`);
+  await waitFor(`${motion}.dataset.fillRuns === '2'`);
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  await waitFor(`${activeFill}.transform === 'none'`);
+  assert.equal(await evaluate(`${motion}.getAnimations({subtree: true}).length`), 0);
+  await evaluate(`${stepButton(motion, 2)}.click()`);
+  await waitFor(`${activeLabel(motion)} === 'Payment'`);
   await evaluate(`${stepButton(motion, 3)}.click()`);
   await waitFor(`${activeLabel(motion)} === 'Review' && ${activeFill}.transform === 'none'`);
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
   assert.equal(await evaluate(`${activeFill}.transform`), 'none');
-  assert.equal(await evaluate(`${motion}.dataset.fillRuns`), '1');
+  assert.equal(await evaluate(`${motion}.dataset.fillRuns`), '2');
   assert.deepEqual(exceptions, []);
   console.log('Stepper: named layouts, compact threshold and controls, accessible states, status and fill motion passed');
 });
