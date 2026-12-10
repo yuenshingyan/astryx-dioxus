@@ -1,7 +1,10 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{Layout, LayoutPanel};
+use astryx_dioxus::{
+    Layout, LayoutPanel, ResizableOptions, ResizeDirection, ResizeHandleWithOptions, SizeValue,
+    pixel, use_resizable,
+};
 
 #[test]
 fn side_slot_dividers_are_explicit_and_independent_of_layout_defaults() {
@@ -44,6 +47,60 @@ fn side_slot_dividers_are_explicit_and_independent_of_layout_defaults() {
         assert_eq!(
             html.matches("astryx-layout-panel--collapse-gap").count(),
             2,
+            "{html}"
+        );
+    }
+}
+
+#[test]
+fn fixed_panel_width_preserves_pixels_and_arbitrary_css() {
+    for (width, expected) in [
+        (SizeValue::from(143.5), "width:143.5px;"),
+        (SizeValue::from("23ch"), "width:23ch;"),
+        (
+            SizeValue::from("clamp(8rem, 25vw, 20rem)"),
+            "width:clamp(8rem, 25vw, 20rem);",
+        ),
+    ] {
+        let html = render_element(rsx! { LayoutPanel { width, "Fixed panel" } });
+        assert!(html.contains(expected), "{html}");
+        assert!(html.contains("Fixed panel"), "{html}");
+    }
+}
+
+#[test]
+fn region_width_owns_sizing_with_a_matching_adjacent_handle_on_both_axes() {
+    #[component]
+    fn Fixture(direction: ResizeDirection) -> Element {
+        let region = use_resizable(ResizableOptions {
+            direction,
+            default_size: pixel(172.5),
+            ..ResizableOptions::default()
+        });
+        rsx! {
+            LayoutPanel {
+                resizable: region,
+                width: SizeValue::from("clamp(8rem, 25vw, 20rem)"),
+                "Region panel"
+            }
+            ResizeHandleWithOptions { resizable: region, direction, label: "Resize region panel" }
+        }
+    }
+
+    for (direction, orientation) in [
+        (ResizeDirection::Horizontal, "vertical"),
+        (ResizeDirection::Vertical, "horizontal"),
+    ] {
+        let html = render_element(rsx! { Fixture { direction } });
+        assert!(html.contains("width:172.5px;"), "{html}");
+        assert!(!html.contains("clamp("), "{html}");
+        assert!(html.contains("role=\"separator\""), "{html}");
+        assert!(
+            html.contains(&format!("aria-orientation=\"{orientation}\"")),
+            "{html}"
+        );
+        assert!(
+            html.contains("aria-label=\"Resize region panel\""),
             "{html}"
         );
     }
