@@ -7,5 +7,5 @@
     "useGridFocus:04": "Existing Rust defaults test asserts has_roving_tab_index=false; examples_render_named_patterns_with_a_calendar_seed_and_accessible_labels asserts one seeded 0 and 29 -1 attributes. Browser focus-only cases assert caller tab indices remain unchanged. Existing browser native Tab assertions enter seeded b then exit to after; focusin updates the stop and removal/focusability changes repair it. Added duplicate-seed scenario asserts [0,-1,-1] on configure and after an externally introduced second seed, then [-1,-1,0] after programmatic focus through the attached focusin handler."
   },
   "rust": ["use_grid_focus"],
-  "browser": ["use_grid_focus.browser"]
+  "browser": ["use_grid_focus"]
 }
