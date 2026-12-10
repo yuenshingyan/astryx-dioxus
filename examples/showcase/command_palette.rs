@@ -1,7 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Button, CommandPalette, CommandPaletteFooter, CommandPaletteOption, Kbd, Text, TextType,
+    Button, CommandPalette, CommandPaletteFooter, CommandPaletteOption, Kbd, SizeValue, Text,
+    TextType,
 };
 
 fn options() -> Vec<CommandPaletteOption> {
@@ -32,6 +33,31 @@ pub(super) fn CommandPaletteExamples() -> Element {
             CommandPalette { is_open: open(), on_open_change: move |next| open.set(next), options: options(), on_select: move |value| selected.set(value) }
             output { "{selected()}" }
             CustomFooter {}
+            CustomDimensions {}
+        }
+    }
+}
+
+#[component]
+fn CustomDimensions() -> Element {
+    let mut is_open = use_signal(|| false);
+    rsx! {
+        section { id: "command-palette-custom-dimensions",
+            h3 { "Custom dialog dimensions" }
+            Button {
+                id: "command-palette-custom-dimensions-trigger",
+                label: "Find project files",
+                onclick: move |_| is_open.set(true),
+            }
+            CommandPalette {
+                is_open: is_open(),
+                on_open_change: move |next| is_open.set(next),
+                options: options(),
+                on_select: |_| {},
+                label: "Find project files",
+                width: SizeValue::from("min(92vw, 52rem)"),
+                max_height: SizeValue::from("calc(100dvh - 5rem)"),
+            }
         }
     }
 }

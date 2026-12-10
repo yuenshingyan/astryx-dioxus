@@ -2,6 +2,17 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Page.addScriptToEvaluateOnNewDocument', {source: `
+    window.paletteInlineScrollCalls = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function(...args) {
+      if (this.matches('.astryx-command-palette-item') &&
+          this.closest('#command-palette-examples') && !this.closest('dialog')) {
+        window.paletteInlineScrollCalls.push(this.dataset.value);
+      }
+      return original.apply(this, args);
+    };
+  `});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8270'});
   const trigger = "document.getElementById('command-palette-trigger')";
   const modal = "document.querySelector('#command-palette-examples dialog:modal')";
@@ -10,6 +21,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${trigger} && document.readyState === 'complete'`);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
+  await waitFor(`document.querySelector('#command-palette-examples [data-highlighted]')`);
+  // Mount effects have flushed before checking the preview's initial highlight path.
+  await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  assert.deepEqual(await evaluate('window.paletteInlineScrollCalls'), []);
+  assert.equal(await evaluate(`document.activeElement?.closest('#command-palette-examples') !== null`), false);
   await evaluate(`${trigger}.focus(); ${trigger}.click()`);
   await waitFor(`${input} && document.activeElement === ${input}`);
   assert.equal(await evaluate(`${modal}.getAttribute('aria-label')`), 'Command palette');
@@ -57,11 +73,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await assertActiveOption('home');
   await press('ArrowDown', 40);
   await waitFor(`${current} === 'Settings'`);
-  for (const key of ['ArrowDown', 'Enter']) {
+  for (const key of ['ArrowDown', 'ArrowUp', 'Enter']) {
     assert.equal(await evaluate(`${input}.dispatchEvent(new KeyboardEvent('keydown', {
       key: ${JSON.stringify(key)}, bubbles: true, cancelable: true, isComposing: true,
     }))`), true);
     assert.equal(await evaluate(current), 'Settings');
+    assert.equal(await evaluate(`document.activeElement === ${input} && ${modal} !== null`), true);
+    assert.equal(await evaluate(`document.querySelector('#command-palette-examples output').textContent`), '');
   }
   await send('Input.insertText', {text:'HEL'});
   await waitFor(`${current} === 'Help'`);
@@ -110,6 +128,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const footer = "document.querySelector('#command-palette-custom-footer .astryx-command-palette-footer')";
   assert.match(await evaluate(`${footer}.textContent`), /Pro tip: use.* to open anywhere/);
   assert.equal(await evaluate(`${footer}.textContent.includes('Navigate')`), false);
+  const customModal = "document.querySelector('#command-palette-custom-dimensions dialog:modal')";
+  await evaluate("document.getElementById('command-palette-custom-dimensions-trigger').click()");
+  await waitFor(`${customModal}?.querySelector('[role=combobox]') === document.activeElement`);
+  assert.deepEqual(await evaluate(`[
+    ${customModal}.getAttribute('aria-label'),
+    ${customModal}.style.getPropertyValue('--_dialog-width'),
+    ${customModal}.style.getPropertyValue('--_dialog-max-height'),
+  ]`), ['Find project files', 'min(92vw, 52rem)', 'calc(100dvh - 5rem)']);
+  await press('Escape', 27);
+  await waitFor(`!${customModal}`);
   assert.deepEqual(exceptions, []);
   console.log('CommandPalette: launcher, focus, keyboard and IME behavior, empty results, and custom footer passed');
 });

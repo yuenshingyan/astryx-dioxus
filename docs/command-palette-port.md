@@ -64,4 +64,57 @@ the coordinator.
 
 The source-backed `CommandPaletteWithOptions` and the five supplemental patterns are saved at `0109c0f` (`agent-04/command-palette`, also in `b8eb2db`), but the source-backed changes are not in this worktree's base. Restoring them as a usable additive API requires `src/lib.rs` for public exports and `src/typeahead/base_typeahead.rs`, `src/typeahead/base_typeahead/search.rs`, `src/typeahead/mod.rs`, and `src/typeahead/types.rs` to make the Typeahead-owned request lifecycle and static factory reusable. These files are outside this assignment. The saved showcase's extra global shortcut uses `examples/showcase/command_palette_shortcut.js`, also outside the assignment; the pinned static example does not require a global shortcut.
 
-Pending that integration: **01** controlled picker/check, **02** sources/async/grouping, **03** input slot and row renderer, **04** `Element` empty-state overrides, **05** custom dimensions, and **08, 09, 11, 12** (Async Search, Grouped, Picker Mode, Rich Items). The saved branch needs verification after integration; this checkpoint does not claim those features or visual parity.
+Pending that integration: **01** controlled picker/check, **02** sources/async/grouping, **03** row renderer, and **08, 09, 11, 12** (Async Search, Grouped, Picker Mode, Rich Items). Input/empty slots already exist locally; custom dimensions were added in closure-05 below. The saved branch needs verification after integration; this checkpoint does not claim source-backed behavior or visual parity.
+
+## Assigned behavior audit: CommandPalette-closure-05
+
+Reviewed the saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verifier changes only), recovery notes, and the existing palette/input
+port notes before changing files. Re-read pinned `CommandPalette.tsx`,
+`CommandPalette.doc.mjs`, `CommandPaletteInput.tsx`, and
+`CommandPaletteAsyncSearch.{tsx,doc.mjs}` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **05:** defaults already exist and remain covered by
+  `modal_defaults_to_a_named_dialog_with_a_focusable_query` and the
+  `command_palette` browser suite (name, 640px width, 480px maximum height).
+  Added optional `width` and `max_height` props using shared `SizeValue`, passed
+  through to Dialog's existing boundary validation. This is additive; numbers
+  become pixels and CSS dimensions remain open-ended. New
+  `custom_label_and_open_ended_dimensions_reach_the_dialog` asserts a custom
+  label, `min(92vw, 52rem)`, `calc(100dvh - 5rem)`, and numeric 720/360 overrides.
+  The showcase's custom-dimensions modal and browser assertions cover the custom
+  accessible name and CSS values on the mounted dialog.
+- **06:** no behavior change. Existing default-modal and empty-inline SSR tests
+  distinguish omitted `is_inline` from explicit inline mode. Added
+  `populated_inline_preview_has_highlight_without_modal_or_autofocus` to assert
+  active-descendant/highlight markup without a dialog, aria-modal or autofocus.
+  Browser instrumentation is installed before navigation: it records calls to
+  `scrollIntoView` on inline parent-palette rows and requires zero calls after
+  the initial highlighted row mounts. It also requires focus outside that
+  preview before modal launch and retains the no-autofocus/no-dialog assertions.
+- **07:** no behavior change. Existing `assertActiveOption` checks query focus
+  and the unique active descendant as arrows move Home → Settings → Home;
+  typing HEL matches Help and Enter reports help and closes the modal. The suite
+  tests actual native Home/End caret positions 0/3. Expanded composing-key checks
+  to ArrowUp as well as ArrowDown/Enter: events remain uncanceled, Settings stays
+  active, query focus/modal remain, and the selection output stays empty.
+- **08 — BLOCKED:** the pinned Async Search template has an empty bootstrap,
+  five files, a 400ms asynchronous search, “Search files” query label, and custom
+  “Type a filename to search” / “No files found” messages. The current public
+  parent has only local `options`, no search-source or query callback. Its
+  caller-owned `is_busy` and empty slots cannot demonstrate this recipe's server
+  lifecycle. Do not substitute a synchronous filter or a timer-only spinner.
+  Prerequisite: coordinator integration of the saved source-backed API with
+  public exports and shared Typeahead lifecycle/factory in `src/lib.rs` and the
+  `src/typeahead/` files listed above (outside this assignment), followed by
+  deterministic request/loading/custom-empty tests and recipe verification.
+
+Validation: standalone rustfmt, JavaScript syntax, evidence JSON parsing and
+`git diff --check` only. Cargo and Chrome were not run by instruction; declared
+Rust/browser suites await coordinator execution. No manual device or spoken
+output claims. No pinned full-palette reference captures are available, so no
+visual parity claim or DOM-as-appearance substitution is made. Visual verification
+requires reproducible captures of the pinned upstream under recorded browser,
+font, theme, viewport and DPR conditions and an executed raster output comparison.
+Parent checklist closure remains with the coordinator.
