@@ -7,5 +7,5 @@
     "TextArea:12": "Reviewed pinned TextAreaShowcase.tsx and doc: existing TextAreaShowcase already supplies empty Description and Enter a description... placeholder beneath Text Area. text_area_closure.browser asserts initial value, exact placeholder/native label/rows/no maxlength; after controlled input it asserts value, absent placeholder-shown and AX textbox name/value. Suite not run here. BLOCKED pinned appearance: reproducible pinned captures with fixed fonts/theme/browser/viewport/scale and executable raster comparison are prerequisites; DOM checks are not visual evidence."
   },
   "rust": ["text_area", "text_area_closure"],
-  "browser": ["text_area.browser", "text_area_closure.browser"]
+  "browser": ["text_area", "text_area_closure"]
 }
