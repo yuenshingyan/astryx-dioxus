@@ -1,0 +1,11 @@
+{
+  "assignment": "createAnimator-closure-05",
+  "requirements": {
+    "createAnimator:05": "BLOCKED: no local animator/shared motion engine. Pinned upstream test 'set puts values in place at once and writes them to the element' asserts translate=40px 8px, scale=0.5 0.5, rotate=90deg, opacity=0.3. Source writePromotion merges reasons; scheduleDemote uses 500ms after last segment. No local 499/500ms restoration or await-exit/remove/destroy assertions exist. Requires shared src/motion owners/public animator owner supplied or allowlisted, or explicit relocation approval.",
+    "createAnimator:06": "BLOCKED: no local factory or deck. Pinned mountDeck uses animate({x:400, opacity:0}) for native Discard and decay for pointer throws; dealNext follows awaited fade. No local keyboard activation, focus-before-exit, or polite-status ordering assertions exist. Requires factory foundation and examples/showcase.rs routing authorization. No spoken output claimed.",
+    "createAnimator:07": "BLOCKED: missing shared reduced-motion planner/engine. Read upstream 'on a coarse pointer, a move becomes a cross-fade: the travel lands while transparent' (endpoint-only x samples, landing opacity<0.05), 'on a fine pointer, a move lands at once' (immediate x=200, scale=2), and 'a release coast keeps its momentum: it continues the throw' (solveDecay comparison at 200ms). Not executed; no local equivalents. Source routes x/y through decay, scale/rotate/opacity through play and forbids reduction overrides. Requires shared owner authorization or supplied implementation; mixed-channel decay and touch-scale assertions remain open.",
+    "createAnimator:08": "BLOCKED: pinned AnimatorPlayingCardsVanilla.doc.mjs and tsx reviewed at 476a3153417dbf75c565f7df05b0784e94ddd59e; no local example exists. Source owns native pointer capture, per-move set, last-80ms velocity, gentle/cancel spring return, horizontal fling above 1000px/s, and native keyboard Discard; wrapper only mounts. No local interaction or image comparison exists. Requires factory foundation, showcase route authorization, reproducible pinned reference captures and actual image-comparison test before appearance parity can be claimed. No manual device checks claimed."
+  },
+  "rust": ["use_entry_animation"],
+  "browser": []
+}
