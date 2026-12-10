@@ -129,6 +129,61 @@ and production code are unchanged. Verified the export against locally installed
 Dioxus sources; ran standalone rustfmt and `git diff --check`. Cargo and Chrome
 remain unrun, as requested; coordinator must rerun the declared suites.
 
+## Closure assignment ListItem-closure-09
+
+Reviewed the saved baseline `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+recovery notes, and the recovered `e0454060` / saved `6175572b` contributions.
+The current ListItem, shared Item, showcase and browser suite match the saved
+baseline before this assignment. No production or example changes were needed
+for the existing static content; no swipe implementation was found.
+
+Re-fetched upstream at `476a3153417dbf75c565f7df05b0784e94ddd59e`:
+`packages/core/src/List/ListItem.tsx`, its component spec, `Item/Item.tsx`,
+its spec, `Swipe/createSwipe.ts`, `Swipe/swipeHost.ts`, and
+`packages/cli/assets/templates/blocks/components/ListItem/ListItemShowcase.tsx`.
+The ListItem contract FR1 forwards both swipe APIs; Item owns the attachment
+and deprecated precedence, and Swipe owns the runtime.
+
+- **ListItem:09 — BLOCKED.** List already declares `overflow-inline: clip`,
+  but neither Item nor ListItem accepts swipe configuration and there is no
+  Swipe runtime. Clipping CSS alone does not verify a translated row. The
+  prerequisite is an owner-preserving shared Swipe runtime and Item attachment
+  in the paths below, outside this assignment's allowlist. Then ListItem can
+  forward the configuration/key and test touch, pen, two-finger trackpad,
+  mouse-drag/wheel exclusion, vertical scrolling, inline clipping, own-content
+  tap dismissal without activation/press paint, outside press, scroll with
+  focus outside, Escape, and keyboard/mouse access to each alternate action.
+  No passing gesture, dismissal or alternate-action assertion is claimed.
+- **ListItem:10 — BLOCKED.** Neither modern nor deprecated props exist in the
+  Rust API. Upstream Item explicitly ignores both deprecated props whenever
+  modern `swipe` is present, even if its host serves no row; the deprecated
+  path defaults to reveal. Prerequisite: shared Item's modern attachment and
+  deprecated layer/behavior support, then ListItem forwarding and executable
+  default/explicit-behavior/coexistence tests. Adding inert props here would
+  falsely promise compatibility and is not an implementation.
+- **ListItem:12 — partial, closure BLOCKED.** Existing `ListItemShowcase`
+  contains all four source labels/descriptions, leading icons and the two
+  trailing badges. Extended `list_item.browser`'s `assert.deepEqual(patterns,
+  ...)` to assert Settings header, every ordered label/description, SVG
+  presence, badge text and blue/purple variants, and exact start/content/end
+  slot order (including absent end slots). Existing
+  `inherits_list_settings_and_keeps_actions_caller_owned` verifies static
+  ListItem inheritance and independent slot-button markup. These are DOM/SSR
+  assertions, not pinned appearance comparisons. The original showcase gives
+  all four rows `onClick`; shared Item's invisible action/press support in
+  `src/item/component.rs` is required before faithfully forwarding it here.
+  Reproducible pinned reference captures with viewport, DPR, theme, fonts,
+  state and capture recipe, plus a runnable actual port/reference raster
+  comparison, are also required; none are supplied for this recipe. No visual
+  parity, manual device or spoken-output verification is claimed.
+
+Executable coordinator suites: `list_item`, `list_item_closure`, and
+`list_item.browser`. Ran `node --check tests/list_item.browser.mjs`, JSON
+parsing of the assignment evidence, and `git diff --check`. Cargo, Chrome,
+full shared checks and browser comparisons were deliberately not run.
+The evidence file records these partial assertions and exact blockers, not
+parent closure.
+
 ## Blocked implementation
 
 - **ListItem:02–03, :05 (interactive), :06**, and the interactive/example states in **:12–14**: The pinned spec (FR1, AR2) and `Item/Item.tsx` place disabled focusability and activation cancellation, selected state (`aria-current`, not `aria-selected` for a listitem), invisible native actions, and nested-control delegation in Item. The prerequisite is `src/item/component.rs`; it must keep caller-owned slot controls independent of the row action and use the existing `src/utils/safe_url.rs`, `src/link/compute_target_and_rel.rs`, and `src/hooks/use_clickable_container.rs` for shared URL, `_blank`, and delegation rules. Do not implement a separate ListItem-only action surface.
