@@ -47,6 +47,41 @@ fn HeadingCardGrid() -> Element {
     }
 }
 
+// Isolated matrix for the closure suite: exercise actual props before raster comparison.
+#[component]
+fn HeadingClosureProbes() -> Element {
+    let types = [
+        None,
+        Some(HeadingType::DISPLAY_1),
+        Some(HeadingType::DISPLAY_2),
+        Some(HeadingType::DISPLAY_3),
+        HeadingType::new("closure-hero").ok(),
+    ];
+    let weights = [
+        None,
+        Some(TextWeight::Normal),
+        Some(TextWeight::Medium),
+        Some(TextWeight::Semibold),
+        Some(TextWeight::Bold),
+    ];
+    rsx! {
+        section { id: "heading-closure-matrix", "aria-label": "Heading contract matrix",
+            for (type_index, heading_type) in types.into_iter().enumerate() {
+                for (weight_index, weight) in weights.into_iter().enumerate() {
+                    for level in LEVELS {
+                        Heading {
+                            key: "{type_index}-{weight_index}-{level.number()}",
+                            level, heading_type: heading_type.clone(), weight,
+                            "data-closure-case": "{type_index}-{weight_index}-{level.number()}",
+                            "Heading Ag 123"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// All four Heading patterns and Text's HeadingLevels cross-family pattern.
 #[component]
 pub fn HeadingExamples() -> Element {
@@ -105,6 +140,7 @@ pub fn HeadingExamples() -> Element {
                     Heading { level, "Heading {level.number()}" }
                 }
             }
+            HeadingClosureProbes {}
             section { id: "heading-probes", style: "display:flex;flex-direction:column;gap:16px;max-width:400px",
                 for (index, heading_type) in [HeadingType::DISPLAY_1, HeadingType::DISPLAY_2, HeadingType::DISPLAY_3].into_iter().enumerate() {
                     Heading { id: "display-{index}", level: HeadingLevel::Two, heading_type, "Hero title" }
