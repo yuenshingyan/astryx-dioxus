@@ -110,6 +110,43 @@ state, fonts and capture provenance), plus a runnable pixel-output comparison
 fixture. No reference captures were available here, and no DOM assertion or
 placeholder non-comparing visual test is presented as visual parity evidence.
 
+## Closure assignment MobileNav-closure-09 (requirements 09–11)
+
+Reviewed project instructions, both port notes, recovery notes and saved commit
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier only).
+Fetched and read pinned `MobileNav.tsx` and all three assigned standalone template
+sources plus `.doc.mjs` metadata at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Existing production code and examples implement the assigned behavior; neither
+production nor styles nor examples changed.
+
+- **09:** Existing `mobile_nav` browser checks compare animated initial/finished
+  coordinates for a right-side entrance in LTR and settled right/left edges in
+  LTR/RTL. Added checks require explicit end placement, `Open from Right`, the
+  `Settings` heading, exact General/Team section recipe and two item icons.
+- **10:** Extended the same executable browser suite with `assertMenuTrigger`
+  assertions for native button, accessible label, dialog reference, ghost and
+  icon-only state, and exact menu path. `assertRecipe` compares Navigation title,
+  both ordered sections and all five item labels, zero item icons, and the local
+  link adaptation. Selected Dashboard and expanded state are asserted too.
+- **11:** `assertRecipe` compares absent title, Main section, Dashboard/Projects
+  and two item icons. Explicit checks require no h2 and a header containing only
+  the close button, while dialog and nav retain their Navigation names. Existing
+  Escape and focus restoration checks remain. Existing Rust `mobile_nav` test
+  `mobile_context_supplies_open_state_and_drawer_id_when_omitted` also checks no
+  h2 and fallback names.
+
+Local checks: `node --check tests/mobile_nav.browser.mjs`, JSON parsing of the
+closure evidence, and `git diff --check`. Cargo, Chrome, background services,
+manual device checks and spoken-output checks were not run. Coordinator must
+execute declared Rust `mobile_nav` and browser `mobile_nav` suites.
+
+Pinned appearance for all three examples remains **BLOCKED**: supply reproducible
+upstream reference captures at the pinned revision (viewport, theme, direction,
+open/closed state, fonts and provenance), plus a runnable pixel-output comparison
+fixture. No reference captures are available here; DOM, icon and geometry checks
+are not visual parity evidence. No placeholder capture or non-comparing visual
+test was added. Parent closure remains coordinator-owned.
+
 ## Open verification and limits
 
 - Rust/SSR and browser suites were not run in the assignment worktree. The checklist remains open. Device/browser verification (especially iOS touch and focus behavior), manual assistive technology, and visual comparison with the published examples remain open.
