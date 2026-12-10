@@ -75,23 +75,50 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${rowTexts(custom)}[2] === 'Infra — 2 people' && ${rowTexts(custom)}[3] === 'Max Ross'`);
 
   assert.deepEqual(await evaluate(rowTexts(paginated)), ['Design Systems (1)', 'Liam Park']);
-  await evaluate(`window.firstGroupedMember = ${paginated}.rows[1]`);
+  // Check every append against the existing DOM prefix, including section headers.
+  const rememberPrefix = async () => evaluate(`window.groupedPrefix = Array.from(${paginated}.rows)`);
+  const assertRetainedPrefix = async () => assert.equal(await evaluate(
+    `window.groupedPrefix.every((row, index) => ${paginated}.rows[index] === row)`
+  ), true, 'loading must append below the reader without replacing or moving existing rows');
+  await rememberPrefix();
   const loadMore = `document.getElementById('table-grouped-load')`;
   await evaluate(`${loadMore}.click()`);
   await waitFor(`${paginated}.rows.length === 3`);
   assert.deepEqual(await evaluate(rowTexts(paginated)), ['Design Systems (2)', 'Liam Park', 'Ava Chen']);
-  assert.equal(await evaluate(`${paginated}.rows[1] === window.firstGroupedMember`), true);
+  await assertRetainedPrefix();
+  await rememberPrefix();
   await evaluate(`${loadMore}.click()`);
   await waitFor(`${paginated}.rows.length === 5`);
   assert.deepEqual(await evaluate(rowTexts(paginated)), ['Design Systems (2)', 'Liam Park', 'Ava Chen', 'Growth (1)', 'Leo Nash']);
+  await assertRetainedPrefix();
+  await rememberPrefix();
+  await evaluate(`${loadMore}.click()`);
+  await waitFor(`${paginated}.rows.length === 7`);
+  assert.deepEqual(await evaluate(rowTexts(paginated)), [
+    'Design Systems (2)', 'Liam Park', 'Ava Chen', 'Growth (1)', 'Leo Nash', 'Infra (1)', 'Mia Cole',
+  ]);
+  await assertRetainedPrefix();
+  await rememberPrefix();
+  await evaluate(`${loadMore}.click()`);
+  await waitFor(`${loadMore}.disabled`);
+  assert.deepEqual(await evaluate(rowTexts(paginated)), [
+    'Design Systems (2)', 'Liam Park', 'Ava Chen', 'Growth (1)', 'Leo Nash', 'Infra (2)', 'Mia Cole', 'Max Ross',
+  ]);
+  await assertRetainedPrefix();
+  assert.equal(await evaluate(`${paginated}.textContent.includes('Zoe Vega')`), false,
+    'filtering must happen before slicing, counts and grouping');
 
   await evaluate(`${loadMore}.previousElementSibling.querySelector('input').click()`);
   await waitFor(`${paginated}.rows.length === 3`);
   assert.deepEqual(await evaluate(rowTexts(paginated)), ['Design Systems (2)', 'Liam Park', 'Ava Chen']);
+  await rememberPrefix();
   await evaluate(`${loadMore}.click()`);
   await waitFor(`${paginated}.rows.length === 5`);
+  await assertRetainedPrefix();
+  await rememberPrefix();
   await evaluate(`${loadMore}.click()`);
   await waitFor(`${loadMore}.disabled`);
+  await assertRetainedPrefix();
   assert.deepEqual(await evaluate(rowTexts(paginated)), [
     'Design Systems (2)', 'Liam Park', 'Ava Chen', 'Growth (1)', 'Leo Nash', 'Infra (2)', 'Mia Cole', 'Max Ross',
   ]);

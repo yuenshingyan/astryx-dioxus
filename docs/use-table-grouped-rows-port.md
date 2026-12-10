@@ -37,6 +37,40 @@ coordinator runs them on the combined commit. These are behavioral assertions,
 not a pinned screenshot comparison, manual device check or spoken-output claim.
 Visual parity and parent closure remain outside this assignment.
 
+## Closure assignment 05 (requirements 05–07)
+
+Re-fetched the pinned `Table/useTableGroupedRows.doc.mjs` and
+`Table/plugins/groupedRows/useTableGroupedRows.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; they match the previously saved
+references. Reviewed recovery notes and `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(the unrelated Stack Toast target fix). No production changes were needed.
+
+- **05 adapter coverage:** `returned_data_plugin_and_id_key_render_only_the_supplied_prefix`
+  destructures all three result fields, compares exact caller IDs for empty,
+  partial and complete slices, passes data/plugin into Table, and asserts the
+  rendered members, headers and loaded counts. This verifies the existing Rust
+  adapter, **not literal upstream plugins/idKey prop compatibility**. Requirement
+  05 remains blocked for that literal contract: approval for a public Table API
+  adaptation and coordinated updates to existing `TablePlugins` callers are
+  prerequisites; the current documented adapter is not silently treated as full
+  closure.
+- **06–07:** Extended `use_table_grouped_rows.browser` to compare exact ordered
+  row lists for every raw prefix, including Infra's count changing from 1 to 2.
+  Expected lists assert group-primary/name-descending-secondary ordering and the
+  filtered manager's absence. Before every append in both modes, the suite saves
+  all existing DOM row objects and asserts each remains at the same index. In
+  whole-section mode the initial one-row cut yields both Design Systems members,
+  and the final cut loads both Infra members together with total count 2.
+  The Rust prefix test also verifies that the hook consumes only supplied data
+  and preserves caller order rather than secretly sorting/slicing full results.
+
+Checks here: `node --check tests/use_table_grouped_rows.browser.mjs`, standalone
+rustfmt check on `tests/use_table_grouped_rows.rs`, JSON parsing and `git diff
+--check`. Cargo and browser execution are intentionally left to the coordinator.
+No appearance requirement is assigned here; these behavioral tests do not claim
+visual parity, manual device coverage, or spoken output. Parent closure remains
+with the coordinator.
+
 ## Blocked / compatibility
 
 - Literal upstream `Table.plugins` / `Table.idKey` wiring is not used. Adding a required field to the public Rust `TablePlugins` struct would break existing complete literals, including those in `examples/showcase/use_table_infinite_scroll.rs` and `tests/use_table_infinite_scroll.rs` (outside this assignment). The additive adapter above preserves existing callers. `TablePlugins.infinite_scroll` continues to admit only flat data; the grouped showcase demonstrates pagination at the caller boundary instead.
