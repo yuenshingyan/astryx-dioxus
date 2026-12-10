@@ -7,5 +7,5 @@
     "InfoTip:04": "info_tip::closed_button_owns_its_name_description_and_disclosure asserts native type=button, caller label/data attributes, owned description, false expansion, absent closed controls, and rejection of spoofed aria/name/id/tabindex/role. info_tip.browser asserts real Tab focus, true expansion only on pin, exact one initial polite live-region help write, silent focus preview and silent second Enter. This checks announcement DOM output, not spoken output; runtime execution is deferred to coordinator."
   },
   "rust": ["info_tip"],
-  "browser": ["info_tip.browser"]
+  "browser": ["info_tip"]
 }
