@@ -1,5 +1,55 @@
 # TextArea checkpoint
 
+## TextArea-closure-09 audit
+
+Reviewed `AGENTS.md`, `docs/queue-recovery.md`, the saved implementation and
+notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and saved counter work
+`79d8e87680aa53e384073b2c80390c970685006d`. Freshly fetched upstream
+`TextArea.tsx`, `TextArea.doc.mjs`, `utils/characters.ts`, and the showcase
+source/doc at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+No production or CSS changes: supported behavior already exists.
+
+- **09:** `text_area_closure` now asserts the native label association,
+  description/status ID references, placeholder, named label-help button and
+  tooltip content, caller start content, semantic leading SVG, and simultaneous
+  decorative start content/spinner/status overlays. The existing severity matrix
+  covers attached/detached status with absent, empty and nonempty messages.
+- **11:** `native_utf16_caps_are_present_in_ssr_without_counter_or_controlled_truncation`
+  checks native caps 0/1/2/4 in server-rendered HTML, preserved emoji/flag/multiline
+  over-length controlled content, and absence of counter/invalid/description
+  coupling. The existing `textarea_renders_initial_text_and_native_limit` remains.
+  Browser enforcement was not rerun. Applications must independently validate
+  `value.encode_utf16().count()` against the native cap on the server; UI limits
+  cannot validate requests that bypass the browser. No application submission
+  validator is introduced in this rendering component.
+- **12:** The existing `TextAreaShowcase` matches the pinned source's empty
+  Description field and `Enter a description...` placeholder. New executable
+  `text_area_closure.browser` asserts these defaults, native accessible name,
+  controlled editing, placeholder visibility after input, and leading-icon
+  description association. It is behavioral evidence, not visual parity.
+
+**BLOCKED 10:** No `max_length` prop or exported `characterCount`/Rust equivalent
+exists in the current implementation. Recovery `79d8e87` requires shared
+`src/utils/characters.rs`, `src/utils/characters/tables.rs`, `src/utils/mod.rs`,
+`src/lib.rs`, `docs/unicode-data-license.txt`, and
+`scripts/generate_grapheme_tables.py`, all outside this assignment's allowlist.
+Prerequisite: coordinator recovery/approval of that shared utility and export
+(or approval of a grapheme dependency and its shared owner), then counter,
+warning/color, zone-announcement and exported-count assertions. Do not recover a
+partial counter or replace grapheme counting with scalar/UTF-16 length.
+
+**BLOCKED pinned appearance (09/12):** No reproducible pinned upstream reference
+captures and executable raster-comparison fixture were supplied. Prerequisite:
+reference captures at the pinned revision with fixed browser, fonts, theme,
+viewport and device scale, plus a comparison against equivalently configured
+port output. DOM assertions do not establish pinned appearance.
+
+Standalone rustfmt, Node syntax checks, JSON parsing and `git diff --check` were
+run locally. Cargo, Chrome, background services, manual device checks and spoken
+output were not run. Suites in `docs/closure-evidence/TextArea-closure-09.json`
+are declared for coordinator execution, not reported as passed. Parent closure
+and the checklist remain with the coordinator.
+
 ## TextArea-closure-05 audit
 
 Integration repair: explicitly typed the keyboard-hints example's `onkeydown`
