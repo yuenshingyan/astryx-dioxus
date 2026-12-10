@@ -30,6 +30,24 @@ try {
   await send('Page.navigate',{url:process.env.TEXT_URL ?? 'http://127.0.0.1:8085'});
   await waitFor('document.querySelectorAll("[data-text-pattern]").length === 31 && document.getElementById("tx-events")?.textContent === "1"');
   await evaluate('document.fonts.ready.then(()=>true)');
+  assert.deepEqual(await evaluate(`(() => {
+    const root = document.querySelector('#tx-inline > .astryx-text');
+    const code = root.querySelector('.astryx-text');
+    const textNodes = [...root.childNodes].filter(node => node.nodeType === Node.TEXT_NODE);
+    const prefix = document.createRange(); prefix.selectNodeContents(textNodes[0]);
+    const suffix = document.createRange(); suffix.selectNodeContents(textNodes.at(-1));
+    const a = prefix.getBoundingClientRect(), b = code.getBoundingClientRect(), c = suffix.getBoundingClientRect();
+    return {
+      text: root.textContent, types: [root.dataset.type, code.dataset.type],
+      codeDisplay: getComputedStyle(code).display,
+      orderedOnOneLine: a.right <= b.left + 1 && b.right <= c.left + 1 &&
+        Math.abs(a.top - c.top) <= 1,
+      heading: root.matches('h1,h2,h3,h4,h5,h6,[role="heading"]'),
+    };
+  })()`), {
+    text: 'Design tokens are themeable and shared across every surface.',
+    types: ['body','code'], codeDisplay: 'inline', orderedOnOneLine: true, heading: false,
+  }, 'mixed body/code preserves inline sequence and does not invent heading semantics');
   await waitFor('document.getElementById("tx-hook-build").dataset.hookState === "true"');
   // Reference fixture is reconstructed directly from the authority, not a
   // published-catalog capture or independently executed React/StyleX build.
@@ -131,7 +149,8 @@ try {
   assert.equal(await evaluate(`(() => {
     const row = document.getElementById('tx-unbroken-flex');
     const text = document.getElementById('tx-unbroken-flex-child');
-    return text.clientWidth < row.clientWidth && row.scrollWidth <= row.clientWidth &&
+    return getComputedStyle(text).minWidth === '0px' &&
+      text.clientWidth < row.clientWidth && row.scrollWidth <= row.clientWidth &&
       text.scrollWidth <= text.clientWidth && text.clientHeight > parseFloat(getComputedStyle(text).lineHeight);
   })()`), true, 'a Text flex child with min-width:0 shrinks beside its label and wraps the token');
   await evaluate('document.documentElement.style.fontSize="32px"');

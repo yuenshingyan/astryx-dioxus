@@ -4,10 +4,112 @@ use astryx_dioxus::{
 };
 use dioxus::prelude::*;
 
+#[path = "../examples/showcase/heading.rs"]
+mod heading_examples;
+#[path = "../examples/showcase/text.rs"]
+mod text_examples;
+
+use heading_examples::HeadingExamples;
+use text_examples::TextExamples;
+
 fn render_element<F: FnOnce() -> Element + Clone + 'static>(render: F) -> String {
     let mut dom = VirtualDom::new_with_props(|render: F| render(), render);
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
+}
+
+fn example_group<'a>(html: &'a str, id: &str, next_marker: &str) -> &'a str {
+    let (_, rest) = html
+        .split_once(&format!("id=\"{id}\""))
+        .expect("example exists");
+    rest.split_once(next_marker).expect("next example exists").0
+}
+
+#[test]
+fn text_showcase_preserves_pinned_name_samples_and_types() {
+    let html = render_element(|| rsx! { TextExamples {} });
+    assert!(html.contains(">Text</h3>"), "{html}");
+    let group = example_group(&html, "tx-showcase", "<h3");
+    for (index, (text_type, sample)) in [
+        ("body", "Body: The bulk of content"),
+        ("large", "Large: Emphasized content"),
+        ("label", "Label: Form and chart labels"),
+        ("supporting", "Supporting: Helper text"),
+        ("code", "Code: const x = 42;"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let root = group.split("<span ").nth(index + 1).expect("sample root");
+        assert!(
+            root.contains(&format!("data-type=\"{text_type}\"")),
+            "{root}"
+        );
+        assert!(root.contains(sample), "{root}");
+    }
+    assert_eq!(group.matches("data-text-pattern=\"showcase\"").count(), 5);
+}
+
+#[test]
+fn text_colors_preserves_name_and_accent_not_metadata_active() {
+    let html = render_element(|| rsx! { TextExamples {} });
+    assert!(html.contains(">Text — Colors</h3>"), "{html}");
+    let group = example_group(&html, "tx-colors", "<h3");
+    for (index, (color, sample)) in [
+        ("primary", "Primary — Default for headings and body text"),
+        ("secondary", "Secondary — Supporting details and metadata"),
+        (
+            "accent",
+            "Accent — Links, emphasis, and accent-colored text",
+        ),
+        ("disabled", "Disabled — Unavailable or inactive content"),
+        ("placeholder", "Placeholder — Empty field hints"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let root = group.split("<span ").nth(index + 1).expect("color root");
+        assert!(root.contains("data-type=\"body\""), "{root}");
+        assert!(root.contains(&format!("data-color=\"{color}\"")), "{root}");
+        assert!(root.contains(sample), "{root}");
+    }
+    assert_eq!(group.matches("data-text-pattern=\"colors\"").count(), 5);
+    assert!(!group.contains("data-color=\"active\""), "{group}");
+}
+
+#[test]
+fn text_heading_levels_uses_heading_family_for_all_six_native_levels() {
+    let html = render_element(|| rsx! { HeadingExamples {} });
+    let group = example_group(&html, "text-heading-levels", "<section");
+    for level in 1..=6 {
+        let root = group
+            .split(&format!("<h{level} "))
+            .nth(1)
+            .expect("native heading");
+        let root = root
+            .split_once(&format!("</h{level}>"))
+            .expect("closed heading")
+            .0;
+        assert!(root.contains("astryx-heading"), "{root}");
+        assert!(root.contains(&format!(">Heading {level}")), "{root}");
+        assert!(!root.contains("astryx-text"), "{root}");
+    }
+}
+
+#[test]
+fn inline_body_code_keeps_order_and_default_text_has_no_heading_role() {
+    let html = render_element(|| rsx! { TextExamples {} });
+    let group = example_group(&html, "tx-inline", "<h3");
+    let before = group.find("Design tokens are ").expect("body prefix");
+    let code = group.find("data-type=\"code\"").expect("nested code type");
+    let word = group.find("themeable").expect("code content");
+    let after = group
+        .find(" and shared across every surface.")
+        .expect("body suffix");
+    assert!(before < code && code < word && word < after, "{group}");
+    assert_eq!(group.matches("<span ").count(), 2, "{group}");
+    assert!(!group.contains("role=\"heading\""), "{group}");
+    assert!(!group.contains("aria-level"), "{group}");
 }
 
 #[test]

@@ -311,6 +311,43 @@ Repair: corrected the evidence browser suite names to omit the entire
 Validated with `verify_queue_contribution.py --require-closure-evidence --list`
 only; no Cargo, Chrome, or browser execution was started.
 
+## Text-closure-09 (agent-05)
+
+Verification-only for Text:09–12; no production code or CSS changed. Read
+`AGENTS.md`, the recovery notes and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (a Stack Toast verifier correction,
+not a Text patch). Re-read pinned `Text.tsx`, `text.stylex.ts` and all three
+assigned templates' `.tsx`/`.doc.mjs` sources at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing examples already preserve
+the five Text samples, Colors' published name with API `accent` rather than
+metadata `active`, mixed inline body/code, ordinary/flex long-token wrapping,
+and the separate Heading h1–h6 composition.
+
+Added SSR tests in `tests/text_closure.rs` render the actual Text/Heading
+showcase components rather than copies: `text_showcase_preserves_pinned_name_samples_and_types`,
+`text_colors_preserves_name_and_accent_not_metadata_active`,
+`text_heading_levels_uses_heading_family_for_all_six_native_levels`, and
+`inline_body_code_keeps_order_and_default_text_has_no_heading_role`. They assert
+ordered samples/types/colors, native roots and family composition. The browser
+`text` suite now asserts mixed body/code content, inline display and ordered
+Range geometry, and explicitly checks computed `min-width:0` in its existing
+320px flex-shrink/non-overflow/multiline assertion. The existing `heading`
+suite covers `#text-heading-levels` on the showcase preview. Rust suites declared:
+`text`, `text_closure`; browser suites: `text`, `heading`.
+
+Ran direct rustfmt (without traversing example modules), `node --check`, JSON
+validation and `git diff --check` only. Cargo, Chrome, browser execution and
+shared checks were not run, as instructed; coordinator execution is required.
+No manual device or spoken-output checks are claimed. Evidence mapping:
+`docs/closure-evidence/Text-closure-09.json`.
+
+**BLOCKED for pinned appearance:** independently executed upstream reference
+captures at the pin with reproducible font/theme/viewport settings, plus an
+executable raster comparison against actual Rust output, are missing. Existing
+source-reconstructed computed-style/geometry comparisons are not visual parity.
+No placeholder captures were added, and parent closure remains with the
+coordinator.
+
 ## Verification
 
 Run from the project root with `CARGO_INCREMENTAL=0`; cargo checks used the
