@@ -7,5 +7,5 @@
     "Timer:08": "Existing showcase Operation that started before mount passes an explicit Unix-millisecond origin 128 seconds before baseline. Existing timer browser waits for this named example and asserts native duration >=128 seconds. Existing timer_scheduler explicit-origin assertions compare 59s/PT59S at mount and 27h 02m/PT97320S across epoch boundaries (passed); added Rust initial-duration test covers explicit origins with renderer-neutral PT0S markup. Rust/browser execution deferred. BLOCKED for pinned appearance pending reproducible pinned captures plus actual rendered-output comparison. No manual device or spoken-output checks claimed."
   },
   "rust": ["timer"],
-  "browser": ["timer", "timer_scheduler"]
+  "browser": ["timer"]
 }
