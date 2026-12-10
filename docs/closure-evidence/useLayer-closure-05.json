@@ -1,0 +1,11 @@
+{
+  "assignment": "useLayer-closure-05",
+  "requirements": {
+    "useLayer:05": "BLOCKED: src/layer/use_layer.rs exports only LayerPlacement, not the shared context renderer or positioning runtime. Pinned getPositionArea/getPositionTryFallbacks require inherited self-* logical direction, flips and centered alignment-axis slides. No hook geometry assertion exists. Existing layer_provider browser assertions 'bottom reserve flips the panel above' and 'inline-end reserve follows RTL' cover only Popover reservations, not useLayer. Prerequisite: shared context hook renderer/anchor/fallback runtime and an executable public-hook fixture for LTR/RTL, overflow flip and centered-slide bounding-box assertions.",
+    "useLayer:06": "BLOCKED: no public hook options, show(), hide(), isOpen, or callback lifecycle exist. No assertion covers default manual persistence, native auto outside dismissal, state transitions or exact onShow/onHide counts. Prerequisite: shared native manual/auto lifecycle and browser toggle reconciliation exposed through the public useLayer controller, then executable lifecycle tests.",
+    "useLayer:07": "BLOCKED: no context mount slot or lazyMount option exists. No assertion covers post-hydration closed DOM retention, lazy first-show mount, hide unmount or retained marker identity. Prerequisite: shared marker-backed context renderer and mount-resolution lifecycle, then hydration/mount transition assertions through the hook.",
+    "useLayer:08": "BLOCKED: no inert template marker or corrective portal resolver exists. Pinned ContextLayerSlot and layerHost.ts were read; no local SSR/client markup comparison or safe/unsafe hosting assertion can run through the absent hook. Prerequisite: renderer-owned marker/portal runtime and fixture comparing SSR/hydrating markup, inline safe hosts, and nearest safe ancestry outside paragraphs/links/buttons/inline/restricted structures. Pinned visual comparison separately requires reproducible reference captures with viewport/direction/theme/font/animation metadata (or authorization to generate them), plus an actual rendered-image comparison; none is claimed. Existing shared_placement_defaults_to_source_above_not_popover_below asserts only enum Above and spelling above, not hosting."
+  },
+  "rust": ["use_layer_closure"],
+  "browser": []
+}

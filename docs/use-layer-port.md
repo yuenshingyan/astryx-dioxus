@@ -86,3 +86,66 @@ Local checks: standalone rustfmt on `tests/use_layer_closure.rs`, JSON parsing,
 and `git diff --check`. Cargo, Chrome, services, Rust test execution and browser
 execution were not run; shared verification is coordinator-owned. No useLayer
 browser suite is declared because no executable useLayer fixture exists.
+
+## useLayer-closure-05: direction, lifecycle, and hosting audit
+
+Assignment `useLayer-closure-05` (agent-06), requirements :05–:08. Re-read
+`AGENTS.md`, the LayerProvider notes, and recovery notes; reviewed the complete
+saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier
+routing only). Re-fetched and read the complete pinned `useLayer.tsx` and
+`useLayer.doc.mjs`; their blob hashes match the reference above. Also read pinned
+`Layer/layerHost.ts` for unsafe-host resolution.
+
+Current inspection of `src/layer/use_layer.rs`, `src/layer/mod.rs`,
+`src/layer/layer_scoped_context.rs`, `src/lib.rs` and tracked hook/example/test
+paths confirms that the public hook is still absent. Only `LayerPlacement` is
+exported from the use_layer module. `LayerContentBoundary` resets provider
+contexts, not DOM hosting. There is no context renderer, controller, inert
+marker, mount resolver, or useLayer browser fixture. No production code changed.
+No additional test can exercise these missing public behaviors; enum assertions
+or a standalone JS simulation would not verify them.
+
+- **useLayer:05 — BLOCKED:** upstream `getPositionArea` uses `self-*` logical
+  keywords against inherited/preserved layer direction; `getPositionTryFallbacks`
+  tries flips then alignment-axis spans/slides. Prerequisite: port the shared
+  context renderer/anchor wiring and fallback runtime, then exercise actual
+  inherited LTR/RTL placement, forced opposite-side overflow, and centered slide
+  with bounding-box assertions. Existing `layer_provider` browser assertions
+  `bottom reserve flips the panel above` and `inline-end reserve follows RTL`
+  exercise Popover reservation behavior only, not this hook or centered slides.
+- **useLayer:06 — BLOCKED:** no hook options or `show`/`hide`/`isOpen` controller
+  exist. Prerequisite: shared native manual/auto popover lifecycle with toggle
+  reconciliation and callback ownership, then assert default manual persistence,
+  native auto outside dismissal, state transitions, and exact callback counts
+  through the public hook. No current assertion covers this contract.
+- **useLayer:07 — BLOCKED:** no lazy mount option or context mount slot exists.
+  Prerequisite: shared marker-backed slot and mount resolution lifecycle, then
+  assert default post-hydration closed DOM retention versus lazy first-show
+  mounting and hide unmounting, with the same marker retained. No current
+  assertion covers these mount transitions.
+- **useLayer:08 — BLOCKED:** no template marker or corrective portal resolver
+  exists. Prerequisite: public context renderer with SSR/client marker parity
+  and a renderer-owned portal to the nearest safe ancestor outside the unsafe
+  chain, preserving dialog boundaries and writing context. Then compare actual
+  server/hydrating markup and test safe inline hosts plus paragraphs, links,
+  buttons, inline and restricted structures (including a safe div inside an
+  unsafe ancestor). No current assertion establishes hosting or hydration parity.
+
+Declared existing executable suite for coordinator execution: Rust
+`use_layer_closure`, whose
+`shared_placement_defaults_to_source_above_not_popover_below` asserts enum
+`Above` and spelling `above` only. It is baseline evidence, not completion of
+:05–:08. No useLayer browser suite is declared because there is no runnable
+fixture. No placeholder suite or implementation was added.
+
+Pinned appearance remains **BLOCKED**: supply reproducible reference images
+from the pinned implementation with viewport/direction/theme/font/animation
+metadata (or authorize their generation), plus the hook runtime/fixture needed
+for an executable rendered-image comparison. Neither DOM checks nor geometry
+assertions prove visual parity. No manual device or spoken-output checks are
+claimed. Parent closure remains coordinator-owned.
+
+Local checks for this audit: evidence JSON parsing, declared Rust suite path and
+assertion-name validation, and `git diff --check`. Cargo, Chrome, browser/Rust
+suite execution, background services, and the full shared checks were not run,
+as requested; the coordinator owns execution.
