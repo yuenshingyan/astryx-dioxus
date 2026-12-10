@@ -1,0 +1,17 @@
+{
+  "assignment": "useToast-closure-09",
+  "requirements": {
+    "useToast:09": "PARTIAL/BLOCKED: use_toast.browser waits for Could not sync files in the identifiable native modal's assertive live region and asserts no hosted card live semantics, excluding the close Button's independent empty status. Added a 240 px long-unbroken-token CSS stress case asserting positive computed gutters on all four edges, row bounds inside the viewport, body scrollWidth == clientWidth, multiline height, and a contained nonzero close button. This mutates DOM content and does not prove renderer content handling, hardware safe areas, speech, or pinned appearance. Full modal routing when focus cannot identify the active modal requires coordinator-owned shared outlet ordering: src/layer/modal_outlet.rs, src/layer/mod.rs, src/dialog/dialog.js, src/drawer/use_drawer_dialog_presence.js, src/bottom_sheet/host.js, src/mobile_nav/mobile_nav.js, outside allowed scope. No visual parity claimed. Browser suite not executed here.",
+    "useToast:10": "use_toast.browser already compares synthetic finger cancellation before/after slop, rejects horizontal/opposite intent, checks mouse exclusion and multi-contact abandonment, compares top/bottom exit offsets to -120%/120%, and waits for Manual dismissal on the callback-bearing top row. Added trusted CDP pen pointer-capture cases comparing pointermove defaultPrevented arrays to [false,false] for horizontal/opposite intent and [false,true] for slop then dominant edge-directed intent; top/upward and bottom/downward removal both require Manual callback. Bottom pen uses a temporary viewport position-attribute change; bottom finger uses the existing bottom host. The narrow layout assertion retains the visible close control. These are executable assertions, not a hardware gesture or desktop text-selection claim. Suite not executed here.",
+    "useToast:11": "Existing docs/use-toast-port.md directs transient save/delete/status feedback to toasts, critical acknowledgment errors to AlertDialog, validation beside fields, and persistent messages to Banner; essential actions require is_auto_hide=false or untimed access elsewhere. Existing use_toast_closure::persistent_action_ignores_duration_and_manual_dismiss_is_idempotent asserts native Undo markup, no duration despite a supplied 25 ms, and exactly-once Manual dismissal. Existing toast_closure.browser waits beyond default timing for persistent actions/upload and exercises Settings Undo. Existing use_toast.browser waits for Automatic expiry at 1500 ms and checks retained Files synced status outside the viewport. Usage guidance is not a runtime restriction on caller content; SSR timing attributes do not alone prove elapsed-time persistence. Suites not executed here."
+  },
+  "rust": [
+    "use_toast_closure",
+    "toast_host"
+  ],
+  "browser": [
+    "use_toast",
+    "toast",
+    "toast_closure"
+  ]
+}
