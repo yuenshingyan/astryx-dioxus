@@ -1,5 +1,35 @@
 # Lightbox implementation checkpoint
 
+## Lightbox-closure-01 verification follow-up
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(including its existing Lightbox tests and port notes) and `docs/queue-recovery.md`.
+Re-read `Lightbox.tsx` and `Lightbox.doc.mjs` from upstream revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`: required visibility/callback/media,
+image/video types, controlled/uncontrolled index, and zoom/autoplay defaults match
+the existing configured API. No production implementation changes were needed.
+
+For **Lightbox:01–04**, `tests/lightbox.rs` already asserts image/video attributes,
+plain-text escaping, single/gallery navigation markup, controlled-index precedence,
+zero/supplied default index, zoom/autoplay flags, and closed media absence. Added
+single-item array/empty-gallery and image-with-autoplay regression assertions.
+`tests/lightbox_closure.browser.mjs` uses the new State ownership showcase to assert
+that rejected index/close requests leave caller-controlled state unchanged, accepting
+requests updates it, and uncontrolled Previous/Next changes both the media and
+counter while notifying the caller. It also asserts fresh-mount default index,
+bounded navigation, literal caption text, video autoplay/native controls, and
+unclaimed video zoom input with zoom requested. Existing `lightbox.browser` covers
+single-image dismissal, controlled gallery navigation, default paused native video,
+and actual image zoom/pan interactions.
+
+Local checks: direct rustfmt check, Node syntax check, and git diff whitespace
+check. Cargo and Chrome were not run, as instructed; the declared Rust and browser
+suites require coordinator execution. These are behavioral assertions, not visual
+comparisons or spoken-output/device evidence. No pinned appearance claim is made;
+there is no reproducible upstream screenshot comparison in this assignment.
+The legacy rich-caption compatibility API and broader presentation limits below
+remain unchanged; parent checklist closure belongs to the coordinator.
+
 `Lightbox` and the original `LightboxMedia` struct remain source-compatible. The new `LightboxWithOptions` takes a `LightboxItem` or a gallery (`Vec` or array). Items require `alt` and accept plain-text `caption`; `LightboxItem::image` selects the default image type. Videos use native inline controls and opt-in autoplay (subject to the browser's autoplay policy). The viewer does not run zoom and pan gestures on videos or intercept their control keys.
 
 Both entry points share the fullscreen native Dialog and its close request and focus behavior. In `LightboxWithOptions`, `index` is caller-controlled when supplied. Otherwise `default_index` initializes local state at mount (zero by default). The active position is bounded to the current gallery; navigation requests do not wrap. Close, Escape, tapping beside the media, or a downward touch drag on a fitted photo request dismissal without changing caller-owned visibility. The stage uses the active media only and resets zoom on media change or close. Previous/next, direction-aware arrows, and horizontal touch swipes navigate; a zoomed image uses arrows, drag, or trackpad scroll to pan instead. Ctrl-wheel and pinch zoom continuously; double-click/double-tap zoom about the pointer, Enter/Space on the zoom surface and +/- toggle 2× about the center, and 0 fits the image. Touch panning carries momentum unless reduced motion is requested.
