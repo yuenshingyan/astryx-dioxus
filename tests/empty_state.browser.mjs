@@ -5,6 +5,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8133'});
+  await send('Page.bringToFront');
   await waitFor(`document.readyState === 'complete' && !!document.getElementById('empty-state-dynamic')`);
   const live = `document.querySelector('[data-astryx-live-region="polite"]')`;
   await waitFor(`${live}?.textContent === ''`);
@@ -92,8 +93,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await evaluate(`${button}.focus()`);
     assert.equal(await evaluate(`document.activeElement === ${button}`), true,
       `${id}: ${label} accepts keyboard focus`);
+    // Include Enter's character payload so CDP triggers native button activation.
     await send('Input.dispatchKeyEvent', {
-      type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13,
+      type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r',
     });
     await send('Input.dispatchKeyEvent', {
       type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13,

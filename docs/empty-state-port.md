@@ -132,3 +132,21 @@ Repair checks: focused rustfmt, evidence JSON parsing, and `git diff --check`
 passed. Cargo and Chrome were not run by instruction; coordinator rerun of the
 declared suites remains required. The reference-capture/raster-comparison blocker
 above is unchanged.
+
+### EmptyState-closure-05 browser input repair
+
+Reviewed the integration check log for `0dfea8b1`: both focused Rust suites
+passed, but `empty_state.browser` timed out waiting for Showcase Clear filters
+feedback after dispatching Enter. The CDP keyDown omitted Enter's character
+payload. Updated `verifyAction` to send `text: '\r'`, matching the existing
+browser suites' native Enter activation protocol, and foregrounded the target
+with `Page.bringToFront`. Exact feedback, keyboard-focus and retained-focus
+assertions remain intact; no synthetic click fallback or retry was added.
+Production code, styles and recipes are unchanged. Re-read the saved result,
+recovery notes, pinned EmptyState implementation and all four upstream recipes.
+
+Repair checks: `node --check tests/empty_state.browser.mjs`, evidence JSON parsing,
+and `git diff --check` passed. Cargo and Chrome were not run by instruction;
+coordinator execution of `empty_state.browser` is still required to verify this
+repair. Pinned appearance remains blocked on reproducible upstream captures and
+an executed matching-output raster comparison as specified above.
