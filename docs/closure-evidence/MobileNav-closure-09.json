@@ -1,0 +1,10 @@
+{
+  "assignment": "MobileNav-closure-09",
+  "requirements": {
+    "MobileNav:09": "Existing mobile_nav browser assertions compare the end drawer's animated initial left coordinate with its finished coordinate (right-to-left entrance in LTR), then compare its settled physical right edge with the dialog edge; RTL compares the left edge. Added assertions require data-side=end, Open from Right, Settings title, exact General/Team section recipe and two item SVGs. Behavior already exists; production unchanged. BLOCKED for pinned appearance: reproducible pinned upstream reference captures with viewport/theme/direction/state/fonts/provenance and a runnable output pixel-comparison fixture are missing. Geometry/DOM checks are not visual parity evidence.",
+    "MobileNav:10": "Extended mobile_nav browser assertMenuTrigger checks native BUTTON, Open Navigation label, linked dialog, popup semantics, ghost class, icon-only state and exact menu path. assertRecipe compares Navigation title, ordered Main/Settings sections and all five link labels, zero item icons, and offline local links; selected Dashboard and expanded state are asserted. Existing Escape/focus-return checks remain. Production unchanged. Pinned appearance BLOCKED on reproducible pinned captures and a runnable pixel-output comparison fixture.",
+    "MobileNav:11": "Extended mobile_nav browser assertRecipe compares absent title, Main section, Dashboard/Projects order and two item SVGs. Assertions require no h2, a one-child header containing Close navigation, and Navigation names on dialog and nav. Menu trigger, Escape and restored focus are checked. Existing mobile_nav Rust mobile_context_supplies_open_state_and_drawer_id_when_omitted asserts omitted h2 and fallback Navigation names. Production unchanged. Pinned appearance BLOCKED on reproducible pinned captures and a runnable pixel-output comparison fixture."
+  },
+  "rust": ["mobile_nav"],
+  "browser": ["mobile_nav"]
+}

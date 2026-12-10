@@ -93,7 +93,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   const end = 'mobile-nav-end';
   const endPanel = `${byId(end)}.firstElementChild`;
+  const assertRecipe = async (id, title, sections, iconCount) => {
+    const target = byId(id);
+    assert.equal(await evaluate(`${target}.querySelector('.astryx-mobile-nav__title')?.textContent ?? null`), title);
+    assert.deepEqual(await evaluate(`Array.from(${target}.querySelectorAll('.astryx-side-nav-section'), section => ({
+      title: section.querySelector('.astryx-side-nav-section__title').textContent,
+      items: Array.from(section.querySelectorAll('a'), link => link.textContent.trim()),
+    }))`), sections, `${id}: ordered section and item recipe`);
+    assert.equal(await evaluate(`${target}.querySelectorAll('.astryx-side-nav-item__icon svg').length`), iconCount);
+    assert.ok(await evaluate(`Array.from(${target}.querySelectorAll('a')).every(link => link.getAttribute('href') === '#mobile-nav-examples')`),
+      `${id}: offline local-link adaptation`);
+  };
+  const assertMenuTrigger = async id => {
+    assert.deepEqual(await evaluate(`(() => {
+      const button = ${byId(`open-${id}`)};
+      return [button.tagName, button.getAttribute('aria-label'), button.getAttribute('aria-controls'),
+        button.getAttribute('aria-haspopup'), button.classList.contains('astryx-button--ghost'),
+        button.getAttribute('data-icon-only'), button.querySelector('svg path')?.getAttribute('d')];
+    })()`), ['BUTTON', 'Open Navigation', id, 'dialog', true, 'true', 'M4 6h16M4 12h16M4 18h16']);
+  };
+  assert.equal(await evaluate(`${byId(`open-${end}`)}.textContent.trim()`), 'Open from Right');
+  assert.equal(await evaluate(`${byId(end)}.dataset.side`), 'end');
   await open(end);
+  await assertRecipe(end, 'Settings', [{title: 'Settings', items: ['General', 'Team']}], 2);
   await edge(end, 'left');
   await key('Escape', 27);
   await closedAndRestored(end);
@@ -113,13 +135,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await key('Escape', 27);
   await closedAndRestored(end);
 
+  await assertMenuTrigger('mobile-nav-showcase');
   await open('mobile-nav-showcase');
-  assert.equal(await evaluate(`${byId('mobile-nav-showcase')}.querySelectorAll('.astryx-side-nav-section').length`), 2);
+  await assertRecipe('mobile-nav-showcase', 'Navigation', [
+    {title: 'Main', items: ['Dashboard', 'Projects', 'Analytics']},
+    {title: 'Settings', items: ['General', 'Team']},
+  ], 0);
+  assert.equal(await evaluate(`${byId('mobile-nav-showcase')}.querySelector('a[aria-current="page"]').textContent.trim()`), 'Dashboard');
+  assert.equal(await evaluate(`${byId('open-mobile-nav-showcase')}.getAttribute('aria-expanded')`), 'true');
   await key('Escape', 27);
   await closedAndRestored('mobile-nav-showcase');
   const untitled = 'mobile-nav-without-title';
+  await assertMenuTrigger(untitled);
   await open(untitled);
+  await assertRecipe(untitled, null, [{title: 'Main', items: ['Dashboard', 'Projects']}], 2);
+  assert.equal(await evaluate(`${byId(untitled)}.querySelector('h2')`), null,
+    'Without Title omits the heading, not the dismiss control');
   assert.equal(await evaluate(`${byId(untitled)}.querySelector('.astryx-mobile-nav__header').childElementCount`), 1);
+  assert.equal(await evaluate(`${byId(untitled)}.querySelector('.astryx-mobile-nav__header').firstElementChild.getAttribute('aria-label')`), 'Close navigation');
+  assert.equal(await evaluate(`${byId(untitled)}.querySelector('nav').getAttribute('aria-label')`), 'Navigation');
   assert.equal(await evaluate(`${byId(untitled)}.getAttribute('aria-label')`), 'Navigation');
   await key('Escape', 27);
   await closedAndRestored(untitled);
