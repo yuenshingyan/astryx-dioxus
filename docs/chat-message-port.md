@@ -89,6 +89,33 @@ Rust suites `chat_message` and `chat_message_closure` and browser suite
 closure remains with the coordinator; appearance for `:06–08` remains blocked by
 the reproducible reference/capture-comparison prerequisite below.
 
+### ChatMessage-closure-09 follow-up
+
+Reviewed the saved contribution `9d49326a53c2f8886abbecc939d30e0ef3dc496f`
+as preserved at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes,
+current wrapper/bubble/metadata implementations and showcase. Re-read pinned
+`Chat/ChatMessage.tsx` and `ChatMessageShowcase.{doc.mjs,tsx}` directly from
+`meta/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The doc explicitly requests avatar and name although its TSX omits them; the
+existing Rust showcase includes both. No production or showcase code changed.
+
+Extended executable browser suite `chat_message` with the named assertion
+`ChatMessageShowcase grouped user/read receipt and named ghost assistant details`.
+It compares the exact two-article transcript: user first/last filled bubbles and
+copy; exactly one final-bubble-owned metadata row; semantic timestamp value and
+caption; read status value, caption, title and decorative icon; assistant single
+ghost bubble/copy, transparent paint, one avatar, bubble-owned Agent name,
+semantic timestamp and model footer; no wrapper name/metadata or assistant
+receipt; and the 600px list cap. Existing group-corner and alignment assertions
+remain. These are composition/layout checks, **not pinned visual comparisons**.
+
+Local checks: `node --check tests/chat_message.browser.mjs` and `git diff --check`.
+Cargo and Chrome were deliberately not run; the coordinator must execute existing
+Rust suites `chat_message` and `chat_message_closure` and browser suite
+`chat_message`. No manual device checks or spoken output are claimed. Pinned
+appearance for `:09` remains BLOCKED by the reference/comparison prerequisite
+below; parent closure stays with the coordinator.
+
 ### Blocked
 
 - Pinned appearance: no reproducible upstream reference captures or executable
