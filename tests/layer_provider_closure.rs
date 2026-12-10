@@ -58,6 +58,52 @@ fn default_provider_has_no_empty_viewport_and_keeps_children_outside_one_nested_
 }
 
 #[component]
+fn NestedInsetFixture() -> Element {
+    rsx! {
+        LayerProvider { inset: LayerInset { block_end: Some(56.into()), ..LayerInset::default() },
+            Popover { label: "Root layer", content: rsx! { "Root" } }
+            LayerProvider { inset: LayerInset { block_end: Some(120.into()), ..LayerInset::default() },
+                LayerProbe {}
+                LayerProvider { Application {} }
+            }
+            Popover { label: "Sibling layer", content: rsx! { "Sibling" } }
+        }
+    }
+}
+
+#[test]
+fn nested_inset_changes_only_subtree_layers_and_keeps_one_root_owned_toast_viewport() {
+    let mut dom = VirtualDom::new(NestedInsetFixture);
+    dom.rebuild_in_place();
+    let html = enqueue(&mut dom, 7);
+    let root_edge = "--_astryx-layer-inset-block-end:56px;";
+    let nested_edge = "--_astryx-layer-inset-block-end:120px;";
+    let nested = tag_with(&html, "aria-label=\"Reserved layer\"");
+    assert!(nested.contains(nested_edge));
+    assert!(!nested.contains(root_edge));
+    for marker in [
+        "aria-label=\"Root layer\"",
+        "aria-label=\"Sibling layer\"",
+        "class=\"astryx-toast-viewport\"",
+    ] {
+        let tag = tag_with(&html, marker);
+        assert!(tag.contains(root_edge), "{tag}");
+        assert!(!tag.contains(nested_edge), "{tag}");
+    }
+    // Enqueue from below both nested providers: they must share the root queue.
+    assert_eq!(html.matches("class=\"astryx-toast-viewport\"").count(), 1);
+    assert_eq!(
+        html.matches("class=\"astryx-toast-viewport__row\"").count(),
+        5
+    );
+    assert!(html.contains("data-position=\"bottom-end\""));
+    for index in 0..7 {
+        assert_eq!(html.contains(&format!("Notice {index}")), index >= 2);
+    }
+    assert!(html.find("</main>").unwrap() < html.find("astryx-toast-viewport").unwrap());
+}
+
+#[component]
 fn ConfiguredViewport(position: ToastPosition, count: usize) -> Element {
     rsx! { ToastViewport { position, max_visible: count, Application {} } }
 }
