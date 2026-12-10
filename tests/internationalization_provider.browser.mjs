@@ -18,9 +18,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   const override = `document.getElementById('i18n-overrides')`;
   await waitFor(`${override}?.querySelector('input')?.placeholder === 'Choose a date…'`);
-  assert.equal(await evaluate(`${override}.querySelector('.astryx-date-input__picker').ariaLabel`), 'Open calendar');
+  const overridePicker = `${override}.querySelector('.astryx-date-input__picker')`;
+  assert.equal(await evaluate(`${overridePicker}.ariaLabel`), 'Open calendar');
   await evaluate(`${override}.querySelector('[data-value="pt-BR"]').click()`);
   await waitFor(`${override}?.querySelector('input')?.placeholder === 'Select a date'`);
+  assert.equal(await evaluate(`${overridePicker}.ariaLabel`), 'Open calendar');
   await evaluate(`${override}.querySelector('[data-value="en"]').click()`);
   await waitFor(`${override}?.querySelector('input')?.placeholder === 'Choose a date…'`);
 
@@ -31,6 +33,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${nav}.querySelector('[aria-current=page]')?.textContent.trim() === '3'`);
   await evaluate(`${local}.querySelector(':scope > button').click()`);
   await waitFor(`${nav}.textContent.includes('Next page') && ${nav}.textContent.includes('Previous page')`);
+  assert.equal(await evaluate(`${nav}.querySelector('[aria-current=page]').textContent.trim()`), '3');
+  await evaluate(`${local}.querySelector(':scope > button').click()`);
+  await waitFor(`${nav}.textContent.includes('Próxima página') && ${nav}.textContent.includes('Página anterior')`);
   assert.equal(await evaluate(`${nav}.querySelector('[aria-current=page]').textContent.trim()`), '3');
 
   const rtl = `document.getElementById('i18n-rtl-direction')`;
@@ -50,6 +55,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const canvas = `${hook}?.querySelector('canvas')`;
   const checkSparkline = async (direction, latest, opposite) => {
     await waitFor(`${canvas}?.dataset.direction === '${direction}' && getComputedStyle(${canvas}).direction === '${direction}'`);
+    // Compare the actual context consumer and caller-owned wrapper to the host Intl API.
+    assert.equal(await evaluate(`(() => {
+      const wrapper = ${canvas}.closest('[lang]');
+      const locale = new Intl.Locale(wrapper.lang);
+      const info = typeof locale.getTextInfo === 'function' ? locale.getTextInfo() : locale.textInfo;
+      return info.direction === ${canvas}.dataset.direction && wrapper.dir === info.direction;
+    })()`), true);
     await waitFor(`(() => {
       const context = ${canvas}.getContext('2d');
       return context.getImageData(${latest}, 5, 1, 1).data[3] === 255 &&

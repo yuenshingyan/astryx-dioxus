@@ -25,6 +25,36 @@ Audited against [the provider implementation](https://github.com/meta/astryx/blo
   - Schedule has no implementation in this checkout. Native server-side Temporal/polyfill support is not available with the current host; implementing a native runtime adapter requires an approved integration outside this queue.
 - The existing `src/lib.rs` re-exports the provider and its props, but not a public i18n module. This change uses the re-exported props type for the direction and calendar helpers; root-level hook/helper/type exports require `src/lib.rs`.
 
+## Closure assignment 01 (requirements 01–04)
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md`; this assignment does not repeat the saved implementation.
+Re-read the pinned provider, provider docs, `getLocaleDirection.ts`, and
+`utils/calendarSystem.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+No production change was needed for these four requirements.
+
+- `open_ended_locale_resolves_exact_then_parent_then_english_per_key` adds SSR
+  assertions for exact pt-BR precedence, pt-PT → pt, stripping a Unicode extension,
+  zh-Hant-TW → zh-Hant, and sw-KE → English, including missing-key fallback and
+  absence of provider-owned DOM direction/language.
+- `omitted_catalogs_and_absent_provider_both_use_english` independently checks
+  both rendered sections for English Previous/Next labels.
+- The existing browser suite now switches the local catalog PT → EN → PT while
+  retaining page 3, checks the unoverridden picker label after switching override
+  locale, and compares context-derived canvas direction and the caller's wrapper
+  direction against the running browser's `Intl.Locale` direction on EN → AR → EN.
+- Existing direction SSR tests cover explicit LTR/RTL and omitted direction;
+  `retaining_calendar_request_does_not_require_temporal` asserts exact preservation
+  of all 16 documented calendar IDs. Existing resolver tests distinguish preserved
+  requests from native display fallback when Temporal is unavailable.
+
+Verification here: direct rustfmt on the new Rust test, JavaScript syntax check,
+JSON parse, and `git diff --check` only. Rust and browser suites are declared in
+`docs/closure-evidence/InternationalizationProvider-closure-01.json` for coordinator
+execution; neither Cargo nor Chrome was run. This nonvisual provider assignment
+makes no pinned-appearance, device, or spoken-output claim. Parent closure and
+unrelated consumer/calendar/visual blockers below remain with the coordinator.
+
 ## Tests and remaining checks
 
 `tests/internationalization_provider.rs` covers override precedence, English fallback, nesting, DOM absence, native direction (default, derived, explicit, script), and the calendar resolver (native default, locale keyword ignored, component override, unsupported calendar, and missing Temporal). A colocated test checks that every valid identifier survives provider normalization without Temporal. `tests/internationalization_provider.browser.mjs` covers live catalog and override selection, the picker's accessible name, page state retained across locale changes, real layout mirroring, and LTR → RTL → LTR sparkline redraws on the same canvas (computed direction, latest-point pixel, and clearing of the previous side). The sparkline redraws in a direction-dependent effect instead of relying on the canvas mounting again. Rust/SSR and browser execution are left to the coordinator.
