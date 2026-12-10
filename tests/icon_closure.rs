@@ -1,4 +1,4 @@
-use astryx_dioxus::{Icon, IconDefaultSizeProvider, IconSize};
+use astryx_dioxus::{Icon, IconButton, IconDefaultSizeProvider, IconSize};
 use dioxus::prelude::*;
 
 fn render(component: fn() -> Element) -> String {
@@ -34,6 +34,40 @@ const COLORS: [(&str, &str); 20] = [
     ("pink", "var(--color-icon-pink,pink)"),
     ("purple", "var(--color-icon-purple,purple)"),
 ];
+
+#[test]
+fn direct_artwork_composes_base_styles_before_xstyle_and_inline_style() {
+    let html = render(|| {
+        rsx! {
+            Icon {
+                icon: rsx! { CallerSvg {} },
+                size: IconSize::Large,
+                color: "success",
+                class: "caller-class",
+                xstyle: "opacity:0.5;color:red",
+                style: "opacity:0.75;color:blue",
+            }
+        }
+    });
+    let root = html.split('>').next().expect("icon root");
+    assert!(root.contains("astryx-icon caller-class"), "{html}");
+    assert!(root.contains("width:var(--_icon-width, 1.5rem)"), "{html}");
+    assert!(
+        root.contains("height:var(--_icon-height, 1.5rem)"),
+        "{html}"
+    );
+    assert!(
+        root.contains(
+            "color:var(--color-icon-success);opacity:0.5;color:red;opacity:0.75;color:blue"
+        ),
+        "{html}"
+    );
+    assert_eq!(
+        html.matches("data-caller-svg=\"true\"").count(),
+        1,
+        "{html}"
+    );
+}
 
 #[test]
 fn every_documented_color_selects_its_icon_token_and_default_inherits() {
@@ -108,6 +142,71 @@ fn svg_component_artwork_and_named_artwork_share_size_precedence() {
         );
         assert!(
             html.contains(&format!("height:var(--_icon-height, {dimension})")),
+            "{html}"
+        );
+    }
+}
+
+#[test]
+fn named_and_direct_icons_apply_the_label_contract_to_the_exposed_root() {
+    for is_direct in [false, true] {
+        for label in [None, Some(""), Some("Completed")] {
+            let mut dom = VirtualDom::new_with_props(
+                |(is_direct, label): (bool, Option<&'static str>)| {
+                    let label = label.map(str::to_owned);
+                    if is_direct {
+                        rsx! { Icon { icon: rsx! { CallerSvg {} }, label } }
+                    } else {
+                        rsx! { Icon { icon: "success", label } }
+                    }
+                },
+                (is_direct, label),
+            );
+            dom.rebuild_in_place();
+            let html = dioxus_ssr::render(&dom);
+            let root = html.split('>').next().expect("icon root");
+            if let Some("Completed") = label {
+                assert!(root.contains("role=\"img\""), "{html}");
+                assert!(root.contains("aria-label=\"Completed\""), "{html}");
+                assert!(!root.contains("aria-hidden="), "{html}");
+                assert_eq!(html.matches("role=\"img\"").count(), 1, "{html}");
+            } else {
+                assert!(root.contains("aria-hidden=\"true\""), "{html}");
+                assert!(!html.contains("role=\"img\""), "{html}");
+                assert!(!html.contains("aria-label="), "{html}");
+            }
+        }
+    }
+}
+
+#[test]
+fn interactive_parents_name_the_control_without_naming_the_decorative_icon() {
+    let html = render(|| {
+        rsx! {
+            button { "aria-label": "Find items", Icon { icon: "search" } }
+            a { href: "/details", "aria-label": "Open details", Icon { icon: rsx! { CallerSvg {} } } }
+            IconButton { label: "Close panel", icon: rsx! { Icon { icon: rsx! { CallerSvg {} } } } }
+        }
+    });
+    for label in ["Find items", "Open details", "Close panel"] {
+        assert_eq!(
+            html.matches(&format!("aria-label=\"{label}\"")).count(),
+            1,
+            "{html}"
+        );
+    }
+    assert!(!html.contains("role=\"img\""), "{html}");
+    assert!(html.matches("astryx-icon ").count() >= 2, "{html}");
+    for root in html.split("<span").filter(|part| {
+        part.split('>')
+            .next()
+            .is_some_and(|tag| tag.contains("astryx-icon "))
+    }) {
+        assert!(
+            root.split('>')
+                .next()
+                .expect("icon root")
+                .contains("aria-hidden=\"true\""),
             "{html}"
         );
     }

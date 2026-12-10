@@ -83,6 +83,39 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       ? 'document.documentElement.removeAttribute("style")'
       : `document.documentElement.setAttribute('style', ${JSON.stringify(originalRootStyle)})`);
   }
+  // Observe the callback on the live Dioxus fixture, not an SVG lookup made
+  // by the test in place of the callback. Only the callback writes this marker.
+  const svgObserved = `(() => {
+    const target = document.querySelector('#icon-ref-target');
+    const svg = target?.querySelector('svg');
+    return svg?.getAttribute('data-icon-ref-reached') === 'true'
+      && !target.querySelector('.astryx-icon').hasAttribute('data-icon-ref-reached')
+      && document.querySelector('#icon-ref-observation').textContent === 'svg:http://www.w3.org/2000/svg';
+  })()`;
+  await waitFor(svgObserved);
+  await evaluate(`window.__iconClosurePreviousSvg = document.querySelector('#icon-ref-target svg')`);
+  await evaluate(`document.querySelector('#icon-ref-direct').click()`);
+  await waitFor(`(${svgObserved}) && !window.__iconClosurePreviousSvg.isConnected`);
+  assert.equal(await evaluate(`window.__iconClosurePreviousSvg.isConnected`), false);
+  assert.equal(await evaluate(`document.querySelector('#icon-ref-target svg') === window.__iconClosurePreviousSvg`), false);
+  assert.deepEqual(await evaluate(`(() => {
+    const icon = document.querySelector('#icon-ref-target .astryx-icon');
+    const style = getComputedStyle(icon);
+    return [icon.classList.contains('icon-ref-custom'), style.width, style.height, style.color, style.opacity];
+  })()`), [true, '16px', '16px', 'rgb(12, 34, 56)', '0.75']);
+
+  await evaluate(`document.querySelector('#icon-ref-text').click()`);
+  await waitFor(`document.querySelector('#icon-ref-observation').textContent === 'null'
+    && document.querySelector('#icon-ref-target svg') === null`);
+  assert.equal(await evaluate(`document.querySelector('#icon-ref-target').textContent.includes('Glyph without SVG')`), true);
+  await evaluate(`document.querySelector('#icon-ref-direct').click()`);
+  await waitFor(svgObserved);
+  await evaluate(`window.__iconClosurePreviousSvg = document.querySelector('#icon-ref-target svg')`);
+  await evaluate(`document.querySelector('#icon-ref-hide').click()`);
+  await waitFor(`document.querySelector('#icon-ref-observation').textContent === 'null'
+    && document.querySelector('#icon-ref-target .astryx-icon') === null`);
+  assert.equal(await evaluate(`window.__iconClosurePreviousSvg.isConnected`), false);
+  await evaluate(`delete window.__iconClosurePreviousSvg`);
   assert.deepEqual(exceptions, []);
-  console.log('Icon closure: all four rem sizes at 16/20px roots match pinned search RGBA captures');
+  console.log('Icon closure: pinned search RGBA captures; live SVG refs on named/direct mount, replacement, no SVG and detach; composed styles');
 });

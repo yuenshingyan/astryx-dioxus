@@ -1,0 +1,17 @@
+{
+  "assignment": "Icon-closure-05",
+  "requirements": {
+    "Icon:05": "BLOCKED: pinned Icon/index.ts defines an empty app-augmentable IconVariantMap, but current Icon has no variant prop or theme iconVariants integration. IconRequest.variant is always None. Prerequisites: authorization for src/theme/component.rs, src/theme/mod.rs and src/lib.rs, plus approval of the Rust application-extensible variant API. Must gate active and defining-theme lists, ignore direct-artwork variants, and never emit variant to DOM. No passing assertion is claimed for this missing behavior.",
+    "Icon:06": "icon_closure::named_and_direct_icons_apply_the_label_contract_to_the_exposed_root asserts omitted/empty labels hide the root without role or label, and Completed yields exactly one img role plus aria-label and no root aria-hidden, for both source modes. interactive_parents_name_the_control_without_naming_the_decorative_icon asserts each button/link/IconButton name occurs once and Icon roots remain hidden without img roles. Tests added, execution deferred; no spoken-output claim.",
+    "Icon:07": "Partial existing coverage: icon::bootstrap_factories_can_make_artwork_on_another_thread asserts explicit lg and non-render md under a Small provider across threads; named_icons_render_registered_glyphs_and_omit_unknown_or_empty_entries asserts synchronous renderer suppression produces no wrapper or fallback. BLOCKED for scoped theme precedence and variant requests: same theme-owner/export authorization and extensible-variant API approval as Icon:05 are required. Existing register_icons node/Rc entries are UI-thread-local; only register_factories is process-wide. No full parity claim.",
+    "Icon:08": "icon_closure::direct_artwork_composes_base_styles_before_xstyle_and_inline_style asserts base dimensions/classes and ordered color/opacity declarations; existing icon::named_icons_compose_size_color_class_and_caller_styles covers named sources. icon_closure browser assertions use a callback-only SVG marker, namespace/tag observation, distinct replacement node and disconnected old node, null for no-SVG glyph and unmount, plus computed size/color/opacity/class. Existing same suite reproduces pinned-search reference captures and compares every RGBA channel for four sizes at two root sizes, not merely DOM geometry. Executable Rust/browser suites were not run locally."
+  },
+  "rust": [
+    "icon",
+    "icon_closure"
+  ],
+  "browser": [
+    "icon_closure",
+    "icon"
+  ]
+}
