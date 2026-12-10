@@ -71,6 +71,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       for (const property of ['paddingInlineStart', 'paddingInlineEnd', 'scrollPaddingInlineStart', 'scrollPaddingInlineEnd']) {
         assert.equal(await evaluate(`getComputedStyle(${scroller})['${property}']`), `${pixels}px`, `${direction} ${token} ${property}`);
       }
+      // Start each case at the inline start: changing padding can re-snap the
+      // previously selected slide, so cases must not inherit its scroll position.
+      await evaluate(`${scroller}.scrollTo({left: 0, behavior: 'instant'})`);
+      await waitFor(`Math.abs(${scroller}.scrollLeft) <= 1`);
       const alignment = `(() => {
         const row = ${scroller}, item = row.children[1].getBoundingClientRect();
         const viewport = row.getBoundingClientRect();
@@ -79,8 +83,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await evaluate(`(() => {
         const row = ${scroller};
         const delta = (${alignment} - ${pixels}) * ${direction === 'rtl' ? -1 : 1};
-        // Request an off-stop offset: native snap must settle back to the padded start.
-        row.scrollBy({left: delta + ${direction === 'rtl' ? -11 : 11}, behavior: 'instant'});
+        // Use an intended end position, not scrollBy's intended direction. A
+        // directional request from an already selected stop can skip that stop.
+        // Native snap must correct this off-stop target to the padded start.
+        row.scrollTo({left: row.scrollLeft + delta + ${direction === 'rtl' ? -11 : 11}, behavior: 'instant'});
       })()`);
       await waitFor(`Math.abs(${alignment} - ${pixels}) <= 1`);
     }

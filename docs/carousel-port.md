@@ -80,6 +80,23 @@ viewport, theme, font and state setup) and a raster comparison of rendered port
 captures against them. The geometry/mask assertions above are not visual parity.
 Hook-valued paging and the onboarding recipe remain outside this assignment.
 
+## Carousel-closure-01 integration repair
+
+Coordinator checkpoint `cf0ec86c2292d8e43d0c86561c0074a3ea6377c1` passed
+all three `carousel` SSR tests but failed the browser padding `0.5` alignment
+assertion. The padding loop reused the preceding selected snap stop and issued
+`scrollBy`, an intended-direction request that can exclude the current stop from
+snap selection. The repaired test resets to inline start for each padding and
+uses an absolute off-stop `scrollTo` target (intended end position). It retains
+the real native-snap alignment comparison within 1px for all eleven steps in
+both directions; no production code or tolerances changed.
+
+Local repair checks: `node --check tests/carousel.browser.mjs`,
+`node tests/carousel_wheel.mjs`, JSON parsing and `git diff --check` passed.
+Cargo and Chrome were not run as instructed; coordinator execution of the
+repaired browser suite is still required. The pinned visual-reference blocker
+above remains unchanged. No integration checkpoint was merged.
+
 ## Blocked requirements
 
 `Carousel:04` and `Carousel:11` can use the new `CarouselWithSnapPaging` companion, which preserves `CarouselProps.has_snap: bool`. The exact `Carousel { has_snap: paging }` spelling remains blocked on approval for a public API change. Browser and physical-input verification for the paging companion and example are still open.
