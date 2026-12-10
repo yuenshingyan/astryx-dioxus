@@ -52,3 +52,37 @@ commit and the Dioxus output under identical theme, font, viewport, root size, a
 browser settings, with an actual output-image comparison run by the coordinator.
 The source/rem assertions establish the size contract, not visual parity. This
 supersedes the earlier checkpoint's absence-of-blockers statement for visual closure.
+
+## Closure assignment InfoTip-closure-05 (requirements 05–08)
+
+Reviewed `AGENTS.md`, recovery notes, and the saved example at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. Re-fetched the pinned upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e` InfoTip implementation, API doc,
+component spec, and all three template implementations and template docs.
+The existing showcase matches their titles, metric/permission copy, accessible
+labels, and Stack/Text composition; no production or showcase change was needed.
+Upstream documents sizes and layout customization, not color/placement/style
+presets. Metric definitions, permission notes, and field help are content patterns.
+
+- `info_tip`: added
+  `content_patterns_share_the_default_trigger_without_style_variants`, asserting
+  the same base class, empty inline style, default small glyph, and absence of
+  variant/placement/color markers for three help-content patterns.
+- `info_tip.browser`: existing heading and six-row tuple comparisons assert the
+  compact example, each label immediately preceding its info button, displayed
+  values, accessible names, and associated definition/permission text. Added
+  absence of editing controls and a focus/Enter/Escape cycle for all six triggers,
+  asserting each pins its own rendered help surface and controls ID, then closes.
+  These are DOM/interaction assertions, not image comparisons.
+- Passed locally: `node --check tests/info_tip.browser.mjs`,
+  `rustfmt --edition 2024 --check tests/info_tip.rs`, `git diff --check`.
+  Cargo and browser runtime checks were deliberately not run; the coordinator
+  should execute `info_tip` and `info_tip.browser`. No Chrome, background service,
+  manual-device check, or spoken-output check was performed.
+
+BLOCKED: Pinned appearance for the three named patterns still lacks reproducible
+upstream reference captures and an executable comparison against Dioxus captures.
+Prerequisite: capture both implementations at the pinned commit with identical
+browser version, viewport, theme, bundled font, root size, and UI state; provide
+those reference images and run an actual image comparison. Existing DOM tests
+cannot close visual parity. Parent closure remains with the coordinator.

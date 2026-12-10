@@ -53,6 +53,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
   };
 
+  // Each content pattern must expose its own help, not only a hidden description.
+  assert.equal(await evaluate(`${section}.querySelectorAll('input, select, textarea, [contenteditable="true"]').length`), 0,
+    'permission examples present read-only values rather than editing controls');
+  const patternLabels = [
+    'About this metric', 'About active users', 'About retention', 'About median session',
+    'Who can change owner', 'Who can change visibility',
+  ];
+  for (const label of patternLabels) {
+    const trigger = `${section}.querySelector('button[aria-label=${JSON.stringify(label)}]')`;
+    const surface = `document.getElementById(${trigger}.getAttribute('aria-describedby'))`;
+    await evaluate(`${trigger}.focus()`);
+    await waitFor(`${surface}.matches(':popover-open')`);
+    await press('Enter', 13, '\r');
+    await waitFor(`${surface}.matches(':popover-open') && ${trigger}.getAttribute('aria-expanded') === 'true'`);
+    assert.equal(await evaluate(`${trigger}.getAttribute('aria-controls') === ${surface}.id`), true,
+      `${label} pins its own definition or permission note`);
+    assert.ok(await evaluate(`${surface}.getBoundingClientRect().width > 0 && ${surface}.getBoundingClientRect().height > 0`),
+      `${label} help has a rendered surface (not a visual parity assertion)`);
+    await press('Escape', 27);
+    await waitFor(`!${surface}.matches(':popover-open') && ${trigger}.getAttribute('aria-expanded') === 'false'`);
+  }
+  await evaluate('document.activeElement.blur()');
+
   await closed();
   await evaluate(`(() => {
     ${button}.scrollIntoView({block: 'center'});
