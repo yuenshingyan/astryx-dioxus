@@ -7,5 +7,5 @@
     "List:12": "BLOCKED: reorder catalog strings exist but no session consumes them. Requires the shared factory start(key), List-owned session/handle/hint and Item-owned disabled state in src/item/component.rs (outside allowed paths), then committed position/neighbors, fixed-row refusal, Move/Done tap controls, caller-start focus and focusable/inert disabled-handle assertions. No announcement, device or spoken-output checks are claimed. Existing list.browser asserts native-row stacking and caller Tab order, not reordering or visual parity."
   },
   "rust": ["list", "list_closure"],
-  "browser": ["list.browser", "list_closure.browser"]
+  "browser": ["list", "list_closure"]
 }
