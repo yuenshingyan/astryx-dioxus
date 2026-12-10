@@ -6,5 +6,5 @@
     "Code:07": "Existing Content Types section retains all five labels and exact variable, terminal, CSS, historical CodeBlock path and shortcut strings. code.browser deep-compares prose and code attributes and asserts no kbd, pre, controls, roles or tab stops. technical_content_is_plain_children_not_a_style_or_action asserts identical primary/omitted-size native code defaults for these contents, not a content-type enum. Same missing pinned renderer capture/image-comparison prerequisite blocks appearance closure."
   },
   "rust": ["code"],
-  "browser": ["code.browser"]
+  "browser": ["code"]
 }
