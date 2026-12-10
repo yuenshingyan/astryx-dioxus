@@ -14,10 +14,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await evaluate(`${root}.parentElement.parentElement.style.width = '299px'`);
       await waitFor(`${root}.hasAttribute('data-collapsed')`);
       assert.equal(await evaluate(`${root}.querySelectorAll('button').length`), 0);
+      // Scope the accessibility assertion to this list, not similarly named
+      // steps elsewhere in the showcase. HiddenLabel must preserve names too.
+      const {nodes} = await send('Accessibility.getFullAXTree');
+      const axList = nodes.find(node => !node.ignored && node.role?.value === 'list'
+        && node.name?.value === `Closure ${variant} ${navigable}`);
+      assert.ok(axList, `missing compact list: ${variant} ${navigable}`);
+      const byId = new Map(nodes.map(node => [node.nodeId, node]));
+      const names = [];
+      const visit = node => {
+        if (!node.ignored && node.name?.value) names.push(node.name.value);
+        for (const id of node.childIds ?? []) if (byId.has(id)) visit(byId.get(id));
+      };
+      visit(axList);
+      for (const name of ['Account', 'Profile', 'Review']) {
+        assert.ok(names.includes(name), `compact AX name missing: ${name}: ${names}`);
+      }
+      assert.equal(await evaluate(`${root}.closest('nav')`), null);
+      assert.equal(await evaluate(`${root}.querySelectorAll('.astryx-step__connector').length`), 3);
+      assert.equal(await evaluate(`getComputedStyle(${root}).flexDirection`), 'row');
       const summary = `${root}.parentElement.querySelector('.astryx-stepper-summary')`;
       assert.equal(await evaluate(`!!${summary}`), variant !== 'hidden');
       if (variant !== 'hidden') {
         assert.match(await evaluate(`${summary}.textContent`), /Profile.*Your details/);
+        assert.equal(await evaluate(`${summary}.querySelector('.astryx-stepper-summary__body').getAttribute('aria-hidden')`), 'true');
+        assert.equal(await evaluate(`getComputedStyle(${root}.querySelector('.astryx-step__connector')).height`), '4px');
         assert.equal(await evaluate(`${summary}.querySelectorAll('button').length`),
           variant === 'controls' && navigable ? 2 : 0);
       }
