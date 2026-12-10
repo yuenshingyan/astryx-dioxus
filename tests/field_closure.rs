@@ -1,7 +1,179 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
-use astryx_dioxus::{Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, TextInput};
+use astryx_dioxus::{
+    Field, FieldStatusInput, FieldStatusPlacement, InputStatusType, InternationalizationProvider,
+    MessagesByLocale, TextInput,
+};
+
+#[path = "../examples/showcase/field.rs"]
+mod showcase;
+
+use showcase::FieldExamples;
+
+fn tag_with_id<'a>(html: &'a str, id: &str) -> &'a str {
+    html.split('<')
+        .filter_map(|fragment| fragment.split_once('>').map(|(tag, _)| tag))
+        .find(|tag| tag.contains(&format!(" id=\"{id}\"")))
+        .expect("element with expected ID")
+}
+
+#[test]
+fn validation_recipe_preserves_three_pinned_messages_and_control_semantics() {
+    let html = render_element(rsx! { FieldExamples {} });
+    let recipe = html
+        .split_once("Field — Validation States</h3>")
+        .expect("named recipe")
+        .1;
+    for (id, label, value, severity, description, message) in [
+        (
+            "field-work-email",
+            "Email",
+            "bad-email",
+            "error",
+            "Enter your work email",
+            "Please enter a valid email address",
+        ),
+        (
+            "field-handle",
+            "Username",
+            "admin",
+            "warning",
+            "Choose a unique username",
+            "This username is reserved for administrators",
+        ),
+        (
+            "field-key",
+            "API Key",
+            "example-key",
+            "success",
+            "Paste your API key",
+            "API key is valid and active",
+        ),
+    ] {
+        let input = tag_with_id(recipe, id);
+        assert!(input.starts_with("input "), "{input}");
+        assert!(input.contains(&format!("value=\"{value}\"")), "{input}");
+        assert!(
+            input.contains(&format!("aria-describedby=\"{id}-desc {id}-status\"")),
+            "{input}"
+        );
+        assert_eq!(
+            input.contains("aria-invalid=\"true\""),
+            severity == "error",
+            "{input}"
+        );
+        assert!(
+            recipe.contains(&format!("for=\"{id}\">{label}</label>")),
+            "{recipe}"
+        );
+        assert!(recipe.contains(&format!(">{description}</")), "{recipe}");
+        assert!(recipe.contains(message), "{recipe}");
+        let status = tag_with_id(recipe, &format!("{id}-status"));
+        assert!(
+            status.contains(&format!("data-type=\"{severity}\"")),
+            "{status}"
+        );
+        assert!(status.contains("data-variant=\"attached\""), "{status}");
+        assert_eq!(recipe.matches(&format!("id=\"{id}-status\"")).count(), 1);
+    }
+    assert_eq!(recipe.matches("data-astryx-field-status=").count(), 3);
+    assert_eq!(recipe.matches("class=\"astryx-field ").count(), 3);
+}
+
+#[test]
+fn description_recipe_keeps_helper_text_outside_the_native_label() {
+    let html = render_element(rsx! { FieldExamples {} });
+    let recipe = html
+        .split_once("Field — Description</h3>")
+        .expect("description heading")
+        .1
+        .split_once("<h3")
+        .expect("next recipe")
+        .0;
+    for (id, label, kind, placeholder, helper) in [
+        (
+            "field-contact",
+            "Email",
+            "email",
+            "you@example.com",
+            "We&#39;ll send a confirmation link to this address",
+        ),
+        (
+            "field-password",
+            "Password",
+            "password",
+            "Create a password",
+            "At least 8 characters with one uppercase letter",
+        ),
+    ] {
+        let input = tag_with_id(recipe, id);
+        for attribute in [
+            format!("type=\"{kind}\""),
+            format!("placeholder=\"{placeholder}\""),
+            format!("aria-describedby=\"{id}-desc\""),
+        ] {
+            assert!(input.contains(&attribute), "{input}");
+        }
+        assert!(
+            recipe.contains(&format!("for=\"{id}\">{label}</label>")),
+            "{recipe}"
+        );
+        assert!(recipe.contains(&format!(">{helper}</")), "{recipe}");
+        assert!(tag_with_id(recipe, &format!("{id}-desc")).contains("data-type=\"supporting\""));
+        assert_eq!(recipe.matches(&format!("id=\"{id}-desc\"")).count(), 1);
+        assert!(!input.contains("aria-invalid"), "{input}");
+    }
+    assert!(!recipe.contains("data-astryx-field-status="), "{recipe}");
+}
+
+#[test]
+fn text_input_clear_separates_localized_context_tooltip_and_decorative_glyph() {
+    let messages: MessagesByLocale = [(
+        "fr".into(),
+        [
+            (
+                "@astryx.textInput.clearLabel".into(),
+                "Effacer {label}".into(),
+            ),
+            ("@astryx.inputClearButton.tooltip".into(), "Effacer".into()),
+        ]
+        .into(),
+    )]
+    .into();
+    let html = render_element(rsx! {
+        InternationalizationProvider { locale: "fr", messages,
+            form {
+                TextInput { id: "localized-search", label: "Projets", value: "Design", has_clear: true }
+            }
+        }
+    });
+    let button = html
+        .split('<')
+        .find(|tag| tag.contains("astryx-input-clear-button"))
+        .expect("clear button");
+    let (tag, _) = button.split_once('>').expect("opening button tag");
+    assert!(tag.starts_with("button "), "{tag}");
+    assert!(tag.contains("type=\"button\""), "{tag}");
+    assert!(tag.contains("aria-label=\"Effacer Projets\""), "{tag}");
+    assert!(!tag.contains("tabindex="), "{tag}");
+    let tooltip_id = tag
+        .split_once("aria-describedby=\"")
+        .expect("tooltip association")
+        .1
+        .split('"')
+        .next()
+        .expect("tooltip ID");
+    let tooltip = tag_with_id(&html, tooltip_id);
+    assert!(tooltip.contains("role=\"tooltip\""), "{tooltip}");
+    assert!(html.contains(">Effacer</div>"), "{html}");
+    let glyph = html
+        .split('<')
+        .find(|tag| tag.contains("astryx-input-clear-icon"))
+        .expect("close glyph");
+    assert!(glyph.contains("aria-hidden=\"true\""), "{glyph}");
+    assert_eq!(html.matches("astryx-input-clear-button").count(), 1);
+}
 
 #[test]
 fn native_and_group_fields_preserve_caller_owned_description_wiring() {
