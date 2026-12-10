@@ -45,6 +45,58 @@ The existing three native examples cover `Carousel:08`–`:10`. The workflow row
 
 `node tests/carousel_wheel.mjs` passed, including the production request bridge with simulated DOM boundaries: both directions in LTR and RTL, live edge queries, indexed padded alignment with index clamping, overflow-only looping, and teardown. Rustfmt, browser script syntax, and `git diff --check` passed. The added SSR tests and expanded browser suite were not run. Browser checks cover the named rows, native snap stops and the padded jump, edge buttons at both wrap points, default accessible names and Tab access. Still verify both-direction handle lifecycle in a mounted renderer, physical Shift+wheel and trackpad input, and visual parity against the pinned catalog. Shared Rust and CSS checks are deferred to the coordinator.
 
+## Carousel-closure-01 verification
+
+Reviewed the saved checkpoint at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(the tip itself changes Stack Toast verification), `docs/queue-recovery.md`, and
+pinned `Carousel.tsx` and `Carousel.spec.md` fetched from Meta Astryx revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Requirements `Carousel:01`–`:03`
+already exist; this assignment changes no production code or paging recipe.
+
+- `tests/carousel.rs`: `projects_spacing_steps_to_their_shared_tokens` asserts
+  all seven gap and eleven padding token mappings;
+  `defaults_to_named_region_with_named_slides_and_no_snap_or_loop` asserts gap 1,
+  padding 0, enabled fade/buttons and absent loop; `native_snap_allows_disabling_buttons_and_edge_fades`
+  asserts both opt-outs.
+- `tests/carousel.browser.mjs`: added computed gap and horizontal sibling geometry
+  comparisons for all seven gaps; both inline padding and scroll-padding values
+  for all eleven paddings in LTR/RTL; off-stop native scroll requests must settle
+  with the second slide at the padded start (within 1px). Existing checks assert
+  wrap in both directions, retained edge buttons, computed fade masks, and
+  disappearing buttons/masks when a non-looping row fits.
+- `tests/carousel_wheel.mjs`: added exact button-visibility and fade-state arrays
+  at start/middle/end in LTR/RTL, with and without loop, and no actionable
+  overflow at 0px/1px excess width. Existing requests verify actual wrap deltas.
+
+Executed here: `node tests/carousel_wheel.mjs`, browser script syntax check, and
+`git diff --check` passed. Cargo and Chrome were deliberately not run; the
+coordinator must run the declared Rust/browser suites on the combined commit.
+No device or spoken-output checks are claimed.
+
+Pinned appearance is **BLOCKED**: no reproducible captures of the pinned original
+Carousel states and no corresponding image-comparison baseline are available in
+this worktree. Closing visual parity requires those reference captures (with
+viewport, theme, font and state setup) and a raster comparison of rendered port
+captures against them. The geometry/mask assertions above are not visual parity.
+Hook-valued paging and the onboarding recipe remain outside this assignment.
+
+## Carousel-closure-01 integration repair
+
+Coordinator checkpoint `cf0ec86c2292d8e43d0c86561c0074a3ea6377c1` passed
+all three `carousel` SSR tests but failed the browser padding `0.5` alignment
+assertion. The padding loop reused the preceding selected snap stop and issued
+`scrollBy`, an intended-direction request that can exclude the current stop from
+snap selection. The repaired test resets to inline start for each padding and
+uses an absolute off-stop `scrollTo` target (intended end position). It retains
+the real native-snap alignment comparison within 1px for all eleven steps in
+both directions; no production code or tolerances changed.
+
+Local repair checks: `node --check tests/carousel.browser.mjs`,
+`node tests/carousel_wheel.mjs`, JSON parsing and `git diff --check` passed.
+Cargo and Chrome were not run as instructed; coordinator execution of the
+repaired browser suite is still required. The pinned visual-reference blocker
+above remains unchanged. No integration checkpoint was merged.
+
 ## Blocked requirements
 
 `Carousel:04` and `Carousel:11` can use the new `CarouselWithSnapPaging` companion, which preserves `CarouselProps.has_snap: bool`. The exact `Carousel { has_snap: paging }` spelling remains blocked on approval for a public API change. Browser and physical-input verification for the paging companion and example are still open.

@@ -34,7 +34,10 @@ class Scroller extends EventTarget {
 const scroller = new Scroller();
 const root = new EventTarget();
 root.querySelector = selector => selector === ':scope > .astryx-carousel__scroller' ? scroller : null;
-root.querySelectorAll = () => [];
+const buttons = ['previous', 'next'].map(carouselStep => ({
+  dataset: {carouselStep}, hidden: true,
+}));
+root.querySelectorAll = () => buttons;
 let resize;
 let mutate;
 let receive;
@@ -168,6 +171,39 @@ for (const [direction, sign] of [['ltr', 1], ['rtl', -1]]) {
   assert.equal(await request('can-next'), false);
   assert.equal(await request('can-previous'), true);
   await assertRequested('previous', -80 * sign);
+}
+
+// Navigation and fade state share the same overflow gate, including both loop edges.
+for (const direction of ['ltr', 'rtl']) {
+  scroller.direction = direction;
+  const sign = direction === 'ltr' ? 1 : -1;
+  scroller.scrollWidth = 300;
+  for (const hasLoop of [false, true]) {
+    scroller.toggleAttribute('data-loop', hasLoop);
+    for (const [position, expected] of [
+      [0, [hasLoop, true]],
+      [100, [true, true]],
+      [200, [true, hasLoop]],
+    ]) {
+      scroller.scrollLeft = position * sign;
+      resize();
+      assert.deepEqual(buttons.map(button => !button.hidden), expected);
+      assert.deepEqual(['start', 'end'].map(side =>
+        scroller.hasAttribute(`data-overflow-${side}`)), expected);
+      assert.equal(scroller.tabIndex, 0);
+    }
+    // A 1px rounding difference is not treated as actionable overflow.
+    for (const width of [100, 101]) {
+      scroller.scrollWidth = width;
+      scroller.scrollLeft = 0;
+      resize();
+      assert.deepEqual(buttons.map(button => button.hidden), [true, true]);
+      assert.equal(scroller.hasAttribute('data-overflow-start'), false);
+      assert.equal(scroller.hasAttribute('data-overflow-end'), false);
+      assert.equal(scroller.tabIndex, -1);
+    }
+    scroller.scrollWidth = 300;
+  }
 }
 
 scroller.scrollWidth = 100;
