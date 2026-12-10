@@ -45,6 +45,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await pressKey('Enter', 'Enter', 13, '\r');
   await waitFor(`!${content}.inert && ${disclosure}.getAttribute('aria-expanded') === 'true' && document.activeElement === ${disclosure}`);
   assert.equal(await evaluate(`getComputedStyle(${summary}).opacity`), '0');
+  assert.equal(await evaluate(`${byId('chat-drawer-uncontrolled-requests')}.textContent`), '[true, false]',
+    'Space and Enter each emit exactly one opposite-state callback in uncontrolled mode');
 
   const controlled = byId('chat-drawer-controlled');
   const controlledToggle = toggle(controlled);
@@ -52,6 +54,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const customSummary = select(controlled, '.astryx-chat-composer-drawer__summary');
   const summaryButton = select(customSummary, 'button');
   const apply = byId('apply-chat-drawer-request');
+  const requests = byId('chat-drawer-controlled-requests');
   const sendAction = select(controlled, 'button[aria-label="Send"]');
   assert.equal(await evaluate(`${controlledToggle}.getAttribute('aria-label')`), 'Expand Context');
   assert.ok(await evaluate(`${customSummary}.inert && !${customSummary}.querySelector('.astryx-badge')`));
@@ -69,12 +72,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Input.dispatchMouseEvent', {type: 'mousePressed', x, y, button: 'left', clickCount: 1});
   await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x, y, button: 'left', clickCount: 1});
   await waitFor(`${apply}.getAttribute('aria-disabled') !== 'true'`);
+  assert.equal(await evaluate(`${requests}.textContent`), '[false]',
+    'Pointer activation requests expansion exactly once without changing controlled state');
   assert.ok(await evaluate(`${controlledRegion}.inert && ${sendAction} && !${controlledRegion}.contains(${apply}) && !${controlledRegion}.contains(${sendAction})`));
+  assert.ok(await axHas('Apply drawer request'));
+  assert.ok(await axHas('Send'));
+  await evaluate(`${apply}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${apply}`), 'Footer action remains focusable while collapsed');
+  await evaluate(`${sendAction}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${sendAction}`), 'Send action remains focusable while collapsed');
   await click(apply);
   await waitFor(`!${controlledRegion}.inert && ${controlledToggle}.getAttribute('aria-label') === 'Collapse Context'`);
   await click(controlledToggle);
   await waitFor(`${apply}.getAttribute('aria-disabled') !== 'true'`);
   assert.ok(await evaluate(`!${controlledRegion}.inert`));
+  assert.equal(await evaluate(`${requests}.textContent`), '[false, true]',
+    'Controlled collapse requests true exactly once and waits for the owner');
   await click(apply);
   await waitFor(`${controlledRegion}.inert`);
 

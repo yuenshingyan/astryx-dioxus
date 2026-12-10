@@ -28,6 +28,39 @@ A separate controlled example shows that the owner can defer the drawer's reques
 - The coordinator will regenerate `assets/astryx.css` and run the tests. No Rust build or browser run was performed for this follow-up. The earlier checkpoint's Chrome keyboard/inertness/reduced-motion results do not verify the changed markup or examples.
 - Manually compare all five arrangements against the pinned templates, including composer overlap, wrapping and scrolling at narrow widths, light/dark and RTL presentation, disclosure focus-ring visibility, and screen-reader announcements. The fixture art and native radio treatment are intentional example adaptations. Externally collapsing the drawer while focus is already inside remains a manual check.
 
+## Closure-01 focused follow-up
+
+Reviewed `AGENTS.md`, the recovery notes, and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (a queue-verifier change, not a drawer
+patch). Re-read the pinned drawer implementation, spec, and upstream tests at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. All four assigned behaviors already
+exist; no production Rust or CSS changes were needed.
+
+- `arbitrary_attachment_context_and_preview_children_need_no_variant_or_size`
+  renders caller-owned links, contextual sections, and image/figure previews.
+- `count_without_initial_state_is_expanded_and_custom_label_names_disclosure`
+  asserts the expanded default and explicit label naming. Existing zero-count
+  and omitted-count tests cover presence gating and the default **Items** label.
+- `controlled_collapsed_wins_over_expanded_default_with_custom_summary` adds the
+  reverse controlled/default precedence case and asserts exactly one custom
+  summary, no default Badge/label, preserved naming, and mounted inert content.
+- The existing executable `chat_composer_drawer` browser suite now asserts exact
+  callback histories `[true, false]` for uncontrolled Space/Enter and
+  `[false, true]` for deferred controlled pointer requests. Showcase outputs expose
+  those histories without changing the reusable component. It also asserts footer
+  and send actions remain in the accessibility tree and focusable while collapsed.
+
+Local checks: standalone rustfmt (edition 2024), `node --check` for the browser
+suite, JSON parsing, and `git diff --check`. Cargo and browser execution are
+intentionally deferred to the coordinator. The suites are declared evidence,
+not claims of passing execution. These behavioral assertions do not establish
+pinned appearance parity: no reproducible upstream raster reference or image
+comparison was added for this functional-only slice. Manual device testing and
+spoken output are not claimed. Parent closure remains coordinator-owned.
+
 ## Blocked items
 
-None for implementation in the assigned paths. Exact upstream attachment artwork is not bundled; the examples use checked-in local substitutes.
+None for the four assigned functional requirements. Exact upstream attachment
+artwork is not bundled; the examples use checked-in local substitutes. Pinned
+appearance verification remains open and requires reproducible upstream captures
+and an executable output image comparison before any visual-parity claim.
