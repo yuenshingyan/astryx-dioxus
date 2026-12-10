@@ -7,5 +7,5 @@
     "Text:08": "tooltip_defaults_and_all_placements_wait_for_measurement_and_interest checks omitted placement resolves above, all four explicit placements, both tooltip booleans and zero/one/multiple lines without eager tooltip markup. Existing placements_are_additive_and_keep_existing_boolean_callers in text_complete checks false with each placement; text.browser asserts actual above/below/start/end tooltip geometry in LTR and RTL, and disabling removes the open tooltip and observer. text_tooltip.browser asserts same-root disabling and re-enabling retains first interest. Pinned raster appearance is BLOCKED: independently executed upstream reference captures at the pin plus a reproducible actual-output raster comparison are required; reconstructed DOM/style comparisons are not visual parity. No new visual claim is made."
   },
   "rust": ["text_closure", "text", "text_complete"],
-  "browser": ["text.browser", "text_truncation.browser", "text_tooltip.browser"]
+  "browser": ["text", "text_truncation", "text_tooltip"]
 }

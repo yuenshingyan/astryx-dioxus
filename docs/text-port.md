@@ -286,8 +286,8 @@ Added four tests to `tests/text_closure.rs`:
   default start alignment's deliberate inheritance.
 
 Existing executable suites declared for coordinator execution: Rust `text`,
-`text_complete`, `text_closure`; browser `text.browser`,
-`text_truncation.browser`, `text_tooltip.browser` (names without `.mjs`). The
+`text_complete`, `text_closure`; browser `text`,
+`text_truncation`, `text_tooltip` (suite names without `.browser.mjs`). The
 browser assertions already test measured-overflow gating, single/multiline
 measurement, no-measurement zero/disabled states, logical placement geometry in
 LTR/RTL, and tooltip disable/re-enable cleanup. The evidence JSON names the
@@ -305,6 +305,11 @@ actual Rust output are prerequisites. The existing source-reconstructed fixture
 compares computed style and geometry, not captured raster appearance; this pass
 does not claim visual parity or parent closure. Evidence mapping:
 `docs/closure-evidence/Text-closure-05.json`.
+
+Repair: corrected the evidence browser suite names to omit the entire
+`.browser.mjs` suffix, matching the contribution verifier's tracked-suite lookup.
+Validated with `verify_queue_contribution.py --require-closure-evidence --list`
+only; no Cargo, Chrome, or browser execution was started.
 
 ## Verification
 
