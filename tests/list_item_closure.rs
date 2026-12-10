@@ -1,3 +1,4 @@
+use dioxus::dioxus_core::consume_context_from_scope;
 use dioxus::prelude::*;
 use dioxus_ssr::{render, render_element};
 

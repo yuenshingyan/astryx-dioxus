@@ -119,6 +119,16 @@ or runnable raster comparison for these states were found. Visual parity is
 not claimed; it requires original captures with viewport/DPR/theme/font/state
 metadata and an actual output comparison.
 
+### Integration compile repair
+
+The coordinator reported E0425 in `list_item_closure` at checkpoint
+`91f9cbdc02dc6b38875871fd6e94e3b50cbd60cf`. Added an explicit module-scope
+import of `dioxus::dioxus_core::consume_context_from_scope`; the function is
+exported by Dioxus core but not the Dioxus prelude. The unkeyed-update assertions
+and production code are unchanged. Verified the export against locally installed
+Dioxus sources; ran standalone rustfmt and `git diff --check`. Cargo and Chrome
+remain unrun, as requested; coordinator must rerun the declared suites.
+
 ## Blocked implementation
 
 - **ListItem:02–03, :05 (interactive), :06**, and the interactive/example states in **:12–14**: The pinned spec (FR1, AR2) and `Item/Item.tsx` place disabled focusability and activation cancellation, selected state (`aria-current`, not `aria-selected` for a listitem), invisible native actions, and nested-control delegation in Item. The prerequisite is `src/item/component.rs`; it must keep caller-owned slot controls independent of the row action and use the existing `src/utils/safe_url.rs`, `src/link/compute_target_and_rel.rs`, and `src/hooks/use_clickable_container.rs` for shared URL, `_blank`, and delegation rules. Do not implement a separate ListItem-only action surface.
