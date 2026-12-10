@@ -38,6 +38,17 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/s
   Rust output. DOM/attribute assertions do not establish visual parity. No
   manual device or spoken-output checks were performed.
 
+### Integration assertion repair
+
+- The coordinator's integration run passed all seven `checkbox_list` tests but
+  failed the new closure test's document-wide absence check for
+  `data-label-hidden`. CheckboxListItem intentionally hides its native labels.
+- Scoped that check to the opening attributes of the group label resolved by
+  `aria-labelledby`; production code is unchanged. Replayed the captured failing
+  HTML with Python: the visible group passes despite hidden row labels, and a
+  hidden-group mutation fails. This is an assertion replay, not a Rust suite run.
+- Cargo and Chrome remain unrun here; the coordinator must rerun declared suites.
+
 ## Blocked / follow-up
 
 - **07:** The existing public `class` and `style` setters in `src/checkbox_list/component.rs` are retained as field aliases until their breaking removal is approved. No root styling props were added.

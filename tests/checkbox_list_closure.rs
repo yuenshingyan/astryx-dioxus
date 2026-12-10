@@ -29,7 +29,13 @@ fn omitted_group_flags_leave_a_visible_label_and_editable_standalone_rows() {
             .ends_with(">Delivery channels"),
         "{html}"
     );
-    assert!(!html.contains("data-label-hidden="), "{html}");
+    // Row checkboxes intentionally hide their native labels; only the group label is visible.
+    let label_attributes = label.split('>').next().unwrap();
+    assert_eq!(
+        attribute(label_attributes, "data-label-hidden"),
+        None,
+        "{html}"
+    );
     let inputs: Vec<_> = html
         .split("<input")
         .skip(1)
