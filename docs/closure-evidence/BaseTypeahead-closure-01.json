@@ -1,0 +1,11 @@
+{
+  "assignment": "BaseTypeahead-closure-01",
+  "requirements": {
+    "BaseTypeahead:01": "PARTIAL / BLOCKED: named_combobox_has_linked_default_listbox_and_no_selected_token asserts the caller's accessible name and absence of token/clear markup. Current wrapper and owned border/focus CSS violate the bare-engine contract. Need approval for the public rendering/selected-label change and scope for src/power_search/value_editor.rs and src/tokenizer/component.rs caller migrations. No pinned raster comparison is available; need reproducible upstream captures and an executable output comparison before claiming appearance parity.",
+    "BaseTypeahead:02": "PARTIAL / BLOCKED: null_selection_renders_an_empty_named_input asserts the nullable empty state. base_typeahead_closure.browser asserts requested next while caller retains react, input-focus arrow navigation, caller-label restoration after a declined change, and external clear without another on_change. Size padding, generic T and query/open notifications remain absent on standalone BaseTypeahead. Need typed API approval and src/lib.rs export scope; TypeaheadWithOptions is not counted as BaseTypeahead evidence.",
+    "BaseTypeahead:03": "PARTIAL / BLOCKED: named_combobox_has_linked_default_listbox_and_no_selected_token asserts that aria-controls resolves to the default listbox. Existing base_typeahead.browser asserts local results are arrow reachable. Standalone custom-listbox rendering and labelled focus-taking dialog are missing; saved integration bd6c7c10 is not restored pending the public-contract and caller-migration approval. No dialog/handoff test is claimed to pass.",
+    "BaseTypeahead:04": "PARTIAL / BLOCKED: existing base_typeahead.browser asserts focus/typing open internally, Enter/Escape dismiss and blur restores the caller's label. Standalone handle_ref and on_open_change are absent; saved integration is deferred pending the same API/caller migration decision. No imperative reopen or listbox-to-dialog visibility-edge comparison exists for the current BaseTypeahead. Cargo and browser execution are delegated to the coordinator."
+  },
+  "rust": ["base_typeahead_closure", "typeahead"],
+  "browser": ["base_typeahead", "base_typeahead_closure"]
+}
