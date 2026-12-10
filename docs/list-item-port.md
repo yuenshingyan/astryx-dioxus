@@ -184,6 +184,49 @@ full shared checks and browser comparisons were deliberately not run.
 The evidence file records these partial assertions and exact blockers, not
 parent closure.
 
+## Closure assignment ListItem-closure-13
+
+Reviewed the saved baseline `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+`docs/queue-recovery.md`, and recovered `e0454060` / saved `6175572b`.
+The current ListItem, shared Item and named recipes have no diff from that
+baseline. No production or showcase changes were needed for static slots.
+Re-fetched ListItem source/spec and both named recipes at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The recipe blob IDs are
+`e23a77c8cf7f9324d13dbfde7c078d39c7c9c489` (Media) and
+`372cd63402785d0e0070153bc299e275439fe9a5` (Metadata).
+
+Extended `list_item.browser`'s `assert.deepEqual(patterns, ...)`:
+
+- **ListItem:13**: Team header; all three ordered labels/descriptions;
+  two small Avatars versus the invite row's small SVG Icon; Owner/purple and
+  On call/blue trailing badges; exact start/content/end order and no invite
+  end slot.
+- **ListItem:14**: Inbox header; all three ordered labels/descriptions;
+  compact density and small leading SVG Icons; trailing 3/blue count badge,
+  Yesterday and Apr 12 text; exact start/content/end order.
+
+Existing `list_item_keeps_rich_clamping_and_slot_anatomy_caller_owned` in
+`list_item_closure` additionally asserts leading avatar markup before the
+label/description and trailing badge/count/time markup after them. These are
+static DOM/SSR contracts, not visual comparisons or interaction verification.
+
+**Both requirements remain BLOCKED for full recipe closure.** Media's upstream
+rows all have onClick; Metadata's first row is selected and actionable, second
+is actionable, and third is disabled. Shared Item still lacks those APIs.
+Prerequisite: owner-preserving action/press and selected/disabled support in
+`src/item/component.rs` (outside allowed paths), then ListItem forwarding and
+recipe interaction/state tests. No fake click handlers or local action model
+were added. Pinned appearance also requires reproducible original captures
+with viewport, DPR, theme, font, state and capture recipe metadata, plus a
+runnable actual port/reference raster comparison. No such captures/comparison
+were found for these recipes; the extended DOM assertions do not prove parity.
+
+Ran `node --check tests/list_item.browser.mjs`, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome, full shared checks and visual comparisons
+were not run, as instructed. Executable coordinator suites: `list_item`,
+`list_item_closure`, and `list_item.browser`. No manual device checks or spoken
+output are claimed; parent closure remains with the coordinator.
+
 ## Blocked implementation
 
 - **ListItem:02–03, :05 (interactive), :06**, and the interactive/example states in **:12–14**: The pinned spec (FR1, AR2) and `Item/Item.tsx` place disabled focusability and activation cancellation, selected state (`aria-current`, not `aria-selected` for a listitem), invisible native actions, and nested-control delegation in Item. The prerequisite is `src/item/component.rs`; it must keep caller-owned slot controls independent of the row action and use the existing `src/utils/safe_url.rs`, `src/link/compute_target_and_rel.rs`, and `src/hooks/use_clickable_container.rs` for shared URL, `_blank`, and delegation rules. Do not implement a separate ListItem-only action surface.
