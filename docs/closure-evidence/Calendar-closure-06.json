@@ -6,5 +6,5 @@
     "Calendar:08": "PARTIAL / BLOCKED: calendar_closure::inclusive_bounds_disable_only_dates_outside_the_window_including_leap_day asserts inclusive February 28/29 availability, disabled February 27/March 1, ISO bound attributes and selected leap-day label. calendar_closure::equal_bounds_leave_exactly_one_enabled_date asserts exactly one enabled day with tabindex=0 and no implicit selection. Public custom constraints and range spans/anchor commit/cancel remain unavailable; require approved compatible predicate/range configuration and callback API. Independent hook and Date Range Input behavior do not close this requirement. Rust/browser execution deferred to coordinator."
   },
   "rust": ["calendar", "calendar_closure"],
-  "browser": ["calendar.browser", "calendar_closure.browser"]
+  "browser": ["calendar", "calendar_closure"]
 }
