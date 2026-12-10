@@ -14,6 +14,66 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       native.start, native.dataset.density, settings.tagName, settings.dataset.density,
       getComputedStyle(settings).rowGap, getComputedStyle(settings).overflowX];
   })()`), ['OL', 1, false, 'balanced', 3, 'compact', 'UL', 'balanced', '2px', 'clip']);
+  const assignedRecipes = await evaluate(`(() => {
+    const read = id => {
+      const list = document.getElementById(id);
+      return {
+        tag: list.tagName,
+        role: list.getAttribute('role'),
+        density: list.dataset.density,
+        edge: list.dataset.edge,
+        markers: list.dataset.listStyle,
+        dividers: list.hasAttribute('data-dividers'),
+        start: list.getAttribute('start'),
+        rows: [...list.children].map(row => {
+          const marker = row.querySelector('.astryx-list-item__marker');
+          return {
+            tag: row.tagName,
+            label: row.querySelector('.astryx-item__label').textContent,
+            description: row.querySelector('.astryx-item__description').textContent,
+            controls: row.querySelectorAll('a, button, input, select, textarea, [tabindex]').length,
+            marker: marker ? [marker.dataset.kind, marker.getAttribute('aria-hidden'),
+              getComputedStyle(marker, '::before').content] : null,
+            counterIncrement: getComputedStyle(row).counterIncrement,
+          };
+        }),
+      };
+    };
+    return {steps: read('steps-list'), showcase: read('settings-list')};
+  })()`);
+  const staticRows = entries => entries.map(([label, description]) => ({
+    tag: 'LI', label, description, controls: 0,
+    marker: null, counterIncrement: 'none',
+  }));
+  const defaults = {
+    role: 'list', density: 'balanced', edge: 'padded', dividers: false, start: null,
+  };
+  assert.deepEqual(assignedRecipes.showcase, {
+    ...defaults, tag: 'UL', markers: 'none',
+    rows: staticRows([
+      ['Notifications', 'Manage your alerts'],
+      ['Privacy', 'Control your data'],
+      ['Security', 'Password and 2FA'],
+    ]),
+  }, 'List:18 ListShowcase preserves every ordered source label/description and static defaults');
+  assert.deepEqual(assignedRecipes.steps, {
+    ...defaults, tag: 'OL', markers: 'decimal',
+    rows: staticRows([
+      ['Install the package', 'npm install @astryxdesign/core'],
+      ['Import components', "import { List } from '@astryxdesign/core'"],
+      ['Start building', 'Use components in your app'],
+    ]).map(row => ({...row,
+      marker: ['decimal', 'true', 'counter(astryx-list) "."'],
+      counterIncrement: 'astryx-list 1',
+    })),
+  }, 'List:17 ListOrderedSteps preserves all instructions with decorative decimal counter generation');
+  assert.equal(await evaluate(`(() => {
+    const list = document.getElementById('steps-list');
+    const rows = [...list.children].map(row => row.getBoundingClientRect());
+    return getComputedStyle(list).counterReset === 'astryx-list 0'
+      && rows.every((row, index) => row.width > 0 && row.height > 0
+        && (index === 0 || rows[index - 1].bottom <= row.top));
+  })()`), true, 'List:17 counters begin at one and instruction rows stack in source order');
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'list' && node.name?.value === 'Setup resources'));
   assert.deepEqual(await evaluate(`(() => {

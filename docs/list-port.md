@@ -265,6 +265,51 @@ Cargo, Chrome, services, full shared checks and raster comparisons were not run,
 as instructed. Coordinator executable suites: `list`, `list_item` (Rust),
 `list.browser` (browser). New assertions await the coordinator's execution.
 
+## Closure assignment List-closure-17
+
+Reviewed `AGENTS.md`, both port notes, saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, `docs/queue-recovery.md`,
+and the recovered `e0454060` / saved `6175572b` ListItem contributions.
+Current `src/list/` and `examples/showcase/list.rs` match the saved baseline.
+Both assigned static recipes already exist; no production, example or CSS
+changes were needed.
+
+Re-fetched List.tsx, ListItem.tsx, List.spec.md and both assigned CLI recipes
+from Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Source/spec blob IDs match those above. Recipe Git blob IDs:
+`ListOrderedSteps.tsx` `fef732e960573b8cba29ad56e14abe43c54f58f4`,
+`ListShowcase.tsx` `f0c608ce638796c9ff0a60421db64f19bbef6e8c`.
+Neither upstream recipe has row actions or selected/disabled states.
+
+Extended existing executable browser suite `list.browser`:
+
+- **List:17:** `assert.deepEqual(assignedRecipes.steps)` compares all three
+  ordered instruction labels and exact descriptions, OL/LI semantics and list
+  role, balanced/padded/no-divider defaults, absent explicit start, no controls,
+  decorative decimal markers, generated counter content and per-row increment.
+  The counters-begin-at-one assertion checks reset to zero and positive stacked
+  row geometry in source order. This verifies counter generation rules, not a
+  rasterized reading of the digits. Existing Rust `list` tests native starts,
+  mixed native/ListItem rows without row focus, and signed/long counters.
+- **List:18:** `assert.deepEqual(assignedRecipes.showcase)` compares all three
+  ordered source labels/descriptions, UL/LI and list role, default density/edge,
+  absent markers/dividers/start, no controls and no counter increments.
+  Existing Rust `list_defaults_are_unordered_balanced_padded_and_undivided`
+  verifies the underlying default contract.
+
+**Both remain BLOCKED for pinned appearance closure.** No reproducible original
+captures or runnable port/reference raster comparison were found for these
+recipes. Exact prerequisite: original captures at the pin with viewport, DPR,
+theme, fonts, state and capture recipe metadata, plus an executable comparison
+of actual port output with those references. DOM, counter-style and geometry
+checks do not prove visual parity. No manual device or spoken-output checks
+are claimed. Parent closure remains with the coordinator.
+
+Ran Node syntax check on `tests/list.browser.mjs`, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome, services, shared suites and raster comparisons
+were not run, as instructed. Coordinator executable suites: `list` (Rust) and
+`list.browser` (browser); the new assertions await their execution.
+
 ## Blocked implementation
 
 - **List:01 (44px interactive target), List:13 (interactive and swipe rows), List:16 (message row activation)**: `src/item/component.rs` must supply the native action surface, associated state and accessible name, and the swipe integration. The shared touch geometry controller already exists at `src/utils/touch_hit_area.rs`; it needs an actual row action to extend. See [ListItem](list-item-port.md).
