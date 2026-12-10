@@ -82,6 +82,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const icon = link.querySelector('.astryx-icon');
     return [icon.dataset.size, icon.getAttribute('aria-hidden'), padding(link), padding(action)];
   })()`), ['sm', 'true', ['0px', '4px', '0px', '4px'], ['0px', '4px', '0px', '4px']]);
+  // The sibling-menu trigger lives in the parent catalog fixture, but is a BreadcrumbItem.
+  assert.deepEqual(await evaluate(`(() => {
+    const trigger = document.querySelector('#breadcrumbs-menu button[aria-haspopup="menu"]');
+    const menu = document.getElementById(trigger.getAttribute('aria-controls'));
+    const chevron = trigger.querySelector('.astryx-breadcrumb-item__chevron');
+    return [trigger.tagName, trigger.type, trigger.textContent.trim(), trigger.getAttribute('href'),
+      trigger.getAttribute('aria-expanded'), chevron?.getAttribute('aria-hidden'),
+      menu?.getAttribute('role'), menu?.getAttribute('aria-labelledby') === trigger.id];
+  })()`), ['BUTTON', 'button', 'Teams', null, 'false', 'true', 'menu', true]);
   assert.deepEqual(exceptions, []);
   console.log('BreadcrumbItem: arrangements, activation, current-state changes, separators and logical padding passed');
 });
