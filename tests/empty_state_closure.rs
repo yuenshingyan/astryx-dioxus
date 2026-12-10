@@ -47,7 +47,7 @@ fn actual_showcase_patterns_have_specific_messages_and_next_steps_not_alerts() {
         (
             "compact",
             "No notifications",
-            "New notifications will appear here.",
+            "You're all caught up. New notifications will appear here.",
             &["Settings", "Refresh"][..],
         ),
         (
@@ -67,7 +67,12 @@ fn actual_showcase_patterns_have_specific_messages_and_next_steps_not_alerts() {
         let (_, rest) = html.split_once(&marker).expect("named pattern exists");
         let pattern = rest.split("id=\"empty-state-").next().expect("pattern");
         let heading = pattern.find(title).expect("specific title");
-        let copy = pattern.find(description).expect("supporting guidance");
+        // Compare serialized text, not raw copy: SSR escapes the apostrophe in
+        // the compact recipe's "You're" while the browser exposes decoded text.
+        let expected_copy = render_element(rsx! { "{description}" });
+        let copy = pattern.find(expected_copy.as_str()).unwrap_or_else(|| {
+            panic!("{id}: missing supporting guidance {expected_copy}: {pattern}")
+        });
         let controls = pattern
             .find("astryx-empty-state__actions")
             .expect("next-step controls");
@@ -88,6 +93,57 @@ fn actual_showcase_patterns_have_specific_messages_and_next_steps_not_alerts() {
         }
         if id == "list" {
             assert!(pattern.contains("href=\"#empty-state-container\""));
+        }
+    }
+}
+
+#[test]
+fn named_recipes_preserve_action_variants_sizes_and_order() {
+    let html = render_element(rsx! { EmptyStateExamples {} });
+    for (id, controls) in [
+        ("showcase", &[("Clear filters", "secondary", "md")][..]),
+        (
+            "actions",
+            &[
+                ("Go back", "secondary", "md"),
+                ("Clear filters", "primary", "md"),
+            ][..],
+        ),
+        (
+            "compact",
+            &[
+                ("Settings", "secondary", "sm"),
+                ("Refresh", "primary", "sm"),
+            ][..],
+        ),
+        (
+            "onboarding",
+            &[
+                ("Import", "secondary", "md"),
+                ("Create project", "primary", "md"),
+            ][..],
+        ),
+    ] {
+        let marker = format!("id=\"empty-state-{id}\"");
+        let (_, rest) = html.split_once(&marker).expect("named recipe");
+        let pattern = rest.split("id=\"empty-state-").next().expect("recipe");
+        let buttons: Vec<_> = pattern
+            .split("<button")
+            .skip(1)
+            .map(|button| button.split_once("</button>").expect("button end").0)
+            .collect();
+        assert_eq!(buttons.len(), controls.len(), "{id}: {pattern}");
+        for (button, (label, variant, size)) in buttons.iter().zip(controls) {
+            assert!(button.contains(label), "{id}: {button}");
+            assert!(
+                button.contains(&format!("data-variant=\"{variant}\"")),
+                "{id}: {button}"
+            );
+            assert!(
+                button.contains(&format!("data-size=\"{size}\"")),
+                "{id}: {button}"
+            );
+            assert!(!button.contains(" disabled="), "{id}: {button}");
         }
     }
 }

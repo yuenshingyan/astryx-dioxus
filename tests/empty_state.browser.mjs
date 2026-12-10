@@ -5,6 +5,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8133'});
+  await send('Page.bringToFront');
   await waitFor(`document.readyState === 'complete' && !!document.getElementById('empty-state-dynamic')`);
   const live = `document.querySelector('[data-astryx-live-region="polite"]')`;
   await waitFor(`${live}?.textContent === ''`);
@@ -87,9 +88,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const pattern = id => `document.getElementById(${JSON.stringify(`empty-state-${id}`)})`;
   const feedback = pattern('action');
   const verifyAction = async (id, label, message) => {
-    await evaluate(`Array.from(${pattern(id)}.querySelectorAll('button'))
-      .find(button => button.textContent.trim() === ${JSON.stringify(label)}).click()`);
+    const button = `Array.from(${pattern(id)}.querySelectorAll('button'))
+      .find(button => button.textContent.trim() === ${JSON.stringify(label)})`;
+    await evaluate(`${button}.focus()`);
+    assert.equal(await evaluate(`document.activeElement === ${button}`), true,
+      `${id}: ${label} accepts keyboard focus`);
+    // Include Enter's character payload so CDP triggers native button activation.
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r',
+    });
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13,
+    });
     await waitFor(`${feedback}.textContent === ${JSON.stringify(message)}`);
+    assert.equal(await evaluate(`document.activeElement === ${button}`), true,
+      `${id}: action feedback does not steal focus`);
   };
   for (const [id, heading] of [
     ['showcase', 'No results found'], ['actions', 'No results found'],
@@ -112,6 +125,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     return card.getBoundingClientRect().width <= 18 * rem + 1 && compact.scrollWidth <= compact.clientWidth;
   })()`), 'compact pattern should fit its constrained Card');
+  assert.deepEqual(await evaluate(`(() => {
+    const compact = ${pattern('compact')};
+    const actions = compact.querySelector('.astryx-empty-state__actions');
+    const buttons = Array.from(actions.querySelectorAll('button'));
+    const [first, second] = buttons.map(button => button.getBoundingClientRect());
+    return [compact.dataset.variant, actions.children.length,
+      actions.firstElementChild.contains(buttons[0]) && actions.firstElementChild.contains(buttons[1]),
+      first.top === second.top && first.right <= second.left,
+      buttons.map(button => button.dataset.size),
+      compact.querySelector('.astryx-empty-state-description').textContent];
+  })()`), ['compact', 1, true, true, ['sm', 'sm'],
+    "You're all caught up. New notifications will appear here."],
+  'compact keeps the caller-owned HStack row inside the vertical action slot');
   await verifyAction('compact', 'Settings', 'Demo: notification settings would open here');
   await verifyAction('compact', 'Refresh', 'Demo: notifications would be checked again here');
   assert.equal(await evaluate(`${pattern('list')}.querySelector('h4').textContent`), 'No recent projects');
