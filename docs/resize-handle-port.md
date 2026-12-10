@@ -7,6 +7,42 @@ Compared against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packag
 - The handle captures the active pointer on the separator and shares pointer handling between grip and grab zone. Collapse reports the minimum as `aria-valuenow` and adds localized `aria-valuetext`; unbounded `aria-valuemax` uses the sizing basis (at least the announced value). `End` does not treat that stand-in as a configured bound. Keyboard resizing uses the two arrows on the handle's axis, preserving the existing Dioxus keyboard contract.
 - The showcase includes all five family inline patterns and the source's horizontal divider example. The structured measurement types and single-region hook cover the handle and its examples, not the separately tracked full upstream hook or LayoutPanel controller. This port uses bounded nearest-point dragging, not upstream motion projection or rubber-band animation, and it does not register LayoutPanels or coordinate multiple handles holding the same collapsed pane.
 
+## ResizeHandle-closure-01 contribution
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md`; the saved handle already implements requirements
+01–04. Re-fetched the pinned `ResizeHandle.tsx` and confirmed its Git blob is
+`1217b48d909c2282eb36287730e56960080ac0f8`; also read the pinned
+`Resizable.doc.mjs`. The source interface documents `position` beyond the family
+prop table. Its implementation and table default `isAlwaysVisible` to true;
+the conflicting invisible-at-rest family prose is not the concrete default.
+No production code or stylesheet changes were needed.
+
+Added an executable showcase matrix for both axes: defaults, explicit start/end/
+center pills, reversal, disabled, divider, clipped overlay with divider requested,
+and hover/focus-only grip. Each case owns an independent collapsible region.
+`resize_handle_closure` asserts concrete defaults, axis mismatch disabling and grab
+removal, both separator orientations, initial auto/explicit pill sides, and flag
+independence including overlay divider suppression. `resize_handle_closure.browser`
+compares actual bounding rectangles for zero/one-pixel inline lines, absolute
+16px overlays contained by clipping frames, centered grab zones and pill-only
+movement. It asserts normal/reversed/disabled key behavior, auto collapse flips
+on both panel sides, unchanged explicit placement, visible defaults, and hidden /
+hover / focused grip states. The existing `resize_handle.browser` suite remains
+declared for coordinator execution.
+
+Local checks: standalone rustfmt on the changed Rust files, Node syntax check of
+the new browser suite, and `git diff --check`. Cargo, Chrome, browser execution,
+and the full shared suite were intentionally not run (assignment restriction).
+These are authored assertions, not passing runtime evidence.
+
+**BLOCKED — pinned appearance:** no reproducible pinned upstream reference
+captures or pixel comparison baseline were supplied/found for this matrix.
+The coordinator must supply captures at the pinned revision with recorded theme,
+tokens, viewport, scale and state, then execute an actual reference/output image
+comparison. Geometry/DOM assertions do not close visual parity. No device or
+spoken-output verification is claimed. Parent closure remains with the coordinator.
+
 ## Remaining verification
 
 No new browser or build checks were run. Keep the checklist open for:

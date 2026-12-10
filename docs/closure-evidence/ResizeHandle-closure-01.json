@@ -1,0 +1,17 @@
+{
+  "assignment": "ResizeHandle-closure-01",
+  "requirements": {
+    "ResizeHandle:01": "Existing implementation retained. concrete_defaults_are_horizontal_inline_visible_and_auto_start asserts default orientation and absent overlay; option_matrix_renders_both_axes_sides_and_independent_flags asserts both axis orientations; mismatched_region_axis_disables_interaction_and_removes_grab_zone asserts disabled mismatch and no grab. resize_handle_closure.browser compares relative inline vs absolute overlay positioning, overlay containment and 16px hit width in clipping frames. Runtime pending coordinator. BLOCKED pinned appearance: reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with theme/tokens/viewport/scale/state and an executed reference/output image comparison are required; geometry is not visual parity.",
+    "ResizeHandle:02": "option_matrix_renders_both_axes_sides_and_independent_flags asserts default/true disabled and divider flags, reversal-derived end side, and divider suppression in overlay. resize_handle_closure.browser compares zero/one-pixel inline line thickness and 16px overlay width, and asserts ArrowRight/ArrowDown produce 110 normal, 90 reversed, and unchanged 100 disabled. Existing resize_handle.browser asserts reversed vertical keyboard resize and pane geometry. Authored suites not executed here.",
+    "ResizeHandle:03": "concrete_defaults_are_horizontal_inline_visible_and_auto_start asserts absence of auto-hide by default. Matrix SSR asserts auto-hide only when is_always_visible is false. resize_handle_closure.browser asserts visible default grips, then hidden rest, visible focus, and visible real pointer-hover grip for both axes. Pinned implementation and table default true despite family prose. Browser execution pending.",
+    "ResizeHandle:04": "option_matrix_renders_both_axes_sides_and_independent_flags asserts start/end/center/auto initial sides including reversed auto=end. resize_handle_closure.browser compares pill center offsets against handle centers, asserts grab center remains aligned for each enabled placement, and uses Enter collapse to assert auto flips on normal and reversed panels while explicit start/end/center remain unchanged. Runtime and pinned image comparison remain unverified."
+  },
+  "rust": [
+    "resize_handle_closure",
+    "use_resizable_closure"
+  ],
+  "browser": [
+    "resize_handle_closure.browser",
+    "resize_handle.browser"
+  ]
+}
