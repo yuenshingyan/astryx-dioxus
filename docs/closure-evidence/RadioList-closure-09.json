@@ -7,5 +7,5 @@
     "RadioList:12": "radio_list browser asserts required and invalid group ARIA, no initial selection, exact referenced error text, and required/valueMissing/checkValidity for all three inputs. After selecting SMS it waits for invalid ARIA and description removal, asserts every native input is valid but still required, and asserts the error text is absent. Existing implementation unchanged. No visual parity, manual-device or spoken-output claim."
   },
   "rust": ["radio_list", "radio_list_closure"],
-  "browser": ["radio_list", "radio_list_sync"]
+  "browser": ["radio_list"]
 }
