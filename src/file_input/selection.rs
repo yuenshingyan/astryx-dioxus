@@ -142,3 +142,50 @@ fn format_size(size: u64) -> String {
     };
     use_message(key, fallback).replace("{size}", &amount)
 }
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    use dioxus::html::FileData;
+    use dioxus::prelude::*;
+
+    use super::FileInputSelection;
+
+    #[test]
+    fn controlled_removal_reports_none_for_single_and_empty_vector_for_multiple() {
+        let mut dom = VirtualDom::new(|| {
+            let single_calls = Rc::new(Cell::new(0));
+            let multiple_calls = Rc::new(Cell::new(0));
+            let single = FileInputSelection::Single {
+                value: None,
+                on_change: Callback::new({
+                    let calls = single_calls.clone();
+                    move |value: Option<FileData>| {
+                        assert!(value.is_none());
+                        calls.set(calls.get() + 1);
+                    }
+                }),
+            };
+            let multiple = FileInputSelection::Multiple {
+                value: Vec::new(),
+                on_change: Callback::new({
+                    let calls = multiple_calls.clone();
+                    move |value: Vec<FileData>| {
+                        assert!(value.is_empty());
+                        calls.set(calls.get() + 1);
+                    }
+                }),
+            };
+            assert!(single.files().is_empty());
+            assert!(multiple.files().is_empty());
+            single.report(&[]);
+            multiple.report(&[]);
+            assert_eq!(single_calls.get(), 1);
+            assert_eq!(multiple_calls.get(), 1);
+            rsx! {}
+        });
+        dom.rebuild_in_place();
+    }
+}
