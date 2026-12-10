@@ -162,7 +162,7 @@ fn all_status_types_with_and_without_messages_keep_help_and_width_on_field() {
     ] {
         for has_message in [false, true] {
             let mut dom = VirtualDom::new_with_props(
-                |(status_type, has_message)| {
+                |(status_type, has_message): (InputStatusType, bool)| {
                     rsx! {
                         RadioList { label: "Delivery", value: "express", on_change: |_| {},
                             description: "Choose one method", label_tooltip: "Compare methods", width: Some("320px".into()),

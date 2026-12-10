@@ -78,6 +78,16 @@ pinned implementation, with viewport/font/theme/state metadata, and an executabl
 raster comparison against the port are prerequisites. Neither is available here;
 DOM attributes and computed layout assertions do not establish visual parity.
 
+## RadioList-closure-01 integration repair
+
+The coordinator's check at `97f944a8f69e3ecdc7a5bd9d0f0769cb01cc4027`
+reported E0282 in the status matrix closure. Its props tuple now explicitly uses
+`(InputStatusType, bool)`, so `has_message.then(...)` has a known receiver type
+before macro expansion. Assertions and production behavior are unchanged.
+Standalone rustfmt, Node syntax validation, radio sync tests, evidence JSON parsing,
+and whitespace checks passed locally. Cargo and Chrome were not run per assignment;
+the coordinator must rerun `radio_list_closure` and the declared suites.
+
 ## Blocked
 
 - **02 (compile-time requirement):** Making `value` and `on_change` mandatory would break the published caller-owned-radio mode and needs approval. All five named examples pass both props. The checklist stays open.
