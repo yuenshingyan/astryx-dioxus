@@ -55,6 +55,36 @@ location and execution of an actual Rust-output/reference image comparison.
 This assignment does not close parent visual verification or claim device or
 spoken-output testing.
 
+## Closure assignment ChatMessageBubble-closure-09 (requirements 09–12)
+
+Reviewed AGENTS.md, recovery notes, the saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verifier only), and freshly fetched pinned Bubble source/spec plus
+Grouping, Metadata, Showcase and Variants docs/TSX at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Current implementation and examples
+already provide the assigned patterns; no production changes were necessary.
+
+Extended the existing executable `chat_message_bubble.browser` suite:
+`examples.groupingSlots`, `examples.metadataSlots`, and `examples.showcaseSlots`
+deep equalities now check exact group sequences, wrapper counts, immediate
+first-name/last-metadata sibling ownership, and exact UTC timestamp attributes.
+Existing assertions cover grouped corner arrays, filled-user/ghost-agent showcase
+sequence, and both variants for both senders with paint/padding checks. Existing
+`chat_message_bubble_closure` SSR tests cover all group/variant/context combinations
+and the ordered first-name/last-metadata composition. These checks do not establish
+pinned visual parity.
+
+Local checks: `node --check tests/chat_message_bubble.browser.mjs`, JSON parsing,
+and `git diff --check`. Cargo, Chrome, and all executable render/browser suites
+were deliberately not run; coordinator execution is required. No manual device
+or spoken-output checks were performed.
+
+**BLOCKED for pinned appearance:** prerequisite is reproducible captures of the
+four pinned upstream patterns with recorded theme, fonts, viewport, fixture and
+capture procedure, and an executable raster comparison against the Rust output.
+No such reference captures were available in the reviewed evidence; no synthetic
+reference or DOM-only visual-parity claim was added. Parent closure remains with
+the coordinator.
+
 ## Blocked items (historical implementation checkpoint)
 
 No implementation blockers for ChatMessageBubble:01–12. The density example passes density explicitly to each message because implicit list-to-message inheritance belongs to `src/chat/chat_message_list.rs` and `src/chat/chat_message.rs`, outside this component's assignment. The upstream Metadata example's clipboard action is outside the assigned slot pattern.
