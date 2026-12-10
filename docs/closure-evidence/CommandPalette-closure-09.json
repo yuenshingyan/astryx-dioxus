@@ -7,5 +7,5 @@
     "CommandPalette:12": "BLOCKED: parent filters label-only options and cannot render source metadata/shortcuts or search keywords. Requires saved source-backed API integration and recipe-level renderer/search tests. Pinned RichItems metadata requests icons/keywords but its TSX has only grouped labels and optional Kbd; a pinned icon/keyword reference or coordinator clarification is needed. Full-palette reference captures and executed raster comparison remain missing; standalone rich child assertions do not prove this parent recipe."
   },
   "rust": ["command_palette_closure", "command_palette_footer"],
-  "browser": ["command_palette.browser"]
+  "browser": ["command_palette"]
 }
