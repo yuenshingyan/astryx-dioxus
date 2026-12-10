@@ -20,6 +20,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(exact(labels));
   await evaluate('document.fonts.ready.then(() => true)');
   await settle();
+  const singleLineGeometry = `(() => {
+    const row = ${frame}.querySelector('.astryx-overflow-list__row');
+    const style = getComputedStyle(row);
+    const boxes = Array.from(row.children, child => child.getBoundingClientRect());
+    return {
+      direction: style.flexDirection,
+      wrap: style.flexWrap,
+      gap: style.columnGap,
+      horizontal: boxes.every((box, index) => index === 0 || box.left >= boxes[index - 1].right),
+      sameCenter: boxes.every(box => Math.abs((box.top + box.bottom) / 2 - (boxes[0].top + boxes[0].bottom) / 2) < 1),
+    };
+  })()`;
+  assert.deepEqual(await evaluate(singleLineGeometry), {
+    direction: 'row', wrap: 'nowrap', gap: '8px', horizontal: true, sameCenter: true,
+  }, 'default layout is a horizontal single line with spacing-2, not a vertical list');
+  assert.equal(await evaluate(`${frame}.querySelector('.astryx-overflow-list').dataset.collapse`), 'end');
+  assert.equal(await evaluate(`${frame}.querySelector('.astryx-overflow-list').dataset.min`), '0');
   assert.equal(await evaluate(report), 'Reports: 0. Hidden: none');
   await evaluate(`${frame}.style.width = '170px'`);
   await waitFor(`${names}.at(-1)?.startsWith('+')`);
@@ -28,6 +45,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const visibleCount = collapsed.length - 1;
   assert.deepEqual(collapsed.slice(0, -1), labels.slice(0, visibleCount));
   assert.equal(collapsed.at(-1), `+${6 - collapsed.length} more`);
+  assert.deepEqual(await evaluate(singleLineGeometry), {
+    direction: 'row', wrap: 'nowrap', gap: '8px', horizontal: true, sameCenter: true,
+  }, 'self-width collapse retains horizontal single-line flow');
   const {root: documentNode} = await send('DOM.getDocument');
   const {nodeId: frameNodeId} = await send('DOM.querySelector', {nodeId: documentNode.nodeId, selector: '#overflow-list-frame'});
   const {nodes} = await send('Accessibility.queryAXTree', {nodeId: frameNodeId, accessibleName: collapsed.at(-1), role: 'button'});

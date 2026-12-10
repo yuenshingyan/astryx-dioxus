@@ -11,7 +11,7 @@ fn visible_row(html: &str) -> &str {
 
 fn items(count: usize) -> Vec<Element> {
     (0..count)
-        .map(|index| rsx! { span { key: "{index}", "Item {index}" } })
+        .map(|index| rsx! { span { key: "{index}", "data-test-index": "{index}", "Item {index}" } })
         .collect()
 }
 
@@ -59,6 +59,79 @@ fn each_gap_uses_its_shared_spacing_token() {
             "{html}"
         );
     }
+}
+
+#[test]
+fn default_bounds_and_collapse_edge_keep_every_item_in_order() {
+    let html = render_element(rsx! { OverflowList { items: items(17) } });
+    assert!(html.contains("data-min=\"0\""), "{html}");
+    assert!(html.contains("data-max=\"17\""), "{html}");
+    assert!(html.contains("data-collapse=\"end\""), "{html}");
+    assert_visible_indices(&html, &(0..17).collect::<Vec<_>>());
+}
+
+fn assert_visible_indices(html: &str, expected: &[usize]) {
+    let row = visible_row(html);
+    let actual = row
+        .split("data-test-index=\"")
+        .skip(1)
+        .map(|part| {
+            part.split_once('"')
+                .expect("closing attribute quote")
+                .0
+                .parse::<usize>()
+                .expect("numeric item index")
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(actual, expected, "{html}");
+}
+
+#[test]
+fn arbitrary_bounds_select_exact_prefix_or_suffix_and_clamp_to_item_count() {
+    for (minimum, maximum, expected_count) in [
+        (0, Some(0), 0),
+        (0, Some(11), 11),
+        (13, Some(11), 13),
+        (11, Some(13), 13),
+        (0, Some(usize::MAX), 17),
+        (usize::MAX, Some(0), 17),
+        (usize::MAX, None, 17),
+        (0, None, 17),
+    ] {
+        for collapse_from in [OverflowCollapseFrom::End, OverflowCollapseFrom::Start] {
+            let html = render_element(rsx! {
+                OverflowList {
+                    items: items(17), min_visible_items: minimum,
+                    max_visible_items: maximum, collapse_from,
+                }
+            });
+            let floor = minimum.min(17);
+            assert!(html.contains(&format!("data-min=\"{floor}\"")), "{html}");
+            assert!(
+                html.contains(&format!("data-max=\"{expected_count}\"")),
+                "{html}"
+            );
+            let expected = match collapse_from {
+                OverflowCollapseFrom::End => (0..expected_count).collect::<Vec<_>>(),
+                OverflowCollapseFrom::Start => (17 - expected_count..17).collect::<Vec<_>>(),
+            };
+            assert_visible_indices(&html, &expected);
+        }
+    }
+}
+
+#[test]
+fn empty_list_clamps_nonzero_bounds_without_rendering_items() {
+    let html = render_element(rsx! {
+        OverflowList {
+            items: items(0), min_visible_items: usize::MAX,
+            max_visible_items: usize::MAX,
+            collapse_from: OverflowCollapseFrom::Start,
+        }
+    });
+    assert!(html.contains("data-min=\"0\""), "{html}");
+    assert!(html.contains("data-max=\"0\""), "{html}");
+    assert_visible_indices(&html, &[]);
 }
 
 #[test]
