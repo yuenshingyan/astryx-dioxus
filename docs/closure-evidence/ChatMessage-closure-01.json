@@ -1,0 +1,16 @@
+{
+  "assignment": "ChatMessage-closure-01",
+  "requirements": {
+    "ChatMessage:01": "Existing chat_message browser assertions deep-compare user LTR/RTL end alignment and centered system content. Added assistantAlignment deep-equality asserts assistant LTR left and RTL right start alignment. New explicit_density_and_sender_reach_article_and_bubble asserts all three senders on article and bubble across all densities; existing system_article_omits_identity_and_metadata_slots checks system slot suppression with children retained. No production changes. Rust/browser execution deferred to coordinator; pinned visual parity BLOCKED pending reproducible upstream captures and a real raster comparison.",
+    "ChatMessage:02": "New explicit_density_and_sender_reach_article_and_bubble checks compact/balanced/spacious at article and bubble in nine combinations. New standalone_density_defaults_to_balanced_for_article_and_descendant asserts two balanced attributes when unset outside a list. Browser assistantAlignment asserts spacious article/bubble reflection and 6px body gap; existing geometry compares balanced 4px gap. BLOCKED for list inheritance: public ChatMessageProps::density is ChatDensity, so omission is indistinguishable from explicit Balanced. Approval for an omission-preserving public API (such as Option<ChatDensity>), or an API-compatible representation, is required before implementing upstream explicit > nearest list > balanced precedence and list context propagation. Tests not executed here.",
+    "ChatMessage:03": "New first_and_last_child_independently_determine_caller_slot_ownership checks preserved avatar, caller image, asset list, native tool-output button and bubble/raw body order in four endpoint combinations. Existing absent_and_empty_slots_use_the_catalog_fallback checks omitted auxiliary slots. Existing browser examples deep-equality compares rawInset 0, ghostInset 16 and transparent ghostPaint; these verify layout only, not pinned appearance. BLOCKED for appearance until reproducible pinned captures and an executable image comparison against Rust output are supplied. No manual device or spoken-output claims; execution deferred.",
+    "ChatMessage:04": "New first_and_last_child_independently_determine_caller_slot_ownership covers raw/raw, raw/bubble, bubble/raw and bubble/bubble endpoints. Assertions compare wrapper/bubble name and metadata class presence, wrapper-only aria-labelledby presence, and avatar < name < first child < assets < tool output < last child < metadata order. Existing browser examples assert bubbleOwner and rawOwner including wrapper name/body/metadata sibling relationships. As upstream, caller supplies the slots; automatic child relocation is not claimed. Tests await coordinator execution. Saved applied result 9d49326a at f8e2af30 and recovery notes reviewed."
+  },
+  "rust": [
+    "chat_message",
+    "chat_message_closure"
+  ],
+  "browser": [
+    "chat_message"
+  ]
+}

@@ -24,6 +24,26 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`);
   assert.deepEqual(geometry, [12, true, true, '4px']);
 
+  // Exercise logical start as well as logical end; this is layout evidence,
+  // not a raster comparison with the pinned upstream appearance.
+  const assistantAlignment = await evaluate(`(() => {
+    const article = document.getElementById('chat-message-agent');
+    const body = article.querySelector('.astryx-chat-message__body');
+    const bubble = body.querySelector('.astryx-chat-message-bubble');
+    const near = (a, b) => Math.abs(a - b) < 1;
+    const aligned = edge => near(body.getBoundingClientRect()[edge], bubble.getBoundingClientRect()[edge]);
+    article.dir = 'ltr';
+    const ltr = aligned('left');
+    article.dir = 'rtl';
+    const rtl = aligned('right');
+    article.removeAttribute('dir');
+    return {ltr, rtl, density: article.dataset.density,
+      descendantDensity: bubble.dataset.density, gap: getComputedStyle(body).rowGap};
+  })()`);
+  assert.deepEqual(assistantAlignment, {
+    ltr: true, rtl: true, density: 'spacious', descendantDensity: 'spacious', gap: '6px',
+  });
+
   const examples = await evaluate(`(() => {
     const agent = document.querySelector('#chat-message-avatar-name article');
     const raw = document.getElementById('chat-message-raw');
