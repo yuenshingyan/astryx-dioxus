@@ -36,6 +36,36 @@ fn log_owns_semantics_and_reflects_streaming() {
 }
 
 #[test]
+fn streaming_defaults_to_false_and_owned_live_attributes_cannot_be_overridden() {
+    let default_html = render_element(rsx! { ChatMessageList { "Completed response" } });
+    let false_html = render_element(rsx! {
+        ChatMessageList { is_streaming: false, "Completed response" }
+    });
+    assert_eq!(default_html, false_html);
+    for is_streaming in [false, true] {
+        let html = render_element(rsx! {
+            ChatMessageList {
+                is_streaming,
+                role: "alert",
+                "aria-live": "assertive",
+                "aria-busy": "false",
+                tabindex: "-1",
+                "Completed response"
+            }
+        });
+        assert_eq!(html.matches("role=\"log\"").count(), 1, "{html}");
+        assert_eq!(html.matches("aria-live=\"polite\"").count(), 1, "{html}");
+        assert!(html.contains("tabindex=\"0\""), "{html}");
+        assert_eq!(html.contains("aria-busy=\"true\""), is_streaming, "{html}");
+        assert!(!html.contains("aria-busy=\"false\""), "{html}");
+        assert!(
+            !html.contains("assertive") && !html.contains("role=\"alert\""),
+            "{html}"
+        );
+    }
+}
+
+#[test]
 fn empty_state_only_replaces_top_level_empty_children() {
     let html = render_element(rsx! { ChatMessageList { empty_state: rsx! { "0" } } });
     assert!(
