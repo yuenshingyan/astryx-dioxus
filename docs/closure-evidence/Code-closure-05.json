@@ -1,0 +1,10 @@
+{
+  "assignment": "Code-closure-05",
+  "requirements": {
+    "Code:05": "Existing code_patterns Inline section preserves useState/useEffect/useContext within pinned prose. code.browser explicitly deep-compares full prose (including upstream omitted spaces), native code texts, primary/omitted-size attributes and zero controls. code::technical_content_is_plain_children_not_a_style_or_action checks native escaped-content rendering defaults. BLOCKED for pinned appearance: requires reproducible captures from the pinned React/StyleX renderer with viewport/theme/font/state metadata and an executable image comparison against Rust output; the current manual HTML projection and computed metrics are not visual parity proof.",
+    "Code:06": "Existing CodeShowcase sentences are retained without production changes. code.browser deep-compares both full sentences and all five code texts; primary, secondary and ghost remain text with data-color=primary and no data-size, not style choices. It asserts zero controls and existing vertical Stack framing. technical_content_is_plain_children_not_a_style_or_action covers all five strings. Same missing pinned renderer capture/image-comparison prerequisite blocks appearance closure.",
+    "Code:07": "Existing Content Types section retains all five labels and exact variable, terminal, CSS, historical CodeBlock path and shortcut strings. code.browser deep-compares prose and code attributes and asserts no kbd, pre, controls, roles or tab stops. technical_content_is_plain_children_not_a_style_or_action asserts identical primary/omitted-size native code defaults for these contents, not a content-type enum. Same missing pinned renderer capture/image-comparison prerequisite blocks appearance closure."
+  },
+  "rust": ["code"],
+  "browser": ["code.browser"]
+}
