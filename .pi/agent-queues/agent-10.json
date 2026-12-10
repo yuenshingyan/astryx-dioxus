@@ -2436,7 +2436,11 @@
       "tests/carousel_closure.browser.mjs",
       "tests/carousel_closure.rs",
       "tests/carousel_wheel.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "cab6183b163cf2de483bf7fd123cef8d6fc46b68"
+    }
   },
   {
     "id": "Carousel-closure-09",
