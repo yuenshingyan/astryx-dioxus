@@ -97,6 +97,48 @@ No production or browser changes were needed. Direct rustfmt, browser syntax and
 whitespace checks passed; Cargo and Chrome were not run, per assignment. The
 coordinator must rerun the declared suites; runtime success is not claimed.
 
+## Step-closure-09 (requirements 09–10)
+
+Reviewed `AGENTS.md`, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification-script
+changes, not a missing Step patch). Downloaded and compared the pinned
+`StepIndicator.tsx` / `.doc.mjs`, `StepStates.tsx` / `.doc.mjs`, and relevant
+indicator/progress/disabled logic in `Step.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Production and showcase behavior
+already exist, so neither was changed. The documented small-versus-medium Spinner
+adaptation remains; this work does not claim pinned visual equivalence.
+
+Extended executable suites:
+
+- Rust `step_closure`: `live_spinner_is_a_decorative_custom_indicator_unless_none_is_requested`
+  asserts inherit shade, rotor/arc presence, no status role and None precedence.
+  `disabled_and_semantic_status_remain_independent_of_each_progress_phase` crosses
+  all phases/statuses with enabled/disabled, asserting focusable-button semantics,
+  content-derived names/status text, glyph priority, current marker and fill.
+  Existing `indicator_modes_cover_all_three_progress_phases` and
+  `every_status_preserves_parent_derived_progress_and_connector_fill` remain relevant.
+- Browser `step`: compares all five Indicator cells' single-step counts/progress
+  and decorative semantics; checks equal label offsets for visible variants;
+  samples the Spinner rotor's computed transform until it actually changes.
+  Existing checks assert all visible boxes are 16px square, inherited stroke tint,
+  and stable dimensions/label position across a real current-to-completed update.
+  States now compares every cell's progress/current/status/disabled/glyph/fill to
+  explicit expected values, and compares completed connector paint with and without
+  warning. Existing warning text/tint and disabled ARIA assertions are retained.
+
+Passed here: direct `rustfmt --edition 2024 tests/step_closure.rs`,
+`node --check tests/step.browser.mjs`, JSON parsing and `git diff --check`.
+No Cargo, Chrome, service, manual device check or spoken-output check was run.
+Coordinator should run Rust `step`, `step_closure` and browser `step`; runtime
+success is not claimed. Evidence: `closure-evidence/Step-closure-09.json`.
+
+**BLOCKED for pinned appearance:** reproducible reference captures of the pinned
+React Indicator and States recipes are unavailable. Required: captures with
+viewport/device scale, theme, fonts, browser version and capture recipe, followed
+by an implemented and executed raster comparison against Rust output. Current
+DOM, computed paint and geometry assertions do not establish visual parity.
+Parent closure remains with the coordinator.
+
 ## Blocked pending coordinator verification
 
 The Rust and browser tests were not run. The coordinator must regenerate `assets/astryx.css` before running the browser suites. Manual comparisons to the pinned examples remain open in light/dark and forced colors, including mixed-density rails and narrow/RTL layouts. Screen-reader announcement checks remain open; the browser test checks the accessibility tree, not spoken output.
