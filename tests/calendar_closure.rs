@@ -42,6 +42,71 @@ fn default_fixed_rows_do_not_shrink_for_four_or_five_week_months() {
 }
 
 #[test]
+fn inclusive_bounds_disable_only_dates_outside_the_window_including_leap_day() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Calendar {
+                default_focused_date: "2024-02-28",
+                min: "2024-02-28",
+                max: "2024-02-29",
+                value: "2024-02-29",
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+
+    assert!(html.contains("February 2024"));
+    assert!(html.contains("data-min=\"2024-02-28\""));
+    assert!(html.contains("data-max=\"2024-02-29\""));
+    for (iso, is_disabled) in [
+        ("2024-02-27", true),
+        ("2024-02-28", false),
+        ("2024-02-29", false),
+        ("2024-03-01", true),
+    ] {
+        let date = format!("data-date=\"{iso}\"");
+        let button = html
+            .split('<')
+            .find(|tag| tag.starts_with("button ") && tag.contains(&date))
+            .expect(&date);
+        assert_eq!(button.contains("disabled"), is_disabled, "{iso}");
+    }
+    assert!(html.contains("aria-label=\"Thursday, February 29, 2024, selected\""));
+    assert_eq!(html.matches("aria-selected=\"true\"").count(), 1);
+}
+
+#[test]
+fn equal_bounds_leave_exactly_one_enabled_date() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Calendar {
+                default_focused_date: "2026-04-15",
+                min: "2026-04-15",
+                max: "2026-04-15",
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let enabled: Vec<_> = html
+        .split('<')
+        .filter(|tag| {
+            tag.starts_with("button ") && tag.contains("data-date=") && !tag.contains("disabled")
+        })
+        .collect();
+
+    assert_eq!(enabled.len(), 1);
+    assert!(enabled[0].contains("data-date=\"2026-04-15\""));
+    assert!(
+        enabled[0]
+            .split([' ', '>'])
+            .any(|attr| attr == "tabindex=0")
+    );
+    assert!(!html.contains("aria-selected=\"true\""));
+}
+
+#[test]
 fn automatic_opening_clamps_focus_without_selecting_the_bound() {
     let mut dom = VirtualDom::new(|| {
         rsx! { Calendar { value: "2026-03-15", min: "2026-05-10", max: "2026-05-20" } }

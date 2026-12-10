@@ -1,0 +1,10 @@
+{
+  "assignment": "Calendar-closure-06",
+  "requirements": {
+    "Calendar:06": "BLOCKED: reviewed pinned Calendar.tsx (610004213e14fd584121dbfcc607aa236f22e9f3) and current public Calendar. Provider now accepts all sixteen calendars, but Calendar has no override prop and never reads provider calendar. Requires approved compatible public configuration API (and src/lib.rs scope if exports are needed), or approval for breaking CalendarProps field additions. No assertion claims alternate-calendar support.",
+    "Calendar:07": "BLOCKED: current Calendar still uses Gregorian MONTHS/month_length/month_index. Existing calendar_closure.browser asserts callback output equals 2026-04-16 and 2026-04-21, only verifying Gregorian ISO serialization. Alternate month/year navigation and names require the approved calendar API and integration. Temporal parity requires the same supplied server/client implementation or documented Gregorian fallback; no Chinese/Dangi parity or visual comparison is claimed.",
+    "Calendar:08": "PARTIAL / BLOCKED: calendar_closure::inclusive_bounds_disable_only_dates_outside_the_window_including_leap_day asserts inclusive February 28/29 availability, disabled February 27/March 1, ISO bound attributes and selected leap-day label. calendar_closure::equal_bounds_leave_exactly_one_enabled_date asserts exactly one enabled day with tabindex=0 and no implicit selection. Public custom constraints and range spans/anchor commit/cancel remain unavailable; require approved compatible predicate/range configuration and callback API. Independent hook and Date Range Input behavior do not close this requirement. Rust/browser execution deferred to coordinator."
+  },
+  "rust": ["calendar", "calendar_closure"],
+  "browser": ["calendar.browser", "calendar_closure.browser"]
+}
