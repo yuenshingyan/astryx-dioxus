@@ -97,6 +97,56 @@ available in the allowed files. DOM/geometry assertions are not visual evidence;
 parent closure remains with the coordinator. Requirement-level assertions and
 suite names are in `docs/closure-evidence/ScrollableArea-closure-01.json`.
 
+## Closure assignment ScrollableArea-closure-05
+
+Reviewed `AGENTS.md`, the recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before extending tests. The
+component and existing SSR suite are unchanged from that saved tree. Retrieved
+component, specification and hook at the pinned revision; their Git blob hashes
+match the references above. Requirements `:05`–`:08` already have production
+implementations, so this assignment changes tests and evidence only.
+
+`tests/scrollable_area_closure.rs` now asserts every one of the 77 public
+padding-prop/spacing pairs, their four published edges, and explicit-zero
+edge-over-axis-over-uniform precedence. Existing `tests/scrollable_area.rs`
+already asserts viewport-only arbitrary sizing, child placement, default zero
+insets and behavior-owned semantics.
+
+`tests/scrollable_area_closure.browser.mjs` adds computed padding versus
+published-inset and numeric-token comparisons, normal-block/minimum-size and
+intrinsic-inline geometry, percentage-height non-basis, and direct flex/grid
+wrapper boundaries. It also tests unrequested-only overflow versus requested
+block overflow for naming, Tab eligibility and active-axis containment. The
+existing browser suite supplies real Tab/arrow scrolling, focused overflow-loss
+continuity and containment remapping; the closure suite retains wheel chaining.
+Scrollbar suppression assertions check native presentation remains enabled,
+not platform raster appearance or manual scrollbar dragging.
+
+Validation performed: standalone rustfmt, Node syntax checks, JSON parsing and
+`git diff --check`. Cargo and Chrome were deliberately not run; the coordinator
+must execute `scrollable_area` and `scrollable_area_closure` Rust suites and
+`scrollable_area.browser` and `scrollable_area_closure.browser` browser suites.
+No production code, showcase, CSS or generated stylesheet changed.
+
+**BLOCKED (pinned appearance):** reproducible upstream captures at the pin with
+matching viewport/theme/fonts/platform/pointer/scroll state and an executable
+raster comparison against the port are missing. Geometry/DOM assertions do not
+establish visual parity. No manual device or spoken-output verification claimed;
+parent closure remains with the coordinator. Requirement evidence is recorded in
+`docs/closure-evidence/ScrollableArea-closure-05.json`.
+
+### Integration repair: computed inset units
+
+The coordinator's integration run passed both focused Rust suites and the
+existing browser suite, then found the closure browser comparison was comparing
+computed `0px` padding with a published `0rem` custom-property token. The closure
+probe now resolves each published inset through an absolutely positioned,
+hidden child's computed width before comparing pixel lengths. The numeric
+spacing assertions remain unchanged; the resolver is removed in `finally`.
+No production changes were needed. Node syntax, JSON parsing and whitespace
+checks passed locally; Cargo and Chrome were not run. The coordinator must rerun
+the declared suites. The pinned-appearance reference blocker above is unchanged.
+
 ## Agent-09 checklist review
 
 Compared the current worktree and saved ScrollableArea branches against the
