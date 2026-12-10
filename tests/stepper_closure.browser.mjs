@@ -76,6 +76,92 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.deepEqual(await evaluate(`Array.from(${mode('Custom icon')}.querySelectorAll('svg path'), p => p.getAttribute('d'))`), originalPaths);
   }
 
+  // Stepper:13: a shared vertical rail connects node centers beside descriptions.
+  // These geometry assertions are not a visual-reference comparison.
+  const vertical = recipe('On-Track Vertical');
+  assert.equal(await evaluate(current(vertical)), 'Set up integrations');
+  assert.equal(await evaluate(`${vertical}.dataset.indicatorPosition`), 'on-track');
+  assert.equal(await evaluate(`getComputedStyle(${vertical}).flexDirection`), 'column');
+  const verticalGeometry = await evaluate(`Array.from(${vertical}.children, step => {
+    const node = step.querySelector(':scope > .astryx-step__indicator').getBoundingClientRect();
+    const connector = step.querySelector('.astryx-step__connector');
+    const rail = connector.getBoundingClientRect();
+    const label = step.querySelector('.astryx-step__label').getBoundingClientRect();
+    const description = step.querySelector('.astryx-step__description').getBoundingClientRect();
+    return {nodeX: node.x + node.width / 2, nodeY: node.y + node.height / 2,
+      nodeRight: node.right, labelX: label.left, labelBottom: label.bottom,
+      descriptionX: description.left, descriptionY: description.top,
+      railX: rail.x + rail.width / 2, railTop: rail.top, railBottom: rail.bottom,
+      railVisible: getComputedStyle(connector).display !== 'none'};
+  })`);
+  assert.equal(verticalGeometry.length, 5);
+  verticalGeometry.forEach((item, index) => {
+    assert.ok(item.labelX > item.nodeRight, `vertical label beside node ${index}`);
+    assert.ok(Math.abs(item.labelX - item.descriptionX) <= 1, `description aligned ${index}`);
+    assert.ok(item.descriptionY >= item.labelBottom, `description below label ${index}`);
+    assert.ok(Math.abs(item.nodeX - verticalGeometry[0].nodeX) <= 1, `shared rail axis ${index}`);
+    assert.equal(item.railVisible, index < 4);
+    if (index < 4) {
+      assert.ok(Math.abs(item.railX - item.nodeX) <= 1, `vertical rail centered ${index}`);
+      assert.ok(Math.abs(item.railTop - item.nodeY) <= 1, `vertical rail start ${index}`);
+      assert.ok(Math.abs(item.railBottom - verticalGeometry[index + 1].nodeY) <= 1, `vertical rail span ${index}`);
+    }
+  });
+  for (const index of [4, 0, 2]) {
+    await evaluate(`${button(vertical, index)}.click()`);
+    await waitFor(`${current(vertical)} === '${['Create workspace', 'Invite team members', 'Set up integrations', 'Import data', 'Launch'][index]}'`);
+    assert.equal(await evaluate(`${vertical}.querySelectorAll('.astryx-step__description').length`), 5);
+  }
+
+  // Stepper:14: status text survives progress changes; glyphs are decorative.
+  const status = recipe('Validation Status');
+  assert.equal(await evaluate(current(status)), 'Address verification');
+  assert.deepEqual(await evaluate(`Array.from(${status}.querySelectorAll('.astryx-step__indicator'), e => e.dataset.status ?? null)`),
+    ['success', 'success', 'error', 'accent', null, null]);
+  assert.equal(await evaluate(`${status}.querySelectorAll('.astryx-step__indicator:not([aria-hidden="true"])').length`), 0);
+  for (const index of [3, 0, 5]) {
+    await evaluate(`${button(status, index)}.click()`);
+    await waitFor(`${current(status)} === '${['Email verified', 'Phone verified', 'Identity document', 'Address verification', 'Background check', 'Account activated'][index]}'`);
+    const {nodes} = await send('Accessibility.getFullAXTree');
+    const namedButton = name => nodes.find(node => !node.ignored && node.role?.value === 'button' && node.name?.value === name);
+    assert.ok(namedButton('Email verified Completed'), 'success is text even when not completed by progress');
+    assert.ok(namedButton('Phone verified Completed'));
+    const error = namedButton('Identity document Error');
+    assert.ok(error, 'error status is exposed as text, not only color');
+    assert.equal(error.description?.value, 'Passport upload failed');
+    const accent = namedButton(`Address verification${index > 3 ? ' Completed' : ''}`);
+    assert.ok(accent);
+    assert.equal(accent.description?.value, 'Pending review', 'accent context is caller-supplied description');
+    assert.deepEqual(await evaluate(`Array.from(${status}.querySelectorAll('.astryx-step__connector'), e => e.hasAttribute('data-filled'))`),
+      Array.from({length: 6}, (_, step) => step <= index), 'status never determines separated connector fill');
+  }
+
+  // Stepper:15: the actual 320px recipe exposes summary and bounded controls.
+  const narrow = recipe('Horizontal Narrow Collapsed');
+  const summary = `${narrow}.nextElementSibling`;
+  const control = name => `${summary}.querySelector('button[aria-label="${name} step"]')`;
+  await waitFor(`${narrow}.hasAttribute('data-collapsed') && !!${control('Next')}`);
+  assert.equal(await evaluate(`${narrow}.clientWidth`), 320);
+  assert.equal(await evaluate(`${narrow}.querySelectorAll('button').length`), 0);
+  assert.match(await evaluate(`${summary}.textContent`), /Shipping.*Where it goes/);
+  await evaluate(`${control('Previous')}.click()`);
+  await waitFor(`${current(narrow)} === 'Cart'`);
+  assert.equal(await evaluate(`${control('Previous')}.matches(':disabled, [aria-disabled="true"]')`), true);
+  assert.equal(await evaluate(`${summary}.querySelectorAll('.astryx-step__description').length`), 0);
+  for (const label of ['Shipping', 'Delivery', 'Payment']) {
+    await evaluate(`${control('Next')}.click()`);
+    await waitFor(`${current(narrow)} === '${label}'`);
+    assert.equal(await evaluate(`${summary}.querySelector('.astryx-step__label').textContent`), label);
+  }
+  assert.equal(await evaluate(`${control('Next')}.matches(':disabled, [aria-disabled="true"]')`), true);
+  await evaluate(`${control('Next')}.click()`);
+  assert.equal(await evaluate(current(narrow)), 'Payment');
+  for (const label of ['Delivery', 'Shipping']) {
+    await evaluate(`${control('Previous')}.click()`);
+    await waitFor(`${current(narrow)} === '${label}'`);
+  }
+  assert.match(await evaluate(`${summary}.textContent`), /Shipping.*Where it goes/);
+
   // Stepper:12: geometry checks are behavioral evidence, NOT raster parity.
   const track = recipe('On-Track Horizontal');
   await waitFor(`${track}.clientWidth === 560 && !${track}.hasAttribute('data-collapsed')`);

@@ -1,0 +1,10 @@
+{
+  "assignment": "Stepper-closure-13",
+  "requirements": {
+    "Stepper:13": "Existing recipe matches pinned StepperOnTrackVertical.tsx. Extended stepper_closure browser assertions: five node centers share an axis; labels sit beside nodes; descriptions align below labels; four visible connector rectangles span consecutive node centers; final connector is hidden; clicks to steps 4/0/2 update current state while retaining five descriptions. Geometry is not visual parity. BLOCKED appearance: missing reproducible pinned React/StyleX captures and executable raster comparison against matching Rust captures.",
+    "Stepper:14": "Extended stepper_closure browser assertions: success/success/error/accent indicator attributes, decorative aria-hidden glyphs, AX button names Email verified Completed, Phone verified Completed and Identity document Error at active indices 3/0/5, AX descriptions Passport upload failed and Pending review, and connector fill derived only from index. Existing Rust on_track_status_does_not_change_fill_and_unavailable_steps_are_buttons and status_never_changes_connector_progress_or_animates_mid_flow_mount assert textual outcomes and status-independent progress. AX assertions do not claim spoken output. BLOCKED pinned appearance: reproducible reference captures and raster comparison are absent.",
+    "Stepper:15": "Extended stepper_closure browser assertions on actual recipe: 320px measured width, collapsed list without step buttons, Shipping/Where it goes summary, Previous reaches Cart and disables, Next traverses Shipping/Delivery/Payment and disables without advancing beyond Payment, reverse traversal restores Shipping description, and descriptions disappear for Cart. Existing stepper browser suite tests Next and Previous updates. BLOCKED pinned appearance: reproducible reference captures and executable raster comparison are absent."
+  },
+  "rust": ["stepper", "stepper_closure"],
+  "browser": ["stepper", "stepper_closure"]
+}
