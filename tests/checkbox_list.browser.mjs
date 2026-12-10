@@ -128,9 +128,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${addOns}.querySelector('ul').hasAttribute('data-dividers')`));
   const addOnAX = (await send('Accessibility.getFullAXTree')).nodes;
   assert.ok(addOnAX.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === 'Add-on packages'));
-  for (const [name, description, checked] of expectedAddOns) {
-    const option = addOnAX.find(node => !node.ignored && node.role?.value === 'checkbox' && node.name?.value === name);
-    assert.ok(option, `Add-on checkbox name excludes badge: ${name}`);
+  // Resolve these exact inputs: another showcase can also name a checkbox Enterprise.
+  const {root} = await send('DOM.getDocument');
+  const {nodeIds: addOnInputIds} = await send('DOM.querySelectorAll', {
+    nodeId: root.nodeId, selector: '#checkbox-list-add-ons input',
+  });
+  assert.equal(addOnInputIds.length, expectedAddOns.length);
+  for (const [index, [name, description, checked]] of expectedAddOns.entries()) {
+    const {nodes: optionNodes} = await send('Accessibility.getPartialAXTree', {
+      nodeId: addOnInputIds[index], fetchRelatives: false,
+    });
+    const option = optionNodes.find(node => !node.ignored && node.role?.value === 'checkbox');
+    assert.ok(option, `Add-on checkbox: ${name}`);
+    assert.equal(option.name?.value, name, `Add-on checkbox name excludes badge: ${name}`);
     assert.equal(option.description?.value, description);
     assert.equal(property(option, 'checked'), String(checked));
   }

@@ -120,6 +120,24 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/s
   spoken-output checks are claimed. Evidence is in
   `docs/closure-evidence/CheckboxList-closure-09.json`; parent closure stays open.
 
+### CheckboxList-closure-09 integration repair
+
+- The coordinator reported seven passing `checkbox_list` Rust tests, then an AX
+  description assertion failure for Enterprise. The assertion searched the whole
+  showcase by checkbox name, which is not a unique element identity (the showcase
+  also contains an Enterprise selectable card). No production code changed.
+- `checkbox_list` now resolves `#checkbox-list-add-ons input` through CDP DOM,
+  asserts exactly three inputs, and requests each exact input's partial AX tree.
+  It still asserts role, badge-free name, exact description and checked property;
+  it no longer accepts a same-named checkbox from another example.
+- Validation: Node syntax check, `git diff --check`, and a mocked-CDP replay of
+  the actual changed assertion block. The replay passes the scoped inputs despite
+  an unrelated Enterprise checkbox and rejects missing-input, missing-description,
+  badge-contaminated-name and wrong-checked mutations. This is an assertion replay,
+  not a browser runtime test. Cargo and Chrome remain unrun per instruction;
+  coordinator must rerun `checkbox_list`. Pinned appearance remains blocked on
+  the reference captures and image comparison described above.
+
 ## Blocked / follow-up
 
 - **07:** The existing public `class` and `style` setters in `src/checkbox_list/component.rs` are retained as field aliases until their breaking removal is approved. No root styling props were added.
