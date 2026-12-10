@@ -1,0 +1,8 @@
+{
+  "assignment": "useGridFocus-closure-09",
+  "requirements": {
+    "useGridFocus:09": "Existing implementation matches pinned upstream focusCell clamping and forward-before-backward search; no production change. Extended executable use_grid_focus browser suite asserts [return value, document.activeElement.id] for focusCell(-2147483648) -> [true,h1], focusCell(2147483647) -> [true,h3], exact index 1 -> h1, empty index 2 -> h3 (forward preference), disabled index 4 -> h3 (backward fallback), focusFirst -> h1 and focusLast -> h3 across disabled/empty edges. Each assertion runs in focus-only and roving modes; roving assertions compare h1/h3 tabindex with [0,-1] or [-1,0]. Empty and wholly ineligible grids assert all helpers return false and preserve outside focus; boundary callback arrays remain empty. Existing Rust focus_is_inert_without_a_mounted_browser_grid asserts helper failure before browser mounting. Node syntax and JSON validation only were run locally; browser execution and Cargo suites are deferred to the coordinator. No visual, device, or spoken-output claim."
+  },
+  "rust": ["use_grid_focus"],
+  "browser": ["use_grid_focus"]
+}
