@@ -15,9 +15,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const assertToolbarContract = async (target, size, variant) => {
     const contract = await evaluate(`(() => {
       const toolbar = ${target};
+      // Section owns the surface variant; Toolbar owns the action row size.
+      const surface = toolbar.closest('.astryx-section');
       return {
         size: toolbar.dataset.size,
-        variant: toolbar.dataset.variant,
+        variant: surface?.dataset.variant,
         actionSizes: [...toolbar.querySelectorAll('button')].map(button => button.dataset.size),
         startActions: toolbar.querySelectorAll('.astryx-toolbar__start button').length,
         end: [...toolbar.querySelector('.astryx-toolbar__end').children].map(node => node.tagName),

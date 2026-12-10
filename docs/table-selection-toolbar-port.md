@@ -55,6 +55,15 @@ controlled setter callback. Annotated its argument with the existing public
 Standalone rustfmt, JSON parsing of the evidence manifest, and `git diff --check`
 passed locally. Cargo and browser execution remain deferred to the coordinator.
 
+Integration browser repair: `assertToolbarContract` now reads `data-variant`
+from the toolbar's enclosing `.astryx-section`, which owns the surface, while
+continuing to read `data-size` from the toolbar row. The integration checkpoint
+reported all six focused Rust tests passing; its browser run stopped because
+the old assertion read a nonexistent row variant. No production changes were
+needed. `node --check tests/table_selection_toolbar.browser.mjs`, evidence JSON
+parsing, and `git diff --check` passed locally after this repair. Browser
+execution and Cargo remain deferred to the coordinator as requested.
+
 **BLOCKED — pinned appearance:** no reproducible reference captures of the
 pinned TableSelectionToolbar and matching Rust screenshot comparison fixture
 are available. Closing appearance requires pinned upstream captures with
