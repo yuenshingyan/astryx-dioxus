@@ -142,6 +142,41 @@ this repair. Cargo, Chrome, services and shared suites were not run; browser
 re-execution remains with the coordinator. The earlier no-showcase-change note
 above describes the initial contribution, before this integration repair.
 
+## Closure assignment useMultiCombobox-closure-09 (:09–12)
+
+Read project instructions, both port notes, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification routing,
+not this hook). Re-fetched pinned `MultiSelector/hooks.ts` and
+`useMultiCombobox.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`
+and compared them byte-for-byte with the previously saved upstream files.
+Inspected the current hook and navigation owner: assigned behavior already
+exists, so no production or showcase code changed.
+
+Extended the existing executable suites:
+
+- Rust `use_multi_combobox`:
+  `clearing_requires_callback_value_closed_and_nonsearch_for_both_keys` checks
+  both clear keys across callback/value/open/search combinations, including
+  default prevention and callback counts.
+  `hover_selects_option_or_action_ids_without_adding_dom_attributes` checks
+  default and explicit option/action hover, generated active IDs, independent
+  disabled-row actions, no activation callbacks, and unchanged complete SSR
+  output from an unwired caller after highlighting.
+- Browser `use_multi_combobox`: added enabled-option hover scrollTop/focus
+  comparisons alongside existing action-hover comparisons, gridcell ID target
+  assertions, and RTL Enter activation with unchanged selection, open state and
+  focus. Existing LTR/RTL arrows, absent-action rows and closed clear coverage
+  remain in place.
+
+Ran standalone rustfmt, browser `node --check`, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome, services and shared suites were not run;
+coordinator execution is required. Evidence is in
+`closure-evidence/useMultiCombobox-closure-09.json`. These are headless behavioral
+requirements: no visual parity, manual device or spoken-output claim is made.
+No pinned appearance requirement is assigned here; DOM assertions are not
+presented as visual comparisons. Parent closure and checklist remain with the
+coordinator.
+
 ## Scope limits and blocked items
 
 No assigned checklist item requires an out-of-scope file. This is not a claim

@@ -65,6 +65,7 @@ struct Probe {
     items: RefCell<Option<Vec<SelectorChoice>>>,
     has_search: bool,
     has_value: bool,
+    should_omit_clear: bool,
     is_disabled: bool,
     is_grid: bool,
     opens: Cell<usize>,
@@ -140,7 +141,9 @@ fn fixture(probe: Rc<Probe>) -> Element {
     options.has_value = probe.has_value;
     options.is_disabled = probe.is_disabled;
     options.is_grid = probe.is_grid;
-    options.on_clear = Some(on_clear);
+    if !probe.should_omit_clear {
+        options.on_clear = Some(on_clear);
+    }
     options.on_activate_action = Some(on_action);
     options.row_has_action = Some(row_has_action);
     probe.binding.replace(Some(use_multi_combobox(options)));
@@ -402,6 +405,89 @@ fn default_listbox_and_grid_rows_without_actions_keep_the_option_cell() {
         assert_eq!(probe.binding().highlighted_cell, MultiComboboxCell::Option);
         assert_eq!(probe.binding().active_descendant_id, None);
     }
+}
+
+#[test]
+fn clearing_requires_callback_value_closed_and_nonsearch_for_both_keys() {
+    for has_search in [false, true] {
+        for has_value in [false, true] {
+            for should_omit_clear in [false, true] {
+                for is_open in [false, true] {
+                    let (probe, mut dom) = Probe {
+                        has_search,
+                        has_value,
+                        should_omit_clear,
+                        ..Probe::default()
+                    }
+                    .mount();
+                    let mut visibility = probe
+                        .visibility
+                        .borrow()
+                        .expect("caller visibility mounted");
+                    visibility.set(is_open);
+                    dom.render_immediate_to_vec();
+                    let should_clear = !has_search && has_value && !should_omit_clear && !is_open;
+                    for (index, key) in [Key::Delete, Key::Backspace].into_iter().enumerate() {
+                        assert_eq!(probe.key(key), !should_clear);
+                        assert_eq!(probe.clears.get(), if should_clear { index + 1 } else { 0 });
+                    }
+                    assert_eq!(probe.opens.get(), 0);
+                    assert_eq!(probe.closes.get(), 0);
+                    assert!(probe.toggles.borrow().is_empty());
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn hover_selects_option_or_action_ids_without_adding_dom_attributes() {
+    let (probe, mut dom) = Probe {
+        is_grid: true,
+        ..Probe::default()
+    }
+    .mount();
+    let unwired_html = dioxus_ssr::render(&dom);
+    probe.binding().on_trigger_click.call(());
+    dom.render_immediate_to_vec();
+    for (index, cell, expected_cell) in [
+        (
+            1,
+            Some(MultiComboboxCell::Action),
+            MultiComboboxCell::Action,
+        ),
+        (1, None, MultiComboboxCell::Option),
+        (
+            0,
+            Some(MultiComboboxCell::Action),
+            MultiComboboxCell::Action,
+        ),
+        (
+            1,
+            Some(MultiComboboxCell::Option),
+            MultiComboboxCell::Option,
+        ),
+    ] {
+        probe
+            .binding()
+            .on_item_mouse_enter(&choices()[index], index, cell);
+        dom.render_immediate_to_vec();
+        let binding = probe.binding();
+        assert_eq!(binding.highlighted_index, index as isize);
+        assert_eq!(binding.highlighted_cell, expected_cell);
+        let expected_id = match expected_cell {
+            MultiComboboxCell::Option => binding.get_item_id(index),
+            MultiComboboxCell::Action => binding.get_action_cell_id(index),
+        };
+        assert_eq!(
+            binding.active_descendant_id.as_deref(),
+            Some(expected_id.as_str())
+        );
+        // Computing bindings must not add attributes to an unwired caller's input.
+        assert_eq!(dioxus_ssr::render(&dom), unwired_html);
+    }
+    assert!(probe.toggles.borrow().is_empty());
+    assert!(probe.actions.borrow().is_empty());
 }
 
 fn choices_with_disabled_edges_and_middle() -> Vec<SelectorChoice> {
