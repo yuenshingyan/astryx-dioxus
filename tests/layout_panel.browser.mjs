@@ -119,6 +119,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       rows: ['Overview','Analytics','Reports','Settings'], current: 'Overview', hasContent: true, hasHeader: true, hasFooter: true},
   ]);
 
+  assert.deepEqual(await ax('layout-panel-navigation'), ['navigation', 'Example navigation']);
+  for (const width of [400, 220]) {
+    assert.deepEqual(await evaluate(`(() => {
+      const panel = document.getElementById('layout-panel-navigation');
+      const layout = panel.closest('.astryx-layout');
+      const previous = layout.style.width;
+      layout.style.width = '${width}px';
+      const panelBox = panel.getBoundingClientRect();
+      const contentBox = panel.nextElementSibling.getBoundingClientRect();
+      const result = {
+        width: panelBox.width,
+        beside: contentBox.left >= panelBox.right - 0.1,
+        sameRow: Math.abs(contentBox.top - panelBox.top) < 0.1,
+        hasList: panel.querySelectorAll('ul > li').length === 3,
+      };
+      layout.style.width = previous;
+      return result;
+    })()`), {width: 140, beside: true, sameRow: true, hasList: true},
+    `Navigation remains fixed-width beside content at layout width ${width}`);
+  }
+
   const key = async (name, code) => {
     await send('Input.dispatchKeyEvent', {type: 'keyDown', key: name, code: name, windowsVirtualKeyCode: code});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code});

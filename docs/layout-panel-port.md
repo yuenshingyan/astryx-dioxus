@@ -42,6 +42,52 @@ viewport, theme, font and scale, plus an executable comparison against Rust outp
 Computed styles and AX checks do not establish visual parity. No manual device or
 spoken-output verification is claimed. Parent closure remains with the coordinator.
 
+## Closure assignment LayoutPanel-closure-05
+
+Reviewed `AGENTS.md`, the recovery notes, the supplied saved commit
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast tooling only), and the
+current panel, handle, examples and tests. Re-fetched `LayoutPanel.tsx` and
+`LayoutPanelNavigation.tsx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`;
+the former matches the previously saved source byte-for-byte.
+No production implementation or showcase changes were needed for existing behavior.
+
+- **05:** Added `fixed_panel_width_preserves_pixels_and_arbitrary_css` for fractional
+  pixels, `ch` and `clamp` widths, and
+  `region_width_owns_sizing_with_a_matching_adjacent_handle_on_both_axes` for
+  hook width precedence and the separator orientation on each matching axis.
+  Existing `layout_panel` browser tests resize on ArrowRight/ArrowDown and compare
+  resulting widths. Hand-built/shared props remain unavailable; this is not full
+  region/props parity.
+- **06:** Existing `layout_panel` browser tests assert focus moves from the panel
+  button to its handle on programmatic collapse, width becomes zero, inert blocks
+  refocusing, and Enter reopens and restores focusability. Both directly attached
+  and adjacent `width: region.size()` fixtures are covered. These are assertions
+  awaiting coordinator execution, not new runtime evidence. Neither hook sliding
+  nor hand-built props is implemented; do not close this requirement.
+- **08:** The existing named Navigation example matches the pinned fixed 140px
+  list/content arrangement. Extended `layout_panel` browser assertions check the
+  navigation AX name, three list rows, fixed width and same-row placement beside
+  content at both 400px and 220px layout widths. Existing title, current-page and
+  row-content assertions remain. The local current-page background is a demo
+  adaptation, not proof of upstream `isSelected` appearance.
+
+Checks run: direct rustfmt on `tests/layout_panel_closure.rs`, Node syntax check of
+`tests/layout_panel.browser.mjs`, JSON parsing of the closure evidence, and
+`git diff --check`. Cargo and browser runtime suites were deliberately not run,
+per assignment; coordinator execution is required. No manual device checks or
+spoken-output verification is claimed. Parent closure remains with the coordinator.
+
+**BLOCKED (05–06):** prerequisite is Resizable-owner implementation of the shared
+props API, hook-owned pane lending and edge-slide lifecycle, including hand-built
+props focus/inert handling, in the paths listed below. These paths and any public
+exports are outside this assignment's allowlist. Do not duplicate that ownership
+inside LayoutPanel.
+
+**BLOCKED (pinned Navigation appearance):** prerequisite is reproducible upstream
+Navigation raster captures at the pinned revision, with recorded viewport, theme,
+font and scale, and an executable comparison of Rust output to those captures.
+None is available here; geometry and DOM assertions do not prove visual parity.
+
 ## Blocked
 
 - **05–06 (hand-built or hook-backed props and motion):** The Rust Resizable API exposes a region, not the shared upstream props form. The hook/handle also lack the upstream pane-lending and edge-reveal lifecycle. This needs the Resizable owner's `src/resizable/use_resizable.rs`, `src/resizable/resize_handle.rs`, and `src/resizable/mod.rs`, a Resizable-owned counterpart to `resizablePane.ts` (`src/resizable/resizable_pane.rs`), and `src/lib.rs` for any new public props export. Those paths are outside this assignment. A separate LayoutPanel-only controller would bypass the same-region handle contract. Once that work lands, verify motion direction and reduced-motion behavior in the browser.
