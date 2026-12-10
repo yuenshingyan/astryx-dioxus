@@ -48,3 +48,73 @@ Like the pinned TreeList, the local motion controller uses the primary coarse-po
 - **Blocked (TreeList:05):** `animatedLayout` needs the separately owned hook and motion runtime; do not add a TreeList-specific substitute. The shared port needs files outside this assignment (`src/hooks/use_animated_layout.rs`, `src/hooks/mod.rs`, `src/motion/animated_layout.js`, and the public export in `src/lib.rs`). With that handle, TreeList must coordinate subsequent rows and mixed content up to the caller's container for mouse, pen and touch.
 
 The coordinator owns regeneration of `assets/astryx.css`, Rust and WebAssembly checks, and browser execution. The new SSR and browser assertions were not executed in this assignment.
+
+## TreeList-closure-01 verification follow-up
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(the tip itself changes Stack Toast verification), `docs/queue-recovery.md`, and
+current TreeList code/tests before adding coverage. The saved TreeList implementation
+and tests are already present unchanged. Recovery notes contain no additional
+TreeList patch to recover. No production code or showcase changes were needed.
+
+Re-read the pinned TreeList component, item, types, English documentation, spec,
+and six CLI template/metadata pairs. All 17 downloaded blobs matched the pinned
+Git tree's blob hashes. The documented native adapter remains unchanged:
+`TreeListRowStyle::class` carries CSS/compiled style classes in place of
+`className`/StyleX inputs, and `style` carries inline declarations. This is not a
+React StyleX runtime. No top-level controlled expansion API was added.
+
+Additional executable contracts (not executed here):
+
+- `tree_list_closure` Rust suite:
+  `all_six_density_guide_combinations_preserve_recursive_anatomy` asserts all
+  three densities crossed with both guide variants, retained nested groups,
+  distinct open/closed branches, four reserved marker columns and two glyphs.
+  Reused IDs at different depths exercise recursive identity.
+  `flat_tree_ignores_leaf_expansion_and_uses_balanced_defaults` checks two flat
+  leaves, including a leaf with `is_expanded`, with no markers/groups/expansion
+  attributes and balanced defaults.
+- Existing `tree_list` Rust suite verifies painted-row class/inline styling by
+  recursive ID path, header IDs and descriptions, slots/destinations, initial
+  selected navigation and catalog metadata names.
+- `tree_list_closure` browser suite asserts actual AX tree header naming and
+  separate item descriptions, guide background presence/absence with equal
+  indentation, start/end SVG slots and native link destination, and equal
+  nonzero branch/leaf marker widths before and after collapsing a branch.
+- Existing `tree_list` browser suite exercises expansion, selection and
+  keyboard action/link activation in the mounted catalog.
+
+Local checks passed: standalone `rustfmt --edition 2024 --check
+ tests/tree_list_closure.rs`, `node --check tests/tree_list_closure.browser.mjs`,
+and `git diff --check`. Cargo, Chrome, and shared suites were deliberately not
+run; the coordinator must compile/run both Rust suites and execute both browser
+suites against its built showcase. No manual device or spoken-output checks are
+claimed.
+
+### Integration assertion repair
+
+Reviewed coordinator failure at `c7b87a6aaee1b3579301425bbedc0b1c101f2998`
+without merging it. Its log reports all six `tree_list` and both
+`tree_list_closure` Rust tests passed. The browser suite stopped at the
+page-wide assertion excluding `Button.tsx`: the Variants catalog deliberately
+exposes a different row with that same label. Production rendering is unchanged.
+
+`tests/tree_list.browser.mjs` now traverses the Project files AX node's
+`childIds` and asserts that its expanded `App.tsx` is exposed while its collapsed
+`Button.tsx` is absent. This preserves the accessibility contract without
+rejecting identically named rows in other trees. An isolated Node execution of
+the actual assertion block passed a synthetic AX graph with an exposed catalog
+`Button.tsx`; negative controls rejected an exposed Project files `Button.tsx`
+and a missing expanded `App.tsx`.
+
+Local repair checks passed: both browser files' `node --check`, the isolated AX
+assertion regression, and `git diff --check`. No Cargo, Chrome, background service,
+or shared suite was run locally. Coordinator browser execution remains required.
+
+**BLOCKED — pinned appearance:** no reproducible captures from an executed
+`476a3153417dbf75c565f7df05b0784e94ddd59e` reference with matching fixtures,
+font/theme, viewport and scale are available for this assignment. Prerequisite:
+provide those reference captures and capture recipe, plus coordinator-run Rust
+captures and an executable pixel comparison. The DOM, AX and geometry assertions
+above do not establish visual parity. No appearance closure is claimed; parent
+closure remains coordinator-owned.
