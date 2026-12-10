@@ -145,6 +145,49 @@ CSS edits nor a locally invented palette is an acceptable substitute for the
 shared theme owner. The saved palette integration is noted in `222bc1c`; review it
 rather than repeating that work. Token/bundle paths are outside this assignment.
 
+## Icon-closure-13 follow-up
+
+Read the project instructions, recovery notes, saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and the saved status-row/theme work
+in `222bc1c` before repeating any implementation. Re-read upstream
+`IconStatusIcons.tsx`, `useIconHookUsage.tsx`, `useIcon.ts`, and `Icon.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **Icon:13:** the current showcase already renders the pinned four rows; no
+  production change was necessary. New Rust test
+  `status_indicator_recipe_preserves_order_labels_colors_and_small_decorative_glyphs`
+  renders the actual showcase and asserts ordered success/warning/error/info
+  artwork, exact labels, success/warning/error/accent color declarations, four
+  Small sizes, 3/2 stack gaps and decorative accessibility attributes.
+  `icon.browser` now asserts the ordered row text, column/row directions,
+  12px/8px gaps, centered alignment, 16px glyph boxes, hidden unnamed icons,
+  and computed color routing to the four shared tokens.
+- `icon_closure` browser extends its reproducible, hash-verified pinned SVG
+  reference captures to all four status glyphs at Small size. It compares
+  dimensions, nonblank paint and every RGBA channel. As with the existing
+  comparisons, inherited paint is deliberately controlled: this verifies
+  artwork/size, **not full-row layout or pinned theme paint**. No DOM assertion
+  is presented as visual parity.
+- **Icon:14 BLOCKED:** `use_icon` still explicitly resolves only global/fallback
+  artwork; the current theme owner has no icon registry. The current showcase
+  contains only `UseIconRawGlyph`, not the two scoped status rows. The saved
+  `222bc1c` example depends on its `IconTheme`/`ThemeWithIcons` integration.
+  Prerequisite: authorize and integrate the upstream-owned theme registry in
+  `src/theme/component.rs`, `src/theme/mod.rs` and public exports in `src/lib.rs`
+  (outside this assignment), then restore the saved example and verify scoped
+  overrides without leaking to the current-theme row. A global registration or
+  Icon-local substitute provider would not demonstrate this requirement.
+- **Icon:13 pinned full appearance BLOCKED:** provide reproducible pinned
+  full-row reference captures (theme/mode/font/viewport identified), or authorize
+  their source-derived replay including the shared theme/typography/layout
+  inputs. The current controlled-glyph captures cannot establish full-row parity.
+
+Local checks passed: direct rustfmt formatting/check of `tests/icon_closure.rs`,
+Node syntax checks for `icon.browser.mjs` and `icon_closure.browser.mjs`, and
+`git diff --check`. Cargo, Chrome, executable Rust/browser suites and manual
+hardware/AT checks were not run. Coordinator suites are declared in
+`docs/closure-evidence/Icon-closure-13.json`; parent closure is unchanged.
+
 ## Blocked items
 
 - **Icon:02,09 (paint):** `assets/styles/theme/tokens.css` owns the missing shared icon palette and info tokens. Core/Neutral additions are saved in `222bc1c`. Until integrated, the hue names retain their previous CSS named-color fallback and `info` falls back to the existing text-blue token. `assets/astryx.css` is the coordinator-generated bundle.

@@ -141,6 +141,65 @@ fn assigned_showcase_recipes_preserve_palette_roles_glyphs_and_size_order() {
     }
 }
 
+// IconStatusIcons.tsx at the pinned revision: sm decorative glyphs beside body text.
+#[test]
+fn status_indicator_recipe_preserves_order_labels_colors_and_small_decorative_glyphs() {
+    let html = render(IconExamples);
+    let statuses = html
+        .split_once("id=\"IconStatusIcons\"")
+        .expect("actual status recipe is mounted")
+        .1
+        .split("id=\"use-icon-raw-glyph\"")
+        .next()
+        .expect("status recipe content");
+    assert_eq!(statuses.matches("<svg").count(), 4, "{statuses}");
+    assert_eq!(statuses.matches("data-size=\"sm\"").count(), 4);
+    assert_eq!(statuses.matches("data-gap=\"2\"").count(), 4);
+    let stack_root = html
+        .split_once("id=\"IconStatusIcons\"")
+        .expect("status stack")
+        .0
+        .rsplit('<')
+        .next()
+        .expect("status stack opening tag");
+    assert!(stack_root.contains("data-gap=\"3\""));
+    assert!(!statuses.contains("role=\"img\""));
+    assert!(!statuses.contains("aria-label="));
+    let roots: Vec<_> = statuses
+        .split("<span class=\"astryx-icon ")
+        .skip(1)
+        .collect();
+    assert_eq!(roots.len(), 4);
+    for (row, (color, artwork, label)) in roots.iter().zip([
+        (
+            "var(--color-icon-success)",
+            "M12 3a9 9 0 100 18 9 9 0 000-18zm4.06",
+            "Deployed successfully",
+        ),
+        (
+            "var(--color-icon-warning)",
+            "M10.29 3.86L2.07 19.05",
+            "Build has warnings",
+        ),
+        (
+            "var(--color-icon-error)",
+            "M12 3a9 9 0 100 18 9 9 0 000-18zm-2.47",
+            "Pipeline failed",
+        ),
+        (
+            "var(--color-accent)",
+            "M12 3a9 9 0 100 18 9 9 0 000-18zm0 4",
+            "New version available",
+        ),
+    ]) {
+        let tag = row.split('>').next().expect("icon root");
+        assert!(tag.contains(&format!("color:{color};")), "{row}");
+        assert!(tag.contains("aria-hidden=\"true\""), "{row}");
+        assert!(row.contains(artwork), "{row}");
+        assert!(row.contains(label), "{row}");
+    }
+}
+
 #[test]
 fn direct_artwork_composes_base_styles_before_xstyle_and_inline_style() {
     let html = render(|| {

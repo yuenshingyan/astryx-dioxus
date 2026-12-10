@@ -1,0 +1,14 @@
+{
+  "assignment": "Icon-closure-13",
+  "requirements": {
+    "Icon:13": "Existing IconStatusIcons production recipe unchanged. icon_closure::status_indicator_recipe_preserves_order_labels_colors_and_small_decorative_glyphs asserts ordered four glyph paths/labels, success/warning/error/accent declarations, Small size, stack gaps and decorative accessibility. icon browser asserts row text/order, directions, gaps, alignment, dimensions, hiding and computed token routing. icon_closure browser compares reproducible hash-verified pinned fallback SVG captures for success/warning/error/info against actual Small icons: equal dimensions, nonblank reference and every RGBA channel equal under controlled paint. Executable suites await coordinator; full-row/pinned-theme appearance remains BLOCKED pending reproducible pinned full-row captures with identified theme/mode/font/viewport or authorized independent replay of shared theme/typography/layout inputs.",
+    "Icon:14": "BLOCKED: inspected current use_icon/global registry and actual showcase; only global/fallback resolution and UseIconRawGlyph exist, not scoped current-theme versus overridden success/warning/error rows. Reviewed saved 222bc1c status-row implementation rather than replacing it with a global override. Exact prerequisite: authorize/integrate saved upstream-owned theme registry in src/theme/component.rs and src/theme/mod.rs and public exports in src/lib.rs, outside allowed paths, then restore and test the scoped example. No placeholder or false passing test added."
+  },
+  "rust": [
+    "icon_closure"
+  ],
+  "browser": [
+    "icon",
+    "icon_closure"
+  ]
+}
