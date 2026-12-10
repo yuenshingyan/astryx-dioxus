@@ -135,6 +135,18 @@ establish visual parity. No manual device or spoken-output verification claimed;
 parent closure remains with the coordinator. Requirement evidence is recorded in
 `docs/closure-evidence/ScrollableArea-closure-05.json`.
 
+### Integration repair: computed inset units
+
+The coordinator's integration run passed both focused Rust suites and the
+existing browser suite, then found the closure browser comparison was comparing
+computed `0px` padding with a published `0rem` custom-property token. The closure
+probe now resolves each published inset through an absolutely positioned,
+hidden child's computed width before comparing pixel lengths. The numeric
+spacing assertions remain unchanged; the resolver is removed in `finally`.
+No production changes were needed. Node syntax, JSON parsing and whitespace
+checks passed locally; Cargo and Chrome were not run. The coordinator must rerun
+the declared suites. The pinned-appearance reference blocker above is unchanged.
+
 ## Agent-09 checklist review
 
 Compared the current worktree and saved ScrollableArea branches against the

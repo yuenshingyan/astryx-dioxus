@@ -14,6 +14,11 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
     const savedViewport = viewport.style.cssText, savedContent = content.style.cssText;
     const edges = ['inline-start', 'inline-end', 'block-start', 'block-end'];
     const rows = [];
+    // Custom properties retain token units (e.g. 0rem), unlike computed padding.
+    // Resolve each inherited inset through a real length property before comparing.
+    const resolver = document.createElement('div');
+    resolver.style.cssText = 'all:initial;position:absolute;visibility:hidden;height:0;';
+    content.append(resolver);
     try {
       for (const mode of ['horizontal-tb', 'vertical-rl']) {
         viewport.style.writingMode = mode;
@@ -21,10 +26,14 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
           for (const edge of edges) content.style.setProperty('--container-padding-' + edge, 'var(--spacing-' + token + ')');
           const css = getComputedStyle(content);
           rows.push({mode, token, applied: edges.map(edge => css.getPropertyValue('padding-' + edge)),
-            published: edges.map(edge => css.getPropertyValue('--container-padding-' + edge).trim())});
+            published: edges.map(edge => {
+              resolver.style.width = 'var(--container-padding-' + edge + ')';
+              return getComputedStyle(resolver).width;
+            })});
         }
       }
     } finally {
+      resolver.remove();
       viewport.style.cssText = savedViewport;
       content.style.cssText = savedContent;
     }
