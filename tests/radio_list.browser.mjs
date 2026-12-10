@@ -22,6 +22,34 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     [['sm', false], ['md', true], ['lg', false]],
     ['$0/mo', '$9/mo', 'Custom'],
   ]);
+  const horizontal = `document.querySelector('#radio-list-horizontal-layout [role=radiogroup]')`;
+  assert.deepEqual(await evaluate(`(() => {
+    const group = ${horizontal};
+    const radios = [...group.querySelectorAll('input[type=radio]')];
+    const rows = radios.map(radio => radio.closest('.astryx-radio-list-item'));
+    const boxes = rows.map(row => row.getBoundingClientRect());
+    const css = getComputedStyle(group);
+    return [document.querySelector('#radio-list-horizontal-layout h3').textContent,
+      document.getElementById(group.getAttribute('aria-labelledby')).textContent,
+      css.flexDirection, css.gap, radios.map(radio => radio.name),
+      rows.map(row => row.querySelector('.astryx-item__label').textContent),
+      boxes.every(box => Math.abs(box.top - boxes[0].top) < 1),
+      boxes.slice(1).every((box, index) => Math.abs(box.left - boxes[index].right - 20) < 1)];
+  })()`), ['RadioList — Horizontal Layout', 'Size', 'row', '20px',
+    Array(3).fill(await evaluate(`${horizontal}.querySelector('input').name`)),
+    ['Small', 'Medium', 'Large'], true, true], 'pinned compact-row content and actual row geometry');
+  assert.ok(await evaluate(`${horizontal}.querySelector('input').name.length > 0`));
+  assert.notEqual(await evaluate(`${horizontal}.querySelector('input').name`),
+    await evaluate(`document.getElementById('notification-radio-group').querySelector('input').name`));
+  for (const value of ['sm', 'lg', 'md']) {
+    await evaluate(`${horizontal}.querySelector('input[value=${value}]').click()`);
+    await waitFor(`${horizontal}.querySelector('input:checked')?.value === '${value}' && ${horizontal}.querySelector('input[value=${value}]').dataset.radioChecked === 'true'`);
+    assert.equal(await evaluate(`${horizontal}.querySelectorAll('input:checked').length`), 1);
+  }
+  assert.deepEqual(await evaluate(`(() => {
+    const form = ${group}.closest('form');
+    return [...new FormData(form).entries()];
+  })()`), [['radio-preview-size', 'Medium']], 'explicit htmlName submits exactly the selected native value');
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'radiogroup' && node.name?.value === 'Notification preference' && node.description?.value === 'Choose how you would like to be notified'));
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'radio' && node.name?.value === 'SMS' && node.description?.value === 'Standard messaging rates apply'));
@@ -98,6 +126,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${tooltip} && !${alternate}.hasAttribute('aria-disabled')`);
   assert.equal(await evaluate(`document.getElementById(${alternate}.getAttribute('aria-describedby'))?.textContent`), 'For larger teams');
   assert.equal(await evaluate(planData), 'team');
+  assert.equal(await evaluate(`${unavailable}.disabled`), true, 'removing group reason does not enable individually disabled items');
   await evaluate(`${alternate}.click()`);
   await waitFor(`${alternate}.dataset.radioChecked === 'true'`);
   assert.equal(await evaluate(planData), 'business');

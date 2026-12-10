@@ -24,6 +24,47 @@ fn inputs(html: &str) -> Vec<&str> {
 }
 
 #[test]
+fn explicit_and_generated_names_group_every_radio_without_cross_group_collisions() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            RadioList { label: "Named", html_name: "delivery-method", value: "express", on_change: |_| {},
+                RadioListItem { label: "Standard", value: "standard" }
+                RadioListItem { label: "Express", value: "express" }
+            }
+            RadioList { label: "Generated first", value: "express", on_change: |_| {},
+                RadioListItem { label: "Standard", value: "standard" }
+                RadioListItem { label: "Express", value: "express" }
+            }
+            RadioList { label: "Generated second", value: "standard", on_change: |_| {},
+                RadioListItem { label: "Standard", value: "standard" }
+                RadioListItem { label: "Express", value: "express" }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let radios = inputs(&html);
+    assert_eq!(radios.len(), 6);
+    let names: Vec<_> = radios
+        .iter()
+        .map(|radio| attribute(radio, "name").unwrap())
+        .collect();
+    assert_eq!(&names[..2], &["delivery-method", "delivery-method"]);
+    for pair in names.chunks_exact(2) {
+        assert!(!pair[0].trim().is_empty());
+        assert_eq!(pair[0], pair[1]);
+    }
+    assert_ne!(names[0], names[2]);
+    assert_ne!(names[0], names[4]);
+    assert_ne!(names[2], names[4]);
+    for (index, radio) in radios.iter().enumerate() {
+        assert_eq!(attribute(radio, "type"), Some("radio"));
+        assert_eq!(radio.contains(" checked"), [1, 3, 4].contains(&index));
+        assert_eq!(attribute(radio, "tabindex"), None);
+    }
+}
+
+#[test]
 fn omitted_flags_are_false_and_default_layout_is_vertical_medium() {
     let mut dom = VirtualDom::new(|| {
         rsx! {
