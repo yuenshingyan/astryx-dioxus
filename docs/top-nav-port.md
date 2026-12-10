@@ -67,6 +67,76 @@ by the coordinator. An approved complete independent source replay could replace
 the reference capture source. No full-recipe raster comparator is claimed here.
 Parent closure remains coordinator-owned.
 
+## TopNav-closure-09 (:09–10)
+
+Agent-01 read the project instructions, TopNav family port notes, recovery notes,
+and saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before editing.
+That saved result only repairs Stack Toast verifier routing. Re-fetched and read
+the Multiple Dropdowns and With Logo `.doc.mjs` / `.tsx` pairs at the pin;
+exact copies, SHA-256 and Git blob hashes are preserved under
+`tests/fixtures/top-nav-closure/` in `dropdowns-logo-provenance.json`.
+Both recipes and sibling dismissal already exist. Production code, examples and
+CSS are unchanged. Existing local fragments, outline glyphs and custom landmark
+names are retained; Profile feedback is an application-owned demo Toast (the
+pinned recipe supplies a Profile button, not a working account menu).
+
+Focused assertions added:
+
+- Rust `top_nav_closure::multiple_dropdown_recipe_keeps_two_independent_named_popups_and_pricing`
+  verifies two initially closed triggers with distinct panel IDs and matching
+  labels, five menu rows, ordered rich Products/plain Resources content and Pricing.
+- Rust `top_nav_closure::logo_recipe_keeps_brand_in_one_link_and_profile_in_end_slot`
+  verifies the single brand link encloses decorative artwork and My App, ordered
+  Overview/Analytics/Reports with one selection, and an end-slot ghost Profile button.
+- Existing browser suite `top_nav` asserts both catalog titles and exact menu
+  row content/hrefs. It retains keyboard-to-hover replacement and now exercises
+  hover switches in both directions without stealing Pricing focus, and
+  Enter-triggered peer replacement with first-row focus. Each switch requires
+  both peer expanded/popover states and exactly one visible peer popup.
+- The same browser suite asserts logo recipe link order/selection and no nested
+  brand controls. Trusted native clicks on logo artwork and title, plus Enter,
+  must reach the uncancelled brand anchor with its actual destination (a test
+  listener then cancels navigation to preserve the fixture). Profile is activated
+  by Enter and a trusted pointer click; each must produce a fresh scoped-message
+  Toast, excluding all earlier toasts rather than accepting stale feedback.
+
+Local validation: standalone rustfmt, JavaScript syntax check, source provenance
+hash/JSON validation and `git diff --check`. Cargo, Chrome, runtime tests and
+shared checks were not run, per assignment; the coordinator executes declared
+suites. No manual device or spoken-output verification is claimed. Parent
+closure remains coordinator-owned.
+
+**BLOCKED for full pinned appearance (:09–10):** no reproducible reference
+captures for these complete recipes exist here. Supply captures of the pinned
+Multiple Dropdowns (closed and each menu open) and With Logo (rest/hover/focus),
+recording viewport/DPR, browser, Neutral theme, loaded fonts and original artwork,
+and an executable image comparison against corresponding Rust captures run by
+the coordinator. An approved complete independent source replay could supply
+references instead. The existing `top_nav_closure` container-only RGBA comparator
+does not cover these recipes or their leaf artwork; DOM, state and geometry
+checks cannot close this visual boundary. No new visual parity claim is made.
+
+### TopNav-closure-09 integration repair
+
+At checkpoint `fbcce087de36e148c814285508ed0ae33a11ae74`, the coordinator
+reported both focused Rust suites passing (2 + 6 tests), then the browser brand
+assertion saw only one of three expected native activations. The test left the
+keyboard-opened Products popup and later the hovered mega panel open before
+scrolling to the logo recipe. A top-layer panel intercepting pointer input is an
+inferred cause, not a locally reproduced diagnosis.
+
+The browser suite now explicitly closes both peer menus after the switching
+cases, finishes the mega panel's hover lifecycle and waits for its closed state
+before testing the logo. The click helper uses instant scrolling, waits two
+animation frames, asserts that the intended control owns the center-point hit,
+and uses the same coordinates for pointer press/release. Artwork and title clicks
+each assert their own new native activation before the aggregate three-activation
+comparison; no interaction assertion was removed or relaxed. Production code is
+unchanged. Local repair checks: Node syntax, evidence JSON parsing, pinned fixture
+hash validation and `git diff --check`. Cargo, Chrome and runtime tests were not
+run; the coordinator must rerun `top_nav`. The pinned-appearance blocker above
+remains unchanged.
+
 ## TopNav-closure-01 evidence boundary
 
 - Reviewed saved tree `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md` before editing. That commit changes only Stack Toast verification; the existing TopNav tests/layout and seven compositions were retained without production edits.
