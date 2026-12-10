@@ -1,10 +1,214 @@
-use astryx_dioxus::{Text, TextColor, TextDisplay, TextSize, TextTag, TextType, TextWeight};
+use astryx_dioxus::{
+    LayerPlacement, Text, TextColor, TextDisplay, TextJustify, TextSize, TextTag, TextType,
+    TextWeight, TextWrap, WordBreak,
+};
 use dioxus::prelude::*;
 
 fn render_element<F: FnOnce() -> Element + Clone + 'static>(render: F) -> String {
     let mut dom = VirtualDom::new_with_props(|render: F| render(), render);
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
+}
+
+#[test]
+fn wrapping_alignment_and_word_break_cover_clamped_and_unclamped_text() {
+    for max_lines in [0, 1, 3] {
+        for (justify, alignment) in [
+            (TextJustify::Start, None),
+            (TextJustify::Center, Some("center")),
+            (TextJustify::End, Some("end")),
+        ] {
+            for (text_wrap, wrapping) in [
+                (None, None),
+                (Some(TextWrap::Wrap), Some("wrap")),
+                (Some(TextWrap::NoWrap), Some("nowrap")),
+                (Some(TextWrap::Balance), Some("balance")),
+                (Some(TextWrap::Pretty), Some("pretty")),
+            ] {
+                for (word_break, spelling) in [
+                    (
+                        None,
+                        if max_lines == 1 {
+                            "break-all"
+                        } else {
+                            "break-word"
+                        },
+                    ),
+                    (Some(WordBreak::BreakWord), "break-word"),
+                    (Some(WordBreak::BreakAll), "break-all"),
+                ] {
+                    let html = render_element(move || {
+                        rsx! { Text { max_lines, justify, text_wrap, word_break, "Sample" } }
+                    });
+                    assert_eq!(
+                        html.matches("astryx-text--justify-").count(),
+                        usize::from(alignment.is_some()),
+                        "{html}"
+                    );
+                    if let Some(alignment) = alignment {
+                        assert!(
+                            html.contains(&format!("astryx-text--justify-{alignment}")),
+                            "{html}"
+                        );
+                    }
+                    assert_eq!(
+                        html.matches("astryx-text--wrap-").count(),
+                        usize::from(wrapping.is_some()),
+                        "{html}"
+                    );
+                    if let Some(wrapping) = wrapping {
+                        assert!(
+                            html.contains(&format!("astryx-text--wrap-{wrapping}")),
+                            "{html}"
+                        );
+                    }
+                    assert_eq!(
+                        html.matches("astryx-text--break-").count(),
+                        usize::from(max_lines > 0),
+                        "{html}"
+                    );
+                    if max_lines > 0 {
+                        assert!(html.contains(&format!("astryx-text--{spelling}")), "{html}");
+                    }
+                }
+            }
+        }
+    }
+    let html = render_element(|| rsx! { Text { "Default" } });
+    assert!(!html.contains("astryx-text--justify-"), "{html}");
+    assert!(!html.contains("astryx-text--wrap-"), "{html}");
+}
+
+#[test]
+fn optical_and_decoration_flags_are_independent_and_default_off() {
+    for max_lines in [0, 1, 3] {
+        for display in [TextDisplay::Inline, TextDisplay::Block] {
+            for has_capsize in [false, true] {
+                for has_strikethrough in [false, true] {
+                    for has_tabular_numbers in [false, true] {
+                        let html = render_element(move || {
+                            rsx! { Text { max_lines, display, has_capsize, has_strikethrough, has_tabular_numbers, "123" } }
+                        });
+                        for (class, enabled) in [
+                            ("capsize", has_capsize),
+                            ("strikethrough", has_strikethrough),
+                            ("tabular-numbers", has_tabular_numbers),
+                        ] {
+                            assert_eq!(
+                                html.contains(&format!("astryx-text--{class}")),
+                                enabled,
+                                "{html}"
+                            );
+                        }
+                        let expected = match max_lines {
+                            1 => "single-line",
+                            2.. => "multi-line",
+                            _ if has_capsize || display == TextDisplay::Block => "block",
+                            _ => "inline",
+                        };
+                        assert!(html.contains(&format!("astryx-text--{expected}")), "{html}");
+                        assert_eq!(
+                            html.contains("-webkit-line-clamp:3"),
+                            max_lines == 3,
+                            "{html}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    let html = render_element(|| rsx! { Text { "Default" } });
+    for class in ["capsize", "strikethrough", "tabular-numbers"] {
+        assert!(!html.contains(&format!("astryx-text--{class}")), "{html}");
+    }
+}
+
+#[test]
+fn tooltip_defaults_and_all_placements_wait_for_measurement_and_interest() {
+    for max_lines in [0, 1, 3] {
+        for has_truncate_tooltip in [false, true] {
+            for (truncate_tooltip_placement, spelling) in [
+                (None, "above"),
+                (Some(LayerPlacement::Above), "above"),
+                (Some(LayerPlacement::Below), "below"),
+                (Some(LayerPlacement::Start), "start"),
+                (Some(LayerPlacement::End), "end"),
+            ] {
+                let html = render_element(move || {
+                    rsx! { Text { max_lines, has_truncate_tooltip, truncate_tooltip_placement, "Full text" } }
+                });
+                assert!(
+                    html.contains(&format!("data-astryx-truncation-placement=\"{spelling}\"")),
+                    "{html}"
+                );
+                for eager in [
+                    "role=\"tooltip\"",
+                    "title=",
+                    "aria-describedby=",
+                    "tabindex=",
+                ] {
+                    assert!(!html.contains(eager), "{eager}: {html}");
+                }
+                assert!(html.contains(">Full text</span>"), "{html}");
+            }
+        }
+    }
+    // Omission of the boolean/placement must remain SSR-safe, not infer overflow.
+    let html = render_element(|| rsx! { Text { max_lines: 1, "Default tooltip" } });
+    assert!(
+        html.contains("data-astryx-truncation-placement=\"above\""),
+        "{html}"
+    );
+    assert!(!html.contains("role=\"tooltip\""), "{html}");
+}
+
+#[test]
+fn text_layout_css_contract_preserves_pinned_declarations_and_capsize_precedence() {
+    let css = include_str!("../assets/styles/components/typography-link.css");
+    for (suffix, declarations) in [
+        (
+            "single-line",
+            "overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block;",
+        ),
+        (
+            "multi-line",
+            "overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical;",
+        ),
+        (
+            "break-word",
+            "word-break: normal; overflow-wrap: break-word;",
+        ),
+        ("break-all", "word-break: break-all;"),
+        ("wrap-wrap", "text-wrap: wrap;"),
+        ("wrap-nowrap", "text-wrap: nowrap;"),
+        ("wrap-balance", "text-wrap: balance;"),
+        ("wrap-pretty", "text-wrap: pretty;"),
+        ("justify-center", "text-align: center;"),
+        ("justify-end", "text-align: end;"),
+        (
+            "capsize",
+            "text-box-edge: cap alphabetic; text-box-trim: trim-both; display: block;",
+        ),
+        ("strikethrough", "text-decoration: line-through;"),
+        ("tabular-numbers", "font-variant-numeric: tabular-nums;"),
+    ] {
+        let selector = format!(".astryx-text--{suffix} {{");
+        let rule = css
+            .split_once(&selector)
+            .unwrap()
+            .1
+            .split_once('}')
+            .unwrap()
+            .0
+            .trim();
+        assert_eq!(rule, declarations, "{selector}");
+    }
+    assert!(
+        css.find(".astryx-text--capsize {").unwrap()
+            > css.find(".astryx-text--multi-line {").unwrap()
+    );
+    // Like the pinned Text.tsx, default start deliberately preserves inherited alignment.
+    assert!(!css.contains(".astryx-text--justify-start"));
 }
 
 fn text_types() -> [TextType; 10] {
