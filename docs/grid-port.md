@@ -82,3 +82,16 @@ a control/handler failure from a layout failure. No timeout or retry was added,
 and the original geometry assertions remain. JavaScript syntax and diff checks
 were run locally; Cargo and Chrome were not run. The coordinator must rerun both
 browser suites; neither the resize repair nor pixel parity is claimed passed.
+
+At checkpoint `8fa414417669e2a5f309d8daa39eb2dd1ac75586`, both focused Rust
+suites passed again. The native slider endpoint, handler style, and measured
+100px panel assertions also passed; the next wait required the grid to be
+**strictly** narrower than 100px and timed out. The repair replaces that
+unsupported strict boundary with an immediate, diagnostic assertion that the
+grid has positive width and fits the 100px endpoint (0.1px geometry tolerance),
+still below the configured 180px track minimum. The one-track and full-card
+assertions remain unchanged, as do the 480px endpoint and spanning assertions.
+No production code, retries, or timeouts were changed. JavaScript syntax and
+whitespace checks passed locally; Chrome and Cargo were not run as instructed.
+The coordinator must rerun `grid` and `grid_closure` browser suites; this is not
+a claimed browser or raster pass.

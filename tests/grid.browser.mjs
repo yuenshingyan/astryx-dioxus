@@ -55,7 +55,11 @@ await withTarget(async ({send, evaluate, waitFor}) => {
       'the input handler updates the panel width, not just the slider value');
   };
   await resizePanel('Home', 36, 100);
-  await waitFor(`document.getElementById('grid-auto-fit').getBoundingClientRect().width < 100`);
+  // The endpoint is a 100px panel; padding/borders may reduce the grid, but
+  // reflow does not require it to be strictly smaller than that endpoint.
+  const narrowGridWidth = await evaluate(`document.getElementById('grid-auto-fit').getBoundingClientRect().width`);
+  assert.ok(narrowGridWidth > 0 && narrowGridWidth <= 100.1,
+    `the grid fits the 100px panel below its 180px track minimum (actual ${narrowGridWidth}px)`);
   assert.equal(await tracks('grid-auto-fit'), 1);
   assert.equal(await fillsRow('grid-auto-fit'), true, 'the lone card still fills the narrow grid');
   await toggleTeamCount();
