@@ -118,6 +118,38 @@ Only focused formatting, JavaScript syntax, and diff whitespace checks were run
 for this review. No Rust build, browser session, or CSS bundle regeneration was
 run. The checklist stays open.
 
+## Toolbar-closure-01 verification follow-up
+
+Reviewed `AGENTS.md`, queue recovery notes, and the saved agent-05 result in
+`f8e2af30` (Toolbar commit `39208023`); its production and test changes are
+already present. Re-fetched pinned `packages/core/src/Toolbar/Toolbar.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and verified Git blob
+`c6b70196c044a774fa59361fa339bda89e15f806`, and read its API documentation.
+No production behavior was changed for requirements 01–04.
+
+- Existing `tests/toolbar.rs` covers default/explicit inherited sizes, every
+  gap token, Section surfaces/dividers, and semantic attributes. Added
+  `start_only_toolbar_omits_center_and_end_lanes` and
+  `center_only_toolbar_keeps_three_lanes_even_with_vertical_navigation` for
+  optional slots and three ordered lanes even with empty side content.
+- Extended `tests/toolbar.browser.mjs` to assert that opposite-axis arrows do
+  not move focus, and compare lane bounding boxes after narrow-to-wide
+  re-expansion in RTL (one line, centered heading, reversed logical sides).
+  Existing checks cover accessible name, both navigation axes, RTL arrow
+  reversal, wide centering, and narrow wrapping.
+- Executable coordinator suites: `cargo test --locked --test toolbar` and
+  `node tests/toolbar.browser.mjs` against the showcase (`SHOWCASE_URL`). The
+  optional unrelated pattern checks still require `TOOLBAR_PATTERNS_URL`.
+  Cargo, Chrome, and background services were not run or started here.
+- Local checks: direct rustfmt check of `tests/toolbar.rs`, Node syntax check
+  of `tests/toolbar.browser.mjs`, JSON parsing, and diff whitespace check.
+- **BLOCKED — pinned appearance:** reproducible pinned upstream captures with
+  viewport/theme/font/state metadata and an executable comparison of the
+  corresponding Rust output against those images are missing. SSR attributes
+  and DOM geometry are not image comparisons; this follow-up makes no visual
+  parity, manual device, or spoken-output claim. Runtime suites await the
+  coordinator; parent closure stays with the coordinator.
+
 ### Blocked by file scope
 
 - **09:** The existing native field-as-chip displays the field name or full
