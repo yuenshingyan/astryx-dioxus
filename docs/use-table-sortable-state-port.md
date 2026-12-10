@@ -63,6 +63,26 @@ output claim is made. Requirement 06 has browser assertions but native locale pa
 remains **BLOCKED** on approval of a native collation backend and permission to change
 `Cargo.toml`/`Cargo.lock`; the locale-independent native fallback is not parity.
 
+## Closure follow-up: requirement 09
+
+Reviewed the saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (no
+production-hook diff), recovery notes, and pinned upstream state-hook source and
+documentation. Local-only behavior and the server-side bare-plugin guidance already
+exist, so production code is unchanged.
+
+Added `tests/use_table_sortable_state_closure.rs`: the local test asserts the exact
+full sorted dataset before caller pagination and unchanged source rows. The server
+fixture uses only `UseTableSortableConfig::new` and `use_table_sortable`; it asserts
+an exact sort request, unchanged rendered rows while waiting and after accepting
+sort state, then renders a caller-supplied replacement page in server order without
+local sorting. No network operation is owned by the plugin. Evidence mapping is in
+`docs/closure-evidence/useTableSortableState-closure-09.json`.
+
+Rustfmt, evidence JSON parsing, and whitespace checks were run. Cargo and Chrome
+were not run as instructed; executable Rust suites are declared for the coordinator.
+No appearance, manual device, or spoken-output comparison is claimed for this
+data/ownership requirement.
+
 ## Limits / blockers
 
 - Native/SSR has deterministic natural text order, not locale-aware `Intl.Collator` parity. Exact native parity needs an approved collation backend (a dependency would require changes to out-of-scope `Cargo.toml` and `Cargo.lock`). Applications can supply per-key comparators when they need the same order across runtimes.
