@@ -200,6 +200,68 @@ Only formatting, JavaScript syntax and diff whitespace were checked for this
 queue. New SSR and Chromium assertions are pending coordinator execution;
 prior evidence above is not evidence that the new assertions passed.
 
+### Heading-closure-01 (agent-02)
+
+Reviewed `AGENTS.md`, this checkpoint, `docs/queue-recovery.md`, and saved Git
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That result changes only the
+Stack Toast verifier routing/tests; it contains no Heading implementation to
+recover. Re-downloaded the pinned Heading, Text styles, and typography tokens;
+their Git blob hashes match the authority table above.
+
+Requirements **Heading:01, Heading:02, Heading:04** already exist. No component
+or stylesheet changes were necessary. The example-only `HeadingClosureProbes`
+provides 150 actual prop combinations: six levels × (unset, three display types,
+open `closure-hero`) × (unset, four weights).
+
+- Rust suite `heading_closure`, test
+  `all_levels_types_and_weights_preserve_native_semantics_and_override_metadata`,
+  checks every combination's native opening/closing tag, level class, type and
+  weight metadata/classes, no synthetic role/outline, and the custom type's
+  absence from the closed built-in display class map. Existing `heading` tests
+  also verify invalid levels and custom-name validation.
+- Browser suite `heading_closure` uses the coordinator's showcase (`SHOWCASE_URL`)
+  or isolated `heading_patterns` preview (`HEADING_URL`, default
+  `http://127.0.0.1:8086`) and existing CDP helper. It
+  checks 150 tag/type/weight/text records against independent reference records,
+  then compares **every decoded RGBA channel** of four 1920×1600 paired PNG
+  captures (light/dark × default/caller theme). Each reference cell must contain
+  painted text. The same bundled Figtree, 16px root, device scale 1, fixed grid,
+  font readiness and two animation frames make capture conditions reproducible.
+  No screenshots or baselines are learned from port output.
+- `tests/fixtures/heading-closure/reference.html` independently resolves the
+  pinned level/display/weight defaults. Its shadow root excludes production
+  CSS. The caller-theme comparison changes level/display tokens and all four
+  numeric weight tokens, and paints an open custom type. Explicit weights must
+  still beat type/level defaults; native tags must remain unchanged. This is a
+  source-derived reference capture, **not** an independently executed upstream
+  React/StyleX capture or blanket visual-fidelity claim.
+
+Local verification: standalone rustfmt checks, Node syntax check, JSON parsing,
+upstream blob hashes, and diff whitespace only. Cargo and browser execution
+were deliberately not run per assignment; both Rust suites (`heading`,
+`heading_closure`) and browser suites (`heading`, `heading_closure`) are declared
+for coordinator execution. No manual device, screen-reader speech, or passed
+raster result is claimed. Parent closure remains with the coordinator.
+
+### Heading-closure-01 routing repair
+
+The coordinator's integration checkpoint `44ee52cc7ff35e369fd1f40912aa51e52e348f8d`
+reported both focused Rust suites and browser `heading` passing. Browser
+`heading_closure` timed out waiting for its matrix because the verifier serves
+`showcase` with `SHOWCASE_URL`, while the suite read only `HEADING_URL` and
+navigated to the unrelated default port. The matrix is already mounted in both
+previews; no production change was needed.
+
+The suite now prioritizes the coordinator's `SHOWCASE_URL`, retaining the isolated
+preview fallback. The actual capture grid uses a div rather than main, excluding
+showcase-only global main margin, padding and maximum-width from the raster.
+Reference shadow-root markup and exact pixel assertions remain unchanged.
+Local checks: Node syntax, an offline mocked-CDP execution of all four capture
+paths (including URL selection and actual-grid element assertions), JSON parsing,
+and diff whitespace. Mocked execution does not validate pixels or browser paint.
+Cargo and Chrome were not run; coordinator re-execution is required for the
+repaired browser comparison and shared suites.
+
 ### Blocked or outside the queue
 
 An independent upstream React/StyleX rendering comparison has not been run; the
