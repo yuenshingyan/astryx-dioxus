@@ -54,6 +54,51 @@ executed by the coordinator. No device or spoken-output checks are claimed.
 Image-pixel sampling remains blocked on the separately owned hook port described
 below; do not treat this assignment as full parent closure.
 
+## Closure assignment MediaTheme-closure-05
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+`docs/queue-recovery.md`, current Theme/MediaTheme implementation, and pinned
+`476a3153417dbf75c565f7df05b0784e94ddd59e` MediaTheme source/docs/spec,
+`onMediaTokens.ts`, `defineTheme.ts`, and all three catalog template sources.
+Existing production behavior was retained; no component or stylesheet changed.
+
+- **05:** New Rust suite `media_theme_closure` contains
+  `media_children_preserve_the_ambient_theme_and_sibling_in_all_theme_modes`.
+  Its six cases assert one unchanged named Theme, the requested local media
+  marker, retained Text/ghost Button and ambient sibling, and only the ambient
+  forced `data-theme` attribute (none for System). This is SSR markup coverage,
+  not CSS inheritance proof. Existing executable browser suite `media_theme`
+  already asserts side-specific text/button ink, border widths, shared radius,
+  and opposite forced ambient schemes. It now checks child primary-token
+  inheritance and button scheme under both emulated reader preferences, plus
+  the ambient sibling's unmodified scheme/border/radius/theme name and document
+  theme attribute. This verifies the stylesheet-backed equivalent only;
+  upstream's structured onDark/onLight token/component authoring is still absent.
+- **06–08:** Existing `media_theme` browser assertions cover named headings,
+  media scheme/foreground, each action's variant, the Media Overlay icon/Live
+  badge/image, and wrapper transparency. Added assertions verify the loaded
+  offline images' names and cover fit, caller-owned gradient, light scrim color
+  and positioning, and actual first Text color and inherited child tokens in
+  both reader preferences. These are behavioral/style assertions, **not** a
+  raster comparison or evidence of pinned visual parity.
+
+Executed: direct `rustfmt --edition 2024 tests/media_theme_closure.rs`,
+`node --check tests/media_theme.browser.mjs`, and `git diff --check`.
+No Cargo, Chrome, background service, device check, or spoken-output check was
+run. Coordinator must execute Rust suites `media_theme_closure` and
+`media_theme`, and browser suite `media_theme` against the built showcase.
+
+**BLOCKED (pinned appearance 06–08):** Requires reproducible reference captures
+of the three pinned upstream templates, recording viewport/DPR, font assets,
+ambient theme, media state and image assets, plus an executable raster comparison
+against the port at the same settings. No such reference captures/comparison
+were available; creating a DOM-only substitute would not close appearance.
+**BLOCKED (05 authoring API):** Requires the Theme owner's structured
+onDark/onLight token/component override API and CSS generation, or explicit
+approval that the documented stylesheet-backed equivalent satisfies the intended
+contract. Current behavior tests do not establish that missing authoring API.
+Parent closure remains with the coordinator.
+
 ## Blocked / separately owned
 
 - **03 (image pixels):** Core MediaTheme is not supposed to sample CSS background images. Upstream's separate `useImageMode` samples a caller-provided image URL, then the caller can pass the resulting side as an explicit mode. There is no Rust port of that hook in this baseline. Adding it would need `src/hooks/use_image_mode.rs`, `src/hooks/mod.rs`, and `src/lib.rs` (all outside this assignment). The MediaTheme fallback for CSS images stays in place; no hook was moved into the theme module.
