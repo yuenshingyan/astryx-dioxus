@@ -1,0 +1,15 @@
+{
+  "assignment": "useTableRowExpansion-closure-09",
+  "requirements": {
+    "useTableRowExpansion:09": "Existing use_table_tree_state + use_table_tree_data implement the replacement tree composition; production unchanged. Added migrated_tree_recipe_uses_children_key_defaults_and_tree_options: custom branches children_key, root default expansion, ordered visible parent/child rows in the same two columns, no colspan panels, parent-only row-click classes, and expand/collapse-all header labels. Added migrated_tree_recipe_controlled_ids_wait_for_caller_before_rendering_children: exact requested root/branch ID set, unchanged rendered rows until caller acceptance, and controlled collapse acceptance. Existing use_table_tree_data browser suite asserts row-click off/on/off, chevron/header toggles, child IDs, leaf inertia, interactive-content and text-selection exclusions; use_table_tree_state asserts collapse unmounting and remembered descendant expansion. Migration mapping documented in docs/use-table-row-expansion-port.md. Saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb contains only Stack Toast verification, not a migration patch. Runtime suites await coordinator execution; no appearance comparison or manual/spoken-output claim."
+  },
+  "rust": [
+    "use_table_row_expansion_closure",
+    "use_table_tree_state",
+    "use_table_tree_data_closure"
+  ],
+  "browser": [
+    "use_table_tree_data",
+    "use_table_tree_state"
+  ]
+}

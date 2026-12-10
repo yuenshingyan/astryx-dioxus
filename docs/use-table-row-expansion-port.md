@@ -1,4 +1,67 @@
-# useTableRowExpansion closure-05 audit — BLOCKED
+# useTableRowExpansion port audits
+
+## closure-09 — Migrating tree rows to the tree plugin
+
+Requirement `useTableRowExpansion:09` is independent of the missing detail-panel
+plugin described below. The current tree hooks already implement this migration;
+no production changes were needed. Reviewed `AGENTS.md`, recovery notes, the tree
+state/data port notes, current implementation and tests, and upstream
+`packages/core/src/Table/useTableRowExpansion.doc.mjs` plus
+`plugins/tree/useTableTreeState.tsx` and `useTableTreeData.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The requested saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` changes only Stack Toast verification,
+not row expansion; there is no migration patch there to repeat.
+
+### Migration recipe and Rust mapping
+
+Use detail panels for separate full-width content, not child rows sharing the
+parent's columns. Replace the old `useTableRowExpansionState` +
+`useTableRowExpansion` tree composition with this flow:
+
+1. Construct `UseTableTreeStateConfig::new(nested_rows, id_key)` and call
+   `use_table_tree_state`. `TableTreeIdKey::property("id")` or `::function(...)`
+   replaces `getRowKey`. Use those same stable IDs in `TableDataRow`.
+2. Set `config.children_key` (default `"children"`), replacing the old
+   `getChildren` callback. Implement `TableTreeChildren` on the caller's row
+   type to expose that named child slice; absent properties return `&[]`.
+3. For `defaultExpandedIds`, use
+   `TableTreeOwnership::uncontrolled(["root"], None)`. For controlled
+   `expandedIds` + `onExpandedIdsChange`, use `TableTreeOwnership::Controlled`
+   with `expanded_ids` and `on_expanded_ids_change`; the caller must apply the
+   requested set. These are alternative ownership modes, not combined props.
+4. Capture `let control = state.expand_all_control()` before moving
+   `state.tree_config`. Set `tree_config.expand_all_control = Some(control)`
+   to replace `isAllExpanded` + `onToggleExpandAll` (upstream's
+   `hasExpandAllControl: true`). Set `tree_config.has_row_click_expansion = true`
+   for the same optional pointer convenience. Leave both off to keep defaults.
+5. Pass `use_table_tree_data(tree_config)` as Table's `tree` prop. Build Table's
+   data from **only `state.visible_data`**, mapping every child to the same cells
+   and columns as its parent. Do not pass the nested roots directly or render
+   children through a full-width detail panel. Generated keyed headers (or
+   explicit `data-column-key` headers) connect the expand-all control.
+
+`tests/use_table_row_expansion_closure.rs` composes the complete recipe with a
+custom `branches` children key. Tests
+`migrated_tree_recipe_uses_children_key_defaults_and_tree_options` and
+`migrated_tree_recipe_controlled_ids_wait_for_caller_before_rendering_children`
+assert exact ordered visible row names, two cells per row, no colspan panels,
+parent-only clickable classes, header action names, expand/collapse-all behavior,
+and controlled requests that do not change rendering until accepted. Existing
+`use_table_tree_data` browser assertions exercise actual chevron and header
+activation, row-click opt-in/off, leaf inertia, interactive-content/text-selection
+exclusions and retained child IDs. Existing `use_table_tree_state` browser
+assertions check descendant unmounting and expansion memory.
+
+Declared executable suites: Rust `use_table_row_expansion_closure`,
+`use_table_tree_state`, `use_table_tree_data_closure`; browser
+`use_table_tree_data`, `use_table_tree_state`. Cargo and Chrome were not run by
+instruction; coordinator execution is required. Local checks are standalone
+rustfmt, browser syntax, evidence JSON parsing and `git diff --check` only.
+This behavioral migration adds no visual variant and claims no pinned appearance
+parity, manual device checks or spoken output. No screenshot comparison was run.
+Parent closure remains with the coordinator.
+
+## useTableRowExpansion closure-05 audit — BLOCKED
 
 Assignment: `useTableRowExpansion-closure-05` (requirements 05–08 only).
 Pinned upstream: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`:
