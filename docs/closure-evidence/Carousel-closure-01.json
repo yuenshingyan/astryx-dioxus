@@ -9,7 +9,6 @@
     "carousel"
   ],
   "browser": [
-    "carousel.browser",
-    "carousel_wheel"
+    "carousel"
   ]
 }
