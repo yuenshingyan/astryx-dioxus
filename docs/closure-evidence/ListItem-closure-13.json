@@ -1,0 +1,14 @@
+{
+  "assignment": "ListItem-closure-13",
+  "requirements": {
+    "ListItem:13": "PARTIAL / BLOCKED: static media behavior already exists; production unchanged. Extended list_item.browser assert.deepEqual(patterns, ...) compares Team header, all three ordered labels/descriptions, two sm Avatars versus invite sm SVG Icon, Owner/purple and On call/blue badges, and exact start/content/end child order with absent invite end slot. Existing list_item_keeps_rich_clamping_and_slot_anatomy_caller_owned asserts avatar before label/description and metadata after them. Pinned Media recipe e23a77c8cf7f9324d13dbfde7c078d39c7c9c489 has onClick on every row: requires shared Item action/press API in src/item/component.rs outside allowed paths, then ListItem forwarding and interaction tests. Pinned appearance requires reproducible original captures with viewport/DPR/theme/fonts/state/capture recipe metadata and runnable actual port/reference raster comparison; none supplied/found. DOM assertions do not prove visual parity. Suites declared, not executed; no manual device or spoken-output claims.",
+    "ListItem:14": "PARTIAL / BLOCKED: static metadata behavior already exists; production unchanged. Extended list_item.browser assert.deepEqual(patterns, ...) compares Inbox header, every ordered label/description, compact row density, sm leading SVG Icons, trailing 3/blue badge, Yesterday and Apr 12 text, and exact start/content/end order. Existing list_item_keeps_rich_clamping_and_slot_anatomy_caller_owned asserts trailing badge/count/time after label/description. Pinned Metadata recipe 372cd63402785d0e0070153bc299e275439fe9a5 selects and activates the first row, activates the second, disables the third: requires shared Item action/press/selected/disabled APIs in src/item/component.rs outside allowed paths, then forwarding and recipe state/interaction tests. Pinned appearance requires reproducible original captures with viewport/DPR/theme/fonts/state/capture recipe metadata and a runnable actual port/reference raster comparison; none supplied/found. No pixel comparison or visual parity claimed. Cargo and Chrome deliberately unrun."
+  },
+  "rust": [
+    "list_item",
+    "list_item_closure"
+  ],
+  "browser": [
+    "list_item.browser"
+  ]
+}
