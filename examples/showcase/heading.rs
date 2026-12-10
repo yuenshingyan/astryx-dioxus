@@ -65,7 +65,9 @@ fn HeadingClosureProbes() -> Element {
         Some(TextWeight::Bold),
     ];
     rsx! {
+        // The nowrap probe intentionally overflows; keep it local to this test matrix.
         section { id: "heading-treatment-matrix", "aria-label": "Heading treatment matrix",
+            style: "min-inline-size:0;overflow:hidden",
             for (name, color) in ["primary", "secondary", "disabled", "placeholder", "accent", "inherit", "closure-unknown", "closure-brand"].into_iter().filter_map(|name| TextColor::new(name).ok().map(|color| (name, color))) {
                 Heading { level: HeadingLevel::Two, color,
                     "data-treatment": "color-{name}", "Heading Ag 123" }

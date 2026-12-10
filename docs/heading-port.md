@@ -302,6 +302,30 @@ listed Rust/browser suites; no passed raster result, manual device check, or
 spoken output is claimed. Evidence: `closure-evidence/Heading-closure-05.json`.
 Parent closure remains with the coordinator.
 
+### Heading-closure-05 narrow-preview repair
+
+Coordinator checkpoint `0f8d5d6fb714e40aeb00aaa764a1da3ae2d38a80` passed
+both focused Rust suites (7 `heading`, 3 `heading_closure` tests). The existing
+`heading` browser suite then failed its document-wide no-horizontal-scroll
+assertion at 320px, before `heading_closure` ran. The newly added `nowrap`
+treatment probe intentionally extends beyond its heading box, but its section
+had no overflow containment.
+
+The example-only treatment matrix now has `min-inline-size:0;overflow:hidden`.
+This isolates intentional probe overflow rather than changing Heading behavior
+or hiding overflow on the whole preview. The existing document/grid assertions
+remain unchanged. A focused `heading` browser assertion additionally requires
+`wrap-nowrap` to retain `textWrap=nowrap` and `scrollWidth>clientWidth`, while
+its section has `overflowX=hidden` and fits inside the narrow viewport. Raster
+comparisons still clone the actual headings into their fixed capture cells;
+the section styling does not change reference or actual capture output.
+
+Local repair checks: standalone rustfmt, Node syntax checks, evidence JSON
+parsing, pinned upstream blob hashes, and diff whitespace. No Cargo, Chrome,
+background service, manual device check or speech check was run. Coordinator
+browser re-execution is still required; the reported Rust passes are from the
+checkpoint, not a local rerun. No integration checkpoint was merged.
+
 ### Blocked or outside the queue
 
 An independent upstream React/StyleX rendering comparison has not been run; the
