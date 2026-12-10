@@ -153,7 +153,7 @@ fn PaginationWithTable() -> Element {
         ("Sofia Nguyen", "Sales", "Active"),
         ("Liam Johansson", "Engineer", "Inactive"),
         ("Elena Kowalski", "Designer", "Active"),
-        ("David Kim", "Engineer", "Active"),
+        ("David Kim", "Marketing", "Active"),
         ("Priya Sharma", "Sales", "Invited"),
         ("Noah Tanaka", "Engineer", "Active"),
         ("Fatima Al-Rashid", "Designer", "Active"),

@@ -239,6 +239,42 @@ placeholder, incorrect selection and an extra choice. No Cargo or Chrome was
 run; browser execution remains with the coordinator. The pinned-appearance
 prerequisites above remain blocked.
 
+## Pagination-closure-13 evidence (agent-06)
+
+Reviewed `AGENTS.md`, recovery notes, and the saved Pagination showcase at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before changing files. The saved result
+already slices twelve people into four-row pages and renders Count/Small; the
+current production Pagination implementation is unchanged from that saved tree.
+Downloaded `PaginationWithTable.tsx` from pinned upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; `git hash-object` verified blob
+`54c1df73936c3ee6fc5cf0df663e1735dcbcebcc`. Corrected only the showcase's David
+Kim role from Engineer to Marketing to match that source.
+
+Extended executable suites (runtime execution deferred to the coordinator):
+
+- `pagination` browser: `assertPeoplePage` compares every cell of all three
+  four-row slices against the pinned fixture, including roles/statuses, forward
+  and backward. It asserts exact `1–4 of 12`, `5–8 of 12`, `9–12 of 12` Count
+  readouts, Small nav and arrow sizes, exactly two arrows, absence of other
+  display controls, first/last disabled boundaries and unchanged slices after
+  unavailable activations. It also checks the recipe heading, column headings
+  and table-before-pagination DOM order.
+- `pagination_closure` Rust:
+  `table_recipe_count_small_has_three_four_item_ranges_and_bounded_arrows`
+  asserts the three exact Count ranges, Small nav/buttons, exactly two labeled
+  arrows, disabled boundaries and absence of selector/input/dots/page buttons.
+
+Local checks: browser syntax (`node --check`), standalone rustfmt and
+`git diff --check`. No Cargo, Chrome, background service, manual device or
+spoken-output checks were run. Runtime suites remain unrun locally by request.
+
+BLOCKED for Pagination:13 pinned appearance: this worktree lacks reproducible
+pinned React reference captures for `PaginationWithTable` and an executable
+output-image comparison. Prerequisite: supply those captures with fixed viewport,
+theme, fonts and assets, and compare Dioxus output under the same configuration.
+The new cell/state assertions are behavioral evidence, not visual parity. Parent
+closure remains with the coordinator.
+
 ## Blocked
 
 - Pagination:07: Pagination rejects unsafe URLs through the shared filter, but
