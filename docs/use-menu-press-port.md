@@ -71,6 +71,48 @@ Declared suites: Rust `use_menu_press` and browser `use_menu_press`.
 reserved for the coordinator. These requirements are behavioral; no visual
 parity, physical-device checks or spoken-output claim is made.
 
+## Closure assignment `useMenuPress-closure-09` (09–12)
+
+Read `AGENTS.md`, these port notes, recovery notes and saved tip
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only Stack Toast queue-verifier
+changes). Read upstream `useMenuPress.ts` and `menuPressGesture.ts` downloaded
+from the raw GitHub URLs at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Inspected `src/hooks/use_menu_press/{mod.rs,dom.rs,menu_press.js}` and the
+custom examples. Assigned standalone-hook behavior already exists; production
+code is unchanged. Native listeners are installed by the mounted props bindings,
+not serialized as server event attributes.
+
+Extended executable browser suite `use_menu_press` with:
+
+- Default-root/custom-scroller × top/bottom/center comparisons: an immediate
+  signed 6 px step and eight held-pointer interval ticks total signed 54 px,
+  at 16 ms intervals; center schedules nothing. Compare the last highlight to
+  the actual `elementFromPoint` row after scrolling, assert custom scrolling
+  leaves root scrollTop zero, and cancellation clears the timer. Explicit
+  null scroller and fitting-root cases assert no interval and no scrolling.
+- Off-row events dispatched on an outside node: foreign pointerId move/up do
+  nothing, the claimed ID highlights and activates the coordinate-hit row once,
+  the stray click is prevented, and a detail-zero ordinary click is unmarked.
+  A successful touch activation cancels only its claimed touchend. Existing
+  assertions cover trigger pointerdown/open, native click guard, contextmenu,
+  marker ownership and ordinary keyboard-style clicks.
+- Mouse/touch/pen host-close plus `cancel()` assertions compare action and
+  dismissal deltas to zero after late document movement/release.
+- Computed fitting/scrolling touch-action comparisons (`pinch-zoom` versus
+  `pan-y pinch-zoom`), uncanceled one-/two-touch menu touchmoves, and second
+  pointer cancellation. The existing native CDP pan asserts root scrolling
+  with no action. These assert browser ownership, not physical-device pinch
+  magnification or spoken output.
+
+Declared suites: Rust `use_menu_press` (existing SSR marker, semantics and
+surface touch-action assertions) and browser `use_menu_press` (`node
+tests/use_menu_press.browser.mjs`, with the coordinator's CDP target). Local
+`node --check tests/use_menu_press.browser.mjs` and `git diff --check` passed.
+Cargo and browser execution were not run, per assignment; runtime results
+remain for the coordinator. No appearance requirement is assigned here and
+no DOM assertion is offered as visual parity evidence. Existing component
+integration and manual/device limits below remain outside this closure.
+
 ## Blocked outside this assignment
 
 - **13 and 12 on existing components:** The checklist describes upstream integration, not this checkout. The Dioxus dropdown/submenu (including its adaptive menu-sheet path) and context menu already have component-owned gesture code. This port neither duplicates that work inside those components nor replaces it. Shared-hook wiring would require `src/dropdown_menu/component.rs`, `src/dropdown_menu/dropdown_menu.js`, `src/dropdown_menu/dropdown_submenus.js`, `src/context_menu/component.rs`, `src/context_menu/context_menu.js`, `src/selector/with_options.rs`, and `src/selector/selector_runtime.js`. Updating their surface touch-action declarations would require `assets/styles/components/dropdown-menu.css`, `assets/styles/components/modal-and-popover.css`, and `assets/styles/components/selector.css`.
