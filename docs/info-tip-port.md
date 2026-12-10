@@ -18,3 +18,37 @@ The checklist remains open. Compared the existing port and saved work (`71d7df5`
 ## Blocked items
 
 No implementation blocker or out-of-scope file change was identified for 01–08. Spoken verification still requires a screen reader; the coordinator runs the shared checks. Registry artwork and the extended touch hit area from the broader upstream spec are outside these eight requirements.
+
+## Closure assignment InfoTip-closure-01 (requirements 01–04)
+
+Re-read `AGENTS.md`, `docs/queue-recovery.md`, and the saved checkpoint at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before extending tests. Re-fetched and
+reviewed `InfoTip.tsx`, `InfoTip.doc.mjs`, `InfoTip.pin.test.tsx`,
+`IconSize.stylex.ts`, and `InfoTip.spec.md` from upstream commit
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The current component and shared
+Tooltip controller already implement the assigned behavior; production code is unchanged.
+
+- `tests/info_tip.rs`: strengthened
+  `closed_button_owns_its_name_description_and_disclosure` to reject caller attempts
+  to replace the description, remove Tab reachability, or change the native button role.
+  Existing tests cover required plain-text content, translated/default/specialized
+  labels, all four rem size mappings, and the default small size.
+- `tests/info_tip.browser.mjs`: added explicit second-mouse-click and second-Enter
+  dismissal cycles, plus silence assertions for focus preview and second Enter.
+  Existing assertions check hover/focus preview, pin continuity, one polite live-region
+  write on the initial pin, Tab reachability, touch/Space activation, outside press,
+  Escape, focus leaving, and button-owned disclosure attributes.
+- Passed here: `node --check tests/info_tip.browser.mjs`,
+  `rustfmt --edition 2024 --check tests/info_tip.rs`, and `git diff --check`.
+- Not run here, per assignment: Cargo suites and browser runtime suites (no Chrome
+  or service started). Coordinator executable suites: `info_tip` and
+  `info_tip.browser`. Live-region DOM writes are not proof of spoken output;
+  no screen-reader or manual-device result is claimed.
+
+BLOCKED: Pinned visual parity cannot be established from DOM assertions. There are
+no InfoTip reference captures or executable image comparisons in this worktree.
+Prerequisite: reproducible captures of the pinned upstream component at the stated
+commit and the Dioxus output under identical theme, font, viewport, root size, and
+browser settings, with an actual output-image comparison run by the coordinator.
+The source/rem assertions establish the size contract, not visual parity. This
+supersedes the earlier checkpoint's absence-of-blockers statement for visual closure.
