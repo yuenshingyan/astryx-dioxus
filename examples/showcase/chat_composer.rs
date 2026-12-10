@@ -88,6 +88,8 @@ pub(super) fn ChatComposerExamples() -> Element {
                 output { "data-change": true, "{controlled_change()}" }
                 output { "data-submit": true, "{controlled_submit()}" }
             }
+            SimpleRecipe {}
+            StreamingRecipe {}
             div { id: "chat-composer-fixed", style: "max-inline-size:450px",
                 h3 { "Owner defers clear requests" }
                 ChatComposer {
@@ -98,6 +100,45 @@ pub(super) fn ChatComposerExamples() -> Element {
                 output { "data-change": true, "{fixed_change()}" }
                 output { "data-submit": true, "{fixed_submit()}" }
             }
+        }
+    }
+}
+
+#[component]
+fn SimpleRecipe() -> Element {
+    let mut submitted = use_signal(String::new);
+    rsx! {
+        div { id: "chat-composer-simple", style: "inline-size:450px;max-inline-size:100%",
+            h3 { "ChatComposer — Simple" }
+            ChatComposer { on_submit: move |text| submitted.set(text) }
+            output { "data-submit": true, "{submitted()}" }
+        }
+    }
+}
+
+#[component]
+fn StreamingRecipe() -> Element {
+    let mut draft = use_signal(|| "Click the send button to start streaming.".to_owned());
+    let mut is_streaming = use_signal(|| false);
+    let mut submitted = use_signal(String::new);
+    let mut stop_count = use_signal(|| 0_u32);
+    rsx! {
+        div { id: "chat-composer-streaming", style: "inline-size:450px;max-inline-size:100%",
+            h3 { "ChatComposer — Streaming" }
+            p { "data-streaming": true,
+                if is_streaming() { "Streaming — click stop to cancel" }
+                else { "Send a message to start streaming" }
+            }
+            // Keep the simulated operation caller-owned and stop it explicitly, without a timer.
+            ChatComposer {
+                value: draft(), on_change: move |text| draft.set(text),
+                placeholder: "Send a message to start streaming...",
+                on_submit: move |text| { submitted.set(text); is_streaming.set(true); },
+                is_stop_shown: is_streaming(),
+                on_stop: move |_| { stop_count += 1; is_streaming.set(false); },
+            }
+            output { "data-submit": true, "{submitted()}" }
+            output { "data-stop-count": true, "{stop_count()}" }
         }
     }
 }

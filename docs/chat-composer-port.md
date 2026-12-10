@@ -161,6 +161,55 @@ checks were not run. Coordinator must execute `chat_composer_closure` (Rust and
 browser) and existing `chat_composer` browser coverage, plus the shared checks.
 No checklist or parent closure is changed.
 
+## ChatComposer-closure-13 audit
+
+Reviewed `AGENTS.md`, the saved Git result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier changes, not a
+composer closure), `docs/queue-recovery.md` (no verified composer recovery), and
+the current composer, input, showcase and focused suites. Read upstream
+`packages/core/src/Chat/ChatComposer.tsx` and the Simple, Streaming and Validation
+`.tsx`/`.doc.mjs` recipe pairs from `facebook/astryx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **13 — behavior already implemented:** Added a named **ChatComposer — Simple**
+  fixture with the upstream 450px/max-100% wrapper and default placeholder.
+  Its caller reports submissions in an output rather than logging user content.
+  `simple_recipe_uses_default_placeholder_and_empty_send_guard` checks the exact
+  placeholder, one editor, width and disabled empty Send in SSR.
+  `chat_composer_closure.browser` checks whitespace rejection, trimmed button and
+  Enter submissions, clearing and re-disabled Send. No production code changed.
+- **14 — behavior already implemented:** Added **ChatComposer — Streaming** with
+  the exact upstream initial draft, placeholder and idle/running instructions.
+  Unlike the older disabled-editor showcase, this recipe keeps editing enabled,
+  as upstream does. `streaming_recipe_starts_with_pinned_draft_and_enabled_send`
+  checks its initial draft/placeholder, enabled editor/Send and absent Stop.
+  Browser assertions check submission/clear, Send-to-Stop replacement, enabled
+  Stop, pointer cancellation, restart via Enter, keyboard cancellation and exact
+  stop callback counts 1 and 2. This is a local simulation, not network generation.
+  Explicit Stop replaces the upstream five-second completion timer; there is no
+  background operation, timer-lifetime policy or claim of automatic completion.
+  Existing `chat_composer.browser` additionally covers Stop with a disabled editor.
+- **15 — BLOCKED:** Current production props have no status or status-position
+  API, so neither the pinned error-above nor warning-below recipe exists. Do not
+  substitute arbitrary sibling text or claim a passing validation test. As in
+  closure-05, the exact prerequisite is permission to edit excluded `src/lib.rs`
+  to re-export public enum-first status/position types, followed by implementing
+  the pinned semantic icons, shared announcement behavior and status rendering.
+  This assignment does not add a partial status implementation.
+
+**Pinned appearance for 13–15 is BLOCKED:** reproducible captures from the pinned
+upstream runtime with recorded theme, font, viewport and relevant editor/action
+states (plus both validation positions), and permission to store reference images
+outside the current allowlist, are required before an actual pixel-comparison
+test can be added. No captures or output comparison were supplied or fabricated;
+SSR/DOM checks here prove behavior/composition only, not visual parity.
+
+Local checks: direct rustfmt on the changed example and Rust suite, Node syntax
+check, evidence JSON parse, and `git diff --check`. Cargo, Chrome, services,
+manual device checks, spoken-output checks and screenshot comparisons were not
+run. Coordinator must execute `chat_composer_closure` (Rust and browser) and
+existing `chat_composer` browser coverage. Parent closure remains open.
+
 ### Integration repair
 
 The coordinator's integration check at `fbcce087de36e148c814285508ed0ae33a11ae74`
@@ -178,3 +227,20 @@ failure output, JSON parsing, Node syntax check, and `git diff --check`. No Carg
 Chrome or services were run; coordinator must rerun the declared suites. The
 Flat API/re-export approval and reproducible pinned visual references described
 above remain blockers.
+
+### Streaming keyboard integration repair (79fb52d2)
+
+The coordinator reported all 10 focused SSR tests and `chat_composer.browser`
+passing, but `chat_composer_closure.browser` timed out waiting for the second
+Streaming Stop callback. The final Enter used the generic raw-key helper,
+which omits Enter's text. Replaced only that activation with CDP keyDown including
+`text: '\r'` and keyUp, matching the existing executable ChatSendButton browser
+suite's native button activation. Added an explicit focused-Stop assertion before
+activation; retained the exact second callback count and Send/Stop replacement
+assertions. No synthetic click substitutes for this keyboard check, no retries
+were added, and production code is unchanged.
+
+Repair checks: Node syntax check, evidence JSON parse and `git diff --check`.
+Cargo, Chrome and services were not run; browser execution remains coordinator-owned.
+The status API/re-export approval and pinned visual reference blockers for
+requirements 13–15 remain unchanged.
