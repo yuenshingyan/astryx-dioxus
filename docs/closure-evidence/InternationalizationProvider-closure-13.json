@@ -11,6 +11,6 @@
     "internationalization_provider_closure"
   ],
   "browser": [
-    "internationalization_provider.browser"
+    "internationalization_provider"
   ]
 }
