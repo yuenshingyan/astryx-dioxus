@@ -133,6 +133,42 @@ reference captures with viewport/font/theme/state metadata and an executable
 raster-output comparison are missing. Neither content nor geometry assertions
 substitute for that comparison.
 
+## RadioList-closure-09 verification follow-up
+
+Reviewed `AGENTS.md`, both radio port notes, recovery notes and saved Git tree
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (its patch only repairs the
+StackToast verifier). Fetched, read and Git-blob-hash-verified upstream
+`RadioList.tsx` and all four assigned CLI templates at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`:
+
+- PricingTier: `68b6ae9b6c7eed46cf2a28483a82382008c23c3f`.
+- Showcase: `90eb68a3c115596ab9b533528a452c32098dd5e4`.
+- WithDescriptions: `f323f81893e2af405198c7c9b8ef9afa8943c2dc`.
+- WithValidation: `a09acdc80debc3002351c7e266eb0e46e6a41b56`.
+
+The current implementation already matches the assigned behavior; production,
+showcase and styles are unchanged. Extended existing executable browser suite
+`radio_list` with scoped exact label/value/helper/end-content comparisons for
+**09–11**, initial empty selection and nonblank shared names distinct between
+templates. Each enabled choice must yield exactly one native checked radio and
+one controlled selected row. **12** adds native `required`, `valueMissing` and
+`checkValidity()` assertions on every radio before and after selection, retaining
+required while clearing invalidity and removing the rendered error message.
+Existing group/item AX description assertions remain in that suite. These are
+content/behavior assertions, not pixel comparisons.
+
+Local checks: Node syntax validation, `node tests/radio_list_sync.mjs`, evidence
+JSON parsing and `git diff --check`. Cargo, Chrome and background services were
+not run per assignment. Coordinator must execute Rust `radio_list` and
+`radio_list_closure` and browser `radio_list` plus shared checks. No manual device
+or spoken-output check is claimed. Evidence:
+`docs/closure-evidence/RadioList-closure-09.json`. Parent closure is coordinator-owned.
+
+Pinned appearance remains **BLOCKED**: reproducible captures of the pinned
+upstream templates with viewport/font/theme/state metadata, and an executable
+raster-output comparison against the port, are exact prerequisites. Neither is
+available here; DOM/content assertions do not close visual parity.
+
 ## Blocked
 
 - **02 (compile-time requirement):** Making `value` and `on_change` mandatory would break the published caller-owned-radio mode and needs approval. All five named examples pass both props. The checklist stays open.
