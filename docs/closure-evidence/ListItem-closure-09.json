@@ -1,0 +1,15 @@
+{
+  "assignment": "ListItem-closure-09",
+  "requirements": {
+    "ListItem:09": "BLOCKED: inspected pinned ListItem FR1 and Item swipe contract and current src/list/list_item.rs and src/item/component.rs. List has overflow-inline: clip CSS, but no row swipe props or Swipe runtime exist. No gesture/dismissal/alternate-action assertions pass or are claimed. Requires owner-preserving src/swipe/{mod,create_swipe,swipe_host,swipe_actions_layer}.rs, src/lib.rs registration and shared src/item/component.rs attachment outside allowed paths, then ListItem forwarding and touch/pen/trackpad, mouse exclusion, vertical-scroll, translated inline-clip, own-content tap cancellation, outside press, scroll/focus, Escape and keyboard/mouse alternative-action tests.",
+    "ListItem:10": "BLOCKED: neither modern swipe nor deprecated swipeActions/swipeBehavior is implemented. Pinned Item ignores both deprecated props whenever modern swipe is supplied; reveal is the deprecated default. Requires shared Item modern/deprecated attachment and Swipe layer support outside allowed paths before ListItem forwarding and executable reveal-default, explicit-behavior and coexistence assertions can be added. Inert compatibility props were not introduced.",
+    "ListItem:12": "PARTIAL / BLOCKED: extended list_item.browser assert.deepEqual(patterns, ...) checks Settings header, all four ordered labels and descriptions, leading SVG presence, 3 new/Pro trailing badge text, blue/purple variants and exact start/content/end child order including absent end slots. Existing inherits_list_settings_and_keeps_actions_caller_owned asserts density/marker/divider inheritance and independent slot-button markup. Production static content already exists and is unchanged. Full recipe still requires shared Item invisible onClick/press behavior outside allowed paths; pinned source gives every row an onClick. Appearance requires reproducible pinned reference captures with viewport/DPR/theme/fonts/state/capture recipe and a real port/reference raster comparison; no such reference/comparison is available here. DOM assertions are not visual parity evidence. Browser and Rust suites are declared, not run."
+  },
+  "rust": [
+    "list_item",
+    "list_item_closure"
+  ],
+  "browser": [
+    "list_item"
+  ]
+}

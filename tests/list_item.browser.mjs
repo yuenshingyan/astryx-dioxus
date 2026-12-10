@@ -57,9 +57,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const text = (row, part) => row.querySelector('.astryx-item__' + part)?.textContent.trim() ?? null;
     return {
       basic: rows('basic').map(row => [text(row, 'label'), text(row, 'description')]),
-      showcase: rows('showcase').map(row => [
-        !!row.querySelector('.astryx-item__start svg'), text(row, 'end'),
-      ]),
+      showcaseHeader: document.querySelector('#list-item-showcase')?.previousElementSibling?.textContent.trim(),
+      showcase: rows('showcase').map(row => ({
+        label: text(row, 'label'),
+        description: text(row, 'description'),
+        hasIcon: !!row.querySelector('.astryx-item__start svg'),
+        end: text(row, 'end'),
+        badgeVariant: row.querySelector('.astryx-item__end .astryx-badge')?.dataset.variant ?? null,
+        slotOrder: [...row.children].map(node => node.className),
+      })),
       media: rows('media').map(row => [
         !!row.querySelector('.astryx-item__start .astryx-avatar'),
         !!row.querySelector('.astryx-item__start svg'), text(row, 'end'),
@@ -74,7 +80,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       ['Notifications', 'Email and push alerts'],
       ['Security', 'Password and two-factor auth'],
     ],
-    showcase: [[true, '3 new'], [true, null], [true, null], [true, 'Pro']],
+    showcaseHeader: 'Settings',
+    showcase: [
+      {label: 'Notifications', description: 'Push, email, and SMS alerts', hasIcon: true,
+        end: '3 new', badgeVariant: 'blue',
+        slotOrder: ['astryx-item__start', 'astryx-item__content', 'astryx-item__end']},
+      {label: 'Privacy', description: 'Manage data sharing preferences', hasIcon: true,
+        end: null, badgeVariant: null, slotOrder: ['astryx-item__start', 'astryx-item__content']},
+      {label: 'Appearance', description: 'Theme, font size, and display', hasIcon: true,
+        end: null, badgeVariant: null, slotOrder: ['astryx-item__start', 'astryx-item__content']},
+      {label: 'Billing', description: 'Plans and payment methods', hasIcon: true,
+        end: 'Pro', badgeVariant: 'purple',
+        slotOrder: ['astryx-item__start', 'astryx-item__content', 'astryx-item__end']},
+    ],
     media: [[true, false, 'Owner'], [true, false, 'On call'], [false, true, null]],
     metadata: [['compact', '3'], ['compact', 'Yesterday'], ['compact', 'Apr 12']],
     addsRowAction: false,
