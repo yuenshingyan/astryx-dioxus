@@ -38,6 +38,67 @@ fn default_gap_and_uncapped_items_with_no_visible_indicator() {
     assert!(!row.contains("Hidden items"), "{row}");
 }
 
+fn renderer_entries_fixture(collapse_from: OverflowCollapseFrom) -> Element {
+    rsx! {
+        OverflowList {
+            items: items(4), max_visible_items: 2, collapse_from,
+            overflow_renderer: move |hidden: Vec<OverflowItem>| rsx! {
+                aside {
+                    for item in hidden {
+                        div { "data-hidden-index": "{item.index}",
+                            "data-child-key": item.child.as_ref().ok().and_then(|node| node.key.clone()),
+                            {item.child.clone()}
+                        }
+                    }
+                }
+            },
+        }
+    }
+}
+
+#[test]
+fn visible_renderer_receives_original_hidden_children_indices_and_keys_in_order() {
+    for (edge, expected) in [
+        (OverflowCollapseFrom::End, vec![2, 3]),
+        (OverflowCollapseFrom::Start, vec![0, 1]),
+    ] {
+        let mut dom = VirtualDom::new_with_props(renderer_entries_fixture, edge);
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let row = visible_row(&html);
+        let entries = row
+            .split("data-hidden-index=\"")
+            .skip(1)
+            .map(|part| {
+                part.split_once('"')
+                    .expect("closing quote")
+                    .0
+                    .parse::<usize>()
+                    .expect("index")
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(entries, expected, "{row}");
+        for index in expected {
+            assert!(
+                row.contains(&format!("data-child-key=\"{index}\"")),
+                "{row}"
+            );
+            assert!(row.contains(&format!("Item {index}")), "{row}");
+        }
+        // Sizing deliberately calls the renderer with every item in the pinned source.
+        let measurement = html
+            .split_once("class=\"astryx-overflow-list__row\"")
+            .expect("row")
+            .0;
+        for index in 0..4 {
+            assert!(
+                measurement.contains(&format!("data-hidden-index=\"{index}\"")),
+                "{measurement}"
+            );
+        }
+    }
+}
+
 #[test]
 fn each_gap_uses_its_shared_spacing_token() {
     for (gap, token) in [
