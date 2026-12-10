@@ -1,0 +1,15 @@
+{
+  "assignment": "ResizeHandle-closure-13",
+  "requirements": {
+    "ResizeHandle:13": "Existing showcase retained. documented_invoice_and_live_bound_patterns_expose_named_regions asserts the invoice label, controls, initial 320px value and 240/480 bounds. resize_handle.browser asserts Card-in-Stack adjacency, flex-shrink:0, and actual Card widths 240/480/470 after Home/End/ArrowLeft. Authored assertions; runtime execution deferred. Pinned appearance BLOCKED: reproducible upstream reference captures and an actual reference/output image comparison are missing.",
+    "ResizeHandle:14": "Existing percentage_pixel_limits_remain_live_without_reselecting_default and required_single_percentage_limit_resolves_floor_or_ceiling assert resolved floor values. Extended resize_handle.browser checks measured bases 1000/2000/500, live aria-valuemin 400/800/333, actual pane widths 400/800/800, then Home selects 333px. This distinguishes a live bound from reselecting the default. Runtime execution deferred; no visual parity claimed.",
+    "ResizeHandle:15": "Extended resize_handle.browser checks initial 520px basis resolves to maximum/size 52, then bases 5000/1000/5000 resolve maximum 400/100/400 while selection stays 52, clamps to 100, then stays 100; End selects 400 with matching pane width. Existing required_single_percentage_limit_resolves_floor_or_ceiling checks the pixel ceiling resolution. Runtime execution deferred; no visual parity claimed.",
+    "ResizeHandle:16": "Existing horizontal divider example retained. horizontal_source_pattern_connects_bounded_region_and_divider asserts Preview width controls, vertical separator orientation for horizontal resizing, 180 initial value, 100/280 bounds and data-divider. resize_handle.browser asserts adjacent controlled pane, one-pixel divider geometry, and existing keyboard-driven 280px pane width. This is the horizontal-region/divider pattern, not a claim to reproduce the upstream LayoutPanel showcase shell. Runtime execution deferred. Pinned appearance BLOCKED on reproducible upstream captures and a real image comparison."
+  },
+  "rust": [
+    "resize_handle_closure"
+  ],
+  "browser": [
+    "resize_handle.browser"
+  ]
+}
