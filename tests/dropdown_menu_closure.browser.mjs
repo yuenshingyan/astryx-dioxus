@@ -191,6 +191,110 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     'held highlight follows movement, but release selects the hit-tested row');
   assert.deepEqual(results.dismissal, [true, 0, 1],
     'outside drag release dismisses; trailing click is swallowed; new press is not');
+  // Named recipes: assert their actual mounted output, not a reconstruction.
+  assert.deepEqual(await evaluate(`(() => {
+    const list = document.querySelector('#dropdown-menu-actions [role=menu]');
+    return [...list.children].map(node => [node.getAttribute('role'),
+      node.textContent.trim(), node.dataset.variant === 'destructive']);
+  })()`), [
+    ['menuitem', 'Edit', false], ['menuitem', 'Duplicate', false],
+    ['menuitem', 'Move to folder', false], ['menuitem', 'Archive', false],
+    ['separator', '', false], ['menuitem', 'Delete', true],
+  ], 'Actions divider separates safe rows from the destructive Delete row');
+
+  const icon = `document.querySelector('#dropdown-menu-no-chevron button')`;
+  assert.deepEqual(await evaluate(`(() => {
+    const button = ${icon};
+    return [button.getAttribute('aria-label'), button.dataset.iconOnly,
+      !!button.querySelector('.astryx-button__label'),
+      !!button.querySelector('.astryx-dropdown-menu__trigger-icons'),
+      button.textContent.trim(), button.getAttribute('aria-expanded')];
+  })()`), ['More actions', 'true', false, false, '⋯', 'false'],
+  'Icon Trigger has an accessible name but neither visible label nor chevron');
+  await evaluate(`${icon}.scrollIntoView({block:'center'}); ${icon}.click()`);
+  await waitFor(`${icon}.getAttribute('aria-expanded') === 'true'`);
+  const {nodes: iconNodes} = await send('Accessibility.getFullAXTree');
+  assert.ok(iconNodes.some(node => !node.ignored && node.role?.value === 'menu' && node.name?.value === 'More actions'),
+    'icon-only trigger names its open menu');
+  await evaluate(`document.getElementById(${icon}.getAttribute('aria-controls')).dispatchEvent(
+    new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}))`);
+  await waitFor(`${icon}.getAttribute('aria-expanded') === 'false'`);
+
+  const adaptive = `document.querySelector('#dropdown-menu-adaptive button')`;
+  const surface = `document.querySelector('#dropdown-menu-adaptive [data-menu-list]')`;
+  const query = '(max-width: 639px) and (pointer: coarse) and (hover: none)';
+  const press = async (key, code, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode});
+    }
+  };
+  try {
+    // Retain the same mounted component across changes, exercising its media
+    // subscription and prop update, not only initial query evaluation.
+    for (const [width, touch, sheet] of [
+      [1000, false, false], [639, false, false], [640, true, false],
+      [639, true, true], [640, true, false], [390, true, true],
+    ]) {
+      await send('Emulation.setDeviceMetricsOverride', {width, height:900, deviceScaleFactor:1, mobile:false});
+      await send('Emulation.setTouchEmulationEnabled', {enabled:touch, maxTouchPoints:1});
+      await waitFor(`matchMedia(${JSON.stringify(query)}).matches === ${sheet}`);
+      await waitFor(`${surface}.dataset.menuPresentation === '${sheet ? 'sheet' : 'popover'}'`);
+      await evaluate(`${adaptive}.scrollIntoView({block:'center'}); ${adaptive}.focus()`);
+      await press('ArrowDown', 'ArrowDown', 40);
+      await waitFor(`${surface}.matches(':popover-open') && ${adaptive}.getAttribute('aria-expanded') === 'true'`);
+      assert.deepEqual(await evaluate(`(() => {
+        const button = ${adaptive}, panel = ${surface};
+        const list = document.getElementById(panel.dataset.menuList);
+        return [button.getAttribute('aria-haspopup'), button.getAttribute('aria-controls') === (panel.hasAttribute('data-menu-sheet') ? panel.id : list.id),
+          list.getAttribute('aria-labelledby') === button.id, panel.hasAttribute('data-menu-sheet')];
+      })()`), [sheet ? 'dialog' : 'menu', true, true, sheet],
+      `product query and disclosure agree at width=${width}, touch=${touch}`);
+      assert.ok(await evaluate(`(() => {
+        const r = ${surface}.getBoundingClientRect(), b = ${adaptive}.getBoundingClientRect();
+        return ${sheet} ? Math.abs(r.left) < 1 && Math.abs(r.right - innerWidth) < 1 && Math.abs(r.bottom - innerHeight) < 1
+          : Math.abs(r.top - b.bottom - 4) < 1;
+      })()`), 'sheet is viewport-bottom/full-width; popover is anchored below trigger (geometry, not visual parity)');
+      await press('Escape', 'Escape', 27);
+      await waitFor(`!${surface}.matches(':popover-open') && ${adaptive}.getAttribute('aria-expanded') === 'false'`);
+    }
+
+    // The default adaptive branch uses the actual coarse-pointer media policy.
+    const rootTrigger = `document.querySelector('#dropdown-sub-menu-examples button')`;
+    const root = `document.getElementById(${rootTrigger}.getAttribute('aria-controls'))`;
+    const branch = `document.querySelector('#dropdown-sub-menu-examples [data-dropdown-sub-menu-trigger]')`;
+    const child = `document.getElementById(${branch}.getAttribute('aria-controls'))`;
+    for (const touch of [false, true]) {
+      await send('Emulation.setTouchEmulationEnabled', {enabled:touch, maxTouchPoints:1});
+      await waitFor(`matchMedia('(pointer: coarse)').matches === ${touch}`);
+      await evaluate(`${rootTrigger}.scrollIntoView({block:'center'}); ${rootTrigger}.focus()`);
+      await press('ArrowDown', 'ArrowDown', 40);
+      await waitFor(`${root}.matches(':popover-open')`);
+      await evaluate(`${branch}.focus()`);
+      await press('ArrowRight', 'ArrowRight', 39);
+      await waitFor(`${branch}.getAttribute('aria-expanded') === 'true' && document.activeElement.textContent.trim() === 'Projects'`);
+      assert.deepEqual(await evaluate(`[
+        ${child}.matches(':popover-open'), ${child}.hasAttribute('data-dropdown-drilled'),
+        ${branch}.hidden, ${child}.querySelector('[data-dropdown-back]').getClientRects().length > 0,
+        ${child}.querySelector('[data-dropdown-back]').textContent.trim()
+      ]`), [!touch, touch, touch, touch, touch ? 'Back to Actions' : 'Back'],
+      'desktop uses a separate flyout; phone replaces peers and exposes the parent-named Back row');
+      if (touch) {
+        await press('ArrowUp', 'ArrowUp', 38);
+        await waitFor(`document.activeElement.hasAttribute('data-dropdown-back')`);
+        await press('Enter', 'Enter', 13);
+      } else {
+        await press('ArrowLeft', 'ArrowLeft', 37);
+      }
+      await waitFor(`${branch}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${branch}`);
+      assert.ok(await evaluate(`${root}.matches(':popover-open') && !${branch}.hidden && !${child}.hasAttribute('data-dropdown-drilled')`),
+        'Back restores the parent rows and focus without closing the root');
+      await press('Escape', 'Escape', 27);
+      await waitFor(`!${root}.matches(':popover-open')`);
+    }
+  } finally {
+    await send('Emulation.setTouchEmulationEnabled', {enabled:false});
+    await send('Emulation.clearDeviceMetricsOverride');
+  }
   assert.deepEqual(exceptions, []);
-  console.log('DropdownMenu closure: touch/pen scheduler, handoff, release hit test and trailing-click guard');
+  console.log('DropdownMenu closure: gestures, Actions divider, icon-only naming, live adaptive policy and phone Back navigation');
 });
