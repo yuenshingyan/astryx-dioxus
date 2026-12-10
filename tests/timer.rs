@@ -38,18 +38,17 @@ fn timer_wrapper(html: &str) -> &str {
 
 #[test]
 fn typography_options_are_forwarded_to_the_text_wrapper() {
-    for text_type in [
-        TextType::BODY,
-        TextType::LARGE,
-        TextType::LABEL,
-        TextType::SUPPORTING,
-        TextType::CODE,
-        TextType::DISPLAY_1,
-        TextType::DISPLAY_2,
-        TextType::DISPLAY_3,
-        TextType::INHERIT,
+    for (text_type, name) in [
+        (TextType::BODY, "body"),
+        (TextType::LARGE, "large"),
+        (TextType::LABEL, "label"),
+        (TextType::SUPPORTING, "supporting"),
+        (TextType::CODE, "code"),
+        (TextType::DISPLAY_1, "display-1"),
+        (TextType::DISPLAY_2, "display-2"),
+        (TextType::DISPLAY_3, "display-3"),
+        (TextType::INHERIT, "inherit"),
     ] {
-        let name = text_type.as_str().to_owned();
         let html = render_element(rsx! { Timer { text_type } });
         assert!(
             timer_wrapper(&html).contains(&format!("data-type=\"{name}\"")),
@@ -60,49 +59,46 @@ fn typography_options_are_forwarded_to_the_text_wrapper() {
             "{html}"
         );
     }
-    for size in [
-        TextSize::FourExtraSmall,
-        TextSize::ThreeExtraSmall,
-        TextSize::TwoExtraSmall,
-        TextSize::ExtraSmall,
-        TextSize::Small,
-        TextSize::Base,
-        TextSize::Large,
-        TextSize::ExtraLarge,
-        TextSize::TwoExtraLarge,
-        TextSize::ThreeExtraLarge,
-        TextSize::FourExtraLarge,
+    for (size, name) in [
+        (TextSize::FourExtraSmall, "4xs"),
+        (TextSize::ThreeExtraSmall, "3xs"),
+        (TextSize::TwoExtraSmall, "2xs"),
+        (TextSize::ExtraSmall, "xsm"),
+        (TextSize::Small, "sm"),
+        (TextSize::Base, "base"),
+        (TextSize::Large, "lg"),
+        (TextSize::ExtraLarge, "xl"),
+        (TextSize::TwoExtraLarge, "2xl"),
+        (TextSize::ThreeExtraLarge, "3xl"),
+        (TextSize::FourExtraLarge, "4xl"),
     ] {
         let html = render_element(rsx! { Timer { size } });
-        let name = size.as_str();
         assert!(
             timer_wrapper(&html).contains(&format!("data-size=\"{name}\"")),
             "{html}"
         );
     }
-    for color in [
-        TextColor::PRIMARY,
-        TextColor::SECONDARY,
-        TextColor::DISABLED,
-        TextColor::PLACEHOLDER,
-        TextColor::ACCENT,
-        TextColor::INHERIT,
+    for (color, name) in [
+        (TextColor::PRIMARY, "primary"),
+        (TextColor::SECONDARY, "secondary"),
+        (TextColor::DISABLED, "disabled"),
+        (TextColor::PLACEHOLDER, "placeholder"),
+        (TextColor::ACCENT, "accent"),
+        (TextColor::INHERIT, "inherit"),
     ] {
-        let name = color.as_str().to_owned();
         let html = render_element(rsx! { Timer { color } });
         assert!(
             timer_wrapper(&html).contains(&format!("data-color=\"{name}\"")),
             "{html}"
         );
     }
-    for weight in [
-        TextWeight::Normal,
-        TextWeight::Medium,
-        TextWeight::Semibold,
-        TextWeight::Bold,
+    for (weight, name) in [
+        (TextWeight::Normal, "normal"),
+        (TextWeight::Medium, "medium"),
+        (TextWeight::Semibold, "semibold"),
+        (TextWeight::Bold, "bold"),
     ] {
         let html = render_element(rsx! { Timer { weight } });
-        let name = weight.as_str();
         assert!(
             timer_wrapper(&html).contains(&format!("astryx-text--weight-{name}")),
             "{html}"

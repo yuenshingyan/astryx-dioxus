@@ -55,5 +55,48 @@ shared checks were not run in this queue.
 
 ### Blocked items
 
-None. The checklist remains open; no files outside the Timer assignment are
-needed for the implemented regression coverage.
+The earlier verification-only pass had no implementation blockers. Visual
+closure is still open; see the Timer-closure-01 evidence below.
+
+## Timer-closure-01: assigned API verification
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+`docs/queue-recovery.md`, and pinned `Timer.tsx`, `Timer.doc.mjs`, and
+`Timer.spec.md` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The downloaded
+component/spec Git blob hashes match the source references above. Existing
+production behavior satisfies the assigned format, origin, and typography
+surface; no runtime, showcase, or CSS changes were made.
+
+- **Timer:01:** `timer_scheduler` asserts the exact labels, ISO durations, and
+  next-change delays at second/minute/hour transitions. Clock retains seconds
+  after an hour; elapsed represents only whole minutes there. `timer` asserts
+  omitted format renders `0s` and explicit clock renders `0:00`.
+- **Timer:02:** Extended `timer_scheduler` with “Unix millisecond origins measure
+  duration across calendar and timezone boundaries”: two real Unix-millisecond
+  origins crossing DST/year boundaries both produce `27h 02m` / `PT97320S` and
+  `27:02:03` / `PT97323S`. Switching to omission restores the retained mount
+  origin and the next tick becomes `0:01` / `PT1S`. This is deterministic clock
+  arithmetic coverage, not a device/timezone browser audit.
+- **Timer:03–04:** Strengthened `timer`'s
+  `typography_options_are_forwarded_to_the_text_wrapper` to assert literal
+  documented names for every type, size, color, and weight rather than deriving
+  expected strings from the same enum conversion used by production. The
+  default-wrapper assertions cover supporting/secondary and no explicit size or
+  weight. These are API/markup assertions, not visual parity evidence.
+
+Checks run here: `node --test tests/timer_scheduler.mjs` (5 passed),
+`node --check tests/timer.browser.mjs`,
+`rustfmt --edition 2024 --check tests/timer.rs`, and `git diff --check` passed.
+Cargo and Chrome were not run, as instructed. The coordinator must run
+`cargo test --locked --test timer` and the existing `timer.browser` suite
+against its mounted showcase; all shared suites are deferred to it.
+
+**BLOCKED (pinned appearance only):** No reproducible pinned Timer reference
+captures or pixel-comparison fixture are available in the assigned files.
+Typography markup and the existing browser computed-inheritance assertions do
+not establish visual parity. Prerequisite: pinned upstream Timer captures with
+fixed clock, font, theme, viewport, and engine settings plus a test comparing
+actual rendered output against those captures. Capture/comparison execution
+must be performed by the coordinator because this assignment prohibits Chrome.
+No visual, manual-device, or spoken-output verification is claimed; parent
+closure remains with the coordinator.
