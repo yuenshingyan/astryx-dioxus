@@ -121,6 +121,13 @@ fn GeometryProbes() -> Element {
                 }
             }
         }
+        div { style: "width:600px;height:180px;--layout-padding-outer-x:initial;--layout-padding-outer-y:initial;--layout-padding-inner-x:initial;--layout-padding-inner-y:initial",
+            Layout { padding: SpacingStep::Zero,
+                Layout { id: "layout-nested-default-inset",
+                    LayoutContent { "Nested default inset" }
+                }
+            }
+        }
         Section { width: SizeValue::from(600), padding: SpacingStep::Six,
             Layout { padding: SpacingStep::Zero, content_width: SizeValue::from(360),
                 header: rsx! { LayoutHeader { id: "layout-outer-inset", "Outer title" } },
