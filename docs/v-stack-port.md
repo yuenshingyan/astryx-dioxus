@@ -129,6 +129,39 @@ or a separately authorized capture task. DOM and geometry assertions here do
 not prove visual parity. No manual device or spoken-output checks were performed.
 Parent closure remains with the coordinator.
 
+## Closure assignment VStack-closure-02
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before extending coverage. Downloaded the pinned
+`VStack.tsx` and `Stack.tsx` again; their Git blob hashes match
+`026c3912cf2706dab6feecd84fc996e3557fcb40` and
+`c56d72759ad2f6f86102228e22c3123530b32894`. Upstream documents cross-axis
+stretch by default and resolves `hAlign ?? align` / `vAlign ?? justify`.
+The current Rust wrapper already implements those choices with `Option::or`;
+production and showcase code are unchanged.
+
+- **02–03:** Existing `explicit_axes_and_aliases_accept_every_documented_alignment`
+  checks all four cross-axis and six main-axis modifier values, for explicit
+  props and aliases, and rejects accidental modifiers on the other axis.
+  Added `omitted_alignment_leaves_native_flex_defaults_without_axis_modifiers`
+  compares omission with four explicit `None` props and asserts vertical direction
+  with no alignment modifiers. The inspected flex CSS leaves native stretch in
+  effect; the existing browser suite measures default children filling the width
+  of the no-wrap column in LTR and RTL.
+- **04:** Added
+  `explicit_alignment_overrides_every_alias_without_changing_the_other_axis`.
+  It compares rendered output with the explicit-only baseline for all 4 × 6
+  explicit alignment combinations, all conflicting/same-valued aliases, each
+  single-axis override with the other axis supplied only by its alias, and both
+  overrides together. Both-overrides cases require exactly one modifier per axis.
+
+Local checks passed: `rustfmt --edition 2024 --check tests/v_stack.rs`,
+`node --check tests/v_stack.browser.mjs`, and `git diff --check`. Executable suites
+are `v_stack` and `v_stack.browser`; Cargo and Chrome execution are deferred to
+the coordinator as instructed. These are rendering-contract and existing layout
+assertions, not pinned screenshot comparisons. No visual parity, manual device,
+or spoken-output claim is made. Parent closure remains with the coordinator.
+
 ## Blocked shared edge case
 
 A matching inline dimension declared with `!important` still wins over a sizing prop. Shared [`src/stack/stack.rs`](../src/stack/stack.rs) appends size declarations after caller CSS; that covers ordinary declarations, but priority defeats source order. Replacing the caller's matching declaration regardless of priority would need a change in that shared owner, outside this assignment.
