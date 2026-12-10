@@ -1,0 +1,47 @@
+{
+  "revision": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "origin": "https://github.com/meta/astryx",
+  "files": {
+    "TopNavCenteredNavigation.tsx": {
+      "path": "packages/cli/assets/templates/blocks/components/TopNav/TopNavCenteredNavigation.tsx",
+      "sha256": "85e4394e1d4c094add4991f5f88577aa28b3437ee13c8f0a96efa7fe2a742040",
+      "git_blob": "04035848d497b5f63ffac54e29a1d40c8b472057"
+    },
+    "TopNavCenteredNavigation.doc.mjs": {
+      "path": "packages/cli/assets/templates/blocks/components/TopNav/TopNavCenteredNavigation.doc.mjs",
+      "sha256": "6979e95d427f561e6e96171f60cea6cbecf98e165ffb2c615b20b4ebbec30048",
+      "git_blob": "2f804252f9bc6881f590b6b0ee60053912d37128"
+    },
+    "TopNavEnterpriseDashboard.tsx": {
+      "path": "packages/cli/assets/templates/blocks/components/TopNav/TopNavEnterpriseDashboard.tsx",
+      "sha256": "e9f87185e7cfebd3886d37a77bdd78da85de772a0613a729443ed75d735628f5",
+      "git_blob": "a8711fdf253c2ecebc910920c85b81b25e4a6c98"
+    },
+    "TopNavEnterpriseDashboard.doc.mjs": {
+      "path": "packages/cli/assets/templates/blocks/components/TopNav/TopNavEnterpriseDashboard.doc.mjs",
+      "sha256": "6ceda7cb23dce28bc6174838b33d59306c2d8031d2e63cc52663902267c163dc",
+      "git_blob": "3756f6186f1b32fc420e530d6d5898050f5f4d72"
+    },
+    "TopNavHoverMenu.tsx": {
+      "path": "packages/cli/assets/templates/blocks/components/TopNav/TopNavHoverMenu.tsx",
+      "sha256": "6c523abc86566a90d29e57d5579aed69e52f0b3ee3994a6ed1172903ab99abc4",
+      "git_blob": "05950eb43d9d2fad497dbd80308e2c90b0a46131"
+    },
+    "TopNavHoverMenu.doc.mjs": {
+      "path": "packages/cli/assets/templates/blocks/components/TopNav/TopNavHoverMenu.doc.mjs",
+      "sha256": "de74c30f6a2694fcceb828991a85c2ffdf5dc2fc5e471ab68e610bc232bfe3c4",
+      "git_blob": "f3b66438055da7ed4dbd693f412474809d201580"
+    },
+    "TopNavMegaMenu.tsx": {
+      "path": "packages/cli/assets/templates/blocks/components/TopNav/TopNavMegaMenu.tsx",
+      "sha256": "4d1c0d2f67845753e693d453e96d1f97d00ed17e2d19144ab718ed4cb02f0886",
+      "git_blob": "dd0763a304976121a979da0df59f45ea3d7e0ef9"
+    },
+    "TopNavMegaMenu.doc.mjs": {
+      "path": "packages/cli/assets/templates/blocks/components/TopNav/TopNavMegaMenu.doc.mjs",
+      "sha256": "6f494a375494b2fccecde0218c092ff30b2ddc96ee44f5d78f665c693baf7b66",
+      "git_blob": "76f9f442bcd4f2bb26f0bc832e995258b04c4f45"
+    }
+  },
+  "boundary": "Pinned source inventory only; these are not raster reference captures."
+}

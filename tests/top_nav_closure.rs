@@ -3,6 +3,64 @@ use dioxus_ssr::render;
 
 use astryx_dioxus::{TopNav, TopNavItem, TopNavMenu, TopNavMenuItemData};
 
+#[path = "../examples/showcase/top_nav.rs"]
+mod showcase;
+
+fn render_recipes() -> String {
+    let mut dom = VirtualDom::new(showcase::TopNavExamples);
+    dom.rebuild_in_place();
+    render(&dom)
+}
+
+fn navigation<'a>(html: &'a str, label: &str) -> &'a str {
+    html.split_once(&format!("aria-label=\"{label}\""))
+        .expect("named navigation")
+        .1
+        .split_once("</nav>")
+        .expect("closed navigation")
+        .0
+}
+
+#[test]
+fn centered_recipe_places_selected_links_between_heading_and_end_controls() {
+    let html = render_recipes();
+    assert!(html.contains("TopNav — Centered Navigation"), "{html}");
+    let nav = navigation(&html, "Centered navigation");
+    let leading = nav.split_once("astryx-top-nav__center").expect("center");
+    assert!(leading.0.contains("My App"), "{nav}");
+    let (links, end) = leading.1.split_once("astryx-top-nav__end").expect("end");
+    assert!(links.contains("aria-current=\"page\""), "{links}");
+    assert_eq!(links.matches("<a ").count(), 3, "{links}");
+    assert!(links.find("Home") < links.find("Products"), "{links}");
+    assert!(links.find("Products") < links.find("About"), "{links}");
+    assert!(end.contains("data-balanced=\"true\""), "{end}");
+    for label in ["Search", "Profile"] {
+        assert!(end.contains(&format!("aria-label=\"{label}\"")), "{end}");
+    }
+    assert_eq!(end.matches("<button ").count(), 2, "{end}");
+}
+
+#[test]
+fn enterprise_recipe_keeps_icon_links_and_primary_upgrade_in_separate_slots() {
+    let html = render_recipes();
+    assert!(html.contains("TopNav — Enterprise Dashboard"), "{html}");
+    let nav = navigation(&html, "Enterprise dashboard navigation");
+    let (start, end) = nav.split_once("astryx-top-nav__end").expect("end");
+    assert!(start.contains("My App"), "{start}");
+    assert!(
+        start.contains("Dashboard") && start.contains("Reports"),
+        "{start}"
+    );
+    assert!(start.contains("aria-current=\"page\""), "{start}");
+    assert_eq!(start.matches("<svg").count(), 3, "{start}");
+    for label in ["Search", "Notifications"] {
+        assert!(end.contains(&format!("aria-label=\"{label}\"")), "{end}");
+    }
+    assert!(end.contains("astryx-button--primary"), "{end}");
+    assert!(end.contains("Upgrade"), "{end}");
+    assert!(!nav.contains("astryx-top-nav__center"), "{nav}");
+}
+
 #[test]
 fn center_without_end_keeps_a_balancing_region() {
     let mut dom = VirtualDom::new(|| {
