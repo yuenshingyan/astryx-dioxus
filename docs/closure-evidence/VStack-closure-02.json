@@ -6,5 +6,5 @@
     "VStack:04": "Existing explicit_axes_and_aliases_accept_every_documented_alignment asserts all four align and six justify aliases. Added v_stack::explicit_alignment_overrides_every_alias_without_changing_the_other_axis compares every explicit cross/main pair against every alias value, tests single-axis overrides while the other axis uses its alias, and tests both overrides together with exactly one modifier per axis. This verifies explicit h_align/v_align precedence, including same-valued aliases and stretch/start values. Existing v_stack.browser measures native-root cross-axis end placement and space-between after conflicting aliases. Rust/browser execution is deferred; DOM and geometry checks do not establish pinned appearance."
   },
   "rust": ["v_stack"],
-  "browser": ["v_stack.browser"]
+  "browser": ["v_stack"]
 }
