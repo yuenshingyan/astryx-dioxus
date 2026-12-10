@@ -16,6 +16,72 @@ Compared with Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: the gro
 
 The prior checkpoint recorded SSR naming and layer isolation and Chrome single deselection, multiple selection, keyboard focus retention, size override, disabled inheritance, and accessible name. This follow-up adds SSR cases for defaults, overrides, and blank labels, plus browser assertions for the named examples. Rust tests, browser checks, generated CSS, visual comparison, and manual assistive-technology checks were not run in this queue.
 
-## Blocked
+## Closure-01 follow-up (requirements 01–04)
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+`docs/queue-recovery.md`, and the saved touch changes in `9ffb263` before
+adding coverage. Production code and CSS remain unchanged.
+
+Re-read the pinned upstream group runtime, API doc and spec. Their Git blob
+hashes match the tree manifest for `476a3153417dbf75c565f7df05b0784e94ddd59e`:
+
+- `ToggleButtonGroup.tsx`: `d28b172725a95cb0c8225b9d10bdd79cc9997e0e`
+- `ToggleButtonGroup.doc.mjs`: `608122902517d939dda2b8492a14cbe87ded730f`
+- `ToggleButtonGroup.spec.md`: `5db6d4fd1bf2eb3d93994aa24cb76232e2caf67c`
+
+The Rust API expresses the upstream single/multiple discriminated union as the
+required `ToggleButtonGroupSelection` enum, not a separate defaulted `type`
+prop. `Single` carries `Option<String>` and its callback; `Multiple` carries
+`Vec<String>` and its callback. Neither variant has an uncontrolled/defaultValue
+API. This is the existing typed adapter, not a new public API change.
+
+New `toggle_button_group_closure` SSR tests assert four empty/unmatched
+controlled values leave every valued member unpressed despite contradictory
+member props, and that only value-bearing members use multiple selection.
+Existing `toggle_button_group` SSR tests cover horizontal/medium/enabled
+defaults, vertical/small/large overrides, disabled inheritance, label ownership,
+blank-label errors and layer boundaries.
+
+The new `ControlledRequests` showcase fixture and
+`toggle_button_group_closure` browser suite assert exact single `None`/`list`
+requests and ordered multiple append/remove payloads. Before applying each
+request, the suite asserts the old pressed state remains; after explicit caller
+application, it asserts the new state. It also asserts zero member callback/Action
+events, no member `aria-busy`, and disabled-member inertia. Existing
+`toggle_button_group` and `toggle_button` browser suites remain declared for
+keyboard activation, deselection, size overrides, disabled inheritance, AX group
+name and Action isolation.
+
+Local checks: standalone rustfmt, `node --check` for both group browser suites,
+and `git diff --check` passed. Rust tests, Cargo checks and browser execution
+were deliberately not run; the coordinator must execute the declared suites
+against a rebuilt showcase. No device or spoken-output checks were performed.
+
+**BLOCKED — 04:** the shared router's `groupOwner` in
+`src/hooks/use_press_feedback/press_feedback.js` accepts only ButtonGroup, and
+`src/hooks/use_group_press_tracking.js` is absent. Both paths are outside this
+assignment's allowlist. Prerequisite: coordinator integration of the saved shared
+router and tracking bridge from `9ffb263` (after review), or explicit permission
+to modify those upstream-owned hook files. Then run real touch slide/release,
+cancel and measured 44px/half-gap target tests, including disabled neighbors;
+no DOM-only proxy or partial tracking wiring was added here.
+
+**BLOCKED — pinned appearance:** reproducible pinned ToggleButtonGroup reference
+captures were not recovered. Provide captures with viewport, DPR, theme, font
+and interaction-state metadata (or a runnable pinned reference with an approved
+capture procedure), then add and run an actual output/raster comparison. Existing
+DOM/layout checks are not evidence of visual parity. Parent closure remains
+with the coordinator.
+
+## Integration compile repair
+
+The coordinator's WASM showcase check reported E0277 in `ControlledRequests`:
+its member Action probe inferred `Pin<Box<anonymous async future>>` instead of
+`Pin<Box<dyn Future<Output = ()>>>`. The probe now declares the required return
+type explicitly, preserving its event counter and ready future. Component code,
+public APIs and assertions are unchanged. Standalone rustfmt and
+`git diff --check` passed; Cargo and browser execution remain coordinator-owned.
+
+## Prior blockers (still open)
 
 - **04 — Touch slide and measured targets:** the active worktree has Button's individual press behavior but no shared tracking for ToggleButtonGroup. Saved commit `9ffb263` includes a router integration in `src/hooks/use_press_feedback/press_feedback.js` and a bridge in `src/hooks/use_group_press_tracking.js`, both outside the assigned paths. The saved CSS also lives in the unassigned `assets/styles/components/button-states-group-icon.css`; the coordinator can instead place the rules in the assigned group stylesheet before regenerating `assets/astryx.css`. No partial touch wiring was applied. Once integrated, check release over a different member, release outside, pointer cancellation, one activation per release, and finger growth toward 44px capped by half the gap (including next to disabled controls), with no visual growth.
