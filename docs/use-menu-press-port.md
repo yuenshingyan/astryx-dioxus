@@ -113,7 +113,45 @@ remain for the coordinator. No appearance requirement is assigned here and
 no DOM assertion is offered as visual parity evidence. Existing component
 integration and manual/device limits below remain outside this closure.
 
-## Blocked outside this assignment
+## Closure assignment `useMenuPress-closure-13` (13) — BLOCKED
+
+Read `AGENTS.md`, these notes, `docs/queue-recovery.md`, and saved commit
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier only; no hook
+patch to recover). Read pinned upstream `packages/core/src/hooks/useMenuPress.ts`
+and `useMenuPress.doc.mjs` from raw GitHub at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Its usage description explicitly
+names DropdownMenu, ContextMenu, DropdownMenuSubMenu, Selector and the menu
+bottom sheet as consumers and recommends direct use only for custom surfaces.
+There are no independent hook visual variants in that documentation.
+
+Inspected `src/hooks/use_menu_press/{mod.rs,dom.rs,menu_press.js}`, the custom
+showcase and existing focused tests. Searching the current component consumers
+for `use_menu_press` / `MenuPressController` finds no shared-hook wiring.
+`src/dropdown_menu/dropdown_menu.js` instead owns `pressed`, `onDown`, `onMove`
+and release handling; `src/context_menu/context_menu.js` owns `pointerDown`;
+`src/dropdown_menu/dropdown_submenus.js` owns submenu interaction. Selector's
+`with_options.rs` chooses its own listbox/BottomSheet path. Similar behavior
+in these separate controllers does not establish the assigned shared integration.
+
+Existing executable suites remain Rust `use_menu_press` and browser
+`use_menu_press`. The Rust assertion
+`examples_render_menu_and_listbox_semantics_and_their_touch_action_patterns`
+checks two custom hook markers, menu/listbox roles, controls/label relationships,
+and fitting/scrolling touch-action declarations. The browser suite compares
+release-hit activation, one marked click, suppression of the stray click and
+custom combobox `aria-activedescendant` with retained DOM focus. Those tests
+cover custom surfaces, not the missing component integrations. No tests were
+added that would misrepresent standalone behavior as integration evidence.
+
+Prerequisite: coordinator authorization to edit the consumer files listed below
+(and any required shared-hook submenu adaptation), followed by component-level
+integration tests. Showcase registration also remains outside this allowlist.
+No production code changed. No appearance comparison is claimed: DOM/SSR checks
+are not visual parity evidence. No Cargo, Chrome, server, manual device or spoken
+output checks were run. Runtime suites are deferred to the coordinator; parent
+closure remains open.
+
+## Integration prerequisites
 
 - **13 and 12 on existing components:** The checklist describes upstream integration, not this checkout. The Dioxus dropdown/submenu (including its adaptive menu-sheet path) and context menu already have component-owned gesture code. This port neither duplicates that work inside those components nor replaces it. Shared-hook wiring would require `src/dropdown_menu/component.rs`, `src/dropdown_menu/dropdown_menu.js`, `src/dropdown_menu/dropdown_submenus.js`, `src/context_menu/component.rs`, `src/context_menu/context_menu.js`, `src/selector/with_options.rs`, and `src/selector/selector_runtime.js`. Updating their surface touch-action declarations would require `assets/styles/components/dropdown-menu.css`, `assets/styles/components/modal-and-popover.css`, and `assets/styles/components/selector.css`.
 - Registering the two custom examples on the shared showcase page requires `examples/showcase.rs`. The example source is included by the focused SSR test without that registration.

@@ -1,0 +1,8 @@
+{
+  "assignment": "useMenuPress-closure-13",
+  "requirements": {
+    "useMenuPress:13": "BLOCKED: pinned upstream useMenuPress.doc.mjs usage names DropdownMenu, ContextMenu, DropdownMenuSubMenu, Selector and menu bottom sheet as existing consumers; the current Rust consumers do not mount use_menu_press or MenuPressController and retain component-owned handlers. Integration requires authorization to edit src/dropdown_menu/component.rs, src/dropdown_menu/dropdown_menu.js, src/dropdown_menu/dropdown_submenus.js, src/context_menu/component.rs, src/context_menu/context_menu.js, src/selector/with_options.rs and src/selector/selector_runtime.js, outside this assignment allowlist, plus component-level integration tests. Existing Rust use_menu_press test examples_render_menu_and_listbox_semantics_and_their_touch_action_patterns asserts exactly two custom surface markers, menu/listbox roles, accessible controls/label relationships and touch-action declarations. Existing browser use_menu_press compares release-hit activation with one marked click and suppressed stray click, and custom combobox aria-activedescendant with retained DOM focus. These assertions cover custom menu/listbox use only, not the missing integrations or appearance. Upstream documents no independent hook visual variants; no visual parity, manual device or spoken output claim is made. Reviewed recovery notes and f8e2af3084dc5cf820d73b6f300644979d4c2bbb (Stack Toast verifier only). No production changes; Cargo/browser runtime deferred to coordinator. Parent closure remains open."
+  },
+  "rust": ["use_menu_press"],
+  "browser": ["use_menu_press"]
+}
