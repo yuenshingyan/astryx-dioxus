@@ -76,6 +76,65 @@ were not run, as instructed.
 - **01–05 / 07 — motion foundation:** the pinned public factory delegates presentation sampling, velocity handoff, independent channel ownership, interruption, stop/dispose, merged `will-change` and reduced-motion planning to `motion/animator.ts`. The port needs a shared owner at `src/motion/animator.js` (new), with curve and policy slices at `src/motion/spring.js`, `src/motion/decay.js`, `src/motion/coast.js`, and `src/motion/reduced_motion_plan.js` (new). The state-change spring and scroll deceleration belong at `src/motion/uikit/springs.js` and `src/motion/uikit/scroll.js` (new); the cross-fade timing belongs in `src/motion/uikit/timing.js` (existing). These paths are outside the assignment. The existing timing readers and component-specific motion do not provide this engine. Moving it under `src/utils/create_animator/` would change upstream ownership and needs approval. No inert facade or independent substitute was exported.
 - **05 / 06 / 08 — runnable example:** the example needs the real public factory and a mount/route entry in `examples/showcase.rs`, which is outside the assignment. Hand the focus of any card descendant to the stable Discard button before exiting. Await the exit before removing the node; destroy when releasing it, not between deals if the node is reused. No disconnected showcase or mock animator was added.
 
+## Assignment createAnimator-closure-05 — remaining requirements audit (BLOCKED)
+
+Re-read the instructions, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. Re-fetched the pinned public
+factory/tests, shared motion animator and `AnimatorPlayingCardsVanilla.tsx` and
+`.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Current local
+`src/`, `tests/` and `examples/` still contain no createAnimator implementation
+or executable animator suite. The earlier ownership blocker remains; no production
+code or placeholder tests were added.
+
+- **createAnimator:05:** upstream `set puts values in place at once and writes
+  them to the element` compares translate `40px 8px`, scale `0.5 0.5`, rotate
+  `90deg`, and opacity `0.3`. Shared `writePromotion` merges existing inline or
+  stylesheet reasons, and `scheduleDemote` uses `PROMOTION_LINGER_MS = 500`
+  after the latest segment, rescheduling while motion/start groups remain.
+  These are source findings, not local runtime assertions. Local tests must
+  assert preserved reasons during motion and restoration at the 499/500 ms
+  boundary after the last motion, plus exit completion before removal and
+  destroy. The deck reuses its card; its teardown destroys before removing it.
+- **createAnimator:06:** upstream native Discard calls
+  `await animator.animate({x: 400, opacity: 0})`; only the actual pointer throw
+  calls `decay`. There is no local keyboard/AT or focus-transfer implementation.
+  Future tests must assert native keyboard activation, focus transferred from a
+  focused card descendant to the stable Discard button before exit, and polite
+  status/deal ordering after exit. Source `role=img` and `aria-live=polite` alone
+  do not prove keyboard behavior or spoken output.
+- **createAnimator:07:** upstream `on a coarse pointer, a move becomes a
+  cross-fade: the travel lands while transparent` asserts all sampled x values
+  are endpoints and landing opacity is below 0.05. `on a fine pointer, a move
+  lands at once` asserts immediate x=200/scale=2. `a release coast keeps its
+  momentum: it continues the throw` compares x with `solveDecay` at 200 ms.
+  The public factory sends x/y to `motion.decay` and scale/rotate/opacity to
+  `motion.play`; the shared engine reads user/theme reduction without an
+  override. Local tests must additionally cover touch scale and mixed-channel
+  decay; these upstream assertions were read, not executed here.
+- **createAnimator:08:** the pinned doc names “createAnimator — Playing cards
+  in plain JavaScript”. `mountDeck` owns native pointer capture/listeners,
+  writes x/y/rotation during drag, derives release velocity from the last
+  80 ms, springs home on gentle/cancelled release, and flings only above
+  1,000 px/s horizontally. The wrapper only mounts/cleans up. No local example
+  exists to compare. Appearance needs reproducible pinned reference captures
+  and an executable image comparison, not DOM-only assertions; neither is
+  supplied by this audit.
+
+**Exact prerequisites:** coordinator supplies the shared motion engine/curve,
+policy and role owners listed above and public animator owner, or approves their
+allowlist expansion (or explicitly approves relocation under allowed paths).
+Also authorize `examples/showcase.rs` routing for the real mounted example.
+Pinned reference captures and an image-comparison test remain prerequisites to
+any appearance claim. No dependency is requested. No manual device or spoken
+output checks are claimed. Parent closure remains with the coordinator.
+
+Existing executable suite declared for coordinator regression: `use_entry_animation`
+(Rust); `slide_down_is_the_default_preset` and
+`server_has_no_entry_style_even_with_the_scope_enabled` are actual existing
+assertions but do not verify these animator requirements. No animator browser
+suite exists. Only evidence JSON validation and `git diff --check` were run;
+Cargo, Chrome, background services and shared suites were not run as instructed.
+
 ## Verification still open
 
 No regression tests were added because no behavior changed. No browser, Rust build, or test suite was run. Once unblocked, use real DOM tests for presentation/velocity across retargets, per-channel takeover and promise settlement, opacity edge stops, freeze/destroy with retained styles, and merged `will-change` restoration 500 ms after the last motion. Cover fine-pointer instant landing and coarse-pointer transparent landing with motion reduction, including mixed decay (x/y keep coasting, other channels follow the planned transition). Exercise pointer capture/cancellation, a held release versus a flick, and keyboard Discard with focus and announcement order. Manual checks remain for touch and mouse on real devices, fade and spring continuity across engines, light/dark appearance, and screen-reader announcements and focus.
