@@ -7,5 +7,5 @@
     "useTableGroupedRows:04": "stable_row_keys_follow_the_item_after_reordering asserts caller keys match real items in both input orders. groups_once_and_keeps_unlisted_sections_in_first_seen_order asserts explicit Beta before first-seen Zeta/Alpha/Delta, ignores absent/repeated order entries, and checks positional fallback IDs. custom_header_receives_each_key_full_count_and_controlled_collapse_state additionally compares exact flattened positional IDs for expanded and collapsed snapshots."
   },
   "rust": ["use_table_grouped_rows"],
-  "browser": ["use_table_grouped_rows.browser"]
+  "browser": ["use_table_grouped_rows"]
 }
