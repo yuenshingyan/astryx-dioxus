@@ -1,0 +1,9 @@
+{
+  "assignment": "usePanGesture-closure-09",
+  "requirements": {
+    "usePanGesture:09": "BLOCKED: pinned PanDraggableBox.tsx and metadata reviewed. Hook/factory cards share DraggableBox styles; nextDrag follows translation for began/changed and resets to zero otherwise; factory cleanup calls destroy. No local public pan API, example, or focused suite exists. Missing executable assertions: both API labels, mouse/touch/pen following and spring-back in both forms, teardown and reduced-motion completion. No reproducible reference captures or rendered-image comparison exists; no visual parity claimed. Requires completed upstream-owned shared gestures port and hook, or explicit ownership/allowlist approval described in docs/use-pan-gesture-port.md. Existing bottom_sheet suite proves no assigned requirement.",
+    "usePanGesture:10": "BLOCKED: pinned PanPlayingCard.tsx and metadata reviewed. Source throws only for ended abs(horizontal velocity) > 1000px/s, to signed 160px with fade; other releases settle. Discard guards double deals, advances A/K/Q/J, updates image name, and announces the previous card name plus ' discarded'; reduced motion deals immediately. These are source findings, not local passing assertions. Missing executable comparisons: gentle/exact-1000/fast release, signed throws, keyboard Discard and single deal, deck wrap, accessible image name/live-region text, drag-during-throw isolation and reduced-motion completion. No local hook/consumer or focused suite exists, and no pinned captures/rendered-image comparison exists. Requires the shared gesture dependency/hook and reproducible visual references; see port notes. No device or spoken-output check claimed. Declared bottom_sheet regression asserts accessible label/closed SSR equality only, not pan behavior."
+  },
+  "rust": ["bottom_sheet"],
+  "browser": []
+}

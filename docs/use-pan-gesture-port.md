@@ -150,3 +150,71 @@ open SSR with closed SSR and asserts the accessible name; it proves none of
 made: any future named-example appearance closure needs reproducible pinned
 reference captures and an actual rendered-output comparison, not a DOM check.
 Parent closure remains with the coordinator.
+
+## Follow-up audit: usePanGesture-closure-09
+
+Status: **BLOCKED**, not a completed port. Re-read `AGENTS.md`, recovery notes,
+this audit, and `docs/create-pan-gesture-port.md`. Reviewed saved Git revision
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: only Stack Toast verification changes;
+no saved pan implementation in its tree. Searched current `src`, `examples`, and
+`tests`: neither public pan API nor either named example/focused suite exists.
+No existing behavior was replaced, no production files changed, and no tests
+against absent APIs or source-presence placeholder tests were added.
+
+Fetched and read both named examples' `.doc.mjs` and `.tsx` files under
+`packages/cli/assets/templates/blocks/components/usePanGesture/`, plus
+`packages/core/src/hooks/usePanGesture.ts`, at upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+### Assigned findings (source review only)
+
+- **usePanGesture:09 — PanDraggableBox:** Both API-labeled cards use the same
+  `DraggableBox` component in a wrapping, centered HStack (gap 6). Each stage is
+  `min(280px, 80vw)` wide and 180px high, using neutral color/container radius
+  tokens. Cards use padding 6, medium elevation, grab cursor and disabled text
+  selection. `nextDrag` uses translation while began/changed; ended/cancelled
+  return to zero. Only release enables the medium/move translate transition;
+  reduced motion disables it. The factory callback-ref cleanup calls destroy.
+  Missing local assertions: both labels/stages, mouse/touch/pen translation and
+  return-to-zero for both APIs, cleanup, and reduced-motion completion. Missing
+  visual evidence: reproducible pinned captures and a rendered-image comparison
+  of both cards. Reading identical StyleX definitions is not visual parity.
+- **usePanGesture:10 — PanPlayingCard:** A/K/Q/J deck entries have named image
+  roles. Held translation follows drag. Only ended horizontal speed with absolute
+  value **greater than 1000px/s** throws; equality, gentle release and cancellation
+  settle to zero. Throw pose is signed 160px horizontally, zero vertically, fading
+  to opacity zero with exit tokens. The normal path waits for animations before
+  advancing the deck; reduced motion deals immediately. Discard uses the same
+  throw path and guards duplicate deals; an intersecting drag is ignored through
+  its end. The button is labeled `Discard the top card`. The actual announcement
+  is `<previous card name> discarded`, not the next card's name; the next card is
+  exposed through its updated accessible image name. Missing local assertions:
+  gentle/exact-threshold/fast release poses, left/right throws, single deal under
+  repeated Discard, keyboard activation, deck wrap, image name and live-region
+  text, drag-during-throw isolation, and reduced-motion immediate completion.
+  No reproducible pinned captures or actual rendered-output comparison exists.
+  No spoken-output or manual device verification is claimed.
+
+### Exact prerequisites and verification boundary
+
+Provide the completed shared upstream-owned gestures factory/host/recognizer
+port and hook adapter, or explicitly approve and expand the allowlist for
+`src/gestures/` and necessary motion/module-registration work. Alternatively
+explicitly approve relocating that ownership into hooks/utils. The hook source
+imports its factory from gestures; the allowed paths do not authorize moving
+that owner. Existing embedded component gestures are not the required public
+API. This is the unresolved prerequisite from closure-01/05, not an excuse to
+introduce a separate private pan engine. After that dependency, the examples
+need reproducible pinned reference captures (including token/theme/font and
+viewport settings) and a test comparing actual rendered images before any
+appearance closure claim.
+
+No Cargo, Chrome, background service, device, or spoken-output checks ran.
+`git diff --check` and evidence JSON/schema/path validation are the only local
+checks for this documentation-only contribution. Existing executable Rust suite
+`bottom_sheet` is declared for coordinator regression use only: its
+`initially_open_standalone_sheet_renders_closed_on_the_server` asserts the Filters
+accessible label and closed attributes, and compares requested-open SSR to closed
+SSR. It proves neither assigned pan requirement. There is no focused executable
+pan suite to extend or browser suite to declare. Full shared checks remain with
+the coordinator, as does parent closure.
