@@ -103,6 +103,22 @@ above are behavioral evidence only; no visual-parity or parent-closure claim is
 made. Chrome capture is prohibited in this assignment, so references were not
 manufactured or replaced by self-comparisons.
 
+## Closure-05 integration repair
+
+The coordinator's integration run at `b255d46ad41e9eda422e135da9936a04858bc495`
+passed all six focused Rust tests but stopped at the thumbnail-removal browser
+selector. `Thumbnail` combines its label and alt text in the default action name:
+**Remove valley.jpg — Misty valley**. The test incorrectly queried only the filename.
+Corrected the selector without changing production code, added an explicit assertion
+for that full action name, and now require the control to disappear together with
+the image-count reduction. The pinned template and current showcase were re-read;
+this is a test-contract repair, not a change to the template adaptation.
+
+Local repair checks: Node syntax validation, evidence JSON parsing, and
+`git diff --check`. Cargo and Chrome/browser execution were not run, as instructed;
+the coordinator must rerun executable suite `chat_composer_drawer`. Pinned raster
+comparison remains blocked on the reference captures described above.
+
 ## Blocked items
 
 None for the four assigned functional requirements. Exact upstream attachment

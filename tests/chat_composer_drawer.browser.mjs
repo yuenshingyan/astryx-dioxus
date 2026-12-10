@@ -113,8 +113,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     'Removing one file preserves the other file');
   await click(select(attachments, 'button[aria-label="Remove budget-forecast.xlsx"]'));
   await waitFor(`!${attachments}.textContent.includes('budget-forecast.xlsx')`);
-  await click(select(attachments, 'button[aria-label="Remove valley.jpg"]'));
-  await waitFor(`${scroller}.querySelectorAll('img').length === 4`);
+  // Thumbnail combines the filename and image description in its default action name.
+  const removeValley = select(attachments, 'button[aria-label="Remove valley.jpg — Misty valley"]');
+  assert.ok(await evaluate(`Boolean(${removeValley})`), 'Valley thumbnail exposes its full remove action name');
+  await click(removeValley);
+  await waitFor(`${scroller}.querySelectorAll('img').length === 4 && !${removeValley}`);
   assert.ok(await evaluate(`!${scroller}.querySelector('img[alt="Misty valley"]')`),
     'Thumbnail removal removes the chosen image as well as its control');
   assert.ok(await evaluate(`!${toggle(attachments)} && !${attachments}.querySelector('[inert]') && ${scroller}.getBoundingClientRect().height > 0`),
