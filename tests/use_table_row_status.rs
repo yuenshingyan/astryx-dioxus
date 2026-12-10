@@ -6,9 +6,9 @@ use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
-    InternationalizationProvider, MessagesByLocale, Table, TableData, TableDataRow, TableHeader,
-    TableHeaderCell, TableRow, TableRowStatus, TableRowStatusColor, TableRowStatusGetter,
-    TableRowStatusPlugin, TableSemanticRowStatus, UseTableGroupedRowsConfig,
+    Icon, IconSize, InternationalizationProvider, MessagesByLocale, Table, TableData, TableDataRow,
+    TableHeader, TableHeaderCell, TableRow, TableRowStatus, TableRowStatusColor,
+    TableRowStatusGetter, TableRowStatusPlugin, TableSemanticRowStatus, UseTableGroupedRowsConfig,
     UseTableRowIndexConfig, UseTableRowStatusConfig, use_table_grouped_rows, use_table_row_index,
     use_table_row_status,
 };
@@ -233,6 +233,15 @@ fn uses_all_shared_icon_names_and_resolves_custom_colors_as_paint_only() {
             "{cell}"
         );
         assert!(cell.contains("color:rgb(1, 2, 3)"), "{cell}");
+        let shared = render_element(rsx! { Icon { icon, size: IconSize::ExtraSmall } });
+        let svg = |html: &str| {
+            let start = html.find("<svg").expect("shared glyph");
+            let end = start + html[start..].find("</svg>").expect("glyph end") + 6;
+            html[start..end].to_owned()
+        };
+        assert_eq!(svg(cell), svg(&shared), "caller-selected glyph: {icon}");
+        assert!(cell.contains(&format!("aria-label=\"{icon}\"")), "{cell}");
+        assert!(cell.contains("role=\"tooltip\""), "{cell}");
     }
     for job in ["yellow-clock", "orange-clock"] {
         let cell = leading_cell(&html, job);
@@ -253,6 +262,9 @@ fn uses_all_shared_icon_names_and_resolves_custom_colors_as_paint_only() {
             "{cell}"
         );
         assert!(cell.contains(paint), "{cell}");
+        assert!(cell.contains("role=\"img\""), "{cell}");
+        assert!(cell.contains(&format!("aria-label=\"{job}\"")), "{cell}");
+        assert!(cell.contains("role=\"tooltip\""), "{cell}");
     }
 }
 

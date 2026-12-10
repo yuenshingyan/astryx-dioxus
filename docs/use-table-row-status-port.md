@@ -27,6 +27,37 @@ Production code is unchanged. Added `tests/use_table_row_status_closure.rs`:
 
 Existing `use_table_row_status` Rust/browser suites remain executable declarations for coordinator verification, including semantic names/tones, distinct glyphs, the empty cell, and measured 8×8 dot bounds. Cargo and browser execution are deliberately deferred. These are contract/geometry checks, not pinned visual comparisons; no screenshot, manual-device, or spoken-output parity is claimed. Active-theme artwork remains blocked as below. Shipped palette parity additionally needs the shared tokens and reproducible pinned reference captures plus an executable output comparison; none is supplied by this assignment.
 
+## Closure assignment `useTableRowStatus-closure-05`
+
+Reviewed `AGENTS.md`, these port notes, `docs/queue-recovery.md`, saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification only), and
+the pinned hook/public docs at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+No recovery patch was replayed and production code is unchanged.
+
+- **05:** Extended `uses_all_shared_icon_names_and_resolves_custom_colors_as_paint_only`
+  to compare the rendered SVG of each of the 29 explicit names with the shared `Icon`
+  rendered for that same name, and assert its caller label and tooltip. This checks
+  delegation to the intended glyph rather than merely checking for any SVG.
+- **06:** Existing `names_the_header_and_image_and_preserves_the_empty_column_cells`
+  asserts the localized header key's French translation, English fallback, clipped
+  header markup, semantic role-img names, and tooltip content. The existing
+  `use_table_row_status` browser suite checks header clipping/width, AX header and image
+  names, absence of a redundant image description, and actual pointer tooltip
+  opening/content/dismissal. Custom dot/icon label assertions now supplement these.
+- **07:** Added `use_hook_memoized_getter_preserves_plugin_identity_across_renders`
+  to exercise the documented Rust equivalent of `useCallback`. Existing
+  `callback_allocation_is_the_plugins_stable_identity` also asserts replacement
+  of the callback changes identity. Added
+  `identical_paint_keeps_caller_labels_and_blank_labels_do_not_render_markers`
+  to verify different caller names survive identical blue paint in both custom
+  branches, while empty/whitespace labels render neither image, glyph/dot, nor tooltip.
+
+Validation: focused `rustfmt --edition 2024 --check`, `node --check` on the existing
+browser suite, and `git diff --check` passed. Cargo and browser execution are deferred
+by assignment to the coordinator. These assertions compare contracts and shared SVG
+output, not pinned screenshot appearance; no manual device or spoken-output checks
+are claimed. The shared appearance limitations below remain outside this assignment.
+
 ## Blocked shared dependencies
 
 - **02 and 05, theme-supplied artwork:** The existing `Icon` resolves built-ins and global overrides, but the active-theme glyph registry has not landed. The saved Icon work (`222bc1c`) needs integration in `src/icon/global_icon_registry.rs`, `src/icon/icon.rs`, `src/theme/component.rs`, and `src/theme/mod.rs`. Row status uses the shared path rather than creating its own registry.
