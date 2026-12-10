@@ -28,6 +28,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const content = region(disclosure);
   const summary = select(collapsible, '.astryx-chat-composer-drawer__summary');
   await waitFor(`${collapsible}?.querySelector('button[aria-expanded="true"]')`);
+  const fileNames = ['design-spec.pdf', 'api-schema.json', 'screenshot.png', 'meeting-notes.md', 'test-results.csv', 'deploy-log.txt'];
+  const removableFiles = root => `[...${root}.querySelectorAll('button[aria-label^="Remove "]')].map(button => button.getAttribute('aria-label').slice(7))`;
+  assert.deepEqual(await evaluate(removableFiles(content)), fileNames,
+    'Collapsible starts with all six pinned file tokens');
+  assert.equal(await evaluate(`${select(summary, '.astryx-badge')}.textContent.trim()`), '6');
   assert.ok(await axHas('Remove test-results.csv'));
   await click(select(collapsible, 'button[aria-label="Remove deploy-log.txt"]'));
   await waitFor(`!${content}.textContent.includes('deploy-log.txt')`);
@@ -92,7 +97,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${controlledRegion}.inert`);
 
   const attachments = byId('chat-drawer-attachments');
-  assert.ok(await evaluate(`!${toggle(attachments)} && !${attachments}.querySelector('[inert]')`));
+  assert.ok(await evaluate(`!${toggle(attachments)} && !${attachments}.querySelector('[inert]') && !${attachments}.querySelector('.astryx-chat-composer-drawer__summary')`),
+    'Omitting count leaves attachments open without a toggle or count summary');
   const carousel = select(attachments, '[aria-roledescription="carousel"]');
   const scroller = select(carousel, '.astryx-carousel__scroller');
   await waitFor(`[...${scroller}.querySelectorAll('img')].filter(img => img.naturalWidth > 0).length === 5`);
@@ -103,14 +109,39 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${scroller}.scrollLeft > 0`);
   await click(select(attachments, 'button[aria-label="Remove quarterly-report.pdf"]'));
   await waitFor(`!${attachments}.textContent.includes('quarterly-report.pdf')`);
+  assert.ok(await evaluate(`${attachments}.textContent.includes('budget-forecast.xlsx')`),
+    'Removing one file preserves the other file');
+  await click(select(attachments, 'button[aria-label="Remove budget-forecast.xlsx"]'));
+  await waitFor(`!${attachments}.textContent.includes('budget-forecast.xlsx')`);
+  await click(select(attachments, 'button[aria-label="Remove valley.jpg"]'));
+  await waitFor(`${scroller}.querySelectorAll('img').length === 4`);
+  assert.ok(await evaluate(`!${scroller}.querySelector('img[alt="Misty valley"]')`),
+    'Thumbnail removal removes the chosen image as well as its control');
+  assert.ok(await evaluate(`!${toggle(attachments)} && !${attachments}.querySelector('[inert]') && ${scroller}.getBoundingClientRect().height > 0`),
+    'Removing files and a thumbnail never collapses the no-count drawer');
 
   const feedback = byId('chat-drawer-feedback');
   assert.ok(await axHas('Do you want to proceed?'));
   const choice = value => select(feedback, `input[type="radio"][value="${value}"]`);
+  assert.deepEqual(await evaluate(`[...${feedback}.querySelectorAll('input[type="radio"]')].map(input => input.value)`), ['A', 'B', 'C']);
+  assert.equal(await evaluate(`${feedback}.querySelectorAll('input[type="radio"]:checked').length`), 0);
+  assert.deepEqual(await evaluate(`[...${feedback}.querySelectorAll('input[type="radio"]')].map(input => {
+    const label = document.getElementById(input.getAttribute('aria-labelledby'));
+    return [label.querySelector('.astryx-badge').textContent.trim(), label.textContent.trim().slice(1).trim()];
+  })`), [
+    ['A', 'Yes'],
+    ['B', 'Yes, and don’t ask again for `git add` commands'],
+    ['C', 'No, and tell me what to do differently'],
+  ], 'Feedback exposes the pinned lettered choice text through associated radio labels');
+  await click(choice('B'));
+  await waitFor(`${choice('B')}.checked`);
   await click(choice('A'));
   await waitFor(`${choice('A')}.checked`);
   await click(choice('C'));
-  await waitFor(`${choice('C')}.checked && !${choice('A')}.checked && ${feedback}.querySelector('.astryx-badge[data-variant="info"]')?.textContent.trim() === 'C'`);
+  await waitFor(`${choice('C')}.checked && !${choice('A')}.checked && !${choice('B')}.checked && ${feedback}.querySelector('.astryx-badge[data-variant="info"]')?.textContent.trim() === 'C'`);
+  assert.equal(await evaluate(`${feedback}.querySelectorAll('input[type="radio"]:checked').length`), 1);
+  assert.equal(await evaluate(`${feedback}.querySelectorAll('.astryx-badge[data-variant="info"]').length`), 1,
+    'Feedback selection is exclusive in both input state and letter highlight');
   await click(toggle(feedback));
   await waitFor(`${region(toggle(feedback))}.inert`);
   await click(toggle(feedback));
@@ -118,14 +149,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   const showcase = byId('chat-drawer-showcase');
   const showcaseRegion = region(toggle(showcase));
+  assert.deepEqual(await evaluate(removableFiles(showcaseRegion)), fileNames.slice(0, 4),
+    'Showcase starts with the four pinned file tokens');
+  const attach = select(showcase, 'button[aria-label="Attach"]');
+  assert.ok(await evaluate(`!${showcaseRegion}.contains(${attach})`), 'Attach is a header action outside drawer content');
   const removeSpec = select(showcaseRegion, 'button[aria-label="Remove design-spec.pdf"]');
   await click(removeSpec);
   await waitFor(`!${removeSpec}`);
   await click(toggle(showcase));
   await waitFor(`${showcaseRegion}.inert`);
-  await click(select(showcase, 'button[aria-label="Attach"]'));
+  assert.equal(await evaluate(`${select(showcase, '.astryx-chat-composer-drawer__summary .astryx-badge')}.textContent.trim()`), '3');
+  await evaluate(`${attach}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${attach}`), 'Header action remains focusable while collapsed');
+  await click(attach);
   await waitFor(`${showcaseRegion}.inert && ${removeSpec}`);
   assert.equal(await evaluate(`${select(showcase, '.astryx-chat-composer-drawer__summary .astryx-badge')}.textContent.trim()`), '4');
+  await click(toggle(showcase));
+  await waitFor(`!${showcaseRegion}.inert`);
+  assert.deepEqual((await evaluate(removableFiles(showcaseRegion))).sort(), fileNames.slice(0, 4).sort(),
+    'Reopening reveals the restored file and preserves every other token');
 
   const progress = byId('chat-drawer-progress');
   await click(toggle(progress));
