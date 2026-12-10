@@ -110,6 +110,53 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await check('ArrowLeft', 'n7');
   await check('ArrowUp', 'n1');
 
+  // Public helpers clamp within the full cell list, prefer forward search, and
+  // fall back backward when the remaining suffix has no eligible destination.
+  // Run both ownership modes; helpers must never invoke navigation callbacks.
+  for (const roving of [false, true]) {
+    await evaluate(`setup('<button id="outside">Outside</button><div id="grid">' +
+      '<div data-cell><button disabled id="h0">Disabled first</button></div>' +
+      '<div data-cell><button id="h1">First eligible</button></div>' +
+      '<div data-cell></div>' +
+      '<div data-cell><button id="h3">Last eligible</button></div>' +
+      '<div data-cell><button disabled id="h4">Disabled last</button></div>' +
+      '<div data-cell></div></div>', {
+        selector: '[data-cell]', roving: ${roving},
+        filter: cell => !!cell.querySelector('button:enabled'),
+        resolve: cell => cell.querySelector('button'),
+      }); el('outside').focus()`);
+    const helper = async (call, expected) => {
+      assert.deepEqual(await evaluate(`[${call}, active()]`), [true, expected],
+        `${call}, roving=${roving}`);
+      if (roving) {
+        assert.deepEqual(await evaluate(`tabs('h1', 'h3')`),
+          expected === 'h1' ? ['0', '-1'] : ['-1', '0']);
+      }
+    };
+    await helper('grid.focusCell(-2147483648)', 'h1');
+    await helper('grid.focusCell(2147483647)', 'h3');
+    await helper('grid.focusCell(1)', 'h1'); // Exact eligible index is retained.
+    await helper('grid.focusCell(2)', 'h3'); // Forward wins over eligible h1.
+    await helper('grid.focusCell(4)', 'h3'); // Backward fallback within range.
+    await helper('grid.focusFirst()', 'h1');
+    await helper('grid.focusLast()', 'h3');
+    assert.deepEqual(await evaluate('boundaries'), [], `helper callbacks, roving=${roving}`);
+
+    for (const cells of ['', '<div data-cell><button disabled>Disabled</button></div><div data-cell></div>']) {
+      await evaluate(`setup('<button id="outside">Outside</button><div id="grid">' +
+        ${JSON.stringify(cells)} + '</div>', {
+          selector: '[data-cell]', roving: ${roving},
+          filter: cell => !!cell.querySelector('button:enabled'),
+          resolve: cell => cell.querySelector('button'),
+        }); el('outside').focus()`);
+      assert.deepEqual(await evaluate(`[
+        grid.focusCell(-2147483648), active(), grid.focusCell(2147483647), active(),
+        grid.focusFirst(), active(), grid.focusLast(), active(), boundaries,
+      ]`), [false, 'outside', false, 'outside', false, 'outside', false, 'outside', []],
+      `no helper destination, roving=${roving}, cells=${cells}`);
+    }
+  }
+
   // With no predicate, an unresolved position still occupies a column, but isn't a destination.
   await evaluate(`setup('<div id="grid"><div data-cell><button id="a">A</button></div>' +
     '<div data-cell></div><div data-cell><button id="c">C</button></div></div>', {

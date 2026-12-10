@@ -40,6 +40,26 @@ intentionally deferred to the coordinator. These are behavioral assertions, not
 visual comparisons; no pinned appearance, device, or spoken-output claim is made.
 Parent closure and the checklist remain coordinator-owned.
 
+## Closure assignment useGridFocus-closure-09 (09)
+
+Reviewed `AGENTS.md`, the recovery notes, saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and upstream
+`useGridFocus.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The existing helpers already clamp and search forward before backward; production
+code is unchanged. Extended `use_grid_focus.browser` to compare helper return
+values and actual active-element IDs for signed i32 extreme indices, exact-index
+focus, forward preference, backward fallback, and first/last across disabled and
+empty edges. Both focus-only and roving modes run these assertions; roving checks
+also compare the two eligible targets' tabindex values. Empty and wholly
+ineligible grids assert false returns and unchanged outside focus. All helper
+cases assert no boundary callback delivery. Existing `use_grid_focus` Rust test
+`focus_is_inert_without_a_mounted_browser_grid` covers the unmounted/SSR contract.
+
+Locally ran Node syntax checking, closure JSON validation, and `git diff --check`.
+Cargo and browser execution are deferred to the coordinator as requested. These
+are behavior tests, not appearance comparisons; no device or spoken-output claim
+is made. Parent closure remains coordinator-owned.
+
 ## Blocked integration
 
 `examples/showcase.rs` is outside the assignment. The coordinator needs to declare `#[path = "showcase/use_grid_focus.rs"] mod use_grid_focus;`, import `use_grid_focus::UseGridFocusExamples`, and render `UseGridFocusExamples {}` to expose both examples and enable the optional browser integration probe.
