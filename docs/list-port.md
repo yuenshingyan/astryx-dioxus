@@ -213,6 +213,58 @@ comparisons and manual device checks were not run. Coordinator suites:
 `list`, `list_closure` (Rust), `list.browser`, `list_closure.browser` (browser).
 Parent closure remains with the coordinator.
 
+## Closure assignment List-closure-13
+
+Reviewed `AGENTS.md`, both component port notes, saved baseline
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes and the
+`e0454060` / `6175572b` saved ListItem contributions. Current List, shared Item
+and List recipes have no diff from that baseline. No production, stylesheet
+or showcase changes were needed for the existing static content.
+
+Re-fetched List.tsx, ListItem.tsx, List.spec.md and the three assigned recipes
+from Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Source/spec
+hashes match those above; recipe Git blob IDs: Basic
+`ea2845f5d02b17b8f124c1e286c0d8ec88e28093`, Bulleted Features
+`54124a1aeda962401821cc08cfa55cc5722070df`, Message List
+`bc14bc8d697937058372a4fca8814a32fb1133f4`.
+
+- **List:13 — partial, BLOCKED.** Added Rust test
+  `list_item_children_keep_start_label_description_end_order_without_a_row_action`
+  in executable suite `list`: exact ordered slot/label/description content,
+  one native li, one caller-owned button, no row anchor or tabindex. Existing
+  `list_item` verifies inherited settings and rich versus string content.
+  Existing `list.browser` asserts computed overflowX is clip. Neither that CSS
+  check nor static slot markup verifies swipe clipping or distinguishes real
+  interactive row paint/activation. Prerequisite: shared Item action surface in
+  `src/item/component.rs`, plus Swipe-owned runtime and registration/export
+  (`src/swipe/`, `src/lib.rs`), outside allowed paths, then ListItem forwarding
+  and actual interaction/translated-row clipping tests. No local substitute added.
+- **List:14 — partial.** Extended `list.browser`'s recipe `assert.deepEqual`
+  to compare all three ordered settings labels/descriptions, native li roots,
+  and absence of focus targets in Basic.
+- **List:15 — partial.** The same assertion compares all three feature labels,
+  disc kind, decorative aria-hidden markers and computed 6px circular filled
+  pseudo-elements using the marker's text color.
+- **List:16 — partial, BLOCKED.** The assertion now compares all ordered sender
+  names and exact preview strings, Avatar accessible names and 40x40 geometry,
+  unread badges 2/absent/5, exact start/content/end anatomy and divider widths
+  1/1/0px. Upstream gives all three rows onClick; Item action/press support in
+  `src/item/component.rs` is required before forwarding genuine row actions.
+
+Full pinned appearance closure for :14–16 remains **BLOCKED**. No reproducible
+List reference captures or executable port/reference image comparison were
+found in the saved result or fixtures. Exact prerequisite: original captures
+at the pin with viewport, DPR, theme, fonts, state and capture recipe metadata,
+plus an executable raster comparison of actual port output. The new DOM and
+computed-style assertions do not prove visual parity. No manual device or
+spoken-output checks are claimed; parent closure remains with the coordinator.
+
+Ran standalone rustfmt on `tests/list.rs`, Node syntax check on
+`tests/list.browser.mjs`, evidence JSON parsing and `git diff --check`.
+Cargo, Chrome, services, full shared checks and raster comparisons were not run,
+as instructed. Coordinator executable suites: `list`, `list_item` (Rust),
+`list.browser` (browser). New assertions await the coordinator's execution.
+
 ## Blocked implementation
 
 - **List:01 (44px interactive target), List:13 (interactive and swipe rows), List:16 (message row activation)**: `src/item/component.rs` must supply the native action surface, associated state and accessible name, and the swipe integration. The shared touch geometry controller already exists at `src/utils/touch_hit_area.rs`; it needs an actual row action to extend. See [ListItem](list-item-port.md).
