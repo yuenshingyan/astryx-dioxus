@@ -36,6 +36,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate("document.getElementById('lightbox-requested-index').textContent"), 'Some(0)');
   assert.equal(await evaluate(`${panel}.querySelector('figcaption strong')`), null);
   assert.match(await evaluate(`${panel}.querySelector('figcaption').textContent`), /<strong>Plain caption<\/strong>/);
+  assert.equal(await evaluate(`${panel}.querySelector('.astryx-lightbox__caption-text').querySelector(
+    'a, button, input, select, textarea, [tabindex], [contenteditable]')`), null,
+  'configured caller caption content has no interactive descendants (disclosure is separate)');
+  assert.equal(await evaluate(`${image}.alt`), 'Ownership backpack');
   assert.equal(await evaluate(`${panel}.querySelector('.astryx-lightbox__navigation button:first-child').getAttribute('aria-disabled')`), 'true');
   await navigate('next');
   await position('Ownership building', '2 / 3');

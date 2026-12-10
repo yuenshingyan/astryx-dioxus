@@ -242,6 +242,90 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${panel} && document.activeElement === ${zoomTrigger}`);
   await send('Emulation.setTouchEmulationEnabled', {enabled: false});
 
+  // Phone and tablet are emulated input/viewport contracts, not physical-device evidence.
+  for (const [width, height] of [[390, 844], [820, 1180]]) {
+    await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: true});
+    await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 2});
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
+    await openBy(galleryTrigger);
+    await waitForItem('Modern building', '2 / 4');
+    const at = await center(stage);
+    const swipe = async dx => {
+      await touch('touchStart', {...at, id: 1});
+      await touch('touchMove', {...at, x: at.x + dx, id: 1});
+      await touch('touchEnd');
+    };
+    await swipe(-100);
+    await waitForItem('Coastal shoreline with ocean waves', '3 / 4');
+    await swipe(100);
+    await waitForItem('Modern building', '2 / 4');
+    await touch('touchStart', {x: 2, y: 2, id: 1});
+    await touch('touchEnd');
+    await waitFor(`!${panel}`);
+
+    await openBy(zoomTrigger);
+    await waitFor(`${image}?.naturalWidth > 0 && !(${zoomed})`);
+    const c = await center(stage);
+    const p = {...c, x: c.x + 24, id: 1};
+    const tap = async point => {
+      await touch('touchStart', point);
+      await touch('touchEnd');
+    };
+    await tap(p);
+    await tap(p);
+    await waitFor(zoomed);
+    assert.equal(await evaluate(scale), 2, `${width}: double tap zooms`);
+    assert.ok(await evaluate(offsetX) < -1, `${width}: double tap anchors off-center`);
+    await tap(p);
+    await tap(p);
+    await waitFor(`!(${zoomed}) && ${scale} === 1`);
+    await evaluate(`${stage}.focus()`);
+    await press('0', 48);
+    await waitFor(`!(${zoomed}) && ${scale} === 1 && ${offsetX} === 0`);
+    // Each keyboard activation toggles exactly 2x about the stage center, both ways.
+    for (const [key, code] of [['Enter', 13], [' ', 32], ['+', 187], ['-', 189]]) {
+      await press(key, code);
+      await waitFor(`${scale} === 2`);
+      assert.equal(await evaluate(offsetX), 0, `${width}: ${key} centers zoom`);
+      assert.equal(await evaluate(`new DOMMatrix(getComputedStyle(${image}).transform).m42`), 0);
+      await press(key, code);
+      await waitFor(`!(${zoomed}) && ${scale} === 1`);
+    }
+
+    const finger = (dx, id) => ({...c, x: c.x + dx, id});
+    await touch('touchStart', finger(-30, 1), finger(30, 2));
+    await touch('touchMove', finger(-90, 1), finger(90, 2));
+    await waitFor(`${scale} > 2`);
+    const pinchScale = await evaluate(scale);
+    // CDP's touchMove supplies the active contacts; omitting id=2 lifts only it.
+    // touchEnd requires an empty list and would lift both fingers.
+    await touch('touchMove', finger(-90, 1));
+    const panStart = await evaluate(offsetX);
+    // Fixed event spacing makes release velocity independent of CDP round-trip latency.
+    const time = Date.now() / 1000;
+    await send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [finger(-70, 1)], timestamp: time});
+    await send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [finger(-50, 1)], timestamp: time + 0.016});
+    const beforeRelease = await evaluate(offsetX);
+    assert.ok(beforeRelease > panStart + 1, `${width}: pinch survivor pans`);
+    assert.equal(await evaluate(scale), pinchScale, 'continuation does not change zoom');
+    await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: [], timestamp: time + 0.032});
+    await waitFor(`${offsetX} > ${beforeRelease + 1}`);
+    assert.equal(await evaluate(`Boolean(${panel})`), true, `${width}: zoomed pan does not dismiss`);
+    // Reset cancels any remaining momentum before testing fitted-photo dismissal.
+    await press('0', 48);
+    await waitFor(`${scale} === 1 && ${offsetX} === 0`);
+    await touch('touchStart', {...c, id: 1});
+    await touch('touchMove', {...c, y: c.y + 30, id: 1});
+    await touch('touchEnd');
+    assert.equal(await evaluate(`Boolean(${panel})`), true, `${width}: short downward drag does not dismiss`);
+    await touch('touchStart', {...c, id: 1});
+    await touch('touchMove', {...c, y: c.y + 130, id: 1});
+    await touch('touchEnd');
+    await waitFor(`!${panel} && document.activeElement === ${zoomTrigger}`);
+  }
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+  await send('Emulation.clearDeviceMetricsOverride');
+  await send('Emulation.setEmulatedMedia', {features: []});
   assert.deepEqual(exceptions, []);
-  console.log('Lightbox: fullscreen, caption disclosure, gallery, hook triggers, video, zoom and dismissal passed');
+  console.log('Lightbox: fullscreen, caption disclosure, gallery, hook triggers, video, zoom, phone/tablet gestures and momentum passed');
 });
