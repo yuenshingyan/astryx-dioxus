@@ -7,5 +7,5 @@
     "DateInput:08": "field_boolean_defaults_leave_a_populated_date_editable_and_without_clear asserts six false defaults through absent hidden-label/optionality markers, required/readonly/disabled/busy attributes, clear and spinner. field_help_width_and_existing_styling_seams_target_their_rendered_elements asserts label/description association, About Departure info-button name, 320px field width and existing class/style targets. Existing date_input and date_input.browser assert opt-in disabled/loading/clear states. BLOCKED for full parity: control styling currently targets the semantic input rather than upstream's bordered visual control; approval to change that public styling target or add an approved seam is required. Pinned appearance also requires reproducible pinned reference captures and a real visual comparison test; none is claimed."
   },
   "rust": ["date_input", "date_input_closure"],
-  "browser": ["date_input.browser", "date_input_closure.browser"]
+  "browser": ["date_input", "date_input_closure"]
 }
