@@ -56,3 +56,24 @@ Cargo and Chrome were not run, per assignment. No device or spoken-output checks
 are claimed. This assignment changes state/wiring, not presentation. It claims no
 pinned appearance parity; no DOM assertion is presented as a raster comparison.
 Parent Lightbox presentation limitations in `lightbox-port.md` remain open.
+
+## Integration repair investigation
+
+The coordinator's check log for checkpoint `add6696760ab51932596643b9b68fdbff3162894`
+reports all seven `lightbox` and four `use_lightbox` Rust tests passing. Browser
+`lightbox` timed out on its first controlled-gallery selection (Modern building,
+2 / 4, decoded image), before reaching the public-hook checks; browser
+`use_lightbox` was not reached. The log contains no actual modal, image, or counter
+values, so it does not establish which condition failed. The controlled-gallery
+showcase and viewer were not changed by the hook contribution.
+
+The browser wait now retains every original condition and, on failure, reports
+all dialogs' requested/native/modal open state, image URL/decoded width/completion,
+counter, and focused element, with the original timeout as its cause. A Node-only
+mock check verifies successful waits remain unchanged and failing waits preserve
+the cause and include the actual selection/loading diagnostics. No production
+repair is justified from the available log, and none is claimed.
+
+BLOCKED: The coordinator must rerun `lightbox` with these diagnostics and supply
+the resulting actual values (or a passing run), then run `use_lightbox`. Cargo and
+Chrome were not run locally as instructed; browser correctness remains unverified.

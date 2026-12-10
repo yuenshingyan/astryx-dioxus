@@ -84,8 +84,33 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await evaluate(`${element}.focus(); ${element}.click()`);
     await waitFor(panel);
   };
-  const waitForItem = (alt, position) => waitFor(`${panel} && ${image}?.naturalWidth > 0 &&
-    ${image}.alt === ${JSON.stringify(alt)} && ${counter}?.textContent.trim() === '${position}'`);
+  const waitForItem = async (alt, position) => {
+    try {
+      await waitFor(`${panel} && ${image}?.naturalWidth > 0 &&
+        ${image}.alt === ${JSON.stringify(alt)} && ${counter}?.textContent.trim() === '${position}'`);
+    } catch (cause) {
+      // Preserve the failing contract and expose which part failed, rather than
+      // guessing at a state or asset-loading repair from a compound timeout.
+      const actual = await evaluate(`(() => {
+        const dialog = ${panel};
+        const img = dialog?.querySelector('img');
+        return {
+          expected: ${JSON.stringify({alt, position})},
+          dialogs: [...document.querySelectorAll('#lightbox-examples dialog')].map(node => ({
+            open: node.open, requestedOpen: node.dataset.open,
+            modal: node.matches(':modal'), text: node.textContent,
+          })),
+          image: img ? {
+            alt: img.alt, src: img.src, currentSrc: img.currentSrc,
+            complete: img.complete, naturalWidth: img.naturalWidth,
+          } : null,
+          counter: dialog?.querySelector('.astryx-lightbox__navigation [role="status"]')?.textContent,
+          focused: document.activeElement?.outerHTML,
+        };
+      })()`);
+      throw new Error(`Lightbox gallery contract failed: ${JSON.stringify(actual)}`, {cause});
+    }
+  };
   const center = element => evaluate(`(() => {
     const r = ${element}.getBoundingClientRect();
     return {x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2)};
