@@ -115,6 +115,36 @@ fn explicit_sizes_cascade_and_section_owns_variants_and_divider_edges() {
 }
 
 #[test]
+fn toolbar_size_is_scoped_to_its_children_not_siblings() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            SizeProvider { size: ElementSize::Large,
+                Toolbar { label: "Compact card actions", size: ElementSize::Small,
+                    start_content: rsx! { Button { label: "Filter" } },
+                    end_content: rsx! { Button { label: "Add" } },
+                }
+                div { id: "outside-toolbar", InheritedControls {} }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let (toolbar, outside) = html.split_once("id=\"outside-toolbar\"").unwrap();
+    assert_control_size(toolbar, "astryx-toolbar", "sm", 1);
+    assert_control_size(toolbar, "astryx-button", "sm", 2);
+    for class in [
+        "astryx-button",
+        "astryx-text-input",
+        "astryx-tab-list",
+        "astryx-tab",
+        "astryx-selector__control",
+    ] {
+        assert_control_size(outside, class, "lg", 1);
+    }
+    assert!(!toolbar.contains("<nav"), "{toolbar}");
+}
+
+#[test]
 fn toolbar_uses_the_full_gap_scale() {
     const GAPS: [(SpacingStep, &str); 11] = [
         (SpacingStep::Zero, "0"),

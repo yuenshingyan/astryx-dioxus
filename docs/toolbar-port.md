@@ -150,6 +150,38 @@ No production behavior was changed for requirements 01–04.
   parity, manual device, or spoken-output claim. Runtime suites await the
   coordinator; parent closure stays with the coordinator.
 
+## Toolbar-closure-05 verification follow-up
+
+Reviewed the saved `f8e2af30` agent-05 record (applied `39208023`), recovery
+notes, current Toolbar/recipe implementations, and pinned Toolbar source plus
+Bulk Actions, Card Header, and Sizes implementations and metadata at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The requested production patterns
+and toolbar-level sizing already exist; no production files were changed.
+
+- `toolbar_size_is_scoped_to_its_children_not_siblings` adds SSR assertions
+  for small buttons in both lanes and unchanged large controls outside the
+  toolbar. Existing SSR cases cover all four control families and section tabs.
+- `tests/toolbar_closure.browser.mjs` requires `TOOLBAR_PATTERNS_URL` (no silent
+  skip), asserts contextual catalog headings, small muted bulk controls,
+  deselection/remount, card heading/icon names and both notices, and equal
+  child heights within each size with increasing heights between sizes.
+  These are DOM/behavior checks, not visual comparisons.
+- Coordinator commands: `cargo test --locked --test toolbar`;
+  `TOOLBAR_PATTERNS_URL=<served toolbar_patterns URL> node tests/toolbar_closure.browser.mjs`;
+  `SHOWCASE_URL=<served showcase URL> TOOLBAR_PATTERNS_URL=<served toolbar_patterns URL> node tests/toolbar.browser.mjs`.
+  The last existing suite also exercises the current filter and tabbed patterns.
+- Cargo, Chrome, services, and manual device/spoken-output checks were not run.
+  Only direct rustfmt, Node syntax, JSON parsing, and diff whitespace checks
+  were run locally for this follow-up. Runtime assertions await coordinator.
+- **BLOCKED — pinned appearance:** need reproducible reference captures of
+  Bulk Actions, Card Header, and Sizes from the pinned upstream, including
+  viewport, theme, fonts and state metadata, and an executable test comparing
+  corresponding Rust-rendered images against those references. No such
+  captures/comparison are present; this change does not claim visual parity.
+  Existing children-mode bulk Table and native filter adaptations remain;
+  Card Header notices retain generic wording instead of upstream's user-specific
+  wording. Parent closure remains with the coordinator.
+
 ### Blocked by file scope
 
 - **09:** The existing native field-as-chip displays the field name or full
