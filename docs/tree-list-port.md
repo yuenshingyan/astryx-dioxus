@@ -111,6 +111,47 @@ Local repair checks passed: both browser files' `node --check`, the isolated AX
 assertion regression, and `git diff --check`. No Cargo, Chrome, background service,
 or shared suite was run locally. Coordinator browser execution remains required.
 
+## TreeList-closure-09 verification follow-up
+
+Reviewed `AGENTS.md`, the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes, current component,
+showcase and tests. The catalog is byte-identical to the saved result; no recovery
+patch is missing. Re-read the pinned Mailbox Tree, Navigation Tree and Variants
+TSX and metadata via revision-qualified upstream URLs. Their TSX blob hashes
+match the three hashes in the catalog table above. Existing production behavior
+already implements these recipes; no production code or examples were changed.
+
+Added verification (runtime execution deferred to coordinator):
+
+- Rust suite `tree_list_closure`, test
+  `mailbox_badges_navigation_selection_and_variant_recipes_match_the_pin`, checks
+  exact ordered mailbox rows and row-local badges (Inbox 3, Unread 3, Drafts 1;
+  none on Starred/Sent), Inbox expansion, exclusive initial About selection and
+  the navigation labels, and identical ordered variant content with both branches
+  expanded and only noGuides using the no-guide group class.
+- Browser suite `tree_list_closure` compares exact per-row badge text before
+  collapse, during retained collapse and after unread-row selection; checks
+  exclusive initial About selection and its initial tab stop; distinguishes
+  focus-only ArrowDown from Enter selection and pointer selection; compares
+  both variants' labels, levels, expansion and actual painted row insets, and
+  asserts increasing nested indentation. Existing assertions compare computed
+  guide backgrounds (gradient versus none) and equal group indentation.
+
+Passed locally: standalone `rustfmt --edition 2024 --check
+ tests/tree_list_closure.rs`, `node --check tests/tree_list_closure.browser.mjs`,
+JSON validation and `git diff --check`. Cargo, Chrome, shared suites and background
+services were not run. No manual device or spoken-output checks are claimed.
+
+**BLOCKED — TreeList:09–11 pinned appearance:** reproducible reference captures
+from the pinned upstream recipes are missing. Required prerequisite: reference
+images and capture commands recording viewport, scale, fonts, theme/tokens,
+pointer and motion settings for mailbox badges, navigation current-page states,
+and both guide variants; then coordinator-run matching Rust captures and an
+executable image comparison against those references. No pixel comparison was
+added without valid references. DOM/AX, computed styles and geometry tests are
+behavioral evidence only, not visual parity. Parent closure remains with the
+coordinator.
+
 ## TreeList-closure-05 verification follow-up
 
 Reviewed `AGENTS.md`, the saved result at

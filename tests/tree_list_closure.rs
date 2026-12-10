@@ -132,6 +132,109 @@ fn pinned_showcase_recipes_keep_row_order_depth_disclosure_and_icon_slots() {
     }
 }
 
+#[test]
+fn mailbox_badges_navigation_selection_and_variant_recipes_match_the_pin() {
+    let mut dom = VirtualDom::new(TreeListCatalogExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for (name, expected, selected) in [
+        (
+            "Mailbox tree",
+            vec![
+                ("Inbox", Some("true"), Some("3")),
+                ("Unread", None, Some("3")),
+                ("Starred", None, None),
+                ("Sent", None, None),
+                ("Drafts", None, Some("1")),
+            ],
+            None,
+        ),
+        (
+            "Navigation tree",
+            vec![
+                ("Navigation", Some("true"), None),
+                ("Home", None, None),
+                ("About", None, None),
+                ("Contact", None, None),
+            ],
+            Some("About"),
+        ),
+    ] {
+        let tree = html
+            .split_once(&format!("role=\"tree\" aria-label=\"{name}\""))
+            .expect("named recipe")
+            .1
+            .split("role=\"tree\"")
+            .next()
+            .expect("recipe content");
+        let rows: Vec<_> = tree.split("role=\"treeitem\"").skip(1).collect();
+        assert_eq!(rows.len(), expected.len(), "{name} row count");
+        for (row, (label, expanded, badge)) in rows.iter().zip(expected) {
+            assert_eq!(attribute(row, "aria-label"), Some(label));
+            assert_eq!(attribute(row, "aria-expanded"), expanded);
+            assert_eq!(
+                attribute(row, "aria-selected"),
+                Some(if selected == Some(label) {
+                    "true"
+                } else {
+                    "false"
+                })
+            );
+            assert_eq!(
+                row.matches("astryx-tree-list__end").count(),
+                usize::from(badge.is_some())
+            );
+            if let Some(count) = badge {
+                assert!(row.contains("astryx-badge"), "{label} badge component");
+                assert!(
+                    row.contains(&format!(">{count}</span>")),
+                    "{label} exact unread count"
+                );
+            } else {
+                assert!(!row.contains("astryx-badge"), "{label} has no unread badge");
+            }
+        }
+    }
+
+    let mut variants = Vec::new();
+    for name in ["lineGuides (default)", "noGuides"] {
+        let tree = html
+            .split_once(&format!("role=\"tree\" aria-label=\"{name}\""))
+            .expect("variant recipe")
+            .1
+            .split("role=\"tree\"")
+            .next()
+            .expect("variant content");
+        let rows: Vec<_> = tree
+            .split("role=\"treeitem\"")
+            .skip(1)
+            .map(|row| attribute(row, "aria-label").expect("variant row label"))
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                "src",
+                "components",
+                "Button.tsx",
+                "Card.tsx",
+                "App.tsx",
+                "README.md"
+            ]
+        );
+        assert_eq!(tree.matches("aria-expanded=\"true\"").count(), 2);
+        assert!(!tree.contains("role=\"group\" hidden"));
+        assert_eq!(
+            tree.matches("astryx-tree-list__group--no-guides").count(),
+            if name == "noGuides" { 2 } else { 0 }
+        );
+        variants.push(rows);
+    }
+    assert_eq!(
+        variants[0], variants[1],
+        "guide choice does not change recipe content"
+    );
+}
+
 fn hierarchy() -> Vec<TreeListItemData> {
     vec![
         TreeListItemData {
