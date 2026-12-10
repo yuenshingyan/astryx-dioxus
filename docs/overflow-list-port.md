@@ -58,6 +58,60 @@ closure would additionally require reference captures with viewport, DPR, theme,
 font and state metadata and an executable reference-versus-port raster comparison.
 No manual device or spoken-output checks are claimed.
 
+## Closure assignment `OverflowList-closure-05`
+
+Reviewed `AGENTS.md`, the recovery notes, saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (unrelated Stack Toast runner
+mapping), and pinned `OverflowList.tsx`, `OverflowList.doc.mjs`,
+`OverflowListCappedToolbar.tsx`, and `OverflowListCollapseFromStartList.tsx`
+at `476a3153417dbf75c565f7df05b0784e94ddd59e` before editing.
+Existing library behavior was retained; only tests, showcase coverage and evidence
+were extended.
+
+- **05:** New SSR test
+  `visible_renderer_receives_original_hidden_children_indices_and_keys_in_order`
+  compares exact hidden indices for both edges, checks supplied child keys/content,
+  and separately checks the all-item sizing invocation. Existing browser
+  `overflow_list` compares retained DOM node identity after keyed reorder; existing
+  `default_gap_and_uncapped_items_with_no_visible_indicator` checks no visible
+  indicator on fit. **BLOCKED for the literal invocation requirement:** pinned
+  upstream calls `overflowRenderer(allItems)` for sizing even without overflow.
+  The current port does too. Approval of that measurement exception, or a decision
+  approving an alternate sizing contract, is required. `Vec<Element>` is required;
+  one-root/stable-key usage is documented rather than type-enforced. Requiring it
+  structurally would require approval for a public item API change.
+- **06:** Existing browser assertions cover initial silence, same-count reorder,
+  callback replacement silence, and one empty report after grow-back. Added an
+  existing-menu showcase fixture (no list-owned renderer) and browser comparisons
+  of its menu to `Always available` plus the collapsed suffix. A same-count hidden
+  `Item D` → `Item E` replacement must produce exactly the second report while
+  leaving visible buttons unchanged. Unrelated render must leave the count at one.
+  Widening must produce exactly the third report and remove hidden menu items,
+  retaining the original trigger node and exactly one menu anchor throughout.
+  Menu assertions actually open the menu and compare menuitem labels; Escape
+  must return focus. These are executable automated assertions, not spoken-output
+  or manual-device evidence.
+- **07:** Existing capped-toolbar assertions compare the three visible actions
+  and dropdown remainder to the pinned action arrays. Extended assertions check
+  the exact named heading and maintain that ceiling/menu after both 740px and
+  520px ample-width states.
+- **08:** Existing start-edge assertions compare retained items to the ordered
+  step suffix. Extended assertions check the exact heading, shrink again to
+  200px and compare the newest/end suffix and hidden count, then widen to 600px
+  and compare all five steps in order.
+
+Declared coordinator suites: Rust `overflow_list`, browser `overflow_list`.
+Cargo and Chrome were intentionally not run. Local syntax/format validation:
+`node --check tests/overflow_list.browser.mjs`,
+`rustfmt --edition 2024 --check tests/overflow_list.rs examples/showcase/overflow_list.rs`,
+JSON parsing and `git diff --check`. Runtime assertions await coordinator execution.
+
+**Pinned appearance remains BLOCKED:** reproducible upstream reference captures
+for the capped and start-edge examples, including viewport, DPR, theme, fonts and
+state metadata, and an executable reference-versus-port image comparison are
+required. No such reference images are supplied here; no DOM or geometry assertion
+is presented as visual parity. Parent closure is left to the coordinator.
+
 ## Verification
 
 `tests/overflow_list.rs` adds SSR assertions for the default gap, all spacing tokens, uncapped fit-state markup, the inert copy, and floor-over-cap precedence. `tests/overflow_list.browser.mjs` covers shrink/grow, indicator geometry and accessibility exposure, notification deduplication, same-count reorder, callback replacement without a repeat report, visible DOM identity on reorder, start-edge retention, badge resize, the fixed cap despite ample width, and keyboard opening, menu contents, and Escape focus return for both dropdown examples. The coordinator's first SSR run passed the spacing and bounds tests, but the fit-state fixture constructed its callback before Dioxus had a runtime. The fixture now creates it during the root render and checks that the indicator appears only in the sizing copy. The repaired SSR test and browser suite are pending coordinator verification. Earlier single-row Chrome results predate the notification, keyed wrapper and example changes.
