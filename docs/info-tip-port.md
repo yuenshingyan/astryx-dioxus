@@ -86,3 +86,23 @@ Prerequisite: capture both implementations at the pinned commit with identical
 browser version, viewport, theme, bundled font, root size, and UI state; provide
 those reference images and run an actual image comparison. Existing DOM tests
 cannot close visual parity. Parent closure remains with the coordinator.
+
+### Integration repair
+
+Reviewed the failed coordinator log for integration checkpoint `9169b278`:
+all five `info_tip` Rust tests passed there, but `info_tip.browser` timed out
+waiting for the first pattern's programmatic-focus preview. The shared browser
+helper creates a new target without explicitly activating it; programmatic focus
+in a background page does not establish the active-document focus needed by the
+shared `focusin` preview listener. The suite now calls `Page.bringToFront` (as
+other keyboard-interaction suites do), waits for `document.hasFocus()`, waits for
+each trigger's controller registration, and asserts active-page/trigger focus
+before its unchanged preview/pin/close assertions. No production code changed,
+no timeout increase or retry was added, and the integration checkpoint was not
+merged. Re-read the pinned upstream component, spec, API doc, and three template
+implementations for this repair.
+
+Local repair checks: `node --check tests/info_tip.browser.mjs`, evidence JSON
+parsing, and `git diff --check`. Cargo and browser runtime were not run per the
+assignment; coordinator must rerun `info_tip` and browser `info_tip`. The repair
+is not a claimed browser pass. The visual-reference blocker above remains.

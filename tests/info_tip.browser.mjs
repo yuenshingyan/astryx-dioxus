@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  // Programmatic focus needs an active page to dispatch the focusin that previews help.
+  await send('Page.bringToFront');
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8196'});
   const section = `document.querySelector('#info-tip-examples')`;
   const button = `${section}.querySelector('button[data-testid="rolling-average-info-tip"]')`;
   const tip = `document.getElementById(${button}.getAttribute('aria-describedby'))`;
-  await waitFor(`!!${section} && !!${button} && !!document[Symbol.for('astryx.dioxus.button.runtime')]?.records.get(${button}) && !!${tip}`);
+  await waitFor(`document.hasFocus() && !!${section} && !!${button} && !!document[Symbol.for('astryx.dioxus.button.runtime')]?.records.get(${button}) && !!${tip}`);
   assert.deepEqual(await evaluate(`[...${section}.querySelectorAll('h2, h3')].map(node => node.textContent)`), [
     'InfoTip', 'InfoTip — Metric Definitions', 'InfoTip — Permission Notes',
   ]);
@@ -63,7 +65,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const label of patternLabels) {
     const trigger = `${section}.querySelector('button[aria-label=${JSON.stringify(label)}]')`;
     const surface = `document.getElementById(${trigger}.getAttribute('aria-describedby'))`;
+    await waitFor(`!!document[Symbol.for('astryx.dioxus.button.runtime')]?.records.get(${trigger})`);
     await evaluate(`${trigger}.focus()`);
+    assert.equal(await evaluate(`document.hasFocus() && document.activeElement === ${trigger}`), true,
+      `${label} receives focus in the active page before preview`);
     await waitFor(`${surface}.matches(':popover-open')`);
     await press('Enter', 13, '\r');
     await waitFor(`${surface}.matches(':popover-open') && ${trigger}.getAttribute('aria-expanded') === 'true'`);
