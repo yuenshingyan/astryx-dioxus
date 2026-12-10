@@ -41,18 +41,26 @@ await withTarget(async ({send, evaluate, waitFor}) => {
   await toggleTeamCount();
   await waitFor(`document.getElementById('grid-auto-fit').children.length === 1`);
   assert.equal(await fillsRow('grid-auto-fit'), true, 'auto-fit collapses the empty track at wide width');
-  const resizePanel = width => evaluate(`(() => {
-    const range = document.getElementById('grid-panel-width');
-    range.value = '${width}';
-    range.dispatchEvent(new Event('input', {bubbles: true}));
-  })()`);
-  await resizePanel(100);
+  const resizePanel = async (key, windowsVirtualKeyCode, width) => {
+    // Exercise the native range control instead of assigning a value and fabricating an event.
+    await evaluate(`document.getElementById('grid-panel-width').focus()`);
+    assert.equal(await evaluate('document.activeElement.id'), 'grid-panel-width');
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
+    }
+    assert.equal(await evaluate(`document.getElementById('grid-panel-width').value`), String(width),
+      `${key} moves the native slider to ${width}`);
+    await waitFor(`document.getElementById('grid-auto-fit').parentElement.style.width === 'min(${width}px, 100%)'`);
+    assert.equal(await evaluate(`document.getElementById('grid-auto-fit').parentElement.getBoundingClientRect().width`), width,
+      'the input handler updates the panel width, not just the slider value');
+  };
+  await resizePanel('Home', 36, 100);
   await waitFor(`document.getElementById('grid-auto-fit').getBoundingClientRect().width < 100`);
   assert.equal(await tracks('grid-auto-fit'), 1);
   assert.equal(await fillsRow('grid-auto-fit'), true, 'the lone card still fills the narrow grid');
   await toggleTeamCount();
   await waitFor(`document.getElementById('grid-auto-fit').children.length === 6`);
-  await resizePanel(480);
+  await resizePanel('End', 35, 480);
   await waitFor(`getComputedStyle(document.getElementById('grid-auto-fit')).gridTemplateColumns.split(' ').length === 2`);
 
   assert.deepEqual(await evaluate(`['grid-dashboard', 'grid-with-span'].map(id => {

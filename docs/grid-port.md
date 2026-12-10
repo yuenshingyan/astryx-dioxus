@@ -64,3 +64,21 @@ repeat reference generation, direct rustfmt, JavaScript syntax, and diff whitesp
 Cargo and Chrome were deliberately not run; the coordinator must run `grid_closure`
 and `grid` Rust suites, and `grid_closure` and `grid` browser suites. Pixel parity,
 manual device/AT checks, other engines, and parent Grid closure are not claimed.
+
+#### Integration repair
+
+At checkpoint `add6696760ab51932596643b9b68fdbff3162894`, the coordinator's
+`grid` (5 tests) and `grid_closure` (2 tests) Rust suites passed. The existing
+`grid` browser suite timed out waiting for the Auto-Fit grid to narrow after
+assigning the slider value and dispatching a synthetic input event; the raster
+suite was not reached. No production Grid changes were present at that checkpoint.
+
+The browser suite now focuses the native range and sends CDP Home/End key pairs
+for its 100px/480px endpoints. It asserts focus, the native slider value, the
+handler-updated panel style, and the measured panel width before checking the
+existing narrow single-track/full-card and wide two-track geometry. This avoids
+using a fabricated input event as evidence of user interaction and distinguishes
+a control/handler failure from a layout failure. No timeout or retry was added,
+and the original geometry assertions remain. JavaScript syntax and diff checks
+were run locally; Cargo and Chrome were not run. The coordinator must rerun both
+browser suites; neither the resize repair nor pixel parity is claimed passed.
