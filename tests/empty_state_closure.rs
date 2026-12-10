@@ -1,0 +1,84 @@
+use dioxus::prelude::*;
+use dioxus_ssr::render_element;
+
+use astryx_dioxus::EmptyState;
+
+#[path = "../examples/showcase/empty_state.rs"]
+mod showcase;
+
+use showcase::EmptyStateExamples;
+
+#[test]
+fn title_only_uses_default_heading_and_omits_all_optional_parts() {
+    let html = render_element(rsx! { EmptyState { title: "No saved searches" } });
+    assert!(
+        html.contains("<h3 class=\"astryx-empty-state-title\">No saved searches</h3>"),
+        "{html}"
+    );
+    for absent in [
+        "data-variant=",
+        "aria-hidden=",
+        "astryx-empty-state-description",
+        "astryx-empty-state__actions",
+        "role=",
+        "aria-live=",
+        "<button",
+    ] {
+        assert!(!html.contains(absent), "unexpected {absent}: {html}");
+    }
+}
+
+#[test]
+fn actual_showcase_patterns_have_specific_messages_and_next_steps_not_alerts() {
+    let html = render_element(rsx! { EmptyStateExamples {} });
+    for (id, title, description, actions) in [
+        (
+            "showcase",
+            "No results found",
+            "Try adjusting your search or filters to find what you need.",
+            &["Clear filters"][..],
+        ),
+        (
+            "actions",
+            "No results found",
+            "Try adjusting your search terms or clearing filters to see more results.",
+            &["Go back", "Clear filters"][..],
+        ),
+        (
+            "compact",
+            "No notifications",
+            "New notifications will appear here.",
+            &["Settings", "Refresh"][..],
+        ),
+        (
+            "list",
+            "No recent projects",
+            "Projects you open will appear here. Create a project to get started.",
+            &["Go to project setup"][..],
+        ),
+        (
+            "onboarding",
+            "No projects yet",
+            "Create your first project to start organizing your work. You can invite team members after.",
+            &["Import", "Create project"][..],
+        ),
+    ] {
+        let marker = format!("id=\"empty-state-{id}\"");
+        let (_, rest) = html.split_once(&marker).expect("named pattern exists");
+        let pattern = rest.split("id=\"empty-state-").next().expect("pattern");
+        let heading = pattern.find(title).expect("specific title");
+        let copy = pattern.find(description).expect("supporting guidance");
+        let controls = pattern
+            .find("astryx-empty-state__actions")
+            .expect("next-step controls");
+        assert!(heading < copy && copy < controls, "{id}: {pattern}");
+        for action in actions {
+            assert!(pattern[controls..].contains(action), "{id}: {action}");
+        }
+        assert!(!pattern.contains("role=\"alert\""), "{id}: {pattern}");
+        assert!(!pattern.contains("aria-live="), "{id}: {pattern}");
+        if id == "list" {
+            assert!(pattern.contains("href=\"#empty-state-container\""));
+        }
+    }
+}

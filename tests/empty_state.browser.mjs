@@ -31,6 +31,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${live}.textContent === 'Nothing to review Try another query.'`);
   await waitFor(`${live}.textContent === ''`);
 
+  assert.deepEqual(await evaluate(`(() => {
+    const initial = document.getElementById('empty-state-showcase');
+    return [initial.querySelector('.astryx-empty-state-title').tagName,
+      initial.hasAttribute('data-variant')];
+  })()`), ['H3', false], 'omitted props select h3 and regular density');
+
   const title = `${root}.querySelector('.astryx-empty-state-title')`;
   const measureLayout = () => evaluate(`(() => {
     const root = ${root};
@@ -63,12 +69,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       }
     }
 
-    const fontSize = await evaluate(`getComputedStyle(${title}).fontSize`);
+    const typography = () => evaluate(`(() => {
+      const style = getComputedStyle(${title});
+      return [style.fontSize, style.lineHeight, style.fontWeight, style.fontFamily];
+    })()`);
+    const fixedTypography = await typography();
     for (const level of [4, 5, 6, 1, 2, 3]) {
       await waitFor(`${title}.tagName === 'H${level}'`);
       assert.equal(await evaluate(`${title}.textContent`), 'Nothing to review');
-      assert.equal(await evaluate(`getComputedStyle(${title}).fontSize`), fontSize,
-        `h${level} should not change the title's size (compact: ${isCompact})`);
+      assert.deepEqual(await typography(), fixedTypography,
+        `h${level} should not change title typography (compact: ${isCompact})`);
       await evaluate(`document.getElementById('empty-state-heading-level').click()`);
     }
     await waitFor(`${title}.tagName === 'H4'`);
@@ -105,6 +115,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await verifyAction('compact', 'Settings', 'Demo: notification settings would open here');
   await verifyAction('compact', 'Refresh', 'Demo: notifications would be checked again here');
   assert.equal(await evaluate(`${pattern('list')}.querySelector('h4').textContent`), 'No recent projects');
+  for (const id of ['showcase', 'actions', 'compact', 'list', 'onboarding']) {
+    assert.deepEqual(await evaluate(`(() => {
+      const root = ${pattern(id)};
+      const description = root.querySelector('.astryx-empty-state-description');
+      const actions = root.querySelector('.astryx-empty-state__actions');
+      return [!!description.textContent.trim(),
+        !!(description.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING),
+        !!actions.querySelector('button, a[href]'),
+        root.matches('[role="alert"], [aria-live]') || !!root.querySelector('[role="alert"], [aria-live]')];
+    })()`), [true, true, true, false], `${id}: guidance then next step, not an alert`);
+  }
   await evaluate(`${pattern('list')}.querySelector('a[href="#empty-state-container"]').click()`);
   await waitFor(`location.hash === '#empty-state-container'`);
   assert.ok(await evaluate(`!!${pattern('onboarding')}.closest('.astryx-card')`));
