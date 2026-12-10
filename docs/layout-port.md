@@ -52,6 +52,30 @@ parity comparisons. This assignment makes no pinned appearance, manual device, o
 spoken-output claim. No implementation prerequisite is missing for :02–:04;
 parent closure and runtime verification remain with the coordinator.
 
+### Layout-closure-06 — content-width behavior verification
+
+Reviewed the saved Layout contribution `61939cf239150e7f9168886edfb18a2a022b089f`
+in the tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and the recovery notes.
+Re-fetched the pinned `Layout.tsx` and `Layout.spec.md`; their Git blob hashes
+match the source references above. Existing production behavior already implements
+:06–:07, so no component or CSS changes were made.
+
+- `layout_closure` adds a twelve-width/four-panel-combination SSR matrix asserting
+  width serialization and the aligned versus constrained path, plus arbitrary
+  pixel widths to ensure 640/960 remain recommendations rather than an enum.
+- The existing executable `layout` browser suite now compares actual child bounds
+  for zero/start/end/both panels, full-bleed band bounds, centered band interiors,
+  and divider widths across width probes in LTR and RTL. Added percentage-bearing
+  calc/max/clamp showcase probes complement the existing min, percentage,
+  intrinsic, bare-var, and guaranteed-length calc(var(...)) assertions.
+- Ran standalone rustfmt on the new Rust suite, Node syntax validation, JSON
+  parsing, and `git diff --check`. Cargo, Chrome, and services were not run,
+  per assignment; the coordinator owns runtime verification and parent closure.
+
+These checks measure behavior/geometry, not pinned appearance. No new reference
+capture or raster comparison, visual-parity claim, manual device check, or spoken
+output is supplied by this assignment.
+
 ### Blocked items
 
 None in the assigned implementation scope. The coordinator owns Rust and browser runs; the new probes have not been executed in either runtime. No new rendered, AX, or manual assistive-technology evidence is claimed.
