@@ -134,7 +134,13 @@ fn LightboxHookUsage() -> Element {
     ];
     let gallery = use_lightbox(UseLightboxOptions::new(photos.clone()));
     let viewer = gallery.element.clone();
+    let first = photos[0].clone();
     rsx! {
+        div { id: "use-lightbox-default-trigger",
+            GalleryImage { item: first, trigger: gallery.trigger_props(),
+                is_expanded: gallery.is_open && gallery.index == 0,
+            }
+        }
         Grid { id: "lightbox-hook-grid", columns: GridColumns::Fixed(3), gap: SpacingStep::Two,
             width: SizeValue::from(304), max_width: SizeValue::from("100%"),
             for (i, item) in photos.into_iter().enumerate() {
