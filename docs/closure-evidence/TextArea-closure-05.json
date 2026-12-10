@@ -1,0 +1,20 @@
+{
+  "assignment": "TextArea-closure-05",
+  "requirements": {
+    "TextArea:05": "Existing only_disabled_textarea_links_the_reason_and_loses_its_name asserts readonly/name retention, disabled precedence, absence of native disabled, and reason linkage. text_area.browser asserts FormData contains only the reference value, blocked editing in both states, disabled tab focus/aria-disabled, hover and focus reason popover visibility, and read-only ancestor opacity 1 plus editable-text color equality. These computed-state checks are not visual parity evidence. BLOCKED for pinned appearance: requires reproducible read-only/disabled reference captures rendered from upstream 476a3153417dbf75c565f7df05b0784e94ddd59e and an executable raster comparison against identically configured port captures.",
+    "TextArea:06": "textarea_forwards_every_enter_key_label asserts all seven exact native attribute tokens and unchanged multiline content. text_area.browser asserts send still inserts a newline without an Enter handler; the keyboard-hints example asserts the caller's prevent_default handler counts Enter without adding a newline. Native mobile key labels have not been observed; actual device evidence requires coordinator-provided iOS/Android keyboard capture execution.",
+    "TextArea:07": "textarea_input_modes_do_not_validate_or_rewrite_controlled_text asserts all eight inputmode tokens, unrestricted multiline/emoji/non-email text and no pattern or aria-invalid. text_area.browser inserts letters/emoji/punctuation into a numeric-hinted controlled textarea, waits for the exact caller value and asserts validity.valid. This verifies accepted input, not actual mobile keyboard selection, which requires device execution.",
+    "TextArea:08": "textarea_preserves_capitalization_aliases_and_autocomplete_tokens asserts all six exact autocapitalize tokens including off/none and on/sentences aliases, unchanged lowercase controlled content, and unchanged multi-token autocomplete. textarea_forwards_optional_keyboard_hints_to_the_native_control asserts omitted capitalization on the default control. text_area.browser checks the raw off and multi-token autocomplete attributes and unchanged inserted lowercase text. Browser-owned iOS sentence defaults and touch-keyboard capitalization/suggestions are not claimed; their observation requires device execution."
+  },
+  "rust": [
+    "text_area",
+    "textarea_forwards_every_enter_key_label",
+    "textarea_input_modes_do_not_validate_or_rewrite_controlled_text",
+    "textarea_preserves_capitalization_aliases_and_autocomplete_tokens",
+    "textarea_forwards_optional_keyboard_hints_to_the_native_control",
+    "only_disabled_textarea_links_the_reason_and_loses_its_name"
+  ],
+  "browser": [
+    "text_area.browser"
+  ]
+}

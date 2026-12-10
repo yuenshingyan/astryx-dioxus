@@ -5,7 +5,8 @@ use dioxus::document::Eval;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    EnterKeyHint, FieldStatusInput, FieldStatusPlacement, Icon, IconSize, InputStatusType, TextArea,
+    AutoCapitalize, EnterKeyHint, FieldStatusInput, FieldStatusPlacement, Icon, IconSize,
+    InputMode, InputStatusType, TextArea,
 };
 
 #[component]
@@ -59,6 +60,33 @@ pub(super) fn TextAreaExamples() -> Element {
             h3 { "TextArea — Icon" }
             TextAreaWithIcon {}
             TextAreaActionExample {}
+            TextAreaKeyboardHintsExample {}
+        }
+    }
+}
+
+#[component]
+fn TextAreaKeyboardHintsExample() -> Element {
+    let mut value = use_signal(String::new);
+    let mut enter_count = use_signal(|| 0_u32);
+    rsx! {
+        details { id: "text-area-keyboard-example",
+            summary { "TextArea — Keyboard hints and caller-owned Return" }
+            p { "Numeric requests a keyboard, not validation. This example's own handler counts Return instead of inserting a line break." }
+            TextArea { id: "text-area-keyboard", label: "Keyboard hints", value: value(),
+                enter_key_hint: EnterKeyHint::Done, input_mode: InputMode::Numeric,
+                auto_capitalize: AutoCapitalize::Off,
+                autocomplete: "section-notes shipping street-address",
+                on_change: move |next| value.set(next),
+                onkeydown: move |event| {
+                    if event.key() == Key::Enter {
+                        event.prevent_default();
+                        enter_count += 1;
+                    }
+                },
+            }
+            output { id: "text-area-keyboard-value", "{value}" }
+            output { id: "text-area-keyboard-enter-count", "{enter_count}" }
         }
     }
 }
