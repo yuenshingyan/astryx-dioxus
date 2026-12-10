@@ -139,6 +139,19 @@ by an implemented and executed raster comparison against Rust output. Current
 DOM, computed paint and geometry assertions do not establish visual parity.
 Parent closure remains with the coordinator.
 
+### Step-closure-09 integration repair
+
+The integration checkpoint `4df61184131e55d35f872a694e4b2310047b348f`
+reported a runtime panic in
+`live_spinner_is_a_decorative_custom_indicator_unless_none_is_requested`.
+The nested Spinner prop was constructed outside a Dioxus runtime. The fixture
+now constructs its entire tree inside `VirtualDom::new_with_props`, rebuilds it,
+and uses SSR `render`, retaining every assertion for both Auto and None. No
+production code changed. Direct rustfmt, browser syntax, JSON parsing and
+whitespace checks passed; Cargo and Chrome were not run, as instructed. The
+coordinator must rerun the declared suites; runtime success is not claimed.
+The pinned-reference capture/raster-comparison blocker above remains unchanged.
+
 ## Blocked pending coordinator verification
 
 The Rust and browser tests were not run. The coordinator must regenerate `assets/astryx.css` before running the browser suites. Manual comparisons to the pinned examples remain open in light/dark and forced colors, including mixed-density rails and narrow/RTL layouts. Screen-reader announcement checks remain open; the browser test checks the accessibility tree, not spoken output.

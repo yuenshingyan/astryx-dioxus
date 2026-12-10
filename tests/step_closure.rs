@@ -189,17 +189,25 @@ fn indicator_modes_cover_all_three_progress_phases() {
 #[test]
 fn live_spinner_is_a_decorative_custom_indicator_unless_none_is_requested() {
     for preset in [StepIndicatorPreset::Auto, StepIndicatorPreset::None] {
-        let html = render_element(rsx! {
-            Stepper { active_step: 0_usize,
-                Step { step: 0_usize, label: "Running", indicator: preset,
-                    custom_indicator: rsx! {
-                        Spinner { size: SpinnerSize::Small, shade: SpinnerShade::Inherit,
-                            is_decorative: true,
+        // Nested component props must be constructed inside the Dioxus runtime.
+        let mut dom = VirtualDom::new_with_props(
+            |preset: StepIndicatorPreset| {
+                rsx! {
+                    Stepper { active_step: 0_usize,
+                        Step { step: 0_usize, label: "Running", indicator: preset,
+                            custom_indicator: rsx! {
+                                Spinner { size: SpinnerSize::Small, shade: SpinnerShade::Inherit,
+                                    is_decorative: true,
+                                }
+                            },
                         }
-                    },
+                    }
                 }
-            }
-        });
+            },
+            preset,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
         if preset == StepIndicatorPreset::None {
             assert!(!html.contains("astryx-step__indicator"), "{html}");
             assert!(!html.contains("astryx-spinner"), "{html}");
