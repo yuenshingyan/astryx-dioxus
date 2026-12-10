@@ -7,5 +7,5 @@
     "Thumbnail:04": "thumbnail::decorative_image_and_separate_disabled_actions asserts label-derived action names and alt empty/presentation/aria-hidden. thumbnail_closure::alt_only_names_actions_and_keeps_image_content_exposed asserts descriptive alt, group/action names and absence of image role/aria-hidden. thumbnail.browser compares joined label/alt group and action names, actual filename tooltip text, decorative unnamed image attributes, no initial warnings for named previews, then exactly one debug warning (zero release warnings) after unnamed mount and source change; opt-in alt/label/ARIA-name exemptions share that exact warning count. Debug and release execution remains coordinator-owned; no spoken-output claim."
   },
   "rust": ["thumbnail", "thumbnail_closure"],
-  "browser": ["thumbnail.browser"]
+  "browser": ["thumbnail"]
 }

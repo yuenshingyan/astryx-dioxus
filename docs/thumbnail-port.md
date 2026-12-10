@@ -55,6 +55,15 @@ DPR, theme, fonts, animation timing and hover/focus/pointer state, plus an
 executable comparison against corresponding Rust captures are missing. No
 visual parity is claimed. Parent closure remains with the coordinator.
 
+### Thumbnail-closure-01 integration repair: suite identifier
+
+The coordinator's verifier at `821a88ccea3f9e266457daf6db67c4b49dcacf16`
+rejected `thumbnail.browser` as an unknown browser suite. The closure-01 evidence
+now declares `thumbnail`: the verifier appends `.browser.mjs` to resolve the
+tracked executable `tests/thumbnail.browser.mjs`. No production or test assertions
+changed. Staged closure-evidence selection with `--list` passed locally; Cargo
+and Chrome were not run. The pinned-appearance prerequisites above remain open.
+
 ## Thumbnail-closure-05 evidence
 
 Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
