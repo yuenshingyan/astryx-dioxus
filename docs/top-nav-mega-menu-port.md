@@ -19,6 +19,10 @@ Compared with Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packag
 
 Reviewed the saved checkpoint at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md`; the saved checkpoint already contains this implementation and its suites. Re-read the pinned component, documentation, render context and Basic source/doc. No production changes were needed for requirements 01–04. `desktop_delay_overrides_preserve_uncontrolled_initial_state` adds SSR assertions for custom timing, internally closed initial state even with a reporting callback, arbitrary content and omitted featured content. `tests/top_nav_mega_menu.browser.mjs` remains the executable browser entry point; all new runtime assertions await coordinator execution. No Cargo, Chrome, manual-device or spoken-output verification was performed. No image captures or image comparison are available in this assignment, so appearance remains blocked rather than inferred from DOM geometry.
 
+### Closure-01 integration repair
+
+The coordinator's focused SSR run reported three passing tests and a runtime panic in `desktop_delay_overrides_preserve_uncontrolled_initial_state`: constructing its `on_open_change` prop at the test root created an `EventHandler` outside a Dioxus runtime. Moved that fixture into `DelayOverrideFixture`, so `render_element` enters the component runtime before constructing the callback. All existing assertions and production code are unchanged. Repair validation here is limited to `git diff --check` and evidence JSON parsing; Cargo and Chrome remain delegated to the coordinator.
+
 ### Blocked items
 
 - No implementation blocker for 01–05. Execution of SSR/browser tests is deferred to the coordinator. Pinned visual closure is BLOCKED until reproducible reference captures and an executable image comparison against the Rust output are available; the existing geometry assertions do not establish visual parity.
