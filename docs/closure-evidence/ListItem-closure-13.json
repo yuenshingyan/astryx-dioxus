@@ -9,6 +9,6 @@
     "list_item_closure"
   ],
   "browser": [
-    "list_item.browser"
+    "list_item"
   ]
 }
