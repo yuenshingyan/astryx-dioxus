@@ -32,3 +32,60 @@ The Filter bar now uses a wrapping HStack, a growing production TextInput, and t
 - Field:06: Passing a bare semantic name directly as `label_icon` rather than an `Icon` element needs approval for a public prop type change in `src/field/component.rs` and `src/field/field_label.rs`.
 - Field:19: Neighbor-clamped touch growth needs shared `src/hooks/use_press_feedback/press_feedback.js` and `src/button/button.rs` integration, not a CSS-only hit-band override. Popup keep-open capture also needs the popup owner (e.g. the value-clear path in `src/selector/with_options.rs`, which currently explicitly closes) and Layer trigger integration. These files are outside this assignment.
 - Field:20: Public InputClearButton export and caller styling/data seams still require API approval and the root re-export in `src/lib.rs`, outside this assignment.
+
+## Field-closure-01 (:01–04 only)
+
+Reviewed `AGENTS.md`, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only Stack Toast verification
+routing). Downloaded and read Field.tsx, FieldLabel.tsx, Field.doc.mjs and the
+Field spec at the pinned upstream commit. The component blobs match the IDs
+above. Existing production behavior was retained; no CSS or example changed.
+
+New executable SSR suite `field_closure` adds:
+
+- `field_label_defaults_equal_explicit_false_flags`: omitted flags equal explicit
+  false, with a native association, no hidden/disabled reflection, no marker and
+  neutral status.
+- `field_forwards_every_group_hidden_disabled_combination_to_its_label`: all eight
+  combinations preserve text and label ID, select label versus span, apply hidden
+  and disabled reflection only as requested, and leave the caller's control alone.
+- `field_optionality_matrix_renders_at_most_one_marker`: defaults and each flag
+  independently, plus conflict precedence and the debug diagnostic. Existing
+  `field` tests additionally cover both FormLayout defaults in conflicts.
+- `every_severity_and_inline_placement_handles_optional_message_and_id`: warning,
+  error and success across attached/detached, absent/empty/present messages, and
+  generated/explicit IDs. It checks the actual status root's severity/placement,
+  unique message target, no empty target, wrapper choice, default attached enum,
+  and unchanged child description/invalid semantics.
+
+Existing browser `field` checks attached/detached examples, exact AX names and
+related descriptions, markers and live-region writes. `field_label_closure`
+actually compares PNG RGBA output with its isolated pinned-source reference for
+visible/hidden/disabled labels and markers in light/dark; these comparisons are
+bounded label evidence, not full Field attached/detached paint parity. Its
+Showcase comparison excludes the known shared InfoTip glyph unless explicitly
+opted in; see the FieldLabel notes. No new reference or image comparison for the
+whole Field/status surface was produced here.
+
+Local checks passed: standalone rustfmt check on `tests/field_closure.rs`, Node
+syntax checks on both declared browser suites,
+`node --test tests/field_status_announcement.mjs` (five tests), evidence JSON parsing and
+`git diff --check`. Cargo, Chrome and all rendered comparisons are intentionally
+unrun locally; the coordinator must execute the declared suites. No device or
+spoken-output verification is claimed. Parent closure remains coordinator-owned.
+
+**BLOCKED — Field:04 tooltip:** approval is required to add `Tooltip` to the
+public exhaustive `FieldStatusPlacement` enum. Reusing the existing
+FieldStatus-owned announcement hook also needs permission to change
+`src/field_status/mod.rs` and
+`src/field_status/use_field_status_announcement.rs`, outside the allowed paths.
+A FieldStatus `TOOLTIP` box is not a substitute for no-box Field tooltip
+placement. Attached eligibility remains caller-selected, matching the pin's
+explicit FR9/OQ1 migration gap; there is no approved automatic child inspection
+or default change.
+
+**BLOCKED — full pinned appearance:** reproducible upstream and port captures of
+Field's attached/detached surfaces with matching engine, theme, font and viewport,
+an executable image-output comparison, and coordinator execution are required.
+DOM/AX/overlap assertions do not establish that parity. Label-only reference
+comparisons cannot close the whole Field/status surface.
