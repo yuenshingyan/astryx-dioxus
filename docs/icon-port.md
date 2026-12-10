@@ -15,6 +15,50 @@ Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Icon.tsx`
 - `tests/icon.rs` also covers semantic names, namespaced lookups, suppression, cross-thread bootstrap, and style composition. `tests/icon.browser.mjs` adds computed wrapper/SVG sizes at 16px and 20px roots and checks the five example arrangements. Browser/AT parity and live SVG-ref mount, replacement, no-SVG, and detach checks remain unverified.
 - Focused `rustfmt --check`, `node --check tests/icon.browser.mjs`, `git diff --check`, and a static comparison of the 29 semantic names and SVG paths against the pinned source passed. No Rust build or tests, browser, or stylesheet regeneration was run in this worktree.
 
+## Icon-closure-01 follow-up
+
+Reviewed the current tree and the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (including this port note), plus
+`docs/queue-recovery.md`. Re-read the pinned `Icon.tsx`, `Icon.doc.mjs`,
+`IconSize.stylex.ts`, `IconDefaultSizeContext.ts`, and fallback SVG source.
+No production changes were needed for the assigned API behaviors.
+
+- `tests/icon_closure.rs`: `every_documented_color_selects_its_icon_token_and_default_inherits`
+  checks each of the 20 named colors against its expected CSS token declaration
+  (including the secondary/tertiary alias), and omitted color against `inherit`.
+  This verifies token routing, not theme paint. Compatibility fallbacks are
+  asserted as current behavior, not claimed as upstream palette equivalents.
+- `svg_component_artwork_and_named_artwork_share_size_precedence` renders an
+  actual caller SVG component and semantic artwork under a Small owner. It
+  checks the ordered Small/ExtraSmall/Small/Large/Medium results, component SVG
+  markers, and all four rem dimensions. Existing `tests/icon.rs` additionally
+  checks the nearest nested provider, registered namespaced artwork, no wrapper
+  for unknown namespaced keys, and all 29 documented semantic names.
+- `tests/icon_closure.browser.mjs` captures a fixed 48px white frame containing
+  each actual `IconSizes` search glyph and independently replays the pinned
+  `svgProps` + `defaultIcons.search` SVG in a shadow root without port CSS.
+  For all four sizes at 16px and 20px roots it asserts wrapper/SVG dimensions,
+  nonblank reference paint, equal image dimensions and **every RGBA channel**.
+  Captures are reproduced at runtime with `Page.captureScreenshot`; this is a
+  source-derived fallback-artwork comparison with controlled inherited paint,
+  not a published-site or theme-palette comparison.
+
+Local checks: direct `rustfmt --edition 2024 --check tests/icon_closure.rs`,
+`node --check` for both Icon browser suites, and `git diff --check`.
+Cargo and Chrome were not run, as requested; executable suites are declared in
+`docs/closure-evidence/Icon-closure-01.json` for the coordinator. No manual
+hardware or spoken-output checks are claimed.
+
+**BLOCKED for Icon:02 theme-paint fidelity:** the current shared token sheet
+still lacks `--color-icon-info` and the ten `--color-icon-{blue,red,green,gray,cyan,teal,yellow,orange,pink,purple}`
+entries, so fallback CSS colors do not prove the pinned palette. Prerequisite:
+the coordinator must integrate the pinned Core/Neutral icon palette into
+`assets/styles/theme/tokens.css` (saved Core/Neutral work is noted in `222bc1c`),
+regenerate the shared bundle, and provide or authorize reproducible pinned
+Core/Neutral palette captures for an actual paint comparison. The token sheet
+and generated bundle are outside this assignment's allowed changes. Neither
+DOM counts nor CSS token-string assertions close that visual gap.
+
 ## Blocked items
 
 - **Icon:02,09 (paint):** `assets/styles/theme/tokens.css` owns the missing shared icon palette and info tokens. Core/Neutral additions are saved in `222bc1c`. Until integrated, the hue names retain their previous CSS named-color fallback and `info` falls back to the existing text-blue token. `assets/astryx.css` is the coordinator-generated bundle.
