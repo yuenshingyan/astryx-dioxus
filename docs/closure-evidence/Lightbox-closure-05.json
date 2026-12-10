@@ -7,5 +7,5 @@
     "Lightbox:08": "lightbox.browser compares x translation before/after mouse drag, wheel and arrow pan, then pinch-survivor touch pan and continuing translation after release at phone/tablet sizes (fixed event timestamps); asserts scale unchanged and modal remains open. lightbox SSR suite asserts supplied alt and escaped anchor caption; lightbox_closure.browser asserts active alt and zero interactive descendants in configured caller caption text. BLOCKED for legacy LightboxMedia.caption Option<Element>: enforcing no interactive caller caption content requires approval for a breaking plain-text API change or an approved compatible policy. No physical device, spoken-output or visual-parity claim; suites await coordinator execution."
   },
   "rust": ["lightbox"],
-  "browser": ["lightbox.browser", "lightbox_closure.browser"]
+  "browser": ["lightbox", "lightbox_closure"]
 }
