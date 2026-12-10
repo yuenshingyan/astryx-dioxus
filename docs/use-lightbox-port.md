@@ -26,6 +26,17 @@ Rust `use_lightbox` and browser `use_lightbox_closure` (existing `use_lightbox` 
 `lightbox` suites remain relevant). This is behavioral coverage, not an appearance
 comparison; no pinned visual parity, device testing or spoken output is claimed.
 
+### SSR assertion repair (checkpoint `4c878059651b5b02edd152ae1b6f94e009d66663`)
+
+The coordinator reported three hook tests passing and the trigger-contract test
+failing because Dioxus SSR serializes the numeric attribute as `tabindex=0`, not
+`tabindex="0"`. The test now tokenizes attributes and counts exactly two zero-valued
+`tabindex` attributes, accepting quoted or unquoted zero but not nonzero values.
+Role, popup, single-dialog and closed-media assertions remain unchanged. No
+production code changed. Standalone rustfmt, a quoted/unquoted/nonzero fixture
+check and `git diff --check` passed locally. Cargo and Chrome were not run;
+the coordinator must rerun the declared suites.
+
 ## Reference and recovery
 
 Read `packages/core/src/Lightbox/useLightbox.tsx` and `useLightbox.doc.mjs` at

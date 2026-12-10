@@ -134,7 +134,12 @@ fn hook_trigger_contract_has_button_semantics_and_indexed_wiring() {
     dom.rebuild_in_place();
     let html = render(&dom);
     assert_eq!(html.matches("role=\"button\"").count(), 2, "{html}");
-    assert_eq!(html.matches("tabindex=\"0\"").count(), 2, "{html}");
+    let tab_stops = html
+        .split_ascii_whitespace()
+        .filter_map(|attribute| attribute.strip_prefix("tabindex="))
+        .filter(|value| value.trim_matches('"') == "0")
+        .count();
+    assert_eq!(tab_stops, 2, "{html}");
     assert_eq!(
         html.matches("aria-haspopup=\"dialog\"").count(),
         2,
