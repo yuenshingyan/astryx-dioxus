@@ -1,5 +1,54 @@
 # Lightbox implementation checkpoint
 
+## Lightbox-closure-05 verification follow-up
+
+Integration repair after the reported `2.33333 != 3` scale assertion failure:
+CDP `touchMove` does not release an omitted contact. The fixture had left both
+pointers in the pinch recognizer, so its supposed pan changed the pinch span.
+The repaired test records the real second DOM pointer ID and explicitly dispatches
+its `pointerup` before continuing CDP moves. It retains the exact unchanged-scale,
+translation, post-release momentum, and non-dismissal assertions at both viewport
+sizes, and adds an unchanged-scale assertion immediately after selective release.
+This transition is **synthetic pointer coverage**, not native selective-contact
+release or physical-device evidence. CDP still supplies the pinch, subsequent
+moves and final all-contact release. Production code is unchanged. Node syntax,
+evidence JSON parsing and diff checks passed; Cargo and Chrome were not run.
+Coordinator runtime rerun is required.
+
+Reviewed the saved Lightbox implementation, browser/SSR suites, and port notes at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, plus `docs/queue-recovery.md`, before
+extending tests. Re-read upstream `Lightbox.tsx`, `Lightbox.doc.mjs`, and
+`useZoomStage.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e` via revision-pinned
+raw GitHub URLs. The requested dismissal, navigation, zoom and pan behaviors already
+exist; no production code was changed.
+
+`lightbox.browser` now repeats both-direction swipes, outside tap, off-center
+double-tap zoom in/back, exact centered 2x keyboard toggles, reset, pinch-to-single-
+finger continuation, post-release momentum, short-drag rejection and fitted-photo
+downward dismissal at 390×844 and 820×1180 with mobile/touch emulation. Momentum
+asserts translation continues after release; event timestamps fix the input velocity
+independently of CDP latency. The selective lift uses the synthetic pointerup bridge
+described above because CDP cannot express that lift with an omitted move contact.
+Existing assertions exercise close/Escape, buttons and
+arrows, pointer-anchored double-click, ctrl-wheel, mouse drag and wheel/arrow pan.
+`lightbox_closure.browser` additionally asserts no interactive descendants inside
+the configured caller caption text and verifies the active image's alt text.
+`lightbox` already checks required supplied alt rendering and escaping an anchor
+caption as text. These are executable suites declared for coordinator execution,
+not locally passed browser/Rust results.
+
+Local verification: Node syntax checks of both browser suites, evidence JSON parse,
+and `git diff --check`. Cargo, Chrome, services and device checks were not run.
+No screenshot comparison or pinned appearance claim is made for these behavioral
+requirements. Parent closure remains coordinator-owned.
+
+**BLOCKED for full Lightbox:08 caption enforcement across both public APIs:**
+`LightboxMedia.caption: Option<Element>` still permits interactive children. Enforcing
+plain text there needs explicit approval to break that compatibility API (or an
+approved backwards-compatible caption policy). `LightboxItem.caption: Option<String>`
+already prevents interactive caller content. Both item types require an `alt` field;
+this is not a claim that arbitrary empty or unhelpful caller descriptions are validated.
+
 ## Lightbox-closure-01 verification follow-up
 
 Integration repair: annotated the State ownership showcase's `on_open_change`
