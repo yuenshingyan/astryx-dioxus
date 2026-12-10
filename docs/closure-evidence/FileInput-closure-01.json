@@ -1,0 +1,11 @@
+{
+  "assignment": "FileInput-closure-01",
+  "requirements": {
+    "FileInput:01": "defaults_are_compact_single_visible_enabled_idle_and_unmarked asserts default data-mode=input; library both_modes_render_idle_disabled_and_loading_states asserts input/dropzone mode attributes across idle/disabled/loading. BLOCKED: interactive dropzone is not verified, public mode re-export is outside scope; pinned appearance needs reproducible upstream and Dioxus captures with recorded theme/viewport/scale/fonts/states and an executable raster comparison. No visual comparison is claimed.",
+    "FileInput:02": "Existing file_input browser suite asserts controlled single picks, native reset and clear returning to placeholder; file_input_closure browser suite asserts multiple caller values and empty value/action on clear. Library controlled_removal_reports_none_for_single_and_empty_vector_for_multiple asserts typed None/empty Vec callbacks exactly once. BLOCKED: selection is optional, not a required controlled contract; enforcing required value/onChange needs explicit breaking-API approval and caller migration authorization.",
+    "FileInput:03": "defaults_are_compact_single_visible_enabled_idle_and_unmarked asserts false defaults; optional_takes_precedence_over_required_in_all_flag_combinations asserts indicators, native required and description presence for all four combinations. both_modes_render_idle_disabled_and_loading_states asserts native disabled, aria-busy, aria-disabled and spinner presence. Existing hidden_label_and_description_keep_their_accessible_associations asserts hidden label/name/description; existing browser suites assert busy activation guards and return to idle. Executable suites not run locally.",
+    "FileInput:04": "each_status_supports_an_optional_message_and_only_error_is_invalid asserts error/warning/success data-status with and without messages, error-only aria-invalid, message rendering and aria-describedby/message ID association. Appearance remains BLOCKED pending reproducible reference captures and actual image comparisons; no DOM assertion is offered as visual parity."
+  },
+  "rust": ["file_input", "file_input_closure"],
+  "browser": ["file_input", "file_input_closure"]
+}

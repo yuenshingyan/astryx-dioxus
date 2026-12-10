@@ -437,6 +437,45 @@ mod tests {
     };
 
     #[test]
+    fn both_modes_render_idle_disabled_and_loading_states() {
+        for (mode, expected) in [
+            (FileInputMode::Input, "input"),
+            (FileInputMode::Dropzone, "dropzone"),
+        ] {
+            for (is_disabled, is_loading) in [(false, false), (true, false), (false, true)] {
+                let mut dom = VirtualDom::new_with_props(
+                    |element: Element| element,
+                    rsx! { FileInput { label: "Evidence", mode, is_disabled, is_loading } },
+                );
+                dom.rebuild_in_place();
+                let html = render(&dom);
+                let input = html
+                    .split('<')
+                    .find(|tag| tag.starts_with("input "))
+                    .unwrap();
+                assert!(
+                    html.contains(&format!("data-mode=\"{expected}\"")),
+                    "{html}"
+                );
+                assert_eq!(input.contains(" disabled"), is_disabled, "{input}");
+                assert_eq!(input.contains("aria-busy=\"true\""), is_loading, "{input}");
+                assert_eq!(html.contains("data-loading=\"true\""), is_loading, "{html}");
+                assert_eq!(
+                    html.contains("data-disabled=\"true\""),
+                    is_disabled,
+                    "{html}"
+                );
+                assert_eq!(html.contains("astryx-spinner"), is_loading, "{html}");
+                assert!(!html.contains("data-drag-over=\"true\""), "{html}");
+                if is_loading {
+                    assert!(html.contains("aria-hidden=\"true\""), "{html}");
+                    assert!(input.contains("aria-disabled=\"true\""), "{input}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn status_placement_renders_defaults_and_all_explicit_modes() {
         for mode in [FileInputMode::Input, FileInputMode::Dropzone] {
             for placement in [

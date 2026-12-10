@@ -123,6 +123,52 @@ release with recorded theme, viewport, device scale, fonts, state and capture
 procedure, plus matching Dioxus captures and an executable raster comparison.
 No DOM/geometry assertion here is offered as a substitute for that comparison.
 
+## Closure-01 follow-up (agent-07)
+
+Reviewed `AGENTS.md`, the saved FileInput implementation/tests at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`.
+Re-read pinned `FileInput.tsx`, `FileInput.doc.mjs`, and the component spec at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. No production behavior or CSS changed.
+
+- **01:** New library test `both_modes_render_idle_disabled_and_loading_states`
+  checks the input/dropzone mode attributes across idle, disabled, and loading
+  states. New `file_input_closure` test
+  `defaults_are_compact_single_visible_enabled_idle_and_unmarked` checks the
+  default mode, single-file attribute, visible label, and absent state markers.
+  These rendering assertions do not establish drag-and-drop or visual parity.
+- **02:** Existing `file_input` browser suite picks/clears controlled single files;
+  `file_input_closure` browser suite asserts multiple caller values and empty
+  values on clear. New library test
+  `controlled_removal_reports_none_for_single_and_empty_vector_for_multiple`
+  checks the actual typed callbacks and exactly one call each on removal.
+  **BLOCKED (required controlled API):** `selection` remains optional and the
+  legacy vector callback/native form path remains supported. Requiring value and
+  callback for every caller needs explicit approval for a breaking API migration;
+  this task does not silently remove the compatibility path.
+- **03:** New Rust tests check all optional/required combinations (optional wins),
+  false defaults, and native disabled/loading attributes and spinner presence in
+  both modes. Existing browser suites assert busy spinner, blocked click/drop and
+  Enter/Space, preserved Tab, and completion returning to idle. Hidden-label
+  association is covered by the existing closure SSR/browser assertions.
+- **04:** New `each_status_supports_an_optional_message_and_only_error_is_invalid`
+  tests all three severities with and without a message, their `data-status`,
+  error-only `aria-invalid`, and message ID/description associations.
+
+Checks run: standalone `rustfmt --edition 2024` on changed Rust files,
+`node --check` on both existing browser suites, JSON parsing, and `git diff --check`.
+Cargo, Chrome, and executable Rust/browser suites were not run as instructed;
+coordinator must run `file_input`, `file_input_closure`, and library FileInput
+unit tests. No manual device checks or spoken-output claims are made.
+
+**BLOCKED (pinned appearance):** Matching reproducible upstream reference captures
+are not available for these mode/state/status fixtures. Prerequisite: pinned
+release captures with recorded viewport, device scale, theme, fonts, states and
+capture procedure, then matching Dioxus captures with an executable raster
+comparison. DOM assertions above are not appearance comparisons. Public mode
+re-exports remain an out-of-scope prerequisite for external dropzone fixtures;
+interactive dropzone verification is not established here. Parent closure stays
+with the coordinator.
+
 ## Blocked / compatibility limits
 
 - `src/lib.rs` is outside this assignment. It needs to re-export `FileInputMode`, `FileInputSelection`, `FileInputStatusPlacement`, and `FileInputChangeAction` from the private FileInput module. The existing `FileInputProps` re-export exposes the controlled selection builders, so the named examples do not depend on that edit.
