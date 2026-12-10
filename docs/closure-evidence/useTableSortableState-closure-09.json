@@ -1,0 +1,8 @@
+{
+  "assignment": "useTableSortableState-closure-09",
+  "requirements": {
+    "useTableSortableState:09": "Production unchanged after reviewing saved result f8e2af3084dc5cf820d73b6f300644979d4c2bbb, recovery notes, and pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e hook and documentation. local_sort_orders_the_full_dataset_before_caller_pagination asserts complete sorted output [10,20,30,40], caller-sliced pages [10,20] and [30,40], and unchanged input [40,10,30,20]. bare_behavior_requests_server_sort_without_locally_reordering_pages uses UseTableSortableConfig::new and use_table_sortable only: asserts exact ascending request, unchanged caller sort before acceptance, identical rendered page before/after request and after sort acceptance, and server replacement rendered as supplied [30,20] rather than locally ascending, with old rows absent and no extra requests. Existing executable Rust suite use_table_sortable_state also asserts local-copy immutability and bare callback behavior. Rust execution delegated to coordinator; no Cargo, Chrome, visual parity, device, or spoken-output verification claimed. This requirement is a data/ownership contract, not an appearance requirement."
+  },
+  "rust": ["use_table_sortable_state", "use_table_sortable_state_closure"],
+  "browser": []
+}

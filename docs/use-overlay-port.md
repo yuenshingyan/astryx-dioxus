@@ -50,3 +50,38 @@ Pinned visual parity remains unverified: reproducible pinned reference captures
 and an executable raster comparison are prerequisites before claiming appearance
 closure. No screenshot or DOM assertion here is presented as a visual comparison.
 Parent checklist closure remains with the coordinator.
+
+## Assignment `useOverlay-closure-09`: covered pointer input
+
+Reviewed the same saved Git tree and recovery notes, then read the pinned
+`useOverlay.tsx` and `useOverlay.doc.mjs` again for requirement `useOverlay:09`.
+The current implementation already makes a revealed scrim pointer-active over its
+covered area. No production changes were made for this assignment.
+
+Keep the revealing control outside the covered area: outside the Overlay, or in
+the uncovered part of a top/bottom strip. Do not put the only revealing control
+under a fill scrim. When there is no existing container to bind, use `Overlay`;
+the existing `OverlayControlledExample` follows this pattern and keeps both
+controls outside the component. The hook remains private; this assignment does
+not change its API or ownership.
+
+New executable suite `tests/use_overlay_closure.browser.mjs` adds base-button
+probes before the existing production scrims without changing scrim styles or
+frame geometry. Native CDP mouse press/release events verify that:
+
+- fill, bottom and top scrims own covered hit targets and prevent underlying
+  button activation;
+- the uncovered region of each strip still activates the base button;
+- the external revealing control remains hit-testable while revealed, actually
+  opens/closes the controlled Overlay, and dismissal restores base interaction;
+- the hidden scrim initially permits base activation.
+
+These assertions supplement `tests/overlay.browser.mjs` and the existing
+`defaults_mount_base_and_dark_scrim_in_order` Rust test in `tests/overlay.rs`.
+They test input interception, not pinned appearance. No raster comparison,
+manual device check, or spoken-output check is claimed.
+
+Coordinator command: `node tests/use_overlay_closure.browser.mjs` with the
+existing browser harness and built showcase (`SHOWCASE_URL` / `CDP_URL`).
+`node --check tests/use_overlay_closure.browser.mjs` was run locally; Cargo and
+Chrome were intentionally not run. Runtime assertions await coordinator execution.
