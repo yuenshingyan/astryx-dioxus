@@ -140,6 +140,57 @@ function presentTreatments(isReference, scheme) {
   return [...root.querySelectorAll('[data-treatment]')].map(e => ({key:e.dataset.treatment, text:e.textContent}));
 }
 
+// Source-derived paint references, isolated from production CSS. Card text uses
+// the documented responsive recipe; the pin's TSX itself is only a single card.
+function presentClosureSubset(isReference, scheme, kind, width) {
+  document.getElementById('heading-closure-capture')?.remove();
+  const host = document.createElement('div');
+  host.id = 'heading-closure-capture';
+  host.style.cssText = `position:fixed;left:0;top:0;z-index:2147483647;width:1920px;height:1600px;overflow:hidden;` +
+    `color-scheme:${scheme};background:${scheme === 'light' ? '#fff' : '#181818'};` +
+    'font-family:Figtree,sans-serif;--font-family-heading:Figtree,sans-serif;';
+  document.body.append(host);
+  const root = isReference ? host.attachShadow({mode:'open'}) : host;
+  const style = document.createElement('style');
+  style.textContent = `h2,h3,p {margin:0;font-family:Figtree,sans-serif;color:light-dark(#0A1317,#DFE2E5);` +
+    `display:block;overflow-wrap:break-word}h2{font-size:20px;line-height:1.4;font-weight:600}` +
+    `h3{font-size:17px;line-height:1.4118;font-weight:600}p{font-size:14px;line-height:1.4286;font-weight:400}`;
+  if (isReference) root.append(style);
+  const single = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;word-break:break-all';
+  const multi = 'overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:normal;overflow-wrap:break-word';
+  const text = 'Heading Ag 123 long wrapping words for layout';
+  const records = kind === 'decoration' ? [
+    ['default','h2',text,''], ['explicit-false','h2',text,''],
+    ['capsize','h2',text,'text-box-edge:cap alphabetic;text-box-trim:trim-both;display:block'],
+    ['strike','h2',text,'text-decoration:line-through'],
+    ['single','h2',text,single], ['multi','h2',text,multi],
+  ] : [
+    ['title-0','h3','Quarterly planning and priorities for the product team',single],
+    ['description-0','p','Review the proposed milestones, ownership changes, and delivery risks ahead of the next planning session with the product and design teams.',multi],
+    ['title-1','h3','Research findings from the latest onboarding interviews',single],
+    ['description-1','p','Read the interview summaries and identify where new workspace members need clearer guidance when they set up their first project.',multi],
+    ['title-2','h3','Release readiness and changes for the next workspace update',single],
+    ['description-2','p','Check the rollout schedule, known issues, and support notes before sharing the update with workspace administrators.',multi],
+  ];
+  const actual = kind === 'decoration'
+    ? [...document.querySelectorAll('#heading-decoration-matrix > .astryx-heading')]
+    : [...document.querySelectorAll('#heading-card-grid .astryx-card')].flatMap(card =>
+      [card.querySelector('h3'),card.querySelector('.astryx-text')]);
+  if (actual.length !== 6) throw new Error('Missing actual closure props');
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(6,320px);grid-auto-rows:160px';
+  root.append(grid);
+  return records.map(([key, tag, text, css], i) => {
+    const cell = document.createElement('div');
+    cell.style.cssText = 'width:320px;height:160px;overflow:hidden;direction:ltr;text-align:start';
+    const e = isReference ? document.createElement(tag) : actual[i].cloneNode(true);
+    if (isReference) { e.textContent = text; e.style.cssText = css; }
+    e.style.width = width + 'px';
+    cell.append(e); grid.append(cell);
+    return {key,text:e.textContent};
+  });
+}
+
 async function comparePixels(expectedPng, actualPng, {width, height}, rows = 25, cellHeight = 64) {
   async function decode(png) {
     const image = new Image();
@@ -211,6 +262,24 @@ try {
     assert.deepEqual(captures[1].metadata, captures[0].metadata);
     const mismatch = await page.evaluate(`(${comparePixels})(${JSON.stringify(captures[0].data)},${JSON.stringify(captures[1].data)},${JSON.stringify(clip)},5,96)`);
     assert.equal(mismatch, null, `${scheme}: 30 color/display/RTL/wrap/word-break cells RGBA comparison ${JSON.stringify(mismatch)}`);
+  }
+  await page.waitFor('document.querySelectorAll("#heading-decoration-matrix > .astryx-heading").length === 6');
+  assert.ok(await page.evaluate(`CSS.supports('text-box-trim','trim-both') && CSS.supports('text-box-edge','cap alphabetic')`),
+    'optical-trim paint comparison requires a browser with text-box-trim support');
+  for (const scheme of ['light','dark']) {
+    await page.send('Emulation.setEmulatedMedia', {features:[{name:'prefers-color-scheme',value:scheme}]});
+    for (const [kind,width] of [['decoration',160],['card-text',218],['card-text',268]]) {
+      const captures = [];
+      for (const isReference of [true,false]) {
+        const metadata = await page.evaluate(`(${presentClosureSubset})(${isReference},${JSON.stringify(scheme)},${JSON.stringify(kind)},${width})`);
+        await page.evaluate('document.fonts.ready.then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))');
+        const {data} = await page.send('Page.captureScreenshot', {format:'png',clip,captureBeyondViewport:false});
+        captures.push({metadata,data});
+      }
+      assert.deepEqual(captures[1].metadata,captures[0].metadata);
+      const mismatch = await page.evaluate(`(${comparePixels})(${JSON.stringify(captures[0].data)},${JSON.stringify(captures[1].data)},${JSON.stringify(clip)},1,160)`);
+      assert.equal(mismatch,null,`${scheme} ${kind} width=${width}: exact source-derived RGBA comparison ${JSON.stringify(mismatch)}`);
+    }
   }
   assert.deepEqual(page.errors, []);
   console.log('PASS Heading closure: 150 semantic cases and exact source-derived raster comparisons in light/dark, default/custom tokens');
