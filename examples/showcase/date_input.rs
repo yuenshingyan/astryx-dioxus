@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    DateInput, DateInputFormat, DateInputPresentation, EntryErrorBehavior, FieldStatusInput,
-    FieldStatusPlacement, FormLayout, InputStatusType,
+    DateInput, DateInputEntryError, DateInputFormat, DateInputPresentation, EntryErrorBehavior,
+    FieldStatusInput, FieldStatusPlacement, FormLayout, InputStatusType,
 };
 
 #[component]
@@ -135,7 +135,7 @@ fn DateInputPolicyExample(id: String, behavior: Option<EntryErrorBehavior>) -> E
         DateInput { id: id.clone(), label: id.clone(),
             presentation: DateInputPresentation::Popover, entry_error_behavior: behavior,
             value: value(), on_change: move |next| value.set(next),
-            on_entry_error_change: move |error| rejection.set(error.map_or_else(
+            on_entry_error_change: move |error: Option<DateInputEntryError>| rejection.set(error.map_or_else(
                 || "none".to_owned(), |error| format!("{:?}:{}", error.kind, error.text))) }
         output { id: "{id}-report", "{rejection}" }
         output { id: "{id}-value", "{value().unwrap_or_default()}" }

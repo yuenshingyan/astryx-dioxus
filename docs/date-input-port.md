@@ -13,6 +13,10 @@ Pinned appearance remains **BLOCKED**: prerequisite is reproducible upstream ref
 
 Local verification: direct rustfmt on the two changed Rust files, Node syntax check of `tests/date_input_closure.browser.mjs`, JSON parsing, and `git diff --check`. Cargo and Chrome were deliberately not run; the coordinator must run `date_input`, `date_input_closure`, `date_input.browser`, and `date_input_closure.browser`. Runtime test outcomes are not claimed here.
 
+### Policy showcase compilation repair
+
+The coordinator's integration check at `3fec68dad2520eaa1d1a21379c8bc88efdac9220` reported E0282 in `DateInputPolicyExample`. Its `on_entry_error_change` closure now explicitly accepts `Option<DateInputEntryError>`, matching the existing component callback contract. The policy fixtures and assertions are unchanged. Direct rustfmt, browser-suite Node syntax checking, evidence JSON parsing, and `git diff --check` passed; Cargo and Chrome were not run, as requested. Compilation and suite execution remain with the coordinator. The shared-calendar, styling-API approval, and pinned visual-reference blockers above remain unchanged.
+
 ## DateInput-closure-01 evidence
 
 Reviewed the saved DateInput files and notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, plus `docs/queue-recovery.md`, before adding tests. Re-read pinned `DateInput.tsx`, `DateInput.doc.mjs`, `DateInput/useCalendarPresentation.ts`, and `utils/inputPresentation.ts` from `facebook/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production behavior was retained.
