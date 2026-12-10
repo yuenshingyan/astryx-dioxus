@@ -78,13 +78,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     })()`);
   };
   await checkSparkline('ltr', 196, 4);
+  // This is a redraw regression comparison, not a pinned upstream visual reference.
+  const canvasPixels = `Array.from(${canvas}.getContext('2d').getImageData(0, 0, 200, 60).data)`;
+  const initialLtrPixels = await evaluate(canvasPixels);
   await evaluate(`void (window.i18nTestCanvas = ${canvas})`);
   await evaluate(`${hook}.querySelector('[data-value="ar"]').click()`);
   await checkSparkline('rtl', 4, 196);
+  assert.notDeepEqual(await evaluate(canvasPixels), initialLtrPixels, 'RTL redraw changes the canvas bitmap');
   assert.equal(await evaluate(`${canvas} === window.i18nTestCanvas`), true);
   await evaluate(`${hook}.querySelector('[data-value="en"]').click()`);
   await checkSparkline('ltr', 196, 4);
   assert.equal(await evaluate(`${canvas} === window.i18nTestCanvas`), true);
+  assert.deepEqual(await evaluate(canvasPixels), initialLtrPixels, 'LTR round trip restores every RGBA pixel');
 
   assert.deepEqual(exceptions, []);
   console.log('InternationalizationProvider: shipped/local catalogs, sparse overrides, layout direction and canvas drawing passed');

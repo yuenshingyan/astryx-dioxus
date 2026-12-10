@@ -163,6 +163,51 @@ Cargo, Chrome, background services, and shared suites were not run, per task
 instructions; the JSON declares executable suites for coordinator execution.
 Parent closure remains with the coordinator.
 
+## Closure assignment 17 (requirements 17–18)
+
+Read `AGENTS.md`, these notes and `docs/queue-recovery.md`; reviewed the saved
+showcase and port notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before
+adding verification. Fetched and read the pinned provider, provider docs,
+`useDirection.ts`, `InternationalizationProvider04Calendar.tsx` and
+`useDirectionHookUsage.tsx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Existing production code and showcase were left unchanged.
+
+- **17 — BLOCKED:** the pinned template switches Gregorian/Japanese/Buddhist
+  calendars around a shared ISO value (`2026-10-30`) used by Calendar and
+  DateInput. Current `src/calendar/component.rs` uses Gregorian month/grid
+  arithmetic and labels; `src/date_input/locale.js` explicitly formats and parses
+  Gregorian dates. Neither consumes the provider's calendar resolver. Existing
+  `all_calendar_ids_resolve_without_native_temporal_and_component_override_wins`
+  verifies aligned calendar resolution and non-aligned native fallback only,
+  not real alternate-calendar control output or shared-value interaction.
+  Authorization to edit `src/calendar/` and `src/date_input/` (including
+  formatting/parsing/navigation helpers) is required. Japanese and Buddhist
+  need no Temporal dependency; broader non-aligned calendar verification needs
+  approved supported/missing Temporal fixtures in browser and server hosts.
+  No placeholder calendar demo or resolver-only fidelity claim was added.
+- **18 (behavior):** the existing showcase reads ambient context in Sparkline
+  and redraws the same canvas on EN → AR → EN. Existing browser assertions check
+  host `Intl.Locale`, wrapper/computed/context direction, latest-point alpha and
+  clearing of the opposite side. Added full RGBA comparisons asserting RTL
+  differs from initial LTR and the LTR round trip restores every pixel. New SSR
+  `ambient_direction_uses_nearest_provider_not_dom_direction` checks default LTR
+  inside a DOM RTL wrapper, outer derived RTL, nested explicit LTR despite DOM
+  RTL, and restored outer RTL scope. These tests verify behavior without
+  modifying the implementation.
+
+**Pinned appearance remains BLOCKED:** reproducible captures of the pinned
+upstream and port plus an executable reference-output comparison are required.
+The bitmap round-trip is a redraw regression check, not an upstream comparison.
+The current sparkline insets its x endpoints by 4px whereas the pinned source
+uses 0/width, and the pinned canvas has a border and radius absent in the port;
+no exact appearance parity is asserted. No device or spoken-output checks were
+performed. Parent closure remains with the coordinator.
+
+Local checks: standalone rustfmt on the changed Rust suite, Node syntax check,
+evidence JSON parsing and `git diff --check`. Cargo, Chrome, background services
+and shared suites were not run per assignment; the evidence declares existing
+executable suites for coordinator execution.
+
 ## Closure assignment 13 (requirements 13–16)
 
 Read `AGENTS.md`, these notes and `docs/queue-recovery.md`; reviewed the saved

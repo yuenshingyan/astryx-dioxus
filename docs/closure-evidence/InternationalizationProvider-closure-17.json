@@ -1,0 +1,14 @@
+{
+  "assignment": "InternationalizationProvider-closure-17",
+  "requirements": {
+    "InternationalizationProvider:17": "BLOCKED: pinned InternationalizationProvider04Calendar switches gregory/japanese/buddhist with shared Gregorian ISO value 2026-10-30 across Calendar and DateInput. Calendar still uses Gregorian month/grid arithmetic and DateInput locale.js forces calendar=gregory; neither consumes the resolver. Prerequisite: authorization to edit src/calendar/ and src/date_input/ formatting, parsing and navigation helpers, then real alternate-calendar rendering and shared ISO interaction tests. Existing all_calendar_ids_resolve_without_native_temporal_and_component_override_wins asserts five aligned calendars resolve without native Temporal and eleven non-aligned calendars fall back; it does not prove consumer behavior. Japanese/Buddhist need no new Temporal dependency. Non-aligned runtime coverage additionally needs approved supported/missing Temporal browser/server fixtures. No placeholder example was added.",
+    "InternationalizationProvider:18": "Behavior already exists; production unchanged. internationalization_provider.browser asserts EN -> AR -> EN host Intl.Locale, wrapper, computed and context direction agreement; latest-point opaque pixel and cleared opposite pixel; and unchanged canvas identity. Added actual full RGBA output comparisons: RTL bitmap differs from initial LTR and restored LTR bitmap equals every initial pixel. ambient_direction_uses_nearest_provider_not_dom_direction asserts default LTR under DOM RTL, outer derived RTL, nested explicit LTR under DOM RTL and outer RTL restored after nested scope. Suites declared for coordinator execution, not run here. Pinned appearance remains BLOCKED pending reproducible pinned upstream/port captures and executable reference comparison; round-trip bitmap comparison is not upstream parity. Known source differences: port insets x endpoints by 4px and omits pinned canvas border/radius. No manual device or spoken-output claim."
+  },
+  "rust": [
+    "internationalization_provider",
+    "internationalization_provider_closure"
+  ],
+  "browser": [
+    "internationalization_provider"
+  ]
+}
