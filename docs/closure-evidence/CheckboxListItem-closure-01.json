@@ -1,0 +1,17 @@
+{
+  "assignment": "CheckboxListItem-closure-01",
+  "requirements": {
+    "CheckboxListItem:01": "Existing checkbox_list_item Rust assertions empty_collection_rejects_a_row_without_identity and collection_membership_overrides_standalone_state verify render failure without identity and parent membership precedence. Existing checkbox_list_item browser assertions check change-requests versus counts to prove collection on_check is ignored, accepted/declined parent selection, and List standalone activation. New checkbox_list_item_closure browser assertions compare exact requests [true], [true, false], [true, false, true] in a value-less CheckboxList with no item identity. No production changes; runtime suites await coordinator execution.",
+    "CheckboxListItem:02": "New standalone_states_and_idle_defaults_work_in_list_and_value_less_checkbox_list asserts unchecked/checked/mixed markup in both parents, absent aria-disabled/aria-busy and spinner; omitted_standalone_checked_state_defaults_to_unchecked asserts the omitted state. New browser cycle asserts native indeterminate clears and boolean callbacks match. Existing checkbox_list_item asserts explicit loading row/input busy and spinner plus click/Space guards; pending sync auto-busy/spinner, repeat guards and independently pending backup. Runtime suites unrun per instruction.",
+    "CheckboxListItem:03": "New standalone matrix asserts default data-align=center. Existing standalone_loading_keeps_its_state_and_renders_a_decorative_spinner and visible_rich_label_names_the_native_checkbox_and_description_stays_separate assert start and first-line forwarding. Existing checkbox_list_item browser alignments comparisons assert wrapped label heights, center offset <1px, start offset <1px and first-line offset near 4px. These are layout assertions, NOT pinned appearance evidence. BLOCKED for visual parity: reproducible upstream rendered reference captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with browser/version, viewport, scale, fonts, theme and states fixed, and an executable image comparison against matching Rust output are missing.",
+    "CheckboxListItem:04": "Existing Rust rich-label test asserts aria-labelledby points to visible strong text, aria-describedby points to description and trailing Manage button; override test asserts visible words retained and no row name. Existing browser checks Policy updates Learn more AX name/Notifications Details description, link navigation without toggle and independent description/end buttons. New checkbox_list_item_closure resolves the exact input via DOM.querySelector and getPartialAXTree, compares name Delivery Preview option, description Choose delivery updates and mixed checked state, asserts every visible label word appears in override, trailing Optional remains separate, row has no aria-label, and label button mouse/Space increments previews without changing checkbox or callback requests. No spoken-output or manual device checks claimed; runtime awaits coordinator. Pinned appearance remains blocked on references and image comparison as recorded for :03."
+  },
+  "rust": [
+    "checkbox_list_item",
+    "checkbox_list_item_closure"
+  ],
+  "browser": [
+    "checkbox_list_item",
+    "checkbox_list_item_closure"
+  ]
+}
