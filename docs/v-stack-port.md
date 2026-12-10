@@ -162,6 +162,47 @@ the coordinator as instructed. These are rendering-contract and existing layout
 assertions, not pinned screenshot comparisons. No visual parity, manual device,
 or spoken-output claim is made. Parent closure remains with the coordinator.
 
+## Closure assignment VStack-closure-05
+
+Reviewed `AGENTS.md`, the saved VStack tree/notes at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`.
+Read the pinned VStack and Stack sources after matching their Git blob hashes
+against the fetched `476a3153417dbf75c565f7df05b0784e94ddd59e` tree
+(`026c3912cf2706dab6feecd84fc996e3557fcb40` and
+`c56d72759ad2f6f86102228e22c3123530b32894`). Downloaded/read the owning
+`Stack.doc.mjs`, hash `693dd96792823c2ee528696dc80d5a4123b9aef9`.
+Existing behavior meets the assigned contract; production/showcase code is unchanged.
+
+- **05:** `every_wrap_matches_vertical_stack_and_omission_has_no_reflection`
+  compares all three wrap variants against vertical Stack output and asserts
+  exactly one correct reflection for explicit values. Omission matches Stack's
+  native default. Existing `v_stack.browser` compares computed nowrap/wrap/
+  wrap-reverse and used column positions in LTR and RTL.
+- **06:** `gap_and_every_padding_prop_accept_the_full_spacing_scale` asserts
+  exact gap reflection and token for all eleven steps.
+  `omitted_spacing_is_not_the_playground_gap_or_explicit_zero` asserts omitted
+  spacing equals explicit None, emits no gap/padding declarations, and differs
+  from explicit zero and gap 2. Upstream requires numeric JSX (`gap={2}`, not
+  `gap="2"`); the Rust adaptation uses the closed `SpacingStep` enum, not strings.
+  The metadata's playground gap 2 is sample content, not an API default.
+- **07:** The same full-scale test asserts all four uniform-padding edge tokens
+  and exactly four declarations for every step, including zero.
+- **08:** The full-scale test asserts only two inline-edge declarations.
+  `inline_padding_overrides_uniform_padding_at_every_spacing_step` additionally
+  asserts both inline tokens override conflicting uniform padding while both
+  block tokens remain unchanged, including zero, in LTR and RTL.
+
+Executable suites: `v_stack` and `v_stack.browser`. Local standalone rustfmt,
+Node syntax and diff checks are recorded in the assignment evidence. Cargo and
+Chrome execution are deferred to the coordinator. These are rendering-contract
+and layout tests, not visual parity evidence. No manual device or spoken-output
+checks were performed. Parent closure remains with the coordinator.
+
+**BLOCKED (pinned appearance only):** reproducible pinned VStack reference
+captures are absent. Appearance closure requires captures with recorded
+viewport/theme/font/browser settings and an executable pixel comparison against
+Rust output; DOM/geometry assertions cannot substitute for that comparison.
+
 ## Blocked shared edge case
 
 A matching inline dimension declared with `!important` still wins over a sizing prop. Shared [`src/stack/stack.rs`](../src/stack/stack.rs) appends size declarations after caller CSS; that covers ordinary declarations, but priority defeats source order. Replacing the caller's matching declaration regardless of priority would need a change in that shared owner, outside this assignment.

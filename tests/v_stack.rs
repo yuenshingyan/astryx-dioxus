@@ -273,6 +273,101 @@ fn omitted_alignment_leaves_native_flex_defaults_without_axis_modifiers() {
 }
 
 #[test]
+fn omitted_spacing_is_not_the_playground_gap_or_explicit_zero() {
+    let omitted = render_element(rsx! { VStack {} });
+    let absent = render_element(rsx! {
+        VStack { gap: None, padding: None, padding_inline: None, wrap: None }
+    });
+    assert_eq!(omitted, absent);
+    for absent in [
+        "data-gap=",
+        "--_stack-gap:",
+        "--_stack-padding-",
+        "data-wrap=",
+    ] {
+        assert!(!omitted.contains(absent), "{omitted}");
+    }
+    for html in [
+        render_element(rsx! { VStack { gap: SpacingStep::Zero } }),
+        render_element(rsx! { VStack { gap: SpacingStep::Two } }),
+        render_element(rsx! { VStack { padding: SpacingStep::Zero } }),
+        render_element(rsx! { VStack { padding_inline: SpacingStep::Zero } }),
+    ] {
+        assert_ne!(html, omitted);
+    }
+}
+
+#[test]
+fn every_wrap_matches_vertical_stack_and_omission_has_no_reflection() {
+    assert_eq!(
+        render_element(rsx! { VStack {} }),
+        render_element(rsx! { Stack { direction: StackDirection::Vertical } }),
+    );
+    for (wrap, name) in [
+        (StackWrap::Nowrap, "nowrap"),
+        (StackWrap::Wrap, "wrap"),
+        (StackWrap::WrapReverse, "wrap-reverse"),
+    ] {
+        let actual = render_element(rsx! { VStack { wrap } });
+        let expected = render_element(rsx! {
+            Stack { direction: StackDirection::Vertical, wrap }
+        });
+        assert_eq!(actual, expected);
+        assert!(
+            actual.contains(&format!("data-wrap=\"{name}\"")),
+            "{actual}"
+        );
+        assert_eq!(actual.matches("data-wrap=").count(), 1, "{actual}");
+    }
+}
+
+#[test]
+fn inline_padding_overrides_uniform_padding_at_every_spacing_step() {
+    for (step, token) in [
+        (SpacingStep::Zero, "0"),
+        (SpacingStep::Half, "0-5"),
+        (SpacingStep::One, "1"),
+        (SpacingStep::OneAndHalf, "1-5"),
+        (SpacingStep::Two, "2"),
+        (SpacingStep::Three, "3"),
+        (SpacingStep::Four, "4"),
+        (SpacingStep::Five, "5"),
+        (SpacingStep::Six, "6"),
+        (SpacingStep::Eight, "8"),
+        (SpacingStep::Ten, "10"),
+    ] {
+        let (fallback, fallback_token) = if step == SpacingStep::Ten {
+            (SpacingStep::Eight, "8")
+        } else {
+            (SpacingStep::Ten, "10")
+        };
+        for dir in ["ltr", "rtl"] {
+            let html = render_element(rsx! {
+                VStack { dir, padding: fallback, padding_inline: step }
+            });
+            assert_eq!(html.matches("--_stack-padding-").count(), 4, "{html}");
+            for (edge, expected) in [
+                ("inline-start", token),
+                ("inline-end", token),
+                ("block-start", fallback_token),
+                ("block-end", fallback_token),
+            ] {
+                assert!(
+                    html.contains(&format!(
+                        "--_stack-padding-{edge}:var(--spacing-{expected});"
+                    )),
+                    "{html}"
+                );
+                assert!(
+                    html.contains(&format!("astryx-stack--padding-{edge}")),
+                    "{html}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn gap_and_every_padding_prop_accept_the_full_spacing_scale() {
     let edges = ["inline-start", "inline-end", "block-start", "block-end"];
     for (step, name) in [
