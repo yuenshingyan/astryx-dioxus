@@ -21,7 +21,67 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'textbox'
     && node.name?.value === 'Description' && node.value?.value === 'A description 😀🇺🇸'));
-  const iconField = `Array.from(document.querySelectorAll('#text-area-examples textarea')).find(control => control.labels[0]?.textContent.trim() === 'Meeting notes')`;
+  // Select each named upstream recipe, not the separate event/form demo above it.
+  const recipe = title => `Array.from(document.querySelectorAll('#text-area-examples h3')).find(node => node.textContent === ${JSON.stringify(title)}).nextElementSibling`;
+  const states = recipe('TextArea — States');
+  assert.deepEqual(await evaluate(`Array.from((${states}).querySelectorAll('textarea'), control => [
+    control.labels[0].textContent.trim(), control.value, control.placeholder,
+    control.getAttribute('aria-required'), control.getAttribute('aria-disabled'),
+    control.getAttribute('aria-busy'), control.readOnly, control.disabled,
+    !!control.parentElement.querySelector('.astryx-text-area__loading .astryx-spinner')
+  ])`), [
+    ['Required field ∙ Required', '', 'Describe the issue...', 'true', null, null, false, false, false],
+    ['Disabled field', 'This field is disabled and cannot be edited.', '', null, 'true', null, true, false, false],
+    ['Loading field', '', 'Generating summary...', null, null, 'true', false, false, true],
+  ]);
+  const required = `(${states}).querySelectorAll('textarea')[0]`;
+  await evaluate(`${required}.focus()`);
+  await send('Input.insertText', {text: 'Describe the problem 😀'});
+  await waitFor(`${required}.value === 'Describe the problem 😀'`);
+  const disabled = `(${states}).querySelectorAll('textarea')[1]`;
+  await evaluate(`${disabled}.focus(); ${disabled}.select()`);
+  await send('Input.insertText', {text: 'must not replace disabled text'});
+  assert.deepEqual(await evaluate(`[${disabled}.value, document.activeElement === ${disabled}, ${disabled}.tabIndex]`),
+    ['This field is disabled and cannot be edited.', true, 0]);
+  const loading = `(${states}).querySelectorAll('textarea')[2]`;
+  // This pinned recipe intentionally declines edits; the event demo tests a caller that accepts them.
+  await evaluate(`${loading}.focus()`);
+  await send('Input.insertText', {text: 'declined edit'});
+  await waitFor(`${loading}.value === ''`);
+  assert.deepEqual(await evaluate(`[document.activeElement === ${loading}, ${loading}.getAttribute('aria-busy'), ${loading}.readOnly]`), [true, 'true', false]);
+
+  const validation = recipe('TextArea — Validation');
+  assert.deepEqual(await evaluate(`Array.from((${validation}).querySelectorAll('textarea'), control => {
+    const messageId = control.getAttribute('aria-describedby');
+    const message = messageId ? document.getElementById(messageId) : null;
+    return [control.labels[0].textContent.trim(), control.value,
+      control.parentElement.getAttribute('data-status'), control.getAttribute('aria-invalid'),
+      message?.textContent ?? null, message?.getAttribute('data-variant') ?? null,
+      !!control.parentElement.querySelector('.astryx-text-area__status-icon')];
+  })`), [
+    ['Error message', 'Fix the', 'error', 'true', 'Description must be at least 20 characters.', 'attached', true],
+    ['Warning message', 'Summarize the Q2 results', 'warning', null, 'Consider adding more detail for clarity.', 'attached', true],
+    ['Success message', 'Redesign the onboarding flow to reduce drop-off by 15% in Q3. Focus on simplifying the account creation step and adding a progress indicator.', 'success', null, 'Looks good — clear and actionable.', 'attached', true],
+    ['Error without message', 'Invalid content', 'error', 'true', null, null, true],
+  ]);
+  for (const [index, label, message] of [
+    [0, 'Error message', 'Description must be at least 20 characters.'],
+    [1, 'Warning message', 'Consider adding more detail for clarity.'],
+    [2, 'Success message', 'Looks good — clear and actionable.'],
+    [3, 'Error without message', ''],
+  ]) {
+    const control = `(${validation}).querySelectorAll('textarea')[${index}]`;
+    await evaluate(`${control}.focus(); ${control}.select()`);
+    await send('Input.insertText', {text: `Edited ${label}`});
+    await waitFor(`${control}.value === ${JSON.stringify(`Edited ${label}`)}`);
+    const {nodes: validationNodes} = await send('Accessibility.getFullAXTree');
+    const textbox = validationNodes.find(node => !node.ignored && node.role?.value === 'textbox' && node.name?.value === label);
+    assert.ok(textbox, `Accessible validation textbox: ${label}`);
+    assert.equal(textbox.value?.value, `Edited ${label}`);
+    assert.equal(textbox.description?.value ?? '', message);
+  }
+
+  const iconField = `(${recipe('TextArea — Icon')}).querySelector('textarea')`;
   assert.deepEqual(await evaluate(`(() => {
     const control = ${iconField};
     const description = document.getElementById(control.getAttribute('aria-describedby'));
@@ -29,6 +89,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return [control.placeholder, description.textContent, icon.getAttribute('aria-hidden'),
       !!icon.querySelector('svg'), control.contains(icon)];
   })()`), ['What was discussed?', 'Capture key decisions and action items.', 'true', true, false]);
+  assert.equal(await evaluate(`(${iconField}).value`), '');
+  await evaluate(`(${iconField}).focus()`);
+  await send('Input.insertText', {text: 'Decision: ship\nAction: review'});
+  await waitFor(`(${iconField}).value === 'Decision: ship\\nAction: review'`);
+  const {nodes: iconNodes} = await send('Accessibility.getFullAXTree');
+  const notes = iconNodes.find(node => !node.ignored && node.role?.value === 'textbox' && node.name?.value === 'Meeting notes');
+  assert.equal(notes?.description?.value, 'Capture key decisions and action items.');
+  assert.equal(notes?.value?.value, 'Decision: ship\nAction: review');
   assert.deepEqual(exceptions, []);
-  console.log('TextArea closure: named placeholder example, controlled editing, native accessible label and leading icon assertions passed');
+  console.log('TextArea closure: placeholder, required/disabled/loading, validation messages, and compose-icon recipe assertions passed');
 });

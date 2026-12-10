@@ -1,0 +1,17 @@
+{
+  "assignment": "TextArea-closure-13",
+  "requirements": {
+    "TextArea:13": "BLOCKED: pinned TextAreaCharacterCount uses maxLength=280; current port lacks max_length and shared grapheme counting. Reviewed saved 79d8e87680aa53e384073b2c80390c970685006d; prerequisite is coordinator recovery/approval of src/utils/mod.rs, src/utils/characters.rs, src/utils/characters/tables.rs, src/lib.rs, docs/unicode-data-license.txt and scripts/generate_grapheme_tables.py outside the allowlist (or an approved alternative shared segmentation dependency/owner). No under/over-limit assertion is claimed. Pinned appearance additionally requires reproducible reference captures and an executable raster comparison.",
+    "TextArea:14": "text_area_closure.browser asserts the named States recipe's exact initial labels, text, placeholders, aria-required/disabled/busy, readonly/native-disabled flags and spinner presence; it types into the required field, verifies disabled edit prevention with focus/tab stop, and verifies loading no-op-handler restoration without readOnly. Existing text_area.browser asserts accepted edits while busy and retained focus. Existing text_area_closure Rust test loading_does_not_disable_editing_and_explicit_spellcheck_false_is_forwarded checks busy/spinner and absence of readonly/disabled; text_area size_is_independent_of_rows_and_optional_takes_precedence checks required semantics. Suites declared, not run. Pinned visual comparison BLOCKED pending fixed-browser/fonts/theme/viewport/scale upstream captures and a raster-comparison fixture.",
+    "TextArea:15": "text_area_closure.browser asserts exact four Validation recipe values, error/warning/success status, error-only aria-invalid, attached message text/ID linkage and glyph presence; error-without-message has no description ID but retains its glyph and invalid state. It edits every field and compares AX textbox names, edited values and descriptions with the exact messages. Existing all_status_severities_link_only_nonempty_messages_in_both_supported_placements in text_area_closure covers the Rust severity/placement/absent-empty-nonempty message matrix. Suites declared, not run. Pinned visual comparison BLOCKED pending reproducible pinned captures and a raster-comparison fixture.",
+    "TextArea:16": "text_area_closure.browser asserts the pinned Icon recipe's initially empty Meeting notes, What was discussed? placeholder, Capture key decisions and action items. description, leading aria-hidden SVG outside native text, accepted multiline edits and AX textbox name/value/description. Existing semantic_leading_icon_is_decorative_and_outside_native_text in text_area_closure checks SSR SVG placement and unmodified value. Pinned template uses compose only; chat is a doc example of a possible hint, not a second rendered field. Suites declared, not run. Pinned visual comparison BLOCKED pending reproducible pinned captures and a raster-comparison fixture. No device or spoken-output claims."
+  },
+  "rust": [
+    "text_area",
+    "text_area_closure"
+  ],
+  "browser": [
+    "text_area.browser",
+    "text_area_closure.browser"
+  ]
+}
