@@ -377,6 +377,77 @@ Coordinator execution of declared suites remains required; no raster pass,
 manual device checks or spoken output is claimed. Evidence:
 `closure-evidence/Heading-closure-09.json`. Parent closure stays with coordinator.
 
+### Heading-closure-13 (agent-02)
+
+Scope: **Heading:13–15** only. Reviewed `AGENTS.md`, recovery notes and saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before editing. The saved
+result changes only Stack Toast verifier routing/tests, not Heading. Downloaded
+all three assigned TSX templates and their doc metadata from pin
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; their Git blob hashes match the
+pinned tree and the TSX authority table above. Doc blobs are
+`b6158ab58def390d46396b5350ba66db29890940` (PageLayout),
+`14360617c3280593d0038e566dfb9ed6d13d4c97` (Showcase), and
+`2fe1c767b5a94ccc84f7f9342b8948dd54ba6d00` (Truncation).
+
+All assigned recipes already exist; **no production or example changes**.
+Showcase metadata names the example **Heading**, with `isShowcase=true` and no
+additional described recipe. No extra recipe is inferred from that metadata.
+
+- Extended browser suite `heading`: `checkRecipes` asserts exact ordered native
+  h1–h3 and associated supporting/body text, the timestamp's supporting type,
+  block text display, and the activity list's two line breaks. It asserts six
+  ordered h1–h6 showcase labels. Both full truncation strings remain in native
+  h2 roots; single-line ellipsis must actually overflow horizontally and occupy
+  one line, while the two-line clamp must hide content that becomes taller when
+  unclamped. These assertions run at 1000px and 320px viewports. Existing section
+  accessible-name assertions remain in place.
+- Extended browser suite `heading_closure`: `presentRecipes` clones the three
+  actual rendered recipes, including supporting text, spacing and truncation
+  frame borders, into six fixed capture cells. Independent references come from
+  `tests/fixtures/heading-source-reference.html` in a shadow root without
+  production CSS. `comparePixels` rejects blank reference cells and requires
+  equality of every decoded RGBA channel of paired 1920×1600 PNG captures.
+  Comparisons cover light/dark and 300px/240px section widths. At 300px the
+  truncation frame retains the pin's width; 240px tests the already documented
+  responsive shrink adapter, not an upstream fixed-width mobile claim. Scale 1,
+  bundled Figtree, a checked 16px root, font readiness and two animation frames
+  control capture conditions. These are reproducible **source-derived reference
+  captures**, not independently executed upstream React/StyleX screenshots.
+
+Local checks: Node syntax for both changed browser suites, evidence JSON parsing,
+upstream Git blob validation and diff whitespace. Cargo, Chrome, background
+services, manual devices and spoken-output checks were not run. Existing Rust
+suites `heading` and `heading_closure`, plus browser suites `heading` and
+`heading_closure`, are declared for coordinator execution. No new assertion or
+pixel comparison is claimed to have passed locally. Evidence:
+`closure-evidence/Heading-closure-13.json`. Parent closure stays with coordinator.
+
+### Heading-closure-13 capture repair
+
+Coordinator checkpoint `80a6776c87681577ae50c034503adc5ed9687503`
+passed the two focused Rust suites (8 `heading`, 3 `heading_closure` tests) and
+browser `heading`; the newly added recipe raster comparison in browser
+`heading_closure` failed at pixel (1, 6). Inspection found two capture-harness
+issues: the showcase shell's global `section { margin-block: 2rem }` moves the
+actual cloned recipe down while the shadow reference has no shell margin; and
+the fixture's `:root` palette does not match anything inside a shadow root.
+
+The capture now explicitly zeros only each cloned recipe section's outer margin
+in both paths, asserts computed block margins are zero, and includes computed
+heading/supporting-text colors in the paired metadata comparison. The fixture
+palette now matches `:root, :host`, retaining standalone rendering while defining
+its independent pinned colors inside the shadow reference. Recipe gaps, text,
+borders and clipping remain unchanged. Exact RGBA comparison and nonblank-cell
+assertions remain unchanged; no pixel tolerance or production change was added.
+
+Local repair checks passed: Node syntax for both browser suites, an offline
+mock-DOM exercise of both six-cell capture paths (margin invariant and color
+metadata), evidence JSON parsing, pinned source/doc blob hashes and diff
+whitespace. The mock is not a browser or paint test. Cargo, Chrome and services
+were not run; coordinator execution of both declared browser/Rust suites is still
+required. Checkpoint passes above are reported results, not local reruns. No
+integration checkpoint was merged; parent closure remains with the coordinator.
+
 ### Blocked or outside the queue
 
 An independent upstream React/StyleX rendering comparison has not been run; the
