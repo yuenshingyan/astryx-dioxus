@@ -15,6 +15,32 @@ Compared the existing port with Meta Astryx `476a3153417dbf75c565f7df05b0784e94d
 - `tests/chat_message_list.rs` covers the log attributes/defaults, every gap token, empty-state substitution and content precedence, and sentinel markup without a pending spinner on SSR. `tests/chat_message_list.browser.mjs` covers computed gaps and alignment, overflow and auto-follow, loading history on scroll, spinner placement and settlement, the loading live-region text, streaming markup/accessibility-tree semantics, and named example content, including the exact timestamp instants in the basic and Full Featured conversations. Rust and browser suites were not run by the agent; the coordinator runs them and regenerates `assets/astryx.css`.
 - Open manual checks: compare the rendered examples and spinner against the published templates; confirm spoken streaming completion and history-loading announcements with a screen reader. DOM/AX checks do not prove spoken output. The browser fixture exercises ChatLayout's own scroll root; standalone and external scroll targets still need interactive checks.
 
+## Closure-01 follow-up (agent-07)
+
+Re-read the saved checkpoint at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before reviewing the current code. Re-fetched the
+pinned `ChatMessageList.tsx`, `ChatMessageList.doc.mjs`, `ChatContext.tsx`, and
+`ChatMessage.tsx` from upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+No production changes were needed for requirements 02–04.
+
+Extended `tests/chat_message_list.rs` to assert all eleven gap overrides across
+all three list densities; omitted-gap markup for every density and the balanced
+default; default/explicit bottom equivalence and top-only spacer omission; and
+ordered system/user/assistant children taking precedence over the empty state.
+These are contract/markup assertions, not visual-parity evidence. Existing
+`tests/chat_message_list.browser.mjs` remains the executable geometry and async
+history suite: it compares short-list positions, density insets/gaps, unchanged
+overflow geometry after toggling alignment, appended-message auto-follow, and the
+top spinner before and after history settlement.
+
+Ran direct `rustfmt --edition 2024 tests/chat_message_list.rs`,
+`node --check tests/chat_message_list.browser.mjs`, and `git diff --check`.
+Cargo and Chrome were not run, per assignment; all Rust and browser runtime
+assertions await the coordinator. No device or spoken-output checks were made.
+No pinned raster reference/capture comparison is available here, so these tests
+do not establish pinned appearance parity. That gate needs reproducible upstream
+captures plus an executable output comparison before it can be claimed.
+
 ## Blocked
 
 - **01 — Inherited child density:** `ChatMessageProps::density` in `src/chat/chat_message.rs` is a public `ChatDensity` field defaulting to `Balanced`. It does not distinguish omission from an explicit `Balanced` override. A faithful implementation needs approval to change that field (for example to `Option<ChatDensity>`, which can preserve ordinary RSX `density: ChatDensity::…` syntax but changes direct struct construction). No child API was changed.

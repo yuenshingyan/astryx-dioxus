@@ -1,0 +1,15 @@
+{
+  "assignment": "ChatMessageList-closure-01",
+  "requirements": {
+    "ChatMessageList:01": "PARTIAL / BLOCKED: list_density_variants_leave_omitted_gap_to_the_stylesheet asserts compact/balanced/spacious root attributes and balanced default. Child inheritance is absent: ChatMessageProps::density is a public ChatDensity defaulting to Balanced, so omission and an explicit Balanced override are indistinguishable. Prerequisite: approval to change that public field to Option<ChatDensity> (or an approved equivalent omission-aware API) before adding the upstream-owned ChatListContext and inheritance/override tests. No production API changed; density showcase explicitly supplies child density and is not inheritance evidence.",
+    "ChatMessageList:02": "every_supported_gap_overrides_the_density_default now asserts all eleven spacing-token overrides across each of the three densities (33 combinations). list_density_variants_leave_omitted_gap_to_the_stylesheet asserts no inline gap override for omitted gap. chat_message_list.browser compares computed default gaps 8/16/24px and compact independent gap 20px while retaining 8px block inset. Runtime checks deferred to coordinator; these are token/geometry comparisons, not pinned visual parity.",
+    "ChatMessageList:03": "bottom_is_default_and_only_top_omits_the_decorative_spacer asserts default markup equals explicit Bottom, the spacer is aria-hidden, and Top omits it. chat_message_list.browser asserts short bottom-aligned content rests more than 40px lower, deep-compares overflow scrollHeight and first-message offset before/after changing alignment, then waits for appended Reply 13 to auto-follow at the end. Runtime execution deferred to coordinator.",
+    "ChatMessageList:04": "message_and_system_message_children_preserve_order_over_empty_state asserts two message articles, a system row, ordered history/question/answer text, and no empty-state text. empty_state_only_replaces_top_level_empty_children and a_placeholder_does_not_hide_other_children cover omitted/conditional/empty-loop content. configured_history_renders_a_silent_sentinel_but_is_not_initially_pending asserts optional aria-hidden sentinel and no SSR spinner. chat_message_list.browser waits for history on scroll-to-top, asserts the pending decorative spinner precedes the first article, then waits for spinner removal and prepended Reply 4 after async settlement. Runtime execution deferred. Pinned spinner appearance is not proven: reproducible upstream captures and an executable raster output comparison are prerequisites for a visual-parity claim."
+  },
+  "rust": [
+    "chat_message_list"
+  ],
+  "browser": [
+    "chat_message_list"
+  ]
+}
