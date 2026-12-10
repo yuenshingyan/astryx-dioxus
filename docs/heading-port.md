@@ -422,6 +422,32 @@ suites `heading` and `heading_closure`, plus browser suites `heading` and
 pixel comparison is claimed to have passed locally. Evidence:
 `closure-evidence/Heading-closure-13.json`. Parent closure stays with coordinator.
 
+### Heading-closure-13 capture repair
+
+Coordinator checkpoint `80a6776c87681577ae50c034503adc5ed9687503`
+passed the two focused Rust suites (8 `heading`, 3 `heading_closure` tests) and
+browser `heading`; the newly added recipe raster comparison in browser
+`heading_closure` failed at pixel (1, 6). Inspection found two capture-harness
+issues: the showcase shell's global `section { margin-block: 2rem }` moves the
+actual cloned recipe down while the shadow reference has no shell margin; and
+the fixture's `:root` palette does not match anything inside a shadow root.
+
+The capture now explicitly zeros only each cloned recipe section's outer margin
+in both paths, asserts computed block margins are zero, and includes computed
+heading/supporting-text colors in the paired metadata comparison. The fixture
+palette now matches `:root, :host`, retaining standalone rendering while defining
+its independent pinned colors inside the shadow reference. Recipe gaps, text,
+borders and clipping remain unchanged. Exact RGBA comparison and nonblank-cell
+assertions remain unchanged; no pixel tolerance or production change was added.
+
+Local repair checks passed: Node syntax for both browser suites, an offline
+mock-DOM exercise of both six-cell capture paths (margin invariant and color
+metadata), evidence JSON parsing, pinned source/doc blob hashes and diff
+whitespace. The mock is not a browser or paint test. Cargo, Chrome and services
+were not run; coordinator execution of both declared browser/Rust suites is still
+required. Checkpoint passes above are reported results, not local reruns. No
+integration checkpoint was merged; parent closure remains with the coordinator.
+
 ### Blocked or outside the queue
 
 An independent upstream React/StyleX rendering comparison has not been run; the

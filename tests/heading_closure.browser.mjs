@@ -219,12 +219,19 @@ function presentRecipes(referenceHtml, scheme) {
     for (const id of ['heading-showcase','heading-page','heading-truncation']) {
       const section = source.querySelector('#' + id).cloneNode(true);
       section.style.width = width + 'px';
+      // Exclude the showcase shell's global section margin, not recipe spacing.
+      section.style.margin = '0';
       const cell = document.createElement('div');
       cell.style.cssText = 'width:320px;height:500px;overflow:hidden;direction:ltr;text-align:start';
       cell.append(section); grid.append(cell);
+      const sectionStyle = getComputedStyle(section);
+      if (sectionStyle.marginBlockStart !== '0px' || sectionStyle.marginBlockEnd !== '0px') {
+        throw new Error('Recipe capture must exclude showcase shell section margins');
+      }
       metadata.push({id,width,headings:[...section.querySelectorAll('h1,h2,h3,h4,h5,h6')]
-        .map(e => ({tag:e.tagName,text:e.textContent})),
-        supporting:[...section.querySelectorAll('.text,.astryx-text')].map(e => e.textContent)});
+        .map(e => ({tag:e.tagName,text:e.textContent,color:getComputedStyle(e).color})),
+        supporting:[...section.querySelectorAll('.text,.astryx-text')]
+          .map(e => ({text:e.textContent,color:getComputedStyle(e).color}))});
     }
   }
   return metadata;
