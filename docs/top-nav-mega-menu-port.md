@@ -12,10 +12,14 @@ Compared with Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packag
 ### Verification-only
 
 - **01–02:** `tests/top_nav_mega_menu.rs` covers the disclosure markup, arbitrary content, drawer item adaptation and mobile-bar omission. `tests/top_nav_mega_menu.browser.mjs` checks panel alignment and inline width, featured-slot placement, drawer toggle, focus exclusion while collapsed and compact item artwork.
-- **03:** The browser script checks the 150/250 ms defaults, 320/420 ms overrides, show cancellation on pointer exit, crossing from trigger to panel, and one notification per desktop open/close transition. Pinning and controller cleanup still need runtime verification.
-- **04–05:** The browser script checks the destinations in both named examples. Rendered visual comparison with the pinned examples remains open. SSR, browser checks and Rust builds were not run in this worktree.
+- **03:** The browser script checks the 150/250 ms defaults, 320/420 ms overrides, show cancellation on pointer exit, crossing from trigger to panel, and one notification per desktop open/close transition. It also asserts that confirming a preview pins it without a duplicate open notification and that subsequent activation reports closure. These assertions are unrun here; controller cleanup still needs runtime verification.
+- **04–05:** The browser script checks the destinations in both named examples. For Basic it additionally compares the exact two titles and descriptions, checks decorative artwork and verifies the absence of a featured slot. Rendered visual comparison with the pinned examples remains open. SSR, browser checks and Rust builds were not run in this worktree.
+
+### Closure-01 review
+
+Reviewed the saved checkpoint at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md`; the saved checkpoint already contains this implementation and its suites. Re-read the pinned component, documentation, render context and Basic source/doc. No production changes were needed for requirements 01–04. `desktop_delay_overrides_preserve_uncontrolled_initial_state` adds SSR assertions for custom timing, internally closed initial state even with a reporting callback, arbitrary content and omitted featured content. `tests/top_nav_mega_menu.browser.mjs` remains the executable browser entry point; all new runtime assertions await coordinator execution. No Cargo, Chrome, manual-device or spoken-output verification was performed. No image captures or image comparison are available in this assignment, so appearance remains blocked rather than inferred from DOM geometry.
 
 ### Blocked items
 
-- No implementation blocker for 01–05. Execution of SSR/browser tests and rendered comparison is deferred to the coordinator.
+- No implementation blocker for 01–05. Execution of SSR/browser tests is deferred to the coordinator. Pinned visual closure is BLOCKED until reproducible reference captures and an executable image comparison against the Rust output are available; the existing geometry assertions do not establish visual parity.
 - Outside this assignment: automatic TopNav/AppShell placement, upstream safe-triangle hover, native sibling exclusivity, keyboard focus transfer/arrow navigation, desktop panel transitions, and item selection behavior. The shared manual popover retains its existing click, Tab, Escape and outside-dismiss behavior.
