@@ -35,6 +35,32 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       fill.querySelector('[data-astryx-media]').dataset.astryxMedia,
       getComputedStyle(fill).transitionDuration];
   })()`), [true, true, true, 'dark', '0s']);
+  assert.deepEqual(await evaluate(`['showcase', 'strip', 'focus'].map(id => {
+    const root = document.getElementById('overlay-' + id);
+    const scrim = root.querySelector(':scope > .astryx-overlay-scrim');
+    const hostStyle = getComputedStyle(root);
+    const scrimStyle = getComputedStyle(scrim);
+    return [hostStyle.position, hostStyle.overflow, scrimStyle.position,
+      scrimStyle.alignItems, scrimStyle.justifyContent, scrim.parentElement === root];
+  })`), [
+    ['relative', 'clip', 'absolute', 'center', 'center', true],
+    ['relative', 'clip', 'absolute', 'flex-start', 'flex-start', true],
+    ['relative', 'clip', 'absolute', 'flex-end', 'flex-start', true],
+  ], 'bounded root positioning and all three alignment contracts (not a visual parity assertion)');
+  assert.deepEqual(await evaluate(`['showcase', 'strip'].map(id => {
+    const root = document.getElementById('overlay-' + id);
+    const scrim = root.querySelector(':scope > .astryx-overlay-scrim');
+    const host = root.getBoundingClientRect();
+    const bounds = scrim.getBoundingClientRect();
+    return [scrim.offsetParent === root,
+      bounds.left >= host.left && bounds.right <= host.right,
+      bounds.top >= host.top && bounds.bottom <= host.bottom,
+      !!root.querySelector(':scope > :first-child img'),
+      root.hasAttribute('popover'), scrim.getAttribute('role')];
+  })`), [
+    [true, true, true, true, false, null],
+    [true, true, true, true, false, null],
+  ], 'visible fill and bottom strip remain inside their media host, without popover/dialog semantics');
   assert.equal(await evaluate(visibility('hover')), 'hidden');
   await move(await point(root('hover')));
   await waitForVisibility('hover', 'visible');
