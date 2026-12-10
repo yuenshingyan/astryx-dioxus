@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{DateRange, DateRangeInput};
+use astryx_dioxus::{DateRange, DateRangeInput, FieldStatusInput, InputStatusType};
 
 fn render(component: fn() -> Element) -> String {
     let mut dom = VirtualDom::new(component);
@@ -10,6 +10,76 @@ fn render(component: fn() -> Element) -> String {
 
 fn reject_rendered_change(_: Option<DateRange>) {
     panic!("rendering must not request a change");
+}
+
+fn validation_example(props: (InputStatusType, &'static str, &'static str)) -> Element {
+    let (severity, month, message) = props;
+    let last_day = if month == "06" { "30" } else { "31" };
+    rsx! {
+        DateRangeInput {
+            id: "validation-range", label: "Report",
+            value: DateRange {
+                start: format!("2026-{month}-01"), end: format!("2026-{month}-{last_day}"),
+            },
+            status: FieldStatusInput {
+                status_type: severity, message: Some(message.into()),
+                message_id: Some("report-status".into()),
+            },
+            on_change: reject_rendered_change,
+        }
+    }
+}
+
+#[test]
+fn validation_states_describe_the_range_and_only_error_is_invalid() {
+    for (severity, name, month, message) in [
+        (
+            InputStatusType::Error,
+            "error",
+            "01",
+            "Selected dates are no longer available",
+        ),
+        (
+            InputStatusType::Warning,
+            "warning",
+            "06",
+            "High demand — limited availability",
+        ),
+        (
+            InputStatusType::Success,
+            "success",
+            "03",
+            "Dates confirmed and available",
+        ),
+    ] {
+        let mut dom = VirtualDom::new_with_props(validation_example, (severity, month, message));
+        dom.rebuild_in_place();
+        let html = dioxus_ssr::render(&dom);
+        let trigger = html
+            .split('<')
+            .find(|tag| tag.starts_with("button ") && tag.contains("id=\"validation-range\""))
+            .and_then(|tag| tag.split_once('>').map(|(attributes, _)| attributes))
+            .unwrap_or_default();
+        assert!(html.contains(&format!("data-status=\"{name}\"")), "{html}");
+        assert!(html.contains(message), "{html}");
+        assert!(html.contains("id=\"report-status\""), "{html}");
+        assert!(
+            trigger.contains("aria-describedby=\"report-status\""),
+            "{html}"
+        );
+        assert_eq!(
+            trigger.contains("aria-invalid=\"true\""),
+            severity == InputStatusType::Error,
+            "{html}"
+        );
+        assert!(!trigger.contains("aria-disabled"), "{html}");
+        let last_day = if month == "06" { "30" } else { "31" };
+        assert!(
+            html.contains(&format!("2026-{month}-01 – 2026-{month}-{last_day}")),
+            "{html}"
+        );
+        assert!(html.contains("Clear Report"), "{html}");
+    }
 }
 
 #[test]
