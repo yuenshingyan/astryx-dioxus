@@ -1,0 +1,11 @@
+{
+  "assignment": "CheckboxListItem-closure-05",
+  "requirements": {
+    "CheckboxListItem:05": "Existing checkbox_list_item browser fine hold asserts boxPaint && !rowPaint; coarse box/label/description touch loops assert shared paint, alternating checked values after release and removal of both paints. Production already implements this policy. Runtime unrun. Pinned appearance BLOCKED: reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with fixed browser/version, viewport, device scale, fonts, theme and states, plus executable image comparison against matching Rust captures are required; computed paint is not raster parity.",
+    "CheckboxListItem:06": "Extended aria_label_replaces_rich_label_reference_without_naming_the_row to render Pro plan with an actual Recommended Badge, assert retained visible content and hidden native label override without row aria-label or aria-labelledby. Browser checkboxAX resolves the exact inline input and asserts AX name Pro plan Recommended option, every visible word, retained Recommended badge and no row aria-label. Runtime unrun; AX is not spoken-output verification.",
+    "CheckboxListItem:07": "checkbox_list_item compares Basic labels/descriptions/initial checked tuples and no dividers; new exact-input partial AX comparisons assert each name, description, checked and enabled property. Existing label-click Security and Space Product assertions verify controlled independent selection. Runtime unrun. Pinned appearance BLOCKED pending reproducible pinned upstream captures and executable image comparison; DOM/AX checks are not visual parity.",
+    "CheckboxListItem:08": "checkbox_list_item compares Showcase four label/description/state tuples and dividers; new exact-input AX comparisons cover names, descriptions, checked and disabled Beta state. Added Marketing description-click and Space toggles, Beta label/description/native clicks and Space rejection, final selection [true,true,false,false]. Runtime unrun. Pinned appearance BLOCKED pending reproducible pinned upstream captures and executable image comparison; no manual device checks claimed."
+  },
+  "rust": ["checkbox_list_item"],
+  "browser": ["checkbox_list_item"]
+}
