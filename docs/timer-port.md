@@ -183,3 +183,15 @@ comparison execution; Chrome is prohibited in this assignment. DOM/computed
 style assertions above are behavioral checks, not visual parity evidence.
 Parent closure remains with the coordinator; see
 `docs/closure-evidence/Timer-closure-09.json`.
+
+### Integration repair
+
+The coordinator's `timer` run at integration checkpoint
+`44b9519da8bfb4546c6d9afc1fb37039bce656fe` reported five passing tests and a
+runtime panic in `match_surrounding_text_keeps_copy_and_timer_in_inline_text_wrappers`.
+The nested `Text`/`Timer` fixture was constructed before SSR entered its Dioxus
+runtime. It now lives in `MatchSurroundingTextFixture`, rendered as a root
+component so nested children are constructed inside the runtime. All original
+inline inheritance/copy/markup assertions remain unchanged; no production code
+was changed. Cargo and Chrome remain unrun per assignment instructions; the
+coordinator must rerun `timer`. Pinned-appearance blockers above remain open.

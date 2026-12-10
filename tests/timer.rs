@@ -120,14 +120,20 @@ fn initial_duration_is_single_and_quiet_for_both_formats_and_explicit_origins() 
     }
 }
 
-#[test]
-fn match_surrounding_text_keeps_copy_and_timer_in_inline_text_wrappers() {
-    let html = render_element(rsx! {
+#[component]
+fn MatchSurroundingTextFixture() -> Element {
+    rsx! {
         Text {
             "Processing for "
             Timer { text_type: TextType::INHERIT, color: TextColor::INHERIT }
         }
-    });
+    }
+}
+
+#[test]
+fn match_surrounding_text_keeps_copy_and_timer_in_inline_text_wrappers() {
+    // Build nested component children inside the SSR runtime, not before it starts.
+    let html = render_element(rsx! { MatchSurroundingTextFixture {} });
     assert!(html.starts_with("<span"), "{html}");
     assert!(html.contains("Processing for <span"), "{html}");
     let timer = html
