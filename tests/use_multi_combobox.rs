@@ -59,6 +59,10 @@ fn choices() -> Vec<SelectorChoice> {
 struct Probe {
     binding: RefCell<Option<UseMultiCombobox>>,
     should_refuse: Cell<bool>,
+    should_keep_closed: Cell<bool>,
+    should_probe_close: bool,
+    visibility: RefCell<Option<Signal<bool>>>,
+    items: RefCell<Option<Vec<SelectorChoice>>>,
     has_search: bool,
     has_value: bool,
     is_disabled: bool,
@@ -91,17 +95,25 @@ impl Probe {
 
 fn fixture(probe: Rc<Probe>) -> Element {
     let mut is_open = use_signal(|| false);
+    probe.visibility.replace(Some(is_open));
     let probe_open = Rc::clone(&probe);
     let on_open = use_callback(move |_| {
         probe_open.opens.set(probe_open.opens.get() + 1);
         if probe_open.should_refuse.get() {
             return false;
         }
-        is_open.set(true);
+        if !probe_open.should_keep_closed.get() {
+            is_open.set(true);
+        }
         true
     });
     let probe_close = Rc::clone(&probe);
     let on_close = use_callback(move |_| {
+        // Reentrant activation observes the live highlight before the next render.
+        // If close reset happened after this callback, it would toggle the old row.
+        if probe_close.should_probe_close {
+            probe_close.key(Key::Enter);
+        }
         is_open.set(false);
         probe_close.closes.set(probe_close.closes.get() + 1);
     });
@@ -113,13 +125,17 @@ fn fixture(probe: Rc<Probe>) -> Element {
     let on_action = use_callback(move |index| probe_action.actions.borrow_mut().push(index));
     let row_has_action = use_callback(|index| index < 2);
     let mut options = UseMultiComboboxOptions::new(
-        choices(),
+        probe.items.borrow().clone().unwrap_or_else(choices),
         "test-list".into(),
         is_open(),
         on_open,
         on_close,
         on_toggle,
     );
+    assert!(!options.has_search);
+    assert!(!options.has_value);
+    assert!(!options.is_disabled);
+    assert!(!options.is_grid);
     options.has_search = probe.has_search;
     options.has_value = probe.has_value;
     options.is_disabled = probe.is_disabled;
@@ -159,6 +175,75 @@ fn opening_refusal_preserves_highlight_and_hook_close_resets_it() {
     dom.render_immediate_to_vec();
     assert_eq!(probe.closes.get(), 1);
     assert_eq!(probe.binding().highlighted_index, -1);
+    assert_eq!(probe.binding().active_descendant_id, None);
+}
+
+#[test]
+fn caller_visibility_and_rendered_order_drive_bindings_and_selection() {
+    let (probe, mut dom) = Probe {
+        should_keep_closed: Cell::new(true),
+        items: RefCell::new(Some(choices().into_iter().rev().collect())),
+        ..Probe::default()
+    }
+    .mount();
+    probe.binding().on_trigger_click.call(());
+    dom.render_immediate_to_vec();
+    assert_eq!(probe.opens.get(), 1);
+    assert_eq!(probe.binding().highlighted_index, 0);
+    assert_eq!(probe.binding().active_descendant_id, None);
+    assert_eq!(probe.binding().get_item_id(0), "test-list-item-0");
+    assert_eq!(
+        probe.binding().get_action_cell_id(0),
+        "test-list-item-0-action"
+    );
+
+    let mut visibility = probe
+        .visibility
+        .borrow()
+        .expect("caller visibility mounted");
+    visibility.set(true);
+    dom.render_immediate_to_vec();
+    assert_eq!(probe.opens.get(), 1);
+    assert_eq!(
+        probe.binding().active_descendant_id.as_deref(),
+        Some("test-list-item-0")
+    );
+    assert!(!probe.key(Key::Enter));
+    assert_eq!(probe.toggles.borrow().as_slice(), ["banana"]);
+    assert!(!probe.key(Key::ArrowDown));
+    dom.render_immediate_to_vec();
+    assert!(!probe.key(Key::Enter));
+    assert_eq!(probe.toggles.borrow().as_slice(), ["banana", "apricot"]);
+    assert_eq!(probe.closes.get(), 0);
+
+    visibility.set(false);
+    dom.render_immediate_to_vec();
+    assert_eq!(probe.binding().active_descendant_id, None);
+    assert_eq!(probe.closes.get(), 0);
+}
+
+#[test]
+fn close_resets_highlight_before_calling_the_caller() {
+    let (probe, mut dom) = Probe {
+        should_probe_close: true,
+        is_grid: true,
+        ..Probe::default()
+    }
+    .mount();
+    probe.binding().on_trigger_click.call(());
+    dom.render_immediate_to_vec();
+    assert!(!probe.key(Key::ArrowRight));
+    dom.render_immediate_to_vec();
+    assert_eq!(probe.binding().highlighted_cell, MultiComboboxCell::Action);
+    // Close through the click callback so on_close can synchronously invoke
+    // the distinct keyboard callback without recursively borrowing it.
+    probe.binding().on_trigger_click.call(());
+    dom.render_immediate_to_vec();
+    assert_eq!(probe.closes.get(), 1);
+    assert!(probe.toggles.borrow().is_empty());
+    assert!(probe.actions.borrow().is_empty());
+    assert_eq!(probe.binding().highlighted_index, -1);
+    assert_eq!(probe.binding().highlighted_cell, MultiComboboxCell::Option);
     assert_eq!(probe.binding().active_descendant_id, None);
 }
 
@@ -238,18 +323,85 @@ fn search_leaves_editing_alone_and_disabled_control_ignores_requests() {
     dom.render_immediate_to_vec();
     assert_eq!(probe.binding().highlighted_index, 3);
 
-    let (disabled, _dom) = Probe {
+    let (disabled, mut disabled_dom) = Probe {
         is_disabled: true,
         has_value: true,
+        is_grid: true,
         ..Probe::default()
     }
     .mount();
-    disabled.binding().on_trigger_click.call(());
-    assert!(disabled.key(Key::ArrowDown));
-    assert!(disabled.key(Key::Delete));
-    assert_eq!(disabled.opens.get(), 0);
-    assert_eq!(disabled.clears.get(), 0);
-    assert_eq!(disabled.binding().highlighted_index, -1);
+    let mut visibility = disabled
+        .visibility
+        .borrow()
+        .expect("caller visibility mounted");
+    for is_open in [false, true] {
+        visibility.set(is_open);
+        disabled_dom.render_immediate_to_vec();
+        disabled.binding().on_trigger_click.call(());
+        for key in [
+            Key::ArrowDown,
+            Key::ArrowUp,
+            Key::ArrowLeft,
+            Key::ArrowRight,
+            Key::Home,
+            Key::End,
+            Key::PageUp,
+            Key::PageDown,
+            Key::Enter,
+            Key::Escape,
+            Key::Tab,
+            Key::Delete,
+            Key::Backspace,
+            Key::Character(" ".into()),
+            Key::Character("b".into()),
+        ] {
+            assert!(disabled.key(key));
+        }
+        disabled_dom.render_immediate_to_vec();
+        assert_eq!(disabled.opens.get(), 0);
+        assert_eq!(disabled.closes.get(), 0);
+        assert_eq!(disabled.clears.get(), 0);
+        assert!(disabled.toggles.borrow().is_empty());
+        assert!(disabled.actions.borrow().is_empty());
+        assert_eq!(disabled.binding().highlighted_index, -1);
+    }
+}
+
+#[test]
+fn default_listbox_and_grid_rows_without_actions_keep_the_option_cell() {
+    for is_grid in [false, true] {
+        let (probe, mut dom) = Probe {
+            is_grid,
+            ..Probe::default()
+        }
+        .mount();
+        for key in [Key::Backspace, Key::Delete] {
+            assert!(probe.key(key));
+        }
+        assert_eq!(probe.clears.get(), 0);
+        probe.binding().on_trigger_click.call(());
+        dom.render_immediate_to_vec();
+        let index = if is_grid { 2 } else { 1 };
+        probe.binding().set_highlighted_index(index as isize);
+        dom.render_immediate_to_vec();
+        assert!(probe.key(Key::ArrowRight));
+        probe.binding().on_item_mouse_enter(
+            &choices()[index],
+            index,
+            Some(MultiComboboxCell::Action),
+        );
+        dom.render_immediate_to_vec();
+        assert_eq!(probe.binding().highlighted_cell, MultiComboboxCell::Option);
+        assert!(!probe.key(Key::Enter));
+        let expected = if is_grid { "apricot" } else { "apple" };
+        assert_eq!(probe.toggles.borrow().as_slice(), [expected]);
+        assert!(probe.actions.borrow().is_empty());
+        probe.binding().set_highlighted_index(-1);
+        dom.render_immediate_to_vec();
+        assert_eq!(probe.binding().highlighted_index, -1);
+        assert_eq!(probe.binding().highlighted_cell, MultiComboboxCell::Option);
+        assert_eq!(probe.binding().active_descendant_id, None);
+    }
 }
 
 #[test]

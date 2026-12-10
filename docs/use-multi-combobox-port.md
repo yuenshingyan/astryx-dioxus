@@ -52,6 +52,45 @@ navigation and popup bindings. The native `MultiSelector` is unchanged.
   assistive technology, real pointer behavior across engines, and visual
   comparison of Issue Labels with the pinned example.
 
+## Closure assignment useMultiCombobox-closure-01 (:01–04)
+
+Reviewed the current hook, its navigation implementation, and the pinned
+`packages/core/src/MultiSelector/hooks.ts` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Also reviewed
+`docs/queue-recovery.md` and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: that commit changes Stack Toast
+verification routing, not this hook. Existing behavior already covers the
+assigned requirements; no production code or showcase changes were needed.
+
+Extended the existing `use_multi_combobox` Rust suite:
+
+- `caller_visibility_and_rendered_order_drive_bindings_and_selection` checks
+  that a successful open request cannot override caller visibility, caller-only
+  visibility changes do not emit callbacks, reversed choices toggle Banana then
+  Apricot, and IDs use the caller's listbox ID.
+- `close_resets_highlight_before_calling_the_caller` closes an action highlight
+  via click. The caller synchronously invokes the distinct keyboard callback
+  before updating visibility: neither an action nor a selection fires, proving
+  the live highlight was reset before `on_close`, not just after rerender.
+- `default_listbox_and_grid_rows_without_actions_keep_the_option_cell` verifies
+  default no-value clearing is inert, listbox mode rejects action highlights even
+  on an action-bearing row, grid rows without actions reject them, and `-1`
+  clears the index and active descendant. The shared fixture explicitly asserts
+  all four constructor mode defaults are false before applying overrides.
+- Expanded `search_leaves_editing_alone_and_disabled_control_ignores_requests`
+  to check clicks and all handled key families while disabled, both closed and
+  caller-opened: no default prevention, callbacks, or highlight changes.
+
+Existing tests retain refusal, search editing, value clearing, action-only
+activation, and setter-to-option assertions. The existing
+`use_multi_combobox.browser` suite remains declared for real search/listbox and
+option/action-cell behavior; it was syntax-checked, not executed here.
+Rustfmt and `git diff --check` were run. Cargo and Chrome were not run, as
+requested; executable suites require coordinator verification. These headless
+requirements do not assert pinned appearance, manual device behavior, or spoken
+output. No visual parity claim or DOM-as-visual evidence is made. Parent closure
+and the checklist remain with the coordinator.
+
 ## Scope limits and blocked items
 
 No assigned checklist item requires an out-of-scope file. This is not a claim
