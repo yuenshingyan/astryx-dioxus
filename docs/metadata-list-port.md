@@ -148,6 +148,43 @@ and PNG comparisons await coordinator execution of the suites declared in
 `closure-evidence/MetadataList-closure-09.json`. No stylesheet, component,
 showcase, checklist or parent closure changed.
 
+## MetadataList-closure-01 handoff (requirements 01–04 only)
+
+Reviewed the recovery notes and saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`; the current component and
+existing `metadata_list` Rust tests match that tree. No production change was
+needed. Re-read the pinned component, item, context and documentation from the
+local upstream archive, verifying their Git blob hashes against the tree for
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The documentation blob is
+`4c36b94701add02039b583dcdb1cef28afde5007`; component/item hashes are above.
+
+Added two focused tests to the existing `metadata_list_closure` suite:
+
+- `column_and_position_matrix_resolves_native_pair_structure` crosses Single,
+  Multi, fixed 1/3/11, both orientations and omitted/Start/Top positions. It
+  checks exact native pair and stacked-wrapper counts, direct/wrapped placement,
+  runtime fixed tracks and horizontal track suppression.
+- `collapse_limit_is_runtime_data_including_zero_and_horizontal_override`
+  checks eight supplied items at limits 0/1/5/8/13 in both orientations. It
+  checks exact visible pairs, toggle threshold, collapsed state and localized
+  disclosure text, including ignored horizontal limits.
+
+Existing `metadata_list` tests already assert defaults, arbitrary pixel/CSS
+label widths, width precedence, title markup without list naming, and keyed
+conditional children. Existing browser tests exercise keyboard show-more/less,
+focus/identity, wrapping and unnamed native accessibility roles. The existing
+`metadata_list_closure` browser suite actually compares reference and port PNG
+bytes and geometry using reproducible pinned-source replays, as described above;
+no DOM assertion is offered as visual parity. No new visual claim is made.
+
+Local checks passed: standalone rustfmt (edition 2024, skip_children),
+`node --check` for both declared browser suites, evidence JSON parsing and
+`git diff --check`. No Cargo, Chrome, background service, device check or spoken
+output was run. The evidence manifest declares the existing executable Rust and
+browser suites for coordinator execution. Parent closure remains unchanged.
+Strict enforcement of required item children has the approval prerequisite
+below; documented usage and the upstream's open child slot are preserved.
+
 ## API limitation
 
 Dioxus defaults omitted RSX children to empty and does not enforce their component type. `MetadataListItem` children remain a documented contract, as in the upstream `ReactNode` slot; strict enforcement is blocked on approval of a breaking API change that would need to preserve conditionals and keyed loops.
