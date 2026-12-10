@@ -23,6 +23,10 @@ Reviewed the saved checkpoint at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and 
 
 The coordinator's focused SSR run reported three passing tests and a runtime panic in `desktop_delay_overrides_preserve_uncontrolled_initial_state`: constructing its `on_open_change` prop at the test root created an `EventHandler` outside a Dioxus runtime. Moved that fixture into `DelayOverrideFixture`, so `render_element` enters the component runtime before constructing the callback. All existing assertions and production code are unchanged. Repair validation here is limited to `git diff --check` and evidence JSON parsing; Cargo and Chrome remain delegated to the coordinator.
 
+### Closure-01 browser integration repair
+
+At integration checkpoint `d899ed69231adf393febac292ee3b56d461d775c`, all four focused SSR tests passed. The browser log identifies line 103: the second custom-slot hover timed out. Inspection of `src/hooks/use_menu_hover.js` shows a deliberate 300 ms post-close re-entry guard (`closedAt`), so the immediate synthetic pointer entry was ignored rather than scheduling the 320 ms show timer. The test now waits 350 ms between the completed close assertion and the independent preview-confirmation gesture. This is not a retry: the original default/override delay measurements, exact callback sequence, preview pinning and subsequent close assertions remain intact. No production code changed. Validation here: `node --check tests/top_nav_mega_menu.browser.mjs`, evidence JSON parsing and `git diff --check`; runtime execution remains delegated to the coordinator under the no-Cargo/no-Chrome instruction.
+
 ### Blocked items
 
 - No implementation blocker for 01–05. Execution of SSR/browser tests is deferred to the coordinator. Pinned visual closure is BLOCKED until reproducible reference captures and an executable image comparison against the Rust output are available; the existing geometry assertions do not establish visual parity.

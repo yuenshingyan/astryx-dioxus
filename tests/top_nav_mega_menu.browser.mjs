@@ -99,6 +99,10 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${customPanel}.querySelector('aside').textContent`), 'Latest resources');
   await timedChange(custom, customPanel, 'pointerleave', false, 420);
   assert.equal(await evaluate(changes), 'open closed');
+  // The controller ignores re-entry for 300 ms after a close to prevent a
+  // disappearing panel from reopening itself. Start a separate hover gesture
+  // after that guard, rather than treating an ignored enter as a lost timer.
+  await pause(350);
   // Confirming a hover preview must not emit a duplicate open notification.
   await timedChange(custom, customPanel, 'pointerenter', true, 320);
   await evaluate(`${custom}.click(); ${pointer(custom, 'pointerleave')}`);
