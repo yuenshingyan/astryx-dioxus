@@ -12,6 +12,6 @@
     "toast_host"
   ],
   "browser": [
-    "layer_provider.browser"
+    "layer_provider"
   ]
 }

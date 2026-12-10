@@ -34,7 +34,8 @@ Production code is unchanged. Added the executable Rust suite
   and never changes the anchored layer. This does **not** cover explicit zero.
 
 Existing executable suites declared for coordinator execution: Rust
-`layer_provider`, `toast_host`; browser `layer_provider.browser`. The latter
+`layer_provider`, `toast_host`; browser `layer_provider` (executable file
+`tests/layer_provider.browser.mjs`). The latter
 checks inherited/replaced edges, isolation, actual width budget, reserved-edge
 placement in LTR/RTL, and reactive clearing. These are behavioral/geometry
 assertions, not reference-image comparisons. The existing Rust
@@ -71,3 +72,10 @@ Ran standalone `rustfmt --edition 2024 tests/layer_provider_closure.rs`,
 Cargo and browser suites are intentionally unrun and owned by the coordinator.
 No Chrome, service, manual device check, or spoken-output check was used.
 Parent closure remains with the coordinator.
+
+Repair: corrected the evidence browser suite identifier from
+`layer_provider.browser` to `layer_provider`; the verifier appends
+`.browser.mjs` itself. Re-read the pinned provider and inspected the current
+implementation; no production or test behavior changed. Validated the staged
+report with `python3 scripts/verify_queue_contribution.py --list
+--require-closure-evidence` (selection only, no Cargo or Chrome).
