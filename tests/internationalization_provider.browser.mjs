@@ -1,6 +1,39 @@
 import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
+function assertSameCanvasDrawing(actual, expected, width, height) {
+  assert.equal(actual.length, width * height * 4);
+  assert.equal(expected.length, actual.length);
+  // Readback can switch canvas raster backends. Compare premultiplied RGBA
+  // bidirectionally within one pixel, allowing 32/255 edge-coverage variation.
+  // Unlike a global average, this cannot hide a missing segment in blank space.
+  const matches = (source, target, x, y) => {
+    const sourceIndex = (y * width + x) * 4;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const tx = x + dx;
+        const ty = y + dy;
+        if (tx < 0 || ty < 0 || tx >= width || ty >= height) continue;
+        const targetIndex = (ty * width + tx) * 4;
+        const delta = [0, 1, 2, 3].map(channel => {
+          const sourceScale = channel === 3 ? 1 : source[sourceIndex + 3] / 255;
+          const targetScale = channel === 3 ? 1 : target[targetIndex + 3] / 255;
+          return Math.abs(source[sourceIndex + channel] * sourceScale -
+            target[targetIndex + channel] * targetScale);
+        });
+        if (delta.every(value => value <= 32)) return true;
+      }
+    }
+    return false;
+  };
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      assert.ok(matches(actual, expected, x, y) && matches(expected, actual, x, y),
+        `LTR round trip drawing differs near (${x}, ${y})`);
+    }
+  }
+}
+
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
@@ -89,7 +122,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${hook}.querySelector('[data-value="en"]').click()`);
   await checkSparkline('ltr', 196, 4);
   assert.equal(await evaluate(`${canvas} === window.i18nTestCanvas`), true);
-  assert.deepEqual(await evaluate(canvasPixels), initialLtrPixels, 'LTR round trip restores every RGBA pixel');
+  assertSameCanvasDrawing(await evaluate(canvasPixels), initialLtrPixels, 200, 60);
 
   assert.deepEqual(exceptions, []);
   console.log('InternationalizationProvider: shipped/local catalogs, sparse overrides, layout direction and canvas drawing passed');

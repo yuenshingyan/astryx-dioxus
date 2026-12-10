@@ -188,8 +188,9 @@ Existing production code and showcase were left unchanged.
 - **18 (behavior):** the existing showcase reads ambient context in Sparkline
   and redraws the same canvas on EN → AR → EN. Existing browser assertions check
   host `Intl.Locale`, wrapper/computed/context direction, latest-point alpha and
-  clearing of the opposite side. Added full RGBA comparisons asserting RTL
-  differs from initial LTR and the LTR round trip restores every pixel. New SSR
+  clearing of the opposite side. Added full bitmap comparisons asserting RTL
+  differs from initial LTR and the LTR round trip restores the drawing (with the
+  rasterization tolerance documented below). New SSR
   `ambient_direction_uses_nearest_provider_not_dom_direction` checks default LTR
   inside a DOM RTL wrapper, outer derived RTL, nested explicit LTR despite DOM
   RTL, and restored outer RTL scope. These tests verify behavior without
@@ -207,6 +208,25 @@ Local checks: standalone rustfmt on the changed Rust suite, Node syntax check,
 evidence JSON parsing and `git diff --check`. Cargo, Chrome, background services
 and shared suites were not run per assignment; the evidence declares existing
 executable suites for coordinator execution.
+
+### Assignment 17 integration repair
+
+The coordinator's check at `03e3fe1b4b7072f9c63bd4192b3168ce0d995b4a`
+passed both declared Rust suites but failed the exact RGBA round-trip assertion.
+The logged differences include edge alpha and unpremultiplied color rounding;
+canvas readback can change raster backends, so byte identity is not a stable
+contract. Production drawing remains unchanged. `assertSameCanvasDrawing` now
+compares every pixel in both directions using premultiplied RGBA, a one-pixel
+neighborhood and a maximum per-channel difference of 32/255. This allows local
+antialiasing variation without averaging away a missing or displaced segment.
+The existing latest-point, cleared-opposite-side, direction and identity checks
+remain exact. This is still only a redraw regression check, not pinned parity.
+
+Local repair checks: Node syntax check, synthetic comparator checks (identical
+and edge-jittered output accepted; blank, mirrored, missing-segment and wrong-color
+output rejected), evidence JSON parse and `git diff --check`. Cargo and Chrome
+were not run; combined-suite execution remains with the coordinator. Requirement
+17 and pinned appearance prerequisites above remain BLOCKED.
 
 ## Closure assignment 13 (requirements 13–16)
 
