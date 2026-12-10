@@ -103,6 +103,47 @@ fn every_closed_visual_axis_is_reflected() {
 }
 
 #[test]
+fn color_and_size_axes_are_independent_and_never_add_actions() {
+    for (color, name) in [
+        (CodeColor::Primary, "primary"),
+        (CodeColor::Secondary, "secondary"),
+        (CodeColor::Inherit, "inherit"),
+    ] {
+        for size in [None, Some(CodeSize::Inherit)] {
+            let html = render_element(rsx! {
+                Code { color, size, "npm install" strong { " package" } }
+            });
+            assert!(html.starts_with("<code "), "{html}");
+            assert!(html.ends_with("</code>"), "{html}");
+            assert_eq!(html.matches("<code ").count(), 1, "{html}");
+            assert!(html.contains(&format!("data-color=\"{name}\"")), "{html}");
+            assert_eq!(
+                html.contains("data-size=\"inherit\""),
+                size.is_some(),
+                "{html}"
+            );
+            assert!(
+                html.contains("npm install<strong> package</strong>"),
+                "{html}"
+            );
+            for absent in [
+                "<button",
+                "<a ",
+                "href=",
+                "role=",
+                "tabindex=",
+                "aria-label=",
+                "<pre",
+                "<textarea",
+                "<input",
+            ] {
+                assert!(!html.contains(absent), "{absent}: {html}");
+            }
+        }
+    }
+}
+
+#[test]
 fn root_attributes_compose_but_cannot_forge_visual_axes() {
     let html = render_element(rsx! {
         Code {
