@@ -1,0 +1,11 @@
+{
+  "assignment": "useKeyboardHint-closure-01",
+  "requirements": {
+    "useKeyboardHint:01": "BLOCKED: no hook implementation or recoverable saved port exists. Pinned useKeyboardHint.tsx defines horizontal/default [left,right], vertical [up,down], both [left,right,up,down]. Existing prerequisite suite kbd assertion aliases_symbols_unknown_text_and_duplicate_occurrences_render_without_loss checks all four Kbd arrow glyphs, not hook orientation. No hook assertion or visual comparison exists or was run. Requires shared anchored-hint renderer and context-layer API; see docs/use-keyboard-hint-port.md for exact paths/approval.",
+    "useKeyboardHint:02": "BLOCKED: no executable hook assertion checks default enabled, explicit false, disabled or read-only patterns. Saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb agent-10 record failed with worker exited with code 143 and supplies no implementation tip. Requires shared renderer/context-layer dependencies and coordinator wiring in examples/showcase.rs; no placeholder widget was added.",
+    "useKeyboardHint:03": "BLOCKED: no executable hook assertion checks absent default timer or optional timed dismissal. Reviewed pinned show(): it creates a timeout only when dismissAfterMs is non-null. Port notes retain the WCAG 1.4.13 caution about removal before reading; source inspection is not runtime evidence. Requires the shared layer show/hide and cleanup APIs before timer behavior can be tested on the port.",
+    "useKeyboardHint:04": "BLOCKED: no executable hook assertion checks outside focus-visible entry, arrow/Escape/blur dismissal, or no re-show. The pinned hook requires document-scoped shared Layer dismissal, absent from this tree; src/layer/use_layer.rs only defines LayerPlacement. Prerequisite: approve/access src/layer/ and src/hooks/anchored_hint.rs (or its own directory), plus shared style paths as needed, or supply these upstream-owned APIs. A private Escape listener would change ownership without approval. No manual checks, spoken-output claims, browser execution, or visual comparisons were made."
+  },
+  "rust": ["kbd"],
+  "browser": []
+}
