@@ -229,6 +229,38 @@ This pass ran only focused formatting, JavaScript syntax and diff checks. Rust
 builds and tests, browser suites, and shared verification remain for the
 coordinator. The checklist stays open.
 
+## Text-closure-01 (agent-05)
+
+Verification-only for Text:01–04; no production code, stylesheet or parent
+checklist changes. Reviewed saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(a Stack Toast verification-script correction, not a Text patch) and
+`docs/queue-recovery.md` before adding coverage. Re-read pinned `Text.tsx` and
+`text.stylex.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e` and verified both
+Git blob hashes against the authority table above.
+
+`tests/text_closure.rs` extends the existing `text` suite with all type × size
+combinations, all type × explicit color combinations (including custom theme
+names), and all type × weight × display × assigned-native-tag combinations.
+Assertions check exact spellings, defaults, retained baseline/type metadata,
+independent native semantics and explicit overrides. A focused CSS contract test
+compares each size rule's entire declaration against its font-size token and
+checks ordering after type declarations, preserved leading/weight and code
+family. These are contract assertions, not screenshot comparisons.
+
+Declared executable suites: Rust `text` and `text_closure`; browser `text` on the
+existing `text_patterns` preview. The existing browser suite compares 31
+source-reconstructed fixtures' computed styles and geometry in light/dark and
+checks the explicit code-size override's computed typography. Neither those
+checks nor this SSR/CSS coverage establish pinned raster appearance. No new
+visual-parity claim or manual device/spoken-output claim is made; independently
+executed upstream reference captures and an actual raster comparison remain
+prerequisites for any pinned-appearance claim.
+
+This pass ran direct rustfmt, JavaScript syntax, JSON validation and diff
+whitespace checks only. Cargo, Chrome, browser execution and shared checks were
+not run, per assignment; the coordinator must execute the declared suites.
+Evidence mapping: `docs/closure-evidence/Text-closure-01.json`.
+
 ## Verification
 
 Run from the project root with `CARGO_INCREMENTAL=0`; cargo checks used the
