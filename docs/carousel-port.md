@@ -97,6 +97,55 @@ Cargo and Chrome were not run as instructed; coordinator execution of the
 repaired browser suite is still required. The pinned visual-reference blocker
 above remains unchanged. No integration checkpoint was merged.
 
+## Carousel-closure-05 verification
+
+Read `AGENTS.md`, these port notes and `docs/queue-recovery.md`; reviewed saved
+checkpoint `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and its existing Carousel
+implementation/tests before extending coverage. Fetched and inspected the pinned
+`Carousel.tsx` and specification (blob IDs above), plus `CarouselCards.doc.mjs`
+(`1cf85ce22265352fd822b5da2efa75718d22026d`) and `CarouselCards.tsx`
+(`bd895b81502f1c3cc9528f0a64f5a4b2c06b4c24`) from revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Requirements `Carousel:05`–`:08` already have production implementations; no
+production Rust/JS/CSS was changed. The added showcase controls exercise the
+public Rust handle rather than bypassing it with DOM requests. They expose
+next/previous/indexed commands, live availability queries with completed-response
+counters, and removal while retaining the old handle. An outside-carousel note
+warns against placing essential content only inside horizontal scrolling.
+
+- `carousel_closure` SSR: `custom_names_preserve_carousel_and_slide_semantics`
+  checks custom region, button and slide names, wrapper count and rendered order;
+  `empty_carousel_has_a_region_but_no_numbered_slides` rejects fictitious numbering.
+  Existing `carousel` SSR checks default APG names and attributes.
+- `carousel_closure` browser: invokes all five handle methods in LTR/RTL, compares
+  padded index alignment within 1px, verifies index clamping without page movement,
+  start/middle/end/fit availability and safe retained-handle use after unmount.
+  CDP horizontal-wheel and Shift+vertical-wheel inputs must actually scroll both
+  writing directions. Cards assertions compare all five pinned title/description
+  strings, native snap settling, automatic button/fade edge states and fit
+  suppression, and an unchanged scroll position over a bounded 1200ms idle period.
+- Existing `carousel` browser retains actual Tab/arrow-key checks and accessibility
+  tree assertions. `carousel_wheel` executes production controller/request scripts
+  with simulated DOM boundaries, asserting input filtering, raw wheel deltas,
+  live queries, navigation/loop deltas, fit gating and teardown.
+
+Local checks passed: `node tests/carousel_wheel.mjs`, syntax checks for both
+Carousel browser scripts, standalone rustfmt on changed Rust files, JSON parsing,
+upstream Git-blob digest comparison and `git diff --check`. Cargo, Chrome and all
+shared suites were deliberately not run; the coordinator must run the declared
+Rust and browser suites on the combined commit. No service was started. No manual
+device or spoken-output verification is claimed.
+
+Pinned Cards appearance remains **BLOCKED**: supply reproducible captures from
+the pinned original with viewport, theme, font and start/middle/end/fit setup,
+then run an executable raster comparison against matching port captures. No
+such reference/comparison is available here, and the DOM/mask/geometry tests do
+not establish visual parity. Hook-valued paging and the onboarding recipe remain
+held and were not changed or assessed by this assignment. Evidence is recorded
+in `docs/closure-evidence/Carousel-closure-05.json`; parent closure is left to the
+coordinator.
+
 ## Blocked requirements
 
 `Carousel:04` and `Carousel:11` can use the new `CarouselWithSnapPaging` companion, which preserves `CarouselProps.has_snap: bool`. The exact `Carousel { has_snap: paging }` spelling remains blocked on approval for a public API change. Browser and physical-input verification for the paging companion and example are still open.

@@ -43,6 +43,8 @@ pub(super) fn CarouselExamples() -> Element {
             CarouselSnap {}
             UseSnapPagingExamples {}
             CarouselLoop {}
+            CarouselHandleExample {}
+            p { "Keep essential instructions and actions outside horizontally scrolling content. These carousels never advance automatically." }
             p { "Try Shift + mouse wheel over either row below. The first scrolls left to right; the second is right to left." }
             div { style: "width:220px;max-width:100%",
                 Carousel { label: "No fade example", slides: vec![CarouselSlide {
@@ -132,6 +134,78 @@ fn CarouselLoop() -> Element {
                     },
                     has_loop: true,
                     on_ready: move |value| handle.set(Some(value)),
+                }
+            }
+        }
+    }
+}
+
+/// Keeps the last handle after removal so its lifecycle contract can be exercised.
+#[component]
+fn CarouselHandleExample() -> Element {
+    let mut handle = use_signal(|| None::<CarouselHandle>);
+    let mut is_mounted = use_signal(|| true);
+    let mut availability = use_signal(|| "Not queried".to_owned());
+    let mut query_count = use_signal(|| 0);
+    rsx! {
+        div { id: "carousel-handle-example",
+            h3 { "Imperative navigation" }
+            button { r#type: "button", "data-action": "next",
+                onclick: move |_| { if let Some(value) = handle.read().as_ref() { value.scroll_next(); } },
+                "Next"
+            }
+            button { r#type: "button", "data-action": "previous",
+                onclick: move |_| { if let Some(value) = handle.read().as_ref() { value.scroll_prev(); } },
+                "Previous"
+            }
+            button { r#type: "button", "data-action": "index",
+                onclick: move |_| { if let Some(value) = handle.read().as_ref() { value.scroll_to(1); } },
+                "Second slide"
+            }
+            button { r#type: "button", "data-action": "last",
+                onclick: move |_| { if let Some(value) = handle.read().as_ref() { value.scroll_to(99); } },
+                "Last slide (clamped index)"
+            }
+            button { r#type: "button", "data-action": "query",
+                disabled: handle.read().is_none(),
+                onclick: move |_| {
+                    let value = handle.read().clone();
+                    spawn(async move {
+                        if let Some(value) = value {
+                            let previous = value.can_scroll_prev().await;
+                            let next = value.can_scroll_next().await;
+                            availability.set(format!("previous={previous};next={next}"));
+                            query_count += 1;
+                        }
+                    });
+                },
+                "Query availability"
+            }
+            output { "data-query-count": "{query_count}", "{availability}" }
+            button { r#type: "button", "data-action": "remove",
+                onclick: move |_| is_mounted.set(false), "Remove carousel"
+            }
+            if is_mounted() {
+                div { style: "width:220px;max-width:100%",
+                    CarouselWithControls {
+                        carousel: CarouselProps {
+                            label: "Handle example".to_owned(),
+                            slides: ["First", "Second", "Third"].into_iter().map(|name| CarouselSlide {
+                                key: name.to_owned(),
+                                content: rsx! { div { style: "width:200px;padding-block:16px", "{name}" } },
+                            }).collect(),
+                            gap: SpacingStep::Two,
+                            padding: Some(SpacingStep::Two),
+                            has_snap: false,
+                            has_buttons: true,
+                            has_edge_fade: true,
+                            previous_label: "Previous slides".to_owned(),
+                            next_label: "Next slides".to_owned(),
+                            slide_label: None,
+                            class: String::new(),
+                        },
+                        on_ready: move |value| handle.set(Some(value)),
+                    }
                 }
             }
         }
