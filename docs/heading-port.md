@@ -219,8 +219,9 @@ open `closure-hero`) × (unset, four weights).
   weight metadata/classes, no synthetic role/outline, and the custom type's
   absence from the closed built-in display class map. Existing `heading` tests
   also verify invalid levels and custom-name validation.
-- Browser suite `heading_closure` uses the isolated `heading_patterns` preview
-  (`HEADING_URL`, default `http://127.0.0.1:8086`) and existing CDP helper. It
+- Browser suite `heading_closure` uses the coordinator's showcase (`SHOWCASE_URL`)
+  or isolated `heading_patterns` preview (`HEADING_URL`, default
+  `http://127.0.0.1:8086`) and existing CDP helper. It
   checks 150 tag/type/weight/text records against independent reference records,
   then compares **every decoded RGBA channel** of four 1920×1600 paired PNG
   captures (light/dark × default/caller theme). Each reference cell must contain
@@ -241,6 +242,25 @@ were deliberately not run per assignment; both Rust suites (`heading`,
 `heading_closure`) and browser suites (`heading`, `heading_closure`) are declared
 for coordinator execution. No manual device, screen-reader speech, or passed
 raster result is claimed. Parent closure remains with the coordinator.
+
+### Heading-closure-01 routing repair
+
+The coordinator's integration checkpoint `44ee52cc7ff35e369fd1f40912aa51e52e348f8d`
+reported both focused Rust suites and browser `heading` passing. Browser
+`heading_closure` timed out waiting for its matrix because the verifier serves
+`showcase` with `SHOWCASE_URL`, while the suite read only `HEADING_URL` and
+navigated to the unrelated default port. The matrix is already mounted in both
+previews; no production change was needed.
+
+The suite now prioritizes the coordinator's `SHOWCASE_URL`, retaining the isolated
+preview fallback. The actual capture grid uses a div rather than main, excluding
+showcase-only global main margin, padding and maximum-width from the raster.
+Reference shadow-root markup and exact pixel assertions remain unchanged.
+Local checks: Node syntax, an offline mocked-CDP execution of all four capture
+paths (including URL selection and actual-grid element assertions), JSON parsing,
+and diff whitespace. Mocked execution does not validate pixels or browser paint.
+Cargo and Chrome were not run; coordinator re-execution is required for the
+repaired browser comparison and shared suites.
 
 ### Blocked or outside the queue
 

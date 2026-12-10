@@ -1,4 +1,5 @@
-// Coordinator: serve heading_patterns and set HEADING_URL. Uses owned CDP targets only.
+// Serve heading_patterns (HEADING_URL) or the coordinator's showcase (SHOWCASE_URL).
+// Uses owned CDP targets only.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {openTextPage} from './internal/text_cdp.mjs';
@@ -35,7 +36,8 @@ function present(referenceHtml, scheme, themed, types, weights) {
       }
     }
   } else {
-    const grid = document.createElement('main');
+    // A div avoids the showcase's global main margin/padding/max-width rules.
+    const grid = document.createElement('div');
     grid.style.cssText = 'display:grid;grid-template-columns:repeat(6,320px);grid-auto-rows:64px';
     for (const heading of document.querySelectorAll('#heading-closure-matrix > .astryx-heading')) {
       grid.append(heading.cloneNode(true));
@@ -102,7 +104,9 @@ async function comparePixels(expectedPng, actualPng, {width, height}) {
 
 try {
   await page.send('Emulation.setDeviceMetricsOverride', {width: clip.width, height: clip.height, deviceScaleFactor: 1, mobile: false});
-  await page.send('Page.navigate', {url: process.env.HEADING_URL ?? 'http://127.0.0.1:8086'});
+  await page.send('Page.navigate', {
+    url: process.env.SHOWCASE_URL ?? process.env.HEADING_URL ?? 'http://127.0.0.1:8086',
+  });
   await page.waitFor('document.querySelectorAll("#heading-closure-matrix > .astryx-heading").length === 150');
   assert.equal(await page.evaluate('getComputedStyle(document.documentElement).fontSize'), '16px');
   assert.ok(await page.evaluate(`document.fonts.load('400 42px Figtree').then(faces => faces.some(face => face.family === 'Figtree'))`));
