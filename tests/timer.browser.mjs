@@ -41,6 +41,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const [inline] = readings('h3', 'Timer — Inline');
     const copy = inline.parentElement.parentElement;
     const matching = sample('Match surrounding text');
+    const typographyReadings = readings('h3', 'Timer — Typography');
+    const [defaultStyle, emphasizedStyle] = typographyReadings.map(time => getComputedStyle(time));
     return {
       elapsed: [sample('Elapsed duration').textContent, typography(sample('Elapsed duration'))],
       stopwatch: sample('Stopwatch clock').textContent,
@@ -52,7 +54,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       formats: pair('Timer — Formats'),
       pairTypography: ['Timer', 'Timer — Formats'].map(title => readings('h3', title).map(typography)),
       inline: [copy.textContent.startsWith('Processing for '), matchesCopy(inline), typography(inline)],
-      typography: readings('h3', 'Timer — Typography').map(typography),
+      inlineContext: [copy.dataset.type, copy.dataset.color,
+        copy.textContent === 'Processing for ' + inline.textContent],
+      typography: typographyReadings.map(typography),
+      typographyContrast: [
+        typographyReadings.map(time => time.parentElement.previousElementSibling.textContent),
+        parseFloat(emphasizedStyle.fontSize) > parseFloat(defaultStyle.fontSize),
+        Number(emphasizedStyle.fontWeight) > Number(defaultStyle.fontWeight),
+        typographyReadings.every(time => /^\\d+m \\d{2}s$/.test(time.textContent)),
+      ],
     };
   })()`);
   assert.match(examples.elapsed[0], /^\d+s$/);
@@ -72,6 +82,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.ok(secondsDifference >= -1 && secondsDifference <= 60, String(secondsDifference));
   }
   assert.deepEqual(examples.inline, [true, true, ['inherit', 'inherit', null, null]]);
+  assert.deepEqual(examples.inlineContext, ['body', 'primary', true]);
+  assert.deepEqual(examples.typographyContrast, [['Default', 'Emphasized'], true, true, true]);
   assert.deepEqual(examples.typography, [
     ['supporting', 'secondary', null, null], ['body', 'primary', 'xl', 'semibold'],
   ]);

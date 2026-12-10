@@ -184,6 +184,45 @@ style assertions above are behavioral checks, not visual parity evidence.
 Parent closure remains with the coordinator; see
 `docs/closure-evidence/Timer-closure-09.json`.
 
+## Timer-closure-13: inherited status copy and typography contrast
+
+Read `AGENTS.md`, recovery notes, saved Timer implementation/showcase at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and the pinned
+`TimerInline.tsx`, `TimerInline.doc.mjs`, `TimerTypography.tsx`, and
+`TimerTypography.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Both named examples already match their source composition; production,
+showcase, and CSS are unchanged.
+
+- **Timer:13:** Added `timer_closure` test
+  `inline_status_copy_inherits_body_primary_without_overrides`: body/primary
+  outer status copy, nested inherit/inherit Timer without size/weight overrides,
+  and native zero duration. Existing `timer.browser` compares inline computed
+  color, font size/weight/family and line height to surrounding copy and checks
+  inline display. Added `inlineContext` assertion for body/primary context and
+  exact `Processing for ` plus current reading (not merely a prefix).
+- **Timer:14:** Added `timer_closure` test
+  `typography_default_and_emphasis_keep_the_same_initial_duration`: supporting/
+  secondary defaults without overrides versus body/xl/primary/semibold, both
+  initially `0s`/`PT0S`. Existing browser tuples verify the named example's
+  overrides; added `typographyContrast` assertion for Default/Emphasized labels,
+  strictly larger computed font size and weight, and minute/second readings.
+  These are behavior/typography checks, not screenshot comparisons.
+
+Checks run: `node --test tests/timer_scheduler.mjs` (six passed),
+`node --check tests/timer.browser.mjs`, `rustfmt --edition 2024 --check
+ tests/timer_closure.rs`, and `git diff --check` passed. Cargo, Chrome and shared
+checks were not run per assignment. Coordinator must execute `timer_closure`,
+`timer`, and `timer.browser` against the mounted showcase.
+
+**BLOCKED (pinned appearance, Timer:13–14):** No reproducible pinned upstream
+reference captures or actual rendered-output comparison fixture are available.
+Prerequisite: upstream Inline/Typography captures with controlled clock, fonts,
+theme, viewport and browser engine, plus an executable test comparing Dioxus
+rendered output against them. Browser capture/comparison execution belongs to
+the coordinator because Chrome is prohibited here. No visual parity, manual
+device checks or spoken output is claimed. Parent closure remains with the
+coordinator; see `docs/closure-evidence/Timer-closure-13.json`.
+
 ### Integration repair
 
 The coordinator's `timer` run at integration checkpoint
