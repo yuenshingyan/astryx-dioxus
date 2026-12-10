@@ -1,0 +1,27 @@
+{
+  "revision": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "files": [
+    {
+      "path": "packages/core/src/TopNav/TopNav.tsx",
+      "git_blob": "4c6626fdd8f206a6f4a1bd4e21f9c3c6bd76e788"
+    },
+    {
+      "path": "packages/core/src/TopNav/TopNav.doc.mjs",
+      "git_blob": "af915b605b358bf2da3116a59161ef2c4dbcfa1c"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/TopNav/TopNavShowcase.tsx",
+      "git_blob": "504ad729bdbe1d4a47001aa3f65ef4d0b9309b1a"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/TopNav/TopNavShowcase.doc.mjs",
+      "git_blob": "270cdf2466ad89fbfba93fca537d5becfa40755f"
+    },
+    {
+      "path": "packages/core/src/theme/tokens.stylex.ts",
+      "git_blob": "ec6ecd40da08501602ad730274d028d79640a1c9"
+    }
+  ],
+  "scope": "Source-derived default-mode container replay. Leaf component DOM and styles held constant, not a published composite reference capture.",
+  "capture": "top_nav_closure captures independent reference and actual root at identical viewport, theme, direction and widths; compares every RGBA channel."
+}

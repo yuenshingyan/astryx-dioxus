@@ -13,9 +13,19 @@ Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/
 ### Verification only
 
 - **01–03:** The previous checkpoint verified alias precedence and default naming in SSR, and landmark naming, RTL centering, and narrow wrapping in Chrome. Added an SSR assertion for the custom landmark and ordered slot contents, and browser assertions for the centered example at wide and narrow widths.
-- **04–10:** Added browser assertions for all seven compositions, including hover transfer without stealing focus, switching from a keyboard-opened popup to a hovered sibling, full bar-width anchoring and promotion placement, and the linked logo/profile action. Published visual comparison is still open.
+- **04–10:** Added browser assertions for all seven compositions, including hover transfer without stealing focus, switching from a keyboard-opened popup to a hovered sibling, full bar-width anchoring and promotion placement, and the linked logo/profile action. Published visual comparison is still open (including the composite TopNavShowcase; see the TopNav-closure-01 evidence boundary below).
 - Cargo/SSR and browser checks were not run in this queue. The coordinator runs them and regenerates `assets/astryx.css`. The checklist remains open; its activation-only note predates the separate Mega Menu hover checkpoint.
 
 ### Blocked items
 
-None in this assignment. Automatic mobile bar/drawer placement and full upstream menu focus/hover parity are separate integration work.
+Automatic mobile bar/drawer placement and full upstream menu focus/hover parity are separate integration work.
+
+## TopNav-closure-01 evidence boundary
+
+- Reviewed saved tree `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md` before editing. That commit changes only Stack Toast verification; the existing TopNav tests/layout and seven compositions were retained without production edits.
+- Retrieved and read pinned `TopNav.tsx`, `TopNav.doc.mjs`, `TopNavShowcase.tsx`, and `TopNavShowcase.doc.mjs`. Exact source copies and Git blob hashes are in `tests/fixtures/top-nav-closure/`. The docs have no finite visual variants and name the block `TopNav` / `Top Nav`. Five destinations and shallow menus are recommendations, not component restrictions.
+- Existing `top_nav` SSR tests verify explicit-start precedence, children fallback, default/custom labels and heading/start/center/end order. New `top_nav_closure` SSR tests verify the empty balancing end region when only center is supplied, plus caller-owned breadcrumbs, a primary link, a one-level More menu, search input and CTA in ordinary mode.
+- Existing `top_nav` browser suite asserts the catalog title, primary destinations, navigation accessibility-tree name, wide centering, RTL flank order and narrow wrapping. It also covers the other six compositions; those are not claimed closed here.
+- New `top_nav_closure` browser suite captures reference and actual PNGs in-process, checks exact region bounds and every RGBA channel at 600/300px ordinary and 720/220px centered widths, in LTR/RTL and light/dark. Its independent container CSS is transcribed from the pin with resolved spacing tokens. Leaf component DOM/styles are deliberately held constant: this proves only TopNav-owned container layout/paint, not logo/icon/Button fidelity or the complete published showcase. It is a comparison test, not a DOM-only visual claim. It requires the existing showcase server and coordinator-owned Chrome.
+- Local validation: JavaScript syntax, direct rustfmt, source hash/JSON validation and diff checks only. Cargo, browser captures and interaction suites were not run, as instructed; coordinator execution is required.
+- **BLOCKED for full pinned composite appearance:** supply a reproducible capture of the pinned TopNavShowcase with its original theme/font/icon assets (or an approved complete independent source replay), and run the reference-versus-Rust raster comparison. The current showcase uses replacement outline paths. Container-only replay and title/DOM assertions do not close this visual boundary. No manual device or spoken-output checks are claimed. Parent checklist closure remains coordinator-owned.
