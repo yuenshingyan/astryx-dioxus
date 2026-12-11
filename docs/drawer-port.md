@@ -1,5 +1,48 @@
 # Drawer
 
+## Drawer-closure-17 (requirements 17–19)
+
+Reviewed `AGENTS.md`, both Drawer port notes, recovery notes and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification tooling,
+not a Drawer patch). Read `Drawer.tsx`, `useDrawerDialogPresence.ts` and all three
+assigned `.doc.mjs`/`.tsx` template pairs directly from Meta Astryx pin
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production behavior,
+showcase and CSS were retained.
+
+Executable browser suite `drawer` now additionally asserts:
+- **17:** native Enter on the Basic launcher opens controlled state and focuses
+  the content fallback; native Enter on its Close exits and restores launcher
+  focus. Existing Escape, pointer scrim and pointer Close paths each assert focus
+  return to that same launcher.
+- **18:** pointer Close on the start example updates `data-open=false` and restores
+  its launcher. Existing comparisons check full-height logical placement and
+  actual entry/exit transform offsets of one signed panel width in LTR and RTL.
+- **19:** each stable width control lowers its exact `--_drawer-width` and updates
+  the displayed budget (not stale selection). Existing pixel/rem/percentage
+  `offsetWidth` comparisons cover desktop, 420px and 320px widths, plus the
+  640/641px breakpoint; each exit restores its selected launcher.
+
+Existing executable Rust suite `drawer_closure` covers the actual named examples
+and width prop lowering through `basic_and_scrim_showcases_compose_named_drawers_with_layout_and_close`,
+`start_showcase_composes_logical_navigation_with_caller_exit`,
+`width_showcase_exposes_pixel_rem_and_percentage_budgets`, and
+`width_budgets_and_experimental_default_lower_without_overriding_theme_padding`.
+These are markup/behavior assertions, not pinned appearance comparisons.
+
+Validation: Node syntax, evidence JSON parsing and diff whitespace checks only.
+Cargo and Chrome were deliberately not run; coordinator execution of Rust
+`drawer`/`drawer_closure` and browser `drawer` is required. No manual device or
+spoken-output checks are claimed. Parent closure remains with the coordinator.
+
+**BLOCKED (pinned appearance, 17–19):** Reproducible reference captures of pinned
+Basic, Start (LTR/RTL), and Widths (pixel/rem/percentage at desktop/mobile), with
+viewport, theme, font and direction metadata, plus an executable raster comparison
+against Rust-rendered captures are required. None were available. Current Basic
+adds an edit trigger/input and RTL wrapper; Start adds navigation links; Widths
+adds explanatory text and an experimental control. These existing adaptations
+are not claimed visually identical to the pinned templates. DOM geometry and
+computed transforms cannot replace the required capture comparison.
+
 ## Drawer-closure-13 (requirements 13–16)
 
 Reviewed `AGENTS.md`, both component notes, recovery notes and saved Git result

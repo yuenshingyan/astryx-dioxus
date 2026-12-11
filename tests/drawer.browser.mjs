@@ -84,6 +84,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await clickAt(await pointOf(closeButton(drawer)));
   await waitFor(`!${drawer} && document.activeElement === ${trigger}`);
 
+  // Basic's launcher and consumer exit also work through native keyboard activation.
+  await evaluate(`${trigger}.focus()`);
+  await press('Enter', 13);
+  await waitFor(`${drawer} && document.activeElement === ${content(drawer)}`);
+  await settled(drawer);
+  assert.equal(await evaluate(`${drawer}.dataset.open`), 'true', 'Enter on Basic trigger updates controlled state');
+  await evaluate(`${closeButton(drawer)}.focus()`);
+  await press('Enter', 13);
+  await waitFor(`!${drawer} && document.activeElement === ${trigger}`);
+
   const start = surface('Navigation');
   await launch(button('Open start drawer'));
   await waitFor(`${start}.matches(':modal')`);
@@ -100,8 +110,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     })()`), [direction === 'rtl' ? await evaluate('innerWidth - 400') : 0, 0, await evaluate('innerHeight')]);
   }
   await evaluate(`${start}.parentElement.removeAttribute('dir')`);
-  await escape();
-  await waitFor(`!${start}.open`);
+  await clickAt(await pointOf(closeButton(start)));
+  await waitFor(`!${start}.open && document.activeElement === ${button('Open start drawer')}`);
+  assert.equal(await evaluate(`${start}.dataset.open`), 'false', 'start header Close updates controlled state');
 
   // Verify the slide, not only the final logical anchoring. Hold each real
   // transition at its start so machine speed cannot skip the offscreen state.
@@ -481,6 +492,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await launch(button(budget));
     await waitFor(`${widths}.open`);
     assert.equal(await evaluate(`${widths}.offsetWidth === ${expected} && !${motion(widths)}`), true, `${width}px, ${budget}`);
+    if (budget !== 'Full-width on mobile (experimental)') {
+      assert.equal(await evaluate(`${widths}.style.getPropertyValue('--_drawer-width')`), budget, 'selected control lowers its exact width budget');
+      assert.equal(await evaluate(`${widths}.querySelector('.astryx-layout-content').textContent.startsWith('Width: ${budget}.')`), true, 'body reflects the selected width rather than stale state');
+    }
     await escape();
     await waitFor(`!${widths}.open && document.activeElement === ${button(budget)}`);
   }

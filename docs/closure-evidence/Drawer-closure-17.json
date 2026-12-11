@@ -1,0 +1,10 @@
+{
+  "assignment": "Drawer-closure-17",
+  "requirements": {
+    "Drawer:17": "Browser drawer asserts Enter on the Basic launcher sets data-open=true and focuses the content fallback; Enter on Close, pointer Close, Escape and a paired pointer scrim press each exit and restore the actual launcher. Rust basic_and_scrim_showcases_compose_named_drawers_with_layout_and_close asserts named Layout/header/body and exactly one Close. BLOCKED for pinned appearance: need reproducible Basic reference captures with viewport/theme/font/direction metadata and an executable raster comparison; DOM assertions are not visual parity.",
+    "Drawer:18": "Browser drawer compares start-panel left/top/full height in LTR and RTL, pauses real transform transitions to compare entry/exit offsets to one signed panel width, follows each navigation destination and verifies launcher focus return; pointer header Close additionally sets data-open=false and restores focus. Rust start_showcase_composes_logical_navigation_with_caller_exit asserts start side, default 400px budget, navigation and caller exit. BLOCKED for pinned appearance: need reproducible pinned Start LTR/RTL captures and executable raster comparison with Rust output.",
+    "Drawer:19": "Browser drawer compares offsetWidth to pixel/rem/percentage budgets at desktop, 420px and 320px viewports and rem at 640/641px; checks each selected control lowers the exact --_drawer-width and updates body budget text, then restores that launcher on exit. Rust width_showcase_exposes_pixel_rem_and_percentage_budgets checks real controls and initial 320px; width_budgets_and_experimental_default_lower_without_overriding_theme_padding checks numeric/CSS prop lowering. BLOCKED for pinned appearance: need reproducible pinned Widths captures for all three budgets at desktop/mobile with viewport/theme/font/direction metadata and executable raster comparison. Tests were not executed in Cargo or Chrome locally; coordinator execution is required."
+  },
+  "rust": ["drawer", "drawer_closure"],
+  "browser": ["drawer"]
+}
