@@ -1,5 +1,52 @@
 # Drawer
 
+## Drawer-closure-05 (requirements 05–08)
+
+Integration repair: the coordinator's browser run reached the lone Section
+zero-padding probe and failed on strict `0` versus `-0` equality. Both top and
+bottom margin assertions now use `0 - pixels`, matching CSS's unsigned zero
+while preserving exact negative expectations for nonzero steps. Production
+code is unchanged. Node syntax and an offline execution of the actual assertion
+block passed for all eleven CSS-serialized steps; deliberately incorrect top
+and bottom margins were rejected. JSON parse and diff whitespace checks passed.
+Cargo and Chrome remain unrun locally; coordinator must rerun `drawer`.
+
+Reviewed project instructions, both port notes, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (queue tooling, not Drawer).
+Re-read `Drawer.tsx`, `Drawer.doc.mjs`, and `useDrawerDialogPresence.ts` directly
+from Meta Astryx pin `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The behavior already exists; production code, showcase and CSS are unchanged.
+
+- Rust `drawer_closure`: `every_padding_step_lowers_to_its_container_token`
+  covers all eleven public steps; `width_budgets_and_experimental_default_lower_without_overriding_theme_padding`
+  covers default/numeric/CSS budgets, omitted/false experimental flags and
+  preservation of the theme padding fallback.
+- Browser `drawer`: added default-budget comparisons at 1200/640/420/320px,
+  all-step Layout region insets and once-only header geometry, theme override
+  and spacing-4 fallback. Temporary CSS probes compare Section/Table/Divider
+  edges inside the actual Drawer; these are not full component integration or
+  raster tests. Bottom safe-area emulation at 0/24px checks additive padding
+  for every step and survival below Section bleed. This requires Chromium's
+  experimental `Emulation.setSafeAreaInsetsOverride` command (confirmed against
+  the DevTools protocol schema); no substitute custom-property inset is used.
+- Existing body-scroll/footer-pinning, caller autofocus, required refusal,
+  sibling last-opened/top-only Escape and focus-return assertions are retained.
+  Added body-node identity during exit and explicit non-nesting of sibling
+  hosts. No caching of caller-selected children was introduced.
+
+Validation: standalone rustfmt, Node syntax, JSON parse and diff whitespace
+checks only. Cargo and Chrome deliberately unrun; coordinator must execute
+Rust suites `drawer`/`drawer_closure` and browser suite `drawer`. No manual
+hardware or spoken-output checks were performed. Parent closure stays with
+the coordinator.
+
+**BLOCKED (pinned appearance):** Need reproducible captures from the pinned
+reference with viewport, theme, font and direction metadata, and an executable
+raster comparison with Rust-rendered output. Geometry and computed CSS do not
+prove appearance parity. The pre-existing non-modal-above-modal interactivity
+limit below also remains: native modal inertness requires an approved shared
+hosting design, not nested Drawers.
+
 ## Drawer-closure-01 (requirements 01–04)
 
 Reviewed `AGENTS.md`, both Drawer port notes, `docs/queue-recovery.md`, and saved
