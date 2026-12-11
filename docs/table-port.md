@@ -252,4 +252,62 @@ tests in `use_table_infinite_scroll_closure` (all passed), JSON parsing and
 was run; the coordinator runs declared suites on the combined commit and keeps
 parent closure.
 
+## Table-closure-21 audit (partial; BLOCKED)
+
+Read `AGENTS.md`, README setup guidance, all eight Table-family port notes and
+`docs/queue-recovery.md`. Reviewed saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: it changes only Stack Toast verifier
+scripts; there is no Table work to recover from it. Downloaded and read the four
+assigned CLI template `.tsx`/`.doc.mjs` pairs from upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected current component,
+filtering/toolbar implementation, showcases and focused suites. Existing
+behavior did not require production changes.
+
+- **Table:21:** `use_table_column_settings` already checks the Columns listbox
+  name, disabled essential Name option, hiding columns, appending a restored
+  column with all five users' cells in matching order, and essential-column
+  retention. Its Rust suite checks controlled requests without mutating caller
+  definitions. No duplicate test was added. This is the native MultiSelector
+  adaptation, not proof of pinned picker appearance.
+- **Table:22:** Extended `table_closure` to compare each existing header's filter
+  label, SVG presence, empty visible text and dialog popup semantics; ID must
+  have no trigger. Real CDP Enter/Escape events must toggle both `aria-expanded`
+  and `:popover-open`. Existing `use_table_filtering_closure` checks draft,
+  dismissal, Apply/Reset and filtered rows. The fixture has two members and
+  Name/Status/Team/Joined/Score, not the pinned five employees with
+  Name/Email/Role/Department. Exact fixture parity requires permission to edit
+  `examples/showcase/use_table_filtering.rs` outside this allowlist, or a
+  coordinator-supplied equivalent fixture.
+- **Table:23:** Existing `table_selection_toolbar` compares unchanged table
+  content offset on selection and fixed bar position versus moving table across
+  scroll. Added actual capped-height/overflow checks, comparison of sticky bar
+  offset with the caller's computed inset, and clearing while scrolled: reserved
+  space must preserve the original table content offset and all 15 report rows.
+  The fixture is a 16rem/15-report/md-toolbar adaptation without metric cards,
+  not the pinned 640px/40-user/sm-toolbar recipe.
+- **Table:24:** Extended `table_closure` to compare every heading and numeric
+  value against the pinned five metric rows, and logical-end alignment on all
+  numeric body cells. Existing `table` checks compact padding, interior grid
+  borders, suppressed final borders, scroll/focus and accessible names. The
+  fixture does not reproduce the pinned proportional(2) Metric/four 90px
+  columns or quarter-header alignment. Exact sizing needs the compatible
+  coordinator-approved Table-owned geometry contract (current columns have only
+  key/header), or approval of a scoped caller-sized adaptation.
+
+**Pinned appearance remains BLOCKED for all four recipes.** Required:
+reproducible pinned references with viewport, DPR, font, theme and relevant
+picker/filter/selection/scroll state metadata, matching port captures, and an
+executable raster comparison. Existing isolated cell/header/row replays are not
+full-recipe comparisons. No DOM or geometry assertion here claims visual parity.
+No manual device or spoken-output check was performed.
+
+Declared existing executable Rust suites: `table`, `use_table_column_settings`,
+`table_selection_toolbar`. Browser suites: `table`, `table_closure`,
+`use_table_column_settings`, `use_table_filtering_closure`,
+`table_selection_toolbar`. Local verification: Node syntax checks for both edited
+browser suites, evidence JSON parsing and `git diff --check`. Cargo, Chrome,
+runtime suites and background services were deliberately not run; the coordinator
+runs the suites on the combined commit and retains parent closure. Evidence:
+`docs/closure-evidence/Table-closure-21.json`.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.

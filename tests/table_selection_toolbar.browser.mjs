@@ -95,6 +95,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     `(${element}.getBoundingClientRect().top - ${floating}.getBoundingClientRect().top)`;
   const tableTop = topInScrollport(`${floating}.querySelector('table')`);
   const unselectedTableTop = await evaluate(`${tableTop} + ${floating}.scrollTop`);
+  assert.equal(await evaluate(`(() => {
+    const region = ${floating};
+    const style = getComputedStyle(region);
+    const padding = style.boxSizing === 'content-box'
+      ? parseFloat(style.paddingBlockStart) + parseFloat(style.paddingBlockEnd) : 0;
+    return style.overflowY === 'auto' && style.maxBlockSize !== 'none'
+      && region.clientHeight <= parseFloat(style.maxBlockSize) + padding + 1
+      && region.scrollHeight > region.clientHeight;
+  })()`), true, 'floating example has a capped, independently overflowing scroll region');
   await click(`${checkboxes(floating)}[1]`);
   await waitFor(matches(floatingToolbar, '1 selected'));
   await assertToolbarContract(floatingToolbar, 'md', 'section');
@@ -114,6 +123,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const scrollDelta = afterScroll - beforeScroll;
   assert.ok(Math.abs(afterBar - beforeBar) < 1, `${beforeBar} → ${afterBar}`);
   assert.ok(Math.abs((beforeTable - afterTable) - scrollDelta) < 1, `${beforeTable} → ${afterTable}; scroll delta ${scrollDelta}`);
+  const stickyInset = await evaluate(`parseFloat(getComputedStyle(${floatingSurface}).insetBlockStart)`);
+  assert.ok(Math.abs(afterBar - stickyInset) < 1, 'caller sticky inset is relative to the capped scrollport');
+  await click(`${floatingToolbar}.querySelector('.astryx-toolbar__end button')`);
+  await waitFor(`!${floatingToolbar} && ${counts(floating, 0, 16)}`);
+  const clearedTableTop = await evaluate(`${tableTop} + ${floating}.scrollTop`);
+  assert.ok(Math.abs(clearedTableTop - unselectedTableTop) < 1,
+    'removing selection restores reserved space without shifting the table');
+  assert.equal(await evaluate(`${floating}.querySelector('tbody').rows.length`), 15,
+    'clearing selection retains every caller-owned report row');
 
   const matching = byId('matching-reports-example');
   const actions = byId('matching-reports-actions');
