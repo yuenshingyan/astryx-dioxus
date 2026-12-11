@@ -121,7 +121,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${card}.querySelector('[data-code-block-status]').textContent === 'Copied code'`);
   assert.equal(await evaluate('window.copiedCode'), 'let answer = 42;\n');
   const scrollable = "document.querySelector('#code-block-scrollable-example pre')";
-  assert.ok(await evaluate(`${scrollable}.clientHeight <= 280 && ${scrollable}.scrollHeight > ${scrollable}.clientHeight`));
+  // max-block-size bounds the content box; clientHeight also includes block padding.
+  const scrollMetrics = await evaluate(`(() => {
+    const viewport = ${scrollable};
+    const style = getComputedStyle(viewport);
+    return {
+      maxBlockSize: style.maxBlockSize,
+      contentHeight: viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+      clientHeight: viewport.clientHeight,
+      scrollHeight: viewport.scrollHeight,
+      overflowY: style.overflowY,
+    };
+  })()`);
+  assert.equal(scrollMetrics.maxBlockSize, '280px');
+  assert.ok(scrollMetrics.contentHeight > 0 && scrollMetrics.contentHeight <= 280,
+    `scrollable content box must respect max_height: ${JSON.stringify(scrollMetrics)}`);
+  assert.ok(scrollMetrics.scrollHeight > scrollMetrics.clientHeight,
+    `the 50-line sample must overflow vertically: ${JSON.stringify(scrollMetrics)}`);
+  assert.equal(scrollMetrics.overflowY, 'auto');
   const snippet = "document.querySelector('#code-block-snippet-example .astryx-code-block:last-child pre')";
   assert.ok(await evaluate(`${snippet}.scrollWidth > ${snippet}.clientWidth`));
   const terminal = "document.querySelector('#code-block-terminal-example .astryx-code-block')";
