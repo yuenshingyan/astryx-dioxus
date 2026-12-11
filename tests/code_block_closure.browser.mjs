@@ -25,7 +25,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       return {
         background: getComputedStyle(block).backgroundColor,
         keywordColors: Array.from(block.querySelectorAll('[data-syntax-token=keyword]'), el => getComputedStyle(el).color),
-        header: block.querySelector('.astryx-code-block__header').textContent,
+        // Copy's tooltip is mounted inside the header too; read only its label.
+        header: block.querySelector('.astryx-code-block__header > span').textContent,
+        copyLabel: block.querySelector('button.astryx-code-block__copy').getAttribute('aria-label'),
         rows: Array.from(block.querySelectorAll('.astryx-code-block__line'), row => ({
           number: row.querySelector('[data-number]') ? Number(row.querySelector('[data-number]').dataset.number) : null,
           highlighted: row.dataset.highlighted === 'true',
@@ -48,6 +50,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   }
   assert.equal(ordinary.header, 'excerpt.ts — ts');
   assert.equal(diff.header, 'ts diff');
+  assert.deepEqual(metrics.map(({copyLabel}) => copyLabel), ['Copy code', 'Copy code', 'Copy code'],
+    'Copy remains independently named rather than contributing to the title/language label');
   for (const block of [ordinary, diff]) {
     assert.deepEqual(block.rows.map(row => row.number), [40, 41, 42, 43, 44, 45]);
     assert.deepEqual(block.rows.filter(row => row.highlighted).map(row => row.number), [40, 43, 44],
