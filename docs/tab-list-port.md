@@ -28,6 +28,11 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/s
 - The coordinator's integration run failed `all_sizes_inherit_and_selection_is_owned_by_the_list`: its global `data-size="sm"` count included the two decorative paging icons. Scoped the assertion to the navigation wrapper and the two `data-tab-value` elements, asserting exactly three elements and the requested size on each. Paging icons retain their independent small size; production code is unchanged.
 - Repair checks: standalone `rustfmt --check tests/tab_list_closure.rs`, evidence JSON parsing, and `git diff --check`. Cargo/browser suites remain unrun here as instructed; coordinator rerun required.
 
+### Browser readiness repair
+
+- The integration checkpoint `b92833aadea3389ee7f5bedd353a51fa525fd0ba` passed both focused Rust suites and `tab_list` browser checks, but `tab_list_closure` threw during its initial wait: the probe was not mounted yet. Made both probe-to-strip and strip-to-tab selector chains null-safe so the existing bounded readiness wait can poll until selection mounts. No production behavior, timing limit, or assertions changed.
+- Re-read pinned upstream `TabList.tsx` and reviewed the saved source and recovery notes. Ran `node --check tests/tab_list_closure.browser.mjs` and a Node VM check of the actual initial wait expression: absent probe, absent strip, and absent tab return false; a mounted selected tab returns true. Evidence JSON parsing and `git diff --check` passed. Cargo and Chrome were not run; the coordinator must rerun the declared suites.
+
 ## Blocked by file ownership
 
 - `src/lib.rs` must re-export `TabListLayout` and `TabListOverflow` alongside `TabListProps` for typed use from downstream crates. This file is outside the assigned paths. The props already accept `"hug"`/`"fill"` and `"auto"`/`"scroll"`/`"visible"` directly.

@@ -4,9 +4,10 @@ import {withTarget} from './card_metrics.mjs';
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8227'});
   const root = "document.getElementById('tab-list-controlled-probe')";
-  const strip = `${root}.querySelector('.astryx-tab-strip')`;
-  const first = `${strip}.querySelector('[data-tab-value=first]')`;
-  const last = `${strip}.querySelector('[data-tab-value=last]')`;
+  // Navigation can complete before Dioxus mounts the probe and its strip.
+  const strip = `${root}?.querySelector('.astryx-tab-strip')`;
+  const first = `${strip}?.querySelector('[data-tab-value=first]')`;
+  const last = `${strip}?.querySelector('[data-tab-value=last]')`;
   await waitFor(`${first}?.getAttribute('aria-current') === 'true'`);
   await evaluate(`${last}.click()`);
   await waitFor(`document.getElementById('tab-list-requested').textContent === 'last'`);
