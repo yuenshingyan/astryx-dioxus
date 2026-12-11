@@ -204,3 +204,19 @@ absent-input and mounted-input documents, and `git diff --check` passed.
 Cargo and browser execution were not run per assignment; the coordinator must
 rerun the declared suites. Existing API approval and visual-reference blockers
 remain unchanged.
+
+### Closure-09 message-absence assertion repair
+
+Checkpoint `cebe2dda` failed the message-less caller-error SSR test because its
+`class="astryx-field-status` substring also matched the decorative
+`astryx-field-status__core-glyph` inside the attached error icon. The test now
+checks absence of the message renderer's `data-astryx-field-status` marker and
+explicitly checks that the attached status icon remains present. Invalidity,
+committed value, description, no dangling message ID and no rejection assertions
+remain unchanged; production code is unchanged.
+
+Targeted `rustfmt --check`, an offline regression against the coordinator's
+actual failure HTML (including verification of the marker in the FieldStatus
+renderer), and `git diff --check` passed. Cargo and Chrome were not run per
+assignment rules; the coordinator must rerun the declared suites. Existing
+public API approval and visual-reference blockers remain unchanged.

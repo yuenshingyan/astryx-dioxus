@@ -51,7 +51,8 @@ fn number_input_message_less_caller_error_keeps_invalidity_without_dangling_stat
         assert!(control.contains("aria-describedby=\""), "{html}");
         assert!(html.contains("Committed amount"), "{html}");
         assert!(!html.contains("unused-status"), "{html}");
-        assert!(!html.contains("class=\"astryx-field-status"), "{html}");
+        assert!(!html.contains("data-astryx-field-status="), "{html}");
+        assert!(html.contains("astryx-number-input__status-icon"), "{html}");
         assert!(!control.contains("data-rejected"), "{html}");
     }
 }
