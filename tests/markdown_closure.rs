@@ -4,7 +4,10 @@ use dioxus::prelude::*;
 use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
-    CitationSource, CitationVariant, HeadingLevel, Markdown, MarkdownDensity, TextDisplay,
+    CitationSource, CitationVariant, HeadingLevel, Markdown, MarkdownAutolink,
+    MarkdownCitationRenderProps, MarkdownCodeRenderProps, MarkdownComponents, MarkdownContentAlign,
+    MarkdownDensity, MarkdownHeadingRenderProps, MarkdownImageRenderProps, MarkdownLinkRenderProps,
+    MarkdownMathRenderProps, SizeValue, TextDisplay,
 };
 
 fn sources() -> HashMap<String, CitationSource> {
@@ -193,4 +196,310 @@ fn citation_resolution_is_opt_in_and_does_not_consume_explicit_links_or_code() {
         assert!(html.contains("Citation 1: Alpha source"), "{html}");
         assert!(html.contains("Citation 2: Beta source"), "{html}");
     }
+}
+
+#[test]
+fn prose_width_and_alignment_defaults_equal_explicit_values() {
+    let source = "# Heading\n\nProse\n\n- Item\n\n> Quote\n\n| Header |\n| --- |\n| Cell |\n\n```text\ncode\n```";
+    let omitted = render_element(rsx! { Markdown { source } });
+    let explicit = render_element(rsx! {
+        Markdown { source, content_width: SizeValue::Pixels(680.0), content_align: MarkdownContentAlign::Start }
+    });
+    assert_eq!(omitted, explicit);
+    assert!(omitted.contains("--_markdown-width:680px;"), "{omitted}");
+    assert!(
+        omitted.contains("data-content-align=\"start\""),
+        "{omitted}"
+    );
+    for width in [SizeValue::Pixels(347.0), SizeValue::from("52ch")] {
+        for align in [MarkdownContentAlign::Start, MarkdownContentAlign::Center] {
+            let html = render_element(
+                rsx! { Markdown { source, content_width: width.clone(), content_align: align } },
+            );
+            let css = match &width {
+                SizeValue::Pixels(_) => "347px",
+                _ => "52ch",
+            };
+            assert!(
+                html.contains(&format!("--_markdown-width:{css};")),
+                "{html}"
+            );
+            let alignment = if align == MarkdownContentAlign::Start {
+                "start"
+            } else {
+                "center"
+            };
+            assert!(
+                html.contains(&format!("data-content-align=\"{alignment}\"")),
+                "{html}"
+            );
+            for wide in ["table", "fence"] {
+                assert!(
+                    html.contains(&format!(
+                        "class=\"astryx-markdown__block astryx-markdown__{wide}\""
+                    )),
+                    "{html}"
+                );
+                assert!(
+                    !html.contains(&format!("astryx-markdown__prose astryx-markdown__{wide}")),
+                    "{html}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn autolink_is_opt_in_and_balances_sentence_punctuation() {
+    let source = "https://example.com/a_(b)). www.example.org, user@example.org! <https://angle.example/x> <angle@example.org>";
+    let omitted = render_element(rsx! { Markdown { source } });
+    let explicit_none = render_element(rsx! { Markdown { source, autolink: None } });
+    assert_eq!(omitted, explicit_none);
+    assert!(!omitted.contains("<a "), "{omitted}");
+    assert!(
+        omitted.contains("&#60;https://angle.example/x&#62;"),
+        "{omitted}"
+    );
+    let html = render_element(rsx! { Markdown { source, autolink: Some(MarkdownAutolink::Gfm) } });
+    assert_eq!(html.matches("<a ").count(), 5, "{html}");
+    for href in [
+        "https://example.com/a_(b)",
+        "http://www.example.org",
+        "mailto:user@example.org",
+        "https://angle.example/x",
+        "mailto:angle@example.org",
+    ] {
+        assert_eq!(
+            html.matches(&format!("href=\"{href}\"")).count(),
+            1,
+            "{href}: {html}"
+        );
+    }
+    for ending in ["</a>).", "</a>,", "</a>!"] {
+        assert!(html.contains(ending), "{ending}: {html}");
+    }
+}
+
+#[test]
+fn autolink_skips_code_existing_links_and_image_alternatives() {
+    let html = render_element(rsx! {
+        Markdown {
+            source: "`https://code.example` [www.label.example](/existing) ![www.alt.example](/image.svg)\n\n```text\nhttps://fence.example\n```\n\n**https://prose.example**",
+            autolink: Some(MarkdownAutolink::Gfm),
+        }
+    });
+    assert_eq!(html.matches("<a ").count(), 2, "{html}");
+    assert!(html.contains("href=\"/existing\""), "{html}");
+    assert!(html.contains("href=\"https://prose.example\""), "{html}");
+    assert!(html.contains("alt=\"www.alt.example\""), "{html}");
+    assert!(html.contains("https://code.example</code>"), "{html}");
+    for forbidden in [
+        "href=\"https://code.example",
+        "href=\"https://fence.example",
+        "href=\"http://www.label.example",
+        "href=\"http://www.alt.example",
+    ] {
+        assert!(!html.contains(forbidden), "{forbidden}: {html}");
+    }
+}
+
+#[test]
+fn commonmark_delimiter_runs_preserve_nesting_and_unmatched_text() {
+    for (source, expected) in [
+        (
+            "*see **bold** more*",
+            "<em>see <strong class=\"astryx-markdown__strong\">bold</strong> more</em>",
+        ),
+        (
+            "**see *italic* more**",
+            "<strong class=\"astryx-markdown__strong\">see <em>italic</em> more</strong>",
+        ),
+        (
+            "***both***",
+            "<strong class=\"astryx-markdown__strong\"><em>both</em></strong>",
+        ),
+        (
+            "****four****",
+            "<strong class=\"astryx-markdown__strong\"><strong class=\"astryx-markdown__strong\">four</strong></strong>",
+        ),
+        ("foo_bar_baz", "foo_bar_baz"),
+        ("*unclosed", "*unclosed"),
+        ("a**b*c", "a**b*c"),
+    ] {
+        let html = render_element(rsx! { Markdown { source, display: TextDisplay::Inline } });
+        assert!(html.contains(expected), "{source}: {html}");
+    }
+}
+
+#[test]
+fn emphasis_depth_is_capped_and_excess_delimiters_stay_literal() {
+    for levels in [99, 100, 101, 150] {
+        let markers = "*".repeat(levels * 2);
+        let source = format!("{markers}body{markers}");
+        let html = render_element(rsx! { Markdown { source, display: TextDisplay::Inline } });
+        assert_eq!(
+            html.matches("<strong ").count(),
+            levels.min(100),
+            "levels {levels}"
+        );
+        assert_eq!(html.matches("</strong>").count(), levels.min(100));
+        if levels > 100 {
+            let literal = "*".repeat((levels - 100) * 2);
+            assert!(html.contains(&format!(">{literal}<strong")), "{html}");
+            assert!(
+                html.ends_with(&format!("</strong>{literal}</span>")),
+                "{html}"
+            );
+        }
+    }
+}
+
+#[component]
+fn OverrideDocument() -> Element {
+    let components = MarkdownComponents {
+        code: Some(Callback::new(|props: MarkdownCodeRenderProps| {
+            assert_eq!(props.language.as_deref(), Some("diff-rust"));
+            assert_eq!(props.code, "**raw**");
+            rsx! { pre { "data-part": "code", "{props.code}" } }
+        })),
+        inline_code: Some(Callback::new(|value: String| {
+            assert_eq!(value, "*inline*");
+            rsx! { code { "data-part": "inlineCode", "{value}" } }
+        })),
+        math: Some(Callback::new(|props: MarkdownMathRenderProps| {
+            let display = match props.display {
+                TextDisplay::Inline => "inline",
+                TextDisplay::Block => "block",
+            };
+            rsx! { span { "data-part": "math", "data-display": display, "{props.value}" } }
+        })),
+        link: Some(Callback::new(|props: MarkdownLinkRenderProps| {
+            assert_eq!(props.href, "/link");
+            rsx! { a { "data-part": "link", href: props.href, {props.children} } }
+        })),
+        heading: Some(Callback::new(|props: MarkdownHeadingRenderProps| {
+            assert_eq!(props.level, HeadingLevel::Four);
+            rsx! { h4 { "data-part": "heading", {props.children} } }
+        })),
+        paragraph: Some(Callback::new(
+            |children: Element| rsx! { p { "data-part": "paragraph", {children} } },
+        )),
+        image: Some(Callback::new(|props: MarkdownImageRenderProps| {
+            assert_eq!(props.src, "/image.svg");
+            assert_eq!(props.alt, "alt");
+            rsx! { img { "data-part": "image", src: props.src, alt: props.alt } }
+        })),
+        blockquote: Some(Callback::new(
+            |children: Element| rsx! { blockquote { "data-part": "blockquote", {children} } },
+        )),
+        hr: Some(Callback::new(|()| rsx! { hr { "data-part": "hr" } })),
+        citation: Some(Callback::new(|props: MarkdownCitationRenderProps| {
+            assert_eq!(props.number, 1);
+            assert!(matches!(props.variant, CitationVariant::Label));
+            assert_eq!(props.source.title.as_deref(), Some("Alpha source"));
+            rsx! { span { "data-part": "citation", "source {props.number}" } }
+        })),
+    };
+    rsx! {
+        Markdown {
+            source: "## Heading **bold**\n\nParagraph `*inline*` [label](/link) ![*alt*](/image.svg) [alpha] $x+1$\n\n> quote\n\n---\n\n```diff-rust\n**raw**\n```\n\n$$\ny=2\n$$",
+            heading_level_start: HeadingLevel::Three, components, sources: sources(),
+        }
+    }
+}
+
+#[test]
+fn every_component_override_receives_parsed_children_or_inert_payload() {
+    let html = render_element(rsx! { OverrideDocument {} });
+    for part in [
+        "code",
+        "inlineCode",
+        "link",
+        "heading",
+        "image",
+        "blockquote",
+        "hr",
+        "citation",
+    ] {
+        assert_eq!(
+            html.matches(&format!("data-part=\"{part}\"")).count(),
+            1,
+            "{part}: {html}"
+        );
+    }
+    assert_eq!(html.matches("data-part=\"paragraph\"").count(), 2, "{html}");
+    assert_eq!(html.matches("data-part=\"math\"").count(), 2, "{html}");
+    assert!(
+        html.contains("data-display=\"inline\">x+1</span>"),
+        "{html}"
+    );
+    assert!(html.contains("data-display=\"block\">y=2</span>"), "{html}");
+    for content in [
+        "bold</strong>",
+        "label</a>",
+        "quote</p>",
+        "**raw**</pre>",
+        "*inline*</code>",
+    ] {
+        assert!(html.contains(content), "{content}: {html}");
+    }
+    assert!(!html.contains("astryx-code-block"), "{html}");
+    assert!(!html.contains("role=\"doc-noteref\""), "{html}");
+}
+
+#[component]
+fn DollarParagraphDocument() -> Element {
+    let components = MarkdownComponents {
+        paragraph: Some(Callback::new(|children: Element| rsx! { p { {children} } })),
+        ..MarkdownComponents::default()
+    };
+    rsx! { Markdown { source: "Inline $x+1$.\n\n$$\ny=2\n$$", components } }
+}
+
+#[test]
+fn math_requires_its_own_override_and_dollars_otherwise_stay_literal() {
+    let source = "Inline $x+1$.\n\n$$\ny=2\n$$";
+    for html in [
+        render_element(rsx! { Markdown { source } }),
+        render_element(rsx! { DollarParagraphDocument {} }),
+    ] {
+        assert!(html.contains("Inline $x+1$."), "{html}");
+        assert!(html.contains("$$\ny=2\n$$"), "{html}");
+        assert!(!html.contains("data-part=\"math\""), "{html}");
+    }
+}
+
+#[test]
+fn required_source_renders_the_assigned_document_vocabulary() {
+    let html = render_element(rsx! {
+        Markdown {
+            source: "# Title\n\nParagraph **strong** and *emphasis* with `inline` [link](/guide) ![alt](/picture.svg) [alpha].\n\n- ordinary\n\n1. ordered\n\n- [x] done\n- [ ] pending\n\n| Head |\n| --- |\n| cell |\n\n> quotation\n\n---\n\n```text\nfenced\n```",
+            sources: sources(),
+        }
+    });
+    for expected in [
+        "Title</h1>",
+        "role=\"paragraph\"",
+        "strong</strong>",
+        "<em>emphasis</em>",
+        "inline</code>",
+        "href=\"/guide\"",
+        "src=\"/picture.svg\"",
+        "alt=\"alt\"",
+        "role=\"doc-noteref\"",
+        "<ul",
+        "<ol",
+        "<li",
+        "<table",
+        "Head</th>",
+        "cell</td>",
+        "<blockquote",
+        "<hr",
+        "astryx-code-block",
+    ] {
+        assert!(html.contains(expected), "{expected}: {html}");
+    }
+    assert_eq!(html.matches("type=\"checkbox\"").count(), 2, "{html}");
+    assert!(html.contains("data-checked=\"true\""), "{html}");
+    assert!(html.contains("aria-readonly=\"true\""), "{html}");
 }
