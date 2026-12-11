@@ -5,5 +5,5 @@
     "SegmentedControl:14": "Existing SegmentedControlWithIcons verified by inspection against the pinned upstream template; no production changes. The same Rust test asserts Grid/List/Table options, default selection and one decorative SVG before each visible label. Extended segmented_control_closure browser assertions check each radio AX name, visible label, one SVG and aria-hidden icon preceding text; cycle all choices and keyboard navigation while requiring independent selection from the standard group. Rust/browser integration execution deferred to coordinator. BLOCKED pinned appearance: the upstream reference captures and actual raster comparison described for 13 are missing; no visual parity, manual device checks, or spoken output claimed."
   },
   "rust": ["segmented_control"],
-  "browser": ["segmented_control_closure", "segmented_control", "segmented_control_keyboard"]
+  "browser": ["segmented_control_closure", "segmented_control"]
 }

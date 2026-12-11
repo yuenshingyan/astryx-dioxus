@@ -146,6 +146,19 @@ comparison. This assignment forbids starting Chrome. DOM/AX assertions are not
 visual comparisons; no pinned appearance parity or completed parent closure is
 claimed.
 
+## Evidence manifest repair (checkpoint `ab77f164`)
+
+Removed `segmented_control_keyboard` from assignment 13's browser suite list:
+`tests/segmented_control_keyboard.mjs` is a standalone Node controller test,
+not a tracked `.browser.mjs` suite accepted by the contribution verifier.
+The executable Rust `segmented_control` and browser `segmented_control_closure`
+and `segmented_control` declarations remain unchanged. No test assertions or
+production files changed. Validated the staged report with
+`python3 scripts/verify_queue_contribution.py --require-closure-evidence --list`
+and ran the standalone Node keyboard test and diff whitespace check. Cargo,
+Chrome, and integration suites were not run; pinned appearance remains blocked
+on the reference captures and raster comparison described above.
+
 ## Blocked verification and remaining differences
 
 The Node keyboard test, a DOM-stub smoke check for reduced-motion release and Escape, browser-script syntax, targeted Rust formatting, and diff whitespace checks ran locally. The new SSR tests, browser interactions and computed contrast, screen-reader checks, and shared check suite were not run in the assigned worktree. Browser verification needs the coordinator's showcase build and regenerated `assets/astryx.css`. The browser script includes the showcase’s external Board reset to check motion after a caller-driven value change.
