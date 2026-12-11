@@ -78,6 +78,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${increment}.value !== ${JSON.stringify(beforeStep)} && ${increment}.value.includes(':15')`);
   await press(increment, 'ArrowDown');
   await waitFor(`${increment}.value === ${JSON.stringify(beforeStep)}`);
+  await evaluate(`${increment}.focus(); ${disabled}.scrollIntoView({block: 'center'})`);
+  const disabledBounds = await evaluate(`(() => { const r = ${disabled}.getBoundingClientRect(); return {x:r.x+r.width/2, y:r.y+r.height/2}; })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...disabledBounds});
+  const hoverTip = `${disabled}.closest('.astryx-time-input__entry').querySelector('[role=tooltip]')`;
+  await waitFor(`getComputedStyle(${hoverTip}).visibility === 'visible'`);
+  assert.equal(await evaluate(`${hoverTip}.textContent`), 'This time is set by the schedule.');
   await evaluate(`${disabled}.focus()`);
   assert.ok(await evaluate(`document.activeElement === ${disabled} && ${disabled}.readOnly && !${disabled}.disabled`));
   const disabledTip = `${disabled}.closest('.astryx-time-input__entry').querySelector('[role=tooltip]')`;

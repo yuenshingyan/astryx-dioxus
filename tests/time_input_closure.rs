@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    InternationalizationProvider, TimeInput, TimeInputHourFormat, TimeInputNativePicker,
-    TimeInputPresentation,
+    ElementSize, InputGroup, InternationalizationProvider, TimeInput, TimeInputHourFormat,
+    TimeInputNativePicker, TimeInputPresentation,
 };
 
 fn render(component: fn() -> Element) -> String {
@@ -18,6 +18,49 @@ fn input_tag<'a>(html: &'a str, id: &str) -> &'a str {
         .map(|(tag, _)| tag)
         .find(|tag| tag.starts_with("input ") && tag.contains(&id))
         .unwrap_or_else(|| panic!("Missing input {id}: {html}"))
+}
+
+#[test]
+fn sizes_defaults_and_optionality_preserve_control_contract() {
+    let default = render(|| rsx! { TimeInput { id: "default", label: "Default", value: "14:30" } });
+    assert!(default.contains("data-size=\"md\""));
+    for absent in [
+        "aria-busy",
+        "aria-disabled",
+        "aria-required",
+        "readonly",
+        "astryx-input-clear-button",
+        "astryx-spinner",
+    ] {
+        assert!(!default.contains(absent), "{absent}: {default}");
+    }
+    let html = render(|| {
+        rsx! {
+            TimeInput { id: "small", label: "Small", size: ElementSize::Small,
+                value: "14:30", has_clear: true, is_required: true }
+            TimeInput { id: "large", label: "Large", size: ElementSize::Large,
+                value: "14:30:45", has_seconds: true, is_loading: true,
+                is_optional: true, is_required: true, is_label_hidden: true,
+                presentation: TimeInputPresentation::Native }
+            InputGroup { label: "Zoned time",
+                span { "From" }
+                TimeInput { id: "grouped", label: "Local", value: "14:30" }
+                span { "UTC" }
+            }
+        }
+    });
+    assert!(html.contains("data-size=\"sm\"") && html.contains("data-size=\"lg\""));
+    assert!(html.contains("Clear Small"));
+    assert!(html.contains("data-label-hidden=\"true\""));
+    assert!(html.contains("is_optional and is_required are mutually exclusive"));
+    assert!(input_tag(&html, "small").contains("aria-required=\"true\""));
+    let large = input_tag(&html, "large");
+    assert!(large.contains("value=\"14:30:45\"") && large.contains("step=\"1\""));
+    assert!(large.contains("aria-busy=\"true\""));
+    assert!(!large.contains(" required") && !large.contains("aria-required"));
+    assert!(html.contains("astryx-spinner") && html.contains("astryx-time-input__clock"));
+    assert!(html.contains("From") && html.contains("UTC"));
+    assert!(input_tag(&html, "grouped").contains("aria-labelledby=\"grouped-label\""));
 }
 
 #[test]

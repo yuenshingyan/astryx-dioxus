@@ -1,3 +1,9 @@
+use std::cell::RefCell;
+use std::future::{Future, poll_fn};
+use std::pin::Pin;
+use std::rc::Rc;
+use std::task::{Poll, Waker};
+
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
@@ -93,6 +99,9 @@ pub(super) fn TimeInputExamples() -> Element {
                         value: "14:30", hour_format: TimeInputHourFormat::TwelveHour }
                 }
             }
+            TimeInputStepProbe { id: "time-step-default" }
+            TimeInputStepProbe { id: "time-step-fractional", increment: 1.5 }
+            TimeInputTransitionProbe {}
             h3 { "Native time in a form" }
             form { onsubmit: move |event| event.prevent_default(),
                 TimeInput { label: "Time", value: time(), html_name: "time", width: Some(320.into()),
@@ -116,6 +125,65 @@ pub(super) fn TimeInputExamples() -> Element {
                         message: Some("This time overlaps the lunch break.".into()), message_id: None },
                 }
             }
+        }
+    }
+}
+
+#[component]
+fn TimeInputStepProbe(id: String, #[props(default = 1.0)] increment: f64) -> Element {
+    let mut value = use_signal(|| Some("09:00".to_owned()));
+    rsx! {
+        TimeInput { id, label: "Step contract", value: value(), increment,
+            presentation: TimeInputPresentation::TextInput,
+            min: "09:00", max: "09:01", hour_format: TimeInputHourFormat::TwentyFourHour,
+            on_change: move |next| value.set(next),
+        }
+    }
+}
+
+// Caller-owned gate makes pending behavior reproducible without timers.
+#[component]
+fn TimeInputTransitionProbe() -> Element {
+    let mut value = use_signal(|| Some("14:30:45".to_owned()));
+    let mut events = use_signal(Vec::<String>::new);
+    let gate = use_hook(|| Rc::new(RefCell::new((false, None::<Waker>))));
+    let action_gate = gate.clone();
+    let action = Callback::new(
+        move |next: Option<String>| -> Pin<Box<dyn Future<Output = ()>>> {
+            events
+                .write()
+                .push(format!("action:{}", next.as_deref().unwrap_or("none")));
+            action_gate.borrow_mut().0 = false;
+            let gate = action_gate.clone();
+            Box::pin(async move {
+                poll_fn(move |ctx| {
+                    let mut state = gate.borrow_mut();
+                    if state.0 {
+                        Poll::Ready(())
+                    } else {
+                        state.1 = Some(ctx.waker().clone());
+                        Poll::Pending
+                    }
+                })
+                .await;
+                value.set(next);
+            })
+        },
+    );
+    rsx! {
+        div { id: "time-transition",
+            TimeInput { id: "time-transition-input", label: "Transition", value: value(),
+                presentation: TimeInputPresentation::TextInput,
+                hour_format: TimeInputHourFormat::TwentyFourHour,
+                has_seconds: true, has_clear: true, change_action: action,
+                on_change: move |next: Option<String>| events.write().push(format!("change:{}", next.as_deref().unwrap_or("none"))),
+            }
+            output { id: "time-transition-events", {events().join(",")} }
+            output { id: "time-transition-controlled", {value().unwrap_or_default()} }
+            button { id: "time-transition-release", r#type: "button", onclick: move |_| {
+                let waker = { let mut state = gate.borrow_mut(); state.0 = true; state.1.take() };
+                if let Some(waker) = waker { waker.wake(); }
+            }, "Complete time transition" }
         }
     }
 }
