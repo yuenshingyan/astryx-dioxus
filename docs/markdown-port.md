@@ -406,3 +406,80 @@ run. The coordinator must run existing executable `markdown` and
 `markdown_closure`; no browser suite is declared for missing functionality.
 No manual device checks, spoken-output evidence or parent closure is claimed.
 See `docs/closure-evidence/Markdown-closure-21.json` for per-requirement evidence.
+
+
+## Markdown-closure-25 evidence (blocked; baseline coverage only)
+
+Reviewed `AGENTS.md`, these port notes, saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`.
+The saved commit changes only queue verification; recovery records no saved
+patch from the terminated Markdown worker. Inspected the current module exports,
+private tuple AST, parser options, fence parsing, component props and renderers.
+No production code was changed. None of the four assigned helpers exists.
+
+Retrieved the following sources from pinned upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and verified their Git blob hashes
+against that commit's recursive Git tree (not a moving branch):
+
+| Source under `packages/core/src/Markdown/` | Git blob |
+| --- | --- |
+| `plugins/semanticFence.ts` | `7ce90913b02ed481be19e427fa796d4f136a3018` |
+| `plugins/sourceDecoration.ts` | `f0ff9dbe12569393d8c3531f3060dbf33ef1e3c7` |
+| `plugins/frontmatter.ts` | `7ce3304b8e3af1664d1f42c87ef0e077cce1ed7b` |
+| `remark.ts` | `cb3131294bc956c651a22df1765d595d8e670216` |
+| `plugins/protocol.ts` | `f2eaaff19703db572de7a317a00ee46db5088dc6` |
+| `Markdown.doc.mjs` | `4276da428b6478748c9480a962e2ad4b82e1ad86` |
+
+Compared the four documentation examples and helper contracts with the current
+Rust implementation. Added these baseline tests to `markdown_closure`:
+
+- `pinned_semantic_fence_input_reaches_only_the_ordinary_code_override` asserts
+  the exact pinned Mermaid fence reaches `components.code` with language
+  `mermaid` and literal `graph LR; A-->B`, dispatches once, escapes its output,
+  replaces the default CodeBlock, and does not expose the discarded info-string
+  label. This is not a semantic extension renderer or `toText` test.
+- `pinned_frontmatter_input_is_not_removed_without_a_plugin` asserts both
+  thematic breaks, visible title/draft fields, and the Shipped heading for the
+  exact pinned input. This verifies opt-out behavior, not metadata parsing.
+- `pinned_remark_rename_input_keeps_authored_text_without_a_plugin` asserts the
+  exact pinned heading stays authored and does not acquire `Astryx Design`.
+  This is not evidence of a working Remark adapter.
+
+### Exact prerequisites by assigned requirement
+
+- **Markdown:25 BLOCKED:** first port the canonical immutable AST/plugin protocol,
+  validated owned extension nodes with registered renderer AND `toText`, and the
+  claimed-fence renderer/fallback boundary. Preserve fence `meta` (currently
+  discarded), exact case-sensitive language ownership and null/invalid/failure
+  behavior. The existing `components.code` callback is not that protocol; adding
+  a Mermaid-only renderer would misrepresent the upstream helper.
+- **Markdown:26 BLOCKED:** first port parser-authored UTF-16 spans, immutable node
+  data, ordered transforms and final/settled document context. Then implement
+  branded decoration envelopes, deterministic overlapping/duplicate ranges,
+  foreign-data preservation and the reader in upstream-owned sourceDecoration.
+  Compare decorated/undecorated output and read metadata in a later transform;
+  DOM attributes or a separate source scan cannot establish this contract.
+- **Markdown:27 BLOCKED:** first port positioned canonical root/node data and the
+  plugin transform/final-state pipeline. The helper needs typed finite metadata,
+  namespaced readback, exact contentStart filtering and unfinished-stream
+  withholding. Stripping a frontmatter-looking prefix before ordinary parsing
+  would not satisfy those contracts.
+- **Markdown:28 BLOCKED:** first port the canonical AST/transform validation,
+  diagnostics and last-valid-document recovery. Coordinator approval is required
+  for the cross-language compatibility contract: executing JS Remark attachers
+  versus an explicitly constrained native Rust adapter. No JS runtime dependency
+  or ownership/API adaptation is approved. Native string replacement alone is
+  not compatibility with the pinned mutable MDAST/file/processor guards,
+  synchronous-only round trip, protected nodes and fail-closed behavior.
+
+No reproducible pinned reference captures are present, and no visual claim is
+made. Any requested pinned appearance needs captures with fixture, viewport,
+browser, fonts, theme and motion settings and an executable pixel comparison
+against Rust output; DOM checks do not prove parity.
+
+Validation: standalone rustfmt, `git diff --check`, evidence JSON parsing and
+pinned-source Git blob comparisons. Cargo, Chrome, browser execution and all
+shared runtime suites were deliberately not run, per coordinator instructions.
+The coordinator must run existing executable suites `markdown` and
+`markdown_closure`. No browser suite exists for these missing helpers. No manual
+device checks, spoken-output claims, checklist edits or parent closure.
