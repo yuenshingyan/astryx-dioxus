@@ -107,6 +107,53 @@ test assertions are unchanged. Standalone rustfmt, browser syntax, evidence JSON
 parsing and patch-whitespace checks passed; Cargo and browser execution remain
 coordinator-owned and were not run for this repair.
 
+## Closure assignment ComplexSelector-closure-09
+
+Reviewed `AGENTS.md`, the port and recovery notes, and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (a Stack Toast verifier correction,
+not selector work). Re-fetched `packages/core/src/ComplexSelector/ComplexSelector.tsx`
+and `ComplexSelector.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`;
+their Git blob IDs are `20dd988dd6a07b49c7734ba5f1e9f4d5736875da` and
+`18e69c8b82689974fb946f5cdff02c2f5de641f6`. Requirements 09–12 already have
+production behavior; no production Rust, JavaScript, or CSS was changed.
+
+Added SSR tests
+`custom_glyph_bindings_target_the_same_anchor_dialog_and_focus_return_element`
+and `disabled_reason_describes_only_disabled_focusable_triggers_in_both_render_paths`.
+They assert custom chrome replacement, matching trigger/dialog/anchor/focus-return
+IDs, combobox/dialog names and ARIA state, and conditional reason descriptions
+for both trigger paths, including blank-message exclusion and absence of native
+disablement or a negative tab stop.
+
+Extended the existing executable `complex_selector` browser suite to assert direct
+built-in click veto, ordinary Home key forwarding, exact custom ArrowDown event
+sequence with no caller key callback, uncanceled custom ArrowUp forwarding,
+custom click cancellation occurring too late to veto, and explicit custom content
+close restoring focus. Added a permanently disabled built-in showcase case to test
+focus/hover descriptions and rejection of ArrowDown, Enter, Space and click. The
+custom disabled example must omit a native title and show only one tooltip. Grid
+keyboard focus assertions require a nonzero visible outline, an in-viewport rect,
+and center-point hit testing; they are behavioral geometry checks, **not** visual
+parity comparisons. Existing scenarios retain caller grid/tree roles and names,
+selection/Escape focus return and external-target focus preservation.
+
+Local checks passed: standalone `rustfmt --edition 2024` (and `--check`),
+`node --check tests/complex_selector.browser.mjs`, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome/browser execution and shared suites were not run,
+as requested; the coordinator must execute `complex_selector` and
+`complex_selector_closure` Rust suites and the `complex_selector` browser suite.
+No background service, manual device test or spoken-output check was performed.
+
+**BLOCKED:** pinned appearance still lacks reproducible upstream captures with
+recorded viewport/theme/fonts/rendering environment and an executable actual-output
+image comparison. Focus-before-close-notification parity still needs an actual-close
+acknowledgement in shared `src/popover/popover.js` and `src/popover/use_popover.rs`,
+outside this assignment's allowed files. The reusable Rust `useGridFocus` port is
+also absent: the fruit example retains caller-owned roving focus, while TreeList
+owns tree navigation. A literal grid-hook migration needs a separately authorized
+hook assignment (or approval of the documented adaptation). No parent closure or
+visual parity is claimed.
+
 ## Checklist follow-up
 
 - **Implementation changes (04, 07, 10, 11):** Attached status replaces the disclosure mark with the shared severity glyph; detached status keeps the chevron; tooltip status puts a separately named severity button in the end slot. The trigger refers to the status tooltip (or an explicitly supplied status message ID). Neither focusing nor pressing the status button opens the dialog. The disabled reason still describes the actual focusable trigger and now also reveals on touch. A press on built-in control-box chrome uses the same cancelable click as the trigger.

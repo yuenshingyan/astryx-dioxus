@@ -308,12 +308,19 @@ fn TriggerStates() -> Element {
                     if is_click_vetoed() { event.prevent_default(); }
                 },
                 onkeydown: move |event: KeyboardEvent| {
-                    if event.key() == Key::ArrowDown { events.write().push("built-in ArrowDown"); }
+                    match event.key() {
+                        Key::ArrowDown => events.write().push("built-in ArrowDown"),
+                        Key::Home => events.write().push("built-in Home"),
+                        _ => {}
+                    }
                 },
                 on_open_change: move |open| events.write().push(if open { "built-in open" } else { "built-in close" }),
                 content: |bindings: ComplexSelectorContent<()>| rsx! {
                     button { r#type: "button", onclick: move |_| bindings.close.call(()), "Close review" }
                 },
+            }
+            ComplexSelector { label: "Locked review", value: (), on_change: move |_| {},
+                is_disabled: true, disabled_message: "Review permissions are required.",
             }
             button { r#type: "button", onclick: move |_| is_disabled.toggle(), "Toggle destination lock" }
             button { r#type: "button", onclick: move |_| {
