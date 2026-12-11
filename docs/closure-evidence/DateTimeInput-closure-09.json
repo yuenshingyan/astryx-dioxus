@@ -1,0 +1,17 @@
+{
+  "assignment": "DateTimeInput-closure-09",
+  "requirements": {
+    "DateTimeInput:09": "defaults_keep_both_segments_enabled_optional_and_without_end_actions asserts visible label, default Appointment time accessible name, no optional marker, required/readonly/disabled/busy attributes, clear action or spinner. helper_tooltip_width_and_empty_segment_placeholders_are_forwarded asserts shared helper IDs, About Appointment info trigger, tooltip content and width:480px. Existing production paths unchanged; runtime suites await coordinator.",
+    "DateTimeInput:10": "controlled_minute_and_second_values_render_one_gregorian_form_value asserts ISO segment values, precision steps and named combined value. date_time_input_closure asserts change-before-action log order, stale controlled prop versus optimistic seconds and None clear values, spinner, busy/read-only locking, suppression of further change callbacks and unlocking after caller completion. Port notes explicitly document controlled Option<String> and no documented defaultValue. Runtime execution deferred to coordinator.",
+    "DateTimeInput:11": "date_time_input compares segment top coordinates at 400px and 399px, asserts stacked segment widths equal row width within 1px and unchanged viewport width, and compares empty overlay strings with Select a date / Select a time. helper_tooltip_width_and_empty_segment_placeholders_are_forwarded also asserts default placeholder strings. BLOCKED for pinned appearance: reproducible upstream captures and an executable actual-output visual comparison are required; these geometry/DOM assertions do not prove visual parity.",
+    "DateTimeInput:12": "date_time_input asserts min/max date hints, boundary time clamping, range rejection and interior time-bound removal; date_time_input_closure adds a custom unavailable-date rejection with unchanged Gregorian controlled output and recovery to an accepted Gregorian date. BLOCKED for calendar text, decimal-digit entry, eras/leap months and Temporal fallback: shared DateInput typed-entry and Calendar/touch conversion/rendering contracts plus DateTimeInput calendar forwarding are absent. Requires completed shared-owner contributions or approval to edit those owners and public re-exports outside allowed paths. No calendar parity claimed."
+  },
+  "rust": [
+    "date_time_input",
+    "date_time_input_closure"
+  ],
+  "browser": [
+    "date_time_input",
+    "date_time_input_closure"
+  ]
+}

@@ -1,3 +1,9 @@
+use std::cell::RefCell;
+use std::future::{Future, poll_fn};
+use std::pin::Pin;
+use std::rc::Rc;
+use std::task::{Poll, Waker};
+
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
@@ -45,6 +51,7 @@ pub(super) fn DateTimeInputExamples() -> Element {
                         message: Some("Time confirmed".into()), message_id: None },
                 }
             }
+            DateTimeInputTransitionProbe {}
             h3 { "Native entry-error policies" }
             div { id: "date-time-input-policy-examples",
                 DateTimeInputPolicyProbe { id: "policy-default" }
@@ -97,6 +104,61 @@ fn DateTimeInputPolicyProbe(
                 on_change: move |next| value.set(next),
             }
             output { {value().unwrap_or_default()} }
+        }
+    }
+}
+
+// The caller explicitly releases work so browser assertions need no timer or service.
+#[component]
+fn DateTimeInputTransitionProbe() -> Element {
+    let mut value = use_signal(|| Some("2026-03-10T14:30:45".to_owned()));
+    let mut events = use_signal(Vec::<String>::new);
+    let gate = use_hook(|| Rc::new(RefCell::new((false, None::<Waker>))));
+    let action_gate = gate.clone();
+    let action = Callback::new(
+        move |next: Option<String>| -> Pin<Box<dyn Future<Output = ()>>> {
+            events
+                .write()
+                .push(format!("action:{}", next.as_deref().unwrap_or("none")));
+            action_gate.borrow_mut().0 = false;
+            let gate = action_gate.clone();
+            Box::pin(async move {
+                poll_fn(move |ctx| {
+                    let mut state = gate.borrow_mut();
+                    if state.0 {
+                        Poll::Ready(())
+                    } else {
+                        state.1 = Some(ctx.waker().clone());
+                        Poll::Pending
+                    }
+                })
+                .await;
+                value.set(next);
+            })
+        },
+    );
+    let mut constrained = use_signal(|| Some("2026-03-10T14:30".to_owned()));
+    rsx! {
+        div { id: "date-time-input-transition",
+            h3 { "Native caller-owned transition" }
+            DateTimeInput { label: "Transition", value: value(), has_seconds: true, has_clear: true,
+                html_name: "transition", change_action: action,
+                on_change: move |next: Option<String>| events.write().push(format!("change:{}", next.as_deref().unwrap_or("none"))),
+            }
+            output { id: "date-time-transition-events", {events().join(",")} }
+            output { id: "date-time-transition-controlled", {value().unwrap_or_default()} }
+            button { id: "date-time-transition-release", r#type: "button", onclick: move |_| {
+                let waker = { let mut state = gate.borrow_mut(); state.0 = true; state.1.take() };
+                if let Some(waker) = waker { waker.wake(); }
+            }, "Complete datetime transition" }
+        }
+        div { id: "date-time-input-constraints",
+            DateTimeInput { label: "Available slot", value: constrained(),
+                min: "2026-03-10T12:00", max: "2026-03-12T18:00",
+                date_constraints: vec![Callback::new(|date: String| date != "2026-03-11")],
+                on_change: move |next| constrained.set(next),
+            }
+            output { {constrained().unwrap_or_default()} }
         }
     }
 }

@@ -1,5 +1,56 @@
 # Date and Time Input: native picker checkpoint
 
+## DateTimeInput-closure-09 (agent-07)
+
+Reviewed AGENTS.md, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast routing only).
+Rechecked cached DateTimeInput source and documentation against the Git tree at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; their blob hashes are
+`5c290d11c7c666ee828bc1403fcdeba00bfc882c` and
+`fc9e27ced128aabd75768d95f401700ee81457a0`.
+
+No production code or styles changed: the native implementation already provides
+these default/controlled/bounds paths. Added focused evidence for 09–12:
+
+- `defaults_keep_both_segments_enabled_optional_and_without_end_actions` checks
+  visible label, default `<label> time`, no optional marker, no required/locked/busy
+  attributes, no clear button and no spinner with a populated controlled value.
+- `helper_tooltip_width_and_empty_segment_placeholders_are_forwarded` checks
+  shared helper descriptions, named info trigger and tooltip content, whole-field
+  width, and both default placeholder strings. This is SSR, not visual parity.
+- `controlled_minute_and_second_values_render_one_gregorian_form_value` checks
+  separate ISO segment values, precision step and one named combined hidden value.
+  The API is controlled (`Option<String>`; clearing requests `None`, corresponding
+  to upstream `undefined`). There is no documented `defaultValue` prop.
+- `date_time_input_closure` now uses a deterministic caller-owned completion gate
+  to check change-before-action ordering, optimistic seconds/clear values while
+  the controlled prop remains stale, spinner/read-only/busy state, blocked extra
+  changes, and unlocking after completion. A separate native fixture checks custom
+  date refusal, retained Gregorian output and recovery to an available date.
+- `date_time_input` retains min/max boundary clamping, time rejection and interior
+  date bound removal. Its 400px/399px geometry assertions now also check that the
+  viewport did not change, stacked segments fill the row, and empty overlays use
+  `Select a date` / `Select a time`. Geometry is not a visual comparison.
+
+**BLOCKED (12 calendar portion):** DateTimeInput has no calendar prop or shared
+calendar-aware entry surface. Completion requires shared DateInput typed parsing/
+formatting and Calendar/touch conversion/rendering contracts for decimal digits,
+eras/leap months and Temporal fallback, followed by DateTimeInput forwarding.
+Approval to edit those external owners (and `src/lib.rs` for new public exports),
+or completed coordinator contributions exposing those contracts, is required.
+Provider calendar support alone does not implement this requirement.
+
+**BLOCKED (pinned appearance):** reproducible captures of the pinned original
+and an executable actual-output comparison are not available for this slice.
+They are required before claiming visual parity; no DOM/SSR check is represented
+as visual evidence. No manual device or spoken-output checks were performed.
+
+Local checks: direct rustfmt, Node syntax checks for both browser suites, cached
+upstream Git blob verification, evidence JSON parsing and `git diff --check`.
+Cargo and Chrome were not run by instruction. The coordinator must execute
+`date_time_input` and `date_time_input_closure` Rust/browser suites on the combined
+commit. This evidence does not close the parent component.
+
 ## DateTimeInput-closure-05 (agent-07)
 
 Repair follow-up: the coordinator's integration run passed both focused Rust

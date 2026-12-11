@@ -80,12 +80,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const field = `${form}.querySelector('.astryx-date-time-input')`;
   const segments = `${field}.querySelectorAll('.astryx-date-time-input__segment')`;
   const rows = `Array.from(${segments}, segment => segment.getBoundingClientRect().top)`;
+  const viewportWidth = await evaluate('window.innerWidth');
   await evaluate(`${field}.style.width = '400px'`);
   let [dateTop, timeTop] = await evaluate(rows);
   assert.equal(dateTop, timeTop);
   await evaluate(`${field}.style.width = '399px'`);
   [dateTop, timeTop] = await evaluate(rows);
   assert.ok(timeTop > dateTop);
+  assert.equal(await evaluate('window.innerWidth'), viewportWidth, 'wrap follows available width, not viewport');
+  assert.ok(await evaluate(`Array.from(${segments}).every(segment => Math.abs(segment.getBoundingClientRect().width - ${field}.querySelector('.astryx-date-time-input__segments').getBoundingClientRect().width) < 1)`), 'stacked segments fill the row');
+  assert.deepEqual(await evaluate(`Array.from(${field}.querySelectorAll('.astryx-date-time-input__display'), node => node.textContent)`), ['Select a date', 'Select a time']);
 
   const localeExample = "document.getElementById('date-time-input-native-format')";
   const nativeTimes = `${localeExample}.querySelectorAll('input[type=time]')`;
