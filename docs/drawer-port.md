@@ -2,6 +2,15 @@
 
 ## Drawer-closure-05 (requirements 05–08)
 
+Integration repair: the coordinator's browser run reached the lone Section
+zero-padding probe and failed on strict `0` versus `-0` equality. Both top and
+bottom margin assertions now use `0 - pixels`, matching CSS's unsigned zero
+while preserving exact negative expectations for nonzero steps. Production
+code is unchanged. Node syntax and an offline execution of the actual assertion
+block passed for all eleven CSS-serialized steps; deliberately incorrect top
+and bottom margins were rejected. JSON parse and diff whitespace checks passed.
+Cargo and Chrome remain unrun locally; coordinator must rerun `drawer`.
+
 Reviewed project instructions, both port notes, recovery notes, and saved result
 `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (queue tooling, not Drawer).
 Re-read `Drawer.tsx`, `Drawer.doc.mjs`, and `useDrawerDialogPresence.ts` directly

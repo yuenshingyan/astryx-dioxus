@@ -407,8 +407,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         })()`);
         assert.deepEqual(metrics.slice(0, 2), [true, true], `${className} escapes inline inset ${pixels}`);
         if (blockBleed) {
-          assert.equal(metrics[2], -pixels, 'lone Section escapes top');
-          assert.equal(metrics[3], -pixels, 'lone Section subtracts only container inset at bottom');
+          // CSS serializes zero margins as 0px, not JavaScript's -0.
+          const expectedMargin = 0 - pixels;
+          assert.equal(metrics[2], expectedMargin, 'lone Section escapes top');
+          assert.equal(metrics[3], expectedMargin, 'lone Section subtracts only container inset at bottom');
           assert.equal(metrics[4] + metrics[3], safeBottom, 'safe area survives Section bleed');
         }
       }
