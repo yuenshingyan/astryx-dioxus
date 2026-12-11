@@ -238,8 +238,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }
   }
   const status = named('Environments');
-  assert.deepEqual(await evaluate(`[...${status}.querySelectorAll('.astryx-status-dot')].map(item => item.getAttribute('aria-label'))`),
-    ['Healthy', 'Degraded']);
+  assert.equal(await evaluate(`${status}.previousElementSibling.textContent`), 'TabList — With Status Dot');
+  const statusRecipe = `(() => [...${status}.querySelectorAll('[data-tab-value]')].map(tab => [
+    tab.dataset.tabValue,
+    tab.querySelector('.astryx-tab__label > span').textContent,
+    [...tab.querySelectorAll('.astryx-tab__end > .astryx-status-dot')].map(dot => [
+      dot.dataset.variant, dot.getAttribute('aria-label')
+    ])
+  ]))()`;
+  const expectedStatusRecipe = [
+    ['production', 'Production', [['success', 'Healthy']]],
+    ['staging', 'Staging', [['warning', 'Degraded']]],
+    ['development', 'Development', []],
+  ];
+  assert.deepEqual(await evaluate(statusRecipe), expectedStatusRecipe,
+    'pinned environment values, labels and passive end-content status associations');
+  assert.equal(await evaluate(`${status}.querySelector('[aria-current=true]').dataset.tabValue`), 'production',
+    'the pinned status recipe starts on Production');
+  for (const value of ['staging', 'development', 'production']) {
+    await evaluate(`${status}.querySelector('[data-tab-value=${value}]').click()`);
+    await waitFor(`${status}.querySelector('[data-tab-value=${value}]').getAttribute('aria-current') === 'true'`);
+    assert.equal(await evaluate(`${status}.querySelectorAll('[aria-current=true]').length`), 1,
+      'every environment accepts controlled selection with one current marker');
+    assert.deepEqual(await evaluate(statusRecipe), expectedStatusRecipe,
+      'environment health stays attached to its tab independently of selection');
+  }
   for (const list of [badge, icons, status]) {
     assert.equal(await evaluate(`${list}.querySelectorAll('.astryx-tab :is(button, a[href], [tabindex="0"])').length`), 0);
   }

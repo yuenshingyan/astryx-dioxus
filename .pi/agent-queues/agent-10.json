@@ -2715,7 +2715,11 @@
       "tests/tab_list.rs",
       "tests/tab_list_closure.browser.mjs",
       "tests/tab_list_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0735a4b99269c245a20c7a3f7a84db062c9ce99f"
+    }
   },
   {
     "id": "TabList-parent-review",
