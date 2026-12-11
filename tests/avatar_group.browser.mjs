@@ -29,7 +29,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code: key, windowsVirtualKeyCode});
   };
   const checkFocus = async index => assert.equal(await evaluate(`document.activeElement === ${members}[${index}] && document.activeElement.tabIndex === 0`), true);
+  await waitFor('document.hasFocus()');
   await evaluate(`${members}[0].focus()`);
+  await key('Tab', 9);
+  assert.equal(await evaluate(`${group}.contains(document.activeElement)`), false,
+    'Tab must leave the group, not visit each interactive avatar');
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8});
+  await checkFocus(0);
   await key('ArrowRight', 39);
   await checkFocus(1);
   await key('End', 35);

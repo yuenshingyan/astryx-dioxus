@@ -1,3 +1,5 @@
+use std::process::Command;
+
 use dioxus::core::Runtime;
 use dioxus::prelude::*;
 use dioxus_ssr::{render, render_element};
@@ -124,7 +126,8 @@ fn links_and_actions_keep_native_roles_and_accessible_names() {
     // Creating callback props requires an active Dioxus runtime.
     let mut dom = VirtualDom::new(|| {
         rsx! {
-            Avatar { id: "native", name: "Jane Doe", href: "/jane", on_click: |_| {} }
+            Avatar { id: "native", name: "Jane Doe", href: "/jane", on_click: |_| {},
+                target: "_blank", rel: "noopener noreferrer" }
             LinkProvider { component: routed_avatar,
                 Avatar { id: "provider", name: "Jane Doe", href: "/jane" }
                 Avatar { id: "explicit", name: "Jane Doe", alt: "Jane profile", href: "/jane",
@@ -146,6 +149,9 @@ fn links_and_actions_keep_native_roles_and_accessible_names() {
             "{root}"
         );
     }
+    let native = avatar_root(&html, "native");
+    assert!(native.contains("target=\"_blank\""), "{native}");
+    assert!(native.contains("rel=\"noopener noreferrer\""), "{native}");
     assert!(avatar_root(&html, "provider").contains("data-router=\"provider\""));
     let explicit = avatar_root(&html, "explicit");
     for expected in [
@@ -157,6 +163,7 @@ fn links_and_actions_keep_native_roles_and_accessible_names() {
         assert!(explicit.contains(expected), "{explicit}");
     }
     let action = avatar_root(&html, "action");
+    assert!(!action.contains("href="), "{action}");
     assert!(
         action.starts_with("button ") && action.contains("type=\"button\""),
         "{action}"
@@ -292,4 +299,92 @@ fn reported_status_names_follow_mount_change_clear_removal_and_remount() {
         let caller = avatar_root(&html, "override");
         assert!(caller.contains("aria-label=\"Caller name\""), "{caller}");
     }
+}
+
+#[test]
+fn initials_are_decorative_for_static_link_and_button_roots() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Avatar { id: "static", name: "Jane Doe", tooltip: AvatarTooltip::None }
+            Avatar { id: "link", name: "Jane Doe", href: "/jane" }
+            Avatar { id: "button", name: "Jane Doe", alt: "Jane profile", on_click: |_| {} }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for (id, tag, name) in [
+        ("static", "div ", "Jane Doe"),
+        ("link", "a ", "Jane Doe"),
+        ("button", "button ", "Jane profile"),
+    ] {
+        let root = avatar_root(&html, id);
+        assert!(root.starts_with(tag), "{root}");
+        assert!(root.contains(&format!("aria-label=\"{name}\"")), "{root}");
+    }
+    assert_eq!(
+        html.matches("class=\"astryx-avatar__content\" aria-hidden=\"true\"")
+            .count(),
+        3,
+        "{html}"
+    );
+    assert_eq!(
+        html.matches("class=\"astryx-avatar-fallback\"").count(),
+        3,
+        "{html}"
+    );
+    assert!(
+        !html.contains(">JD<"),
+        "initials must not be a text node: {html}"
+    );
+    let decoded = html.replace("&#34;", "\"").replace("&quot;", "\"");
+    assert_eq!(
+        decoded.matches("--_avatar-initials:\"JD\"").count(),
+        3,
+        "{html}"
+    );
+}
+
+#[test]
+fn development_warning_requires_identity_not_just_status_and_fires_once() {
+    const CHILD: &str = "ASTRYX_AVATAR_WARNING_TEST_CHILD";
+    const WARNING: &str =
+        "Avatar: an interactive avatar needs a meaningful accessible name. Pass alt or name.";
+    if std::env::var_os(CHILD).is_some() {
+        let mut dom = VirtualDom::new(|| {
+            rsx! {
+                Avatar { href: "/unnamed" }
+                Avatar { on_click: |_| {}, name: "  ", alt: " ", status_label: "Online",
+                    status: rsx! { AvatarStatusDot { label: "Online" } } }
+                Avatar { on_click: |_| {}, name: "Named" }
+                Avatar { href: "/alt", alt: "Alt identity" }
+                Avatar { on_click: |_| {}, "aria-label": "Caller identity" }
+                Avatar { href: "/labelled", "aria-labelledby": "caption" }
+                Avatar {}
+                span { id: "caption", "Caller identity" }
+            }
+        });
+        dom.rebuild_in_place();
+        for _ in 0..6 {
+            dom.render_immediate_to_vec();
+        }
+        return;
+    }
+    // Capture the actual development diagnostic without replacing global stderr
+    // or depending on the test runner's parallel execution order.
+    let output = Command::new(std::env::current_exe().expect("test executable"))
+        .args([
+            "--exact",
+            "development_warning_requires_identity_not_just_status_and_fires_once",
+            "--nocapture",
+        ])
+        .env(CHILD, "1")
+        .output()
+        .expect("run isolated warning fixture");
+    assert!(output.status.success(), "{output:?}");
+    let stderr = String::from_utf8(output.stderr).expect("UTF-8 diagnostics");
+    assert_eq!(
+        stderr.matches(WARNING).count(),
+        if cfg!(debug_assertions) { 2 } else { 0 },
+        "{stderr}"
+    );
 }
