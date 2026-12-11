@@ -5,7 +5,8 @@ These are unmodified sources downloaded from
 
 - `Theme.tsx`, `Theme.doc.mjs`, `defineTheme.ts`: `packages/core/src/theme/`
 - `ThemeApply.{tsx,doc.mjs}`, `ThemeNested.{tsx,doc.mjs}`,
-  `ThemeShowcase.{tsx,doc.mjs}`:
+  `ThemeShowcase.{tsx,doc.mjs}`, `ThemeSwitcher.{tsx,doc.mjs}`,
+  `useThemeHookUsage.{tsx,doc.mjs}`, `useThemeNameHookUsage.{tsx,doc.mjs}`:
   `packages/cli/assets/templates/blocks/components/Theme/`
 
 Retain the upstream copyright notices. See `THIRD_PARTY_NOTICES.md`.
