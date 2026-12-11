@@ -119,6 +119,26 @@ pub(super) fn ItemWithMedia() -> Element {
 }
 
 #[component]
+pub(super) fn ItemWithMetadata() -> Element {
+    rsx! { div { id: "item-metadata-recipe",
+        Item { label: "Build passed", description: Some("Production deploy completed".into()),
+            start_content: rsx! { Icon { icon: "check", size: IconSize::Small, color: "success" } },
+            end_content: rsx! { span { class: "astryx-item-demo__metadata", "2m ago" } },
+        }
+        Item { label: "High memory usage", description: Some("Worker pool is above the warning threshold".into()),
+            is_highlighted: true,
+            start_content: rsx! { Icon { icon: "warning", size: IconSize::Small, color: "warning" } },
+            end_content: rsx! { Badge { label: "Warning", variant: BadgeVariant::WARNING } },
+        }
+        Item { label: "Sync failed", description: Some("Retry after checking service credentials".into()),
+            is_selected: true,
+            start_content: rsx! { Icon { icon: "error", size: IconSize::Small, color: "error" } },
+            end_content: rsx! { Badge { label: "Action", variant: BadgeVariant::ERROR } },
+        }
+    } }
+}
+
+#[component]
 pub(super) fn ItemExamples() -> Element {
     let mut activation_count = use_signal(|| 0_u32);
     let mut is_action_disabled = use_signal(|| true);
@@ -156,6 +176,8 @@ pub(super) fn ItemExamples() -> Element {
             ItemShowcase {}
             h3 { "Item — Start Content" }
             ItemWithMedia {}
+            h3 { "Item — Metadata" }
+            ItemWithMetadata {}
             h3 { "Alignment and density" }
             div { id: "item-closure-fixtures", style: "width: 280px",
                 for (name, align) in [
