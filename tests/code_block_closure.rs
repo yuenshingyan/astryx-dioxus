@@ -4,7 +4,7 @@ use dioxus_ssr::render;
 use astryx_dioxus::{
     CodeBlock, CodeBlockContainer, CodeBlockHighlightMode, CodeBlockOptions, CodeBlockProps,
     CodeBlockSize, CodeBlockWithLanguage, CodeBlockWithOptions, CodeToken, CodeTokenKind,
-    create_code_language,
+    SizeValue, create_code_language,
 };
 
 #[test]
@@ -255,4 +255,128 @@ fn custom_language_exposes_open_vocabulary_and_receives_original_utf8_source() {
     );
     assert!(html.contains(" &#60;unsafe&#62;"), "{html}");
     assert!(!html.contains("<unsafe>"), "{html}");
+}
+
+#[test]
+fn sizing_accepts_intrinsic_full_and_css_expression_widths_and_bounded_height() {
+    for width in [
+        None,
+        Some("fit-content"),
+        Some("100%"),
+        Some("calc(100% - 2rem)"),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |width: Option<String>| {
+                rsx! {
+                    CodeBlock {
+                        code: "long unwrapped source",
+                        width: width.map(SizeValue::from),
+                        max_height: SizeValue::from("12rem"),
+                    }
+                }
+            },
+            width.map(str::to_owned),
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert_eq!(
+            html.contains("data-intrinsic-width=\"true\""),
+            width.is_none() || width == Some("fit-content"),
+            "{html}"
+        );
+        if let Some(width) = width {
+            assert!(html.contains(&format!("inline-size:{width};")), "{html}");
+        }
+        assert!(html.contains("max-block-size:12rem"), "{html}");
+        assert!(html.contains("data-wrapped=\"false\""), "{html}");
+    }
+}
+
+#[test]
+fn disclosure_threshold_header_and_action_matrix_starts_expanded() {
+    assert_eq!(
+        CodeBlockProps::builder()
+            .code("")
+            .build()
+            .collapsible_threshold,
+        10
+    );
+    for line_count in [9, 10, 11] {
+        for header_kind in ["none", "title", "language", "diff", "suppressed"] {
+            for is_collapsible in [false, true] {
+                let mut dom = VirtualDom::new_with_props(
+                    |(line_count, header_kind, is_collapsible): (usize, String, bool)| {
+                        rsx! {
+                            CodeBlockWithLanguage {
+                                language: if header_kind == "language" || header_kind == "suppressed" { "ts" } else { "plaintext" },
+                                has_language_label: header_kind != "suppressed",
+                                block: CodeBlockProps::builder()
+                                    .code("line\n".repeat(line_count))
+                                    .title((header_kind == "title").then(|| "Visible title".to_owned()))
+                                    .is_diff(header_kind == "diff").is_collapsible(is_collapsible)
+                                    .end_content(rsx! { button { "Caller action" } }).build(),
+                            }
+                        }
+                    },
+                    (line_count, header_kind.to_owned(), is_collapsible),
+                );
+                dom.rebuild_in_place();
+                let html = render(&dom);
+                let has_header = matches!(header_kind, "title" | "language" | "diff");
+                let can_collapse = has_header && is_collapsible && line_count >= 10;
+                assert_eq!(
+                    html.contains("astryx-code-block__header"),
+                    has_header,
+                    "{html}"
+                );
+                assert_eq!(
+                    html.contains("aria-expanded=\"true\""),
+                    can_collapse,
+                    "{html}"
+                );
+                assert!(!html.contains("aria-expanded=\"false\""), "{html}");
+                assert!(!html.contains(" hidden"), "{html}");
+                assert_eq!(
+                    html.matches("class=\"astryx-code-block__line\"").count(),
+                    line_count,
+                    "final newline is not an extra row: {html}"
+                );
+                let action = html.find("Caller action").expect("caller action");
+                let copy = html.find("aria-label=\"Copy code\"").expect("copy action");
+                let pre = html.find("<pre").expect("source viewport");
+                assert!(action < copy, "caller action precedes Copy: {html}");
+                assert_eq!(
+                    action < pre,
+                    has_header,
+                    "actions belong to header or follow viewport: {html}"
+                );
+                assert_eq!(
+                    html.contains("data-corner-actions=\"true\""),
+                    !has_header,
+                    "{html}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn custom_disclosure_threshold_is_inclusive() {
+    for line_count in [2, 3, 4] {
+        let mut dom = VirtualDom::new_with_props(
+            |line_count: usize| {
+                rsx! {
+                    CodeBlock { code: "line\n".repeat(line_count), title: "Source", is_collapsible: true, collapsible_threshold: 3 }
+                }
+            },
+            line_count,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert_eq!(
+            html.contains("aria-expanded=\"true\""),
+            line_count >= 3,
+            "{html}"
+        );
+    }
 }

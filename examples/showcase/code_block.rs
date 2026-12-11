@@ -117,6 +117,12 @@ pub(super) fn CodeBlockExamples() -> Element {
                     end_content: rsx! { a { href: "#code-block-disclosure-example", "See full excerpt" } },
                 }
             }
+            div { id: "code-block-closure-sizing", style: "inline-size:600px;max-inline-size:100%",
+                h3 { "Intrinsic and CSS expression sizing" }
+                CodeBlock { code: "short" }
+                CodeBlock { code: "short", width: SizeValue::from("fit-content") }
+                CodeBlock { code: "short", width: SizeValue::from("calc(100% - 2rem)") }
+            }
             div { id: "code-block-width-example", style: "inline-size:360px;max-inline-size:100%",
                 h3 { "Preferred width" }
                 CodeBlockWithOptions {

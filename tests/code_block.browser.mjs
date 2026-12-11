@@ -6,6 +6,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.addScriptToEvaluateOnNewDocument', {source: `
     Object.defineProperty(navigator, 'clipboard', {value: {async writeText(text) {
+      window.codeCopyAttempts = (window.codeCopyAttempts ?? 0) + 1;
+      if (window.holdCodeCopy) await new Promise(resolve => { window.releaseCodeCopy = resolve; });
       if (window.rejectCodeCopy) throw new Error('Clipboard denied');
       window.copiedCode = text;
     }}});
@@ -59,6 +61,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(rowPaints.flatMap((paint, index) => paint === highlightPaint ? [index + 1] : []), [8, 9, 10]);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
+  assert.equal(await evaluate(`${toggle}.getAttribute('aria-expanded')`), 'true', 'collapsible source starts expanded');
+  assert.equal(await evaluate(`${region}.hidden`), false);
+  assert.ok(await evaluate(`${actions}.parentElement.classList.contains('astryx-code-block__header') && !${toggle}.contains(${actions})`));
   await evaluate(`window.originalCodeRegion = ${region}; ${toggle}.focus()`);
   const press = async (key, code, windowsVirtualKeyCode, text) => {
     await send('Input.dispatchKeyEvent', {type:'keyDown', key, code, windowsVirtualKeyCode, text});
@@ -81,9 +86,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${toggle}.getAttribute('aria-expanded') === 'true' && !${region}.hidden && window.originalCodeRegion === ${region}`);
   const counts = `${disclosure}.querySelector('[data-copy-counts]').textContent`;
   await waitFor(`${counts} === 'Copies: 1; failures: 0'`);
-  await evaluate(`window.rejectCodeCopy = true; ${copy}.click()`);
+  await evaluate(`window.rejectCodeCopy = true; window.holdCodeCopy = true; window.attemptsBeforeFailure = window.codeCopyAttempts; ${copy}.click()`);
+  await waitFor(`typeof window.releaseCodeCopy === 'function'`);
+  await evaluate(`${copy}.click()`);
+  assert.equal(await evaluate('window.codeCopyAttempts - window.attemptsBeforeFailure'), 1, 'pending repeated click must not start another clipboard write');
+  assert.equal(await evaluate(counts), 'Copies: 1; failures: 0', 'no callback before the write settles');
+  await evaluate(`window.releaseCodeCopy(); window.holdCodeCopy = false`);
   await waitFor(`${counts} === 'Copies: 1; failures: 1'`);
-  await evaluate(`window.rejectCodeCopy = false; ${toggle}.click()`);
+  const failure = `${disclosure}.querySelector('[data-code-block-error][role=alert]')`;
+  const success = `${disclosure}.querySelector('[data-code-block-status][role=status]')`;
+  assert.equal(await evaluate(`${failure}.textContent`), 'Failed to copy value to clipboard.');
+  assert.equal(await evaluate(`${success}.textContent`), '');
+  assert.ok(await evaluate(`${copy}.querySelector('[data-copy-glyph=failure]') && ${copy}.getAttribute('aria-label') === ${failure}.textContent`));
+  assert.equal(await evaluate(`${disclosure}.textContent.includes('Clipboard denied')`), false, 'error details remain private');
+  await evaluate(`window.rejectCodeCopy = false; ${copy}.click()`);
+  await waitFor(`${counts} === 'Copies: 2; failures: 1' && ${failure}.textContent === ''`);
+  assert.ok(await evaluate(`${copy}.querySelector('[data-copy-glyph=success]')`));
+  assert.equal(await evaluate(`${success}.textContent`), 'Copied code');
+  await evaluate(`${toggle}.click()`);
   await waitFor(`${region}.hidden`);
   const titleToggle = `${disclosure}.querySelector('[data-toggle-excerpt-title]')`;
   await evaluate(`${titleToggle}.click()`);
@@ -94,6 +114,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`!${corner}.querySelector('.astryx-code-block__header')`));
   assert.ok(await evaluate(`${corner}.querySelector('pre').getBoundingClientRect().right <= ${corner}.querySelector('.astryx-code-block__actions').getBoundingClientRect().left`));
   assert.deepEqual(await evaluate(`Array.from(${corner}.querySelectorAll('a,button'), el => el.getAttribute('aria-label') ?? el.textContent.trim())`), ['See full excerpt', 'Copy code']);
+  const intrinsic = "document.getElementById('code-block-closure-sizing')";
+  const intrinsicMetrics = await evaluate(`(() => {
+    const parent = ${intrinsic};
+    const blocks = Array.from(parent.querySelectorAll('.astryx-code-block'));
+    return {
+      parent: parent.getBoundingClientRect().width,
+      rootRem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+      widths: blocks.map(el => el.getBoundingClientRect().width),
+      declared: blocks.map(el => el.style.inlineSize),
+      computed: blocks.map(el => getComputedStyle(el).width),
+    };
+  })()`);
+  assert.deepEqual(intrinsicMetrics.declared, ['', 'fit-content', 'calc(100% - 2rem)']);
+  assert.equal(intrinsicMetrics.widths[0], Math.min(400, intrinsicMetrics.parent), 'short default source uses intrinsic 400px floor, not full parent');
+  assert.equal(intrinsicMetrics.widths[1], intrinsicMetrics.widths[0], 'explicit fit-content matches default');
+  assert.ok(Math.abs(intrinsicMetrics.widths[2] - (intrinsicMetrics.parent - 2 * intrinsicMetrics.rootRem)) <= 1,
+    `CSS expression resolves against parent: ${JSON.stringify(intrinsicMetrics)}`);
   const widthDemo = "document.getElementById('code-block-width-example')";
   const widths = `Array.from(${widthDemo}.querySelectorAll('.astryx-code-block'), el => el.getBoundingClientRect().width)`;
   assert.deepEqual(await evaluate(widths), [240, 360]);
@@ -139,8 +176,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(scrollMetrics.scrollHeight > scrollMetrics.clientHeight,
     `the 50-line sample must overflow vertically: ${JSON.stringify(scrollMetrics)}`);
   assert.equal(scrollMetrics.overflowY, 'auto');
+  await evaluate(`${scrollable}.scrollTop = 100`);
+  assert.ok(await evaluate(`${scrollable}.scrollTop > 0`), 'bounded content actually scrolls vertically');
   const snippet = "document.querySelector('#code-block-snippet-example .astryx-code-block:last-child pre')";
   assert.ok(await evaluate(`${snippet}.scrollWidth > ${snippet}.clientWidth`));
+  assert.equal(await evaluate(`${snippet}.dataset.wrapped`), 'false');
+  await evaluate(`${snippet}.scrollLeft = 100`);
+  assert.ok(await evaluate(`${snippet}.scrollLeft > 0`), 'long unwrapped source actually scrolls horizontally');
   const terminal = "document.querySelector('#code-block-terminal-example .astryx-code-block')";
   assert.deepEqual(await evaluate(`[${terminal}.dataset.language, getComputedStyle(${terminal}).backgroundColor, ${terminal}.querySelectorAll('[data-number]').length, ${terminal}.querySelector('button').getAttribute('aria-label')]`), ['bash', 'rgb(13, 17, 23)', 0, 'Copy code']);
   assert.deepEqual(exceptions, []);
