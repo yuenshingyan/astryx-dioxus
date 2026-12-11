@@ -123,7 +123,7 @@ fn TokenizerOptionsExamples() -> Element {
         div { style: "display:grid;gap:1rem;max-width:400px",
             h3 { "Tokenizer — Clear" }
             p { "Clear selections inline or use the sheet’s Clear all and Save actions." }
-            TokenizerWithOptions { label: "Team Members (inline)", presentation: SelectorPresentation::Popover,
+            TokenizerWithOptions { id: "tokenizer-clear-inline", label: "Team Members (inline)", presentation: SelectorPresentation::Popover,
                 value: clear_inline(), options: users.clone(), has_clear: true, placeholder: "Search people...",
                 on_change: move |(next, _)| clear_inline.set(next),
             }
@@ -138,19 +138,21 @@ fn TokenizerOptionsExamples() -> Element {
                 p { id: "tokenizer-sheet-saves", "Saves: {sheet_saves}" }
             }
             h3 { "Tokenizer — Creatable" }
-            TokenizerWithOptions { label: "Tags", value: tags(), has_create: true, placeholder: "Type a tag and press Enter...", on_change: move |(next, _)| tags.set(next) }
-            TokenizerWithOptions { label: "Team Members", value: members(), options: users.clone(), has_create: true,
+            TokenizerWithOptions { id: "tokenizer-free-text", label: "Tags", value: tags(), has_create: true, placeholder: "Type a tag and press Enter...", on_change: move |(next, _)| tags.set(next) }
+            TokenizerWithOptions { id: "tokenizer-create-search", label: "Team Members", value: members(), options: users.clone(), has_create: true, has_entries_on_focus: true,
                 placeholder: "Search or type a new name...", on_change: move |(next, _)| members.set(next) }
             h3 { "Tokenizer — End Content" }
-            TokenizerWithOptions { label: "Team Members", value: action(), options: users.clone(), placeholder: "Search people...",
+            TokenizerWithOptions { id: "tokenizer-inline-action", label: "Team Members", value: action(),
+                options: items(&["Alice Johnson", "Bob Smith", "Charlie Brown", "Diana Prince", "Eve Williams", "Frank Miller"]),
+                placeholder: "Search people...",
                 presentation: SelectorPresentation::Popover,
                 on_change: move |(next, _)| action.set(next), end_content: rsx! {
                     Button { label: "Apply", size: ButtonSize::Small, onclick: move |_| applied.set(Some(action.peek().len())) }
                 },
             }
-            if let Some(count) = applied() { p { "Applied {count} team members" } }
+            if let Some(count) = applied() { p { id: "tokenizer-applied", "Applied {count} team members" } }
             h3 { "Tokenizer — Icon" }
-            TokenizerWithOptions { label: "Team Members", value: icon_selection(), options: users.clone(), placeholder: "Search people...",
+            TokenizerWithOptions { id: "tokenizer-search-icon", label: "Team Members", value: icon_selection(), options: users.clone(), placeholder: "Search people...",
                 on_change: move |(next, _)| icon_selection.set(next), start_icon: rsx! {
                     svg { width: "16", height: "16", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", "aria-hidden": "true",
                         circle { cx: "10", cy: "10", r: "6" }

@@ -75,6 +75,29 @@ Checks run locally: direct rustfmt for the changed Rust files, Node syntax check
 
 **BLOCKED for pinned appearance:** supply reproducible original captures at the pinned revision, with viewport/DPR, theme/fonts, selected/query/menu states and capture recipe, plus an executable port/reference raster-comparison path. No such references were supplied. DOM/text/focus checks are not visual comparisons; parent closure remains coordinator-owned.
 
+## Tokenizer-closure-17: named Clear, Creatable, End Content, and Icon recipes
+
+Read `AGENTS.md`, recovery notes and saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. `src/tokenizer/` still matches that saved result; no production implementation or CSS was changed. Re-fetched the four assigned template documents and their TSX examples, and reviewed the relevant `Tokenizer.tsx` contracts at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The existing implementation supports all four patterns. Two showcase omissions were corrected: Creatable's create-or-search now requests entries on focus, and End Content has its upstream six-person source, including Frank Miller. Added stable IDs to the named examples and Apply's observable output, without changing reusable APIs.
+
+Extended the existing executable `tokenizer_closure.browser` suite to exercise the actual named recipes:
+
+- Clear compares the initial Alice/Bob tokens, keyboard clear, empty selection, vanished action and returned input focus. It checks the sheet lacks an inline clear control. Existing `tokenizer.browser` verifies sheet confirmation, draft-only clearing, unchanged submitted values until Save, exactly one save, and trigger focus return.
+- Creatable compares the free-text-only `Create “Release”` option, committed Release, cleared query and no duplicate Create. Create-or-search compares all five focus bootstrap results, picks Alice, creates New Member, then compares Bob Smith plus `Create “Bob”` and picks Bob. Ordered selected labels are asserted after each operation. Existing controlled-edit assertions separately verify add/create metadata and form IDs.
+- End Content uses keyboard activation of its actual end-slot Apply: output must change from `Applied 2 team members` to `Applied 1 team members` after removing Alice, without Apply changing selected tokens. Searching Frank must return Frank Miller.
+- Icon checks a decorative aria-hidden SVG and retained native label, exact Bob search results, keyboard selection, selected labels and identity of the retained hint node. This does not establish that the custom SVG matches the upstream Heroicon raster.
+
+Added Rust test `clear_is_inline_only_while_search_hint_and_action_remain_outside_sheet_trigger` to the existing executable `tokenizer_closure` suite: inline-only Clear, named hidden form values, associated label, aria-hidden hint, and independent end-slot button outside the sheet trigger. Existing `tokenizer` and `tokenizer_clear` suites remain declared in the evidence JSON.
+
+Checks run: direct `rustfmt --edition 2024 --check` on changed Rust files, Node syntax check, evidence JSON parse and `git diff --check`. Cargo, Chrome, runtime suites, shared checks and stylesheet generation were not run, as instructed. Coordinator runtime verification is required. No manual device or spoken-output checks are claimed. Parent closure remains coordinator-owned.
+
+**BLOCKED for pinned appearance:** provide reproducible original captures for these four named recipes at the pinned revision (viewport/DPR, theme, fonts, selected/query/menu/sheet state and capture recipe), plus an executable port/reference raster-comparison path. None were supplied; no screenshot comparison was added or claimed, and DOM checks do not prove visual parity.
+
 ### Tokenizer-closure-05 integration repair
 
 Checkpoint `85c8f81de567508c75d286546a9ac5937a94254e` passed the three declared Rust suites and existing Tokenizer browser suite, then failed the closure browser's local bootstrap row comparison: Alpha/Beta instead of Alpha/Beta/Gamma. The local fixture independently generated Beta/Gamma with IDs 1/2, colliding with published Alpha/Beta IDs 1/2. Pinned BaseTypeahead and the existing Rust search both retain shown IDs and append unseen IDs; production behavior needs no change. The fixture now derives Beta/Gamma from the same Alpha/Beta/Gamma identity list (IDs 2/3). The existing exact bootstrap and typed-local row assertions remain unchanged and catch the collision. Re-read the pinned Tokenizer and BaseTypeahead source for this repair. Direct rustfmt, Node syntax, JSON parse, and diff checks ran; Cargo and Chrome remain coordinator-owned and were not run locally. Browser rerun is required before claiming the repair passes.
+
+### Tokenizer-closure-17 integration repair
+
+Checkpoint `c9474c7f11f0f9f868ef4a78d33c5059d2c4e67b` passed all three declared Rust suites and `tokenizer.browser`, then timed out waiting for the named inline Clear keyboard action. The closure suite's key helper omitted Enter's CDP `text: '\r'`, unlike the passing existing Tokenizer suite. Updated that helper to include the native Enter character, covering both Clear and Apply without substituting scripted clicks; added an explicit focused-Clear assertion before activation. The exact empty-token/focus-return and Apply count/unchanged-selection assertions remain intact. No production code changed. Re-read the recovery notes, saved result and pinned Clear recipe for the repair.
+
+Checks run: Node syntax, evidence JSON parse and `git diff --check`. Cargo and Chrome were not run, per assignment. Coordinator browser rerun is required; this repair is not claimed runtime-verified. Pinned appearance remains BLOCKED on the reproducible upstream captures and executable raster comparison specified above.
