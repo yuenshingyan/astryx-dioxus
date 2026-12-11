@@ -101,6 +101,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${corner}.querySelector('pre').getBoundingClientRect().left >= ${corner}.querySelector('.astryx-code-block__actions').getBoundingClientRect().right`));
   const card = `${widthDemo}.querySelector('[data-container=card]')`;
   const section = `${widthDemo}.querySelector('[data-container=section]')`;
+  assert.deepEqual(await evaluate(`[${card}.dataset.size, ${card}.dataset.container, ${section}.dataset.size, ${section}.dataset.container]`), ['md', 'card', 'sm', 'section']);
+  assert.ok(await evaluate(`getComputedStyle(${card}).backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(getComputedStyle(${card}).borderTopWidth) > 0 && parseFloat(getComputedStyle(${card}).borderRadius) > 0`), 'default card paints a surface, border and radius');
   assert.deepEqual(await evaluate(`[getComputedStyle(${section}).backgroundColor, getComputedStyle(${section}).borderTopWidth, getComputedStyle(${section}).borderRadius]`), ['rgba(0, 0, 0, 0)', '0px', '0px']);
   assert.ok(await evaluate(`parseFloat(getComputedStyle(${section}.querySelector('pre')).fontSize) < parseFloat(getComputedStyle(${card}.querySelector('pre')).fontSize)`));
   assert.ok(await evaluate(`${section}.querySelector('[data-syntax-token=keyword]') && !${section}.querySelector('[data-syntax-ranges]')`));

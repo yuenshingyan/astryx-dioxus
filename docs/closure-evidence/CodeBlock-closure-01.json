@@ -1,0 +1,11 @@
+{
+  "assignment": "CodeBlock-closure-01",
+  "requirements": {
+    "CodeBlock:01": "Existing implementation retained. presentation_and_highlight_mode_matrix_preserves_server_source_and_tokens asserts Medium/Card defaults and sm/md × card/section attributes in all modes. code_block.browser asserts md/card and sm/section attributes, opaque card paint with positive border/radius, transparent zero-border/radius section, and smaller section font. BLOCKED for pinned appearance: reproducible upstream size/container reference captures with fixed theme/font/viewport/engine and actual Rust captures plus an image-comparison test are required; style assertions do not establish visual parity.",
+    "CodeBlock:02": "Existing implementation retained. presentation_and_highlight_mode_matrix_preserves_server_source_and_tokens asserts Auto default and SSR span fallback for Auto/Ranges/Spans across all size/container combinations. Existing code_block.browser asserts forced spans, forced native range registration containing 'let', default auto range activation when supported, and fallback spans otherwise. Browser execution deferred; cross-engine parity remains open.",
+    "CodeBlock:03": "Existing built_in_identifiers_and_aliases_render_syntax_on_the_server enumerates every assigned built-in and alias through CodeBlockWithLanguage, asserting data-language and representative token text/kind. unknown_and_plaintext_do_not_infer_a_grammar asserts plaintext/empty/unknown source escaping and no token spans. Full lexical and browser parity remain open as explicitly scoped by the assignment.",
+    "CodeBlock:04": "Existing imported_values_paint_without_registering_built_in_identifiers asserts all nine opt-in values render their token kinds and labels without enabling bare built-in identifiers, including objective_c::OBJECTIVE_C. New custom_language_exposes_open_vocabulary_and_receives_original_utf8_source asserts name, both arbitrary identifiers, original UTF-8 source/name delivered to tokenizer, first-identifier data-language, escaped source and custom byte-range token. Existing custom_language_name_and_identifier_survive_the_legacy_tokenizer_override checks override precedence. Tests not executed here."
+  },
+  "rust": ["code_block", "code_block_closure"],
+  "browser": ["code_block"]
+}

@@ -41,6 +41,14 @@ Opt-in language values live in `code_block_languages::{graphql, java, thrift, ob
 
 Copy defaults to enabled. Callbacks report the exact-source write result; on rejection only the callback receives the error detail. The button shows a cross and the default assertive announcement is `Failed to copy value to clipboard.` The showcase includes Snippet, Highlighted, Config, Scrollable, CodeBlock, and Terminal with its scoped GitHub Dark palette.
 
+## CodeBlock-closure-01 verification-only follow-up
+
+Reviewed `docs/queue-recovery.md` and saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`; that tip changes the Stack Toast suite target and contains no CodeBlock patch to recover. Re-fetched the pinned CodeBlock component, English metadata, and grammar and verified their Git blob hashes (`a1c73288e5eae6687ac9019782c9c1a36f20b7d1`, `f5d33b4d8cd261c69e467206d614cb2a19f53673`, `9a659cabc14ae6c5391528945f76f5308b38241e`). Existing production behavior was retained.
+
+`code_block_closure` adds the complete 2-size × 2-container × 3-mode SSR matrix, default enum assertions, and an open-vocabulary custom language test asserting both aliases, the tokenizer's original UTF-8 input/name, escaped output, and byte-range painting. Existing `code_block` assertions already enumerate every assigned built-in identifier and imported value. The existing browser suite now also asserts default card/medium versus section/small attributes and positive card paint/border/radius, alongside its section transparency, relative font size, span and range registration assertions. These are behavior/style assertions, **not** a visual parity comparison.
+
+Ran standalone rustfmt, JavaScript syntax validation, and `git diff --check`. Cargo and Chrome were intentionally not run; the coordinator must run `code_block`, `code_block_closure`, and `code_block.browser`. Pinned appearance remains **BLOCKED**: reproducible pinned-upstream captures of the size/container matrix with fixed theme, font, viewport and engine, plus actual Rust captures and an image-comparison test, are required. No such CodeBlock reference captures were supplied. Lexical parity and browser parity for every language remain open, as scoped in the assignment; no manual device or spoken-output verification is claimed.
+
 ## Agent-08 checklist follow-up
 
 **Implemented (02, 07–08, 11–12):** Auto now follows the pinned WebKit user-agent guard. Diff headers keep the marker column while retaining raw header text. A terminating newline no longer adds a gutter row or enables disclosure at the threshold; the newline is still present in the rendered and copied source. Copy now uses the shared ghost `IconButton` and tooltip, with a check or cross and a matching accessible name on completion. The distinct live regions and exact-source write are unchanged.
