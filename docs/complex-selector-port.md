@@ -154,6 +154,53 @@ owns tree navigation. A literal grid-hook migration needs a separately authorize
 hook assignment (or approval of the documented adaptation). No parent closure or
 visual parity is claimed.
 
+## Closure assignment ComplexSelector-closure-13
+
+Reviewed `AGENTS.md`, the port/recovery notes, saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (the unrelated Stack Toast verifier
+correction), the current selector/showcase, and all three named template docs and
+implementations fetched from `facebook/astryx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The doc blob IDs are
+`831335e50e2dbb023dcbd7a17e8a7cf3979c4781` (Deadline Picker),
+`90ceb8b7ddc0c27b2869a7ca2d6c75006b1b271e` (Showcase), and
+`e453ee6eba9d8cb3e13d5678045e2d3556397b22` (Tree Search).
+All three requested behaviors already exist; no production code, CSS, or showcase
+code was changed.
+
+Extended the existing executable `complex_selector` browser suite:
+
+- **13:** Apply commits Next week only after staging; custom edits commit the
+  actual `2026-05-12 at 14:30` value, not just the initial date/time. The trigger
+  stays unchanged and the popup stays open before Apply. Cancel discards edits to
+  both custom fields; reopening compares their formatted values to the committed
+  render. Existing scenarios retain preset Cancel, Escape and light-dismiss
+  discard checks. The staged draft intentionally follows the assigned doc flow,
+  rather than the upstream TSX's immediate per-edit commit.
+- **14:** ArrowLeft/Down/Up, Home/End, top/left/right edge no-wrap, one roving tab
+  stop, one unchanged selected cell, and no value commit during navigation.
+  Existing assertions cover ArrowRight, keyboard selection, selected-cell initial
+  focus, and selector focus return. The example's caller-owned roving logic is
+  not a reusable `useGridFocus` port. Its native table rendering omits upstream
+  emoji/supporting text and is not claimed to be a faithful visual port.
+- **15:** Reopening restores the selected folder and clears the query; no-match
+  search removes the tree without committing; trimmed uppercase search retains
+  matching ancestors; TreeList ArrowRight/Left navigation keeps the popup open
+  and one tab stop; pointer folder activation closes, commits `/Workspace/Roadmap`
+  and restores trigger focus. Existing assertions cover filtered keyboard folder
+  activation and its focus return.
+
+Local checks passed: `node --check tests/complex_selector.browser.mjs`, evidence
+JSON parsing, and `git diff --check`. Cargo, Chrome, shared suites and background
+services were not run. The coordinator must execute the declared existing Rust
+`complex_selector` / `complex_selector_closure` and browser `complex_selector`
+suites. No manual device or spoken-output verification was performed.
+
+**BLOCKED pinned appearance:** reproducible reference captures for these three
+examples at the pinned revision (including viewport, theme, fonts, rendering
+engine/version, and open/selected states) and an executable actual-output image
+comparison fixture are missing. DOM, focus and value assertions do not prove
+visual parity. No parent closure or appearance parity is claimed.
+
 ## Checklist follow-up
 
 - **Implementation changes (04, 07, 10, 11):** Attached status replaces the disclosure mark with the shared severity glyph; detached status keeps the chevron; tooltip status puts a separately named severity button in the end slot. The trigger refers to the status tooltip (or an explicitly supplied status message ID). Neither focusing nor pressing the status button opens the dialog. The disabled reason still describes the actual focusable trigger and now also reveals on touch. A press on built-in control-box chrome uses the same cancelable click as the trigger.

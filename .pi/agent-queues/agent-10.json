@@ -2960,7 +2960,11 @@
       "tests/complex_selector_closure.browser.mjs",
       "tests/complex_selector_closure.rs",
       "tests/fixtures/complex-selector-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d89e43eb932963db402b30caefa36cfdc77e142a"
+    }
   },
   {
     "id": "ComplexSelector-parent-review",
