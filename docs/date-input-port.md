@@ -13,6 +13,10 @@ Local checks: direct rustfmt on the changed Rust files, Node syntax checking, ev
 
 **Pinned appearance BLOCKED:** reproducible upstream DateInput captures at the pinned revision (matching fixtures, fonts/theme, viewport and browser settings) and an executable port-versus-reference image comparison are missing. Computed CSS/DOM assertions above are behavioral evidence only, not visual parity. Parent closure remains with the coordinator.
 
+### Native blur test repair
+
+The coordinator's `b81536a704483b37e851cb29647907e9c903b0b0` integration run passed both focused Rust suites and `date_input.browser`, then timed out at the native commitment assertion in `date_input_closure.browser`. The native blur branch dispatched only synthetic `focusout`, while DateInput registers `onblur`. Each native case now focuses the actual input and asserts focus; the blur case calls its real `blur()` and asserts focus departure, producing the browser's blur/focusout pair. The existing combined assertion still requires both `aria-invalid="true"` and restoration of `2028-02-12`; neither contract was weakened. No production code changed. Re-reviewed saved Git work, recovery notes, implementation, and pinned upstream DateInput (download compared byte-for-byte with the previously reviewed source). Node syntax checking, evidence JSON parsing, and `git diff --check` passed. Cargo and Chrome were not run; runtime verification remains with the coordinator. Pinned appearance prerequisites above remain blocked.
+
 ## DateInput-closure-05 evidence
 
 Reviewed the saved DateInput implementation and port notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes, current implementation, and pinned upstream `DateInput.tsx` / `DateInput.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. No production code changed; this contribution adds focused executable assertions and showcase policy fixtures.

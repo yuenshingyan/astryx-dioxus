@@ -210,13 +210,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const id of ['date-native-complete', 'date-native-deferred']) {
     const target = `document.getElementById(${JSON.stringify(id)})`;
     for (const commitByBlur of [false, true]) {
+      await evaluate(`${target}.focus()`);
+      assert.ok(await evaluate(`document.activeElement === ${target}`), `${id}: focus before native commitment`);
       await edit(target, '2028-02-12');
       await waitFor(`!${target}.hasAttribute('aria-invalid')`);
       await edit(target, '2028-02-09');
       await settle();
       assert.equal(await evaluate(`${target}.getAttribute('aria-invalid')`), null, 'Native range error waits under both policies');
-      if (commitByBlur) await evaluate(`${target}.dispatchEvent(new FocusEvent('focusout', {bubbles:true}))`);
-      else await enter(target);
+      // A focusout-only synthetic event does not exercise Dioxus's onblur
+      // listener. Real blur emits the browser's blur/focusout pair.
+      if (commitByBlur) {
+        await evaluate(`${target}.blur()`);
+        assert.ok(await evaluate(`document.activeElement !== ${target}`), `${id}: native blur moved focus`);
+      } else await enter(target);
       await waitFor(`${target}.getAttribute('aria-invalid') === 'true' && ${target}.value === '2028-02-12'`);
     }
   }
