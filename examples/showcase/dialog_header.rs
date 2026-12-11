@@ -1,17 +1,27 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Badge, Button, DialogHeader, Icon, IconSize, Layout, LayoutContent, LayoutHeight, Link,
+    Badge, Button, Card, CardVariant, Dialog, DialogHeader, Icon, IconSize, Layout, LayoutContent,
+    LayoutHeight, Link, Text, TextColor,
 };
 
 #[component]
-fn Preview(title: &'static str, subtitle: &'static str) -> Element {
+fn Preview(
+    id: &'static str,
+    title: &'static str,
+    subtitle: &'static str,
+    children: Element,
+) -> Element {
     rsx! {
-        Layout { height: LayoutHeight::Auto, style: "max-width:420px",
-            header: rsx! { DialogHeader { title: rsx! { "{title}" }, subtitle: rsx! { "{subtitle}" },
-                is_inline: true, on_open_change: |_| {},
-            } },
-            content: rsx! { LayoutContent { "Dialog body content goes here." } },
+        div { id,
+            Dialog { is_open: true, is_inline: true, on_open_change: |_| {},
+                Layout {
+                    header: rsx! { DialogHeader { title: rsx! { "{title}" }, subtitle: rsx! { "{subtitle}" },
+                        is_inline: true, on_open_change: |_| {},
+                    } },
+                    content: rsx! { LayoutContent { {children} } },
+                }
+            }
         }
     }
 }
@@ -26,9 +36,17 @@ pub(super) fn DialogHeaderExamples() -> Element {
             h2 { "DialogHeader" }
             p { "Inline header previews and a standalone title-focus probe." }
             h3 { "Basic template preview" }
-            Preview { title: "Invite teammates", subtitle: "Send invitations to join your workspace" }
+            Preview { id: "dialog-header-template-basic",
+                title: "Invite teammates", subtitle: "Send invitations to join your workspace",
+                Text { color: TextColor::SECONDARY, "Dialog body content goes here." }
+            }
             h3 { "Showcase" }
-            Preview { title: "Edit Profile", subtitle: "Update your personal information" }
+            Preview { id: "dialog-header-template-showcase",
+                title: "Edit Profile", subtitle: "Update your personal information",
+                Card { variant: CardVariant::MUTED,
+                    Text { color: TextColor::SECONDARY, "Dialog body content goes here." }
+                }
+            }
             div { id: "dialog-header-inline-basic",
                 h3 { "Basic" }
                 Layout { height: LayoutHeight::Auto, style: "max-width:420px",

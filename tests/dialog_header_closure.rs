@@ -2,10 +2,67 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{Badge, DialogHeader, Icon, IconSize, Link};
 
+#[path = "../examples/showcase/dialog_header.rs"]
+mod showcase;
+
+use showcase::DialogHeaderExamples;
+
 fn render<F: FnOnce() -> Element + Clone + 'static>(app: F) -> String {
     let mut dom = VirtualDom::new_with_props(|app: F| app(), app);
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
+}
+
+#[test]
+fn catalog_templates_compose_inline_dialog_layout_header_and_secondary_body() {
+    let html = render(|| rsx! { DialogHeaderExamples {} });
+    for (id, next_id, title, subtitle, has_card) in [
+        (
+            "dialog-header-template-basic",
+            "dialog-header-template-showcase",
+            "Invite teammates",
+            "Send invitations to join your workspace",
+            false,
+        ),
+        (
+            "dialog-header-template-showcase",
+            "dialog-header-inline-basic",
+            "Edit Profile",
+            "Update your personal information",
+            true,
+        ),
+    ] {
+        let template = html.split_once(&format!("id=\"{id}\"")).unwrap().1;
+        let template = template.split_once(&format!("id=\"{next_id}\"")).unwrap().0;
+        let dialog = template.find("astryx-dialog ").unwrap();
+        let layout = template.find("astryx-layout ").unwrap();
+        let header = template.find("astryx-dialog-header-title-block").unwrap();
+        let content = template.find("astryx-layout__content-slot").unwrap();
+        assert!(
+            dialog < layout && layout < header && header < content,
+            "{template}"
+        );
+        assert!(template[header..content].contains(title), "{template}");
+        assert!(template[header..content].contains(subtitle), "{template}");
+        assert!(template.contains("<h2 "), "{template}");
+        assert_eq!(template.matches("<button ").count(), 1, "{template}");
+        assert!(template.contains("aria-label=\"Close\""), "{template}");
+        assert!(template.contains("type=\"button\""), "{template}");
+        assert!(!template.contains("data-autofocus"), "{template}");
+        assert!(
+            template[content..].contains("Dialog body content goes here."),
+            "{template}"
+        );
+        assert!(
+            template[content..].contains("data-color=\"secondary\""),
+            "{template}"
+        );
+        assert_eq!(
+            template[content..].contains("data-variant=\"muted\""),
+            has_card,
+            "{template}"
+        );
+    }
 }
 
 #[test]

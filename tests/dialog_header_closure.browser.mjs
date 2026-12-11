@@ -9,6 +9,34 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!!document.getElementById('dialog-header-inline-slots')`);
   await send('Page.bringToFront');
 
+  // These are structure/behavior checks, not evidence of pinned appearance.
+  for (const [name, title, subtitle, hasCard] of [
+    ['basic', 'Invite teammates', 'Send invitations to join your workspace', false],
+    ['showcase', 'Edit Profile', 'Update your personal information', true],
+  ]) {
+    const selector = '#dialog-header-template-' + name;
+    assert.deepEqual(await evaluate(`(() => {
+      const root = document.querySelector(${JSON.stringify(selector)});
+      const dialog = root.querySelector('.astryx-dialog');
+      const layout = dialog.querySelector('.astryx-layout');
+      const header = layout.querySelector('.astryx-layout-header__inner');
+      const title = header.querySelector('h2');
+      const content = layout.querySelector('.astryx-layout__content-slot');
+      const text = content.querySelector('.astryx-text');
+      const card = content.querySelector('.astryx-card');
+      const close = header.querySelector('button');
+      return [dialog.tagName, dialog.hidden, title.textContent,
+        header.querySelector('.astryx-dialog-header-title-block').textContent,
+        title.tabIndex, title === document.activeElement, title.hasAttribute('data-autofocus'),
+        close.getAttribute('aria-label'), close.type, text.textContent, text.dataset.color,
+        card?.dataset.variant ?? null, !!(header.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING)];
+    })()`), ['DIV', false, title, title + subtitle, -1, false, false,
+      'Close', 'button', 'Dialog body content goes here.', 'secondary', hasCard ? 'muted' : null, true]);
+    // The pinned templates deliberately supply no-op close callbacks.
+    await evaluate(`document.querySelector(${JSON.stringify(selector + ' button')}).click()`);
+    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(selector + ' .astryx-dialog')}).hidden`), false);
+  }
+
   assert.deepEqual(await evaluate(`['basic', 'close', 'link', 'slots'].map(name => {
     const root = document.getElementById('dialog-header-inline-' + name);
     const title = root.querySelector('h2');
