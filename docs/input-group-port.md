@@ -69,6 +69,61 @@ appearance, manual device, or screen-reader speech claim is made. The earlier
 visual and cross-control integration boundaries remain open; parent closure is
 left to the coordinator.
 
+### InputGroup-closure-05: addon verification and integration blockers
+
+Reviewed `AGENTS.md`, both InputGroup port notes, recovery notes, saved Git
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast runner only), and
+the pinned upstream source/spec/doc/styles at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Fresh upstream downloads match the
+InputGroup source/spec blob IDs above; the doc and shared styles have blob IDs
+`a6c041d3ad428c6f401d9fed142a7cb31d46414d` and
+`ba20bb22897261af98c3b8321bda90de7a8c554f`. No saved InputGroup patch needed
+recovery. Existing production code is unchanged.
+
+- **05:** `input_group_closure::static_text_and_icon_addons_surround_control_with_separate_button_action`
+  checks prefix/control/icon-and-text suffix/action order, noninteractive div cells,
+  member markers, decorative SVG semantics, and a separate native `type=button`.
+  `input_group.browser` already checks direct Button height, inner corners,
+  keyboard focus and Enter activation after selecting Design. It now also requires
+  that focused Button's z-index exceed every visible sibling and its outline have
+  nonzero width and nontransparent color. Existing `input_group_text` suites cover
+  text/icon examples and static addon tab order. These are DOM/layout/interaction
+  checks, not proof of focus-ring paint or pinned appearance.
+- **06 — BLOCKED:** Size/disabled context alone is not full compatibility.
+  TextInput, NumberInput and DateInput still render standalone Fields; TimeInput,
+  Typeahead and rich Selector have partial grouped modes; Tokenizer and
+  MultiSelector do not supply the required compact grouped single-line surface.
+  Completing this needs permission to edit the child owners listed under
+  “Blocked integrations” above (including both Tokenizer component paths), not a
+  parent DOM rewrite or local substitute for those public controls.
+- **07 — BLOCKED:** The existing internal context supplies disabled state only,
+  not upstream's separate group label/description context. Inner controls do not
+  automatically compose the group name, helper and detached status references.
+  Approval is needed for coordinated edits to those child owners and
+  `src/layer/layer_scoped_context.rs` to consume/reset the separate context, plus
+  Tokenizer/MultiSelector compact rendering and summary examples/tests. No test
+  of row-only ARIA is offered as evidence of child inheritance.
+- **08:** This is usage guidance, not runtime rejection. Use one related
+  single-line control with static decorations and/or a Button action. Do not use
+  TextArea, Slider, Switch, CheckboxInput, RadioList, unrelated controls, or
+  multiple text fields. The public component docs already state this restriction;
+  no child filter or incompatible-control showcase is added. The older closure
+  size-precedence SSR case deliberately renders two standalone TextInputs to
+  probe provider precedence only; it is not a recommended grouped composition.
+
+**Appearance boundary:** The existing InputGroupText source-replay pixel suite
+compares only static RTL addon rows with inert input spacers. It does not compare
+this assignment's full control/Button focus states against pinned upstream.
+Full pinned appearance remains BLOCKED pending reproducible upstream reference
+captures for those states and a raster comparison against the same production
+controls after the above integrations. No visual, manual-device, or spoken-output
+verification is claimed.
+
+Worker validation: direct rustfmt, Node syntax check and `git diff --check` only.
+Cargo and Chrome were not run, as instructed; all executable suites declared in
+`docs/closure-evidence/InputGroup-closure-05.json` await the coordinator. Parent
+closure and the checklist remain unchanged.
+
 ### Earlier checkpoint verification
 
 All five standard Rust checks passed. SSR covered naming, nested disabled propagation, size inheritance, and explicit message IDs. Chrome verified row geometry, descriptions in the accessibility tree, and direct addon focus stacking. InputGroupText (including the LTR URL within an RTL layout), Field, and showcase navigation regressions passed. These browser and broader Rust checks were not rerun for the description follow-up.

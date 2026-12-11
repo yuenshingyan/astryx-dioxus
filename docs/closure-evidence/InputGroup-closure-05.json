@@ -1,0 +1,19 @@
+{
+  "assignment": "InputGroup-closure-05",
+  "requirements": {
+    "InputGroup:05": "Existing production behavior retained. input_group_closure::static_text_and_icon_addons_surround_control_with_separate_button_action asserts prefix/input/icon-and-text suffix/Button order, static div member markers with no role or tabindex, decorative SVG aria-hidden and a separate native type=button. Existing input_group_text::showcase_places_static_addons_around_independently_named_inputs covers text/icon examples. input_group.browser asserts joined Button corners, equal row/control/Button heights, keyboard focus z-index 2, selected Design and Enter action result; extended assertion requires the focused Button above every visible sibling and a nonzero nontransparent outline. Suites were not executed by worker. BLOCKED for pinned appearance: these are not raster comparisons; reproducible upstream full-row/control/Button focus-state reference captures and a comparison against matching production controls are still required. Existing input_group_text_closure browser pixel comparisons cover static RTL addon rows only, not full InputGroup focus paint.",
+    "InputGroup:06": "BLOCKED: inspection confirms only partial grouped integrations. Existing input_group::group_provides_default_and_explicit_sizes_to_size_aware_inputs asserts TextInput size inheritance, not full compatibility; input_group.browser asserts Typeahead selection and TimeInput fixed-height/seam geometry only. TextInput, NumberInput and DateInput still render standalone Fields; Tokenizer lacks a compact grouped body and MultiSelector uses a native multiple listbox. Exact prerequisite: permission for coordinated edits to src/text_input/component.rs, src/number_input/component.rs, src/date_input/component.rs, src/time_input/component.rs, src/typeahead/component.rs, src/selector/component.rs, src/selector/with_options.rs, src/tokenizer/component.rs, src/tokenizer/with_options.rs, assets/styles/components/tokenizer.css and src/multi_selector/component.rs. No assertion is claimed to verify all eight controls as compatible.",
+    "InputGroup:07": "BLOCKED: src/input_group/input_group_internal_context.rs carries disabled state only; group-name/helper/status composition is not provided to child controls. every_status_message_follows_row_and_resolves_after_helper_description verifies resolving ordered row references, not inherited child ARIA. Exact prerequisite: coordinated permission for the child-owner files listed for 06 plus src/layer/layer_scoped_context.rs, to consume/reset the separate upstream group-label/description context and implement compact Tokenizer/MultiSelector summaries. Then add assertions for combined specific child/group names, inherited helper/status references and fixed-height one-line summarized selections. No passing child-inheritance or multi-value summary evidence exists yet.",
+    "InputGroup:08": "Verified as upstream usage guidance, not runtime filtering: pinned InputGroup.doc.mjs prohibits multiple text inputs, unrelated fields, TextArea, Slider, Switch, CheckboxInput and RadioList. Existing InputGroup public Rust docs require one single-line control, short/summarized multi-values and separate unrelated fields; docs/input-group-port.md now names every excluded control explicitly and distinguishes the provider-only SSR fixture from recommended usage. static_text_and_icon_addons_surround_control_with_separate_button_action asserts one native control with decorations and a separate action. No runtime child-rejection assertion is appropriate or claimed."
+  },
+  "rust": [
+    "input_group",
+    "input_group_closure",
+    "input_group_text"
+  ],
+  "browser": [
+    "input_group",
+    "input_group_text",
+    "input_group_text_closure"
+  ]
+}

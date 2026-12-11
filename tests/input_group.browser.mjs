@@ -80,6 +80,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${input}.getAttribute('aria-expanded') === 'false' && ${input}.value === 'Design'`);
   await focusByKeyboard(addon);
   assert.equal(await evaluate(`getComputedStyle(${addon}).zIndex`), '2');
+  assert.ok(await evaluate(`(() => {
+    const button = ${addon};
+    const style = getComputedStyle(button);
+    const neighbors = [...${search}.children].filter(node => node !== button
+      && !node.matches('[popover], template, dialog'));
+    return neighbors.length >= 2
+      && neighbors.every(node => (Number.parseInt(getComputedStyle(node).zIndex, 10) || 0) < Number(style.zIndex))
+      && style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0
+      && style.outlineColor !== 'rgba(0, 0, 0, 0)';
+  })()`), 'Keyboard-focused Button is above every adjacent member and has a nontransparent outline; not a pixel-parity assertion');
   await enter();
   await waitFor(`document.querySelector('#input-group-examples p[role="status"]')?.textContent === 'Selected project: Design'`);
 
