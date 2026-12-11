@@ -1,5 +1,47 @@
 # Drawer
 
+## Drawer-closure-09 (requirements 09–12)
+
+Reviewed `AGENTS.md`, both port notes, recovery notes and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (queue tooling, no Drawer patch).
+Read the pinned `Drawer.tsx`, `useDrawerDialogPresence.ts`, entrance hold and
+input-stream rules, documentation, and Basic/Scrim/Form template implementations
+from Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Existing production behavior and recipes were retained; no production/CSS changes.
+
+- Executable Rust suite `drawer_closure` now renders the actual showcase.
+  `basic_and_scrim_showcases_compose_named_drawers_with_layout_and_close` checks
+  the three named panels' Layout/header/body/Close composition.
+  `form_showcase_has_form_purpose_fields_and_ordered_footer_actions` checks form
+  purpose, fields, and secondary Cancel before primary Save in the footer.
+- Executable browser suite `drawer` retains panel touch-pan suppression, live
+  non-modal background tap, held lift across entry completion, compatibility
+  click suppression, hybrid mouse movement and keyboard activation assertions.
+  Added detail-zero activation after a swallowed touch and repeated last-mouse
+  activation without fresh movement. Reduced motion now explicitly compares
+  panel/backdrop transition duration to zero and checks animation/hold absence
+  on entry and no animation after exit/focus restoration.
+- `drawer` adds Basic Close pointer activation/focus return; compares modal
+  versus non-modal background focus and both actual Close exits; edits both
+  form fields and asserts Cancel rollback, Save summary update and persistence
+  on reopening. It requires visible footer actions; existing scroll assertions
+  independently check the footer stays pinned while the body scrolls.
+
+Validation: Node syntax, standalone rustfmt, evidence JSON parsing and diff
+whitespace checks only. Cargo and Chrome were not run, per assignment; the
+coordinator must execute Rust `drawer`/`drawer_closure` and browser `drawer`.
+No manual device or spoken-output checks were performed. Parent closure remains
+with the coordinator.
+
+**BLOCKED (pinned appearance, 10–12):** Need reproducible reference captures of
+Basic, both hasScrim presentations and the form at the pin, recording viewport,
+theme, font and direction, plus an executable raster comparison against the
+Rust-rendered output. No such captures/comparison were available. DOM/AX and
+computed-style assertions do not prove visual parity. The current Basic recipe
+also includes an extra edit trigger/input and RTL wrapper; the form adds saved
+summary/rollback behavior and a footer divider. These existing demo adaptations
+were not silently treated as identical to the pinned templates.
+
 ## Drawer-closure-05 (requirements 05–08)
 
 Integration repair: the coordinator's browser run reached the lone Section

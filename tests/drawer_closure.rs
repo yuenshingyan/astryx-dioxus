@@ -1,7 +1,55 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{DialogPurpose, Drawer, DrawerExperimental, SizeValue, SpacingStep};
+
+#[path = "../examples/showcase/drawer.rs"]
+mod drawer_examples;
+
+use drawer_examples::DrawerExamples;
+
+#[test]
+fn basic_and_scrim_showcases_compose_named_drawers_with_layout_and_close() {
+    let html = render_element(rsx! { DrawerExamples {} });
+    for name in ["Details", "Edit details", "Inspector"] {
+        let (_, drawer) = html
+            .split_once(&format!("aria-label=\"{name}\""))
+            .unwrap_or_else(|| panic!("missing {name}: {html}"));
+        let (drawer, _) = drawer.split_once("</dialog>").expect("drawer end");
+        assert!(drawer.contains("astryx-layout"), "{drawer}");
+        assert!(drawer.contains("astryx-drawer-header"), "{drawer}");
+        assert!(drawer.contains(&format!(">{name}</h2>")), "{drawer}");
+        assert!(drawer.contains("astryx-layout-content"), "{drawer}");
+        assert_eq!(
+            drawer.matches("aria-label=\"Close\"").count(),
+            1,
+            "{drawer}"
+        );
+    }
+    assert!(html.contains("id=\"drawer-preview-trigger\""), "{html}");
+    assert!(html.contains("Modal or non-modal (hasScrim)"), "{html}");
+    assert!(html.contains("Use page action"), "{html}");
+}
+
+#[test]
+fn form_showcase_has_form_purpose_fields_and_ordered_footer_actions() {
+    let html = render_element(rsx! { DrawerExamples {} });
+    let (_, form) = html
+        .split_once("id=\"drawer-form-example\"")
+        .expect("form example");
+    let (form, _) = form.split_once("</section>").expect("form section end");
+    assert!(form.contains("data-purpose=\"form\""), "{form}");
+    assert!(form.contains("aria-label=\"Edit host\""), "{form}");
+    for marker in ["Name", "Owner", "web-prod-04", "Platform team"] {
+        assert!(form.contains(marker), "missing {marker}: {form}");
+    }
+    let (_, footer) = form.split_once("astryx-layout-footer").expect("footer");
+    let cancel = footer.find(">Cancel</span>").expect("Cancel action");
+    let save = footer.find(">Save</span>").expect("Save action");
+    assert!(cancel < save, "Cancel precedes Save: {footer}");
+    assert!(footer.contains("astryx-button--secondary"), "{footer}");
+    assert!(footer.contains("astryx-button--primary"), "{footer}");
+}
 
 #[test]
 fn omitted_options_lower_to_end_modal_info_without_a_builtin_exit() {
