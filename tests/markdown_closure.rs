@@ -740,6 +740,219 @@ fn pinned_remark_rename_input_keeps_authored_text_without_a_plugin() {
 }
 
 #[test]
+fn pinned_entity_example_is_literal_without_inline_plugins() {
+    // Opt-out coverage only: the prose-replacement plugin API is not ported.
+    let html = render_element(rsx! {
+        Markdown { source: "See DOC-2048. Inline code stays plain: `DOC-9999`." }
+    });
+    assert!(
+        html.contains("See DOC-2048. Inline code stays plain:"),
+        "{html}"
+    );
+    assert!(html.contains("DOC-9999</code>"), "{html}");
+    assert_eq!(html.matches("<a ").count(), 0, "{html}");
+}
+
+#[component]
+fn PinnedMathRendererDocument() -> Element {
+    let components = MarkdownComponents {
+        math: Some(Callback::new(
+            |props: MarkdownMathRenderProps| match props.display {
+                TextDisplay::Inline => {
+                    assert_eq!(props.value, "x_1 + y");
+                    rsx! {
+                        math { "aria-label": "x subscript 1 plus y",
+                            msub { mi { "x" } mn { "1" } }
+                            mo { "+" }
+                            mi { "y" }
+                        }
+                    }
+                }
+                TextDisplay::Block => {
+                    assert_eq!(props.value, "\\sum_i x_i");
+                    rsx! {
+                        math { "display": "block", "aria-label": "Sum over i of x subscript i",
+                            munder { mo { "∑" } mi { "i" } }
+                            msub { mi { "x" } mi { "i" } }
+                        }
+                    }
+                }
+            },
+        )),
+        ..MarkdownComponents::default()
+    };
+    rsx! {
+        Markdown {
+            source: "Inline $x_1 + y$ and display math:\n\n$$\n\\sum_i x_i\n$$",
+            components,
+        }
+    }
+}
+
+#[test]
+fn pinned_math_renderer_typesets_inline_and_block_with_caller_accessible_names() {
+    let html = render_element(rsx! { PinnedMathRendererDocument {} });
+    assert_eq!(html.matches("<math ").count(), 2, "{html}");
+    assert_eq!(html.matches("display=\"block\"").count(), 1, "{html}");
+    assert_eq!(
+        html.matches("aria-label=\"x subscript 1 plus y\"").count(),
+        1,
+        "{html}"
+    );
+    assert_eq!(
+        html.matches("aria-label=\"Sum over i of x subscript i\"")
+            .count(),
+        1,
+        "{html}"
+    );
+    assert!(
+        html.contains("<msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>y</mi>"),
+        "{html}"
+    );
+    assert!(
+        html.contains("<munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mi>i</mi></msub>"),
+        "{html}"
+    );
+    assert!(
+        html.find("x subscript 1 plus y") < html.find("Sum over i"),
+        "{html}"
+    );
+    for unexpected in ["$", "\\sum", "<script", "tabindex="] {
+        assert!(!html.contains(unexpected), "{unexpected}: {html}");
+    }
+}
+
+#[test]
+fn pinned_cited_content_resolves_repeated_external_chips_and_omits_unused_source() {
+    let source = "## Tokyo Overview\n\nTokyo is the capital of Japan with a population of over 14 million[abc1].\nIt's the most populous metropolitan area in the world[def2][ghi3].\n\n### Key Facts\n\n- Population: 13.96 million (city proper)[abc1]\n- Metro area: 37.4 million[def2]\n- GDP: $1.93 trillion[jkl4]";
+    let sources = [
+        (
+            "abc1",
+            "Tokyo - Wikipedia",
+            "https://en.wikipedia.org/wiki/Tokyo",
+            Some("https://en.wikipedia.org/favicon.ico"),
+        ),
+        (
+            "def2",
+            "Japan Statistics Bureau - Population",
+            "https://www.stat.go.jp/english/",
+            None,
+        ),
+        (
+            "ghi3",
+            "World Population Review",
+            "https://worldpopulationreview.com/world-cities/tokyo-population",
+            None,
+        ),
+        (
+            "jkl4",
+            "Reuters — Tokyo GDP",
+            "https://www.reuters.com/markets/",
+            Some("https://www.reuters.com/favicon.ico"),
+        ),
+        (
+            "mno5",
+            "UN Urbanization Prospects",
+            "https://population.un.org/wup/",
+            None,
+        ),
+    ]
+    .into_iter()
+    .map(|(id, title, url, src)| {
+        (
+            id.to_owned(),
+            CitationSource {
+                title: Some(title.to_owned()),
+                url: Some(url.to_owned()),
+                src: src.map(str::to_owned),
+                ..CitationSource::default()
+            },
+        )
+    })
+    .collect::<HashMap<_, _>>();
+    let html = render_element(rsx! {
+        Markdown { source, sources, density: MarkdownDensity::Compact,
+            heading_level_start: HeadingLevel::Three }
+    });
+    // Nested List components also declare density; check only the Markdown root.
+    let root = html.split_once('>').expect("Markdown opening tag").0;
+    assert!(root.starts_with("<div "), "{html}");
+    assert!(root.contains("role=\"document\""), "{html}");
+    assert_eq!(
+        root.matches("data-density=\"compact\"").count(),
+        1,
+        "{html}"
+    );
+    for (needle, count) in [
+        ("Tokyo Overview</h4>", 1),
+        ("Key Facts</h5>", 1),
+        ("data-variant=\"label\"", 6),
+        ("role=\"doc-noteref\"", 6),
+        ("target=\"_blank\"", 6),
+        ("rel=\"noopener noreferrer\"", 6),
+        ("href=\"https://en.wikipedia.org/wiki/Tokyo\"", 2),
+        ("href=\"https://www.stat.go.jp/english/\"", 2),
+        (
+            "href=\"https://worldpopulationreview.com/world-cities/tokyo-population\"",
+            1,
+        ),
+        ("href=\"https://www.reuters.com/markets/\"", 1),
+        ("aria-label=\"Citation 1: Tokyo - Wikipedia\"", 2),
+        (
+            "aria-label=\"Citation 2: Japan Statistics Bureau - Population\"",
+            2,
+        ),
+        ("aria-label=\"Citation 3: World Population Review\"", 1),
+        ("aria-label=\"Citation 4: Reuters — Tokyo GDP\"", 1),
+        ("src=\"https://en.wikipedia.org/favicon.ico\"", 2),
+        ("src=\"https://www.reuters.com/favicon.ico\"", 1),
+    ] {
+        assert_eq!(html.matches(needle).count(), count, "{needle}: {html}");
+    }
+    assert!(html.contains("$1.93 trillion"), "{html}");
+    for unexpected in [
+        "[abc1]",
+        "[def2]",
+        "[ghi3]",
+        "[jkl4]",
+        "UN Urbanization",
+        "population.un.org",
+        "<math",
+    ] {
+        assert!(!html.contains(unexpected), "{unexpected}: {html}");
+    }
+}
+
+#[test]
+fn pinned_compact_ai_response_selects_compact_and_shifts_heading_without_losing_content() {
+    let source = "## Design Tokens\n\nTokens are the **shared language** between design and code.\n\n```typescript\nconst tokens = {\n  primary: '#0066FF',\n  spacing: '8px',\n};\n```\n\n- **Composable** — small pieces\n- **Accessible** — built-in a11y\n\n> Opinionated enough for consistency, *flexible* enough for edge cases.";
+    let compact = render_element(rsx! {
+        Markdown { source, density: MarkdownDensity::Compact, heading_level_start: HeadingLevel::Three }
+    });
+    let default = render_element(rsx! { Markdown { source } });
+    assert!(compact.contains("data-density=\"compact\""), "{compact}");
+    assert!(compact.contains("Design Tokens</h4>"), "{compact}");
+    assert!(default.contains("data-density=\"default\""), "{default}");
+    assert!(default.contains("Design Tokens</h2>"), "{default}");
+    for html in [&compact, &default] {
+        for expected in [
+            "shared language</strong>",
+            "Composable</strong>",
+            "Accessible</strong>",
+            "<em>flexible</em>",
+            "astryx-code-block",
+            "Copy code",
+            "<ul",
+            "<blockquote",
+        ] {
+            assert!(html.contains(expected), "{expected}: {html}");
+        }
+        assert_eq!(html.matches("<li ").count(), 2, "{html}");
+    }
+    // Prop dispatch is not evidence of computed spacing or visual parity.
+}
+
+#[test]
 fn required_source_renders_the_assigned_document_vocabulary() {
     let html = render_element(rsx! {
         Markdown {
