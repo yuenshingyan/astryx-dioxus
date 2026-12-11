@@ -314,13 +314,17 @@ runs the suites on the combined commit and retains parent closure. Evidence:
 
 The coordinator's checkpoint `ab77f164fd8bd287f020e588a01c246d48bff722`
 passed the 14 declared Rust tests and the `table` browser suite, then failed
-`table_selection_toolbar` at the new sticky-inset comparison. The assertion
-incorrectly compared a border-edge measurement to a margin-edge inset.
-Section's first-child rule supplies a negative block-start bleed margin.
+`table_selection_toolbar` at the new sticky-inset comparison. The first repair
+accounted for Section margins but omitted the caller's scrollport padding.
+The full saved check log reports `afterBar: 32`, `expectedBar: 16`,
+`inset: 16`, `margin: 0`, `border: 0`; the earlier negative-margin diagnosis
+was incorrect for this fixture. Its caller supplies `padding-block-start:
+var(--spacing-4)` in `LocalBulkActions`.
 The repaired assertion compares the measured border edge against scrollport
-`clientTop + insetBlockStart + marginBlockStart`, with all measured values in
-its failure message. The existing stationary-bar, moving-table, reserved-space
-and clear-selection assertions remain unchanged. No production code changed.
+`clientTop + paddingBlockStart + insetBlockStart + marginBlockStart`, with all
+measured values in its failure message. The existing stationary-bar,
+moving-table, reserved-space and clear-selection assertions remain unchanged.
+No production code changed, and no integration checkpoint was merged.
 Local Node syntax, JSON parsing and whitespace checks passed; Cargo, Chrome
 and runtime suites remain unrun locally and require coordinator execution.
 Pinned reference-image prerequisites above remain BLOCKED.
