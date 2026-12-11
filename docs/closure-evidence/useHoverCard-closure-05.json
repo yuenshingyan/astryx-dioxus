@@ -7,12 +7,5 @@
     "useHoverCard:08": "Browser use_hover_card asserts exact Shown/hidden counts for repeated show/hide calls, uncontrolled focus transitions and controlled true/false updates, and verifies hide cancels a pending hover show. Browser use_hover_card_closure measures beforetoggle timestamps for imperative show and hide, asserting each occurs in less than 350ms despite configured 650/400ms intent delays. These are declared executable assertions, not locally executed browser results."
   },
   "rust": ["use_hover_card", "use_hover_card_closure"],
-  "browser": ["use_hover_card", "use_hover_card_closure", "hover_card"],
-  "verification": {
-    "reviewed": "AGENTS.md, both HoverCard port notes, docs/queue-recovery.md, saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb hook/controller, and raw upstream useHoverCard.tsx/useHoverCard.doc.mjs at 476a3153417dbf75c565f7df05b0784e94ddd59e. Saved and current hook/controller have no diff. No production implementation or stylesheet changes.",
-    "local_checks": ["standalone rustfmt on changed Rust files", "node --check on both changed browser suites", "evidence JSON parsing", "git diff --check"],
-    "not_run": "Cargo, Chrome, all executable Rust/browser suites and shared checks: coordinator execution required by assignment. No manual device or spoken-output checks.",
-    "appearance": "No appearance requirement or visual parity claim in this assignment. Pinned appearance remains blocked pending reproducible actual upstream captures with viewport/DPR/theme/font/state metadata and an executable raster comparison against corresponding Rust captures; DOM and geometry checks are not visual parity evidence.",
-    "parent_closure": "Coordinator-owned."
-  }
+  "browser": ["use_hover_card", "use_hover_card_closure", "hover_card"]
 }
