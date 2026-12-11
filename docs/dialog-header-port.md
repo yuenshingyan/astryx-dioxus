@@ -78,3 +78,20 @@ reference-image directory). Then add and execute an actual output-image
 comparison against the Dioxus recipes. No self-generated Dioxus baseline, DOM
 comparison, manual device check, or spoken-output claim substitutes for that
 comparison. Parent closure remains with the coordinator.
+
+### Integration keyboard-input repair
+
+Checkpoint `3dce93d55cdd45f4eb403ce79e6e3201cee01b66` passed both four-test
+Rust suites and the existing `dialog_header` browser suite. The closure browser
+passed content/slot checks and pointer close activation, then timed out waiting
+for Enter to produce request 2. Its CDP keyDown omitted character text. The
+repair supplies `\r` for Enter and a space for Space, including the policy-link
+Enter event, matching the existing Button/browser input pattern. It also brings
+the target to the foreground and asserts the intended control is active before
+each keyboard activation. Exact callback counts and false-value assertions are
+retained; no retries or synthetic DOM click replacement were added.
+
+No production code changed. Node syntax checking, JSON parsing, and
+`git diff --check` passed locally. Cargo and Chrome were not run, as instructed;
+coordinator execution is still required to confirm the repaired browser suite.
+The pinned-reference appearance blocker above remains unchanged.

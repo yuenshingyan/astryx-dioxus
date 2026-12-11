@@ -7,6 +7,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8180'});
   await waitFor(`!!document.getElementById('dialog-header-inline-slots')`);
+  await send('Page.bringToFront');
 
   assert.deepEqual(await evaluate(`['basic', 'close', 'link', 'slots'].map(name => {
     const root = document.getElementById('dialog-header-inline-' + name);
@@ -52,16 +53,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Input.dispatchMouseEvent', {type: 'mouseReleased', ...point, button: 'left', clickCount: 1});
   await waitFor(`document.getElementById('dialog-header-close-result').dataset.count === '1'`);
   assert.equal(await evaluate(`document.getElementById('dialog-header-close-result').dataset.requestedOpen`), 'false');
-  for (const [key, code, keyCode, count] of [['Enter', 'Enter', 13, 2], [' ', 'Space', 32, 3]]) {
+  // CDP needs character text on keyDown for native activation, not just a
+  // key name/virtual code. In particular Enter must include a carriage return.
+  for (const [key, code, keyCode, text, count] of [['Enter', 'Enter', 13, '\r', 2], [' ', 'Space', 32, ' ', 3]]) {
     await evaluate(`document.querySelector(${JSON.stringify(button)}).focus()`);
-    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode: keyCode});
+    assert.equal(await evaluate(`document.activeElement === document.querySelector(${JSON.stringify(button)})`), true);
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode: keyCode, text});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode});
     await waitFor(`document.getElementById('dialog-header-close-result').dataset.count === '${count}'`);
     assert.equal(await evaluate(`document.getElementById('dialog-header-close-result').dataset.requestedOpen`), 'false');
     assert.equal(await evaluate(`!!document.querySelector(${JSON.stringify(button)})`), true);
   }
   await evaluate(`document.querySelector('#dialog-header-inline-link a').focus()`);
-  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  assert.equal(await evaluate(`document.activeElement === document.querySelector('#dialog-header-inline-link a')`), true);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
   await waitFor(`location.hash === '#sharing-policy'`);
   assert.deepEqual(exceptions, []);
