@@ -98,3 +98,42 @@ Ran standalone rustfmt, JavaScript syntax validation, JSON parsing and whitespac
 The coordinator's `f982b3682fc92f35bd5971cc73aa43581f13b96b` run passed `code_block` (12 tests), `code_block_closure` (5 tests), and `code_block.browser`, then failed the closure browser's header text assertion: the header also contains the mounted Copy tooltip, producing `excerpt.ts — tsCopy code`. Reviewed the pinned upstream component again; its title and Copy controls are separate children too. The regression now reads the header's direct label span and independently asserts all three Copy accessible names are `Copy code`. Title/language and diff-label assertions are unchanged; no production behavior changed.
 
 Locally ran JavaScript syntax validation, evidence JSON parsing, and whitespace checks only. Cargo, Chrome, and shared suites were not run, per instruction; the coordinator must rerun the declared suites. The upgrade-pipeline and pinned-reference image-comparison blockers above remain unchanged.
+
+## CodeBlock-closure-13 verification-only follow-up
+
+Read `AGENTS.md`, this port history, recovery notes and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier changes only).
+Fetched and read all four assigned template/metadata pairs from upstream revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, verifying each Git blob hash;
+read the full core `CodeBlock.tsx` and verified blob
+`a1c73288e5eae6687ac9019782c9c1a36f20b7d1`. Exact template/metadata hashes
+are recorded in `closure-evidence/CodeBlock-closure-13.json`.
+
+The current showcase already matches Snippet's three commands (including its
+multiline command), Highlighted's TypeScript source and 8–10 focus coordinates,
+Config's JSON/filename/gutter, and Scrollable's generated 50-line file and 280px
+bound. Production code, showcase and CSS were retained unchanged.
+
+Extended executable `code_block_closure.browser` with exact-source comparisons
+for all four recipes, independently named Copy controls for Snippet, absent
+Snippet headers/gutters, 1/1/2 row counts, non-overlapping copy columns, complete
+hidden decorative gutters, direct filename/language header labels, exact focus
+coordinates and accent-muted computed paint, exact mocked clipboard strings for
+every recipe, and real max-height scrolling. Existing `code_block.browser`
+additionally verifies horizontal scrolling of the long command, content-box
+height accounting and vertical overflow. Existing Rust `code_block` and
+`code_block_closure` suites cover rendering, highlighting and sizing contracts.
+These assertions are behavioral/geometry/paint evidence, not visual parity.
+
+Ran `node --check tests/code_block_closure.browser.mjs`, JSON parsing and
+`git diff --check`. Cargo, Chrome, shared suites, manual devices and spoken output
+were not run. The coordinator must run declared Rust suites `code_block` and
+`code_block_closure` and browser suites `code_block` and `code_block_closure`.
+Parent closure remains with the coordinator.
+
+**BLOCKED (pinned appearance for 13–16):** no reproducible pinned-upstream
+reference captures for these four recipes are supplied. Required prerequisites:
+reference captures with recorded theme/tokens, fonts, viewport, DPR and browser
+engine/version; actual Rust captures under the same configuration; and an
+executable image-comparison test against those references. No placeholder,
+self-comparison or DOM-only visual-parity claim was added.

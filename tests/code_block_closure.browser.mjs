@@ -74,6 +74,100 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${diffBlock}.querySelector('[data-code-block-status]').textContent === 'Copied code'`);
   assert.equal(await evaluate('window.closureCopiedSource'), source,
     'copy preserves file/hunk headers, markers, whitespace and final newline, not gutter numbers');
+  // Catalog recipes 13–16: compare actual rendered source and interaction with
+  // pinned template inputs, not with another render of the port.
+  const catalog = title => `Array.from(document.querySelectorAll('#code-block-examples h3')).find(el => el.textContent === ${JSON.stringify(title)}).nextElementSibling`;
+  const commands = [
+    'npm install @astryxdesign/core',
+    'yarn add @astryxdesign/theme-neutral',
+    'astryx upgrade --from 0.6.0 --apply --path apps/web/src --install-deps\nnpm run build',
+  ];
+  const snippets = "document.querySelectorAll('#code-block-snippet-example .astryx-code-block')";
+  assert.equal(await evaluate(`${snippets}.length`), 3);
+  for (const [index, source] of commands.entries()) {
+    const snippet = `${snippets}[${index}]`;
+    assert.deepEqual(await evaluate(`(() => {
+      const block = ${snippet};
+      const pre = block.querySelector('pre');
+      const actions = block.querySelector('.astryx-code-block__actions');
+      const button = actions.querySelector('button.astryx-code-block__copy');
+      const p = pre.getBoundingClientRect(), a = actions.getBoundingClientRect();
+      return {
+        source: pre.querySelector('code').textContent,
+        language: block.dataset.language,
+        header: !!block.querySelector('.astryx-code-block__header'),
+        numbers: block.querySelectorAll('[data-number]').length,
+        rows: block.querySelectorAll('.astryx-code-block__line').length,
+        separateColumn: p.right <= a.left,
+        copyName: button.getAttribute('aria-label'),
+      };
+    })()`), {
+      source, language: 'bash', header: false, numbers: 0,
+      rows: index === 2 ? 2 : 1, separateColumn: true, copyName: 'Copy code',
+    }, `Snippet ${index}: exact command, headerless rows and non-overlapping Copy column`);
+    await evaluate(`${snippet}.querySelector('button.astryx-code-block__copy').click()`);
+    await waitFor(`${snippet}.querySelector('[data-code-block-status]').textContent === 'Copied code'`);
+    assert.equal(await evaluate('window.closureCopiedSource'), source);
+  }
+  const highlightedSource = `interface User {
+  id: string;
+  name: string;
+}
+
+export function useUser(id: string) {
+  const [user, setUser] = useState<User>();
+  useEffect(() => {
+    fetchUser(id).then(setUser);
+  }, [id]);
+  return user;
+}`;
+  const configSource = `{
+  "name": "@astryxdesign/core",
+  "version": "0.0.5",
+  "dependencies": {
+    "@astryxdesign/theme-neutral": "^0.1.0",
+    "react": "^19.0.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest"
+  }
+}`;
+  const scrollSource = Array.from({length: 50}, (_, i) => `const line${i + 1} = ${i + 1};`).join('\n');
+  for (const [title, block, source, language, header, highlighted] of [
+    ['Highlighted', catalog('Code — Highlighted'), highlightedSource, 'typescript', 'useUser.ts — typescript', [8, 9, 10]],
+    ['Config', catalog('Code — Config'), configSource, 'json', 'package.json — json', []],
+    ['Scrollable', "document.querySelector('#code-block-scrollable-example .astryx-code-block')", scrollSource, 'typescript', 'many-lines.ts — typescript', []],
+  ]) {
+    assert.equal(await evaluate(`${block}.querySelector('code').textContent`), source, `${title}: pinned source`);
+    assert.equal(await evaluate(`${block}.dataset.language`), language);
+    assert.equal(await evaluate(`${block}.querySelector('.astryx-code-block__header > span').textContent`), header);
+    assert.deepEqual(await evaluate(`Array.from(${block}.querySelectorAll('[data-number]'), el => [Number(el.dataset.number), el.getAttribute('aria-hidden')])`),
+      source.split('\n').map((_, i) => [i + 1, 'true']), `${title}: complete decorative gutter`);
+    assert.deepEqual(await evaluate(`Array.from(${block}.querySelectorAll('.astryx-code-block__line'), (row, i) => row.dataset.highlighted === 'true' ? i + 1 : null).filter(n => n !== null)`), highlighted);
+    if (highlighted.length) {
+      assert.ok(await evaluate(`(() => {
+        const block = ${block};
+        const rows = block.querySelectorAll('.astryx-code-block__line');
+        const probe = document.createElement('span');
+        probe.style.backgroundColor = 'var(--color-accent-muted)';
+        block.append(probe);
+        const accent = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return [7, 8, 9].every(i => getComputedStyle(rows[i]).backgroundColor === accent)
+          && getComputedStyle(rows[0]).backgroundColor !== accent;
+      })()`), 'Highlighted: only focus rows use accent-muted paint');
+    }
+    await evaluate(`${block}.querySelector('button.astryx-code-block__copy').click()`);
+    await waitFor(`${block}.querySelector('[data-code-block-status]').textContent === 'Copied code'`);
+    assert.equal(await evaluate('window.closureCopiedSource'), source, `${title}: Copy excludes gutter and header`);
+  }
+  // Actual bounded scrolling is also covered by the existing code_block suite.
+  const scroll = "document.querySelector('#code-block-scrollable-example pre')";
+  assert.equal(await evaluate(`getComputedStyle(${scroll}).maxBlockSize`), '280px');
+  await evaluate(`${scroll}.scrollTop = ${scroll}.scrollHeight`);
+  assert.ok(await evaluate(`${scroll}.scrollTop > 0 && ${scroll}.scrollHeight > ${scroll}.clientHeight`),
+    'Scrollable: 50-line file actually moves within its max-height viewport');
   assert.deepEqual(exceptions, []);
   console.log('CodeBlock closure: palette precedence, file coordinates, diff layering, exact copy passed (not visual parity)');
 });
