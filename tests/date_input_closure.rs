@@ -21,6 +21,47 @@ fn input_tag<'a>(html: &'a str, id: &str) -> &'a str {
 }
 
 #[test]
+fn disabled_and_busy_surfaces_remain_focusable_without_clear_controls() {
+    let html = render(|| {
+        rsx! {
+            for (name, presentation) in [
+                ("typed", DateInputPresentation::Popover),
+                ("native", DateInputPresentation::Native),
+                ("sheet", DateInputPresentation::BottomSheet),
+            ] {
+                DateInput { id: format!("{name}-disabled"), label: "Locked", value: "2028-02-12",
+                    presentation, is_disabled: true, has_clear: true,
+                    disabled_message: "Approval required" }
+                DateInput { id: format!("{name}-busy"), label: "Saving", value: "2028-02-12",
+                    presentation, is_loading: true, has_clear: true }
+            }
+        }
+    });
+    for surface in ["typed", "native", "sheet"] {
+        for state in ["disabled", "busy"] {
+            let tag = input_tag(&html, &format!("{surface}-{state}"));
+            assert!(tag.contains("readonly"), "{tag}");
+            assert!(tag.contains("aria-disabled=\"true\""), "{tag}");
+            assert!(!tag.contains(" disabled"), "{tag}");
+            assert!(!tag.contains("tabindex=\"-1\""), "{tag}");
+            assert_eq!(tag.contains("aria-busy=\"true\""), state == "busy", "{tag}");
+            assert_eq!(
+                tag.contains("aria-describedby="),
+                state == "disabled",
+                "{tag}"
+            );
+        }
+    }
+    assert_eq!(html.matches("Approval required").count(), 3);
+    assert_eq!(
+        html.matches("class=\"astryx-spinner astryx-spinner__ring ")
+            .count(),
+        3
+    );
+    assert!(!html.contains("astryx-input-clear-button"));
+}
+
+#[test]
 fn all_sizes_and_supported_status_placements_render_each_severity() {
     let html = render(|| {
         rsx! {
