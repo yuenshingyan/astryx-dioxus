@@ -107,10 +107,75 @@ The declared executable Rust suites are `markdown` (existing) and
 `markdown_closure` (new); the coordinator must run both. No manual device checks
 or spoken-output claims are made. Parent closure remains with the coordinator.
 
+## Markdown-closure-05 evidence (partial; not parent closure)
+
+Reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md` before editing. That saved tip changes queue verification,
+not Markdown; the recovery notes identify Markdown's terminated work as having no
+recoverable patch. Downloaded the pinned `Markdown.tsx`, `Markdown.doc.mjs`, and
+`parser.ts` again: their Git blob hashes match the inventory above. Inspected
+width/alignment rendering, override dispatch, math opt-in, autolink traversal,
+and the CommonMark delimiter resolver.
+
+Width/alignment, autolink, and override production paths already exist and were
+left unchanged. The delimiter resolver did have gaps: runs longer than three
+were literal, triple runs put emphasis outside strong, and the outstanding-opener
+limit did not bound the resulting emphasis tree. The targeted parser correction
+uses original run lengths for the rule of three, accepts longer runs, preserves
+the pin's strong-outside-emphasis triple rendering, and checks the actual tree
+depth before wrapping. Delimiters that exceed 100 levels remain literal. The old
+triple-order expectation in `tests/markdown.rs` now follows the pinned resolver.
+
+Added executable assertions in `tests/markdown_closure.rs`:
+
+- `prose_width_and_alignment_defaults_equal_explicit_values` compares complete
+  omitted/explicit-default HTML, checks 680px/347px/52ch width declarations and
+  both alignments, and verifies table/fence wrappers do not get the prose class.
+  This proves prop dispatch, **not computed geometry or visual parity**.
+- `autolink_is_opt_in_and_balances_sentence_punctuation` compares omitted/None
+  HTML, checks five exact destinations (bare URL, www, email, angle URL/email),
+  and checks excluded sentence punctuation and surplus close parentheses.
+- `autolink_skips_code_existing_links_and_image_alternatives` asserts exactly
+  two anchors, existing-link/prose destinations, literal code, plain image alt,
+  and absence of links inside protected contexts.
+- `required_source_renders_the_assigned_document_vocabulary` checks one required
+  source containing headings, paragraphs, emphasis/strong, inline/fenced code,
+  links/images/citations, unordered/ordered/task lists, a table, quote, and rule.
+- `commonmark_delimiter_runs_preserve_nesting_and_unmatched_text` checks exact
+  nested markup for emphasis around strong and the reverse, triples, quadruples,
+  intraword underscores, unmatched delimiters, and a rule-of-three rejection.
+- `emphasis_depth_is_capped_and_excess_delimiters_stay_literal` counts wrappers
+  at depths 99/100/101/150 and asserts exact excess literal runs on both sides.
+- `every_component_override_receives_parsed_children_or_inert_payload` asserts
+  dispatch to all ten parts, heading offset, literal code/language/alt payloads,
+  citation metadata/number/style, inline/block math payloads, rendered children,
+  and absence of default code-block/citation output.
+- `math_requires_its_own_override_and_dollars_otherwise_stay_literal` asserts
+  literal inline dollars and multiline double dollars without a math override.
+
+Validation: standalone rustfmt and whitespace checks; a temporary standalone
+`rustc --test` harness compiled the actual parser/autolink/character-reference/URL
+modules and passed `markdown::delimiter_contract_smoke` (triple ordering and
+99/100/101/150 depth/literal boundaries) plus the existing URL-policy unit test.
+This smoke check is not a substitute for the declared `markdown` and
+`markdown_closure` SSR suites. Cargo, Chrome, and all shared suites are deliberately
+unrun under the assignment's coordinator-only policy. No manual device or
+spoken-output checks are claimed.
+
+**BLOCKED for pinned appearance (05):** no reproducible pinned Markdown reference
+captures are available. Prerequisite: reference captures from commit
+`476a3153417dbf75c565f7df05b0784e94ddd59e` with recorded viewport, browser,
+font/theme/motion settings and fixture inputs, and a browser test comparing Rust
+output pixels against those captures. DOM/class assertions are not a visual
+comparison. No browser suite or visual parity result is invented here. Parent
+closure remains with the coordinator.
+
 ## Remaining Markdown checklist work
 
 - **03:** Incremental parsing and reduced-motion-aware chunk fade-in.
-- **07:** CommonMark emphasis/strong delimiter-run edge cases (the current parser only matches runs up to three) and complete literal preservation past the 100-level limit. Other grammar limitations include reference definitions and lazy container continuations.
+- **07:** The focused delimiter-run/depth cases now have regression coverage;
+  the complete CommonMark corpus has not been run. Other grammar limitations
+  include reference definitions and lazy container continuations.
 - **08:** Override source-line metadata and heading IDs still depend on the unported source-line/heading identity infrastructure.
 - **09–10, 13:** Ordered bounded syntax plugins, immutable typed AST transforms, typed extension renderers, protected regex prose replacement, and declined/failed/suspended claimed-fence fallback. No regex dependency is declared; adding one would require approval. Custom math output already receives inert input.
 - **11:** Imported/custom language descriptor precedence, including diff-underlying descriptors, and read/edit language consistency. Built-in diff fence selection was already present.
