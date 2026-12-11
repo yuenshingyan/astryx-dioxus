@@ -32,6 +32,46 @@ Remaining:
 
 For this follow-up, the standalone Rust initials smoke check, rustfmt, CSS bundle freshness, JavaScript syntax, and Git whitespace checks passed. Cargo and browsers were not run. The migration checklist remains open.
 
+## Closure assignment Avatar-closure-01
+
+Reviewed AGENTS.md, all four Avatar-family port notes, `docs/queue-recovery.md`,
+and saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only Stack Toast
+verification changes). Re-fetched `Avatar.tsx` and `Avatar.spec.md` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; their Git blob hashes match the
+references above. Inspected the current component, initials logic, and focused
+Rust/browser tests. No production changes were needed for the existing behavior.
+
+New executable SSR suite `avatar_closure` adds assertions for every named/numeric
+group size overriding an explicit child size; all three shape selectors and a
+status slot outside the clipping face; primary/secondary source precedence with
+decorative image alt; public first/last valid-word initials including punctuation,
+digits and common emoji sequences, and icon fallback for no valid initials;
+explicit `Name`, nameless custom text, absent-name suppression and explicit opt-out.
+Existing `avatar` verifies default sizes/tooltips, image failures, circle/rounded
+status placement in LTR/RTL and actual hover/focus opening; `avatar_group` verifies
+group overrides and explicit opt-out under consumer Tooltip/HoverCard. These
+assertions do not prove raster parity. Square placement uses the same corner CSS
+as rounded, but no live square-placement assertion is claimed here.
+
+**BLOCKED — full Avatar:03 parity:** `initials.rs` still uses scalar letter/number
+classification and a partial emoji-cluster algorithm. Full Unicode general
+category and grapheme-cluster support needs an approved dependency (and permission
+to update `Cargo.toml`/`Cargo.lock`, outside the allowed files), or an approved
+complete dependency-free Unicode implementation. Existing common-case assertions
+do not close decomposed/Indic grapheme fidelity.
+
+**BLOCKED — pinned appearance for Avatar:01/:02:** no reproducible executed
+upstream Avatar size/shape/status reference capture set is supplied. Prerequisite:
+provide captures from the pin with viewport, DPR, fonts, theme and state metadata,
+and a permitted reference location; then compare matching port captures with an
+actual image comparison test. No DOM/geometry assertion is presented as visual
+parity, and no placeholder visual test was added.
+
+Only standalone rustfmt, existing browser-suite syntax checks, JSON validation,
+and Git whitespace checks were run locally. Cargo, Chrome, services, browser
+assertions, manual devices and spoken output were not run. The coordinator owns
+the declared Rust/browser executions and parent closure.
+
 ## Agent-03 checklist pass
 
 Rechecked `Avatar.tsx` and `Avatar.spec.md` against their pinned Git blobs, and read all nine catalog metadata/TSX pairs. All nine arrangements already exist in `examples/showcase/avatar.rs`; no template was duplicated. The showcase now uses the catalog's Initials, Fallback Chain, and Status Dot names, and its wrapped status demo exposes both circle and rounded placement while changing size and label.
