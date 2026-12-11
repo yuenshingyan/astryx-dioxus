@@ -14,6 +14,22 @@ for (const locale of ['en-US', 'en-GB', 'fr-FR']) {
 assert.equal(canonicalDateEntry('02/29/2028', 'en-US'), '2028-02-29', 'Keep month-first locale entry');
 assert.equal(canonicalDateEntry('29/02/2028', 'en-GB'), '2028-02-29', 'Keep day-first locale entry');
 
+// :14 — every decimal digit alphabet recognized by this JS runtime, including
+// astral and adjacent mathematical digit sets, normalizes to Gregorian ISO.
+let decimalAlphabets = 0;
+let decimalRun = 0;
+for (let code = 0; code <= 0x10ffff; code++) {
+  if (!/\p{Decimal_Number}/u.test(String.fromCodePoint(code))) { decimalRun = 0; continue; }
+  if (decimalRun++ % 10 !== 0) continue;
+  const localize = text => text.replace(/[0-9]/g, digit => String.fromCodePoint(code + Number(digit)));
+  for (const locale of ['en-US', 'en-GB', 'ar-EG']) {
+    assert.equal(canonicalDateEntry(localize('2028-02-29'), locale), '2028-02-29', `Decimal alphabet U+${code.toString(16)}: ${locale}`);
+    assert.equal(canonicalDateEntry(localize('2028-02-2'), locale), '2028-02-2', 'Digit conversion must not complete a partial final day');
+  }
+  decimalAlphabets++;
+}
+assert.ok(decimalAlphabets >= 60, 'Exercise Unicode decimal alphabets, not just ASCII/Arabic');
+
 // Behavioral checks only. These do not establish pinned visual parity.
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
@@ -226,6 +242,109 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await waitFor(`${target}.getAttribute('aria-invalid') === 'true' && ${target}.value === '2028-02-12'`);
     }
   }
+  // :13 — rejection beats warning/success and caller errors need the callback.
+  for (const id of ['date13-warning', 'date13-success', 'date13-error-own', 'date13-error-caller', 'date13-error-empty']) {
+    const target = `document.getElementById(${JSON.stringify(id)})`;
+    const status = `document.getElementById(${JSON.stringify(id + '-status')})`;
+    const original = await evaluate(`${status}?.textContent ?? ''`);
+    await edit(target, '2028-02-30');
+    await waitFor(`${target}.getAttribute('aria-invalid') === 'true' && ${target}.closest('.astryx-date-input__entry').dataset.status === 'error'`);
+    const message = await evaluate(`${status}.textContent.trim()`);
+    if (id === 'date13-error-caller') assert.equal(message, 'Caller rejection wording', 'Callback enables caller replacement');
+    else {
+      assert.notEqual(message, original.trim(), `${id}: rejection replaces caller status`);
+      assert.ok(message.length > 0, `${id}: own rejection is not empty`);
+    }
+    assert.ok(await evaluate(`${target}.getAttribute('aria-describedby').split(' ').includes(${status}.id)`), 'Shown rejection describes semantic input');
+  }
+  const callerError = "document.getElementById('date13-error-caller')";
+  // The caller message never changes, including while a valid edit clears the
+  // rejection. Observe fresh live-region writes, not spoken output.
+  for (const rejected of ['2028-02-31', '2028-02-30']) {
+    await edit(callerError, '2028-02-29');
+    await waitFor(`!${callerError}.hasAttribute('data-date-input-rejection')`);
+    await settle();
+    await evaluate('window.dateClosureAnnouncements = []');
+    await edit(callerError, rejected);
+    await waitFor(`window.dateClosureAnnouncements.some(text => text.includes('Caller rejection wording'))`);
+    assert.equal(await evaluate("document.getElementById('date13-error-caller-status').textContent.trim()"), 'Caller rejection wording', 'New rejection repeats unchanged caller wording');
+  }
+
+  for (const id of ['date13-native-warning', 'date13-native-caller']) {
+    const target = `document.getElementById(${JSON.stringify(id)})`;
+    const status = `document.getElementById(${JSON.stringify(id + '-status')})`;
+    await edit(target, '2028-02-09');
+    await enter(target);
+    await waitFor(`${target}.hasAttribute('data-date-input-rejection')`);
+    assert.equal(await evaluate(`${target}.closest('.astryx-date-input__entry').dataset.status`), 'error', 'Native refusal overrides warning');
+    if (id.endsWith('caller')) assert.equal(await evaluate(`${status}.textContent.trim()`), 'Native caller rejection wording', 'Native rejection also permits caller replacement');
+    else assert.notEqual(await evaluate(`${status}.textContent.trim()`), 'Native caller warning', 'Native rejection uses own error instead of warning');
+  }
+
+  // :16 — own handlers run before caller handlers, even when callers cancel.
+  for (const [id, native] of [['date13-events', false], ['date13-native-events', true]]) {
+    const target = `document.getElementById(${JSON.stringify(id)})`;
+    const log = `document.getElementById(${JSON.stringify(id + '-events')}).textContent`;
+    const committed = `document.getElementById(${JSON.stringify(id + '-value')}).textContent`;
+    const resetLog = () => evaluate(`document.getElementById(${JSON.stringify(id + '-reset')}).click()`);
+    await waitFor(`document.getElementById(${JSON.stringify(id + '-mounted')}).textContent === 'true'`);
+    assert.ok(await evaluate(`${target}.tagName === 'INPUT' && ${target}.getAttribute('aria-label') === 'Semantic date input' && ${target}.dataset.closureTarget === 'input'`), 'id and base ARIA/data attributes target input');
+    await resetLog();
+    await edit(target, '2028-02-29');
+    await waitFor(`${committed} === '2028-02-29'`);
+    assert.equal(await evaluate(log), 'change:2028-02-29,input', 'Built-in change precedes canceling caller input handler');
+    if (native) {
+      await resetLog();
+      await evaluate(`${target}.value = '2028-03-01'; ${target}.dispatchEvent(new Event('change', {bubbles:true, cancelable:true}))`);
+      await waitFor(`${committed} === '2028-03-01'`);
+      assert.equal(await evaluate(log), 'change:2028-03-01,dom-change', 'Native change built-in precedes caller change handler');
+      continue;
+    }
+    assert.ok(await evaluate(`${target}.getAttribute('role') === 'combobox' && ${target}.getAttribute('aria-haspopup') === 'dialog' && ${target}.getAttribute('aria-autocomplete') === 'none'`));
+    for (const altKey of [false, true]) {
+      await evaluate(`${target}.focus()`);
+      await resetLog();
+      await evaluate(`${target}.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowDown', altKey:${altKey}, bubbles:true, cancelable:true}))`);
+      await waitFor(`${target}.getAttribute('aria-expanded') === 'true'`);
+      assert.equal(await evaluate(log), 'key:ArrowDown', 'Caller still receives internally handled ArrowDown');
+      assert.ok(await evaluate(`document.activeElement === ${target}`), 'ArrowDown retains field focus');
+      const picker = `document.getElementById(${target}.getAttribute('aria-controls'))`;
+      await waitFor(`${picker}?.querySelector('button')`);
+      await evaluate(`${picker}.querySelector('button').focus(); ${picker}.querySelector('button').dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}))`);
+      await waitFor(`${target}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${target}`);
+    }
+    await resetLog();
+    await evaluate(`${target}.click()`);
+    await waitFor(`${target}.getAttribute('aria-expanded') === 'true'`);
+    assert.equal(await evaluate(log), 'click', 'Canceling caller click cannot cancel built-in opening');
+    await evaluate(`${target}.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}))`);
+    await waitFor(`${target}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${target}`);
+    assert.ok((await evaluate(log)).endsWith('key:Escape'), 'Caller receives internally handled Escape');
+    await edit(target, 'nonsense');
+    await resetLog();
+    await enter(target);
+    await waitFor(`${log} === 'rejection,key:Enter'`);
+    await edit(target, '2028-02-29');
+    await waitFor(`!${target}.hasAttribute('aria-invalid')`);
+    await edit(target, 'unfinished');
+    await resetLog();
+    await evaluate(`${target}.blur()`);
+    await waitFor(`${log} === 'rejection,blur'`);
+  }
+  // :14 — a normalized partial day must not emit until completed (or Enter).
+  const digits = "document.getElementById('date13-events')";
+  const digitValue = "document.getElementById('date13-events-value').textContent";
+  await edit(digits, '２０２８-０３-２');
+  await settle();
+  assert.equal(await evaluate(digitValue), '2028-02-29', 'Any-decimal partial day does not commit');
+  await edit(digits, '２０２８-０３-２１');
+  await waitFor(`${digitValue} === '2028-03-21'`);
+  await enter(digits);
+  await waitFor(`${digits}.value === '2028-03-21'`);
+
+  // :15 — existing predicate fallback is executable; calendar/month/week
+  // substitution remains blocked by the shared Calendar API.
+  assert.equal(await evaluate("document.getElementById('date13-native-constraint').getAttribute('role')"), 'combobox', 'Fine-pointer native policy substitutes Astryx for predicates');
   assert.deepEqual(exceptions, []);
-  console.log('DateInput closure: committed-only formatting, named/ISO/custom recommit and unreadable custom rejection');
+  console.log('DateInput closure: formatting, validation timing, rejection precedence, decimal entry and composed input events');
 });

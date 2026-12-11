@@ -21,6 +21,48 @@ fn input_tag<'a>(html: &'a str, id: &str) -> &'a str {
 }
 
 #[test]
+fn predicate_native_fallback_and_base_attributes_target_semantic_input() {
+    let html = render(|| {
+        rsx! {
+            DateInput { id: "predicate-native", label: "Constrained native",
+                presentation: DateInputPresentation::Native,
+                date_constraints: vec![Callback::new(|_: String| true)],
+                "aria-label": "Actual input", "data-input-target": "yes" }
+            DateInput { id: "plain-native", label: "Unconstrained native",
+                presentation: DateInputPresentation::Native }
+        }
+    });
+    let constrained = input_tag(&html, "predicate-native");
+    assert!(constrained.contains("type=\"text\""), "{constrained}");
+    assert!(constrained.contains("role=\"combobox\""), "{constrained}");
+    assert!(
+        constrained.contains("aria-haspopup=\"dialog\""),
+        "{constrained}"
+    );
+    assert!(
+        constrained.contains("aria-expanded=\"false\""),
+        "{constrained}"
+    );
+    assert!(
+        constrained.contains("aria-autocomplete=\"none\""),
+        "{constrained}"
+    );
+    assert!(constrained.contains("aria-controls="), "{constrained}");
+    assert!(
+        constrained.contains("aria-label=\"Actual input\""),
+        "{constrained}"
+    );
+    assert!(
+        constrained.contains("data-input-target=\"yes\""),
+        "{constrained}"
+    );
+    assert_eq!(html.matches("data-input-target=\"yes\"").count(), 1);
+    let native = input_tag(&html, "plain-native");
+    assert!(native.contains("type=\"date\""), "{native}");
+    assert!(!native.contains("role=\"combobox\""), "{native}");
+}
+
+#[test]
 fn disabled_and_busy_surfaces_remain_focusable_without_clear_controls() {
     let html = render(|| {
         rsx! {
