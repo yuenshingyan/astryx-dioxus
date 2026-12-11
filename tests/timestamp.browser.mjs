@@ -2,8 +2,24 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {withTarget} from './card_metrics.mjs';
 
+function readOnlyActionCount(card) {
+  return `${card}.querySelectorAll('button, dl[data-actions], .astryx-timestamp-details__action').length`;
+}
+
+// Compile the exact Runtime.evaluate expression without needing Chromium.
+function verifyReadOnlyActionExpression() {
+  const countActions = new Function('card', `return ${readOnlyActionCount('card')};`);
+  for (const count of [0, 1, 3]) {
+    assert.equal(countActions({querySelectorAll(selector) {
+      assert.equal(selector, 'button, dl[data-actions], .astryx-timestamp-details__action');
+      return {length: count};
+    }}), count, 'read-only assertion counts buttons, action lists and action gutters');
+  }
+}
+
 // Exercise the same bridge without Chromium or a showcase build.
 async function verifyFormatter() {
+  verifyReadOnlyActionExpression();
   const source = await readFile(new URL('../src/timestamp/timestamp.js', import.meta.url), 'utf8');
   const AsyncFunction = (async () => {}).constructor;
   const format = new AsyncFunction('dioxus', 'Date', 'console', 'setTimeout', 'clearTimeout', source);
@@ -67,6 +83,38 @@ async function verifyFormatter() {
       ['Epoch', '1771520400', true],
     ]);
     assert.match(localRow[0][2], /9:00\sAM PST$/);
+
+    // Timestamp:17: reproduce all three Tooltip time zones template entry lists.
+    // Two viewer zones ensure Local is not accidentally hard-coded to Origin.
+    for (const [viewer, localDateTime, localFull, localMachine, localZone] of [
+      ['America/Los_Angeles', 'Feb 19, 2026, 9:00 AM PST',
+        'February 19, 2026 at 9:00:00 AM PST', '2026-02-19 09:00:00', 'Pacific Standard Time'],
+      ['Asia/Tokyo', 'Feb 20, 2026, 2:00 AM GMT+9',
+        'February 20, 2026 at 2:00:00 AM GMT+9', '2026-02-20 02:00:00', 'Japan Standard Time'],
+    ]) {
+      process.env.TZ = viewer;
+      const patterns = await bridge([
+        config('relative', null, {entries: [
+          ['Local', null, 'date_time', false], ['UTC', 'UTC', 'date_time', false],
+        ]}),
+        config('date_time', null, {entries: [
+          ['Local', null, 'date_time', false],
+          ['Origin', 'America/Los_Angeles', 'date_time', false],
+        ]}),
+        config('date_time', null, {entries: [
+          [null, null, 'full', false], ['ISO', null, 'system_date_time', false],
+        ]}),
+      ]);
+      assert.deepEqual(patterns.map(display => display[3].map(([label, zone, value, copyable]) =>
+        [label, zone, value.replace(/[\u00a0\u202f]/g, ' '), copyable])), [
+        [['Local', localZone, localDateTime, false],
+          ['UTC', 'Coordinated Universal Time', 'Feb 19, 2026, 5:00 PM UTC', false]],
+        [['Local', localZone, localDateTime, false],
+          ['Origin', 'Pacific Standard Time', 'Feb 19, 2026, 9:00 AM PST', false]],
+        [[null, localZone, localFull, false], ['ISO', localZone, localMachine, false]],
+      ], `Tooltip time zones template rows under ${viewer}`);
+    }
+    process.env.TZ = 'America/Los_Angeles';
 
     const [relative, short, outside] = await bridge([
       config('auto', 'Asia/Tokyo'), config('relative_short', null, {tooltip: false}),
@@ -397,6 +445,35 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
   await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape'});
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape'});
   await waitFor(`${relativeCard} === null && document.activeElement === ${relative}`);
+
+  // Timestamp:17: open every named pattern and compare actual rendered rows.
+  const tooltipTimes = "Array.from(document.querySelectorAll('#timestamp-tooltip-timezones time'))";
+  await waitFor(`${tooltipTimes}.length === 3 && ${tooltipTimes}[0].dataset.format === 'relative' &&
+    ${tooltipTimes}.slice(1).every(node => node.textContent.includes('9:00'))`);
+  assert.ok(await evaluate(`${tooltipTimes}.every(node =>
+    node.dateTime === '2026-02-19T17:00:00Z' && node.tabIndex === 0 &&
+    node.closest('[data-color]').dataset.color === 'primary')`));
+  const expectedRows = [
+    [['Local', 'Feb 19, 2026, 9:00 AM PST'], ['UTC', 'Feb 19, 2026, 5:00 PM UTC']],
+    [['Local', 'Feb 19, 2026, 9:00 AM PST'], ['Origin', 'Feb 19, 2026, 9:00 AM PST']],
+    [['Pacific Standard Time', 'February 19, 2026 at 9:00:00 AM PST'], ['ISO', '2026-02-19 09:00:00']],
+  ];
+  for (let index = 0; index < expectedRows.length; index++) {
+    const trigger = `${tooltipTimes}[${index}]`;
+    const card = `document.getElementById(${trigger}.getAttribute('aria-controls'))`;
+    await evaluate(`${trigger}.scrollIntoView({block: 'center'}); ${trigger}.focus()`);
+    assert.ok(await evaluate(`document.activeElement === ${trigger}`));
+    await waitFor(`${card}?.matches(':popover-open')`);
+    assert.deepEqual(await evaluate(`Array.from(${card}.querySelectorAll('dl > div'), row => [
+      row.querySelector('dt').textContent,
+      row.querySelector('dd > span').textContent.replace(/[\\u00a0\\u202f]/g, ' '),
+    ])`), expectedRows[index]);
+    assert.equal(await evaluate(readOnlyActionCount(card)), 0,
+      'template rows are read-only without action gutter');
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape'});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape'});
+    await waitFor(`${card} === null`);
+  }
 
   const configured = "document.querySelectorAll('#timestamp-tooltip-timezones time')[1]";
   const configuredCard = `document.getElementById(${configured}.getAttribute('aria-controls'))`;
