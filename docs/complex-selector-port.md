@@ -96,6 +96,17 @@ missing; no visual parity or parent closure is claimed. The pre-existing
 focus-before-close-notification gap below remains blocked on a shared Popover
 actual-close acknowledgement outside this assignment's allowed files.
 
+### Integration compile repair
+
+The coordinator's check at `25b01c08f703eeea5b430fdfd8bed3fde4e4384d`
+reported E0277 in `disabled_commit_helper_does_not_notify_or_start_an_action`:
+the panic-only `on_change` closure inferred the never type, which does not
+implement Dioxus `SpawnIfAsync`. Explicitly returning `()` preserves the panic
+sentinel while satisfying the event-handler conversion. Production code and
+test assertions are unchanged. Standalone rustfmt, browser syntax, evidence JSON
+parsing and patch-whitespace checks passed; Cargo and browser execution remain
+coordinator-owned and were not run for this repair.
+
 ## Checklist follow-up
 
 - **Implementation changes (04, 07, 10, 11):** Attached status replaces the disclosure mark with the shared severity glyph; detached status keeps the chevron; tooltip status puts a separately named severity button in the end slot. The trigger refers to the status tooltip (or an explicitly supplied status message ID). Neither focusing nor pressing the status button opens the dialog. The disabled reason still describes the actual focusable trigger and now also reveals on touch. A press on built-in control-box chrome uses the same cancelable click as the trigger.

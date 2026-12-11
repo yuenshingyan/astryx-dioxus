@@ -314,7 +314,7 @@ fn disabled_commit_helper_does_not_notify_or_start_an_action() {
             let content = content.clone();
             rsx! {
                 ComplexSelector { label: "Locked choice", value: 42, is_disabled: true,
-                    on_change: move |_| panic!("disabled commit must not notify"),
+                    on_change: move |_| -> () { panic!("disabled commit must not notify") },
                     change_action: move |_| -> Pin<Box<dyn Future<Output = ()>>> {
                         panic!("disabled commit must not start async work")
                     },
