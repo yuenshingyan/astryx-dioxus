@@ -1,0 +1,21 @@
+{
+  "assignment": "Table-closure-21",
+  "requirements": {
+    "Table:21": "Existing behavior; production unchanged. Executable use_table_column_settings browser suite asserts Columns listbox accessible name, initial five headers, disabled selected Name option, removing Email/Department, re-appending Email with correctly reordered cells for all five pinned users, and rejecting removal of the essential Name column. Rust transform_follows_only_the_controlled_keys_and_preserves_caller_columns and toggles_remove_or_append_and_do_not_request_essential_or_unknown_keys assert controlled transformation and caller ownership. Runtime suites not run here. Full pinned appearance BLOCKED: provide reproducible pinned recipe captures with viewport/DPR/font/theme/picker-state metadata and matching executable image comparisons; native MultiSelector listbox behavior does not establish the original picker appearance.",
+    "Table:22": "Existing generic header-icon/popover behavior; production unchanged. Extended table_closure browser suite compares all five existing filter headers' accessible labels, SVG presence, empty visible trigger text and dialog popup semantics, asserts no trigger on ID, then sends Enter/Escape through CDP and requires aria-expanded and actual :popover-open to agree. Existing use_table_filtering_closure asserts draft edits do not commit, Escape discards, Apply filters to Bob, Reset clears, and independent table maps. Current fixture has Name/Status/Team/Joined/Score and two members, not the pinned Name/Email/Role/Department five-employee recipe. Exact fixture parity requires authorization to edit examples/showcase/use_table_filtering.rs (outside allowlist), or coordinator-provided equivalent fixture. Pinned appearance BLOCKED pending reproducible pinned captures and executable image comparisons. Suites declared, not executed here.",
+    "Table:23": "Existing caller-sticky behavior; production unchanged. table_selection_toolbar already compares table content offsets before/after selection, sticky bar offsets across scroll, and table movement equal to scroll delta. Extended it to require independently overflowing capped height, compare the sticky border-edge offset to scrollport clientTop plus computed paddingBlockStart, insetBlockStart and marginBlockStart (repairing the logged 32px actual versus 16px expected comparison by including the caller's 16px scrollport padding; the logged Section margin is zero), clear while scrolled, compare restored table content offset to the original within 1px, and retain all 15 report rows. Current fixture uses a 16rem cap, md toolbar and 15 reports without metric cards, rather than pinned 640px cap/sm toolbar/40 users below metrics. No exact recipe or visual parity claimed. Full pinned appearance BLOCKED: supply reproducible pinned captures of selected/unselected and scrolled states with viewport/DPR/font/theme metadata and executable matching image comparisons. Runtime execution deferred.",
+    "Table:24": "Existing compact numeric grid; production unchanged. Extended table_closure browser suite compares all five headings and every value of the pinned five-by-five metric/quarter matrix, and asserts logical end alignment on every numeric body cell. Existing table browser suite asserts 4px/8px compact padding, 1px interior grid rules, absent final row/column rules, native row count, overflow focus gating and accessible table/region names. Current children-mode fixture does not reproduce proportional(2) Metric plus four fixed 90px columns or end-aligned quarter headers. Exact sizing parity requires a compatible coordinator-approved Table-owned column geometry contract (current TableColumn has only key/header), or approval of a scoped caller-sized adaptation. Pinned appearance BLOCKED pending reproducible reference captures and executable image comparisons; data/style/geometry assertions are not raster evidence. Runtime execution deferred."
+  },
+  "rust": [
+    "table",
+    "use_table_column_settings",
+    "table_selection_toolbar"
+  ],
+  "browser": [
+    "table",
+    "table_closure",
+    "use_table_column_settings",
+    "use_table_filtering_closure",
+    "table_selection_toolbar"
+  ]
+}

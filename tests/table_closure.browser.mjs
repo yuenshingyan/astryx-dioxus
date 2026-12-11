@@ -2,6 +2,50 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 // Behavioral evidence only: this suite does not claim pinned visual parity.
+// Table-closure-21: existing compact numeric grid and header-icon controls.
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  const grid = `document.getElementById('quarterly-table')`;
+  await waitFor(`${grid}?.tBodies[0]?.rows.length === 5`);
+  assert.deepEqual(await evaluate(`[...${grid}.tHead.rows[0].cells].map(cell => cell.textContent)`),
+    ['Metric', 'Q1', 'Q2', 'Q3', 'Q4']);
+  assert.deepEqual(await evaluate(`[...${grid}.tBodies[0].rows].map(row => [...row.cells].map(cell => cell.textContent))`), [
+    ['Revenue', '$1.2M', '$1.4M', '$1.3M', '$1.8M'],
+    ['Users', '12,400', '14,200', '15,800', '18,100'],
+    ['Retention', '82%', '85%', '84%', '88%'],
+    ['NPS', '42', '45', '48', '51'],
+    ['CSAT', '4.2', '4.3', '4.5', '4.6'],
+  ], 'all pinned numeric values remain in row/quarter order');
+  assert.equal(await evaluate(`[...${grid}.tBodies[0].rows].every(row =>
+    [...row.cells].slice(1).every(cell => getComputedStyle(cell).textAlign === 'end'))`), true,
+  'every numeric body cell uses logical end alignment');
+
+  const filters = `document.getElementById('filtering-popover')`;
+  await waitFor(`${filters}?.querySelector('thead button')`);
+  assert.deepEqual(await evaluate(`[...${filters}.querySelectorAll('thead th')].map(cell => {
+    const trigger = cell.querySelector('button');
+    return trigger ? [trigger.getAttribute('aria-label'), !!trigger.querySelector('svg'),
+      trigger.textContent.trim(), trigger.getAttribute('aria-haspopup')] : null;
+  })`), ['Name', 'Status', 'Team', 'Joined', 'Score'].map(label =>
+    [`Filter ${label}`, true, '', 'dialog']).concat([null]),
+  'icons live in keyed headers, have accessible names and no visible button text; ID has no filter');
+  const trigger = `${filters}.querySelector('button[aria-label="Filter Name"]')`;
+  const panel = `document.getElementById(${trigger}.getAttribute('aria-controls'))`;
+  await send('Page.bringToFront');
+  await evaluate(`${trigger}.focus()`);
+  for (const type of ['keyDown', 'keyUp']) {
+    await send('Input.dispatchKeyEvent', {type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13,
+      ...(type === 'keyDown' && {text: '\r'})});
+  }
+  await waitFor(`${trigger}.getAttribute('aria-expanded') === 'true' && ${panel}.matches(':popover-open')`);
+  for (const type of ['keyDown', 'keyUp']) {
+    await send('Input.dispatchKeyEvent', {type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
+  }
+  await waitFor(`${trigger}.getAttribute('aria-expanded') === 'false' && !${panel}.matches(':popover-open')`);
+  assert.deepEqual(exceptions, []);
+});
 // Exercise the named product recipe through commands as well as the automatic
 // observation path covered by use_table_infinite_scroll.
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
