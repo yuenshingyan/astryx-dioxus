@@ -5,8 +5,9 @@ use astryx_dioxus::{
     SelectorStatusVariant, SelectorVariant, SelectorWithOptions,
 };
 
-fn render(element: Element) -> String {
-    let mut dom = VirtualDom::new_with_props(|element: Element| element, element);
+fn render<F: Fn() -> Element + Clone + 'static>(render: F) -> String {
+    // Callback props must be constructed while the component's runtime is active.
+    let mut dom = VirtualDom::new_with_props(|render: F| render(), render);
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
 }
@@ -30,9 +31,11 @@ fn trigger(html: &str) -> &str {
 
 #[test]
 fn defaults_to_medium_input_and_end_indicator() {
-    let html = render(rsx! {
-        SelectorWithOptions { label: "Role", options: options(), value: Some("Editor".into()),
-            on_change: |_| (),
+    let html = render(move || {
+        rsx! {
+            SelectorWithOptions { label: "Role", options: options(), value: Some("Editor".into()),
+                on_change: |_| (),
+            }
         }
     });
     assert!(html.contains("data-size=\"md\""), "{html}");
@@ -52,9 +55,11 @@ fn all_sizes_and_variants_reach_the_control() {
             (SelectorVariant::Secondary, "secondary"),
             (SelectorVariant::Ghost, "ghost"),
         ] {
-            let html = render(rsx! {
-                SelectorWithOptions { label: "Role", options: options(), value: None,
-                    on_change: |_| (), size: Some(size), variant,
+            let html = render(move || {
+                rsx! {
+                    SelectorWithOptions { label: "Role", options: options(), value: None,
+                        on_change: |_| (), size: Some(size), variant,
+                    }
                 }
             });
             assert!(
@@ -88,10 +93,12 @@ fn status_matrix_preserves_severity_message_placement_and_description() {
                 SelectorStatusVariant::Tooltip,
             ] {
                 for has_message in [false, true] {
-                    let html = render(rsx! {
-                        SelectorWithOptions { label: "Role", options: options(), value: None,
-                            on_change: |_| (), variant, status_variant,
-                            status: Some(field_status(status_type, has_message)),
+                    let html = render(move || {
+                        rsx! {
+                            SelectorWithOptions { label: "Role", options: options(), value: None,
+                                on_change: |_| (), variant, status_variant,
+                                status: Some(field_status(status_type, has_message)),
+                            }
                         }
                     });
                     assert!(
@@ -205,10 +212,12 @@ fn indicators_use_logical_start_or_end_and_unselected_rows_have_no_mark_slot() {
         SelectorIndicatorPosition::End,
     ] {
         for has_selection in [false, true] {
-            let html = render(rsx! {
-                SelectorWithOptions { label: "Role", options: options(),
-                    value: has_selection.then(|| "Editor".into()), on_change: |_| (),
-                    indicator_position,
+            let html = render(move || {
+                rsx! {
+                    SelectorWithOptions { label: "Role", options: options(),
+                        value: has_selection.then(|| "Editor".into()), on_change: |_| (),
+                        indicator_position,
+                    }
                 }
             });
             assert_indicator_rows(&html, indicator_position, has_selection);

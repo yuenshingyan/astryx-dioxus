@@ -55,6 +55,17 @@ closure; DOM or token geometry checks cannot substitute. The existing trigger-an
 status-tooltip adaptation is retained and its interaction is not closed by SSR.
 Parent closure and checklist updates remain with the coordinator.
 
+### Selector-closure-01 integration repair
+
+The coordinator's integration run at `709514ffb8f698a34dea41b599dadd5709d9a922`
+reported all four `selector_closure` tests panicking before rendering: callback props
+were constructed outside a Dioxus runtime. The test helper now accepts a cloneable
+render factory, and every matrix case constructs its RSX inside the VirtualDom root.
+This preserves every existing assertion and leaves production code unchanged.
+Direct rustfmt, browser-suite syntax, evidence JSON parsing, and diff whitespace checks
+were repeated; Cargo and Chrome execution remain deferred to the coordinator.
+The pinned-appearance reference/comparison blocker above is unchanged.
+
 ### Remaining
 
 - Selector:24: the standalone public `useCombobox` hook and its Assign To Field example are not ported. The current `TextInput` API cannot forward the role, active-descendant, keyboard, and blur bindings to its native input. Completing the source example without a parallel DOM binding requires a coordinated TextInput API extension.
