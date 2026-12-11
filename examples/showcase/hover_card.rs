@@ -29,6 +29,7 @@ pub(super) fn HoverCardExamples() -> Element {
             HoverCardProfileHoverCard {}
             HoverCardPolicyExamples {}
             HoverCardClosureExamples {}
+            HoverCardContextExamples {}
             div { id: "controlled-hover-card-example",
                 h3 { "Caller-controlled preview" }
                 p { "Pointer and focus don't change visibility. Escape requests closure; the caller keeps the preview open until you choose Close preview." }
@@ -321,6 +322,45 @@ fn HoverCardClosureExamples() -> Element {
                     content: rsx! { strong { "Profile" } p { "Rich supplementary biography." } },
                     HoverCardClosureTrigger {}
                     button { "Second element is not the trigger" }
+                }
+            }
+        }
+    }
+}
+
+// Exercise client corrective hosting without changing the component's ownership.
+#[component]
+fn HoverCardContextExamples() -> Element {
+    rsx! {
+        div { id: "hover-card-context-examples",
+            h3 { "HoverCard — Hosting contexts" }
+            div { id: "hover-context-block",
+                HoverCard { content: rsx! { p { "Block preview" } }, "Block term" }
+            }
+            div { id: "hover-context-paragraph",
+                p {
+                    "Paragraph with "
+                    HoverCard { content: rsx! { p { "Paragraph preview" } }, "paragraph term" }
+                }
+            }
+            div { id: "hover-context-heading",
+                h4 {
+                    "Heading with "
+                    HoverCard { content: rsx! { p { "Heading preview" } }, "heading term" }
+                }
+            }
+            div { id: "hover-context-link",
+                a { href: "#hover-card-context-examples",
+                    HoverCard { content: rsx! { p { "Link preview" } }, "link term" }
+                }
+            }
+            div { id: "hover-context-nested",
+                p {
+                    a { href: "#hover-card-context-examples",
+                        strong {
+                            HoverCard { content: rsx! { p { "Nested preview" } }, "nested term" }
+                        }
+                    }
                 }
             }
         }

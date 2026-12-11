@@ -2642,6 +2642,10 @@
         "state": "failed",
         "reason": "worker exited with code 143"
       }
+    },
+    "result": {
+      "state": "applied",
+      "commit": "4e43aaa24b26b566f33fc3b9b797da39a237ea6b"
     }
   },
   {
