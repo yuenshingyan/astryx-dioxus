@@ -24,13 +24,18 @@ async function verifyFormatter() {
     const outputs = [];
     const timers = new Map();
     let nextTimer = 0;
+    const scheduledDelays = [];
     const bridge = async configs => {
       outputs.length = 0;
       const requests = configs.map((cfg, i) => [i, cfg]);
       requests.push(false);
       await format({recv: async () => requests.shift(), send: msg => outputs.push(msg)},
         TestDate, {warn: msg => warnings.push(msg)},
-        (callback, delay) => { timers.set(++nextTimer, {callback, delay}); return nextTimer; },
+        (callback, delay) => {
+          scheduledDelays.push(delay);
+          timers.set(++nextTimer, {callback, delay});
+          return nextTimer;
+        },
         id => timers.delete(id));
       return outputs.map(([, display]) => display);
     };
@@ -117,6 +122,82 @@ async function verifyFormatter() {
       now = ms + age * 1000;
       const [display] = await bridge([config('auto', 'UTC')]);
       assert.equal(display[0], age === 604800 ? 'relative' : 'date_time');
+    }
+
+    // Timestamp:05: the zone suffix is opt-in and only changes localized
+    // date_time/time; machine-readable formats and date-only shapes stay bare.
+    const absoluteFormats = formatCases.slice(3).map(([name]) => name);
+    const noZone = await bridge(absoluteFormats.map(name => config(name, 'America/New_York')));
+    const withZone = await bridge(absoluteFormats.map(name =>
+      config(name, 'America/New_York', {showZone: true})));
+    absoluteFormats.forEach((name, index) => {
+      assert.equal(withZone[index][1], noZone[index][1] +
+        (name === 'date_time' || name === 'time' ? ' EST' : ''), name);
+    });
+    const entries = [['Detail', 'UTC', 'full', false]];
+    for (const name of ['relative', 'relative_short', 'auto', 'date_time']) {
+      const [enabled, disabled] = await bridge([
+        config(name, null, {entries}), config(name, null, {entries, tooltip: false}),
+      ]);
+      assert.equal(enabled[3].length, 1, `${name}: tooltip default enabled`);
+      assert.deepEqual(disabled[3], [], `${name}: tooltip opt-out suppresses configured rows`);
+    }
+    scheduledDelays.length = 0;
+    await bridge(['relative', 'relative_short', 'auto'].map(name => config(name)));
+    assert.deepEqual(scheduledDelays, [], 'isLive defaults false for every clock-dependent format');
+
+    // Timestamp:06 (client portion): omitted/local follow the viewer; named
+    // zones stay pinned across two host zones, including arbitrary IANA IDs.
+    const zoneCases = [
+      ['Australia/Eucla', '2026-02-20 01:45:00'],
+      ['Australia/Lord_Howe', '2026-02-20 04:00:00'],
+      ['Pacific/Chatham', '2026-02-20 06:45:00'],
+      ['Antarctica/Troll', '2026-02-19 17:00:00'],
+    ];
+    for (const [viewer, localText] of [
+      ['America/Los_Angeles', '2026-02-19 09:00:00'],
+      ['Asia/Tokyo', '2026-02-20 02:00:00'],
+    ]) {
+      process.env.TZ = viewer;
+      const displays = await bridge([
+        config('system_date_time'), config('system_date_time', 'local'),
+        ...zoneCases.map(([zone]) => config('system_date_time', zone)),
+        config('unix_seconds', viewer), config('unix_seconds', 'UTC'),
+      ]);
+      assert.deepEqual(displays.map(display => display[1]), [
+        localText, localText, ...zoneCases.map(([, text]) => text), '1771520400', '1771520400',
+      ]);
+    }
+    process.env.TZ = 'America/Los_Angeles';
+    const warningsBefore = warnings.length;
+    for (let invocation = 0; invocation < 2; invocation++) {
+      const [fallback] = await bridge([config('system_date_time', 'Timestamp/Unknown-closure-05')]);
+      assert.equal(fallback[1], '2026-02-19 09:00:00');
+    }
+    assert.equal(warnings.length - warningsBefore, 1, 'unknown ID warns once across bridge instances');
+
+    // Timestamp:07: every absolute branch, even with details/live requested,
+    // avoids the clock and timers. Unix seconds ignores invalid zone IDs too.
+    clockReads = 0;
+    scheduledDelays.length = 0;
+    await bridge(absoluteFormats.map(name => config(name, 'Asia/Kathmandu', {
+      live: true, entries, showZone: true,
+    })));
+    assert.equal(clockReads, 0, 'all absolute formats and their detail rows avoid Date.now');
+    assert.deepEqual(scheduledDelays, [], 'absolute formats never schedule live refresh');
+    const beforeUnixWarnings = warnings.length;
+    const [unix] = await bridge([config('unix_seconds', 'Timestamp/Ignored-invalid-zone')]);
+    assert.equal(unix[1], '1771520400');
+    assert.equal(warnings.length, beforeUnixWarnings, 'bare unix seconds never resolves a zone');
+    now = ms + 2 * 86400_000;
+    for (const name of ['relative', 'relative_short', 'auto']) {
+      clockReads = 0;
+      await bridge([config(name)]);
+      assert.equal(clockReads, 1, `${name}: client bridge reads now`);
+      scheduledDelays.length = 0;
+      await bridge([config(name, null, {live: true})]);
+      assert.deepEqual(scheduledDelays, [300000], `${name}: live enables refresh`);
+      assert.equal(timers.size, 0, `${name}: disposal cancels refresh`);
     }
 
     now = ms + 9_000;
