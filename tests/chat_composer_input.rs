@@ -5,6 +5,37 @@ use dioxus_ssr::render;
 mod showcase;
 
 #[test]
+fn dictation_showcase_starts_unsupported_with_disabled_start_control() {
+    let mut dom = VirtualDom::new(showcase::ChatComposerInputExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let voice = html
+        .split("id=\"chat-composer-input-dictation\"")
+        .nth(1)
+        .expect("dictation example")
+        .split("</section>")
+        .next()
+        .expect("dictation section");
+
+    assert!(voice.contains("useChatDictation — Voice input"));
+    assert!(voice.contains("role=\"status\""));
+    assert!(voice.contains("This browser has no speech recognition"));
+    assert!(voice.contains("aria-label=\"Message\""));
+    let start_button = voice
+        .split("<button")
+        .nth(1)
+        .expect("dictation start button")
+        .split("</button>")
+        .next()
+        .expect("button content");
+    // Ordinary Button labels provide their accessible name through visible text.
+    assert!(start_button.contains("class=\"astryx-button__label\">Start</span>"));
+    assert!(start_button.contains("aria-disabled=\"true\""));
+    assert_eq!(voice.matches("<textarea").count(), 1);
+    assert_eq!(voice.matches("<button").count(), 1);
+}
+
+#[test]
 fn named_showcase_renders_composer_shell_placeholder_and_disabled_empty_send() {
     let mut dom = VirtualDom::new(showcase::ChatComposerInputExamples);
     dom.rebuild_in_place();

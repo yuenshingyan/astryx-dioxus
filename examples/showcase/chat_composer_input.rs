@@ -2,8 +2,9 @@ use dioxus::html::FileData;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Button, ButtonVariant, ChatComposer, ChatComposerInput, ChatComposerInputHandle, Text,
-    TextColor, TextType, use_chat_dictation, use_speech_recognition,
+    Button, ButtonVariant, ChatComposer, ChatComposerInput, ChatComposerInputHandle,
+    InternationalizationProvider, Text, TextColor, TextType, use_chat_dictation,
+    use_speech_recognition,
 };
 
 #[component]
@@ -22,7 +23,9 @@ pub(super) fn ChatComposerInputExamples() -> Element {
         ClosureInteractionsExample {}
         ControlledExample {}
         DisabledExample {}
-        DictationExample {}
+        InternationalizationProvider { locale: "fr-FR",
+            DictationExample {}
+        }
         SpeechExample {}
     }
 }
