@@ -48,6 +48,12 @@ Compared against [Meta Astryx `476a315`](https://github.com/meta/astryx/tree/476
 - Passed: `node tests/timestamp.browser.mjs --formatter-only`, `node --check tests/timestamp.browser.mjs`, direct `rustfmt --edition 2024 tests/timestamp_closure.rs`, evidence JSON parse, and `git diff --check`. Cargo, Chrome, full browser/hydration interaction, and shared checks were not run by instruction. Coordinator suites: Rust `timestamp` and `timestamp_closure`; browser `timestamp` (formatter-only mode executable without Chrome).
 - No pinned appearance, manual-device, spoken-output, or full closure claim. No reference captures or pixel comparisons were added: this assignment's assertions are behavior contracts only. Parent closure remains with the coordinator.
 
+### Timestamp-closure-05: integration comparison repair
+
+- Reviewed the reported failure at checkpoint `ddc0ebd61a31b2e1ff83419e8bfdcee2184c0744`, saved result, recovery notes, pinned upstream `Timestamp.tsx`, and current component. No checkpoint was merged; production code remains unchanged.
+- `provider_calendars_leave_calendar_neutral_ssr_formats_and_placeholders_unchanged` now compares the complete semantic `<time>` element, including every attribute and visible text, rather than Text's wrapper with its scope-generated truncation ID. The reported outputs differed only in that unrelated wrapper ID. All calendar/format cases remain asserted, and missing or unclosed time elements fail explicitly.
+- Passed: direct `rustfmt --edition 2024 --check tests/timestamp_closure.rs`, evidence JSON parsing, `git diff --check`, and `node tests/timestamp.browser.mjs --formatter-only`. Cargo and Chrome were not run as instructed; coordinator must rerun declared suites. The Timestamp:06 and Timestamp:08 prerequisites above remain unresolved.
+
 ### Other differences
 
 - Offsetless ISO date-times are deliberately interpreted as UTC rather than upstream's host-local time, preserving the existing Rust input contract. The Rust details component mounts conditionally but is not a separate lazy-loaded chunk.

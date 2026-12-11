@@ -247,6 +247,16 @@ fn zone_suffix_only_changes_localized_time_and_date_time_in_utc_ssr() {
 
 #[test]
 fn provider_calendars_leave_calendar_neutral_ssr_formats_and_placeholders_unchanged() {
+    fn time_markup(html: &str) -> &str {
+        let start = html.find("<time ").expect("semantic time element");
+        let end = html[start..]
+            .find("</time>")
+            .expect("closed semantic time element")
+            + start
+            + "</time>".len();
+        &html[start..end]
+    }
+
     for format in [
         TimestampFormat::Time,
         TimestampFormat::SystemDate,
@@ -270,7 +280,13 @@ fn provider_calendars_leave_calendar_neutral_ssr_formats_and_placeholders_unchan
                     TimestampWithOptions { value: 1_771_520_400_i64, format, timezone_id: "UTC" }
                 }
             });
-            assert_eq!(html, baseline, "{format:?}, {calendar:?}");
+            // Text's generated truncation ID can differ across provider scopes.
+            // Compare the complete time element: attributes and visible content.
+            assert_eq!(
+                time_markup(&html),
+                time_markup(&baseline),
+                "{format:?}, {calendar:?}"
+            );
         }
     }
 }
