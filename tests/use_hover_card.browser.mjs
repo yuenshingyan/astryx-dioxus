@@ -22,6 +22,9 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${trigger}.getAttribute('aria-describedby')`),
     `entity-summary-hint ${await evaluate(`${card}.id`)}`);
   assert.equal(await evaluate(`${card}.getAttribute('role')`), 'group');
+  assert.equal(await evaluate(`${card}.getAttribute('aria-label')`), null);
+  assert.deepEqual(await evaluate(`Array.from(${card}.querySelectorAll('strong, dt, dd'), node => node.textContent)`),
+    ['Project Orion', 'Status', 'In review', 'Milestone', 'Design handoff']);
   assert.equal(await evaluate(`${card}.style.minInlineSize`), '12rem');
   await evaluate(`Object.assign(${position}.style, {position:'fixed', left:'500px', top:'650px'});`);
   await evaluate(pointer(position, 'enter'));
@@ -41,7 +44,15 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
     return getComputedStyle(${card}).direction === 'rtl' && preview.left >= anchor.right &&
       Math.abs(preview.top - anchor.top) < 2 && !${trigger}.style.getPropertyValue('anchor-name');
   })()`), 'split positioning follows the RTL anchor rather than the interaction target');
-  await evaluate(`${pointer(card, 'enter')}; ${control('hide')}.click(); ${control('hide')}.click()`);
+  await evaluate(`${pointer(trigger, 'enter')}; ${pointer(trigger, 'leave')}; ${pointer(card, 'enter')}`);
+  await pause(750);
+  assert.ok(await evaluate(`${visible} && ${events(1, 0)}`),
+    'pointer transfer into rich content cancels pending exit without another show');
+  await evaluate(`${pointer(card, 'leave')}; ${pointer(trigger, 'enter')}`);
+  await pause(750);
+  assert.ok(await evaluate(`${visible} && ${events(1, 0)}`),
+    'pointer return to the interaction target cancels content exit');
+  await evaluate(`${pointer(trigger, 'leave')}; ${pointer(card, 'enter')}; ${control('hide')}.click(); ${control('hide')}.click()`);
   await waitFor(`!${visible} && ${events(1, 1)}`);
 
   // Focus inside a roving item only counts once its current tab stop is enabled.
@@ -73,12 +84,34 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   assert.ok(await evaluate(`!${visible} && ${events(3, 3)}`));
   await evaluate(`${child}.blur(); ${pointer(trigger, 'leave')}`);
 
+  // The combined binding owns both native focus intent and CSS anchoring.
+  const profile = "document.querySelector('.astryx-hover-card[aria-label=\"Alex Morgan\"]')";
+  const profileTrigger = `document.getElementById(${profile}.id + '-trigger')`;
+  await waitFor(`${profile} && ${profileTrigger}`);
+  await evaluate(`${profileTrigger}.focus()`);
+  await waitFor(`${profile}.matches(':popover-open')`);
+  assert.equal(await evaluate(`${profile}.getAttribute('role')`), 'dialog');
+  assert.equal(await evaluate(`${profile}.getAttribute('aria-label')`), 'Alex Morgan');
+  assert.deepEqual(await evaluate(`Array.from(${profile}.children, node => node.textContent)`),
+    ['Alex Morgan', 'Staff designer · Product systems',
+      'Owns interaction patterns for overlays and navigation.']);
+  assert.equal(await evaluate(`${profileTrigger}.style.getPropertyValue('anchor-name')`),
+    await evaluate(`${profile}.style.getPropertyValue('position-anchor')`));
+  await evaluate(`${profileTrigger}.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true}))`);
+  await waitFor(`!${profile}.matches(':popover-open')`);
+
   const linkExample = "document.getElementById('hover-card-hook-link-example')";
   const link = `${linkExample}.querySelector('a')`;
   const linkCard = `${linkExample}.querySelector('.astryx-hover-card')`;
   await evaluate(`Object.assign(${link}.style, {position:'fixed', top:'650px', left:'500px'}); ${link}.focus()`);
   await waitFor(`${linkCard}.matches(':popover-open')`);
   assert.equal(await evaluate(`${link}.getAttribute('aria-describedby')`), await evaluate(`${linkCard}.id`));
+  assert.equal(await evaluate(`${linkCard}.getAttribute('role')`), 'group');
+  assert.equal(await evaluate(`${linkCard}.getAttribute('aria-label')`), null);
+  assert.deepEqual(await evaluate(`Array.from(${linkCard}.children, node => node.textContent)`),
+    ['Project documentation', 'Browse team practices, release notes, and onboarding resources.']);
+  assert.equal(await evaluate(`${linkCard}.querySelectorAll('a,button,input,select,textarea,[contenteditable="true"]').length`),
+    0, 'link preview is supplementary rich content, not a required workflow');
   assert.ok(await evaluate(`(() => {
     const anchor = ${link}.getBoundingClientRect();
     const preview = ${linkCard}.getBoundingClientRect();
