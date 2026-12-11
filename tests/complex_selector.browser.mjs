@@ -69,6 +69,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${deadlinePanel}.matches(':popover-open') && ${deadline}.textContent.includes('Today')`);
   await click(deadline);
   await waitFor(`${radio('Today')}?.checked`);
+  await click(radio('Next week'));
+  await press('Escape', 27);
+  await waitFor(`!${deadlinePanel}.matches(':popover-open') && ${deadline}.textContent.includes('Today') && document.activeElement === ${deadline}`);
+  await click(deadline);
+  await waitFor(`${radio('Today')}?.checked`);
   await click(radio('Custom date'));
   await waitFor(`${deadlinePanel}.querySelector('.astryx-date-input__control') && ${deadlinePanel}.querySelector('.astryx-time-input__control')`);
   await click(button(deadlinePanel, 'Apply'));
@@ -123,7 +128,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(custom);
   await waitFor(`${customPanel}.matches(':popover-open') && ${events}.endsWith('custom open | custom click')`);
   await click(button(customPanel, 'Change candidate'));
-  await waitFor(`${events}.endsWith('change | action') && ${custom}.getAttribute('aria-busy') === 'true' && ${customPanel}.textContent.includes('Candidate 1; busy: true')`);
+  await waitFor(`${events}.endsWith('change | action') && ${custom}.getAttribute('aria-busy') === 'true' && ${customPanel}.textContent.includes('Candidate 1; busy: true') && ${customPanel}.matches(':popover-open')`);
+  assert.equal(await evaluate(`${custom}.getAttribute('aria-expanded')`), 'true', 'commit must not implicitly close multi-step content');
   await click(button(states, 'Complete change action'));
   await waitFor(`!${custom}.hasAttribute('aria-busy') && ${customPanel}.textContent.includes('Candidate 1; busy: false')`);
   // The external click light-dismisses the popup; the custom anchor regains focus.
