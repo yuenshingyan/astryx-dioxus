@@ -1,0 +1,11 @@
+{
+  "assignment": "AppShell-closure-13",
+  "requirements": {
+    "AppShell:13": "Existing Side Nav Only catalog fixture already supplies SideNavHeading identity. Extended app_shell_closure browser suite asserts visible App Shell identity in the desktop rail and phone header, no TopNav, no desktop banner/header, exact Dashboard/Analytics/Projects/Team/Settings destination order, Dashboard selection, and keyboard drawer open/Escape restoration at 402px. Unrun locally. BLOCKED for pinned appearance: reproducible original-pin reference captures and an executed output image comparison are missing.",
+    "AppShell:14": "Existing Top Nav Only catalog fixture already omits SideNav. Extended app_shell_closure asserts no SideNav anywhere, including the generated phone dialog, visible TopNav App Shell identity, exact Home/Products/Docs navigation on desktop and in the phone drawer, and desktop Home selection. Unrun locally. BLOCKED for pinned appearance: reproducible original-pin reference captures and an executed output image comparison are missing.",
+    "AppShell:15": "Existing Top Nav with Side Nav catalog fixture already separates identity from page navigation. Extended app_shell_closure asserts visible TopNav App Shell identity, absence of SideNavHeading in the desktop rail, exact top and side destination orders, desktop Home/Dashboard selection, and both destination sets in the keyboard-opened phone drawer. Unrun locally. BLOCKED for pinned appearance: reproducible original-pin reference captures and an executed output image comparison are missing.",
+    "AppShell:16": "Existing With Banner catalog fixture already supplies both navs and a dismissable info Banner. Extended app_shell_closure asserts both navigation sets at 874/402px, info status, section container, exact maintenance title/description, placement inside the shell header, keyboard Enter dismissal, reduced header height, and both desktop navs plus page heading surviving dismissal. Unrun locally. BLOCKED for pinned appearance: reproducible original-pin reference captures and an executed output image comparison are missing."
+  },
+  "rust": ["app_shell"],
+  "browser": ["app_shell_closure"]
+}
