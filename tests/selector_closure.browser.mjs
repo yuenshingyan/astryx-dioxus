@@ -353,8 +353,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const index of [0, 1, 3]) {
     const trigger = `${visibilityTriggers}[${index}]`;
     const root = `${trigger}.closest('.astryx-rich-selector')`;
+    // HTMLElement.click() does not perform the focus step of a pointer click.
+    // Non-search popovers retain trigger focus rather than moving it into rows.
+    await evaluate(`${trigger}.scrollIntoView({block:'center'}); ${trigger}.focus()`);
+    assert.ok(await evaluate(`document.activeElement === ${trigger}`), 'description trigger is focused before opening');
     await evaluate(`${trigger}.click()`);
     await waitFor(`${root}.dataset.open === 'true'`);
+    assert.ok(await evaluate(`document.activeElement === ${trigger}`), 'non-search popup retains trigger focus');
     assert.deepEqual(await evaluate(`[...${root}.querySelectorAll('[role=option]')].map(row => [
       row.querySelector('.astryx-item__label').textContent,
       row.querySelector('.astryx-item__description').textContent,
@@ -366,7 +371,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     })`), 'popup descriptions remain stacked even inside InputGroup');
     await evaluate(`${root}.querySelectorAll('[role=option]')[1].click()`);
     await waitFor(`${root}.dataset.open === 'false' && ${trigger}.querySelector('.astryx-item__label').textContent === 'Public'`);
-    assert.ok(await evaluate(`document.activeElement === ${trigger}`));
+    assert.ok(await evaluate(`document.activeElement === ${trigger}`), 'description selection retains focused trigger');
   }
   // The three controlled values are independent; the extra inline demo was untouched.
   assert.deepEqual(await evaluate(`[...${visibilityTriggers}].map(trigger => trigger.querySelector('.astryx-item__label').textContent)`), ['Public', 'Public', 'Private', 'Public']);

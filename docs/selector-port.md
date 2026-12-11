@@ -272,6 +272,24 @@ visibility recipe omits upstream lock/globe artwork and replaces Toast with loca
 offices and roles use label strings rather than upstream codes. These adaptations remain
 explicitly outside exact upstream fidelity; no appearance closure is claimed.
 
+### Selector-closure-21 integration focus repair
+
+At integration checkpoint `512da74070dce2a9ef9767c01eb015a47b7e8df6`, all 12
+`selector_closure` and five `selector_option` Rust tests passed. The browser failed
+at the description recipe's post-selection focus assertion. Its synthetic `.click()`
+opened a non-search popup without first focusing the trigger; unlike a pointer click,
+that DOM method does not focus the button. Inspected Selector runtime and popover
+focus ownership: non-search opening leaves focus in place and closing restores only
+when focus was inside the popup. The test now explicitly focuses each description
+trigger before opening and asserts focus before opening, while open, and after choosing
+Public. No production code or CSS changed, and the focus assertion remains intact.
+Re-read the four pinned metadata/TSX recipes; recipe Git blob hashes above still match.
+
+Local checks: Node syntax, evidence JSON parsing, and `git diff --check`. No Cargo,
+Chrome or services were run; the coordinator must re-run the declared suites. The
+Selector:24 API/ownership approval and pinned-appearance reference/comparison blockers
+above remain unchanged. No manual device or spoken-output checks are claimed.
+
 ### Remaining
 
 - Selector:24: the standalone public `useCombobox` hook and its Assign To Field example are not ported. The current `TextInput` API cannot forward the role, active-descendant, keyboard, and blur bindings to its native input. Completing the source example without a parallel DOM binding requires a coordinated TextInput API extension.
