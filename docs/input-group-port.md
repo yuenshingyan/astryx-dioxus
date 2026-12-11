@@ -35,6 +35,40 @@ SSR regressions cover size inheritance, default and explicit label markers, labe
 
 The coordinator's browser run found that the native-control `astryx` layer won over the grouped `astryx-base` rules, leaving a 36px TimeInput in a 28px row with an unjoined start edge and the standalone focus layer. InputGroup now applies its direct-child geometry in `astryx`, without changing standalone TimeInput or the bundle order. The browser regression retains the fixed-height, seam, and focus checks and distinguishes a rounded end before trailing layer markers from a joined end when a visible suffix is inserted. Rerunning the browser suite and regenerating `assets/astryx.css` are deferred to the coordinator.
 
+### InputGroup-closure-01 verification-only follow-up
+
+Reviewed `InputGroup.tsx` and its spec directly at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, the current implementation and tests,
+`docs/queue-recovery.md`, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That saved result changes only the
+Stack Toast verification runner, not InputGroup. No recovery patch was needed.
+The assigned `01–04` behavior already exists; production Rust and CSS are unchanged.
+
+- `tests/input_group_closure.rs` adds explicit medium/outer-provider/child-override
+  size precedence, independently toggled flags with resolving visible/hidden label
+  IDs, and all three detached status messages ordered after helper descriptions.
+  Existing `tests/input_group.rs` retains default sizing, status-without-message,
+  optionality/help, custom message IDs, and reactive disabled recovery assertions.
+- `examples/showcase/input_group.rs` adds a prop matrix without replacing the
+  original catalog examples. Its standalone TextInputs demonstrate inherited size
+  only; they do not claim the pending grouped TextInput rendering contract.
+- `tests/input_group_closure.browser.mjs` checks real row heights, TextInput size
+  reflection, hidden-label naming in the AX tree, independent markers, disabled
+  paint/state, all three messages below the row and ordered helper/message AX
+  descriptions, and no automatic row border for any status. Existing
+  `tests/input_group.browser.mjs` retains executable keyboard label-help and
+  tooltip-dismissal assertions.
+
+Worker checks: direct `rustfmt --edition 2024` on changed Rust files,
+`node --check tests/input_group_closure.browser.mjs`, and `git diff --check`.
+Cargo, browser execution and all shared suites are delegated to the coordinator,
+not run by this worker. Declared suites are in
+`docs/closure-evidence/InputGroup-closure-01.json`. The browser checks here are
+behavior/layout/AX assertions, **not visual parity evidence**. No new pinned
+appearance, manual device, or screen-reader speech claim is made. The earlier
+visual and cross-control integration boundaries remain open; parent closure is
+left to the coordinator.
+
 ### Earlier checkpoint verification
 
 All five standard Rust checks passed. SSR covered naming, nested disabled propagation, size inheritance, and explicit message IDs. Chrome verified row geometry, descriptions in the accessibility tree, and direct addon focus stacking. InputGroupText (including the LTR URL within an RTL layout), Field, and showcase navigation regressions passed. These browser and broader Rust checks were not rerun for the description follow-up.
