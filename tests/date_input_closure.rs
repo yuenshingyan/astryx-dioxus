@@ -262,6 +262,90 @@ fn field_help_width_and_existing_styling_seams_target_their_rendered_elements() 
 }
 
 #[test]
+fn description_recipe_is_empty_and_associates_helper_after_label() {
+    let html = render(|| {
+        rsx! {
+            DateInput { id: "subscription", label: "Start date",
+                description: "Your subscription begins on this date",
+                placeholder: "Select a start date" }
+        }
+    });
+    let input = input_tag(&html, "subscription");
+    assert!(input.contains("value=\"\""), "{input}");
+    assert!(
+        input.contains("placeholder=\"Select a start date\""),
+        "{input}"
+    );
+    assert!(
+        input.contains("aria-describedby=\"subscription-description\""),
+        "{input}"
+    );
+    assert!(!input.contains("aria-invalid"), "{input}");
+    let label = html.find("for=\"subscription\"").expect("Associated label");
+    let description = html
+        .find("id=\"subscription-description\"")
+        .expect("Associated helper");
+    let control = html.find("id=\"subscription\"").expect("Date input");
+    assert!(label < description && description < control, "{html}");
+    assert!(html.contains("Your subscription begins on this date"));
+}
+
+#[test]
+fn validation_recipe_associates_all_three_caller_statuses_and_initial_dates() {
+    let html = render(|| {
+        rsx! {
+            for (id, label, value, severity, message) in [
+                ("validation-error", "Event date", "2026-01-25", InputStatusType::Error, "This date is already booked"),
+                ("validation-warning", "Preferred date", "2026-12-25", InputStatusType::Warning, "This date falls on a holiday"),
+                ("validation-success", "Start date", "2026-03-10", InputStatusType::Success, "Date confirmed"),
+            ] {
+                DateInput { id, label, value, status: FieldStatusInput {
+                    status_type: severity, message: Some(message.into()), message_id: None } }
+            }
+        }
+    });
+    for (id, value, severity, message) in [
+        (
+            "validation-error",
+            "January 25, 2026",
+            "error",
+            "This date is already booked",
+        ),
+        (
+            "validation-warning",
+            "December 25, 2026",
+            "warning",
+            "This date falls on a holiday",
+        ),
+        (
+            "validation-success",
+            "March 10, 2026",
+            "success",
+            "Date confirmed",
+        ),
+    ] {
+        let input = input_tag(&html, id);
+        assert!(input.contains(&format!("value=\"{value}\"")), "{input}");
+        assert!(
+            input.contains(&format!("aria-describedby=\"{id}-status\"")),
+            "{input}"
+        );
+        assert_eq!(input.contains("aria-invalid=\"true\""), severity == "error");
+        let status = html
+            .split('<')
+            .find(|part| part.contains(&format!("id=\"{id}-status\"")))
+            .expect("Associated status message");
+        assert!(status.contains(message), "{status}");
+        assert!(status.contains("data-variant=\"attached\""), "{status}");
+        assert!(
+            status.contains(&format!("data-type=\"{severity}\"")),
+            "{status}"
+        );
+        assert!(html.contains(&format!("data-status=\"{severity}\"")));
+    }
+}
+
+#[test]
 fn committed_format_vocabulary_and_default_are_exact() {
     let html = render(|| {
         rsx! {
