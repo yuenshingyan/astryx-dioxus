@@ -175,24 +175,38 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     getComputedStyle(keyboard).outlineStyle,
   ]`), ['group', 'Activity history', true, '3px', 'solid'], 'named viewport retains caller focus-visible indicator');
 
-  // Compare the actual focus paint with a reproducible same-node reference,
-  // and with a negative control. This checks the caller's visible indicator,
-  // not visual parity with an upstream component (the hook owns no paint).
+  // Compare all four exterior outline strips, not the scrollport interior:
+  // native overlay scrollbar fade is unrelated to the caller's focus paint.
+  // Keep an exact same-node reference and a no-outline negative control; this
+  // is not upstream component visual parity (the hook owns no paint).
   await waitFor('keyboard.scrollTop === 0');
-  const focusClip = await evaluate(`(() => {
-    const rect = keyboard.getBoundingClientRect();
-    return {x: rect.x - 4, y: rect.y - 4, width: rect.width + 8, height: rect.height + 8, scale: 1};
+  const focusClips = await evaluate(`(() => {
+    const {x, y, width, height} = keyboard.getBoundingClientRect();
+    return [
+      {x: x - 4, y: y - 4, width: width + 8, height: 4, scale: 1},
+      {x: x - 4, y: y + height, width: width + 8, height: 4, scale: 1},
+      {x: x - 4, y, width: 4, height, scale: 1},
+      {x: x + width, y, width: 4, height, scale: 1},
+    ];
   })()`);
-  const captureFocus = async () => (await send('Page.captureScreenshot', {
-    format: 'png', clip: focusClip, captureBeyondViewport: true,
-  })).data;
+  const captureFocus = async () => {
+    const strips = [];
+    for (const clip of focusClips) {
+      strips.push((await send('Page.captureScreenshot', {
+        format: 'png', clip, captureBeyondViewport: true,
+      })).data);
+    }
+    return strips;
+  };
   const focusedPaint = await captureFocus();
   await evaluate(`keyboard.style.outline = 'none'`);
   const noIndicatorPaint = await captureFocus();
   await evaluate(`keyboard.style.outline = '3px solid currentColor'`);
   const referencePaint = await captureFocus();
-  assert.equal(focusedPaint, referencePaint, 'focus-visible raster matches explicit 3px solid currentColor reference');
-  assert.notEqual(focusedPaint, noIndicatorPaint, 'removing outline changes captured pixels (negative control)');
+  assert.deepEqual(focusedPaint, referencePaint, 'all four focus-visible outline rasters match explicit 3px solid currentColor reference');
+  for (let edge = 0; edge < focusedPaint.length; edge++) {
+    assert.notEqual(focusedPaint[edge], noIndicatorPaint[edge], `removing outline changes edge ${edge} pixels (negative control)`);
+  }
   await evaluate(`keyboard.style.removeProperty('outline')`);
 
   // Content ownership is an integration promise: the hook supplies neither a

@@ -107,9 +107,9 @@ Extended the existing executable `use_scrollable_area.browser` suite:
 
 - `:05`: fixed viewport entry stays on the viewport despite a safe first button;
   assert `group` / `Activity history`, `:focus-visible`, and a solid 3px outline.
-  Capture its pixels, compare exactly with a reproducible same-node explicit
-  `3px solid currentColor` reference, and require inequality with an `outline:none`
-  negative control. Fitting removes the sequential stop without blurring existing
+  Capture all four exterior outline strips, compare exactly with a reproducible
+  same-node explicit `3px solid currentColor` reference, and require each strip
+  to differ from an `outline:none` negative control. Fitting removes the sequential stop without blurring existing
   focus; forward Tab skips it, and restored overflow restores the stop.
 - `:06`: a separate content-owned fixture preserves caller `tabindex=-1`, role,
   and name. Native Tab enters its link; native End/Home reach reported end/start
@@ -139,6 +139,19 @@ were deliberately not run, per assignment; the coordinator must run
 `cargo test --locked --test use_scrollable_area --test use_scrollable_area_closure`
 and `node tests/use_scrollable_area.browser.mjs` against the combined commit.
 Parent closure and shared showcase registration remain coordinator-owned.
+
+### Integration repair
+
+The coordinator's `7168013e48f90d794b14c9b9d27fef6949b51bcc` run passed both
+focused Rust suites but failed the exact whole-scrollport PNG comparison.
+Decoded actual/reference captures in the saved check log show the native overlay
+scrollbar thumb disappearing between captures. The repaired comparison clips
+only the four exterior outline strips, excluding unrelated interior scrollbar
+animation while retaining exact PNG equality for every edge and separate
+negative-control inequality for each edge. No production code, pixel tolerance,
+retry, dependency, or scrollbar styling was added. Local Node syntax, evidence
+JSON parsing, and diff whitespace checks passed; executable Rust/browser suites
+remain coordinator-run (no Cargo or Chrome run locally).
 
 ## Blocked integration
 
