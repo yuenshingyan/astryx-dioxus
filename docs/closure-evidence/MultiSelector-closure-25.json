@@ -1,0 +1,12 @@
+{
+  "assignment": "MultiSelector-closure-25",
+  "requirements": {
+    "MultiSelector:25": "Existing public-hook Issue Labels example inspected against pinned 476a3153417dbf75c565f7df05b0784e94ddd59e useMultiComboboxHookUsage.tsx and hooks.ts; no production changes. Extended browser multi_selector asserts initial Bug token and collapsed state; ArrowDown/ArrowUp active Bug/Documentation with input focus; aria-controls resolves to multiselect listbox containing active descendant; Enter deselect/reselect preserves active ID, expanded state and focus while comparing aria-checked and token presence; real CDP pointer deselect/select/deselect preserves expanded state and input focus. Native Enter removes Documentation while preserving Bug, query and collapsed state; native Space removes final Bug and restores input focus without clearing query. Syntax checked only; coordinator browser execution pending. Rust multi_selector_closure is existing native regression coverage, not interactive evidence for :25. No pinned appearance, device or spoken-output claim; visual comparison is unverified and requires reproducible pinned reference captures and an executed raster comparison. Parent closure remains coordinator-owned."
+  },
+  "rust": [
+    "multi_selector_closure"
+  ],
+  "browser": [
+    "multi_selector"
+  ]
+}

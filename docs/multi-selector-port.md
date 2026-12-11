@@ -4,6 +4,51 @@ The Issue Labels example now uses the public hook; see the
 [useMultiCombobox follow-up](use-multi-combobox-port.md) for its separate status.
 The agent-08 notes below describe the earlier checkpoint.
 
+## MultiSelector-closure-25 verification (agent-08)
+
+Reviewed AGENTS.md, these notes, `docs/use-multi-combobox-port.md`, recovery
+notes, and saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (its
+patch changes only Stack Toast verification scripts). Inspected the current
+Issue Labels showcase and public hook before considering recovery `2381ce6`;
+no rich-selector recovery is needed for this independent example. Retrieved
+`MultiSelector.doc.mjs`, `hooks.ts`, and CLI template
+`MultiSelector/useMultiComboboxHookUsage.tsx` from `meta/astryx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+**MultiSelector:25 behavior already exists; no production code changed.**
+The input owns focus, uses the hook's option IDs for active descendants, and
+prevents list mousedown from moving focus. Enter and click toggle the selection
+without closing. Token removal restores input focus through its mounted handle.
+The current named example uses the public hook, superseding the historical
+example-local-hook checkpoint below.
+
+Extended executable browser suite `multi_selector` to assert:
+
+- Initially closed state, absent popup/active descendant, and selected Bug token.
+- ArrowDown/ArrowUp active Bug/Documentation transitions with input focus;
+  aria-controls resolves to a multiselect listbox containing the active option.
+- Enter deselect/reselect updates both aria-checked and token presence, retaining
+  the exact active option ID, open popup and input focus.
+- Real CDP mouse press/release deselect/select/deselect updates checks and tokens,
+  retaining the input focus, open popup and valid active descendant.
+- Existing filtered Documentation token removal via native Enter and final Bug
+  removal via native Space restore input focus; removing Documentation preserves
+  Bug, query `doc`, and closed state. Removing the last token preserves the query.
+
+Existing Rust `multi_selector_closure` remains an executable native-selector
+regression suite (status, required/loading/disabled and label/description
+assertions), not proof of these interactive example behaviors. No additional SSR
+test was added as it cannot verify browser focus or native button activation.
+
+`node --check tests/multi_selector.browser.mjs`, evidence JSON parsing and
+`git diff --check` passed. Cargo, Chrome, services and shared checks were not
+run, per assignment; coordinator must execute the declared suites. No manual
+device, spoken-output or visual parity claim is made. This assigned behavior
+has no pinned-appearance assertion; no DOM check is offered as a raster
+comparison. Visual parity remains unverified and would require reproducible
+pinned upstream reference captures and an executed port/reference raster test.
+Parent closure stays with the coordinator.
+
 ## MultiSelector-closure-01 audit (agent-08)
 
 **BLOCKED; no requirement closed.** The current `MultiSelector` is still the
