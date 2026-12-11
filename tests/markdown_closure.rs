@@ -111,6 +111,54 @@ fn pinned_gfm_example_recognizes_literal_url_email_and_angle_url_in_both_display
 }
 
 #[test]
+fn no_plugin_line_endings_normalize_without_promoting_soft_breaks() {
+    for display in [TextDisplay::Block, TextDisplay::Inline] {
+        let lf = render_element(rsx! { Markdown { source: "Alpha\nBeta", display } });
+        assert!(lf.contains("Alpha\nBeta"), "{lf}");
+        assert!(!lf.contains("<br"), "{lf}");
+        for source in ["Alpha\r\nBeta", "Alpha\rBeta"] {
+            let normalized = render_element(rsx! { Markdown { source, display } });
+            assert_eq!(normalized, lf);
+        }
+        for source in ["Alpha  \nBeta", "Alpha\\\nBeta"] {
+            let hard = render_element(rsx! { Markdown { source, display } });
+            assert_eq!(hard.matches("<br").count(), 1, "{hard}");
+            assert!(hard.contains("Alpha<br"), "{hard}");
+            assert!(hard.contains("Beta"), "{hard}");
+        }
+    }
+}
+
+#[test]
+fn no_plugin_blocks_have_no_generated_heading_identity_or_source_stamps() {
+    let html = render_element(rsx! {
+        Markdown {
+            source: "# Repeat\n\n# Repeat\n\nParagraph\ncontinues\n\n> quote\n\n- item\n\n---\n\n```text\nfence\n```\n\n| Header |\n| --- |\n| Cell |",
+        }
+    });
+    assert_eq!(html.matches("Repeat</h1>").count(), 2, "{html}");
+    for block in [
+        "<h1 ",
+        "role=\"paragraph\"",
+        "<blockquote",
+        "<ul",
+        "<hr",
+        "astryx-code-block",
+        "<table",
+    ] {
+        assert!(html.contains(block), "{block}: {html}");
+    }
+    for absent in [
+        "data-source-line=",
+        "data-source-line-end=",
+        "id=\"repeat",
+        "href=\"#repeat",
+    ] {
+        assert!(!html.contains(absent), "{absent}: {html}");
+    }
+}
+
+#[test]
 fn omitted_display_density_and_heading_start_equal_explicit_defaults() {
     let source = "# Title\n\nFirst **paragraph**.\n\nSecond paragraph.";
     let omitted = render_element(rsx! { Markdown { source } });
