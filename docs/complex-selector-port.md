@@ -52,6 +52,50 @@ fonts, and states) plus an executable actual-output comparison are prerequisites
 for claiming appearance parity. The new SSR/token assertions do not close that
 gap, and placement attributes do not establish actual popup geometry.
 
+## Closure assignment ComplexSelector-closure-05
+
+Reviewed `AGENTS.md`, these port/recovery notes, saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (the unrelated Stack Toast verifier fix),
+and freshly fetched `ComplexSelector.tsx` and `ComplexSelector.doc.mjs` from
+`facebook/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Requirements 05–08 already have production implementations; no production code,
+CSS, or showcase code was changed for this assignment.
+
+Extended `tests/complex_selector_closure.rs` with executable assertions for:
+
+- `commit_helper_notifies_without_overwriting_caller_controlled_value`: helper
+  reports the proposed value while the caller's controlled value remains unchanged.
+- `disabled_commit_helper_does_not_notify_or_start_an_action`: invoking the helper
+  while disabled reaches neither callback.
+- `explicit_loading_and_disablement_are_independent_render_inputs`: all four
+  explicit flag combinations, render-state busy, ARIA state and spinner presence.
+  The upstream docs do not specify defaults for these flags.
+- `handle_queries_live_state_and_notifies_only_visibility_transitions`: all four
+  handle methods, immediate state queries, duplicate request suppression, content
+  close and transition notifications.
+- `semantic_start_icon_uses_the_registry_and_label_targets_the_actual_trigger`:
+  registered glyph output, label-to-trigger association and custom placeholder.
+
+Existing `tests/complex_selector.rs` verifies default placeholder, rich trigger
+label, custom artwork, width and separate styling slots. The existing browser
+suite already covers callback/action ordering, optimistic busy state, trigger,
+keyboard, dismissal and handle-toggle notifications, caller grid/tree semantics
+and staged Apply/Cancel/light-dismiss. Extended it to require the popup stay open
+on commit and to verify Escape discards the deadline draft and reopening restores
+the controlled value.
+
+Local checks: standalone `rustfmt --edition 2024`, `node --check` for the browser
+suite, JSON parsing and `git diff --check`. Cargo, browser execution, shared CI
+checks and stylesheet regeneration are coordinator-owned and were not run. No
+Chrome, background service, manual device check or spoken-output check was used.
+See `docs/closure-evidence/ComplexSelector-closure-05.json` for the suite manifest.
+
+These are behavioral/markup assertions, not visual comparisons. Reproducible
+pinned reference captures and an actual-output comparison fixture are still
+missing; no visual parity or parent closure is claimed. The pre-existing
+focus-before-close-notification gap below remains blocked on a shared Popover
+actual-close acknowledgement outside this assignment's allowed files.
+
 ## Checklist follow-up
 
 - **Implementation changes (04, 07, 10, 11):** Attached status replaces the disclosure mark with the shared severity glyph; detached status keeps the chevron; tooltip status puts a separately named severity button in the end slot. The trigger refers to the status tooltip (or an explicitly supplied status message ID). Neither focusing nor pressing the status button opens the dialog. The disabled reason still describes the actual focusable trigger and now also reveals on touch. A press on built-in control-box chrome uses the same cancelable click as the trigger.
