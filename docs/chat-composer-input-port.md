@@ -50,3 +50,14 @@ with inert stubs or label inline long text as an opt-out implementation. Default
 opt-out, and custom threshold/label remain unverified and unimplemented.
 No pinned appearance claim is made: reproducible upstream reference captures and
 an actual output-comparison test are still required before visual closure.
+
+### Integration repair
+
+The coordinator reported E0282 in the closure fixture's `on_files` callback.
+Imported `dioxus::html::FileData` and annotated its argument as `Vec<FileData>`,
+matching the existing `ChatComposerInput` prop. No production behavior changed.
+Direct `rustfmt --edition 2024 --check`, Node syntax checking of
+`tests/chat_composer_input_closure.browser.mjs`, and `git diff --check` passed.
+Cargo and Chrome remain unrun by instruction; the coordinator must rerun the
+shared build and executable browser suites. The partial-requirement blockers
+above are unchanged.

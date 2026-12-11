@@ -1,3 +1,4 @@
+use dioxus::html::FileData;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
@@ -42,7 +43,7 @@ fn ClosureInteractionsExample() -> Element {
                     pasted.set(text);
                     is_claimed()
                 },
-                on_files: move |attachments| {
+                on_files: move |attachments: Vec<FileData>| {
                     files.set(attachments.iter().map(|file| file.name()).collect::<Vec<_>>().join(","));
                 },
             }
