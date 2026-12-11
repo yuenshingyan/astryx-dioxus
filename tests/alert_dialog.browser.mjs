@@ -162,6 +162,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await pointer('mouseMoved', to, 'pen');
   await pointer('mouseReleased', to, 'pen');
   await count(6);
+  await pointer('mousePressed', to, 'pen');
+  assert.ok(await evaluate(`${confirm}.hasAttribute('data-astryx-action-highlight')`));
+  await pointer('mouseMoved', from, 'pen');
+  assert.ok(await evaluate(`${cancel}.hasAttribute('data-astryx-action-highlight')
+    && !${confirm}.hasAttribute('data-astryx-action-highlight')`));
+  await pointer('mouseMoved', {x: to.x, y: to.y - 55}, 'pen');
+  assert.ok(await evaluate(`!${cancel}.hasAttribute('data-astryx-action-highlight')
+    && !${confirm}.hasAttribute('data-astryx-action-highlight')`));
+  await pointer('mouseReleased', {x: to.x, y: to.y - 55}, 'pen');
+  assert.equal(await evaluate(requests), 'Requests: 6');
+  assert.ok(await evaluate(`${modal} !== null`));
 
   await press('Escape', 27);
   await waitFor(`${modal}?.querySelector('.astryx-alert-dialog__content').inert`);

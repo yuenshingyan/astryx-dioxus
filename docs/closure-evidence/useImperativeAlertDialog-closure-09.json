@@ -1,0 +1,17 @@
+{
+  "assignment": "useImperativeAlertDialog-closure-09",
+  "requirements": {
+    "useImperativeAlertDialog:09": "Behavioral assertions declared, not executed here: existing alert_dialog.browser asserts backdrop leaves the modal open, Escape restores trigger focus, equal action offsetTop and flexWrap=wrap at 641px, confirm-first DOM order with confirm above Cancel and both client-width at 640px, and scrollHeight>clientHeight plus scrollTop>0 for the constrained body. New use_imperative_alert_dialog_closure.browser repeats these assertions on the actual hook-owned modal and asserts Escape/Cancel leave deletion status Ready. BLOCKED for pinned appearance: no reproducible pinned reference captures or reference renderer were supplied; these DOM/geometry assertions are not a raster comparison.",
+    "useImperativeAlertDialog:10": "Existing executable alert_dialog.browser asserts touch highlight transfers Cancel to confirm, release increments request count, release off both leaves count unchanged, pen slide release increments count, and native mouse, Enter and pointerless click paths still increment count. Added pen confirm-to-Cancel highlight transfer, removal of both highlights off the group, unchanged Requests: 6 after off-both pen release, and retained open modal. Pointerless click is not a manual AT or spoken-output check. Browser execution deferred to coordinator.",
+    "useImperativeAlertDialog:11": "Existing alert_dialog.browser compares recorded entrance frames to opacity 0->1 and scale >1->1, verifies a touch started during entrance stays blocked after settlement, checks inert exit with unchanged request count after touch/mouse/pointerless/keyboard activation, compares exit opacity to [1,0], and requires reduced-motion frames to contain only opacity with duration <=200ms. New use_imperative_alert_dialog_closure.browser asserts mouse theme animationName and no dialog WAAPI motion on mouse Escape close. BLOCKED for raised-toast liveness: current suites have no interactive raised-toast fixture during exit; coordinator must supply a native-modal-eligible raised-toast outlet/fixture or approve shared Toast/Layer scope outside the allowed paths. No pinned visual comparison or browser/device execution claimed.",
+    "useImperativeAlertDialog:12": "Added the unnamed hook doc-comment example from pinned useImperativeAlertDialog.tsx as UseImperativeAlertDialogExample, mounted alongside the existing named AlertDialog examples: Delete calls show with title/description/action label/caller callback, renders alert.element alongside its trigger, awaits an offline deletion stand-in, marks Deleted, then calls hide. New Rust unnamed_delete_example_renders_trigger_beside_initially_empty_alert asserts actual example SSR includes Delete and Ready but no initial dialog; hook_starts_closed_and_options_preserve_caller_content_and_action checks closed state, supplied strings, defaults and callback execution. New browser suite asserts supplied visible content, holds the deletion promise and requires Deleting plus an open modal before resolution, then Deleted plus a closed modal and restored focus. Cargo/browser execution deferred to coordinator."
+  },
+  "rust": [
+    "alert_dialog",
+    "use_imperative_alert_dialog_closure"
+  ],
+  "browser": [
+    "alert_dialog",
+    "use_imperative_alert_dialog_closure"
+  ]
+}
