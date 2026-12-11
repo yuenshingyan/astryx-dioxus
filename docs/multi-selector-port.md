@@ -234,6 +234,66 @@ manual device/spoken-output checks and raster comparisons were not run.
 Coordinator must execute declared suites after integration; parent closure
 remains with the coordinator.
 
+## MultiSelector-closure-17 audit (agent-08)
+
+**BLOCKED; :17–20 remain open.** Read AGENTS.md and recovery notes; reviewed
+saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (its patch only
+changes Stack Toast verification scripts) and recovery
+`2381ce6afcfa68722da829eb782728f1a8a61a3c`. Current component, showcase and
+browser suite have no diff from the saved result. Retrieved and reviewed pinned
+`MultiSelector.tsx`, `MultiSelector.doc.mjs` and the CLI templates
+`MultiSelectorBottomSheet.tsx`, `MultiSelectorColumnVisibilitySelector.tsx`, and
+`MultiSelectorForm.tsx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **:17:** current native API has only width, not container/control styling
+  props or InputGroup integration. Pinned container props target Field, with no
+  effect in InputGroup or horizontal-labels; control props target the painted
+  box, not the trigger. Count/labels are recommended for single-line groups.
+  Native `multiple` rows cannot verify grouped trigger wrapping. Recovery notes
+  already flag grouped/horizontal verification as unfinished; do not claim the
+  saved rich component proves this requirement.
+- **:18:** current showcase has no Bottom Sheet recipe or selection surface.
+  Pinned Teams recipe uses four teams, select-all and bottom-sheet presentation;
+  selection and select-all handlers commit without hiding the surface. Saved
+  rich showcase contains this recipe but its component is not integrated here.
+  Needs executed toggle/deselect/select-all assertions that the same sheet
+  stays open, then explicit dismissal, after integration.
+- **:19:** current Columns listbox has a visible label, five options, no search,
+  select-all or count trigger. Pinned recipe hides the accessible Columns label,
+  has seven options, initially selects name/email/role/status and enables search,
+  select-all and count. Saved rich recipe matches these props by inspection,
+  not executable verification. Existing native accessible-name assertions do not
+  prove hidden-label behavior or filtering/select-all/count updates.
+- **:20:** native required on/off is already covered by
+  `native_disabled_loading_required_switches_are_independent`: all eight flag
+  combinations compare required and aria-required, disabled, busy and spinner
+  presence while preserving name and selected markup. Browser `multi_selector`
+  asserts empty required `validity.valueMissing`, valid selected values and
+  repeated FormData entries. No `is_optional` prop or named Form Composition
+  example exists here. Pinned form combines required labels-display columns
+  with optional badges-display statuses and helper text; the saved rich recipe
+  is not integrated. Native non-required is not proof of the optional marker.
+
+No production or test code changed: existing tests already verify the available
+required subset; adding assertions for absent APIs would create known failures.
+Exact prerequisite: coordinator integration or expanded edit permission for
+`src/lib.rs` rich public exports, `assets/styles/components/multi-selector.css`,
+`assets/styles/order.txt`, and coordinator regeneration of `assets/astryx.css`,
+alongside saved rich modules/showcase, preserving native API and Issue Labels.
+Grouped/horizontal styling still needs implementation/audit and focused tests
+after that integration; do not blindly restore unrelated checklist/README edits.
+
+Pinned appearance additionally needs reproducible upstream reference captures
+(pin, theme, font, viewport, DPR and pointer metadata) and an executable test
+comparing port/reference rasters. No such MultiSelector reference/comparison is
+available here. DOM checks are not visual parity evidence.
+
+Evidence JSON parsing, `node --check tests/multi_selector.browser.mjs` and
+`git diff --check` passed. Cargo, Chrome, services, manual devices, spoken
+output and raster comparisons were not run. Coordinator must execute existing
+Rust `multi_selector_closure` and browser `multi_selector` regression suites;
+these do not close :17–20. Parent closure remains with the coordinator.
+
 ## agent-08 checklist follow-up
 
 Reviewed the pinned `MultiSelector.tsx`, `MultiSelector.doc.mjs`, `hooks.ts`, and
