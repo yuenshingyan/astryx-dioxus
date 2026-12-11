@@ -43,6 +43,11 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/s
 - Checks run: `node --check tests/tab_list.browser.mjs`, JSON parsing, and `git diff --check`. Cargo, Chrome and all runtime suites are unrun here by assignment; coordinator must execute existing `tab_list` Rust and `tab_list.browser` browser suites (the separate `tab_list_closure` suites remain declared for regression coverage).
 - **BLOCKED — pinned appearance for 07/08:** no reproducible upstream reference captures or executable output-image comparison are available. Prerequisite: captures of the two pinned React templates with recorded viewport, device scale, browser, local font files, theme and selected state, plus an approved comparison tolerance and executable Rust-output image comparator. No DOM assertion here is presented as visual parity; no manual device or spoken-output checks are claimed. Parent closure stays with the coordinator.
 
+### Closure-05 evidence suite-name repair
+
+- Integration checkpoint `608efc3ec96718e1767b4de9bc1600701905282f` rejected the browser suite identifiers. Changed only the evidence array names to `tab_list` and `tab_list_closure`: the verifier appends `.browser.mjs` itself. Test assertions and production code are unchanged.
+- Verified staged closure evidence with `python3 scripts/verify_queue_contribution.py --require-closure-evidence --list` and `git diff --check`; no Cargo, Chrome or background services were run. Pinned appearance prerequisites above remain blocked.
+
 ## Blocked by file ownership
 
 - `src/lib.rs` must re-export `TabListLayout` and `TabListOverflow` alongside `TabListProps` for typed use from downstream crates. This file is outside the assigned paths. The props already accept `"hug"`/`"fill"` and `"auto"`/`"scroll"`/`"visible"` directly.

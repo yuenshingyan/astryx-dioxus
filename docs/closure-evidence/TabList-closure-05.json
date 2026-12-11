@@ -7,5 +7,5 @@
     "TabList:08": "Reviewed pinned TabListTabsFillLayout.tsx and .doc.mjs metadata. tab_list.browser asserts the exact TabList — Fill Layout heading, pinned value order, equal widths and container width plus solid divider, and now equal widths after selecting Settings with exactly one aria-current marker. BLOCKED for pinned appearance pending reproducible upstream captures and executable output-image comparison with fixed viewport, scale, browser, fonts, theme/state and approved tolerance. Runtime unrun; no manual device or spoken-output claim."
   },
   "rust": ["tab_list", "tab_list_closure"],
-  "browser": ["tab_list.browser", "tab_list_closure.browser"]
+  "browser": ["tab_list", "tab_list_closure"]
 }
