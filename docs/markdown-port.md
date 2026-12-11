@@ -322,3 +322,17 @@ Validation: standalone `rustfmt --edition 2024 tests/markdown_closure.rs` and
 not run per assignment instructions; the coordinator must run `markdown` and
 `markdown_closure`. No manual device or spoken-output checks are claimed. No
 checklist or parent closure is claimed.
+
+### Integration repair
+
+The coordinator's integration run at `3f5a1a3079a5c60d6a91269b32948e846f4e9295`
+reported 19 passing `markdown_closure` tests and a runtime panic in
+`pinned_inline_example_embeds_phrasing_markdown_inside_text`. Its nested Text /
+Markdown RSX was constructed in the test scope before SSR established a Dioxus
+runtime. The fixture now lives in `PinnedInlineDocument`, rendered through
+`render_element` like the existing override fixtures. All semantic assertions
+remain unchanged; production code is untouched. Rechecked the pinned inline
+and autolink documentation (blob `4276da428b6478748c9480a962e2ad4b82e1ad86`).
+Standalone rustfmt and whitespace checks passed after the repair. Cargo and
+browser execution remain deliberately unrun; the coordinator must rerun the
+declared suites. The blockers above remain unchanged.

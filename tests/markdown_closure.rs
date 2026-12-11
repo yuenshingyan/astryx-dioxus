@@ -34,15 +34,21 @@ fn sources() -> HashMap<String, CitationSource> {
     .collect()
 }
 
-#[test]
-fn pinned_inline_example_embeds_phrasing_markdown_inside_text() {
-    let html = render_element(rsx! {
+#[component]
+fn PinnedInlineDocument() -> Element {
+    rsx! {
         Text {
             "This description includes "
             Markdown { display: TextDisplay::Inline, source: "`inline code` and **bold text**" }
             "."
         }
-    });
+    }
+}
+
+#[test]
+fn pinned_inline_example_embeds_phrasing_markdown_inside_text() {
+    // Construct nested component children inside SSR's runtime, not in the test scope.
+    let html = render_element(rsx! { PinnedInlineDocument {} });
     assert!(html.contains("astryx-text"), "{html}");
     assert!(html.contains("astryx-markdown--inline"), "{html}");
     assert_eq!(html.matches("<code").count(), 1, "{html}");
