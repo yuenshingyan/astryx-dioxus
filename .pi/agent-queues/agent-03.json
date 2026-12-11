@@ -2911,7 +2911,11 @@
       "tests/avatar_status_dot.rs",
       "tests/avatar_status_dot_closure.browser.mjs",
       "tests/fixtures/avatar-closure/"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "cebfc3fdaf635b0565910509620763becb12836f"
+    }
   },
   {
     "id": "Avatar-closure-13",

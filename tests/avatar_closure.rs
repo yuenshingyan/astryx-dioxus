@@ -16,6 +16,143 @@ fn root<'a>(html: &'a str, id: &str) -> &'a str {
         .unwrap_or_else(|| panic!("missing {id}: {html}"))
 }
 
+fn example<'a>(html: &'a str, heading: &str) -> &'a str {
+    html.split_once(&format!(">{heading}</h3>"))
+        .unwrap_or_else(|| panic!("missing {heading} heading"))
+        .1
+        .split_once("<h3")
+        .unwrap_or_else(|| panic!("missing heading after {heading}"))
+        .0
+}
+
+#[test]
+fn group_recipe_preserves_participant_order_sizes_and_overflow_counts() {
+    let html = render_element(rsx! { AvatarExamples {} });
+    let group = example(&html, "Group");
+    let rows: Vec<_> = group.split("role=\"group\"").skip(1).collect();
+    assert_eq!(rows.len(), 2, "{group}");
+    for (row, label, count, members) in [
+        (
+            rows[0],
+            "Team members",
+            3,
+            &[
+                "Ami Pena",
+                "Drew Young",
+                "Gabriela Fernandez",
+                "Jihoo Song",
+                "Nam Tran",
+            ][..],
+        ),
+        (
+            rows[1],
+            "Larger group",
+            8,
+            &["Ami Pena", "Drew Young", "Gabriela Fernandez"][..],
+        ),
+    ] {
+        assert!(row.contains(&format!("aria-label=\"{label}\"")), "{row}");
+        assert_eq!(row.matches("astryx-avatar--grouped").count(), members.len());
+        let mut previous = 0;
+        for member in members {
+            let position = row.find(&format!("aria-label=\"{member}\"")).unwrap();
+            assert!(position > previous, "participant order: {row}");
+            previous = position;
+        }
+        assert_eq!(row.matches("--_avatar-size:48px;").count(), members.len());
+        assert!(
+            row.contains(&format!("aria-label=\"{count} more\"")),
+            "{row}"
+        );
+        assert!(row.contains(&format!(">+{count}</span>")), "{row}");
+        assert!(!row.contains("data-avatar-item"), "{row}");
+        assert!(!row.contains("tabindex="), "{row}");
+    }
+}
+
+#[test]
+fn initials_recipe_preserves_names_notes_and_first_last_initials() {
+    let html = render_element(rsx! { AvatarExamples {} });
+    let initials = example(&html, "Initials")
+        .replace("&#34;", "\"")
+        .replace("&quot;", "\"");
+    assert_eq!(initials.matches("astryx-avatar--public").count(), 4);
+    assert_eq!(initials.matches("data-size=\"lg\"").count(), 8);
+    assert!(!initials.contains("<img "));
+    assert!(!initials.contains("<svg "));
+    let mut previous = 0;
+    for (name, letters, note) in [
+        ("John Doe", "JD", "First + last"),
+        ("Alice", "A", "Single name"),
+        ("Bob Smith Johnson", "BJ", "Multi-word"),
+        ("Dr. Sarah Connor", "DC", "Prefixed"),
+    ] {
+        let position = initials.find(&format!("aria-label=\"{name}\"")).unwrap();
+        assert!(position > previous, "initials order: {initials}");
+        previous = position;
+        assert!(initials.contains(&format!("--_avatar-initials:\"{letters}\"")));
+        assert!(initials.contains(&format!(">{note}<")), "{initials}");
+    }
+    assert_eq!(
+        initials
+            .matches("class=\"astryx-avatar__content\" aria-hidden=\"true\"")
+            .count(),
+        4
+    );
+}
+
+#[test]
+fn interactive_recipe_uses_native_named_link_and_button() {
+    let html = render_element(rsx! { AvatarExamples {} });
+    let interactive = example(&html, "Interactive");
+    let link = root(interactive, "avatar-profile-link");
+    assert!(link.starts_with("a "), "{link}");
+    assert!(link.contains("href=\"https://example.com/people/itai-jordaan\""));
+    assert!(link.contains("aria-label=\"Itai Jordaan\""));
+    assert!(link.contains("target=\"_blank\""));
+    assert!(link.contains("rel=\"noopener noreferrer\""));
+    let button = root(interactive, "avatar-action");
+    assert!(button.starts_with("button "), "{button}");
+    assert!(button.contains("type=\"button\""));
+    assert!(button.contains("aria-label=\"Margot Schroder\""));
+    assert!(!button.contains("href="));
+    for trigger in [link, button] {
+        assert!(trigger.contains("--_avatar-size:128px;"));
+        assert!(!trigger.contains("tabindex=\"-1\""));
+    }
+    assert!(interactive.contains(">Link (href)<"));
+    assert!(interactive.contains(">Button (onClick)<"));
+}
+
+#[test]
+fn showcase_recipe_keeps_pinned_photos_statuses_and_added_medium_initials() {
+    let html = render_element(rsx! { AvatarExamples {} });
+    let showcase = example(&html, "Showcase");
+    assert_eq!(showcase.matches("astryx-avatar--public").count(), 5);
+    assert_eq!(showcase.matches("<img ").count(), 4);
+    assert_eq!(showcase.matches("alt=\"\"").count(), 4);
+    assert_eq!(showcase.matches("--_avatar-size:128px;").count(), 4);
+    assert_eq!(showcase.matches("--_avatar-size:36px;").count(), 1);
+    let mut previous = 0;
+    for name in [
+        "Ana Thomas",
+        "Drew Young",
+        "Jihoo Song",
+        "Nam Tran",
+        "John Doe",
+    ] {
+        let position = showcase.find(&format!("aria-label=\"{name}\"")).unwrap();
+        assert!(position > previous, "showcase order: {showcase}");
+        previous = position;
+    }
+    // Automatic status names are mounted behavior, not a first-render SSR claim.
+    assert_eq!(showcase.matches("astryx-avatar__status").count(), 2);
+    assert!(showcase.contains("aria-label=\"Online\""), "{showcase}");
+    assert!(showcase.contains("aria-label=\"Busy\""), "{showcase}");
+    assert!(showcase.contains("data-variant=\"success\""), "{showcase}");
+    assert!(showcase.contains("data-variant=\"error\""), "{showcase}");
+}
+
 #[test]
 fn fallback_chain_showcase_preserves_the_four_pinned_cases_in_order() {
     let html = render_element(rsx! { AvatarExamples {} });

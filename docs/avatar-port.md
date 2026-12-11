@@ -130,6 +130,51 @@ No Cargo, Chrome, service, manual device or speech check was run. Local standalo
 rustfmt, JavaScript syntax, JSON parsing and Git whitespace checks are recorded
 in this assignment's evidence; parent closure remains coordinator-owned.
 
+## Closure assignment Avatar-closure-09
+
+Reviewed AGENTS.md, all four family port notes, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier changes only).
+Fetched and read the four assigned catalog metadata/source pairs at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, verifying Git blob hashes:
+
+| Recipe | Metadata | TSX |
+| --- | --- | --- |
+| Group | `c717f14271c56b90e68bd5953be5ae98e398548b` | `1db91b81b90757ced46fbdedca7a5e9e22d3416c` |
+| Initials | `95910e88b13735d32eb50b4bd14d9fdb927593e6` | `41f00736506809f9e47b0b0bfe66cc79dbeb2bf8` |
+| Interactive | `a8de1e55ba4cae5610b60cf0c3ab2d8c3908491e` | `7ad9577091e79ff7c9d574447616267cffc22114` |
+| Showcase | `b5db2093018ce02d9dbae48bcfd7f99706307b5a` | `0c691dbb5dc393ee2dbce596fc9f8392d6ec1fb1` |
+
+The existing implementation and showcase already supply all four arrangements;
+no production code, CSS, or examples changed. The Showcase preserves the pin's
+four XL photos and adds a medium John Doe initials avatar. The pin itself does
+not display every size in this recipe; the separate Photo row and existing size
+matrix exercise those alternatives.
+
+Added four actual-showcase SSR tests to `avatar_closure`: participant order,
+large group sizing and +3/+8 names/content; four initials/name/note cases;
+native named link/button, URL/target/rel/type and XL size; four decorative photos,
+success/error status slots and the supplemental medium initials example.
+New browser suite `avatar_closure` checks both assigned facepiles in LTR/RTL
+(12px overlap, 52px ring-inclusive height, loaded photos, names/counts and no
+static tab stops), exact generated JD/A/BJ/DC initials with their captions,
+and settled Showcase photo/size/status composition. Existing executable browser
+suite `avatar` already asserts native AX link/button roles, Tab progression,
+`:focus-visible` with a nonzero visible outline on both roots, and Enter
+activation producing the profile toast. These checks await coordinator execution.
+
+**BLOCKED — pinned appearance for Avatar:09–:12:** no reproducible upstream
+rendered reference capture set for these four recipes is supplied. Portrait
+assets are not reference captures. Provide captures from an executed build at
+the pin, including viewport, DPR, theme, font and state metadata (including
+keyboard focus for Interactive), and a permitted reference location; then run
+matching port captures through a real image-comparison test. No DOM or geometry
+assertion above is a raster comparison, and no placeholder comparison was added.
+
+Local validation: standalone rustfmt, JavaScript syntax checks for `avatar` and
+`avatar_closure`, JSON parsing and Git whitespace checks. No Cargo, Chrome,
+preview service, browser assertions, manual device checks or spoken-output
+checks ran here. The coordinator owns the declared suites and parent closure.
+
 ## Agent-03 checklist pass
 
 Rechecked `Avatar.tsx` and `Avatar.spec.md` against their pinned Git blobs, and read all nine catalog metadata/TSX pairs. All nine arrangements already exist in `examples/showcase/avatar.rs`; no template was duplicated. The showcase now uses the catalog's Initials, Fallback Chain, and Status Dot names, and its wrapped status demo exposes both circle and rounded placement while changing size and label.
