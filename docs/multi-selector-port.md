@@ -4,6 +4,62 @@ The Issue Labels example now uses the public hook; see the
 [useMultiCombobox follow-up](use-multi-combobox-port.md) for its separate status.
 The agent-08 notes below describe the earlier checkpoint.
 
+## MultiSelector-closure-01 audit (agent-08)
+
+**BLOCKED; no requirement closed.** The current `MultiSelector` is still the
+native multiple select in `component.rs`; it has none of the size, variant,
+trigger-display, indicator-position, or surface-presentation props assigned here.
+No production code or tests were changed to simulate those missing contracts.
+
+Reviewed Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: its own
+patch changes only Stack Toast queue-verification scripts, not MultiSelector.
+Its MultiSelector tree matches the current assigned implementation (including
+the native browser suite and showcase). Reviewed `docs/queue-recovery.md` and
+the saved rich implementation at `2381ce6afcfa68722da829eb782728f1a8a61a3c`
+before considering recovery; that implementation is not integrated here.
+
+Fetched and reviewed `packages/core/src/MultiSelector/MultiSelector.tsx` and
+`MultiSelector.doc.mjs` from `meta/astryx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The relevant contracts are:
+
+- **MultiSelector:01:** upstream `useSize(sizeProp, 'md')`, `sizeStyles`
+  sm/md/lg, and input/secondary/ghost trigger styles. The native port has no
+  corresponding trigger or props.
+- **MultiSelector:02:** upstream `renderTriggerContent` defaults to count;
+  `formatValue` runs only for nonempty count/labels; badges default to three
+  before +N. Labels also truncate after three. Saved `trigger_display_element` has the
+  badges-before-formatter branch but joins all labels without upstream's
+  three-label overflow; recovery alone is not proof of full fidelity.
+- **MultiSelector:03:** upstream `renderItem` places the checkbox before or
+  after the content for both ordinary and select-all rows. The native port
+  has neither custom checkboxes nor a select-all row.
+- **MultiSelector:04:** upstream delegates popover/bottom-sheet/adaptive to
+  `useSelectorPresentation`; adaptive means compact coarse-pointer screens.
+  A permanently visible native listbox does not implement any of these.
+
+Prerequisite: coordinator integration (or explicit expanded edit permission) for
+`src/lib.rs` public rich exports, `assets/styles/components/multi-selector.css`,
+`assets/styles/order.txt`, and coordinator regeneration of `assets/astryx.css`,
+together with the saved component/showcase files. Preserve the native component
+API and Issue Labels coverage. Do not recover the entire commit blindly: it also
+changes the checklist and README, outside this assignment.
+
+Pinned appearance additionally requires reproducible executed upstream reference
+captures for the assigned trigger/surface states, with pin, theme, fonts,
+viewport, DPR and pointer metadata, plus a matching port/reference raster
+comparison test. No such MultiSelector captures or comparison were available in
+the inspected tree; DOM assertions cannot substitute for that comparison.
+
+Existing executable `tests/multi_selector.browser.mjs` asserts native `multiple`
+and missing-value validity, accessible Columns labeling, rollback to Name/Role,
+repeated FormData values, and loading/focus preservation. Its Issue Labels
+assertions exercise the separate combobox hook, not the missing rich selector.
+None asserts :01–04. Adding assertions against nonexistent rich APIs or DOM
+would only introduce known-failing tests, not verify these requirements.
+No Cargo or Chrome execution, services, manual device checks, spoken-output
+checks, or visual comparisons were performed for this assignment. Coordinator
+must run the declared suite after integration and add focused rich-state tests.
+
 ## agent-08 checklist follow-up
 
 Reviewed the pinned `MultiSelector.tsx`, `MultiSelector.doc.mjs`, `hooks.ts`, and
