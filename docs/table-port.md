@@ -133,4 +133,62 @@ and all runtime suites were deliberately not run. No manual device, spoken-outpu
 pinned visual-parity result is claimed. Parent closure remains with the
 coordinator. Evidence: `docs/closure-evidence/Table-closure-13.json`.
 
+## Table-closure-05 audit (partial; BLOCKED)
+
+Reviewed `AGENTS.md`, README setup guidance, all Table-family port notes,
+`docs/queue-recovery.md`, and the column-virtualization recovery audit. Saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` changes Stack Toast
+verification only. Inspected recovery `307902af` and correction `09c413e0`;
+neither is installed here. Retrieved the pinned `Table.tsx`, `Table.doc.mjs`
+and `BaseTable.tsx` from upstream revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and inspected current Table data,
+component and plugin ownership. No production code was changed.
+
+- **Table:05:** Existing positional columns provide keys and rich headers, but
+  not record inference, column alignment, renderCell, or Table-owned widths.
+  New `positional_columns_preserve_declared_order_without_implicit_behaviors`
+  asserts two explicit scoped-header contents in definition order, two native
+  cells in positional order, rich cell markup, and no checkbox, splitter, sort
+  attribute or button without opt-in. Existing
+  `static_width_configuration_renders_without_a_caller_callback` asserts the
+  resize plugin's 120/120/80 px declarations, three native cells and no
+  splitters. Neither proves base Table sizing. Required: an approved compatible
+  record/column API covering inference, key/header/width/align/renderCell and
+  width floors (omitted 60px; explicit proportional 120px or minWidth), then
+  measured equal/weighted/fixed geometry tests. Column data are configuration,
+  not appearance variants. Pinned appearance also needs reproducible references
+  and executable image comparisons; no such full data-mode comparison exists.
+- **Table:06:** New
+  `legacy_blank_and_duplicate_row_ids_keep_all_native_rows_in_source_order`
+  asserts one native body, five rows/cells, each marker exactly once and source
+  order for blank, whitespace, duplicate and index-like IDs. This checks legacy
+  rendering only, not keyed DOM retention or virtualization admission. Required:
+  approved identity-selector API for property/function keys, finite numeric and
+  string identity semantics, and unique/invalid-key admission tests. Current
+  `TableDataRow.id` is a mandatory String, not upstream's optional idKey.
+- **Table:07:** Individual sorting, selection, filtering, pagination, column
+  settings and structural helpers exist under their upstream owners, but
+  `TablePlugins` contains only infinite_scroll; other behaviors use separate
+  props/caller transformations. The new positional test checks the no-opt-in
+  rendering subset only. Required: coordinator-approved compatible named
+  transform pipeline and tests of ordered composition and selective opt-in;
+  independent helpers do not establish that pipeline.
+- **Table:08:** No virtualization capability, row/column planner or admission
+  integration exists in current Table. Full rendering is not an invalid-list
+  fallback test. Recovery changes `TableColumn.header` from Element to String
+  and requires a width field, breaking existing callers. Required: coordinator
+  approval of a compatible geometry/capability API, reconciliation of saved
+  column work with current headers/selection/filtering/resize, plus separately
+  owned row capability and shared scroll-hook integration (outside this
+  allowlist). Then test one/both capability admission, invalid lists, positive
+  finite sizes, complete flat data and bounded/unbounded parent height.
+
+Executable suites declared: Rust `table_closure` and `table`; browser `table`
+(existing native/scroll/name regression coverage only). New Rust assertions are
+unexecuted. Local standalone rustfmt, Node syntax, JSON parsing and whitespace
+checks passed. Cargo and Chrome were deliberately not run; the coordinator must
+run runtime suites on the combined commit and retains parent closure. No manual
+device checks, spoken output or pinned visual parity are claimed. Evidence:
+`docs/closure-evidence/Table-closure-05.json`.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
