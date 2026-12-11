@@ -137,3 +137,20 @@ Targeted `rustfmt`, both browser scripts' `node --check`, and `git diff --check`
 passed. Cargo, Chrome, browser execution, manual devices and spoken output were
 not run. The coordinator must execute `number_input` and `number_input_closure`
 Rust/browser suites; parent closure remains with the coordinator.
+
+### Closure-05 navigation readiness repair
+
+Integration checkpoint `cecd067f` passed both focused Rust suites and the
+`number_input` browser suite, then failed before closure behavior assertions:
+`waitFor(input)` dereferenced a null fixture root while navigation was still
+mounting. The closure browser suite now uses optional chaining only in its
+initial readiness predicate. Missing root/input keeps polling; a mounted input
+ends the wait. Subsequent behavior assertions remain unchanged and strict.
+No production code changed.
+
+`node --check tests/number_input_closure.browser.mjs`, an offline Node/VM
+regression evaluating the actual readiness expression against absent-root,
+absent-input and mounted-input documents, and `git diff --check` passed.
+Cargo and browser execution were not run per assignment; the coordinator must
+rerun the declared suites. Existing API approval and visual-reference blockers
+remain unchanged.

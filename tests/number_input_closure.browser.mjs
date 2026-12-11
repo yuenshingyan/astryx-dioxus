@@ -9,7 +9,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const root = "document.getElementById('number-input-precision')";
   const input = `${root}.querySelector('input')`;
   const changes = "document.getElementById('number-input-precision-changes').textContent";
-  await waitFor(input);
+  // Navigation can resolve before the showcase mounts; keep polling a missing root.
+  await waitFor(`${root}?.querySelector('input')`);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   const key = async (key, code) => {
