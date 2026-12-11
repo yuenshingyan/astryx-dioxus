@@ -137,3 +137,79 @@ reference captures with recorded theme/tokens, fonts, viewport, DPR and browser
 engine/version; actual Rust captures under the same configuration; and an
 executable image-comparison test against those references. No placeholder,
 self-comparison or DOM-only visual-parity claim was added.
+
+## CodeBlock-closure-17 verification-only follow-up
+
+Read `AGENTS.md`, the port history, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier changes only).
+Fetched and read CodeBlockShowcase and CodeBlockTerminal template/metadata pairs
+at `476a3153417dbf75c565f7df05b0784e94ddd59e`, verifying their Git blob hashes
+(recorded below). Reread the saved full
+core component, current Rust renderer, showcase and relevant CSS. Both assigned
+recipes already exist; production code and styles were left unchanged.
+
+Extended executable `code_block_closure.browser` with exact pinned source
+comparisons for both recipes (including blank lines, template literals and CLI
+version text), filename/language labels excluding tooltip text, complete hidden
+1–13 gutter versus no Terminal gutter, row counts, one enabled named Copy per
+recipe, exact mocked clipboard strings and success names. Terminal additionally
+asserts computed GitHub Dark background/variable/comment colors and full available
+width capped at 480px. Existing `code_block.browser` covers the TypeScript copy
+failure/recovery and Terminal's background/no-gutter contract. Existing Rust
+`code_block`/`code_block_closure` suites cover rendering contracts. These are
+behavioral, geometry and paint assertions, not image comparisons.
+
+Ran JavaScript syntax validation, evidence JSON parsing and whitespace checks.
+Cargo, Chrome and shared suites were not run, per assignment; the coordinator
+must run the declared suites on the combined commit. No manual device checks
+or spoken output are claimed. Parent closure remains with the coordinator.
+
+**BLOCKED (pinned appearance for 17–18):** reproducible upstream reference
+captures for CodeBlockShowcase and CodeBlockTerminal at the pinned revision are
+missing. Required: captures with recorded theme/tokens, fonts, viewport, DPR and
+browser engine/version, equivalent Rust captures, and an executable image
+comparison against those references. No placeholder or self-comparison was added.
+
+## CodeBlock-closure-17 evidence-schema repair
+
+The integration checkpoint `847d74bf014415ff3321272caf70b7ecb13e5882`
+rejected extra top-level evidence fields. Removed `upstream` and `verification`
+from the JSON, retaining exactly `assignment`, `requirements`, `rust`, and
+`browser`; requirement summaries and declared executable suites are unchanged.
+No production code or test assertions changed.
+
+Preserved provenance from the original evidence (pinned revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`):
+
+| Source | Git blob |
+| --- | --- |
+| `CodeBlockShowcase.doc.mjs` | `793ae909d46b0f46942e1199f3fa99ddd7c499ad` |
+| `CodeBlockShowcase.tsx` | `3b03bbe9504521f77e63e1cb7fae47a023920e87` |
+| `CodeBlockTerminal.doc.mjs` | `55e8e35b000cf55413113bbf44a7dd471003f4a2` |
+| `CodeBlockTerminal.tsx` | `73783da727b71e5d9a7078118f561bf0bbdb7312` |
+
+For this repair, ran the verifier's `evidence_suites` validation directly against
+the committed queue requirements and tracked suite paths, JavaScript syntax
+validation, and `git diff --check`. Cargo, Chrome, and the full shared verifier
+were not run, per assignment. The coordinator must run the declared suites.
+The pinned-reference capture and actual image-comparison blocker remains.
+
+## CodeBlock-closure-17 Terminal palette assertion repair
+
+The coordinator's run at `847d74bf014415ff3321272caf70b7ecb13e5882`
+passed both focused Rust suites and `code_block.browser`, then failed the
+closure browser's Terminal base-text color expectation. Reread the saved pinned
+Terminal template (blob `73783da727b71e5d9a7078118f561bf0bbdb7312`), core
+component (blob `a1c73288e5eae6687ac9019782c9c1a36f20b7d1`), metadata and
+GitHub Dark preset. The preset defines variable as `#e6edf3` and punctuation as
+`#c9d1d9`; the core code element uses the variable color. The current Rust
+showcase and renderer already match this base-text behavior. Corrected only the
+browser expectation to `rgb(230, 237, 243)` and its evidence summary; background
+and comment expectations remain unchanged. No production code changed.
+
+Ran `node --check tests/code_block_closure.browser.mjs`, evidence JSON parsing,
+and `git diff --check`. Cargo, Chrome and the full verifier were not run, per
+instruction; the coordinator must rerun the declared suites. Pinned appearance
+remains **BLOCKED** on reproducible upstream reference captures, equivalent Rust
+captures and an executable image comparison under matching recorded rendering
+conditions. No manual device or spoken-output checks are claimed.

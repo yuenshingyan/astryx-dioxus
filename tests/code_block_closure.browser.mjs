@@ -162,6 +162,54 @@ export function useUser(id: string) {
     await waitFor(`${block}.querySelector('[data-code-block-status]').textContent === 'Copied code'`);
     assert.equal(await evaluate('window.closureCopiedSource'), source, `${title}: Copy excludes gutter and header`);
   }
+  // Recipes 17–18: exact pinned inputs and observable controls, not visual parity.
+  const showcaseSource = `import {useState, useEffect} from 'react';
+
+export function useUser(id: string) {
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    fetch(\`/api/users/\${id}\`)
+      .then(res => res.json())
+      .then(setUser);
+  }, [id]);
+
+  return user;
+}`;
+  const terminalSource = '$ astryx init --features agents\n[ok] AI agent docs: AGENTS.md created (Astryx 0.7.17)\n$ pnpm astryx component CodeBlock --dense';
+  const terminal = "document.querySelector('#code-block-terminal-example .astryx-code-block')";
+  for (const [name, block, source, language, header, hasGutter] of [
+    ['CodeBlock', catalog('CodeBlock'), showcaseSource, 'typescript', 'useUser.ts — typescript', true],
+    ['Terminal', terminal, terminalSource, 'bash', 'bash', false],
+  ]) {
+    assert.equal(await evaluate(`${block}.querySelector('code').textContent`), source, `${name}: exact pinned source including blank lines and template literals`);
+    assert.equal(await evaluate(`${block}.dataset.language`), language);
+    assert.equal(await evaluate(`${block}.querySelector('.astryx-code-block__header > span').textContent`), header, `${name}: filename/language label excludes Copy tooltip`);
+    assert.deepEqual(await evaluate(`Array.from(${block}.querySelectorAll('[data-number]'), el => [Number(el.dataset.number), el.getAttribute('aria-hidden')])`),
+      hasGutter ? source.split('\n').map((_, i) => [i + 1, 'true']) : [], `${name}: complete decorative gutter or no gutter`);
+    assert.equal(await evaluate(`${block}.querySelectorAll('.astryx-code-block__line').length`), source.split('\n').length);
+    assert.equal(await evaluate(`${block}.querySelectorAll('button.astryx-code-block__copy').length`), 1);
+    const copy = `${block}.querySelector('button.astryx-code-block__copy')`;
+    assert.equal(await evaluate(`${copy}.getAttribute('aria-label')`), 'Copy code');
+    assert.equal(await evaluate(`${copy}.disabled`), false);
+    await evaluate(`${copy}.click()`);
+    await waitFor(`${block}.querySelector('[data-code-block-status]').textContent === 'Copied code'`);
+    assert.equal(await evaluate('window.closureCopiedSource'), source, `${name}: exact-source mocked clipboard excludes title and gutter`);
+    assert.equal(await evaluate(`${copy}.getAttribute('aria-label')`), 'Copied code');
+  }
+  assert.deepEqual(await evaluate(`(() => {
+    const block = ${terminal};
+    const style = getComputedStyle(block);
+    return [style.backgroundColor, getComputedStyle(block.querySelector('code')).color,
+      getComputedStyle(block.querySelector('.astryx-code-block__header > span')).color];
+  })()`), ['rgb(13, 17, 23)', 'rgb(230, 237, 243)', 'rgb(139, 148, 158)'],
+  // Pinned githubDark.variable is #e6edf3; #c9d1d9 is punctuation, not base text.
+  'Terminal inherits GitHub Dark background, variable and comment colors from SyntaxTheme');
+  assert.ok(await evaluate(`(() => {
+    const block = ${terminal};
+    const width = block.getBoundingClientRect().width;
+    return width > 0 && width <= 480 && Math.abs(width - block.parentElement.clientWidth) <= 1;
+  })()`), 'Terminal fills its available scoped container, capped at the pinned 480px');
   // Actual bounded scrolling is also covered by the existing code_block suite.
   const scroll = "document.querySelector('#code-block-scrollable-example pre')";
   assert.equal(await evaluate(`getComputedStyle(${scroll}).maxBlockSize`), '280px');
@@ -169,5 +217,5 @@ export function useUser(id: string) {
   assert.ok(await evaluate(`${scroll}.scrollTop > 0 && ${scroll}.scrollHeight > ${scroll}.clientHeight`),
     'Scrollable: 50-line file actually moves within its max-height viewport');
   assert.deepEqual(exceptions, []);
-  console.log('CodeBlock closure: palette precedence, file coordinates, diff layering, exact copy passed (not visual parity)');
+  console.log('CodeBlock closure: palette precedence, file coordinates, diff layering, recipes 13–18 and exact copy passed (not visual parity)');
 });
