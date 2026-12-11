@@ -1,0 +1,17 @@
+{
+  "assignment": "NumberInput-closure-09",
+  "requirements": {
+    "NumberInput:09": "number_input_closure browser asserts default complete leaves typing without aria-invalid/status, rejects at Enter and retains on blur. number_input browser covers inherited blur-or-enter at blur and now Enter. Source inspection verifies nearest FormLayout default else Complete; identical policies cannot distinguish resolution behavior at runtime. BLOCKED: approval for missing public per-field entry_error_behavior prop or alternative API.",
+    "NumberInput:10": "BLOCKED: NumberInputProps has no on_entry_error_change callback or public entry-error payload. Approval for a public API extension/break or alternative API is required before changed/error/null reports, valid/empty correction, value/constraint changes, disabling, unmount and identical-report deduplication can be implemented and asserted. No callback evidence claimed.",
+    "NumberInput:11": "number_input browser asserts caller error message persists with independent rejection alert and aria-invalid, warning/success are replaced by own rejection, absent/empty error messages do not mask own error, status ID describes control, and valid correction restores caller state. number_input_message_less_caller_error_keeps_invalidity_without_dangling_status_id asserts initial invalidity, committed aria-valuenow, description, absent dangling message ID and absent data-rejected for None/empty messages. Browser assertions are declared, not executed locally; no spoken output claim.",
+    "NumberInput:12": "number_input browser compares FormData.getAll('quantity') to ['3'] after rejected Enter/blur/refocus/reblur, to ['still unreadable'] after editing, back to ['3'] after rejection blur, and ['7'] after external value replacement; asserts input name restored, hidden input removed and rejection cleared. Existing AX assertions check Quantity/Bounded quantity labels and descriptions. BLOCKED: API approval for absent focus/blur/keydown/Enter hooks, start/label icons, labelTooltip and control/container styling. Pinned appearance is BLOCKED pending reproducible upstream reference captures and an executable image comparison; DOM tests are not visual comparisons."
+  },
+  "rust": [
+    "number_input",
+    "number_input_closure"
+  ],
+  "browser": [
+    "number_input",
+    "number_input_closure"
+  ]
+}

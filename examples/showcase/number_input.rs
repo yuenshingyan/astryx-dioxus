@@ -74,6 +74,15 @@ pub(super) fn NumberInputExamples() -> Element {
                 }
                 output { id: "number-input-precision-changes", "{precise_changes}" }
             }
+            div { id: "number-input-entry-closure",
+                h3 { "NumberInput — Entry Error Precedence" }
+                NumberInput { label: "Error without message", value: 2.0,
+                    status: FieldStatusInput { status_type: InputStatusType::Error, message: None, message_id: None },
+                }
+                NumberInput { label: "Error with empty message", value: 2.0,
+                    status: FieldStatusInput { status_type: InputStatusType::Error, message: Some(String::new()), message_id: None },
+                }
+            }
             h3 { "NumberInput — Form Behavior" }
             InternationalizationProvider { locale: "de-DE",
                 form { id: "number-input-form", onsubmit: move |event| event.prevent_default(),
@@ -84,6 +93,10 @@ pub(super) fn NumberInputExamples() -> Element {
                             on_change: move |value| bounded_quantity.set(value),
                         }
                         output { id: "number-input-value", "{display}" }
+                        button { id: "number-input-replace-value", r#type: "button",
+                            onclick: move |_| bounded_quantity.set(Some(7.0)),
+                            "Replace committed quantity"
+                        }
                         NumberInput { label: "Read-only quantity", value: 3.0, html_name: "fixed", is_read_only: true, has_clear: true }
                         NumberInput { label: "Unavailable quantity", value: 4.0, html_name: "unavailable", is_disabled: true, is_read_only: true, has_clear: true }
                         NumberInput { label: "Conflicting bounds", value: None, min: 10.0, max: 1.0 }
