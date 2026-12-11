@@ -1,0 +1,8 @@
+{
+  "assignment": "NumberInput-closure-17",
+  "requirements": {
+    "NumberInput:17": "Reviewed saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb and pinned NumberInputWithUnits.tsx / NumberInput.tsx at 476a3153417dbf75c565f7df05b0784e94ddd59e. Existing Discount recipe already supplies initial 50, Enter discount placeholder, percent units and 0–100 range; production code unchanged. New number_input_with_units_preserves_discount_suffix_and_range SSR assertion checks exactly one spinbutton, visible/ARIA value 50, bounds, placeholder, Discount label association, description ID pointing to the percent span, no initial invalidity and no clear action. Extended number_input_closure browser suite compares the actual Discount recipe's label, initial value, bounds and resolved percent description; expectDiscount asserts retained percent suffix/description and no invalidity after Enter clamp to 100, blur clamp to 0, arrow saturation at both bounds, fractional commit 12.5 and empty non-clearable draft retaining 12.5. Suites are declared but not executed here. BLOCKED for pinned appearance: reproducible upstream reference captures with capture conditions and an executable image comparison test are missing. DOM/SSR assertions are behavior evidence only, not visual parity, manual-device or spoken-output evidence. Coordinator retains parent closure."
+  },
+  "rust": ["number_input"],
+  "browser": ["number_input_closure"]
+}

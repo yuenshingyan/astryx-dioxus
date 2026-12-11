@@ -133,6 +133,60 @@ fn number_input_showcase_status_controls_preserve_values_and_error_only_invalidi
 }
 
 #[test]
+fn number_input_with_units_preserves_discount_suffix_and_range() {
+    let html = render_element(rsx! { NumberInputExamples {} });
+    let recipe = html.split_once("id=\"number-input-with-units\"").unwrap().1;
+    let recipe = recipe
+        .split_once("id=\"number-input-precision\"")
+        .unwrap()
+        .0;
+    let controls: Vec<_> = input_tags(recipe).collect();
+    assert_eq!(controls.len(), 1, "{recipe}");
+    let control = controls[0];
+    for attribute in [
+        "role=\"spinbutton\"",
+        "placeholder=\"Enter discount\"",
+        "value=\"50\"",
+        "aria-valuenow=\"50\"",
+        "aria-valuemin=\"0\"",
+        "aria-valuemax=\"100\"",
+    ] {
+        assert!(control.contains(attribute), "{control}");
+    }
+    let id = control
+        .split_once("id=\"")
+        .unwrap()
+        .1
+        .split_once('"')
+        .unwrap()
+        .0;
+    assert!(recipe.contains(&format!("for=\"{id}\"")), "{recipe}");
+    assert!(recipe.contains(">Discount</label>"), "{recipe}");
+    let units_id = control
+        .split_once("aria-describedby=\"")
+        .unwrap()
+        .1
+        .split_once('"')
+        .unwrap()
+        .0;
+    assert_eq!(units_id.split_whitespace().count(), 1, "{control}");
+    let suffix = recipe
+        .split("<span ")
+        .find(|span| {
+            span.split_once('>')
+                .is_some_and(|(attributes, _)| attributes.contains("astryx-number-input__units"))
+        })
+        .unwrap()
+        .split_once("</span>")
+        .unwrap()
+        .0;
+    assert!(suffix.contains(&format!("id=\"{units_id}\"")), "{suffix}");
+    assert!(suffix.ends_with(">%"), "{suffix}");
+    assert!(!control.contains("aria-invalid"), "{control}");
+    assert!(!recipe.contains("astryx-input-clear-button"), "{recipe}");
+}
+
+#[test]
 fn number_input_showcase_renders_the_named_patterns() {
     let html = render_element(rsx! { NumberInputExamples {} });
     assert!(html.contains("<h2>NumberInput</h2>"));

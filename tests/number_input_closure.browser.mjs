@@ -119,6 +119,40 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(await evaluate(describedText(team)), ['Number of people on the team']);
   assert.equal(await evaluate(`${recipe('range')}.querySelector('button')`), null);
 
+  // NumberInputWithUnits: the actual Discount recipe, not the status percent example.
+  const discountRoot = recipe('with-units');
+  const discount = `${discountRoot}.querySelector('input')`;
+  assert.equal(await evaluate(`${discountRoot}.querySelector('h3').textContent`), 'NumberInput — With Units');
+  assert.equal(await evaluate(`document.querySelector('label[for="' + ${discount}.id + '"]').textContent.trim()`), 'Discount');
+  assert.equal(await evaluate(`${discount}.placeholder`), 'Enter discount');
+  assert.deepEqual(await evaluate(`[${discount}.value, ${discount}.getAttribute('aria-valuenow'), ${discount}.getAttribute('aria-valuemin'), ${discount}.getAttribute('aria-valuemax')]`), ['50', '50', '0', '100']);
+  assert.deepEqual(await evaluate(describedText(discount)), ['%']);
+  assert.equal(await evaluate(`${discountRoot}.querySelector('button')`), null);
+  const expectDiscount = async value => {
+    await waitFor(`${discount}.value === '${value}' && ${discount}.getAttribute('aria-valuenow') === '${value}'`);
+    assert.deepEqual(await evaluate(describedText(discount)), ['%']);
+    assert.equal(await evaluate(`${discountRoot}.querySelector('.astryx-number-input__units').textContent`), '%');
+    assert.equal(await evaluate(`${discount}.getAttribute('aria-invalid')`), null);
+  };
+  await editRecipe(discount, '150', 'Enter');
+  await expectDiscount('100');
+  await key('ArrowUp', 38);
+  await expectDiscount('100');
+  await editRecipe(discount, '-1', 'blur');
+  await expectDiscount('0');
+  await evaluate(`${discount}.focus()`);
+  await key('ArrowDown', 40);
+  await expectDiscount('0');
+  await editRecipe(discount, '12.5', 'Enter');
+  await evaluate(`${discount}.blur()`);
+  await expectDiscount('12.5');
+  await evaluate(`${discount}.focus(); ${discount}.select()`);
+  await key('Backspace', 8);
+  await waitFor(`${discount}.value === ''`);
+  await evaluate(`${discount}.blur()`);
+  await expectDiscount('12.5'); // This recipe is not clearable.
+  assert.equal(await evaluate(`${discountRoot}.querySelector('button')`), null);
+
   const statuses = await evaluate(`Array.from(${recipe('statuses')}.querySelectorAll('input')).map(input => ({
     label: document.querySelector('label[for="' + input.id + '"]').textContent.trim(),
     value: input.value,
