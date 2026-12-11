@@ -2634,7 +2634,11 @@
       "tests/tab_list.rs",
       "tests/tab_list_closure.browser.mjs",
       "tests/tab_list_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "8dbd3725a93e3679f4124178e357e0869d440148"
+    }
   },
   {
     "id": "TabList-closure-05",
