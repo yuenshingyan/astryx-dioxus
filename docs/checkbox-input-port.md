@@ -161,3 +161,56 @@ coverage of the actual Basic arrangement/descriptions and its required-marker
 adaptation, then a retained passing output comparison. Fixture changes are
 outside this assignment's allowed paths; no DOM assertions are substituted for
 that missing visual prerequisite. Parent checklist closure remains coordinator-owned.
+
+## CheckboxInput-closure-09 verification follow-up (agent-03)
+
+Read AGENTS.md, recovery notes and saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verification only). Retrieved and read CheckboxInput.tsx and the
+IndeterminateState, Showcase and StatusVariations doc/TSX pairs from upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected the current component and
+showcase: all assigned interactions already exist; no production changes made.
+
+`checkbox_input_closure` browser now asserts the exact initial child values
+(true/false/true/false), native mixed state, visible dash and count; child-driven
+mixed/checked/unchecked transitions; select-all Space on/off; and partial-to-all
+label activation. It also toggles each of the three Showcase states by label
+and Space, and verifies status initial values, message/type, description links,
+error-only invalidity and persistent feedback after label/Space toggles.
+Existing `checkbox_input` browser and Rust `checkbox_input` suites additionally
+cover group activation and all status associations. These are behavioral tests,
+not appearance evidence or spoken-output/device checks.
+
+The explicit fixture `compare` suite now compares decoded RGBA output for the
+initial partial select-all field and all three complete status fields as well
+as the existing three-state captures. Reference generation uses actual built
+upstream components and CSS, preserves pinned status message punctuation, and
+checks the upstream revision and tracked cleanliness. PNG pairs and a report
+are retained; nonblank references and zero changed pixels are required. This
+is an isolated-field matrix, not full recipe-layout parity. Known adaptations:
+Rust status messages add trailing periods, Rust flattens the nested group Stack,
+and the Showcase follows its doc's three described states rather than the TSX's
+two undescribed controls. No reference captures/passing comparison were supplied.
+
+Checks: Node syntax checks for both browser suites and both fixture scripts,
+missing-reference fail-closed assertion, and git diff --check. No Cargo, Chrome,
+browser runtime, visual comparison, manual device or spoken-output checks run.
+Coordinator must run declared runtime/shared suites. Appearance closure is
+BLOCKED on a clean built pinned upstream checkout, generated
+CHECKBOX_INPUT_REFERENCE_HTML, and retained passing PNG/report comparisons;
+full recipe-layout coverage and disposition of the documented adaptations are
+also required before claiming full pinned recipe parity.
+
+### CheckboxInput-closure-09 integration assertion repair
+
+Checkpoint `548394d8563343c69cc5a522e33a98f551a1947f` passed both focused
+Rust suites and the existing `checkbox_input` browser suite, but the closure
+suite mistook a mounted, CSS-hidden dash for a visible dash after selecting all.
+`CheckboxIndicator` always renders both marks; `indicators.css` displays the dash
+only for `data-checked="indeterminate"`. No production behavior needed changing.
+The closure suite now checks computed display and positive bounding width/height
+in every `expectGroup` assertion, requiring a painted dash only for partial
+selection and a hidden dash for fully checked/unchecked selections.
+
+Repair checks: Node syntax and JSON parsing, plus `git diff --check`. Cargo,
+Chrome and browser runtime were not run; coordinator must rerun the declared
+suites. The pinned-reference appearance prerequisites above remain BLOCKED.

@@ -66,6 +66,85 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       node.description?.value.includes(description)),
     `Basic recipe: accessible name and description for ${name}`);
   }
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
+  const space = async id => {
+    await evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`);
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32});
+    }
+  };
+  const groupState = () => evaluate(`(() => {
+    const inputs = [...document.querySelectorAll('#checkbox-notification-choices input')];
+    const all = inputs[0];
+    // Both marks stay mounted; the indicator's state selectors control their paint.
+    const dash = all.nextElementSibling.querySelector('.astryx-checkbox-indicator-dash');
+    const isDashVisible = !!dash && getComputedStyle(dash).display !== 'none' &&
+      dash.getBoundingClientRect().width > 0 && dash.getBoundingClientRect().height > 0;
+    return {
+      checked: inputs.map(input => input.checked), mixed: all.indeterminate,
+      dash: isDashVisible,
+      description: document.getElementById(all.id + '-desc').textContent,
+    };
+  })()`);
+  const expectGroup = async (choices, mixed) => {
+    const count = choices.filter(Boolean).length;
+    const expected = {checked: [count === 4, ...choices], mixed, dash: mixed,
+      description: `${count} of 4 enabled`};
+    await waitFor(`document.getElementById('checkbox-select-all-desc').textContent === '${count} of 4 enabled'`);
+    assert.deepEqual(await groupState(), expected, 'select-all derives native state, dash and count from children');
+  };
+  await expectGroup([true, false, true, false], true);
+  // Child changes must drive mixed -> checked -> mixed -> unchecked, not only select-all.
+  for (const index of [2, 4]) {
+    await evaluate(`document.querySelectorAll('#checkbox-notification-choices input')[${index}].labels[0].click()`);
+    await expectGroup(index === 2 ? [true, true, true, false] : [true, true, true, true], index === 2);
+  }
+  for (const index of [1, 2, 3, 4]) {
+    await evaluate(`document.querySelectorAll('#checkbox-notification-choices input')[${index}].click()`);
+    await expectGroup([1, 2, 3, 4].map(i => i > index), index < 4);
+  }
+  await space('checkbox-select-all');
+  await expectGroup([true, true, true, true], false);
+  await space('checkbox-select-all');
+  await expectGroup([false, false, false, false], false);
+  await evaluate(`document.querySelectorAll('#checkbox-notification-choices input')[3].click()`);
+  await expectGroup([false, false, true, false], true);
+  await evaluate(`document.getElementById('checkbox-select-all').labels[0].click()`);
+  await expectGroup([true, true, true, true], false);
+
+  for (const [id, first] of [
+    ['checkbox-showcase-on', false], ['checkbox-showcase-off', true], ['checkbox-showcase-mixed', true],
+  ]) {
+    await evaluate(`document.getElementById('${id}').labels[0].click()`);
+    await waitFor(`document.getElementById('${id}').dataset.checked === '${first}' && !document.getElementById('${id}').indeterminate`);
+    await space(id);
+    await waitFor(`document.getElementById('${id}').dataset.checked === '${!first}' && !document.getElementById('${id}').indeterminate`);
+  }
+  for (const [severity, initial, description, message] of [
+    ['error', false, 'Required field that has not been accepted.', 'You must accept the terms to continue.'],
+    ['warning', true, 'Enabled setting with a side effect to be aware of.', 'This data may be shared with partners.'],
+    ['success', true, 'Confirmed setting that has been verified.', 'Your email has been verified.'],
+  ]) {
+    const id = `checkbox-${severity}`;
+    const statusState = () => evaluate(`(() => {
+      const input = document.getElementById('${id}');
+      const status = document.getElementById('${id}-status');
+      return {checked: input.checked, mixed: input.indeterminate,
+        invalid: input.getAttribute('aria-invalid'), type: status.dataset.type,
+        message: status.textContent.trim(), description: document.getElementById('${id}-desc').textContent,
+        links: input.getAttribute('aria-describedby').split(' ')};
+    })()`);
+    const expected = {checked: initial, mixed: false, invalid: severity === 'error' ? 'true' : null,
+      type: severity, message, description, links: [`${id}-desc`, `${id}-status`]};
+    assert.deepEqual(await statusState(), expected, `${severity}: initial state and linked validation feedback`);
+    await evaluate(`document.getElementById('${id}').labels[0].click()`);
+    await waitFor(`document.getElementById('${id}').dataset.checked === '${!initial}'`);
+    assert.deepEqual(await statusState(), {...expected, checked: !initial}, `${severity}: feedback persists after label toggle`);
+    await space(id);
+    await waitFor(`document.getElementById('${id}').dataset.checked === '${initial}'`);
+    assert.deepEqual(await statusState(), expected, `${severity}: keyboard toggle restores value without losing status`);
+  }
   assert.equal(await evaluate(`document.getElementById('checkbox-action')
     .closest('.astryx-checkbox-input__control').dataset.size`), 'sm');
   for (const [id, checked, ariaFlag] of [
