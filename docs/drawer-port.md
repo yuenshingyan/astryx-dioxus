@@ -1,5 +1,40 @@
 # Drawer
 
+## Drawer-closure-01 (requirements 01–04)
+
+Reviewed `AGENTS.md`, both Drawer port notes, `docs/queue-recovery.md`, and saved
+Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification
+tooling, no Drawer patch). Re-read `Drawer.tsx`, `useDrawerDialogPresence.ts` and
+`Drawer.doc.mjs` directly from Meta Astryx pin
+`476a3153417dbf75c565f7df05b0784e94ddd59e` via raw GitHub URLs.
+Existing production behavior was retained; no CSS or showcase changes.
+
+- Rust suite `drawer_closure` adds default end/modal/info assertions and all six
+  purpose/scrim combinations, including modal-only alertdialog and caller-only
+  exits. Existing `drawer` covers naming and the native focus fallback.
+- Browser suite `drawer` now compares both logical edges in both directions at
+  rest, including full height/top alignment. It adds forward/reverse modal Tab
+  traversal (allowing body when focus moves into browser chrome, not background
+  controls) and non-modal Tab escape to a real background button.
+- The non-modal purpose matrix checks consumed Escape, form/info dismissal,
+  required refusal, and a visible consumer exit that still closes required.
+  It varies the controller's `data-purpose` input on the actual host; the SSR
+  matrix independently checks prop lowering. It does not test reactive changes
+  to the purpose prop. Existing browser assertions cover modal dismissal rules,
+  accessible roles, live background action, scroll-lock style and controlled exit.
+
+**BLOCKED (Drawer:01):** The compatibility label default is still present.
+Explicit approval to remove `#[props(default = "Drawer".to_owned())]` is required
+for this breaking API change. Tests do not establish required-label compliance.
+
+Validation: standalone rustfmt, Node syntax, JSON parse and diff whitespace checks
+only; Cargo and Chrome are deliberately unrun and coordinator execution is
+required. No manual device or spoken-output checks were performed. Placement,
+DOM and computed-style checks are not pinned appearance evidence. Reproducible
+pinned captures with viewport/theme/font/direction metadata and an executable
+raster comparison are prerequisites for any visual-parity claim. Parent closure
+remains with the coordinator.
+
 Checked against Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `packages/core/src/Drawer/Drawer.tsx`, `useDrawerDialogPresence.ts`, `Drawer.doc.mjs`, the Drawer spec and touch browser test, `packages/core/src/Layer/{holdEntranceInput,inputHold}.ts`, and the five Drawer template pairs.
 
 ## Implementation and regression coverage

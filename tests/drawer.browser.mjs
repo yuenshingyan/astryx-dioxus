@@ -16,6 +16,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   // Focus enters before the slide finishes; measure the RTL edge at rest.
   await waitFor(`${drawer} && !${drawer}.getAnimations().some(animation => animation.transitionProperty === 'transform')`);
   assert.deepEqual(await evaluate(`(() => { const rect = ${drawer}.getBoundingClientRect(); return [rect.left, rect.top, rect.width, rect.height === innerHeight]; })()`), [0, 0, 360, true]);
+  await evaluate("document.getElementById('drawer-examples').dir = 'ltr'");
+  assert.deepEqual(await evaluate(`(() => {
+    const rect = ${drawer}.getBoundingClientRect();
+    return [rect.right, rect.top, rect.height];
+  })()`), [await evaluate('innerWidth'), 0, await evaluate('innerHeight')], 'default end is right in LTR and full height');
+  await evaluate("document.getElementById('drawer-examples').dir = 'rtl'");
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'dialog' && node.name?.value === 'Details'));
   const press = async (key, windowsVirtualKeyCode) => {
@@ -77,6 +83,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await settled(start);
   assert.equal(await evaluate(`${start}.getBoundingClientRect().left`), 0);
   assert.equal(await evaluate(`${start}.offsetWidth`), 400);
+  // Both finite sides follow the effective DOM direction, never the block axis.
+  // Changing dir here exercises inherited direction without adding showcase state.
+  for (const direction of ['ltr', 'rtl']) {
+    await evaluate(`${start}.parentElement.setAttribute('dir', '${direction}')`);
+    assert.deepEqual(await evaluate(`(() => {
+      const rect = ${start}.getBoundingClientRect();
+      return [rect.left, rect.top, rect.height];
+    })()`), [direction === 'rtl' ? await evaluate('innerWidth - 400') : 0, 0, await evaluate('innerHeight')]);
+  }
+  await evaluate(`${start}.parentElement.removeAttribute('dir')`);
   await escape();
   await waitFor(`!${start}.open`);
 
@@ -91,6 +107,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`getComputedStyle(document.documentElement).overflowY`), 'hidden');
   const pageAction = button('Use page action');
   assert.equal(await evaluate(`${pageAction}.focus(); ${form}.contains(document.activeElement)`), true);
+  // Traverse past every focusable control in both directions, not just .focus().
+  const formControls = await evaluate(`${form}.querySelectorAll('button, input, a[href], select, textarea').length`);
+  for (const modifiers of [0, 8]) {
+    for (let index = 0; index < formControls + 2; index++) {
+      for (const type of ['keyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', {type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers});
+      }
+      assert.equal(await evaluate(`${form}.contains(document.activeElement) || document.activeElement === document.body`), true, 'modal Tab cannot reach background controls (body may represent browser chrome focus)');
+    }
+  }
   const body = `${form}.querySelector('.astryx-layout-content')`;
   const footer = `${form}.querySelector('.astryx-layout-footer')`;
   assert.deepEqual(await evaluate(`[
@@ -123,6 +149,45 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${pageActions} === 'Page actions: 1' && ${inspector}.matches(':popover-open')`);
   await escape();
   await waitFor(`!${inspector}.matches(':popover-open') && document.activeElement === ${inspectorLauncher}`);
+
+  // SSR tests cover purpose prop lowering. Exercise each resulting controller
+  // input on the same real non-modal host, without a duplicate app fixture.
+  for (const purpose of ['form', 'required', 'info']) {
+    await evaluate(`${inspector}.dataset.purpose = '${purpose}'`);
+    await launch(inspectorLauncher);
+    await waitFor(`${inspector}.matches('[popover="manual"]:popover-open')`);
+    await settled(inspector);
+    assert.equal(await evaluate(`${inspector}.matches(':modal')`), false);
+    assert.equal(await evaluate(`${inspector}.getAttribute('role')`), null);
+    assert.notEqual(await evaluate('getComputedStyle(document.documentElement).overflowY'), 'hidden');
+    await evaluate(`window.drawerTabExit = document.createElement('button');
+      drawerTabExit.textContent = 'Background focus probe';
+      ${inspector}.after(drawerTabExit);
+      [...${inspector}.querySelectorAll('button, input, a[href], select, textarea')].at(-1).focus()`);
+    await press('Tab', 9);
+    assert.equal(await evaluate('document.activeElement === drawerTabExit'), true, 'non-modal Tab reaches the background');
+    await evaluate('drawerTabExit.remove()');
+    await evaluate(`window.drawerEscapePrevented = null;
+      window.drawerEscapeProbe = event => {
+        if (event.key === 'Escape') window.drawerEscapePrevented = event.defaultPrevented;
+      };
+      window.addEventListener('keydown', window.drawerEscapeProbe)`);
+    await escape();
+    assert.equal(await evaluate('window.drawerEscapePrevented'), true, 'every purpose consumes Escape');
+    await evaluate(`window.removeEventListener('keydown', window.drawerEscapeProbe)`);
+    if (purpose === 'required') {
+      await frames();
+      assert.equal(await evaluate(`${inspector}.dataset.open`), 'true', 'required non-modal ignores Escape');
+      const exit = closeButton(inspector);
+      assert.equal(await evaluate(`(() => {
+        const rect = ${exit}.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && getComputedStyle(${exit}).visibility === 'visible';
+      })()`), true, 'consumer supplies a visible exit');
+      await launch(exit);
+    }
+    await waitFor(`${inspector}.dataset.open === 'false' && !${inspector}.matches(':popover-open')`);
+  }
+  await evaluate(`${inspector}.dataset.purpose = 'info'`);
 
   const modal = surface('Edit details');
   const modalLauncher = button('Open modal drawer');
