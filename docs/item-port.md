@@ -233,6 +233,46 @@ and `git diff --check`. Cargo, Chrome, device checks, and spoken output were not
 run or claimed. Coordinator must execute `item` and `item_closure` Rust/browser
 suites. No CSS changed; parent closure remains coordinator-owned.
 
+## Item-closure-21 review
+
+Reviewed `AGENTS.md`, this note, recovery notes, saved baseline
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, current Item source and focused suites.
+Read the pinned Item source/spec; cached Git blob hashes match the references
+above. Fetched `packages/cli/assets/templates/blocks/components/Item/ItemWithMetadata.tsx`
+at `476a3153417dbf75c565f7df05b0784e94ddd59e` (Git blob
+`d7a8cadd644872ef7eb617a87a80e3b5e296fd72`). The saved showcase lacked this recipe;
+current Item already supports its static slots, highlighted and selected states.
+No reusable production component or CSS changes were necessary.
+
+Added and registered `ItemWithMetadata` in `examples/showcase/item.rs`: exact
+build/memory/sync labels and descriptions, success/check, warning/warning and
+error/error leading icons, secondary `2m ago` text, Warning/warning badge and
+Action/error badge, with only memory highlighted and only sync selected. The
+native wrapper adapts upstream's zero-gap Stack; existing demo metadata styling
+adapts secondary Text without claiming another public component migration.
+
+Executable Rust suite `item` adds
+`metadata_recipe_preserves_status_text_tones_slots_and_states`, asserting three
+rows, exact text and slot order, semantic icon tokens, state isolation, decorative
+icon markup, two badge variants and no controls/tab stops. Registration coverage
+is extended in `item_examples_mounts_catalog_recipes_including_metadata`.
+Browser suite `item` compares the metadata status/content/state/slot matrix:
+exact labels/descriptions/end text, icon semantic tone/16px width/aria-hidden,
+badge variants, highlighted/selected state isolation, zero focusable controls,
+and start/content/end physical ordering. These assertions await coordinator
+execution and do not prove pinned appearance.
+
+Local checks: standalone rustfmt, `node --check tests/item.browser.mjs`, JSON
+parsing and `git diff --check`. Cargo, Chrome and the shared suites were not run
+by instruction. No manual device or spoken-output checks are claimed. Parent
+closure remains coordinator-owned.
+
+**BLOCKED (Item:21 pinned appearance):** reproducible upstream reference captures
+for this recipe were neither supplied nor produced. Exact prerequisite: captures
+rendered at the pin with viewport, DPR, theme, font and state metadata, and an
+executable raster comparison of the matching Rust recipe against them. The DOM
+and slot geometry matrix is explicitly not that comparison.
+
 ## Item-closure-17 review
 
 Read `AGENTS.md`, this port note, `docs/queue-recovery.md`, and the saved result at

@@ -13,13 +13,14 @@ fn render_recipe(component: fn() -> Element) -> String {
 }
 
 #[test]
-fn item_examples_mounts_all_four_catalog_recipes() {
+fn item_examples_mounts_catalog_recipes_including_metadata() {
     let html = render_recipe(showcase::ItemExamples);
     for id in [
         "item-basic-recipe",
         "item-document-tabs-recipe",
         "item-showcase-recipe",
         "item-media-recipe",
+        "item-metadata-recipe",
     ] {
         assert!(html.contains(&format!("id=\"{id}\"")), "{html}");
     }
@@ -127,6 +128,65 @@ fn media_recipe_leads_with_two_avatars_and_an_icon() {
     assert_eq!(html.matches("astryx-item__end").count(), 3, "{html}");
     assert_eq!(html.matches("astryx-item__action").count(), 3, "{html}");
     assert_eq!(html.matches("--_avatar-size:24px").count(), 2, "{html}");
+}
+
+#[test]
+fn metadata_recipe_preserves_status_text_tones_slots_and_states() {
+    let html = render_recipe(showcase::ItemWithMetadata);
+    let rows: Vec<_> = html.split("class=\"astryx-item ").skip(1).collect();
+    assert_eq!(rows.len(), 3, "{html}");
+    for (row, (label, description, end, tone, state)) in rows.iter().zip([
+        (
+            "Build passed",
+            "Production deploy completed",
+            "2m ago",
+            "success",
+            None,
+        ),
+        (
+            "High memory usage",
+            "Worker pool is above the warning threshold",
+            "Warning",
+            "warning",
+            Some("data-highlighted=\"highlighted\""),
+        ),
+        (
+            "Sync failed",
+            "Retry after checking service credentials",
+            "Action",
+            "error",
+            Some("data-selected=\"selected\""),
+        ),
+    ]) {
+        let positions = [
+            "astryx-item__start",
+            label,
+            description,
+            "astryx-item__end",
+            end,
+        ]
+        .map(|text| row.find(text).unwrap());
+        assert!(positions.windows(2).all(|pair| pair[0] < pair[1]), "{row}");
+        assert!(
+            row.contains(&format!("color:var(--color-icon-{tone})")),
+            "{row}"
+        );
+        for attribute in [
+            "data-highlighted=\"highlighted\"",
+            "data-selected=\"selected\"",
+        ] {
+            assert_eq!(row.contains(attribute), state == Some(attribute), "{row}");
+        }
+        assert!(row.contains("aria-hidden=\"true\""), "{row}");
+        assert!(
+            !row.contains("tabindex") && !row.contains("<button") && !row.contains("<a "),
+            "{row}"
+        );
+    }
+    assert_eq!(html.matches("astryx-badge ").count(), 2, "{html}");
+    assert!(rows[0].contains("astryx-item-demo__metadata"), "{html}");
+    assert!(rows[1].contains("data-variant=\"warning\""), "{html}");
+    assert!(rows[2].contains("data-variant=\"error\""), "{html}");
 }
 
 #[test]

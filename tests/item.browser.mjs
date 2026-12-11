@@ -52,6 +52,30 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['Ada Lovelace', 24, false, 'Owner'], ['Grace Hopper', 24, false, 'Online'],
     ['Review handoff notes', null, true, 'New'],
   ]);
+  // Item:21: verify the actual registered metadata recipe, not a test-only copy.
+  assert.deepEqual(await evaluate(`(() => {
+    const rows = [...document.querySelectorAll('#item-metadata-recipe > .astryx-item')];
+    return rows.map(row => {
+      const start = row.querySelector('.astryx-item__start');
+      const content = row.querySelector('.astryx-item__content');
+      const end = row.querySelector('.astryx-item__end');
+      const icon = start.querySelector('.astryx-icon');
+      const tone = ['success', 'warning', 'error'].find(tone =>
+        icon.style.color === 'var(--color-icon-' + tone + ')');
+      return [row.querySelector('.astryx-item__label').textContent,
+        row.querySelector('.astryx-item__description').textContent, end.textContent,
+        tone, icon.getAttribute('aria-hidden'), icon.getBoundingClientRect().width,
+        end.querySelector('.astryx-badge')?.dataset.variant ?? null,
+        row.hasAttribute('data-highlighted'), row.hasAttribute('data-selected'),
+        row.querySelectorAll('button, a, input, [tabindex]').length,
+        start.getBoundingClientRect().right <= content.getBoundingClientRect().left,
+        content.getBoundingClientRect().right <= end.getBoundingClientRect().left];
+    });
+  })()`), [
+    ['Build passed', 'Production deploy completed', '2m ago', 'success', 'true', 16, null, false, false, 0, true, true],
+    ['High memory usage', 'Worker pool is above the warning threshold', 'Warning', 'warning', 'true', 16, 'warning', true, false, 0, true, true],
+    ['Sync failed', 'Retry after checking service credentials', 'Action', 'error', 'true', 16, 'error', false, true, 0, true, true],
+  ], 'metadata status/content/state/slot matrix (not visual parity)');
   await evaluate(`document.getElementById('item-document-tabs-recipe').scrollIntoView({block: 'center'})`);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 0, y: 0});
   assert.deepEqual(await evaluate(`(() => {
@@ -97,5 +121,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       document.getElementById('item-document-add').getBoundingClientRect().right <= recipe.getBoundingClientRect().right + 1];
   })()`), [true, true, true], 'narrow strip scrolls while external add remains visible');
   assert.deepEqual(exceptions, []);
-  console.log('Item: static layout and all four catalog recipe assertions passed (not visual parity)');
+  console.log('Item: static layout and catalog recipes including metadata passed (not visual parity)');
 });
