@@ -33,11 +33,13 @@ pub(super) fn TimeInputExamples() -> Element {
             TimeInput { id: "time-input-showcase", label: "Time", value: adaptive(), width: Some(320.into()),
                 on_change: move |next| adaptive.set(next),
             }
+            output { id: "time-input-showcase-value", {adaptive().unwrap_or_default()} }
             h3 { "TimeInput — Constrained" }
             TimeInput { id: "time-input-constrained", label: "Dinner reservation", min: "17:00", max: "22:00",
                 description: "Evening seating: 5 PM – 10 PM", placeholder: "Select reservation time",
                 value: dinner(), has_clear: true, on_change: move |next| dinner.set(next),
             }
+            output { id: "time-input-constrained-value", {dinner().unwrap_or_default()} }
             h3 { "TimeInput — Formats" }
             p { "Format variations for different contexts" }
             TimeInput { id: "time-input-12-hour", label: "12-hour", value: twelve(), hour_format: TimeInputHourFormat::TwelveHour,
@@ -104,6 +106,11 @@ pub(super) fn TimeInputExamples() -> Element {
             TimeInputStepProbe { id: "time-step-fractional", increment: 1.5 }
             TimeInputTransitionProbe {}
             h3 { "Entry error contracts" }
+            TimeInputBaseProbe {}
+            for (name, severity) in [("error", InputStatusType::Error), ("warning", InputStatusType::Warning), ("success", InputStatusType::Success)] {
+                TimeInputEntryProbe { id: "time-error-caller-{name}", caller_status: severity }
+                TimeInputEntryProbe { id: "time-error-caller-native-{name}", caller_status: severity, is_native: true }
+            }
             TimeInputEntryProbe { id: "time-error-fallback" }
             TimeInputEntryProbe { id: "time-error-announcement", policy: EntryErrorBehavior::BlurOrEnter }
             FormLayout { default_entry_error_behavior: EntryErrorBehavior::Complete,
@@ -208,6 +215,7 @@ fn TimeInputEntryProbe(
     #[props(default)] policy: Option<EntryErrorBehavior>,
     #[props(default)] is_twelve_hour: bool,
     #[props(default)] is_native: bool,
+    #[props(default)] caller_status: Option<InputStatusType>,
 ) -> Element {
     let mut value = use_signal(|| Some("10:00".to_owned()));
     let mut events = use_signal(Vec::<String>::new);
@@ -222,6 +230,7 @@ fn TimeInputEntryProbe(
                     presentation: if is_native { TimeInputPresentation::Native } else { TimeInputPresentation::TextInput },
                     hour_format: if is_twelve_hour { TimeInputHourFormat::TwelveHour } else { TimeInputHourFormat::TwentyFourHour },
                     entry_error_behavior: policy, is_disabled: is_disabled(),
+                    status: caller_status.map(|severity| feedback(severity, "Caller feedback")),
                     on_change: move |next| value.set(next),
                     on_entry_error_change: move |next: Option<TimeInputEntryError>| {
                         events.write().push(match next {
@@ -237,6 +246,49 @@ fn TimeInputEntryProbe(
             button { id: "{id}-disable", r#type: "button", onclick: move |_| is_disabled.toggle(), "Toggle disabled" }
             button { id: "{id}-replace", r#type: "button", onclick: move |_| value.set(Some("11:00".to_owned())), "Replace value" }
             button { id: "{id}-mount", r#type: "button", onclick: move |_| is_mounted.toggle(), "Toggle mounted" }
+        }
+    }
+}
+
+#[component]
+fn TimeInputBaseProbe() -> Element {
+    let mut value = use_signal(|| None::<String>);
+    let mut events = use_signal(Vec::<String>::new);
+    let mut mounted = use_signal(|| None::<MountedEvent>);
+    rsx! {
+        div { id: "time-base-probe",
+            span { id: "time-base-extra", "Additional time help" }
+            TimeInput { id: "time-base", label: "Base contract", description: "Local clock",
+                label_tooltip: "Use your local time", value: value(),
+                hour_format: TimeInputHourFormat::TwentyFourHour,
+                "aria-describedby": "time-base-extra", "data-probe": "semantic-control",
+                onmounted: move |event| mounted.set(Some(event)),
+                on_change: move |next: Option<String>| {
+                    events.write().push(format!("change:{}", next.as_deref().unwrap_or("none")));
+                    value.set(next);
+                },
+                oninput: move |event: FormEvent| {
+                    events.write().push("input".to_owned());
+                    event.prevent_default();
+                },
+                onchange: move |event: FormEvent| {
+                    events.write().push("dom-change".to_owned());
+                    event.prevent_default();
+                },
+                onkeydown: move |event: KeyboardEvent| {
+                    events.write().push("key".to_owned());
+                    event.prevent_default();
+                },
+                onfocus: move |_| events.write().push("focus".to_owned()),
+                onblur: move |_| events.write().push("blur".to_owned()),
+                onclick: move |_| events.write().push("click".to_owned()),
+            }
+            output { id: "time-base-events", {events().join(",")} }
+            button { id: "time-base-focus", r#type: "button", onclick: move |_| {
+                if let Some(event) = mounted() {
+                    spawn(async move { let _ = event.data().set_focus(true).await; });
+                }
+            }, "Focus mounted input" }
         }
     }
 }
