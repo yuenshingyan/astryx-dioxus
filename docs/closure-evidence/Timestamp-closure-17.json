@@ -1,0 +1,8 @@
+{
+  "assignment": "Timestamp-closure-17",
+  "requirements": {
+    "Timestamp:17": "Behavior exists; production code unchanged. timestamp.browser verifyFormatter reproduces all three pinned TimestampTooltipTimezones entry lists and deep-compares ordered labels, long zone names, exact formatted values and false copy flags under America/Los_Angeles and Asia/Tokyo. Full timestamp browser suite opens each of the three showcase cards and deep-compares its rendered dt/dd rows; asserts fixed native datetime, primary color, focusability, and zero buttons/action gutters. Formatter-only execution passed; Chrome assertions await coordinator execution. BLOCKED for pinned appearance: no reproducible upstream reference captures or executable pixel comparison are available. Prerequisite: pinned-revision reference captures with fixed clock, locale, viewer zone, theme, fonts and viewport, and a matching executable pixel comparison. DOM/formatter comparisons do not establish visual parity."
+  },
+  "rust": ["timestamp", "timestamp_closure"],
+  "browser": ["timestamp"]
+}
