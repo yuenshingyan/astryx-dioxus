@@ -2,7 +2,7 @@
 
 `src/item/` ports the presentational row with native div, li, or span roots, marker and leading/trailing slots, and plain or rich inline content. Plain text ellipsizes by default; inline descriptions yield space before labels. Static rows add no focus stop of their own.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Item/Item.tsx` (`33a18f0c2710315510d38ea5edbbb9460bfbc4bc`) and its spec (`97e278feb8560184cb1e7333555f6864039bf981`). The showcase adapts the basic rows and adds an inline metadata probe. Custom-root link rows, list marker-column integration, delegated activation, swipe behavior, and remaining catalog arrangements are open. Native action/link rows are added in the Item-closure-05 pass below.
+Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Item/Item.tsx` (`33a18f0c2710315510d38ea5edbbb9460bfbc4bc`) and its spec (`97e278feb8560184cb1e7333555f6864039bf981`). The showcase adapts the basic rows and adds an inline metadata probe. Custom-root link rows, list marker-column integration, swipe behavior and remaining catalog arrangements are open. Delegated activation is implemented in Item-closure-09 below. Native action/link rows are added in the Item-closure-05 pass below.
 
 Historical static checkpoint: all five standard Rust checks passed. SSR verified root and slot order; Chrome verified compact spacing, inline description truncation, RTL slot order, and List and showcase regressions. Published visual parity and manual assistive technology were not verified. The checklist remains open.
 
@@ -140,3 +140,42 @@ declared suites. The earlier integration results are not results of this repair.
    were supplied or produced; browser execution was prohibited. No manual device
    checks or spoken-output verification are claimed. Parent closure remains with
    the coordinator.
+
+## Item-closure-09 review
+
+Read the project instructions, saved baseline `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
+recovery notes, pinned Item source/spec, and pinned Swipe `createSwipe.ts` and
+`swipeHost.ts`. The cached Item source/spec hashes match the pin references above.
+Reviewed historical `0bb3156357cdcee748a0856225bee429228a97eb` delegation rather
+than replaying its standalone DOM runtime. Current Item had no delegation/swipe.
+
+- **Item:09:** Added additive `interactive_ref: Option<Signal<ClickableContainerRef>>`.
+  The signal provides prop identity for the existing mounted-control ref. Item
+  reuses `use_clickable_container` for native guards/deferred control activation;
+  it does not create a second delegation runtime. Both `onclick` and `href` are
+  discarded before action selection, including parent-role rows. The label stays
+  a span and the root adds no tabindex. Caller root event listeners are chained.
+  Nested-control disabled behavior remains caller-owned, as for the shared hook.
+- SSR `delegated_row_ignores_own_actions_and_adds_no_control_or_tab_stop` asserts
+  one input, no anchor/button/action class/href/tabindex, and the container marker.
+  Browser `item_closure` asserts sequential Tab visits input, independent button,
+  then the following control; Space activates the input; native padding click
+  activates it once; direct and independent controls do not double-delegate;
+  conflicting onclick count and location hash remain unchanged; disabled surface
+  delegation is inert. Showcase exposes these probes. Assertions await execution.
+- **Item:10–12 BLOCKED:** Upstream owns action definitions, attachment, gesture,
+  and panels in `Swipe/`, not `Item/`. No corresponding Rust Swipe module or public
+  create_swipe API exists. The allowed paths exclude `src/swipe/` and `src/lib.rs`.
+  Prerequisite: authorize those paths for a shared Swipe port and public exports,
+  then port/test the action payload, reveal/commit/variants/removal, reusable
+  definitions, touch/pen/trackpad gating, vertical scrolling, and RTL direction.
+  Putting these independent owners under `src/item/` instead requires explicit
+  ownership-change approval. No swipe behavior is claimed or placeholder added.
+- Pinned appearance remains BLOCKED on reproducible upstream captures (pin,
+  viewport, DPR, fonts, theme, state metadata) and an executable raster comparison
+  with matching Rust states. DOM assertions above are not visual evidence.
+
+Local verification: standalone rustfmt, `node --check tests/item_closure.browser.mjs`,
+and `git diff --check`. Cargo, Chrome, device checks, and spoken output were not
+run or claimed. Coordinator must execute `item` and `item_closure` Rust/browser
+suites. No CSS changed; parent closure remains coordinator-owned.

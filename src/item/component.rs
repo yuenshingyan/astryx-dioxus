@@ -1,8 +1,14 @@
 use dioxus::core::AttributeValue;
+use dioxus::events::{
+    onclick as click_attribute, onmounted as mounted_attribute, onpointerdown as pointer_attribute,
+};
 use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 
-use crate::hooks::use_clickable_container::use_retained_event_attributes;
+use crate::hooks::use_clickable_container::{
+    ClickableContainerRef, UseClickableContainerOptions, use_clickable_container,
+    use_clickable_container_ref, use_retained_event_attributes,
+};
 use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::is_renderable::is_renderable;
 use crate::utils::safe_url::is_safe_url;
@@ -77,6 +83,11 @@ pub fn Item(
     #[props(default)] start_content: Option<Element>,
     #[props(default)] end_content: Option<Element>,
     #[props(default)] tag: ItemTag,
+    /// Enlarges a nested control's click target without adding a tab stop.
+    /// Bind the control with `interactive_ref.read().mount(event)` in `onmounted`.
+    /// When present, `onclick` and `href` are ignored. The signal keeps the ref stable.
+    #[props(default)]
+    interactive_ref: Option<Signal<ClickableContainerRef>>,
     /// Makes the label surface a native button unless `href` is supplied.
     #[props(default)]
     onclick: Option<EventHandler<MouseEvent>>,
@@ -107,7 +118,16 @@ pub fn Item(
     #[props(default)] style: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
-    let has_action = href.is_some() || onclick.is_some();
+    let is_delegate = interactive_ref.is_some();
+    let onclick = onclick.filter(|_| !is_delegate);
+    let href = href.filter(|_| !is_delegate);
+    let container_ref = use_clickable_container_ref();
+    let delegated = use_clickable_container(UseClickableContainerOptions {
+        interactive_ref: interactive_ref.map(|reference| reference.read().clone()),
+        is_disabled,
+        ..UseClickableContainerOptions::new(container_ref)
+    });
+    let has_action = is_delegate || href.is_some() || onclick.is_some();
     let is_blocked = is_disabled || href.as_deref().is_some_and(|href| !is_safe_url(href));
     let (target, rel) = link_target_and_rel(target, rel);
     let can_select = attributes.iter().any(|attribute| {
@@ -189,8 +209,23 @@ pub fn Item(
             false,
         ));
     }
+    if is_delegate {
+        attributes.push(Attribute::new(
+            "data-pressable-container",
+            "true",
+            None,
+            false,
+        ));
+        for binding in [
+            mounted_attribute(move |event| delegated.on_mounted.call(event)),
+            click_attribute(move |event| delegated.on_click.call(event)),
+            pointer_attribute(move |event| delegated.on_pointer_down.call(event)),
+        ] {
+            chain_binding(&mut attributes, binding);
+        }
+    }
     let attributes = use_retained_event_attributes(attributes);
-    let body = if has_parent_role {
+    let body = if has_parent_role || is_delegate {
         rsx! { span { class: "astryx-item__content", {text} } }
     } else if href.is_some() {
         rsx! {
@@ -237,6 +272,32 @@ pub fn Item(
         ItemTag::Span => {
             rsx! { span { class, style, "data-density": density, "data-align": align, "data-layout": layout, ..attributes, {content} } }
         }
+    }
+}
+
+// Preserve caller root listeners while installing the delegation bindings.
+fn chain_binding(attributes: &mut Vec<Attribute>, binding: Attribute) {
+    let Some(index) = attributes
+        .iter()
+        .position(|attribute| attribute.name == binding.name)
+    else {
+        attributes.push(binding);
+        return;
+    };
+    let previous = attributes.remove(index);
+    match (previous.value, binding.value) {
+        (AttributeValue::Listener(previous), AttributeValue::Listener(next)) => {
+            attributes.push(Attribute::new(
+                binding.name,
+                AttributeValue::listener(move |event: Event<PlatformEventData>| {
+                    previous.call(event.clone().into_any());
+                    next.call(event.into_any());
+                }),
+                None,
+                false,
+            ))
+        }
+        (_, value) => attributes.push(Attribute { value, ..binding }),
     }
 }
 
