@@ -72,6 +72,16 @@ and Git whitespace checks were run locally. Cargo, Chrome, services, browser
 assertions, manual devices and spoken output were not run. The coordinator owns
 the declared Rust/browser executions and parent closure.
 
+### Integration assertion repair
+
+The coordinator's focused Rust run passed `avatar` (8 tests) and four of five
+`avatar_closure` tests, then failed the initials assertion because Dioxus SSR
+encoded CSS quotes as `&#34;`, not `&quot;`. The assertion now normalizes both
+quote entities before checking the exact initials CSS value; icon and image
+assertions remain unchanged. Production code is unchanged. Standalone rustfmt,
+JSON parsing and Git whitespace checks passed locally; Cargo and browser reruns
+remain coordinator-owned. The Unicode and reference-capture blockers above remain.
+
 ## Agent-03 checklist pass
 
 Rechecked `Avatar.tsx` and `Avatar.spec.md` against their pinned Git blobs, and read all nine catalog metadata/TSX pairs. All nine arrangements already exist in `examples/showcase/avatar.rs`; no template was duplicated. The showcase now uses the catalog's Initials, Fallback Chain, and Status Dot names, and its wrapped status demo exposes both circle and rounded placement while changing size and label.

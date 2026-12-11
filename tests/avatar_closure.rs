@@ -121,7 +121,8 @@ fn public_fallback_uses_first_last_valid_words_and_icon_for_no_initials() {
         let html = render_element(rsx! {
             Avatar { name, tooltip: AvatarTooltip::None }
         });
-        let decoded = html.replace("&quot;", "\"");
+        // Compare the CSS value, independent of the SSR serializer's quote entity.
+        let decoded = html.replace("&#34;", "\"").replace("&quot;", "\"");
         assert!(
             decoded.contains(&format!("--_avatar-initials:\"{expected}\"")),
             "{name:?}: {html}"
