@@ -18,7 +18,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const readOnly = "document.getElementById('read-only-text-input')";
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
-  await evaluate(`${disabled}.focus()`);
+  // Enter the disabled field through the real tab order, not only .focus().
+  await evaluate(`${readOnly}.focus()`);
+  await send('Input.insertText', {text: 'blocked'});
+  assert.equal(await evaluate(`${readOnly}.value`), 'Reference');
+  assert.deepEqual(await evaluate(`Array.from(new FormData(document.getElementById('text-input-form')))`), [['reference', 'Reference']]);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8});
+  await waitFor(`document.activeElement === ${disabled}`);
   await send('Input.insertText', {text: 'blocked'});
   assert.deepEqual(await evaluate(`[document.activeElement.id, document.activeElement.value, document.activeElement.getAttribute('aria-disabled')]`), ['disabled-text-input', 'Unavailable', 'true']);
   assert.ok(await evaluate(`${disabled}.readOnly && !${disabled}.disabled && ${readOnly}.readOnly`));
@@ -107,10 +114,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`document.getElementById('text-input-cancel-action').click()`);
   await waitFor(`document.getElementById('text-input-cancel-action').checked`);
   await replace('Cancelled draft');
-  await waitFor(`${events}.endsWith('settled;settled;change;') && ${editor}.value === 'Saved project' && !(${busy})`);
+  await waitFor(`${events}.endsWith('settled;settled;change;') && ${editor}.value === 'Saved project' && !(${busy}) && !${actionSpinner}`);
   const actionClear = `${editor}.parentElement.querySelector('.astryx-input-clear-button')`;
   await evaluate(`${actionClear}.focus(); ${actionClear}.click()`);
-  await waitFor(`${events}.endsWith('settled;settled;change;change;') && ${editor}.value === 'Saved project' && document.activeElement === ${editor}`);
+  await waitFor(`${events}.endsWith('settled;settled;change;change;') && ${editor}.value === 'Saved project' && document.activeElement === ${editor} && !(${busy}) && !${actionSpinner}`);
   assert.deepEqual(exceptions, []);
   console.log('TextInput: editing, validation, layout, key guards, and optimistic actions passed');
 });
