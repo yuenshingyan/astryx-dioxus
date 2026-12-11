@@ -2879,7 +2879,11 @@
       "tests/complex_selector.rs",
       "tests/complex_selector_closure.browser.mjs",
       "tests/complex_selector_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b63498f7b15c1db8f2e522e8b584c52bd758cc17"
+    }
   },
   {
     "id": "ComplexSelector-closure-05",

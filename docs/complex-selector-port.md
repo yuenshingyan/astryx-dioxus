@@ -14,6 +14,44 @@ The Rust API retains `content`, `FieldStatusPlacement`, and the existing `Comple
 
 The fruit grid now owns its roving tab stop and two-axis navigation instead of using independent table tab stops. The tree delegates navigation to the existing TreeList. The deadline draft is mounted only while open, uses the native date and time fields, and commits only on Apply. Unlike the pinned deadline implementation, which commits individual edits, this intentionally follows the checklist's staged Apply/Cancel contract.
 
+## Closure assignment ComplexSelector-closure-01
+
+Reviewed the saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(a Stack Toast verifier-target correction, not a ComplexSelector patch),
+`docs/queue-recovery.md`, the current component/styles/tests, and upstream
+`ComplexSelector.tsx` and `ComplexSelector.doc.mjs` at the pinned revision above.
+The four assigned behaviors already exist; no production code was changed.
+
+`tests/complex_selector_closure.rs` adds nine variant/size render cases, all twelve
+placement/alignment pairs, all 27 variant/severity/status-presentation cases, and
+three omitted-status-placement cases. Assertions target the control, dialog,
+trigger, status message, indicator, and tooltip attributes separately. A stylesheet
+contract test checks the shared 28/32/36px token wiring and resting bordered,
+neutral, and transparent treatments; it is **not** a visual comparison. The existing
+`complex_selector` SSR suite checks omitted input/md/below/start defaults and the
+existing browser suite exercises attached warning descriptions and independent
+error-tooltip interaction.
+
+Local checks: standalone rustfmt, browser JavaScript syntax, and patch whitespace.
+Cargo and browser execution are deliberately deferred to the coordinator. No
+manual device or spoken-output checks were performed.
+
+The coordinator's integration check at `961f3248ac6d19bf4f85e564d1fed38dcfea7934`
+reported runtime panics in the four new render tests: the helper accepted an
+already-constructed `Element`, so callback-bearing `rsx!` ran outside Dioxus.
+The repair passes a cloneable render closure as root props and invokes it inside
+the root component. All four matrix tests now defer `rsx!` construction until
+`rebuild_in_place`; their assertions and production behavior are unchanged.
+Standalone rustfmt and patch-whitespace checks were run for the repair; Cargo
+and browser reruns remain coordinator-owned.
+
+**BLOCKED visual closure:** no reproducible pinned ComplexSelector reference
+captures and corresponding output-comparison fixture are available in this
+assignment. Those captures (with pinned rendering environment, viewport, theme,
+fonts, and states) plus an executable actual-output comparison are prerequisites
+for claiming appearance parity. The new SSR/token assertions do not close that
+gap, and placement attributes do not establish actual popup geometry.
+
 ## Checklist follow-up
 
 - **Implementation changes (04, 07, 10, 11):** Attached status replaces the disclosure mark with the shared severity glyph; detached status keeps the chevron; tooltip status puts a separately named severity button in the end slot. The trigger refers to the status tooltip (or an explicitly supplied status message ID). Neither focusing nor pressing the status button opens the dialog. The disabled reason still describes the actual focusable trigger and now also reveals on touch. A press on built-in control-box chrome uses the same cancelable click as the trigger.
