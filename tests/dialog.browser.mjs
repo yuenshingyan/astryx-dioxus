@@ -70,15 +70,49 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   await open(byId('dialog-form-trigger'));
   assert.ok(await evaluate(`${modal}.dataset.purpose === 'form' && document.activeElement === ${modal}.querySelector('input')`));
+  await settle();
+  await clickAt(4, 4);
+  assert.ok(await evaluate(`${modal} !== null`), 'form purpose protects even before interaction');
+  await evaluate(`${modal}.querySelector('input').focus()`);
   await send('Input.insertText', {text: ' revised'});
+  await waitFor(`${modal}.querySelector('input').value.includes(' revised')`);
   await settle();
   await clickAt(4, 4);
   assert.ok(await evaluate(`${modal} !== null`), 'editing is not lost on backdrop click');
   await escape();
   await waitFor(`!${modal}`);
 
+  const inlineForm = `document.querySelector('#dialog-examples div.astryx-dialog')`;
+  const formValues = surface => `[${surface}.querySelector('input').value, ${surface}.querySelector('textarea').value]`;
+  assert.deepEqual(await evaluate(formValues(inlineForm)), ['Ruby Cheung', ''], 'Escape discards the modal draft');
+  const replaceField = async (surface, selector, text) => {
+    await evaluate(`${surface}.querySelector(${JSON.stringify(selector)}).focus(); ${surface}.querySelector(${JSON.stringify(selector)}).select()`);
+    await send('Input.insertText', {text});
+    await waitFor(`${surface}.querySelector(${JSON.stringify(selector)}).value === ${JSON.stringify(text)}`);
+  };
+  await open(byId('dialog-form-trigger'));
+  assert.deepEqual(await evaluate(formValues(modal)), ['Ruby Cheung', ''], 'reopening resets the discarded draft');
+  await replaceField(modal, 'input', 'Canceled name');
+  await replaceField(modal, 'textarea', 'Canceled biography');
+  await closeWith('Cancel');
+  assert.deepEqual(await evaluate(formValues(inlineForm)), ['Ruby Cheung', ''], 'Cancel leaves both saved fields unchanged');
+  await open(byId('dialog-form-trigger'));
+  assert.deepEqual(await evaluate(formValues(modal)), ['Ruby Cheung', '']);
+  await replaceField(modal, 'input', 'Saved name');
+  await replaceField(modal, 'textarea', 'Saved biography');
+  await closeWith('Save');
+  assert.deepEqual(await evaluate(formValues(inlineForm)), ['Saved name', 'Saved biography'], 'Save commits both fields to the inline editor');
+  await replaceField(inlineForm, 'input', 'Inline edit');
+  await open(byId('dialog-form-trigger'));
+  assert.deepEqual(await evaluate(formValues(modal)), ['Inline edit', 'Saved biography'], 'inline edits seed the next modal draft');
+  await closeWith('Cancel');
+
   await open(byId('dialog-confirmation-trigger'));
+  assert.equal(await evaluate(`${modal}.dataset.purpose`), 'form');
   assert.ok(await evaluate(`${modal}.textContent.includes('This action cannot be undone')`));
+  await settle();
+  await clickAt(4, 4);
+  assert.ok(await evaluate(`${modal} !== null`), 'backdrop cannot confirm or discard the irreversible-action prompt');
   await closeWith('Cancel');
   const deletionStatus = byId('dialog-deletion-status');
   assert.equal(await evaluate(deletionStatus), null, 'Cancel does not report deletion');
@@ -95,6 +129,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const {x, y, width, height} = ${modal}.getBoundingClientRect();
     return x === 0 && y === 0 && width === innerWidth && height === innerHeight;
   })()`));
+  assert.deepEqual(await evaluate(`[...${modal}.querySelectorAll('.astryx-layout-content strong')].map(node => node.textContent)`),
+    ['Getting started', 'Team members', 'Billing', 'API access', 'Data export'], 'fullscreen documentation renders all five pinned articles');
+  await closeWith('Close');
+  await waitFor(`document.activeElement === ${byId('dialog-fullscreen-trigger')}`);
+  await open(byId('dialog-fullscreen-trigger'));
   await escape();
   await waitFor(`!${modal}`);
 
@@ -103,6 +142,25 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const body = ${modal}.querySelector('.astryx-layout-content');
     return body.scrollHeight > body.clientHeight && ${modal}.offsetHeight <= innerHeight * 0.5;
   })()`));
+  await settle();
+  const scrollBody = `${modal}.querySelector('.astryx-layout-content')`;
+  assert.equal(await evaluate(`${scrollBody}.querySelectorAll('li').length`), 15);
+  const chromeRects = () => evaluate(`['.astryx-layout-header', '.astryx-layout-footer'].map(selector => {
+    const rect = ${modal}.querySelector(selector).getBoundingClientRect();
+    return [rect.top, rect.bottom];
+  })`);
+  const beforeScroll = await chromeRects();
+  await evaluate(`${scrollBody}.scrollTop = ${scrollBody}.scrollHeight`);
+  await waitFor(`${scrollBody}.scrollTop > 0`);
+  assert.deepEqual(await chromeRects(), beforeScroll, 'scrolling the long body keeps header and footer stationary');
+  assert.ok(await evaluate(`(() => {
+    const body = ${scrollBody};
+    const last = body.querySelector('li:last-child').getBoundingClientRect();
+    const region = body.getBoundingClientRect();
+    return Math.abs(body.scrollHeight - body.clientHeight - body.scrollTop) <= 1 && last.bottom <= region.bottom + 1;
+  })()`), 'the final term is reachable within the bounded scroll region');
+  await closeWith('Accept');
+  await open(byId('dialog-scrollable-trigger'));
   await closeWith('Decline');
 
   await open(required);

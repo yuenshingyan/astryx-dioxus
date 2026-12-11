@@ -156,3 +156,54 @@ Local checks: Node syntax for the browser suite and embedded async Dialog
 runtime, evidence JSON parsing, and `git diff --check`. No Cargo, Chrome or
 background service was started. Coordinator runtime verification remains
 required; public-position exports and pinned raster references remain blocked.
+
+## Dialog-closure-09: confirmation, form, fullscreen and scrollable (09–12)
+
+Read AGENTS, both component port notes and recovery notes. Reviewed saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: only Stack Toast queue verification,
+with no Dialog patch to recover. Downloaded and read `Dialog.tsx` and all four
+assigned `.doc.mjs` files and corresponding `.tsx` templates from upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+The current component and showcase already implement these use cases; production
+Rust and CSS are unchanged. Added `dialog_closure` SSR tests that render the
+actual showcase rather than a duplicate fixture, and extended the existing
+executable `dialog` browser suite:
+
+- **09 Confirmation:** SSR checks protected form purpose, warning/action copy,
+  destructive variant, action order and no premature deletion status. Browser
+  additionally verifies backdrop protection; existing Cancel/no-status and
+  Delete/exact-status assertions remain.
+- **10 Form:** SSR checks 480px form surface, named fields, autofocus, actions
+  and inline editor. Browser checks backdrop protection before interaction,
+  Escape and Cancel discarding drafts, reopening from saved state, Save committing
+  both fields, and inline edits seeding the next modal draft.
+- **11 Fullscreen:** SSR checks the documentation viewer and all five article
+  headings. Browser compares its settled bounds to the viewport, compares the
+  rendered headings with the five pinned titles, and verifies Close/focus return
+  and Escape after reopening.
+- **12 Scrollable:** SSR checks 50dvh cap, scrollable body, all fifteen terms,
+  final term and footer outside the body. Browser checks actual overflow/height,
+  scrolls to the end, compares header/footer rectangles before and after, verifies
+  the last term is visible at the bottom, and exercises both Accept and Decline.
+
+These are use-case and behavior assertions, not faithful-template appearance
+claims. Existing adaptations remain: controlled modal launchers replace the
+imperative/inline launch recipes; confirmation adds an application-owned deletion
+status; form uses an initially empty bio and commits drafts; document copy uses
+native strong/p instead of the upstream Text composition; terms use an ordered
+list and an additional inner height bound. None is presented as a pixel match.
+
+Local checks: focused `rustfmt`, `node --check tests/dialog.browser.mjs`, evidence
+JSON parsing and `git diff --check`. Cargo, Chrome and all runtime suites were
+not run by instruction. Coordinator must execute Rust `dialog` / `dialog_closure`
+and browser `dialog`; no runtime pass, manual device check or spoken output is
+claimed. Parent closure stays with the coordinator.
+
+**BLOCKED — pinned appearance for 09–12:** reproducible upstream raster references
+are absent. Prerequisites: captures from all four pinned React templates/states,
+with recorded viewport, DPR, theme/tokens, Figtree font and renderer version;
+approval for a reference-image directory (none is in this assignment's allowlist);
+and an executable test comparing the actual Dioxus output images with those
+references. The DOM, content and geometry comparisons above do not establish
+visual parity. No placeholder or self-generated Dioxus visual baseline was added.
