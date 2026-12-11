@@ -1,0 +1,8 @@
+{
+  "assignment": "Typeahead-closure-17",
+  "requirements": {
+    "Typeahead:17": "PARTIAL / BLOCKED visual closure. Existing Office recipe supplies the pinned With Validation error; no production change. Rust validation_recipe_renders_inline_error_describing_office_combobox asserts one exact 'Please select an office location' message, inline FieldStatus, invalid combobox, description ID target, placeholder, and no validation tooltip. Coordinator integration run passed that test. Executable browser suite typeahead_closure asserts Office label, aria-invalid, visible inline error and exact aria-describedby target text initially, during London filtering, after keyboard selection, and after clearing. These assertions were moved out of the broad typeahead suite after integration failed in its unrelated Fruit token Enter/selection-range wait before Office assertions ran. That unrelated regression is not changed or claimed fixed. Focused browser suite syntax checked only; Cargo/Chrome prohibited here, coordinator execution required. No visual parity claim: requires a pinned With Validation capture or reproducible upstream rendering fixture with viewport/theme/font/state metadata, then an executable raster comparison of Rust output. Reviewed pinned upstream doc and recipe, saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb (Stack Toast verifier only), and recovery notes."
+  },
+  "rust": ["typeahead_closure"],
+  "browser": ["typeahead_closure"]
+}
