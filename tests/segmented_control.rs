@@ -103,6 +103,94 @@ fn has_tab_index(button: &str, expected: &str) -> bool {
         })
 }
 
+fn template_group<'a>(html: &'a str, heading: &str) -> &'a str {
+    let section = html
+        .split(&format!("id=\"segmented-control-{heading}\""))
+        .nth(1)
+        .unwrap();
+    section
+        .split("role=\"radiogroup\"")
+        .nth(1)
+        .unwrap()
+        .split("</div>")
+        .next()
+        .unwrap()
+}
+
+fn template_buttons(group: &str) -> Vec<&str> {
+    group
+        .split("<button ")
+        .skip(1)
+        .map(|part| part.split("</button>").next().unwrap())
+        .collect()
+}
+
+#[test]
+fn assigned_templates_preserve_pinned_options_selection_and_names() {
+    let mut dom = VirtualDom::new(SegmentedControlExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for (heading, label, values, labels, selected) in [
+        (
+            "disabled-item",
+            "Data granularity",
+            vec!["hourly", "daily", "weekly"],
+            vec!["Hourly", "Daily", "Weekly"],
+            "hourly",
+        ),
+        (
+            "fill-layout",
+            "Time range",
+            vec!["daily", "weekly", "monthly"],
+            vec!["Daily", "Weekly", "Monthly"],
+            "weekly",
+        ),
+        (
+            "icon-only",
+            "View mode",
+            vec!["grid", "list"],
+            vec!["Grid", "List"],
+            "grid",
+        ),
+        (
+            "narrow-card",
+            "Workspace view",
+            vec!["overview", "activity", "members", "billing"],
+            vec!["Overview", "Activity", "Members", "Billing"],
+            "overview",
+        ),
+    ] {
+        let group = template_group(&html, heading);
+        assert!(
+            group.contains(&format!("aria-label=\"{label}\"")),
+            "{heading}"
+        );
+        assert_eq!(
+            group.contains("data-fill=\"true\""),
+            heading == "fill-layout"
+        );
+        let buttons = template_buttons(group);
+        assert_eq!(buttons.len(), values.len());
+        assert_eq!(group.matches("aria-checked=\"true\"").count(), 1);
+        for ((button, value), label) in buttons.iter().zip(values).zip(labels) {
+            assert!(button.contains(&format!("data-value=\"{value}\"")));
+            assert_eq!(button.contains("aria-checked=\"true\""), value == selected);
+            assert_eq!(has_tab_index(button, "0"), value == selected);
+            assert_eq!(
+                button.contains("aria-disabled=\"true\""),
+                heading == "disabled-item" && value == "weekly"
+            );
+            if heading == "icon-only" {
+                assert!(button.contains(&format!("aria-label=\"{label}\"")));
+                assert!(button.contains("aria-hidden=\"true\"") && button.contains("<svg"));
+                assert!(!button.contains("astryx-segmented-control__label"));
+            } else {
+                assert!(button.contains(&format!(">{label}</span>")));
+            }
+        }
+    }
+}
+
 #[test]
 fn showcase_renders_the_named_templates_and_narrow_card() {
     let mut dom = VirtualDom::new(SegmentedControlExamples);
