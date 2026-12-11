@@ -173,8 +173,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
   const documentAlternateMenu = "document.querySelector('#context-menu-bottom-sheet .astryx-dropdown-menu')";
   await waitFor(isOpen(documentAlternateMenu));
-  await key('Home', 36);
-  await key('Enter', 13);
+  // Pointer-open dropdowns need not move keyboard focus into their rows.
+  // Complete this mobile route with a second tap, rather than sending keys
+  // to whichever element was focused before the touch gesture.
+  const renameRow = `${documentAlternateMenu}.querySelector('[role=menuitem]')`;
+  assert.equal(await evaluate(`${renameRow}.querySelector('.astryx-item__label').textContent`), 'Rename document');
+  const renamePoint = await point(renameRow);
+  await waitFor(`${renameRow}.contains(document.elementFromPoint(${renamePoint.x}, ${renamePoint.y}))`);
+  await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [renamePoint]});
+  await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
   await waitFor(`!${isOpen(documentAlternateMenu)} && document.getElementById('context-menu-document-result').textContent === 'Rename document'`);
 
   await viewport(850, 450);

@@ -56,6 +56,19 @@ and an actual rendered-output comparison. No full Basic visual comparison,
 physical-device check, browser-native menu UI inspection, or spoken-output check
 was performed. Parent closure remains with the coordinator.
 
+## Integration repair (closure 05)
+
+The coordinator's `f59621c4` check log passed both focused Rust suites but
+failed the new Document alternate scenario: after touch-opening the dropdown,
+Home/Enter did not select Rename document. The shared dropdown controller's
+pointer-open path does not promise first-row keyboard focus. Changed only the
+test to tap the Rename document row using trusted CDP touch events, assert its
+label and hit-test visibility, and retain the caller-result and closed-popup
+assertions. Basic's separate Tab/Enter keyboard alternative remains unchanged.
+No production code changed. JavaScript syntax, JSON parsing and diff whitespace
+checks were run; repaired browser execution and Cargo remain with the coordinator.
+The data-renderer scope and full Basic visual-reference blockers above remain.
+
 ## Blocked by file scope
 
 - **04–05 data mode:** Saved commit `37059e9` exposed the existing DropdownMenu data renderer for reuse. That renderer is now private in `src/dropdown_menu/component.rs`, and must be exposed there and through `src/dropdown_menu/mod.rs`. Both files are outside this assignment. No duplicate renderer was added; `menu_content` remains required. After the shared renderer is exposed, add the `items` alternative and exactly-one validation and switch the named examples to data mode.
