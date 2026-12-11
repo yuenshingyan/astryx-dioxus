@@ -113,6 +113,61 @@ executable raster comparison against Rust output are missing. Existing SelectorO
 row-only references exclude this chrome. No visual parity is claimed or inferred from
 DOM, token, or computed-opacity assertions.
 
+### Selector-closure-09 verification follow-up
+
+Reviewed project instructions, both Selector port notes, recovery notes, and saved
+commit `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only the Stack Toast verifier;
+no Selector implementation to recover). Re-read pinned `Selector.tsx` and
+`SelectorOption.tsx`; cached source Git blobs are respectively
+`be45c18a41598401e9e9dc1265837de9297c363f` and
+`756ef9631c19b6becd3c76f12b5604d3d8de5f6e`, matching revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Compared entry rendering,
+start-icon precedence, renderer dispatch, grouped sizing, default strings and
+rendered-text empty announcements with the current implementation. Requirements
+09–12 already exist; production Rust and stylesheets are unchanged.
+
+Extended `tests/selector_closure.rs` with:
+
+- `mixed_entries_preserve_order_descriptions_icons_groups_and_disabled_ownership`:
+  string/object entries, ordered divider/section, description/icon, selected and
+  disabled attributes, default label-only trigger.
+- `custom_renderers_replace_only_selectable_content_and_preserve_row_semantics`:
+  helper and bare renderers, custom selected value, owner semantics, and structural
+  entries that do not receive the option renderer.
+- `labels_descriptions_and_start_artwork_preserve_standalone_and_group_shells`:
+  semantic Icon/caller artwork, option-icon suppression, label/description references,
+  standalone optional marker and InputGroup shell ownership.
+- `default_and_caller_empty_text_and_placeholders_are_suppressed_while_loading`:
+  default and overridden placeholders, rich/default empty text and loading suppression.
+
+Added `SelectorContentExamples` in `examples/showcase/selector.rs` for mixed entries,
+rich/default empty content and loading, bare popup content, and a 100px custom value
+in standalone and grouped triggers. Extended `tests/selector_closure.browser.mjs`
+with exact mixed-row content/state assertions, independent selected/highlighted rows,
+disabled rejection, collapsed/expanded chevron rotation, actual DOM live-region writes
+for default/rich empty list and search results (excluding aria-hidden decoration),
+loading suppression, and measured tall-node growth/clipping. The announcement observer
+records mutations of the real polite region; it does not infer speech from prop strings.
+Existing `selector_option` browser assertions compare one-line/two-line heights and
+InputGroup inline/ellipsis behavior. Existing `selector_option_closure` compares all
+RGBA channels of the four row-content captures against the reproducible pinned React
+reference, with font/viewport/source-hash and per-slot paint checks. Its crop excludes
+owning rows and trigger chrome, so it is not evidence for their appearance.
+
+Evidence and executable suite declarations are in
+`docs/closure-evidence/Selector-closure-09.json`. Direct rustfmt, Node syntax,
+JSON parsing, fixture hash validation and whitespace checks were run locally. Cargo,
+Chrome, services, manual device checks and spoken-output checks were not run.
+Coordinator must execute the declared Rust/browser suites; declarations are not pass
+results. Parent closure and checklist changes remain with the coordinator.
+
+**BLOCKED for pinned appearance (09–12):** supply reproducible pinned React reference
+captures and a documented capture recipe covering owning selected/unselected/highlighted/
+disabled rows, Field/InputGroup shells, icons/disclosure, one/two-line and tall custom
+values, and empty/loading states, plus an executable raster comparison against Rust
+output. The available row-content-only comparison cannot establish those appearances;
+DOM, computed-style and geometry checks are not substitutes.
+
 ### Remaining
 
 - Selector:24: the standalone public `useCombobox` hook and its Assign To Field example are not ported. The current `TextInput` API cannot forward the role, active-descendant, keyboard, and blur bindings to its native input. Completing the source example without a parallel DOM binding requires a coordinated TextInput API extension.
