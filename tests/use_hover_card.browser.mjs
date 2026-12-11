@@ -62,9 +62,10 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
 
   await setMode('open');
   await waitFor(`${visible} && ${events(3, 2)}`);
-  await evaluate(`${control('hide')}.click()`);
-  await pause(500);
-  assert.ok(await evaluate(`${visible} && ${events(3, 2)}`));
+  await evaluate(`${control('hide')}.click(); ${pointer(trigger, 'enter')}; ${pointer(trigger, 'leave')}`);
+  await pause(750);
+  assert.ok(await evaluate(`${visible} && ${events(3, 2)}`),
+    'controlled true ignores imperative hide and hover departure without duplicate notifications');
   await setMode('closed');
   await waitFor(`!${visible} && ${events(3, 3)}`);
   await evaluate(`${control('show')}.click(); ${child}.focus(); ${pointer(trigger, 'enter')}`);

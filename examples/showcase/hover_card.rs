@@ -118,8 +118,12 @@ fn HoverCardHookPolicyProbe() -> Element {
     let mut focus_trigger = use_signal(HoverCardFocusTrigger::default);
     let mut has_custom_delays = use_signal(|| false);
     let mut is_roving_stop = use_signal(|| false);
+    let mut touch_trigger = use_signal(HoverCardTouchTrigger::default);
+    let mut is_enabled = use_signal(|| true);
     let card = use_hover_card(HoverCardOptions {
         focus_trigger: focus_trigger(),
+        touch_trigger: touch_trigger(),
+        is_enabled: is_enabled(),
         delay: if has_custom_delays() { 650 } else { 300 },
         hide_delay: if has_custom_delays() { 400 } else { 200 },
         ..Default::default()
@@ -142,6 +146,23 @@ fn HoverCardHookPolicyProbe() -> Element {
                     option { value: "always", "Always" }
                     option { value: "never", "Never" }
                 }
+            }
+            label {
+                "Touch policy "
+                select { id: "hover-hook-touch", onchange: move |event| {
+                    touch_trigger.set(match event.value().as_str() {
+                        "tap" => HoverCardTouchTrigger::Tap,
+                        "none" => HoverCardTouchTrigger::None,
+                        _ => HoverCardTouchTrigger::Auto,
+                    });
+                },
+                    option { value: "auto", "Auto" }
+                    option { value: "tap", "Tap" }
+                    option { value: "none", "None" }
+                }
+            }
+            button { id: "hover-hook-enabled", onclick: move |_| is_enabled.toggle(),
+                "Toggle hover/focus enablement"
             }
             button { id: "hover-hook-delays", onclick: move |_| has_custom_delays.toggle(),
                 "Toggle 650/400 ms delays"
