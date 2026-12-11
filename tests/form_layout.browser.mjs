@@ -71,11 +71,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.bringToFront');
   await evaluate(`document.getElementById('form-layout-policies').open = true`);
   const booking = name => `document.getElementById('booking-${name}')`;
-  const status = name => `${booking(name)}.closest('.astryx-time-input').querySelector('.astryx-field-status')`;
+  // Follow the control's accessible description instead of assuming that the
+  // TimeInput class survives on a particular ancestor after reactive updates.
+  const status = name => `document.getElementById('booking-${name}-status')`;
   const report = name => `document.getElementById('booking-${name}-report').textContent`;
   const invalid = name => `${booking(name)}.getAttribute('aria-invalid')`;
-  const snapshot = name => evaluate(`[${invalid(name)}, ${booking(name)}.dataset.status,
-    ${status(name)}?.textContent.trim(), ${report(name)}]`);
+  const snapshot = async name => {
+    assert.equal(await evaluate(`(${booking(name)}.getAttribute('aria-describedby') ?? '')
+      .split(/\\s+/).includes('booking-${name}-status')`), true, `${name}: status association`);
+    assert.equal(await evaluate(`${status(name)}?.classList.contains('astryx-field-status')`),
+      true, `${name}: associated visible status exists`);
+    return evaluate(`[${invalid(name)}, ${booking(name)}.dataset.status,
+      ${status(name)}.textContent.trim(), ${report(name)}]`);
+  };
   const edit = (name, value) => evaluate(`(async () => {
     const input = ${booking(name)};
     input.focus();

@@ -38,4 +38,10 @@ Reviewed saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-re
 
 Local checks: changed-file `rustfmt --edition 2024`, `node --check tests/form_layout.browser.mjs`, and `git diff --check`. No Cargo, Chrome, background service, browser execution, device check, or screen-reader speech check was run. Coordinator must run `cargo test --locked --test form_layout` and `SHOWCASE_URL=... node tests/form_layout.browser.mjs` against its built showcase, in addition to shared suites.
 
+### Integration-check repair
+
+Reviewed checkpoint `14d989a4a4e06416a4667852d72d1d24b3d08eed` without merging it and the coordinator's saved check log. Its five focused Rust tests passed; the browser suite failed in the committed TimeInput snapshot because `.closest('.astryx-time-input')` returned null before the status query. The browser snapshot now resolves the explicit `booking-*-status` ID and asserts both the control's `aria-describedby` association and the visible status class before comparing message/invalid/style/report state. This removes the ancestor-class assumption without skipping the rejection assertions or changing production code.
+
+Repair checks: `node --check tests/form_layout.browser.mjs`, a Node VM fixture exercising the actual snapshot helper without a TimeInput ancestor (including a missing-association negative case), JSON parsing, and `git diff --check`. No Cargo or Chrome was run; coordinator must rerun the executable `form_layout` browser suite. This is not a claimed browser pass or visual comparison.
+
 Remaining prerequisites: authorize consumer-owner changes for the DateTimeInput typed feedback/reporting and NumberInput field-policy/reporting gaps listed above; authorize the listed floating-layer owner audits for full :06 coverage; supply pinned upstream Horizontal captures with viewport, theme, font, scale, and rendering recipe plus a comparison fixture for :08. This follow-up does not close those gaps or parent closure.
