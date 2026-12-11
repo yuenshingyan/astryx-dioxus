@@ -132,6 +132,62 @@ browser AutoFill environment. Synthetic key events and native autocomplete
 attributes prove only their explicitly tested contracts. Parent closure remains
 with the coordinator.
 
+## TextInput-closure-13 verification additions
+
+Reviewed the saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verifier routing, not a TextInput patch), recovery notes, component,
+showcase and existing tests. Fetched and read `TextInput.tsx` and all four assigned
+Icon/Search/Sizes/States TSX and metadata files at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production behavior and
+examples were retained; no component, showcase or stylesheet changes were needed.
+
+New executable browser suite `text_input_closure` verifies the actual showcase:
+
+- Icon: exact labels, native types, initial values and placeholders; three
+  distinct decorative leading SVG hints; independent editing of all fields.
+- Search: exact initial values and placeholders, visible labels and text types
+  per TSX (not the contradictory hidden-label metadata), decorative search icons,
+  contextual Clear names/visibility, and Enter activation clearing both fields
+  and restoring input focus.
+- Sizes: exact labels/placeholders, sm/md/lg mapping, increasing positive control
+  heights, and independent editing.
+- States: all six initial rows, exact severity/message associations, error-only
+  invalid semantics, decorative glyphs including message-less error, validation
+  field editing, blocked disabled edits, and busy/decorative loading spinner.
+
+Existing Rust suites `text_input` and `text_input_closure` already cover generic
+size attributes, clear gating/localization and the inline status matrix. They and
+browser suites `text_input` and `text_input_closure` are declared in
+`docs/closure-evidence/TextInput-closure-13.json`. Only JavaScript syntax, JSON
+parsing and diff whitespace checks were run here. Cargo, Chrome and services
+were intentionally not started; runtime execution belongs to the coordinator.
+
+BLOCKED for pinned appearance on :13–16: reproducible rendered upstream captures
+of these four examples at the pin are missing. Required prerequisites are a fixed
+theme, bundled font, viewport, device scale and focus/value/state capture recipe,
+the resulting upstream references, and an executable raster comparison against
+equivalent Dioxus output. In particular, distinct outline paths do not prove
+Heroicons artwork parity, and monotonic heights do not prove size/paint parity.
+No visual comparison, manual device check or spoken-output verification is
+claimed. Search live comparison and parent closure remain with the coordinator.
+
+### Closure-13 integration repair
+
+The coordinator's integration log reports the Rust suites and `text_input`
+browser suite passing, but `text_input_closure` timing out at the first Search
+Clear Enter activation. The new test omitted the carriage-return `text` from
+CDP `Input.dispatchKeyEvent`; the existing `input_clear_button` suite includes
+it for Chromium's native Enter activation. Added `text: '\r'` to keydown and an
+explicit focused-Clear assertion before activation. The assertions for cleared
+value, removed button and restored input focus remain unchanged. No production
+code changed. Re-read the four pinned TSX/metadata pairs and saved Git/recovery
+notes before this repair.
+
+Local repair checks: `node --check tests/text_input_closure.browser.mjs`, JSON
+parsing and `git diff --check`. Cargo, Chrome and services were not run; the
+coordinator must rerun the declared suites. Pinned visual reference prerequisites
+above remain missing.
+
 ## Historical verification
 
 The earlier attached-status follow-up reused the FieldStatus artwork for decorative severity glyphs, leaving detached messages to render their own glyphs. At that checkpoint, `cargo-slot test --locked --test text_input` passed (2 tests), covering glyph placement and hiding from assistive technology, error semantics, and message association. Formatting and bundle checks passed then; no browser, visual, or spoken-output verification was run for that checkpoint.
