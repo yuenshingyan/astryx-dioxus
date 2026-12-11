@@ -33,4 +33,46 @@ Source comparison: pinned Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`
 | 12 | Caller event hooks, icon, label tooltip and control/container styling props. |
 | 15 | Quantity rest text (`0 items`) and steppers. |
 
-Local checks passed: targeted Rust formatting, JavaScript syntax, a Node smoke test of the native `Intl` symbol helper, and `git diff --check`. Browser, Cargo, CSS bundle and visual checks are deferred to the coordinator.
+Local checks passed in the earlier pass: targeted Rust formatting, JavaScript syntax, a Node smoke test of the native `Intl` symbol helper, and `git diff --check`. Browser, Cargo, CSS bundle and visual checks are deferred to the coordinator.
+
+## Closure assignment NumberInput-closure-01
+
+Reviewed recovery notes and saved queue result at `f8e2af30`: NumberInput was
+applied as `56344450bac774072103c5ead46594ceabeedffa`, not a missing patch.
+Downloaded `NumberInput.tsx` from the pinned revision above and compared it
+byte-for-byte with the available upstream source cache. No production changes
+were made: the API approval blockers above still apply.
+
+Added `number_input_closure` SSR tests for the six error/warning/success ×
+attached/detached combinations (message ID/description, error-only invalidity,
+placement and attached-only control icon), and default flags with `None`, zero,
+and a fractional controlled value. The existing `number_input` SSR suite covers
+all three inherited sizes, required/hidden label flags and disabled precedence.
+Extended `number_input.browser` to exercise native text insertion and blur on
+the default non-clearable Quantity: a fraction commits, empty text retains the
+committed number, and zero remains a real value. Read-only checks now exercise
+both vertical arrows and native text insertion in addition to wheel, full
+opacity and form submission. Existing clear-button assertions observe `Empty`
+and absent `aria-valuenow`/control value through the caller-owned state flow.
+These are behavior assertions, not appearance comparisons or spoken-output tests.
+
+Remaining prerequisites for these four requirements:
+
+- **01:** Approval to extend the public props for explicit size and to expose
+  tooltip status (shared `src/field/component.rs` is outside this assignment).
+  Reproducible upstream captures of the size/severity/placement matrix and an
+  executable pixel comparison are missing; no pinned visual parity is claimed.
+- **02:** Approval for a breaking required callback and non-clearable number-only
+  callback API. Rust `Option<f64>` currently maps both JS null and undefined to
+  `None`; it does not distinguish those two empty states.
+- **03:** Approval for `disabled_message` public API, plus its tooltip integration.
+  Steppers do not exist on this props surface, so read-only stepper prevention
+  cannot be certified. Native disabled currently wins, but differs from pinned
+  upstream's always-focusable `aria-disabled` input (even without a message).
+- **04:** Approval for optionality, integer-only and autofocus props. Optional /
+  required exclusivity cannot be tested until that API decision is resolved.
+
+This assignment ran only targeted `rustfmt`, `node --check` and
+`git diff --check`. Cargo, Chrome, manual devices and screen readers were not
+run; the coordinator must run declared suites. The assignment remains blocked
+rather than closing any parent checklist item.
