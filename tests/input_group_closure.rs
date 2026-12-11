@@ -2,7 +2,8 @@ use dioxus::prelude::*;
 use dioxus_ssr::render;
 
 use astryx_dioxus::{
-    Button, ElementSize, FieldStatusInput, InputGroup, InputStatusType, SizeProvider, TextInput,
+    Button, ElementSize, FieldStatusInput, InputGroup, InputGroupText, InputStatusType,
+    SizeProvider, TextInput,
 };
 
 fn opening_tag<'a>(html: &'a str, marker: &str) -> &'a str {
@@ -17,6 +18,59 @@ fn attribute<'a>(tag: &'a str, name: &str) -> &'a str {
         .and_then(|(_, rest)| rest.split_once('"'))
         .map(|(value, _)| value)
         .unwrap_or_else(|| panic!("missing {name}: {tag}"))
+}
+
+#[test]
+fn static_text_and_icon_addons_surround_control_with_separate_button_action() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            InputGroup { id: "addon-row", label: "Weight",
+                InputGroupText { id: "addon-prefix", "$" }
+                input { id: "addon-control", "aria-label": "Amount" }
+                InputGroupText { id: "addon-suffix",
+                    svg { "aria-hidden": "true", view_box: "0 0 16 16",
+                        path { d: "M2 8h12" }
+                    }
+                    "USD"
+                }
+                Button { id: "addon-action", label: "Convert", onclick: move |_| {} }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let ids = [
+        "addon-prefix",
+        "addon-control",
+        "addon-suffix",
+        "addon-action",
+    ];
+    let positions: Vec<_> = ids
+        .iter()
+        .map(|id| {
+            html.find(&format!("id=\"{id}\""))
+                .expect("addon or control")
+        })
+        .collect();
+    assert!(positions.windows(2).all(|pair| pair[0] < pair[1]), "{html}");
+    for id in ["addon-prefix", "addon-suffix"] {
+        let tag = opening_tag(&html, &format!("id=\"{id}\""));
+        assert!(tag.starts_with("div "), "{html}");
+        assert!(tag.contains("data-astryx-input-group-item=\"\""), "{html}");
+        assert!(
+            !tag.contains("role=") && !tag.contains("tabindex="),
+            "{html}"
+        );
+    }
+    assert!(html.contains("<span dir=\"ltr\">$</span>"), "{html}");
+    assert!(
+        opening_tag(&html, "viewBox=").contains("aria-hidden=\"true\""),
+        "{html}"
+    );
+    let button = opening_tag(&html, "id=\"addon-action\"");
+    assert!(button.starts_with("button "), "{html}");
+    assert_eq!(attribute(button, "type"), "button", "{html}");
+    assert!(html.contains("Convert"), "{html}");
 }
 
 #[test]
