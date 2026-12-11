@@ -1,3 +1,4 @@
+use dioxus::html::FileData;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
@@ -18,10 +19,48 @@ pub(super) fn ChatComposerInputExamples() -> Element {
                 output { "{submitted()}" }
             }
         }
+        ClosureInteractionsExample {}
         ControlledExample {}
         DisabledExample {}
         DictationExample {}
         SpeechExample {}
+    }
+}
+
+#[component]
+fn ClosureInteractionsExample() -> Element {
+    let input_ref = use_signal(|| None::<ChatComposerInputHandle>);
+    let mut is_claimed = use_signal(|| false);
+    let mut pasted = use_signal(String::new);
+    let mut files = use_signal(String::new);
+    let mut readback = use_signal(String::new);
+    rsx! {
+        section { id: "chat-composer-input-closure",
+            h3 { "Paste, attachments and text handle" }
+            ChatComposerInput {
+                label: "Closure message", handle_ref: input_ref,
+                on_paste: move |text| {
+                    pasted.set(text);
+                    is_claimed()
+                },
+                on_files: move |attachments: Vec<FileData>| {
+                    files.set(attachments.iter().map(|file| file.name()).collect::<Vec<_>>().join(","));
+                },
+            }
+            button { r#type: "button", "data-action": "claim", onclick: move |_| is_claimed.set(true), "Claim paste" }
+            button { r#type: "button", "data-action": "insert", onclick: move |_| {
+                if let Some(handle) = input_ref() { handle.insert_text("inserted"); }
+            }, "Insert text" }
+            button { r#type: "button", "data-action": "focus", onclick: move |_| {
+                if let Some(handle) = input_ref() { handle.focus(); }
+            }, "Focus input" }
+            button { r#type: "button", "data-action": "read", onclick: move |_| {
+                if let Some(handle) = input_ref() { readback.set(handle.get_value()); }
+            }, "Read value" }
+            output { "data-result": "paste", "{pasted}" }
+            output { "data-result": "files", "{files}" }
+            output { "data-result": "value", "{readback}" }
+        }
     }
 }
 

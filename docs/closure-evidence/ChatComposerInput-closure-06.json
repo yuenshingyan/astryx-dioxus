@@ -1,0 +1,12 @@
+{
+  "assignment": "ChatComposerInput-closure-06",
+  "requirements": {
+    "ChatComposerInput:06": "PARTIAL/BLOCKED. chat_composer_input_closure.browser asserts that an on_paste false result inserts plain text at the selection and an on_paste true result for >200 characters leaves the value unchanged, with the hook receiving the exact text. Browser execution is deferred to the coordinator. Repaired its startup race by waiting for the fixture root before descendant lookup; Node syntax checking and a Node-only startup simulation asserting safe polling of an initially absent root passed (not browser behavior evidence). Source audit confirms this existing behavior; production code is unchanged. Default >200 token conversion, expansion, paste_as_token=false, and custom threshold/label are absent. Prerequisite: ChatComposerInput:01 token-capable rich editor and token insertion/serialization/expansion foundation, then the pinned useChatPasteAsToken policy port. No visual parity claimed; reproducible reference captures and an output-comparison test are still required for appearance closure.",
+    "ChatComposerInput:07": "PARTIAL/BLOCKED. chat_composer_input_closure.browser asserts insert_text replaces the selection and moves the caret to its end, focus activates the input, get_value returns the edited draft, multiple pasted file names and dropped file names reach on_files, and attachment paste bypasses the plain hook and does not insert accompanying text. Execution is deferred to the coordinator. Existing executable chat_composer_input.browser retains basic editing/submit coverage. insert_token and expand_token do not exist; prerequisite is the ChatComposerInput:01 rich editor/token foundation. Reviewed pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e, recovery notes, and f8e2af3084dc5cf820d73b6f300644979d4c2bbb (Stack Toast runner only, no relevant saved implementation)."
+  },
+  "rust": [],
+  "browser": [
+    "chat_composer_input",
+    "chat_composer_input_closure"
+  ]
+}
