@@ -7,5 +7,5 @@
     "Toast:04": "New Node behavior suite runs actual toast_gesture.js for top/bottom directions and touch/pen/mouse: asserts no preventDefault within slop or non-dominant diagonals, edge-directed claim and signed travel/exit offsets, no mouse dismissal, no horizontal/opposite dismissal, noncancelable native scrolling retained, and interactive-target exclusion. Existing SSR toast tests assert the named close control. BLOCKED for pinned enter/exit appearance: no reproducible public Toast reference captures with revision, viewport, theme, fonts and animation checkpoints or executable rendered-output comparison are supplied. Coordinator must provide or authorize those captures and run a comparison; DOM and simulated style values do not establish paint parity. No manual device or spoken-output claims. Shared modal registry is outside this assignment; no Toast-only substitute added."
   },
   "rust": ["toast", "toast_host", "toast_closure"],
-  "browser": ["toast.browser", "toast_closure.browser"]
+  "browser": ["toast", "toast_closure"]
 }
