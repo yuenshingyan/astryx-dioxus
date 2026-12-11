@@ -213,9 +213,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${required}.dataset.open === 'true' && ${modal}.dataset.open === 'true'`), true);
   const retained = `${required}.querySelector('.astryx-layout-content').textContent`;
   const selectedContent = await evaluate(retained);
+  await evaluate(`window.drawerRetainedBody = ${required}.querySelector('.astryx-layout-content')`);
+  assert.equal(await evaluate(`${modal}.contains(${required}) || ${required}.contains(${modal})`), false, 'stacked Drawers are siblings, not nested');
   await launch(closeButton(required));
   await waitFor(`${required}.dataset.open === 'false' && ${required}.matches(':modal')`);
   assert.equal(await evaluate(retained), selectedContent, 'selected content remains mounted in the exit');
+  assert.equal(await evaluate(`drawerRetainedBody.isConnected && drawerRetainedBody === ${required}.querySelector('.astryx-layout-content')`), true, 'the selected body node is retained, not recreated, during exit');
+  await evaluate('delete window.drawerRetainedBody');
   await escape();
   await frames();
   assert.equal(await evaluate(`${modal}.dataset.open`), 'true', 'Escape cannot fall through an exiting drawer');
@@ -340,6 +344,81 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`!${widths}.open && document.activeElement === ${button(budget)}`);
   }
   await evaluate('slowDrawer.remove()');
+
+  // Default budget, including both sides of the inclusive pinned breakpoint.
+  for (const [width, expected] of [[1200, 400], [640, 400], [420, 364], [320, 264]]) {
+    await viewport(width, 800);
+    await launch(button('Open start drawer'));
+    await waitFor(`${start}.open`);
+    assert.equal(await evaluate(`${start}.offsetWidth`), expected, `default budget at ${width}px`);
+    await escape();
+    await waitFor(`!${start}.open`);
+  }
+
+  await viewport(1200, 800);
+  await launch(formLauncher);
+  await waitFor(`${form}.open`);
+  // SSR independently verifies prop-to-token lowering. These overrides exercise
+  // the resulting CSS inputs on the real Drawer and its real Layout regions.
+  for (const [token, pixels] of [
+    ['0', 0], ['0-5', 2], ['1', 4], ['1-5', 6], ['2', 8], ['3', 12],
+    ['4', 16], ['5', 20], ['6', 24], ['8', 32], ['10', 40],
+  ]) {
+    await evaluate(`${form}.style.setProperty('--_drawer-padding', 'var(--spacing-${token})')`);
+    assert.deepEqual(await evaluate(`[
+      ${form}.querySelector('.astryx-layout-header__inner'), ${body}, ${footer}.firstElementChild
+    ].map(node => parseFloat(getComputedStyle(node).paddingInlineStart))`), [pixels, pixels, pixels], `Layout redistributes step ${token}`);
+    assert.equal(await evaluate(`(() => {
+      const c = ${content(form)};
+      const row = ${form}.querySelector('.astryx-drawer-header');
+      return Math.abs(row.getBoundingClientRect().left - c.getBoundingClientRect().left - ${pixels}) < 0.1;
+    })()`), true, `header is inset once at step ${token}`);
+  }
+  await evaluate(`${form}.style.removeProperty('--_drawer-padding');
+    ${form}.style.setProperty('--astryx-drawer-padding', '12px')`);
+  assert.equal(await evaluate(`getComputedStyle(${content(form)}).paddingInlineStart`), '12px', 'omitted prop uses theme padding');
+  await evaluate(`${form}.style.removeProperty('--astryx-drawer-padding')`);
+  assert.equal(await evaluate(`getComputedStyle(${content(form)}).paddingInlineStart`), '16px', 'unset theme uses spacing 4');
+
+  // Preserve the actual Dioxus nodes; temporary children isolate each bleed
+  // contract without introducing production showcase fixtures.
+  await evaluate(`window.drawerSavedChildren = document.createDocumentFragment();
+    drawerSavedChildren.append(...${content(form)}.childNodes)`);
+  for (const safeBottom of [0, 24]) {
+    // Requires Chromium's safe-area emulation, not a fake custom-property inset.
+    await send('Emulation.setSafeAreaInsetsOverride', {insets: {bottom: safeBottom}});
+    for (const pixels of [0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40]) {
+      await evaluate(`${form}.style.setProperty('--_drawer-padding', '${pixels}px')`);
+      assert.equal(await evaluate(`parseFloat(getComputedStyle(${content(form)}).paddingBlockEnd)`), pixels + safeBottom, `safe area added at padding ${pixels}, inset ${safeBottom}`);
+      assert.equal(await evaluate(`parseFloat(getComputedStyle(${content(form)}).getPropertyValue('--container-padding-block-end'))`), pixels, 'published bleed inset excludes safe area');
+      for (const [className, attributes, blockBleed] of [
+        ['astryx-section-wrapper', '', true],
+        ['astryx-table-scroll-wrapper', '', false],
+        ['astryx-divider astryx-divider--full-bleed', 'data-orientation="horizontal"', false],
+      ]) {
+        const metrics = await evaluate(`(() => {
+          const c = ${content(form)};
+          c.innerHTML = '<div class="${className}" ${attributes} style="height:20px"></div>';
+          const child = c.firstElementChild;
+          const rect = child.getBoundingClientRect(), parent = c.getBoundingClientRect();
+          const style = getComputedStyle(child);
+          return [Math.abs(rect.left - parent.left) < 0.1, Math.abs(rect.right - parent.right) < 0.1,
+            parseFloat(style.marginTop), parseFloat(style.marginBottom), parseFloat(getComputedStyle(c).paddingBottom)];
+        })()`);
+        assert.deepEqual(metrics.slice(0, 2), [true, true], `${className} escapes inline inset ${pixels}`);
+        if (blockBleed) {
+          assert.equal(metrics[2], -pixels, 'lone Section escapes top');
+          assert.equal(metrics[3], -pixels, 'lone Section subtracts only container inset at bottom');
+          assert.equal(metrics[4] + metrics[3], safeBottom, 'safe area survives Section bleed');
+        }
+      }
+    }
+  }
+  await send('Emulation.setSafeAreaInsetsOverride', {insets: {}});
+  await evaluate(`${content(form)}.replaceChildren(drawerSavedChildren);
+    delete window.drawerSavedChildren; ${form}.style.removeProperty('--_drawer-padding')`);
+  await escape();
+  await waitFor(`!${form}.open && document.activeElement === ${formLauncher}`);
   assert.deepEqual(exceptions, []);
   console.log('Drawer: placement, sizing, focus, scrim, sibling ordering, footer pinning, touch/hybrid input, and reduced motion passed');
 });
