@@ -33,6 +33,21 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/s
 - The integration checkpoint `b92833aadea3389ee7f5bedd353a51fa525fd0ba` passed both focused Rust suites and `tab_list` browser checks, but `tab_list_closure` threw during its initial wait: the probe was not mounted yet. Made both probe-to-strip and strip-to-tab selector chains null-safe so the existing bounded readiness wait can poll until selection mounts. No production behavior, timing limit, or assertions changed.
 - Re-read pinned upstream `TabList.tsx` and reviewed the saved source and recovery notes. Ran `node --check tests/tab_list_closure.browser.mjs` and a Node VM check of the actual initial wait expression: absent probe, absent strip, and absent tab return false; a mounted selected tab returns true. Evidence JSON parsing and `git diff --check` passed. Cargo and Chrome were not run; the coordinator must rerun the declared suites.
 
+## TabList-closure-05 verification follow-up
+
+- Reviewed the saved `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` TabList tests/showcase and recovery notes. Re-read pinned `TabList.tsx`, `TabList.spec.md`, and both `TabListShowcase` / `TabListTabsFillLayout` source templates and `.doc.mjs` metadata. The requested behavior is already present; production Rust, CSS and showcase code are unchanged.
+- **05:** Existing `tab_list.browser` assertions check navigation Tab/TabMenu composition, passive badge/status/icon slots with no nested focusable controls, and matching top/bottom bounds of divided large tabs and the large Filter Button. These are geometry/semantics checks, not image comparisons.
+- **06:** Existing `tab_list.browser` checks actual computed label/background contrast at rest, hover, pressed and selected in light/dark surface contexts. Added a narrow-width curated-menu regression: after shrinking the same navigation to 8rem, assert horizontal overflow and fades, `overflowX === 'auto'`, unchanged Home/Projects strip values, and exactly Analytics/Reports/Billing menu options. This proves the curated menu does not automatically absorb scrolling tabs.
+- **07:** Added assertions for the Tab List heading and pinned Home/Projects/Settings labels, values and order; click all three values and assert a single `aria-current` marker follows caller-owned state.
+- **08:** Added the exact Fill Layout heading, pinned value order, selection interaction and equal-width assertion after selection changes. Existing assertions check container fill, equal widths and a solid divider.
+- Checks run: `node --check tests/tab_list.browser.mjs`, JSON parsing, and `git diff --check`. Cargo, Chrome and all runtime suites are unrun here by assignment; coordinator must execute existing `tab_list` Rust and `tab_list.browser` browser suites (the separate `tab_list_closure` suites remain declared for regression coverage).
+- **BLOCKED — pinned appearance for 07/08:** no reproducible upstream reference captures or executable output-image comparison are available. Prerequisite: captures of the two pinned React templates with recorded viewport, device scale, browser, local font files, theme and selected state, plus an approved comparison tolerance and executable Rust-output image comparator. No DOM assertion here is presented as visual parity; no manual device or spoken-output checks are claimed. Parent closure stays with the coordinator.
+
+### Closure-05 evidence suite-name repair
+
+- Integration checkpoint `608efc3ec96718e1767b4de9bc1600701905282f` rejected the browser suite identifiers. Changed only the evidence array names to `tab_list` and `tab_list_closure`: the verifier appends `.browser.mjs` itself. Test assertions and production code are unchanged.
+- Verified staged closure evidence with `python3 scripts/verify_queue_contribution.py --require-closure-evidence --list` and `git diff --check`; no Cargo, Chrome or background services were run. Pinned appearance prerequisites above remain blocked.
+
 ## Blocked by file ownership
 
 - `src/lib.rs` must re-export `TabListLayout` and `TabListOverflow` alongside `TabListProps` for typed use from downstream crates. This file is outside the assigned paths. The props already accept `"hug"`/`"fill"` and `"auto"`/`"scroll"`/`"visible"` directly.

@@ -83,6 +83,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       list.getBoundingClientRect().width === list.parentElement.getBoundingClientRect().width &&
       getComputedStyle(list).borderBlockEndStyle === 'solid';
   })()`), 'fill distributes width equally above a divider');
+  assert.equal(await evaluate(`${fill}.parentElement.previousElementSibling.textContent`), 'TabList — Fill Layout');
+  assert.deepEqual(await evaluate(`[...${fill}.querySelectorAll('[data-tab-value]')].map(tab => tab.dataset.tabValue)`),
+    ['home', 'projects', 'settings'], 'fill recipe retains the pinned navigation values');
+  await evaluate(`${fill}.querySelector('[data-tab-value=settings]').click()`);
+  await waitFor(`${fill}.querySelector('[data-tab-value=settings]').getAttribute('aria-current') === 'true'`);
+  assert.equal(await evaluate(`${fill}.querySelectorAll('[aria-current=true]').length`), 1);
+  assert.ok(await evaluate(`(() => {
+    const widths = [...${fill}.querySelectorAll('[data-tab-value]')].map(tab => tab.getBoundingClientRect().width);
+    return Math.max(...widths) - Math.min(...widths) < 1;
+  })()`), 'fill remains equal-width after controlled selection changes');
   assert.ok(await evaluate(`(() => {
     const list = ${named('Items')};
     const tab = list.querySelector('.astryx-tab').getBoundingClientRect();
@@ -143,6 +153,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${menuTrigger}.getAttribute('aria-expanded') === 'true'`);
   assert.deepEqual(await evaluate(`[...${menu}.querySelectorAll('[role=menuitemradio]')].map(item => item.getAttribute('aria-label'))`),
     ['Analytics', 'Reports', 'Billing']);
+  // A curated menu must not absorb strip tabs when space becomes scarce.
+  await evaluate(`${menu}.style.inlineSize = '8rem'`);
+  await waitFor(`(() => {
+    const strip = ${menu}.querySelector('.astryx-tab-strip');
+    return strip.scrollWidth > strip.clientWidth &&
+      (strip.hasAttribute('data-tab-overflow-left') || strip.hasAttribute('data-tab-overflow-right'));
+  })()`);
+  assert.equal(await evaluate(`getComputedStyle(${menu}.querySelector('.astryx-tab-strip')).overflowX`), 'auto',
+    'curated navigation coexists with scrolling');
+  assert.deepEqual(await evaluate(`[...${menu}.querySelectorAll('.astryx-tab-strip > [data-tab-value]:not([data-tab-menu])')].map(tab => tab.dataset.tabValue)`),
+    ['home', 'projects'], 'narrowing does not replace navigation tabs with menu items');
+  assert.deepEqual(await evaluate(`[...${menu}.querySelectorAll('[role=menuitemradio]')].map(item => item.getAttribute('aria-label'))`),
+    ['Analytics', 'Reports', 'Billing'], 'narrowing does not automatically populate the curated menu');
+  await evaluate(`${menu}.style.removeProperty('inline-size')`);
   await evaluate(`${menu}.querySelector('[aria-label="Reports"]').click()`);
   await waitFor(`${menuTrigger}.getAttribute('aria-current') === 'true' && ${menuTrigger}.getAttribute('aria-expanded') === 'false'`);
   assert.equal(await evaluate(`${menu}.querySelector('[data-tab-value=home]').getAttribute('aria-current')`), null);
@@ -207,6 +231,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await checkContrast(rest, `${scheme} pressed`);
     await send('Input.dispatchMouseEvent', {type: 'mouseMoved', buttons: 1, x: 0, y: 0});
     await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', x: 0, y: 0, clickCount: 1});
+  }
+  assert.equal(await evaluate("document.querySelector('#tab-list-examples > h2').textContent"), 'Tab List');
+  assert.deepEqual(await evaluate(`[...${basic}.querySelectorAll('[data-tab-value]')].map(tab => [tab.dataset.tabValue, tab.querySelector('.astryx-tab__label > span').textContent])`),
+    [['home', 'Home'], ['projects', 'Projects'], ['settings', 'Settings']],
+    'TabListShowcase retains the pinned labels, values and order');
+  for (const value of ['projects', 'settings', 'home']) {
+    await evaluate(`${basic}.querySelector('[data-tab-value=${value}]').click()`);
+    await waitFor(`${basic}.querySelector('[data-tab-value=${value}]').getAttribute('aria-current') === 'true'`);
+    assert.equal(await evaluate(`${basic}.querySelectorAll('[aria-current=true]').length`), 1,
+      'the basic recipe accepts selection through its caller-owned state');
   }
   assert.deepEqual(exceptions, []);
   console.log('TabList: semantics, geometry, overflow modes, curated menu and contrast passed');

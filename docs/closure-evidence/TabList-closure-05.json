@@ -1,0 +1,11 @@
+{
+  "assignment": "TabList-closure-05",
+  "requirements": {
+    "TabList:05": "Existing tab_list.browser asserts three navigation Tab/TabMenu stops, curated menu selection, badge variants/text, decorative icon aria-hidden wrappers, status labels and zero nested focusable controls in passive slots. Its 'same-size actions share the tab baseline and sit at the end' assertion compares divided large Tab and large Filter Button top/bottom bounds within 1px. Production behavior unchanged; browser execution deferred to coordinator.",
+    "TabList:06": "Existing tab_list.browser checkContrast asserts >=4.5:1 computed label/composited surface contrast for rest, hover, pressed and selected in light/dark, and verifies hover/pressed backgrounds change. Added 'curated navigation coexists with scrolling', unchanged Home/Projects strip values and exact Analytics/Reports/Billing menu assertions after narrowing to 8rem, with actual overflow/fade readiness. Runtime unrun by assignment.",
+    "TabList:07": "Reviewed pinned TabListShowcase.tsx and .doc.mjs metadata (TabList / Tab List). Added tab_list.browser heading and exact Home/Projects/Settings label/value/order comparisons, followed by all three selection clicks and single aria-current assertions. BLOCKED for pinned appearance: no reproducible upstream captures or executable output-image comparison; requires fixed viewport, scale, browser, fonts, theme/state captures and approved image comparison tolerance. DOM checks do not prove visual parity.",
+    "TabList:08": "Reviewed pinned TabListTabsFillLayout.tsx and .doc.mjs metadata. tab_list.browser asserts the exact TabList — Fill Layout heading, pinned value order, equal widths and container width plus solid divider, and now equal widths after selecting Settings with exactly one aria-current marker. BLOCKED for pinned appearance pending reproducible upstream captures and executable output-image comparison with fixed viewport, scale, browser, fonts, theme/state and approved tolerance. Runtime unrun; no manual device or spoken-output claim."
+  },
+  "rust": ["tab_list", "tab_list_closure"],
+  "browser": ["tab_list", "tab_list_closure"]
+}
