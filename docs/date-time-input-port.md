@@ -1,5 +1,65 @@
 # Date and Time Input: native picker checkpoint
 
+## DateTimeInput-closure-17 (agent-07; requirements 17–20 only)
+
+Read AGENTS.md, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification routing;
+no DateTimeInput recovery patch to replay). Reviewed current DateTimeInput and
+pinned source/doc at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Cached source/doc
+Git blobs match `5c290d11c7c666ee828bc1403fcdeba00bfc882c` /
+`fc9e27ced128aabd75768d95f401700ee81457a0`. Re-fetched the two named template
+metadata files and Validation source; their blobs match `7d43d50f6e26047801295c41a59c57a1e115f35c`,
+`244f2e18177045cc393bd7c58f06f409dd109cea` and `b902d474f5e7f357b2b5f67ce91ae628d1f05bbe`.
+
+Existing production behavior was retained. No production or CSS changes.
+
+- **17 (native subset):** Added five refusal fixtures to `date_time_input_closure`
+  browser suite. Assertions compare visible time/date messages for caller warning,
+  success, nonempty error, empty error and bare error. They assert retained time
+  invalidity and description under a date error, and restored visible time error
+  after date recovery. These are native bound refusals, not typed-entry tests.
+- **18 (native subset):** Extended
+  `disabled_segments_keep_the_combined_contract_and_describe_the_reason` to check
+  both disabled description references, no negative tabindex, and no caller row
+  class on native inputs. New browser DOM-contract fixture asserts change-before-
+  caller-input/change order, mounted-ref focus on the date input, date-only ID/
+  ARIA/description, row-only inline style/class, focusable readonly aria-disabled
+  inputs, both disabled descriptions, canceled click/ArrowUp but uncanceled Tab,
+  restored native values and unchanged controlled output on blocked edits, and
+  caller callbacks still running on blocked date events. Existing browser suite
+  retains actual Tab traversal and disabled-reason tooltip assertions.
+- **19:** Pinned showcase metadata says desktop calendar/time and touch Date/Time
+  sheet. This describes the example, not default routing: the pinned component
+  docs explicitly default to `adaptive-native`. No native fixture is labeled a
+  faithful implementation of that showcase.
+- **20:** Existing scheduling recipe retained, with browser assertions added for
+  all three pinned labels, ISO values, severities, messages, error-only invalidity,
+  and edits retaining the caller-owned status. This checks semantics/interaction,
+  not pinned appearance.
+
+**BLOCKED (17 typed / callback-sensitive date precedence; 18 non-native surfaces;
+19 pointer/sheet showcase):** There is still no DateTimeInput typed entry,
+`onEntryErrorChange` or presentation API. Upstream allows caller date-error
+replacement with that callback; the native-only port currently allows it without
+such an API. Native tests document existing behavior, not that missing conditional
+contract. Completion needs coordinator-supplied embeddable DateInput/TimeInput
+entry contracts, callback API/re-exports and coordinated touch calendar/time
+surfaces, or approval to edit their external owners and `src/lib.rs`. Do not
+implement duplicate parsers or pretend the native inputs are typed entry.
+
+**BLOCKED (pinned appearance, including Validation):** Reproducible reference
+captures from the pinned original plus an executable actual-output image
+comparison are required. Neither is available here; DOM/SSR assertions do not
+prove visual parity. No manual device or spoken-output checks were performed.
+
+Local checks: direct rustfmt, Node syntax checks for both browser suites, upstream
+Git blob verification and `git diff --check`. Cargo and Chrome were not run by
+instruction; all runtime assertions above await coordinator execution. Declared
+executable suites: Rust `date_time_input`, `date_time_input_closure`; browser
+`date_time_input`, `date_time_input_closure`. Evidence:
+`docs/closure-evidence/DateTimeInput-closure-17.json`. Parent closure remains with
+the coordinator.
+
 ## DateTimeInput-closure-13 (agent-07; requirements 13–16 only)
 
 Read `AGENTS.md`, these port notes, recovery notes, and saved result

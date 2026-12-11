@@ -142,6 +142,59 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${constraintDate}.getAttribute('aria-invalid') === 'true'`);
   await evaluate(`${constraintDate}.value = ''; ${constraintDate}.dispatchEvent(new Event('change', {bubbles:true}))`);
   await waitFor(`${constraintRoot}.querySelector('output').textContent === '' && !${constraintDate}.hasAttribute('aria-invalid') && !${constraintRoot}.querySelector('.astryx-field-status')`);
+  // Native refusal precedence: caller errors need a message; other severities never mask rejection.
+  for (const id of ['refusal-warning', 'refusal-success', 'refusal-error', 'refusal-empty-error', 'refusal-bare-error']) {
+    const root = `document.getElementById('${id}')`;
+    const date = `${root}.querySelector('input[type=date]')`;
+    const time = `${root}.querySelector('input[type=time]')`;
+    const status = `${root}.querySelector('.astryx-field-status')`;
+    const callerWins = id === 'refusal-error';
+    await evaluate(`${time}.value = '11:00'; ${time}.dispatchEvent(new Event('input', {bubbles:true}))`);
+    await waitFor(`${status}?.textContent.trim() === ${JSON.stringify(callerWins ? 'Caller error' : 'Enter a time within the allowed range.')}`);
+    assert.equal(await evaluate(`${time}.getAttribute('aria-invalid')`), 'true', id);
+    assert.ok(await evaluate(`${time}.getAttribute('aria-describedby').split(' ').includes(${status}.id)`), id);
+    await evaluate(`${date}.value = '2026-03-09'; ${date}.dispatchEvent(new Event('change', {bubbles:true})); ${date}.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true}))`);
+    await waitFor(`${status}?.textContent.trim() === ${JSON.stringify(callerWins ? 'Caller error' : 'Enter a date within the allowed range.')}`);
+    // A date error replaces the visible time message, but must not discard its accessible description.
+    assert.ok(await evaluate(`${time}.getAttribute('aria-describedby').split(' ').some(id => document.getElementById(id)?.textContent.trim() === ${JSON.stringify(callerWins ? 'Caller error' : 'Enter a time within the allowed range.')})`), id);
+    await evaluate(`${date}.value = '2026-03-10'; ${date}.dispatchEvent(new Event('change', {bubbles:true}))`);
+    await waitFor(`${status}?.textContent.trim() === ${JSON.stringify(callerWins ? 'Caller error' : 'Enter a time within the allowed range.')}`);
+    assert.equal(await evaluate(`${time}.getAttribute('aria-invalid')`), 'true', `${id}: date recovery retains time rejection`);
+  }
+
+  const contract = "document.getElementById('date-time-input-dom-contract')";
+  const contractDate = `${contract}.querySelector('input[type=date]')`;
+  const contractTime = `${contract}.querySelector('input[type=time]')`;
+  const contractEvents = `${contract}.querySelector('.events').textContent`;
+  const reset = () => evaluate(`${contract}.querySelector('.reset').click()`);
+  await evaluate(`${contract}.querySelector('.focus-ref').click()`);
+  await waitFor(`document.activeElement === ${contractDate}`);
+  assert.equal(await evaluate(`${contractDate}.id`), 'date-time-contract-date');
+  assert.equal(await evaluate(`${contractDate}.getAttribute('aria-label')`), 'Contract date');
+  assert.ok(await evaluate(`${contractDate}.getAttribute('aria-describedby').includes('date-time-contract-description')`));
+  assert.ok(await evaluate(`!(${contractTime}.getAttribute('aria-describedby') ?? '').includes('date-time-contract-description')`));
+  assert.ok(await evaluate(`${contract}.querySelector('.closure-row').style.columnGap === '13px' && !${contractDate}.style.columnGap && !${contractTime}.style.columnGap`));
+  for (const [event, value, expected] of [['input', '2026-03-11', 'change,input'], ['change', '2026-03-12', 'change,dom-change']]) {
+    await reset();
+    await evaluate(`${contractDate}.value = '${value}'; ${contractDate}.dispatchEvent(new Event('${event}', {bubbles:true}))`);
+    await waitFor(`${contractEvents} === '${expected}'`);
+    assert.equal(await evaluate(`${contract}.querySelector('.value').textContent`), `${value}T14:30`);
+  }
+  await evaluate(`${contract}.querySelector('.lock').click()`);
+  await waitFor(`${contractDate}.readOnly && ${contractTime}.readOnly`);
+  for (const input of [contractDate, contractTime]) {
+    await evaluate(`${input}.focus()`);
+    await waitFor(`document.activeElement === ${input}`);
+    assert.ok(await evaluate(`!${input}.disabled && ${input}.getAttribute('aria-disabled') === 'true'`));
+    assert.ok(await evaluate(`${input}.getAttribute('aria-describedby').split(' ').some(id => document.getElementById(id)?.textContent === 'Contract is locked')`));
+    assert.equal(await evaluate(`${input}.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true}))`), false, 'locked picker opening is canceled');
+    assert.equal(await evaluate(`${input}.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowUp', bubbles:true, cancelable:true}))`), false, 'locked typing/stepping is canceled');
+    assert.equal(await evaluate(`${input}.dispatchEvent(new KeyboardEvent('keydown', {key:'Tab', bubbles:true, cancelable:true}))`), true, 'Tab is not canceled');
+    await evaluate(`${input}.value = '${input === contractDate ? '2026-03-13' : '09:00'}'; ${input}.dispatchEvent(new Event('change', {bubbles:true}))`);
+    assert.equal(await evaluate(`${contract}.querySelector('.value').textContent`), '2026-03-12T14:30');
+  }
+  await waitFor(`${contractDate}.value === '2026-03-12' && ${contractTime}.value === '14:30'`);
+  assert.ok((await evaluate(contractEvents)).includes('click,key,key,dom-change'), 'caller handlers still run for blocked date events');
   assert.deepEqual(exceptions, []);
   console.log('DateTimeInput closure: native default, explicit, nearest FormLayout and override policies passed');
 });
