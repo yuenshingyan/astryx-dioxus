@@ -343,7 +343,11 @@ fn TokenizerSourceProbe(
             request.query
         });
         request.update.call(items(&["Alpha", "Beta"]));
-        items(&["Beta", "Gamma"])
+        // IDs must stay stable across publications: Beta is 2 and the new Gamma is 3.
+        items(&["Alpha", "Beta", "Gamma"])
+            .into_iter()
+            .skip(1)
+            .collect()
     });
     let key = name.clone();
     let remote = use_callback(move |request: TokenizerSearchRequest| {
