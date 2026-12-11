@@ -2,6 +2,58 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 // Behavioral evidence only: this suite does not claim pinned visual parity.
+// Table-closure-33: the named job recipe must keep its custom gray dot distinct
+// from semantic glyphs and the caller-selected warning clock.
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  const jobs = `document.getElementById('table-row-status-jobs')`;
+  await waitFor(`${jobs}?.tBodies[0]?.rows.length === 6`);
+  assert.deepEqual(await evaluate(`[...${jobs}.tHead.rows[0].cells].map(cell => cell.textContent.trim())`),
+    ['Row status', 'Job', 'Owner', 'State']);
+  assert.deepEqual(await evaluate(`[...${jobs}.tBodies[0].rows].map(row =>
+    [...row.cells].slice(1).map(cell => cell.textContent.trim()))`), [
+    ['build-core', 'Ava', 'failed'],
+    ['lint', 'Liam', 'running'],
+    ['unit-tests', 'Zoe', 'succeeded'],
+    ['docsite-deploy', 'Max', 'queued'],
+    ['smoke-test', 'Mia', 'succeeded'],
+    ['snapshot-review', 'Noah', 'needsAttention'],
+  ], 'all six pinned jobs preserve owner/state column positions');
+  assert.deepEqual(await evaluate(`(() => {
+    const table = ${jobs};
+    const cells = [...table.tBodies[0].rows].map(row => row.cells[0]);
+    const marker = cells[3].querySelector('[role=img]');
+    const dot = marker.querySelector('.astryx-table-row-status__dot');
+    const original = table.style.getPropertyValue('--color-icon-gray');
+    const priority = table.style.getPropertyPriority('--color-icon-gray');
+    const semanticGlyph = cells[0].querySelector('svg').outerHTML;
+    const paints = ['rgb(17, 34, 51)', 'rgb(68, 85, 102)'].map(color => {
+      table.style.setProperty('--color-icon-gray', color);
+      return getComputedStyle(dot).backgroundColor;
+    });
+    if (original) table.style.setProperty('--color-icon-gray', original, priority);
+    else table.style.removeProperty('--color-icon-gray');
+    const bounds = dot.getBoundingClientRect();
+    return {
+      label: marker.getAttribute('aria-label'),
+      paints,
+      dimensions: [bounds.width, bounds.height],
+      hasGlyph: !!marker.querySelector('svg'),
+      clock: !!cells[1].querySelector('svg circle'),
+      semanticGlyphUnchanged: semanticGlyph === cells[0].querySelector('svg').outerHTML,
+    };
+  })()`), {
+    label: 'Queued',
+    paints: ['rgb(17, 34, 51)', 'rgb(68, 85, 102)'],
+    dimensions: [8, 8],
+    hasGlyph: false,
+    clock: true,
+    semanticGlyphUnchanged: true,
+  }, 'the queued marker stays an 8px dot while custom gray paint changes; it does not select a semantic glyph');
+  assert.deepEqual(exceptions, []);
+});
 // Table-closure-29: verify the existing Resizable Columns recipe's caller data.
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
