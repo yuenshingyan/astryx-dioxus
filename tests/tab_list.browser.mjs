@@ -75,6 +75,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await expectFades(true, false);
 
   const named = label => `document.querySelector('#tab-list-examples nav[aria-label="${label}"]')`;
+  for (const title of ['With Actions', 'With Badge', 'With Icons', 'With Overflow Menu']) {
+    assert.equal(await evaluate(`[...document.querySelectorAll('#tab-list-examples > h3')].filter(heading => heading.textContent === 'TabList — ${title}').length`), 1,
+      `the pinned ${title} recipe is registered exactly once`);
+  }
   const fill = named('Fill layout');
   assert.ok(await evaluate(`(() => {
     const list = ${fill};
@@ -100,6 +104,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return Math.abs(tab.top - action.top) < 1 && Math.abs(tab.bottom - action.bottom) < 1 &&
       action.left > list.querySelector('[data-tab-value=archived]').getBoundingClientRect().right;
   })()`), 'same-size actions share the tab baseline and sit at the end');
+
+  const actions = named('Items');
+  assert.deepEqual(await evaluate(`[...${actions}.querySelectorAll('[data-tab-value]')].map(tab => [tab.dataset.tabValue, tab.querySelector('.astryx-tab__label > span').textContent])`),
+    [['all', 'All items'], ['active', 'Active'], ['archived', 'Archived']]);
+  assert.deepEqual(await evaluate(`[...${actions}.querySelectorAll('.astryx-tab-strip > div > button')].map(button => button.getAttribute('aria-label') ?? button.textContent.trim())`),
+    ['Filter', 'New item'], 'actions keep their pinned order and accessible names');
+  for (const dir of ['ltr', 'rtl']) {
+    await evaluate(`${actions}.dir = '${dir}'`);
+    assert.ok(await evaluate(`(() => {
+      const list = ${actions};
+      const first = list.querySelector('[data-tab-value=all]').getBoundingClientRect();
+      const last = list.querySelector('[data-tab-value=archived]').getBoundingClientRect();
+      const filter = list.querySelector('button[aria-label="Filter"]').getBoundingClientRect();
+      const create = list.querySelector('.astryx-tab-strip > div > button:last-child').getBoundingClientRect();
+      const strip = list.querySelector('.astryx-tab-strip').getBoundingClientRect();
+      return list.dataset.size === 'lg' && list.dataset.divider === 'true' &&
+        Math.abs(first.top - create.top) < 1 && Math.abs(first.bottom - create.bottom) < 1 &&
+        ('${dir}' === 'ltr'
+          ? Math.abs(first.left - strip.left) < 1 && filter.left > last.right && Math.abs(create.right - strip.right) < 1
+          : Math.abs(first.right - strip.right) < 1 && filter.right < last.left && Math.abs(create.left - strip.left) < 1);
+    })()`), `tabs align to inline start and both actions to inline end in ${dir}`);
+  }
+  await evaluate(`${actions}.removeAttribute('dir')`);
 
   for (const dir of ['ltr', 'rtl']) {
     assert.ok(await evaluate(`(() => {
@@ -171,11 +198,45 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${menuTrigger}.getAttribute('aria-current') === 'true' && ${menuTrigger}.getAttribute('aria-expanded') === 'false'`);
   assert.equal(await evaluate(`${menu}.querySelector('[data-tab-value=home]').getAttribute('aria-current')`), null);
 
+  for (const label of ['Analytics', 'Reports', 'Billing']) {
+    await evaluate(`${menuTrigger}.click()`);
+    await waitFor(`${menuTrigger}.getAttribute('aria-expanded') === 'true'`);
+    await evaluate(`${menu}.querySelector('[role=menuitemradio][aria-label="${label}"]').click()`);
+    await waitFor(`${menuTrigger}.getAttribute('aria-current') === 'true' && ${menuTrigger}.getAttribute('aria-expanded') === 'false'`);
+    await evaluate(`${menuTrigger}.click()`);
+    await waitFor(`${menuTrigger}.getAttribute('aria-expanded') === 'true'`);
+    assert.deepEqual(await evaluate(`[...${menu}.querySelectorAll('[role=menuitemradio][aria-checked=true]')].map(item => item.getAttribute('aria-label'))`),
+      [label], 'each curated option updates caller-owned selection and persists on reopening');
+    await evaluate(`${menuTrigger}.click(); ${menu}.querySelector('[data-tab-value=home]').click()`);
+    await waitFor(`${menu}.querySelector('[data-tab-value=home]').getAttribute('aria-current') === 'true'`);
+    assert.equal(await evaluate(`${menuTrigger}.getAttribute('aria-current')`), null,
+      'returning to an inline tab clears the menu current marker');
+  }
+
   const badge = named('Mail folders');
   assert.deepEqual(await evaluate(`[...${badge}.querySelectorAll('.astryx-badge')].map(item => [item.dataset.variant, item.textContent.trim()])`),
     [['error', '5'], ['neutral', '2']]);
   const icons = named('Icon tabs');
   assert.equal(await evaluate(`${icons}.querySelectorAll('.astryx-tab__icon[aria-hidden="true"] > svg').length`), 2);
+  assert.deepEqual(await evaluate(`[...${badge}.querySelectorAll('[data-tab-value]')].map(tab => [tab.dataset.tabValue, tab.querySelector('.astryx-tab__label > span').textContent, [...tab.querySelectorAll('.astryx-badge')].map(item => [item.dataset.variant, item.textContent.trim()])])`),
+    [['inbox', 'Inbox', [['error', '5']]], ['sent', 'Sent', []], ['drafts', 'Drafts', [['neutral', '2']]]],
+    'urgent and informational counts belong to Inbox and Drafts, not Sent');
+  assert.deepEqual(await evaluate(`[...${icons}.querySelectorAll('[data-tab-value]')].map(tab => [tab.dataset.tabValue, tab.querySelector('.astryx-tab__label > span').textContent])`),
+    [['home', 'Home'], ['settings', 'Settings']]);
+  assert.ok(await evaluate(`[...${icons}.querySelectorAll('[data-tab-value]')].every(tab => {
+    const icon = tab.querySelector('.astryx-tab__icon');
+    const label = tab.querySelector('.astryx-tab__label');
+    return icon.getAttribute('aria-hidden') === 'true' && !!icon.querySelector('svg path') &&
+      icon.getBoundingClientRect().right <= label.getBoundingClientRect().left;
+  })`), 'each decorative icon leads its visible text label');
+  for (const [list, values] of [[actions, ['all', 'active', 'archived']], [badge, ['inbox', 'sent', 'drafts']], [icons, ['home', 'settings']]]) {
+    for (const value of values) {
+      await evaluate(`${list}.querySelector('[data-tab-value=${value}]').click()`);
+      await waitFor(`${list}.querySelector('[data-tab-value=${value}]').getAttribute('aria-current') === 'true'`);
+      assert.equal(await evaluate(`${list}.querySelectorAll('[aria-current=true]').length`), 1,
+        'each recipe accepts tab selection with exactly one current marker');
+    }
+  }
   const status = named('Environments');
   assert.deepEqual(await evaluate(`[...${status}.querySelectorAll('.astryx-status-dot')].map(item => item.getAttribute('aria-label'))`),
     ['Healthy', 'Degraded']);
