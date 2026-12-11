@@ -2,6 +2,29 @@
 
 ## Closure assignment TimeInput-closure-13 (focused tests; partial, blocked)
 
+### Integration repair
+
+Reviewed checkpoint `ab77f164fd8bd287f020e588a01c246d48bff722` without
+merging it and read the full supplied check log. The coordinator reported both
+focused Rust suites and browser `time_input` passing. Browser
+`time_input_closure` reached the late recipe section but timed out waiting for
+`time-input-showcase` to return to text after the native Base-prop interactions.
+The earlier fine/coarse/fine routing assertions had completed.
+
+Recipe checks now navigate to a fresh fixture for each initial pointer mode,
+with focus and empty controlled-output readiness checks. This isolates recipe
+commits from earlier probes' focus/value/surface mutations; it does not retry a
+failed assertion or remove the earlier live pointer-switch comparisons. Typed
+recipe edits explicitly commit with Enter, so period-less `11:30` also commits
+when the environment's default format is twelve-hour. Exact accepted ISO output,
+clearing, rejected-window output and native min/max assertions remain.
+
+No production code changed. Local Node syntax checks, evidence JSON parsing and
+`git diff --check` passed. Cargo, Chrome, services and runtime suites were not
+run, as instructed. The underlying late-switch cause was not reproduced locally;
+the coordinator must rerun the declared suites to validate this fixture repair.
+Existing appearance, sheet and physical-picker blockers below remain unchanged.
+
 Read AGENTS.md, these port notes and recovery notes before changes; reviewed
 saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification
 only). Inspected current TimeInput and pinned upstream `TimeInput.tsx` (cached

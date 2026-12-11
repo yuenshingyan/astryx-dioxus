@@ -306,9 +306,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await evaluate(`${base}.value = '10:01'; ${base}.dispatchEvent(new Event('input', {bubbles:true, cancelable:true}))`);
     await waitFor(`${baseEvents}.endsWith('change:10:01,input')`);
     await evaluate(`${base}.blur()`);
-    // :15–:16 test actual controlled recipe edits, not just their headings.
+    // :15–:16 use a fresh recipe fixture for each initial pointer configuration.
+    // Earlier probes mutate controlled values, focus and native surfaces. Keep
+    // recipe commits independent of that state; live fine/coarse/fine switching
+    // remains asserted above, rather than retried here after a failed switch.
     for (const coarse of [false, true]) {
       await pointer(coarse);
+      await evaluate('window.timeRecipePreviousDocument = true');
+      await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8326'});
+      await waitFor("!window.timeRecipePreviousDocument && document.getElementById('time-input-showcase-value')?.textContent === ''");
+      await send('Page.bringToFront');
+      await waitFor('document.hasFocus()');
       for (const [id, values] of [
         ['showcase', ['11:30', '']], ['constrained', ['17:00', '22:00', '']],
       ]) {
@@ -317,8 +325,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         await waitFor(`${input}.type === '${coarse ? 'time' : 'text'}'`);
         for (const text of values) {
           await evaluate(`${input}.focus()`);
+          await waitFor(`document.activeElement === ${input}`);
           await settle();
           await evaluate(`${input}.value = '${text}'; ${input}.dispatchEvent(new Event('${coarse ? 'change' : 'input'}', {bubbles:true}))`);
+          await settle();
+          // The default locale can be 12h: a period-less 11:30 is an
+          // incomplete edit until Enter, unlike the complete 17:00/22:00.
+          if (!coarse) await press(`time-input-${id}`, 'Enter');
           await waitFor(`${output} === '${text}'`);
         }
         if (id === 'constrained') {
