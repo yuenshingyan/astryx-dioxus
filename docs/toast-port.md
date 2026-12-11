@@ -171,6 +171,43 @@ authorized by the coordinator. The Node style assertions and existing DOM tests
 do not prove visual parity. No modal registry changes or Toast-only substitute
 were made; the existing shared-registry dependency remains with the coordinator.
 
+## Toast-closure-05 focused follow-up
+
+Read `AGENTS.md`, the port/recovery notes, and the full saved diff at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before changes. It routes private
+Stack Toast verification and supplies no missing public Toast patch. Retrieved
+and read `Toast.tsx`, `Toast.doc.mjs`, `types.ts`, `ToastViewport.tsx`, and the
+`ToastShowcase.tsx`/`.doc.mjs` pair at pinned revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Assigned slot, custom-renderer, attribute-ownership and imperative showcase
+behavior already exists; production code and styles are unchanged. Extended
+`toast_closure` with
+`per_toast_custom_layout_keeps_timing_and_dismisses_only_its_own_card`: asserts
+rich body/link slots, all resolved settings, themed outer card and 2300ms timing,
+no default inner/actions or injected close/live semantics, coexistence with an
+ordinary default card, and exactly-once Manual dismissal via the renderer's
+callback without removing the ordinary card. This invokes the callback directly,
+not a browser click. `custom_inline_layout_without_controls_gets_no_injected_close`
+asserts a custom renderer without controls gets none injected while retaining
+the outer card and default timer. Existing `toast` and `toast_host` cover rich
+slots, owned attributes and hosted custom defaults. `toast.browser` now checks
+the named Show toast trigger creates one default-timed viewport row with one
+Dismiss control, and dismissing it leaves the persistent inline preview intact.
+These executable Rust/browser suites are declared but not run here.
+
+Validation: standalone rustfmt, Node syntax check and `git diff --check` only.
+No Cargo, Chrome, background service, device checks or spoken-output checks.
+Coordinator owns suite execution. Toast:07 modal closure remains **BLOCKED** on
+the shared modal outlet registry and renderer-safe host described below; no
+Toast-only substitute was added. Safe-area hardware behavior is not claimed by
+the existing narrow-viewport DOM assertions. Pinned appearance (including the
+named Toast showcase) remains **BLOCKED** on reproducible public Toast reference
+captures with revision, viewport, theme, fonts and animation checkpoints, and an
+executable rendered-output comparison. Coordinator-provided captures or explicit
+authorization for reference capture generation and comparison execution are
+required; existing private Stack Toast captures do not cover this recipe.
+
 ## Blocked
 
 - Toast:07 (modal): The existing top-layer popover uses the shared writer inside an identifiable active native modal. It does not guess when focus cannot identify the active modal and does not move renderer-owned cards. The viewport controls remain inert outside the modal. Full parity requires a shared Layer modal-outlet registry (`src/layer/modal_outlet.rs`, not present; registration/export in `src/layer/mod.rs`) and a renderer-safe host. Native presentation integration belongs in `src/dialog/dialog.js` (also used by AlertDialog), `src/drawer/use_drawer_dialog_presence.js`, `src/bottom_sheet/host.js`, and `src/mobile_nav/mobile_nav.js`. No Toast-only registry was added.

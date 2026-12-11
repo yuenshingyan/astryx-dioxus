@@ -4,8 +4,8 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    ShowToastFn, Toast, ToastCollisionBehavior, ToastDismissReason, ToastOptions, ToastType,
-    ToastViewport, use_toast,
+    ShowToastFn, Toast, ToastCollisionBehavior, ToastContentRenderProps, ToastDismissReason,
+    ToastOptions, ToastType, ToastViewport, use_toast,
 };
 
 thread_local! {
@@ -127,6 +127,104 @@ fn action_button_and_link_are_persistent_native_controls() {
     assert!(!html.contains("data-duration="), "{html}");
     assert!(html.contains("Item deleted"));
     assert!(html.contains("Your report is ready."));
+}
+
+#[test]
+fn per_toast_custom_layout_keeps_timing_and_dismisses_only_its_own_card() {
+    let (mut dom, show) = setup();
+    let custom_dismiss = Rc::new(RefCell::new(None));
+    let captured_dismiss = custom_dismiss.clone();
+    let reasons = Rc::new(RefCell::new(Vec::new()));
+    let recorded_reasons = reasons.clone();
+    show(ToastOptions {
+        r#type: ToastType::Error,
+        is_auto_hide: Some(true),
+        auto_hide_duration: Some(2300),
+        end_content: Some(rsx! { a { href: "#custom-report", "Read report" } }),
+        render_content: Some(Rc::new(move |props: ToastContentRenderProps| {
+            assert_eq!(props.r#type, ToastType::Error);
+            assert!(props.is_auto_hide);
+            assert_eq!(props.auto_hide_duration, 2300);
+            captured_dismiss.replace(Some(props.dismiss.clone()));
+            rsx! {
+                article { "data-testid": "custom-toast-layout",
+                    {props.body}
+                    {props.end_content}
+                    button { r#type: "button", onclick: move |_| (props.dismiss)(), "Close report" }
+                }
+            }
+        })),
+        on_hide: Some(Rc::new(move |reason| {
+            recorded_reasons.borrow_mut().push(reason)
+        })),
+        ..ToastOptions::new(rsx! { strong { "Rich report body" } })
+    });
+    let ordinary = show(persistent("Ordinary library notice"));
+    let html = render(&mut dom);
+    let rows: Vec<_> = html
+        .split("class=\"astryx-toast-viewport__row\"")
+        .skip(1)
+        .collect();
+    assert_eq!(rows.len(), 2, "{html}");
+    let custom = rows[0];
+    assert!(custom.contains("data-duration=\"2300\""), "{custom}");
+    assert!(custom.contains("astryx-toast astryx-hosted-toast"));
+    assert!(custom.contains("data-type=\"error\""));
+    assert!(custom.contains("<strong>Rich report body</strong>"));
+    assert!(custom.contains("<a href=\"#custom-report\">Read report</a>"));
+    assert!(custom.contains("Close report"));
+    assert_eq!(custom.matches("<button").count(), 1);
+    for forbidden in [
+        "astryx-hosted-toast__inner",
+        "astryx-hosted-toast__actions",
+        "aria-label=\"Dismiss\"",
+        "role=\"alert\"",
+        "role=\"status\"",
+        "aria-live=",
+    ] {
+        assert!(!custom.contains(forbidden), "{forbidden}: {custom}");
+    }
+    assert!(rows[1].contains("Ordinary library notice"));
+    assert!(rows[1].contains("astryx-hosted-toast__inner"));
+    assert!(rows[1].contains("aria-label=\"Dismiss\""));
+    let dismiss = custom_dismiss
+        .borrow()
+        .clone()
+        .expect("renderer receives dismiss");
+    dismiss();
+    dismiss();
+    let html = render(&mut dom);
+    assert!(!html.contains("Rich report body"));
+    assert!(html.contains("Ordinary library notice"));
+    assert_eq!(*reasons.borrow(), [ToastDismissReason::Manual]);
+    ordinary();
+}
+
+#[test]
+fn custom_inline_layout_without_controls_gets_no_injected_close() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Toast {
+                body: rsx! { em { "Caller controls this layout" } },
+                on_dismiss: |_| {},
+                render_content: |props: ToastContentRenderProps| {
+                    assert_eq!(props.r#type, ToastType::Info);
+                    assert!(props.is_auto_hide);
+                    assert_eq!(props.auto_hide_duration, 5000);
+                    assert!(props.end_content.is_none());
+                    rsx! { article { {props.body} } }
+                },
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    assert!(html.contains("astryx-toast astryx-toast-surface"));
+    assert!(html.contains("data-duration=\"5000\""));
+    assert!(html.contains("<article><em>Caller controls this layout</em></article>"));
+    assert!(!html.contains("<button"));
+    assert!(!html.contains("astryx-toast-surface__inner"));
+    assert!(!html.contains("astryx-toast-surface__actions"));
 }
 
 #[test]

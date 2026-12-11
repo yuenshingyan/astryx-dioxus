@@ -21,6 +21,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const showcaseToast = row('Document saved successfully');
   await click(`${root}.querySelector('.astryx-toast-surface__actions button:not([aria-label=Dismiss])')`);
   await waitFor(`Boolean(${showcaseToast})`);
+  // Toast:08 is an imperative viewport notification, not a second inline preview.
+  assert.equal(await evaluate(`document.querySelectorAll('${hosted}').length`), 1);
+  assert.equal(await evaluate(`${showcaseToast}.dataset.duration`), '5000');
+  assert.equal(await evaluate(`${showcaseToast}.querySelectorAll('[aria-label=Dismiss]').length`), 1);
+  assert.equal(await evaluate(`${info}.closest('.astryx-toast-surface').hasAttribute('data-duration')`), false);
   await waitFor(`document.querySelector('[data-astryx-live-region=polite]')?.textContent.includes('Document saved successfully')`);
   // Ignore the dismiss Button's independent loading status, not any toast live region.
   assert.equal(await evaluate(`(() => {
@@ -29,6 +34,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return row.matches(live) || Boolean(row.querySelector(live));
   })()`), false);
   await dismissRow('Document saved successfully');
+  await waitFor(`!${showcaseToast}`);
+  assert.equal(await evaluate(`${info}?.textContent`), 'Document saved successfully');
   await click(`${info}.closest('.astryx-toast-surface').querySelector('[aria-label=Dismiss]')`);
   await waitFor(`!${info}`);
   await evaluate(`${trigger}.click()`);
