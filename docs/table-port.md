@@ -561,4 +561,27 @@ Existing executable suites and assertion mappings are declared in
 runtime suites and services were deliberately not run; the coordinator runs the
 declared suites on the combined commit and retains parent closure.
 
+### Table-closure-37 integration timeout repair
+
+Checkpoint `de608b135118aa3590f280113a230ff88f12cc1a` passed the declared
+Rust suites and `table_row`, but `table_row_closure` exceeded the runner's
+75-second limit. The paint suite previously requested 152 individual screenshots.
+It now captures seventeen fixed 280x180 tiles in a 1120x900 contact sheet: the
+standalone row and all sixteen divider/stripe/hover combinations, in both
+Neutral schemes. Idle and both body-row hover states yield twelve screenshots
+in total. Each reference tile's CSS is scoped to prevent cross-case leakage;
+a solid backing prevents unrelated showcase paint in unused sheet space.
+CDP forces and verifies each row's `:hover` for batched paint captures; existing
+`table_row` still verifies real pointer hit-testing. Exact RGBA comparison,
+local Figtree loading, per-tile fit, hover-reference paint and exception checks
+remain. Failures identify the case from the mismatching pixel coordinates.
+No timeout increase, retries, production change or integration merge was made.
+Node syntax, evidence JSON and whitespace checks passed locally. An inline
+Node test of the actual comparator with synthetic decoded pixels also passed:
+identical atlas equality, last-row mismatch/case-16 localization, and blank
+reference rejection. This does not execute Chromium or validate real captures.
+Cargo, Chrome and runtime suites remain deliberately unrun; coordinator execution must verify
+the repair's runtime and timing. The full-recipe appearance prerequisites above
+remain BLOCKED; this is still only the scoped row replay.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
