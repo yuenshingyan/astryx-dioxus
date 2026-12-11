@@ -102,6 +102,107 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate('document.getElementById("tokenizer-clear-sheet").tagName'), 'BUTTON', 'fixed sheet ignores wide viewport');
   await send('Emulation.setTouchEmulationEnabled', {enabled: false});
   await send('Emulation.clearDeviceMetricsOverride');
+  // Search contract: timers are observed, not inferred from an arbitrary sleep.
+  await evaluate(`window.tokenizerTimers = []; window.tokenizerOriginalTimeout = window.setTimeout;
+    window.setTimeout = function(callback, delay, ...args) {
+      window.tokenizerTimers.push(delay);
+      return window.tokenizerOriginalTimeout.call(this, callback, delay, ...args);
+    }`);
+  const sourceInput = name => `document.getElementById('tokenizer-source-${name}')`;
+  const rows = control => `[...document.getElementById(${control}.getAttribute('aria-controls')).querySelectorAll('[role=option]')].map(node => node.textContent.trim())`;
+  const type = async (control, query) => {
+    await evaluate(`${control}.focus(); ${control}.select()`);
+    await send('Input.insertText', {text: query});
+  };
+  const frames = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  const local = sourceInput('local');
+  await evaluate(`${local}.focus()`);
+  await waitFor(`document.getElementById('tokenizer-source-calls-local').textContent === 'bootstrap' && ${local}.getAttribute('aria-expanded') === 'true'`);
+  assert.deepEqual(await evaluate(rows(local)), ['Alpha', 'Beta', 'Gamma']);
+  await evaluate('window.tokenizerTimers = []');
+  await type(local, 'a');
+  await waitFor(`document.getElementById('tokenizer-source-calls-local').textContent === 'a'`);
+  assert.deepEqual(await evaluate(rows(local)), ['Alpha', 'Beta', 'Gamma']);
+  assert.ok(!(await evaluate('window.tokenizerTimers')).includes(150), 'local source bypasses debounce');
+
+  for (const name of ['async', 'immediate']) {
+    const control = sourceInput(name);
+    await evaluate(`window.tokenizerTimers = []; ${control}.focus()`);
+    await waitFor(`window['tokenizerRelease-${name}'] && document.getElementById('tokenizer-source-calls-${name}').textContent === 'bootstrap'`);
+    assert.deepEqual(await evaluate(rows(control)), ['Alpha', 'Beta']);
+    assert.ok(!(await evaluate('window.tokenizerTimers')).includes(150), 'async bootstrap bypasses debounce');
+    await evaluate(`window['tokenizerRelease-${name}']()`);
+    await waitFor(`${rows(control)}.join(',') === 'Alpha,Beta,Gamma,Delta'`);
+    await evaluate(`window.tokenizerTimers = []; window.tokenizerQueryStarted = performance.now(); delete window['tokenizerRelease-${name}']`);
+    await type(control, 'a');
+    await waitFor(`window['tokenizerRelease-${name}'] && document.getElementById('tokenizer-source-calls-${name}').textContent === 'a'`);
+    const timers = await evaluate('window.tokenizerTimers');
+    assert.equal(timers.includes(150), name === 'async', 'default async requests 150ms; explicit zero does not');
+    if (name === 'async') {
+      assert.ok(await evaluate(`window.tokenizerProbeTimes.async - window.tokenizerQueryStarted >= 140`), 'default async source is not invoked before debounce');
+    }
+    assert.deepEqual(await evaluate(rows(control)), ['Alpha', 'Beta']);
+    await evaluate(`window['tokenizerRelease-${name}']()`);
+    await waitFor(`${rows(control)}.join(',') === 'Alpha,Beta,Gamma,Delta' && !document.getElementById(${control}.getAttribute('aria-controls')).hasAttribute('aria-busy')`);
+    await evaluate(`document.querySelector('#tokenizer-probe-${name} [data-late-update]').click()`);
+    await frames();
+    assert.deepEqual(await evaluate(rows(control)), ['Alpha', 'Beta', 'Gamma', 'Delta'], 'post-final update is ignored');
+  }
+  await evaluate('window.setTimeout = window.tokenizerOriginalTimeout');
+
+  for (const name of ['threshold', 'threshold-create']) {
+    const control = sourceInput(name);
+    await evaluate(`${control}.focus()`);
+    await waitFor(`document.getElementById('tokenizer-source-calls-${name}').textContent === 'bootstrap'`);
+    await type(control, 'a');
+    await frames();
+    assert.equal(await evaluate(`document.getElementById('tokenizer-source-calls-${name}').textContent`), 'bootstrap', 'below threshold never invokes source');
+    assert.equal(await evaluate(`${control}.getAttribute('aria-expanded')`), name.endsWith('create') ? 'true' : 'false');
+    if (name.endsWith('create')) assert.deepEqual(await evaluate(rows(control)), ['Create “a”']);
+    await type(control, 'abc');
+    await waitFor(`document.getElementById('tokenizer-source-calls-${name}').textContent === 'abc'`);
+  }
+  for (const create of [false, true]) {
+    const control = `document.querySelector('#tokenizer-menu-cap-${create} [role=combobox]')`;
+    await evaluate(`${control}.focus()`);
+    await frames();
+    assert.equal(await evaluate(`${control}.getAttribute('aria-expanded')`), 'false', 'entries-on-focus defaults false');
+    await type(control, 'A');
+    await waitFor(`${control}.getAttribute('aria-expanded') === 'true'`);
+    const actual = await evaluate(rows(control));
+    assert.deepEqual(actual.slice(0, 10), Array.from({length: 10}, (_, i) => `A${i + 1}`));
+    assert.equal(actual.length, create ? 11 : 10, 'default maxMenuItems excludes optional Create');
+    if (create) assert.equal(actual[10], 'Create “A”');
+  }
+  for (const width of [80, 600]) {
+    const scope = `document.getElementById('tokenizer-width-${width}')`;
+    await evaluate(`${scope}.querySelector('[role=combobox]').focus()`);
+    await waitFor(`${scope}.querySelector('.astryx-tokenizer__menu')`);
+    const geometry = await evaluate(`({anchor: ${scope}.querySelector('.astryx-tokenizer__entry').getBoundingClientRect().width, menu: ${scope}.querySelector('.astryx-tokenizer__menu').getBoundingClientRect().width})`);
+    assert.ok(Math.abs(geometry.menu - Math.max(width, geometry.anchor)) <= 1, 'pixel menu width never shrinks below anchor');
+  }
+  for (const name of ['default', 'null', 'rich', 'empty']) {
+    const scope = `document.getElementById('tokenizer-empty-${name}')`;
+    const control = `${scope}.querySelector('[role=combobox]')`;
+    await type(control, 'unmatched');
+    await waitFor(`${scope}.querySelector('[data-tokenizer-empty]')`);
+    const content = `${scope}.querySelector('[data-tokenizer-empty]')`;
+    if (name === 'default' || name === 'null') {
+      assert.equal(await evaluate(`${content}.textContent`), 'No results found');
+      await waitFor(`document.querySelector('[data-astryx-live-region=polite]')?.textContent === 'No results found'`);
+    } else if (name === 'rich') {
+      assert.equal(await evaluate(`${content}.querySelector('a').textContent`), 'Browse tags');
+      assert.equal(await evaluate(`${content}.querySelector('button').textContent`), 'Create a tag');
+      await waitFor(`document.querySelector('[data-astryx-live-region=polite]')?.textContent === 'No matches. Browse tagsCreate a tag'`);
+      assert.equal(await evaluate(`document.querySelector('[data-astryx-live-region=polite]').getAttribute('aria-live')`), 'polite');
+    } else {
+      assert.equal(await evaluate(`${content}.textContent`), '');
+      await frames();
+      assert.notEqual(await evaluate(`document.querySelector('[data-astryx-live-region=polite]')?.textContent`), 'No results found', 'empty string does not announce fallback');
+    }
+  }
+  await evaluate('document.getElementById("tokenizer-mount-autofocus").click()');
+  await waitFor('document.activeElement === document.getElementById("tokenizer-autofocus")');
   assert.deepEqual(exceptions, []);
-  console.log('Tokenizer closure: controlled metadata, hidden IDs, status info-tip, overflow geometry, and presentation policy passed');
+  console.log('Tokenizer closure: controlled edits, layout, presentation, search/bootstrap, debounce, thresholds, caps, widths, rich empty DOM announcements, and autofocus passed');
 });
