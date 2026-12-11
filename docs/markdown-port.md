@@ -559,3 +559,57 @@ Git blob is `4fe4c230cf335a4037fa91853529520f4fa633f2` as inventoried above.
 Standalone rustfmt, JSON parsing and whitespace checks passed. Cargo and Chrome
 remain deliberately unrun; the coordinator must rerun the declared suites.
 The entity-plugin and pinned-reference blockers above remain unchanged.
+
+## Markdown-closure-33 evidence (partial; parent closure deferred)
+
+Reviewed `AGENTS.md`, these notes, saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`.
+The saved result changes only queue verification; recovery records no recoverable
+patch from the terminated Markdown worker. Retrieved the three assigned templates
+and Rich Content catalog documentation from upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Their Git blob hashes match the
+inventory above and `tests/fixtures/markdown-closure/provenance.json`.
+
+Inspected the current Markdown renderer/parser, task-input composition and
+`examples/markdown_patterns.rs`. All three exact template inputs and their
+Center widths already exist there; production and example code are unchanged.
+The new LF-delimited fixtures were compared byte-for-byte against both the pinned
+content arrays and those existing example constants (all three matched).
+
+Added focused assertions to the existing executable `markdown_closure` suite:
+
+- `pinned_data_table_preserves_comparison_cells_column_alignment_and_scroll_owner`
+  asserts four named column headers in order, column scope, all sixteen body
+  cells in their four exact rows, start/center/end alignment counts, grid/wrap
+  attributes, and exactly one Table scroll viewport.
+- `pinned_rich_content_preserves_headings_inline_styles_fence_and_read_only_tasks`
+  asserts h1/h2, bold/italic/inline code, the external link and new-tab safety,
+  copyable CodeBlock, and two ordered checkbox inputs with true/false state and
+  read-only semantics. It explicitly checks the exact template has no table or
+  quote: the pinned catalog description and template disagree.
+- `rich_content_catalog_vocabulary_adds_table_and_quote_without_losing_tasks_or_code`
+  extends the rich input only in the test to assert table cell and quote/strong
+  output alongside headings, lists, fence and both tasks. A separate renderer
+  callback asserts the pinned fence's exact TypeScript language and literal
+  `interface User {name: string;}` payload, once, and its escaped text rendering.
+  This extension is not represented as the pinned template.
+- `pinned_showcase_preserves_rich_prose_list_order_link_safety_and_quote` asserts
+  headings, strong/emphasis/deletion, three list items in authored order, exact
+  external destination and safety attributes, and quote content inside its
+  blockquote. It checks absent tables/tasks/fences for this exact input.
+
+**Pinned appearance for 33–35 remains BLOCKED:** no reproducible upstream
+reference captures are available in this worktree. Prerequisite: captures of
+these exact inputs from the pinned commit with recorded viewport, browser,
+fonts, theme, pointer and motion settings, plus an executable browser test
+comparing actual Rust-rendered pixels against those captures. No DOM assertion
+is offered as visual parity; no placeholder visual test or fabricated reference
+was added. Narrow-width geometry and runtime interactions also remain unverified.
+
+Validation: standalone rustfmt, `git diff --check`, fixture/example byte comparisons,
+Git blob comparisons, and JSON parsing. Cargo, Chrome, browser tests and Rust
+runtime suites were deliberately not run, per assignment instructions. The
+coordinator must execute existing suites `markdown` and `markdown_closure`.
+No browser suite is declared, no manual device checks or spoken-output claims
+are made, and no checklist or parent closure is claimed. See
+`docs/closure-evidence/Markdown-closure-33.json` for per-requirement evidence.

@@ -1,0 +1,20 @@
+{
+  "upstream_commit": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "upstream_directory": "packages/cli/assets/templates/blocks/components/Markdown/",
+  "extraction": "Join the single-quoted content array entries with LF, without a trailing LF. These are source inputs, not visual references.",
+  "fixtures": {
+    "data-table.md": {
+      "source": "MarkdownDataTable.tsx",
+      "git_blob": "166dcd9afb68125ff269a7d543ff25f4b000d0df"
+    },
+    "rich-content.md": {
+      "source": "MarkdownRichContent.tsx",
+      "git_blob": "ca8770323b997ac0457457f158268472bab65f81"
+    },
+    "showcase.md": {
+      "source": "MarkdownShowcase.tsx",
+      "git_blob": "fb45b6846e1ff1d858c15d94d0421f3827b9548d"
+    }
+  },
+  "catalog_discrepancy": "MarkdownRichContent.doc.mjs (blob 8e69539c030b6f9a632410cfe436b7cae19c9bb6) describes tables and blockquotes, but the pinned template contains neither. An additional non-reference test extends that input to verify both."
+}
