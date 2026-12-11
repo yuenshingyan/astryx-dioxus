@@ -5,9 +5,9 @@ use std::rc::Rc;
 
 use astryx_dioxus::{
     ComplexSelector, ComplexSelectorContent, ComplexSelectorHandle, ComplexSelectorRenderState,
-    ComplexSelectorStartIcon, ComplexSelectorVariant, ElementSize, FieldStatusInput,
-    FieldStatusPlacement, IconEntry, IconRequest, InputStatusType, LayerPlacement,
-    PopoverAlignment,
+    ComplexSelectorStartIcon, ComplexSelectorTriggerProps, ComplexSelectorVariant, ElementSize,
+    FieldStatusInput, FieldStatusPlacement, IconEntry, IconRequest, InputStatusType,
+    LayerPlacement, PopoverAlignment,
 };
 use dioxus::prelude::*;
 
@@ -333,6 +333,116 @@ fn disabled_commit_helper_does_not_notify_or_start_an_action() {
         .on_change;
     dom.in_runtime(|| change.call(99));
     assert!(dioxus_ssr::render(&dom).contains("aria-disabled=\"true\""));
+}
+
+#[test]
+fn custom_glyph_bindings_target_the_same_anchor_dialog_and_focus_return_element() {
+    let html = render(|| {
+        rsx! {
+            ComplexSelector { label: "Folder action", value: (), on_change: move |_| {},
+                is_loading: true, container_class: "unused-field", control_class: "unused-control",
+                trigger_label: rsx! { "Unused built-in value" },
+                render_trigger: |bindings: ComplexSelectorTriggerProps| {
+                    let attrs = bindings.attributes();
+                    rsx! { button { r#type: "button", class: "caller-glyph",
+                        onclick: bindings.onclick, onkeydown: bindings.onkeydown,
+                        onmounted: bindings.onmounted, ..attrs,
+                        svg { "aria-hidden": "true", "data-caller-artwork": "true" }
+                    } }
+                },
+            }
+        }
+    });
+    let trigger = attributes(&html, "class=\"caller-glyph\"");
+    let popup = attributes(&html, "role=\"dialog\"");
+    let id = trigger
+        .split_once("id=\"")
+        .expect("trigger ID")
+        .1
+        .split_once('"')
+        .expect("complete ID")
+        .0;
+    let controls = trigger
+        .split_once("aria-controls=\"")
+        .expect("controlled dialog")
+        .1
+        .split_once('"')
+        .expect("complete dialog ID")
+        .0;
+    for expected in [
+        "role=\"combobox\"",
+        "aria-label=\"Folder action\"",
+        "aria-haspopup=\"dialog\"",
+        "aria-expanded=\"false\"",
+        "aria-busy=\"true\"",
+    ] {
+        assert!(trigger.contains(expected), "{expected}: {trigger}");
+    }
+    assert!(popup.contains(&format!("id=\"{controls}\"")));
+    assert!(popup.contains(&format!("data-popover-anchor=\"{id}\"")));
+    assert!(popup.contains(&format!("data-popover-focus-return=\"{id}\"")));
+    assert!(popup.contains("data-popover-restore-always=\"true\""));
+    assert!(popup.contains("aria-label=\"Folder action\""));
+    assert!(html.contains("data-caller-artwork=\"true\""));
+    for absent in [
+        "<label",
+        "unused-field",
+        "unused-control",
+        "Unused built-in value",
+        "astryx-complex-selector__control",
+        "astryx-complex-selector__indicator",
+        "astryx-spinner",
+    ] {
+        assert!(
+            !html.contains(absent),
+            "custom trigger must replace {absent}"
+        );
+    }
+}
+
+#[test]
+fn disabled_reason_describes_only_disabled_focusable_triggers_in_both_render_paths() {
+    for has_custom_trigger in [false, true] {
+        for is_disabled in [false, true] {
+            for reason in ["Permission required", "   "] {
+                let html = render(move || {
+                    let render_trigger = has_custom_trigger.then(|| Callback::new(|bindings: ComplexSelectorTriggerProps| {
+                        let attrs = bindings.attributes();
+                        rsx! { button { r#type: "button", onclick: bindings.onclick,
+                            onkeydown: bindings.onkeydown, onmounted: bindings.onmounted, ..attrs, "◇" } }
+                    }));
+                    rsx! {
+                        ComplexSelector { label: "Locked choice", value: (), on_change: move |_| {},
+                            is_disabled, disabled_message: reason, render_trigger,
+                        }
+                    }
+                });
+                let trigger = attributes(&html, "role=\"combobox\"");
+                assert_eq!(trigger.contains("aria-disabled=\"true\""), is_disabled);
+                assert!(
+                    !trigger
+                        .split_whitespace()
+                        .any(|attr| attr == "disabled" || attr.starts_with("disabled="))
+                );
+                assert!(!trigger.contains("tabindex=\"-1\""));
+                let has_reason = is_disabled && !reason.trim().is_empty();
+                assert_eq!(trigger.contains("aria-describedby="), has_reason);
+                assert_eq!(html.contains("role=\"tooltip\""), has_reason);
+                if has_reason {
+                    let description = trigger
+                        .split_once("aria-describedby=\"")
+                        .expect("reason ID")
+                        .1
+                        .split_once('"')
+                        .expect("complete reason ID")
+                        .0;
+                    let tooltip = attributes(&html, "role=\"tooltip\"");
+                    assert!(tooltip.contains(&format!("id=\"{description}\"")));
+                    assert!(html.contains("Permission required"));
+                }
+            }
+        }
+    }
 }
 
 fn semantic_start_glyph(_: IconRequest) -> Element {

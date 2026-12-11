@@ -23,12 +23,30 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`document.activeElement === ${trigger} && !${trigger}.hasAttribute('aria-disabled')`));
   await press('ArrowDown', 40);
   await waitFor(`${open} && ${focused} === 'Apple, Juicy'`);
+  // Geometry/hit testing and computed focus paint are behavioral checks, not
+  // a substitute for a pinned-reference screenshot comparison.
+  const assertVisibleFocus = async () => {
+    assert.ok(await evaluate(`(() => {
+      const node = document.activeElement;
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return node.matches(':focus-visible') && style.outlineStyle !== 'none'
+        && parseFloat(style.outlineWidth) > 0 && style.outlineColor !== 'rgba(0, 0, 0, 0)'
+        && rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.left >= 0
+        && rect.bottom <= innerHeight && rect.right <= innerWidth
+        && (hit === node || node.contains(hit));
+    })()`), 'keyboard focus has an outline, is in the viewport and is not covered at its center');
+  };
+  await assertVisibleFocus();
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'dialog' && node.name?.value === 'Fruit blend'));
   await press('ArrowRight', 39);
   await waitFor(`${focused} === 'Apple, Peak'`);
   await press('ArrowDown', 40);
   await waitFor(`${focused} === 'Pear, Peak' && ${panel}.querySelectorAll('[role=gridcell][tabindex="0"]').length === 1`);
+  await assertVisibleFocus();
+  assert.ok(await evaluate(`${panel}.querySelector('[role=grid][aria-label="Fruit ripeness choices"]')`));
   await press('Enter', 13, '\r');
   const closed = `!${open} && document.activeElement === ${trigger}`;
   await waitFor(`${closed} && ${trigger}.textContent.includes('Pear · Peak') && document.getElementById('fruit-blend-status')`);
@@ -104,7 +122,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(`${review}.parentElement`);
   await waitFor(`${events}.endsWith('built-in click')`);
   assert.equal(await evaluate(`${review}.getAttribute('aria-expanded')`), 'false');
+  await click(review);
+  await waitFor(`${events}.endsWith('built-in click')`);
+  assert.equal(await evaluate(`${review}.getAttribute('aria-expanded')`), 'false', 'direct built-in click can be vetoed too');
   await evaluate(`${review}.focus()`);
+  await press('Home', 36);
+  await waitFor(`${events}.endsWith('built-in Home')`);
+  assert.equal(await evaluate(`${review}.getAttribute('aria-expanded')`), 'false');
   await press('ArrowDown', 40);
   await waitFor(`${reviewPanel}.matches(':popover-open') && ${events}.endsWith('built-in open | built-in ArrowDown')`);
   await click(button(reviewPanel, 'Close review'));
@@ -120,13 +144,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const customPanel = dialog(custom);
   const handle = button(states, 'Toggle custom popup');
   await evaluate(`${custom}.focus()`);
+  await press('ArrowUp', 38);
+  await waitFor(`${events}.endsWith('custom key')`);
+  assert.equal(await evaluate(`${custom}.getAttribute('aria-expanded')`), 'false');
+  const beforeCustomOpen = await evaluate(events);
   await press('ArrowDown', 40);
   await waitFor(`${customPanel}.matches(':popover-open')`);
-  assert.ok(await evaluate(`${events}.endsWith('custom open')`));
+  assert.equal(await evaluate(events), `${beforeCustomOpen} | custom open`, 'internally canceled custom ArrowDown must skip the caller key handler');
+  assert.equal(await evaluate(`${customPanel}.getAttribute('data-popover-anchor')`), await evaluate(`${custom}.id`));
+  assert.equal(await evaluate(`${customPanel}.getAttribute('aria-label')`), 'Custom destination');
   await press('Escape', 27);
   await waitFor(`!${customPanel}.matches(':popover-open') && ${events}.endsWith('custom close') && document.activeElement === ${custom}`);
   await click(custom);
   await waitFor(`${customPanel}.matches(':popover-open') && ${events}.endsWith('custom open | custom click')`);
+  assert.equal(await evaluate(`${custom}.getAttribute('aria-expanded')`), 'true', 'custom click preventDefault runs after toggle and cannot cancel opening');
+  await click(button(customPanel, 'Close destination'));
+  await waitFor(`!${customPanel}.matches(':popover-open') && document.activeElement === ${custom}`);
+  await click(custom);
+  await waitFor(`${customPanel}.matches(':popover-open')`);
   await click(button(customPanel, 'Change candidate'));
   await waitFor(`${events}.endsWith('change | action') && ${custom}.getAttribute('aria-busy') === 'true' && ${customPanel}.textContent.includes('Candidate 1; busy: true') && ${customPanel}.matches(':popover-open')`);
   assert.equal(await evaluate(`${custom}.getAttribute('aria-expanded')`), 'true', 'commit must not implicitly close multi-step content');
@@ -154,6 +189,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const point = await evaluate(`(() => { const rect = ${custom}.getBoundingClientRect(); return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2}; })()`);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...point});
   await waitFor(`${tooltip(custom)}.matches(':popover-open')`);
+  assert.equal(await evaluate(`${custom}.hasAttribute('title')`), false, 'disabled custom example omits a competing native tooltip');
+  assert.equal(await evaluate(`document.querySelectorAll('[role=tooltip]:popover-open').length`), 1, 'only the disabled reason tooltip is visible');
+
+  const locked = selector('Locked review');
+  const lockedPanel = dialog(locked);
+  await evaluate(`${locked}.scrollIntoView({block:'center'}); ${locked}.focus()`);
+  await waitFor(`${tooltip(locked)}.matches(':popover-open') && document.activeElement === ${locked}`);
+  assert.equal(await evaluate(`${locked}.disabled`), false, 'disabled built-in retains its native tab stop');
+  assert.equal(await evaluate(`${locked}.tabIndex`), 0);
+  await press('ArrowDown', 40);
+  await press('Enter', 13, '\r');
+  await press(' ', 32, ' ');
+  await click(locked);
+  assert.equal(await evaluate(`${locked}.getAttribute('aria-expanded')`), 'false');
+  assert.equal(await evaluate(`${lockedPanel}.matches(':popover-open')`), false);
+  const {nodes: lockedTree} = await send('Accessibility.getFullAXTree');
+  assert.ok(lockedTree.some(node => !node.ignored && node.role?.value === 'combobox' && node.name?.value === 'Locked review' && node.description?.value === 'Review permissions are required.'));
+  await evaluate(`${locked}.blur()`);
+  await waitFor(`!${tooltip(locked)}.matches(':popover-open')`);
+  const lockedPoint = await evaluate(`(() => { const rect = ${locked}.getBoundingClientRect(); return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2}; })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...lockedPoint});
+  await waitFor(`${tooltip(locked)}.matches(':popover-open')`);
   assert.deepEqual(exceptions, []);
   console.log('ComplexSelector: keyboard, staged deadlines, tree search, trigger ordering, disabled reason and async changes passed');
 });
