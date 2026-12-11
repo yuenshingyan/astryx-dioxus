@@ -70,6 +70,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await key('End', 35);
   await key('Enter', 13);
   await waitFor(`!${isOpen(bottom)} && document.getElementById('context-menu-document-result').textContent === 'Delete document'`);
+  assert.deepEqual(await evaluate(`Array.from(${bottom}.querySelectorAll('[role=menuitem]'),
+    row => row.querySelector('.astryx-item__label').textContent)`),
+    ['Rename document', 'Duplicate document', 'Share document', 'Delete document']);
+  assert.equal(await evaluate("document.querySelector('#context-menu-bottom-sheet p').textContent"),
+    'Keep a visible trigger so important actions are available without a long-press or right-click.');
+  // The forced-sheet recipe also offers all actions without a context gesture.
+  await evaluate("document.getElementById('context-menu-document-area').parentElement.focus()");
+  await key('Tab', 9);
+  const documentButton = "document.querySelector('#context-menu-bottom-sheet [data-dropdown-menu-button]')";
+  assert.ok(await evaluate(`document.activeElement === ${documentButton} &&
+    ${documentButton}.getBoundingClientRect().width > 0 && ${documentButton}.getBoundingClientRect().height > 0`),
+    'Bottom Sheet alternate must be visible and next in the keyboard tab order');
+  await key('Enter', 13);
+  const documentKeyboardMenu = "document.querySelector('#context-menu-bottom-sheet .astryx-dropdown-menu')";
+  await waitFor(`${isOpen(documentKeyboardMenu)} && ${documentKeyboardMenu}.contains(document.activeElement)`);
+  await key('Home', 36);
+  await key('Enter', 13);
+  await waitFor(`!${isOpen(documentKeyboardMenu)} && document.getElementById('context-menu-document-result').textContent === 'Rename document'`);
 
   const inline = "document.getElementById('context-menu-nested-area')";
   const inlineTrigger = `${inline}.parentElement`;
@@ -142,6 +160,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
     await waitFor(condition);
   };
+  // Test the assigned main Showcase target, not only the separate Basic recipe.
+  await hold('context-menu-demo-area', sheet(surface));
+  assert.deepEqual(await evaluate(`Array.from(${menu}.querySelectorAll('[role=menuitem]'),
+    row => row.querySelector('.astryx-item__label').textContent)`), ['Cut', 'Copy', 'Paste']);
+  assert.equal(await evaluate(`${surface}.getBoundingClientRect().bottom`), 650);
+  await key('Home', 36);
+  await key('Enter', 13);
+  await waitFor(`!${open} && document.getElementById('context-menu-demo-result').textContent === 'Cut'`);
+  await viewport(850, 650);
+  await waitFor('innerWidth === 850 && innerHeight === 650');
+  await hold('context-menu-demo-area', `${open} && !${surface}.hasAttribute('data-menu-sheet')`);
+  await key('Escape', 27);
+  await waitFor(`!${open}`);
+  await viewport(650, 650);
+  await waitFor('innerWidth === 650 && innerHeight === 650');
+
+  await hold('context-menu-document-area', sheet(bottom));
+  assert.equal(await evaluate(`${bottom}.getBoundingClientRect().bottom`), 650,
+    'Explicit Bottom Sheet remains a sheet for compact-touch invocation');
+  await key('Home', 36);
+  await key('ArrowDown', 40);
+  await key('ArrowDown', 40);
+  await key('Enter', 13);
+  await waitFor(`!${isOpen(bottom)} && document.getElementById('context-menu-document-result').textContent === 'Share document'`);
+
   await hold('context-menu-nested-area', sheet(nested));
   await key('Tab', 9);
   assert.ok(await evaluate(`${nested}.contains(document.activeElement) && ${inlineTrigger}.inert`));
