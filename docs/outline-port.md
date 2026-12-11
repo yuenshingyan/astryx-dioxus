@@ -166,6 +166,40 @@ captures at the pinned revision (viewport, fonts, theme, density and active stat
 matching port captures and an executable image comparison. No DOM/geometry check
 here establishes visual parity. Parent closure remains with the coordinator.
 
+## Outline-closure-13 review
+
+Read `AGENTS.md`, recovery notes, the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and preserved contributions
+`704e381a`/`971df8a0` before adding tests. The saved result's component and
+showcase match the current versions. Read cached pinned `Outline.tsx`,
+`useScrollSpy.ts`, `Outline.spec.md`, and `OutlineControlled.tsx`; their Git
+blob hashes match the pinned recursive tree and the table above. Both assigned
+behaviors already exist, so production code, CSS and showcase remain unchanged.
+
+- **Outline:13:** New executable `outline_closure` browser suite seeds a real
+  reduced-motion arrival and compares the landing against offset plus heading
+  margin. It then holds the external smooth-scroll boundary open, observes the
+  previous effect cleared after start, interrupts with wheel, and checks exactly
+  one effect on the resolved heading. Repeating the same heading must remove the
+  old node and create a fresh animation node. Exact paired callback logs and node
+  identity must remain unchanged after late scrollend/wheel and the fallback
+  interval. Existing `outline` also checks supersession/timeout callback pairing.
+- **Outline:14:** Added
+  `controlled_showcase_renders_previous_next_status_and_four_destinations` to
+  `outline`: checks the Controlled title, initial Details status, two ordered
+  buttons, four ordered destinations, and the unique current link. New browser
+  coverage exercises both caller buttons, both endpoint clamps, and link-driven
+  selections in both directions, comparing status, current link and fragment.
+
+Local checks: direct rustfmt, JavaScript syntax, evidence JSON parsing and
+whitespace checks. Cargo, Chrome, SSR execution and shared suites were not run;
+coordinator must execute the declared `outline` Rust and `outline` plus
+`outline_closure` browser suites. No service was started. These assertions do not
+establish pinned visual parity, manual device behavior or spoken output. No
+appearance reference was added or claimed; the separate pinned-appearance
+prerequisite documented above remains open. Parent closure stays with the
+coordinator.
+
 ## Blocked
 
 - **11, 19:** `src/markdown/component.rs` and `src/markdown/mod.rs` lack the shared heading-links extension and streaming finality API. The renderer and `use_outline_from_markdown` need the same namespaced, depth-first heading IDs and finality, including IDs consumed by nested headings that Outline does not list. Do not substitute a separate slugger or hand-maintained destinations.
