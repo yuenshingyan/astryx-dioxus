@@ -2,6 +2,7 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     DateTimeInput, ElementSize, EntryErrorBehavior, FieldStatusInput, InputStatusType,
+    TimeInputHourFormat,
 };
 
 #[test]
@@ -82,6 +83,66 @@ fn controlled_minute_and_second_values_render_one_gregorian_form_value() {
             .unwrap();
         assert!(hidden.contains("name=\"schedule\""), "{hidden}");
         assert!(hidden.contains(&format!("value=\"{value}\"")), "{hidden}");
+    }
+}
+
+#[test]
+fn native_hints_follow_boundary_dates_without_hour_format_changing_iso_controls() {
+    for (date, expected_min, expected_max) in [
+        ("2026-03-10", Some("12:30:15"), None),
+        ("2026-03-11", None, None),
+        ("2026-03-12", None, Some("18:45:30")),
+    ] {
+        for hour_format in [
+            TimeInputHourFormat::TwelveHour,
+            TimeInputHourFormat::TwentyFourHour,
+        ] {
+            let mut dom = VirtualDom::new_with_props(
+                |(date, hour_format): (String, TimeInputHourFormat)| {
+                    rsx! {
+                        DateTimeInput {
+                            label: "Appointment", value: format!("{date}T14:30:45"),
+                            min: "2026-03-10T12:30:15", max: "2026-03-12T18:45:30",
+                            has_seconds: true, hour_format,
+                        }
+                    }
+                },
+                (date.to_owned(), hour_format),
+            );
+            dom.rebuild_in_place();
+            let html = dioxus_ssr::render(&dom);
+            let input = |kind: &str| {
+                html.split('<')
+                    .find(|tag| {
+                        tag.starts_with("input ") && tag.contains(&format!("type=\"{kind}\""))
+                    })
+                    .unwrap_or_else(|| panic!("Missing {kind} input: {html}"))
+            };
+            let date_input = input("date");
+            let time_input = input("time");
+            assert!(date_input.contains("min=\"2026-03-10\""), "{date_input}");
+            assert!(date_input.contains("max=\"2026-03-12\""), "{date_input}");
+            assert!(time_input.contains("value=\"14:30:45\""), "{time_input}");
+            assert!(time_input.contains("step=\"1\""), "{time_input}");
+            for (attribute, expected) in [("min", expected_min), ("max", expected_max)] {
+                if let Some(value) = expected {
+                    assert!(
+                        time_input.contains(&format!("{attribute}=\"{value}\"")),
+                        "{time_input}"
+                    );
+                } else {
+                    assert!(
+                        !time_input.contains(&format!(" {attribute}=")),
+                        "{time_input}"
+                    );
+                }
+            }
+            // The display override must not try to configure the OS picker's locale.
+            for native_input in [date_input, time_input] {
+                assert!(!native_input.contains(" lang="), "{native_input}");
+                assert!(!native_input.contains("hour-cycle"), "{native_input}");
+            }
+        }
     }
 }
 
