@@ -225,6 +225,44 @@ fn explicit_presentations_override_every_legacy_selector() {
 }
 
 #[test]
+fn formats_recipe_preserves_period_seconds_and_posted_iso_precision() {
+    let html = render(|| {
+        rsx! {
+            TimeInput { id: "twelve-seconds", label: "12-hour seconds", value: "00:05:09",
+                html_name: "twelve", has_seconds: true,
+                hour_format: TimeInputHourFormat::TwelveHour }
+            TimeInput { id: "twenty-four-seconds", label: "24-hour seconds", value: "23:59:58",
+                html_name: "precise", has_seconds: true,
+                hour_format: TimeInputHourFormat::TwentyFourHour }
+            TimeInput { id: "noon", label: "Noon", value: "12:05", html_name: "minutes",
+                hour_format: TimeInputHourFormat::TwelveHour }
+        }
+    });
+    for (id, expected) in [
+        ("twelve-seconds", "12:05:09 AM"),
+        ("twenty-four-seconds", "23:59:58"),
+        ("noon", "12:05 PM"),
+    ] {
+        let tag = input_tag(&html, id);
+        assert!(tag.contains("type=\"text\""), "{tag}");
+        assert!(tag.contains(&format!("value=\"{expected}\"")), "{tag}");
+    }
+    for (name, expected) in [
+        ("twelve", "00:05:09"),
+        ("precise", "23:59:58"),
+        ("minutes", "12:05"),
+    ] {
+        assert!(
+            html.split('<').any(|tag| tag.starts_with("input ")
+                && tag.contains("type=\"hidden\"")
+                && tag.contains(&format!("name=\"{name}\""))
+                && tag.contains(&format!("value=\"{expected}\""))),
+            "{name}: {html}"
+        );
+    }
+}
+
+#[test]
 fn provider_hour_cycle_preferences_and_fixed_formats_control_closed_text() {
     let html = render(|| {
         rsx! {

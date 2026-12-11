@@ -1,0 +1,10 @@
+{
+  "assignment": "TimeInput-closure-17",
+  "requirements": {
+    "TimeInput:17": "Behavior coverage, runtime deferred: Rust time_input_closure assertion formats_recipe_preserves_period_seconds_and_posted_iso_precision compares midnight AM, noon PM, 24h seconds and named hidden ISO values. Browser time_input_closure compares recipe initial displays, 12:05 AM/PM commits to 00:05/12:05, 24h 23:59 and seconds 23:59:58 commits, and fixed closed text. BLOCKED pinned appearance: reproducible pinned-upstream Formats raster captures and environment/capture procedure are missing; executable raster comparison must follow. DOM checks do not prove visual parity.",
+    "TimeInput:18": "Behavior coverage, runtime deferred: browser time_input_closure compares exact controlled ISO arrow sequence 09:00 -> 09:15 -> 09:30 -> 09:15 -> 09:00 and clear to empty for the named Increment recipe; existing pointer loop asserts custom-increment field stays text on coarse pointers. BLOCKED pinned appearance: reproducible pinned-upstream Increment captures with environment metadata and capture procedure, followed by an executable raster comparison, are required.",
+    "TimeInput:19": "Behavior coverage, runtime deferred: browser time_input_closure asserts default empty/no invalid/no status then accepted ISO edit; disabled readonly/aria-disabled and unchanged arrow value; error/warning/success exact initial ISO, message, severity, error-only aria-invalid and describedby before/after edits. Existing Rust caller_status_severity_optional_message_and_placement_preserve_accessibility asserts status/ARIA matrix; browser time_input covers disabled focus/tooltip. BLOCKED pinned appearance: reproducible pinned-upstream States captures with environment metadata/capture procedure and executable raster comparison are missing. No manual device or spoken-output claim."
+  },
+  "rust": ["time_input", "time_input_closure"],
+  "browser": ["time_input", "time_input_closure"]
+}

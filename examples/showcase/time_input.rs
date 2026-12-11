@@ -48,27 +48,35 @@ pub(super) fn TimeInputExamples() -> Element {
             TimeInput { id: "time-input-24-hour", label: "24-hour", value: twenty_four(), hour_format: TimeInputHourFormat::TwentyFourHour,
                 on_change: move |next| twenty_four.set(next),
             }
-            TimeInput { label: "With seconds", value: precise(), has_seconds: true,
+            output { id: "time-input-12-hour-value", hidden: true, {twelve().unwrap_or_default()} }
+            output { id: "time-input-24-hour-value", hidden: true, {twenty_four().unwrap_or_default()} }
+            TimeInput { id: "time-input-seconds", label: "With seconds", value: precise(), has_seconds: true,
                 on_change: move |next| precise.set(next),
             }
+            output { id: "time-input-seconds-value", hidden: true, {precise().unwrap_or_default()} }
             h3 { "TimeInput — Increment" }
             TimeInput { id: "time-input-increment", label: "Appointment slot", increment: 15.0, value: slot(), has_clear: true,
                 description: "Use arrow keys to change by 15 minutes", on_change: move |next| slot.set(next),
             }
+            output { id: "time-input-increment-value", hidden: true, {slot().unwrap_or_default()} }
             h3 { "TimeInput — States" }
-            TimeInput { label: "Default field", value: default_time(), on_change: move |next| default_time.set(next) }
+            TimeInput { id: "time-input-default", label: "Default field", value: default_time(), on_change: move |next| default_time.set(next) }
+            output { id: "time-input-default-value", hidden: true, {default_time().unwrap_or_default()} }
             TimeInput { id: "time-input-disabled", label: "Disabled field", value: "10:00", is_disabled: true,
                 disabled_message: "This time is set by the schedule.",
             }
-            TimeInput { label: "Error message", value: error(), on_change: move |next| error.set(next),
+            TimeInput { id: "time-input-error", label: "Error message", value: error(), on_change: move |next| error.set(next),
                 status: feedback(InputStatusType::Error, "Time must be during business hours"),
             }
-            TimeInput { label: "Warning message", value: warning(), on_change: move |next| warning.set(next),
+            output { id: "time-input-error-value", hidden: true, {error().unwrap_or_default()} }
+            TimeInput { id: "time-input-warning", label: "Warning message", value: warning(), on_change: move |next| warning.set(next),
                 status: feedback(InputStatusType::Warning, "Early morning — are you sure?"),
             }
-            TimeInput { label: "Success message", value: success(), on_change: move |next| success.set(next),
+            output { id: "time-input-warning-value", hidden: true, {warning().unwrap_or_default()} }
+            TimeInput { id: "time-input-success", label: "Success message", value: success(), on_change: move |next| success.set(next),
                 status: feedback(InputStatusType::Success, "Time slot is available"),
             }
+            output { id: "time-input-success-value", hidden: true, {success().unwrap_or_default()} }
             h3 { "Presentation and locale contracts" }
             div { id: "time-input-closure",
                 TimeInput { id: "time-closure-text", label: "Typed presentation",

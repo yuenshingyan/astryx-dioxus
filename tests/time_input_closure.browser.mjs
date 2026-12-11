@@ -72,6 +72,69 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await press('time-step-fractional', key);
       assert.equal(await evaluate("document.getElementById('time-step-fractional').value"), '09:00');
     }
+    // :17–:19 exercise the named recipes and their controlled ISO values.
+    // These comparisons verify behavior, not pinned appearance.
+    const recipe = id => `document.getElementById('time-input-${id}')`;
+    const recipeOutput = id => `document.getElementById('time-input-${id}-value').textContent`;
+    const recipeSettle = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    const recipeEdit = async (id, text, expected) => {
+      await evaluate(`${recipe(id)}.focus()`);
+      await waitFor(`document.activeElement === ${recipe(id)}`);
+      await recipeSettle();
+      await evaluate(`${recipe(id)}.value = ${JSON.stringify(text)}; ${recipe(id)}.dispatchEvent(new Event('input', {bubbles:true}))`);
+      await press(`time-input-${id}`, 'Enter');
+      await waitFor(`${recipeOutput(id)} === ${JSON.stringify(expected)}`);
+      assert.equal(await evaluate(recipeOutput(id)), expected, `${id}: committed ISO value`);
+      await evaluate(`${recipe(id)}.blur()`);
+      await recipeSettle();
+    };
+    assert.equal(await evaluate(`${recipe('12-hour')}.value`), '2:30 PM');
+    assert.equal(await evaluate(`${recipe('24-hour')}.value`), '14:30');
+    assert.ok(await evaluate(`${recipe('seconds')}.value.includes(':30:45')`));
+    for (const [id, text, iso] of [
+      ['12-hour', '12:05 AM', '00:05'], ['12-hour', '12:05 PM', '12:05'],
+      ['24-hour', '23:59', '23:59'], ['seconds', '23:59:58', '23:59:58'],
+    ]) await recipeEdit(id, text, iso);
+    assert.equal(await evaluate(`${recipe('12-hour')}.value`), '12:05 PM');
+    assert.equal(await evaluate(`${recipe('24-hour')}.value`), '23:59');
+    assert.equal(await evaluate(recipeOutput('increment')), '09:00');
+    for (const [key, expected] of [
+      ['ArrowUp', '09:15'], ['ArrowUp', '09:30'],
+      ['ArrowDown', '09:15'], ['ArrowDown', '09:00'],
+    ]) {
+      await press('time-input-increment', key);
+      await waitFor(`${recipeOutput('increment')} === '${expected}'`);
+      assert.equal(await evaluate(recipeOutput('increment')), expected, '15-minute arrow cadence');
+    }
+    await evaluate(`${recipe('increment')}.closest('.astryx-time-input__entry').querySelector('button[aria-label="Clear Appointment slot"]').click()`);
+    await waitFor(`${recipeOutput('increment')} === '' && ${recipe('increment')}.value === ''`);
+    const defaultEntry = `${recipe('default')}.closest('.astryx-time-input__entry')`;
+    assert.equal(await evaluate(`${recipe('default')}.value`), '');
+    assert.equal(await evaluate(`${recipe('default')}.getAttribute('aria-invalid')`), null);
+    assert.equal(await evaluate(`${defaultEntry}.dataset.status ?? null`), null);
+    await recipeEdit('default', '13:15', '13:15');
+    for (const [id, initial, message] of [
+      ['error', '22:00', 'Time must be during business hours'],
+      ['warning', '07:00', 'Early morning — are you sure?'],
+      ['success', '10:00', 'Time slot is available'],
+    ]) {
+      assert.equal(await evaluate(recipeOutput(id)), initial);
+      for (const afterEdit of [false, true]) {
+        if (afterEdit) await recipeEdit(id, '13:15', '13:15');
+        assert.equal(await evaluate(`${recipe(id)}.dataset.status`), id, `${id}: caller severity retained`);
+        assert.equal(await evaluate(`${recipe(id)}.getAttribute('aria-invalid')`), id === 'error' ? 'true' : null);
+        assert.equal(await evaluate(`document.getElementById('time-input-${id}-status').textContent`), message);
+        assert.ok(await evaluate(`${recipe(id)}.getAttribute('aria-describedby').split(' ').includes('time-input-${id}-status')`));
+      }
+    }
+    const disabledBefore = await evaluate(`${recipe('disabled')}.value`);
+    assert.equal(await evaluate(`${recipe('disabled')}.getAttribute('aria-disabled')`), 'true');
+    assert.equal(await evaluate(`${recipe('disabled')}.readOnly`), true);
+    for (const key of ['ArrowUp', 'ArrowDown']) {
+      await press('time-input-disabled', key);
+      await recipeSettle();
+      assert.equal(await evaluate(`${recipe('disabled')}.value`), disabledBefore, 'disabled recipe does not step');
+    }
     const transition = "document.getElementById('time-transition-input')";
     const events = "document.getElementById('time-transition-events').textContent";
     const controlled = "document.getElementById('time-transition-controlled').textContent";
