@@ -2,9 +2,135 @@ use dioxus::prelude::*;
 use dioxus_ssr::render;
 
 use astryx_dioxus::{
-    BaseTypeaheadOption, ElementSize, FieldStatusInput, InputGroup, InputStatusType,
-    SelectorPresentation, TokenizerOverflowBehavior, TokenizerStatusVariant, TokenizerWithOptions,
+    BaseTypeaheadOption, ElementSize, FieldStatusInput, Icon, InputGroup, InputStatusType,
+    SelectorPresentation, TokenizerOverflowBehavior, TokenizerStatusVariant,
+    TokenizerTokenRenderProps, TokenizerWithOptions,
 };
+
+#[component]
+fn LeadingArtwork() -> Element {
+    rsx! { svg { "data-component-artwork": "true", path { d: "M0 0h8v8" } } }
+}
+
+#[test]
+fn token_render_slots_placeholder_and_field_content_preserve_public_contracts() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            for (name, icon) in [
+                ("name", rsx! { Icon { icon: "search" } }),
+                ("component", rsx! { LeadingArtwork {} }),
+                ("node", rsx! { em { "Arbitrary leading node" } }),
+            ] {
+                section { id: "slot-{name}",
+                    TokenizerWithOptions { id: "slot-control-{name}", label: "Slot tags", value: items(),
+                        on_change: |_| {}, start_icon: icon, placeholder: "Search tags",
+                        description: "Selection help", label_tooltip: "Category help",
+                        status: FieldStatusInput { status_type: InputStatusType::Error,
+                            message: Some("Selection invalid".into()), message_id: None },
+                        end_content: rsx! { button { "Apply" } output { "2 selected" } },
+                    }
+                }
+            }
+            section { id: "slot-empty",
+                TokenizerWithOptions { label: "Empty", value: vec![], placeholder: "Search tags", on_change: |_| {} }
+            }
+            section { id: "slot-custom",
+                TokenizerWithOptions { label: "Custom", value: items(), on_change: |_| {},
+                    render_token: move |props: TokenizerTokenRenderProps| rsx! {
+                        span { "data-custom-id": props.item.id,
+                            "data-can-remove": props.on_remove.is_some().to_string(), "Custom {props.item.label}" }
+                    },
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for name in ["name", "component", "node"] {
+        let section = html
+            .split(&format!("id=\"slot-{name}\""))
+            .nth(1)
+            .unwrap()
+            .split("</section>")
+            .next()
+            .unwrap();
+        let input = opening_tag(section, "role=\"combobox\"");
+        assert!(!input.contains("placeholder="));
+        assert!(input.contains(&format!(
+            "aria-describedby=\"slot-control-{name}-desc slot-control-{name}-status\""
+        )));
+        assert!(input.contains("aria-invalid=\"true\""));
+        assert!(section.contains(&format!("for=\"slot-control-{name}\"")));
+        assert!(section.contains("Selection help"));
+        assert!(section.contains("Selection invalid"));
+        assert!(section.contains("aria-label=\"About Slot tags\""));
+        assert!(section.contains("Category help"));
+        assert!(section.contains("astryx-tokenizer__start"));
+        assert!(section.contains("astryx-tokenizer__end"));
+        assert!(section.contains("<button"));
+        assert!(section.contains("2 selected"));
+        assert!(section.contains("aria-label=\"Remove Label engineering\""));
+        assert!(section.contains("aria-label=\"Remove Label design\""));
+        assert!(section.contains(match name {
+            "name" => "<svg",
+            "component" => "data-component-artwork=\"true\"",
+            _ => "Arbitrary leading node",
+        }));
+    }
+    let empty = html.split("id=\"slot-empty\"").nth(1).unwrap();
+    assert!(opening_tag(empty, "role=\"combobox\"").contains("placeholder=\"Search tags\""));
+    let custom = html.split("id=\"slot-custom\"").nth(1).unwrap();
+    assert_eq!(custom.matches("data-can-remove=\"true\"").count(), 2);
+    assert!(custom.contains("data-custom-id=\"engineering\""));
+    assert!(custom.contains("Custom Label engineering"));
+    assert!(!custom.contains("astryx-token__label"));
+}
+
+#[test]
+fn disabled_layer_without_reason_is_native_disabled_but_reason_preserves_focusability() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            for (name, overflow, message) in [
+                ("ordinary", TokenizerOverflowBehavior::None, None),
+                ("layer", TokenizerOverflowBehavior::UnfocusedLayer, None),
+                ("blank", TokenizerOverflowBehavior::UnfocusedLayer, Some("  ".to_string())),
+                ("reason", TokenizerOverflowBehavior::UnfocusedLayer, Some("Permission required".to_string())),
+            ] {
+                section { id: "disabled-{name}",
+                    TokenizerWithOptions { id: "disabled-control-{name}", label: "Disabled", value: items(),
+                        is_disabled: true, disabled_message: message, token_overflow_behavior: overflow,
+                        on_change: |_| {},
+                    }
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for name in ["ordinary", "layer", "blank", "reason"] {
+        let section = html
+            .split(&format!("id=\"disabled-{name}\""))
+            .nth(1)
+            .unwrap()
+            .split("</section>")
+            .next()
+            .unwrap();
+        let input = opening_tag(section, "role=\"combobox\"");
+        assert!(input.contains("aria-disabled=\"true\""));
+        assert!(input.contains("readonly"));
+        // Check the native boolean attribute, not the aria-disabled substring.
+        assert_eq!(
+            input
+                .split_whitespace()
+                .any(|attr| attr == "disabled" || attr.starts_with("disabled=")),
+            matches!(name, "layer" | "blank")
+        );
+        assert!(!input.contains("tabindex=\"-1\""));
+        assert_eq!(input.contains("aria-describedby="), name == "reason");
+        assert_eq!(section.contains("Permission required"), name == "reason");
+        assert!(!section.contains("aria-label=\"Remove "));
+    }
+}
 
 #[test]
 fn boolean_defaults_and_enabled_flags_preserve_label_and_disabled_contracts() {
