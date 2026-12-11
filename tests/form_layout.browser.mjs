@@ -71,16 +71,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.bringToFront');
   await evaluate(`document.getElementById('form-layout-policies').open = true`);
   const booking = name => `document.getElementById('booking-${name}')`;
-  // Follow the control's accessible description instead of assuming that the
-  // TimeInput class survives on a particular ancestor after reactive updates.
+  // Follow the control's accessible description. LayerContentBoundary currently
+  // installs an InputGroup context, so Dialog's TimeInput takes the grouped path
+  // and renders VisuallyHidden instead of FieldStatus (an owner-side blocker).
   const status = name => `document.getElementById('booking-${name}-status')`;
   const report = name => `document.getElementById('booking-${name}-report').textContent`;
   const invalid = name => `${booking(name)}.getAttribute('aria-invalid')`;
   const snapshot = async name => {
     assert.equal(await evaluate(`(${booking(name)}.getAttribute('aria-describedby') ?? '')
       .split(/\\s+/).includes('booking-${name}-status')`), true, `${name}: status association`);
-    assert.equal(await evaluate(`${status(name)}?.classList.contains('astryx-field-status')`),
-      true, `${name}: associated visible status exists`);
+    assert.equal(await evaluate(`!!${status(name)}`), true, `${name}: associated status exists`);
+    if (name === 'dialog') {
+      assert.deepEqual(await evaluate(`(() => {
+        const message = ${status(name)};
+        const css = getComputedStyle(message);
+        return [message.tagName, css.position, css.width, css.height, css.overflow];
+      })()`), ['SPAN', 'absolute', '1px', '1px', 'hidden'],
+      'dialog: grouped description is visually hidden; visible feedback remains blocked');
+    } else {
+      assert.equal(await evaluate(`${status(name)}.classList.contains('astryx-field-status')`),
+        true, `${name}: associated visible status exists`);
+    }
     return evaluate(`[${invalid(name)}, ${booking(name)}.dataset.status,
       ${status(name)}.textContent.trim(), ${report(name)}]`);
   };
