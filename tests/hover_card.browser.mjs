@@ -71,10 +71,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`getComputedStyle(${controlled}).direction === '${dir}'`);
     for (const placement of ['above', 'below', 'start', 'end']) {
       for (const alignment of ['start', 'center', 'end']) {
-        const {triggerBox: t, cardBox: c} = await evaluate(`(() => {
+        const {triggerBox: t, cardBox: c} = await evaluate(`(async () => {
           const trigger = ${controlledTrigger};
           const card = ${controlled};
           Object.assign(card.dataset, {placement:'${placement}', alignment:'${alignment}'});
+          // Anchor positioning retains a last-successful fallback across layouts.
+          // Cross a rendered frame before sampling the new placement, rather
+          // than measuring the previous fallback in the mutation's own task.
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           return {triggerBox:trigger.getBoundingClientRect().toJSON(), cardBox:card.getBoundingClientRect().toJSON()};
         })()`);
         const context = `${dir}: ${placement}/${alignment}`;

@@ -38,4 +38,8 @@ Reviewed the saved source and port notes at `f8e2af3084dc5cf820d73b6f300644979d4
 
 These suites are declared for coordinator execution; Cargo and Chrome were not run here, as instructed. Local verification is limited to rustfmt, Node syntax, JSON parsing, and Git whitespace checks. No manual device or spoken-output checks were performed.
 
+### Integration repair
+
+The coordinator reported all five focused Rust tests passing, then browser `hover_card` failing its `ltr: below/start` side assertion. That loop changed placement and immediately sampled geometry in the same JavaScript task. It now crosses a rendered frame (two `requestAnimationFrame` callbacks) before its single sample, allowing Chromium's anchor-position fallback state to update after each mutation. All 24 direction/placement/alignment cases and their side/2px alignment assertions remain intact; no assertion retries or production changes were added. This addresses the test's layout synchronization; a coordinator browser rerun is still required to confirm the failure is resolved. Local repair checks: Node syntax, JSON parsing, and Git whitespace only. Cargo and Chrome were not run.
+
 Pinned appearance remains **BLOCKED**: reproducible captures of the actual upstream revision with viewport, DPR, theme, fonts, and interaction-state metadata, plus an executable raster comparison against the Rust output, are required. The geometry and computed-style assertions above are not visual parity evidence. Parent closure remains with the coordinator. See `docs/closure-evidence/HoverCard-closure-01.json`.
