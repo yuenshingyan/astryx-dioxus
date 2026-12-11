@@ -55,3 +55,104 @@ at Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`.
 - **Dialog:06 (named public type):** `src/lib.rs` needs to re-export
   `DialogPosition` alongside the existing Dialog API after the type is exposed
   from `src/dialog/mod.rs`.
+
+## Dialog-closure-05: remaining contracts (05–08)
+
+Read AGENTS, both Dialog port notes, and `docs/queue-recovery.md`. Reviewed
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: it only changes Stack Toast queue
+verification, so contains no Dialog patch to recover. Fetched and read
+`packages/core/src/Dialog/Dialog.tsx`, `Dialog.doc.mjs`, and
+`packages/cli/assets/templates/blocks/components/Dialog/DialogAdaptivePresentation.doc.mjs`
+from upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Existing production behavior was retained; changes are tests and evidence only.
+
+### Own-prop contract reviewed
+
+| Prop | Values | Default |
+| --- | --- | --- |
+| `padding` | `0`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`, `10` (`SpacingStep`) | Omitted: theme-selected, not a fixed numeric prop default |
+| `position` | Optional `DialogPosition` offsets: `start`, `end`, `top`, `bottom`; pixels or CSS values | Omitted: centered |
+
+- **05:** `every_documented_padding_step_is_an_explicit_token_override` renders
+  every public spacing alternative and asserts its exact explicit padding token.
+  Existing `modal_defaults_render_closed_until_the_browser_can_open_it` asserts
+  omission of the explicit padding property. These are SSR contracts, not paint.
+- **06:** New private unit test
+  `position_is_omitted_for_centering_and_ignored_for_inline_or_fullscreen` renders
+  the actual Dialog and asserts margin/offset emission only for positioned
+  standard modals, including CSS strings and negative pixels. Existing unit
+  tests assert logical property mapping, unset `auto` and invalid-value errors.
+  **BLOCKED:** `DialogPosition` is not exported from `src/dialog/mod.rs` or
+  `src/lib.rs`. The coordinator must permit/edit the root export (outside this
+  allowlist) and export the type through both boundaries. A consumer fixture
+  and browser geometry assertions for LTR/RTL start/end and top/bottom must then
+  verify public positioning; string assertions alone do not prove mirroring.
+- **07:** Existing executable `dialog` browser suite asserts blocked outside
+  focus, explicit form-input focus over header, keyboard/pointer title and
+  returned opener focus-visible states, immediate reduced-motion mouse opening,
+  and coarse reduced-motion fade. Extended it with real CDP touch opening and
+  comparison of animation keyframes: opacity 0 to 1, every transform `none`.
+  The test pauses on animationstart to inspect the 200 ms animation without a
+  timing race, then finishes it. Keyboard Enter now supplies carriage-return
+  text, following the saved DialogHeader input repair.
+- **08:** Existing opt-in showcase wrapper accepts all three touch policies
+  and deterministic overrides, owns/cleans its media listener, and does not
+  alter ordinary Dialog or AlertDialog. Existing browser assertions exercise
+  all three overrides; extensions exercise overrides on coarse 1024px, the
+  1025px exclusion boundary and fine-pointer 1024px exclusion. Ordinary Dialog
+  remains standard on the same coarse viewport. These do not claim a manual
+  device check or exhaustive hover-capable hardware coverage.
+
+Local verification: focused `rustfmt`, `node --check tests/dialog.browser.mjs`,
+JSON parsing and `git diff --check`. Cargo and Chrome were not run by instruction;
+coordinator must run Rust `dialog`, the Dialog private unit tests (library suite),
+and browser `dialog`. No runtime pass is claimed here.
+
+**BLOCKED — pinned appearance:** no reproducible upstream raster references for
+these Dialog states/adaptive recipe are available in the repository. Required:
+pinned React reference captures with recorded viewport, DPR, theme/tokens,
+Figtree font and renderer version, an approved reference-image directory (none
+is allowed for this assignment), then an executable output-image comparison.
+The animation-keyframe comparison tests motion only, not raster parity. No
+manual device or spoken-output claim is made. Parent closure stays with the
+coordinator.
+
+### Integration status-selector repair
+
+Reviewed checkpoint `2b0796e8e9a91767b9a2a97829bf6595fdf57f1a` without merging
+it. Its four focused Rust tests passed; browser `dialog` reached Delete, then
+failed because `#dialog-examples [role="status"]` selects the first status in
+the entire showcase. TextInput and TextArea also render status regions, so that
+selector does not identify the deletion result. The confirmation recipe now
+names its result `dialog-deletion-status`. Browser `dialog` asserts that Cancel
+leaves that result absent, waits for the named result after Delete, and compares
+its exact `status` role and full deletion message. No production component or
+CSS changed. Re-read recovery notes, the saved Stack Toast-only result and pinned
+Dialog source/API/adaptive recipe before repair.
+
+Local repair checks: Node syntax, evidence JSON parsing, and `git diff --check`.
+Cargo and Chrome were not run by instruction; coordinator runtime verification
+is still required. Existing public-position export and pinned-raster-reference
+blockers remain unchanged.
+
+### Integration required-Escape repair
+
+Reviewed `d0b844eabad32f92b40bb473047baac5a0412e63` and its saved check log
+without merging. The four Rust `dialog` tests passed. Browser `dialog` then
+failed the required-dialog assertion after Escape and backdrop input. The
+native runtime only prevented `cancel`; repeated native Escape requests can
+become uncancelable (also documented in the existing AlertDialog motion
+runtime). Required Dialog now prevents the Escape key's default action before
+the native close watcher runs, while retaining native `cancel` handling for
+other close-request sources. Info/Form dismissal behavior is unchanged.
+
+The executable `dialog` browser suite now asserts `defaultPrevented` for each
+of three Escape presses, and checks both native `:modal` and controlled
+`data-open` after each press, separately from the backdrop check. Transfer must
+still close and restore focus to its opener. This is a regression assertion,
+not a claimed runtime pass or visual comparison.
+
+Local checks: Node syntax for the browser suite and embedded async Dialog
+runtime, evidence JSON parsing, and `git diff --check`. No Cargo, Chrome or
+background service was started. Coordinator runtime verification remains
+required; public-position exports and pinned raster references remain blocked.

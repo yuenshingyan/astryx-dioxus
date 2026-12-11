@@ -9,9 +9,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const trigger = byId('dialog-preview-trigger');
   const required = byId('required-dialog-preview-trigger');
   const modal = `document.querySelector('#dialog-examples dialog:modal')`;
+  await send('Page.bringToFront');
   const key = async (key, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) {
-      await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
+      await send('Input.dispatchKeyEvent', {
+        type, key, code: key, windowsVirtualKeyCode,
+        ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {}),
+      });
     }
   };
   const escape = () => key('Escape', 27);
@@ -76,9 +80,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await open(byId('dialog-confirmation-trigger'));
   assert.ok(await evaluate(`${modal}.textContent.includes('This action cannot be undone')`));
   await closeWith('Cancel');
+  const deletionStatus = byId('dialog-deletion-status');
+  assert.equal(await evaluate(deletionStatus), null, 'Cancel does not report deletion');
   await open(byId('dialog-confirmation-trigger'));
   await closeWith('Delete');
-  assert.ok(await evaluate(`document.querySelector('#dialog-examples [role="status"]').textContent.includes('was deleted')`));
+  await waitFor(deletionStatus);
+  assert.deepEqual(await evaluate(`[${deletionStatus}.getAttribute('role'), ${deletionStatus}.textContent]`),
+    ['status', 'Marketing Dashboard was deleted from this example.']);
 
   await open(byId('dialog-fullscreen-trigger'));
   assert.equal(await evaluate(`getComputedStyle(${modal}).animationName`), 'astryx-dialog-fade');
@@ -100,9 +108,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await open(required);
   assert.equal(await evaluate(`${modal}.getAttribute('role')`), 'alertdialog');
   await settle();
-  await escape();
+  const requiredModal = `document.querySelector('dialog[aria-labelledby="transfer-project-title"]')`;
+  await evaluate(`${requiredModal}.addEventListener('keydown', event => {
+    if (event.key === 'Escape') ${requiredModal}.dataset.escapePrevented = String(event.defaultPrevented);
+  })`);
+  // Repeated Escape requests must not reach the browser's native close watcher,
+  // which can make later cancel events uncancelable after scripted openings.
+  for (let press = 0; press < 3; press++) {
+    await escape();
+    assert.equal(await evaluate(`${requiredModal}.dataset.escapePrevented`), 'true',
+      'required Escape prevents the native close-watcher default');
+    assert.ok(await evaluate(`${requiredModal}.matches(':modal') && ${requiredModal}.dataset.open === 'true'`),
+      `required dialog remains modal after Escape ${press + 1}`);
+  }
   await clickAt(4, 4);
-  assert.ok(await evaluate(`${modal} !== null`));
+  assert.ok(await evaluate(`${requiredModal}.matches(':modal') && ${requiredModal}.dataset.open === 'true'`),
+    'required dialog remains modal after backdrop click');
   await closeWith('Transfer');
   await waitFor(`document.activeElement === ${required}`);
 
@@ -132,6 +153,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Emulation.setDeviceMetricsOverride', {width: 1024, height: 800, deviceScaleFactor: 1, mobile: false});
   await verifyAdaptive('auto', sheet);
   await verifyAdaptive('dialog', standard);
+  await verifyAdaptive('fullscreen', fullscreen);
+  await verifyAdaptive('bottom-sheet', sheet);
+  await send('Emulation.setDeviceMetricsOverride', {width: 1025, height: 800, deviceScaleFactor: 1, mobile: false});
+  await verifyAdaptive('auto', standard);
+  await send('Emulation.setDeviceMetricsOverride', {width: 1024, height: 800, deviceScaleFactor: 1, mobile: false});
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+  await waitFor(`!matchMedia('(pointer: coarse)').matches`);
+  await verifyAdaptive('auto', standard);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  await waitFor(`matchMedia('(pointer: coarse) and (hover: none)').matches`);
 
   // The ordinary Dialog does not switch to a sheet on the same touch viewport.
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
@@ -142,8 +173,37 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`), ['standard', 'astryx-dialog-fade', '0.2s', 'none']);
   await escape();
   await waitFor(`!${modal}`);
+  // Real touch input, rather than a DOM click, must also select the fade-only
+  // entrance. Inspect its keyframes: a DOM or final-style check alone would
+  // miss travel/scale during the animation.
+  const [touchX, touchY] = await evaluate(`(() => {
+    const surface = document.querySelector('dialog[aria-labelledby="dialog-preview-title"]');
+    surface.addEventListener('animationstart', () => {
+      surface.getAnimations().forEach(animation => animation.pause());
+    }, {once: true});
+    ${trigger}.scrollIntoView({block: 'center'});
+    const {x, y, width, height} = ${trigger}.getBoundingClientRect();
+    return [x + width / 2, y + height / 2];
+  })()`);
+  await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: touchX, y: touchY}]});
+  await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  await waitFor(modal);
+  assert.equal(await evaluate(`${modal}.dataset.dialogEntering`), 'touch');
+  assert.equal(await evaluate(`getComputedStyle(${modal}).animationName`), 'astryx-dialog-fade');
+  const frames = await evaluate(`(() => {
+    const animation = ${modal}.getAnimations().find(a => a.animationName === 'astryx-dialog-fade');
+    return animation?.effect.getKeyframes().map(frame => ({opacity: frame.opacity, transform: frame.transform ?? 'none'}));
+  })()`);
+  assert.ok(frames?.length >= 2, 'touch entrance exposes comparable animation keyframes');
+  assert.equal(Number(frames[0].opacity), 0);
+  assert.equal(Number(frames.at(-1).opacity), 1);
+  assert.ok(frames.every(frame => frame.transform === 'none'), 'no travel or scale at any fade keyframe');
+  await evaluate(`${modal}.getAnimations().forEach(animation => animation.finish())`);
+  await escape();
+  await waitFor(`!${modal}`);
   await send('Emulation.setTouchEmulationEnabled', {enabled: false});
   await send('Emulation.setEmulatedMedia', {features: []});
+  await send('Emulation.clearDeviceMetricsOverride');
   assert.deepEqual(exceptions, []);
   console.log('Dialog: modal focus, dismissal, fullscreen sizing, scrolling and adaptive examples passed');
 });

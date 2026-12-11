@@ -45,7 +45,7 @@ fn DialogConfirmationExample() -> Element {
     rsx! {
         section {
             h3 { "Dialog — Confirmation" }
-            if is_deleted() { p { role: "status", "Marketing Dashboard was deleted from this example." } }
+            if is_deleted() { p { id: "dialog-deletion-status", role: "status", "Marketing Dashboard was deleted from this example." } }
             Button { id: "dialog-confirmation-trigger", label: "Delete project…", variant: ButtonVariant::Destructive,
                 onclick: move |_| is_open.set(true) }
             Dialog { is_open: is_open(), on_open_change: move |next| is_open.set(next), purpose: DialogPurpose::Form,

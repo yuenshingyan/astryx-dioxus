@@ -180,9 +180,51 @@ pub fn Dialog(
 
 #[cfg(test)]
 mod tests {
+    use dioxus::prelude::*;
+    use dioxus_ssr::render;
+
     use crate::{SizeValue, SizeValueError};
 
-    use super::DialogPosition;
+    use super::{Dialog, DialogPosition, DialogVariant};
+
+    #[test]
+    fn position_is_omitted_for_centering_and_ignored_for_inline_or_fullscreen() {
+        for (is_inline, variant, has_position) in [
+            (false, DialogVariant::Standard, false),
+            (false, DialogVariant::Standard, true),
+            (true, DialogVariant::Standard, true),
+            (false, DialogVariant::Fullscreen, true),
+        ] {
+            let mut dom = VirtualDom::new_with_props(
+                |(is_inline, variant, has_position): (bool, DialogVariant, bool)| {
+                    let position = has_position.then(|| DialogPosition {
+                        start: Some(SizeValue::from(24)),
+                        end: Some(SizeValue::from("2rem")),
+                        top: Some(SizeValue::from(-2)),
+                        bottom: Some(SizeValue::from("10vh")),
+                    });
+                    rsx! {
+                        Dialog { is_open: false, on_open_change: |_| {}, is_inline,
+                            variant, position, "Position probe"
+                        }
+                    }
+                },
+                (is_inline, variant, has_position),
+            );
+            dom.rebuild_in_place();
+            let html = render(&dom);
+            let should_apply = has_position && !is_inline && variant == DialogVariant::Standard;
+            assert_eq!(html.contains(";margin:0"), should_apply, "{html}");
+            for offset in [
+                "inset-inline-start:24px",
+                "inset-inline-end:2rem",
+                "inset-block-start:-2px",
+                "inset-block-end:10vh",
+            ] {
+                assert_eq!(html.contains(offset), should_apply, "{html}");
+            }
+        }
+    }
 
     #[test]
     fn offsets_preserve_logical_axes_and_accept_pixels_or_css() {
