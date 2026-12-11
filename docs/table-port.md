@@ -329,4 +329,60 @@ Local Node syntax, JSON parsing and whitespace checks passed; Cargo, Chrome
 and runtime suites remain unrun locally and require coordinator execution.
 Pinned reference-image prerequisites above remain BLOCKED.
 
+## Table-closure-25 audit (partial; BLOCKED)
+
+Read `AGENTS.md`, README migration guidance, all eight Table family port notes,
+`docs/queue-recovery.md`, and the separate Container Reveal audit. Reviewed saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: only Stack Toast verifier
+changes, with no Table work to recover. Retrieved and read the assigned four
+CLI template `.tsx`/`.doc.mjs` pairs at upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected current Table data,
+component, filtering, grouped examples/tests and Card's published-inset contract.
+No production code, showcase or styles changed.
+
+- **Table:25:** Existing `use_table_grouped_rows` checks exact group labels and
+  counts, all six people, one full-span cell, keyboard collapse/focus retention,
+  count retention, expansion, and measured full-row width under overflow in the
+  custom example. No duplicate test was needed. Its base recipe retains the
+  pinned people and 140px Role header, not base proportional column sizing.
+- **Table:26:** The In Card recipe is absent. The pinned recipe uses a 520px
+  Card, Team Members heading, four users and Name/Role/Email weights 1:1:2.
+  Card already publishes logical edge padding; Table does not consume it for
+  bleed/edge compensation. No test is presented as proof of this missing
+  behavior. Required: Table-owned inset consumption, the matching recipe and
+  the compatible weighted-column geometry contract being coordinated for Table.
+- **Table:27:** New `table_closure` browser assertions measure every existing
+  inline editor below the heading's actual text Range and inside its native
+  header cell; they also check editor presence versus the unfiltered ID spacer.
+  Existing `use_table_filtering_closure` exercises commits, clear, enum/list
+  choices, spacer height and small size. This verifies the existing two-member
+  adaptation, not exact pinned five-employee fixture parity. Exact parity needs
+  permission to edit `examples/showcase/use_table_filtering.rs` outside this
+  allowlist (or a matching mounted fixture) and compatible weighted sizing.
+- **Table:28:** New Rust
+  `caller_checked_cell_does_not_enable_table_selection_semantics` asserts one
+  generated row/cell with a checked, named caller checkbox, no utility selection
+  cell and no `aria-selected`, `data-selected` or selection class without the
+  plugin. It does not prove row paint or avatar-slot reveal. The leading-mark
+  recipe is absent and the shared `useContainerReveal` is not implemented.
+  Required first: coordinator integration of that separately owned hook,
+  exports and stylesheet registration outside this allowlist; see
+  `use-container-reveal-port.md`. Do not move it into Table or invent a Table-only
+  reveal substitute. Then add the automation recipe and real mouse/focus,
+  any-selection and coarse-pointer tests, including no selected-row highlight.
+
+**All four pinned appearance comparisons remain BLOCKED.** Supply reproducible
+full-recipe pinned references with viewport, DPR, font, theme and relevant
+collapse/filter/reveal/selection/scroll state metadata, then matching port
+captures and executable raster comparisons. Existing isolated row/cell replays
+and DOM/geometry checks do not close these recipes. No reference capture or
+image comparison was created or claimed here.
+
+Evidence and existing executable suites are declared in
+`docs/closure-evidence/Table-closure-25.json`. Local verification: standalone
+rustfmt, Node syntax, JSON parsing and whitespace checks only. Cargo, Chrome,
+runtime suites and background services were deliberately not run; the coordinator
+runs declared suites on the combined commit and retains parent closure. No
+manual device testing or spoken output is claimed.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.

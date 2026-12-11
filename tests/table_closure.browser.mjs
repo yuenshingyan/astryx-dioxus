@@ -2,6 +2,35 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 // Behavioral evidence only: this suite does not claim pinned visual parity.
+// Table-closure-25: inline controls must occupy a line below their headings.
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  await waitFor(`document.querySelector('#filtering-inline thead input')`);
+  assert.deepEqual(await evaluate(`(() => {
+    const table = document.querySelector('#filtering-inline table');
+    return [...table.tHead.rows[0].cells].map(cell => {
+      const below = cell.querySelector('.astryx-table-filter__below');
+      const heading = document.createRange();
+      heading.selectNodeContents(cell);
+      heading.setEndBefore(below);
+      const text = heading.getBoundingClientRect();
+      const box = below.getBoundingClientRect();
+      const bounds = cell.getBoundingClientRect();
+      return [heading.toString().trim(),
+        box.width > 0 && box.height > 0,
+        box.top >= text.bottom - 1,
+        box.left >= bounds.left - 1 && box.right <= bounds.right + 1,
+        box.bottom <= bounds.bottom + 1,
+        !!below.querySelector('input, [role="combobox"], [role="spinbutton"]'),
+        !!below.querySelector('[aria-hidden="true"].astryx-table-filter__spacer')];
+    });
+  })()`), ['Name', 'Status', 'Team', 'Joined', 'Score', 'ID'].map((label, index) =>
+    [label, true, true, true, true, index < 5, index === 5]),
+  'each real editor is below its own heading inside the native th; the unfiltered ID reserves a spacer');
+  assert.deepEqual(exceptions, []);
+});
 // Table-closure-21: existing compact numeric grid and header-icon controls.
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');

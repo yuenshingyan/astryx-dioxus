@@ -149,6 +149,38 @@ fn legacy_blank_and_duplicate_row_ids_keep_all_native_rows_in_source_order() {
 }
 
 #[test]
+fn caller_checked_cell_does_not_enable_table_selection_semantics() {
+    let html = render_element(rsx! {
+        Table {
+            columns: vec![TableColumn { key: "automation".into(), header: rsx! { "Automation" } }],
+            data: TableData {
+                rows: vec![TableDataRow {
+                    id: "backup".into(),
+                    cells: vec![rsx! {
+                        input { r#type: "checkbox", checked: true, aria_label: "Select Nightly backup" }
+                        "Nightly backup"
+                    }],
+                }],
+                ..TableData::default()
+            },
+        }
+    });
+    let body = html.split_once("<tbody ").expect("generated body").1;
+    assert_eq!(body.matches("<tr ").count(), 1, "{html}");
+    assert_eq!(body.matches("<td ").count(), 1, "{html}");
+    assert!(body.contains("type=\"checkbox\""), "{html}");
+    assert!(body.contains("checked"), "{html}");
+    assert!(
+        body.contains("aria-label=\"Select Nightly backup\""),
+        "{html}"
+    );
+    assert!(body.contains("Nightly backup"), "{html}");
+    for absent in ["aria-selected", "data-selected", "astryx-table-selection"] {
+        assert!(!html.contains(absent), "unexpected {absent}: {html}");
+    }
+}
+
+#[test]
 fn generated_table_preserves_rich_components_inside_native_cells() {
     // Build rich cell elements inside the runtime: Link creates callbacks while
     // its props are constructed, before the Table itself is rendered.
