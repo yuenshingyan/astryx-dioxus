@@ -132,6 +132,51 @@ Standalone rustfmt, evidence JSON parsing, and `git diff --check` passed for the
 repair. Cargo and Chrome were not run, per assignment; the coordinator must
 rerun the declared suites to verify the runtime repair.
 
+## MultiSelector-closure-09 audit (agent-08)
+
+**BLOCKED; :09–12 remain open.** Read AGENTS.md, these port notes and
+`docs/queue-recovery.md`; inspected current component, existing browser/SSR
+coverage, saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (only Stack
+Toast verification scripts in its patch), and recovery `2381ce6`. Retrieved and
+reviewed upstream `MultiSelector.tsx` and `MultiSelector.doc.mjs` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **:09:** native required `value: Vec<String>` / `on_change` already exist;
+  existing browser `multi_selector` checks caller rollback, retained callback
+  order and repeated `FormData` values. No `change_action` prop or hidden inputs
+  exist. Native select serialization is not proof of one hidden input per value.
+  Pinned upstream calls onChange before awaiting changeAction and omits hidden
+  inputs when disabled. Recovery needs that disabled-form correction.
+- **:10:** existing options support value/label/disabled only. Added
+  `native_label_description_width_and_disabled_choice` asserts two rows, resolved
+  labels and disabled selected choice markup. No strings/icons/sections/dividers
+  or renderOption API exists; no renderer-exclusion claim is made.
+- **:11:** no popup/action slot/grid exists. Recovery has grid rendering but
+  `Row::action` excludes disabled options; stable grid role and keyboard,
+  pointer/touch action isolation still need verification after integration.
+- **:12:** new SSR test checks label `for` equals control ID, helper ID equals
+  aria-describedby, helper text, and width 320px. Existing
+  `native_disabled_loading_required_switches_are_independent` checks busy/spinner
+  markup; browser `multi_selector` checks loading focus/selection preservation
+  and the accessible Columns label/helper. Native label is required by the prop
+  type. Start icon and Select... / Search... / Select all defaults are absent.
+
+No production code changed: the existing native subset was inspected and test
+coverage extended rather than replaced with a breaking rich API. Prerequisite:
+coordinator integration or expanded permission for rich `src/lib.rs` exports,
+`assets/styles/components/multi-selector.css`, cascade entry and bundle
+regeneration alongside the saved rich modules/showcase. Preserve native API and
+Issue Labels coverage; do not blindly recover unrelated checklist/README edits.
+No pinned appearance closure is claimed: reproducible upstream captures with
+pin/theme/fonts/viewport/DPR/pointer metadata and an executed raster comparison
+are still missing. DOM assertions do not establish visual parity.
+
+Standalone rustfmt and browser JavaScript syntax checks passed; evidence JSON
+parsing and `git diff --check` passed. Cargo, Chrome, services, manual devices,
+spoken output and raster comparisons were not run. Coordinator must execute
+Rust `multi_selector_closure` and browser `multi_selector`; parent closure stays
+with the coordinator.
+
 ## agent-08 checklist follow-up
 
 Reviewed the pinned `MultiSelector.tsx`, `MultiSelector.doc.mjs`, `hooks.ts`, and

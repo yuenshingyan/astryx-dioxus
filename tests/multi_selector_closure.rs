@@ -3,6 +3,7 @@ use dioxus_ssr::render;
 
 use astryx_dioxus::{
     FieldStatusInput, FieldStatusPlacement, InputStatusType, MultiSelector, SelectorChoice,
+    SizeValue,
 };
 
 fn choices() -> Vec<SelectorChoice> {
@@ -52,6 +53,54 @@ fn switches_fixture((is_disabled, is_loading, is_required): (bool, bool, bool)) 
             is_disabled, is_loading, is_required,
         }
     }
+}
+
+fn labeled_choices_fixture() -> Element {
+    rsx! {
+        MultiSelector {
+            label: "Report columns",
+            description: "Choose visible columns",
+            width: SizeValue::from(320),
+            options: vec![
+                SelectorChoice { value: "name".into(), label: "Display name".into(), is_disabled: false },
+                SelectorChoice { value: "role".into(), label: "User role".into(), is_disabled: true },
+            ],
+            value: vec!["role".into()],
+            on_change: move |_| {},
+        }
+    }
+}
+
+#[test]
+fn native_label_description_width_and_disabled_choice() {
+    let mut dom = VirtualDom::new(labeled_choices_fixture);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let select = select_tag(&html);
+    let attribute = |tag: &str, name: &str| -> String {
+        let prefix = format!("{name}=\"");
+        let start = tag.find(&prefix).expect("required attribute") + prefix.len();
+        tag[start..]
+            .split('"')
+            .next()
+            .expect("attribute value")
+            .to_owned()
+    };
+    let id = attribute(select, "id");
+    let description_id = attribute(select, "aria-describedby");
+    assert!(html.contains(&format!("for=\"{id}\"")), "{html}");
+    assert!(html.contains("Report columns"), "{html}");
+    assert!(html.contains(&format!("id=\"{description_id}\"")), "{html}");
+    assert!(html.contains("Choose visible columns"), "{html}");
+    assert!(html.contains("width:320px;"), "{html}");
+    assert_eq!(html.matches("<option ").count(), 2, "{html}");
+    assert!(html.contains("Display name"), "{html}");
+    assert!(html.contains("User role"), "{html}");
+    let role_start = html.find("value=\"role\"").expect("role option");
+    let role_end = html[role_start..].find('>').expect("option opening tag") + role_start;
+    let role = &html[role_start..role_end];
+    assert!(role.contains(" disabled"), "{html}");
+    assert!(role.contains("data-astryx-selected=\"true\""), "{html}");
 }
 
 fn select_tag(html: &str) -> &str {
