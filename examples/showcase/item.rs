@@ -1,8 +1,122 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Badge, ClickableContainerRef, Item, ItemAlign, ItemDensity, ItemLayout, ItemTag,
+    Avatar, AvatarPixelSize, AvatarSize, Badge, BadgeVariant, ButtonSize, ButtonVariant,
+    ClickableContainerRef, Icon, IconButton, IconSize, Item, ItemAlign, ItemDensity, ItemLayout,
+    ItemTag,
 };
+
+// The glyph paths are the outline Heroicons used by the pinned catalog recipes.
+fn document_icon(is_active: bool) -> Element {
+    let color = if is_active { "primary" } else { "secondary" };
+    rsx! { Icon { size: IconSize::Small, color, icon: rsx! {
+        svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5",
+            path { stroke_linecap: "round", stroke_linejoin: "round", d: "M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5A3.375 3.375 0 0 0 10.125 2.25H6A2.25 2.25 0 0 0 3.75 4.5v15A2.25 2.25 0 0 0 6 21.75h12a2.25 2.25 0 0 0 2.25-2.25V12A9.75 9.75 0 0 0 10.5 2.25" }
+        }
+    } } }
+}
+
+fn action_icon(is_add: bool) -> Element {
+    let path = if is_add {
+        "M12 4.5v15m7.5-7.5h-15"
+    } else {
+        "M6 18 18 6M6 6l12 12"
+    };
+    rsx! { Icon { size: IconSize::Small, icon: rsx! {
+        svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5",
+            path { stroke_linecap: "round", stroke_linejoin: "round", d: path }
+        }
+    } } }
+}
+
+#[component]
+pub(super) fn ItemBasicItem() -> Element {
+    rsx! { div { id: "item-basic-recipe",
+        for (label, description, timestamp) in [
+            ("Quarterly planning", "Agenda, notes, and action items", "Today"),
+            ("Customer research", "Interview notes from the latest study", "Yesterday"),
+            ("Launch checklist", "Remaining tasks before release", "Fri"),
+        ] {
+            Item { label, description: Some(description.into()),
+                end_content: rsx! { span { class: "astryx-item-demo__metadata", "{timestamp}" } },
+            }
+        }
+    } }
+}
+
+#[component]
+pub(super) fn ItemDocumentTabs() -> Element {
+    rsx! { div { id: "item-document-tabs-recipe", class: "astryx-item-demo__documents",
+        div { class: "astryx-item-demo__strip", role: "group", "aria-label": "Open documents",
+            for (index, name) in ["Project brief", "Research notes", "Interaction prototype"].into_iter().enumerate() {
+                if index > 0 {
+                    div { class: "astryx-item-demo__separator", role: "separator", "aria-orientation": "vertical",
+                        style: if index == 1 { "visibility: hidden" } else { "" },
+                    }
+                }
+                Item { class: "astryx-item-demo__tab", label: name, density: ItemDensity::Compact,
+                    is_selected: index == 0, onclick: move |_| {},
+                    start_content: document_icon(index == 0),
+                    end_content: rsx! { IconButton {
+                        class: "astryx-item-demo__close", label: "Close {name}", variant: ButtonVariant::Ghost,
+                        size: ButtonSize::Small, icon: action_icon(false),
+                    } },
+                }
+            }
+        }
+        IconButton { id: "item-document-add", label: "New document", tooltip: "New document",
+            variant: ButtonVariant::Ghost, size: ButtonSize::Small, icon: action_icon(true),
+        }
+    } }
+}
+
+#[component]
+pub(super) fn ItemShowcase() -> Element {
+    rsx! { div { id: "item-showcase-recipe",
+        Item { label: "Alice Johnson", description: Some("Engineering Lead".into()), onclick: move |_| {},
+            start_content: rsx! { Avatar { name: "Alice Johnson", size: AvatarSize::Pixels(AvatarPixelSize::Px40) } },
+            end_content: rsx! { Badge { label: "Admin" } },
+        }
+        Item { label: "Build completed successfully", description: Some("Pipeline #4521 — all 42 tests passed".into()),
+            description_lines: 1, onclick: move |_| {},
+            start_content: rsx! { Icon { size: IconSize::Small, icon: rsx! {
+                svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5",
+                    path { stroke_linecap: "round", stroke_linejoin: "round", d: "M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9a6 6 0 0 0-12 0v.75a8.967 8.967 0 0 1-2.312 6.022 23.848 23.848 0 0 0 5.455 1.31m5.714 0a3 3 0 1 1-5.714 0m5.714 0a24.255 24.255 0 0 1-5.714 0" }
+                }
+            } } },
+            end_content: rsx! { span { class: "astryx-item-demo__metadata", "5h ago" } },
+        }
+        Item { label: "design-spec.pdf", description: Some("Modified 2 hours ago".into()), is_selected: true,
+            onclick: move |_| {}, start_content: document_icon(true),
+            end_content: rsx! { span { class: "astryx-item-demo__metadata", "2.4 MB" } },
+        }
+        Item { label: "Compact menu item", density: ItemDensity::Compact, onclick: move |_| {},
+            start_content: rsx! { Icon { size: IconSize::Small, icon: rsx! {
+                svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.5",
+                    path { stroke_linecap: "round", stroke_linejoin: "round", d: "M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0 17.933 17.933 0 0 1-7.499 1.632 17.933 17.933 0 0 1-7.499-1.632Z" }
+                }
+            } } },
+        }
+    } }
+}
+
+#[component]
+pub(super) fn ItemWithMedia() -> Element {
+    rsx! { div { id: "item-media-recipe",
+        Item { label: "Ada Lovelace", description: Some("Design systems engineer".into()), onclick: move |_| {},
+            start_content: rsx! { Avatar { name: "Ada Lovelace", size: AvatarSize::Small } },
+            end_content: rsx! { Badge { label: "Owner", variant: BadgeVariant::PURPLE } },
+        }
+        Item { label: "Grace Hopper", description: Some("Compiler platform".into()), onclick: move |_| {},
+            start_content: rsx! { Avatar { name: "Grace Hopper", size: AvatarSize::Small } },
+            end_content: rsx! { span { class: "astryx-item-demo__metadata", "Online" } },
+        }
+        Item { label: "Review handoff notes", description: Some("Updated guidance is ready for the team".into()), onclick: move |_| {},
+            start_content: rsx! { Icon { icon: "info", size: IconSize::Small, color: "secondary" } },
+            end_content: rsx! { Badge { label: "New", variant: BadgeVariant::BLUE } },
+        }
+    } }
+}
 
 #[component]
 pub(super) fn ItemExamples() -> Element {
@@ -34,10 +148,14 @@ pub(super) fn ItemExamples() -> Element {
             output { id: "item-delegate-count", "{delegated_count}" }
             output { id: "item-independent-count", "{independent_count}" }
             output { id: "item-ignored-count", "{ignored_count}" }
-            h3 { "Basic rows" }
-            Item { label: "Quarterly planning", description: Some("Agenda, notes, and action items".into()) }
-            Item { label: "Customer research", description: Some("Interview notes from the latest study".into()) }
-            Item { label: "Launch checklist", description: Some("Remaining tasks before release".into()) }
+            h3 { "Item — Basic" }
+            ItemBasicItem {}
+            h3 { "Item — Document Tabs" }
+            ItemDocumentTabs {}
+            h3 { "Item compositions" }
+            ItemShowcase {}
+            h3 { "Item — Start Content" }
+            ItemWithMedia {}
             h3 { "Alignment and density" }
             div { id: "item-closure-fixtures", style: "width: 280px",
                 for (name, align) in [

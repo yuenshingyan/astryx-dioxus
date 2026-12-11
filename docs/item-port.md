@@ -232,3 +232,72 @@ Local verification: standalone rustfmt, `node --check tests/item_closure.browser
 and `git diff --check`. Cargo, Chrome, device checks, and spoken output were not
 run or claimed. Coordinator must execute `item` and `item_closure` Rust/browser
 suites. No CSS changed; parent closure remains coordinator-owned.
+
+## Item-closure-17 review
+
+Read `AGENTS.md`, this port note, `docs/queue-recovery.md`, and the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. Reviewed its Item/showcase against the
+current implementation rather than replaying historical work. The saved showcase
+has the three basic labels/descriptions but no trailing timestamps; the current
+showcase adds other closure probes but still lacked the four named catalog recipes.
+Existing Item slots, native actions, selection and compact density already support
+the recipes: **no `src/item/` changes were necessary**.
+
+Read the pinned Item source/spec (hashes above), its density/slot/token rules, and
+fetched the four templates from
+`packages/cli/assets/templates/blocks/components/Item/` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`:
+
+| Template | Git blob |
+| --- | --- |
+| `ItemBasicItem.tsx` | `d68ff07020a30600b66b020f83a7cb13852b1a09` |
+| `ItemDocumentTabs.tsx` | `8835cce45e5c343d661af757f75fb904db15a45d` |
+| `ItemShowcase.tsx` | `d4d68c333306d5ba634efe12443d56267067b2b4` |
+| `ItemWithMedia.tsx` | `aacf5154914cb7a9e4d01dc3b1c71d518dbb8dbe` |
+
+Also fetched `packages/core/src/theme/tokens.stylex.ts`; the recipe uses existing
+spacing, secondary text/icon, border and selection tokens, not a new palette.
+
+- **Item:17:** `ItemBasicItem` preserves the exact three label/description pairs
+  and adds the missing Today/Yesterday/Fri trailing text.
+- **Item:18:** `ItemDocumentTabs` adds compact/current/selected rows, leading
+  outline document artwork, accessible named ghost close buttons, preserved close
+  space, active-adjacent hidden separator, visible inactive separator, a shrinking
+  horizontal scroll strip, and a non-scrolling external add button. Demo-scoped
+  CSS implements hover/focus-within reveal on fine-hover devices; coarse/no-hover
+  devices keep controls visible. It does not relocate or claim to port the shared
+  upstream `useContainerReveal` hook. Selection and action callbacks are static
+  demonstrations, as in the pinned template; application document state is not
+  owned by this reusable component.
+- **Item:19:** `ItemShowcase` adds the exact four pinned row compositions, using
+  existing Avatar (40px), Badge, Icon and Item APIs, including the selected document
+  and compact user row. Outline artwork is local SVG, not a network dependency.
+- **Item:20:** `ItemWithMedia` adds the pinned Ada/Grace/review rows, with two 24px
+  leading avatars and a semantic info icon, purple Owner/blue New badges and Online
+  text. No new primitive or dependency was introduced.
+
+Extended executable suites **Rust `item` and browser `item`**. Rust renders the
+actual showcase functions in a VirtualDom (no copied test-only recipe), asserting
+exact text/order, slot and action counts, compact/selected/current attributes,
+named controls and avatar sizes. `item_examples_mounts_all_four_catalog_recipes`
+also verifies registration. Browser compares the basic triplets, showcase/media
+composition matrices, document density/selection/glyph/padding/visibility and
+separator heights. CDP mouse movement reveals an inactive close and compares
+before/after reserved close and label dimensions; a 260px strip must have overflow,
+positive scrollLeft and an external add button still inside the host. Existing
+static compact/ellipsis/RTL assertions are retained. These are behavioral and
+geometry checks, **not visual parity**.
+
+Local verification: standalone rustfmt, `node --check tests/item.browser.mjs`,
+evidence JSON parsing, and `git diff --check`. Cargo and Chrome were not run by
+instruction; all Rust/browser assertions await coordinator execution. The shared
+check suite is also unrun. Coordinator must regenerate `assets/astryx.css` before
+browser execution; this assignment does not edit the generated stylesheet.
+
+**BLOCKED (all four requirements' pinned appearance):** no reproducible upstream
+captures for these four recipes were supplied or produced. Prerequisite: reference
+captures rendered at the pin with viewport, DPR, theme, font and state metadata,
+and an executable raster comparison of matching Rust output against those captures.
+The added DOM/geometry tests cannot substitute for that comparison. No manual device
+checks or spoken-output verification are claimed. Parent closure remains with the
+coordinator.
