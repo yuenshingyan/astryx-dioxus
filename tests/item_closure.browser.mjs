@@ -102,7 +102,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   })()`), true, 'a checkbox supplied in a static leading slot retains native activation');
 
   const key = async (key, code, virtualKey) => {
-    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode: virtualKey});
+    // Native Enter activation needs the character payload, not only a key code.
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyDown', key, code, windowsVirtualKeyCode: virtualKey,
+      text: key === 'Enter' ? '\r' : key === ' ' ? ' ' : undefined,
+    });
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode: virtualKey});
   };
   await evaluate(`document.getElementById('item-before-disabled').focus()`);

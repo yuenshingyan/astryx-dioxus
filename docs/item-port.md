@@ -110,6 +110,23 @@ was parsed. Cargo, Chrome, and shared checks remain unrun by instruction; the
 coordinator must rerun the declared Rust/browser suites. The earlier integration
 run failed four tests; this repair is not a claim that their rerun has passed.
 
+### Native keyboard browser-input repair
+
+Reviewed the failure log for integration checkpoint
+`ae308ae8f0b123dec950b0e3b9d1953fc309537e` without merging it. Both focused Rust
+suites passed there (1 `item` test and 11 `item_closure` tests), as did browser
+`item`; browser `item_closure` timed out expecting the first enabled Enter click.
+Its CDP key helper omitted the character payload needed for native Enter
+activation. It now sends `text: '\r'` for Enter and `text: ' '` for Space on
+keydown, matching the existing native Button browser suite. Keyup remains a
+separate event; no synthetic click substitutes for the native enabled checks.
+The same corrected helper exercises the disabled Enter/Space inertness checks.
+No production code changed. Re-read the pinned Item source/spec, saved baseline,
+and recovery notes. Browser syntax, an isolated mock-send assertion of the
+helper's Enter/Space/Tab payloads, evidence JSON parsing, and `git diff --check`
+passed locally. Cargo and Chrome were not run; the coordinator must rerun the
+declared suites. The earlier integration results are not results of this repair.
+
 **BLOCKED prerequisites:**
 
 1. Item:08's root-already-a-link path needs approval/agreement on the additive
