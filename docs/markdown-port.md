@@ -542,3 +542,20 @@ not run, as requested. The coordinator must run existing executable `markdown`
 and `markdown_closure`; no browser suite is declared. No manual device checks,
 spoken output, checklist edits or parent closure claimed. Per-requirement
 summaries are in `docs/closure-evidence/Markdown-closure-29.json`.
+
+### Integration repair for Markdown-closure-29
+
+The coordinator's check at `aa785bacbbc2307ad6817c34bd4a2b9c36acc1f3`
+reported 28 passing tests and a failure in
+`pinned_cited_content_resolves_repeated_external_chips_and_omits_unused_source`:
+the document contains five compact density attributes, not one. The existing
+Markdown renderer composes a compact List and three ListItems, each with its
+own density attribute. The test now asserts exactly one compact density
+attribute in the Markdown root opening tag, also checking its div/document
+identity, rather than counting unrelated descendant attributes. All citation,
+heading, destination, safety and unused-source assertions remain unchanged.
+Production code is untouched. Rechecked the pinned Cited Content source; its
+Git blob is `4fe4c230cf335a4037fa91853529520f4fa633f2` as inventoried above.
+Standalone rustfmt, JSON parsing and whitespace checks passed. Cargo and Chrome
+remain deliberately unrun; the coordinator must rerun the declared suites.
+The entity-plugin and pinned-reference blockers above remain unchanged.

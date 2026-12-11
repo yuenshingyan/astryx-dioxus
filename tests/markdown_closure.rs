@@ -874,8 +874,16 @@ fn pinned_cited_content_resolves_repeated_external_chips_and_omits_unused_source
         Markdown { source, sources, density: MarkdownDensity::Compact,
             heading_level_start: HeadingLevel::Three }
     });
+    // Nested List components also declare density; check only the Markdown root.
+    let root = html.split_once('>').expect("Markdown opening tag").0;
+    assert!(root.starts_with("<div "), "{html}");
+    assert!(root.contains("role=\"document\""), "{html}");
+    assert_eq!(
+        root.matches("data-density=\"compact\"").count(),
+        1,
+        "{html}"
+    );
     for (needle, count) in [
-        ("data-density=\"compact\"", 1),
         ("Tokyo Overview</h4>", 1),
         ("Key Facts</h5>", 1),
         ("data-variant=\"label\"", 6),
