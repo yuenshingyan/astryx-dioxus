@@ -60,6 +60,64 @@ No Cargo or Chrome execution, services, manual device checks, spoken-output
 checks, or visual comparisons were performed for this assignment. Coordinator
 must run the declared suite after integration and add focused rich-state tests.
 
+## MultiSelector-closure-05 audit (agent-08)
+
+**BLOCKED; :05–08 remain open.** Reviewed AGENTS.md, recovery notes, saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, current native component,
+showcase/browser suite, and pinned `MultiSelector.tsx` / `MultiSelector.doc.mjs`
+at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The saved result changes only
+Stack Toast verification scripts. Recovery `2381ce6` preserves the native
+`component.rs` and adds a **separate** `MultiSelectorWithOptions` in
+`with_options.rs`, with types/runtime/styles and public exports; those rich
+files are absent here. Do not replace the native API.
+
+Added `tests/multi_selector_closure.rs` for the existing subset only:
+
+- `native_status_severities_and_inline_placements`: error/warning/success ×
+  attached/detached, control data-status, message description linkage,
+  error-only aria-invalid, message ID/text and placement.
+- `native_status_defaults_to_attached`: omitted placement renders attached.
+- `native_disabled_loading_required_switches_are_independent`: all eight flag
+  combinations assert native disabled/required, aria-required/busy, spinner
+  presence and retained selected/name markup. This is not a FormData test.
+
+Requirement boundaries:
+
+- **:05:** native Field supports the three severities and two placements only.
+  Tooltip and input/secondary/ghost variants are absent. Pinned
+  `effectiveStatusVariant` detaches attached requests on non-input variants;
+  `showStatusIcon` replaces disclosure except for detached. Recovery still uses
+  InfoTip and needs that glyph behavior corrected after integration.
+- **:06:** no read-only/create/clear/default-open props or popup exist here.
+  Pinned defaults all four to false; true paths need rich-component tests,
+  including create with search and default-open blocked by read-only/disabled.
+- **:07:** the new tests cover disabled/loading/required on and off; existing
+  `multi_selector` browser assertions cover loading focus, busy state, continued
+  selection and repeated FormData values. Hidden-label, optional, select-all
+  and search props are absent. Issue Labels search belongs to the separate hook
+  and is not evidence for MultiSelector search.
+- **:08:** native disabled blocks changes but also removes the native tab stop.
+  No read-only combobox or disabledMessage exists. Pinned
+  `isEffectivelyReadOnly = isReadOnly && !isDisabled`, tabIndex 0,
+  aria-readonly/disabled, omitted disabled hidden inputs and guarded activation
+  require rich recovery plus focused interaction/FormData tests. The retained
+  selected markup assertion does not prove disabled form submission or focus.
+
+Prerequisite: coordinator integration/expanded permission for `src/lib.rs`
+rich exports, `assets/styles/components/multi-selector.css`, cascade order and
+bundle regeneration alongside saved rich module/showcase recovery. Follow up
+on saved InfoTip/disclosure and disabled-form discrepancies before closure.
+Full-opacity read-only/dimmed disabled pinned appearance also needs reproducible
+upstream captures (pin/theme/fonts/viewport/DPR/pointer metadata) and an executed
+port/reference raster comparison test. None is available; SSR/DOM assertions
+are not visual parity evidence.
+
+No production code changed. Standalone rustfmt check for the added Rust file,
+JSON parsing, `node --check tests/multi_selector.browser.mjs` and
+`git diff --check` passed. No Cargo, Chrome, service, device, spoken-output or
+visual comparison was run. Coordinator must execute `multi_selector_closure`
+(Rust) and existing `multi_selector` (browser); parent closure stays open.
+
 ## agent-08 checklist follow-up
 
 Reviewed the pinned `MultiSelector.tsx`, `MultiSelector.doc.mjs`, `hooks.ts`, and
