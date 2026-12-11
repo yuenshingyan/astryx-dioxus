@@ -84,6 +84,47 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await edit(time, '', 'change');
     await waitFor(`${output} === '' && !${time}.hasAttribute('aria-invalid') && !${status}`);
   }
+  // A caller-owned gate keeps the controlled prop stale while optimistic UI is checked.
+  const transition = "document.getElementById('date-time-input-transition')";
+  const transitionDate = `${transition}.querySelector('input[type=date]')`;
+  const transitionTime = `${transition}.querySelector('input[type=time]')`;
+  const hidden = `${transition}.querySelector('input[type=hidden]')`;
+  const spinner = `${transition}.querySelector('.astryx-spinner')`;
+  const clear = `${transition}.querySelector('button[aria-label="Clear Transition"]')`;
+  const controlled = "document.getElementById('date-time-transition-controlled').textContent";
+  const events = "document.getElementById('date-time-transition-events').textContent";
+  const release = () => evaluate("document.getElementById('date-time-transition-release').click()");
+  const editTransition = (input, value) => evaluate(`${input}.value = ${JSON.stringify(value)}; ${input}.dispatchEvent(new Event('change', {bubbles:true}))`);
+  await editTransition(transitionTime, '15:31:46');
+  await waitFor(`${transitionDate}.readOnly && ${transitionTime}.readOnly && ${spinner}`);
+  assert.equal(await evaluate(events), 'change:2026-03-10T15:31:46,action:2026-03-10T15:31:46');
+  assert.equal(await evaluate(controlled), '2026-03-10T14:30:45');
+  assert.equal(await evaluate(`${hidden}.value`), '2026-03-10T15:31:46');
+  assert.equal(await evaluate(`${transitionTime}.value`), '15:31:46');
+  assert.ok(await evaluate(`!${clear} && [${transitionDate}, ${transitionTime}].every(input => input.getAttribute('aria-busy') === 'true')`));
+  await editTransition(transitionDate, '2026-03-12');
+  await editTransition(transitionTime, '17:00:00');
+  assert.equal(await evaluate(events), 'change:2026-03-10T15:31:46,action:2026-03-10T15:31:46');
+  assert.equal(await evaluate(`${hidden}.value`), '2026-03-10T15:31:46');
+  await release();
+  await waitFor(`${controlled} === '2026-03-10T15:31:46' && !${transitionTime}.readOnly && !${spinner} && ${clear}`);
+  await evaluate(`${clear}.click()`);
+  await waitFor(`${transitionTime}.readOnly && ${spinner} && ${hidden}.value === ''`);
+  assert.equal(await evaluate(controlled), '2026-03-10T15:31:46');
+  assert.equal(await evaluate(events), 'change:2026-03-10T15:31:46,action:2026-03-10T15:31:46,change:none,action:none');
+  assert.deepEqual(await evaluate(`[${transitionDate}.value, ${transitionTime}.value]`), ['', '']);
+  await release();
+  await waitFor(`${controlled} === '' && !${transitionTime}.readOnly && !${spinner}`);
+
+  const constraintRoot = "document.getElementById('date-time-input-constraints')";
+  const constraintDate = `${constraintRoot}.querySelector('input[type=date]')`;
+  await evaluate(`${constraintDate}.value = '2026-03-11'; ${constraintDate}.dispatchEvent(new Event('change', {bubbles:true}))`);
+  await evaluate(`${constraintDate}.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true}))`);
+  await waitFor(`${constraintDate}.getAttribute('aria-invalid') === 'true'`);
+  assert.equal(await evaluate(`${constraintRoot}.querySelector('output').textContent`), '2026-03-10T14:30');
+  assert.equal(await evaluate(`${constraintRoot}.querySelector('.astryx-field-status').textContent.trim()`), 'This date is unavailable.');
+  await evaluate(`${constraintDate}.value = '2026-03-12'; ${constraintDate}.dispatchEvent(new Event('change', {bubbles:true}))`);
+  await waitFor(`${constraintRoot}.querySelector('output').textContent === '2026-03-12T14:30' && !${constraintDate}.hasAttribute('aria-invalid')`);
   assert.deepEqual(exceptions, []);
   console.log('DateTimeInput closure: native default, explicit, nearest FormLayout and override policies passed');
 });
