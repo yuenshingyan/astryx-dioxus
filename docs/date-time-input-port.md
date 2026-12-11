@@ -2,6 +2,18 @@
 
 ## DateTimeInput-closure-05 (agent-07)
 
+Repair follow-up: the coordinator's integration run passed both focused Rust
+suites and `date_time_input`, but `date_time_input_closure` timed out at the
+second native-date rejection's blur assertion. The browser probe now foregrounds
+its own target and verifies document focus, focuses each native control **before**
+editing its value, and asserts the control is active before blurring and inactive
+afterward. It no longer focuses and blurs a date control in the same evaluation
+after editing its value; that sequence can normalize native date segments before
+the blur being tested. All rejection, policy, and controlled-output assertions
+remain intact. No production code changed. Local repair checks: Node syntax,
+evidence JSON parsing, and `git diff --check`; no Cargo or browser execution.
+Coordinator rerun is required to verify the runtime repair.
+
 Reviewed recovery notes and saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`:
 that commit only repairs Stack Toast suite routing, not DateTimeInput. No saved
 DateTimeInput changes were replayed. Verified cached upstream source/doc Git blob

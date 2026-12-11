@@ -6,6 +6,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8327'});
   await waitFor("document.querySelector('#policy-default input[type=time]')");
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
   for (const [id, isImmediate] of [
     ['policy-default', true],
     ['policy-complete', true],
@@ -22,10 +24,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const status = `${root}.querySelector('.astryx-field-status')`;
     const output = `${root}.querySelector('output').textContent`;
     const edit = async (input, value, event = 'input') => {
+      // Focus before editing: focusing a native date control after setting its
+      // value can normalize its segments before the blur under test.
+      await evaluate(`${input}.focus()`);
+      await waitFor(`document.activeElement === ${input}`);
       await evaluate(`${input}.value = ${JSON.stringify(value)}; ${input}.dispatchEvent(new Event(${JSON.stringify(event)}, {bubbles:true}))`);
     };
     const enter = async input => evaluate(`${input}.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true}))`);
-    const blur = async input => evaluate(`${input}.focus(); ${input}.blur()`);
+    const blur = async input => {
+      assert.ok(await evaluate(`document.hasFocus() && document.activeElement === ${input}`), `${id}: blur starts focused`);
+      await evaluate(`${input}.blur()`);
+      await waitFor(`document.activeElement !== ${input}`);
+    };
     const assertTimeError = async shown => {
       await waitFor(`(${time}.getAttribute('aria-invalid') === 'true') === ${shown}`);
       assert.equal(await evaluate(`!!${status}`), shown, id);
