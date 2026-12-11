@@ -197,6 +197,14 @@ fn form_layout_showcase_renders_the_five_pinned_arrangements() {
     for id in ["showcase", "nested"] {
         let address = pattern(id);
         assert_eq!(address.matches("data-direction=\"horizontal\"").count(), 2);
+        assert_eq!(address.matches("<input ").count(), 6, "{address}");
+        assert_eq!(address.matches("<label ").count(), 6, "{address}");
+        let mut previous = 0;
+        for label in ["First Name", "Last Name", "Email", "City", "State", "ZIP"] {
+            let position = address.find(&format!(">{label}<")).unwrap();
+            assert!(position >= previous, "address label order: {address}");
+            previous = position;
+        }
         for value in [
             "Priya",
             "Sharma",
@@ -226,6 +234,33 @@ fn form_layout_showcase_renders_the_five_pinned_arrangements() {
         );
     }
     let settings = pattern("horizontal-labels");
+    assert_eq!(settings.matches("<label ").count(), 4, "{settings}");
+    assert_eq!(settings.matches("<input ").count(), 2, "{settings}");
+    assert_eq!(settings.matches("<select ").count(), 1, "{settings}");
+    assert_eq!(settings.matches("<textarea ").count(), 1, "{settings}");
+    for label in ["Display Name", "Email", "Timezone", "Bio"] {
+        assert!(settings.contains(&format!(">{label}<")), "{settings}");
+    }
+    for value in ["Jane Doe", "jane@example.com"] {
+        assert!(
+            settings.contains(&format!("value=\"{value}\"")),
+            "{settings}"
+        );
+    }
+    for (value, label) in [
+        ("America/Los_Angeles", "Pacific Time"),
+        ("America/New_York", "Eastern Time"),
+        ("UTC", "UTC"),
+    ] {
+        assert!(
+            settings.contains(&format!("value=\"{value}\"")),
+            "{settings}"
+        );
+        assert!(
+            settings.contains(&format!(">{label}</option>")),
+            "{settings}"
+        );
+    }
     assert_eq!(
         settings
             .matches("data-layout=\"horizontal-labels\"")
@@ -246,6 +281,19 @@ fn form_layout_showcase_renders_the_five_pinned_arrangements() {
         "{settings}"
     );
     let mixed = pattern("mixed-controls");
+    assert_eq!(mixed.matches("<select ").count(), 1, "{mixed}");
+    assert_eq!(mixed.matches("<input ").count(), 4, "{mixed}");
+    for label in ["Full Name", "Role", "Notifications", "Email", "SMS", "Push"] {
+        assert!(mixed.contains(&format!(">{label}<")), "{mixed}");
+    }
+    for (value, label) in [
+        ("viewer", "Viewer"),
+        ("editor", "Editor"),
+        ("admin", "Admin"),
+    ] {
+        assert!(mixed.contains(&format!("value=\"{value}\"")), "{mixed}");
+        assert!(mixed.contains(&format!(">{label}</option>")), "{mixed}");
+    }
     assert!(
         mixed.contains("value=\"Maya Torres\"")
             && mixed.contains("data-astryx-selector-value=\"editor\""),
