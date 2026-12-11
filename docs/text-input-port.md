@@ -22,6 +22,30 @@ Compared with Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`: `TextInput
 
 - TextInput:02: tooltip behavior is available through `has_status_tooltip`, but exact `status_variant: Tooltip` parity would require approval for a public type change. Extending the shared enum requires changes outside this assignment in `src/field/component.rs` and its exhaustive conversion in `src/typeahead/types.rs`. A TextInput-specific replacement would require an API decision and a re-export in `src/lib.rs`. None of those files were changed.
 
+## TextInput-closure-01 verification additions
+
+Reviewed the saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(a Stack Toast verifier routing fix, not a TextInput patch) and
+`docs/queue-recovery.md`. Re-read upstream `packages/core/src/TextInput/TextInput.tsx`
+and `TextInput.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Existing production behavior was retained without edits.
+
+`tests/text_input_closure.rs` adds the complete attached/detached severity/message
+matrix, omitted-placement default, independent correction/spellcheck tristates,
+and explicit boolean state attributes and label/form associations. Existing
+`text_input` Rust and browser suites remain declared alongside the new
+`text_input_closure` Rust suite in
+`docs/closure-evidence/TextInput-closure-01.json`. The tooltip API blocker above
+remains: testing `has_status_tooltip` is not evidence that the exact
+`status_variant: Tooltip` API exists. Optional/required conflict handling retains
+one optional marker and no required semantics; it does not make conflicting
+boolean props unrepresentable.
+
+Only standalone rustfmt, JSON parsing, and `git diff --check` were run for this
+assignment. Cargo and Chrome were intentionally not run; the coordinator must run
+the declared suites on the combined commit. No new raster comparison, manual
+device check, or spoken-output verification is claimed.
+
 ## Historical verification
 
 The earlier attached-status follow-up reused the FieldStatus artwork for decorative severity glyphs, leaving detached messages to render their own glyphs. At that checkpoint, `cargo-slot test --locked --test text_input` passed (2 tests), covering glyph placement and hiding from assistive technology, error semantics, and message association. Formatting and bundle checks passed then; no browser, visual, or spoken-output verification was run for that checkpoint.
