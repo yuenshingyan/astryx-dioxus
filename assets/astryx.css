@@ -6854,6 +6854,18 @@ button.astryx-link { background-color: transparent; border-style: none; padding:
     outline-offset: var(--focus-outline-offset);
   }
 
+  /* Catalog-owned document strip: hidden actions keep their allocated width. */
+  .astryx-item-demo__metadata { color: var(--color-text-secondary); }
+  .astryx-item-demo__documents { display: flex; align-items: center; gap: var(--spacing-0-5); width: 100%; max-width: 600px; }
+  .astryx-item-demo__strip { display: flex; align-items: center; min-width: 0; flex-shrink: 1; overflow-x: auto; scrollbar-width: none; padding: var(--spacing-1) var(--spacing-2); }
+  .astryx-item-demo__tab { flex-shrink: 1; width: 164px; min-width: 96px; }
+  .astryx-item-demo__separator { flex: none; height: 16px; border-inline-start: var(--border-width) solid var(--color-border); }
+  .astryx-item-demo__close { margin: calc(-1 * var(--spacing-1)); transition-property: none; }
+  .astryx-item-demo__documents > .astryx-button { flex-shrink: 0; }
+  @media (hover: hover) {
+    .astryx-item-demo__tab:not([data-selected]):not(:hover):not(:focus-within) .astryx-item-demo__close { visibility: hidden; }
+  }
+
   .astryx-item.astryx-selector-option { --_item-inset-inline: 0px; padding-block: 0; min-width: 0; border-radius: 0; }
 
   .astryx-list__wrapper { display: flex; flex-direction: column; }
