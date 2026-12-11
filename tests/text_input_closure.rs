@@ -13,6 +13,108 @@ fn input_tag(html: &str) -> &str {
 }
 
 #[test]
+fn autocomplete_tokens_do_not_replace_the_controlled_value() {
+    for autocomplete in [
+        None,
+        Some("off"),
+        Some("username"),
+        Some("new-password"),
+        Some("one-time-code"),
+        Some("email"),
+        Some("tel"),
+        Some("street-address"),
+        Some("section-checkout shipping street-address"),
+    ] {
+        for value in ["", "Caller-owned value"] {
+            let mut dom = VirtualDom::new_with_props(
+                |(autocomplete, value)| {
+                    rsx! { TextInput { label: "Account", value, autocomplete } }
+                },
+                (autocomplete.map(str::to_owned), value),
+            );
+            dom.rebuild_in_place();
+            let html = render(&dom);
+            let control = input_tag(&html);
+            assert!(control.contains(&format!("value=\"{value}\"")), "{html}");
+            assert_eq!(
+                control.contains(" autocomplete="),
+                autocomplete.is_some(),
+                "{html}"
+            );
+            if let Some(token) = autocomplete {
+                assert!(
+                    control.contains(&format!("autocomplete=\"{token}\"")),
+                    "{html}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn optional_anatomy_keeps_label_description_and_submission_associations() {
+    for is_label_hidden in [false, true] {
+        let mut dom = VirtualDom::new_with_props(
+            |is_label_hidden| {
+                rsx! {
+                    TextInput { id: "anatomy", label: "Account", value: "Saved",
+                        html_name: "account", placeholder: "Enter account", is_label_hidden,
+                        description: "Use your work account.", label_tooltip: "Account help.",
+                        start_icon: rsx! { svg { "data-test-start-icon": "true" } },
+                        has_clear: true, is_loading: true, width: Some("300px".into()),
+                        status: FieldStatusInput {
+                            status_type: InputStatusType::Success,
+                            message: Some("Account accepted.".to_owned()), message_id: None,
+                        },
+                    }
+                }
+            },
+            is_label_hidden,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let control = input_tag(&html);
+        for fragment in [
+            "id=\"anatomy\"",
+            "name=\"account\"",
+            "value=\"Saved\"",
+            "placeholder=\"Enter account\"",
+            "aria-busy=\"true\"",
+            "aria-describedby=\"anatomy-desc anatomy-status\"",
+        ] {
+            assert!(control.contains(fragment), "{fragment}: {html}");
+        }
+        for fragment in [
+            "for=\"anatomy\"",
+            "Account",
+            "id=\"anatomy-desc\"",
+            "Use your work account.",
+            "id=\"anatomy-status\"",
+            "Account accepted.",
+            "aria-label=\"About Account\"",
+            "Account help.",
+            "astryx-text-input__icon\" aria-hidden=\"true\"",
+            "data-test-start-icon=\"true\"",
+            "astryx-text-input__status-icon",
+            "astryx-spinner",
+            "aria-label=\"Clear Account\"",
+            "style=\"width:300px;\"",
+        ] {
+            assert!(html.contains(fragment), "{fragment}: {html}");
+        }
+        assert_eq!(
+            html.contains("data-label-hidden=\"true\""),
+            is_label_hidden,
+            "{html}"
+        );
+        assert!(
+            !control.contains("aria-label="),
+            "placeholder must not replace label: {html}"
+        );
+    }
+}
+
+#[test]
 fn disabled_precedes_read_only_and_only_disabled_reasons_are_linked() {
     for is_disabled in [false, true] {
         for is_read_only in [false, true] {

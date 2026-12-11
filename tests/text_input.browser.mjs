@@ -7,12 +7,32 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8321'});
   const input = `document.getElementById('name-input')`;
   await waitFor(`${input}?.labels.length === 1`);
+  // TextInputShowcase at the pin: TextInput / Text Input, an empty Name field,
+  // a 300px field and the exact placeholder. This is not a raster comparison.
+  assert.deepEqual(await evaluate(`(() => {
+    const section = document.getElementById('text-input-examples');
+    return [section.querySelector('h2').textContent, section.querySelector('h3').textContent,
+      ${input}.labels[0].textContent, ${input}.value, ${input}.placeholder];
+  })()`), ['TextInput', 'Text Input', 'Name', '', 'Enter your name']);
   await evaluate(`${input}.focus()`);
   await send('Input.insertText', {text: 'Sam'});
   await waitFor(`document.getElementById('name-input-preview').textContent === 'Sam'`);
   assert.equal(await evaluate(`${input}.value`), 'Sam');
   assert.ok(await evaluate(`document.activeElement === ${input}`));
-  assert.equal(await evaluate(`document.querySelector('#text-input-examples input[type=password]').autocomplete`), 'new-password');
+  const password = "document.querySelector('#text-input-examples input[type=password]')";
+  assert.equal(await evaluate(`${password}.getAttribute('autocomplete')`), 'new-password');
+  assert.equal(await evaluate(`${password}.value`), 'hunter42');
+  await evaluate(`${password}.focus(); ${password}.select()`);
+  await send('Input.insertText', {text: 'Caller accepted password'});
+  await waitFor(`${password}.value === 'Caller accepted password'`);
+  // A sibling state change rerenders the parent. autocomplete is only a hint;
+  // it must neither restore a suggestion nor overwrite the controlled value.
+  await evaluate(`document.getElementById('text-input-toggle-loading').click()`);
+  await waitFor(`document.getElementById('project-loading-filter').getAttribute('aria-busy') === 'true'`);
+  assert.deepEqual(await evaluate(`[${password}.getAttribute('autocomplete'), ${password}.value]`),
+    ['new-password', 'Caller accepted password']);
+  await evaluate(`document.getElementById('text-input-toggle-loading').click()`);
+  await waitFor(`!document.getElementById('project-loading-filter').hasAttribute('aria-busy')`);
   assert.deepEqual(await evaluate(`Array.from(new FormData(document.getElementById('text-input-form')))`), [['reference', 'Reference']]);
   const disabled = "document.getElementById('disabled-text-input')";
   const readOnly = "document.getElementById('read-only-text-input')";
@@ -51,6 +71,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const {nodes} = await send('Accessibility.getFullAXTree');
   const email = nodes.find(node => !node.ignored && node.role?.value === 'textbox' && node.name?.value === 'Email field');
   assert.match(email?.description?.value ?? '', /Use a work email.*Enter a valid email address/);
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'textbox' && node.name?.value === 'Name'));
+  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'textbox' && node.name?.value === 'Filter projects'));
+  const labelHelp = "document.querySelector('#text-input-examples button[aria-label=\"About Field tooltip\"]')";
+  const labelTip = tipOf(labelHelp);
+  await evaluate(`${labelHelp}.focus()`);
+  await waitFor(`${labelTip}?.matches(':popover-open')`);
+  assert.equal(await evaluate(`${labelTip}.textContent`), 'Your unique API key for authentication. Keep this secret!');
+  await evaluate(`${labelHelp}.blur()`);
+  await waitFor(`!${labelTip}.matches(':popover-open')`);
   const filter = "document.getElementById('project-loading-filter')";
   const toggle = "document.getElementById('text-input-toggle-loading')";
   const spinner = `${filter}.parentElement.querySelector('.astryx-spinner')`;
@@ -86,16 +115,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const keys = "document.getElementById('text-input-key-events').textContent";
   await evaluate(`${mount}.focus(); ${mount}.click()`);
   await waitFor(`${editor} && document.activeElement === ${editor}`);
-  await evaluate(`(() => {
-    const input = ${editor};
-    const enter = options => input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, ...options}));
-    input.dispatchEvent(new CompositionEvent('compositionstart', {bubbles: true}));
-    enter({isComposing: true});
-    input.dispatchEvent(new CompositionEvent('compositionend', {bubbles: true}));
-    enter({keyCode: 229});
-    enter({});
-  })()`);
-  await waitFor(`${keys} === '1/3'`);
+  const keydown = async (options, expected) => {
+    await evaluate(`${editor}.dispatchEvent(new KeyboardEvent('keydown', {bubbles: true, ...${JSON.stringify(options)}}))`);
+    await waitFor(`${keys} === '${expected}'`);
+  };
+  // Independently test native isComposing, lifecycle state, and Safari's 229
+  // fallback; every conversion key must still reach the ordinary callback.
+  await keydown({key: 'Enter', isComposing: true}, '0/1');
+  await evaluate(`${editor}.dispatchEvent(new CompositionEvent('compositionstart', {bubbles: true}))`);
+  await keydown({key: 'Enter'}, '0/2');
+  await evaluate(`${editor}.dispatchEvent(new CompositionEvent('compositionend', {bubbles: true}))`);
+  await keydown({key: 'Enter', keyCode: 229}, '0/3');
+  await keydown({key: 'ArrowDown', code: 'ArrowDown'}, '0/4');
+  await keydown({key: 'Enter', code: 'Enter'}, '1/5');
 
   const replace = async text => {
     await evaluate(`${editor}.focus(); ${editor}.select()`);

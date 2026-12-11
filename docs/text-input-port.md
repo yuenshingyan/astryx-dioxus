@@ -86,6 +86,52 @@ an explicit property assertion, not a replacement for that comparison. No manual
 device checks or spoken-output verification are claimed. Parent closure remains
 with the coordinator.
 
+## TextInput-closure-09 verification additions
+
+Reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (a Stack Toast
+verifier routing fix, not a saved TextInput patch), `docs/queue-recovery.md`,
+and the current component, CSS ownership, showcase and tests. Re-fetched and
+read upstream `TextInput.tsx`, `TextInput.doc.mjs`, `TextInputShowcase.tsx` and
+`TextInputShowcase.doc.mjs` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Assigned :09–12 behavior already exists; production, CSS and showcase were not
+changed.
+
+- `autocomplete_tokens_do_not_replace_the_controlled_value` checks omitted,
+  off, username, new-password, one-time-code, email, tel, street-address and
+  section/shipping tokens with empty/nonempty caller values, asserting exact
+  native attribute forwarding and unchanged rendered value.
+- `optional_anatomy_keeps_label_description_and_submission_associations` checks
+  visible/hidden labels with description/status IDs, placeholder, label help
+  content/name, decorative start icon, status glyph, spinner, named Clear,
+  submission name and whole-field width markup together.
+- `text_input` browser now checks each IME guard independently: native
+  `isComposing`, composition lifecycle state without that flag, and keyCode 229
+  each leave Enter count zero while incrementing ordinary keydown. ArrowDown
+  increments only keydown; subsequent normal Enter increments both. Password
+  editing plus a parent rerender preserves both `new-password` and the accepted
+  controlled value. AX names include Name and hidden Filter projects; the label
+  help button reveals its exact tooltip on focus. The pinned basic example's
+  headings, initial empty value, Name label and exact placeholder are asserted.
+  Existing assertions cover Clear reset/focus, submitted read-only name/value,
+  300px field/control/label width, row shrink/no overflow and HStack wrapping.
+
+Declared executable suites: Rust `text_input`, `text_input_closure`; browser
+`text_input`. Cargo, Chrome, services and manual device checks were not run;
+coordinator execution on the combined commit is required. Standalone rustfmt,
+JavaScript syntax, JSON parsing and diff whitespace checks are recorded with
+this assignment, not as runtime suite passes. No spoken-output claim is made.
+
+BLOCKED for pinned appearance (:11–12): no reproducible rendered upstream
+reference captures are supplied. Required prerequisite: captures of the pinned
+basic showcase and field/row states with fixed theme, viewport, font, device
+scale and focus/state, plus an executable raster comparison against equivalent
+Dioxus captures. The new DOM/AX/geometry assertions are not a visual comparison.
+Real Japanese/Chinese/Korean IME conversion and native AutoFill/password-manager
+integration also remain unverified; those need a real IME and a configured
+browser AutoFill environment. Synthetic key events and native autocomplete
+attributes prove only their explicitly tested contracts. Parent closure remains
+with the coordinator.
+
 ## Historical verification
 
 The earlier attached-status follow-up reused the FieldStatus artwork for decorative severity glyphs, leaving detached messages to render their own glyphs. At that checkpoint, `cargo-slot test --locked --test text_input` passed (2 tests), covering glyph placement and hiding from assistive technology, error semantics, and message association. Formatting and bundle checks passed then; no browser, visual, or spoken-output verification was run for that checkpoint.
