@@ -130,6 +130,35 @@ fn action_button_and_link_are_persistent_native_controls() {
 }
 
 #[test]
+fn collision_defaults_to_overwrite_but_equal_bodies_without_ids_are_independent() {
+    let (mut dom, show) = setup();
+    assert_eq!(
+        ToastCollisionBehavior::default(),
+        ToastCollisionBehavior::Overwrite
+    );
+    let first = show(persistent("Same message"));
+    let second = show(persistent("Same message"));
+    let html = render(&mut dom);
+    assert_eq!(html.matches("Same message").count(), 2, "{html}");
+    first();
+    assert_eq!(render(&mut dom).matches("Same message").count(), 1);
+    second();
+    let keyed = |body| ToastOptions {
+        unique_id: Some("one-key".into()),
+        ..persistent(body)
+    };
+    let stale = show(keyed("First keyed message"));
+    let latest = show(keyed("Replacement keyed message"));
+    stale();
+    let html = render(&mut dom);
+    assert_eq!(html.matches("data-toast-id=").count(), 1, "{html}");
+    assert!(!html.contains("First keyed message"));
+    assert!(html.contains("Replacement keyed message"));
+    latest();
+    assert!(!render(&mut dom).contains("data-toast-id="));
+}
+
+#[test]
 fn repeated_ignore_keeps_original_and_overwrite_replaces_only_its_slot() {
     let (mut dom, show) = setup();
     let original = show(ToastOptions {

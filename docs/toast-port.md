@@ -129,6 +129,48 @@ and `git diff --check`. Cargo and browser execution remain coordinator-owned;
 this repair has not been browser-executed here. The missing pinned public recipe
 reference captures and executable visual comparison remain blockers, unchanged.
 
+## Toast-closure-01 focused follow-up
+
+Read `AGENTS.md`, the recovery notes and saved `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+full diff before changes; that result only routes private Stack Toast verification.
+Retrieved and read `Toast.tsx`, `Toast.doc.mjs`, `types.ts`, `ToastViewport.tsx`,
+`useToast.tsx` and `useToastGesture.ts` from `meta/astryx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected the current inline and
+hosted implementation and focused suites. Assigned behavior already exists;
+production code and styles are unchanged.
+
+Extended `toast_closure` with
+`collision_defaults_to_overwrite_but_equal_bodies_without_ids_are_independent`:
+assert default Overwrite, independent unkeyed equal messages, replacement by ID,
+and stale-handle safety. Existing `toast`, `toast_host`, `toast_closure`,
+`toast.browser`, and `toast_closure.browser` are executable regression suites
+declared in `docs/closure-evidence/Toast-closure-01.json`; Rust/browser execution
+is deferred to the coordinator, not claimed passed here.
+
+Added `tests/fixtures/toast-closure/behavior.mjs`, runnable with
+`node --test tests/fixtures/toast-closure/behavior.mjs`. All eight Node tests
+passed. They execute the real inline timer and shared gesture scripts with
+simulated event targets and deterministic clocks: compare Auto/Manual signal
+arrays and exactly-once delivery, verify cleanup of clocks/listeners/observer,
+and exercise both edge signs with touch, pen and excluded mouse. Assertions
+check slop and diagonal movement before native suppression, signed travel/exit,
+horizontal/opposite rejection, noncancelable native-scroll rejection and
+interactive-target exclusion. These are simulations, not device/browser or
+paint evidence. Existing SSR tests already cover both timing overrides, defaults,
+close names and queue lifecycles. WCAG timing still requires caller-provided
+untimed access or persistence; hover/focus pauses alone are not an exemption.
+
+Ran standalone rustfmt for `tests/toast_closure.rs`, Node syntax checks for both
+declared browser suites, JSON parsing and `git diff --check`. No Cargo, Chrome,
+background service, manual device checks or spoken-output checks were run.
+
+Pinned entry/exit appearance remains **BLOCKED**: public Toast reference captures
+with revision, viewport, theme, font and animation checkpoint metadata, plus an
+executable rendered-output comparison, must be supplied or capture generation
+authorized by the coordinator. The Node style assertions and existing DOM tests
+do not prove visual parity. No modal registry changes or Toast-only substitute
+were made; the existing shared-registry dependency remains with the coordinator.
+
 ## Blocked
 
 - Toast:07 (modal): The existing top-layer popover uses the shared writer inside an identifiable active native modal. It does not guess when focus cannot identify the active modal and does not move renderer-owned cards. The viewport controls remain inert outside the modal. Full parity requires a shared Layer modal-outlet registry (`src/layer/modal_outlet.rs`, not present; registration/export in `src/layer/mod.rs`) and a renderer-safe host. Native presentation integration belongs in `src/dialog/dialog.js` (also used by AlertDialog), `src/drawer/use_drawer_dialog_presence.js`, `src/bottom_sheet/host.js`, and `src/mobile_nav/mobile_nav.js`. No Toast-only registry was added.
