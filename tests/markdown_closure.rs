@@ -7,7 +7,7 @@ use astryx_dioxus::{
     CitationSource, CitationVariant, HeadingLevel, Markdown, MarkdownAutolink,
     MarkdownCitationRenderProps, MarkdownCodeRenderProps, MarkdownComponents, MarkdownContentAlign,
     MarkdownDensity, MarkdownHeadingRenderProps, MarkdownImageRenderProps, MarkdownLinkRenderProps,
-    MarkdownMathRenderProps, SizeValue, TextDisplay, decode_markdown_character_references,
+    MarkdownMathRenderProps, SizeValue, Text, TextDisplay, decode_markdown_character_references,
 };
 
 fn sources() -> HashMap<String, CitationSource> {
@@ -32,6 +32,82 @@ fn sources() -> HashMap<String, CitationSource> {
     ]
     .into_iter()
     .collect()
+}
+
+#[component]
+fn PinnedInlineDocument() -> Element {
+    rsx! {
+        Text {
+            "This description includes "
+            Markdown { display: TextDisplay::Inline, source: "`inline code` and **bold text**" }
+            "."
+        }
+    }
+}
+
+#[test]
+fn pinned_inline_example_embeds_phrasing_markdown_inside_text() {
+    // Construct nested component children inside SSR's runtime, not in the test scope.
+    let html = render_element(rsx! { PinnedInlineDocument {} });
+    assert!(html.contains("astryx-text"), "{html}");
+    assert!(html.contains("astryx-markdown--inline"), "{html}");
+    assert_eq!(html.matches("<code").count(), 1, "{html}");
+    assert_eq!(html.matches("<strong").count(), 1, "{html}");
+    assert!(html.contains("inline code</code>"), "{html}");
+    assert!(html.contains("bold text</strong>"), "{html}");
+    let prefix = html
+        .find("This description includes ")
+        .expect("Text prefix");
+    let markdown = html.find("astryx-markdown--inline").expect("inline root");
+    let code = html.find("inline code</code>").expect("code content");
+    let bold = html.find("bold text</strong>").expect("strong content");
+    let suffix = html.rfind('.').expect("Text suffix");
+    assert!(
+        prefix < markdown && markdown < code && code < bold && bold < suffix,
+        "{html}"
+    );
+    for unexpected in [
+        "role=\"document\"",
+        "role=\"paragraph\"",
+        "<div",
+        "<p",
+        "<h1",
+    ] {
+        assert!(!html.contains(unexpected), "{unexpected}: {html}");
+    }
+}
+
+#[test]
+fn pinned_gfm_example_recognizes_literal_url_email_and_angle_url_in_both_displays() {
+    let source = "Visit https://example.com or email contact@example.com. You can also bracket links: <https://docs.example.com>.";
+    for display in [TextDisplay::Block, TextDisplay::Inline] {
+        let plain = render_element(rsx! { Markdown { source, display } });
+        let linked = render_element(rsx! {
+            Markdown { source, display, autolink: Some(MarkdownAutolink::Gfm) }
+        });
+        assert_eq!(plain.matches("<a ").count(), 0, "{plain}");
+        assert_eq!(linked.matches("<a ").count(), 3, "{linked}");
+        for (destination, label) in [
+            ("https://example.com", "https://example.com"),
+            ("mailto:contact@example.com", "contact@example.com"),
+            ("https://docs.example.com", "https://docs.example.com"),
+        ] {
+            assert_eq!(
+                linked.matches(&format!("href=\"{destination}\"")).count(),
+                1,
+                "{linked}"
+            );
+            assert!(linked.contains(&format!(">{label}</a>")), "{linked}");
+        }
+        assert!(linked.contains("contact@example.com</a>."), "{linked}");
+        assert!(linked.contains("https://docs.example.com</a>."), "{linked}");
+        assert_eq!(linked.matches("target=\"_blank\"").count(), 2, "{linked}");
+        assert_eq!(
+            linked.matches("rel=\"noopener noreferrer\"").count(),
+            2,
+            "{linked}"
+        );
+    }
 }
 
 #[test]
