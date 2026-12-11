@@ -6,6 +6,92 @@ use astryx_dioxus::{
     SelectorPresentation, TokenizerOverflowBehavior, TokenizerStatusVariant, TokenizerWithOptions,
 };
 
+#[test]
+fn boolean_defaults_and_enabled_flags_preserve_label_and_disabled_contracts() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            section { id: "flags-default",
+                TokenizerWithOptions { label: "Default flags", value: items(), on_change: |_| {} }
+            }
+            section { id: "flags-enabled",
+                TokenizerWithOptions { label: "Enabled flags", value: items(), on_change: |_| {},
+                    has_clear: true, has_entries_on_focus: true, has_auto_focus: true,
+                    has_create: true, is_label_hidden: true, is_required: true,
+                }
+            }
+            section { id: "flags-optional",
+                TokenizerWithOptions { label: "Optional", value: items(), on_change: |_| {}, is_optional: true }
+            }
+            section { id: "flags-disabled",
+                TokenizerWithOptions { label: "Disabled", value: items(), on_change: |_| {},
+                    html_name: "tags", has_clear: true, is_disabled: true,
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let section = |id| {
+        html.split(&format!("id=\"{id}\""))
+            .nth(1)
+            .unwrap()
+            .split("</section>")
+            .next()
+            .unwrap()
+    };
+    let default = section("flags-default");
+    assert!(!default.contains("aria-label=\"Clear all\""));
+    assert!(!default.contains("data-label-hidden=\"true\""));
+    assert!(!default.contains("aria-required="));
+    assert!(!default.contains("aria-disabled="));
+    assert!(!default.contains("astryx-field-label__marker"));
+    let enabled = section("flags-enabled");
+    assert!(enabled.contains("aria-label=\"Clear all\""));
+    assert!(enabled.contains("data-label-hidden=\"true\""));
+    assert!(opening_tag(enabled, "role=\"combobox\"").contains("aria-required=\"true\""));
+    assert!(enabled.contains("Enabled flags"));
+    let optional = section("flags-optional");
+    assert!(optional.contains("Optional"));
+    assert!(optional.contains("astryx-field-label__marker"));
+    assert!(!optional.contains("aria-required="));
+    let disabled = section("flags-disabled");
+    let input = opening_tag(disabled, "role=\"combobox\"");
+    assert!(input.contains("aria-disabled=\"true\""));
+    assert!(input.contains("readonly"));
+    assert!(!disabled.contains("aria-label=\"Clear all\""));
+    assert!(!disabled.contains("aria-label=\"Remove "));
+    assert!(!disabled.contains("name=\"tags\""));
+}
+
+#[test]
+fn selection_cap_hides_input_only_at_or_above_limit() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            for cap in [1_usize, 2, 3] {
+                section { id: "cap-{cap}",
+                    TokenizerWithOptions { label: "Capped", value: items(), max_entries: cap,
+                        html_name: "chosen", on_change: |_| {},
+                    }
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for cap in [1, 2, 3] {
+        let section = html
+            .split(&format!("id=\"cap-{cap}\""))
+            .nth(1)
+            .unwrap()
+            .split("</section>")
+            .next()
+            .unwrap();
+        assert_eq!(section.contains("role=\"combobox\""), cap > 2);
+        assert_eq!(section.matches("name=\"chosen\"").count(), 2);
+        assert_eq!(section.matches("astryx-tokenizer__token\"").count(), 2);
+    }
+}
+
 fn items() -> Vec<BaseTypeaheadOption> {
     ["engineering", "design"]
         .into_iter()

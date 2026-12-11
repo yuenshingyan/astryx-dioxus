@@ -3,8 +3,8 @@ use dioxus::prelude::*;
 use astryx_dioxus::{
     BaseTypeaheadOption, Button, ButtonSize, FieldStatusInput, FieldStatusPlacement,
     InputStatusType, SelectorPresentation, TokenizerChange, TokenizerEdit,
-    TokenizerOverflowBehavior, TokenizerSearchRequest, TokenizerSearchSource,
-    TokenizerStatusVariant, TokenizerWithClear, TokenizerWithOptions,
+    TokenizerOverflowBehavior, TokenizerSearchFuture, TokenizerSearchRequest,
+    TokenizerSearchSource, TokenizerStatusVariant, TokenizerWithClear, TokenizerWithOptions,
 };
 
 #[component]
@@ -53,6 +53,7 @@ pub(super) fn TokenizerExamples() -> Element {
             }
             TokenizerOptionsExamples { }
             TokenizerClosureExamples { }
+            TokenizerSearchContractExamples { }
             h3 { "Tokenizer — Form Validation" }
             form { id: "tokenizer-validation", onsubmit: move |event| event.prevent_default(),
                 TokenizerWithClear { label: "Tags", options, value: value(), placeholder: "Search...", html_name: "tags",
@@ -262,6 +263,152 @@ fn TokenizerClosureExamples() -> Element {
                     button { r#type: "button", "data-layout-marker": "true", "Next control" }
                 }
             }
+        }
+    }
+}
+
+#[component]
+fn TokenizerSearchContractExamples() -> Element {
+    let mut show_auto_focus = use_signal(|| false);
+    rsx! {
+        section { id: "tokenizer-search-contract",
+            h3 { "Tokenizer — Search contract" }
+            button { id: "tokenizer-mount-autofocus", r#type: "button", onclick: move |_| show_auto_focus.set(true), "Mount autofocus" }
+            if show_auto_focus() {
+                TokenizerWithOptions { id: "tokenizer-autofocus", label: "Autofocus", value: vec![],
+                    presentation: SelectorPresentation::Popover, has_auto_focus: true, on_change: |_| {},
+                }
+                TokenizerWithOptions { id: "tokenizer-no-autofocus", label: "No autofocus", value: vec![],
+                    presentation: SelectorPresentation::Popover, on_change: |_| {},
+                }
+            }
+            for create in [false, true] {
+                div { id: "tokenizer-menu-cap-{create}",
+                    TokenizerWithOptions { label: "Menu cap", value: vec![],
+                        presentation: SelectorPresentation::Popover, has_create: create,
+                        options: items(&["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12"]),
+                        on_change: |_| {},
+                    }
+                }
+            }
+            TokenizerSourceProbe { name: "local", is_async: false, delay: None }
+            TokenizerSourceProbe { name: "async", is_async: true, delay: None }
+            TokenizerSourceProbe { name: "immediate", is_async: true, delay: Some(0) }
+            for (name, create) in [("threshold", false), ("threshold-create", true)] {
+                TokenizerSourceProbe { name, is_async: false, delay: None, min_length: 3, has_create: create }
+            }
+            for width in [80_u32, 600] {
+                div { id: "tokenizer-width-{width}", style: "width:320px",
+                    TokenizerWithOptions { label: "Width {width}", value: vec![],
+                        presentation: SelectorPresentation::Popover, menu_width: width,
+                        has_entries_on_focus: true, options: items(&["Alpha"]), on_change: |_| {},
+                    }
+                }
+            }
+            for (name, content) in [
+                ("default", None),
+                ("null", None),
+                ("empty", Some(rsx! { "" })),
+                ("rich", Some(rsx! {
+                    span { "No matches. " span { "aria-hidden": "true", "Decorative" } }
+                    a { href: "#tokenizer-search-contract", "Browse tags" }
+                    button { r#type: "button", "Create a tag" }
+                })),
+            ] {
+                div { id: "tokenizer-empty-{name}",
+                    TokenizerWithOptions { label: "Empty {name}", value: vec![],
+                        presentation: SelectorPresentation::Popover, empty_search_text: content,
+                        on_change: |_| {},
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn TokenizerSourceProbe(
+    name: String,
+    is_async: bool,
+    delay: Option<u32>,
+    #[props(default = 1)] min_length: usize,
+    #[props(default)] has_create: bool,
+) -> Element {
+    let mut calls = use_signal(String::new);
+    let mut late_update = use_signal(|| None::<EventHandler<Vec<BaseTypeaheadOption>>>);
+    let local = use_callback(move |request: TokenizerSearchRequest| {
+        calls.set(if request.query.is_empty() {
+            "bootstrap".into()
+        } else {
+            request.query
+        });
+        request.update.call(items(&["Alpha", "Beta"]));
+        // IDs must stay stable across publications: Beta is 2 and the new Gamma is 3.
+        items(&["Alpha", "Beta", "Gamma"])
+            .into_iter()
+            .skip(1)
+            .collect()
+    });
+    let key = name.clone();
+    let remote = use_callback(move |request: TokenizerSearchRequest| {
+        calls.set(if request.query.is_empty() {
+            "bootstrap".into()
+        } else {
+            request.query
+        });
+        late_update.set(Some(request.update));
+        request.update.call(items(&["Alpha", "Beta"]));
+        let script = format!(
+            "window.tokenizerProbeTimes ??= {{}}; window.tokenizerProbeTimes['{key}'] = performance.now(); await new Promise(resolve => {{ window['tokenizerRelease-{key}'] = resolve; }}); dioxus.send(true);"
+        );
+        Box::pin(async move {
+            let mut gate = document::eval(&script);
+            let _ = gate.recv::<bool>().await;
+            request.update.call(vec![
+                BaseTypeaheadOption {
+                    id: "2".into(),
+                    label: "Beta".into(),
+                    description: None,
+                },
+                BaseTypeaheadOption {
+                    id: "3".into(),
+                    label: "Gamma".into(),
+                    description: None,
+                },
+            ]);
+            vec![BaseTypeaheadOption {
+                id: "4".into(),
+                label: "Delta".into(),
+                description: None,
+            }]
+        }) as TokenizerSearchFuture
+    });
+    let source = if is_async {
+        TokenizerSearchSource::Async(remote)
+    } else {
+        TokenizerSearchSource::Local(local)
+    };
+    rsx! {
+        div { id: "tokenizer-probe-{name}",
+            if let Some(delay) = delay {
+                TokenizerWithOptions { id: "tokenizer-source-{name}", label: "Source {name}",
+                    value: vec![], presentation: SelectorPresentation::Popover, search_source: source,
+                    debounce_ms: delay, min_query_length: min_length, has_create,
+                    has_entries_on_focus: true, on_change: |_| {},
+                }
+            } else {
+                TokenizerWithOptions { id: "tokenizer-source-{name}", label: "Source {name}",
+                    value: vec![], presentation: SelectorPresentation::Popover, search_source: source,
+                    min_query_length: min_length, has_create,
+                    has_entries_on_focus: true, on_change: |_| {},
+                }
+            }
+            output { id: "tokenizer-source-calls-{name}", "{calls}" }
+            button { r#type: "button", "data-late-update": "true", onclick: move |_| {
+                if let Some(update) = late_update() {
+                    update.call(vec![BaseTypeaheadOption { id: "late".into(), label: "Late".into(), description: None }]);
+                }
+            }, "Publish after settlement" }
         }
     }
 }
