@@ -110,3 +110,44 @@ appearance remains **BLOCKED** pending reproducible actual upstream captures
 at the pinned revision with viewport, DPR, theme, font and interaction-state
 metadata, plus an executable raster comparison against corresponding Rust
 captures. No visual parity is claimed by this behavioral assignment.
+
+## useHoverCard-closure-09 follow-up
+
+Reviewed `AGENTS.md`, recovery notes, both port notes, and the saved hook/controller
+at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. `git diff` against that saved result
+shows no changes under `src/hover_card/`. Downloaded and read upstream
+`useHoverCard.tsx` and `useHoverCard.doc.mjs` from `meta/astryx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. All four assigned behaviors already
+exist; no production or CSS changes were made.
+
+- **09:** Existing split-ref and manual-anchor browser rectangle comparisons
+  remain intact. Added a combined profile binding assertion comparing its
+  trigger's `anchor-name` with the surface's `position-anchor`; native focus
+  reveals that same surface. Existing split positioning-only hover stays closed.
+- **10:** Rust now explicitly rejects `aria-label` on the unnamed group. Browser
+  assertions check named profile dialog and unnamed entity/link groups, exact
+  labels or label absence, and existing composed description ID lists.
+- **11:** Rust `render_props_keep_the_owned_anchor_and_render_rich_children`
+  constructs the complete typed render props (no positioning opt-out), checks
+  below/end overrides, class and rich article children, and asserts the owned
+  anchor declaration follows a conflicting caller declaration. Existing browser
+  comparisons verify actual split and manual placement/alignment geometry.
+- **12:** Browser `use_hover_card` now checks exact profile, entity and link rich
+  content, absence of workflow controls in the link preview, and pointer transfer
+  into the card and back to the trigger retaining visibility beyond hide delay
+  without duplicate shown events. Existing focus transfer and delayed departure
+  assertions remain. Simple text hints belong in Tooltip/useTooltip; these
+  previews remain supplementary rather than required workflows.
+
+Declared executable suites: Rust `use_hover_card`, `use_hover_card_closure`;
+browser `use_hover_card`, `use_hover_card_closure`. Local checks: standalone
+rustfmt of the changed Rust test, Node syntax, evidence JSON parsing and Git
+whitespace. Cargo, Chrome and shared suites were not run, per assignment;
+coordinator execution is required. No manual device or spoken-output checks.
+Parent closure stays with the coordinator. Evidence is in
+`docs/closure-evidence/useHoverCard-closure-09.json`.
+
+Pinned appearance remains **BLOCKED** on actual upstream reference captures
+with viewport, DPR, theme, fonts and interaction-state metadata and an executable
+raster comparison against matching Rust captures. No DOM or geometry assertion
+is offered as visual parity evidence.
