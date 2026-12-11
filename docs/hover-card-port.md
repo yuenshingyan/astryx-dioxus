@@ -111,3 +111,43 @@ with viewport, DPR, theme, fonts, and interaction-state metadata, and an executa
 raster comparison against corresponding Rust captures are still required. These
 DOM/behavior assertions do not demonstrate visual parity. No reference captures
 were fabricated. Parent closure remains with the coordinator.
+
+## HoverCard-closure-13 follow-up
+
+Reviewed `AGENTS.md`, recovery notes, and the saved showcase, component and port
+notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. Re-fetched the pinned
+HoverCard component, hook, descriptor, and both assigned template sources and
+descriptors from `meta/astryx` revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The assigned content and initial-open
+behavior already exist; no production or showcase changes were made.
+
+- **HoverCard:13:** Browser `hover_card` now asserts the Profile Preview button's
+  exact `@janedoe` label, initially closed state, pointer opening, below placement,
+  one avatar, exact Jane Doe name, Design Systems Engineer role, full biography,
+  and March 2024 text. Pointer departure closes it; focus reopens it and Escape
+  closes it. Previously the profile assertion only matched a biography prefix.
+- **HoverCard:14:** Browser `hover_card` already waits for the Showcase to be open
+  before focus/hover, then exercises Escape and pointer reopening/retention/exit.
+  Added assertions for BUTTON, exact trigger label, above placement, one avatar,
+  Jane Doe heading, Software Engineer role, and complete biography. Existing
+  direct-hook assertions exercise initial open, Alex Morgan content, below/center
+  overrides, Escape and focus reopening, and matching ARIA ID association.
+
+Source comparison is not appearance verification. The pinned Profile Preview
+TSX uses an `@janedoe` heading and calendar icon, while its descriptor requests
+name/role/bio; the current port provides Jane Doe and a role but no calendar icon.
+The Showcase descriptor requests initial open although its TSX omits that prop;
+this port implements the descriptor's initially open preview. These are recorded
+reference differences, not claims of faithful visual parity.
+
+Pinned appearance remains **BLOCKED**: provide reproducible actual upstream
+captures for both recipes at the pinned revision, recording viewport, DPR, theme,
+fonts and interaction state, and an executable raster comparison against matching
+Rust captures. No reference screenshots or substitute DOM-based parity claims
+were created. Parent closure remains with the coordinator.
+
+Declared existing executable suites: Rust `hover_card`, `hover_card_closure`;
+browser `hover_card`, `hover_card_closure`. Local checks: Node syntax, evidence
+JSON parsing, Git whitespace. Cargo, Chrome and shared suites were not run, per
+assignment; coordinator execution is required. No manual device or spoken-output
+checks were performed.
