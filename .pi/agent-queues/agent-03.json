@@ -2830,7 +2830,11 @@
       "tests/avatar_status_dot.browser.mjs",
       "tests/avatar_status_dot.rs",
       "tests/avatar_status_dot_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "8c860497a380fafc75909b734180d25e129a148a"
+    }
   },
   {
     "id": "Avatar-closure-05",
