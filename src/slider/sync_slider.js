@@ -316,6 +316,19 @@ on('pointerup', pointerUp);
 on('pointercancel', cancel);
 on('lostpointercapture', cancel);
 on('keydown', keyDown);
+// Chromium's native range touch handling can emit trusted events even when
+// pointerdown was cancelled. The custom controller owns an active gesture;
+// only its synthetic reports may reach the controlled owner during that time.
+// Leave native assistive input outside a gesture intact, and do not cancel
+// touchstart/touchmove: cross-axis swipes must still be able to scroll.
+function guardNativeGesture(event) {
+  if (!event.isTrusted || !thumbs.includes(event.target) || (!gesture && !disabled())) return;
+  sync();
+  event.stopImmediatePropagation();
+}
+for (const type of ['input', 'change']) {
+  track.addEventListener(type, guardNativeGesture, {capture: true, signal: listen.signal});
+}
 on('input', () => { if (disabled()) restore(); });
 on('change', restore);
 on('click', event => { if (thumbs.includes(event.target)) event.preventDefault(); });

@@ -269,10 +269,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${scale}.hasAttribute('data-tap')`);
 
   const coarse = shift(await point(thumb), 16);
+  await evaluate(`(() => {
+    window.sliderNativeGestureReports = [];
+    for (const type of ['input', 'change']) document.addEventListener(type, event => {
+      if (event.target === ${volume} && event.isTrusted) window.sliderNativeGestureReports.push(type);
+    });
+  })()`);
   const timestamp = Date.now() / 1000;
   await touch('touchStart', coarse, timestamp);
+  assert.equal(await value(), 25, 'coarse thumb press must not start a native range jump');
   await touch('touchMove', shift(coarse, 6), timestamp + 0.01);
-  assert.equal(await value(), 25);
+  assert.equal(await value(), 25, 'touch travel below 10 px must preserve the controlled value');
+  assert.equal(await evaluate(`${volume}.value`), '25', 'native range value must be restored');
+  assert.deepEqual(await evaluate('window.sliderNativeGestureReports'), [],
+    'native range events must not escape the active custom gesture');
   await touch('touchMove', shift(coarse, 32), timestamp + 0.02);
   await waitFor(`Number(${volume}.dataset.value) > 25`);
   const dragged = await value();
