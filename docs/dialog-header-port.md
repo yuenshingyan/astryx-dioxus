@@ -95,3 +95,40 @@ No production code changed. Node syntax checking, JSON parsing, and
 `git diff --check` passed locally. Cargo and Chrome were not run, as instructed;
 coordinator execution is still required to confirm the repaired browser suite.
 The pinned-reference appearance blocker above remains unchanged.
+
+## DialogHeader-closure-09: catalog templates (09–10)
+
+Read AGENTS, these port notes, Dialog port notes and queue recovery before editing;
+reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification
+only; no DialogHeader patch to recover). Downloaded and inspected DialogHeader.tsx,
+DialogHeaderBasic.tsx/.doc.mjs and DialogHeaderShowcase.tsx/.doc.mjs directly from
+upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Production header behavior already exists and was left unchanged. Corrected the
+existing two showcase previews to compose the pinned inline Dialog → Layout →
+header/content slots, with secondary body Text and, for Showcase, a muted Card.
+Both retain their exact title/subtitle, no-op close callbacks and inline focus
+suppression. The Showcase template itself does not populate optional start/end
+slots; those are covered by the separate Notifications recipe.
+
+`catalog_templates_compose_inline_dialog_layout_header_and_secondary_body` in
+`dialog_header_closure` renders the actual showcase module and asserts wrapper /
+header / content order, exact copy, native h2, one named non-submit close button,
+no autofocus, secondary body text and muted-card presence only for Showcase.
+The existing executable `dialog_header_closure` browser suite now asserts the
+mounted inline wrappers, title/subtitle, focus suppression, close attributes,
+header-before-body order, body Text color, Card variant, and persistence after
+the templates' no-op close callbacks. These are not raster comparisons.
+
+Local checks: focused rustfmt, `node --check tests/dialog_header_closure.browser.mjs`,
+JSON parsing, and `git diff --check`. Cargo and Chrome/runtime suites were not run
+by instruction; coordinator must run `dialog_header` and `dialog_header_closure`
+Rust/browser suites. No manual device or spoken-output claim is made.
+
+**BLOCKED — pinned appearance for 09–10:** the repository has no reproducible
+upstream raster references for these two templates. The prerequisite is captures
+of both pinned React templates with recorded viewport, device scale, theme/tokens,
+Figtree font and renderer version, placed in the now-allowed
+`tests/fixtures/dialog-header-closure/`, followed by an actual output-image
+comparison test against the Dioxus renders. No self-generated baseline or DOM
+check proves parity. Parent closure remains with the coordinator.
