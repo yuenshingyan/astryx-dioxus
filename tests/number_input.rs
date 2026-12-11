@@ -75,6 +75,30 @@ fn number_input_inherits_size_and_requiredness_without_changing_native_validatio
 }
 
 #[test]
+fn number_input_fractional_step_showcase_exposes_bounds_units_and_placeholder() {
+    let html = render_element(rsx! { NumberInputExamples {} });
+    let precision = html.split_once("id=\"number-input-precision\"").unwrap().1;
+    let precision = precision.split_once("</h3>").unwrap().1;
+    let control = input_tags(precision).next().unwrap();
+    for attribute in [
+        "value=\"0\"",
+        "aria-valuenow=\"0\"",
+        "aria-valuemin=\"-0.25\"",
+        "aria-valuemax=\"1.125\"",
+        "placeholder=\"Enter weight\"",
+    ] {
+        assert!(control.contains(attribute), "{control}");
+    }
+    let precision = precision.split("</output>").next().unwrap();
+    assert!(precision.contains(">kg</span>"), "{precision}");
+    assert!(
+        precision.contains("aria-label=\"Clear Weight\""),
+        "{precision}"
+    );
+    assert!(precision.contains("id=\"number-input-precision-changes\""));
+}
+
+#[test]
 fn number_input_showcase_renders_the_named_patterns() {
     let html = render_element(rsx! { NumberInputExamples {} });
     assert!(html.contains("<h2>NumberInput</h2>"));

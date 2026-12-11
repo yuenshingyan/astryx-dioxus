@@ -87,3 +87,70 @@ with `dioxus_ssr::render`. The severity/placement and controlled-value assertion
 are unchanged. No production code changed. Targeted `rustfmt` and
 `git diff --check` passed; Cargo and Chrome remain unrun per assignment rules.
 The public API and visual-reference blockers above remain unchanged.
+
+## Closure assignment NumberInput-closure-05
+
+Reviewed `AGENTS.md`, the recovery notes, the saved port notes at `f8e2af30`,
+and applied NumberInput history (`56344450`, `2cc9927d`, `ac720096`). Retrieved
+and read `NumberInput.tsx`, `numberInputCommit.ts`, and `numberParser.ts` directly
+from upstream revision `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+No component production code or CSS changed: the missing props still require
+public API approval, not a repeat of the earlier implementation work.
+
+Added the Fractional Steps showcase fixture and the executable
+`number_input_closure` browser suite. Its explicit comparisons verify negative
+fractional min, finer max, 0.125 stepping in both directions, units/placeholder,
+Enter and blur clamps, unfiltered native text insertion, rejection retention,
+valid-edit recovery, immediate wheel/clear changes, and callback counts (including
+no duplicate Enter→blur commit or unchanged-bound callback). Modifier and
+horizontal-only wheel events remain unconsumed. The new
+`number_input_fractional_step_showcase_exposes_bounds_units_and_placeholder`
+SSR test checks the fixture's controlled zero, bounds, units, clear label and
+placeholder. Existing `number_input` browser coverage verifies default step 1,
+German formatted text insertion, and a rejection alert masked by caller error.
+Its impossible-range case now also asserts the error message, no committed ARIA
+value, rejected re-edit retention, and empty-edit recovery.
+
+Prerequisites still blocking full closure:
+
+- **05:** Approval to extend `NumberInputProps` with `is_wheel_enabled` and
+  `has_number_steppers` (or an approved alternative API). Opt-out, fine/coarse
+  pointer visibility and mouse/pen repeat/release commits cannot be tested on
+  the absent surface.
+- **06:** Approval for `format_value` (or an approved alternative API) before
+  formatted blurred display, raw focused display and formatted `aria-valuetext`
+  can be implemented. Arbitrary bounds/step, units and placeholder are covered
+  by behavior/SSR assertions, not visual parity.
+- **07:** Existing commit/locale behavior is exercised, not reimplemented.
+  CDP native text insertion exercises the pasted text payload but is not a
+  real clipboard integration or manual device check.
+- **08:** Approval for `is_integer_only` is required for fractional rejection.
+  `Unreadable` and `OutOfRange` exist internally; no public rejection-kind
+  callback exists (its API approval is recorded separately above). Existing
+  tests assert invalidity, retained text, visible status and alert text, not
+  spoken output.
+
+No reproducible pinned appearance captures or executable pixel comparison are
+available for this assignment; no visual parity is claimed. Those references
+and an actual comparison are prerequisites for any appearance closure.
+Targeted `rustfmt`, both browser scripts' `node --check`, and `git diff --check`
+passed. Cargo, Chrome, browser execution, manual devices and spoken output were
+not run. The coordinator must execute `number_input` and `number_input_closure`
+Rust/browser suites; parent closure remains with the coordinator.
+
+### Closure-05 navigation readiness repair
+
+Integration checkpoint `cecd067f` passed both focused Rust suites and the
+`number_input` browser suite, then failed before closure behavior assertions:
+`waitFor(input)` dereferenced a null fixture root while navigation was still
+mounting. The closure browser suite now uses optional chaining only in its
+initial readiness predicate. Missing root/input keeps polling; a mounted input
+ends the wait. Subsequent behavior assertions remain unchanged and strict.
+No production code changed.
+
+`node --check tests/number_input_closure.browser.mjs`, an offline Node/VM
+regression evaluating the actual readiness expression against absent-root,
+absent-input and mounted-input documents, and `git diff --check` passed.
+Cargo and browser execution were not run per assignment; the coordinator must
+rerun the declared suites. Existing API approval and visual-reference blockers
+remain unchanged.
