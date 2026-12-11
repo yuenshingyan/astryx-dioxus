@@ -28,6 +28,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await pointer(false);
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8326'});
   await waitFor(field('text'));
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
   try {
     for (const coarse of [false, true, false]) {
       await pointer(coarse);
@@ -95,12 +97,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const reports = id => `document.getElementById('time-error-${id}-events').textContent`;
     const settle = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
     const edit = async (id, text, native = false) => {
+      // Focus before editing, as a user would. Let focus-triggered renders finish
+      // before changing the draft; focus/blur in one task is not a user commit.
+      await evaluate(`${entry(id)}.focus()`);
+      await waitFor(`document.activeElement === ${entry(id)}`);
+      await settle();
       await evaluate(`${entry(id)}.value = ${JSON.stringify(text)}; ${entry(id)}.dispatchEvent(new Event('${native ? 'change' : 'input'}', {bubbles:true}))`);
       await settle();
     };
     const commit = async (id, blur = false) => {
-      if (blur) await evaluate(`${entry(id)}.focus(); ${entry(id)}.blur()`);
-      else await press(`time-error-${id}`, 'Enter');
+      if (blur) {
+        assert.equal(await evaluate(`document.activeElement === ${entry(id)}`), true, `${id} focused before blur commit`);
+        await evaluate(`${entry(id)}.blur()`);
+        await waitFor(`document.activeElement !== ${entry(id)}`);
+      } else await press(`time-error-${id}`, 'Enter');
       await settle();
     };
     const click = async (id, action) => {

@@ -2,6 +2,21 @@
 
 ## Closure assignment TimeInput-closure-09 (tests added; partial, blocked)
 
+### Integration repair
+
+Reviewed checkpoint `4a5834c06bc831c278a236faabc7e4f84a77ce80`'s supplied
+check log without merging it. The coordinator reported both focused Rust suites
+and browser `time_input` passing; browser `time_input_closure` timed out waiting
+for the unreadable rejection after the fallback fixture's blur commit. Its helper
+focused and blurred in the same JavaScript task without checking document focus.
+The repaired browser suite brings its own target to the foreground, waits for
+`document.hasFocus()`, focuses before editing, lets focus-triggered renders settle,
+and asserts `activeElement` before and after a separate blur commit. Exact error
+payload, message, styling, ARIA and callback-log comparisons remain unchanged.
+No production code changed. Local Node syntax, evidence JSON parsing, and
+`git diff --check` passed; no Cargo, Chrome, service, or runtime suite was run
+for this repair. Coordinator rerun is required to confirm the timeout is fixed.
+
 Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
 (Stack Toast verification only), recovery notes, current implementation, and pinned
 upstream `TimeInput.tsx` / `useTypedTime.ts` at
