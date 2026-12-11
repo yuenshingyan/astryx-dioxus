@@ -1,5 +1,37 @@
 # Time Input
 
+## Closure assignment TimeInput-closure-05
+
+Reviewed saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast
+verification only), recovery notes, and pinned `TimeInput.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; verified the cached source's Git
+blob hash is `9af114b38e0f90812530bcfe23134235a063471d`. Assigned :05–:08
+behavior already exists; production code is unchanged.
+
+Extended executable suites `time_input_closure` (Rust and browser) and
+`time_input` (browser). Rust asserts sizes/default flags, seconds precision,
+optional precedence/conflict diagnostic, hidden label marker, clock/spinner,
+clear and grouped prefix/timezone content. Browser adds default minute stepping,
+min/max arrow rejection, unchanged fractional steps, disabled hover explanation,
+and a caller-released async probe comparing exact onChange/action order,
+optimistic value versus uncommitted controlled value, pending spinner, mutation
+lock, completion and clearing to None. The probe uses no timers or services.
+Existing suites cover configured integer steps, typed/native range rejection,
+form ISO precision, status content, disabled focus and caller-controlled loading.
+The Dioxus adapter remains a scoped task with optimistic state, not React's
+literal transition API.
+
+Local verification: direct rustfmt, both Node syntax checks, JSON parse and
+`git diff --check`. Cargo and browser execution deliberately deferred to the
+coordinator, per assignment; no Chrome or background service started. Declared
+coordinator suites: Rust `time_input`, `time_input_closure`; browser `time_input`,
+`time_input_closure`. No manual device or spoken-output claims.
+
+**BLOCKED pinned appearance:** reproducible reference captures from the pinned
+upstream, with capture environment and an executable raster comparison, are
+missing. DOM/content assertions above do not prove visual parity. Parent closure
+and checklist remain untouched.
+
 ## Closure assignment TimeInput-closure-01 (partial; blocked)
 
 Reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
