@@ -51,6 +51,7 @@ pub(super) fn DateTimeInputExamples() -> Element {
                         message: Some("Time confirmed".into()), message_id: None },
                 }
             }
+            DateTimeInputClosureProbe {}
             DateTimeInputTransitionProbe {}
             h3 { "Native entry-error policies" }
             div { id: "date-time-input-policy-examples",
@@ -159,6 +160,58 @@ fn DateTimeInputTransitionProbe() -> Element {
                 on_change: move |next| constrained.set(next),
             }
             output { {constrained().unwrap_or_default()} }
+        }
+    }
+}
+
+// Native-only regression fixtures; these do not stand in for the pointer/touch showcase.
+#[component]
+fn DateTimeInputClosureProbe() -> Element {
+    let mut value = use_signal(|| Some("2026-03-10T14:30".to_owned()));
+    let mut events = use_signal(Vec::<String>::new);
+    let mut is_disabled = use_signal(|| false);
+    let mut mounted = use_signal(|| None::<MountedEvent>);
+    rsx! {
+        div { id: "date-time-input-dom-contract",
+            DateTimeInput {
+                id: "date-time-contract-date", label: "DOM contract", value: value(),
+                is_disabled: is_disabled(), disabled_message: "Contract is locked",
+                control_class: "closure-row", control_style: "column-gap:13px",
+                described_by: "date-time-contract-description", "aria-label": "Contract date",
+                onmounted: move |event| mounted.set(Some(event)),
+                on_change: move |next: Option<String>| {
+                    events.write().push("change".into()); value.set(next);
+                },
+                oninput: move |_| events.write().push("input".into()),
+                onchange: move |_| events.write().push("dom-change".into()),
+                onclick: move |_| events.write().push("click".into()),
+                onkeydown: move |_| events.write().push("key".into()),
+                onfocus: move |_| events.write().push("focus".into()),
+                onblur: move |_| events.write().push("blur".into()),
+            }
+            span { id: "date-time-contract-description", "Date-only description" }
+            output { class: "events", {events().join(",")} }
+            output { class: "value", {value().unwrap_or_default()} }
+            button { class: "reset", onclick: move |_| events.set(Vec::new()), "Reset events" }
+            button { class: "lock", onclick: move |_| is_disabled.toggle(), "Toggle contract lock" }
+            button { class: "focus-ref", onclick: move |_| {
+                if let Some(node) = mounted() { spawn(async move { let _ = node.set_focus(true).await; }); }
+            }, "Focus mounted input" }
+        }
+        for (id, severity, message) in [
+            ("refusal-warning", InputStatusType::Warning, Some("Caller warning")),
+            ("refusal-success", InputStatusType::Success, Some("Caller success")),
+            ("refusal-error", InputStatusType::Error, Some("Caller error")),
+            ("refusal-empty-error", InputStatusType::Error, Some("")),
+            ("refusal-bare-error", InputStatusType::Error, None),
+        ] {
+            div { id,
+                DateTimeInput { label: "Native refusal precedence", value: "2026-03-10T14:30",
+                    min: "2026-03-10T12:00", max: "2026-03-10T18:00",
+                    status: FieldStatusInput { status_type: severity,
+                        message: message.map(str::to_owned), message_id: None },
+                }
+            }
         }
     }
 }

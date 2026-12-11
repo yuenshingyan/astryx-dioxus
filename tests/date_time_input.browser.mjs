@@ -91,6 +91,26 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`Array.from(${segments}).every(segment => Math.abs(segment.getBoundingClientRect().width - ${field}.querySelector('.astryx-date-time-input__segments').getBoundingClientRect().width) < 1)`), 'stacked segments fill the row');
   assert.deepEqual(await evaluate(`Array.from(${field}.querySelectorAll('.astryx-date-time-input__display'), node => node.textContent)`), ['Select a date', 'Select a time']);
 
+  const validation = `Array.from(document.querySelectorAll('#date-time-input-examples h3')).find(node => node.textContent === 'DateTimeInput — Validation').nextElementSibling`;
+  assert.equal(await evaluate(`${validation}.querySelectorAll('.astryx-date-time-input').length`), 3);
+  for (const [index, label, dateValue, timeValue, severity, message] of [
+    [0, 'Meeting time', '2026-01-25', '09:00', 'error', 'This time slot is already booked'],
+    [1, 'Preferred time', '2026-12-25', '14:00', 'warning', 'This falls outside business hours'],
+    [2, 'Start time', '2026-03-10', '10:30', 'success', 'Time confirmed'],
+  ]) {
+    const field = `${validation}.querySelectorAll('.astryx-date-time-input')[${index}]`;
+    assert.equal(await evaluate(`${field}.querySelector('label').textContent.trim()`), label);
+    assert.deepEqual(await evaluate(`Array.from(${field}.querySelectorAll('input'), input => input.value)`), [dateValue, timeValue]);
+    assert.equal(await evaluate(`${field}.querySelector('.astryx-field-status').textContent.trim()`), message);
+    assert.ok(await evaluate(`Array.from(${field}.querySelectorAll('.astryx-date-time-input__segment')).every(segment => segment.dataset.status === '${severity}')`));
+    assert.ok(await evaluate(`Array.from(${field}.querySelectorAll('input')).every(input => input.hasAttribute('aria-invalid') === ${severity === 'error'})`));
+    // The recipe is controlled: edits update its segment value without inventing business validation.
+    const edited = `${field}.querySelector('input[type=time]')`;
+    await change(edited, '15:45');
+    await waitFor(`${edited}.value === '15:45'`);
+    assert.equal(await evaluate(`${field}.querySelector('.astryx-field-status').textContent.trim()`), message);
+  }
+
   const localeExample = "document.getElementById('date-time-input-native-format')";
   const nativeTimes = `${localeExample}.querySelectorAll('input[type=time]')`;
   await waitFor(`${nativeTimes}[0]?.dataset.hasDisplay && ${nativeTimes}[1]?.dataset.hasDisplay`);
