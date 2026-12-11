@@ -205,6 +205,40 @@ Cargo and browser execution were not run per assignment; the coordinator must
 rerun the declared suites. Existing API approval and visual-reference blockers
 remain unchanged.
 
+## Closure assignment NumberInput-closure-13
+
+Read `AGENTS.md`, recovery notes and saved result `f8e2af30`, including its
+showcase implementation. Retrieved and read upstream `NumberInput.tsx` and the
+four assigned templates directly at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The current component has no diff from the saved result; the four recipes
+already exist. No production Rust, showcase or CSS changes were made.
+
+Extended executable browser suite `number_input_closure` for the actual Progress
+and Team Size recipes: initial values, units/bounds, clear emptiness/ARIA/button
+removal/focus, restored clear action after entry, Enter and blur clamps, helper
+ID resolution, and non-clearable range behavior. The same suite now deep-compares
+the three status recipes' labels, values, severity, error-only invalidity,
+resolved message/units descriptions and attached icons. Added SSR test
+`number_input_showcase_status_controls_preserve_values_and_error_only_invalidity`
+for values, ARIA values, description IDs, attached variants/icons and error-only
+invalidity; extended existing named-pattern SSR coverage for Team Size's exact
+placeholder. Existing Quantity browser coverage exercises fractional edits,
+empty non-clearable retention, zero and accessible name.
+
+**BLOCKED:** requirement 15 still needs approval to extend public
+`NumberInputProps` (or an approved alternative API) for `format_value` and
+`has_number_steppers`: the pinned Quantity formats resting text as `0 items`
+and exposes steppers. Appearance for 13–16 also remains blocked: reproducible
+pinned reference captures and an executable image comparison test are missing.
+No DOM assertion here establishes visual parity; no manual device or spoken
+output checks are claimed. Parent closure stays with the coordinator.
+
+Ran direct targeted `rustfmt`, `node --check` for the extended browser script,
+and `git diff --check`; passed. Cargo, Chrome/browser execution, full checks and
+background services were not run per assignment instructions. Coordinator must
+run declared Rust/browser suites `number_input` and `number_input_closure`.
+Evidence mapping is `docs/closure-evidence/NumberInput-closure-13.json`.
+
 ### Closure-09 message-absence assertion repair
 
 Checkpoint `cebe2dda` failed the message-less caller-error SSR test because its
