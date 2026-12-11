@@ -1,0 +1,14 @@
+{
+  "assignment": "DateInput-closure-21",
+  "requirements": {
+    "DateInput:21": "Existing Description behavior retained after reviewing saved Git work, recovery notes and pinned Description doc/template at 476a3153417dbf75c565f7df05b0784e94ddd59e. description_recipe_is_empty_and_associates_helper_after_label asserts empty value, exact placeholder, aria-describedby and label/helper/input reading order. date_input.browser targets the actual Description recipe and compares explanatory copy, label, placeholder, initial empty value, exact helper, leap-date commitment, retained helper association and accessibility-tree description. Runtime execution delegated to coordinator. BLOCKED for pinned appearance: requires reproducible upstream reference captures with matching fixture, fonts/theme, viewport/browser settings and executable image comparison; current fixed-width layout is not the upstream responsive Stack. DOM assertions do not prove visual parity.",
+    "DateInput:22": "Existing Validation behavior retained after reviewing the pinned Validation doc/template. validation_recipe_associates_all_three_caller_statuses_and_initial_dates asserts January 25, December 25 and March 10 2026, exact error/warning/success messages, associated IDs, attached placement and error-only aria-invalid. date_input.browser checks all three actual recipe labels, values, severity markers, associated messages and accessibility-tree descriptions, then edits each independently and compares every sibling value and retained caller status. Runtime execution delegated to coordinator. BLOCKED for pinned appearance: reproducible pinned captures with matching fixture, fonts/theme, viewport/browser settings and an executable port-versus-reference image comparison are missing. No manual device or spoken-output verification is claimed."
+  },
+  "rust": [
+    "date_input",
+    "date_input_closure"
+  ],
+  "browser": [
+    "date_input.browser"
+  ]
+}

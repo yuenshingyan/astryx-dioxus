@@ -1,5 +1,16 @@
 # Date Input
 
+## DateInput-closure-21 evidence
+
+Reviewed `AGENTS.md`, `docs/queue-recovery.md`, saved DateInput showcase/port notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and the current component and tests before repeating work. Downloaded and reviewed pinned `DateInput.tsx`, `DateInputWithDescription.doc.mjs` / `.tsx`, and `DateInputWithValidation.doc.mjs` / `.tsx` from `facebook/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Both recipes already exist with the pinned labels, copy, initial values and independent controlled state. No production, showcase or CSS changes were needed.
+
+- `DateInput:21`: new `description_recipe_is_empty_and_associates_helper_after_label` checks empty value, exact placeholder, helper association and label/helper/input reading order. Extended `date_input.browser` scopes the actual Description recipe by heading, compares its explanatory copy, label, placeholder, empty initial value and helper, commits a leap date, and checks retained helper association and the accessibility-tree description.
+- `DateInput:22`: new `validation_recipe_associates_all_three_caller_statuses_and_initial_dates` checks all three pinned initial dates, associated exact messages, severity, attached placement and error-only `aria-invalid`. Extended `date_input.browser` checks the actual Validation recipe's three labels, values, severity markers, attached messages and error-only invalidity; edits each date in turn and compares every sibling value to prove independent control, unchanged caller-owned statuses and accessible descriptions. These are presentation statuses, not an implemented booking or holiday validator.
+
+Local checks passed: direct `rustfmt --edition 2024` on `tests/date_input_closure.rs`, Node syntax checking of `tests/date_input.browser.mjs`, JSON parsing and `git diff --check`. Cargo, Chrome and background services were not run, as instructed. Coordinator must execute existing suites `date_input`, `date_input_closure`, and `date_input.browser`; Rust/browser runtime success is not claimed. No manual device or spoken-output checks were performed. Parent closure remains with the coordinator.
+
+**Pinned appearance BLOCKED:** both recipes still require reproducible reference captures from the pinned upstream with matching fixture, fonts/theme, viewport/browser settings, and an executable port-versus-reference image comparison. These captures and comparison are not available here. DOM reading order, severity markers and accessibility-tree assertions do not establish visual parity; the existing fixed 320px showcase widths also do not reproduce upstream's responsive 240–400px Stack layout.
+
 ## DateInput-closure-17 evidence
 
 Reviewed `AGENTS.md`, recovery notes, saved DateInput implementation/showcase/port notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and the current implementation. Downloaded and reviewed pinned `DateInput.tsx` plus all four assigned `.doc.mjs` and corresponding `.tsx` examples from `facebook/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. All assigned behaviors already exist; no production or showcase code changed.

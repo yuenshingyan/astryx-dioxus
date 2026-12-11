@@ -133,7 +133,62 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${start}.closest('.astryx-date-input__entry').querySelector('button[aria-label="Clear Start date"]').click()`);
   await waitFor(`${start}.value === ''`);
 
+  // :21/:22 — target the published recipes by heading; labels are repeated
+  // elsewhere in the showcase and must not accidentally select those fixtures.
+  const recipe = name => `Array.from(document.querySelectorAll('#date-input-examples h3')).find(heading => heading.textContent === ${JSON.stringify(name)}).parentElement`;
+  const descriptionRecipe = recipe('Description');
+  const subscription = `${descriptionRecipe}.querySelector('input:not([type=hidden])')`;
+  const helper = `document.getElementById(${subscription}.getAttribute('aria-describedby'))`;
+  assert.equal(await evaluate(`${descriptionRecipe}.querySelector('p').textContent`), 'Helper text explains what the field expects');
+  assert.equal(await evaluate(`${subscription}.labels[0].textContent.trim()`), 'Start date');
+  assert.equal(await evaluate(`${subscription}.placeholder`), 'Select a start date');
+  assert.equal(await evaluate(`${subscription}.value`), '', 'Description recipe starts empty');
+  assert.equal(await evaluate(`${helper}.textContent`), 'Your subscription begins on this date');
+  assert.ok(await evaluate(`!!(${subscription}.labels[0].compareDocumentPosition(${helper}) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(${helper}.compareDocumentPosition(${subscription}) & Node.DOCUMENT_POSITION_FOLLOWING)`), 'Helper follows label and precedes input in reading order (not visual parity)');
+  await type(subscription, '2028-02-29');
+  await key(subscription, 'Enter');
+  await waitFor(`${subscription}.value === 'February 29, 2028'`);
+  assert.equal(await evaluate(`${helper}.textContent`), 'Your subscription begins on this date', 'Helper association survives a controlled edit');
+
+  const validationRecipe = recipe('Validation');
+  const validationInput = index => `${validationRecipe}.querySelectorAll('input:not([type=hidden])')[${index}]`;
+  const validationStates = [
+    ['Event date', 'January 25, 2026', 'error', 'This date is already booked'],
+    ['Preferred date', 'December 25, 2026', 'warning', 'This date falls on a holiday'],
+    ['Start date', 'March 10, 2026', 'success', 'Date confirmed'],
+  ];
+  assert.equal(await evaluate(`${validationRecipe}.querySelectorAll('input:not([type=hidden])').length`), 3);
+  for (const [index, [label, value, severity, message]] of validationStates.entries()) {
+    const target = validationInput(index);
+    const status = `document.getElementById(${target}.getAttribute('aria-describedby'))`;
+    assert.equal(await evaluate(`${target}.labels[0].textContent.trim()`), label);
+    assert.equal(await evaluate(`${target}.value`), value, `${severity}: pinned initial value`);
+    assert.equal(await evaluate(`${target}.closest('.astryx-date-input__entry').dataset.status`), severity);
+    assert.equal(await evaluate(`${target}.getAttribute('aria-invalid')`), severity === 'error' ? 'true' : null);
+    assert.equal(await evaluate(`${status}.textContent.trim()`), message, `${severity}: associated caller message`);
+    assert.equal(await evaluate(`${status}.dataset.variant`), 'attached');
+  }
+  // These statuses are caller-owned, not a booking/holiday validator. Editing
+  // one independent controlled date must not mutate its status or its siblings.
+  for (let index = 0; index < validationStates.length; index++) {
+    const target = validationInput(index);
+    await type(target, '2028-02-29');
+    await key(target, 'Enter');
+    await waitFor(`${target}.value === 'February 29, 2028'`);
+    for (const [other, [, initial, severity, message]] of validationStates.entries()) {
+      const sibling = validationInput(other);
+      assert.equal(await evaluate(`${sibling}.value`), other <= index ? 'February 29, 2028' : initial, 'Validation values are independently controlled');
+      assert.equal(await evaluate(`${sibling}.closest('.astryx-date-input__entry').dataset.status`), severity);
+      assert.equal(await evaluate(`${sibling}.getAttribute('aria-invalid')`), severity === 'error' ? 'true' : null);
+      assert.equal(await evaluate(`document.getElementById(${sibling}.getAttribute('aria-describedby')).textContent.trim()`), message, 'Valid edit preserves caller-owned status');
+    }
+  }
+
   const {nodes} = await send('Accessibility.getFullAXTree');
+  assert.ok(nodes.some(node => !node.ignored && node.name?.value === 'Start date' && node.description?.value === 'Your subscription begins on this date'), 'Description recipe exposes helper text in the accessibility tree');
+  for (const [label, , , message] of validationStates) {
+    assert.ok(nodes.some(node => !node.ignored && node.name?.value === label && node.description?.value === message), `${label}: validation message reaches accessibility tree`);
+  }
   assert.ok(nodes.some(node => !node.ignored && node.name?.value === 'Review date' && node.description?.value.includes('This date falls on a weekend.')));
   assert.deepEqual(exceptions, []);
   console.log('DateInput: native and typed entry, bounds, keyboard picker, clearing and disabled form exclusion passed');
