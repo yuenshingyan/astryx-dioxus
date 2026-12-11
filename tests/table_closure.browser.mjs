@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 // Behavioral evidence only: this suite does not claim pinned visual parity.
+// Mount the large showcase once to avoid redundant startup after a suite
+// timeout. Each scenario owns a distinct fixture; the last
+// scenario explicitly resets the sort state it shares with the first.
+const scenarios = [];
+const scenario = (name, run) => scenarios.push({name, run});
+
 // Table-closure-37: exercise the documented pointer sequence, not only Enter.
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
-  await send('Network.enable');
-  await send('Network.setBlockedURLs', {urls: ['https://*']});
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+scenario('pointer multi-sort orders', async ({send, evaluate, waitFor, exceptions}) => {
   const table = `document.querySelector('#table-multi-sort-orders table')`;
   const summary = `document.getElementById('table-order-sort').textContent`;
   const customer = `${table}.tHead.rows[0].cells[1].querySelector('button')`;
@@ -48,10 +51,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 });
 
 // Table-closure-37: compare every tree cell, including data hidden on mount.
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
-  await send('Network.enable');
-  await send('Network.setBlockedURLs', {urls: ['https://*']});
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+scenario('tree data and aggregate collapse', async ({evaluate, waitFor, exceptions}) => {
   const table = `document.getElementById('tree-state-table')`;
   const all = `${table}.tHead.querySelector('button')`;
   const rows = () => evaluate(`[...${table}.tBodies[0].rows].map(row =>
@@ -80,10 +80,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
 // Table-closure-33: the named job recipe must keep its custom gray dot distinct
 // from semantic glyphs and the caller-selected warning clock.
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
-  await send('Network.enable');
-  await send('Network.setBlockedURLs', {urls: ['https://*']});
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+scenario('job status marker', async ({evaluate, waitFor, exceptions}) => {
   const jobs = `document.getElementById('table-row-status-jobs')`;
   await waitFor(`${jobs}?.tBodies[0]?.rows.length === 6`);
   assert.deepEqual(await evaluate(`[...${jobs}.tHead.rows[0].cells].map(cell => cell.textContent.trim())`),
@@ -131,10 +128,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(exceptions, []);
 });
 // Table-closure-29: verify the existing Resizable Columns recipe's caller data.
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
-  await send('Network.enable');
-  await send('Network.setBlockedURLs', {urls: ['https://*']});
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+scenario('resizable column data', async ({evaluate, waitFor, exceptions}) => {
   const table = `document.querySelector('#column-resize-demo table')`;
   await waitFor(`${table}?.tBodies[0]?.rows.length === 5`);
   assert.deepEqual(await evaluate(`[...${table}.tHead.rows[0].cells].map(cell =>
@@ -152,10 +146,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(exceptions, []);
 });
 // Table-closure-25: inline controls must occupy a line below their headings.
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
-  await send('Network.enable');
-  await send('Network.setBlockedURLs', {urls: ['https://*']});
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+scenario('inline filter placement', async ({evaluate, waitFor, exceptions}) => {
   await waitFor(`document.querySelector('#filtering-inline thead input')`);
   assert.deepEqual(await evaluate(`(() => {
     const table = document.querySelector('#filtering-inline table');
@@ -181,10 +172,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.deepEqual(exceptions, []);
 });
 // Table-closure-21: existing compact numeric grid and header-icon controls.
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
-  await send('Network.enable');
-  await send('Network.setBlockedURLs', {urls: ['https://*']});
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+scenario('numeric grid and keyboard filters', async ({send, evaluate, waitFor, exceptions}) => {
   const grid = `document.getElementById('quarterly-table')`;
   await waitFor(`${grid}?.tBodies[0]?.rows.length === 5`);
   assert.deepEqual(await evaluate(`[...${grid}.tHead.rows[0].cells].map(cell => cell.textContent)`),
@@ -226,11 +214,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 });
 // Exercise the named product recipe through commands as well as the automatic
 // observation path covered by use_table_infinite_scroll.
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
-  await send('Network.enable');
-  await send('Network.setBlockedURLs', {urls: ['https://*']});
-  await send('Page.addScriptToEvaluateOnNewDocument', {source: 'window.IntersectionObserver = undefined;'});
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+scenario('manual infinite-scroll batches', async ({evaluate, waitFor, exceptions}) => {
   const table = `document.getElementById('infinite-scroll-products')`;
   const viewport = `${table}.closest('.astryx-table-scroll-wrapper')`;
   const command = `${viewport}.querySelector('.astryx-table-infinite-scroll__command')`;
@@ -249,10 +233,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     'completion removes automatic and manual loading affordances');
   assert.deepEqual(exceptions, []);
 });
-await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
-  await send('Network.enable');
-  await send('Network.setBlockedURLs', {urls: ['https://*']});
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+scenario('responsive widths, native scrolling and sort glyphs', async ({send, evaluate, waitFor, exceptions}) => {
   // The terminal proportional column has no splitter but still participates
   // in responsive layout. Run before any controlled resize freezes its width.
   const resize = `document.getElementById('column-resize-rtl')`;
@@ -303,6 +284,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const sort = `document.querySelector('#table-multi-sort-orders table thead tr').cells[1].querySelector('button')`;
   await waitFor(`!!document.querySelector('#table-multi-sort-orders table')`);
   const glyph = () => evaluate(`${sort}.querySelector('.astryx-table-sort__icon').innerHTML`);
+  // The pointer scenario leaves Total descending and Customer unsorted.
+  // Cycle Total back to none so this scenario has the same seed as a new mount.
+  const total = `document.querySelector('#table-multi-sort-orders table thead tr').cells[2].querySelector('button')`;
+  await evaluate(`${total}.click()`);
+  await waitFor(`document.getElementById('table-order-sort').textContent === 'Sorted by: none'`);
+  assert.equal(await evaluate(`${sort}.closest('th').hasAttribute('aria-sort')`), false);
   const initialGlyph = await glyph();
   assert.ok(initialGlyph.includes('<svg'), 'unsorted control has a glyph');
   await evaluate(`${sort}.click()`);
@@ -315,4 +302,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(descendingGlyph.includes('<svg'), 'descending control has a glyph');
   assert.notEqual(ascendingGlyph, descendingGlyph, 'direction changes the rendered glyph');
   assert.deepEqual(exceptions, []);
+});
+
+await withTarget(async context => {
+  const {send} = context;
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  // Install before the one navigation so products stay at their initial batch
+  // until the manual-loading scenario, even when other scenarios scroll past.
+  await send('Page.addScriptToEvaluateOnNewDocument', {source: 'window.IntersectionObserver = undefined;'});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  for (const {name, run} of scenarios) {
+    const started = performance.now();
+    console.log(`Table closure: ${name}`);
+    try {
+      await run(context);
+    } catch (error) {
+      throw new Error(`Table closure scenario failed: ${name}`, {cause: error});
+    }
+    console.log(`Table closure: ${name} passed (${Math.round(performance.now() - started)}ms)`);
+  }
 });

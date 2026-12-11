@@ -584,4 +584,33 @@ Cargo, Chrome and runtime suites remain deliberately unrun; coordinator executio
 the repair's runtime and timing. The full-recipe appearance prerequisites above
 remain BLOCKED; this is still only the scoped row replay.
 
+### Table-closure-37 shared behavioral-suite timeout repair
+
+Checkpoint `3a6cfcb699cbda5ff714faea580a55404b279326` passed the declared
+Rust suites, then timed out in `table_closure` at 75 seconds. The log does not
+identify an individual stalled assertion. Inspection found eight sequential
+full-showcase mounts in that suite. The repair registers the same eight
+scenarios and runs them in one target with one navigation, eliminating seven
+redundant WASM/showcase initializations without removing assertions, increasing
+timeouts or adding retries. Each scenario logs its name and elapsed time, and
+errors retain their cause with the scenario name.
+
+The manual products scenario's IntersectionObserver override now installs
+before the shared navigation, preserving its initial four-row batch even when
+earlier interactions scroll. The final sort-glyph scenario explicitly clears
+the first scenario's descending Total sort and verifies the no-sort readout
+before checking Customer's unsorted/ascending/descending glyphs. Other scenarios
+operate on separate fixtures. Production, shared helpers, verifier scripts and
+suite declarations are unchanged; no integration checkpoint was merged.
+
+Local checks passed: Node syntax, evidence JSON parsing, whitespace, and an
+offline execution of the actual dispatcher with scenario bodies substituted by
+a recorder. That check asserts one target, one navigation, eight unique scenario
+registrations, and the observer override preceding navigation. It does not run
+DOM assertions, prove browser behavior, or establish the repaired runtime.
+Cargo, Chrome, runtime browser suites and services remain unrun as instructed;
+the coordinator must execute the declared suites within its unchanged budget.
+Full-recipe visual references and width-contract prerequisites above remain
+BLOCKED. Parent closure remains with the coordinator.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
