@@ -1,0 +1,205 @@
+use dioxus::prelude::*;
+use dioxus_ssr::render;
+
+use astryx_dioxus::{
+    BaseTypeaheadOption, ElementSize, FieldStatusInput, InputGroup, InputStatusType,
+    SelectorPresentation, TokenizerOverflowBehavior, TokenizerStatusVariant, TokenizerWithOptions,
+};
+
+fn items() -> Vec<BaseTypeaheadOption> {
+    ["engineering", "design"]
+        .into_iter()
+        .map(|id| BaseTypeaheadOption {
+            id: id.into(),
+            label: format!("Label {id}"),
+            description: None,
+        })
+        .collect()
+}
+
+fn opening_tag<'a>(html: &'a str, marker: &str) -> &'a str {
+    html.split('<')
+        .find(|tag| {
+            tag.split('>')
+                .next()
+                .is_some_and(|tag| tag.contains(marker))
+        })
+        .and_then(|tag| tag.split('>').next())
+        .unwrap_or_else(|| panic!("missing {marker}: {html}"))
+}
+
+#[test]
+fn sizes_default_to_medium_and_input_group_overrides_every_explicit_size() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            TokenizerWithOptions { label: "Default", value: vec![], on_change: |_| {} }
+            for size in [ElementSize::Small, ElementSize::Medium, ElementSize::Large] {
+                section { id: "standalone-{size.as_str()}",
+                    TokenizerWithOptions { label: "Standalone", size, value: vec![], on_change: |_| {} }
+                }
+                for child_size in [ElementSize::Small, ElementSize::Medium, ElementSize::Large] {
+                    section { id: "group-{size.as_str()}-{child_size.as_str()}",
+                        InputGroup { label: "Group", size,
+                            TokenizerWithOptions { label: "Grouped", size: child_size, value: vec![], on_change: |_| {} }
+                        }
+                    }
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let root = "class=\"astryx-tokenizer astryx-tokenizer--configured\"";
+    assert!(opening_tag(&html, root).contains("data-size=\"md\""));
+    assert!(!opening_tag(&html, root).contains("data-overflow="));
+    for size in ["sm", "md", "lg"] {
+        let standalone = html
+            .split(&format!("id=\"standalone-{size}\""))
+            .nth(1)
+            .unwrap();
+        assert!(opening_tag(standalone, root).contains(&format!("data-size=\"{size}\"")));
+        for child in ["sm", "md", "lg"] {
+            let grouped = html
+                .split(&format!("id=\"group-{size}-{child}\""))
+                .nth(1)
+                .unwrap();
+            assert!(opening_tag(grouped, root).contains(&format!("data-size=\"{size}\"")));
+        }
+    }
+}
+
+#[test]
+fn status_matrix_wires_severity_message_placement_and_info_tip_control() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            for (severity_name, severity) in [
+                ("warning", InputStatusType::Warning),
+                ("error", InputStatusType::Error),
+                ("success", InputStatusType::Success),
+            ] {
+                for (name, variant) in [
+                    ("attached", TokenizerStatusVariant::Attached),
+                    ("detached", TokenizerStatusVariant::Detached),
+                    ("tooltip", TokenizerStatusVariant::Tooltip),
+                ] {
+                    section { id: "{severity_name}-{name}",
+                        TokenizerWithOptions {
+                            id: "control-{severity_name}-{name}", label: "Status", value: vec![],
+                            status: FieldStatusInput { status_type: severity, message: Some("Review selection".into()), message_id: None },
+                            status_variant: variant, on_change: |_| {},
+                        }
+                    }
+                }
+            }
+            section { id: "default-status",
+                TokenizerWithOptions { label: "Default status", value: vec![], on_change: |_| {},
+                    status: FieldStatusInput { status_type: InputStatusType::Warning, message: Some("Default attached".into()), message_id: None },
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for severity in ["warning", "error", "success"] {
+        for variant in ["attached", "detached", "tooltip"] {
+            let section = html
+                .split(&format!("id=\"{severity}-{variant}\""))
+                .nth(1)
+                .unwrap()
+                .split("</section>")
+                .next()
+                .unwrap();
+            assert!(
+                section.contains(&format!("data-status=\"{severity}\"")),
+                "{section}"
+            );
+            let input = opening_tag(section, "role=\"combobox\"");
+            assert_eq!(input.contains("aria-invalid=\"true\""), severity == "error");
+            assert!(input.contains(&format!(
+                "aria-describedby=\"control-{severity}-{variant}-status\""
+            )));
+            assert!(section.contains("Review selection"));
+            if variant == "tooltip" {
+                assert!(opening_tag(section, "class=\"astryx-info-tip ").starts_with("button "));
+                assert!(section.contains("aria-label=\"Validation message\""));
+                assert!(!section.contains("astryx-field-status"));
+            } else {
+                assert!(
+                    section.contains(&format!("data-variant=\"{variant}\"")),
+                    "{section}"
+                );
+                assert!(
+                    opening_tag(section, "class=\"astryx-field-status ")
+                        .contains(&format!("data-type=\"{severity}\""))
+                );
+                assert!(!section.contains("astryx-info-tip"));
+            }
+        }
+    }
+    let default_status = html.split("id=\"default-status\"").nth(1).unwrap();
+    assert!(default_status.contains("data-variant=\"attached\""));
+}
+
+#[test]
+fn presentation_and_overflow_matrix_keeps_collapse_inline_only() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            for (name, presentation) in [
+                ("popover", SelectorPresentation::Popover),
+                ("sheet", SelectorPresentation::BottomSheet),
+                ("adaptive", SelectorPresentation::Adaptive),
+            ] {
+                for (mode, behavior) in [
+                    ("none", TokenizerOverflowBehavior::None),
+                    ("inline", TokenizerOverflowBehavior::UnfocusedInline),
+                    ("layer", TokenizerOverflowBehavior::UnfocusedLayer),
+                ] {
+                    section { id: "{name}-{mode}",
+                        TokenizerWithOptions { label: "Overflow", presentation, token_overflow_behavior: behavior,
+                            value: items(), html_name: "tags", on_change: |_| {},
+                        }
+                    }
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for presentation in ["popover", "sheet", "adaptive"] {
+        for mode in ["none", "inline", "layer"] {
+            let section = html
+                .split(&format!("id=\"{presentation}-{mode}\""))
+                .nth(1)
+                .unwrap()
+                .split("</section>")
+                .next()
+                .unwrap();
+            let root = opening_tag(
+                section,
+                "class=\"astryx-tokenizer astryx-tokenizer--configured\"",
+            );
+            let is_sheet = presentation == "sheet";
+            assert!(root.contains(if is_sheet {
+                "data-presentation=\"bottom-sheet\""
+            } else {
+                "data-presentation=\"popover\""
+            }));
+            assert_eq!(section.contains("role=\"combobox\""), !is_sheet);
+            if is_sheet || mode == "none" {
+                assert!(!root.contains("data-overflow="));
+                assert!(!section.contains("astryx-tokenizer__overflow"));
+            } else {
+                assert!(root.contains(&format!("data-overflow=\"{mode}\"")));
+                assert!(section.contains("astryx-tokenizer__overflow"));
+            }
+            let hidden: Vec<_> = section
+                .split('<')
+                .filter(|tag| tag.starts_with("input ") && tag.contains("type=\"hidden\""))
+                .collect();
+            assert_eq!(hidden.len(), 2);
+            assert!(hidden.iter().all(|tag| tag.contains("name=\"tags\"")));
+            assert!(hidden[0].contains("value=\"engineering\""));
+            assert!(hidden[1].contains("value=\"design\""));
+        }
+    }
+}

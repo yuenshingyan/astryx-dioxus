@@ -3,8 +3,8 @@ use dioxus::prelude::*;
 use astryx_dioxus::{
     BaseTypeaheadOption, Button, ButtonSize, FieldStatusInput, FieldStatusPlacement,
     InputStatusType, SelectorPresentation, TokenizerChange, TokenizerEdit,
-    TokenizerOverflowBehavior, TokenizerSearchRequest, TokenizerSearchSource, TokenizerWithClear,
-    TokenizerWithOptions,
+    TokenizerOverflowBehavior, TokenizerSearchRequest, TokenizerSearchSource,
+    TokenizerStatusVariant, TokenizerWithClear, TokenizerWithOptions,
 };
 
 #[component]
@@ -52,6 +52,7 @@ pub(super) fn TokenizerExamples() -> Element {
                 width: Some(400.into()), placeholder: "Search...", on_change: move |(next, _)| tags.set(next),
             }
             TokenizerOptionsExamples { }
+            TokenizerClosureExamples { }
             h3 { "Tokenizer — Form Validation" }
             form { id: "tokenizer-validation", onsubmit: move |event| event.prevent_default(),
                 TokenizerWithClear { label: "Tags", options, value: value(), placeholder: "Search...", html_name: "tags",
@@ -197,5 +198,70 @@ fn StatusExample(
         TokenizerWithOptions { label, value: value(), options: users, is_required: severity == InputStatusType::Error,
             status: FieldStatusInput { status_type: severity, message: Some(message), message_id: None },
             placeholder: "Search people...", on_change: move |(next, _)| value.set(next) }
+    }
+}
+
+#[component]
+fn TokenizerClosureExamples() -> Element {
+    let choices = items(&["Alpha", "Beta", "Gamma"]);
+    let mut value = use_signal(|| choices[..2].to_vec());
+    let mut should_accept = use_signal(|| false);
+    let mut calls = use_signal(|| 0_usize);
+    let mut metadata = use_signal(String::new);
+    let mut proposed = use_signal(String::new);
+    rsx! {
+        section { id: "tokenizer-closure",
+            h3 { "Tokenizer — Controlled edits" }
+            button { id: "tokenizer-accept", r#type: "button", onclick: move |_| should_accept.toggle(),
+                if should_accept() { "Accepting edits" } else { "Rejecting edits" }
+            }
+            form { id: "tokenizer-controlled-form", onsubmit: move |event| event.prevent_default(),
+                TokenizerWithOptions { id: "tokenizer-controlled", label: "Controlled tokens",
+                    presentation: SelectorPresentation::Popover, value: value(), options: choices,
+                    html_name: "chosen", has_create: true,
+                    on_change: move |(next, edit): (Vec<BaseTypeaheadOption>, TokenizerEdit)| {
+                        let (kind, item) = match edit {
+                            TokenizerEdit::Add(item) => ("add", item),
+                            TokenizerEdit::Create(item) => ("create", item),
+                            TokenizerEdit::Remove(item) => ("remove", item),
+                            TokenizerEdit::Reorder(item) => ("reorder", item),
+                        };
+                        calls += 1;
+                        metadata.set(format!("{kind}|{}|{}", item.id, item.label));
+                        proposed.set(next.iter().map(|item| item.id.as_str()).collect::<Vec<_>>().join(","));
+                        if should_accept() { value.set(next); }
+                    },
+                }
+            }
+            output { id: "tokenizer-edit", "{metadata}" }
+            output { id: "tokenizer-proposed", "{proposed}" }
+            output { id: "tokenizer-calls", "{calls}" }
+            h3 { "Tokenizer — Status placement" }
+            for (name, variant) in [
+                ("attached", TokenizerStatusVariant::Attached),
+                ("detached", TokenizerStatusVariant::Detached),
+                ("tooltip", TokenizerStatusVariant::Tooltip),
+            ] {
+                div { id: "tokenizer-status-{name}",
+                    TokenizerWithOptions { label: "Status {name}", value: vec![], on_change: |_| {},
+                        presentation: SelectorPresentation::Popover, status_variant: variant,
+                        status: FieldStatusInput { status_type: InputStatusType::Warning, message: Some("Review these tokens".into()), message_id: None },
+                    }
+                }
+            }
+            h3 { "Tokenizer — Overflow layout" }
+            for (name, behavior) in [
+                ("none", TokenizerOverflowBehavior::None),
+                ("inline", TokenizerOverflowBehavior::UnfocusedInline),
+                ("layer", TokenizerOverflowBehavior::UnfocusedLayer),
+            ] {
+                div { id: "tokenizer-layout-{name}", style: "width:260px",
+                    OverflowExample { label: "Layout {name}", behavior,
+                        users: items(&["Alice Johnson", "Bob Smith", "Charlie Brown", "Diana Prince", "Eve Williams"]),
+                    }
+                    button { r#type: "button", "data-layout-marker": "true", "Next control" }
+                }
+            }
+        }
     }
 }
