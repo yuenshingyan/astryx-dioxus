@@ -7,8 +7,9 @@ use std::task::{Poll, Waker};
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    FieldStatusInput, FieldStatusPlacement, InputStatusType, InternationalizationProvider,
-    TimeInput, TimeInputHourFormat, TimeInputNativePicker, TimeInputPresentation,
+    EntryErrorBehavior, FieldStatusInput, FieldStatusPlacement, FormLayout, InputStatusType,
+    InternationalizationProvider, TimeInput, TimeInputEntryError, TimeInputHourFormat,
+    TimeInputNativePicker, TimeInputPresentation,
 };
 
 #[component]
@@ -102,6 +103,19 @@ pub(super) fn TimeInputExamples() -> Element {
             TimeInputStepProbe { id: "time-step-default" }
             TimeInputStepProbe { id: "time-step-fractional", increment: 1.5 }
             TimeInputTransitionProbe {}
+            h3 { "Entry error contracts" }
+            TimeInputEntryProbe { id: "time-error-fallback" }
+            TimeInputEntryProbe { id: "time-error-announcement", policy: EntryErrorBehavior::BlurOrEnter }
+            FormLayout { default_entry_error_behavior: EntryErrorBehavior::Complete,
+                FormLayout { default_entry_error_behavior: EntryErrorBehavior::BlurOrEnter,
+                    TimeInputEntryProbe { id: "time-error-inherited" }
+                    TimeInputEntryProbe { id: "time-error-own-complete", policy: EntryErrorBehavior::Complete }
+                }
+                TimeInputEntryProbe { id: "time-error-deferred", policy: EntryErrorBehavior::BlurOrEnter }
+            }
+            TimeInputEntryProbe { id: "time-error-twelve", is_twelve_hour: true }
+            TimeInputEntryProbe { id: "time-error-native", is_native: true,
+                policy: EntryErrorBehavior::BlurOrEnter }
             h3 { "Native time in a form" }
             form { onsubmit: move |event| event.prevent_default(),
                 TimeInput { label: "Time", value: time(), html_name: "time", width: Some(320.into()),
@@ -184,6 +198,45 @@ fn TimeInputTransitionProbe() -> Element {
                 let waker = { let mut state = gate.borrow_mut(); state.0 = true; state.1.take() };
                 if let Some(waker) = waker { waker.wake(); }
             }, "Complete time transition" }
+        }
+    }
+}
+
+#[component]
+fn TimeInputEntryProbe(
+    id: String,
+    #[props(default)] policy: Option<EntryErrorBehavior>,
+    #[props(default)] is_twelve_hour: bool,
+    #[props(default)] is_native: bool,
+) -> Element {
+    let mut value = use_signal(|| Some("10:00".to_owned()));
+    let mut events = use_signal(Vec::<String>::new);
+    let mut is_relaxed = use_signal(|| false);
+    let mut is_disabled = use_signal(|| false);
+    let mut is_mounted = use_signal(|| true);
+    rsx! {
+        div { id: "{id}-probe",
+            if is_mounted() {
+                TimeInput { id: id.clone(), label: "Entry contract", value: value(),
+                    min: if is_relaxed() { "00:00" } else { "09:00" }, max: "17:00",
+                    presentation: if is_native { TimeInputPresentation::Native } else { TimeInputPresentation::TextInput },
+                    hour_format: if is_twelve_hour { TimeInputHourFormat::TwelveHour } else { TimeInputHourFormat::TwentyFourHour },
+                    entry_error_behavior: policy, is_disabled: is_disabled(),
+                    on_change: move |next| value.set(next),
+                    on_entry_error_change: move |next: Option<TimeInputEntryError>| {
+                        events.write().push(match next {
+                            Some(error) => format!("{:?}|{}|{}", error.kind, error.text, error.value.as_deref().unwrap_or("none")),
+                            None => "null".to_owned(),
+                        });
+                    },
+                }
+            }
+            output { id: "{id}-events", {events().join("\n")} }
+            output { id: "{id}-value", {value().unwrap_or_default()} }
+            button { id: "{id}-bounds", r#type: "button", onclick: move |_| is_relaxed.toggle(), "Toggle bounds" }
+            button { id: "{id}-disable", r#type: "button", onclick: move |_| is_disabled.toggle(), "Toggle disabled" }
+            button { id: "{id}-replace", r#type: "button", onclick: move |_| value.set(Some("11:00".to_owned())), "Replace value" }
+            button { id: "{id}-mount", r#type: "button", onclick: move |_| is_mounted.toggle(), "Toggle mounted" }
         }
     }
 }

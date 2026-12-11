@@ -1,8 +1,9 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    ElementSize, InputGroup, InternationalizationProvider, TimeInput, TimeInputHourFormat,
-    TimeInputNativePicker, TimeInputPresentation,
+    ElementSize, FieldStatusInput, FieldStatusPlacement, InputGroup, InputStatusType,
+    InternationalizationProvider, TimeInput, TimeInputHourFormat, TimeInputNativePicker,
+    TimeInputPresentation,
 };
 
 fn render(component: fn() -> Element) -> String {
@@ -18,6 +19,95 @@ fn input_tag<'a>(html: &'a str, id: &str) -> &'a str {
         .map(|(tag, _)| tag)
         .find(|tag| tag.starts_with("input ") && tag.contains(&id))
         .unwrap_or_else(|| panic!("Missing input {id}: {html}"))
+}
+
+#[test]
+fn caller_status_severity_optional_message_and_placement_preserve_accessibility() {
+    for severity in [
+        InputStatusType::Warning,
+        InputStatusType::Error,
+        InputStatusType::Success,
+    ] {
+        for placement in [
+            FieldStatusPlacement::Attached,
+            FieldStatusPlacement::Detached,
+        ] {
+            for has_message in [false, true] {
+                for has_tooltip in [false, true] {
+                    let mut dom = VirtualDom::new_with_props(
+                        |(severity, placement, has_message, has_tooltip): (
+                            InputStatusType,
+                            FieldStatusPlacement,
+                            bool,
+                            bool,
+                        )| {
+                            rsx! {
+                                TimeInput { label: "Status contract", id: "status-contract",
+                                    status: FieldStatusInput {
+                                        status_type: severity,
+                                        message: has_message.then(|| "Caller feedback".to_owned()),
+                                        message_id: None,
+                                    },
+                                    status_variant: placement, has_status_tooltip: has_tooltip,
+                                }
+                            }
+                        },
+                        (severity, placement, has_message, has_tooltip),
+                    );
+                    dom.rebuild_in_place();
+                    let html = dioxus_ssr::render(&dom);
+                    let tag = input_tag(&html, "status-contract");
+                    assert_eq!(
+                        tag.contains("aria-invalid=\"true\""),
+                        severity == InputStatusType::Error,
+                        "{html}"
+                    );
+                    assert_eq!(
+                        tag.contains("status-contract-status"),
+                        has_message,
+                        "{html}"
+                    );
+                    assert_eq!(html.contains("Caller feedback"), has_message, "{html}");
+                    assert!(
+                        html.contains(&format!(
+                            "data-status=\"{}\"",
+                            match severity {
+                                InputStatusType::Warning => "warning",
+                                InputStatusType::Error => "error",
+                                InputStatusType::Success => "success",
+                            }
+                        )),
+                        "{html}"
+                    );
+                    assert_eq!(
+                        html.contains("role=\"tooltip\""),
+                        has_message && has_tooltip,
+                        "{html}"
+                    );
+                    if has_message && !has_tooltip {
+                        assert!(
+                            html.contains(&format!(
+                                "data-variant=\"{}\"",
+                                match placement {
+                                    FieldStatusPlacement::Attached => "attached",
+                                    FieldStatusPlacement::Detached => "detached",
+                                }
+                            )),
+                            "{html}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    let html = render(|| {
+        rsx! {
+            TimeInput { id: "default-status", label: "Default status",
+                status: FieldStatusInput { status_type: InputStatusType::Warning,
+                    message: Some("Default attached".to_owned()), message_id: None } }
+        }
+    });
+    assert!(html.contains("data-variant=\"attached\""), "{html}");
 }
 
 #[test]

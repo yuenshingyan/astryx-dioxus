@@ -89,6 +89,146 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await evaluate("document.getElementById('time-transition-release').click()");
     await waitFor(`${controlled} === '' && !${transition}.hasAttribute('aria-busy')`);
     assert.equal(await evaluate("document.querySelectorAll('#time-transition .astryx-input-clear-button').length"), 0);
+    // Entry rejection contract (:09–:12). These are DOM/live-region assertions,
+    // not claims about pixels or spoken output.
+    const entry = id => `document.getElementById('time-error-${id}')`;
+    const reports = id => `document.getElementById('time-error-${id}-events').textContent`;
+    const settle = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    const edit = async (id, text, native = false) => {
+      await evaluate(`${entry(id)}.value = ${JSON.stringify(text)}; ${entry(id)}.dispatchEvent(new Event('${native ? 'change' : 'input'}', {bubbles:true}))`);
+      await settle();
+    };
+    const commit = async (id, blur = false) => {
+      if (blur) await evaluate(`${entry(id)}.focus(); ${entry(id)}.blur()`);
+      else await press(`time-error-${id}`, 'Enter');
+      await settle();
+    };
+    const click = async (id, action) => {
+      await evaluate(`document.getElementById('time-error-${id}-${action}').click()`);
+      await settle();
+    };
+    const state = async (id, invalid, expectedReports) => {
+      await waitFor(`${reports(id)} === ${JSON.stringify(expectedReports.join('\n'))}`);
+      assert.equal(await evaluate(`${entry(id)}.getAttribute('aria-invalid')`), invalid ? 'true' : null, id);
+      assert.equal(await evaluate(`${entry(id)}.closest('.astryx-time-input__entry').dataset.status ?? null`), invalid ? 'error' : null, `${id} invalid styling selector`);
+      assert.equal(await evaluate(`!!document.getElementById('time-error-${id}-status')`), invalid, `${id} message timing`);
+    };
+    await evaluate(`window.timeErrorAnnouncements = [];
+      window.timeErrorObserver = new MutationObserver(records => {
+        for (const record of records) {
+          const element = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+          const live = element?.closest('[data-astryx-live-region], [data-astryx-modal-live-region]');
+          if (live?.textContent.includes('Enter a valid time.')) window.timeErrorAnnouncements.push(live.textContent);
+        }
+      });
+      window.timeErrorObserver.observe(document.body, {subtree:true, childList:true, characterData:true});`);
+    try {
+      await edit('announcement', '08:30');
+      await state('announcement', false, []);
+      // Allow the live-region queue to drain before asserting non-announcement.
+      await evaluate('new Promise(resolve => setTimeout(resolve, 250))');
+      assert.deepEqual(await evaluate('window.timeErrorAnnouncements'), [], 'deferred edit does not announce');
+      await commit('announcement');
+      await state('announcement', true, ['OutOfRange|08:30|08:30']);
+      await waitFor('window.timeErrorAnnouncements.length > 0');
+      assert.ok(await evaluate("window.timeErrorAnnouncements.every(text => text.includes('Enter a valid time.'))"));
+      await edit('announcement', '');
+      await state('announcement', false, ['OutOfRange|08:30|08:30', 'null']);
+    } finally {
+      await evaluate('window.timeErrorObserver.disconnect()');
+    }
+    for (const id of ['fallback', 'own-complete']) {
+      await edit(id, '08:30');
+      await state(id, true, ['OutOfRange|08:30|08:30']);
+      assert.equal(await evaluate(`${entry(id)}.value`), '08:30', 'rejected text retained');
+      await commit(id);
+      await commit(id, true);
+      await state(id, true, ['OutOfRange|08:30|08:30']); // no duplicate reports
+      await edit(id, '10:15');
+      await state(id, false, ['OutOfRange|08:30|08:30', 'null']);
+      await edit(id, 'not a time');
+      await state(id, false, ['OutOfRange|08:30|08:30', 'null']);
+      await commit(id, true);
+      await state(id, true, ['OutOfRange|08:30|08:30', 'null', 'Unreadable|not a time|none']);
+      assert.equal(await evaluate(`${entry(id)}.value`), 'not a time');
+      await edit(id, '');
+      await state(id, false, ['OutOfRange|08:30|08:30', 'null', 'Unreadable|not a time|none', 'null']);
+    }
+    // Inner provider overrides outer; own BlurOrEnter overrides outer Complete.
+    for (const id of ['inherited', 'deferred']) {
+      await edit(id, '08:30');
+      await state(id, false, []);
+      await commit(id);
+      await state(id, true, ['OutOfRange|08:30|08:30']);
+      await edit(id, 'still wrong');
+      await state(id, true, ['OutOfRange|08:30|08:30']);
+      await commit(id, true);
+      await state(id, true, ['OutOfRange|08:30|08:30', 'Unreadable|still wrong|none']);
+      await commit(id);
+      await state(id, true, ['OutOfRange|08:30|08:30', 'Unreadable|still wrong|none']);
+      await edit(id, '10:30');
+      await state(id, false, ['OutOfRange|08:30|08:30', 'Unreadable|still wrong|none', 'null']);
+    }
+    // In 12h fields, 1–12 requires a period, but 0 and 13–23 do not.
+    let twelveReports = [];
+    for (const [text, iso, complete] of [
+      ['8:30', '08:30', false], ['8:30 AM', '08:30', true],
+      ['00:30', '00:30', true], ['23:30', '23:30', true],
+    ]) {
+      await edit('twelve', text);
+      if (!complete) {
+        await state('twelve', false, twelveReports);
+        await commit('twelve');
+      }
+      twelveReports.push(`OutOfRange|${text}|${iso}`);
+      await state('twelve', true, twelveReports);
+      await edit('twelve', '');
+      twelveReports.push('null');
+      await state('twelve', false, twelveReports);
+    }
+    // Constraint updates recompute committed drafts; value/disable/unmount clear.
+    let dynamic = ['OutOfRange|08:30|08:30', 'Unreadable|still wrong|none', 'null'];
+    await edit('deferred', '08:30');
+    await commit('deferred');
+    dynamic.push('OutOfRange|08:30|08:30');
+    await state('deferred', true, dynamic);
+    await click('deferred', 'bounds');
+    dynamic.push('null');
+    await state('deferred', false, dynamic);
+    await click('deferred', 'bounds');
+    dynamic.push('OutOfRange|08:30|08:30');
+    await state('deferred', true, dynamic);
+    await click('deferred', 'replace');
+    dynamic.push('null');
+    await state('deferred', false, dynamic);
+    assert.equal(await evaluate(`${entry('deferred')}.value`), '11:00');
+    await edit('deferred', 'garbage');
+    await commit('deferred');
+    dynamic.push('Unreadable|garbage|none');
+    await state('deferred', true, dynamic);
+    await click('deferred', 'disable');
+    dynamic.push('null');
+    await state('deferred', false, dynamic);
+    assert.equal(await evaluate(`${entry('deferred')}.value`), '11:00');
+    await click('deferred', 'disable');
+    await edit('deferred', 'garbage');
+    await commit('deferred');
+    dynamic.push('Unreadable|garbage|none');
+    await state('deferred', true, dynamic);
+    await click('deferred', 'mount');
+    dynamic.push('null');
+    await waitFor(`${reports('deferred')} === ${JSON.stringify(dynamic.join('\n'))}`);
+    assert.equal(await evaluate(entry('deferred')), null);
+    await click('deferred', 'mount');
+    await state('deferred', false, dynamic); // fresh mount does not duplicate null
+    // Native rejection presents feedback at commit but never a typed callback.
+    await edit('native', '08:30', true);
+    await state('native', false, []);
+    await commit('native');
+    await state('native', true, []);
+    assert.equal(await evaluate("document.getElementById('time-error-native-value').textContent"), '10:00');
+    await edit('native', '10:30', true);
+    await state('native', false, []);
     assert.deepEqual(exceptions, []);
     console.log('TimeInput closure: legacy precedence, fine/coarse native exceptions, alias and locale closed values passed');
   } finally {
