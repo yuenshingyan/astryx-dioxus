@@ -1,0 +1,17 @@
+{
+  "assignment": "Selector-closure-01",
+  "requirements": {
+    "Selector:01": "Existing size handling retained without production changes. Integration repair moves RSX and callback construction inside the VirtualDom root via a render factory; the previous coordinator run failed before assertions because no runtime was active. Runtime rerun is deferred to the coordinator. selector_closure Rust assertions defaults_to_medium_input_and_end_indicator and all_sizes_and_variants_reach_the_control check default md and all nine sm/md/lg \u00d7 input/secondary/ghost data-attribute combinations. selector_closure browser compares the existing Department trigger height with --size-element-md (less than 1px difference). Suites are declared, not executed here. BLOCKED for pinned appearance: reproducible pinned Selector trigger reference captures and an actual raster comparison are missing; attribute/token geometry checks are not visual parity evidence.",
+    "Selector:02": "all_sizes_and_variants_reach_the_control checks every explicit variant and defaults_to_medium_input_and_end_indicator checks the default input variant. selector_closure browser asserts a solid nonzero input border and transparent ghost background on existing showcase controls. Secondary fill and full pinned paint parity remain BLOCKED pending reproducible reference captures and a comparing raster test; no visual closure is claimed.",
+    "Selector:03": "status_matrix_preserves_severity_message_placement_and_description covers 72 combinations: three severities \u00d7 three trigger variants \u00d7 Auto/Attached/Detached/Tooltip \u00d7 message present/absent. Assertions check severity, error-only aria-invalid, attached/tooltip status-icon substitution, message presence, resolvable inline IDs, tooltip-vs-inline markup, default attached only for input, and fallback of non-input Attached requests to Detached. selector_closure browser checks existing error/warning attached messages, ghost warning tooltip association, message-free success with no description, and description target resolution. Tooltip opening/placement and pinned status paint are not verified here; the implementation retains the documented trigger-anchored tooltip adaptation. Integration repair for cebe2dda40dc322c245bc9d46a0c992357904345: the matrix now asserts data-astryx-field-status is present for inline feedback and absent for tooltip feedback, rather than rejecting the shared astryx-field-status prefix also used by decorative status SVGs. The coordinator reported the other three tests passing; the repaired matrix has not been rerun locally (Cargo/Chrome prohibited).",
+    "Selector:04": "defaults_to_medium_input_and_end_indicator checks the default end position. indicators_use_logical_start_or_end_and_unselected_rows_have_no_mark_slot checks both positions with and without selection: one SVG only for a selected row, SVG ordering around row content, and absence of leading/trailing empty mark slots. selector_closure browser checks the existing open Calendar view rows: default end mark is the second child with positive width, unselected rows have only their content child, and content width equals the full inner row width within 1px (no reserved mark or gap). Browser execution is deferred; no device or spoken-output claims. Pinned row appearance remains unverified."
+  },
+  "rust": [
+    "selector_closure",
+    "selector_option"
+  ],
+  "browser": [
+    "selector_closure",
+    "selector"
+  ]
+}
