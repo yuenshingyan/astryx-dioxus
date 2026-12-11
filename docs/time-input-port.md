@@ -1,5 +1,58 @@
 # Time Input
 
+## Closure assignment TimeInput-closure-17 (focused tests; appearance blocked)
+
+Read AGENTS.md, these port notes and `docs/queue-recovery.md`; reviewed saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification
+only). Inspected current TimeInput and the cached pinned `TimeInput.tsx`, whose
+Git blob is `9af114b38e0f90812530bcfe23134235a063471d`. Downloaded and read
+all three named CLI source/metadata pairs directly from revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Source Git blobs:
+Formats `148d7623319c6ff3f93deb008d7049aa1ef28970`, Increment
+`ab705cb3f372ecf557ca855da5eab033f7edea7f`, States
+`ef6c1a1406960a66c6a862b36d791a4dc8a46666`.
+
+The metadata describes 12h and default states, although those two fields are
+absent from the pinned TSX examples. The existing Rust showcase already includes
+both, in addition to the source's 24h/seconds and disabled/status fields. Existing
+production behavior was retained without CSS or component changes. Added stable
+recipe IDs and controlled-value outputs only to the showcase.
+
+Declared executable suites: Rust `time_input` and `time_input_closure`; browser
+`time_input` and `time_input_closure` (with `SHOWCASE_URL`). New coverage:
+
+- :17 Rust `formats_recipe_preserves_period_seconds_and_posted_iso_precision`
+  compares midnight AM/noon PM and 24h second-precision display attributes and
+  each hidden input's ISO value. Browser `time_input_closure` compares initial
+  12h/24h/seconds displays, commits 12:05 AM/PM to 00:05/12:05, 23:59 to 23:59,
+  and 23:59:58 without truncation, then checks closed fixed-format text.
+- :18 browser `time_input_closure` compares exact controlled ISO values across
+  two ArrowUp and two ArrowDown events: 09:00 → 09:15 → 09:30 → 09:15 → 09:00,
+  then clears to empty. Existing `time_input` also checks the named recipe's
+  stepping, and `time_input_closure` checks that coarse pointers
+  retain this typed custom-increment field.
+- :19 browser `time_input_closure` checks the initially empty/default field has
+  no invalid/status selector and accepts 13:15; disabled is readonly/aria-disabled
+  and cannot arrow-step. Error/warning/success compare their initial ISO values,
+  exact messages, severity selectors, error-only aria-invalid and description
+  associations, both before and after controlled edits. Existing Rust
+  `caller_status_severity_optional_message_and_placement_preserve_accessibility`
+  covers the status/ARIA matrix; existing browser `time_input` verifies disabled
+  focus and the explanation tooltip.
+
+Local checks passed: direct rustfmt, Node syntax for both browser suites,
+JSON parse and `git diff --check`. No Cargo, Chrome, runtime suite, background
+service, manual device check or spoken-output test ran. Assertions above are
+coverage awaiting coordinator execution, not passing runtime evidence.
+
+**BLOCKED TimeInput:17–:19 pinned appearance:** no reproducible pinned-upstream
+reference captures for Formats, Increment and States are available. Prerequisite:
+reference raster captures with viewport, browser/version, locale, fonts, theme,
+pointer mode and reproducible capture procedure, then an executable comparison
+against the Rust-rendered recipes. DOM assertions are not visual comparisons.
+No placeholder reference or self-generated Rust baseline was added. Checklist,
+queue plans, generated stylesheet and parent closure remain untouched.
+
 ## Closure assignment TimeInput-closure-13 (focused tests; partial, blocked)
 
 ### Integration repair
