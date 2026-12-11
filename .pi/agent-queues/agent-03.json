@@ -3114,7 +3114,11 @@
       "tests/text_input.rs",
       "tests/text_input_closure.browser.mjs",
       "tests/text_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "de07f59bdfe562ceb257124728e6cf832d001b2b"
+    }
   },
   {
     "id": "TextInput-closure-05",
