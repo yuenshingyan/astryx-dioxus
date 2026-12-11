@@ -84,35 +84,6 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await press('Backspace', 8);
   await waitFor(`${rows(country)} === 3`);
 
-  // The pinned With Validation recipe keeps caller-owned error feedback even
-  // after a selection; choosing a result does not silently validate the field.
-  const office = `document.querySelector('#typeahead-examples input[placeholder="Search offices..."]')`;
-  const assertOfficeError = async () => {
-    assert.equal(await evaluate(`${office}.labels[0].textContent.trim()`), 'Office');
-    assert.equal(await evaluate(`${office}.getAttribute('aria-invalid')`), 'true');
-    assert.deepEqual(await evaluate(`(() => {
-      const ids = ${office}.getAttribute('aria-describedby').trim().split(/\\s+/);
-      return ids.map(id => {
-        const message = document.getElementById(id);
-        return {text: message?.textContent.trim(), visible: Boolean(message?.getClientRects().length),
-          inline: Boolean(message?.closest('.astryx-field-status'))};
-      });
-    })()`), [{text: 'Please select an office location', visible: true, inline: true}]);
-  };
-  await assertOfficeError();
-  await evaluate(`${office}.focus()`);
-  await send('Input.insertText', {text:'Lon'});
-  await waitFor(`${rows(office)} === 1`);
-  assert.equal(await evaluate(`${menuId(office)}.querySelector('[role=option]').textContent.trim()`), 'London');
-  await assertOfficeError();
-  await press('ArrowDown', 40);
-  await press('Enter', 13);
-  await waitFor(`${office}.value === 'London' && ${office}.getAttribute('aria-expanded') === 'false'`);
-  await assertOfficeError();
-  await evaluate(`document.querySelector('#typeahead-examples button[aria-label="Clear Office selection"]').click()`);
-  await waitFor(`${office}.value === ''`);
-  await assertOfficeError();
-
   const handoff = `document.querySelector('#typeahead-menu-example input')`;
   const launcher = `document.getElementById('typeahead-open-menu')`;
   const dialog = menuId(handoff);

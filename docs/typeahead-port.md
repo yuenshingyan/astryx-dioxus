@@ -24,7 +24,7 @@ Compared with Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Typeah
 - `validation_recipe_renders_inline_error_describing_office_combobox` in
   `typeahead_closure` asserts the inline error, one exact message, invalid
   combobox, default status ID target, and absence of tooltip presentation.
-  The existing executable `typeahead` browser suite now checks the actual Office
+  The focused executable `typeahead_closure` browser suite checks the actual Office
   recipe's visible inline message and description association before filtering,
   while London is offered, after keyboard selection, and after clearing. These
   are semantic/interaction assertions, not visual comparisons.
@@ -41,11 +41,19 @@ Compared with Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Typeah
   outside a Dioxus runtime. The closure test now creates its RSX in a
   `VirtualDom::new` root, rebuilds it, and renders that DOM, matching the existing
   runtime-aware SSR pattern in `tests/typeahead.rs`. All assertions are retained;
-  production code is unchanged. Rust execution remains pending coordinator rerun.
+  production code is unchanged. The coordinator's subsequent Rust run passed.
 - Local validation: focused rustfmt, JavaScript syntax, evidence JSON parsing,
   and Git whitespace checks passed. Cargo and
   Chrome were deliberately not run; the coordinator must execute `typeahead_closure`
-  (Rust) and `typeahead` (browser) on the combined commit.
+  (Rust and browser) on the combined commit.
+- Browser integration repair: the declared broad `typeahead` suite failed at its
+  existing Fruit token Enter/selection-range wait, before reaching the Office
+  checks. Moved only the Office assertions into `typeahead_closure.browser.mjs`
+  and declared that focused executable suite. It independently navigates, waits
+  for Office and document focus, then checks the same initial/filter/select/clear
+  states. The unrelated Fruit regression is neither changed nor claimed fixed;
+  no retries or production changes were added. Browser execution is still
+  deferred to the coordinator as requested.
 
 ## Blocked parity and renderer limits
 
