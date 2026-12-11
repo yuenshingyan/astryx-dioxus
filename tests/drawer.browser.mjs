@@ -77,6 +77,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await clickAt(rtlScrim);
   await waitFor(`!${drawer} && document.activeElement === ${trigger}`);
 
+  // Basic's visible consumer exit shares the same controlled/focus contract.
+  await launch(trigger);
+  await settled(drawer);
+  assert.equal(await evaluate(`${drawer}.querySelectorAll('.astryx-layout .astryx-drawer-header button[aria-label="Close"]').length`), 1);
+  await clickAt(await pointOf(closeButton(drawer)));
+  await waitFor(`!${drawer} && document.activeElement === ${trigger}`);
+
   const start = surface('Navigation');
   await launch(button('Open start drawer'));
   await waitFor(`${start}.matches(':modal')`);
@@ -132,6 +139,37 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     return ${body}.scrollTop === 150 && ${content(form)}.scrollTop === 0 &&
       ${footer}.getBoundingClientRect().top === footerY && ${footer}.getBoundingClientRect().bottom <= innerHeight;
   })()`), true, 'scrolls the body without moving the footer');
+  await escape();
+  await waitFor(`!${form}.open && document.activeElement === ${formLauncher}`);
+
+  // The real recipe's Cancel discards edits; Save publishes both fields.
+  const summary = "document.querySelector('#drawer-form-example > p').textContent";
+  const originalSummary = await evaluate(summary);
+  const fillForm = async (name, owner) => evaluate(`(() => {
+    const values = ${JSON.stringify([name, owner])};
+    [...${form}.querySelectorAll('input')].forEach((input, index) => {
+      input.value = values[index];
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+    });
+  })()`);
+  for (const action of ['Cancel', 'Save']) {
+    await launch(formLauncher);
+    await settled(form);
+    assert.deepEqual(await evaluate(`[...${form}.querySelectorAll('input')].map(input => input.value)`), ['web-prod-04', 'Platform team'], 'opening resets the draft to saved values');
+    await fillForm('api-prod-09', 'Infrastructure');
+    await waitFor(`[...${form}.querySelectorAll('input')].map(input => input.value).join('|') === 'api-prod-09|Infrastructure'`);
+    const actionButton = button(action, footer);
+    assert.equal(await evaluate(`(() => {
+      const rect = ${actionButton}.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight;
+    })()`), true, `${action} is visible in the pinned footer`);
+    await clickAt(await pointOf(actionButton));
+    await waitFor(`!${form}.open && document.activeElement === ${formLauncher}`);
+    assert.equal(await evaluate(summary), action === 'Cancel' ? originalSummary : 'api-prod-09 — Infrastructure', `${action} owns the saved summary`);
+  }
+  await launch(formLauncher);
+  await settled(form);
+  assert.deepEqual(await evaluate(`[...${form}.querySelectorAll('input')].map(input => input.value)`), ['api-prod-09', 'Infrastructure'], 'Save survives reopening');
   await escape();
   await waitFor(`!${form}.open && document.activeElement === ${formLauncher}`);
 
@@ -193,6 +231,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const modalLauncher = button('Open modal drawer');
   const required = surface('Confirm details');
   const requiredLauncher = button('Open required drawer', modal);
+  // Compare the actual hasScrim recipes, including their visible Close exits.
+  for (const [panel, launcher, isModal] of [[modal, modalLauncher, true], [inspector, inspectorLauncher, false]]) {
+    await launch(launcher);
+    await waitFor(`${panel}.dataset.open === 'true'`);
+    await settled(panel);
+    assert.equal(await evaluate(`${panel}.matches(':modal')`), isModal);
+    await evaluate(`${pageAction}.focus()`);
+    assert.equal(await evaluate(`document.activeElement === ${pageAction}`), !isModal, 'only the modal traps page focus');
+    await clickAt(await pointOf(closeButton(panel)));
+    await waitFor(`${panel}.dataset.open === 'false' && !${panel}.matches(':modal, :popover-open') && document.activeElement === ${launcher}`);
+  }
   // Stretch transitions so presses can be delivered deterministically while exiting/entering.
   await evaluate(`window.slowDrawer = document.createElement('style');
     slowDrawer.textContent = '@media (prefers-reduced-motion: no-preference) { dialog.astryx-drawer { transition-duration: 60s !important; } }';
@@ -326,9 +375,54 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${inspector}.dataset.open === 'false'`);
   await finish(inspector);
   await waitFor(`!${inspector}.matches(':popover-open')`);
+  // A detail-zero activation is the DOM contract used by keys/AT; this is
+  // synthetic activation evidence, not a claim about spoken output.
+  await launch(inspectorLauncher);
+  await waitFor(`${inspector}.hasAttribute('data-drawer-hold')`);
+  await evaluate(`(() => {
+    ${motion(inspector)}.pause(); ${motion(inspector)}.currentTime = 59000;
+    const target = ${inspectorClose};
+    const pointer = {pointerId: 24, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true};
+    target.dispatchEvent(new PointerEvent('pointerdown', pointer));
+    target.dispatchEvent(new PointerEvent('pointerup', pointer));
+    target.dispatchEvent(new MouseEvent('click', {detail: 0, bubbles: true, cancelable: true}));
+  })()`);
+  await waitFor(`${inspector}.dataset.open === 'false'`);
+  await finish(inspector);
+  await waitFor(`!${inspector}.matches(':popover-open')`);
+
+  // Once mouse is the last pointer, another press requires no fresh move.
+  await launch(inspectorLauncher);
+  await waitFor(`${inspector}.hasAttribute('data-drawer-hold')`);
+  await evaluate(`${motion(inspector)}.pause(); ${motion(inspector)}.currentTime = 59000`);
+  const retainedMousePoint = await pointOf(inspectorClose);
+  await mouse('mouseMoved', retainedMousePoint);
+  await clickAt(retainedMousePoint);
+  await waitFor(`${inspector}.dataset.open === 'false'`);
+  await finish(inspector);
+  await waitFor(`!${inspector}.matches(':popover-open')`);
+  await launch(inspectorLauncher);
+  await waitFor(`${inspector}.hasAttribute('data-drawer-hold')`);
+  await evaluate(`${motion(inspector)}.pause(); ${motion(inspector)}.currentTime = 59000`);
+  await clickAt(await pointOf(inspectorClose));
+  await waitFor(`${inspector}.dataset.open === 'false'`);
+  await finish(inspector);
+  await waitFor(`!${inspector}.matches(':popover-open')`);
   await send('Emulation.setTouchEmulationEnabled', {enabled: false});
 
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  // Reduced motion removes both entrance and exit slide (including scrim).
+  await launch(modalLauncher);
+  await waitFor(`${modal}.matches(':modal')`);
+  assert.deepEqual(await evaluate(`[
+    getComputedStyle(${modal}).transitionDuration,
+    getComputedStyle(${modal}, '::backdrop').transitionDuration,
+    ${modal}.getAnimations().length,
+    ${modal}.hasAttribute('data-drawer-hold')
+  ]`), ['0s', '0s', 0, false], 'reduced-motion entry has no slide, scrim transition or input hold');
+  await launch(closeButton(modal));
+  await waitFor(`!${modal}.open && document.activeElement === ${modalLauncher}`);
+  assert.equal(await evaluate(`${modal}.getAnimations().length`), 0, 'reduced-motion exit has no running slide');
   const widths = surface('Width budget');
   for (const [width, budget, expected] of [
     [1200, '320px', '320'], [1200, '32rem', '32 * parseFloat(getComputedStyle(document.documentElement).fontSize)'],
