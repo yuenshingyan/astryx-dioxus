@@ -67,6 +67,108 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const row = document.getElementById(id);
     return [row.tagName, row.hasAttribute('tabindex')];
   })`), [['DIV', false], ['LI', false], ['SPAN', false]]);
+  // These assertions establish behavior, not pinned raster parity.
+  assert.deepEqual(await evaluate(`['default', 'highlighted', 'selected', 'disabled'].map(name => {
+    const row = document.getElementById('item-state-' + name);
+    return ['highlighted', 'selected', 'disabled'].map(state => row.hasAttribute('data-' + state));
+  })`), [[false, false, false], [true, false, false], [false, true, false], [false, false, true]]);
+
+  assert.deepEqual(await evaluate(`[7, 19].map(count => {
+    const row = document.getElementById('item-lines-' + count);
+    return ['label', 'description'].map(slot => getComputedStyle(row.querySelector('.astryx-item__' + slot)).webkitLineClamp);
+  })`), [['7', '8'], ['19', '20']]);
+  assert.deepEqual(await evaluate(`(() => {
+    const label = document.querySelector('#item-plain-truncate .astryx-item__label');
+    return [getComputedStyle(label).textOverflow, getComputedStyle(label).whiteSpace, label.scrollWidth > label.clientWidth];
+  })()`), ['ellipsis', 'nowrap', true]);
+  assert.deepEqual(await evaluate(`(() => {
+    const row = document.getElementById('item-rich-slots');
+    return [[...row.children].map(node => node.getAttribute('data-item-slot') || node.className),
+      row.querySelector('.astryx-item__label strong').textContent,
+      row.querySelector('.astryx-item__description em').textContent,
+      row.querySelector('.astryx-item__label').hasAttribute('data-clamp'),
+      !!row.querySelector('.astryx-item__start [role="img"]'),
+      row.querySelector('.astryx-item__start img').alt,
+      row.querySelector('.astryx-item__start input').type,
+      row.querySelector('.astryx-item__end time').getAttribute('datetime'),
+      row.querySelector('.astryx-item__end').textContent];
+  })()`), [['marker', 'astryx-item__start', 'astryx-item__content', 'astryx-item__end'],
+    'Rich title', 'Rich details', false, true, 'Person avatar', 'checkbox', '2026-01-01', 'DraftYesterdayMetadataRow action']);
+
+  assert.equal(await evaluate(`(() => {
+    const checkbox = document.querySelector('#item-rich-slots input');
+    checkbox.click();
+    return checkbox.checked;
+  })()`), true, 'a checkbox supplied in a static leading slot retains native activation');
+
+  const key = async (key, code, virtualKey) => {
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code, windowsVirtualKeyCode: virtualKey});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code, windowsVirtualKeyCode: virtualKey});
+  };
+  await evaluate(`document.getElementById('item-before-disabled').focus()`);
+  await key('Tab', 'Tab', 9);
+  assert.equal(await evaluate(`document.activeElement === document.querySelector('#item-disabled-action button')`), true,
+    'disabled action remains in sequential keyboard navigation');
+  await key('Enter', 'Enter', 13);
+  await key(' ', 'Space', 32);
+  await evaluate(`document.activeElement.click()`);
+  assert.equal(await evaluate(`document.getElementById('item-activation-count').textContent`), '0',
+    'disabled native button suppresses Enter, Space, and synthetic click');
+  await key('Tab', 'Tab', 9);
+  assert.equal(await evaluate(`document.activeElement === document.querySelector('#item-disabled-link a')`), true,
+    'disabled native link remains the next tab stop');
+  assert.deepEqual(await evaluate(`(() => {
+    const a = document.activeElement;
+    return [a.getAttribute('role'), a.getAttribute('aria-disabled'), a.hasAttribute('href'), a.hasAttribute('target'), a.hasAttribute('rel')];
+  })()`), ['link', 'true', false, false, false]);
+  const hash = await evaluate('location.hash');
+  await key('Enter', 'Enter', 13);
+  await key(' ', 'Space', 32);
+  await evaluate('document.activeElement.click()');
+  assert.equal(await evaluate('location.hash'), hash, 'disabled link cannot navigate');
+  await key('Tab', 'Tab', 9);
+  assert.equal(await evaluate('document.activeElement.id'), 'item-after-disabled');
+
+  // Exercise a real pointer on the disabled native button, not just element.click().
+  const point = await evaluate(`(() => {
+    const button = document.querySelector('#item-disabled-action button');
+    button.scrollIntoView({block: 'center'});
+    const rect = button.getBoundingClientRect();
+    return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+  })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, ...point});
+  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, ...point});
+  assert.equal(await evaluate(`document.getElementById('item-activation-count').textContent`), '0');
+  await evaluate(`document.getElementById('item-toggle-disabled').click()`);
+  await waitFor(`!document.querySelector('#item-disabled-action button').hasAttribute('aria-disabled')`);
+  await evaluate(`document.querySelector('#item-disabled-action button').focus()`);
+  await key('Enter', 'Enter', 13);
+  await waitFor(`document.getElementById('item-activation-count').textContent === '1'`);
+  await key(' ', 'Space', 32);
+  await waitFor(`document.getElementById('item-activation-count').textContent === '2'`);
+
+  const paddingPoint = await evaluate(`(() => {
+    const row = document.getElementById('item-enabled-action');
+    row.scrollIntoView({block: 'center'});
+    const rect = row.getBoundingClientRect();
+    return {x: rect.left + 2, y: rect.top + rect.height / 2};
+  })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, ...paddingPoint});
+  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, ...paddingPoint});
+  await waitFor(`document.getElementById('item-activation-count').textContent === '3'`);
+
+  assert.deepEqual(await evaluate(`['item-enabled-action', 'item-enabled-link'].map(id => {
+    const row = document.getElementById(id);
+    return [row.querySelector('.astryx-item__content').tagName, row.querySelectorAll('button, a').length, row.hasAttribute('tabindex')];
+  })`), [['BUTTON', 1, false], ['A', 1, false]]);
+  assert.deepEqual(await evaluate(`(() => {
+    const a = document.querySelector('#item-blank-link a');
+    return [a.getAttribute('target'), a.getAttribute('rel').split(/\\s+/)];
+  })()`), ['_blank', ['nofollow', 'NOOPENER', 'noreferrer']]);
+  assert.equal(await evaluate(`document.querySelector('#item-enabled-link a').getAttribute('target')`), '_self');
+  await evaluate(`document.querySelector('#item-enabled-link a').focus()`);
+  await key('Enter', 'Enter', 13);
+  await waitFor(`location.hash === '#item-enabled-destination'`);
   assert.deepEqual(exceptions, []);
-  console.log('Item closure: slot alignment, tall-slot displacement, all densities, layout, and native roots passed');
+  console.log('Item closure: layout, states, arbitrary clamps, content slots, native actions, disabled keyboard/pointer inertness, and safe rel passed');
 });
