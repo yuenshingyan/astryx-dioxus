@@ -2,6 +2,11 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{AlertDialog, AlertDialogOptions, Button, use_imperative_alert_dialog};
 
+#[path = "use_imperative_alert_dialog.rs"]
+mod use_imperative_alert_dialog_example;
+
+use self::use_imperative_alert_dialog_example::UseImperativeAlertDialogExample;
+
 #[component]
 pub(super) fn AlertDialogExamples() -> Element {
     let mut open = use_signal(|| false);
@@ -18,6 +23,7 @@ pub(super) fn AlertDialogExamples() -> Element {
             output { id: "alert-preview-action", "Requests: {count}" }
             LoadingAlert {}
             DeleteAlert {}
+            UseImperativeAlertDialogExample {}
         }
     }
 }

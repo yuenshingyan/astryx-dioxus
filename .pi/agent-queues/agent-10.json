@@ -2594,7 +2594,11 @@
       "tests/use_imperative_alert_dialog.rs",
       "tests/use_imperative_alert_dialog_closure.browser.mjs",
       "tests/use_imperative_alert_dialog_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4c9dd5eb2e9eefdfe44cc1cc281e6582d0099881"
+    }
   },
   {
     "id": "useImperativeAlertDialog-parent-review",
