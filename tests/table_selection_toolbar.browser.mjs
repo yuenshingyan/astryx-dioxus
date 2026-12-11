@@ -50,6 +50,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(`${checkboxes(inFlow)}[3]`);
   await waitFor(matches(toolbar, '2 selected'));
   await assertToolbarContract(toolbar, 'sm', 'muted');
+  const productAction = label => `[...${toolbar}.querySelectorAll('.astryx-toolbar__start button')].find(button => button.textContent.trim() === ${JSON.stringify(label)})`;
+  const result = `${inFlow}.nextElementSibling`;
+  await click(productAction('Export'));
+  await waitFor(`${result}.textContent === 'Exported 2 reports'`);
+  assert.equal(await evaluate(counts(inFlow, 2, 4)), true,
+    'Export observes the controlled selection without clearing it');
+  assert.equal(await evaluate(`${inFlow}.querySelector('tbody').rows.length`), 3,
+    'the caller action does not remove table data');
+  await click(productAction('Delete'));
+  await waitFor(`${result}.textContent === 'Deleted 2 reports' && !${toolbar} && ${counts(inFlow, 0, 4)}`);
+  assert.equal(await evaluate(`${inFlow}.querySelector('tbody').rows.length`), 3,
+    'demo Delete clears selection, not caller-owned rows');
+  await click(`${checkboxes(inFlow)}[1]`);
+  await click(`${checkboxes(inFlow)}[3]`);
+  await waitFor(matches(toolbar, '2 selected'));
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(n => n.role?.value === 'toolbar' && n.name?.value === 'Bulk actions'));
   assert.ok(nodes.some(n => n.role?.value === 'button' && n.name?.value === 'Unselect All'));

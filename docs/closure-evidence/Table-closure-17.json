@@ -1,0 +1,23 @@
+{
+  "assignment": "Table-closure-17",
+  "requirements": {
+    "Table:17": "Behavior exists; production unchanged. New table_closure command scenario disables IntersectionObserver, compares initial Products 1-4 and every complete ordered row list after one command per 8/12/16/20-row batch, and asserts command and sentinel removal at completion. Existing use_table_infinite_scroll browser scenario compares automatic loading to exactly 20 products and verifies pending caller future gating, controlled loading after settlement, rejection/retry, and empty terminal exhaustion. Rust flat_data_load_command_is_localized_and_outside_the_native_table and exhaustion_children_and_nonflat_or_undeclared_body_modifiers_do_not_add_a_command cover native placement and exhaustion. Rust Future/Result is the Promise adaptation; the example owns rows/loading. Real-browser and Rust execution deferred. Pinned appearance BLOCKED: supply reproducible pinned reference captures (font/theme/viewport/DPR/state metadata) and matching executable raster comparisons; these behavioral assertions do not establish visual parity.",
+    "Table:18": "BLOCKED: src/table/component.rs exposes no row virtualization capability and data.rs enumerates all rows; no Fixed Height Rows example or visible-window path exists to test. Existing table native semantics assertions are regression evidence only, not bounded windowing or fallback evidence. Exact prerequisites: coordinator-supplied shared block/inline viewport geometry subscription, or authorization for shared src/hooks/use_scrollable_area.rs and .js changes outside the allowlist; compatible Table-owned row capability/identity/admission/planner integration preserving rich Element cells; then the pinned 1000-row, 56px-pitch, 320px-parent example and tests comparing mounted ranges before/after vertical scroll, bounded versus unbounded mounting, unchanged caller data/columns, plus reproducible reference captures and actual image comparison. No placeholder windowing test added.",
+    "Table:19": "Behavior exists; production unchanged. Existing use_table_sticky_columns browser suite compares every row's pin array, cumulative measured logical insets and actual pinned header/body edge rectangles in LTR/RTL; asserts central column movement, shadow gradient direction and opacity at start/middle/end, seam width/pointer-events, clearing/reapplying pins, resize remeasurement and no-overflow behavior. Existing use_table_sticky_columns_closure Rust tests preserve native SSR cells for empty/start/end/both configs. No redundant tests added. Runtime execution deferred. Pinned appearance BLOCKED pending reproducible upstream reference captures with font/theme/viewport/DPR/direction/scroll metadata and an executable raster comparison; computed geometry/gradients are not visual parity.",
+    "Table:20": "Behavior exists; production unchanged. Extended table_selection_toolbar browser suite invokes Export with two controlled selected rows, asserts Exported 2 reports and retained two checks, invokes Delete and asserts Deleted 2 reports, no toolbar, zero checks and unchanged three body rows; then reselects for existing assertions. Existing assertions require static in-flow sibling placement above the scroll wrapper, product actions in logical start, count then complete-clear in logical end, reversed physical order in RTL, keyboard clear, and synchronized counts. Existing table_selection_toolbar_closure Rust shared_state_pairs_plugin_rows_with_complete_toolbar_count_and_clear checks actual helper/plugin/toolbar integration including off-page keys. Local showcase uses caller checkbox cells and report data, not the exact five-user plugin template or 1:2:1 columns. Exact fixture/column geometry parity and pinned appearance remain BLOCKED pending compatible Table-owned width geometry and reproducible pinned references plus executable image comparisons. Browser/Rust execution deferred; no manual device or spoken-output claims."
+  },
+  "rust": [
+    "table",
+    "use_table_infinite_scroll",
+    "use_table_sticky_columns_closure",
+    "table_selection_toolbar",
+    "table_selection_toolbar_closure"
+  ],
+  "browser": [
+    "table_closure",
+    "use_table_infinite_scroll",
+    "use_table_infinite_scroll_closure",
+    "use_table_sticky_columns",
+    "table_selection_toolbar"
+  ]
+}
