@@ -30,6 +30,57 @@ At the original checkpoint, the focused Chrome suite verified radio naming, a si
 - **Changed (05, 06, 08):** Reduced-motion release fades out the carried surface at its last visible position, without jumping back to the previously checked option. A return to the current selection does not restart its settling animation. The default ink mix has more contrast reserve over the translucent hover overlay: on the representative dark custom backdrop `#242126`, source-token math for Core hover improves from 4.38:1 to 4.75:1. The track stays translucent; arbitrary caller-supplied backgrounds and theme overrides still need an audit.
 - **Verification only (01–04, 07, 09–14):** The controlled radio API, sizes/layouts, group-disabled reason, three content patterns, keyboard navigation, narrow Card, and all five named templates already existed and were retained. The pinned contract requires distinct item values; an unmatched controlled value selects nothing and uses the keyboard fallback rather than silently writing a different value. Added SSR assertions and expanded the browser script for the disabled tooltip, Card geometry and AX name, mouse/pen/touch, reduced motion, and composited contrast on representative backdrops.
 
+## Closure assignment SegmentedControl-closure-09 (09–12)
+
+Reviewed `AGENTS.md`, both port notes, `docs/queue-recovery.md`, and saved
+Git tree `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before adding tests. That
+commit itself changes Stack Toast verification; its group implementation,
+showcase, and group SSR test match the starting files here. Read the pinned
+upstream group/item implementations, the three assigned TSX templates, and
+`InNarrowCard` / `WorkspaceCard` in the Storybook source at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The requested behavior already
+exists; no production code, examples, or CSS changed.
+
+- **09:** Existing `segmented_control` browser assertions already compare Hug
+  width against the Card's VStack at 264px and 480px. New independent suite
+  `segmented_control_closure` compares wide → narrow → wide geometry, requires
+  contained segments and no horizontal track overflow, checks actual clipped
+  labels use hidden overflow plus ellipsis, and queries each radio's own AX
+  node for its full Overview/Activity/Members/Billing name.
+- **10:** New Rust test
+  `assigned_templates_preserve_pinned_options_selection_and_names` checks the
+  actual Disabled Item template's ordered Hourly/Daily/Weekly options, initial
+  Hourly selection/sole Tab stop, and Weekly-only disabled state. The new browser
+  suite selects both enabled options, checks Weekly cannot replace either,
+  and checks End and wrapped ArrowRight skip Weekly.
+- **11:** The same Rust test checks Fill's actual Daily/Weekly/Monthly content,
+  `data-fill`, and Weekly initial selection. The new browser suite compares all
+  three segment widths and track/container widths at 400px and 240px, and cycles
+  selection through every option at both sizes.
+- **12:** The same Rust test checks the actual icon-only template's Grid/List
+  names, SVGs, decorative icon wrappers, absent visible label spans, and initial
+  Grid selection. The new browser suite checks small size, each radio's own
+  computed AX name, absent label spans, hidden icon wrappers, controlled clicks,
+  and ArrowRight selection. These are computed accessibility assertions, not
+  spoken-output or manual device evidence.
+
+Local checks passed: direct `rustfmt --edition 2024 tests/segmented_control.rs`,
+`node --check` on both the existing group and new closure browser scripts,
+`node tests/segmented_control_keyboard.mjs`, evidence JSON parsing, and
+`git diff --check`. Cargo and Chrome were not run, as instructed. Coordinator
+execution is required for Rust `segmented_control`, existing browser
+`segmented_control`, and new browser `segmented_control_closure`.
+
+**BLOCKED — pinned appearance:** No reproducible pinned reference captures for
+these assigned arrangements are present in the existing segmented-control test
+fixtures or saved contribution. The DOM, geometry, and AX assertions above do
+not prove visual parity and no image comparison is claimed. Prerequisite:
+reference captures from upstream commit `476a3153417dbf75c565f7df05b0784e94ddd59e`
+with recorded theme, font, viewport, device scale and selected/disabled states,
+plus matching port captures and an executable raster comparison. Browser
+execution/capture must be performed by the coordinator under this assignment's
+no-Chrome restriction. Parent closure remains with the coordinator.
+
 ## Blocked verification and remaining differences
 
 The Node keyboard test, a DOM-stub smoke check for reduced-motion release and Escape, browser-script syntax, targeted Rust formatting, and diff whitespace checks ran locally. The new SSR tests, browser interactions and computed contrast, screen-reader checks, and shared check suite were not run in the assigned worktree. Browser verification needs the coordinator's showcase build and regenerated `assets/astryx.css`. The browser script includes the showcase’s external Board reset to check motion after a caller-driven value change.
