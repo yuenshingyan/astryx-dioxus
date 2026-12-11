@@ -2,9 +2,10 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     BaseTypeaheadOption, Button, ButtonSize, FieldStatusInput, FieldStatusPlacement,
-    InputStatusType, SelectorPresentation, TokenizerChange, TokenizerEdit,
-    TokenizerOverflowBehavior, TokenizerSearchFuture, TokenizerSearchRequest,
-    TokenizerSearchSource, TokenizerStatusVariant, TokenizerWithClear, TokenizerWithOptions,
+    InputStatusType, SelectorPresentation, TokenizerChange, TokenizerEdit, TokenizerHandle,
+    TokenizerListboxRenderProps, TokenizerMenu, TokenizerOverflowBehavior, TokenizerSearchFuture,
+    TokenizerSearchRequest, TokenizerSearchSource, TokenizerStatusVariant,
+    TokenizerTokenRenderProps, TokenizerWithClear, TokenizerWithOptions,
 };
 
 #[component]
@@ -54,6 +55,7 @@ pub(super) fn TokenizerExamples() -> Element {
             TokenizerOptionsExamples { }
             TokenizerClosureExamples { }
             TokenizerSearchContractExamples { }
+            TokenizerInteractionContracts { }
             h3 { "Tokenizer — Form Validation" }
             form { id: "tokenizer-validation", onsubmit: move |event| event.prevent_default(),
                 TokenizerWithClear { label: "Tags", options, value: value(), placeholder: "Search...", html_name: "tags",
@@ -199,6 +201,100 @@ fn StatusExample(
         TokenizerWithOptions { label, value: value(), options: users, is_required: severity == InputStatusType::Error,
             status: FieldStatusInput { status_type: severity, message: Some(message), message_id: None },
             placeholder: "Search people...", on_change: move |(next, _)| value.set(next) }
+    }
+}
+
+#[component]
+fn TokenizerInteractionContracts() -> Element {
+    let choices = items(&["Alpha", "Beta", "Gamma"]);
+    let mut value = use_signal(Vec::new);
+    let mut custom = use_signal(|| choices[..1].to_vec());
+    let mut handle = use_signal(|| None::<TokenizerHandle>);
+    let mut switch_handle = use_signal(|| None::<TokenizerHandle>);
+    let mut is_dialog = use_signal(|| false);
+    let mut reports = use_signal(Vec::<bool>::new);
+    let mut actions = use_signal(|| 0_usize);
+    let wrapper = use_callback(move |props: TokenizerListboxRenderProps| {
+        rsx! {
+            p { id: "tokenizer-wrapper-state", "{props.query}|{props.is_busy}|{props.is_empty_search}" }
+            {props.listbox}
+            button { id: "tokenizer-wrapper-close", onclick: move |_| props.close.call(()), "Close results" }
+        }
+    });
+    let dialog = use_callback(move |close: EventHandler<()>| {
+        rsx! {
+            button { id: "tokenizer-dialog-close", onclick: move |_| close.call(()), "Close dialog" }
+        }
+    });
+    rsx! {
+        section { id: "tokenizer-interaction-contracts",
+            h3 { "Tokenizer — Inline interaction contracts" }
+            for command in ["focus", "blur", "open", "close"] {
+                button { id: "tokenizer-command-{command}", r#type: "button",
+                    onclick: move |_| {
+                        if let Some(handle) = handle() {
+                            match command {
+                                "focus" => handle.focus.call(()),
+                                "blur" => handle.blur.call(()),
+                                "open" => handle.open.call(()),
+                                _ => handle.close.call(()),
+                            }
+                        }
+                    }, "{command}"
+                }
+            }
+            TokenizerWithOptions { id: "tokenizer-interaction", label: "Interaction tags",
+                presentation: SelectorPresentation::Popover, options: choices.clone(), value: value(),
+                placeholder: "Choose tags", description: "Choose a category", label_tooltip: "Category help",
+                has_entries_on_focus: true, menu: TokenizerMenu::Listbox(wrapper),
+                on_handle: move |next| handle.set(Some(next)),
+                on_open_change: move |state| reports.write().push(state),
+                on_change: move |(next, _)| value.set(next),
+            }
+            p { id: "tokenizer-open-reports", "{reports():?}" }
+            TokenizerWithOptions { id: "tokenizer-role-switch", label: "Switch tags",
+                presentation: SelectorPresentation::Popover, options: choices.clone(), value: vec![],
+                has_entries_on_focus: true,
+                menu: if is_dialog() { TokenizerMenu::Dialog(dialog) } else { TokenizerMenu::Results },
+                on_handle: move |next| switch_handle.set(Some(next)),
+                on_change: move |_| {
+                    is_dialog.set(true);
+                    if let Some(handle) = switch_handle() { handle.open.call(()); }
+                },
+            }
+            TokenizerWithOptions { id: "tokenizer-custom-render", label: "Custom tags",
+                presentation: SelectorPresentation::Popover, options: choices.clone(), value: custom(),
+                has_entries_on_focus: true,
+                on_change: move |(next, _)| custom.set(next),
+                render_token: move |props: TokenizerTokenRenderProps| rsx! {
+                    button { "data-custom-token": props.item.id, onclick: move |event| {
+                        if let Some(remove) = props.on_remove { remove.call(event); }
+                    }, "Custom {props.item.label}" }
+                },
+                render_item: move |item: BaseTypeaheadOption| rsx! {
+                    button { r#type: "button", tabindex: -1, "Custom result {item.label}" }
+                },
+                start_icon: rsx! { span { "data-leading-node": "true", "@" } },
+                end_content: rsx! {
+                    span { id: "tokenizer-end-count", "{custom().len()} selected" }
+                    button { id: "tokenizer-end-action", onclick: move |_| actions += 1, "Apply" }
+                },
+            }
+            p { id: "tokenizer-end-actions", "{actions}" }
+            for (name, overflow, reason) in [
+                ("ordinary", TokenizerOverflowBehavior::None, None),
+                ("layer", TokenizerOverflowBehavior::UnfocusedLayer, None),
+                ("reason", TokenizerOverflowBehavior::UnfocusedLayer, Some("Permission required".to_string())),
+            ] {
+                button { id: "tokenizer-before-{name}", "Before {name}" }
+                TokenizerWithOptions { id: "tokenizer-disabled-{name}", label: "Disabled {name}",
+                    presentation: SelectorPresentation::Popover, options: choices.clone(), value: vec![],
+                    is_disabled: true, disabled_message: reason, token_overflow_behavior: overflow,
+                    has_entries_on_focus: true, on_change: move |_| actions += 100,
+                }
+                button { id: "tokenizer-after-{name}", "After {name}" }
+            }
+        }
     }
 }
 

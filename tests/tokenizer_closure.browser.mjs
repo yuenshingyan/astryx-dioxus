@@ -201,6 +201,113 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       assert.notEqual(await evaluate(`document.querySelector('[data-astryx-live-region=polite]')?.textContent`), 'No results found', 'empty string does not announce fallback');
     }
   }
+  // Inline rendering, polite DOM announcements, handle commands and role switching.
+  const interaction = 'document.getElementById("tokenizer-interaction")';
+  const command = async name => evaluate(`document.getElementById('tokenizer-command-${name}').click()`);
+  const live = `document.querySelector('[data-astryx-live-region=polite]')`;
+  assert.equal(await evaluate(`${interaction}.placeholder`), 'Choose tags');
+  assert.equal(await evaluate(`${interaction}.labels[0].textContent.includes('Interaction tags')`), true);
+  assert.equal(await evaluate(`document.getElementById(${interaction}.getAttribute('aria-describedby')).textContent`), 'Choose a category');
+  const labelHelp = `document.querySelector('[aria-label="About Interaction tags"]')`;
+  await evaluate(`${labelHelp}.focus()`);
+  await waitFor(`(() => { const tip = document.getElementById(${labelHelp}.getAttribute('aria-describedby')); return tip?.textContent === 'Category help' && getComputedStyle(tip).visibility === 'visible' && getComputedStyle(tip).display !== 'none'; })()`);
+  await command('focus');
+  await waitFor(`document.activeElement === ${interaction} && ${interaction}.getAttribute('aria-expanded') === 'true'`);
+  assert.deepEqual(await evaluate(rows(interaction)), ['Alpha', 'Beta', 'Gamma']);
+  assert.ok(await evaluate(`document.getElementById(${interaction}.getAttribute('aria-controls')).querySelector('.astryx-typeahead-item') !== null`), 'default result uses TypeaheadItem');
+  await waitFor(`document.getElementById('tokenizer-wrapper-state').textContent === '|false|false'`);
+  await press('ArrowDown', 40);
+  await press('Enter', 13);
+  await waitFor(`${live}?.textContent === 'Added Alpha'`);
+  assert.equal(await evaluate(`${live}.getAttribute('aria-live')`), 'polite');
+  await waitFor(`${rows(interaction)}.join(',') === 'Beta,Gamma' && document.activeElement === ${interaction}`);
+  assert.equal(await evaluate(`${interaction}.getAttribute('aria-expanded')`), 'true');
+  assert.equal(await evaluate(`document.getElementById(${interaction}.getAttribute('aria-activedescendant')).textContent.trim()`), 'Beta');
+  assert.equal(await evaluate(`${interaction}.hasAttribute('placeholder')`), false);
+  assert.ok(await evaluate(`${interaction}.closest('.astryx-tokenizer').querySelector('.astryx-token') !== null`));
+  await press('Enter', 13);
+  await waitFor(`${live}?.textContent === 'Added Beta'`);
+  await press('Backspace', 8);
+  await waitFor(`${live}?.textContent === 'Removed Beta'`);
+  await evaluate(`${interaction}.closest('.astryx-tokenizer').querySelector('[aria-label="Remove Alpha"]').click()`);
+  await waitFor(`${live}?.textContent === 'Removed Alpha' && ${interaction}.placeholder === 'Choose tags'`);
+  await evaluate('document.getElementById("tokenizer-wrapper-close").click()');
+  await waitFor(`${interaction}.getAttribute('aria-expanded') === 'false' && document.activeElement === ${interaction}`);
+  await command('open');
+  await waitFor(`${interaction}.getAttribute('aria-expanded') === 'true'`);
+  await command('close');
+  await waitFor(`${interaction}.getAttribute('aria-expanded') === 'false'`);
+  await command('open');
+  await waitFor(`${interaction}.getAttribute('aria-expanded') === 'true'`);
+  await command('blur');
+  await waitFor(`document.activeElement !== ${interaction} && ${interaction}.getAttribute('aria-expanded') === 'false'`);
+  await waitFor(`document.getElementById('tokenizer-open-reports').textContent === '[true, false, true, false, true, false]'`);
+
+  await type(interaction, 'unmatched');
+  await waitFor(`document.getElementById('tokenizer-wrapper-state').textContent === 'unmatched|false|true'`);
+  await evaluate('document.getElementById("tokenizer-wrapper-close").click()');
+  await waitFor(`${interaction}.getAttribute('aria-expanded') === 'false'`);
+
+  const custom = 'document.getElementById("tokenizer-custom-render")';
+  const customRoot = `${custom}.closest('.astryx-tokenizer')`;
+  assert.equal(await evaluate(`${customRoot}.querySelector('[data-leading-node]').textContent`), '@');
+  assert.equal(await evaluate(`${customRoot}.querySelector('[data-custom-token]').textContent`), 'Custom Alpha');
+  assert.equal(await evaluate(`${customRoot}.querySelector('.astryx-token')`), null, 'custom token replaces default Token');
+  await evaluate(`${custom}.focus()`);
+  await waitFor(`${custom}.getAttribute('aria-expanded') === 'true'`);
+  assert.deepEqual(await evaluate(rows(custom)), ['Custom result Beta', 'Custom result Gamma']);
+  await press('ArrowDown', 40);
+  await waitFor(`document.getElementById(${custom}.getAttribute('aria-activedescendant'))?.textContent.trim() === 'Custom result Beta'`);
+  await press('Enter', 13);
+  await waitFor(`document.getElementById('tokenizer-end-count').textContent === '2 selected'`);
+  await evaluate(`${customRoot}.querySelector('[data-custom-token="1"]').click()`);
+  await waitFor(`document.getElementById('tokenizer-end-count').textContent === '1 selected' && document.activeElement === ${custom}`);
+  await evaluate('document.getElementById("tokenizer-end-action").click()');
+  await waitFor(`document.getElementById('tokenizer-end-actions').textContent === '1'`);
+
+  for (const name of ['ordinary', 'layer', 'reason']) {
+    const disabled = `document.getElementById('tokenizer-disabled-${name}')`;
+    await evaluate(`document.getElementById('tokenizer-before-${name}').focus()`);
+    await press('Tab', 9);
+    await waitFor(`document.activeElement === ${name === 'layer' ? `document.getElementById('tokenizer-after-${name}')` : disabled}`);
+    assert.equal(await evaluate(`${disabled}.disabled`), name === 'layer');
+    assert.equal(await evaluate(`${disabled}.readOnly`), true);
+    assert.equal(await evaluate(`${disabled}.getAttribute('aria-disabled')`), 'true');
+    if (name !== 'layer') {
+      await send('Input.insertText', {text: 'Alpha'});
+      await press('ArrowDown', 40);
+      await press('Enter', 13);
+      assert.equal(await evaluate(`${disabled}.value`), '');
+      assert.equal(await evaluate(`${disabled}.getAttribute('aria-expanded')`), 'false');
+    }
+    if (name === 'reason') {
+      await waitFor(`(() => { const tip = document.getElementById(${disabled}.getAttribute('aria-describedby')); return tip?.textContent === 'Permission required' && getComputedStyle(tip).visibility === 'visible' && getComputedStyle(tip).display !== 'none'; })()`);
+    }
+  }
+  assert.equal(await evaluate('document.getElementById("tokenizer-end-actions").textContent'), '1', 'disabled controls never pick');
+
+  const switching = 'document.getElementById("tokenizer-role-switch")';
+  const popup = 'document.querySelector("[data-tokenizer-dialog]")';
+  await evaluate(`${switching}.focus()`);
+  await waitFor(`${switching}.getAttribute('aria-expanded') === 'true'`);
+  assert.equal(await evaluate(`document.getElementById(${switching}.getAttribute('aria-controls')).getAttribute('role')`), 'listbox');
+  await press('ArrowDown', 40);
+  await press('Enter', 13);
+  await waitFor(`${popup} && document.activeElement === ${popup}`);
+  assert.equal(await evaluate(`${popup}.getAttribute('aria-label')`), 'Switch tags');
+  assert.equal(await evaluate(`${switching}.getAttribute('aria-haspopup')`), 'dialog');
+  for (const dismissal of ['escape', 'close', 'outside']) {
+    if (dismissal !== 'escape') {
+      await evaluate(`document.getElementById('tokenizer-after-reason').focus()`);
+      await evaluate(`${switching}.focus()`);
+      await waitFor(`${popup} && document.activeElement === ${popup}`);
+    }
+    if (dismissal === 'escape') await press('Escape', 27);
+    else if (dismissal === 'close') await evaluate('document.getElementById("tokenizer-dialog-close").click()');
+    else await evaluate(`document.getElementById('tokenizer-after-reason').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, composed: true}))`);
+    await waitFor(`!${popup} && document.activeElement === ${switching} && ${switching}.getAttribute('aria-expanded') === 'false'`);
+  }
+
   await evaluate('document.getElementById("tokenizer-mount-autofocus").click()');
   await waitFor('document.activeElement === document.getElementById("tokenizer-autofocus")');
   assert.deepEqual(exceptions, []);
