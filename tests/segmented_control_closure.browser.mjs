@@ -8,7 +8,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8259'});
   const group = id => `document.querySelector('#segmented-control-${id} + *')${id === 'fill-layout' || id === 'narrow-card' ? '.querySelector("[role=radiogroup]")' : ''}`;
   const item = (id, value) => `${group(id)}.querySelector('[data-value="${value}"]')`;
-  for (const id of ['disabled-item', 'fill-layout', 'icon-only', 'narrow-card']) {
+  for (const id of ['showcase', 'with-icons', 'disabled-item', 'fill-layout', 'icon-only', 'narrow-card']) {
     await waitFor(`${group(id)}?.hasAttribute('data-segmented-lens')`);
   }
   await evaluate('document.fonts.ready');
@@ -33,6 +33,48 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await send('Runtime.releaseObject', {objectId: result.objectId});
     }
   };
+
+  // 13–14: scope by heading because all view switchers share the same AX label.
+  const options = [['grid', 'Grid'], ['list', 'List'], ['table', 'Table']];
+  for (const id of ['showcase', 'with-icons']) {
+    await selection(id, 'grid');
+    assert.equal(await evaluate(`${group(id)}.getAttribute('aria-label')`), 'View mode');
+    assert.deepEqual(await evaluate(`[...${group(id)}.querySelectorAll('[role=radio]')].map(el => el.dataset.value)`), options.map(([value]) => value));
+    for (const [value, label] of options) {
+      const radio = item(id, value);
+      await axName(radio, label);
+      assert.equal(await evaluate(`${radio}.querySelector('.astryx-segmented-control__label').textContent`), label);
+      assert.equal(await evaluate(`${radio}.hasAttribute('aria-disabled')`), false);
+      assert.equal(await evaluate(`${radio}.querySelectorAll('svg').length`), id === 'with-icons' ? 1 : 0);
+      if (id === 'with-icons') {
+        assert.ok(await evaluate(`(() => {
+          const radio = ${radio};
+          const icon = radio.querySelector('.astryx-segmented-control__icon');
+          const label = radio.querySelector('.astryx-segmented-control__label');
+          return icon.getAttribute('aria-hidden') === 'true' &&
+            !!(icon.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING);
+        })()`), 'decorative icon precedes the visible label');
+      }
+    }
+  }
+  for (const id of ['showcase', 'with-icons']) {
+    const other = id === 'showcase' ? 'with-icons' : 'showcase';
+    for (const [value] of [...options, options[0]]) {
+      await evaluate(`${item(id, value)}.click()`);
+      await selection(id, value);
+      await selection(other, 'grid');
+    }
+    await evaluate(`${item(id, 'grid')}.focus()`);
+    for (const [key, code, value] of [
+      ['ArrowRight', 39, 'list'], ['End', 35, 'table'],
+      ['ArrowRight', 39, 'grid'], ['ArrowLeft', 37, 'table'], ['Home', 36, 'grid'],
+    ]) {
+      await press(key, code);
+      await selection(id, value);
+      assert.ok(await evaluate(`document.activeElement === ${item(id, value)}`));
+      await selection(other, 'grid');
+    }
+  }
 
   // 09: exercise both intrinsic and constrained Hug inside the actual Card/VStack.
   const narrow = group('narrow-card');
@@ -121,5 +163,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await press('ArrowRight', 39);
   await selection('icon-only', 'list');
   assert.deepEqual(exceptions, []);
-  console.log('SegmentedControl closure 09–12 contract assertions passed');
+  console.log('SegmentedControl closure 09–14 contract assertions passed');
 });
