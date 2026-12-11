@@ -87,6 +87,15 @@ doc.addEventListener('keydown', event => {
   isPointerInput = false;
   lastPointerType = undefined;
 }, {signal, capture: true});
+// Repeated Escape close requests can become uncancelable in the native close
+// watcher. Block the key's default action for required flows before it reaches
+// that watcher; keep cancel handling for other native close-request sources.
+dialog.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.isComposing &&
+      dialog.dataset.open === 'true' && dialog.dataset.purpose === 'required') {
+    event.preventDefault();
+  }
+}, {signal});
 dialog.addEventListener('cancel', event => {
   if (event.target !== dialog) return; // A file picker can emit its own cancel.
   event.preventDefault();

@@ -134,3 +134,25 @@ Local repair checks: Node syntax, evidence JSON parsing, and `git diff --check`.
 Cargo and Chrome were not run by instruction; coordinator runtime verification
 is still required. Existing public-position export and pinned-raster-reference
 blockers remain unchanged.
+
+### Integration required-Escape repair
+
+Reviewed `d0b844eabad32f92b40bb473047baac5a0412e63` and its saved check log
+without merging. The four Rust `dialog` tests passed. Browser `dialog` then
+failed the required-dialog assertion after Escape and backdrop input. The
+native runtime only prevented `cancel`; repeated native Escape requests can
+become uncancelable (also documented in the existing AlertDialog motion
+runtime). Required Dialog now prevents the Escape key's default action before
+the native close watcher runs, while retaining native `cancel` handling for
+other close-request sources. Info/Form dismissal behavior is unchanged.
+
+The executable `dialog` browser suite now asserts `defaultPrevented` for each
+of three Escape presses, and checks both native `:modal` and controlled
+`data-open` after each press, separately from the backdrop check. Transfer must
+still close and restore focus to its opener. This is a regression assertion,
+not a claimed runtime pass or visual comparison.
+
+Local checks: Node syntax for the browser suite and embedded async Dialog
+runtime, evidence JSON parsing, and `git diff --check`. No Cargo, Chrome or
+background service was started. Coordinator runtime verification remains
+required; public-position exports and pinned raster references remain blocked.

@@ -108,9 +108,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await open(required);
   assert.equal(await evaluate(`${modal}.getAttribute('role')`), 'alertdialog');
   await settle();
-  await escape();
+  const requiredModal = `document.querySelector('dialog[aria-labelledby="transfer-project-title"]')`;
+  await evaluate(`${requiredModal}.addEventListener('keydown', event => {
+    if (event.key === 'Escape') ${requiredModal}.dataset.escapePrevented = String(event.defaultPrevented);
+  })`);
+  // Repeated Escape requests must not reach the browser's native close watcher,
+  // which can make later cancel events uncancelable after scripted openings.
+  for (let press = 0; press < 3; press++) {
+    await escape();
+    assert.equal(await evaluate(`${requiredModal}.dataset.escapePrevented`), 'true',
+      'required Escape prevents the native close-watcher default');
+    assert.ok(await evaluate(`${requiredModal}.matches(':modal') && ${requiredModal}.dataset.open === 'true'`),
+      `required dialog remains modal after Escape ${press + 1}`);
+  }
   await clickAt(4, 4);
-  assert.ok(await evaluate(`${modal} !== null`));
+  assert.ok(await evaluate(`${requiredModal}.matches(':modal') && ${requiredModal}.dataset.open === 'true'`),
+    'required dialog remains modal after backdrop click');
   await closeWith('Transfer');
   await waitFor(`document.activeElement === ${required}`);
 
