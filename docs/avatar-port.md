@@ -82,6 +82,54 @@ assertions remain unchanged. Production code is unchanged. Standalone rustfmt,
 JSON parsing and Git whitespace checks passed locally; Cargo and browser reruns
 remain coordinator-owned. The Unicode and reference-capture blockers above remain.
 
+## Closure assignment Avatar-closure-05
+
+Reviewed AGENTS.md, all Avatar-family port notes, recovery notes and saved Git
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification only).
+Re-fetched Avatar component/spec and Fallback Chain metadata/source at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, checking their Git blob hashes.
+Fallback Chain metadata/source are `16c6dedd6814528b3ef1c03b6bdc8bd1c704f98d`
+and `690fa2ec7cd82e136c4841d2ef8fab2764166dea`. Existing production behavior
+already implements the assigned root modes, mounted status reporting, decorative
+initials, group roving and four fallback rows; no production code changed.
+
+Focused additions (execution remains coordinator-owned):
+
+- `avatar::links_and_actions_keep_native_roles_and_accessible_names` now also
+  asserts native target/rel forwarding and no href on the button. Existing
+  assertions cover provider routing, explicit renderer precedence and alt override.
+- `avatar::initials_are_decorative_for_static_link_and_button_roots` asserts
+  all three roots' names, hidden picture content, CSS initials and no initials
+  text node. `avatar::development_warning_requires_identity_not_just_status_and_fires_once`
+  captures the actual diagnostic from an isolated test subprocess: two unnamed
+  interactive mounts (including status-only) warn once, named/caller-ARIA/static
+  controls do not; release builds expect no development diagnostic.
+- `avatar_closure::fallback_chain_showcase_preserves_the_four_pinned_cases_in_order`
+  renders the actual showcase and checks the four row labels/order, lg sizes,
+  names/decorative semantics and initial primary selection. `avatar` browser
+  now asserts the four settled photo/photo/initials/icon states and labels in
+  order, loaded decorative images, secondary selection after primary failure,
+  and no exposed initials descendants in Chrome's AX tree.
+- `avatar_group` browser adds real Tab exit and Shift+Tab reentry to its existing
+  one-tabstop and LTR/RTL arrow/wrap assertions. Existing `avatar` Rust/browser
+  suites cover wrapped status mount, rename, blank, removal and remount.
+
+**BLOCKED — Avatar:06 full pinned timing:** automatic direct first-render and
+wrapped before-paint status naming without parent rerender needs the approved
+slot metadata/renderer adaptation described in the status name gate above.
+Mounted composition and explicit `status_label` do not prove that contract.
+
+**BLOCKED — Avatar:08 pinned appearance:** no reproducible executed upstream
+Fallback Chain reference captures with viewport, DPR, fonts, theme and state
+metadata are supplied. Provide those captures and a permitted reference location,
+then compare matching port captures with an actual image-comparison test. The
+new DOM/AX checks are behavioral evidence only, not visual parity. No placeholder
+raster test or self-comparison was added.
+
+No Cargo, Chrome, service, manual device or speech check was run. Local standalone
+rustfmt, JavaScript syntax, JSON parsing and Git whitespace checks are recorded
+in this assignment's evidence; parent closure remains coordinator-owned.
+
 ## Agent-03 checklist pass
 
 Rechecked `Avatar.tsx` and `Avatar.spec.md` against their pinned Git blobs, and read all nine catalog metadata/TSX pairs. All nine arrangements already exist in `examples/showcase/avatar.rs`; no template was duplicated. The showcase now uses the catalog's Initials, Fallback Chain, and Status Dot names, and its wrapped status demo exposes both circle and rounded placement while changing size and label.

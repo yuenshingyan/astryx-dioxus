@@ -3,12 +3,55 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{Avatar, AvatarGroup, AvatarPixelSize, AvatarShape, AvatarSize, AvatarTooltip};
 
+#[path = "../examples/showcase/avatar.rs"]
+mod showcase;
+
+use showcase::AvatarExamples;
+
 fn root<'a>(html: &'a str, id: &str) -> &'a str {
     let marker = format!("id=\"{id}\"");
     html.split('<')
         .filter_map(|part| part.split_once('>').map(|(tag, _)| tag))
         .find(|tag| tag.contains(&marker))
         .unwrap_or_else(|| panic!("missing {id}: {html}"))
+}
+
+#[test]
+fn fallback_chain_showcase_preserves_the_four_pinned_cases_in_order() {
+    let html = render_element(rsx! { AvatarExamples {} });
+    let chain = html
+        .split_once(">Fallback Chain</h3>")
+        .expect("Fallback Chain heading")
+        .1
+        .split_once("<h3")
+        .expect("next example heading")
+        .0;
+    assert_eq!(chain.matches("astryx-avatar--public").count(), 4, "{chain}");
+    assert_eq!(chain.matches("data-size=\"lg\"").count(), 4, "{chain}");
+    let mut previous = 0;
+    for label in [
+        "Valid src",
+        "Invalid src, valid fallbackSrc",
+        "Both invalid, has name",
+        "All invalid, no name",
+    ] {
+        let position = chain.find(label).expect("pinned row label");
+        assert!(position > previous, "row order: {chain}");
+        previous = position;
+    }
+    for name in ["Daniela Gimenez", "Invalid User", "Test User"] {
+        assert!(chain.contains(&format!("aria-label=\"{name}\"")), "{chain}");
+    }
+    let icon = root(chain, "avatar-fallback-icon");
+    assert!(icon.contains("role=\"presentation\""), "{icon}");
+    assert!(icon.contains("aria-hidden=\"true\""), "{icon}");
+    // SSR starts with the primary source; browser coverage checks load errors.
+    assert_eq!(chain.matches("<img ").count(), 4, "{chain}");
+    assert_eq!(
+        chain.matches("src=\"/missing-avatar-primary.png\"").count(),
+        3,
+        "{chain}"
+    );
 }
 
 #[test]

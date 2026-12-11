@@ -2870,7 +2870,11 @@
       "tests/avatar_status_dot.browser.mjs",
       "tests/avatar_status_dot.rs",
       "tests/avatar_status_dot_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f3694b05784a2dd0f3f3ff74bcfac8224149d9f4"
+    }
   },
   {
     "id": "Avatar-closure-09",
