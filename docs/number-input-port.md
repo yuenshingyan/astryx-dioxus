@@ -239,6 +239,37 @@ background services were not run per assignment instructions. Coordinator must
 run declared Rust/browser suites `number_input` and `number_input_closure`.
 Evidence mapping is `docs/closure-evidence/NumberInput-closure-13.json`.
 
+## Closure assignment NumberInput-closure-17
+
+Read `AGENTS.md`, recovery notes and saved result `f8e2af30`; fetched and read
+pinned `NumberInputWithUnits.tsx` and `NumberInput.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The existing Discount recipe already
+has initial 50, `Enter discount`, `%`, and bounds 0–100, as in the template.
+The component is unchanged from the saved result; no production or CSS changes
+were made.
+
+Added `number_input_with_units_preserves_discount_suffix_and_range` to the
+executable `number_input` SSR suite: exactly one spinbutton, visible/ARIA value,
+bounds, placeholder, Discount label association, percent span description ID,
+no invalidity and no clear button. Extended executable `number_input_closure`
+browser coverage on the actual Discount recipe with initial props, Enter clamp
+to 100, blur clamp to 0, arrow saturation at both bounds, fractional 12.5 commit
+and non-clearable empty-draft retention. `expectDiscount` compares the retained
+percent suffix and resolved description plus absence of invalidity after each
+commit. Existing tests had only initial markup coverage for this recipe; status
+Completion's percent interaction was not a substitute for Discount coverage.
+
+**BLOCKED:** pinned appearance needs reproducible upstream reference captures
+(with capture conditions) and an executable image comparison test. Neither is
+available here, so DOM assertions do not establish visual parity. No manual
+device or spoken-output checks are claimed. Parent closure remains with the
+coordinator. Evidence: `docs/closure-evidence/NumberInput-closure-17.json`.
+
+Targeted `rustfmt`, `node --check tests/number_input_closure.browser.mjs`, JSON
+parsing and `git diff --check` passed. Cargo, Chrome/browser execution, full
+shared checks and background services were not run per assignment instructions.
+Coordinator must execute Rust `number_input` and browser `number_input_closure`.
+
 ### Closure-09 message-absence assertion repair
 
 Checkpoint `cebe2dda` failed the message-less caller-error SSR test because its
