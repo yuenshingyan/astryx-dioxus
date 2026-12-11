@@ -19,3 +19,46 @@ Source: `packages/core/src/HoverCard/useHoverCard.tsx` and `useHoverCard.doc.mjs
 Document-wide topmost Escape still needs common dismissal coordination in `src/layer/mod.rs` and `src/layer/use_layer.rs`, with participation from `src/dialog/dialog.js`, `src/popover/popover.js`, and `src/popover/use_popover.js`. The existing scoped Escape and corrective-host limitations are documented in [Hover Card](hover-card-port.md). These do not block the listed hook API changes.
 
 Local verification: rustfmt on changed Rust files, Node syntax checking, and Git whitespace checking. Rust compilation, SSR and browser tests, shared lint/checks and asset verification were left to the coordinator.
+
+## useHoverCard-closure-01 follow-up
+
+Reviewed `AGENTS.md`, `docs/queue-recovery.md`, both HoverCard port notes, and
+saved hook/controller sources at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`.
+The saved Rust hook and JavaScript controller are byte-identical to the current
+implementation. Re-fetched and reviewed `useHoverCard.tsx` and its descriptor
+from `meta/astryx` revision `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+All four assigned behaviors already exist; no production implementation or CSS
+changes were made.
+
+- **01–02:** Rust `use_hover_card_closure` asserts above/center defaults and
+  all 12 placement/alignment pairs using hook options without render overrides.
+  Browser `use_hover_card_closure` compares actual direct-hook card/anchor
+  bounding rectangles for all 24 placement/alignment/direction cases: correct
+  side, start/end edge or center within 2px. Direction comes from an enclosing
+  element, not a `dir` attribute on the trigger. Two animation frames separate
+  each policy mutation from its geometry sample, following the existing
+  HoverCard browser regression's layout synchronization.
+- **03:** Rust asserts 300/200 defaults and 650/400 custom delays. A direct-hook
+  showcase probe supplies both settings. Browser tests assert early closed/open
+  retention and record `beforetoggle` timestamps relative to pointer entry/exit;
+  transitions must wait at least the configured delay minus 10ms clock tolerance.
+  Existing eventual-state waits also bound completion.
+- **04:** Rust asserts auto/always/never options. Browser checks direct focus on
+  a tabindex=-1 trigger, descendant focus rejected by auto at tabindex=-1,
+  ArrowRight promotion to tabindex=0 enabling descendant focus, live demotion
+  disabling it, always opening for direct/descendant focus, and never opening
+  for either. Existing `use_hover_card` browser coverage additionally verifies
+  focus opening on a native link and focus transfer into the card.
+
+Declared suites: Rust `use_hover_card`, `use_hover_card_closure`; browser
+`use_hover_card`, `use_hover_card_closure`. Locally ran standalone rustfmt,
+Node syntax checking, JSON parsing, and Git whitespace checking. Cargo, Chrome,
+and shared checks were not run, as instructed; coordinator execution is required.
+No manual device checks or spoken-output checks were performed. Parent closure
+remains with the coordinator.
+
+These behavioral/geometry assertions do not prove pinned appearance. Pinned
+appearance remains **BLOCKED** pending reproducible actual upstream captures
+at the pinned revision with viewport, DPR, theme, font and interaction-state
+metadata, plus an executable raster comparison against corresponding Rust
+captures. No visual parity is claimed by this behavioral assignment.
