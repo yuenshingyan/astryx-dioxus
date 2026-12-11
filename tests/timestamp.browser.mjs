@@ -78,6 +78,47 @@ async function verifyFormatter() {
     assert.equal(outside[0], 'date_time');
     assert.deepEqual(outside[3], []);
 
+    // Timestamp:01: assert every public format's post-hydration output.
+    now = ms + 3600_000;
+    const formatCases = [
+      ['relative', 'relative', '1 hour ago'],
+      ['relative_short', 'relative_short', '1h ago'],
+      ['auto', 'relative', '1 hour ago'],
+      ['date', 'date', 'Feb 19, 2026'],
+      ['date_long', 'date_long', 'February 19, 2026'],
+      ['date_weekday', 'date_weekday', 'Thu, Feb 19, 2026'],
+      ['date_time', 'date_time', 'Feb 19, 2026, 5:00 PM'],
+      ['time', 'time', '5:00 PM'],
+      ['system_date', 'system_date', '2026-02-19'],
+      ['system_date_time', 'system_date_time', '2026-02-19 17:00:00'],
+      ['system_time', 'system_time', '17:00:00'],
+      ['unix_seconds', 'unix_seconds', '1771520400'],
+    ];
+    const everyFormat = await bridge(formatCases.map(([name]) => config(name, 'UTC')));
+    const normalizeSpace = text => text.replace(/[\u00a0\u202f]/g, ' ');
+    assert.deepEqual(everyFormat.map(([effective, text]) => [effective, normalizeSpace(text)]),
+      formatCases.map(([, effective, text]) => [effective, text]));
+
+    // Timestamp:04: equality is relative, one second outside is absolute,
+    // symmetrically for past/future and for caller-provided thresholds.
+    for (const threshold of [604800, 3600, 0]) {
+      for (const direction of [-1, 1]) {
+        for (const age of new Set([Math.max(0, threshold - 1), threshold, threshold + 1])) {
+          now = ms + direction * age * 1000;
+          const [display] = await bridge([config('auto', 'UTC', {threshold})]);
+          assert.equal(display[0], age <= threshold ? 'relative' : 'date_time',
+            `threshold=${threshold}, signed age=${direction * age}`);
+          if (age > threshold) assert.equal(normalizeSpace(display[1]), 'Feb 19, 2026, 5:00 PM');
+        }
+      }
+    }
+    // Exercise the config helper's default separately from explicit overrides.
+    for (const age of [604800, 604801]) {
+      now = ms + age * 1000;
+      const [display] = await bridge([config('auto', 'UTC')]);
+      assert.equal(display[0], age === 604800 ? 'relative' : 'date_time');
+    }
+
     now = ms + 9_000;
     let requestCount = 0;
     outputs.length = 0;
@@ -119,6 +160,10 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Emulation.setTimezoneOverride', {timezoneId: 'America/Los_Angeles'});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8245'});
+  // withTarget creates a tab but does not activate it. Native focus events
+  // (and Escape delivery) require the document to own browser focus.
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
   const times = "Array.from(document.querySelectorAll('#timestamp-examples time'))";
   await waitFor(`${times}.length === 4`);
   assert.deepEqual(await evaluate(`${times}.map(node => node.textContent)`), ['2026-03-25 12:00:00', '2026-03-25', '12:00:00', '1774440000']);
@@ -133,6 +178,7 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
   await waitFor(`${relative}?.dataset.format === 'relative' && ${relative}.tabIndex === 0`);
   await waitFor(`!!document.querySelector('#timestamp-relative .astryx-hover-card')`);
   await evaluate(`${relative}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${relative}`), 'relative timestamp receives focus');
   await waitFor(`${relativeCard}?.matches(':popover-open')`);
   assert.ok(await evaluate(`${relative}.getAttribute('aria-label').includes('Pacific')`));
   assert.ok(await evaluate(`!${relative}.hasAttribute('aria-haspopup') && !${relative}.hasAttribute('aria-expanded')`));
@@ -151,6 +197,7 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
   const configured = "document.querySelectorAll('#timestamp-tooltip-timezones time')[1]";
   const configuredCard = `document.getElementById(${configured}.getAttribute('aria-controls'))`;
   await evaluate(`${configured}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${configured}`), 'configured timestamp receives focus');
   await waitFor(`${configuredCard}?.matches(':popover-open')`);
   assert.deepEqual(await evaluate(`Array.from(${configuredCard}.querySelectorAll('dt'), row => row.textContent)`), ['Local', 'Origin']);
   assert.equal(await evaluate(`${configuredCard}.querySelectorAll('dl button, dl[data-actions]').length`), 0);
