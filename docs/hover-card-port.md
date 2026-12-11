@@ -27,3 +27,15 @@ The showcase includes the initially open Jane Doe avatar card, the direct-hook A
 - **HoverCard:09:** The corrective portal targets client rendering. The server HTML parser preserves the inert host, but the Dioxus 0.7 hydration walk in `dioxus-interpreter-js/src/js/core.js` does not traverse `template.content`. This implementation does not support fullstack hydration of that host.
 
 Local checks: rustfmt on the changed Rust test, Node syntax checks, and Git whitespace. Rust build/test/lint checks, browser runs, and shared CSS bundle regeneration and verification were left to the coordinator.
+
+## HoverCard-closure-01 follow-up
+
+Reviewed the saved source and port notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes, and the pinned upstream HoverCard component, hook, descriptor, focus predicate, and touch policy. The four assigned policies already exist; no production Rust, JavaScript, or CSS was changed.
+
+- `hover_card_closure` (Rust) adds assertions for every rendered placement/alignment pair and the complete text/element × auto/true/false indication matrix. Existing `hover_card` asserts default policies and configured focus/touch values.
+- `hover_card_closure` (browser) uses the new showcase policy fixtures to check descendant focus under auto/always/never, direct focus under never, and ArrowRight-driven tabindex promotion followed by descendant focus under auto. Completed touch taps check native click delivery, auto/tap/none visibility, aria-disabled reason disclosure, outside dismissal, and non-action text toggling. Computed decoration checks text-only indication under all three policies.
+- Existing browser `hover_card` already compares side and edge/center geometry across all 24 placement/alignment/direction cases, including live trigger direction changes, and covers the neutral-decoration disabled-link regression.
+
+These suites are declared for coordinator execution; Cargo and Chrome were not run here, as instructed. Local verification is limited to rustfmt, Node syntax, JSON parsing, and Git whitespace checks. No manual device or spoken-output checks were performed.
+
+Pinned appearance remains **BLOCKED**: reproducible captures of the actual upstream revision with viewport, DPR, theme, fonts, and interaction-state metadata, plus an executable raster comparison against the Rust output, are required. The geometry and computed-style assertions above are not visual parity evidence. Parent closure remains with the coordinator. See `docs/closure-evidence/HoverCard-closure-01.json`.
