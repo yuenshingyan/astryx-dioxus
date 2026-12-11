@@ -7,8 +7,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8238'});
   await waitFor(`document.querySelector('#theme-ocean button')`);
+  // Custom properties are not exposed as indexed CSSStyleDeclaration members.
   const read = (selector, property) => evaluate(
-    `getComputedStyle(document.querySelector(${JSON.stringify(selector)}))[${JSON.stringify(property)}]`,
+    property.startsWith('--')
+      ? `getComputedStyle(document.querySelector(${JSON.stringify(selector)})).getPropertyValue(${JSON.stringify(property)})`
+      : `getComputedStyle(document.querySelector(${JSON.stringify(selector)}))[${JSON.stringify(property)}]`,
   );
   const apply = '#theme-apply [data-astryx-theme="forest-static-docs"]';
   const outer = '#theme-nested [data-astryx-theme="warm-docs"] > .astryx-card';

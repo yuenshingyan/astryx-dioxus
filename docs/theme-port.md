@@ -109,3 +109,19 @@ with matching renderer, viewport/DPR and fonts. No such captures were supplied
 or produced. The simplified showcase also omits upstream Section/Stack and
 Heading/Text composition; behavioral coverage is not template visual closure.
 Parent closure remains coordinator-owned.
+
+### Theme-closure-05 integration repair
+
+The coordinator's integration log reports both Rust suites passing and the
+existing `theme` browser suite passing. `theme_closure` failed when its helper
+indexed `CSSStyleDeclaration` with `--color-text-primary`, yielding undefined
+before the inheritance assertion. The helper now uses `getPropertyValue()` for
+custom properties and retains indexed access for ordinary camel-case properties.
+No production code or behavioral assertions changed.
+
+Local repair checks passed: `node --check tests/theme_closure.browser.mjs`, a
+Node VM probe executing the actual helper against a CSSStyleDeclaration-shaped
+stub (exact custom-property value, ordinary color and radius assertions), and
+`git diff --check`. This probe verifies accessor selection, not browser CSS
+resolution. Cargo and Chrome were not run; coordinator must rerun the declared
+suites. The pinned-appearance blocker above is unchanged.
