@@ -199,3 +199,18 @@ BLOCKED on a clean built pinned upstream checkout, generated
 CHECKBOX_INPUT_REFERENCE_HTML, and retained passing PNG/report comparisons;
 full recipe-layout coverage and disposition of the documented adaptations are
 also required before claiming full pinned recipe parity.
+
+### CheckboxInput-closure-09 integration assertion repair
+
+Checkpoint `548394d8563343c69cc5a522e33a98f551a1947f` passed both focused
+Rust suites and the existing `checkbox_input` browser suite, but the closure
+suite mistook a mounted, CSS-hidden dash for a visible dash after selecting all.
+`CheckboxIndicator` always renders both marks; `indicators.css` displays the dash
+only for `data-checked="indeterminate"`. No production behavior needed changing.
+The closure suite now checks computed display and positive bounding width/height
+in every `expectGroup` assertion, requiring a painted dash only for partial
+selection and a hidden dash for fully checked/unchecked selections.
+
+Repair checks: Node syntax and JSON parsing, plus `git diff --check`. Cargo,
+Chrome and browser runtime were not run; coordinator must rerun the declared
+suites. The pinned-reference appearance prerequisites above remain BLOCKED.

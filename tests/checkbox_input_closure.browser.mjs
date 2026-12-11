@@ -77,9 +77,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const groupState = () => evaluate(`(() => {
     const inputs = [...document.querySelectorAll('#checkbox-notification-choices input')];
     const all = inputs[0];
+    // Both marks stay mounted; the indicator's state selectors control their paint.
+    const dash = all.nextElementSibling.querySelector('.astryx-checkbox-indicator-dash');
+    const isDashVisible = !!dash && getComputedStyle(dash).display !== 'none' &&
+      dash.getBoundingClientRect().width > 0 && dash.getBoundingClientRect().height > 0;
     return {
       checked: inputs.map(input => input.checked), mixed: all.indeterminate,
-      dash: !!all.nextElementSibling.querySelector('.astryx-checkbox-indicator-dash'),
+      dash: isDashVisible,
       description: document.getElementById(all.id + '-desc').textContent,
     };
   })()`);
