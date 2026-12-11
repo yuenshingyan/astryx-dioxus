@@ -114,6 +114,71 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
     if (mode !== 'false') assert.equal(result.style, 'dashed', mode);
     assert.equal(result.elementLine, 'none', `${mode}: element retains its own styling`);
   }
+  // Default timers are measured from delivery of the actual trigger event to
+  // the popover toggle, not inferred from data attributes or Node sleep time.
+  for (const enabled of [true, false]) {
+    const id = `hover-closure-enabled-${enabled}`;
+    await evaluate(`(() => {
+      const trigger = ${root(id)}.querySelector('button');
+      const card = ${surface(id)};
+      window.hoverClosureTimes = {};
+      card.addEventListener('beforetoggle', event => {
+        window.hoverClosureTimes[event.newState] = performance.now();
+      });
+      window.hoverClosureTimes.enter = performance.now();
+      trigger.dispatchEvent(new PointerEvent('pointerenter', {pointerType:'mouse'}));
+    })()`);
+    if (enabled) {
+      await waitFor(open(id));
+      const elapsed = await evaluate('hoverClosureTimes.open - hoverClosureTimes.enter');
+      assert.ok(elapsed >= 290, `default show must wait 300ms (10ms clock tolerance): ${elapsed}`);
+      await evaluate(`(() => {
+        window.hoverClosureTimes.leave = performance.now();
+        ${root(id)}.querySelector('button').dispatchEvent(new PointerEvent('pointerleave', {pointerType:'mouse'}));
+      })()`);
+      await waitFor(`!${open(id)}`);
+      const hiddenAfter = await evaluate('hoverClosureTimes.closed - hoverClosureTimes.leave');
+      assert.ok(hiddenAfter >= 190, `default hide must wait 200ms (10ms clock tolerance): ${hiddenAfter}`);
+    } else {
+      await pause(400);
+      assert.equal(await evaluate(open(id)), false, 'isEnabled=false suppresses hover');
+      await evaluate(`${root(id)}.querySelector('button').focus()`);
+      await pause(400);
+      assert.equal(await evaluate(open(id)), false, 'isEnabled=false suppresses focus');
+      await evaluate('document.activeElement.blur()');
+    }
+  }
+
+  for (const [kind, text] of [['text', 'Text'], ['number', '42'], ['mixed', 'Edited 42']]) {
+    const id = `hover-closure-${kind}`;
+    const anchor = `${root(id)}.querySelector('.astryx-hover-card__anchor')`;
+    assert.equal(await evaluate(`${anchor}.tagName`), 'SPAN', kind);
+    assert.equal(await evaluate(`${anchor}.tabIndex`), 0, kind);
+    assert.equal(await evaluate(`getComputedStyle(${anchor}).display`), 'inline', kind);
+    assert.equal(await evaluate(`${anchor}.textContent.trim()`), text, `${kind}: holes render nothing`);
+    await evaluate(`${anchor}.focus()`);
+    await waitFor(open(id));
+    assert.equal(await evaluate(`${surface(id)}.getAttribute('role')`), 'group');
+    assert.equal(await evaluate(`${surface(id)}.hasAttribute('aria-label')`), false);
+    assert.ok(await evaluate(`!!${surface(id)}.querySelector('strong')`), 'rich content retained');
+    await escape();
+    await waitFor(`!${open(id)}`);
+    await evaluate('document.activeElement.blur()');
+  }
+
+  const firstId = 'hover-closure-first-element';
+  const firstAnchor = `${root(firstId)}.querySelector('.astryx-hover-card__anchor')`;
+  assert.equal(await evaluate(`getComputedStyle(${firstAnchor}).display`), 'contents');
+  await evaluate(`${firstAnchor}.children[1].focus()`);
+  await pause(400);
+  assert.equal(await evaluate(open(firstId)), false, 'second element is not wired');
+  await evaluate(`${firstAnchor}.firstElementChild.focus()`);
+  await waitFor(open(firstId));
+  assert.equal(await evaluate(`${surface(firstId)}.getAttribute('role')`), 'dialog');
+  assert.equal(await evaluate(`${surface(firstId)}.getAttribute('aria-label')`), 'Supplementary profile');
+  assert.ok(await evaluate(`!!${surface(firstId)}.querySelector('strong') && !!${surface(firstId)}.querySelector('p')`));
+  await escape();
+  await waitFor(`!${open(firstId)}`);
   assert.deepEqual(exceptions, []);
   console.log('HoverCard closure: focus arrival/roving, touch modes, text-only indication');
 });
