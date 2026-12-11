@@ -336,3 +336,73 @@ and autolink documentation (blob `4276da428b6478748c9480a962e2ad4b82e1ad86`).
 Standalone rustfmt and whitespace checks passed after the repair. Cargo and
 browser execution remain deliberately unrun; the coordinator must rerun the
 declared suites. The blockers above remain unchanged.
+
+## Markdown-closure-21 evidence (blocked; baseline regression coverage only)
+
+Read `AGENTS.md`, these notes, the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and recovery notes before editing.
+The saved commit changes only queue verification; recovery records no recoverable
+Markdown patch from the terminated worker. Inspected the current private parser,
+component props/rendering, module exports, Outline ownership and dependencies.
+Production code is unchanged: none of the four assigned extension APIs exists.
+
+Downloaded the following sources from upstream commit
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and verified their Git blob hashes
+against the saved upstream tree before comparing their contracts:
+
+| Source under `packages/core/src/Markdown/` | Git blob |
+| --- | --- |
+| `plugins/headingLinks.ts` | `40e02017bdedb37dbe8332e167e5f9e40ae5cf67` |
+| `plugins/softBreaks.ts` | `4293eca64948635a5cf478f9d3be1a5359baa145` |
+| `plugins/sourceLines.ts` | `8675639861c28bf9e8036b499928d4b1c7a40cb5` |
+| `plugins/textTransform.ts` | `7fcd0e95fb4735183cd476684ce7bea657c09d18` |
+
+Also retrieved the matching plugin protocol, heading projection/renderer,
+Markdown component, and soft-break/source-line/text-transform acceptance tests.
+Added two regression tests to the executable `markdown_closure` suite:
+
+- `no_plugin_line_endings_normalize_without_promoting_soft_breaks` compares full
+  HTML for LF, CRLF and lone CR in both displays. It asserts the preserved soft
+  newline and zero break tags, then exactly one break for both two-space and
+  backslash hard-break syntax.
+- `no_plugin_blocks_have_no_generated_heading_identity_or_source_stamps` checks
+  duplicate heading labels and heading/paragraph/quote/list/rule/fence/table
+  rendering. It asserts no generated heading fragments or source-line stamps
+  without plugins. This is **only opt-out coverage**, not extension conformance.
+
+### Exact prerequisites
+
+- **21 BLOCKED:** first implement the shared public canonical AST/plugin protocol
+  and post-transform all-depth identity projection, including NFKC normalization,
+  collision handling and safe permalink configuration. No Unicode normalization
+  dependency is approved. Outline integration and public crate-root exports are
+  outside allowed files and need coordinator integration/approval. The same plugin
+  configuration must drive both Markdown and Outline; a Markdown-only slug is
+  not a substitute. Copy/reveal/confirmation still needs real browser coverage.
+- **22 BLOCKED:** the first-party immutable AST plugin needs that shared protocol
+  and incremental settlement support. The pin traverses prose including link
+  labels but leaves code/math/extensions opaque. Current newline normalization
+  and authored hard breaks do not implement opt-in soft-break conversion or
+  streaming convergence. Source preprocessing would bypass those contracts.
+- **23 BLOCKED:** parser-owned inclusive 1-based block positions, canonical AST
+  positions and renderer `sourceLines` payloads must be implemented with the
+  shared plugin protocol. Current tuple blocks discard positions. Nested list
+  and quote coordinates must come from the existing parse, not an extra scan or
+  a guessed wrapper attribute.
+- **24 BLOCKED:** implement typed immutable phrasing replacements and extension
+  ownership/validation first, then approve a regex dependency or the precise
+  native selector adaptation. The pin requires global regex matching, progress
+  for zero-width matches, safe destinations, protected contexts, parent context,
+  optional claim hints and end-index validation. Existing autolink traversal is
+  not this general replacement helper.
+- **Pinned appearance BLOCKED:** provide reproducible reference captures from
+  the pin with fixture, viewport, browser, font, theme, pointer and motion settings
+  plus an executable pixel comparison against Rust output. No reference captures
+  are present; DOM assertions are not visual evidence.
+
+Validation: standalone rustfmt, `git diff --check`, and JSON parsing passed.
+Cargo, Chrome, all Rust runtime suites and browser suites were deliberately not
+run. The coordinator must run existing executable `markdown` and
+`markdown_closure`; no browser suite is declared for missing functionality.
+No manual device checks, spoken-output evidence or parent closure is claimed.
+See `docs/closure-evidence/Markdown-closure-21.json` for per-requirement evidence.
