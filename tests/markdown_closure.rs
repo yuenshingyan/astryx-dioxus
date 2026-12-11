@@ -953,6 +953,196 @@ fn pinned_compact_ai_response_selects_compact_and_shifts_heading_without_losing_
 }
 
 #[test]
+fn pinned_data_table_preserves_comparison_cells_column_alignment_and_scroll_owner() {
+    let source = include_str!("fixtures/markdown-closure/data-table.md");
+    let html = render_element(rsx! { Markdown { source } });
+    assert!(html.contains("Comparison Table</h2>"), "{html}");
+    for (needle, count) in [
+        ("<table ", 1),
+        ("<thead", 1),
+        ("<tbody", 1),
+        ("<tr ", 5),
+        ("<th ", 4),
+        ("scope=\"col\"", 4),
+        ("<td ", 16),
+        ("data-cell-align=\"start\"", 5),
+        ("data-cell-align=\"center\"", 10),
+        ("data-cell-align=\"end\"", 5),
+        ("data-astryx-scroll-viewport=", 1),
+    ] {
+        assert_eq!(html.matches(needle).count(), count, "{needle}: {html}");
+    }
+    let header = html
+        .split_once("<thead")
+        .expect("table header")
+        .1
+        .split_once("</thead>")
+        .expect("header end")
+        .0;
+    let mut last = 0;
+    for label in ["Feature", "React", "Vue", "Svelte"] {
+        let position = header.find(&format!("{label}</th>")).expect("header label");
+        assert!(position > last, "{header}");
+        last = position;
+    }
+    let body = html
+        .split_once("<tbody")
+        .expect("table body")
+        .1
+        .split_once("</tbody>")
+        .expect("body end")
+        .0;
+    let rows: Vec<_> = body.split("<tr ").skip(1).collect();
+    assert_eq!(rows.len(), 4, "{body}");
+    for (row, expected) in rows.iter().zip([
+        ["Virtual DOM", "Yes", "Yes", "No"],
+        ["Bundle Size", "~40KB", "~30KB", "~2KB"],
+        ["TypeScript", "Native", "Plugin", "Native"],
+        ["Learning Curve", "Medium", "Easy", "Easy"],
+    ]) {
+        let cells: Vec<_> = row.split("<td ").skip(1).collect();
+        assert_eq!(cells.len(), 4, "{row}");
+        for (cell, label) in cells.iter().zip(expected) {
+            assert!(cell.contains(&format!(">{label}</td>")), "{cell}");
+        }
+    }
+    assert!(html.contains("data-dividers=\"grid\""), "{html}");
+    assert!(html.contains("data-text-overflow=\"wrap\""), "{html}");
+}
+
+#[test]
+fn pinned_rich_content_preserves_headings_inline_styles_fence_and_read_only_tasks() {
+    let source = include_str!("fixtures/markdown-closure/rich-content.md");
+    let html = render_element(rsx! { Markdown { source } });
+    for needle in [
+        "Markdown Demo</h1>",
+        "Features</h2>",
+        "markdown</strong>",
+        "<em>Astryx</em>",
+        "Bold</strong>",
+        "<em>italic</em>",
+        "code</code>",
+        "href=\"https://example.com\"",
+        "target=\"_blank\"",
+        "rel=\"noopener noreferrer\"",
+        "Links</a>",
+        "astryx-code-block",
+        "Copy code",
+        "Parser",
+        "Stories",
+    ] {
+        assert!(html.contains(needle), "{needle}: {html}");
+    }
+    assert_eq!(html.matches("<h1 ").count(), 1, "{html}");
+    assert_eq!(html.matches("<h2 ").count(), 1, "{html}");
+    assert_eq!(html.matches("<a ").count(), 1, "{html}");
+    let inputs: Vec<_> = html
+        .split("<input ")
+        .skip(1)
+        .map(|tail| tail.split_once('>').expect("input tag").0)
+        .collect();
+    assert_eq!(inputs.len(), 2, "{html}");
+    for (input, state) in inputs.iter().zip(["true", "false"]) {
+        assert!(input.contains("type=\"checkbox\""), "{input}");
+        assert!(input.contains("aria-readonly=\"true\""), "{input}");
+        assert!(
+            input.contains(&format!("data-checked=\"{state}\"")),
+            "{input}"
+        );
+    }
+    // The catalog advertises tables/quotes, but this exact pinned template has neither.
+    assert!(!html.contains("<table"), "{html}");
+    assert!(!html.contains("<blockquote"), "{html}");
+}
+
+#[component]
+fn PinnedRichFencePayload() -> Element {
+    let components = MarkdownComponents {
+        code: Some(Callback::new(|props: MarkdownCodeRenderProps| {
+            assert_eq!(props.language.as_deref(), Some("typescript"));
+            assert_eq!(props.code, "interface User {name: string;}");
+            rsx! { pre { "data-part": "pinned-rich-fence", "{props.code}" } }
+        })),
+        ..MarkdownComponents::default()
+    };
+    rsx! { Markdown { source: include_str!("fixtures/markdown-closure/rich-content.md"), components } }
+}
+
+#[test]
+fn rich_content_catalog_vocabulary_adds_table_and_quote_without_losing_tasks_or_code() {
+    let source = format!(
+        "{}\n\n| Feature | Status |\n| --- | --- |\n| Parser | Ready |\n\n> Quoted **guidance**.",
+        include_str!("fixtures/markdown-closure/rich-content.md")
+    );
+    let html = render_element(rsx! { Markdown { source } });
+    for needle in [
+        "Markdown Demo</h1>",
+        "Features</h2>",
+        "<ul",
+        "astryx-code-block",
+        "Parser</td>",
+        "Ready</td>",
+        "<blockquote",
+        "guidance</strong>",
+    ] {
+        assert!(html.contains(needle), "{needle}: {html}");
+    }
+    assert_eq!(html.matches("type=\"checkbox\"").count(), 2, "{html}");
+    assert_eq!(html.matches("aria-readonly=\"true\"").count(), 2, "{html}");
+    let payload = render_element(rsx! { PinnedRichFencePayload {} });
+    assert_eq!(
+        payload.matches("data-part=\"pinned-rich-fence\"").count(),
+        1,
+        "{payload}"
+    );
+    assert!(
+        payload.contains("interface User {name: string;}</pre>"),
+        "{payload}"
+    );
+}
+
+#[test]
+fn pinned_showcase_preserves_rich_prose_list_order_link_safety_and_quote() {
+    let source = include_str!("fixtures/markdown-closure/showcase.md");
+    let html = render_element(rsx! { Markdown { source } });
+    for needle in [
+        "Markdown Demo</h1>",
+        "Features</h2>",
+        "markdown</strong>",
+        "<em>design-system-consistent</em>",
+        "Bold</strong>",
+        "<em>italic</em>",
+        "strikethrough</del>",
+        "href=\"https://example.com\"",
+        "target=\"_blank\"",
+        "rel=\"noopener noreferrer\"",
+        "Links</a>",
+    ] {
+        assert!(html.contains(needle), "{needle}: {html}");
+    }
+    assert_eq!(html.matches("<ul ").count(), 1, "{html}");
+    assert_eq!(html.matches("<li ").count(), 3, "{html}");
+    assert_eq!(html.matches("<a ").count(), 1, "{html}");
+    let scale = html
+        .find("Headings mapped to the Astryx type scale")
+        .expect("first item");
+    let bold = html.find("Bold</strong>").expect("second item");
+    let link = html.find("Links</a>").expect("third item");
+    let quote = html
+        .split_once("<blockquote")
+        .expect("quote")
+        .1
+        .split_once("</blockquote>")
+        .expect("quote end")
+        .0;
+    assert!(scale < bold && bold < link, "{html}");
+    assert!(quote.contains("Block quote indented text"), "{quote}");
+    for absent in ["<table", "type=\"checkbox\"", "astryx-code-block"] {
+        assert!(!html.contains(absent), "{absent}: {html}");
+    }
+}
+
+#[test]
 fn required_source_renders_the_assigned_document_vocabulary() {
     let html = render_element(rsx! {
         Markdown {
