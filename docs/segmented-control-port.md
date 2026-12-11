@@ -81,6 +81,30 @@ plus matching port captures and an executable raster comparison. Browser
 execution/capture must be performed by the coordinator under this assignment's
 no-Chrome restriction. Parent closure remains with the coordinator.
 
+## Integration repair (checkpoint `4a5834c0`)
+
+The coordinator log reports all four `segmented_control` Rust tests passing,
+then the shared browser suite failing at `programmatic selection slides on a
+coarse pointer`. The closure browser suite had not run. The motion controller
+resets its surface on a pointer-media `change` event; seeing `matches === true`
+does not establish that the queued event/reset has finished. The test previously
+clicked Reset immediately after that check, allowing the media reset to erase
+the transition under assertion.
+
+The shared browser test now scrolls Board views into place and crosses two
+animation frames after enabling touch emulation, before requesting selection.
+It requires an initialized lens and the prior Timeline selection before Reset.
+The Board checked-state and coarse programmatic/keyboard transition assertions
+are retained. No production code or CSS changed. This repairs an input/setup
+race identified by inspection; the actual browser result requires the
+coordinator's rerun, not an inferred pass.
+
+Repair checks passed locally: browser script syntax, executable Node keyboard
+controller suite, an offline execution of the changed coarse-pointer setup
+with a queued media reset, evidence JSON parsing, and diff whitespace. Cargo
+and Chrome were not run. Both declared browser suites still require coordinator
+execution, and the pinned-reference prerequisite above remains blocked.
+
 ## Blocked verification and remaining differences
 
 The Node keyboard test, a DOM-stub smoke check for reduced-motion release and Escape, browser-script syntax, targeted Rust formatting, and diff whitespace checks ran locally. The new SSR tests, browser interactions and computed contrast, screen-reader checks, and shared check suite were not run in the assigned worktree. Browser verification needs the coordinator's showcase build and regenerated `assets/astryx.css`. The browser script includes the showcase’s external Board reset to check motion after a caller-driven value change.
