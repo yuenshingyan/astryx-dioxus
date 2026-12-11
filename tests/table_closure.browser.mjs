@@ -2,6 +2,27 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 // Behavioral evidence only: this suite does not claim pinned visual parity.
+// Table-closure-29: verify the existing Resizable Columns recipe's caller data.
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  const table = `document.querySelector('#column-resize-demo table')`;
+  await waitFor(`${table}?.tBodies[0]?.rows.length === 5`);
+  assert.deepEqual(await evaluate(`[...${table}.tHead.rows[0].cells].map(cell =>
+    [cell.dataset.columnKey, cell.textContent.trim()])`),
+  [['name', 'Name'], ['email', 'Email'], ['role', 'Role']]);
+  assert.deepEqual(await evaluate(`[...${table}.tBodies[0].rows].map(row =>
+    [...row.cells].map(cell => cell.textContent.trim()))`), [
+    ['Alice Johnson', 'alice@example.com', 'Engineer'],
+    ['Bob Smith', 'bob@example.com', 'Designer'],
+    ['Charlie Brown', 'charlie@example.com', 'PM'],
+    ['Diana Prince', 'diana@example.com', 'Engineer'],
+    ['Eve Davis', 'eve@example.com', 'Analyst'],
+  ], 'all five pinned resize rows use the same ordered Name/Email/Role columns');
+  assert.equal(await evaluate(`${table}.dataset.hover`), 'true');
+  assert.deepEqual(exceptions, []);
+});
 // Table-closure-25: inline controls must occupy a line below their headings.
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');

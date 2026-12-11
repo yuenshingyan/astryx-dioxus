@@ -385,4 +385,62 @@ runtime suites and background services were deliberately not run; the coordinato
 runs declared suites on the combined commit and retains parent closure. No
 manual device testing or spoken output is claimed.
 
+## Table-closure-29 audit (partial; BLOCKED)
+
+Read `AGENTS.md`, README setup/migration guidance, the Table family port notes,
+pagination/resize/tree/expansion notes and `docs/queue-recovery.md`. Reviewed
+saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: it changes only
+Stack Toast verifier scripts, with no Table work to recover. Downloaded and
+read all four assigned CLI template `.tsx`/`.doc.mjs` pairs from upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected current Table props,
+data construction, existing examples and focused tests. Production code,
+showcases and styles are unchanged.
+
+- **Table:29:** The existing pagination suites verify the headless layout
+  adapter, numbered controls, below/both placement, names, requests and retained
+  caller rows. They intentionally do not slice data. The pinned recipe instead
+  has 20 named users, five rows per page, and Name/Email/Role weights 1:2:1.
+  That recipe and `paginateData` are absent. Exact parity requires the compatible
+  pagination/plugin contract approval already recorded in
+  `use-table-pagination-port.md`, approved Table-owned column geometry, then a
+  matching caller-sliced example with page-by-page assertions. Existing retained
+  rows are not evidence of the pinned recipe's slicing.
+- **Table:30:** Existing `use_table_column_resize` already checks measured
+  flexible/pixel geometry, real pointer preview, release commits with exact
+  changed-key patches, accepted widths, constraints and RTL keyboard/cancel.
+  New `table_closure` browser assertions compare all keyed headings and all 15
+  cell values of the existing five-user resize recipe, plus hover opt-in.
+  No behavior change or redundant drag test was needed.
+- **Table:31:** New Rust assertion
+  `rich_email_links_and_role_badges_keep_their_native_column_positions` renders
+  all five pinned users inside a Dioxus runtime. It checks five native rows,
+  four cells each, email anchor count/text/mailto destination, role label and
+  blue/purple/green Badge tone, and name/age positions. This tests existing
+  positional rich composition, not a Table-owned `renderCell` API. The mounted
+  named recipe and its weighted Email/80px Age sizing remain absent; add them
+  after the compatible Table-owned geometry contract is approved.
+- **Table:32:** The pinned metadata and TSX conflict. Metadata promises
+  inherited tree columns, depth indentation and chevron/right-click toggling;
+  TSX instead renders Ada Lovelace, Alan Turing and Grace Hopper orders with
+  full-width arbitrary Line items detail panels and initially expanded
+  `ord-1001`. The current tree suites verify inherited cells, depth and native
+  chevrons, not right-click, and the detail plugin is not installed. Required:
+  coordinator resolution of the governing pinned contract before selecting a
+  tree versus detail implementation; then integrate the chosen upstream-owned
+  behavior and test its matching recipe. Do not silently substitute tree data
+  for order details or claim ordinary row clicks prove context-menu expansion.
+
+**All four pinned appearance comparisons remain BLOCKED.** Provide reproducible
+full-recipe pinned reference captures, recording revision, viewport/DPR, font,
+theme and relevant page/hover/resize/expansion state; capture matching port
+states and run executable raster comparisons. Existing isolated cell/header/row
+replays and DOM/geometry assertions are not full-recipe visual parity evidence.
+No reference image, manual device test or spoken-output result is claimed.
+
+Evidence and executable suite names are in
+`docs/closure-evidence/Table-closure-29.json`. Local checks: standalone rustfmt,
+Node syntax, evidence JSON parsing and `git diff --check`. Cargo, Chrome, runtime
+suites and services were deliberately not run. The coordinator must execute the
+declared suites on the combined commit and retains parent closure.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
