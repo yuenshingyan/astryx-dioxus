@@ -27,6 +27,7 @@ pub(super) fn TabListExamples() -> Element {
             TabListTabsWithStatusDot {}
             h3 { "Full bleed and overflow modes" }
             TabListGeometryExamples {}
+            TabListControlledProbe {}
         }
     }
 }
@@ -187,6 +188,33 @@ fn TabListGeometryExamples() -> Element {
                 Tab { value: "milestones", label: "Milestones" }
                 Tab { value: "contributors", label: "Contributors" }
                 Tab { value: "projects", label: "Project settings" }
+            }
+        }
+    }
+}
+
+#[component]
+fn TabListControlledProbe() -> Element {
+    let mut value = use_signal(|| "first".to_owned());
+    let mut requested = use_signal(String::new);
+    let mut count = use_signal(|| 0);
+    rsx! {
+        div { id: "tab-list-controlled-probe",
+            output { id: "tab-list-requested", "{requested}" }
+            output { id: "tab-list-request-count", "{count}" }
+            button { id: "tab-list-select-last", r#type: "button",
+                onclick: move |_| value.set("last".to_owned()), "Select last externally"
+            }
+            div { style: "inline-size: 16rem; max-inline-size: 100%;",
+                TabList { label: "Controlled selection probe", value: value(),
+                    on_change: move |next| {
+                        requested.set(next);
+                        count += 1;
+                    },
+                    Tab { value: "first", label: "First section" }
+                    Tab { value: "middle", label: "Middle section" }
+                    Tab { value: "last", label: "Last section" }
+                }
             }
         }
     }

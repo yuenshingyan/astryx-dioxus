@@ -15,6 +15,14 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/s
 - **06:** The default token colors on `--color-background-surface` meet 4.5:1 when compositing the hover and pressed overlays. Rest/hover/pressed/selected ratios are **6.51 / 5.98 / 5.44 / 18.78** in light and **7.44 / 6.52 / 5.54 / 12.64** in dark. Applications with custom surfaces or themes must check their own contrast. Browser checks compare the actual rendered label and composited background in those states.
 - Added SSR coverage in `tests/tab_list.rs` and browser checks in `tests/tab_list.browser.mjs` for semantics, sizing, bleed, overflow, curated options and contrast. The previous checkpoint verified panel roving focus in Chrome, but the new assertions, paint and cross-browser behavior were not run in this queue. Rust build/tests, browser checks and shared bundle regeneration are coordinator-owned. The component checklist is unchanged.
 
+## TabList-closure-01 verification follow-up
+
+- Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md` before extending coverage. Re-read pinned `TabList.tsx`; behavior already exists, so production Rust/CSS are unchanged.
+- Added `tests/tab_list_closure.rs`: `all_sizes_inherit_and_selection_is_owned_by_the_list` checks all three inherited sizes and controlled selection precedence; `explicit_auto_and_scroll_have_the_same_server_contract` checks explicit auto/scroll, hug, and default divider/bleed omission.
+- Added a caller-owned controlled showcase probe and `tests/tab_list_closure.browser.mjs`: asserts callback request without parent acceptance, external value acceptance without another callback, and selected-tab bounds inside the scrollport while another tab keeps focus. Existing `tab_list` suites cover fill, inline-only bleed geometry, visible mode, fades/arrows, and role semantics.
+- Checks run here: standalone `rustfmt --check` on changed Rust files, `node --check tests/tab_list_closure.browser.mjs`, JSON parse and `git diff --check`. Cargo and Chrome were not run, per assignment; the coordinator must execute `tab_list` and `tab_list_closure` Rust/browser suites and shared checks.
+- BLOCKED for pinned visual parity: no reproducible upstream reference captures with fixed viewport, fonts, theme and state, or executable output-image comparison are supplied. Existing browser geometry assertions are not visual parity evidence. No manual device or spoken-output checks are claimed.
+
 ## Blocked by file ownership
 
 - `src/lib.rs` must re-export `TabListLayout` and `TabListOverflow` alongside `TabListProps` for typed use from downstream crates. This file is outside the assigned paths. The props already accept `"hug"`/`"fill"` and `"auto"`/`"scroll"`/`"visible"` directly.
