@@ -39,3 +39,49 @@ Compared against the English AppShell API, `AppShell.tsx`, `observeMainOverflow.
 - **AppShell:09:** Setting `viewport-fit=cover` for the shared showcase belongs to its document root in `examples/showcase.rs`, not to the embedded AppShell.
 
 Checked targeted Rust formatting, browser test syntax, and the Git diff. No Rust build, browser run, or stylesheet bundle regeneration was performed; those are delegated to the coordinator.
+
+## AppShell-closure-05 evidence follow-up
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md`. The pinned AppShell source and spec were available
+locally; their Git blob hashes match `f8ae9cb26415e6dbd6969625cc5b81683d05774a`
+and `faccadbd7c0646639f36d92e6fe4cc858de58793` above. The existing production
+implementation already supplies the assigned built-in behavior, so this follow-up
+changes only fixtures, tests, and evidence documentation.
+
+Declared suites for coordinator execution:
+
+- Rust `app_shell`: existing disabled/custom/configured content, `None`, skip
+  target uniqueness, caller heading and landmark assertions.
+- Rust `app_shell_closure`: `all_breakpoints_preserve_ssr_hint_except_none`
+  checks both hint values against all six choices, emitted cutoff metadata,
+  generated toggle/drawer versus inline rail, default `Md`, one main and no
+  injected h1. `configured_drawer_root_is_not_wrapped_in_a_second_dialog`
+  verifies the replacement root and absence of the default destinations/dialog.
+- Browser `app_shell`: existing native link forward/reverse Tab, skip activation,
+  automatic drawer, controlled custom trigger without an automatic toggle, and
+  focus restoration.
+- Browser `app_shell_closure`: actual viewport transitions below/at/above each
+  built-in cutoff (in both directions); `None` despite its true SSR hint;
+  disabled/custom modes at phone and desktop widths; controlled requests rejected
+  then accepted by the caller; replacement content; forward/reverse native modal
+  boundaries and inert underlying controls; Escape return to toggle; first
+  focusable skip activation; single main/banner and caller h1; distinct named
+  navigation nodes in the accessibility tree; native button Tab delegation,
+  earlier input/nested-scroller exclusion, and overflow-driven tabindex removal
+  and restoration. Native dialogs may permit browser chrome, but never an
+  underlying page control, during boundary traversal.
+
+The supplemental cases are in `ClosureMobileExamples`, outside the seven pinned
+catalog arrangements. This is behavioral coverage, not a screenshot comparison
+or a claim of pinned appearance, manual device testing, or spoken output.
+Only standalone rustfmt, Node syntax checks and `git diff --check` were run.
+Cargo and browser execution are deliberately unrun, delegated to the coordinator.
+
+The previously recorded upstream fidelity prerequisites remain: Theme-resolved
+breakpoint metadata must be exposed by `src/theme/component.rs` and consumed by
+the shell before theme override parity can be tested; full arbitrary mobile slot
+composition needs the upstream-owned render modes in `src/side_nav/component.rs`
+and `src/top_nav/component.rs`. Those owners are outside this assignment's
+allowlist. The new tests cover built-in cutoffs and standard nav composition,
+not those blocked capabilities. Parent closure remains with the coordinator.
