@@ -3,13 +3,69 @@ use dioxus_ssr::render;
 
 use astryx_dioxus::{
     CalendarSystem, InternationalizationProvider, TextColor, TextSize, TextType, TextWeight,
-    Timestamp, TimestampFormat, TimestampWithOptions, TimestampWithOptionsProps,
+    Timestamp, TimestampFormat, TimestampTooltipEntry, TimestampTooltipFormat,
+    TimestampWithOptions, TimestampWithOptionsProps,
 };
 
 fn render_element(element: Element) -> String {
     let mut dom = VirtualDom::new_with_props(|element: Element| element, element);
     dom.rebuild_in_place();
     render(&dom)
+}
+
+#[test]
+fn tooltip_entries_default_to_full_inherited_read_only_and_share_the_action_column() {
+    let defaults = TimestampTooltipEntry::default();
+    assert_eq!(defaults.label, None);
+    assert_eq!(defaults.timezone_id, None);
+    assert_eq!(defaults.format, TimestampTooltipFormat::Full);
+    assert!(!defaults.is_copyable);
+
+    for has_copy in [false, true] {
+        let html = render_element(rsx! {
+            TimestampWithOptions {
+                value: "2026-02-19T17:00:00Z", format: TimestampFormat::Date,
+                tooltip_entries: vec![
+                    TimestampTooltipEntry { label: Some("Friendly".to_owned()), ..defaults.clone() },
+                    TimestampTooltipEntry {
+                        label: Some("Epoch".to_owned()), format: TimestampTooltipFormat::UnixSeconds,
+                        is_copyable: has_copy, ..defaults.clone()
+                    },
+                    TimestampTooltipEntry {
+                        format: TimestampTooltipFormat::SystemTime,
+                        is_copyable: has_copy, ..defaults.clone()
+                    },
+                ],
+            }
+        });
+        assert!(html.contains("tabindex=\"0\""), "{html}");
+        assert!(html.contains("data-labels=\"true\""), "{html}");
+        for text in [
+            "Friendly",
+            "Epoch",
+            "February 19, 2026 at 5:00:00 PM UTC",
+            "1771520400",
+            "17:00:00",
+        ] {
+            assert!(html.contains(text), "{html}");
+        }
+        assert_eq!(html.contains("data-actions=\"true\""), has_copy, "{html}");
+        assert_eq!(
+            html.matches("astryx-timestamp-details__action").count(),
+            if has_copy { 3 } else { 0 },
+            "{html}"
+        );
+        assert_eq!(
+            html.matches("<button ").count(),
+            if has_copy { 2 } else { 0 },
+            "{html}"
+        );
+        if has_copy {
+            assert!(html.contains("aria-label=\"Copy 1771520400\""), "{html}");
+            assert!(html.contains("aria-label=\"Copy 17:00:00\""), "{html}");
+        }
+        assert!(!html.contains("Copy February"), "read-only row: {html}");
+    }
 }
 
 #[test]
