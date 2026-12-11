@@ -18,6 +18,7 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
     return [d.placement, d.alignment, d.hoverFocus, d.hoverDelay, d.hideDelay];
   })()`), ['above', 'center', 'auto', '300', '200']);
   assert.ok(await evaluate(`!${visible}`));
+  const anchorName = await evaluate(`${trigger}.style.getPropertyValue('anchor-name')`);
 
   const hide = async () => {
     await evaluate(`document.activeElement?.blur(); document.getElementById('hover-hook-hide').click()`);
@@ -143,7 +144,7 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   // A role-less trigger with no action opens under default auto policy.
   await evaluate(`{ const select = document.getElementById('hover-hook-touch');
     select.value = 'auto'; select.dispatchEvent(new Event('change', {bubbles:true})); }
-    ${child}.style.display = 'none'; ${trigger}.style.cssText = 'width:160px;height:48px'`);
+    ${child}.style.display = 'none'; Object.assign(${trigger}.style, {width:'160px', height:'48px'})`);
   await waitFor(`${card}.dataset.hoverTouch === 'auto'`);
   await tap(trigger);
   await waitFor(visible);
@@ -153,6 +154,9 @@ await withTarget(async ({send, evaluate, pause, waitFor, exceptions}) => {
   for (const type of ['keyDown', 'keyUp']) {
     await send('Input.dispatchKeyEvent', {type, key:'Shift', code:'ShiftLeft', windowsVirtualKeyCode:16});
   }
+
+  assert.equal(await evaluate(`${trigger}.style.getPropertyValue('anchor-name')`), anchorName,
+    'touch fixture preserves the hook-owned CSS anchor binding');
 
   // Shared surface CSS is exercised through a real direct-hook instance.
   // These are geometry comparisons, not screenshot/appearance parity evidence.

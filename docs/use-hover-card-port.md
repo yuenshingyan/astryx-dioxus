@@ -91,6 +91,20 @@ coordinator execution remains required. No manual device or spoken-output checks
 Parent closure belongs to the coordinator. Evidence is recorded in
 `docs/closure-evidence/useHoverCard-closure-05.json`.
 
+### Integration repair: preserve the CSS anchor
+
+Checkpoint `25b01c08f703eeea5b430fdfd8bed3fde4e4384d` passed the focused
+Rust suites and browser `hover_card`/`use_hover_card`, then failed
+`use_hover_card_closure` at `ltr above/start: 0 not within 2px of 500`.
+The non-action touch fixture replaced the trigger's entire `style.cssText`,
+erasing the controller-owned `anchor-name` before the geometry comparisons.
+It now assigns only width/height, preserving unrelated inline properties.
+The suite records the original anchor name and asserts it remains unchanged
+after the touch fixtures. All 24 geometry comparisons remain intact; no
+production changes, retries, or relaxed tolerances were introduced.
+Local repair checks: Node syntax, evidence JSON parsing, and Git whitespace.
+Cargo and Chrome were not run; coordinator browser verification is required.
+
 These behavioral/geometry assertions do not prove pinned appearance. Pinned
 appearance remains **BLOCKED** pending reproducible actual upstream captures
 at the pinned revision with viewport, DPR, theme, font and interaction-state
