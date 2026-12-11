@@ -99,3 +99,20 @@ inline rail, and generated dialog are absent and the replacement root remains.
 Production code is unchanged. Standalone rustfmt, Node syntax checks, evidence
 JSON parsing, and `git diff --check` were run for the repair; Cargo and browser
 execution remain delegated to the coordinator.
+
+### Native modal boundary assertion repair
+
+At integration checkpoint `ab77f164fd8bd287f020e588a01c246d48bff722`,
+the coordinator reported all eight `app_shell` and both `app_shell_closure`
+Rust tests passing, and the existing `app_shell` browser suite passing. The
+closure browser suite reached the forward-Tab modal boundary and failed its
+`dialog.contains(activeElement) || !document.hasFocus()` assumption. Native
+Chromium traversal can expose `body` as its browser-chrome focus sentinel without
+making `hasFocus()` false under CDP. The assertion now permits only that sentinel
+outside the modal (never an underlying page control), then dispatches the next
+Tab in the same direction and requires focus inside the modal. Both forward and
+reverse boundaries use this comparison; inert-control rejection and Escape
+restoration assertions remain. No production change or automatic retry was
+added. The repaired browser suite is unrun locally, as requested; the coordinator
+must execute it. Node syntax, evidence JSON parsing and `git diff --check` were
+run locally. The previously documented fidelity blockers remain unchanged.

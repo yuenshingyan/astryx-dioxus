@@ -57,13 +57,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${drawer}.textContent.includes('Replaced destinations')`), false);
   const first = `${drawer}.querySelector('button')`;
   const last = `${drawer}.querySelector('nav button')`;
-  await evaluate(`${first}.focus()`);
-  await key('Tab', 9, 8);
-  // Native modal traversal may visit browser chrome, never underlying page controls.
-  assert.equal(await evaluate(`${drawer}.contains(document.activeElement) || !document.hasFocus()`), true);
-  await evaluate(`${last}.focus()`);
-  await key('Tab', 9);
-  assert.equal(await evaluate(`${drawer}.contains(document.activeElement) || !document.hasFocus()`), true);
+  const checkModalBoundary = async (start, modifiers, direction) => {
+    await evaluate(`${start}.focus()`);
+    await key('Tab', 9, modifiers);
+    // Chromium can expose body as the active-element sentinel while traversing
+    // browser chrome, even with hasFocus() true under CDP. No page control is
+    // allowed, and the next Tab in the same direction must re-enter the modal.
+    const isInside = await evaluate(`${drawer}.contains(document.activeElement)`);
+    if (!isInside) {
+      assert.equal(await evaluate(`document.activeElement === document.body`), true, `${direction}: no underlying page control`);
+      await key('Tab', 9, modifiers);
+    }
+    assert.equal(await evaluate(`${drawer}.contains(document.activeElement)`), true, `${direction}: focus returns inside modal`);
+  };
+  await checkModalBoundary(first, 8, 'reverse Tab');
+  await checkModalBoundary(last, 0, 'forward Tab');
   await evaluate(`${controlled}.querySelector('[data-allow-change]').focus()`);
   assert.equal(await evaluate(`${controlled}.querySelector('[data-allow-change]') === document.activeElement`), false);
   await evaluate(`${first}.focus()`);
