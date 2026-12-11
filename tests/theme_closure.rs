@@ -3,6 +3,62 @@ use dioxus_ssr::render;
 
 use astryx_dioxus::{Theme, ThemeMode, ThemeName};
 
+#[path = "../examples/showcase/theme.rs"]
+mod theme_showcase;
+
+use theme_showcase::ThemeExamples;
+
+#[test]
+fn ocean_usage_emits_exact_pairs_and_one_fixed_radius_under_an_application_owned_name() {
+    for name in ["ocean", "application-owned-palette"] {
+        let theme = ThemeName::define_theme(
+            name,
+            [
+                ("--color-accent", ["#0077B6", "#48CAE4"].into()),
+                ("--color-background-surface", ["#F0F8FF", "#0A1628"].into()),
+                ("--color-text-primary", ["#0A1317", "#FFFFFF"].into()),
+                ("--radius-container", "16px".into()),
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            theme.token_css(),
+            format!(
+                "[data-astryx-theme=\"{name}\"] {{--color-accent:light-dark(#0077B6, #48CAE4);--color-background-surface:light-dark(#F0F8FF, #0A1628);--color-text-primary:light-dark(#0A1317, #FFFFFF);--radius-container:16px;}}\n"
+            )
+        );
+    }
+    assert!(ThemeName::new("ocean").unwrap().token_css().is_empty());
+}
+
+#[test]
+fn showcase_renders_apply_nested_and_distinct_with_shared_child_content() {
+    let mut dom = VirtualDom::new(ThemeExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for heading in [
+        "Theme — Apply Theme",
+        "Theme — Nested Theme",
+        "Theme — Distinct Themes",
+    ] {
+        assert!(html.contains(heading), "{html}");
+    }
+    let distinct = html
+        .split("id=\"theme-distinct\"")
+        .nth(1)
+        .unwrap()
+        .split("id=\"theme-switcher\"")
+        .next()
+        .unwrap();
+    assert_eq!(distinct.matches("data-astryx-theme=").count(), 2);
+    for content in [
+        "title=\"Active\"",
+        "The same content inherits the provider’s colors and radius.",
+    ] {
+        assert_eq!(distinct.matches(content).count(), 2, "{distinct}");
+    }
+}
+
 #[test]
 fn all_motion_characters_accept_continuous_tempo_and_preserve_exit_easing() {
     for (character, easing) in [

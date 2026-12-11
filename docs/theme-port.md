@@ -77,3 +77,35 @@ none are supplied by this change.
 With a stylesheet-backed `ThemeName`, author the equivalent of `onDark` and `onLight` in the theme stylesheet. Scope the rules to the theme's `[data-astryx-theme="name"]` and match `.astryx-media-theme[data-astryx-media="dark"]` or `"light"`. Declare token overrides on those wrappers so children inherit them. Target component classes inside the matching surface for side-specific styling, or under the theme alone for styling shared with the ambient theme. Load the rules alongside the core stylesheet. If surfaces or themes nest, use appropriate scope limits for your component rules so that an outer surface rule does not also target controls in the nested one.
 
 `MediaTheme` has no background of its own; the painted surface belongs to the caller. `ThemeMode::Dark` and `ThemeMode::System` still control the ambient scheme, independently of a local media surface. See `examples/showcase/media_theme.rs` for both sides and [the MediaTheme checkpoint](media-theme-port.md) for the separate image-sampling and theme-generation limits.
+
+## Theme-closure-05 verification handoff
+
+Reviewed saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md`; the saved commit changes verification scripts, not
+Theme. Inspected current provider/showcase and pinned upstream implementation,
+Usage docs and Apply/Nested/Distinct templates. Unmodified references and their
+original paths are in `tests/fixtures/theme-closure/`. No production changes.
+
+- `theme_closure` Rust: added
+  `ocean_usage_emits_exact_pairs_and_one_fixed_radius_under_an_application_owned_name`
+  (exact full CSS equality for all three pairs and fixed radius, using both
+  ocean and an arbitrary name; a name-only ocean supplies no built-in tokens)
+  and `showcase_renders_apply_nested_and_distinct_with_shared_child_content`
+  (actual showcase SSR headings, two Distinct providers, repeated badge/copy).
+- `theme_closure` browser: light → dark → light checks all Ocean colors and
+  invariant radius, static Apply descendant token inheritance, nested Forest
+  override with unchanged Warm sibling, and Distinct colors/radii plus equal
+  shared text and action variants/states. Headings intentionally differ, as in
+  upstream. Existing executable `theme` Rust/browser suites remain declared.
+
+Local checks: direct rustfmt, Node syntax checks for both Theme browser suites,
+and `git diff --check`. Cargo, Chrome and background services were not run, per
+assignment; coordinator must execute the declared suites. These assertions do
+not prove appearance parity. No device or spoken-output checks are claimed.
+
+BLOCKED: pinned appearance requires reproducible upstream Apply/Nested/Distinct
+captures in both schemes and an executable image comparison against port output
+with matching renderer, viewport/DPR and fonts. No such captures were supplied
+or produced. The simplified showcase also omits upstream Section/Stack and
+Heading/Text composition; behavioral coverage is not template visual closure.
+Parent closure remains coordinator-owned.
