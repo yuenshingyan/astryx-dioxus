@@ -1,0 +1,11 @@
+{
+  "assignment": "MultiSelector-closure-17",
+  "requirements": {
+    "MultiSelector:17": "BLOCKED: native MultiSelector has width only; no container/control styling props, grouped trigger, or InputGroup integration. Pinned container Field versus painted-control targets and InputGroup/horizontal-labels exceptions were reviewed. No single-line geometry or raster comparison exists. Requires integrated rich API/styles, grouped/horizontal fixtures and assertions, reproducible pinned upstream captures with theme/font/viewport/DPR/pointer metadata, and an executed port/reference raster comparison.",
+    "MultiSelector:18": "BLOCKED: native listbox has no Bottom Sheet recipe/surface. Pinned Teams template and selection/select-all handlers preserve the open surface; saved rich recipe in 2381ce6 is not integrated. No existing assertion tests this contract. Requires rich integration and toggle, deselect and select-all assertions retaining the same open sheet until explicit dismissal.",
+    "MultiSelector:19": "BLOCKED: native Columns recipe has a visible label and five options, without search/select-all/count. Existing browser multi_selector asserts accessible Columns naming, native rollback to Name/Role and repeated FormData values, not hidden-label/search/select-all/count. Pinned seven-option recipe starts with four selections. Requires integrated rich recipe and hidden accessible label, filtered membership, select-all and count-update assertions.",
+    "MultiSelector:20": "BLOCKED in full: native_disabled_loading_required_switches_are_independent already compares required and aria-required on/off across eight disabled/loading/required combinations, plus disabled, busy, spinner, name and retained selection markup. Browser multi_selector asserts empty required validity.valueMissing, selected validity and repeated FormData values. No optional prop/marker or Form Composition recipe exists; native non-required does not prove optional presentation. Requires rich required labels-display columns and optional badges-display statuses recipe plus helper/marker and selection assertions."
+  },
+  "rust": ["multi_selector_closure"],
+  "browser": ["multi_selector"]
+}
