@@ -28,6 +28,7 @@ pub(super) fn HoverCardExamples() -> Element {
             HoverCardInteractiveContent {}
             HoverCardProfileHoverCard {}
             HoverCardPolicyExamples {}
+            HoverCardClosureExamples {}
             div { id: "controlled-hover-card-example",
                 h3 { "Caller-controlled preview" }
                 p { "Pointer and focus don't change visibility. Escape requests closure; the caller keeps the preview open until you choose Close preview." }
@@ -272,6 +273,55 @@ fn HoverCardProfileHoverCard() -> Element {
                     }
                 },
                 Button { label: "@janedoe", variant: ButtonVariant::Ghost }
+            }
+        }
+    }
+}
+
+// This component deliberately accepts no ref: HoverCard binds its DOM root.
+#[component]
+fn HoverCardClosureTrigger() -> Element {
+    rsx! { button { "First element trigger" } }
+}
+
+#[component]
+fn HoverCardClosureExamples() -> Element {
+    let missing: Option<Element> = None;
+    let count = 42;
+    rsx! {
+        div { id: "hover-card-closure-examples",
+            h3 { "HoverCard — Supplementary preview contracts" }
+            p { "These previews add context; required actions belong outside them." }
+            for is_enabled in [true, false] {
+                div { id: "hover-closure-enabled-{is_enabled}",
+                    HoverCardWithOptions {
+                        options: HoverCardOptions { is_enabled, ..Default::default() },
+                        content: rsx! { strong { "Supplementary details" } p { "No required actions." } },
+                        button { "Enabled: {is_enabled}" }
+                    }
+                }
+            }
+            div { id: "hover-closure-text",
+                HoverCard { content: rsx! { strong { "Text preview" } }, "Text" }
+            }
+            div { id: "hover-closure-number",
+                HoverCard { content: rsx! { strong { "Number preview" } }, "{count}" }
+            }
+            div { id: "hover-closure-mixed",
+                HoverCard {
+                    content: rsx! { strong { "Mixed preview" } },
+                    "Edited {count}"
+                    if false { "absent" }
+                    {missing}
+                }
+            }
+            div { id: "hover-closure-first-element",
+                HoverCard {
+                    label: "Supplementary profile",
+                    content: rsx! { strong { "Profile" } p { "Rich supplementary biography." } },
+                    HoverCardClosureTrigger {}
+                    button { "Second element is not the trigger" }
+                }
             }
         }
     }
