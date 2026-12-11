@@ -37,6 +37,11 @@ Compared with Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`: `Typeah
   adding an actual Rust-output raster comparison. DOM visibility does not prove
   appearance parity. No visual comparison, manual device check, or spoken-output
   check is claimed.
+- Integration repair: the coordinator's Rust run exposed callback construction
+  outside a Dioxus runtime. The closure test now creates its RSX in a
+  `VirtualDom::new` root, rebuilds it, and renders that DOM, matching the existing
+  runtime-aware SSR pattern in `tests/typeahead.rs`. All assertions are retained;
+  production code is unchanged. Rust execution remains pending coordinator rerun.
 - Local validation: focused rustfmt, JavaScript syntax, evidence JSON parsing,
   and Git whitespace checks passed. Cargo and
   Chrome were deliberately not run; the coordinator must execute `typeahead_closure`

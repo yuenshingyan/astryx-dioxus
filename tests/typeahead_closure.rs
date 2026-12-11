@@ -1,5 +1,4 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
     FieldStatusInput, InputStatusType, TypeaheadOption, TypeaheadSearchSource, TypeaheadWithOptions,
@@ -7,17 +6,22 @@ use astryx_dioxus::{
 
 #[test]
 fn validation_recipe_renders_inline_error_describing_office_combobox() {
-    let html = render_element(rsx! {
-        TypeaheadWithOptions {
-            label: "Office", placeholder: "Search offices...",
-            value: None::<TypeaheadOption>,
-            search_source: TypeaheadSearchSource::Local(vec![]), on_change: |_| {},
-            status: FieldStatusInput {
-                status_type: InputStatusType::Error,
-                message: Some("Please select an office location".into()), message_id: None,
-            },
+    // EventHandler props must be constructed inside the mounted Dioxus runtime.
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            TypeaheadWithOptions {
+                label: "Office", placeholder: "Search offices...",
+                value: None::<TypeaheadOption>,
+                search_source: TypeaheadSearchSource::Local(vec![]), on_change: |_| {},
+                status: FieldStatusInput {
+                    status_type: InputStatusType::Error,
+                    message: Some("Please select an office location".into()), message_id: None,
+                },
+            }
         }
     });
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
     let input = html.split("<input").nth(1).expect("Office input");
     let input = input.split('>').next().expect("input attributes");
     assert!(input.contains("role=\"combobox\""), "{html}");
