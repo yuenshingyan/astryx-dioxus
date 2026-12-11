@@ -3090,7 +3090,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "dedbc10d4cce62fb0d9fdd76ff9facf92fefe025"
+    }
   },
   {
     "id": "Table-closure-29",
