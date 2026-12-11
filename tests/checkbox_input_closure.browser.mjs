@@ -33,6 +33,39 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       labelLinked: true, optional: false,
     }, `${id}: controlled native state, default size/flags and linked visible label`);
   }
+  // Assert the actual Basic recipe, not the separately adapted Showcase section.
+  const states = await evaluate(`Array.from(document.querySelectorAll('#checkbox-preview-form input')).map(input => {
+    const description = document.getElementById(input.id + '-desc');
+    const label = input.labels[0].cloneNode(true);
+    label.querySelector('.astryx-field-label__marker')?.remove();
+    return {
+      label: label.textContent.trim(), checked: input.checked,
+      mixed: input.indeterminate, disabled: input.getAttribute('aria-disabled'),
+      description: description?.textContent,
+      linked: input.getAttribute('aria-describedby')?.split(' ').includes(description?.id),
+    };
+  })`);
+  assert.deepEqual(states, [
+    {label: 'Checked', checked: true, mixed: false, disabled: null,
+      description: 'This checkbox is currently on.', linked: true},
+    {label: 'Unchecked', checked: false, mixed: false, disabled: null,
+      description: 'This checkbox is currently off.', linked: true},
+    {label: 'Disabled', checked: false, mixed: false, disabled: 'true',
+      description: 'This checkbox cannot be changed.', linked: true},
+    {label: 'Indeterminate', checked: false, mixed: true, disabled: null,
+      description: 'This checkbox represents a partial selection.', linked: true},
+  ], 'CheckboxInputBasic: initial native states and associated descriptions');
+  const {nodes} = await send('Accessibility.getFullAXTree');
+  for (const [name, description] of [
+    ['Checked', 'This checkbox is currently on.'],
+    ['Unchecked', 'This checkbox is currently off.'],
+    ['Disabled', 'This checkbox cannot be changed.'],
+  ]) {
+    assert.ok(nodes.some(node => node.role?.value === 'checkbox' &&
+      (node.name?.value === name || (name === 'Disabled' && /^Disabled\s+Required$/.test(node.name?.value))) &&
+      node.description?.value.includes(description)),
+    `Basic recipe: accessible name and description for ${name}`);
+  }
   assert.equal(await evaluate(`document.getElementById('checkbox-action')
     .closest('.astryx-checkbox-input__control').dataset.size`), 'sm');
   for (const [id, checked, ariaFlag] of [

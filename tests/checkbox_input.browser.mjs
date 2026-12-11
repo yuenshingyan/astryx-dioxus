@@ -128,14 +128,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${action}.checked && !${action}.indeterminate && ${action}.nextElementSibling.querySelector('.astryx-spinner')`));
   await waitFor("document.querySelector('[data-astryx-live-region=polite]')?.textContent === 'Loading'");
   await space();
-  await evaluate(`${action}.labels[0].click()`);
-  assert.ok(await evaluate(`${action}.checked && ${form}.dataset.requestCount === '2'`));
+  await evaluate(`${action}.click(); ${action}.labels[0].click()`);
+  assert.ok(await evaluate(`${action}.checked && ${form}.dataset.requestCount === '2' && ${pending}`),
+    'pending action blocks native click, label click and Space without dispatching another change');
   await evaluate(`${decline}.click()`);
   await waitFor(`!${action}.hasAttribute('aria-busy') && ${action}.indeterminate && !${action}.checked`);
   await space();
   await waitFor(pending);
   await evaluate(`${accept}.click()`);
   await waitFor(`!${action}.hasAttribute('aria-busy') && ${action}.checked`);
+  assert.ok(await evaluate(`!${action}.nextElementSibling.querySelector('.astryx-spinner')`),
+    'settled action removes its Spinner; accepted state proves action observed the preceding on_change_event');
   assert.deepEqual(await formData(), [['sync', 'on'], ['local', 'on']]);
   await evaluate(`${action}.blur()`);
   await waitFor(`${form}.dataset.hasFocus === 'false'`);

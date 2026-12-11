@@ -116,3 +116,48 @@ Repair checks: Node syntax for both browser suites and both fixture scripts,
 missing-reference fail-closed check, and `git diff --check`. Cargo and Chrome
 were not run. Coordinator must rerun runtime suites. Appearance remains BLOCKED
 on generated pinned upstream HTML and a passing retained raster report.
+
+## CheckboxInput-closure-05 verification follow-up (agent-03)
+
+Reviewed `AGENTS.md`, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification only).
+Re-read the pinned component and English doc from the retained source files,
+confirming blobs `749516c8c3ea7d2b2c705013c80b8607aa85c10b` and
+`10c9c72ea384221a5e7b6a0d9da2f3cfaa69d10c`. Retrieved and read
+`CheckboxInputBasic.doc.mjs` and `CheckboxInputBasic.tsx` from the same pin.
+The Basic TSX has four controls, including mixed, despite the doc naming three.
+
+No production changes: requirements `:05–08` already have implementations.
+Focused executable coverage is declared in the closure evidence JSON:
+
+- `checkbox_input` browser already exercises veto, manual async settlement,
+  callback-before-action (acceptance requires the action to observe the prior
+  callback's event/value), pending Spinner, explicit loading, and native
+  mount/focus/blur and `FormData` (`on` when checked, absent when unchecked).
+  Added direct input clicks to pending guards and explicit Spinner removal on
+  successful settlement. No spoken-output claim is made.
+- `every_status_links_its_message_and_only_error_is_invalid` adds SSR assertions
+  for all three status types, custom message IDs, combined description/status
+  references, and width on the whole field. Existing SSR tests cover linked
+  hidden labels, semantic and custom label icons, and optional descriptions.
+- `checkbox_input_closure` browser now checks the actual Basic recipe's four
+  initial states, exact descriptions and links, plus accessibility-tree names
+  and descriptions for checked/unchecked/disabled. This is behavioral evidence,
+  not appearance evidence. The disabled demo has an extra required marker.
+
+Checks run: direct rustfmt on `tests/checkbox_input.rs`, Node syntax checks on
+both edited browser suites, and `git diff --check`. Cargo, browser runtime,
+Chrome, raster comparisons, manual devices and spoken output were not run.
+Coordinator must run `checkbox_input` and `checkbox_input_closure` Rust/browser
+suites and shared checks.
+
+BLOCKED for pinned appearance (`:08`): no built pinned upstream reference HTML,
+reference PNGs or passing raster report were supplied. The existing reproducible
+`tests/fixtures/checkbox-input-closure/reference.mjs` and `compare.mjs` compare
+actual decoded RGBA pixels (zero changed pixels, nonblank upstream, retained
+pairs/report), but their current full-field on/off cases use the separate
+Showcase descriptions. Full Basic recipe closure additionally requires capture
+coverage of the actual Basic arrangement/descriptions and its required-marker
+adaptation, then a retained passing output comparison. Fixture changes are
+outside this assignment's allowed paths; no DOM assertions are substituted for
+that missing visual prerequisite. Parent checklist closure remains coordinator-owned.
