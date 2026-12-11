@@ -200,6 +200,48 @@ appearance reference was added or claimed; the separate pinned-appearance
 prerequisite documented above remains open. Parent closure stays with the
 coordinator.
 
+## Outline-closure-17 review
+
+Reviewed `AGENTS.md`, recovery notes, saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and the preserved `971df8a0`
+Outline contribution before editing. Component and showcase still match that saved
+result; the earlier closure-17 record contains only worker exit 143, no patch.
+Fetched the pinned `OutlineShowcase.tsx`, `useOutlineFromDOMHookUsage.tsx` and
+`useOutlineFromMarkdownHookUsage.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and verified all three Git blob hashes
+against the pinned recursive tree and table above. Inspected current component,
+DOM hook/observer, showcase and existing suites. No production changes needed for
+17/18; retained their implementation unchanged.
+
+- **17:** Added `showcase_primary_outline_preserves_pinned_arrangement_and_current_marker`
+  in the executable `outline` Rust suite: 240px wrapper, five ordered labels,
+  destinations, levels and indents, default density, unique Theming current link,
+  visible decorative indicator and row index 2. Extended executable `outline`
+  browser suite to seek each real marker transition to start/middle/end at both
+  densities and assert positive duration, strictly intermediate geometry, and
+  final row alignment. Existing transition and row-height assertions remain.
+  **Pinned appearance is BLOCKED:** provide reproducible upstream captures of
+  OutlineShowcase at the pinned revision with viewport, fonts, theme, density and
+  active state specified, matching port captures, and an executable image
+  comparison. These SSR/geometry checks are not visual parity evidence.
+- **18:** Extended `outline` browser with `assertArticleLinks`: compare all live
+  article headings with all derived links by ID, label, level and order initially
+  and after two Add section clicks; require unique fragment targets. Activating
+  the second appended link must update the hash and focus its article heading
+  without moving the outer viewport. No production replacement was needed.
+- **19 — BLOCKED:** The source-derived hook and Docs Article example remain
+  absent. First integrate the shared Markdown heading projection, renderer IDs,
+  heading-links/plugin and finality dependency (or authorize edits under
+  `src/markdown/`). The current renderer emits no generated heading IDs. See
+  [the source audit](use-outline-from-markdown-port.md). A DOM-based example or
+  separate slugger would not establish source/renderer synchronization.
+
+Local checks: JavaScript syntax, direct rustfmt, evidence JSON parsing and
+whitespace checks. Cargo, Chrome, SSR/browser execution and shared checks were
+not run, per assignment; coordinator must execute declared `outline` Rust and
+browser suites. No service started, manual device checks or spoken-output claims.
+Parent closure remains with the coordinator.
+
 ## Blocked
 
 - **11, 19:** `src/markdown/component.rs` and `src/markdown/mod.rs` lack the shared heading-links extension and streaming finality API. The renderer and `use_outline_from_markdown` need the same namespaced, depth-first heading IDs and finality, including IDs consumed by nested headings that Outline does not list. Do not substitute a separate slugger or hand-maintained destinations.

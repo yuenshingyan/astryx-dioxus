@@ -199,6 +199,53 @@ fn controlled_showcase_renders_previous_next_status_and_four_destinations() {
 }
 
 #[test]
+fn showcase_primary_outline_preserves_pinned_arrangement_and_current_marker() {
+    let mut dom = VirtualDom::new(OutlineExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let primary = html.split_once("</nav>").expect("primary outline").0;
+    assert!(primary.contains("inline-size:240px"), "{primary}");
+    assert!(primary.contains("data-density=\"default\""), "{primary}");
+    assert_eq!(primary.matches("<ul").count(), 1, "{primary}");
+    assert_eq!(primary.matches("<li>").count(), 5, "{primary}");
+    assert_eq!(primary.matches("aria-current=\"location\"").count(), 1);
+    assert_eq!(primary.matches("astryx-outline__indicator").count(), 1);
+    assert!(primary.contains("aria-hidden=\"true\""), "{primary}");
+    assert!(
+        primary.contains("--astryx-outline-active-row: 2"),
+        "{primary}"
+    );
+    assert!(!primary.contains(" hidden"), "{primary}");
+    let links: Vec<_> = primary.split("<a ").skip(1).collect();
+    assert_eq!(links.len(), 5);
+    for (index, (link, (id, label, level))) in links
+        .iter()
+        .zip([
+            ("outline-overview", "Overview", 2),
+            ("outline-installation", "Installation", 2),
+            ("outline-theming", "Theming", 2),
+            ("outline-tokens", "Tokens", 3),
+            ("outline-accessibility", "Accessibility", 2),
+        ])
+        .enumerate()
+    {
+        let (attributes, content) = link.split_once('>').expect("link opening tag");
+        assert!(attributes.contains(&format!("href=\"#{id}\"")), "{link}");
+        assert!(
+            attributes.contains(&format!("data-level=\"{level}\"")),
+            "{link}"
+        );
+        assert!(
+            attributes.contains(&format!("data-indent=\"{}\"", level - 1)),
+            "{link}"
+        );
+        assert_eq!(attributes.contains("aria-current=\"location\""), index == 2);
+        let label_markup = content.split_once("</a>").expect("link closing tag").0;
+        assert!(label_markup.contains(&format!(">{label}</span>")), "{link}");
+    }
+}
+
+#[test]
 fn showcase_renders_pinned_patterns_with_matching_fragment_targets() {
     let mut dom = VirtualDom::new(OutlineExamples);
     dom.rebuild_in_place();

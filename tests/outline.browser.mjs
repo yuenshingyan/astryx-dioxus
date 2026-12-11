@@ -78,11 +78,32 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   }
   await evaluate(`${densities}.forEach(nav => {
     const marker = nav.querySelector('.astryx-outline__indicator');
-    marker.addEventListener('transitionrun', () => { nav.dataset.markerMoved = 'yes'; }, {once: true});
+    marker.addEventListener('transitionrun', event => {
+      if (!['top', 'inset-block-start'].includes(event.propertyName)) return;
+      const animation = marker.getAnimations().find(animation => animation.transitionProperty === event.propertyName);
+      if (!animation) return;
+      // Seek the actual CSS transition instead of racing its short duration over CDP.
+      animation.pause();
+      const duration = animation.effect.getTiming().duration;
+      animation.currentTime = 0;
+      const start = marker.getBoundingClientRect().top;
+      animation.currentTime = duration / 2;
+      const middle = marker.getBoundingClientRect().top;
+      animation.currentTime = duration;
+      const end = marker.getBoundingClientRect().top;
+      nav.dataset.markerSamples = JSON.stringify({start, middle, end, duration});
+      animation.finish();
+      nav.dataset.markerMoved = 'yes';
+    });
   })`);
   await evaluate(`${link(density('compact'), 'density-examples')}.click()`);
   await waitFor(`${densities}.every(nav => nav.dataset.markerMoved === 'yes' && nav.querySelector('[aria-current]').hash === '#density-examples')`);
   await waitFor(`${geometry}.every(({row, height, delta}) => Math.abs(row - height) <= 1 && Math.abs(delta) <= 1)`);
+  for (const sample of await evaluate(`${densities}.map(nav => JSON.parse(nav.dataset.markerSamples))`)) {
+    assert.ok(sample.duration > 0, 'marker has a nonzero sliding transition');
+    assert.ok(sample.start < sample.middle && sample.middle < sample.end,
+      'marker geometry moves through an intermediate position, not an immediate jump');
+  }
 
   const controlled = element('#outline-controlled-example nav');
   const controlledStatus = element('#outline-controlled-example');
@@ -217,10 +238,36 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   await waitFor(`${current(basicNav)}?.hash === '#spy-intro'`);
   assert.equal(await evaluate(`${current(scopedNav)}.hash`), '#outline-panel-reference', 'scrolling a different pane cannot replace the explicit panel selection');
 
-  await evaluate(`${domExample}.querySelector('button').click()`);
-  await waitFor(`${domExample}.querySelector('a[href="#new-section-1"]') && ${element('#new-section-1')}`);
-  await evaluate(`${domExample}.querySelector('a[href="#new-section-1"]').click()`);
-  await waitFor(`location.hash === '#new-section-1' && document.activeElement.id === 'new-section-1'`);
+  // Outline:18: compare every derived entry with the live article, including
+  // repeated additions; matching a single selector would miss stale/duplicate rows.
+  const articleRows = `${domExample}.querySelector('article')`;
+  const assertArticleLinks = async expectedIds => {
+    const rows = await evaluate(`(() => {
+      const root = ${domExample};
+      return {
+        headings: [...root.querySelectorAll('article h2')].map(heading => ({id: heading.id, label: heading.textContent.trim(), level: '2'})),
+        links: [...root.querySelectorAll('nav a')].map(link => ({id: decodeURIComponent(link.hash.slice(1)), label: link.textContent.trim(), level: link.dataset.level})),
+      };
+    })()`);
+    assert.deepEqual(rows.headings.map(row => row.id), expectedIds, 'appended headings retain document order and unique IDs');
+    assert.deepEqual(rows.links, rows.headings, 'every derived link matches its article heading ID, label, level and order');
+    for (const id of expectedIds) {
+      assert.equal(await evaluate(`document.querySelectorAll('[id="${id}"]').length`), 1, 'fragment resolves to one heading');
+    }
+  };
+  const articleIds = ['before-you-start', 'run-the-upgrade', 'check-the-result'];
+  await assertArticleLinks(articleIds);
+  for (let index = 1; index <= 2; index++) {
+    await evaluate(`${domExample}.querySelector('button').click()`);
+    articleIds.push(`new-section-${index}`);
+    await waitFor(`${domExample}.querySelectorAll('nav a').length === ${articleIds.length}`);
+    await assertArticleLinks(articleIds);
+  }
+  const viewportBeforeArticleNavigation = await evaluate('window.scrollY');
+  await evaluate(`${domExample}.querySelector('a[href="#new-section-2"]').click()`);
+  await waitFor(`location.hash === '#new-section-2' && document.activeElement.id === 'new-section-2'`);
+  assert.ok(await evaluate(`${articleRows}.contains(document.activeElement)`), 'new link focuses its article heading');
+  assert.equal(await evaluate('window.scrollY'), viewportBeforeArticleNavigation, 'article navigation does not move the outer page');
   await pause(1250);
   assert.equal(await evaluate(log), resolved, 'interrupted and instant navigation must not end twice');
 
