@@ -36,6 +36,15 @@ Local checks: standalone rustfmt, browser JavaScript syntax, and patch whitespac
 Cargo and browser execution are deliberately deferred to the coordinator. No
 manual device or spoken-output checks were performed.
 
+The coordinator's integration check at `961f3248ac6d19bf4f85e564d1fed38dcfea7934`
+reported runtime panics in the four new render tests: the helper accepted an
+already-constructed `Element`, so callback-bearing `rsx!` ran outside Dioxus.
+The repair passes a cloneable render closure as root props and invokes it inside
+the root component. All four matrix tests now defer `rsx!` construction until
+`rebuild_in_place`; their assertions and production behavior are unchanged.
+Standalone rustfmt and patch-whitespace checks were run for the repair; Cargo
+and browser reruns remain coordinator-owned.
+
 **BLOCKED visual closure:** no reproducible pinned ComplexSelector reference
 captures and corresponding output-comparison fixture are available in this
 assignment. Those captures (with pinned rendering environment, viewport, theme,

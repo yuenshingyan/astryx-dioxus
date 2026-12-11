@@ -4,8 +4,9 @@ use astryx_dioxus::{
 };
 use dioxus::prelude::*;
 
-fn render(element: Element) -> String {
-    let mut dom = VirtualDom::new_with_props(|element: Element| element, element);
+fn render<F: Fn() -> Element + Clone + 'static>(app: F) -> String {
+    // Construct callbacks only while the root is running inside Dioxus.
+    let mut dom = VirtualDom::new_with_props(|app: F| app(), app);
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
 }
@@ -29,8 +30,10 @@ fn every_variant_accepts_every_size_without_changing_dialog_semantics() {
             (ElementSize::Medium, "md"),
             (ElementSize::Large, "lg"),
         ] {
-            let html = render(rsx! {
-                ComplexSelector { label: "Choice", value: (), on_change: move |_| {}, variant, size }
+            let html = render(move || {
+                rsx! {
+                    ComplexSelector { label: "Choice", value: (), on_change: move |_| {}, variant, size }
+                }
             });
             let control = attributes(&html, "class=\"astryx-complex-selector__control");
             assert!(control.contains(&format!("data-variant=\"{variant_name}\"")));
@@ -73,8 +76,10 @@ fn every_placement_alignment_pair_reaches_the_owned_popup() {
             (PopoverAlignment::Center, "center"),
             (PopoverAlignment::End, "end"),
         ] {
-            let html = render(rsx! {
-                ComplexSelector { label: "Choice", value: (), on_change: move |_| {}, placement, alignment }
+            let html = render(move || {
+                rsx! {
+                    ComplexSelector { label: "Choice", value: (), on_change: move |_| {}, placement, alignment }
+                }
             });
             let popup = attributes(&html, "role=\"dialog\"");
             assert!(popup.contains(&format!("data-placement=\"{placement_name}\"")));
@@ -102,11 +107,13 @@ fn status_matrix_resolves_attached_and_preserves_severity_and_descriptions() {
                 (FieldStatusPlacement::Detached, false),
                 (FieldStatusPlacement::Attached, true),
             ] {
-                let html = render(rsx! {
-                    ComplexSelector { label: "Choice", value: (), on_change: move |_| {},
-                        variant, status_variant, has_status_tooltip,
-                        status: FieldStatusInput { status_type: severity,
-                            message: Some("Validation detail".into()), message_id: None },
+                let html = render(move || {
+                    rsx! {
+                        ComplexSelector { label: "Choice", value: (), on_change: move |_| {},
+                            variant, status_variant, has_status_tooltip,
+                            status: FieldStatusInput { status_type: severity,
+                                message: Some("Validation detail".into()), message_id: None },
+                        }
                     }
                 });
                 let trigger = attributes(&html, "role=\"combobox\"");
@@ -152,10 +159,12 @@ fn omitted_status_placement_defaults_to_attached_only_for_input() {
         (ComplexSelectorVariant::Secondary, "detached"),
         (ComplexSelectorVariant::Ghost, "detached"),
     ] {
-        let html = render(rsx! {
-            ComplexSelector { label: "Choice", value: (), on_change: move |_| {}, variant,
-                status: FieldStatusInput { status_type: InputStatusType::Warning,
-                    message: Some("Validation detail".into()), message_id: None },
+        let html = render(move || {
+            rsx! {
+                ComplexSelector { label: "Choice", value: (), on_change: move |_| {}, variant,
+                    status: FieldStatusInput { status_type: InputStatusType::Warning,
+                        message: Some("Validation detail".into()), message_id: None },
+                }
             }
         });
         let status = attributes(&html, "data-astryx-field-status=");
