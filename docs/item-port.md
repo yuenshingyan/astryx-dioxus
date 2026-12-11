@@ -141,6 +141,59 @@ declared suites. The earlier integration results are not results of this repair.
    checks or spoken-output verification are claimed. Parent closure remains with
    the coordinator.
 
+## Item-closure-13 review
+
+Reviewed `AGENTS.md`, this port note, `docs/queue-recovery.md`, saved baseline
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and current `src/item/` and focused
+suites. Re-fetched pinned `Item.tsx`, `Item.spec.md`, `Swipe/createSwipe.ts`,
+`Swipe/swipeHost.ts`, and `Swipe/SwipeActionsLayer.tsx` from
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Item/source spec hashes still match
+those above. The createSwipe and swipeHost blobs are respectively
+`de727b39dcdd8b171f4cd1b708fe4c9490ad1691` and
+`506b544c923cfdf768a690843dd235b29d1c9702`.
+
+**Item:13–16 are BLOCKED, not implemented.** Current Item has native actions and
+nested-control delegation but no `swipe`, `swipe_actions`, `swipe_behavior`,
+Swipe bridge, gesture attachment, or action state. The saved baseline contains
+no swipe either; the historical interactive patch did not port Swipe. Therefore
+there is no existing open-row behavior to verify, and no executable swipe fixture
+to extend without first implementing the absent shared runtime.
+
+- **Item:13:** No assertions establish content-touch dismissal without activation
+  or press paint, outside press, outside-focus scrolling, or Escape dismissal.
+- **Item:14:** `.astryx-list` already specifies `overflow-inline: clip` in
+  `item-list-toolbar-chat.css`; this is source inspection only, not a browser
+  clipping comparison. No swipe verbs exist to duplicate in accessible controls,
+  and no swipe role/delegation gate exists to test.
+- **Item:15:** No action-ID/open/settling state or import-gated `create_swipe` API
+  exists. Upstream's `createSwipe.ts` brings `SwipeActionsLayer` synchronously;
+  Item imports only the lightweight host contract for its modern attachment.
+- **Item:16:** Neither deprecated prop nor its lazy-loaded layer exists. Upstream
+  Item retains `lazy(() => import('../Swipe/SwipeActionsLayer'))`, defaults legacy
+  behavior to reveal, and skips legacy actions/behavior when modern swipe exists.
+
+Exact prerequisite: authorize `src/swipe/` and `src/lib.rs` for the upstream-owned
+shared Swipe implementation and exports before implementing these Item adapters,
+then verify the dismissal, role/accessible-verb, ID stability, import/first-paint,
+and legacy precedence/load comparisons. Alternatively, explicitly approve moving
+that upstream ownership under `src/item/`; the project instructions prohibit that
+adaptation without approval. No dependency or ownership change was assumed.
+
+Existing executable suites declared in `Item-closure-13.json`: Rust `item` and
+`item_closure`, browser `item` and `item_closure`. For example,
+`static_row_preserves_slot_order_and_native_root` checks trailing action markup
+and slot order, and `delegated_row_ignores_own_actions_and_adds_no_control_or_tab_stop`
+checks delegation markup; neither proves swipe behavior. Browser suites cover
+static layout/native and delegated controls, not swipe. No placeholder tests or
+production changes were added. JavaScript syntax, evidence JSON parsing, and
+`git diff --check` were run; Cargo and Chrome were not run by instruction. Shared
+checks remain coordinator-owned.
+
+Pinned appearance is separately BLOCKED on reproducible upstream captures
+(pin, viewport, DPR, theme, fonts, state metadata) and an executable raster
+comparison against matching port states. No raster comparison, manual device
+check, or spoken output is claimed. Parent closure remains with the coordinator.
+
 ## Item-closure-09 review
 
 Read the project instructions, saved baseline `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`,
