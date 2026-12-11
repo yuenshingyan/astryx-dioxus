@@ -10,6 +10,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(input);
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
+  // The default non-clearable field still accepts fractions, but an empty
+  // draft must not widen its change contract to null.
+  const quantity = "document.querySelector('#number-input-examples > .astryx-number-input input')";
+  await waitFor(quantity);
+  assert.equal(await evaluate(`${quantity}.closest('.astryx-field').querySelector('.astryx-input-clear-button')`), null);
+  const editQuantity = async text => {
+    await evaluate(`${quantity}.focus(); ${quantity}.select()`);
+    if (text) await send('Input.insertText', {text});
+    else {
+      for (const type of ['keyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', {type, key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8});
+      }
+    }
+    await evaluate(`${quantity}.blur()`);
+  };
+  await editQuantity('2.5');
+  await waitFor(`${quantity}.value === '2.5' && ${quantity}.getAttribute('aria-valuenow') === '2.5'`);
+  await editQuantity('');
+  await waitFor(`${quantity}.value === '2.5' && ${quantity}.getAttribute('aria-valuenow') === '2.5'`);
+  await editQuantity('0');
+  await waitFor(`${quantity}.value === '0' && ${quantity}.getAttribute('aria-valuenow') === '0'`);
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'spinbutton' && node.name?.value === 'Quantity'));
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'spinbutton' && node.name?.value === 'Bounded quantity'));
@@ -51,6 +72,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key:'Enter', code:'Enter', windowsVirtualKeyCode:13, ...(type === 'keyDown' ? {text:'\r'} : {})});
   await waitFor(`${output} === 'Empty' && ${input}.value === '' && !${clear} && document.activeElement === ${input}`);
   assert.equal(await evaluate('window.clearEvents'), 0);
+  assert.equal(await evaluate(`${input}.getAttribute('aria-valuenow')`), null, 'clear emits the empty controlled value');
   const typeDraft = text => evaluate(`${input}.focus(); ${input}.value = ${JSON.stringify(text)}; ${input}.dispatchEvent(new Event('input', {bubbles:true}))`);
   await typeDraft('0');
   assert.equal(await evaluate(output), 'Empty');
@@ -75,7 +97,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${fixed}.readOnly && getComputedStyle(${fixed}).opacity === '1' && ${input}.form.querySelector('input:disabled').value === '4'`));
   const wheel = target => evaluate(`${target}.dispatchEvent(new WheelEvent('wheel', {deltaY:-1, bubbles:true, cancelable:true}))`);
   await evaluate(`${fixed}.focus()`);
-  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key:'ArrowUp', code:'ArrowUp', windowsVirtualKeyCode:38});
+  for (const [key, windowsVirtualKeyCode] of [['ArrowUp', 38], ['ArrowDown', 40]]) {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
+    }
+  }
+  await send('Input.insertText', {text: '99'});
   assert.equal(await wheel(fixed), true, 'read-only wheel scroll must not be consumed');
   assert.equal(await evaluate(`${fixed}.value`), '3');
   assert.equal(await wheel(input), true, 'unfocused wheel scroll must not be consumed');
