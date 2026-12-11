@@ -11,7 +11,7 @@
     "date_time_input_closure"
   ],
   "browser": [
-    "date_time_input.browser",
-    "date_time_input_closure.browser"
+    "date_time_input",
+    "date_time_input_closure"
   ]
 }
