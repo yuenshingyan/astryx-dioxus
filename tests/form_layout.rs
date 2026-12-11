@@ -209,6 +209,16 @@ fn form_layout_showcase_renders_the_five_pinned_arrangements() {
         }
     }
     let horizontal = pattern("horizontal");
+    assert_eq!(horizontal.matches("<input ").count(), 2, "{horizontal}");
+    assert_eq!(horizontal.matches("<label ").count(), 2, "{horizontal}");
+    for label in ["First Name", "Last Name"] {
+        assert!(horizontal.contains(label), "{horizontal}");
+    }
+    assert!(
+        opening_tag(&html, "form-layout-horizontal")
+            .contains("style=\"width:100%;max-width:400px\""),
+        "{horizontal}"
+    );
     for value in ["Jordan", "Rivera"] {
         assert!(
             horizontal.contains(&format!("value=\"{value}\"")),
