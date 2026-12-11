@@ -180,6 +180,55 @@ evidence JSON parsing, and whitespace checks were repeated. Cargo and Chrome wer
 not run; runtime verification remains with the coordinator. The pinned-appearance
 reference/capture/comparison blocker above remains unchanged.
 
+### Selector-closure-17 verification follow-up
+
+Reviewed `AGENTS.md`, README setup/workflow, both component port notes, recovery
+notes, and saved commit `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That commit
+only changes the Stack Toast verifier; there is no Selector patch to recover.
+Downloaded and read all four assigned `.doc.mjs` files and their matching `.tsx`
+recipes from `packages/cli/assets/templates/blocks/components/Selector/` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Recipe Git blob hashes:
+
+- `SelectorShowcase.tsx`: `976425f99e0cb78977c10b2ed49d5f691a1ee6dd`
+- `SelectorBottomSheet.tsx`: `e60b3d338889a907d24ae04c650f7bc12e80f3f3`
+- `SelectorClearable.tsx`: `ef2ba913dd585c9a9c5e9709ed1f04fd9dc12c32`
+- `SelectorGhostToolbar.tsx`: `f8df9d11ca98f497bd91fc22f824d66225835be0`
+
+Inspected `examples/showcase/selector.rs` and `src/selector/with_options.rs`.
+The four named patterns already exist; production code and CSS are unchanged.
+Extended the existing executable `selector_closure` browser suite against those
+actual examples, not replacement fixtures:
+
+- **17:** mounted title, initial placeholder, exact five fruits, controlled Banana
+  selection retained on reopen and replacement by Orange. The existing search and
+  disabled Mango are asserted as adaptations, not attributed to the pinned recipe.
+- **18:** compact mobile/coarse CDP emulation, open Team dialog/listbox, four teams,
+  single-selection state retained on reopen, and replacement of Engineering by Design.
+- **19:** initial Engineering, clearing to placeholder, absent clear button and zero
+  selected rows after clearing, four departments, and reselection of Design. Existing
+  controlled-policy assertions separately cover actual null callbacks and FormData.
+- **20:** sibling order, ghost variants on both selectors and adjacent buttons,
+  accessibility-tree names despite hidden labels, exact view/density options,
+  independent selected values and both action messages. The existing local status
+  region replaces upstream Toast and is not claimed as Toast parity. Earlier suite
+  assertions cover transparent ghost paint and the warning description association.
+
+`docs/closure-evidence/Selector-closure-17.json` names the executable suites and
+these assertions. Local checks: Node syntax check, evidence JSON parsing, and
+`git diff --check`. Cargo, Chrome, background services, manual device checks and
+spoken-output checks were not run. The coordinator must run the declared suites;
+these declarations are not runtime pass results. No new dependencies or approvals
+are requested. Parent closure and checklist remain with the coordinator.
+
+**BLOCKED for pinned appearance (17–20):** reproducible pinned React reference
+captures and their documented capture recipe for the Fruit trigger/popup, compact
+Team sheet, Department selected/cleared/reselected states, and ghost toolbar including
+warning/action feedback are missing, as is an executable raster comparison of Rust
+output against them. The existing SelectorOption row-only raster comparison excludes
+these surfaces. DOM, accessibility-tree, token and geometry assertions do not prove
+visual parity. Existing showcase search/disabled-fruit, string-value and local-status
+adaptations remain explicitly outside a claim of exact upstream recipe fidelity.
+
 ### Remaining
 
 - Selector:24: the standalone public `useCombobox` hook and its Assign To Field example are not ported. The current `TextInput` API cannot forward the role, active-descendant, keyboard, and blur bindings to its native input. Completing the source example without a parallel DOM binding requires a coordinated TextInput API extension.
