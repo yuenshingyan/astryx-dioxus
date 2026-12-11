@@ -138,6 +138,56 @@ passed. Cargo, Chrome, browser execution, manual devices and spoken output were
 not run. The coordinator must execute `number_input` and `number_input_closure`
 Rust/browser suites; parent closure remains with the coordinator.
 
+## Closure assignment NumberInput-closure-09
+
+Read `AGENTS.md`, recovery notes, saved result `f8e2af30` and the pinned
+`NumberInput.tsx`, `Field/useEntryErrorReport.ts`, and
+`FormLayout/FormLayoutContext.ts`. The current component is byte-identical to
+its saved `f8e2af30` version (SHA-256
+`0936bf6900c18976a83468392ff2ea08e64f4e42726aafa60079689ce200b413`).
+No production component or CSS changes were needed or made.
+
+- **09:** Existing default-complete coverage in `number_input_closure` checks
+  no invalid state/status while typing, rejection at Enter and retention on
+  blur. Extended `number_input` exercises Enter under inherited blur-or-enter
+  in addition to its existing blur case. Both settings share commit-only
+  judging in production. Nearest FormLayout/fallback resolution is source
+  inspected, not distinguishable from observable number behavior because the
+  policies intentionally behave identically. The field override is absent.
+- **10:** BLOCKED: the public props have no `on_entry_error_change` or public
+  entry-error payload. No callback lifecycle/deduplication assertions can be
+  made. Internal rejection recovery is not a substitute for reporting tests.
+- **11:** Extended `number_input` covers success and errors with absent/empty
+  messages, supplementing its existing warning and caller-error-with-message
+  cases. Assertions check own rejection text, invalidity, `data-rejected`,
+  status description association and valid correction restoring caller state.
+  Existing masked-error assertions check the independent alert text while the
+  caller message stays displayed. Added SSR test
+  `number_input_message_less_caller_error_keeps_invalidity_without_dangling_status_id`
+  checks initial caller invalidity, committed ARIA value, description, no
+  dangling status ID/message, and no entry rejection for None/empty messages.
+- **12:** Extended `number_input` checks exactly one FormData quantity value
+  (`3`) after rejected Enter/blur/refocus/reblur, switching back to edited text
+  on another invalid edit, then committed-value substitution again at blur.
+  A showcase caller button replaces the value with `7`; assertions check
+  rejection removal, visible input naming, hidden-input removal and FormData
+  `['7']`. Existing AX/name and description checks remain executable.
+
+Prerequisites: approval to extend/break public `NumberInputProps` (or an
+approved alternative public API) for **09** per-field policy, **10** callback
+and payload, and **12** focus/blur/keydown/Enter callbacks, start/label icons,
+label tooltip and control/container styling. Public API changes cannot be
+silently made under the project instructions. No reproducible upstream image
+captures or executable image comparison are available; pinned appearance
+remains BLOCKED on those references and a comparison test. DOM/AX assertions
+are not visual parity or spoken-output evidence.
+
+Ran targeted `rustfmt`, `node --check` on both declared browser suites, and
+`git diff --check`; all passed. No Cargo, Chrome/browser execution, background
+service, manual device or screen-reader checks were run. Coordinator must run
+Rust/browser suites `number_input` and `number_input_closure`. Requirement 10
+and the missing surfaces above remain blocked; parent closure is not changed.
+
 ### Closure-05 navigation readiness repair
 
 Integration checkpoint `cecd067f` passed both focused Rust suites and the
@@ -154,3 +204,19 @@ absent-input and mounted-input documents, and `git diff --check` passed.
 Cargo and browser execution were not run per assignment; the coordinator must
 rerun the declared suites. Existing API approval and visual-reference blockers
 remain unchanged.
+
+### Closure-09 message-absence assertion repair
+
+Checkpoint `cebe2dda` failed the message-less caller-error SSR test because its
+`class="astryx-field-status` substring also matched the decorative
+`astryx-field-status__core-glyph` inside the attached error icon. The test now
+checks absence of the message renderer's `data-astryx-field-status` marker and
+explicitly checks that the attached status icon remains present. Invalidity,
+committed value, description, no dangling message ID and no rejection assertions
+remain unchanged; production code is unchanged.
+
+Targeted `rustfmt --check`, an offline regression against the coordinator's
+actual failure HTML (including verification of the marker in the FieldStatus
+renderer), and `git diff --check` passed. Cargo and Chrome were not run per
+assignment rules; the coordinator must rerun the declared suites. Existing
+public API approval and visual-reference blockers remain unchanged.

@@ -19,6 +19,44 @@ fn status_case((placement, severity): (FieldStatusPlacement, InputStatusType)) -
     }
 }
 
+fn message_less_error_case(message: Option<String>) -> Element {
+    rsx! {
+        NumberInput {
+            label: "Amount", value: 2.0,
+            description: "Committed amount",
+            status: FieldStatusInput {
+                status_type: InputStatusType::Error,
+                message,
+                message_id: Some("unused-status".into()),
+            },
+        }
+    }
+}
+
+#[test]
+fn number_input_message_less_caller_error_keeps_invalidity_without_dangling_status_id() {
+    for message in [None, Some(String::new())] {
+        let mut dom = VirtualDom::new_with_props(message_less_error_case, message);
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let control = html
+            .split("<input ")
+            .nth(1)
+            .unwrap()
+            .split('>')
+            .next()
+            .unwrap();
+        assert!(control.contains("aria-invalid=\"true\""), "{html}");
+        assert!(control.contains("aria-valuenow=\"2\""), "{html}");
+        assert!(control.contains("aria-describedby=\""), "{html}");
+        assert!(html.contains("Committed amount"), "{html}");
+        assert!(!html.contains("unused-status"), "{html}");
+        assert!(!html.contains("data-astryx-field-status="), "{html}");
+        assert!(html.contains("astryx-number-input__status-icon"), "{html}");
+        assert!(!control.contains("data-rejected"), "{html}");
+    }
+}
+
 fn value_case(value: Option<f64>) -> Element {
     rsx! {
         NumberInput { label: "Amount", value, on_change: move |_| {} }
