@@ -46,6 +46,46 @@ assignment. Cargo and Chrome were intentionally not run; the coordinator must ru
 the declared suites on the combined commit. No new raster comparison, manual
 device check, or spoken-output verification is claimed.
 
+## TextInput-closure-05 verification additions
+
+Re-fetched `TextInput.tsx` and `TextInput.doc.mjs` from upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; byte comparison matched the saved
+closure-01 sources. Reviewed saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier routing,
+not a TextInput patch) and the recovery notes. Assigned :05–08 behavior already
+exists; no production component, CSS, or showcase changes were needed.
+
+- `disabled_precedes_read_only_and_only_disabled_reasons_are_linked` adds the
+  complete disabled/read-only/reason matrix, including disabled precedence,
+  name omission, clear suppression, retained value, native focusability markup,
+  and tooltip description linkage only for disabled controls with reasons.
+- `unset_keyboard_traits_preserve_browser_defaults_for_every_native_type`
+  asserts omitted hints/capitalization on all six native types, including URL.
+  The existing complete hint-value test now also rejects added validation
+  constraints (`pattern`, `min`, `max`, `step`, native `required`).
+- The existing browser suite now attempts read-only typing and rechecks submitted
+  form data, enters the disabled+read-only field using Shift+Tab, and explicitly
+  rejects busy/spinner state after cancelled typing and Clear. Existing assertions
+  already verify action ordering, overlapping optimistic requests, controlled
+  rollback, explicit loading, disabled reason hover/focus and full read-only
+  opacity/color.
+
+Declared executable suites: Rust `text_input`, `text_input_closure`; browser
+`text_input`. Only standalone rustfmt, JavaScript syntax checking, JSON parsing,
+style bundle consistency and diff whitespace checks were run here. Cargo,
+Chrome and services were not started; coordinator execution is still required.
+These tests do not prove platform keyboard presentation or visual parity.
+
+BLOCKED for device-specific :07–08 evidence: access to iOS Safari with a real
+touch keyboard and Android Chrome/Gboard is required to verify native return-key
+presentation and the iOS unset sentences/URL capitalization exception. Pinned
+appearance would require reproducible upstream captures at the pin (fixed theme,
+viewport, font and state) plus an executable raster comparison; no such reference
+captures or comparison were supplied or produced. Read-only computed opacity is
+an explicit property assertion, not a replacement for that comparison. No manual
+device checks or spoken-output verification are claimed. Parent closure remains
+with the coordinator.
+
 ## Historical verification
 
 The earlier attached-status follow-up reused the FieldStatus artwork for decorative severity glyphs, leaving detached messages to render their own glyphs. At that checkpoint, `cargo-slot test --locked --test text_input` passed (2 tests), covering glyph placement and hiding from assistive technology, error semantics, and message association. Formatting and bundle checks passed then; no browser, visual, or spoken-output verification was run for that checkpoint.

@@ -1,13 +1,105 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::{FieldStatusInput, FieldStatusPlacement, InputStatusType, TextInput};
+use astryx_dioxus::{
+    FieldStatusInput, FieldStatusPlacement, InputStatusType, TextInput, TextInputType,
+};
 
 fn input_tag(html: &str) -> &str {
     html.split_once("<input")
         .and_then(|(_, rest)| rest.split_once('>'))
         .map(|(tag, _)| tag)
         .expect("input opening tag")
+}
+
+#[test]
+fn disabled_precedes_read_only_and_only_disabled_reasons_are_linked() {
+    for is_disabled in [false, true] {
+        for is_read_only in [false, true] {
+            for has_reason in [false, true] {
+                let disabled_message = has_reason.then(|| "Managed by your workspace.".to_owned());
+                let mut dom = VirtualDom::new_with_props(
+                    |(is_disabled, is_read_only, disabled_message)| {
+                        rsx! {
+                            TextInput { id: "state-matrix", label: "Reference", value: "Saved",
+                                html_name: "reference", is_disabled, is_read_only, disabled_message,
+                                has_clear: true }
+                        }
+                    },
+                    (is_disabled, is_read_only, disabled_message),
+                );
+                dom.rebuild_in_place();
+                let html = render(&dom);
+                let control = input_tag(&html);
+                assert!(control.contains("value=\"Saved\""), "{html}");
+                assert_eq!(
+                    control.contains(" readonly"),
+                    is_disabled || is_read_only,
+                    "{html}"
+                );
+                assert_eq!(
+                    control.contains("aria-disabled=\"true\""),
+                    is_disabled,
+                    "{html}"
+                );
+                assert_eq!(
+                    control.contains("name=\"reference\""),
+                    !is_disabled,
+                    "{html}"
+                );
+                assert!(!control.contains(" disabled"), "{html}");
+                assert!(!control.contains("tabindex=\"-1\""), "{html}");
+                assert_eq!(
+                    html.contains("astryx-input-clear-button"),
+                    !is_disabled && !is_read_only,
+                    "{html}"
+                );
+                assert_eq!(
+                    html.contains("Managed by your workspace."),
+                    is_disabled && has_reason,
+                    "{html}"
+                );
+                assert_eq!(
+                    control.contains("aria-describedby="),
+                    is_disabled && has_reason,
+                    "{html}"
+                );
+                if is_disabled && has_reason {
+                    let id = control
+                        .split_once("aria-describedby=\"")
+                        .and_then(|(_, rest)| rest.split_once('"'))
+                        .map(|(id, _)| id)
+                        .expect("disabled reason association");
+                    assert!(html.contains(&format!("id=\"{id}\"")), "{html}");
+                    assert!(html.contains("role=\"tooltip\""), "{html}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn unset_keyboard_traits_preserve_browser_defaults_for_every_native_type() {
+    for (input_type, kind) in [
+        (TextInputType::Text, "text"),
+        (TextInputType::Password, "password"),
+        (TextInputType::Email, "email"),
+        (TextInputType::Search, "search"),
+        (TextInputType::Tel, "tel"),
+        (TextInputType::Url, "url"),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |input_type| rsx! { TextInput { label: "Value", value: "Saved", input_type } },
+            input_type,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let control = input_tag(&html);
+        assert!(control.contains(&format!("type=\"{kind}\"")), "{html}");
+        for attribute in ["enterkeyhint=", "inputmode=", "autocapitalize="] {
+            assert!(!control.contains(attribute), "{attribute}: {html}");
+        }
+    }
 }
 
 #[test]

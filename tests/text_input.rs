@@ -120,6 +120,10 @@ fn emits_all_native_types_sizes_and_text_entry_traits() {
         ] {
             assert!(control.contains(&format!(" {attr}=\"{value}\"")), "{html}");
         }
+        // Keyboard hints must not introduce a separate validation mode.
+        for attribute in [" pattern=", " min=", " max=", " step=", " required"] {
+            assert!(!control.contains(attribute), "{attribute}: {html}");
+        }
         assert!(control.contains(" autofocus"), "{html}");
         assert!(
             html.contains(&format!("data-size=\"{size_value}\"")),
