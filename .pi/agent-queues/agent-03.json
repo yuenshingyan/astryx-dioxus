@@ -3074,7 +3074,11 @@
       "tests/app_shell.rs",
       "tests/app_shell_closure.browser.mjs",
       "tests/app_shell_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5cd8daa980b750d676c7bec7506608b8299d91aa"
+    }
   },
   {
     "id": "AppShell-parent-review",

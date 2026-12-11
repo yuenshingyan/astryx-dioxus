@@ -166,3 +166,44 @@ restoration assertions remain. No production change or automatic retry was
 added. The repaired browser suite is unrun locally, as requested; the coordinator
 must execute it. Node syntax, evidence JSON parsing and `git diff --check` were
 run locally. The previously documented fidelity blockers remain unchanged.
+
+## AppShell-closure-13: four navigation catalog contracts
+
+Reviewed `AGENTS.md`, recovery notes, and the saved AppShell source, showcase and
+browser tests at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before comparing the
+current implementation. Read all four assigned `.doc.mjs` files and their `.tsx`
+templates directly from upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`, under
+`packages/cli/assets/templates/blocks/components/AppShell/`:
+
+| Template | TSX Git blob |
+| --- | --- |
+| `AppShellSideNavOnly` | `261aaab5331f11211e75d95f02ea8a49b17e4fd5` |
+| `AppShellTopNavOnly` | `32c258dd192120cba6f33a692d2bdfce743cb6c3` |
+| `AppShellTopNavWithSideNav` | `7b95410061d1a59c15e16816cc3455e7e2e621b4` |
+| `AppShellWithBanner` | `fb8422958028169cdf75d7eac408d9e1742b3fe9` |
+
+All four arrangements already exist, so no production or showcase changes were
+needed. Extended executable browser suite `app_shell_closure` targets these actual
+catalog nodes at 874px and 402px. Assertions check visible identity ownership,
+absence of SideNav in Top Nav Only (including its dialog), exact desktop/drawer
+destination order, desktop selected links, SideNav-only's absent desktop header,
+one main/caller heading and 24px content padding. Native Enter opens each phone
+drawer and Escape restores the trigger. With Banner additionally checks info
+status, section container, exact maintenance title/description, header placement,
+keyboard Enter dismissal, reduced header height, and survival of both navs and
+page heading. Existing Rust suite `app_shell` remains declared; this assignment
+adds no redundant SSR fixtures.
+
+**BLOCKED for pinned appearance (AppShell:13–16):** no reproducible reference
+captures of these four originals were supplied. The exact prerequisite is a
+runnable original-pin capture fixture or original captures with viewport, DPR,
+theme, fonts, assets and crop metadata, followed by a test that compares port
+captures against those references. The current local product mark, missing rail
+icons, caller h1, local links and bounded preview frame remain known adaptations.
+No image comparison was added or claimed without those references; DOM/geometry
+assertions are only behavioral evidence. Parent closure remains with the
+coordinator. No manual device checks or spoken-output claims are made.
+
+Ran Node syntax validation, evidence JSON parsing and `git diff --check`. Cargo,
+browser execution and reference captures were not run, per assignment; the
+coordinator must execute the declared suites on the combined commit.

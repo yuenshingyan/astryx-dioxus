@@ -138,6 +138,78 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }
   }
 
+  // AppShell:13–16: verify the actual four catalog arrangements. These DOM,
+  // keyboard and geometry assertions are not reference-image comparisons.
+  const destinations = ['Dashboard', 'Analytics', 'Projects', 'Team', 'Settings'];
+  const arrangements = [
+    ['AppShell — Side Nav Only', false, true],
+    ['AppShell — Top Nav Only', true, false],
+    ['AppShell — Top Nav with Side Nav', true, true],
+    ['AppShell — With Banner', true, true],
+  ];
+  for (const width of [874, 402]) {
+    await resize(width);
+    for (const [title, hasTop, hasSide] of arrangements) {
+      const root = `(${catalog(title)})`;
+      const header = `${root}.querySelector('[role="banner"]')`;
+      const rail = `${root}.querySelector('.astryx-app-shell-side')`;
+      const dialog = `${root}.querySelector('dialog')`;
+      const trigger = `${root}.querySelector('[data-testid="mobile-nav-toggle"]')`;
+      await waitFor(`!!${rail} === ${hasSide && width >= 768} && !!${dialog} === ${width < 768}`);
+      assert.equal(await evaluate(`${root}.querySelectorAll('[role="main"]').length`), 1, title);
+      assert.equal(await evaluate(`${root}.querySelector('[role="main"] h1').textContent`), 'Page Content', title);
+      assert.equal(await evaluate(`getComputedStyle(${root}.querySelector('[role="main"]')).paddingInlineStart`), '24px', title);
+      const identity = hasTop
+        ? `${header}.querySelector('.astryx-top-nav-heading__title')`
+        : width < 768
+          ? `${header}.querySelector('.astryx-side-nav-heading__title')`
+          : `${rail}.querySelector('.astryx-side-nav-heading__title')`;
+      assert.equal(await evaluate(`${identity}.textContent`), 'App Shell', title);
+      assert.equal(await evaluate(`${identity}.checkVisibility({checkVisibilityCSS: true})`), true, `${title}: visible identity`);
+      assert.equal(await evaluate(`${root}.querySelectorAll('.astryx-top-nav').length > 0`), hasTop, title);
+      if (width >= 768) {
+        assert.equal(await evaluate(`${header} !== null`), hasTop, `${title}: desktop header ownership`);
+        assert.deepEqual(await evaluate(`Array.from(${root}.querySelectorAll('.astryx-top-nav-item'), node => node.textContent.trim())`), hasTop ? ['Home', 'Products', 'Docs'] : [], title);
+        if (hasTop) {
+          assert.equal(await evaluate(`${header}.querySelector('.astryx-top-nav-item[aria-current="page"]').textContent.trim()`), 'Home', title);
+        }
+      }
+      if (width >= 768 && hasSide) {
+        assert.deepEqual(await evaluate(`Array.from(${rail}.querySelectorAll('.astryx-side-nav-item__label'), node => node.textContent)`), destinations, title);
+        assert.equal(await evaluate(`${rail}.querySelector('[aria-current="page"] .astryx-side-nav-item__label').textContent`), 'Dashboard', title);
+        assert.equal(await evaluate(`${rail}.querySelector('.astryx-side-nav-heading__title') !== null`), !hasTop, `${title}: identity ownership`);
+      }
+      if (!hasSide) {
+        assert.equal(await evaluate(`${root}.querySelector('.astryx-side-nav')`), null, `${title}: no SideNav anywhere`);
+      }
+      if (width < 768) {
+        await evaluate(`${trigger}.focus()`);
+        await key('Enter', 13);
+        await waitFor(`${dialog}.open`);
+        assert.deepEqual(await evaluate(`Array.from(${dialog}.querySelectorAll('.astryx-side-nav-item__label'), node => node.textContent)`), hasSide ? destinations : [], title);
+        assert.deepEqual(await evaluate(`Array.from(${dialog}.querySelectorAll('.astryx-top-nav-item'), node => node.textContent.trim())`), hasTop ? ['Home', 'Products', 'Docs'] : [], title);
+        await key('Escape', 27);
+        await waitFor(`!${dialog}.open && document.activeElement === ${trigger}`);
+      }
+    }
+  }
+  const catalogBanner = `(${catalog('AppShell — With Banner')})`;
+  const info = `${catalogBanner}.querySelector('.astryx-banner[data-status="info"]')`;
+  const closeInfo = `${catalogBanner}.querySelector('button[aria-label="Dismiss System maintenance scheduled"]')`;
+  assert.equal(await evaluate(`${info}.getAttribute('data-container')`), 'section');
+  assert.equal(await evaluate(`${info}.querySelector('.astryx-banner-title').textContent.trim()`), 'System maintenance scheduled');
+  assert.equal(await evaluate(`${info}.querySelector('.astryx-banner-description').textContent.trim()`), 'The system will undergo maintenance tonight at 10pm UTC.');
+  assert.equal(await evaluate(`${catalogBanner}.querySelector('[role="banner"]').contains(${info})`), true);
+  const headerHeight = await evaluate(`${catalogBanner}.querySelector('[role="banner"]').getBoundingClientRect().height`);
+  await evaluate(`${closeInfo}.focus()`);
+  await key('Enter', 13);
+  await waitFor(`!${info}`);
+  assert.ok(await evaluate(`${catalogBanner}.querySelector('[role="banner"]').getBoundingClientRect().height < ${headerHeight}`), 'dismissal reduces header height');
+  await resize(874);
+  await waitFor(`${catalogBanner}.querySelector('.astryx-app-shell-side')`);
+  assert.equal(await evaluate(`${catalogBanner}.querySelectorAll('.astryx-top-nav, .astryx-side-nav').length`), 2, 'both navs survive dismissal');
+  assert.equal(await evaluate(`${catalogBanner}.querySelector('[role="main"] h1').textContent`), 'Page Content');
+
   // AppShell:09: the consumer owns the document meta, so apply it only in
   // this test and restore it afterwards. This is protocol geometry evidence,
   // not a physical-device check or a pinned screenshot comparison.
@@ -213,5 +285,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     })()`);
   }
   assert.deepEqual(exceptions, []);
-  console.log('AppShell closure: mobile ownership, keyboard focus, catalog content/padding and emulated safe-area geometry passed');
+  console.log('AppShell closure: mobile ownership, keyboard focus, catalog navigation/banner contracts and emulated safe-area geometry passed');
 });
