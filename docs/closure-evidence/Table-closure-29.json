@@ -1,0 +1,21 @@
+{
+  "assignment": "Table-closure-29",
+  "requirements": {
+    "Table:29": "PARTIAL / BLOCKED: existing Rust use_table_pagination asserts default numbered pages, below-table placement and distinct landmarks; browser use_table_pagination asserts page requests, callback order and that all 13 caller-owned rows remain unsliced. These verify the headless layout adapter, NOT the pinned 20-user, five-row-page recipe. paginateData and that recipe are absent; TableColumn has no proportional-width field and TablePlugins has no pagination slot. Exact closure requires the coordinator-approved compatible pagination/plugin and weighted-column contracts, the matching sliced-data showcase and navigation assertions, plus reproducible pinned full-recipe captures and executable raster comparison.",
+    "Table:30": "PARTIAL: table_closure browser compares all three keyed headers and every Name/Email/Role value of the pinned five-user resize recipe and asserts hover opt-in. Existing use_table_column_resize browser compares measured 1:2 flexible widths and 120px Role, actual pointer preview without commit, exact changed-key patches after release, retained widths, terminal-pixel resizing and RTL keyboard constraints/cancellation. Existing Rust use_table_column_resize checks controlled/default width declarations and native separators. No production changes. BLOCKED for pinned appearance: provide reproducible full-recipe upstream captures with revision, viewport/DPR, local font, theme and drag/hover state metadata, matching port captures and an executable pixel comparison; DOM and geometry checks do not establish visual parity.",
+    "Table:31": "PARTIAL: new Rust rich_email_links_and_role_badges_keep_their_native_column_positions in table_closure renders all five pinned users through existing positional Table cells inside VirtualDom, asserts five native rows with four cells each, exactly one email anchor per email cell with matching mailto destination and text, role Badge content and blue/purple/green tone per row, and name/age column placement. This verifies existing rich-content composition, not Table-owned renderCell or sizing. BLOCKED for full named recipe/appearance: a mounted matching showcase with approved Table-owned weighted/pixel geometry (Email weight 2, Age 80px), reproducible pinned reference captures and executable raster comparison are still required.",
+    "Table:32": "BLOCKED: pinned TableRowExpansionTable.doc.mjs names inherited tree columns, depth indentation and chevron/right-click expansion, but the same revision's TSX renders three orders with arbitrary full-width Line items detail panels via renderExpanded. Coordinator must resolve which conflicting pinned contract governs. Existing use_table_tree_data browser asserts chevron activation, exact visible filename order and depth indentation; use_table_row_expansion_closure Rust asserts migrated same-column tree rows and no colspan panels. Neither proves right-click expansion, which is absent from current Table, nor the pinned order-detail implementation, whose plugin is not installed. After contract resolution, authorize/integrate the chosen upstream-owned behavior and add the matching recipe, right-click or detail assertions as applicable, and reproducible reference-to-port raster comparisons. Existing tree behavior is not claimed as completion of this ambiguous requirement."
+  },
+  "rust": [
+    "table_closure",
+    "use_table_pagination",
+    "use_table_column_resize",
+    "use_table_row_expansion_closure"
+  ],
+  "browser": [
+    "table_closure",
+    "use_table_pagination",
+    "use_table_column_resize",
+    "use_table_tree_data"
+  ]
+}

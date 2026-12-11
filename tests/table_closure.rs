@@ -2,8 +2,8 @@ use dioxus::prelude::*;
 use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{
-    Avatar, Badge, Link, StatusDot, StatusDotVariant, Table, TableColumn, TableColumnWidth,
-    TableData, TableDataRow, TableResizeColumn, UseTableColumnResizeConfig,
+    Avatar, Badge, BadgeVariant, Link, StatusDot, StatusDotVariant, Table, TableColumn,
+    TableColumnWidth, TableData, TableDataRow, TableResizeColumn, UseTableColumnResizeConfig,
     use_table_column_resize,
 };
 
@@ -177,6 +177,97 @@ fn caller_checked_cell_does_not_enable_table_selection_semantics() {
     assert!(body.contains("Nightly backup"), "{html}");
     for absent in ["aria-selected", "data-selected", "astryx-table-selection"] {
         assert!(!html.contains(absent), "unexpected {absent}: {html}");
+    }
+}
+
+#[test]
+fn rich_email_links_and_role_badges_keep_their_native_column_positions() {
+    // Exercise the existing positional rich-cell contract, not the absent
+    // Table-owned renderCell/weighted-width API or full catalog appearance.
+    let mut dom = VirtualDom::new(|| {
+        let rows = [
+            ("Alice Johnson", "alice@example.com", "Engineer", 30),
+            ("Bob Smith", "bob@example.com", "Designer", 25),
+            ("Charlie Brown", "charlie@example.com", "PM", 35),
+            ("Diana Prince", "diana@example.com", "Engineer", 28),
+            ("Eve Davis", "eve@example.com", "Designer", 32),
+        ];
+        rsx! {
+            Table {
+                columns: ["Name", "Email", "Role", "Age"].map(|label| TableColumn {
+                    key: label.to_lowercase(), header: rsx! { "{label}" },
+                }).to_vec(),
+                data: TableData {
+                    rows: rows.into_iter().enumerate().map(|(index, (name, email, role, age))| {
+                        let variant = match role {
+                            "Engineer" => BadgeVariant::BLUE,
+                            "Designer" => BadgeVariant::PURPLE,
+                            "PM" => BadgeVariant::GREEN,
+                            _ => BadgeVariant::NEUTRAL,
+                        };
+                        TableDataRow {
+                            id: index.to_string(),
+                            cells: vec![
+                                rsx! { "{name}" },
+                                rsx! { Link { href: format!("mailto:{email}"), "{email}" } },
+                                rsx! { Badge { label: role, variant } },
+                                rsx! { "{age}" },
+                            ],
+                        }
+                    }).collect(),
+                    ..TableData::default()
+                },
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let body = html.split_once("<tbody ").expect("generated native body").1;
+    let rows = body.split("<tr ").skip(1).collect::<Vec<_>>();
+    assert_eq!(rows.len(), 5, "{html}");
+    for (row, (name, email, role, tone, age)) in rows.iter().zip([
+        (
+            "Alice Johnson",
+            "alice@example.com",
+            "Engineer",
+            "blue",
+            "30",
+        ),
+        ("Bob Smith", "bob@example.com", "Designer", "purple", "25"),
+        ("Charlie Brown", "charlie@example.com", "PM", "green", "35"),
+        (
+            "Diana Prince",
+            "diana@example.com",
+            "Engineer",
+            "blue",
+            "28",
+        ),
+        ("Eve Davis", "eve@example.com", "Designer", "purple", "32"),
+    ]) {
+        let cells = row.split("<td ").skip(1).collect::<Vec<_>>();
+        assert_eq!(cells.len(), 4, "{row}");
+        let cells = cells
+            .iter()
+            .map(|cell| cell.split_once("</td>").expect("cell end").0)
+            .collect::<Vec<_>>();
+        assert!(cells[0].contains(name), "{row}");
+        assert_eq!(cells[1].matches("<a ").count(), 1, "{row}");
+        assert!(
+            cells[1].contains(&format!("href=\"mailto:{email}\"")),
+            "{row}"
+        );
+        assert!(cells[1].contains(&format!(">{email}</")), "{row}");
+        assert!(cells[2].contains("astryx-badge"), "{row}");
+        assert!(
+            cells[2].contains(&format!("data-variant=\"{tone}\"")),
+            "{row}"
+        );
+        assert!(cells[2].contains(role), "{row}");
+        assert!(cells[3].ends_with(&format!(">{age}")), "{row}");
+        assert!(
+            !cells[0].contains("<a ") && !cells[3].contains("astryx-badge"),
+            "{row}"
+        );
     }
 }
 
