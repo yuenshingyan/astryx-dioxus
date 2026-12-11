@@ -1,6 +1,11 @@
+use dioxus::core::AttributeValue;
+use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 
+use crate::hooks::use_clickable_container::use_retained_event_attributes;
+use crate::utils::disabled_interaction::{cancel_disabled_click, cancel_disabled_key};
 use crate::utils::is_renderable::is_renderable;
+use crate::utils::safe_url::is_safe_url;
 
 /// Native element used by the static row.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -62,8 +67,8 @@ impl From<Element> for ItemLabel {
     }
 }
 
-/// Presentational row with a marker, leading content, label, description, and trailing content.
-/// The row adds no focus target; controls supplied in slots retain their native behavior.
+/// Row with a marker, leading content, label, description, and trailing content.
+/// Static rows add no focus target. Action rows use a native button or anchor.
 #[component]
 pub fn Item(
     #[props(into)] label: ItemLabel,
@@ -72,6 +77,27 @@ pub fn Item(
     #[props(default)] start_content: Option<Element>,
     #[props(default)] end_content: Option<Element>,
     #[props(default)] tag: ItemTag,
+    /// Makes the label surface a native button unless `href` is supplied.
+    #[props(default)]
+    onclick: Option<EventHandler<MouseEvent>>,
+    /// Makes the label surface a native anchor. Unsafe destinations are inert.
+    #[props(default)]
+    href: Option<String>,
+    /// Link target: `_self` or `_blank`. Other values are ignored.
+    #[props(default)]
+    target: Option<String>,
+    /// Link relationship; `_blank` merges `noopener noreferrer`.
+    #[props(default)]
+    rel: Option<String>,
+    /// Applies the highlighted fill. Defaults to false.
+    #[props(default)]
+    is_highlighted: bool,
+    /// Applies selection styling and role-appropriate selection semantics.
+    #[props(default)]
+    is_selected: bool,
+    /// Keeps the native action keyboard-reachable while preventing activation.
+    #[props(default)]
+    is_disabled: bool,
     #[props(default)] align: ItemAlign,
     #[props(default)] density: ItemDensity,
     #[props(default)] layout: ItemLayout,
@@ -81,6 +107,20 @@ pub fn Item(
     #[props(default)] style: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
+    let has_action = href.is_some() || onclick.is_some();
+    let is_blocked = is_disabled || href.as_deref().is_some_and(|href| !is_safe_url(href));
+    let (target, rel) = link_target_and_rel(target, rel);
+    let can_select = attributes.iter().any(|attribute| {
+        attribute.name == "role"
+            && matches!(&attribute.value, AttributeValue::Text(role) if matches!(role.as_str(),
+                "option" | "tab" | "row" | "gridcell" | "columnheader" | "rowheader" | "treeitem"))
+    });
+    let has_parent_role = attributes.iter().any(|attribute| {
+        attribute.name == "role" && matches!(&attribute.value, AttributeValue::Text(_))
+    });
+    let has_current = attributes
+        .iter()
+        .any(|attribute| attribute.name == "aria-current");
     let description = description.filter(|description| match description {
         ItemLabel::Text(text) => !text.is_empty(),
         ItemLabel::Rich(content) => is_renderable(content),
@@ -106,15 +146,84 @@ pub fn Item(
             )
         })
         .collect::<Vec<_>>();
+    let mut attributes = attributes;
+    for (name, value) in [
+        ("data-highlighted", is_highlighted.then_some("highlighted")),
+        ("data-selected", is_selected.then_some("selected")),
+        ("data-disabled", is_disabled.then_some("disabled")),
+        ("data-astryx-item-interactive", has_action.then_some("")),
+        ("aria-disabled", is_blocked.then_some("true")),
+        (
+            "aria-selected",
+            (is_selected && can_select).then_some("true"),
+        ),
+        (
+            "aria-current",
+            (is_selected && !can_select && !has_current).then_some("true"),
+        ),
+    ] {
+        if let Some(value) = value {
+            attributes.retain(|attribute| attribute.name != name);
+            attributes.push(Attribute::new(name, value, None, false));
+        }
+    }
+    let text = rsx! {
+        {render_label(label, if is_inline { Some(1) } else { label_lines }, "astryx-item__label")}
+        if let Some(description) = description {
+            {render_label(description, if is_inline { Some(1) } else { description_lines }, "astryx-item__description")}
+        }
+    };
+    // A semantic parent owns focus and keyboard access, as in the upstream row.
+    if has_parent_role && let Some(handler) = onclick {
+        attributes.retain(|attribute| attribute.name != "onclick");
+        attributes.push(Attribute::new(
+            "onclick",
+            AttributeValue::listener(move |event: Event<PlatformEventData>| {
+                if is_blocked {
+                    cancel_disabled_click(&event);
+                } else {
+                    handler.call(event.map(|data| MouseData::from(data)));
+                }
+            }),
+            None,
+            false,
+        ));
+    }
+    let attributes = use_retained_event_attributes(attributes);
+    let body = if has_parent_role {
+        rsx! { span { class: "astryx-item__content", {text} } }
+    } else if href.is_some() {
+        rsx! {
+            a { class: "astryx-item__content astryx-item__action",
+                href: href.filter(|_| !is_blocked),
+                target: target.filter(|_| !is_blocked),
+                rel: rel.filter(|_| !is_blocked),
+                role: is_blocked.then_some("link"),
+                tabindex: is_blocked.then_some(0),
+                "aria-disabled": is_blocked.then_some("true"),
+                onclick: move |event: MouseEvent| { if is_blocked { cancel_disabled_click(&event); } },
+                onkeydown: move |event: KeyboardEvent| { if is_blocked { cancel_disabled_key(&event); } },
+                {text}
+            }
+        }
+    } else if let Some(handler) = onclick {
+        rsx! {
+            button { class: "astryx-item__content astryx-item__action", r#type: "button",
+                "aria-disabled": is_blocked.then_some("true"),
+                onclick: move |event: MouseEvent| {
+                    if is_blocked { cancel_disabled_click(&event); } else { handler.call(event); }
+                },
+                onkeydown: move |event: KeyboardEvent| { if is_blocked { cancel_disabled_key(&event); } },
+                {text}
+            }
+        }
+    } else {
+        rsx! { span { class: "astryx-item__content", {text} } }
+    };
     let content = rsx! {
         {marker.filter(is_renderable)}
         if let Some(start) = start_content.filter(is_renderable) { span { class: "astryx-item__start", {start} } }
-        span { class: "astryx-item__content",
-            {render_label(label, if is_inline { Some(1) } else { label_lines }, "astryx-item__label")}
-            if let Some(description) = description {
-                {render_label(description, if is_inline { Some(1) } else { description_lines }, "astryx-item__description")}
-            }
-        }
+        {body}
         if let Some(end) = end_content.filter(is_renderable) { span { class: "astryx-item__end", {end} } }
     };
     let layout = if is_inline { "inline" } else { "stacked" };
@@ -129,6 +238,30 @@ pub fn Item(
             rsx! { span { class, style, "data-density": density, "data-align": align, "data-layout": layout, ..attributes, {content} } }
         }
     }
+}
+
+fn link_target_and_rel(
+    target: Option<String>,
+    rel: Option<String>,
+) -> (Option<String>, Option<String>) {
+    let target = target.filter(|value| matches!(value.as_str(), "_self" | "_blank"));
+    if target.as_deref() != Some("_blank") {
+        return (target, rel);
+    }
+    let mut tokens: Vec<_> = rel
+        .as_deref()
+        .unwrap_or_default()
+        .split_ascii_whitespace()
+        .collect();
+    for token in ["noopener", "noreferrer"] {
+        if !tokens
+            .iter()
+            .any(|existing| existing.eq_ignore_ascii_case(token))
+        {
+            tokens.push(token);
+        }
+    }
+    (target, Some(tokens.join(" ")))
 }
 
 fn render_label(label: ItemLabel, lines: Option<u32>, class: &'static str) -> Element {

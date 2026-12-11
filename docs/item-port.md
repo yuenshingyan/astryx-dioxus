@@ -1,10 +1,10 @@
-# Static Item checkpoint
+# Item checkpoint
 
 `src/item/` ports the presentational row with native div, li, or span roots, marker and leading/trailing slots, and plain or rich inline content. Plain text ellipsizes by default; inline descriptions yield space before labels. Static rows add no focus stop of their own.
 
-Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Item/Item.tsx` (`33a18f0c2710315510d38ea5edbbb9460bfbc4bc`) and its spec (`97e278feb8560184cb1e7333555f6864039bf981`). The showcase adapts the basic rows and adds an inline metadata probe. Action and link rows, list marker-column integration, delegated activation, swipe behavior, and remaining catalog arrangements are open.
+Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Item/Item.tsx` (`33a18f0c2710315510d38ea5edbbb9460bfbc4bc`) and its spec (`97e278feb8560184cb1e7333555f6864039bf981`). The showcase adapts the basic rows and adds an inline metadata probe. Custom-root link rows, list marker-column integration, delegated activation, swipe behavior, and remaining catalog arrangements are open. Native action/link rows are added in the Item-closure-05 pass below.
 
-All five standard Rust checks passed. SSR verified root and slot order; Chrome verified compact spacing, inline description truncation, RTL slot order, and List and showcase regressions. Published visual parity and manual assistive technology were not verified. The checklist remains open.
+Historical static checkpoint: all five standard Rust checks passed. SSR verified root and slot order; Chrome verified compact spacing, inline description truncation, RTL slot order, and List and showcase regressions. Published visual parity and manual assistive technology were not verified. The checklist remains open.
 
 ## Item-closure-01 review
 
@@ -42,3 +42,101 @@ Remaining blockers:
   at the pin, with viewport, DPR, theme, fonts, and state metadata, and an executable
   raster comparison of the same port states. The new geometry assertions are not
   an image comparison. No manual device or spoken-output checks are claimed.
+
+## Item-closure-05 review
+
+Reviewed `AGENTS.md`, this checkpoint, recovery notes, the saved baseline
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and historical interactive patch
+`0bb3156357cdcee748a0856225bee429228a97eb`. Baseline/current component blobs
+matched (`67446e387d7c3899e90b31ea67df62e0385f0ccc`) before this pass. The historical
+patch was reviewed, not replayed wholesale: delegation, custom roots, and catalog
+patterns are not silently restored. Re-fetched pinned `Item.tsx` and
+`docs/specs/components/Item/Item.spec.md`; their blob hashes match the source
+references above. Also read the pinned `Item.doc.mjs` prop definitions.
+
+- **Item:05:** Added false-default highlighted/selected/disabled props and token-based
+  state styles. Selection uses role-permitted `aria-selected` or `aria-current`,
+  preserving caller `aria-current`. Disabled native buttons have `aria-disabled`,
+  not `disabled`; disabled anchors retain role/link and tabindex 0 but lose their
+  destination, target, and rel. Shared disabled-event guards block click and
+  Enter/Space activation. Native nodes remain stable across disabled transitions.
+- **Item:06–07:** Existing production line-limit and slot behavior was retained.
+  Added SSR tests for counts 2/7/19/127 on both plain and rich content and separate
+  description counts, plus automatic plain truncation and rich markup retention.
+  Existing `static_row_preserves_slot_order_and_native_root` checks marker/start/
+  title/description/action order. New browser fixtures assert marker-first direct
+  children; icon/avatar/checkbox start content; rich title/description; and
+  badge/time/metadata/action end content. Browser computed clamps assert 7/8 and
+  19/20; plain label overflow asserts ellipsis and nowrap.
+- **Item:08 (partial):** Added native button versus invisible anchor label surfaces,
+  href precedence, validated `_self`/`_blank`, safe URL gating, and case-insensitive
+  merging of safe rel tokens without duplicates. Parent-role rows keep caller-owned
+  keyboard access and add no second native action. The custom-root-link branch is
+  not implemented: the prior root API prerequisite remains open. No replacement of
+  the public `ItemTag` enum or unapproved root-renderer API was introduced.
+
+`item_closure` Rust adds state/default/selection, arbitrary-clamp, plain/rich,
+button/anchor, disabled-markup, unsafe-URL, and parent-role assertions. Browser
+`item_closure` adds sequential Tab access to disabled button and link; Enter,
+Space, synthetic click and pointer-button inertness; native enabled keyboard
+activation after a disabled transition; link Enter navigation; exact target/rel
+attributes; and the content/clamp checks above. Existing `item` Rust/browser
+suites remain regression coverage. No DOM or geometry assertion is a claim of
+visual parity.
+
+Verification performed here: standalone rustfmt, browser JavaScript syntax checks,
+evidence JSON parsing, and `git diff --check`. Cargo and Chrome were not run per
+assignment; all Rust/browser assertions await the coordinator. The coordinator
+must regenerate `assets/astryx.css` from the edited CSS source before browser
+execution; generated stylesheet edits were prohibited in this worktree.
+
+### Integration test repair
+
+Reviewed the coordinator's failure log for integration checkpoint
+`14d989a4a4e06416a4667852d72d1d24b3d08eed` without merging that checkpoint.
+Three callback-bearing SSR fixtures constructed `EventHandler` props before a
+Dioxus runtime existed. Those fixtures now use `render_component`, which creates
+and rebuilds a `VirtualDom` before rendering, so callback construction runs in
+component scope. The disabled-link, unsafe-link, and parent-role assertions now
+match Dioxus SSR's numeric `tabindex=0` serialization (rather than requiring
+quotes). The disabled-button assertion now rejects any explicit tabindex in
+addition to the native disabled attribute, preserving native keyboard access.
+No production changes were needed for these failures.
+
+Re-read the saved baseline and recovery notes, current implementation, and cached
+pinned source/spec; `git hash-object` confirms the source/spec hashes above.
+Standalone rustfmt and `git diff --check` passed for this repair; evidence JSON
+was parsed. Cargo, Chrome, and shared checks remain unrun by instruction; the
+coordinator must rerun the declared Rust/browser suites. The earlier integration
+run failed four tests; this repair is not a claim that their rerun has passed.
+
+### Native keyboard browser-input repair
+
+Reviewed the failure log for integration checkpoint
+`ae308ae8f0b123dec950b0e3b9d1953fc309537e` without merging it. Both focused Rust
+suites passed there (1 `item` test and 11 `item_closure` tests), as did browser
+`item`; browser `item_closure` timed out expecting the first enabled Enter click.
+Its CDP key helper omitted the character payload needed for native Enter
+activation. It now sends `text: '\r'` for Enter and `text: ' '` for Space on
+keydown, matching the existing native Button browser suite. Keyup remains a
+separate event; no synthetic click substitutes for the native enabled checks.
+The same corrected helper exercises the disabled Enter/Space inertness checks.
+No production code changed. Re-read the pinned Item source/spec, saved baseline,
+and recovery notes. Browser syntax, an isolated mock-send assertion of the
+helper's Enter/Space/Tab payloads, evidence JSON parsing, and `git diff --check`
+passed locally. Cargo and Chrome were not run; the coordinator must rerun the
+declared suites. The earlier integration results are not results of this repair.
+
+**BLOCKED prerequisites:**
+
+1. Item:08's root-already-a-link path needs approval/agreement on the additive
+   `render_root: Option<Callback<(Vec<Attribute>, Element), Element>>` API (or
+   approval to break/extend the exhaustive Copy `ItemTag` enum). Then implement
+   and test a role-bearing root anchor with no second anchor and no interactive
+   slot descendants. Native anchor tests do not establish this path.
+2. Pinned appearance for Item:05–08 needs reproducible upstream captures at the
+   pin (viewport, DPR, theme, fonts, state metadata) and an executable raster
+   comparison against matching Rust states. No such reference captures/comparison
+   were supplied or produced; browser execution was prohibited. No manual device
+   checks or spoken-output verification are claimed. Parent closure remains with
+   the coordinator.
