@@ -97,11 +97,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${ranges}[5].dataset.value === '70' && ${ranges}[6].min === '80'`);
   assert.deepEqual(await formValues(), [['volume', '0'], ['bounds', '70'], ['bounds', '80']]);
 
-  const point = expression => evaluate(`(() => {
+  const point = expression => evaluate(`(async () => {
     const element = ${expression};
-    element.scrollIntoView({block: 'center'});
-    const {x, y, width, height} = element.getBoundingClientRect();
-    return {x: x + width / 2, y: y + height / 2};
+    element.scrollIntoView({block: 'center', behavior: 'instant'});
+    // CDP's wheel acknowledgement does not wait for compositor scrolling.
+    // Measure a settled target, not a coordinate that moves before pointerdown.
+    let previous;
+    let stable = 0;
+    for (let frame = 0; frame < 300; frame++) {
+      await new Promise(requestAnimationFrame);
+      const {x, y, width, height} = element.getBoundingClientRect();
+      const current = JSON.stringify([x, y, width, height]);
+      stable = current === previous ? stable + 1 : 0;
+      if (stable === 10) return {x: x + width / 2, y: y + height / 2};
+      previous = current;
+    }
+    throw new Error('Slider pointer target did not settle: ' + ${JSON.stringify(expression)});
   })()`);
   const shift = (p, dx, dy = 0) => ({x: p.x + dx, y: p.y + dy});
   const mouse = (type, p, down = false, pointerType = 'mouse') => send('Input.dispatchMouseEvent', {
@@ -208,16 +219,32 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   const price = `Array.from(document.querySelectorAll('#slider-examples [role=group]')).find(el => document.getElementById(el.getAttribute('aria-labelledby'))?.textContent === 'Price range')`;
   const priceThumbs = `${price}.querySelectorAll('input[type=range]')`;
+  assert.ok(await evaluate(`(() => {
+    const carrier = ${price}.querySelector('.astryx-slider__range-event');
+    window.sliderRangeReports = [];
+    for (const type of ['input', 'change']) {
+      carrier.addEventListener(type, () => window.sliderRangeReports.push([type, carrier.textContent]));
+    }
+    return carrier instanceof HTMLSpanElement && carrier.hidden;
+  })()`));
   await evaluate(`${priceThumbs}[0].focus()`);
   await press('End', 35);
   await waitFor(`${priceThumbs}[0].dataset.value === '80' && ${priceThumbs}[1].dataset.value === '80'`);
   const shared = await point(`${priceThumbs}[1].nextElementSibling`);
+  assert.ok(await evaluate(`Array.from(${priceThumbs}).includes(document.elementFromPoint(${shared.x}, ${shared.y}))`),
+    'Coincident-thumb pointerdown must hit a Price range input');
   await mouse('mousePressed', shared, true);
   await mouse('mouseMoved', shift(shared, 35), true);
   await waitFor(`${priceThumbs}[0].dataset.value === '80' && Number(${priceThumbs}[1].dataset.value) > 80`);
   await mouse('mouseMoved', shift(shared, -35), true);
   await waitFor(`Number(${priceThumbs}[0].dataset.value) < 80 && ${priceThumbs}[1].dataset.value === '80' && document.activeElement === ${priceThumbs}[0]`);
+  const reversed = await evaluate(`Array.from(${priceThumbs}, input => input.dataset.value).join(',')`);
   await mouse('mouseReleased', shift(shared, -35));
+  await waitFor(`window.sliderRangeReports.some(([type, value]) => type === 'change' && value === ${JSON.stringify(reversed)})`);
+  const rangeReports = await evaluate('window.sliderRangeReports');
+  assert.ok(rangeReports.some(([type, value]) => type === 'input' && Number(value.split(',')[1]) > 80));
+  assert.ok(rangeReports.some(([type, value]) => type === 'input' && value === reversed));
+  assert.deepEqual(rangeReports.at(-1), ['change', reversed]);
 
   // Enable coarse input and tap a label that sits in the visible thumb's 48 px target.
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
