@@ -49,6 +49,10 @@ Reviewed `docs/queue-recovery.md` and saved tip `f8e2af3084dc5cf820d73b6f3006449
 
 Ran standalone rustfmt, JavaScript syntax validation, and `git diff --check`. Cargo and Chrome were intentionally not run; the coordinator must run `code_block`, `code_block_closure`, and `code_block.browser`. Pinned appearance remains **BLOCKED**: reproducible pinned-upstream captures of the size/container matrix with fixed theme, font, viewport and engine, plus actual Rust captures and an image-comparison test, are required. No such CodeBlock reference captures were supplied. Lexical parity and browser parity for every language remain open, as scoped in the assignment; no manual device or spoken-output verification is claimed.
 
+## CodeBlock-closure-01 integration repair
+
+The coordinator's check at `5b90613eebbb45eeb37613045cea437e8c91e806` passed both focused Rust suites (12 and 2 tests) but failed `code_block.browser` at the collapsed excerpt copy click. The test selected `button:last-child`, which no longer matches the tooltip-bearing IconButton trigger. The test now uses `button.astryx-code-block__copy`, asserts exactly one matching control and its initial accessible name, and retains the collapsed-copy, exact-source, retained-region and callback assertions. No production code changed. JavaScript syntax and whitespace checks passed locally; Cargo and Chrome were not run, as instructed. The coordinator must rerun the declared browser suite. The pinned appearance reference/capture blocker above is unchanged.
+
 ## Agent-08 checklist follow-up
 
 **Implemented (02, 07–08, 11–12):** Auto now follows the pinned WebKit user-agent guard. Diff headers keep the marker column while retaining raw header text. A terminating newline no longer adds a gutter row or enables disclosure at the threshold; the newline is still present in the rendered and copied source. Copy now uses the shared ghost `IconButton` and tooltip, with a check or cross and a matching accessible name on completion. The distinct live regions and exact-source write are unchanged.

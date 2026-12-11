@@ -46,7 +46,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const toggle = `${disclosure}.querySelector('button[aria-expanded]')`;
   const actions = `${disclosure}.querySelector('.astryx-code-block__actions')`;
   const save = `${actions}.querySelector('button:first-child')`;
-  const copy = `${actions}.querySelector('button:last-child')`;
+  // Copy's tooltip may append siblings after its trigger; target the control, not its position.
+  const copy = `${actions}.querySelector('button.astryx-code-block__copy')`;
   const region = `document.getElementById(${toggle}.getAttribute('aria-controls'))`;
   const [cardPaint, ...rowPaints] = await evaluate(`[
     getComputedStyle(${region}.closest('.astryx-code-block')).backgroundColor,
@@ -69,6 +70,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${save}.focus()`);
   await press('Enter', 'Enter', 13, '\r');
   await waitFor(`${save}.textContent.trim() === 'Saved' && ${region}.hidden && document.activeElement === ${save}`);
+  assert.equal(await evaluate(`${actions}.querySelectorAll('button.astryx-code-block__copy').length`), 1);
+  assert.equal(await evaluate(`${copy}.getAttribute('aria-label')`), 'Copy code');
   await evaluate(`${copy}.click()`);
   await waitFor(`${disclosure}.querySelector('[data-code-block-status]').textContent === 'Copied code'`);
   assert.equal(await evaluate('window.copiedCode'), await evaluate(`${pre}.querySelector('code').textContent`));
