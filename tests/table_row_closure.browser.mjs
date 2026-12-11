@@ -2,16 +2,21 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 import {neutral, referenceTable} from './fixtures/table-row-closure/reference.mjs';
 
-const clip = {x: 0, y: 0, width: 280, height: 180, scale: 1};
+const tile = {width: 280, height: 180};
+const columns = 4;
+const clip = {x: 0, y: 0, width: columns * tile.width, height: 5 * tile.height, scale: 1};
 
-function mountCapture({width, height}, scheme, {surface, ink}, settings, markup) {
+function mountCapture({width, height}, columns, index, scheme, {surface, ink}, settings, markup) {
   const host = document.createElement('div');
-  host.id = 'table-row-capture';
-  host.style.cssText = `position:fixed;inset:0 auto auto 0;z-index:2147483647;` +
+  host.id = `table-row-capture-${index}`;
+  const x = (index % columns) * width;
+  const y = Math.floor(index / columns) * height;
+  host.style.cssText = `position:fixed;left:${x}px;top:${y}px;z-index:2147483647;` +
     `box-sizing:border-box;width:${width}px;height:${height}px;padding:8px;direction:ltr;` +
     `background:${surface};color:${ink};color-scheme:${scheme};font:400 18px/1.4286 Figtree;`;
   if (markup !== null) {
-    host.innerHTML = markup;
+    // Reference rules must not leak into neighboring settings in the contact sheet.
+    host.innerHTML = markup.replaceAll('.row-reference', `#${host.id} .row-reference`);
   } else if (settings === null) {
     host.innerHTML = '<table style="border-spacing:0;text-align:start"><tbody></tbody></table>';
     host.querySelector('tbody').append(document.getElementById('project-hours-row').cloneNode(true));
@@ -34,7 +39,8 @@ function mountCapture({width, height}, scheme, {surface, ink}, settings, markup)
   document.getElementById(host.id)?.remove();
   document.body.append(host);
   const {left, top, right, bottom, width: tableWidth, height: tableHeight} = host.querySelector('table').getBoundingClientRect();
-  return tableWidth > 0 && tableHeight > 0 && left >= 8 && top >= 8 && right <= width - 8 && bottom <= height - 8;
+  return tableWidth > 0 && tableHeight > 0 && left >= x + 8 && top >= y + 8 &&
+    right <= x + width - 8 && bottom <= y + height - 8;
 }
 
 async function firstPixelMismatch(reference, output, {width, height}) {
@@ -73,45 +79,79 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       faces.some(face => face.status === 'loaded'))`), true, `local Figtree weight ${weight} loaded`);
   }
 
-  const captureRoot = `document.getElementById('table-row-capture')`;
-  const capture = async (scheme, colors, settings, markup, states, label) => {
-    const args = [clip, scheme, colors, settings, markup].map(value => JSON.stringify(value));
-    assert.equal(await evaluate(`(${mountCapture})(${args.join(',')})`), true, `${label}: full table fits the clip`);
+  const toggles = [false, true];
+  const cases = [null, ...['rows', 'columns', 'grid', 'none'].flatMap(dividers =>
+    toggles.flatMap(isStriped => toggles.map(hasHover => ({dividers, isStriped, hasHover}))))];
+  const states = [null, 1, 0];
+  // Keep every setting and exact pixel assertion, but capture 17 tiles together.
+  // Real pointer hit-testing remains covered by table_row; forced :hover lets
+  // this paint-only comparison batch rows without 150+ compositor captures.
+  await send('DOM.enable');
+  await send('CSS.enable');
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1199, y: 1599});
+  const capture = async (scheme, colors, isReference) => {
+    await evaluate(`(() => {
+      document.getElementById('table-row-capture-backing')?.remove();
+      const backing = document.createElement('div');
+      backing.id = 'table-row-capture-backing';
+      backing.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483646;' +
+        'width:${clip.width}px;height:${clip.height}px;background:${colors.surface}';
+      document.body.append(backing);
+    })()`);
+    for (const [index, settings] of cases.entries()) {
+      const markup = isReference ? referenceTable(settings, colors) : null;
+      const args = [tile, columns, index, scheme, colors, settings, markup].map(value => JSON.stringify(value));
+      assert.equal(await evaluate(`(${mountCapture})(${args.join(',')})`), true,
+        `${scheme}/case ${index}: full table fits its tile`);
+    }
+    const {root} = await send('DOM.getDocument');
+    const rows = await Promise.all(cases.map(async (_, index) => {
+      const {nodeIds} = await send('DOM.querySelectorAll', {
+        nodeId: root.nodeId, selector: `#table-row-capture-${index} tbody tr`,
+      });
+      return nodeIds;
+    }));
     const images = [];
-    for (const index of states) {
-      const row = `${captureRoot}.querySelector('tbody').rows[${index}]`;
-      const point = index === null ? {x: 2, y: 2} : await evaluate(`(() => {
-        const {left, width, top, height} = ${row}.getBoundingClientRect();
-        return {x: left + width / 2, y: top + height / 2};
-      })()`);
-      await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...point});
-      await waitFor(index === null ? `!${captureRoot}.querySelector('tr:hover')` : `${row}.matches(':hover')`);
+    let previous = null;
+    for (const state of states) {
+      await Promise.all(rows.map(async nodes => {
+        if (previous !== null) {
+          await send('CSS.forcePseudoState', {nodeId: nodes[Math.min(previous, nodes.length - 1)], forcedPseudoClasses: []});
+        }
+        if (state !== null) {
+          await send('CSS.forcePseudoState', {nodeId: nodes[Math.min(state, nodes.length - 1)], forcedPseudoClasses: ['hover']});
+        }
+      }));
+      const paints = await evaluate(`Array.from({length: ${cases.length}}, (_, index) => {
+        const body = document.querySelector('#table-row-capture-' + index + ' tbody');
+        const row = body.rows[${state === null ? 0 : state}] ?? body.rows[0];
+        return {hover: row.matches(':hover'), background: getComputedStyle(row).backgroundColor};
+      })`);
+      for (const [index, paint] of paints.entries()) {
+        assert.equal(paint.hover, state !== null, `${scheme}/case ${index}: requested pseudo-state`);
+        if (isReference && state === 0 && cases[index]?.hasHover) {
+          assert.notEqual(paint.background, 'rgba(0, 0, 0, 0)',
+            `${scheme}/case ${index}: reference hover paints the unstriped row`);
+        }
+      }
       await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
       const {data} = await send('Page.captureScreenshot', {format: 'png', clip});
       images.push(data);
+      previous = state;
     }
     return images;
   };
 
-  const toggles = [false, true];
-  const cases = [null, ...['rows', 'columns', 'grid', 'none'].flatMap(dividers =>
-    toggles.flatMap(isStriped => toggles.map(hasHover => ({dividers, isStriped, hasHover}))))];
   for (const [scheme, colors] of Object.entries(neutral)) {
-    for (const settings of cases) {
-      const label = settings === null ? `${scheme}/standalone` :
-        `${scheme}/${settings.dividers}/striped=${settings.isStriped}/hover=${settings.hasHover}`;
-      const states = [null, settings === null ? 0 : 1];
-      if (settings?.hasHover && settings.isStriped) states.push(0);
-      const expected = await capture(scheme, colors, settings, referenceTable(settings, colors), states, label);
-      if (settings?.hasHover) {
-        assert.notEqual(expected[0], expected.at(-1), `${label}: reference must show hover on an unstriped row`);
-      }
-      const actual = await capture(scheme, colors, settings, null, states, label);
-      for (const [i, state] of states.entries()) {
-        const args = [expected[i], actual[i], clip].map(value => JSON.stringify(value));
-        const mismatch = await evaluate(`(${firstPixelMismatch})(${args.join(',')})`);
-        assert.equal(mismatch, null, `${label}/${state === null ? 'idle' : `body row ${state + 1} hovered`}: ${JSON.stringify(mismatch)}`);
-      }
+    const expected = await capture(scheme, colors, true);
+    const actual = await capture(scheme, colors, false);
+    for (const [i, state] of states.entries()) {
+      const args = [expected[i], actual[i], clip].map(value => JSON.stringify(value));
+      const mismatch = await evaluate(`(${firstPixelMismatch})(${args.join(',')})`);
+      const caseIndex = mismatch && Math.floor(mismatch.y / tile.height) * columns + Math.floor(mismatch.x / tile.width);
+      assert.equal(mismatch, null,
+        `${scheme}/${state === null ? 'idle' : `body row ${state + 1} hovered`}/case ${caseIndex} ` +
+        `(${JSON.stringify(cases[caseIndex])}): ${JSON.stringify(mismatch)}`);
     }
   }
   assert.deepEqual(exceptions, []);

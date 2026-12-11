@@ -505,4 +505,112 @@ parsing and whitespace checks passed. Cargo, Chrome, runtime suites and services
 were deliberately not run; the coordinator executes the declared suites on the
 combined commit and retains parent closure.
 
+## Table-closure-37 audit (partial; BLOCKED)
+
+Read `AGENTS.md`, README guidance, all eight Table-family port notes, the tree,
+column-settings-state and sortable-state notes, and `docs/queue-recovery.md`.
+Reviewed saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: only Stack
+Toast verifier changes, not a Table patch to recover. Retrieved and read all
+four assigned CLI template `.tsx`/`.doc.mjs` pairs at upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected current Table props,
+Table-owned stripe/hover CSS, nested tree and sortable showcases, and focused
+suites. Existing behavior was retained; production, showcase and styles did
+not change.
+
+- **Table:37:** Existing `table_row` checks alternating colors, expansion-panel
+  parity, hover replacement, opt-out and disabled/header exclusions.
+  `table_row_closure` compares every RGBA pixel with an independent pinned-source
+  row replay in Neutral light/dark, including even/odd hover. This establishes
+  scoped row paint, not full recipe parity. The named five-user Striped Rows
+  recipe with weighted Email and 80px Age is absent. Its exact sizing requires
+  the coordinator-approved compatible Table-owned width contract already recorded
+  above, then the matching recipe and full-recipe image comparisons.
+- **Table:38:** Added `table_closure` comparisons of all Name/Kind/Size headers
+  and every initial/expanded cell of the mounted nested tree, aggregate command
+  labels, exact collapsed roots, and disconnection of all four removed descendant
+  DOM rows. Existing `use_table_tree_state` additionally checks old draft-node
+  disconnection, distinct fresh empty draft on reopening, descendant expansion
+  memory and collapse-all clearing. Its Rust suite asserts missing descendant
+  cell content rather than CSS hiding. The example already composes both hooks;
+  no ownership rewrite was needed. Its manual 90px headings do not establish the
+  pinned proportional/fixed column contract or appearance.
+- **Table:39:** Existing `use_table_column_settings_state` browser assertions
+  already check the named Columns dialog/checkboxes, essential Name protection,
+  keyboard Email toggle with exact cell projections, append-on-restore, Reset
+  restoring all three pinned members in default column order, and Escape/focus
+  return. Rust checks config handoff and default reset behavior. No redundant
+  test or production change was needed.
+- **Table:40:** Added real CDP pointer press/release for Customer click then
+  Shift-click Total, exact seven-order arrays and live sort readout, primary and
+  secondary priority descriptions, both ascending attributes, and right-aligned
+  totals. Ordinary Total click then must replace Customer and produce the exact
+  descending total order/readout. Existing `use_table_sortable_state` continues
+  to check keyboard activation and Shift step/removal; Rust checks state priority.
+
+**Full-recipe pinned appearance remains BLOCKED for all four.** Supply
+reproducible reference captures of the pinned recipes, recording revision,
+viewport/DPR, local font, theme and relevant hover/expansion/picker/sort state;
+then matching port captures and executable raster comparisons. The existing
+row replay proves only row paint. DOM, data, state and computed-style assertions
+here are not full-recipe visual comparisons. No manual device or spoken-output
+result is claimed.
+
+Existing executable suites and assertion mappings are declared in
+`docs/closure-evidence/Table-closure-37.json`. Local checks: Node syntax for
+`table_closure`, evidence JSON parsing and `git diff --check`. Cargo, Chrome,
+runtime suites and services were deliberately not run; the coordinator runs the
+declared suites on the combined commit and retains parent closure.
+
+### Table-closure-37 integration timeout repair
+
+Checkpoint `de608b135118aa3590f280113a230ff88f12cc1a` passed the declared
+Rust suites and `table_row`, but `table_row_closure` exceeded the runner's
+75-second limit. The paint suite previously requested 152 individual screenshots.
+It now captures seventeen fixed 280x180 tiles in a 1120x900 contact sheet: the
+standalone row and all sixteen divider/stripe/hover combinations, in both
+Neutral schemes. Idle and both body-row hover states yield twelve screenshots
+in total. Each reference tile's CSS is scoped to prevent cross-case leakage;
+a solid backing prevents unrelated showcase paint in unused sheet space.
+CDP forces and verifies each row's `:hover` for batched paint captures; existing
+`table_row` still verifies real pointer hit-testing. Exact RGBA comparison,
+local Figtree loading, per-tile fit, hover-reference paint and exception checks
+remain. Failures identify the case from the mismatching pixel coordinates.
+No timeout increase, retries, production change or integration merge was made.
+Node syntax, evidence JSON and whitespace checks passed locally. An inline
+Node test of the actual comparator with synthetic decoded pixels also passed:
+identical atlas equality, last-row mismatch/case-16 localization, and blank
+reference rejection. This does not execute Chromium or validate real captures.
+Cargo, Chrome and runtime suites remain deliberately unrun; coordinator execution must verify
+the repair's runtime and timing. The full-recipe appearance prerequisites above
+remain BLOCKED; this is still only the scoped row replay.
+
+### Table-closure-37 shared behavioral-suite timeout repair
+
+Checkpoint `3a6cfcb699cbda5ff714faea580a55404b279326` passed the declared
+Rust suites, then timed out in `table_closure` at 75 seconds. The log does not
+identify an individual stalled assertion. Inspection found eight sequential
+full-showcase mounts in that suite. The repair registers the same eight
+scenarios and runs them in one target with one navigation, eliminating seven
+redundant WASM/showcase initializations without removing assertions, increasing
+timeouts or adding retries. Each scenario logs its name and elapsed time, and
+errors retain their cause with the scenario name.
+
+The manual products scenario's IntersectionObserver override now installs
+before the shared navigation, preserving its initial four-row batch even when
+earlier interactions scroll. The final sort-glyph scenario explicitly clears
+the first scenario's descending Total sort and verifies the no-sort readout
+before checking Customer's unsorted/ascending/descending glyphs. Other scenarios
+operate on separate fixtures. Production, shared helpers, verifier scripts and
+suite declarations are unchanged; no integration checkpoint was merged.
+
+Local checks passed: Node syntax, evidence JSON parsing, whitespace, and an
+offline execution of the actual dispatcher with scenario bodies substituted by
+a recorder. That check asserts one target, one navigation, eight unique scenario
+registrations, and the observer override preceding navigation. It does not run
+DOM assertions, prove browser behavior, or establish the repaired runtime.
+Cargo, Chrome, runtime browser suites and services remain unrun as instructed;
+the coordinator must execute the declared suites within its unchanged budget.
+Full-recipe visual references and width-contract prerequisites above remain
+BLOCKED. Parent closure remains with the coordinator.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.

@@ -3258,7 +3258,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "45001741f4b70d7e40f85c972a859ee017073f36"
+    }
   },
   {
     "id": "Table-parent-review",
