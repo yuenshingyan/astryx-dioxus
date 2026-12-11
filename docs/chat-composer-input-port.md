@@ -74,6 +74,62 @@ and `git diff --check` passed. The simulation is not a browser behavior check.
 Cargo and Chrome remain unrun by instruction; executable suite verification is
 still delegated to the coordinator. The token foundation blockers are unchanged.
 
+## Closure-13 audit (requirements 13, 14 and 15)
+
+Reviewed `AGENTS.md`, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast runner changes only).
+Retrieved the three assigned `.doc.mjs` / `.tsx` template pairs and core
+`ChatComposerInput.tsx`, `useChatDictation.ts`, `useSpeechRecognition.ts`, and
+`useChatPasteAsToken.ts` from `meta/astryx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected the current Rust input,
+its JS bridge, dictation and speech hooks, showcase and focused suites.
+Production code is unchanged.
+
+- **13 — BLOCKED:** the pinned Slash Commands example searches summarize,
+  translate, search, code and help, includes descriptions, and selects yellow
+  tokens with matching `/command` labels and serialized values. The textarea
+  has no trigger/search/token API. Prerequisite: requirement-01 rich editor and
+  upstream-owned `useTriggerMenu`, token insertion and serialization integration,
+  then the named slash-command example and executable selection assertions.
+- **14 — partial / BLOCKED:** existing hooks forward provider locale, separate
+  interim text from committed text, deduplicate final result slots, and stay
+  unsupported until the browser reports support. The dictation showcase now
+  explicitly uses a `fr-FR` provider. `chat_composer_input_closure.browser` mocks
+  only recognition before mount and asserts the constructed session's `lang`,
+  interim preview without draft mutation, one-shot final insertion after a
+  replayed slot, stop preserving the draft, and disabled/off unsupported state
+  after reload. It runs through the real Rust hook and input bridge when the
+  coordinator executes it. It deliberately does not claim the adjacent preview
+  is an inline ghost. Prerequisite for that missing behavior: rich editable
+  selection/ghost integration under the original dictation owner.
+  `dictation_showcase_starts_unsupported_with_disabled_start_control` in
+  `chat_composer_input` asserts SSR status, Message/Start names, disabled Start
+  and one field/control. Neither suite was executed here.
+- **15 — BLOCKED:** upstream uses configurable threshold 40 and a neutral
+  `Pasted note` factory, leaving text of length <=40 inline and converting
+  41–200-character pastes too. This is example policy, not fixed styling. The
+  current input lacks `paste_as_token`, `insert_token`, and
+  `use_chat_paste_as_token`. Prerequisite: requirement-01 token foundation and
+  the upstream-owned paste hook, followed by 40/41/200-character boundary,
+  token label/value, short-inline and expansion assertions. Existing generic
+  paste takeover tests do not prove this policy. No inert substitute was added.
+
+Pinned appearance for these examples is **BLOCKED** pending reproducible
+upstream rendered captures (pin, theme, fonts, viewport and states recorded)
+plus an executable comparison against actual Rust renders. No reference captures
+were supplied; no DOM assertion is presented as a visual comparison. Parent
+closure remains with the coordinator. No manual device or spoken-output checks
+are claimed.
+
+Locally passed: Node syntax check of `chat_composer_input_closure.browser`,
+direct rustfmt on the two changed Rust files, and `git diff --check`. A Node-only
+mock harness executed the actual speech JS and asserted language forwarding,
+interim emission, one final per replayed slot, unsupported no-op and abort/handler
+cleanup on disposal. This is not browser/provider integration verification.
+Cargo, Chrome, browser execution and the shared suites were not run, as instructed.
+Coordinator suites: `chat_composer_input` (Rust) and
+`chat_composer_input_closure` (browser).
+
 ## Closure-10 audit (requirements 10, 11 and 12)
 
 Reviewed the project instructions, recovery notes, and saved result

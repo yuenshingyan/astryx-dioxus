@@ -3,7 +3,19 @@ import {withTarget} from './card_metrics.mjs';
 
 // Behavioral coverage only: this suite does not assert pinned appearance or tokens.
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
-  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8262'});
+  // Mock only the external recognition boundary, before hooks mount. No mic/audio.
+  const mock = await send('Page.addScriptToEvaluateOnNewDocument', {source: `
+    window.__closureRecognition = [];
+    window.SpeechRecognition = class {
+      constructor() { window.__closureRecognition.push(this); }
+      start() { this.onstart?.(); }
+      stop() { this.onend?.(); }
+      abort() {}
+    };
+    window.webkitSpeechRecognition = undefined;
+  `});
+  const url = process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8262';
+  await send('Page.navigate', {url});
   const root = "document.querySelector('#chat-composer-input-closure')";
   const field = `${root}.querySelector('textarea')`;
   const result = name => `${root}.querySelector('[data-result="${name}"]').textContent`;
@@ -56,6 +68,45 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${result('files')} === 'pasted-a.txt,pasted-b.txt'`);
   assert.equal(await evaluate(`${result('paste')}`), claimed, 'attachments bypass plain-text hook');
   assert.equal(await evaluate(`${field}.value`), 'leftplain', 'attachments never insert accompanying text');
+  const voice = "document.querySelector('#chat-composer-input-dictation')";
+  const voiceField = `${voice}.querySelector('textarea')`;
+  const voiceButton = `${voice}.querySelector('button')`;
+  const preview = `${voice}.querySelector('[aria-hidden="true"]')`;
+  await waitFor(`${voice} && !${voiceButton}.disabled`);
+  await evaluate(`${voiceField}.focus(); ${voiceButton}.click()`);
+  await waitFor(`${voice}.querySelector('[role="status"]').textContent === 'Listening'`);
+  assert.equal(await evaluate('window.__closureRecognition.length'), 1);
+  assert.equal(await evaluate('window.__closureRecognition[0].lang'), 'fr-FR', 'dictation uses enclosing provider locale');
+  assert.equal(await evaluate('window.__closureRecognition[0].interimResults'), true);
+  const transcript = results => evaluate(`window.__closureRecognition[0].onresult({results:
+    ${JSON.stringify(results)}.map(([text, isFinal]) => Object.assign([{transcript:text}], {isFinal}))
+  })`);
+  await transcript([['bonjour', false]]);
+  await waitFor(`${preview}?.textContent === 'bonjour'`);
+  assert.equal(await evaluate(`${voiceField}.value`), '', 'partial transcript never enters committed draft');
+  // This is the existing adjacent preview, NOT an inline-at-caret ghost parity assertion.
+  await transcript([['bonjour', true]]);
+  await waitFor(`${voiceField}.value === 'bonjour'`);
+  await transcript([['bonjour', true], ['suite', false]]);
+  await waitFor(`${preview}?.textContent === 'suite'`);
+  assert.equal(await evaluate(`${voiceField}.value`), 'bonjour', 'replayed finalized slot inserts only once');
+  await evaluate(`${voiceButton}.click()`);
+  await waitFor(`${voice}.querySelector('[role="status"]').textContent === 'Ready'`);
+  await waitFor(`!${preview}`);
+  assert.equal(await evaluate(`${voiceField}.value`), 'bonjour', 'stop preserves finalized draft');
+
+  await send('Page.removeScriptToEvaluateOnNewDocument', {identifier: mock.identifier});
+  await send('Page.addScriptToEvaluateOnNewDocument', {source: `
+    window.SpeechRecognition = undefined;
+    window.webkitSpeechRecognition = undefined;
+  `});
+  await send('Page.navigate', {url});
+  await waitFor(voice);
+  await waitFor(`${voice}.querySelector('[role="status"]').textContent === 'This browser has no speech recognition'`);
+  assert.equal(await evaluate(`${voiceButton}.disabled`), true, 'unsupported dictation stays off');
+  await evaluate(`${voiceButton}.click()`);
+  assert.equal(await evaluate(`${voiceField}.value`), '');
+  assert.equal(await evaluate(`${voice}.querySelector('[role="status"]').textContent`), 'This browser has no speech recognition');
   assert.deepEqual(exceptions, []);
-  console.log('ChatComposerInput closure: paste takeover, selection replacement, focus/get_value, pasted/dropped files passed');
+  console.log('ChatComposerInput closure: paste/handle/files and mocked locale, interim isolation, one-shot final, unsupported-off passed');
 });
