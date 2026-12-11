@@ -13,7 +13,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${card}?.matches(':popover-open')`);
   await evaluate(`${trigger}.scrollIntoView({block:'center'}); ${trigger}.focus()`);
   assert.equal(await evaluate(`${card}.getAttribute('role')`), 'group');
-  assert.match(await evaluate(`${card}.textContent`), /Jane Doe.*Software Engineer/);
+  assert.equal(await evaluate(`${trigger}.tagName`), 'BUTTON', 'Showcase uses a button trigger');
+  assert.equal(await evaluate(`${trigger}.textContent.trim()`), '@janedoe');
+  assert.equal(await evaluate(`${card}.dataset.placement`), 'above');
+  assert.equal(await evaluate(`${card}.querySelectorAll('.astryx-avatar').length`), 1,
+    'Initially open Showcase includes the profile avatar');
+  assert.equal(await evaluate(`${card}.querySelector('h5').textContent`), 'Jane Doe');
+  assert.ok(await evaluate(`[...${card}.querySelectorAll('span')].some(node => node.textContent === 'Software Engineer')`));
+  assert.equal(await evaluate(`${card}.querySelector('p').textContent`),
+    'Building great products with great people.');
   const escape = async () => {
     for (const type of ['keyDown', 'keyUp']) {
       await send('Input.dispatchKeyEvent', {type, key:'Escape', code:'Escape', windowsVirtualKeyCode:27});
@@ -175,9 +183,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const profile = example('HoverCard — Profile Preview');
   const profileTrigger = `${profile}.querySelector('button')`;
   const profileCard = `${profile}.querySelector('.astryx-hover-card')`;
-  await evaluate(`${profileTrigger}.focus()`);
+  assert.equal(await evaluate(`${profileTrigger}.tagName`), 'BUTTON');
+  assert.equal(await evaluate(`${profileTrigger}.textContent.trim()`), '@janedoe');
+  assert.equal(await evaluate(`${profileCard}.matches(':popover-open')`), false,
+    'Profile Preview starts closed, unlike Showcase');
+  await evaluate(`${profileTrigger}.scrollIntoView({block:'center'})`);
+  await moveTo(profileTrigger);
   await waitFor(`${profileCard}?.matches(':popover-open')`);
-  assert.match(await evaluate(`${profileCard}.textContent`), /Jane Doe.*Design Systems Engineer.*Crafting accessible/);
+  assert.equal(await evaluate(`${profileCard}.dataset.placement`), 'below');
+  assert.equal(await evaluate(`${profileCard}.querySelectorAll('.astryx-avatar').length`), 1);
+  assert.equal(await evaluate(`${profileCard}.querySelector('strong').textContent`), 'Jane Doe');
+  for (const text of [
+    'Design Systems Engineer',
+    'Crafting accessible, scalable design systems for modern teams.',
+  ]) {
+    assert.ok(await evaluate(`[...${profileCard}.querySelectorAll('div')].some(node => node.textContent === ${JSON.stringify(text)})`), text);
+  }
+  assert.equal(await evaluate(`${profileCard}.querySelector('small').textContent`), 'March 2024');
+  await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:1, y:1});
+  await waitFor(`!${profileCard}.matches(':popover-open')`);
+  await evaluate(`${profileTrigger}.focus()`);
+  await waitFor(`${profileCard}.matches(':popover-open')`);
   await escape();
   await waitFor(`!${profileCard}.matches(':popover-open')`);
 
