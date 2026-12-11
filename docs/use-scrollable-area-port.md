@@ -153,6 +153,52 @@ retry, dependency, or scrollbar styling was added. Local Node syntax, evidence
 JSON parsing, and diff whitespace checks passed; executable Rust/browser suites
 remain coordinator-run (no Cargo or Chrome run locally).
 
+## Closure assignment `useScrollableArea-closure-09`
+
+Reviewed `AGENTS.md`, the pinned `packages/core/src/hooks/useScrollableArea.ts`
+and module specification at `476a3153417dbf75c565f7df05b0784e94ddd59e`, the saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier only), and
+`docs/queue-recovery.md` (no additional saved hook patch). Requirements `:09` and
+`:10` already exist in the implementation; production code is unchanged.
+Dioxus uses resolved native attributes/classes/styles rather than StyleX props.
+
+Focused verification added to existing executable suites:
+
+- `use_scrollable_area::resolved_getters_preserve_props_handlers_and_compose_each_ref_once`
+  spreads each getter once onto a native viewport/content pair. It asserts both
+  caller classes, title, data, ARIA description and inline style survive; spoofed
+  owner/content markers are replaced; all ten style-namespace overflow/chaining
+  conflicts are removed from viewport props; exactly one mounted/click listener
+  remains per box. Dispatching events asserts both caller refs run exactly once
+  and both caller click handlers survive composition.
+- `use_scrollable_area.browser` changes sizing through CSSOM rules only (no
+  observed DOM mutations or window resize). Content-only growth must activate
+  `hidden/auto` overflow and block containment; viewport-only growth must restore
+  `clip/clip` and `auto/auto` chaining. Equal-state content growth must retain the
+  registered owner object and publish no extra bridge report. These additions
+  distinguish observing each real box from merely observing its style attribute.
+  Existing assertions cover missing/display-contents content, fitting versus
+  explicit Always Sticky containment, owned accessibility, conflicting inline
+  overflow with unrelated custom CSS retained, logical edges, and cleanup.
+
+Local checks: standalone rustfmt, Node syntax, JSON parsing, and whitespace checks.
+Cargo and Chrome were not run, per assignment. Coordinator commands:
+`cargo test --locked --test use_scrollable_area --test use_scrollable_area_closure`
+and `node tests/use_scrollable_area.browser.mjs`. Execution results remain pending.
+The pinned module explicitly owns no visual representation; no pinned appearance,
+manual device, screen reader, or native gesture verification is claimed for this
+behavior-only assignment. Parent closure and shared showcase registration remain
+coordinator-owned.
+
+### Closure-09 integration repair
+
+The coordinator's `910ab51b990f704b80bdae452d9e9c75f516bace` check found
+`Mutation` missing from the focused test's imports. Added the explicit
+`dioxus::core::Mutation` import used by the mounted/click event assertions;
+production behavior and assertions are unchanged. Standalone rustfmt and
+`git diff --check` passed. Cargo and Chrome were not run; both declared Rust
+suites and the browser suite still require coordinator execution.
+
 ## Blocked integration
 
 - Registering the named examples in the shared showcase requires

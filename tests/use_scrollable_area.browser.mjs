@@ -333,6 +333,37 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     }
   }
 
+  // CSSOM rule changes produce no observed attribute/child-list mutation and no
+  // window resize: each box must independently invalidate through ResizeObserver.
+  await evaluate(`(() => {
+    geom.style.writingMode = 'horizontal-tb'; geom.dir = 'ltr';
+    geom.scrollTo(0, 0);
+    const style = document.createElement('style');
+    document.head.append(style);
+    window.boxRules = style.sheet;
+    boxRules.insertRule('#geometry { width:160px !important; height:100px !important }', 0);
+    boxRules.insertRule('#size { width:80px !important; height:60px !important }', 1);
+    geomController.send([['block', false, true], null, 'content']);
+  })()`);
+  await waitFor(`getComputedStyle(geom).overflow === 'clip' && !owners.get(geom).block.isScrollable`);
+  await evaluate(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+  await evaluate(`boxRules.insertRule('#size { height:240px !important }', boxRules.cssRules.length)`);
+  await waitFor(`owners.get(geom).block.isScrollable && getComputedStyle(geom).overflowY === 'auto'`);
+  assert.deepEqual(await css(), ['hidden', 'auto', 'auto', 'contain'], 'content-only CSSOM resize activates overflow and chaining');
+  assert.deepEqual(await evaluate('owners.get(geom).block'), {isScrollable: true, atStart: true, atEnd: false});
+  await evaluate(`boxRules.insertRule('#geometry { height:260px !important }', boxRules.cssRules.length)`);
+  await waitFor(`!owners.get(geom).block.isScrollable && getComputedStyle(geom).overflow === 'clip'`);
+  assert.deepEqual(await css(), ['clip', 'clip', 'auto', 'auto'], 'viewport-only CSSOM resize restores fitting clip and removes chaining');
+  await evaluate(`boxRules.insertRule('#geometry { height:100px !important }', boxRules.cssRules.length)`);
+  await waitFor(`owners.get(geom).block.isScrollable && getComputedStyle(geom).overflowY === 'auto'`);
+  await evaluate(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+  await evaluate(`window.stableOwner = owners.get(geom); window.stableReportCount = reports.geometry.length;
+    boxRules.insertRule('#size { height:250px !important }', boxRules.cssRules.length)`);
+  await waitFor('geom.scrollHeight === 250');
+  await evaluate(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+  assert.equal(await evaluate('owners.get(geom) === stableOwner'), true, 'equal logical state retains owner object across content resize');
+  assert.equal(await evaluate('reports.geometry.length === stableReportCount'), true, 'equal logical state is not republished after content resize');
+
   await evaluate(`document.getElementById('size').style.display = 'contents'`);
   await waitFor(`!owners.get(geom).inline.isScrollable && !owners.get(geom).block.isScrollable
     && getComputedStyle(geom).overflow === 'clip'`);
