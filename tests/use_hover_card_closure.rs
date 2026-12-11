@@ -2,7 +2,8 @@ use dioxus::prelude::*;
 use dioxus_ssr::render;
 
 use astryx_dioxus::{
-    HoverCardFocusTrigger, HoverCardOptions, LayerPlacement, PopoverAlignment, use_hover_card,
+    HoverCardFocusTrigger, HoverCardOptions, HoverCardTouchTrigger, LayerPlacement,
+    PopoverAlignment, use_hover_card,
 };
 
 #[component]
@@ -30,6 +31,8 @@ fn hook_defaults_are_above_center_auto_and_300_200_ms() {
         "data-hover-delay=\"300\"",
         "data-hide-delay=\"200\"",
         "data-open=\"false\"",
+        "data-hover-touch=\"auto\"",
+        "data-hover-enabled=\"true\"",
     ] {
         assert!(html.contains(attribute), "missing {attribute}: {html}");
     }
@@ -84,5 +87,53 @@ fn hook_serializes_all_focus_policies_and_custom_delays() {
         );
         assert!(html.contains("data-hover-delay=\"650\""), "{html}");
         assert!(html.contains("data-hide-delay=\"400\""), "{html}");
+    }
+}
+
+#[test]
+fn hook_serializes_touch_policies_and_disabled_implicit_triggers() {
+    for (touch_trigger, policy) in [
+        (HoverCardTouchTrigger::Auto, "auto"),
+        (HoverCardTouchTrigger::Tap, "tap"),
+        (HoverCardTouchTrigger::None, "none"),
+    ] {
+        let html = render_options(HoverCardOptions {
+            touch_trigger,
+            is_enabled: false,
+            ..Default::default()
+        });
+        assert!(
+            html.contains(&format!("data-hover-touch=\"{policy}\"")),
+            "{html}"
+        );
+        assert!(html.contains("data-hover-enabled=\"false\""), "{html}");
+    }
+}
+
+#[test]
+fn hook_controlled_visibility_overrides_initial_visibility() {
+    let defaults = HoverCardOptions::default();
+    assert_eq!(defaults.is_open, None);
+    assert!(!defaults.is_default_open);
+    assert!(defaults.is_enabled);
+    assert_eq!(defaults.touch_trigger, HoverCardTouchTrigger::Auto);
+    for is_default_open in [false, true] {
+        for is_open in [None, Some(false), Some(true)] {
+            let html = render_options(HoverCardOptions {
+                is_open,
+                is_default_open,
+                ..Default::default()
+            });
+            let expected = is_open.unwrap_or(is_default_open);
+            assert!(
+                html.contains(&format!("data-open=\"{expected}\"")),
+                "{html}"
+            );
+            assert_eq!(
+                html.contains("data-hover-controlled=\"true\""),
+                is_open.is_some(),
+                "{html}"
+            );
+        }
     }
 }

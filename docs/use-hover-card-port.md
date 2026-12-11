@@ -57,6 +57,54 @@ and shared checks were not run, as instructed; coordinator execution is required
 No manual device checks or spoken-output checks were performed. Parent closure
 remains with the coordinator.
 
+## useHoverCard-closure-05 follow-up
+
+Reviewed `AGENTS.md`, both port notes, recovery notes, the saved hook/controller
+at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and freshly downloaded upstream
+`useHoverCard.tsx` and descriptor at the pinned revision. The saved and current
+hook/controller have no diff. Requirements 05–08 already exist; no production
+implementation or CSS was changed.
+
+- **05:** Extended the direct-hook policy probe with caller-controlled touch
+  options. Browser `use_hover_card_closure` completes CDP taps, checks native click
+  delivery, auto action suppression, auto non-action and aria-disabled disclosure,
+  tap action disclosure, and none suppression even for aria-disabled controls.
+- **06:** The probe now toggles enablement. The same browser suite asserts hover
+  and focus stay closed for 750ms while disabled and focus opens after re-enabling.
+  Existing default/custom-delay tests exercise enabled hover and focus.
+- **07:** Rust `hook_controlled_visibility_overrides_initial_visibility` checks
+  all six controlled/initial combinations and controlled-marker presence. Browser
+  `use_hover_card` already exercises uncontrolled focus/exit and force-hidden
+  rejection of show/focus/hover. Extended its force-open test to assert hover
+  departure cannot close the surface or duplicate visibility notifications.
+- **08:** Existing `use_hover_card` checks exact shown/hidden counts for repeated
+  commands, focus transitions and controlled updates, and pending-show cancellation.
+  Added direct-hook `beforetoggle` timing comparisons: commands must complete in
+  less than 350ms despite configured 650/400ms intent delays.
+
+Declared executable suites: Rust `use_hover_card`, `use_hover_card_closure`;
+ browser `use_hover_card`, `use_hover_card_closure`, and existing `hover_card`
+(initial-open direct hook). Local checks: standalone rustfmt, both changed Node
+suite syntax checks, evidence JSON parsing, and Git whitespace. Cargo, Chrome,
+Rust/browser suite execution and shared checks were not run, as instructed;
+coordinator execution remains required. No manual device or spoken-output checks.
+Parent closure belongs to the coordinator. Evidence is recorded in
+`docs/closure-evidence/useHoverCard-closure-05.json`.
+
+### Integration repair: preserve the CSS anchor
+
+Checkpoint `25b01c08f703eeea5b430fdfd8bed3fde4e4384d` passed the focused
+Rust suites and browser `hover_card`/`use_hover_card`, then failed
+`use_hover_card_closure` at `ltr above/start: 0 not within 2px of 500`.
+The non-action touch fixture replaced the trigger's entire `style.cssText`,
+erasing the controller-owned `anchor-name` before the geometry comparisons.
+It now assigns only width/height, preserving unrelated inline properties.
+The suite records the original anchor name and asserts it remains unchanged
+after the touch fixtures. All 24 geometry comparisons remain intact; no
+production changes, retries, or relaxed tolerances were introduced.
+Local repair checks: Node syntax, evidence JSON parsing, and Git whitespace.
+Cargo and Chrome were not run; coordinator browser verification is required.
+
 These behavioral/geometry assertions do not prove pinned appearance. Pinned
 appearance remains **BLOCKED** pending reproducible actual upstream captures
 at the pinned revision with viewport, DPR, theme, font and interaction-state
