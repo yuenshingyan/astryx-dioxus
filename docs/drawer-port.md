@@ -1,5 +1,45 @@
 # Drawer
 
+## Drawer-closure-13 (requirements 13–16)
+
+Reviewed `AGENTS.md`, both component notes, recovery notes and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (queue tooling, no Drawer patch).
+Read `Drawer.tsx`, `Drawer.doc.mjs`, `useDrawerDialogPresence.ts` and the
+Start/Widths/Form/Scrim `.doc.mjs` and `.tsx` pairs directly from Meta Astryx
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production behavior,
+showcase and CSS were retained.
+
+- Rust `drawer_closure` adds
+  `start_showcase_composes_logical_navigation_with_caller_exit` (start side,
+  named nav/destinations, Layout regions and Close) and
+  `width_showcase_exposes_pixel_rem_and_percentage_budgets` (actual controls
+  and initial budget). Existing width prop/form/scrim matrix assertions remain.
+- Browser `drawer` now pauses the actual start-panel transitions and compares
+  entry/exit offsets to one signed panel width in both LTR and RTL, then checks
+  navigation destinations and restored launcher focus. Width comparisons add
+  320px viewports for pixel/rem/percentage budgets and rem at 640/641px.
+  The actual modal hasScrim recipe now also closes from a pointer scrim press.
+- Existing `drawer` assertions cover form protected scrim, Escape, body-only
+  scrolling with a stationary footer, visible Cancel/Save actions and edits;
+  modal versus manual-popover presentation, background focus/actions, Close
+  exits and scroll-lock style. These are behavioral checks, not visual parity.
+
+Validation: standalone rustfmt, Node syntax, JSON parsing and diff whitespace
+checks only. Cargo and Chrome were deliberately not run; coordinator execution
+of Rust `drawer`/`drawer_closure` and browser `drawer` is required. No manual
+hardware or spoken-output checks were performed. Parent closure stays with the
+coordinator.
+
+**BLOCKED (pinned appearance, 13–16):** Need reproducible pinned Start, Widths
+(pixel/rem/percentage at desktop/mobile), Form and both Scrim reference captures
+with viewport, theme, font and direction metadata, plus an executable raster
+comparison against Rust-rendered captures. No such captures/comparison were
+available. The local start recipe adds navigation links, widths adds explanatory
+text/experimental controls, form adds saved-summary/rollback behavior and a footer
+divider, and scrim adds a page action and required sibling. These adaptations
+are not claimed to be visually identical to the pinned templates. DOM geometry
+and computed transforms do not establish pinned appearance parity.
+
 ## Drawer-closure-09 (requirements 09–12)
 
 Reviewed `AGENTS.md`, both port notes, recovery notes and saved Git result
