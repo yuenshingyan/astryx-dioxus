@@ -30,3 +30,51 @@ declarations were compared by inspection; computed inset and hit geometry
 No raster comparison or spoken screen-reader check ran. Parent-owned naming and
 focus integration, automatic catalog localization, and the remaining examples
 and template comparisons still gate completion. No checklist item was closed.
+
+## DialogHeader-closure-05: inline documentation recipes
+
+Reviewed recovery notes and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before editing. That commit changes
+Stack Toast queue verification, not DialogHeader; it contains no header recipe
+patch to recover. Downloaded the pinned `Dialog/DialogHeader.tsx` and
+`Dialog/DialogHeader.doc.mjs` again at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; the component still hashes to
+`71670ee08eb74fb70bad676edde593c923578cf4`. The English inline examples supply
+the exact text, fragment destination, chevronLeft/small icon and neutral Badge
+label used here.
+
+The existing production component already handles requirements 05–08. No
+production Rust or CSS changes were needed. The showcase now adds four explicit
+inline recipes alongside its existing two template previews and focus probe:
+
+- **05 Basic:** Delete file? / This action cannot be undone.; no callback.
+- **06 With close button:** Settings; records each requested boolean without
+  removing the header, exposing caller-owned close behavior for testing.
+- **07 With a link in the subtitle:** Share conversation; preserves the full
+  sentence and `#sharing-policy` link.
+- **08 With start and end content:** Notifications; decorative small
+  chevronLeft before the title and Badge 3 after it, without close compensation.
+
+`dialog_header_closure` Rust tests assert each recipe's SSR contract (native
+heading, absent autofocus, no unwanted close control, named non-submit close,
+policy fragment/sentence, and chevron/title/Badge ordering). The matching browser
+suite checks the mounted recipes, no inline focus stealing, exact icon path and
+Badge label, native link activation, and one `false` close request per pointer,
+Enter and Space activation while the header remains mounted. The existing
+`dialog_header` browser suite now expects all six inline headings. Neither SSR
+nor these DOM/input assertions establishes visual parity.
+
+Validation for this assignment: focused rustfmt, Node syntax checks, and
+`git diff --check` only. Cargo, Chrome, and runtime suites were deliberately not
+run per assignment; the coordinator must run `dialog_header` and
+`dialog_header_closure` Rust/browser suites.
+
+**BLOCKED — pinned appearance for 05–08:** no reproducible upstream raster
+captures for these four inline recipes are present. Required prerequisite:
+reference captures rendered from the pinned React implementation, with recorded
+viewport, device scale, theme/tokens, Figtree font and renderer version, and an
+approved location for those reference assets (the current allowlist contains no
+reference-image directory). Then add and execute an actual output-image
+comparison against the Dioxus recipes. No self-generated Dioxus baseline, DOM
+comparison, manual device check, or spoken-output claim substitutes for that
+comparison. Parent closure remains with the coordinator.
