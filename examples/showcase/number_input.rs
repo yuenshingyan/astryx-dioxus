@@ -15,6 +15,8 @@ pub(super) fn NumberInputExamples() -> Element {
     let mut progress = use_signal(|| Some(75.0));
     let mut team_size = use_signal(|| Some(3.0));
     let mut discount = use_signal(|| Some(50.0));
+    let mut precise = use_signal(|| Some(0.0));
+    let mut precise_changes = use_signal(|| 0);
     let display =
         bounded_quantity().map_or_else(|| "Empty".to_owned(), |value: f64| value.to_string());
     rsx! {
@@ -60,6 +62,17 @@ pub(super) fn NumberInputExamples() -> Element {
                     placeholder: "Enter discount", units: "%", min: 0.0, max: 100.0,
                     on_change: move |next| discount.set(next),
                 }
+            }
+            div { id: "number-input-precision",
+                h3 { "NumberInput — Fractional Steps" }
+                NumberInput { label: "Weight", value: precise(), min: -0.25, max: 1.125,
+                    step: 0.125, units: "kg", placeholder: "Enter weight", has_clear: true,
+                    on_change: move |next| {
+                        precise.set(next);
+                        precise_changes += 1;
+                    },
+                }
+                output { id: "number-input-precision-changes", "{precise_changes}" }
             }
             h3 { "NumberInput — Form Behavior" }
             InternationalizationProvider { locale: "de-DE",

@@ -160,6 +160,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${conflicting}.blur()`);
   await waitFor(`${conflicting}.getAttribute('aria-invalid') === 'true'`);
   assert.equal(await evaluate(`${conflicting}.value`), '5');
+  assert.equal(await evaluate(callerMessage(conflicting)), 'Enter a valid number.');
+  assert.equal(await evaluate(`${conflicting}.getAttribute('aria-valuenow')`), null, 'impossible range never commits a numeric draft');
+  await typeIn(conflicting, '6');
+  await evaluate(`${conflicting}.blur()`);
+  assert.equal(await evaluate(`${conflicting}.value`), '6');
+  assert.equal(await evaluate(`${conflicting}.getAttribute('aria-invalid')`), 'true');
+  await typeIn(conflicting, '');
+  await waitFor(`${conflicting}.getAttribute('aria-invalid') === null`);
   assert.deepEqual(exceptions, []);
   console.log('NumberInput: accessible name and description, keyboard step, draft commits, rejection retention, and form behavior passed');
 });
