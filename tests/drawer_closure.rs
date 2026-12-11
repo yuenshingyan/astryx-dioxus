@@ -32,6 +32,59 @@ fn basic_and_scrim_showcases_compose_named_drawers_with_layout_and_close() {
 }
 
 #[test]
+fn start_showcase_composes_logical_navigation_with_caller_exit() {
+    let html = render_element(rsx! { DrawerExamples {} });
+    let (_, panel) = html
+        .split_once("aria-label=\"Navigation\"")
+        .expect("named start panel");
+    let (panel, _) = panel.split_once("</dialog>").expect("panel end");
+    // Root attributes precede aria-label, so inspect the root independently.
+    let root = html
+        .split("<dialog ")
+        .find(|panel| {
+            panel
+                .split('>')
+                .next()
+                .is_some_and(|root| root.contains("aria-label=\"Navigation\""))
+        })
+        .expect("navigation root")
+        .split('>')
+        .next()
+        .expect("root attributes");
+    assert!(root.contains("data-side=\"start\""), "{root}");
+    assert!(root.contains("--_drawer-width:400px;"), "{root}");
+    for marker in [
+        "astryx-layout",
+        "astryx-drawer-header",
+        "astryx-layout-content",
+        "<nav aria-label=\"Drawer examples\"",
+        "href=\"#drawer-examples\"",
+        "href=\"#drawer-width-example\"",
+    ] {
+        assert!(panel.contains(marker), "missing {marker}: {panel}");
+    }
+    assert_eq!(panel.matches("aria-label=\"Close\"").count(), 1, "{panel}");
+}
+
+#[test]
+fn width_showcase_exposes_pixel_rem_and_percentage_budgets() {
+    let html = render_element(rsx! { DrawerExamples {} });
+    let (_, example) = html
+        .split_once("id=\"drawer-width-example\"")
+        .expect("width example");
+    let (example, _) = example.split_once("</section>").expect("width section end");
+    for label in ["320px", "32rem", "50%"] {
+        assert!(example.contains(&format!(">{label}</span>")), "{example}");
+    }
+    assert!(example.contains("aria-label=\"Width budget\""), "{example}");
+    assert!(example.contains("--_drawer-width:320px;"), "{example}");
+    assert!(
+        example.contains("The budget also caps the drawer on mobile."),
+        "{example}"
+    );
+}
+
+#[test]
 fn form_showcase_has_form_purpose_fields_and_ordered_footer_actions() {
     let html = render_element(rsx! { DrawerExamples {} });
     let (_, form) = html

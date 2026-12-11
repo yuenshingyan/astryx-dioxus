@@ -103,6 +103,43 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await escape();
   await waitFor(`!${start}.open`);
 
+  // Verify the slide, not only the final logical anchoring. Hold each real
+  // transition at its start so machine speed cannot skip the offscreen state.
+  await evaluate(`window.startMotionProbe = document.createElement('style');
+    startMotionProbe.textContent = 'dialog.astryx-drawer[aria-label="Navigation"] { transition-duration: 60s !important; }';
+    document.head.append(startMotionProbe)`);
+  for (const [direction, sign, destination] of [['ltr', -1, '#drawer-examples'], ['rtl', 1, '#drawer-width-example']]) {
+    await evaluate(`${start}.parentElement.setAttribute('dir', '${direction}')`);
+    await launch(button('Open start drawer'));
+    await waitFor(motion(start));
+    const entry = await evaluate(`(() => {
+      const panel = ${start}, animation = ${motion(start)};
+      animation.pause(); animation.currentTime = 0;
+      const offset = new DOMMatrixReadOnly(getComputedStyle(panel).transform).m41;
+      const width = panel.getBoundingClientRect().width;
+      animation.finish();
+      return [Math.round(offset), width];
+    })()`);
+    assert.equal(entry[0], sign * entry[1], `${direction} start slide begins one panel width offscreen`);
+    await settled(start);
+    assert.equal(await evaluate(`new DOMMatrixReadOnly(getComputedStyle(${start}).transform).m41`), 0, 'entry finishes at the logical edge');
+    const navLink = `${start}.querySelector('nav[aria-label="Drawer examples"] a[href="${destination}"]')`;
+    await clickAt(await pointOf(navLink));
+    await waitFor(`${start}.dataset.open === 'false' && ${motion(start)}`);
+    const exit = await evaluate(`(() => {
+      const panel = ${start}, animation = ${motion(start)};
+      animation.pause(); animation.currentTime = animation.effect.getTiming().duration;
+      const offset = new DOMMatrixReadOnly(getComputedStyle(panel).transform).m41;
+      const width = panel.getBoundingClientRect().width;
+      animation.finish();
+      return [Math.round(offset), width];
+    })()`);
+    assert.equal(exit[0], sign * exit[1], `${direction} navigation exits toward the same start edge`);
+    await waitFor(`!${start}.open && document.activeElement === ${button('Open start drawer')}`);
+    assert.equal(await evaluate('location.hash'), destination, 'navigation follows the selected destination');
+  }
+  await evaluate(`${start}.parentElement.removeAttribute('dir'); startMotionProbe.remove()`);
+
   const form = surface('Edit host');
   const formLauncher = button('Edit host');
   await launch(formLauncher);
@@ -242,6 +279,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await clickAt(await pointOf(closeButton(panel)));
     await waitFor(`${panel}.dataset.open === 'false' && !${panel}.matches(':modal, :popover-open') && document.activeElement === ${launcher}`);
   }
+  await launch(modalLauncher);
+  await settled(modal);
+  await clickAt({x: 20, y: 140});
+  await waitFor(`!${modal}.open && document.activeElement === ${modalLauncher}`);
+  assert.equal(await evaluate(`${modal}.dataset.open`), 'false', 'the modal hasScrim recipe dismisses from a scrim press');
+
   // Stretch transitions so presses can be delivered deterministically while exiting/entering.
   await evaluate(`window.slowDrawer = document.createElement('style');
     slowDrawer.textContent = '@media (prefers-reduced-motion: no-preference) { dialog.astryx-drawer { transition-duration: 60s !important; } }';
@@ -427,7 +470,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const [width, budget, expected] of [
     [1200, '320px', '320'], [1200, '32rem', '32 * parseFloat(getComputedStyle(document.documentElement).fontSize)'],
     [1200, '50%', 'innerWidth / 2'], [420, '32rem', 'innerWidth - 56'], [420, '320px', '320'],
-    [420, '50%', 'innerWidth / 2'], [420, 'Full-width on mobile (experimental)', 'innerWidth'],
+    [420, '50%', 'innerWidth / 2'],
+    [640, '32rem', 'Math.min(32 * parseFloat(getComputedStyle(document.documentElement).fontSize), innerWidth - 56)'],
+    [641, '32rem', 'Math.min(32 * parseFloat(getComputedStyle(document.documentElement).fontSize), innerWidth)'],
+    [320, '320px', 'innerWidth - 56'], [320, '32rem', 'innerWidth - 56'],
+    [320, '50%', 'innerWidth / 2'], [420, 'Full-width on mobile (experimental)', 'innerWidth'],
     [640, 'Full-width on mobile (experimental)', 'innerWidth'], [641, 'Full-width on mobile (experimental)', '320'],
   ]) {
     await viewport(width, 800);
