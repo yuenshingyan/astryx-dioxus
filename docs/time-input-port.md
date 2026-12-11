@@ -1,5 +1,80 @@
 # Time Input
 
+## Closure assignment TimeInput-closure-09 (tests added; partial, blocked)
+
+### Integration repair
+
+Reviewed checkpoint `4a5834c06bc831c278a236faabc7e4f84a77ce80`'s supplied
+check log without merging it. The coordinator reported both focused Rust suites
+and browser `time_input` passing; browser `time_input_closure` timed out waiting
+for the unreadable rejection after the fallback fixture's blur commit. Its helper
+focused and blurred in the same JavaScript task without checking document focus.
+The repaired browser suite brings its own target to the foreground, waits for
+`document.hasFocus()`, focuses before editing, lets focus-triggered renders settle,
+and asserts `activeElement` before and after a separate blur commit. Exact error
+payload, message, styling, ARIA and callback-log comparisons remain unchanged.
+No production code changed. Local Node syntax, evidence JSON parsing, and
+`git diff --check` passed; no Cargo, Chrome, service, or runtime suite was run
+for this repair. Coordinator rerun is required to confirm the timeout is fixed.
+
+Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verification only), recovery notes, current implementation, and pinned
+upstream `TimeInput.tsx` / `useTypedTime.ts` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Cached sources match the pinned
+Git tree blobs `9af114b38e0f90812530bcfe23134235a063471d` and
+`5131b0d31eaf73c8d4f00a7005a271dc7e21ddf3`. Existing production behavior
+was retained; only tests and showcase test probes changed.
+
+Declared executable suites for coordinator execution:
+
+- Rust `time_input_closure`: new
+  `caller_status_severity_optional_message_and_placement_preserve_accessibility`
+  crosses warning/error/success, message present/absent, attached/detached and
+  the existing tooltip adapter. Asserts severity selector, error-only
+  `aria-invalid`, message association, tooltip role and default attached layout.
+- Rust library unit test
+  `time_input::typed_time::tests::twelve_hour_completeness_covers_every_hour_and_seconds_precision`
+  checks all 24 hours with/without seconds, AM/PM completeness, unreadable hour
+  and empty text. This is a library unit test, not a tracked integration suite;
+  it is retained as assertion evidence but is not listed in the JSON `rust`
+  suite array. The executable integration suites are `time_input` and
+  `time_input_closure`; library unit tests require the coordinator's full suite.
+- Browser `time_input_closure`: added `TimeInputEntryProbe` fixtures assert
+  fallback Complete, nearest nested provider, own policy precedence in both
+  directions, immediate complete range errors, deferred unreadable errors,
+  Enter/blur retention, accepted/empty clearing, unchanged reports through a
+  still-wrong edit, exact rejection payloads and duplicate suppression.
+  Dynamic constraints, external value, disable and unmount/remount compare the
+  exact callback log including null. Native rejection verifies deferred message,
+  invalid selector/ARIA and withheld value without any typed callback.
+  A MutationObserver compares live-region writes: no invalid-time announcement
+  during a deferred edit, then the invalid-time message after Enter. This tests
+  DOM announcement delivery, not screen-reader speech.
+- Existing browser `time_input` covers Complete native bounds and blur
+  restoration, typed Complete range errors and unreadable Enter rejection.
+
+Local checks: direct rustfmt, Node syntax, evidence JSON parse and
+`git diff --check`. Cargo, Chrome, all runtime suites and shared checks were
+**not run**, as requested. No service, manual device check or spoken-output
+claim. Coordinator must execute the declared suites; these assertions are not
+reported as passing runtime evidence.
+
+**BLOCKED TimeInput:09 API:** `FieldStatusPlacement` in
+`src/field/component.rs` has no Tooltip variant; the allowlisted TimeInput uses
+`has_status_tooltip` instead. Exact `status_variant: Tooltip` requires coordinator
+permission to extend that shared enum and update exhaustive matches outside this
+assignment's paths. No breaking API substitute was introduced.
+
+**BLOCKED TimeInput:12 sheet clause:** the port lacks sheet presentation and
+upstream-owned `DateInput/Wheel`; prerequisite implementation/permission is
+`src/date_input/wheel.rs` and `src/date_input/mod.rs` outside this allowlist,
+followed by executable sheet non-reporting tests.
+
+**BLOCKED pinned appearance:** reproducible pinned-upstream captures, capture
+environment metadata, and an executable raster comparison reference are missing.
+The status DOM assertions do not establish visual parity. No CSS or generated
+stylesheet changed. Checklist, queue plans and parent closure remain untouched.
+
 ## Closure assignment TimeInput-closure-05
 
 Reviewed saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast

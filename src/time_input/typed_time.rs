@@ -218,6 +218,38 @@ mod tests {
     }
 
     #[test]
+    fn twelve_hour_completeness_covers_every_hour_and_seconds_precision() {
+        for hour in 0..24 {
+            for has_seconds in [false, true] {
+                let text = if has_seconds {
+                    format!("{hour:02}:30:15")
+                } else {
+                    format!("{hour:02}:30")
+                };
+                let draft = read_draft(&text, &text, true, has_seconds, Time::iso("23:59"), None);
+                assert_eq!(draft.is_complete, hour == 0 || hour >= 13, "{text}");
+                let error = draft.result.expect_err("all times are before the bound");
+                assert_eq!(error.kind, TimeInputEntryErrorKind::OutOfRange);
+                assert_eq!(error.text, text);
+                assert_eq!(error.value.as_deref(), Some(text.as_str()));
+            }
+        }
+        for text in ["8:30 AM", "8:30 PM", "12:30 AM", "12:30 PM"] {
+            assert!(read_draft(text, text, true, false, None, None).is_complete);
+            assert!(!read_draft(text, text, true, true, None, None).is_complete);
+        }
+        let unreadable = read_draft("25:00", "25:00", true, false, None, None);
+        assert!(!unreadable.is_complete);
+        let error = unreadable.result.expect_err("hour 25 is unreadable");
+        assert_eq!(error.kind, TimeInputEntryErrorKind::Unreadable);
+        assert_eq!(error.value, None);
+        assert_eq!(
+            read_draft("  ", "  ", true, false, None, None).result,
+            Ok(None)
+        );
+    }
+
+    #[test]
     fn bounds_compare_at_the_precision_emitted_to_the_caller() {
         let text = "09:00:45";
         let min = Time::iso("09:00:30");
