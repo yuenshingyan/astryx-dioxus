@@ -2,8 +2,8 @@ use dioxus::prelude::*;
 use dioxus_ssr::render;
 
 use astryx_dioxus::{
-    TextColor, TextSize, TextType, TextWeight, Timestamp, TimestampFormat, TimestampWithOptions,
-    TimestampWithOptionsProps,
+    CalendarSystem, InternationalizationProvider, TextColor, TextSize, TextType, TextWeight,
+    Timestamp, TimestampFormat, TimestampWithOptions, TimestampWithOptionsProps,
 };
 
 fn render_element(element: Element) -> String {
@@ -153,6 +153,156 @@ fn auto_threshold_defaults_to_seven_days_and_accepts_an_override() {
         .auto_threshold(3600)
         .build();
     assert_eq!(custom.auto_threshold, 3600);
+}
+
+#[test]
+fn timestamp_tooltip_zone_and_live_defaults_and_overrides() {
+    let defaults = TimestampWithOptionsProps::builder().value(0).build();
+    assert!(defaults.has_tooltip);
+    assert!(!defaults.is_timezone_shown);
+    assert!(!defaults.is_live);
+    assert_eq!(defaults.timezone_id, None);
+    let custom = TimestampWithOptionsProps::builder()
+        .value(0)
+        .has_tooltip(false)
+        .is_timezone_shown(true)
+        .is_live(true)
+        .build();
+    assert!(!custom.has_tooltip);
+    assert!(custom.is_timezone_shown);
+    assert!(custom.is_live);
+}
+
+#[test]
+fn prerender_clock_formats_ignore_zone_and_live_flags_until_client_effect() {
+    for format in [
+        TimestampFormat::Relative,
+        TimestampFormat::RelativeShort,
+        TimestampFormat::Auto,
+    ] {
+        let baseline = render_element(rsx! {
+            TimestampWithOptions { value: 1_771_520_400_i64, format }
+        });
+        for timezone_id in [
+            None,
+            Some("local"),
+            Some("Asia/Tokyo"),
+            Some("America/New_York"),
+        ] {
+            for is_live in [false, true] {
+                for is_timezone_shown in [false, true] {
+                    let html = render_element(rsx! {
+                        TimestampWithOptions {
+                            value: 1_771_520_400_i64, format,
+                            timezone_id: timezone_id.map(str::to_owned),
+                            is_live, is_timezone_shown,
+                        }
+                    });
+                    assert_eq!(html, baseline, "{format:?}, {timezone_id:?}");
+                    assert!(html.contains("data-format=\"date_time\""), "{html}");
+                    assert!(
+                        html.contains(
+                            "datetime=\"2026-02-19T17:00:00Z\">Feb 19, 2026, 5:00 PM UTC</time>"
+                        ),
+                        "{html}"
+                    );
+                    assert!(!html.contains("tabindex"), "{html}");
+                    assert!(!html.contains("aria-label"), "{html}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn zone_suffix_only_changes_localized_time_and_date_time_in_utc_ssr() {
+    for (format, text) in [
+        (TimestampFormat::Date, "Feb 19, 2026"),
+        (TimestampFormat::DateLong, "February 19, 2026"),
+        (TimestampFormat::DateWeekday, "Thu, Feb 19, 2026"),
+        (TimestampFormat::DateTime, "Feb 19, 2026, 5:00 PM"),
+        (TimestampFormat::Time, "5:00 PM"),
+        (TimestampFormat::SystemDate, "2026-02-19"),
+        (TimestampFormat::SystemDateTime, "2026-02-19 17:00:00"),
+        (TimestampFormat::SystemTime, "17:00:00"),
+        (TimestampFormat::UnixSeconds, "1771520400"),
+    ] {
+        for is_timezone_shown in [false, true] {
+            let html = render_element(rsx! {
+                TimestampWithOptions {
+                    value: 1_771_520_400_i64, format, timezone_id: "UTC", is_timezone_shown,
+                }
+            });
+            let suffix = if is_timezone_shown
+                && matches!(format, TimestampFormat::DateTime | TimestampFormat::Time)
+            {
+                " UTC"
+            } else {
+                ""
+            };
+            assert!(html.contains(&format!(">{text}{suffix}</time>")), "{html}");
+        }
+    }
+}
+
+#[test]
+fn provider_calendars_leave_calendar_neutral_ssr_formats_and_placeholders_unchanged() {
+    fn time_markup(html: &str) -> &str {
+        let start = html.find("<time ").expect("semantic time element");
+        let end = html[start..]
+            .find("</time>")
+            .expect("closed semantic time element")
+            + start
+            + "</time>".len();
+        &html[start..end]
+    }
+
+    for format in [
+        TimestampFormat::Time,
+        TimestampFormat::SystemDate,
+        TimestampFormat::SystemDateTime,
+        TimestampFormat::SystemTime,
+        TimestampFormat::UnixSeconds,
+        TimestampFormat::Relative,
+        TimestampFormat::RelativeShort,
+        TimestampFormat::Auto,
+    ] {
+        let baseline = render_element(rsx! {
+            TimestampWithOptions { value: 1_771_520_400_i64, format, timezone_id: "UTC" }
+        });
+        for calendar in [
+            CalendarSystem("buddhist"),
+            CalendarSystem("roc"),
+            CalendarSystem("japanese"),
+        ] {
+            let html = render_element(rsx! {
+                InternationalizationProvider { locale: "en-US", calendar,
+                    TimestampWithOptions { value: 1_771_520_400_i64, format, timezone_id: "UTC" }
+                }
+            });
+            // Text's generated truncation ID can differ across provider scopes.
+            // Compare the complete time element: attributes and visible content.
+            assert_eq!(
+                time_markup(&html),
+                time_markup(&baseline),
+                "{format:?}, {calendar:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn unix_seconds_ssr_is_independent_of_named_viewer_or_unknown_zone() {
+    let baseline = render_element(rsx! {
+        TimestampWithOptions { value: -1, format: TimestampFormat::UnixSeconds }
+    });
+    for timezone_id in ["UTC", "Asia/Kathmandu", "local", "Timestamp/Unknown"] {
+        let html = render_element(rsx! {
+            TimestampWithOptions { value: -1, format: TimestampFormat::UnixSeconds, timezone_id }
+        });
+        assert_eq!(html, baseline, "{timezone_id}");
+        assert!(html.contains("datetime=\"1969-12-31T23:59:59Z\">-1</time>"));
+    }
 }
 
 #[test]
