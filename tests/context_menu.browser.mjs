@@ -97,8 +97,38 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${inline}.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true}))`),
     'disabled trigger must leave the browser context menu default uncanceled');
   assert.equal(await evaluate(isOpen(nested)), false);
+  assert.equal(await evaluate(transitions), '[true, false]', 'disabled native-menu dispatch must not report a custom open');
   await evaluate("document.getElementById('context-menu-disable').click()");
   await waitFor(`${inlineTrigger}.dataset.contextMenuDisabled === 'false'`);
+
+  // Exercise the named Basic fixture itself, not just the separate main demo.
+  const basicArea = "document.getElementById('context-menu-basic-area')";
+  const basic = surfaceFor('context-menu-basic-area');
+  const basicResult = "document.getElementById('context-menu-basic-result').textContent";
+  const basicPoint = await rightClick(basicArea);
+  await waitFor(`${isOpen(basic)} && !${basic}.hasAttribute('data-menu-sheet')`);
+  assert.deepEqual(await evaluate(`(() => {
+    const r = ${basic}.getBoundingClientRect(); return [r.left, r.top];
+  })()`), [basicPoint.x, basicPoint.y], 'Basic desktop menu must appear at the right-click point');
+  assert.deepEqual(await evaluate(`Array.from(${basic}.querySelectorAll('[role=menuitem]'),
+    row => row.querySelector('.astryx-item__label').textContent)`), ['Cut', 'Copy', 'Paste', 'Delete']);
+  assert.equal(await evaluate(`${basic}.querySelectorAll('[role=separator]').length`), 1);
+  await key('ArrowDown', 40);
+  await key('Enter', 13);
+  await waitFor(`!${isOpen(basic)} && ${basicResult} === 'Copy'`);
+
+  // Tab reaches the visible alternative; no context-menu gesture is needed.
+  await evaluate(`${basicArea}.parentElement.focus()`);
+  await key('Tab', 9);
+  const basicAlternate = "document.querySelector('#context-menu-basic [data-dropdown-menu-button]')";
+  assert.ok(await evaluate(`document.activeElement === ${basicAlternate} &&
+    ${basicAlternate}.getClientRects().length > 0`), 'Basic actions must have a visible keyboard-reachable alternate trigger');
+  await key('Enter', 13);
+  const alternateMenu = "document.querySelector('#context-menu-basic .astryx-dropdown-menu')";
+  await waitFor(`${isOpen(alternateMenu)} && ${alternateMenu}.contains(document.activeElement)`);
+  await key('End', 35);
+  await key('Enter', 13);
+  await waitFor(`!${isOpen(alternateMenu)} && ${basicResult} === 'Delete'`);
 
   const viewport = (width, height) => send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
@@ -129,7 +159,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${isOpen(nested)} && !${inlineTrigger}.inert && ${nestedResult} === 'Text file' &&
     ${transitions} === '[true, false, true, false]'`);
 
-  const basic = surfaceFor('context-menu-basic-area');
+  // Default compact-touch Basic path selects a row from the long-press sheet.
+  await hold('context-menu-basic-area', sheet(basic));
+  await key('Home', 36);
+  await key('Enter', 13);
+  await waitFor(`!${isOpen(basic)} && ${basicResult} === 'Cut'`);
+
+  // Important mobile document actions also retain a visible, tappable route.
+  const documentAlternate = "document.querySelector('#context-menu-bottom-sheet [data-dropdown-menu-button]')";
+  await evaluate(`${documentAlternate}.scrollIntoView({block:'center'})`);
+  assert.ok(await evaluate(`${documentAlternate}.getClientRects().length > 0`));
+  await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [await point(documentAlternate)]});
+  await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  const documentAlternateMenu = "document.querySelector('#context-menu-bottom-sheet .astryx-dropdown-menu')";
+  await waitFor(isOpen(documentAlternateMenu));
+  // Pointer-open dropdowns need not move keyboard focus into their rows.
+  // Complete this mobile route with a second tap, rather than sending keys
+  // to whichever element was focused before the touch gesture.
+  const renameRow = `${documentAlternateMenu}.querySelector('[role=menuitem]')`;
+  assert.equal(await evaluate(`${renameRow}.querySelector('.astryx-item__label').textContent`), 'Rename document');
+  const renamePoint = await point(renameRow);
+  await waitFor(`${renameRow}.contains(document.elementFromPoint(${renamePoint.x}, ${renamePoint.y}))`);
+  await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [renamePoint]});
+  await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  await waitFor(`!${isOpen(documentAlternateMenu)} && document.getElementById('context-menu-document-result').textContent === 'Rename document'`);
+
   await viewport(850, 450);
   await waitFor('innerWidth === 850 && innerHeight === 450');
   await hold('context-menu-basic-area', sheet(basic));
@@ -145,7 +199,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   // Tapping the backdrop dismisses the modal without selecting a row.
   await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: 10, y: 10}]});
   await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
-  await waitFor(`!${isOpen(basic)} && document.getElementById('context-menu-basic-result').textContent === 'No action selected'`);
+  await waitFor(`!${isOpen(basic)} && ${basicResult} === 'Cut'`);
   assert.deepEqual(exceptions, []);
   console.log('ContextMenu: cursor and keyboard invocation, adaptive touch and forced sheet, drill-in, flyout, disabled and transitions passed');
 });
