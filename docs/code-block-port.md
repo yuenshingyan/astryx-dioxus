@@ -137,3 +137,35 @@ reference captures with recorded theme/tokens, fonts, viewport, DPR and browser
 engine/version; actual Rust captures under the same configuration; and an
 executable image-comparison test against those references. No placeholder,
 self-comparison or DOM-only visual-parity claim was added.
+
+## CodeBlock-closure-17 verification-only follow-up
+
+Read `AGENTS.md`, the port history, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier changes only).
+Fetched and read CodeBlockShowcase and CodeBlockTerminal template/metadata pairs
+at `476a3153417dbf75c565f7df05b0784e94ddd59e`, verifying their Git blob hashes
+(recorded in `closure-evidence/CodeBlock-closure-17.json`). Reread the saved full
+core component, current Rust renderer, showcase and relevant CSS. Both assigned
+recipes already exist; production code and styles were left unchanged.
+
+Extended executable `code_block_closure.browser` with exact pinned source
+comparisons for both recipes (including blank lines, template literals and CLI
+version text), filename/language labels excluding tooltip text, complete hidden
+1–13 gutter versus no Terminal gutter, row counts, one enabled named Copy per
+recipe, exact mocked clipboard strings and success names. Terminal additionally
+asserts computed GitHub Dark background/variable/comment colors and full available
+width capped at 480px. Existing `code_block.browser` covers the TypeScript copy
+failure/recovery and Terminal's background/no-gutter contract. Existing Rust
+`code_block`/`code_block_closure` suites cover rendering contracts. These are
+behavioral, geometry and paint assertions, not image comparisons.
+
+Ran JavaScript syntax validation, evidence JSON parsing and whitespace checks.
+Cargo, Chrome and shared suites were not run, per assignment; the coordinator
+must run the declared suites on the combined commit. No manual device checks
+or spoken output are claimed. Parent closure remains with the coordinator.
+
+**BLOCKED (pinned appearance for 17–18):** reproducible upstream reference
+captures for CodeBlockShowcase and CodeBlockTerminal at the pinned revision are
+missing. Required: captures with recorded theme/tokens, fonts, viewport, DPR and
+browser engine/version, equivalent Rust captures, and an executable image
+comparison against those references. No placeholder or self-comparison was added.
