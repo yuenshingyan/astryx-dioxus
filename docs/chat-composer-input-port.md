@@ -61,3 +61,15 @@ Direct `rustfmt --edition 2024 --check`, Node syntax checking of
 Cargo and Chrome remain unrun by instruction; the coordinator must rerun the
 shared build and executable browser suites. The partial-requirement blockers
 above are unchanged.
+
+### Browser startup repair
+
+The coordinator's next run failed before any behavioral assertions: the first
+`waitFor(field)` dereferenced a null fixture root while the showcase was mounting.
+The closure suite now polls the root first, then the textarea. This preserves
+all existing assertions and timeout behavior without changing production code.
+Node syntax checking, a Node-only startup simulation (initially null root,
+followed by mount, with descendant lookup asserted to occur only after mount),
+and `git diff --check` passed. The simulation is not a browser behavior check.
+Cargo and Chrome remain unrun by instruction; executable suite verification is
+still delegated to the coordinator. The token foundation blockers are unchanged.

@@ -8,6 +8,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const field = `${root}.querySelector('textarea')`;
   const result = name => `${root}.querySelector('[data-result="${name}"]').textContent`;
   const click = action => evaluate(`${root}.querySelector('[data-action="${action}"]').click()`);
+  // Navigation can complete before Dioxus mounts the fixture. Poll its root
+  // before evaluating descendant selectors, which dereference that root.
+  await waitFor(root);
   await waitFor(field);
   // Focus is relayed through the mounted handle, so this also waits for its bridge.
   await click('focus');
