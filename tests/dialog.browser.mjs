@@ -13,8 +13,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const key = async (key, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) {
       await send('Input.dispatchKeyEvent', {
-        type, key, code: key, windowsVirtualKeyCode,
-        ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {}),
+        type, key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode,
+        ...(type === 'keyDown' && ['Enter', ' '].includes(key) ? {text: key === 'Enter' ? '\r' : ' '} : {}),
       });
     }
   };
@@ -24,7 +24,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await send('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
     }
   };
-  const pointerOpen = async (element) => {
+  const pointerClick = async (element) => {
     const [x, y] = await evaluate(`(() => {
       const button = ${element};
       button.scrollIntoView({block: 'center'});
@@ -32,6 +32,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       return [x + width / 2, y + height / 2];
     })()`);
     await clickAt(x, y);
+  };
+  const pointerOpen = async element => {
+    await pointerClick(element);
     await waitFor(modal);
   };
   const open = async element => {
@@ -58,6 +61,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await escape();
   await waitFor(`!${modal} && document.activeElement === ${trigger}`);
   assert.ok(await evaluate(`document.activeElement.matches(':focus-visible')`));
+
+  // Exercise the composed header's actual close control, not a scripted
+  // visibility change: pointer, Enter and Space each return focus to the opener.
+  for (const activation of ['pointer', 'Enter', ' ']) {
+    await open(trigger);
+    await settle();
+    assert.deepEqual(await evaluate(`[
+      ${modal}.querySelector('h2').textContent,
+      ${modal}.querySelector('.astryx-layout-content').textContent,
+      ${modal}.querySelectorAll('button').length
+    ]`), ['Modal Title', 'Review the workspace details.', 1], 'basic header/body/close composition');
+    const close = `${modal}.querySelector('button[aria-label="Close"]')`;
+    assert.equal(await evaluate(`${close}.type`), 'button');
+    if (activation === 'pointer') {
+      await pointerClick(close);
+    } else {
+      await evaluate(`${close}.focus()`);
+      assert.ok(await evaluate(`document.activeElement === ${close}`));
+      await key(activation, activation === 'Enter' ? 13 : 32);
+    }
+    await waitFor(`!${modal} && document.activeElement === ${trigger}`);
+    assert.equal(await evaluate(`document.querySelector('dialog[aria-labelledby="dialog-preview-title"]').dataset.open`), 'false');
+  }
 
   await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
   await pointerOpen(trigger);
@@ -182,8 +208,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await clickAt(4, 4);
   assert.ok(await evaluate(`${requiredModal}.matches(':modal') && ${requiredModal}.dataset.open === 'true'`),
     'required dialog remains modal after backdrop click');
-  await closeWith('Transfer');
-  await waitFor(`document.activeElement === ${required}`);
+  assert.deepEqual(await evaluate(`[...${requiredModal}.querySelectorAll('button')].map(button => button.textContent.trim())`),
+    ['Cancel', 'Transfer'], 'required recipe has explicit choices and no header close');
+  assert.deepEqual(await evaluate(`[
+    ${requiredModal}.querySelector('h2').textContent,
+    ${requiredModal}.querySelector('.astryx-dialog-header-title-block .astryx-text').textContent,
+    ${requiredModal}.querySelector('.astryx-layout-content').textContent
+  ]`), ['Transfer project ownership', 'This action requires confirmation from the new owner',
+    'You are about to transfer Marketing Dashboard to Sarah Chen. Once accepted, you will lose admin access.']);
+  const requiredTree = await send('Accessibility.getFullAXTree');
+  assert.ok(requiredTree.nodes.some(node => !node.ignored && node.role?.value === 'alertdialog' &&
+    node.name?.value === 'Transfer project ownership'), 'required surface is named in the accessibility tree');
+  const cancel = `${requiredModal}.querySelector('.astryx-layout-footer button')`;
+  await evaluate(`${cancel}.focus()`);
+  assert.equal(await evaluate(`${cancel}.textContent.trim()`), 'Cancel');
+  assert.ok(await evaluate(`document.activeElement === ${cancel}`));
+  await key('Enter', 13);
+  await waitFor(`!${modal} && document.activeElement === ${required}`);
+  assert.equal(await evaluate(`${requiredModal}.dataset.open`), 'false', 'explicit Cancel updates controlled state');
+  await open(required);
+  await settle();
+  await pointerClick(`[...${requiredModal}.querySelectorAll('button')].find(button => button.textContent.trim() === 'Transfer')`);
+  await waitFor(`!${modal} && document.activeElement === ${required}`);
+  assert.equal(await evaluate(`${requiredModal}.dataset.open`), 'false', 'explicit Transfer updates controlled state');
 
   const override = byId('dialog-presentation-override');
   const adaptive = byId('dialog-adaptive-trigger');
