@@ -184,3 +184,75 @@ closure remains with the coordinator.
 - **17–18:** Shared heading IDs and Outline namespace, heading-link copy/reveal/confirmation behavior, public typed math parse options and AST unions, and typed math incremental state.
 - **21–29:** Linkable headings, soft breaks, source lines, protected text transforms, semantic fences, source decorations, frontmatter, Remark adapter, and prose-only entity-link examples depend on the missing features above.
 - **01–02, 04–06, 08, 12, 19–20, 30–35:** Runtime verification remains, including callback cancellation/replacement, URL refusal, narrow widths, keyboard behavior, accessibility, and visual comparisons. No checklist boxes are closed by this follow-up.
+
+## Markdown-closure-13 evidence (partial; blocked dependencies)
+
+Reviewed `AGENTS.md`, these port notes, saved tip
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`
+before changing files. The saved tip only changes the queue verifier; recovery
+notes say the terminated Markdown worker left no recoverable patch. Downloaded
+pinned upstream `476a3153417dbf75c565f7df05b0784e94ddd59e` again. Git blob
+hashes for `Markdown.tsx`, `Markdown.doc.mjs`, and `characterReferences.ts`
+match the inventory above. Inspected the plugin-renderer boundary, server parser
+and plugin entry points, softBreaks, sourceLines, sourceDecoration, frontmatter,
+and Remark adapter source against the current Rust parser/renderer/API.
+
+Existing production code is unchanged. Added these focused assertions to the
+executable `markdown_closure` suite (the existing `markdown` suite also remains
+required):
+
+- `character_reference_helper_requires_semicolons_and_decodes_one_pass` compares
+  named/decimal/lowercase-hex/uppercase-hex and multi-codepoint decoding, missing
+  semicolons, unknown/malformed/overlong references, Unicode replacements,
+  supplementary characters, and one-pass decoding against exact strings. It
+  also demonstrates that the standalone helper does not protect Markdown itself.
+- `markdown_callers_protect_escaped_references_and_code_from_decoding` asserts
+  exactly three decoded copyright characters in prose, two literal occurrences
+  of each escaped reference, and the literal reference sequence inside code.
+- `math_parsing_passes_inert_payload_and_leaves_output_semantics_to_renderer`
+  asserts exact inline/block callback payloads containing HTML, references, and
+  Markdown syntax; caller-supplied math roles and labels; escaped output; and no
+  executable image/script, parsed strong markup, automatic ID, or focus stop.
+  This verifies safe text rendering, not execution safety of arbitrary custom
+  renderers that deliberately inject raw HTML.
+- `unknown_fence_uses_literal_copyable_code_block_without_semantic_execution`
+  asserts the existing default CodeBlock, native button and copy label, absent
+  executable script, and undecoded entity. Existing
+  `every_component_override_receives_parsed_children_or_inert_payload` verifies
+  literal fence payload/language and `components.code` replacement. Neither test
+  claims plugin failure/decline/suspension fallback: no plugin claiming API exists.
+
+### Exact remaining prerequisites
+
+- **13 BLOCKED:** first port the shared typed extension/plugin protocol and
+  claimed-fence ownership (09–10), then define/approve the Rust/Dioxus error,
+  decline, and suspension boundary corresponding to the upstream-owned
+  `Markdown/plugin-renderer`. It must retry on node/renderer changes and fall
+  through to `components.code` or the existing copyable CodeBlock. A normal
+  unknown fence is not proof of that contract.
+- **14 BLOCKED:** the public immutable AST/plugin transform protocol, parser-owned
+  inclusive block positions and UTF-16 offsets, and incremental settled-document
+  boundary are absent. Those are prerequisites for upstream-owned softBreaks,
+  sourceLines, and nonvisual sourceDecoration ports and their invariance tests.
+  Do not substitute text preprocessing or DOM attributes for those contracts.
+- **15 BLOCKED:** typed document metadata/AST data, transform validation and
+  failure reporting/last-valid-tree recovery, and final/nonfinal parse state
+  must exist before porting frontmatter and synchronous Remark compatibility.
+  Approval is needed for the cross-language Remark adapter contract (JS function
+  plugins versus native Rust transforms); no JS runtime dependency is approved.
+- **16 BLOCKED in part:** the standalone decoder exists and is tested. The
+  parser is private (`mod parser`, `pub(super)` AST/options), and there is no
+  plugin subpath. Public server-safe parser/plugin APIs need the shared typed
+  protocol. RSC is React-specific and has no existing Rust serialization
+  boundary; coordinator approval of its intended Dioxus equivalent is required,
+  rather than claiming that lack of RSC proves conformance.
+
+Validation: standalone rustfmt and `git diff --check` passed. A temporary
+`rustc --test` harness compiled the actual character-reference module and ran
+`character_reference_helper_requires_semicolons_and_decodes_one_pass`: one
+passed. It emitted an unsuppressed unused-function warning for `decode_literal`,
+which the isolated harness does not call. This is not an SSR suite run. Cargo,
+Chrome, shared suites, and browser tests were not run, as requested. The
+coordinator must execute `markdown` and `markdown_closure`. No visual parity,
+manual device checks, spoken output, or parent closure is claimed. No pinned
+appearance requirement is discharged with these DOM assertions.

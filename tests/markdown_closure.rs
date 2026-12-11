@@ -7,7 +7,7 @@ use astryx_dioxus::{
     CitationSource, CitationVariant, HeadingLevel, Markdown, MarkdownAutolink,
     MarkdownCitationRenderProps, MarkdownCodeRenderProps, MarkdownComponents, MarkdownContentAlign,
     MarkdownDensity, MarkdownHeadingRenderProps, MarkdownImageRenderProps, MarkdownLinkRenderProps,
-    MarkdownMathRenderProps, SizeValue, TextDisplay,
+    MarkdownMathRenderProps, SizeValue, TextDisplay, decode_markdown_character_references,
 };
 
 fn sources() -> HashMap<String, CitationSource> {
@@ -467,6 +467,102 @@ fn math_requires_its_own_override_and_dollars_otherwise_stay_literal() {
         assert!(html.contains("$$\ny=2\n$$"), "{html}");
         assert!(!html.contains("data-part=\"math\""), "{html}");
     }
+}
+
+#[test]
+fn character_reference_helper_requires_semicolons_and_decodes_one_pass() {
+    assert_eq!(
+        decode_markdown_character_references("&copy; &#169; &#xA9; &#XA9; &NotEqualTilde;"),
+        "© © © © ≂\u{338}"
+    );
+    let literal = "&copy &#169 &#xA9 &unknown; &#; &#x; &#12345678; &#x1234567;";
+    assert_eq!(decode_markdown_character_references(literal), literal);
+    assert_eq!(
+        decode_markdown_character_references("&#0; &#xD800; &#1114112; &#x1F680;"),
+        "� � � 🚀"
+    );
+    assert_eq!(decode_markdown_character_references("&amp;copy;"), "&copy;");
+    // The standalone helper is a text decoder, not a Markdown parser.
+    assert_eq!(
+        decode_markdown_character_references(r"\&copy; `&copy;`"),
+        r"\© `©`"
+    );
+}
+
+#[test]
+fn markdown_callers_protect_escaped_references_and_code_from_decoding() {
+    let html = render_element(rsx! {
+        Markdown {
+            display: TextDisplay::Inline,
+            source: r"&copy; &#169; &#xA9; \&copy; \&#169; \&#xA9; `&copy; &#169; &#xA9;`",
+        }
+    });
+    assert!(html.contains("© © ©"), "{html}");
+    assert_eq!(html.matches('©').count(), 3, "{html}");
+    assert_eq!(html.matches("&#38;copy;").count(), 2, "{html}");
+    assert_eq!(html.matches("&#38;#169;").count(), 2, "{html}");
+    assert_eq!(html.matches("&#38;#xA9;").count(), 2, "{html}");
+    assert!(
+        html.contains("&#38;copy; &#38;#169; &#38;#xA9;</code>"),
+        "{html}"
+    );
+}
+
+#[component]
+fn InertMathDocument() -> Element {
+    let components = MarkdownComponents {
+        math: Some(Callback::new(|props: MarkdownMathRenderProps| {
+            let label = match props.display {
+                TextDisplay::Inline => {
+                    assert_eq!(props.value, "<img src=x onerror=alert(1)> &copy; **bold**");
+                    "Caller inline math"
+                }
+                TextDisplay::Block => {
+                    assert_eq!(props.value, "<script>alert(2)</script> &#169;");
+                    "Caller block math"
+                }
+            };
+            rsx! { span { role: "math", aria_label: label, "{props.value}" } }
+        })),
+        ..MarkdownComponents::default()
+    };
+    rsx! {
+        Markdown {
+            source: "$<img src=x onerror=alert(1)> &copy; **bold**$\n\n$$\n<script>alert(2)</script> &#169;\n$$",
+            components,
+        }
+    }
+}
+
+#[test]
+fn math_parsing_passes_inert_payload_and_leaves_output_semantics_to_renderer() {
+    let html = render_element(rsx! { InertMathDocument {} });
+    assert_eq!(html.matches("role=\"math\"").count(), 2, "{html}");
+    assert!(html.contains("aria-label=\"Caller inline math\""), "{html}");
+    assert!(html.contains("aria-label=\"Caller block math\""), "{html}");
+    assert!(
+        html.contains("&#60;img src=x onerror=alert(1)&#62; &#38;copy; **bold**"),
+        "{html}"
+    );
+    assert!(
+        html.contains("&#60;script&#62;alert(2)&#60;/script&#62; &#38;#169;"),
+        "{html}"
+    );
+    for unexpected in ["<img", "<script", "<strong", "tabindex=", "id=", "<math"] {
+        assert!(!html.contains(unexpected), "{unexpected}: {html}");
+    }
+}
+
+#[test]
+fn unknown_fence_uses_literal_copyable_code_block_without_semantic_execution() {
+    let html = render_element(rsx! {
+        Markdown { source: "```semantic-diagram\n<script>alert(1)</script> &copy;\n```" }
+    });
+    assert!(html.contains("astryx-code-block"), "{html}");
+    assert!(html.contains("Copy code"), "{html}");
+    assert!(html.contains("<button"), "{html}");
+    assert!(!html.contains("<script"), "{html}");
+    assert!(!html.contains('©'), "{html}");
 }
 
 #[test]
