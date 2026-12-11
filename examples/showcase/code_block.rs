@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use astryx_dioxus::{
     CodeBlock, CodeBlockContainer, CodeBlockHighlightMode, CodeBlockOptions, CodeBlockProps,
     CodeBlockSize, CodeBlockWithLanguage, CodeBlockWithOptions, SizeValue, SyntaxColor,
-    SyntaxTheme, SyntaxThemeDefinition, SyntaxTokenValue,
+    SyntaxTheme, SyntaxThemeDefinition, SyntaxThemePreset, SyntaxTokenValue,
 };
 
 const SOURCE: &str = r#"import {useState, useEffect} from 'react';
@@ -145,6 +145,38 @@ pub(super) fn CodeBlockExamples() -> Element {
                     block: CodeBlockProps::builder()
                         .code("--- a/settings.rs\n+++ b/settings.rs\n@@ -1,2 +1,2 @@\n-const RETRIES: u8 = 2;\n+const RETRIES: u8 = 3;\n const DELAY: u8 = 5;")
                         .is_diff(true).has_line_numbers(true).has_copy_button(true).build(),
+                }
+            }
+            div { id: "code-block-closure-coordinates",
+                h3 { "File-coordinate emphasis and per-block palette" }
+                SyntaxTheme { theme: SyntaxThemePreset::GitHubLight.definition(),
+                    div { "data-closure-ordinary": "",
+                        CodeBlockWithOptions {
+                            language: "ts",
+                            block: CodeBlockProps::builder()
+                                .code("const a = 0;\nconst b = 1;\nconst c = 2;\nconst d = 3;\nconst e = 4;\nconst f = 5;\n")
+                                .title("excerpt.ts".to_owned()).has_line_numbers(true)
+                                .start_line_number(40).highlight_lines(vec![0, 39, 40, 43, 44, 46]).build(),
+                            options: CodeBlockOptions { highlight_mode: CodeBlockHighlightMode::Spans, ..Default::default() },
+                        }
+                    }
+                    div { "data-closure-diff": "",
+                        CodeBlockWithOptions {
+                            language: "ts",
+                            block: CodeBlockProps::builder()
+                                .code("--- a/file.ts\n+++ b/file.ts\n@@ -1,2 +1,2 @@\n-const x = 1;\n+const x = 2;\n const y = 3;\n")
+                                .is_diff(true).has_line_numbers(true).start_line_number(40)
+                                .highlight_lines(vec![0, 39, 40, 43, 44, 46]).build(),
+                            options: CodeBlockOptions { syntax_theme: Some(SyntaxThemePreset::Dracula.definition()), ..Default::default() },
+                        }
+                    }
+                    div { "data-closure-sibling": "",
+                        CodeBlockWithOptions {
+                            language: "ts",
+                            block: CodeBlockProps::builder().code("const sibling = 1;").build(),
+                            options: CodeBlockOptions { highlight_mode: CodeBlockHighlightMode::Spans, ..Default::default() },
+                        }
+                    }
                 }
             }
             h3 { "Code — Config" }
