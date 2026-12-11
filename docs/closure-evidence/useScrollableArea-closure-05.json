@@ -1,0 +1,16 @@
+{
+  "assignment": "useScrollableArea-closure-05",
+  "requirements": {
+    "useScrollableArea:05": "Existing implementation retained. use_scrollable_area.browser asserts fixed forward entry focuses keyboard, group/Activity history naming, :focus-visible and solid 3px outline; compares focused PNG exactly to explicit-outline same-node reference and requires different PNG with outline:none. Fitting preserves existing focus at tabindex=-1, then removes tabindex, skips viewport on next entry, and restores the stop when overflow returns. named_viewport_owns_semantics_but_is_not_a_tab_stop_before_measurement asserts trimmed name and no SSR tabindex. Browser assertions are added, not locally executed.",
+    "useScrollableArea:06": "content_owner_preserves_integration_attributes checks caller role, aria-labelledby and tabindex=-1. use_scrollable_area.browser adds content-owned native-link entry, unchanged caller tabindex/role/name, End/Home reaching reported end/start with focus still on content-entry, and Tab exiting to content-after. This verifies caller-provided full-range access, not a hook guarantee for arbitrary content. Executable suites deferred to coordinator.",
+    "useScrollableArea:07": "use_scrollable_area.browser checks native link delegation and ArrowDown scrolling; delegated button PageDown/End/PageUp/Home scrolling and both edges; input, textarea, select, popup, tab-role, toolbar, editable, active-descendant composite, native nested scroller and registered nested-owner fallback. Mutating the same first button's aria-haspopup asserts rejection and acceptance only on fresh forward Tab entry. Browser execution deferred to coordinator.",
+    "useScrollableArea:08": "use_scrollable_area.browser asserts reverse traversal from delegated first action skips viewport, including after visiting later; native pointer and programmatic focus remain on viewport. Eligibility mutations retain current focus and automatic tabindex=0 until a fresh entry rechecks content. Inspection of existing delegation confirms entry-time firstAction evaluation and no focusability observer. Browser execution deferred to coordinator."
+  },
+  "rust": [
+    "use_scrollable_area",
+    "use_scrollable_area_closure"
+  ],
+  "browser": [
+    "use_scrollable_area.browser"
+  ]
+}

@@ -93,6 +93,53 @@ owns no visual representation; these four requirements concern API/behavior, not
 pinned appearance. Parent closure and the separate showcase registration remain
 with the coordinator.
 
+## Closure assignment `useScrollableArea-closure-05`
+
+Reviewed `AGENTS.md`, the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification only),
+`docs/queue-recovery.md` (no saved hook patch requiring recovery), and the pinned
+`packages/core/src/hooks/useScrollableArea.ts`, `useScrollableArea.doc.mjs`,
+`scrollKeyboardDelegation.ts`, and module specification at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The current hook already implements
+`:05`–`:08`; no production or showcase changes were necessary.
+
+Extended the existing executable `use_scrollable_area.browser` suite:
+
+- `:05`: fixed viewport entry stays on the viewport despite a safe first button;
+  assert `group` / `Activity history`, `:focus-visible`, and a solid 3px outline.
+  Capture its pixels, compare exactly with a reproducible same-node explicit
+  `3px solid currentColor` reference, and require inequality with an `outline:none`
+  negative control. Fitting removes the sequential stop without blurring existing
+  focus; forward Tab skips it, and restored overflow restores the stop.
+- `:06`: a separate content-owned fixture preserves caller `tabindex=-1`, role,
+  and name. Native Tab enters its link; native End/Home reach reported end/start
+  without moving focus; the next Tab exits. This demonstrates the integration
+  promise, not hook-supplied keyboard handling. Existing Rust
+  `content_owner_preserves_integration_attributes` checks the prop boundary.
+- `:07`: extend fallback cases to textarea, select, popup, tab role, editable
+  ancestry, and active-descendant composite; retain existing input, toolbar,
+  native nested scroller and registered nested-owner cases. Same-node eligibility
+  changes are rejected/accepted on fresh entry. Delegated native button PageDown,
+  End, PageUp, and Home assert native scrolling and both edges; existing native
+  link ArrowDown asserts scrolling too.
+- `:08`: visit a later descendant and reverse twice, asserting first action then
+  the preceding outside button (not the viewport). Changing eligibility never
+  transfers existing focus or continuously removes the automatic viewport stop.
+  Existing native pointer and programmatic focus assertions retain the viewport.
+
+The PNG reference/control captures are generated on each suite run from the
+same isolated DOM, viewport metrics, and caller CSS, with no live assets. They
+verify visible focus paint, not pinned component visual parity: the pinned
+module specification explicitly states that this hook owns no visual
+representation. No manual device or spoken-output checks are claimed.
+
+Local verification: `node --check tests/use_scrollable_area.browser.mjs` and
+`git diff --check` passed. Cargo, Chrome, and all executable Rust/browser suites
+were deliberately not run, per assignment; the coordinator must run
+`cargo test --locked --test use_scrollable_area --test use_scrollable_area_closure`
+and `node tests/use_scrollable_area.browser.mjs` against the combined commit.
+Parent closure and shared showcase registration remain coordinator-owned.
+
 ## Blocked integration
 
 - Registering the named examples in the shared showcase requires

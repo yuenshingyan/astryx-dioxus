@@ -34,6 +34,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         style="overflow:hidden !important; overflow-inline:hidden; overflow-block:scroll; overscroll-behavior:none; --value:'a;b'">
         <div id="size" data-scroll-content="geometry" style="width: 100px; height: 101px"></div>
       </section>
+      <button id="content-before">Before content-owned area</button>
+      <section id="content-owned" class="viewport" role="group" aria-label="Document log"
+        tabindex="-1" data-astryx-scroll-viewport="content-owned">
+        <div data-scroll-content="content-owned"><a id="content-entry" href="#after">Latest document</a><div class="filler"></div></div>
+      </section>
+      <button id="content-after">After content-owned area</button>
       <section id="missing" class="viewport" data-astryx-scroll-viewport="missing"><div class="filler"></div></section>\`;
     const run = new (Object.getPrototypeOf(async function() {}).constructor)('dioxus', ${JSON.stringify(source)});
     window.reports = {};
@@ -68,6 +74,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     window.geom = document.getElementById('geometry');
     window.keyController = start('keyboard', [['block', false, false], null, 'contentOrViewport'], true);
     window.geomController = start('geometry', [['block', false, true], null, 'content'], false);
+    window.contentController = start('content-owned', [['block', false, false], null, 'content'], false);
     window.missingController = start('missing', [['block', false, false], null, 'viewport'], true);
   })()`);
 
@@ -101,6 +108,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     document.getElementById('before').focus(); keyboard.scrollTop = 0`);
   for (const markup of [
     '<input aria-label="Filter"><a href="#after">Report</a>',
+    '<textarea aria-label="Notes"></textarea><button>Later action</button>',
+    '<select aria-label="Sort"><option>Date</option></select><button>Later action</button>',
+    '<button aria-haspopup="menu">Menu</button><a href="#after">Later link</a>',
+    '<button role="tab">Composite tab</button><a href="#after">Later link</a>',
+    '<div contenteditable="true"><button>Editable action</button></div>',
+    '<div role="listbox" aria-activedescendant="option"><button id="option">Option</button></div>',
     '<div role="toolbar"><button>Action</button></div>',
     '<div style="height:30px;overflow:auto" tabindex="-1"><button>Nested</button><div class="filler"></div></div>',
   ]) {
@@ -116,9 +129,89 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await tab();
   assert.equal(await focused(), 'keyboard', 'a registered nested owner retains the outer stop even while fitting');
   await evaluate(`nestedController.send(false); nestedController.completion`);
-  await setFirst('<button hidden>Hidden</button><button id="action">Action</button>');
+  await setFirst('<button hidden>Hidden</button><button id="action">Action</button><a id="later" href="#after">Later</a>');
   await tab();
   assert.equal(await focused(), 'action', 'eligibility is resolved from current content on the next entry');
+  await tab();
+  assert.equal(await focused(), 'later');
+  await reverse();
+  assert.equal(await focused(), 'action');
+  await reverse();
+  assert.equal(await focused(), 'before', 'reverse skips viewport even after visiting later descendants');
+  await tab();
+  assert.equal(await focused(), 'action');
+  await evaluate(`document.getElementById('action').setAttribute('aria-haspopup', 'menu');
+    new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+  assert.equal(await focused(), 'action', 'eligibility changes do not move existing focus');
+  assert.equal(await evaluate('keyboard.tabIndex'), 0, 'automatic viewport remains a stop, not continuously reclassified');
+  await evaluate(`document.getElementById('before').focus()`);
+  await tab();
+  assert.equal(await focused(), 'keyboard', 'same first action is rechecked and rejected on the next entry');
+  await evaluate(`document.getElementById('action').removeAttribute('aria-haspopup');
+    new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+  assert.equal(await focused(), 'keyboard', 'becoming eligible does not eagerly delegate focus');
+  await evaluate(`document.getElementById('before').focus()`);
+  await tab();
+  assert.equal(await focused(), 'action', 'becoming eligible delegates only on fresh entry');
+  await press('PageDown', 34);
+  await waitFor('keyboard.scrollTop > 0');
+  await press('End', 35);
+  await waitFor('keyboard.scrollTop >= keyboard.scrollHeight - keyboard.clientHeight - 1');
+  await press('PageUp', 33);
+  await waitFor('keyboard.scrollTop < keyboard.scrollHeight - keyboard.clientHeight - 1');
+  await press('Home', 36);
+  await waitFor('keyboard.scrollTop <= 1');
+  assert.equal(await focused(), 'action', 'native button keeps focus while scroll keys reach both edges');
+
+  // Fixed ownership never delegates, even with a safe first action.
+  await evaluate(`keyController.send([['block', false, false], null, 'viewport']);
+    new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+  await evaluate(`document.getElementById('before').focus()`);
+  await tab();
+  assert.equal(await focused(), 'keyboard', 'fixed viewport owns forward keyboard entry');
+  assert.deepEqual(await evaluate(`[
+    keyboard.getAttribute('role'), keyboard.getAttribute('aria-label'),
+    keyboard.matches(':focus-visible'), getComputedStyle(keyboard).outlineWidth,
+    getComputedStyle(keyboard).outlineStyle,
+  ]`), ['group', 'Activity history', true, '3px', 'solid'], 'named viewport retains caller focus-visible indicator');
+
+  // Compare the actual focus paint with a reproducible same-node reference,
+  // and with a negative control. This checks the caller's visible indicator,
+  // not visual parity with an upstream component (the hook owns no paint).
+  await waitFor('keyboard.scrollTop === 0');
+  const focusClip = await evaluate(`(() => {
+    const rect = keyboard.getBoundingClientRect();
+    return {x: rect.x - 4, y: rect.y - 4, width: rect.width + 8, height: rect.height + 8, scale: 1};
+  })()`);
+  const captureFocus = async () => (await send('Page.captureScreenshot', {
+    format: 'png', clip: focusClip, captureBeyondViewport: true,
+  })).data;
+  const focusedPaint = await captureFocus();
+  await evaluate(`keyboard.style.outline = 'none'`);
+  const noIndicatorPaint = await captureFocus();
+  await evaluate(`keyboard.style.outline = '3px solid currentColor'`);
+  const referencePaint = await captureFocus();
+  assert.equal(focusedPaint, referencePaint, 'focus-visible raster matches explicit 3px solid currentColor reference');
+  assert.notEqual(focusedPaint, noIndicatorPaint, 'removing outline changes captured pixels (negative control)');
+  await evaluate(`keyboard.style.removeProperty('outline')`);
+
+  // Content ownership is an integration promise: the hook supplies neither a
+  // viewport stop nor scrolling handlers. This ordinary link supplies the path.
+  await waitFor(`owners.get(document.getElementById('content-owned'))?.block.isScrollable`);
+  await evaluate(`document.getElementById('content-before').focus()`);
+  await tab();
+  assert.equal(await focused(), 'content-entry', 'content integration enters via its native link');
+  assert.deepEqual(await evaluate(`(() => {
+    const node = document.getElementById('content-owned');
+    return [node.getAttribute('tabindex'), node.getAttribute('role'), node.getAttribute('aria-label')];
+  })()`), ['-1', 'group', 'Document log'], 'content owner leaves caller semantics and tabindex untouched');
+  await press('End', 35);
+  await waitFor(`owners.get(document.getElementById('content-owned')).block.atEnd`);
+  await press('Home', 36);
+  await waitFor(`owners.get(document.getElementById('content-owned')).block.atStart`);
+  assert.equal(await focused(), 'content-entry', 'caller link reaches full native scroll range without focus transfer');
+  await tab();
+  assert.equal(await focused(), 'content-after');
 
   await evaluate(`keyboard.focus(); document.getElementById('content').innerHTML = 'Fitting'`);
   await waitFor(`getComputedStyle(keyboard).overflow === 'clip' && keyboard.getAttribute('tabindex') === '-1'`);
@@ -126,6 +219,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await tab();
   assert.equal(await focused(), 'after');
   await waitFor(`!keyboard.hasAttribute('tabindex')`);
+  await evaluate(`document.getElementById('before').focus()`);
+  await tab();
+  assert.equal(await focused(), 'after', 'fitting fixed viewport is absent from sequential tab order');
+  await evaluate(`document.getElementById('content').innerHTML = '<div class="filler"></div>'`);
+  await waitFor('keyboard.tabIndex === 0');
+  await evaluate(`document.getElementById('before').focus()`);
+  await tab();
+  assert.equal(await focused(), 'keyboard', 'fixed viewport rejoins tab order when effective range returns');
 
   const css = () => evaluate(`(() => {
     const style = getComputedStyle(geom);
@@ -224,7 +325,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`document.getElementById('size').remove()`);
   await waitFor('!owners.has(geom)');
   await evaluate(`geomController.send(false); keyController.send(false);
-    Promise.all([geomController.completion, keyController.completion, missingController.completion])`);
+    contentController.send(false);
+    Promise.all([geomController.completion, keyController.completion, contentController.completion, missingController.completion])`);
   assert.equal(await evaluate('owners.has(keyboard)'), false);
   assert.deepEqual(exceptions, []);
   console.log('useScrollableArea: native forward/reverse Tab, dynamic fallback, logical geometry, policy and cleanup');
