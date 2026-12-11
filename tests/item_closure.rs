@@ -1,7 +1,14 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::{render, render_element};
 
 use astryx_dioxus::{Item, ItemAlign, ItemDensity, ItemLabel, ItemLayout, ItemTag};
+
+// Build callback props inside the runtime, not while constructing the test's RSX.
+fn render_component(component: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(component);
+    dom.rebuild_in_place();
+    render(&dom)
+}
 
 #[test]
 fn state_flags_default_false_and_true_publish_selection_and_disabled_semantics() {
@@ -89,13 +96,15 @@ fn plain_text_auto_truncates_but_rich_content_keeps_its_markup() {
 
 #[test]
 fn static_button_and_anchor_surfaces_and_safe_link_relationships() {
-    let action = render_element(rsx! { Item { label: "Action", onclick: |_| {} } });
+    let action = render_component(|| rsx! { Item { label: "Action", onclick: |_| {} } });
     assert_eq!(action.matches("<button").count(), 1, "{action}");
     assert!(action.contains("type=\"button\""), "{action}");
     assert!(!action.contains("<a "), "{action}");
-    let link = render_element(
-        rsx! { Item { label: "Link", href: "/destination", onclick: |_| {}, target: "_blank", rel: "nofollow NOOPENER" } },
-    );
+    let link = render_component(|| {
+        rsx! {
+            Item { label: "Link", href: "/destination", onclick: |_| {}, target: "_blank", rel: "nofollow NOOPENER" }
+        }
+    });
     assert_eq!(link.matches("<a ").count(), 1, "{link}");
     assert!(!link.contains("<button"), "{link}");
     assert!(link.contains("href=\"/destination\""), "{link}");
@@ -116,13 +125,15 @@ fn static_button_and_anchor_surfaces_and_safe_link_relationships() {
 
 #[test]
 fn disabled_native_actions_remain_focusable_without_a_destination_or_disabled_attribute() {
-    let button = render_element(
-        rsx! { Item { label: "Disabled action", onclick: |_| {}, is_disabled: true } },
-    );
+    let button = render_component(|| {
+        rsx! {
+            Item { label: "Disabled action", onclick: |_| {}, is_disabled: true }
+        }
+    });
     assert!(button.contains("<button"), "{button}");
     assert!(button.contains("aria-disabled=\"true\""), "{button}");
     assert!(
-        !button.contains(" disabled=") && !button.contains("tabindex=\"-1\""),
+        !button.contains(" disabled=") && !button.contains("tabindex="),
         "{button}"
     );
     for href in ["/destination", "javascript:alert(1)"] {
@@ -131,7 +142,7 @@ fn disabled_native_actions_remain_focusable_without_a_destination_or_disabled_at
         );
         assert!(link.contains("<a "), "{link}");
         assert!(
-            link.contains("role=\"link\"") && link.contains("tabindex=\"0\""),
+            link.contains("role=\"link\"") && link.contains("tabindex=0"),
             "{link}"
         );
         for attribute in [" href=", " target=", " rel="] {
@@ -142,11 +153,13 @@ fn disabled_native_actions_remain_focusable_without_a_destination_or_disabled_at
 
 #[test]
 fn parent_role_owns_keyboard_access_without_a_second_surface() {
-    let html = render_element(
-        rsx! { Item { label: "Menu action", role: "menuitem", tabindex: 0, onclick: |_| {} } },
-    );
+    let html = render_component(|| {
+        rsx! {
+            Item { label: "Menu action", role: "menuitem", tabindex: 0, onclick: |_| {} }
+        }
+    });
     assert!(
-        html.contains("role=\"menuitem\"") && html.contains("tabindex=\"0\""),
+        html.contains("role=\"menuitem\"") && html.contains("tabindex=0"),
         "{html}"
     );
     assert!(!html.contains("<button") && !html.contains("<a "), "{html}");
@@ -158,7 +171,7 @@ fn unsafe_destination_is_inert_even_without_explicit_disabled_state() {
         rsx! { Item { label: "Unsafe link", href: "javascript:alert(1)", target: "_blank" } },
     );
     assert!(
-        html.contains("role=\"link\"") && html.contains("tabindex=\"0\""),
+        html.contains("role=\"link\"") && html.contains("tabindex=0"),
         "{html}"
     );
     assert!(html.contains("aria-disabled=\"true\""), "{html}");

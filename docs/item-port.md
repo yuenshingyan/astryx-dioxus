@@ -90,6 +90,26 @@ assignment; all Rust/browser assertions await the coordinator. The coordinator
 must regenerate `assets/astryx.css` from the edited CSS source before browser
 execution; generated stylesheet edits were prohibited in this worktree.
 
+### Integration test repair
+
+Reviewed the coordinator's failure log for integration checkpoint
+`14d989a4a4e06416a4667852d72d1d24b3d08eed` without merging that checkpoint.
+Three callback-bearing SSR fixtures constructed `EventHandler` props before a
+Dioxus runtime existed. Those fixtures now use `render_component`, which creates
+and rebuilds a `VirtualDom` before rendering, so callback construction runs in
+component scope. The disabled-link, unsafe-link, and parent-role assertions now
+match Dioxus SSR's numeric `tabindex=0` serialization (rather than requiring
+quotes). The disabled-button assertion now rejects any explicit tabindex in
+addition to the native disabled attribute, preserving native keyboard access.
+No production changes were needed for these failures.
+
+Re-read the saved baseline and recovery notes, current implementation, and cached
+pinned source/spec; `git hash-object` confirms the source/spec hashes above.
+Standalone rustfmt and `git diff --check` passed for this repair; evidence JSON
+was parsed. Cargo, Chrome, and shared checks remain unrun by instruction; the
+coordinator must rerun the declared Rust/browser suites. The earlier integration
+run failed four tests; this repair is not a claim that their rerun has passed.
+
 **BLOCKED prerequisites:**
 
 1. Item:08's root-already-a-link path needs approval/agreement on the additive
