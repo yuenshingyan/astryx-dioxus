@@ -104,6 +104,28 @@ async function verifyFormatter() {
     assert.deepEqual(everyFormat.map(([effective, text]) => [effective, normalizeSpace(text)]),
       formatCases.map(([, effective, text]) => [effective, text]));
 
+    // Timestamp:09–10: every tooltip vocabulary member formats its own row,
+    // in order, independently of the absolute trigger's date-only format.
+    const tooltipCases = [
+      ['full', 'February 19, 2026 at 5:00:00 PM UTC'],
+      ...formatCases.slice(3).map(([name, , text]) => [name,
+        text + (name === 'date_time' || name === 'time' ? ' UTC' : '')]),
+    ];
+    const [tooltipMatrix] = await bridge([config('date', 'UTC', {entries:
+      tooltipCases.map(([name], index) => [name, null, name, index % 2 === 0]),
+    })]);
+    assert.deepEqual(tooltipMatrix[3].map(([label, zone, value, copyable]) =>
+      [label, zone, normalizeSpace(value), copyable]),
+    tooltipCases.map(([name, text], index) =>
+      [name, 'Coordinated Universal Time', text, index % 2 === 0]));
+    for (const name of ['relative', 'relative_short']) {
+      const [defaultCard] = await bridge([config(name, 'Asia/Tokyo')]);
+      assert.deepEqual(defaultCard[3].map(([label, zone, value, copyable]) =>
+        [label, zone, normalizeSpace(value), copyable]), [
+        [null, 'Pacific Standard Time', 'February 19, 2026 at 9:00:00 AM PST', true],
+      ], `${name}: default full row follows viewer, not pinned trigger`);
+    }
+
     // Timestamp:04: equality is relative, one second outside is absolute,
     // symmetrically for past/future and for caller-provided thresholds.
     for (const threshold of [604800, 3600, 0]) {
@@ -254,10 +276,38 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
     'Timestamp — Relative', 'Timestamp — Timezone', 'Timestamp — Tooltip time zones',
   ]);
 
+  // Pinned template contracts, not visual-parity assertions.
+  const showcase = "document.querySelector('#timestamp-showcase time')";
+  await waitFor(`${showcase}?.dataset.format === 'date_time'`);
+  assert.equal(await evaluate(`${showcase}.dateTime`), '2026-03-25T12:00:00Z');
+  assert.equal(await evaluate(`${showcase}.textContent.replace(/[\\u00a0\\u202f]/g, ' ')`),
+    'Mar 25, 2026, 5:00 AM');
+  assert.equal(await evaluate(`${showcase}.closest('[data-color]').dataset.color`), 'primary');
+  const auto = "Array.from(document.querySelectorAll('#timestamp-auto time'))";
+  await waitFor(`${auto}.length === 5 && ${auto}.slice(0, 3).every(node => node.dataset.format === 'relative')`);
+  assert.deepEqual(await evaluate(`${auto}.map(node => node.dataset.format)`),
+    ['relative', 'relative', 'relative', 'date_time', 'date_time']);
+  assert.deepEqual(await evaluate(`${auto}.slice(3).map(node => node.dateTime)`),
+    ['2025-01-15T09:30:00Z', '2024-06-01T14:00:00Z']);
+  assert.deepEqual(await evaluate(`${auto}.slice(3).map(node => node.textContent.replace(/[\\u00a0\\u202f]/g, ' '))`),
+    ['Jan 15, 2025, 1:30 AM', 'Jun 1, 2024, 7:00 AM']);
+  assert.ok(await evaluate(`${auto}.every(node => node.closest('[data-color]').dataset.color === 'primary')`));
+
   const relative = "document.querySelector('#timestamp-relative time')";
   const relativeCard = `document.getElementById(${relative}.getAttribute('aria-controls'))`;
   await waitFor(`${relative}?.dataset.format === 'relative' && ${relative}.tabIndex === 0`);
   await waitFor(`!!document.querySelector('#timestamp-relative .astryx-hover-card')`);
+  await evaluate(`${relative}.scrollIntoView({block: 'center'})`);
+  const hoverPoint = await evaluate(`(() => {
+    const rect = ${relative}.getBoundingClientRect();
+    return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2};
+  })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...hoverPoint});
+  await waitFor(`${relativeCard}?.matches(':popover-open')`);
+  assert.equal(await evaluate(`${relativeCard}.querySelectorAll('dl dd').length`), 1,
+    'pointer hover opens the default single-row card');
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 0, y: 0});
+  await waitFor(`${relativeCard} === null`);
   await evaluate(`${relative}.focus()`);
   assert.ok(await evaluate(`document.activeElement === ${relative}`), 'relative timestamp receives focus');
   await waitFor(`${relativeCard}?.matches(':popover-open')`);
@@ -267,6 +317,8 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
     writeText: async value => { window.timestampCopied = value; },
   }})`);
   assert.equal(await evaluate(`${relativeCard}.querySelectorAll('dl dd').length`), 1);
+  assert.equal(await evaluate(`${relativeCard}.querySelectorAll('dl[data-actions] button').length`), 1);
+  assert.equal(await evaluate(`${relativeCard}.querySelectorAll('.astryx-timestamp-details__action').length`), 1);
   const copied = await evaluate(`${relativeCard}.querySelector('dl dd > span').textContent`);
   await evaluate(`${relativeCard}.querySelector('dl button').click()`);
   await waitFor('window.timestampCopied !== undefined');
