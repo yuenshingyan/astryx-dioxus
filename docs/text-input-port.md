@@ -171,6 +171,23 @@ Heroicons artwork parity, and monotonic heights do not prove size/paint parity.
 No visual comparison, manual device check or spoken-output verification is
 claimed. Search live comparison and parent closure remain with the coordinator.
 
+### Closure-13 integration repair
+
+The coordinator's integration log reports the Rust suites and `text_input`
+browser suite passing, but `text_input_closure` timing out at the first Search
+Clear Enter activation. The new test omitted the carriage-return `text` from
+CDP `Input.dispatchKeyEvent`; the existing `input_clear_button` suite includes
+it for Chromium's native Enter activation. Added `text: '\r'` to keydown and an
+explicit focused-Clear assertion before activation. The assertions for cleared
+value, removed button and restored input focus remain unchanged. No production
+code changed. Re-read the four pinned TSX/metadata pairs and saved Git/recovery
+notes before this repair.
+
+Local repair checks: `node --check tests/text_input_closure.browser.mjs`, JSON
+parsing and `git diff --check`. Cargo, Chrome and services were not run; the
+coordinator must rerun the declared suites. Pinned visual reference prerequisites
+above remain missing.
+
 ## Historical verification
 
 The earlier attached-status follow-up reused the FieldStatus artwork for decorative severity glyphs, leaving detached messages to render their own glyphs. At that checkpoint, `cargo-slot test --locked --test text_input` passed (2 tests), covering glyph placement and hiding from assistive technology, error semantics, and message association. Formatting and bundle checks passed then; no browser, visual, or spoken-output verification was run for that checkpoint.

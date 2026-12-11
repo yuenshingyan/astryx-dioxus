@@ -64,9 +64,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     if (index === 0) await edit(input, 'release notes');
     assert.equal(await evaluate(`${clear}.getAttribute('aria-label')`),
       index === 0 ? 'Clear Search field' : 'Clear Search field with value');
-    // Keyboard activation, rather than only calling the click handler.
+    // Chromium needs the carriage-return text to perform native Enter activation,
+    // as in the shared InputClearButton suite; key/code alone only dispatches keydown.
     await evaluate(`${clear}.focus()`);
-    await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+    assert.ok(await evaluate(`document.activeElement === ${clear}`));
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
     await waitFor(`${input}.value === '' && !${clear} && document.activeElement === ${input}`);
   }
