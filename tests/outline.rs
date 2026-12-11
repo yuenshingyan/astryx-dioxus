@@ -156,6 +156,49 @@ fn renders_all_heading_levels_in_one_ordered_tab_sequence() {
 }
 
 #[test]
+fn controlled_showcase_renders_previous_next_status_and_four_destinations() {
+    let mut dom = VirtualDom::new(OutlineExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let controlled = html
+        .split_once("id=\"outline-controlled-example\"")
+        .expect("controlled showcase")
+        .1
+        .split_once("</section>")
+        .expect("complete controlled section")
+        .0;
+    assert!(controlled.contains("Outline — Controlled"), "{controlled}");
+    assert!(
+        controlled.contains("Active section: Details"),
+        "{controlled}"
+    );
+    assert_eq!(controlled.matches("<button").count(), 2, "{controlled}");
+    let buttons: Vec<_> = controlled
+        .split("<button")
+        .skip(1)
+        .map(|button| button.split_once("</button>").expect("complete button").0)
+        .collect();
+    assert!(buttons[0].contains("Previous"), "{controlled}");
+    assert!(buttons[1].contains("Next"), "{controlled}");
+    let links: Vec<_> = controlled.split("<a ").skip(1).collect();
+    assert_eq!(links.len(), 4, "{controlled}");
+    for (index, (link, id)) in links
+        .iter()
+        .zip([
+            "ctrl-summary",
+            "ctrl-details",
+            "ctrl-results",
+            "ctrl-next-steps",
+        ])
+        .enumerate()
+    {
+        let attributes = link.split_once('>').expect("link attributes").0;
+        assert!(attributes.contains(&format!("href=\"#{id}\"")), "{link}");
+        assert_eq!(attributes.contains("aria-current=\"location\""), index == 1);
+    }
+}
+
+#[test]
 fn showcase_renders_pinned_patterns_with_matching_fragment_targets() {
     let mut dom = VirtualDom::new(OutlineExamples);
     dom.rebuild_in_place();

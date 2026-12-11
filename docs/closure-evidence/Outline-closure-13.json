@@ -1,0 +1,9 @@
+{
+  "assignment": "Outline-closure-13",
+  "requirements": {
+    "Outline:13": "Existing implementation retained after review of saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb and preserved 704e381a/971df8a0 contributions against pinned Outline/useScrollSpy/spec sources. outline_closure browser suite asserts an initial reduced-motion arrival at the offset-plus-margin landing line sets the heading effect; a held smooth navigation clears it on start; wheel interruption sets exactly one effect on the resolved heading despite remaining distance; same-heading re-navigation removes the old node and creates a fresh animation node; exact start/end logs and node identity remain unchanged after late scrollend/wheel and the timeout interval. Existing outline browser suite additionally asserts paired callbacks for supersession and timeout. Browser execution is deferred to the coordinator; these are behavioral/animation-wiring assertions, not image comparisons or pinned appearance evidence.",
+    "Outline:14": "controlled_showcase_renders_previous_next_status_and_four_destinations in the existing outline Rust suite asserts the Controlled heading, Details status, exactly two ordered Previous/Next buttons, four ordered fragment links and only Details current. outline_closure browser suite exercises Previous and Next, clamping at both ends, and link-driven on_active_id_change in both directions, comparing the current link, unique aria-current, status text and fragment. Production and showcase already implement the callback, so neither was changed. Runtime execution is deferred to the coordinator; no manual device or spoken-output checks claimed."
+  },
+  "rust": ["outline"],
+  "browser": ["outline", "outline_closure"]
+}
