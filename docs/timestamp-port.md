@@ -28,6 +28,12 @@ Compared against [Meta Astryx `476a315`](https://github.com/meta/astryx/tree/476
 - Ran `node tests/timestamp.browser.mjs --formatter-only`, direct `rustfmt --edition 2024 tests/timestamp_closure.rs`, and `git diff --check`: passed. Cargo and Chrome were not run, as instructed. The coordinator must run Rust suites `timestamp` and `timestamp_closure` and the full browser suite `timestamp`.
 - This assignment adds no pinned-appearance claim, reference captures, manual-device claim, or spoken-output claim. Visual parity remains unverified; it requires reproducible upstream reference captures and an executable pixel comparison before visual closure.
 
+### Timestamp-closure-01: integration focus repair
+
+- Reviewed the failure log for checkpoint `0350d9c9e2da164363fd2b8d7905fcef35ddd7fd`: Rust suites `timestamp` (4 tests) and `timestamp_closure` (5 tests) passed, as did the Node formatter checks. The full browser suite timed out waiting for the relative focus card.
+- `withTarget` creates a tab without activating it. The Timestamp suite now calls `Page.bringToFront` and waits for `document.hasFocus()` before native focus interaction, matching other interactive suites. Explicit active-element assertions precede both relative and configured card-open assertions; no card assertions were removed or retried. Production code is unchanged.
+- Repair checks: `node --check tests/timestamp.browser.mjs`, `node tests/timestamp.browser.mjs --formatter-only`, JSON parsing of the evidence file, and `git diff --check` passed. Cargo and Chrome were not run, per instruction. Full browser verification of the focus repair remains for the coordinator; no checkpoint was merged.
+
 ### Blocked
 
 - **Timestamp:06:** Native SSR still uses English/Gregorian UTC for localized output, including explicit non-UTC zones. Browser `Intl` resolves named and viewer zones after hydration; native SSR lacks an IANA/locale formatter. Work requires approval for formatter dependencies in `Cargo.toml` and `Cargo.lock` (outside this assignment).

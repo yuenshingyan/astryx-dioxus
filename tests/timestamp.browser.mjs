@@ -160,6 +160,10 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Emulation.setTimezoneOverride', {timezoneId: 'America/Los_Angeles'});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8245'});
+  // withTarget creates a tab but does not activate it. Native focus events
+  // (and Escape delivery) require the document to own browser focus.
+  await send('Page.bringToFront');
+  await waitFor('document.hasFocus()');
   const times = "Array.from(document.querySelectorAll('#timestamp-examples time'))";
   await waitFor(`${times}.length === 4`);
   assert.deepEqual(await evaluate(`${times}.map(node => node.textContent)`), ['2026-03-25 12:00:00', '2026-03-25', '12:00:00', '1774440000']);
@@ -174,6 +178,7 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
   await waitFor(`${relative}?.dataset.format === 'relative' && ${relative}.tabIndex === 0`);
   await waitFor(`!!document.querySelector('#timestamp-relative .astryx-hover-card')`);
   await evaluate(`${relative}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${relative}`), 'relative timestamp receives focus');
   await waitFor(`${relativeCard}?.matches(':popover-open')`);
   assert.ok(await evaluate(`${relative}.getAttribute('aria-label').includes('Pacific')`));
   assert.ok(await evaluate(`!${relative}.hasAttribute('aria-haspopup') && !${relative}.hasAttribute('aria-expanded')`));
@@ -192,6 +197,7 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
   const configured = "document.querySelectorAll('#timestamp-tooltip-timezones time')[1]";
   const configuredCard = `document.getElementById(${configured}.getAttribute('aria-controls'))`;
   await evaluate(`${configured}.focus()`);
+  assert.ok(await evaluate(`document.activeElement === ${configured}`), 'configured timestamp receives focus');
   await waitFor(`${configuredCard}?.matches(':popover-open')`);
   assert.deepEqual(await evaluate(`Array.from(${configuredCard}.querySelectorAll('dt'), row => row.textContent)`), ['Local', 'Origin']);
   assert.equal(await evaluate(`${configuredCard}.querySelectorAll('dl button, dl[data-actions]').length`), 0);
