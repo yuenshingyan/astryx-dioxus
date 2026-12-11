@@ -1,5 +1,90 @@
 # Time Input
 
+## Closure assignment TimeInput-closure-13 (focused tests; partial, blocked)
+
+### Integration repair
+
+Reviewed checkpoint `ab77f164fd8bd287f020e588a01c246d48bff722` without
+merging it and read the full supplied check log. The coordinator reported both
+focused Rust suites and browser `time_input` passing. Browser
+`time_input_closure` reached the late recipe section but timed out waiting for
+`time-input-showcase` to return to text after the native Base-prop interactions.
+The earlier fine/coarse/fine routing assertions had completed.
+
+Recipe checks now navigate to a fresh fixture for each initial pointer mode,
+with focus and empty controlled-output readiness checks. This isolates recipe
+commits from earlier probes' focus/value/surface mutations; it does not retry a
+failed assertion or remove the earlier live pointer-switch comparisons. Typed
+recipe edits explicitly commit with Enter, so period-less `11:30` also commits
+when the environment's default format is twelve-hour. Exact accepted ISO output,
+clearing, rejected-window output and native min/max assertions remain.
+
+No production code changed. Local Node syntax checks, evidence JSON parsing and
+`git diff --check` passed. Cargo, Chrome, services and runtime suites were not
+run, as instructed. The underlying late-switch cause was not reproduced locally;
+the coordinator must rerun the declared suites to validate this fixture repair.
+Existing appearance, sheet and physical-picker blockers below remain unchanged.
+
+Read AGENTS.md, these port notes and recovery notes before changes; reviewed
+saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification
+only). Inspected current TimeInput and pinned upstream `TimeInput.tsx` (cached
+Git blob `9af114b38e0f90812530bcfe23134235a063471d`) at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Downloaded and read both named CLI
+metadata/source pairs from that revision. Showcase source blob is
+`8334d58b3b06f7808919c4a57eaa57f3a6d4b140`; Constrained source blob is
+`3ce662d841329cfecff09e6728a526089743ce57`.
+
+Existing production behavior was retained; only focused tests and showcase test
+probes changed. Declared coordinator suites: Rust `time_input`,
+`time_input_closure`; browser `time_input`, `time_input_closure` (SHOWCASE_URL).
+
+- :13 browser `time_input_closure` crosses caller error/warning/success with
+  typed and native range rejection. It compares visible status to caller feedback
+  only for error, otherwise to `Enter a valid time.`, asserts error styling/ARIA,
+  compares typed callback payloads (no native typed callback), then restores each
+  caller status after acceptance. A MutationObserver requires the rejection text
+  in live-region writes even when the caller error stays visible. These assertions
+  concern announcement delivery to DOM, not spoken output.
+- :14 Rust assertion
+  `placeholder_labels_descriptions_and_base_attributes_target_the_semantic_input`
+  compares default/custom placeholder, label association, optional description and
+  label-tooltip content, merged ARIA IDs, title and unique data attributes on the
+  semantic input, including native. Browser `time_input_closure` focuses via the
+  stored mounted handle, checks activeElement, empty focus/blur placeholder hints,
+  label/description/data targeting, and exact change-before-input and
+  change-before-key callback logs. Caller preventDefault does not undo built-in
+  entry/arrow changes. DOM change, focus, blur and click callbacks are observed.
+- :15 existing fine/coarse/fine assertions check the default showcase switches
+  between text and native time input. New controlled recipe assertions commit
+  and clear on both surfaces. This proves routing to the OS-owned input, not an
+  opened physical OS picker or its device behavior.
+- :16 new controlled Constrained recipe assertions accept inclusive 17:00/22:00,
+  clear, reject 16:59/22:01 without committing, and compare native min/max. The
+  original title, label, description and custom placeholder remain unchanged.
+
+Local verification: direct rustfmt check, Node syntax checks for both browser
+suites, evidence JSON parse and `git diff --check`. No Cargo, Chrome, runtime
+suite, background service, manual device check or screen-reader speech test ran.
+Runtime assertions above are declared coverage, not passing execution evidence;
+the coordinator must run the suites. No CSS, generated stylesheet, checklist,
+queue plan or parent closure changed.
+
+**BLOCKED :15–:16 pinned appearance:** prerequisite is reproducible captures of
+both recipes from the pinned upstream, with viewport, browser, locale, fonts,
+theme and capture procedure, followed by an executable raster comparison against
+Rust output. No such reference captures are available; DOM assertions do not
+prove visual parity.
+
+**BLOCKED :16 coarse constrained presentation:** the pinned Constrained source
+uses `adaptive-bottom-sheet`, which this port does not implement. Prerequisites
+are the upstream-owned shared wheel at `src/date_input/wheel.rs` and registration
+in `src/date_input/mod.rs` (outside this assignment's allowlist), or explicit
+approval to change that ownership boundary, then TimeInput sheet integration and
+executable sheet/window assertions. No substitute or placeholder was added.
+Actual open OS-picker verification for :15 additionally requires a suitable
+device/browser and recorded observations; pointer emulation alone is not that
+check.
+
 ## Closure assignment TimeInput-closure-09 (tests added; partial, blocked)
 
 ### Integration repair

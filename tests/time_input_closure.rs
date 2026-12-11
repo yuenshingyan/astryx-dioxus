@@ -22,6 +22,45 @@ fn input_tag<'a>(html: &'a str, id: &str) -> &'a str {
 }
 
 #[test]
+fn placeholder_labels_descriptions_and_base_attributes_target_the_semantic_input() {
+    let html = render(|| {
+        rsx! {
+            TimeInput { id: "empty-default", label: "Select appointment" }
+            TimeInput { id: "empty-custom", label: "Reservation", placeholder: "Pick reservation",
+                description: "Local clock", label_tooltip: "Use your local time",
+                "aria-describedby": "external-help", "aria-labelledby": "external-label",
+                "data-contract": "focused-input", title: "Appointment control" }
+            TimeInput { id: "native-base", label: "Native reservation",
+                presentation: TimeInputPresentation::Native,
+                "data-contract": "native-input", "aria-describedby": "external-help" }
+        }
+    });
+    let default = input_tag(&html, "empty-default");
+    assert!(
+        default.contains("placeholder=\"Select a time\""),
+        "{default}"
+    );
+    assert!(html.contains("for=\"empty-default\""));
+    assert!(html.contains("Select appointment"));
+    let custom = input_tag(&html, "empty-custom");
+    for expected in [
+        "placeholder=\"Pick reservation\"",
+        "aria-describedby=\"empty-custom-description external-help\"",
+        "aria-labelledby=\"empty-custom-label external-label\"",
+        "data-contract=\"focused-input\"",
+        "title=\"Appointment control\"",
+    ] {
+        assert!(custom.contains(expected), "{expected}: {custom}");
+    }
+    assert!(html.contains("Local clock") && html.contains("Use your local time"));
+    let native = input_tag(&html, "native-base");
+    assert!(native.contains("type=\"time\"") && native.contains("data-contract=\"native-input\""));
+    assert!(native.contains("aria-describedby=\"external-help\""));
+    assert_eq!(html.matches("data-contract=\"focused-input\"").count(), 1);
+    assert_eq!(html.matches("data-contract=\"native-input\"").count(), 1);
+}
+
+#[test]
 fn caller_status_severity_optional_message_and_placement_preserve_accessibility() {
     for severity in [
         InputStatusType::Warning,

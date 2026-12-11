@@ -192,6 +192,48 @@ fn assigned_templates_preserve_pinned_options_selection_and_names() {
 }
 
 #[test]
+fn standard_and_with_icons_templates_preserve_pinned_content_and_initial_selection() {
+    let mut dom = VirtualDom::new(SegmentedControlExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for heading in ["showcase", "with-icons"] {
+        let group = template_group(&html, heading);
+        assert!(group.contains("aria-label=\"View mode\""));
+        assert!(group.contains("data-size=\"md\""));
+        assert!(!group.contains("data-fill="));
+        let buttons = template_buttons(group);
+        assert_eq!(buttons.len(), 3);
+        assert_eq!(group.matches("aria-checked=\"true\"").count(), 1);
+        for (button, (value, label)) in
+            buttons
+                .iter()
+                .zip([("grid", "Grid"), ("list", "List"), ("table", "Table")])
+        {
+            assert!(button.contains(&format!("data-value=\"{value}\"")));
+            assert!(button.contains(&format!(">{label}</span>")));
+            assert_eq!(button.contains("aria-checked=\"true\""), value == "grid");
+            assert_eq!(has_tab_index(button, "0"), value == "grid");
+            assert_eq!(has_tab_index(button, "-1"), value != "grid");
+            assert!(!button.contains("aria-disabled="));
+            assert!(!button.contains("aria-label="));
+            assert_eq!(
+                button.matches("<svg").count(),
+                usize::from(heading == "with-icons")
+            );
+            if heading == "with-icons" {
+                let icon = button.find("astryx-segmented-control__icon").unwrap();
+                let text = button.find("astryx-segmented-control__label").unwrap();
+                assert!(icon < text);
+                assert!(button[icon..text].contains("aria-hidden=\"true\""));
+                assert!(button.contains("viewBox=\"0 0 24 24\""));
+            } else {
+                assert!(!button.contains("astryx-segmented-control__icon"));
+            }
+        }
+    }
+}
+
+#[test]
 fn showcase_renders_the_named_templates_and_narrow_card() {
     let mut dom = VirtualDom::new(SegmentedControlExamples);
     dom.rebuild_in_place();

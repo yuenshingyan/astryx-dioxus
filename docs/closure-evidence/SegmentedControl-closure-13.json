@@ -1,0 +1,9 @@
+{
+  "assignment": "SegmentedControl-closure-13",
+  "requirements": {
+    "SegmentedControl:13": "Existing SegmentedControlShowcase verified by inspection against pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e; no production changes. Rust standard_and_with_icons_templates_preserve_pinned_content_and_initial_selection asserts ordered Grid/List/Table values and visible labels, View mode name, md/Hug defaults, no icons or disabled options, and Grid as sole initial checked radio/Tab stop. Extended segmented_control_closure browser assertions cycle clicks and ArrowRight/End/wrap/ArrowLeft/Home, compare checked value, sole Tab stop and keyboard focus, compute each radio AX name, and require the other template to remain on Grid. Rust/browser integration execution deferred to coordinator. BLOCKED pinned appearance: requires reproducible pinned upstream reference captures with theme/font/viewport/device scale/selection metadata, matching port captures, and an executable raster comparison; none are available. DOM assertions do not establish visual parity.",
+    "SegmentedControl:14": "Existing SegmentedControlWithIcons verified by inspection against the pinned upstream template; no production changes. The same Rust test asserts Grid/List/Table options, default selection and one decorative SVG before each visible label. Extended segmented_control_closure browser assertions check each radio AX name, visible label, one SVG and aria-hidden icon preceding text; cycle all choices and keyboard navigation while requiring independent selection from the standard group. Rust/browser integration execution deferred to coordinator. BLOCKED pinned appearance: the upstream reference captures and actual raster comparison described for 13 are missing; no visual parity, manual device checks, or spoken output claimed."
+  },
+  "rust": ["segmented_control"],
+  "browser": ["segmented_control_closure", "segmented_control"]
+}

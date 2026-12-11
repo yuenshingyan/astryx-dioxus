@@ -105,6 +105,60 @@ with a queued media reset, evidence JSON parsing, and diff whitespace. Cargo
 and Chrome were not run. Both declared browser suites still require coordinator
 execution, and the pinned-reference prerequisite above remains blocked.
 
+## Closure assignment SegmentedControl-closure-13 (13–14)
+
+Read `AGENTS.md`, both port notes, `docs/queue-recovery.md`, and the saved tree
+at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That commit changes Stack Toast
+verification; its segmented-control production and showcase files match this
+worktree. Retrieved and read `SegmentedControl.tsx`, `SegmentedControlShowcase.tsx`,
+and `SegmentedControlWithIcons.tsx` from upstream commit
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The two examples already exist;
+no production, example, or CSS changes were needed.
+
+- **13:** New Rust assertion test
+  `standard_and_with_icons_templates_preserve_pinned_content_and_initial_selection`
+  checks the actual standard template's ordered Grid/List/Table values and visible
+  labels, View mode group name, default md/Hug configuration, absent icons and
+  disabled attributes, and Grid as the only initially checked radio and Tab stop.
+- **14:** The same test checks the actual With Icons template's identical options
+  and selection, one SVG per option, decorative icon hiding, and icon-before-label
+  order. Extended browser suite `segmented_control_closure` scopes both templates
+  by heading (their group labels are identical), checks each radio's computed AX
+  name and visible label, and checks decorative icon order. It cycles every option
+  via clicks and tests ArrowRight, End, wrapping, ArrowLeft, and Home, requiring
+  exactly one checked radio and matching Tab stop, keyboard focus on the selected
+  radio, and the other template's unchanged Grid selection after each operation.
+
+Passed locally: direct `rustfmt --edition 2024 tests/segmented_control.rs`,
+`node --check tests/segmented_control_closure.browser.mjs`, executable
+`node tests/segmented_control_keyboard.mjs`, evidence JSON validation, and
+`git diff --check`. Cargo, Chrome, and the shared suite were not run, per the
+assignment. The coordinator must execute Rust `segmented_control` and browser
+`segmented_control_closure` (the existing browser `segmented_control` remains
+applicable). No manual device checks or spoken output are claimed.
+
+**BLOCKED — pinned appearance for 13–14:** No reproducible upstream reference
+captures for these two templates exist in the saved contribution or current
+segmented-control fixtures. Required prerequisite: coordinator-provided captures
+from the pinned upstream commit, recording theme, font, viewport, device scale,
+and selection states, corresponding port captures, and an executable raster
+comparison. This assignment forbids starting Chrome. DOM/AX assertions are not
+visual comparisons; no pinned appearance parity or completed parent closure is
+claimed.
+
+## Evidence manifest repair (checkpoint `ab77f164`)
+
+Removed `segmented_control_keyboard` from assignment 13's browser suite list:
+`tests/segmented_control_keyboard.mjs` is a standalone Node controller test,
+not a tracked `.browser.mjs` suite accepted by the contribution verifier.
+The executable Rust `segmented_control` and browser `segmented_control_closure`
+and `segmented_control` declarations remain unchanged. No test assertions or
+production files changed. Validated the staged report with
+`python3 scripts/verify_queue_contribution.py --require-closure-evidence --list`
+and ran the standalone Node keyboard test and diff whitespace check. Cargo,
+Chrome, and integration suites were not run; pinned appearance remains blocked
+on the reference captures and raster comparison described above.
+
 ## Blocked verification and remaining differences
 
 The Node keyboard test, a DOM-stub smoke check for reduced-motion release and Escape, browser-script syntax, targeted Rust formatting, and diff whitespace checks ran locally. The new SSR tests, browser interactions and computed contrast, screen-reader checks, and shared check suite were not run in the assigned worktree. Browser verification needs the coordinator's showcase build and regenerated `assets/astryx.css`. The browser script includes the showcase’s external Board reset to check motion after a caller-driven value change.

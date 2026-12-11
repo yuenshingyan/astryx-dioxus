@@ -118,7 +118,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       await settle();
     };
     const state = async (id, invalid, expectedReports) => {
-      await waitFor(`${reports(id)} === ${JSON.stringify(expectedReports.join('\n'))}`);
+      await waitFor(`${reports(id)} === ${JSON.stringify(expectedReports.join('\n'))} && ${entry(id)}.getAttribute('aria-invalid') === ${invalid ? "'true'" : 'null'}`);
       assert.equal(await evaluate(`${entry(id)}.getAttribute('aria-invalid')`), invalid ? 'true' : null, id);
       assert.equal(await evaluate(`${entry(id)}.closest('.astryx-time-input__entry').dataset.status ?? null`), invalid ? 'error' : null, `${id} invalid styling selector`);
       assert.equal(await evaluate(`!!document.getElementById('time-error-${id}-status')`), invalid, `${id} message timing`);
@@ -239,8 +239,117 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.equal(await evaluate("document.getElementById('time-error-native-value').textContent"), '10:00');
     await edit('native', '10:30', true);
     await state('native', false, []);
+    // :13 caller error replaces visible feedback, never the rejection announcement.
+    await evaluate(`window.timeCallerAnnouncements = [];
+      window.timeCallerObserver = new MutationObserver(records => {
+        for (const record of records) {
+          const node = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+          const live = node?.closest('[data-astryx-live-region], [data-astryx-modal-live-region]');
+          if (live?.textContent.includes('Enter a valid time.')) window.timeCallerAnnouncements.push(live.textContent);
+        }
+      });
+      window.timeCallerObserver.observe(document.body, {subtree:true, childList:true, characterData:true});`);
+    try {
+      for (const [id, severity, native] of ['error', 'warning', 'success'].flatMap(severity => [
+        [`caller-${severity}`, severity, false], [`caller-native-${severity}`, severity, true],
+      ])) {
+        await evaluate('window.timeCallerAnnouncements = []');
+        await edit(id, '08:30', native);
+        await state(id, true, native ? [] : ['OutOfRange|08:30|08:30']);
+        assert.equal(await evaluate(`document.getElementById('time-error-${id}-status').textContent`),
+          severity === 'error' ? 'Caller feedback' : 'Enter a valid time.');
+        await waitFor('window.timeCallerAnnouncements.length > 0');
+        assert.ok(await evaluate("window.timeCallerAnnouncements.some(text => text.includes('Enter a valid time.'))"),
+          `${severity}: rejection delivered to live region`);
+        await edit(id, '10:30', native);
+        await waitFor(`${entry(id)}.dataset.status === '${severity}' && document.getElementById('time-error-${id}-status').textContent === 'Caller feedback'`);
+        assert.equal(await evaluate(reports(id)), native ? '' : 'OutOfRange|08:30|08:30\nnull');
+        assert.equal(await evaluate(`document.getElementById('time-error-${id}-status').textContent`), 'Caller feedback');
+        assert.equal(await evaluate(`${entry(id)}.dataset.status`), severity, 'caller status restored');
+        await evaluate('new Promise(resolve => setTimeout(resolve, 250))');
+      }
+    } finally {
+      await evaluate('window.timeCallerObserver.disconnect()');
+    }
+    // :14 the mounted handle, attributes and DOM callbacks all target the input.
+    const base = "document.getElementById('time-base')";
+    const baseEvents = "document.getElementById('time-base-events').textContent";
+    assert.equal(await evaluate(`${base}.placeholder`), 'Select a time');
+    assert.equal(await evaluate(`${base}.dataset.probe`), 'semantic-control');
+    assert.equal(await evaluate(`${base}.labels[0].textContent.includes('Base contract')`), true);
+    assert.equal(await evaluate(`${base}.getAttribute('aria-describedby')`), 'time-base-description time-base-extra');
+    await evaluate("document.getElementById('time-base-focus').click()");
+    await waitFor(`document.activeElement === ${base} && ${base}.placeholder === 'hh:mm'`);
+    await evaluate(`${base}.click()`);
+    await waitFor(`${baseEvents} === 'focus,click'`);
+    await evaluate(`${base}.value = '10:00'; ${base}.dispatchEvent(new Event('input', {bubbles:true, cancelable:true}))`);
+    await waitFor(`${baseEvents} === 'focus,click,change:10:00,input'`);
+    await press('time-base', 'ArrowUp');
+    await waitFor(`${baseEvents} === 'focus,click,change:10:00,input,change:10:01,key'`);
+    assert.equal(await evaluate(`${base}.value`), '10:01', 'caller preventDefault cannot undo built-in arrow');
+    await evaluate(`${base}.dispatchEvent(new Event('change', {bubbles:true, cancelable:true})); ${base}.blur()`);
+    await waitFor(`${baseEvents}.endsWith('dom-change,blur')`);
+    await evaluate(`${base}.focus()`);
+    await settle();
+    await evaluate(`${base}.value = ''; ${base}.dispatchEvent(new Event('input', {bubbles:true, cancelable:true}))`);
+    await waitFor(`${base}.placeholder === 'hh:mm' && ${baseEvents}.endsWith('change:none,input')`);
+    await evaluate(`${base}.blur()`);
+    await waitFor(`${base}.placeholder === 'Select a time'`);
+    await pointer(true);
+    await waitFor(`${base}.type === 'time'`);
+    await evaluate("document.getElementById('time-base-focus').click()");
+    await waitFor(`document.activeElement === ${base}`);
+    assert.equal(await evaluate(`${base}.dataset.probe`), 'semantic-control');
+    await evaluate(`${base}.value = '10:00'; ${base}.dispatchEvent(new Event('change', {bubbles:true, cancelable:true}))`);
+    await waitFor(`${baseEvents}.endsWith('change:10:00,dom-change')`);
+    assert.equal(await evaluate(`${base}.value`), '10:00', 'native built-in change survives caller cancellation');
+    await evaluate(`${base}.value = '10:01'; ${base}.dispatchEvent(new Event('input', {bubbles:true, cancelable:true}))`);
+    await waitFor(`${baseEvents}.endsWith('change:10:01,input')`);
+    await evaluate(`${base}.blur()`);
+    // :15–:16 use a fresh recipe fixture for each initial pointer configuration.
+    // Earlier probes mutate controlled values, focus and native surfaces. Keep
+    // recipe commits independent of that state; live fine/coarse/fine switching
+    // remains asserted above, rather than retried here after a failed switch.
+    for (const coarse of [false, true]) {
+      await pointer(coarse);
+      await evaluate('window.timeRecipePreviousDocument = true');
+      await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8326'});
+      await waitFor("!window.timeRecipePreviousDocument && document.getElementById('time-input-showcase-value')?.textContent === ''");
+      await send('Page.bringToFront');
+      await waitFor('document.hasFocus()');
+      for (const [id, values] of [
+        ['showcase', ['11:30', '']], ['constrained', ['17:00', '22:00', '']],
+      ]) {
+        const input = `document.getElementById('time-input-${id}')`;
+        const output = `document.getElementById('time-input-${id}-value').textContent`;
+        await waitFor(`${input}.type === '${coarse ? 'time' : 'text'}'`);
+        for (const text of values) {
+          await evaluate(`${input}.focus()`);
+          await waitFor(`document.activeElement === ${input}`);
+          await settle();
+          await evaluate(`${input}.value = '${text}'; ${input}.dispatchEvent(new Event('${coarse ? 'change' : 'input'}', {bubbles:true}))`);
+          await settle();
+          // The default locale can be 12h: a period-less 11:30 is an
+          // incomplete edit until Enter, unlike the complete 17:00/22:00.
+          if (!coarse) await press(`time-input-${id}`, 'Enter');
+          await waitFor(`${output} === '${text}'`);
+        }
+        if (id === 'constrained') {
+          for (const text of ['16:59', '22:01']) {
+            await evaluate(`${input}.value = '${text}'; ${input}.dispatchEvent(new Event('${coarse ? 'change' : 'input'}', {bubbles:true}))`);
+            await waitFor(`${input}.getAttribute('aria-invalid') === 'true'`);
+            assert.equal(await evaluate(output), '', 'outside reservation window withheld');
+          }
+          if (coarse) {
+            assert.equal(await evaluate(`${input}.min`), '17:00');
+            assert.equal(await evaluate(`${input}.max`), '22:00');
+          }
+        }
+        await evaluate(`${input}.blur()`);
+      }
+    }
     assert.deepEqual(exceptions, []);
-    console.log('TimeInput closure: legacy precedence, fine/coarse native exceptions, alias and locale closed values passed');
+    console.log('TimeInput closure contracts passed (DOM behavior; no visual/device-picker claim)');
   } finally {
     await pointer(false);
   }
