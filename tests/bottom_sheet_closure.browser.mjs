@@ -37,7 +37,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`${root}.querySelectorAll('dialog[open]').length === 0 && document.activeElement === ${button(opener)}`);
     assert.equal(await evaluate(`${root}.querySelectorAll('[data-sheet-dimmer]').length`), 0);
   };
-  await waitFor(`${sheet('Notification channels')} && ${sheet('Confirm settings')}`);
+  // Navigation can finish before Dioxus mounts this section. Keep the polling
+  // predicate false (rather than throwing) until both flows are present.
+  await waitFor(`${root} && ${sheet('Notification channels')} && ${sheet('Confirm settings')}`);
 
   // BottomSheet:33: both replacement directions, explicit exits, platform exit,
   // confirmation autofocus and caller-owned save feedback.

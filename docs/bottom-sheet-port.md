@@ -74,3 +74,16 @@ viewport/theme/fonts/browser) and matching Rust captures with an executable pixe
 comparison. No such reference captures exist in this assignment, and starting
 Chrome is prohibited. No manual-device or spoken-output verification is claimed.
 Parent closure remains with the coordinator.
+
+### Integration readiness repair
+
+The coordinator's integration run at `ca352c4c` passed the two `bottom_sheet`
+Rust tests, then stopped at the closure browser suite's initial readiness poll:
+`bottom-sheet-examples` was still absent, so `querySelector` threw before any
+flow interaction. The poll now short-circuits on a missing section and still
+requires both flows' terminal hosts before starting. Production code is unchanged.
+A Node mock of the actual readiness expression verifies missing section → false,
+partial mount → false, and both hosts → ready. Node syntax and diff whitespace
+checks pass. Browser runtime and Cargo were not rerun here, per assignment;
+the coordinator must rerun the declared suites. The pinned appearance blocker
+above remains unchanged.
