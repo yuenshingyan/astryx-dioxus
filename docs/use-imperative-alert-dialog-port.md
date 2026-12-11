@@ -22,7 +22,7 @@ The existing named Delete preview is intentionally unchanged.
 
 ## Changes and executable assertions
 
-No library implementation or CSS changed. The existing hook delegates dismissal,
+The initial contribution changed no library implementation or CSS. The existing hook delegates dismissal,
 action layout, scrolling, tracking and motion to AlertDialog.
 
 - `tests/alert_dialog.browser.mjs` already asserts ignored backdrop clicks,
@@ -63,6 +63,29 @@ For this repair, Node syntax checks, a mocked-CDP helper assertion (Enter
 keyDown carries carriage return; Enter keyUp and both Escape events omit text),
 and `git diff --check` passed. Cargo and Chrome were not run; the coordinator
 must rerun both declared browser suites to verify the repair end to end.
+
+### Repeated Escape repair
+
+Checkpoint `a49bb5fd07a98e80fd0443b0f44b822cf1b38fa1` passed the four
+focused Rust tests, then failed `alert_dialog.browser` at the assertion that
+the modal remains open after the second Escape during the paused exit (line 191).
+The earlier Enter activation assertions were reached successfully.
+
+The touch runtime now captures Escape keydown while the closing dialog is still
+modal, before Chromium's close watcher can issue another request. Repeated native
+close requests can become uncancelable; preventing only `cancel` is insufficient.
+The guard also works after inert content loses focus. It does not block entry-time
+Escape, other keys, or keys when the dialog is no longer modal. The browser suite
+now counts native `cancel` events: the initial Escape must emit exactly one, and
+the exit-time Escape must leave that count at one, the modal open, and Requests at
+six until the held animation finishes. Production CSS and Dialog are unchanged.
+
+Node syntax checks and an isolated execution of the actual keydown-listener source
+passed: repeated exit Escape calls both preventDefault and stopImmediatePropagation;
+entry Escape, Enter and Escape after modal removal remain untouched. Listener
+registration uses capture and the component's cleanup signal. `git diff --check`
+also passed. This isolated check is not browser verification. Cargo and Chrome
+were not run; both declared browser suites still require coordinator execution.
 
 ## Verification and blockers
 

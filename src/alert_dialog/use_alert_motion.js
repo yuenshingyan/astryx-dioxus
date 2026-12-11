@@ -125,6 +125,12 @@ if (dialog) {
   let blockedPointer;
   let hasLegacyClickTail = false;
   const block = event => { event.preventDefault(); event.stopImmediatePropagation(); };
+  // Repeated native Escape requests can become uncancelable. Keep them out of
+  // the close watcher while the exit owns presentation, even after inert blurs
+  // the focused action. Other layers' keys and entry-time activation stay live.
+  view.addEventListener('keydown', event => {
+    if (!wantsOpen() && dialog.matches(':modal') && event.key === 'Escape') block(event);
+  }, {capture: true, signal});
   // A press blocked here can still emit a click after the animation ends.
   view.addEventListener('pointerdown', event => {
     if (!owns(event) || !dialog.open) return;

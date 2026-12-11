@@ -179,8 +179,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(requests), 'Requests: 6');
   assert.ok(await evaluate(`${modal} !== null`));
 
+  await evaluate(`window.alertCancelRequests = 0;
+    ${modal}.addEventListener('cancel', () => window.alertCancelRequests++)`);
   await press('Escape', 27);
   await waitFor(`${modal}?.querySelector('.astryx-alert-dialog__content').inert`);
+  assert.equal(await evaluate('window.alertCancelRequests'), 1);
   assert.deepEqual(await evaluate('window.alertPanel.effect.getKeyframes().map(frame => frame.opacity)'), ['1', '0']);
   await touch('touchStart', to);
   await touch('touchEnd');
@@ -188,6 +191,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${confirm}.click()`);
   await press('Enter', 13);
   await press('Escape', 27);
+  // Exit must stop Escape before a second native close-watcher request, which
+  // Chromium may make uncancelable even though the first cancel was prevented.
+  assert.equal(await evaluate('window.alertCancelRequests'), 1);
   assert.ok(await evaluate(`${modal} !== null`));
   assert.equal(await evaluate(requests), 'Requests: 6');
   await evaluate('window.alertPanel.finish()');
