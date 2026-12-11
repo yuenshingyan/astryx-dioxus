@@ -483,3 +483,62 @@ shared runtime suites were deliberately not run, per coordinator instructions.
 The coordinator must run existing executable suites `markdown` and
 `markdown_closure`. No browser suite exists for these missing helpers. No manual
 device checks, spoken-output claims, checklist edits or parent closure.
+
+## Markdown-closure-29 evidence (partial; parent closure deferred)
+
+Read `AGENTS.md`, these notes, saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`
+before editing. The saved result only changes queue verification; recovery says
+the terminated Markdown worker left no recoverable patch. Retrieved the pinned
+`476a3153417dbf75c565f7df05b0784e94ddd59e` `Markdown.tsx`, `Markdown.doc.mjs`,
+`MarkdownCitedContent.tsx`, `MarkdownCompactAIResponse.tsx`, and `textTransform.ts`.
+Their Git blob hashes match the inventories above. Inspected the independent
+legacy `inlinePlugins` text matcher as well as math dispatch and both templates.
+
+Existing math rendering, Cited Content and Compact AI Response behavior already
+exists in `src/markdown/` and `examples/markdown_patterns.rs`. Production and
+example code are unchanged. Added focused tests to `tests/markdown_closure.rs`:
+
+- `pinned_entity_example_is_literal_without_inline_plugins` checks the pinned
+  DOC-2048 prose / DOC-9999 code input with zero anchors. This is opt-out coverage
+  only, **not** evidence of a working entity-link plugin.
+- `pinned_math_renderer_typesets_inline_and_block_with_caller_accessible_names`
+  asserts the exact documented expression payloads, two caller-rendered MathML
+  roots, one block display, exact accessible names, subscript and summation
+  markup, ordering, and absent delimiters/focus stops. Existing inert-payload
+  and math-opt-in tests remain applicable. This proves caller output dispatch
+  when run, not screen-reader pronunciation or generic typesetter fidelity.
+- `pinned_cited_content_resolves_repeated_external_chips_and_omits_unused_source`
+  uses the exact Tokyo template and source metadata, asserting six label chips,
+  repeated external destinations, new-tab safety attributes, first-appearance
+  accessible labels, favicon counts, h4/h5 headings, compact prop, literal GDP
+  dollars and no unused UN source.
+- `pinned_compact_ai_response_selects_compact_and_shifts_heading_without_losing_content`
+  uses the exact Design Tokens template, asserting compact/default dispatch,
+  heading-start-3 h4 versus default h2, two list items, strong/emphasis, copyable
+  fence and quote. It does not measure computed spacing.
+
+### Exact blockers
+
+- **29 BLOCKED:** the independent legacy inline-plugin API/matcher is absent.
+  Unlike AST plugins, upstream's legacy matcher does not require the canonical
+  AST transform protocol. It does require ordered global regex matching,
+  overlap/end-index handling and rendering only parsed prose, leaving code and
+  math untouched. No regex dependency is declared or approved. Prerequisite:
+  approval for that dependency or an equivalent native selector contract, then
+  port the matcher and public callback types with protected-context tests.
+  Crate-root exports are outside this assignment's allowed files and require
+  coordinator integration. A DOC-only preprocessor is not a substitute.
+- **Pinned appearance for 31/32 BLOCKED:** no reproducible pinned Markdown
+  reference captures are available. Provide captures of these exact fixtures
+  with viewport, browser, font, theme and motion settings, plus an executable
+  pixel comparison against actual Rust output. These SSR assertions do not
+  prove citation-chip appearance or compact spacing. No placeholder visual test
+  or DOM-as-visual claim is added.
+
+Validation: standalone rustfmt, `git diff --check`, JSON parsing, and upstream
+Git blob comparisons. Cargo, Chrome, browser suites and Rust runtime suites were
+not run, as requested. The coordinator must run existing executable `markdown`
+and `markdown_closure`; no browser suite is declared. No manual device checks,
+spoken output, checklist edits or parent closure claimed. Per-requirement
+summaries are in `docs/closure-evidence/Markdown-closure-29.json`.
