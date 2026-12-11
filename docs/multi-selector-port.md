@@ -118,6 +118,20 @@ JSON parsing, `node --check tests/multi_selector.browser.mjs` and
 visual comparison was run. Coordinator must execute `multi_selector_closure`
 (Rust) and existing `multi_selector` (browser); parent closure stays open.
 
+### Closure-05 runtime repair
+
+The coordinator's integration run failed all three new SSR tests because
+`render_element(rsx! { ... })` constructed event-handler props outside a Dioxus
+runtime. Moved the same markup into runtime-owned fixture functions, mounted
+with `VirtualDom::new` / `VirtualDom::new_with_props`, rebuilt, and rendered via
+`dioxus_ssr::render`. All existing assertions and matrix cases remain unchanged;
+no production code changed. Re-reviewed the pinned upstream status/read-only
+contracts and prop documentation. This repair does not close the blockers above.
+
+Standalone rustfmt, evidence JSON parsing, and `git diff --check` passed for the
+repair. Cargo and Chrome were not run, per assignment; the coordinator must
+rerun the declared suites to verify the runtime repair.
+
 ## agent-08 checklist follow-up
 
 Reviewed the pinned `MultiSelector.tsx`, `MultiSelector.doc.mjs`, `hooks.ts`, and
