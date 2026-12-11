@@ -41,6 +41,36 @@ pub(super) fn SelectorExamples() -> Element {
             button { id: "selector-toggle-loading", r#type: "button", onclick: move |_| is_loading.toggle(), "Toggle simulated loading" }
             p { "This demo does not accept Mango." }
             RichSelectorPatterns {}
+            SelectorContractExamples {}
+        }
+    }
+}
+
+#[component]
+fn SelectorContractExamples() -> Element {
+    let mut value = use_signal(|| Some("Editor".to_owned()));
+    let mut is_read_only = use_signal(|| false);
+    let mut is_disabled = use_signal(|| false);
+    let mut reject = use_signal(|| false);
+    let mut last_request = use_signal(String::new);
+    rsx! {
+        section { id: "selector-contract-fixtures",
+            h3 { "Selector — Controlled policies and adaptive presentation" }
+            button { id: "selector-contract-readonly", r#type: "button", onclick: move |_| is_read_only.toggle(), "Toggle read-only" }
+            button { id: "selector-contract-disabled", r#type: "button", onclick: move |_| is_disabled.toggle(), "Toggle disabled" }
+            button { id: "selector-contract-reject", r#type: "button", onclick: move |_| reject.toggle(), "Toggle caller rejection" }
+            form { id: "selector-contract-form", onsubmit: move |event| event.prevent_default(),
+                SelectorWithOptions { label: "Contract role", options: names(&["Editor", "Viewer"]),
+                    value: value(), html_name: "contract-role", has_clear: true, has_search: true,
+                    is_read_only: is_read_only(), is_disabled: is_disabled(),
+                    disabled_message: "Permission required", presentation: SelectorPresentation::Adaptive,
+                    on_change: move |next: Option<String>| {
+                        last_request.set(next.clone().unwrap_or_else(|| "null".into()));
+                        if !reject() { value.set(next); }
+                    },
+                }
+            }
+            output { id: "selector-contract-request", "{last_request}" }
         }
     }
 }

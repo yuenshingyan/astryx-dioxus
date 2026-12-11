@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     ElementSize, FieldStatusInput, InputStatusType, SelectorEntry, SelectorIndicatorPosition,
-    SelectorStatusVariant, SelectorVariant, SelectorWithOptions,
+    SelectorPresentation, SelectorStatusVariant, SelectorVariant, SelectorWithOptions,
 };
 
 fn render<F: Fn() -> Element + Clone + 'static>(render: F) -> String {
@@ -161,6 +161,142 @@ fn status_matrix_preserves_severity_message_placement_and_description() {
                     }
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn rich_defaults_leave_all_eight_flags_false_and_use_popover() {
+    let html = render(|| {
+        rsx! {
+            SelectorWithOptions { label: "Role", options: options(), value: Some("Editor".into()),
+                on_change: |_| (), html_name: "role",
+            }
+        }
+    });
+    let button = trigger(&html);
+    assert!(button.contains("role=\"combobox\""), "{html}");
+    assert!(button.contains("aria-haspopup=\"listbox\""), "{html}");
+    for attribute in [
+        "aria-disabled",
+        "aria-readonly",
+        "aria-required",
+        "aria-busy",
+    ] {
+        assert!(!button.contains(attribute), "{attribute}: {html}");
+    }
+    for absent in [
+        "astryx-rich-selector__clear",
+        "astryx-rich-selector__search",
+        "astryx-spinner",
+        "astryx-field-label__marker",
+        "data-label-hidden",
+    ] {
+        assert!(!html.contains(absent), "{absent}: {html}");
+    }
+    assert!(html.contains("popover=\"manual\""), "{html}");
+    assert!(html.contains("data-sheet=\"false\""), "{html}");
+    assert!(
+        html.contains("type=\"hidden\" name=\"role\" value=\"Editor\""),
+        "{html}"
+    );
+}
+
+#[test]
+fn explicit_flags_enable_clear_search_hidden_label_optionality_and_loading() {
+    for is_required in [false, true] {
+        let html = render(move || {
+            rsx! {
+                SelectorWithOptions { label: "Role", options: options(), value: Some("Editor".into()),
+                    on_change: |_| (), has_clear: true, has_search: true, is_label_hidden: true,
+                    is_optional: !is_required, is_required, is_loading: true,
+                }
+            }
+        });
+        assert!(html.contains("astryx-rich-selector__clear"), "{html}");
+        assert!(html.contains("astryx-rich-selector__search"), "{html}");
+        assert!(html.contains("data-label-hidden=\"true\""), "{html}");
+        assert!(html.contains("astryx-field-label__marker"), "{html}");
+        assert!(
+            html.contains(if is_required { "Required" } else { "Optional" }),
+            "{html}"
+        );
+        assert_eq!(
+            html.contains("aria-required=\"true\""),
+            is_required,
+            "{html}"
+        );
+        assert!(trigger(&html).contains("aria-busy=\"true\""), "{html}");
+        assert!(html.contains("astryx-spinner"), "{html}");
+    }
+}
+
+#[test]
+fn explicit_and_adaptive_presentations_have_expected_initial_surface() {
+    for (presentation, is_sheet) in [
+        (SelectorPresentation::Popover, false),
+        (SelectorPresentation::BottomSheet, true),
+        (SelectorPresentation::Adaptive, false),
+    ] {
+        let html = render(move || {
+            rsx! {
+                SelectorWithOptions { label: "Role", options: options(), value: None,
+                    on_change: |_| (), presentation,
+                }
+            }
+        });
+        assert!(
+            html.contains(&format!("data-sheet=\"{is_sheet}\"")),
+            "{html}"
+        );
+        assert_eq!(
+            trigger(&html).contains("aria-haspopup=\"dialog\""),
+            is_sheet,
+            "{html}"
+        );
+        assert_eq!(html.contains("popover=\"manual\""), !is_sheet, "{html}");
+    }
+}
+
+#[test]
+fn read_only_removes_editing_surface_and_disabled_takes_precedence() {
+    for is_disabled in [false, true] {
+        let html = render(move || {
+            rsx! {
+                SelectorWithOptions { label: "Role", options: options(), value: Some("Editor".into()),
+                    on_change: |_| (), html_name: "role", is_read_only: true, is_disabled,
+                    has_clear: true, has_search: true, disabled_message: "Permission required",
+                }
+            }
+        });
+        let button = trigger(&html);
+        assert!(
+            !button.contains(" disabled="),
+            "trigger stays focusable: {html}"
+        );
+        assert_eq!(
+            button.contains("aria-readonly=\"true\""),
+            !is_disabled,
+            "{html}"
+        );
+        assert_eq!(
+            button.contains("aria-disabled=\"true\""),
+            is_disabled,
+            "{html}"
+        );
+        assert!(!html.contains("astryx-rich-selector__clear"), "{html}");
+        assert_eq!(html.contains("name=\"role\""), !is_disabled, "{html}");
+        assert_eq!(html.contains("role=\"listbox\""), is_disabled, "{html}");
+        assert_eq!(html.contains("Permission required"), is_disabled, "{html}");
+        assert_eq!(
+            button.contains("astryx-rich-selector__chevron"),
+            is_disabled,
+            "{html}"
+        );
+        if !is_disabled {
+            assert!(button.contains("role=\"combobox\""), "{html}");
+            assert!(!button.contains("aria-controls="), "{html}");
+            assert!(!button.contains("aria-haspopup="), "{html}");
         }
     }
 }

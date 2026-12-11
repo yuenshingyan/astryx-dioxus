@@ -68,6 +68,101 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       assert.ok(Math.abs(row.width - row.available) < 1, 'unselected content takes the full inner row width with no reserved mark/gap');
     }
   }
+  await evaluate(`${calendar}.click()`);
+
+  const root = "document.querySelector('#selector-contract-fixtures .astryx-rich-selector')";
+  const button = `${root}.querySelector('.astryx-rich-selector__trigger')`;
+  const toggle = id => evaluate(`document.getElementById('selector-contract-${id}').click()`);
+  const data = () => evaluate("Array.from(new FormData(document.getElementById('selector-contract-form')))");
+  const request = "document.getElementById('selector-contract-request').textContent";
+  const clear = `${root}.querySelector('.astryx-rich-selector__clear button')`;
+  await waitFor(button);
+  assert.deepEqual(await data(), [['contract-role', 'Editor']]);
+
+  // The caller can reject either a selected value or null; no uncontrolled fallback.
+  await toggle('reject');
+  await evaluate(`${button}.click()`);
+  await waitFor(`${root}.dataset.open === 'true'`);
+  await evaluate(`${root}.querySelectorAll('[role=option]')[1].click()`);
+  await waitFor(`${request} === 'Viewer' && ${root}.dataset.open === 'false'`);
+  assert.deepEqual(await data(), [['contract-role', 'Editor']]);
+  await evaluate(`${clear}.click()`);
+  await waitFor(`${request} === 'null'`);
+  assert.deepEqual(await data(), [['contract-role', 'Editor']]);
+  await toggle('reject');
+  await evaluate(`${clear}.click()`);
+  await waitFor(`${root}.querySelector('input[type=hidden]').value === ''`);
+  assert.deepEqual(await data(), [['contract-role', '']]);
+  assert.equal(await evaluate(`${clear} === null`), true);
+  await evaluate(`${button}.click()`);
+  await waitFor(`${root}.dataset.open === 'true'`);
+  await evaluate(`${root}.querySelectorAll('[role=option]')[1].click()`);
+  await waitFor(`${root}.querySelector('input[type=hidden]').value === 'Viewer'`);
+  assert.deepEqual(await data(), [['contract-role', 'Viewer']]);
+
+  await toggle('readonly');
+  await waitFor(`${button}.getAttribute('aria-readonly') === 'true'`);
+  assert.equal(await evaluate(`${button}.getAttribute('role')`), 'combobox');
+  assert.equal(await evaluate(`${root}.querySelector('[role=listbox], .astryx-rich-selector__clear, .astryx-rich-selector__chevron')`), null);
+  assert.equal(await evaluate(`getComputedStyle(${button}).opacity`), '1');
+  assert.equal(await evaluate(`getComputedStyle(${button}.querySelector('.astryx-rich-selector__value')).opacity`), '1');
+  await evaluate(`${button}.focus(); ${button}.click()`);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+  assert.ok(await evaluate(`document.activeElement === ${button} && ${root}.dataset.open === 'false'`));
+  assert.deepEqual(await data(), [['contract-role', 'Viewer']]);
+
+  await toggle('disabled');
+  await waitFor(`${button}.getAttribute('aria-disabled') === 'true'`);
+  assert.equal(await evaluate(`${button}.hasAttribute('aria-readonly') || ${button}.disabled`), false);
+  await evaluate(`${button}.focus(); ${button}.click()`);
+  for (const key of ['Enter', ' ', 'ArrowDown']) {
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key});
+  }
+  assert.ok(await evaluate(`document.activeElement === ${button} && ${root}.dataset.open === 'false'`));
+  assert.deepEqual(await data(), []);
+  const tooltip = `document.getElementById(${button}.getAttribute('aria-describedby'))`;
+  await waitFor(`${tooltip}?.matches(':popover-open')`);
+  assert.equal(await evaluate(`${tooltip}.textContent`), 'Permission required');
+  await evaluate(`${button}.blur()`);
+  await waitFor(`!${tooltip}.matches(':popover-open')`);
+  const bounds = await evaluate(`(() => { ${button}.scrollIntoView({block:'center'}); const r = ${button}.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...bounds});
+  await waitFor(`${tooltip}.matches(':popover-open')`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 0, y: 0});
+  await toggle('disabled');
+  await toggle('readonly');
+
+  const team = named('Team');
+  await evaluate(`${team}.click()`);
+  await waitFor(`${team}.parentElement.querySelector('dialog[open] [role=listbox]')`);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
+  await waitFor(`${team}.getAttribute('aria-expanded') === 'false'`);
+
+  // Exercise the real matchMedia subscription, not a mocked DOM attribute.
+  try {
+    for (const [width, touch, sheet] of [[1000, false, false], [390, false, false], [1000, true, false], [390, true, true]]) {
+      await send('Emulation.setDeviceMetricsOverride', {width, height: 800, deviceScaleFactor: 1, mobile: touch});
+      await send('Emulation.setTouchEmulationEnabled', {enabled: touch});
+      await waitFor(`matchMedia('(max-width: 639px) and (pointer: coarse)').matches === ${sheet} && ${root}.dataset.sheet === '${sheet}'`);
+      await evaluate(`${button}.click()`);
+      await waitFor(`${root}.dataset.open === 'true'`);
+      if (sheet) {
+        await waitFor(`${root}.querySelector('dialog[open] [role=listbox]')`);
+      } else {
+        await waitFor(`${root}.querySelector('[popover]:popover-open [role=listbox]')`);
+      }
+      // A second trigger click is not available behind a modal sheet; Escape closes both.
+      await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
+      await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27});
+      await waitFor(`${root}.dataset.open === 'false'`);
+    }
+  } finally {
+    await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+    await send('Emulation.clearDeviceMetricsOverride');
+  }
   assert.deepEqual(exceptions, []);
   console.log('Selector closure: default size, input/ghost paint, status descriptions, end-mark order and absent-mark geometry passed');
 });
