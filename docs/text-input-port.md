@@ -188,6 +188,46 @@ parsing and `git diff --check`. Cargo, Chrome and services were not run; the
 coordinator must rerun the declared suites. Pinned visual reference prerequisites
 above remain missing.
 
+## TextInput-closure-17 verification additions
+
+Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(Stack Toast verifier routing, not a TextInput patch), recovery notes, current
+component, showcase and tests. Fetched and read `TextInput.tsx`,
+`TextInputStatusVariant.tsx`, `TextInputTypes.tsx` and both template metadata files
+at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Both assigned examples already
+exist; production, showcase and stylesheet files were left unchanged.
+
+Extended executable browser suite `text_input_closure`:
+
+- Status variant (:17): exact labels, types, initial values and placeholders;
+  attached/detached message IDs and exact error text, placement attributes,
+  error semantics, control-versus-message glyph ownership, common message/control
+  parent, independent editing and exact supporting captions.
+- Types (:18): six exact initial rows, text/password/email native types, linked
+  description, Required/Optional markers and required-only ARIA (without native
+  constraint validation), named label-help button with exact open tooltip content,
+  and independent controlled edits. The separate metadata-only group asserts
+  disabled retained value/blocked typing, and loading busy/decorative spinner
+  with no native editing lock. Pinned TSX itself has no disabled/loading rows;
+  they remain explicitly supplemental, not asserted as TSX contents.
+
+Existing Rust `text_input_closure` tests
+`inline_status_matrix_preserves_severity_message_and_placement` and
+`omitted_status_placement_is_attached` cover the full severity/message matrix
+and default placement, so no duplicate Rust tests were added. Declared executable
+suites: Rust `text_input`, `text_input_closure`; browser `text_input`,
+`text_input_closure`. Local checks: JavaScript syntax, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome and services were not started; the coordinator
+must execute these suites on the combined commit. No manual device or
+spoken-output check is claimed. Parent closure remains coordinator-owned.
+
+BLOCKED for pinned appearance on :17–18: reproducible rendered upstream reference
+captures are missing. Required prerequisites: captures of both pinned examples
+with fixed theme, bundled font, viewport, device scale and focus/value/state,
+and an executable raster comparison against equivalent Dioxus output. The added
+DOM and interaction assertions are not an appearance comparison; no visual parity
+is claimed.
+
 ## Historical verification
 
 The earlier attached-status follow-up reused the FieldStatus artwork for decorative severity glyphs, leaving detached messages to render their own glyphs. At that checkpoint, `cargo-slot test --locked --test text_input` passed (2 tests), covering glyph placement and hiding from assistive technology, error semantics, and message association. Formatting and bundle checks passed then; no browser, visual, or spoken-output verification was run for that checkpoint.
