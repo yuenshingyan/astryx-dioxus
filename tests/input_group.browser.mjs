@@ -17,8 +17,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       row.dataset.size, input.offsetHeight === row.offsetHeight, getComputedStyle(input).zIndex];
   })`), [[['$', '0.00', 'USD'], 'md', true, '2'], [['$', '0.00'], 'md', true, '2'],
     [['https://', 'example', '.com'], 'md', true, '2']]);
-  await send('Input.insertText', {text: 'astronomy'});
-  assert.equal(await evaluate(`document.querySelector('#input-group-showcase-url input').value`), 'astronomy');
+  // These are native-input adaptations, not proof of grouped TextInput parity.
+  for (const [id, value, name] of [
+    ['basic', '123.45', 'Price Amount in US dollars'],
+    ['showcase-price', '67.89', 'Price Amount in US dollars'],
+    ['showcase-url', 'astronomy', 'Website URL'],
+  ]) {
+    const row = `document.getElementById('input-group-${id}')`;
+    await evaluate(`${row}.querySelector('input').focus()`);
+    await send('Input.insertText', {text: value});
+    assert.deepEqual(await evaluate(`(() => {
+      const row = ${row};
+      const input = row.querySelector('input');
+      const cells = [...row.children].filter(child => child !== input);
+      return [input.value, input.getAttribute('aria-label'), row.querySelectorAll('input').length,
+        cells.every(cell => cell.tagName === 'DIV' && cell.hasAttribute('data-astryx-input-group-item')
+          && !cell.hasAttribute('role') && !cell.hasAttribute('tabindex')),
+        cells.map(cell => cell.textContent.trim())];
+    })()`), [value, name, 1, true, id === 'basic' ? ['$', 'USD']
+      : id === 'showcase-price' ? ['$'] : ['https://', '.com']]);
+  }
+  assert.deepEqual(await evaluate(`['basic', 'showcase-price', 'showcase-url'].map(id =>
+    document.querySelector('#input-group-' + id + ' input').value)`), ['123.45', '67.89', 'astronomy']);
 
   const search = `document.getElementById('input-group-probe')`;
   const input = `${search}.querySelector('[role="combobox"]')`;

@@ -124,6 +124,39 @@ Cargo and Chrome were not run, as instructed; all executable suites declared in
 `docs/closure-evidence/InputGroup-closure-05.json` await the coordinator. Parent
 closure and the checklist remain unchanged.
 
+### InputGroup-closure-09: named example verification
+
+Reviewed `AGENTS.md`, both family port notes, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast runner only; no InputGroup
+patch to recover). Downloaded and read InputGroup source/spec and both named
+TSX templates directly at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+The existing examples already have the requested currency/static addons and
+prefix-only price plus URL arrangement; no production or showcase change is made.
+
+- `input_group_closure::named_catalog_examples_keep_currency_and_url_addons_static`
+  renders the actual showcase, checking named medium groups, resolving label IDs,
+  prefix/input/suffix order, placeholders, independent input names, editable input
+  attributes, a prefix-only price row, and static suffix membership/semantics.
+- `input_group.browser` retains exact row contents, equal heights and focus
+  stacking assertions, and now inserts distinct values into all three native
+  inputs through CDP, checks one input per row, static noninteractive addon cells,
+  and independent retained values. These are behavioral assertions, not pixels.
+- Full pinned `09–10` remains **BLOCKED**: both upstream templates use controlled
+  grouped TextInput, not locally styled native inputs. Permission to edit
+  `src/text_input/component.rs` for grouped rendering and group-name/context
+  integration is required before replacing these stand-ins. Reproducible upstream
+  full-row captures (Basic currency, Showcase price and URL) and a raster
+  comparison against matching production TextInput are also required. The static
+  RTL addon source-replay comparison does not cover these examples. No visual,
+  manual-device, or screen-reader speech claim is made.
+
+Worker validation: direct `rustfmt --edition 2024 tests/input_group_closure.rs`,
+`node --check tests/input_group.browser.mjs`, JSON parsing of the evidence file,
+and `git diff --check`. No Cargo, Chrome, service, or executable Rust/browser suite
+was run; the coordinator runs declared suites in
+`docs/closure-evidence/InputGroup-closure-09.json` and the shared checks. Parent
+closure, checklist and generated stylesheet are unchanged.
+
 ### Earlier checkpoint verification
 
 All five standard Rust checks passed. SSR covered naming, nested disabled propagation, size inheritance, and explicit message IDs. Chrome verified row geometry, descriptions in the accessibility tree, and direct addon focus stacking. InputGroupText (including the LTR URL within an RTL layout), Field, and showcase navigation regressions passed. These browser and broader Rust checks were not rerun for the description follow-up.

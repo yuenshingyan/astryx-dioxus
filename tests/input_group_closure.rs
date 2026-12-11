@@ -6,6 +6,78 @@ use astryx_dioxus::{
     SizeProvider, TextInput,
 };
 
+#[path = "../examples/showcase/input_group.rs"]
+mod input_group_examples;
+
+use input_group_examples::InputGroupExamples;
+
+#[test]
+fn named_catalog_examples_keep_currency_and_url_addons_static() {
+    let mut dom = VirtualDom::new(|| rsx! { InputGroupExamples {} });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("InputGroup — Basic"), "{html}");
+    for (id, prefix, placeholder, name, suffix) in [
+        (
+            "input-group-basic",
+            "$",
+            "0.00",
+            "Price Amount in US dollars",
+            Some("USD"),
+        ),
+        (
+            "input-group-showcase-price",
+            "$",
+            "0.00",
+            "Price Amount in US dollars",
+            None,
+        ),
+        (
+            "input-group-showcase-url",
+            "https://",
+            "example",
+            "Website URL",
+            Some(".com"),
+        ),
+    ] {
+        let row = opening_tag(&html, &format!("id=\"{id}\""));
+        assert_eq!(attribute(row, "role"), "group", "{html}");
+        assert_eq!(attribute(row, "data-size"), "md", "{html}");
+        let label_id = attribute(row, "aria-labelledby");
+        assert!(html.contains(&format!("id=\"{label_id}\"")), "{html}");
+        let (_, contents) = html
+            .split_once(&format!("id=\"{id}\""))
+            .expect("catalog row");
+        let (before_input, after_input) = contents.split_once("<input").expect("catalog input");
+        assert!(
+            before_input.contains(&format!("<span dir=\"ltr\">{prefix}</span>")),
+            "{html}"
+        );
+        let (input, after_input) = after_input.split_once('>').expect("input tag end");
+        assert_eq!(attribute(input, "placeholder"), placeholder, "{html}");
+        assert_eq!(attribute(input, "aria-label"), name, "{html}");
+        assert!(
+            !input.contains("disabled=") && !input.contains("readonly="),
+            "{html}"
+        );
+        if let Some(suffix) = suffix {
+            assert!(after_input.starts_with("<div"), "{html}");
+            let (cell, _) = after_input.split_once("</div>").expect("suffix cell");
+            assert!(cell.contains("data-astryx-input-group-item=\"\""), "{html}");
+            assert!(
+                cell.contains(&format!("<span dir=\"ltr\">{suffix}</span>")),
+                "{html}"
+            );
+            assert!(
+                !cell.contains("tabindex=") && !cell.contains("role="),
+                "{html}"
+            );
+        } else {
+            assert!(after_input.starts_with("</div>"), "prefix-only row: {html}");
+        }
+    }
+}
+
 fn opening_tag<'a>(html: &'a str, marker: &str) -> &'a str {
     html.split('<')
         .filter_map(|part| part.split_once('>').map(|(tag, _)| tag))
