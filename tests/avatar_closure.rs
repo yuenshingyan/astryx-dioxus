@@ -192,6 +192,90 @@ fn fallback_chain_showcase_preserves_the_four_pinned_cases_in_order() {
 }
 
 #[test]
+fn photo_recipe_preserves_four_photo_sizes_and_failure_input() {
+    let html = render_element(rsx! { AvatarExamples {} });
+    let photo = example(&html, "Photo");
+    let faces: Vec<_> = photo.split("astryx-avatar--public").skip(1).collect();
+    assert_eq!(faces.len(), 5, "{photo}");
+    for (face, name, size, pixels) in [
+        (faces[0], "Ami Pena", "xsm", 20),
+        (faces[1], "Ana Thomas", "md", 36),
+        (faces[2], "Daniela Gimenez", "lg", 48),
+        (faces[3], "Gabriela Fernandez", "xl", 128),
+        (faces[4], "Ami Pena", "sm", 24),
+    ] {
+        assert!(face.contains(&format!("aria-label=\"{name}\"")), "{face}");
+        assert!(face.contains(&format!("data-size=\"{size}\"")), "{face}");
+        assert!(
+            face.contains(&format!("--_avatar-size:{pixels}px;")),
+            "{face}"
+        );
+        assert!(
+            face.contains("<img ") && face.contains("alt=\"\""),
+            "{face}"
+        );
+    }
+    assert!(faces[4].contains("src=\"/missing-avatar-primary.png\""));
+    // The error transition is browser-owned; SSR only proves the initial source.
+    assert!(photo.contains(">Photo load failure<"));
+}
+
+#[test]
+fn user_card_recipe_pairs_each_avatar_with_its_name_and_role() {
+    let html = render_element(rsx! { AvatarExamples {} });
+    let cards = example(&html, "User Card");
+    let faces: Vec<_> = cards.split("astryx-avatar--public").skip(1).collect();
+    assert_eq!(faces.len(), 3, "{cards}");
+    for (face, name, role, variant) in [
+        (faces[0], "Itai Jordaan", "Engineering Lead", "success"),
+        (faces[1], "Margot Schroder", "Product Designer", "neutral"),
+        (faces[2], "Daniela Gimenez", "Engineering Manager", "error"),
+    ] {
+        assert!(face.contains(&format!("aria-label=\"{name}\"")), "{face}");
+        assert!(face.contains("--_avatar-size:48px;"), "{face}");
+        assert!(
+            face.contains("<img ") && face.contains("alt=\"\""),
+            "{face}"
+        );
+        assert!(
+            face.contains(&format!("data-variant=\"{variant}\"")),
+            "{face}"
+        );
+        let name_position = face.find(&format!(">{name}<")).expect("visible name");
+        let role_position = face.find(&format!(">{role}<")).expect("visible role");
+        assert!(name_position < role_position, "{face}");
+        assert!(face.contains("astryx-text--weight-bold"), "{face}");
+        assert!(face.contains("data-color=\"secondary\""), "{face}");
+    }
+}
+
+#[test]
+fn availability_recipe_preserves_names_photos_and_three_status_variants() {
+    let html = render_element(rsx! { AvatarExamples {} });
+    let statuses = example(&html, "Status Dot");
+    let faces: Vec<_> = statuses.split("astryx-avatar--public").skip(1).collect();
+    assert_eq!(faces.len(), 3, "{statuses}");
+    for (face, name, label, variant) in [
+        (faces[0], "Itai Jordaan", "Online", "success"),
+        (faces[1], "Margot Schroder", "Offline", "neutral"),
+        (faces[2], "Pablo Morales", "Busy", "error"),
+    ] {
+        assert!(face.contains(&format!("aria-label=\"{name}\"")), "{face}");
+        assert!(face.contains("--_avatar-size:128px;"), "{face}");
+        assert!(
+            face.contains("<img ") && face.contains("alt=\"\""),
+            "{face}"
+        );
+        assert!(face.contains("astryx-avatar__status"), "{face}");
+        assert!(face.contains(&format!("aria-label=\"{label}\"")), "{face}");
+        assert!(
+            face.contains(&format!("data-variant=\"{variant}\"")),
+            "{face}"
+        );
+    }
+}
+
+#[test]
 fn every_group_size_overrides_an_explicit_child_size() {
     let sizes = [
         (AvatarSize::ExtraSmall, 20),

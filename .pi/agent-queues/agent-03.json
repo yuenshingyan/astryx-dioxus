@@ -2951,7 +2951,11 @@
       "tests/avatar_status_dot.browser.mjs",
       "tests/avatar_status_dot.rs",
       "tests/avatar_status_dot_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "72e676dbae07bbb66cd6353f2cea529ffb687537"
+    }
   },
   {
     "id": "Avatar-parent-review",

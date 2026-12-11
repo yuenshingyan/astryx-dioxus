@@ -175,6 +175,51 @@ Local validation: standalone rustfmt, JavaScript syntax checks for `avatar` and
 preview service, browser assertions, manual device checks or spoken-output
 checks ran here. The coordinator owns the declared suites and parent closure.
 
+## Closure assignment Avatar-closure-13
+
+Reviewed AGENTS.md, all four family port notes, recovery notes and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier only).
+Re-fetched and read the four assigned catalog metadata/TSX pairs at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`, verifying their Git blob hashes:
+
+| Recipe | Metadata | TSX |
+| --- | --- | --- |
+| Tooltip | `cd8660677e5fa92852e2f7a03e494a6274215761` | `55e192379b5c218f1a8fe059e499380d7721cc65` |
+| User Card | `5649166cbfe34eb1af2d4fa5e0e5e45e0709b0ac` | `686f3a2d933eee7a47351445e32e6644b61acebc` |
+| Photo | `ada9643e2726a4fe707550fcaff010edd71f31ef` | `3869c6e2c191fd711c3945713ad29c91ed4effb4` |
+| Status Dot | `2352f884e5812dbc23a6c211922431293e29413f` | `f4b05d78cb9e57090336650bd2173a445fde3f93` |
+
+Existing tooltip modes, photo error handling and all four arrangements already
+exist; production, CSS and showcase code are unchanged. User Card retains the
+existing human-readable Online/Offline/Busy labels rather than the pin's
+success/neutral/error label strings; membership, role text and variants match.
+The disabled-tooltip preview and failed-photo example supplement the pin's TSX
+and demonstrate the alternatives specified by its metadata.
+
+Added three actual-showcase SSR tests to `avatar_closure`: ordered four photo
+sizes and supplemental failure source; three avatar/name/role rows including
+bold/secondary text; and three XL availability variants and labels. Extended its
+browser suite to assert loaded photo dimensions, actual failed-photo AP fallback,
+settled availability names/variants, and user-card text pairs, horizontal avatar
+placement and stacked bold name/supporting secondary role. Existing `avatar`
+Rust/browser tests already assert automatic/custom/disabled tooltip contracts,
+hover/focus opening, Escape/leave closing, AX custom description and suppression
+under caller HoverCard. No duplicate production behavior was introduced.
+
+**BLOCKED — pinned appearance for Avatar:13–:16:** no reproducible executed
+upstream reference captures for these four recipes are supplied. Provide captures
+from the pin with viewport, DPR, fonts, theme and state metadata, including
+open tooltip and failed-photo states, and a permitted reference location; then
+compare corresponding port captures using an actual image-comparison test.
+Portraits and DOM/geometry assertions are not visual comparisons. The existing
+isolated status-dot raster suite does not compare this recipe composition.
+
+Local checks: standalone rustfmt, JavaScript syntax checks for `avatar` and
+`avatar_closure`, JSON parsing and Git whitespace checks. Cargo, Chrome, preview
+services and browser assertions were not run, as requested. No manual device or
+spoken-output checks are claimed. The coordinator owns declared suite execution
+and parent closure; evidence is in `closure-evidence/Avatar-closure-13.json`.
+
 ## Agent-03 checklist pass
 
 Rechecked `Avatar.tsx` and `Avatar.spec.md` against their pinned Git blobs, and read all nine catalog metadata/TSX pairs. All nine arrangements already exist in `examples/showcase/avatar.rs`; no template was duplicated. The showcase now uses the catalog's Initials, Fallback Chain, and Status Dot names, and its wrapped status demo exposes both circle and rounded placement while changing size and label.

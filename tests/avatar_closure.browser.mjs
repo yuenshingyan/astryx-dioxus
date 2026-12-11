@@ -78,6 +78,61 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['Nam Tran, Busy', 128, true, 'error'],
     ['John Doe', 36, false, null],
   ]);
+  const photo = example('Photo');
+  await waitFor(`[...${photo}.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0)`);
+  const photoSizes = await evaluate(`[...${photo}.querySelectorAll('.astryx-avatar--public')].map(face => [
+    face.getAttribute('aria-label'), face.dataset.size, face.offsetWidth, face.offsetHeight,
+    face.querySelector('img').alt, face.querySelector('img').naturalWidth > 0,
+  ])`);
+  assert.deepEqual(photoSizes, [
+    ['Ami Pena', 'xsm', 20, 20, '', true],
+    ['Ana Thomas', 'md', 36, 36, '', true],
+    ['Daniela Gimenez', 'lg', 48, 48, '', true],
+    ['Gabriela Fernandez', 'xl', 128, 128, '', true],
+  ]);
+  await waitFor(`document.querySelector('#avatar-photo-failure .astryx-avatar-fallback')`);
+  const failure = await evaluate(`(() => {
+    const face = document.getElementById('avatar-photo-failure');
+    return [face.getAttribute('aria-label'), face.offsetWidth, !!face.querySelector('img, svg'),
+      getComputedStyle(face.querySelector('.astryx-avatar-fallback'), '::before').content.split(' / ')[0]];
+  })()`);
+  assert.deepEqual(failure, ['Ami Pena', 24, false, '"AP"']);
+
+  for (const [title, expected] of [
+    ['User Card', [
+      ['Itai Jordaan, Online', 48, 'success', ['Itai Jordaan', 'Engineering Lead']],
+      ['Margot Schroder, Offline', 48, 'neutral', ['Margot Schroder', 'Product Designer']],
+      ['Daniela Gimenez, Busy', 48, 'error', ['Daniela Gimenez', 'Engineering Manager']],
+    ]],
+    ['Status Dot', [
+      ['Itai Jordaan, Online', 128, 'success', []],
+      ['Margot Schroder, Offline', 128, 'neutral', []],
+      ['Pablo Morales, Busy', 128, 'error', []],
+    ]],
+  ]) {
+    const section = example(title);
+    await waitFor(`[...${section}.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0)`);
+    await waitFor(`${section}.querySelector('.astryx-avatar--public')?.getAttribute('aria-label') === 'Itai Jordaan, Online'`);
+    const rows = await evaluate(`(() => [...${section}.querySelectorAll('.astryx-avatar--public')].map(face => [
+      face.getAttribute('aria-label'), face.offsetWidth,
+      face.querySelector('.astryx-avatar-status-dot').dataset.variant,
+      ${JSON.stringify(title)} === 'User Card'
+        ? [...face.parentElement.querySelectorAll('.astryx-text')].map(text => text.textContent) : [],
+    ]))()`);
+    assert.deepEqual(rows, expected);
+    assert.equal(await evaluate(`[...${section}.querySelectorAll('img')].every(img => img.alt === '')`), true);
+    if (title === 'User Card') {
+      const layouts = await evaluate(`[...${section}.children].map(row => {
+        const face = row.querySelector('.astryx-avatar--public').getBoundingClientRect();
+        const texts = [...row.querySelectorAll('.astryx-text')];
+        const name = texts[0].getBoundingClientRect();
+        const role = texts[1].getBoundingClientRect();
+        return [face.right <= name.left, name.bottom <= role.top,
+          getComputedStyle(texts[0]).fontWeight, texts[1].dataset.type, texts[1].dataset.color];
+      })`);
+      assert.deepEqual(layouts, Array(3).fill([true, true, '700', 'supporting', 'secondary']));
+    }
+  }
   assert.deepEqual(exceptions, []);
-  console.log('Avatar closure recipes: participant facepiles in LTR/RTL, initials, photos, sizes and mounted statuses passed');
+  console.log('Avatar closure recipes: facepiles, initials, photo sizes/failure, user-card rows and availability passed');
 });
