@@ -256,3 +256,69 @@ Chrome, shared suites, and browser tests were not run, as requested. The
 coordinator must execute `markdown` and `markdown_closure`. No visual parity,
 manual device checks, spoken output, or parent closure is claimed. No pinned
 appearance requirement is discharged with these DOM assertions.
+
+
+## Markdown-closure-17 evidence (partial; parent closure deferred)
+
+Reviewed `AGENTS.md`, these notes, saved Git tip
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and `docs/queue-recovery.md`
+before editing. That tip changes queue verification, not Markdown; recovery
+records no patch from the terminated Markdown worker. Downloaded the pinned
+`476a3153417dbf75c565f7df05b0784e94ddd59e` Markdown component, parser, and docs;
+Git blob hashes match the inventory above. Also inspected upstream-owned
+`plugins/headingLinks.ts` (`40e02017bdedb37dbe8332e167e5f9e40ae5cf67`),
+`plugins/HeadingLinksRenderer.tsx` (`6cd69f2a5cead2632577953a9dffa2ee9d5d3aae`),
+and `headingProjection.ts` (`7c97da56cc9dbbe9557e4ef330e7068e5c38993a`).
+
+Existing inline display, literal autolinking, and both documented examples in
+`examples/markdown_patterns.rs` already exist. No production or showcase code
+was changed. Added focused assertions to the executable `markdown_closure` suite:
+
+- `pinned_inline_example_embeds_phrasing_markdown_inside_text` renders the exact
+  pinned Inline display input inside Text. It asserts Text/inline-root classes,
+  exactly one code and strong element with their content, prefix/content/suffix
+  ordering, and no block div/paragraph/heading or document/paragraph role.
+- `pinned_gfm_example_recognizes_literal_url_email_and_angle_url_in_both_displays`
+  renders the pinned GFM autolinks input in block and inline modes. It asserts
+  zero anchors without opt-in, exactly three with opt-in, one exact href and
+  label per URL/email, periods outside the email/angle anchors, and exactly two
+  external-target/noopener-noreferrer anchors.
+
+Existing `autolink_is_opt_in_and_balances_sentence_punctuation` and
+`autolink_skips_code_existing_links_and_image_alternatives` additionally cover
+www/email/angle forms, punctuation/parentheses, and protected contexts. These
+are semantic assertions, not computed-layout or pixel comparisons.
+
+### Exact blockers
+
+- **17 BLOCKED:** the current private parser stores headings as depth/inline
+  tuples without shared identity; there is no canonical immutable AST/plugin
+  protocol, heading-links plugin, or Markdown-derived Outline entry point in
+  this worktree. First port that shared protocol and depth-first identity
+  projection with prefix/URL validation, then expose the same plugin to both
+  Markdown and Outline. Outline ownership and public re-exports are outside this
+  assignment's allowed files and require coordinator integration (or explicit
+  approval to change ownership/API scope). Only then can the real sibling copy
+  button, incoming fragments, hover/focus/coarse reveal, modifier rejection,
+  no hash/scroll/navigation, and 1500ms confirmation be implemented and tested.
+  Adding a Markdown-only slug/button would not meet the shared contract.
+- **18 BLOCKED:** the parser is private, has only `has_math: bool`, and puts math
+  variants in its single private Block/Inline enums even for default parsing.
+  There is no incremental state/cache/settlement API. Prerequisites are the shared
+  public parser boundary and separate legacy/WithMath unions with typed options,
+  plus a real incremental parser supporting typed math state (the Rust equivalent
+  of `createIncrementalState<true>()`). Public exports outside `src/markdown/`
+  need coordinator integration. A full-reparse cache or renamed boolean would
+  not satisfy this contract. Existing renderer math tests are not direct-parser
+  type or incremental-state evidence.
+- **Pinned appearance BLOCKED:** no reproducible pinned Markdown reference
+  captures are available. Prerequisite: captures of the exact fixtures from the
+  pin with recorded viewport, browser, fonts, theme, pointer and motion settings,
+  and an executable browser comparison against actual Rust-rendered pixels.
+  No DOM assertion is offered as visual parity, including the inline example.
+
+Validation: standalone `rustfmt --edition 2024 tests/markdown_closure.rs` and
+`git diff --check` passed. Cargo, Chrome, browser tests, and shared suites were
+not run per assignment instructions; the coordinator must run `markdown` and
+`markdown_closure`. No manual device or spoken-output checks are claimed. No
+checklist or parent closure is claimed.

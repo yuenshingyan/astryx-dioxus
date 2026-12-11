@@ -1,0 +1,14 @@
+{
+  "assignment": "Markdown-closure-17",
+  "requirements": {
+    "Markdown:17": "BLOCKED: inspected pinned headingLinks.ts, HeadingLinksRenderer.tsx and headingProjection.ts against the current private depth/inline heading tuples. No shared AST/plugin protocol, canonical heading identity projection, heading-links plugin or Markdown-derived Outline API exists. Prerequisites: port that shared protocol/projection with namespace and URL validation; coordinator integration for Outline ownership and public exports outside allowed files; then implement and exercise incoming fragment IDs, shared depth-first Outline identities, trailing copy-only button, hover/focus/coarse reveal, modifier rejection, unchanged hash/scroll/navigation and 1500ms check confirmation. No passing assertion for these absent behaviors is claimed. Pinned appearance additionally needs reproducible reference captures and an actual pixel comparison suite.",
+    "Markdown:18": "BLOCKED: current parser is private and uses has_math: bool with math variants in a single private Block/Inline union. There is no incremental state/cache/settlement API. Prerequisites: shared public parser boundary, separate legacy and WithMath node unions and typed math options, plus a real incremental parser with typed math state equivalent to state<true>; coordinator integration of public exports outside allowed paths. Existing renderer math tests do not assert direct-parser types or incremental behavior; no such assertion is claimed.",
+    "Markdown:19": "Existing production behavior and pinned example left unchanged. Added pinned_inline_example_embeds_phrasing_markdown_inside_text: asserts Text/inline-root classes, exactly one code and strong element with documented content, prefix-to-Markdown-to-code-to-bold-to-suffix ordering, and no block div/paragraph/heading or document/paragraph role. SSR suite unrun by instruction. This verifies semantic embedding, not pinned appearance; reproducible pinned captures with recorded browser/font/theme/viewport/motion settings and a Rust-output pixel comparison are missing.",
+    "Markdown:20": "Existing production behavior and pinned example left unchanged. Added pinned_gfm_example_recognizes_literal_url_email_and_angle_url_in_both_displays: asserts zero anchors without opt-in, exactly three with Gfm, exact URL/mailto/angle destinations and labels, trailing periods outside anchors, and exactly two external target/noopener-noreferrer attributes in both displays. Existing autolink_is_opt_in_and_balances_sentence_punctuation and autolink_skips_code_existing_links_and_image_alternatives assert www/angle/email forms, punctuation/parenthesis exclusion and protected contexts. SSR tests unrun; no browser or visual result claimed. Standalone rustfmt and git diff --check passed."
+  },
+  "rust": [
+    "markdown",
+    "markdown_closure"
+  ],
+  "browser": []
+}
