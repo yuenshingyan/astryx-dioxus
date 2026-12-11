@@ -62,6 +62,48 @@ fn indicator_uses_the_visible_row_and_stays_hidden_without_a_match() {
 }
 
 #[test]
+fn controlled_id_is_authoritative_including_empty_and_unmatched_values() {
+    let mut dom = VirtualDom::new(|| {
+        let items = ["first", "second"]
+            .map(|id| OutlineItem {
+                id: id.into(),
+                label: id.into(),
+                level: 2,
+            })
+            .to_vec();
+        rsx! {
+            Outline { items: items.clone(), active_id: "second" }
+            Outline { items: items.clone(), active_id: "" }
+            Outline { items: items.clone(), active_id: "unknown" }
+            Outline { items }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let navs: Vec<_> = html.split("</nav>").take(4).collect();
+    assert_eq!(navs.len(), 4, "{html}");
+    for (nav, expected) in navs.iter().zip([Some("second"), None, None, Some("first")]) {
+        assert_eq!(nav.matches("<a ").count(), 2, "{nav}");
+        assert_eq!(
+            nav.matches("aria-current=").count(),
+            usize::from(expected.is_some()),
+            "{nav}"
+        );
+        if let Some(id) = expected {
+            let selected = nav
+                .split("<a ")
+                .skip(1)
+                .find(|link| link.contains("aria-current=\"location\""))
+                .expect("one current link");
+            assert!(selected.contains(&format!("href=\"#{id}\"")), "{nav}");
+            assert!(!nav.contains(" hidden"), "{nav}");
+        } else {
+            assert!(nav.contains(" hidden"), "{nav}");
+        }
+    }
+}
+
+#[test]
 fn renders_all_heading_levels_in_one_ordered_tab_sequence() {
     let mut dom = VirtualDom::new(|| {
         let items = (1..=6)
