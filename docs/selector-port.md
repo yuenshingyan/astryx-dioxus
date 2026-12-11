@@ -79,6 +79,40 @@ Direct rustfmt, Node syntax, JSON parsing, and whitespace checks were run; no Ca
 Chrome, or services were started. Runtime re-verification remains with the coordinator,
 and the pinned-appearance capture/comparison blocker remains unchanged.
 
+### Selector-closure-05 verification follow-up
+
+Reviewed `AGENTS.md`, both component port notes, recovery notes, and saved commit
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier only, no Selector
+work to repeat). Inspected pinned `Selector.tsx` (Git blob
+`be45c18a41598401e9e9dc1265837de9297c363f`), `useSelectorPresentation.ts`, and
+`hooks/useAdaptivePresentation.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Requirements 05–08 already exist in `SelectorWithOptions`; production code and CSS
+are unchanged. The native checkpoint is not the rich-selector contract.
+
+Extended `tests/selector_closure.rs` with named tests for all eight false defaults,
+explicit clear/search/label/optionality/loading flags, fixed and initial adaptive
+surfaces, readonly editing-surface removal, form submission, and disabled precedence.
+Added a controlled-policy/adaptive showcase fixture in `examples/showcase/selector.rs`.
+Extended `tests/selector_closure.browser.mjs` to assert rejected and accepted
+selection/null callbacks against FormData, readonly identity/focus/blocked activation,
+disabled precedence and focus/hover tooltip visibility, fixed sheet opening, and all
+four compact/wide × fine/coarse adaptive resolutions using CDP emulation and actual
+open popover/dialog listboxes. This is automated emulation, not manual device testing.
+Computed opacity checks verify the readonly contract only, not pinned appearance.
+
+Local checks: direct rustfmt on the two edited Rust files, Node syntax check,
+evidence JSON parse, and `git diff --check`. Cargo, Chrome, services, and spoken-output
+checks were not run; the coordinator must execute declared `selector_closure` and
+existing `selector_option` Rust suites, plus `selector_closure` and existing `selector`
+browser suites. Declarations in `docs/closure-evidence/Selector-closure-05.json` are
+not pass results. Parent closure and checklist remain with the coordinator.
+
+**BLOCKED for pinned appearance (08):** reproducible pinned React Selector chrome
+captures including readonly and disabled states, a documented capture recipe, and an
+executable raster comparison against Rust output are missing. Existing SelectorOption
+row-only references exclude this chrome. No visual parity is claimed or inferred from
+DOM, token, or computed-opacity assertions.
+
 ### Remaining
 
 - Selector:24: the standalone public `useCombobox` hook and its Assign To Field example are not ported. The current `TextInput` API cannot forward the role, active-descendant, keyboard, and blur bindings to its native input. Completing the source example without a parallel DOM binding requires a coordinated TextInput API extension.
