@@ -3019,7 +3019,11 @@
       "tests/app_shell.rs",
       "tests/app_shell_closure.browser.mjs",
       "tests/app_shell_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "76c09f0abcd7b0b15eea643422943767bcced76f"
+    }
   },
   {
     "id": "AppShell-closure-09",

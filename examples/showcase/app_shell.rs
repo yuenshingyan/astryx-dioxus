@@ -1,10 +1,11 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    AppShell, AppShellMobileConfig, AppShellMobileNav, AppShellVariant, Banner, BannerContainer,
-    BannerStatus, Button, ButtonVariant, Heading, HeadingLevel, NavIcon, Section, SideNav,
-    SideNavHeading, SideNavItem, SideNavSection, SpacingStep, Text, TextType, TopNav,
-    TopNavHeading, TopNavItem, TopNavMegaMenu, TopNavMegaMenuItem, VStack, use_app_shell_mobile,
+    AppShell, AppShellBreakpoint, AppShellMobileConfig, AppShellMobileContent, AppShellMobileNav,
+    AppShellVariant, Banner, BannerContainer, BannerStatus, Button, ButtonVariant, Heading,
+    HeadingLevel, NavIcon, Section, SideNav, SideNavHeading, SideNavItem, SideNavSection,
+    SpacingStep, Text, TextType, TopNav, TopNavHeading, TopNavItem, TopNavMegaMenu,
+    TopNavMegaMenuItem, VStack, use_app_shell_mobile,
 };
 
 const PREVIEW_HEIGHT: &str = "block-size:320px";
@@ -120,6 +121,94 @@ fn CustomMobileTriggerExample() -> Element {
     }
 }
 
+// Supplemental contract fixtures are separate from the seven pinned catalog arrangements.
+#[component]
+fn ClosureMobileExamples() -> Element {
+    let mut is_open = use_signal(|| false);
+    let mut can_change = use_signal(|| false);
+    let mut last_request = use_signal(|| "none");
+    let on_open_change = use_callback(move |next: bool| {
+        last_request.set(if next { "open" } else { "close" });
+        if can_change() {
+            is_open.set(next);
+        }
+    });
+    rsx! {
+        section { id: "app-shell-closure-examples",
+            h3 { "AppShell mobile contract cases" }
+            for (name, breakpoint, hint) in [
+                ("sm", AppShellBreakpoint::Sm, false),
+                ("md", AppShellBreakpoint::Md, true),
+                ("lg", AppShellBreakpoint::Lg, false),
+                ("xl", AppShellBreakpoint::Xl, true),
+                ("2xl", AppShellBreakpoint::TwoXl, false),
+                ("none", AppShellBreakpoint::None, true),
+            ] {
+                div { key: "{name}", "data-closure-breakpoint": name,
+                    AppShell { style: "block-size:160px",
+                        side_nav: rsx! { SideNav { label: "Breakpoint destinations",
+                            a { href: "#app-shell-examples", "Destination" }
+                        } },
+                        mobile_nav: AppShellMobileNav::Config(AppShellMobileConfig {
+                            breakpoint, default_is_mobile: hint,
+                            ..AppShellMobileConfig::default()
+                        }),
+                        h1 { "Breakpoint {name}" }
+                    }
+                }
+            }
+            AppShell { class: "app-shell-closure-disabled", style: PREVIEW_HEIGHT,
+                mobile_nav: AppShellMobileNav::Disabled,
+                side_nav: rsx! { SideNav { "Disabled destinations" } },
+                h1 { "Disabled mobile drawer" }
+            }
+            AppShell { class: "app-shell-closure-custom", style: PREVIEW_HEIGHT,
+                mobile_nav: AppShellMobileNav::Custom(rsx! {
+                    aside { "data-caller-drawer": "true", "Caller-owned drawer" }
+                }),
+                h1 { "Caller-owned mobile node" }
+            }
+            AppShell { class: "app-shell-closure-controlled", style: PREVIEW_HEIGHT,
+                side_nav: rsx! { SideNav { "Replaced destinations" } },
+                mobile_nav: AppShellMobileNav::Config(AppShellMobileConfig {
+                    is_open: Some(is_open()), on_open_change: Some(on_open_change),
+                    content: Some(AppShellMobileContent::Children(rsx! {
+                        a { href: "#app-shell-examples", "Configured first link" }
+                        button { "Configured last button" }
+                    })),
+                    ..AppShellMobileConfig::default()
+                }),
+                h1 { "Controlled drawer requests" }
+                button { "data-allow-change": "true", onclick: move |_| can_change.set(true), "Allow changes" }
+                output { "data-last-request": "true", "{last_request}" }
+            }
+            for kind in ["button", "form", "nested"] {
+                div { key: "{kind}", "data-closure-focus": kind,
+                    AppShell { style: "block-size:180px",
+                        mobile_nav: AppShellMobileNav::Disabled,
+                        side_nav: rsx! { SideNav {
+                            a { href: "#app-shell-examples", "Before main" }
+                        } },
+                        h1 { "Keyboard entry: {kind}" }
+                        if kind == "form" {
+                            input { aria_label: "Earlier input" }
+                        }
+                        if kind == "nested" {
+                            div { style: "overflow:auto;block-size:40px",
+                                button { "Nested first button" }
+                                div { style: "block-size:200px" }
+                            }
+                        } else {
+                            button { "First native button" }
+                        }
+                        div { "data-overflow-filler": "true", style: "block-size:400px" }
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[component]
 pub(super) fn AppShellExamples() -> Element {
     rsx! {
@@ -128,14 +217,14 @@ pub(super) fn AppShellExamples() -> Element {
             AppShell { variant: AppShellVariant::Section, content_padding: SpacingStep::Four,
                 style: PREVIEW_HEIGHT,
                 top_nav: rsx! {
-                    TopNav { heading: rsx! { TopNavHeading { heading: "Workspace" } },
+                    TopNav { label: "Workspace global navigation", heading: rsx! { TopNavHeading { heading: "Workspace" } },
                         TopNavMegaMenu { label: "Resources", items: rsx! {
                             TopNavMegaMenuItem { title: "Workspace guide", href: "#app-shell-examples" }
                         } }
                     }
                 },
                 side_nav: rsx! {
-                    SideNav {
+                    SideNav { label: "Workspace page navigation",
                         SideNavItem { label: "Dashboard", href: "#app-shell-examples", is_selected: true }
                         SideNavItem { label: "Projects", href: "#app-shell-examples" }
                     }
@@ -181,6 +270,7 @@ pub(super) fn AppShellExamples() -> Element {
                 },
                 PageContent {}
             }
+            ClosureMobileExamples {}
             div { id: "app-shell-inset-example",
                 Section { padding: SpacingStep::Six,
                     h3 { "Shell inside a padded Section" }
