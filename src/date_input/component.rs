@@ -862,6 +862,21 @@ mod tests {
     }
 
     #[test]
+    fn predicates_substitute_native_surfaces_for_each_pointer() {
+        for policy in [
+            DateInputPresentation::Native,
+            DateInputPresentation::AdaptiveNative,
+        ] {
+            assert!(Surface::resolve(policy, false, true) == Surface::Popover);
+            assert!(Surface::resolve(policy, true, true) == Surface::Sheet);
+        }
+        assert!(Surface::resolve(DateInputPresentation::Popover, true, true) == Surface::Popover);
+        assert!(
+            Surface::resolve(DateInputPresentation::BottomSheet, false, true) == Surface::Sheet
+        );
+    }
+
+    #[test]
     fn native_edits_must_respect_inclusive_date_bounds() {
         let min = Some("2024-01-01");
         let max = Some("2024-12-31");

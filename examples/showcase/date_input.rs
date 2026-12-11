@@ -110,6 +110,7 @@ pub(super) fn DateInputExamples() -> Element {
                 }
             }
             DateInputClosureExample {}
+            DateInputClosure13Example {}
             h3 { "Native date field" }
             form { onsubmit: move |event| event.prevent_default(),
                 DateInput { label: "Start date", value: date(), html_name: "start", width: Some(320.into()),
@@ -214,5 +215,69 @@ fn DateInputClosureExample() -> Element {
                     value: "2028-02-12", min: "2028-02-10", max: "2028-02-25", entry_error_behavior: behavior }
             }
         }
+    }
+}
+
+#[component]
+fn DateInputClosure13Example() -> Element {
+    rsx! {
+        div { id: "date-input-closure-13",
+            h3 { "Rejection precedence and input event composition" }
+            for (id, severity, has_callback, message) in [
+                ("date13-warning", InputStatusType::Warning, true, "Caller warning"),
+                ("date13-success", InputStatusType::Success, true, "Caller success"),
+                ("date13-error-own", InputStatusType::Error, false, "Caller error without callback"),
+                ("date13-error-caller", InputStatusType::Error, true, "Caller rejection wording"),
+                ("date13-error-empty", InputStatusType::Error, true, ""),
+            ] {
+                DateInput { id, label: id, presentation: DateInputPresentation::Popover,
+                    status: FieldStatusInput { status_type: severity, message: Some(message.into()), message_id: None },
+                    on_entry_error_change: has_callback.then(|| EventHandler::new(|_: Option<DateInputEntryError>| {})) }
+            }
+            for (id, severity, message) in [
+                ("date13-native-warning", InputStatusType::Warning, "Native caller warning"),
+                ("date13-native-caller", InputStatusType::Error, "Native caller rejection wording"),
+            ] {
+                DateInput { id, label: id, presentation: DateInputPresentation::Native,
+                    value: "2028-02-12", min: "2028-02-10", max: "2028-02-25",
+                    status: FieldStatusInput { status_type: severity, message: Some(message.into()), message_id: None },
+                    on_entry_error_change: |_: Option<DateInputEntryError>| {} }
+            }
+            DateInputClosure13Events { id: "date13-events", presentation: DateInputPresentation::Popover }
+            DateInputClosure13Events { id: "date13-native-events", presentation: DateInputPresentation::Native }
+            DateInput { id: "date13-native-constraint", label: "Native policy with predicate",
+                presentation: DateInputPresentation::Native,
+                date_constraints: vec![Callback::new(|_: String| true)] }
+        }
+    }
+}
+
+#[component]
+fn DateInputClosure13Events(id: String, presentation: DateInputPresentation) -> Element {
+    let mut events = use_signal(Vec::<String>::new);
+    let mut value = use_signal(|| None::<String>);
+    let mut is_mounted = use_signal(|| false);
+    rsx! {
+        DateInput { id: id.clone(), label: id.clone(), presentation,
+            "aria-label": "Semantic date input", "data-closure-target": "input",
+            value: value(), format: DateInputFormat::SystemDate,
+            onmounted: move |_| is_mounted.set(true),
+            on_change: move |next: Option<String>| {
+                events.write().push(format!("change:{}", next.as_deref().unwrap_or("none")));
+                value.set(next);
+            },
+            on_entry_error_change: move |error: Option<DateInputEntryError>| {
+                events.write().push(if error.is_some() { "rejection" } else { "accepted" }.into());
+            },
+            oninput: move |event: FormEvent| { events.write().push("input".into()); event.prevent_default(); },
+            onchange: move |event: FormEvent| { events.write().push("dom-change".into()); event.prevent_default(); },
+            onblur: move |_| events.write().push("blur".into()),
+            onfocus: move |_| events.write().push("focus".into()),
+            onclick: move |event: MouseEvent| { events.write().push("click".into()); event.prevent_default(); },
+            onkeydown: move |event: KeyboardEvent| { events.write().push(format!("key:{}", event.key())); event.prevent_default(); } }
+        output { id: "{id}-events", {events().join(",")} }
+        output { id: "{id}-value", "{value().unwrap_or_default()}" }
+        output { id: "{id}-mounted", "{is_mounted}" }
+        button { id: "{id}-reset", r#type: "button", onclick: move |_| events.write().clear(), "Reset event log" }
     }
 }
