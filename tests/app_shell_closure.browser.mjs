@@ -118,6 +118,100 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${buttonMain}.tabIndex === -1`);
   await evaluate(`${buttonMain}.querySelector('[data-overflow-filler]').style.blockSize = '400px'`);
   await waitFor(`${buttonMain}.tabIndex === 0`);
+  // AppShell:10/:12: exercise the actual catalog examples, not a second copy.
+  const catalog = title => `Array.from(document.querySelectorAll('#app-shell-examples > .astryx-app-shell')).find(node => node.previousElementSibling?.textContent === ${JSON.stringify(title)})`;
+  const contentOnly = `(${catalog('AppShell — Content Only')})`;
+  const basic = `(${catalog('App Shell')})`;
+  for (const width of [402, 874]) {
+    await resize(width);
+    await waitFor(`${contentOnly} && ${basic}`);
+    assert.equal(await evaluate(`${contentOnly}.querySelectorAll('nav, [role="navigation"], [role="banner"], dialog, .astryx-app-shell-side, [data-testid="mobile-nav-toggle"]').length`), 0);
+    assert.equal(await evaluate(`${contentOnly}.querySelectorAll('[role="main"]').length`), 1);
+    for (const root of [contentOnly, basic]) {
+      assert.equal(await evaluate(`getComputedStyle(${root}.querySelector('[role="main"]')).paddingInlineStart`), '24px');
+      assert.equal(await evaluate(`${root}.querySelector('[role="main"] h1').textContent`), 'Page Content');
+    }
+    await waitFor(`!!${basic}.querySelector('.astryx-app-shell-side') === ${width >= 768}`);
+    if (width >= 768) {
+      assert.deepEqual(await evaluate(`Array.from(${basic}.querySelectorAll('.astryx-app-shell-side a .astryx-side-nav-item__label'), node => node.textContent)`), ['Home', 'Reports', 'Documents', 'Team']);
+      assert.equal(await evaluate(`${basic}.querySelector('.astryx-app-shell-side [aria-current="page"]').textContent.trim()`), 'Home');
+    }
+  }
+
+  // AppShell:09: the consumer owns the document meta, so apply it only in
+  // this test and restore it afterwards. This is protocol geometry evidence,
+  // not a physical-device check or a pinned screenshot comparison.
+  const previousViewport = await evaluate(`(() => {
+    const old = document.querySelector('meta[name="viewport"]');
+    const previous = old ? old.getAttribute('content') : null;
+    const meta = old ?? document.head.appendChild(document.createElement('meta'));
+    meta.name = 'viewport';
+    meta.content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+    return {existed: !!old, content: previous};
+  })()`);
+  const emulateInsets = (top, left, right, bottom) => send('Emulation.setSafeAreaInsetsOverride', {
+    insets: {top, topMax: top, left, leftMax: left, right, rightMax: right, bottom, bottomMax: bottom},
+  });
+  try {
+    assert.ok(await evaluate(`document.querySelector('meta[name="viewport"]').content.includes('viewport-fit=cover')`));
+    for (const [width, height, top, left, right, bottom] of [
+      [402, 714, 62, 0, 0, 34],
+      [874, 402, 0, 62, 62, 21],
+      [874, 402, 0, 62, 0, 21],
+    ]) {
+      await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: true});
+      await waitFor(`!!${shell}.querySelector('.astryx-app-shell-side') === ${width >= 768}`);
+      for (const direction of ['ltr', 'rtl']) {
+        await evaluate(`${shell}.dir = '${direction}'`);
+        await emulateInsets(top, left, right, bottom);
+        const geometry = await evaluate(`(() => {
+          const root = ${shell};
+          const header = root.querySelector('[role="banner"]');
+          const bar = header.querySelector('.astryx-app-shell-top-bar');
+          const main = root.querySelector('[role="main"]');
+          const rail = root.querySelector('.astryx-app-shell-side');
+          const h = getComputedStyle(header), m = getComputedStyle(main);
+          const probe = document.createElement('div');
+          probe.style.cssText = 'position:absolute;width:var(--container-padding-block-end);height:0';
+          main.append(probe);
+          const published = probe.getBoundingClientRect().width;
+          probe.remove();
+          const rect = header.getBoundingClientRect(), item = bar.getBoundingClientRect();
+          return {
+            header: [h.paddingTop, h.paddingLeft, h.paddingRight],
+            topGap: rect.top - root.getBoundingClientRect().top,
+            itemGaps: [item.top - rect.top, item.left - rect.left, rect.right - item.right],
+            main: [m.paddingTop, m.paddingLeft, m.paddingRight, m.paddingBottom],
+            published, boxSizing: m.boxSizing,
+            rail: rail ? [getComputedStyle(rail).paddingLeft, getComputedStyle(rail).paddingRight] : null,
+          };
+        })()`);
+        assert.deepEqual(geometry.header, [`${top}px`, `${left}px`, `${right}px`], direction);
+        assert.ok(Math.abs(geometry.topGap) < 0.5, 'header background starts at shell edge');
+        for (const [index, inset] of [top, left, right].entries()) {
+          assert.ok(geometry.itemGaps[index] >= inset - 0.5, `header item clears inset ${index}`);
+        }
+        assert.deepEqual(geometry.main, ['16px', '16px', '16px', `${16 + bottom}px`]);
+        assert.equal(geometry.published, 16, 'safe-area end is not published as bleedable padding');
+        assert.equal(geometry.boxSizing, 'border-box');
+        if (width >= 768) {
+          assert.deepEqual(geometry.rail, ['0px', '0px'], 'inline rail side insets remain consumer-owned');
+        }
+      }
+    }
+    await emulateInsets(0, 0, 0, 0);
+    assert.equal(await evaluate(`getComputedStyle(${main}).paddingBottom`), '16px', 'zero-inset control');
+  } finally {
+    await emulateInsets(0, 0, 0, 0);
+    await evaluate(`${shell}.removeAttribute('dir')`);
+    await evaluate(`(() => {
+      const previous = ${JSON.stringify(previousViewport)};
+      const meta = document.querySelector('meta[name="viewport"]');
+      if (!previous.existed) meta.remove();
+      else if (previous.content === null) meta.removeAttribute('content');
+      else meta.setAttribute('content', previous.content);
+    })()`);
+  }
   assert.deepEqual(exceptions, []);
-  console.log('AppShell closure: breakpoint equality, mobile ownership, landmarks, keyboard delegation and modal focus passed');
+  console.log('AppShell closure: mobile ownership, keyboard focus, catalog content/padding and emulated safe-area geometry passed');
 });

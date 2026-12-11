@@ -3,7 +3,7 @@ use dioxus_ssr::render;
 
 use astryx_dioxus::{
     AppShell, AppShellBreakpoint, AppShellMobileConfig, AppShellMobileContent, AppShellMobileNav,
-    SideNav,
+    SideNav, SpacingStep,
 };
 
 fn breakpoint_fixture((breakpoint, hint): (AppShellBreakpoint, bool)) -> Element {
@@ -58,6 +58,48 @@ fn all_breakpoints_preserve_ssr_hint_except_none() {
         }
     }
     assert!(AppShellBreakpoint::default() == AppShellBreakpoint::Md);
+}
+
+#[test]
+fn content_only_preserves_full_bleed_and_catalog_padding_without_navigation() {
+    for (padding, token) in [(SpacingStep::Zero, "0"), (SpacingStep::Six, "6")] {
+        for hint in [false, true] {
+            let mut dom = VirtualDom::new_with_props(content_only_fixture, (padding, hint));
+            dom.rebuild_in_place();
+            let html = render(&dom);
+            assert_eq!(html.matches("role=\"main\"").count(), 1, "{html}");
+            assert!(html.contains("<h1>Caller auth content</h1>"), "{html}");
+            assert!(
+                html.contains(&format!(
+                    "--_layout-content-padding:var(--spacing-{token});"
+                )),
+                "{html}"
+            );
+            for absent in [
+                "role=\"banner\"",
+                "<nav",
+                "<dialog",
+                "mobile-nav-toggle",
+                "astryx-app-shell-side",
+                "data-content-corner",
+            ] {
+                assert!(!html.contains(absent), "Unexpected {absent}: {html}");
+            }
+        }
+    }
+}
+
+fn content_only_fixture((padding, hint): (SpacingStep, bool)) -> Element {
+    rsx! {
+        AppShell {
+            content_padding: padding,
+            mobile_nav: AppShellMobileNav::Config(AppShellMobileConfig {
+                default_is_mobile: hint,
+                ..AppShellMobileConfig::default()
+            }),
+            h1 { "Caller auth content" }
+        }
+    }
 }
 
 fn replacement_drawer_fixture() -> Element {
