@@ -14,7 +14,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   });
   const press = async (key, windowsVirtualKeyCode) => {
     for (const type of ['keyDown', 'keyUp']) {
-      await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
+      // CDP needs Enter's text to dispatch the native button activation, not
+      // just key listeners (the same input used by the Button browser suite).
+      await send('Input.dispatchKeyEvent', {
+        type, key, code: key, windowsVirtualKeyCode,
+        ...(type === 'keyDown' && key === 'Enter' ? {text: '\r'} : {}),
+      });
     }
   };
   const touch = (type, point) => send('Input.dispatchTouchEvent', {

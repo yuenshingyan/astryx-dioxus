@@ -49,6 +49,21 @@ action layout, scrolling, tracking and motion to AlertDialog.
   constructor and callbacks. A local async deletion stand-in avoids networking;
   unmount sends cancellation and the JavaScript finally block clears its timer.
 
+## Integration repair
+
+The coordinator's checkpoint `6ec469805e90f38e79c01370e0f793a437f68bfe`
+passed both declared Rust suites (four tests) but stopped in
+`alert_dialog.browser` waiting for `Requests: 2` after Enter. The CDP `press`
+helper sent key codes without Enter's text, so it did not request Chromium's
+native button activation. Added `text: '\r'` on Enter keyDown, matching the
+existing Button browser helper; keyUp and Escape remain text-free. Kept the
+request-count assertions and production implementation unchanged.
+
+For this repair, Node syntax checks, a mocked-CDP helper assertion (Enter
+keyDown carries carriage return; Enter keyUp and both Escape events omit text),
+and `git diff --check` passed. Cargo and Chrome were not run; the coordinator
+must rerun both declared browser suites to verify the repair end to end.
+
 ## Verification and blockers
 
 Ran standalone rustfmt on the new Rust files, Node syntax checks on both browser
