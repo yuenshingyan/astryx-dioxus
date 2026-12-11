@@ -130,6 +130,26 @@ Cargo, Chrome, browser execution and the shared suites were not run, as instruct
 Coordinator suites: `chat_composer_input` (Rust) and
 `chat_composer_input_closure` (browser).
 
+### Closure-13 integration repair
+
+The coordinator reported that the SSR test incorrectly required `aria-label="Start"`.
+Inspection of the shared Button confirms ordinary labels derive their accessible
+name from visible text, and unavailable controls remain focusable with
+`aria-disabled="true"` rather than native `disabled`. The SSR assertion now
+checks the Start label inside the actual button and scopes the unavailable-state
+assertion to that button. The closure browser suite now waits for supported state
+and checks unsupported state using `aria-disabled`, while retaining its attempted
+unsupported activation and unchanged status/draft assertions. Production code is
+unchanged; no integration checkpoint was merged.
+
+Re-read the recovery notes and saved result, and retrieved the three assigned
+upstream docs at the pinned revision. Direct rustfmt checking of the Rust test,
+Node syntax checking of the closure browser suite, evidence JSON parsing and
+`git diff --check` passed. Cargo and Chrome were not run by instruction;
+`chat_composer_input` and `chat_composer_input_closure` remain executable suites
+for coordinator verification. The missing rich editor, slash/paste hooks, inline
+ghost and reproducible reference/output image comparisons remain blockers.
+
 ## Closure-10 audit (requirements 10, 11 and 12)
 
 Reviewed the project instructions, recovery notes, and saved result

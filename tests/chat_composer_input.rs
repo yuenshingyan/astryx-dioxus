@@ -21,8 +21,16 @@ fn dictation_showcase_starts_unsupported_with_disabled_start_control() {
     assert!(voice.contains("role=\"status\""));
     assert!(voice.contains("This browser has no speech recognition"));
     assert!(voice.contains("aria-label=\"Message\""));
-    assert!(voice.contains("aria-label=\"Start\""));
-    assert!(voice.contains("aria-disabled=\"true\""));
+    let start_button = voice
+        .split("<button")
+        .nth(1)
+        .expect("dictation start button")
+        .split("</button>")
+        .next()
+        .expect("button content");
+    // Ordinary Button labels provide their accessible name through visible text.
+    assert!(start_button.contains("class=\"astryx-button__label\">Start</span>"));
+    assert!(start_button.contains("aria-disabled=\"true\""));
     assert_eq!(voice.matches("<textarea").count(), 1);
     assert_eq!(voice.matches("<button").count(), 1);
 }

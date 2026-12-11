@@ -72,7 +72,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const voiceField = `${voice}.querySelector('textarea')`;
   const voiceButton = `${voice}.querySelector('button')`;
   const preview = `${voice}.querySelector('[aria-hidden="true"]')`;
-  await waitFor(`${voice} && !${voiceButton}.disabled`);
+  await waitFor(`${voice} && ${voiceButton} && ${voiceButton}.getAttribute('aria-disabled') !== 'true'`);
   await evaluate(`${voiceField}.focus(); ${voiceButton}.click()`);
   await waitFor(`${voice}.querySelector('[role="status"]').textContent === 'Listening'`);
   assert.equal(await evaluate('window.__closureRecognition.length'), 1);
@@ -103,7 +103,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.navigate', {url});
   await waitFor(voice);
   await waitFor(`${voice}.querySelector('[role="status"]').textContent === 'This browser has no speech recognition'`);
-  assert.equal(await evaluate(`${voiceButton}.disabled`), true, 'unsupported dictation stays off');
+  assert.equal(await evaluate(`${voiceButton}.getAttribute('aria-disabled')`), 'true', 'unsupported dictation stays off');
   await evaluate(`${voiceButton}.click()`);
   assert.equal(await evaluate(`${voiceField}.value`), '');
   assert.equal(await evaluate(`${voice}.querySelector('[role="status"]').textContent`), 'This browser has no speech recognition');
