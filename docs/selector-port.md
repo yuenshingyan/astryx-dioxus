@@ -12,6 +12,49 @@ The CSS bundle check, all five Rust checks, and four Chrome suites passed. The f
 
 Comparison used the pinned `Selector.tsx`, `SelectorOption.tsx`, `hooks.ts`, `useSelectorPresentation.ts`, spec, and named templates. The rich port reuses Rust Field, InputGroup context, Item, BottomSheet, the native top-layer popover bridge, and rendered-text announcements. The searchable fruit, team sheet, clearable department, ghost toolbar, visibility layouts, grouped offices, and validation states are in `examples/showcase/selector.rs`. The toolbar and Save recipes show their demo feedback in a local status region rather than a Toast host. For shrinking values, give the field a width and allow its parent to shrink; the ghost toolbar shows a wrapping flex row. Custom trigger content should be noninteractive; use `SelectorOption` for built-in ellipsis. The standalone trigger's padding leaves room for the selected content to grow by a description line, whereas InputGroup fixes the trigger height and forces an inline `SelectorOption` value without affecting popup rows. See [SelectorOption](selector-option-port.md) for the `render_option` examples and focused verification.
 
+### Selector-closure-01 verification follow-up
+
+Reviewed `AGENTS.md`, both Selector port notes, `docs/queue-recovery.md`, and saved
+commit `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That saved commit only repairs
+the Stack Toast verifier target; there is no Selector patch to repeat. Downloaded
+`packages/core/src/Selector/Selector.tsx` at pinned revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and verified its Git blob hash is
+`be45c18a41598401e9e9dc1265837de9297c363f`. Compared its size/variant declarations,
+status-placement fallback, and content-derived mark-column behavior with the current
+rich Selector. The assigned behavior is already implemented; no production Rust,
+showcase, or stylesheet changes were made.
+
+`tests/selector_closure.rs` adds focused SSR assertions:
+
+- Default medium/input/end, plus every explicit size × trigger-variant combination.
+- The 72 severity × trigger-variant × status-placement × message-presence cases:
+  error-only invalid state, default/fallback placement, status-icon substitution,
+  inline/tooltip message ownership, and no dangling descriptions without messages.
+- Start/end mark ordering, selected-only mark rendering, and unselected rows without
+  empty leading/trailing mark slots, also when the field has no selected value.
+
+`tests/selector_closure.browser.mjs` uses existing examples, without new fixtures. It
+checks medium token height, input border/ghost transparency, the existing validation
+messages and tooltip association, and actual open-row geometry: an unselected row's
+content occupies the entire inner row width, whereas a selected row leaves room for
+the end mark. This is a contract/geometry suite, **not a visual parity test**. The
+existing executable `selector` browser and `selector_option` Rust suites are also
+declared in `docs/closure-evidence/Selector-closure-01.json`.
+
+Local checks: direct `rustfmt --edition 2024 tests/selector_closure.rs`, Node syntax
+check for the new browser suite, JSON parsing, and `git diff --check`. Cargo, Chrome,
+services, device checks, and assistive-technology speech checks were not run. The
+coordinator must execute the declared suites; these declarations are not pass results.
+
+**BLOCKED for pinned appearance:** reproducible reference captures of the pinned
+Selector chrome (sizes, variants, statuses, and mark positions) and a test comparing
+Rust output with those captures are missing. The existing SelectorOption raster
+reference covers row content only, not Selector chrome. A pinned React capture recipe,
+reference artifacts, and actual pixel comparisons must be supplied before appearance
+closure; DOM or token geometry checks cannot substitute. The existing trigger-anchored
+status-tooltip adaptation is retained and its interaction is not closed by SSR.
+Parent closure and checklist updates remain with the coordinator.
+
 ### Remaining
 
 - Selector:24: the standalone public `useCombobox` hook and its Assign To Field example are not ported. The current `TextInput` API cannot forward the role, active-descendant, keyboard, and blur bindings to its native input. Completing the source example without a parallel DOM binding requires a coordinated TextInput API extension.
