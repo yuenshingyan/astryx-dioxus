@@ -1,5 +1,60 @@
 # Date and Time Input: native picker checkpoint
 
+## DateTimeInput-closure-13 (agent-07; requirements 13–16 only)
+
+Read `AGENTS.md`, these port notes, recovery notes, and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before extending coverage. The saved
+DateTimeInput production files are unchanged in the current tree; the saved tip
+itself repairs Stack Toast verification. No recovery patch was replayed.
+Re-fetched and read pinned `DateTimeInput.tsx` and `DateTimeInput.doc.mjs` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; Git blob hashes match
+`5c290d11c7c666ee828bc1403fcdeba00bfc882c` and
+`fc9e27ced128aabd75768d95f401700ee81457a0` respectively.
+
+Existing native behavior was retained; no production, CSS, or showcase changes:
+
+- **14:** `native_hints_follow_boundary_dates_without_hour_format_changing_iso_controls`
+  checks second-precision min/max on the two boundary dates, no time bounds on
+  the interior date, invariant native ISO values/step under both hour formats,
+  and no attempt to override the native picker's locale using input attributes.
+  `date_time_input_closure.browser` checks initial hint values, then removes
+  native min/max attributes while leaving the component's props bounded. A
+  refused date and time are now **natively valid**, yet still cannot reach the
+  controlled output, under all eight existing policy fixtures. Custom constraint
+  refusal and recovery remain covered. `date_time_input.browser` already compares
+  the actual closed `14:30` / `2:30 PM` displays and unchanged ISO control values.
+  These assertions do not inspect an OS-picker dialog.
+- **16 (native subset):** Existing Complete/deferred time tests cover message,
+  ARIA, segment severity, unchanged output, Enter/real blur, retained errors,
+  accepted edits and empty-time clearing. Extended native-date assertions check
+  no precommit invalid styling, shown styling/descriptions after Enter, retention
+  across another refused date, and clearing an unavailable date with an empty
+  edit. Date errors still wait for Enter/blur under either policy. Runtime checks
+  are declared, not claimed to have run.
+
+**BLOCKED (13, 15, typed/touch portions of 16):** DateTimeInput still exposes no
+presentation/calendar/increment/preset props, typed entry, touch sheet, or date
+entry-error callback. The private native refusal enum is not a typed rejection
+API. Shared DateInput/TimeInput parsing and state remain owned by those components
+(their private helpers are not embeddable entry contracts). Completion requires
+coordinator-supplied shared typed-date/time entry contracts, Calendar-aware
+conversion/rendering and coordinated touch surfaces, or approval to extend those
+external owners and `src/lib.rs` exports. Do not duplicate those owners here or
+add policy props with no working surface. The five rejection kinds, payloads,
+deduplication, surface-exit null callback, typed timing, and announcement timing
+cannot be verified against a missing DateTimeInput API. No absence-of-callback
+assertion is presented as satisfying native/touch callback behavior.
+
+No pinned appearance is claimed. Reproducible pinned reference captures and an
+executable actual-output image comparison remain prerequisites for that claim;
+DOM/SSR checks are not visual comparisons. No manual device or spoken-output
+checks were performed. Local checks: direct rustfmt, Node syntax check, upstream
+blob hashes, evidence JSON parsing and `git diff --check`. Cargo and Chrome were
+not run by instruction. Coordinator must run `date_time_input` and
+`date_time_input_closure` Rust suites and their `.browser` suites on the combined
+commit. Evidence: `docs/closure-evidence/DateTimeInput-closure-13.json`; parent
+closure remains with the coordinator.
+
 ## DateTimeInput-closure-09 (agent-07)
 
 Reviewed AGENTS.md, recovery notes, and saved result

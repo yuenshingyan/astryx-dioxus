@@ -1,0 +1,17 @@
+{
+  "assignment": "DateTimeInput-closure-13",
+  "requirements": {
+    "DateTimeInput:13": "BLOCKED: current DateTimeInput is native-only and has no presentation, calendar, time_increment or time_option_interval props. Native seconds exist, but do not prove explicit-native policy selection. No adaptive fallback, calendar override, or development-warning assertion is claimed. Prerequisites: coordinator-supplied/approved embeddable DateInput and TimeInput entry contracts, calendar-aware Calendar and coordinated touch surfaces, plus approval for public exports in src/lib.rs (outside this allowlist).",
+    "DateTimeInput:14": "Existing native behavior retained. date_time_input_closure browser now asserts the initial date/time min/max hints, removes those DOM hints while keeping controlled props bounded, asserts validity.valid for refused time/date edits, and requires unchanged controlled output under all eight policy fixtures. It also refuses a custom-unavailable date and accepts the next available date. native_hints_follow_boundary_dates_without_hour_format_changing_iso_controls asserts boundary-only second-precision time hints, invariant ISO input values/step under both hour formats, and no native lang/hour-cycle override. Existing date_time_input browser compares actual closed time texts 14:30 and 2:30 PM while both native input values remain 14:30. OS-picker UI was not opened or manually checked; native controls leave its locale to the OS. Runtime execution is delegated to the coordinator.",
+    "DateTimeInput:15": "BLOCKED: no typed DateTimeInput surface or on_entry_error_change API exists. Its private native refusal enum has only OutOfRange/Unavailable and is not the typed rejection contract. Do not count absence of a callback API as a passing native/touch callback test. Prerequisites: shared embeddable typed-date rejection state/callback lifetime contract from DateInput, typed-time entry contract, touch/presentation integration, and approval for any required external-owner/public-export edits. Tests of all five kinds, text/date payloads, deduplication and null on clear/surface exit must follow that integration.",
+    "DateTimeInput:16": "PARTIAL/BLOCKED: date_time_input_closure browser asserts immediate Complete versus delayed BlurOrEnter native-time message/ARIA/data-status, unchanged controlled output, Enter/real-blur commits, retained shown time errors through another refused edit, and immediate accepted/empty clearing. Extended native-date assertions require no ARIA/style/message before commit under either policy, error styling and status-ID description after Enter, retained error through another refused date, accepted clearing, real-blur rejection, and empty-date clearing after an unavailable rejection. Typed complete/nonexistent/unreadable/incomplete timing, date callbacks, surface exit, and synchronized announcement checks remain unverified/blocked on the shared typed/touch contracts named in requirement 15. No spoken-output claim is made. Coordinator must execute the declared suites."
+  },
+  "rust": [
+    "date_time_input",
+    "date_time_input_closure"
+  ],
+  "browser": [
+    "date_time_input",
+    "date_time_input_closure"
+  ]
+}

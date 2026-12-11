@@ -47,7 +47,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
         assert.equal(await evaluate(`${status}.dataset.variant`), 'detached', id);
       }
     };
+    assert.deepEqual(await evaluate(`[${date}.min, ${date}.max, ${time}.min, ${time}.max]`),
+      ['2026-03-10', '2026-03-10', '12:00', '18:00'], `${id}: native bound hints`);
+    // Remove the OS hints to prove component validation, not browser validity,
+    // refuses the edit. The controlled props remain bounded throughout.
+    await evaluate(`for (const input of [${date}, ${time}]) { input.removeAttribute('min'); input.removeAttribute('max'); }`);
     await edit(time, '11:00');
+    assert.ok(await evaluate(`${time}.validity.valid`), `${id}: time is natively valid without hints`);
     // Validation refuses the change even when presentation is deferred.
     await assertTimeError(isImmediate);
     await enter(time);
@@ -64,12 +70,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
     // Native date refusals are deferred under BOTH policies.
     await edit(date, '2026-03-09');
+    assert.ok(await evaluate(`${date}.validity.valid`), `${id}: date is natively valid without hints`);
     assert.equal(await evaluate(`${date}.hasAttribute('aria-invalid')`), false, id);
+    assert.equal(await evaluate(`${date}.closest('.astryx-date-time-input__segment').hasAttribute('data-status')`), false, id);
     assert.equal(await evaluate(`!!${status}`), false, id);
     assert.equal(await evaluate(output), '2026-03-10T14:30', id);
     await enter(date);
     await waitFor(`${date}.getAttribute('aria-invalid') === 'true'`);
     assert.equal(await evaluate(`${status}.textContent.trim()`), 'Enter a date within the allowed range.', id);
+    assert.equal(await evaluate(`${date}.closest('.astryx-date-time-input__segment').dataset.status`), 'error', id);
+    assert.ok(await evaluate(`${date}.getAttribute('aria-describedby').split(' ').includes(${status}.id)`), id);
+    await edit(date, '2026-03-08');
+    await waitFor(`${date}.getAttribute('aria-invalid') === 'true' && ${status}`);
+    assert.equal(await evaluate(output), '2026-03-10T14:30', `${id}: another rejected date keeps the shown error`);
     await edit(date, '2026-03-10');
     await waitFor(`!${date}.hasAttribute('aria-invalid') && !${status}`);
     await edit(date, '2026-03-09');
@@ -125,6 +138,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${constraintRoot}.querySelector('.astryx-field-status').textContent.trim()`), 'This date is unavailable.');
   await evaluate(`${constraintDate}.value = '2026-03-12'; ${constraintDate}.dispatchEvent(new Event('change', {bubbles:true}))`);
   await waitFor(`${constraintRoot}.querySelector('output').textContent === '2026-03-12T14:30' && !${constraintDate}.hasAttribute('aria-invalid')`);
+  await evaluate(`${constraintDate}.value = '2026-03-11'; ${constraintDate}.dispatchEvent(new Event('change', {bubbles:true})); ${constraintDate}.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true}))`);
+  await waitFor(`${constraintDate}.getAttribute('aria-invalid') === 'true'`);
+  await evaluate(`${constraintDate}.value = ''; ${constraintDate}.dispatchEvent(new Event('change', {bubbles:true}))`);
+  await waitFor(`${constraintRoot}.querySelector('output').textContent === '' && !${constraintDate}.hasAttribute('aria-invalid') && !${constraintRoot}.querySelector('.astryx-field-status')`);
   assert.deepEqual(exceptions, []);
   console.log('DateTimeInput closure: native default, explicit, nearest FormLayout and override policies passed');
 });
