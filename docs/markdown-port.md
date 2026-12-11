@@ -45,6 +45,68 @@ Data Table uses the pinned four-column framework comparison at a maximum width o
 
 The earlier focused Markdown SSR covers native table structure, one scroll owner in markup, alignments, ragged rows, escaped pipes, and safe inline rendering. This follow-up compared the behavior and example inputs against the pinned `Markdown.tsx`, `parser.ts`, `Markdown.doc.mjs`, `characterReferences.ts`, and `MarkdownCitedContent.tsx`. It ran rustfmt and checked whitespace, but no Cargo builds, runtime tests, or browsers. The new examples and rendering paths are not yet verified on web or SSR. Existing rendering modes, heading offset/width, and the Compact AI Response, Data Table, Rich Content, and Showcase templates were left intact rather than reimplemented.
 
+## Markdown-closure-01 evidence (partial; not checklist closure)
+
+Recovery review: `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` contains
+queue-verifier changes, not a saved Markdown implementation. Its Markdown port
+notes describe the same missing streaming path. The prior assignment result
+(`7dac7ae0`) records only exit 143; `docs/queue-recovery.md` explicitly warns
+that Markdown's terminated worker did not leave a recoverable patch.
+
+The pinned `Markdown.tsx` and `Markdown.doc.mjs` were downloaded again from
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; `git hash-object` matched
+`e8edcfb696c2c489b60aeeddb21209c609125730` and
+`4276da428b6478748c9480a962e2ad4b82e1ad86`, respectively. The reference
+`Markdown/streaming.ts` and incremental entry points in `Markdown/parser.ts`
+were also inspected. Existing production behavior for 01, 02, and 04 was left
+unchanged.
+
+`tests/markdown_closure.rs` adds these executable SSR assertions:
+
+- `omitted_display_density_and_heading_start_equal_explicit_defaults` compares
+  complete default and explicit-default HTML, including document role, default
+  density, h1, and two paragraphs.
+- `both_displays_accept_both_densities_and_inline_parses_only_phrasing` tests all
+  four display/density combinations, native div/span roots, inline literal
+  heading syntax and strong text, and absence of block roles in inline mode.
+- `all_six_heading_starts_shift_every_depth_and_clamp_at_h6` asserts each of the
+  36 source-depth/start combinations and the exact h1–h6 tag counts.
+- `citation_label_default_matches_explicit_label_and_resolves_both_markers`
+  compares omitted/explicit label HTML and counts resolved links, source titles,
+  decorative images, accessible names, repeated reference numbers, and retained
+  unknown markers.
+- `citation_numbers_follow_first_appearance_and_repeat_across_nested_blocks`
+  asserts four number badges, first-appearance ordering rather than map order,
+  repeated numbers in quotes/tables, correct destinations, and absent artwork.
+- `citation_resolution_is_opt_in_and_does_not_consume_explicit_links_or_code`
+  compares omitted/empty source maps and checks both marker forms, protected
+  code, explicit links, and unknown IDs in block and inline display.
+
+These are structural/semantic checks, **not visual comparisons**: they do not
+prove density spacing, chip borders, or compact-badge appearance. No pinned
+Markdown reference captures are available in this worktree. Visual closure
+requires reproducible captures from the pinned upstream with recorded viewport,
+font, theme, browser and motion settings, plus a browser suite that compares
+actual Rust output against those captures. No visual comparison test or passing
+visual result is claimed.
+
+**03 remains blocked on missing implementation dependencies:** the current
+parser has no incremental state, settled-source boundary metadata, or artifact
+trimming entry point; the renderer has no chunk-boundary cursor or keyed fade
+segments. The shared `use_streaming_text` hook exists but alone does not supply
+incremental parsing or chunk fade-in. The prerequisite is a complete port of the
+pinned incremental parser state/settlement and trimming path, plus
+`Markdown/streaming.ts` boundary/segment behavior and renderer integration
+(including reset/replacement/option changes and reduced-motion handling).
+Adding an `is_streaming` boolean backed by full reparsing or a whole-document
+animation would not satisfy 03, so no placeholder API was added.
+
+Validation for this assignment: standalone rustfmt and `git diff --check` only.
+Cargo and browser execution were deliberately not run, per coordinator policy.
+The declared executable Rust suites are `markdown` (existing) and
+`markdown_closure` (new); the coordinator must run both. No manual device checks
+or spoken-output claims are made. Parent closure remains with the coordinator.
+
 ## Remaining Markdown checklist work
 
 - **03:** Incremental parsing and reduced-motion-aware chunk fade-in.
