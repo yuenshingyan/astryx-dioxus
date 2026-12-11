@@ -161,12 +161,14 @@ fn TokenizerOptionsExamples() -> Element {
                 },
             }
             h3 { "Tokenizer — Max Entries" }
-            p { "Limited to 3 selections — {remaining} remaining" }
-            TokenizerWithOptions { label: "Top Skills", value: top_skills(), options: skills, max_entries: 3_usize,
+            p { id: "tokenizer-skills-remaining", "Limited to 3 selections — {remaining} remaining" }
+            TokenizerWithOptions { id: "tokenizer-top-skills", label: "Top Skills", value: top_skills(), options: skills, max_entries: 3_usize,
                 description: "Choose up to 3 skills", placeholder: "Search skills...", on_change: move |(next, _)| top_skills.set(next) }
             h3 { "Tokenizer — Overflow" }
-            OverflowExample { label: "Inline Overflow", behavior: TokenizerOverflowBehavior::UnfocusedInline, users: users.clone() }
-            OverflowExample { label: "Layer Overflow", behavior: TokenizerOverflowBehavior::UnfocusedLayer, users: users.clone() }
+            OverflowExample { label: "Inline Overflow", behavior: TokenizerOverflowBehavior::UnfocusedInline,
+                users: items(&["Alice Johnson", "Bob Smith", "Charlie Brown", "Diana Prince", "Eve Williams", "Frank Miller"]) }
+            OverflowExample { label: "Layer Overflow", behavior: TokenizerOverflowBehavior::UnfocusedLayer,
+                users: items(&["Alice Johnson", "Bob Smith", "Charlie Brown", "Diana Prince", "Eve Williams", "Frank Miller"]) }
             h3 { "Tokenizer — States" }
             TokenizerWithOptions { label: "Disabled field", value: vec![users[0].clone(), users[2].clone()], is_disabled: true, on_change: |_| {} }
             StatusExample { label: "Error message", users: users.clone(), initial: vec![], severity: InputStatusType::Error, message: "At least one reviewer is required" }

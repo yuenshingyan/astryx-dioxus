@@ -382,8 +382,95 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${tokens(iconInput)}.join(',') === 'Alice Johnson,Charlie Brown,Bob Smith'`);
   assert.equal(await evaluate(`${hint} === window.tokenizerNamedHint`), true, 'decorative search hint survives selection');
 
+  // Named Max Entries recipe: reaching the cap removes the input, not the tokens;
+  // removing a selection brings it back and allows another addition.
+  const capped = named('tokenizer-top-skills');
+  await evaluate(`window.tokenizerCapRoot = ${root(capped)}`);
+  const capRoot = 'window.tokenizerCapRoot';
+  const capTokens = `[...${capRoot}.querySelectorAll('.astryx-token__label')].map(node => node.textContent)`;
+  assert.deepEqual(await evaluate(capTokens), ['React', 'TypeScript']);
+  assert.equal(await evaluate(text('tokenizer-skills-remaining')), 'Limited to 3 selections — 1 remaining');
+  await type(capped, 'Graph');
+  await waitFor(`${rows(capped)}.join(',') === 'GraphQL'`);
+  await press('ArrowDown', 40);
+  await press('Enter', 13);
+  await waitFor(`!${capped} && ${capTokens}.length === 3`);
+  assert.deepEqual(await evaluate(capTokens), ['React', 'TypeScript', 'GraphQL']);
+  assert.equal(await evaluate(`${capRoot}.querySelector('[role=combobox]')`), null);
+  assert.equal(await evaluate(`${capRoot}.querySelector('[role=listbox]')`), null);
+  assert.equal(await evaluate(text('tokenizer-skills-remaining')), 'Limited to 3 selections — 0 remaining');
+  await evaluate(`${capRoot}.querySelector('[aria-label="Remove TypeScript"]').click()`);
+  await waitFor(`${capped} && ${capTokens}.join(',') === 'React,GraphQL'`);
+  assert.equal(await evaluate(text('tokenizer-skills-remaining')), 'Limited to 3 selections — 1 remaining');
+  await type(capped, 'Rust');
+  await waitFor(`${rows(capped)}.join(',') === 'Rust'`);
+  await press('ArrowDown', 40);
+  await press('Enter', 13);
+  await waitFor(`!${capped} && ${capTokens}.join(',') === 'React,GraphQL,Rust'`);
+
+  const labeled = label => `([...document.querySelectorAll('#tokenizer-examples label')].find(node => node.textContent.trim().startsWith(${JSON.stringify(label)}))).control`;
+  const people = ['Alice Johnson', 'Bob Smith', 'Charlie Brown', 'Diana Prince', 'Eve Williams', 'Frank Miller'];
+  for (const [label, mode] of [['Inline Overflow', 'inline'], ['Layer Overflow', 'layer']]) {
+    const control = labeled(label);
+    const fieldRoot = root(control);
+    const entry = `${fieldRoot}.querySelector('.astryx-tokenizer__entry')`;
+    const indicator = `${fieldRoot}.querySelector('.astryx-tokenizer__overflow')`;
+    const following = `${fieldRoot}.closest('.astryx-field').nextElementSibling`;
+    const followingY = `${following}.getBoundingClientRect().top + scrollY`;
+    await evaluate('document.getElementById("tokenizer-mount-autofocus").focus()');
+    await waitFor(`${indicator} && !${indicator}.hidden && ${fieldRoot}.querySelector('[data-overflow-hidden]')`);
+    assert.deepEqual(await evaluate(tokens(control)), people);
+    assert.equal(await evaluate(`${fieldRoot}.dataset.overflow`), mode);
+    const hiddenCount = await evaluate(`[...${fieldRoot}.querySelectorAll('.astryx-tokenizer__token')].filter(node => getComputedStyle(node).display === 'none').length`);
+    assert.ok(hiddenCount > 0);
+    assert.equal(await evaluate(`${indicator}.textContent`), `+ ${hiddenCount} more`);
+    const rest = await evaluate(`({height: ${entry}.getBoundingClientRect().height, y: ${followingY}})`);
+    await evaluate(`${control}.focus()`);
+    await waitFor(`${entry}.getBoundingClientRect().height > ${rest.height} + 10`);
+    assert.equal(await evaluate(`[...${fieldRoot}.querySelectorAll('.astryx-tokenizer__token')].filter(node => getComputedStyle(node).display !== 'none').length`), 6);
+    assert.equal(await evaluate(`getComputedStyle(${indicator}).display`), 'none');
+    if (mode === 'inline') assert.ok(await evaluate(`${followingY} > ${rest.y} + 10`));
+    else assert.ok(Math.abs(await evaluate(followingY) - rest.y) < 1);
+    await evaluate('document.getElementById("tokenizer-mount-autofocus").focus()');
+    await waitFor(`Math.abs(${entry}.getBoundingClientRect().height - ${rest.height}) < 1`);
+    assert.ok(Math.abs(await evaluate(followingY) - rest.y) < 1);
+  }
+
+  const disabledState = labeled('Disabled field');
+  assert.deepEqual(await evaluate(tokens(disabledState)), ['Alice Johnson', 'Charlie Brown']);
+  assert.equal(await evaluate(`${disabledState}.getAttribute('aria-disabled')`), 'true');
+  assert.equal(await evaluate(`${disabledState}.readOnly`), true);
+  assert.equal(await evaluate(`${root(disabledState)}.querySelector('[aria-label^="Remove "]')`), null);
+  await type(disabledState, 'Bob');
+  await press('ArrowDown', 40);
+  await press('Enter', 13);
+  assert.equal(await evaluate(`${disabledState}.value`), '');
+  assert.equal(await evaluate(`${disabledState}.getAttribute('aria-expanded')`), 'false');
+  assert.deepEqual(await evaluate(tokens(disabledState)), ['Alice Johnson', 'Charlie Brown']);
+  for (const [label, severity, message, initial] of [
+    ['Error message', 'error', 'At least one reviewer is required', []],
+    ['Warning message', 'warning', 'Consider adding at least 2 approvers', ['Alice Johnson']],
+    ['Success message', 'success', 'All required reviewers added', ['Bob Smith', 'Diana Prince']],
+  ]) {
+    const control = labeled(label);
+    assert.deepEqual(await evaluate(tokens(control)), initial);
+    assert.equal(await evaluate(`${root(control)}.dataset.status`), severity);
+    assert.equal(await evaluate(`${control}.getAttribute('aria-invalid')`), severity === 'error' ? 'true' : null);
+    assert.equal(await evaluate(`${control}.getAttribute('aria-required')`), severity === 'error' ? 'true' : null);
+    assert.ok(await evaluate(`${control}.getAttribute('aria-describedby').split(' ').some(id => document.getElementById(id)?.textContent === ${JSON.stringify(message)})`));
+    await type(control, 'Eve');
+    await waitFor(`${rows(control)}.join(',') === 'Eve Williams'`);
+    await press('ArrowDown', 40);
+    await press('Enter', 13);
+    await waitFor(`${tokens(control)}.includes('Eve Williams')`);
+    assert.deepEqual(await evaluate(tokens(control)), [...initial, 'Eve Williams'], 'validation states remain editable');
+    await evaluate(`${root(control)}.querySelector('[aria-label="Remove Eve Williams"]').click()`);
+    await waitFor(`${tokens(control)}.length === ${initial.length}`);
+    assert.deepEqual(await evaluate(tokens(control)), initial);
+  }
+
   await evaluate('document.getElementById("tokenizer-mount-autofocus").click()');
   await waitFor('document.activeElement === document.getElementById("tokenizer-autofocus")');
   assert.deepEqual(exceptions, []);
-  console.log('Tokenizer closure: controlled edits, layout, presentation, search contracts, named Clear/Creatable/End Content/Icon recipes, and autofocus passed');
+  console.log('Tokenizer closure: controlled edits, layout, presentation, search contracts, named Clear/Creatable/End Content/Icon/Max Entries/Overflow/States recipes, and autofocus passed');
 });
