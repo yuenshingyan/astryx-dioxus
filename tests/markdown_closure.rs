@@ -689,6 +689,56 @@ fn unknown_fence_uses_literal_copyable_code_block_without_semantic_execution() {
     assert!(!html.contains('©'), "{html}");
 }
 
+#[component]
+fn PinnedMermaidCodeOverride() -> Element {
+    let components = MarkdownComponents {
+        code: Some(Callback::new(|props: MarkdownCodeRenderProps| {
+            assert_eq!(props.language.as_deref(), Some("mermaid"));
+            assert_eq!(props.code, "graph LR; A-->B");
+            rsx! { pre { "data-part": "ordinary-code-override", "{props.code}" } }
+        })),
+        ..MarkdownComponents::default()
+    };
+    rsx! {
+        Markdown {
+            source: "```mermaid Checkout flow\ngraph LR; A-->B\n```",
+            components,
+        }
+    }
+}
+
+#[test]
+fn pinned_semantic_fence_input_reaches_only_the_ordinary_code_override() {
+    // This is existing code-renderer coverage, not semantic extension/toText coverage.
+    let html = render_element(rsx! { PinnedMermaidCodeOverride {} });
+    assert_eq!(
+        html.matches("data-part=\"ordinary-code-override\"").count(),
+        1,
+        "{html}"
+    );
+    assert!(html.contains("graph LR; A--&#62;B</pre>"), "{html}");
+    assert!(!html.contains("astryx-code-block"), "{html}");
+    assert!(!html.contains("Checkout flow"), "{html}");
+}
+
+#[test]
+fn pinned_frontmatter_input_is_not_removed_without_a_plugin() {
+    // Keep opt-out behavior distinct from the still-missing typed metadata helper.
+    let html = render_element(rsx! {
+        Markdown { source: "---\ntitle: Release notes\ndraft: true\n---\n# Shipped" }
+    });
+    assert_eq!(html.matches("<hr").count(), 2, "{html}");
+    assert!(html.contains("title: Release notes\ndraft: true"), "{html}");
+    assert!(html.contains("Shipped</h1>"), "{html}");
+}
+
+#[test]
+fn pinned_remark_rename_input_keeps_authored_text_without_a_plugin() {
+    let html = render_element(rsx! { Markdown { source: "# Astryx release notes" } });
+    assert!(html.contains("Astryx release notes</h1>"), "{html}");
+    assert!(!html.contains("Astryx Design"), "{html}");
+}
+
 #[test]
 fn required_source_renders_the_assigned_document_vocabulary() {
     let html = render_element(rsx! {
