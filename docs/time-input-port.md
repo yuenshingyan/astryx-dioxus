@@ -20,7 +20,10 @@ Declared executable suites for coordinator execution:
 - Rust library unit test
   `time_input::typed_time::tests::twelve_hour_completeness_covers_every_hour_and_seconds_precision`
   checks all 24 hours with/without seconds, AM/PM completeness, unreadable hour
-  and empty text. Existing `time_input` and typed-time unit tests remain declared.
+  and empty text. This is a library unit test, not a tracked integration suite;
+  it is retained as assertion evidence but is not listed in the JSON `rust`
+  suite array. The executable integration suites are `time_input` and
+  `time_input_closure`; library unit tests require the coordinator's full suite.
 - Browser `time_input_closure`: added `TimeInputEntryProbe` fixtures assert
   fallback Complete, nearest nested provider, own policy precedence in both
   directions, immediate complete range errors, deferred unreadable errors,
