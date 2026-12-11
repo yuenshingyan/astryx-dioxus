@@ -58,12 +58,17 @@ fn required_recipe_offers_only_explicit_cancel_and_transfer_actions() {
         "You are about to transfer Marketing Dashboard to Sarah Chen. Once accepted, you will lose admin access.",
         ">Cancel<",
         ">Transfer<",
-        "astryx-button--secondary",
-        "astryx-button--primary",
     ] {
         assert!(dialog.contains(fragment), "missing {fragment}: {dialog}");
     }
     assert!(!dialog.contains("aria-label=\"Close\""), "{dialog}");
+    // The existing controlled recipe uses Secondary explicitly for Cancel and by default
+    // for Transfer; primary emphasis belongs to the pinned appearance comparison.
+    assert_eq!(
+        dialog.matches("data-variant=\"secondary\"").count(),
+        2,
+        "{dialog}"
+    );
     assert_eq!(dialog.matches("<button ").count(), 2, "{dialog}");
     assert_eq!(dialog.matches("type=\"button\"").count(), 2, "{dialog}");
     assert!(

@@ -255,3 +255,27 @@ Dioxus output images against those references. Capture execution must be done
 by the coordinator (Chrome is forbidden for this worker). DOM, AX, text and
 behavior assertions do not prove visual parity. No placeholder baseline or
 comparison that silently skips missing references was committed.
+
+### Integration required-action variant assertion repair
+
+Reviewed checkpoint `ba8c9994f3c92b6f0f6a42d69b2359df2209bc55` and the reported
+SSR failure without merging. Re-read AGENTS, recovery notes, the saved Stack
+Toast-only result and both port notes; retrieved both assigned pinned `.doc.mjs`
+files and `DialogWithSubtitle.tsx` again. The failing test incorrectly required
+primary emphasis in the existing controlled recipe. Cancel explicitly selects
+Secondary, Transfer omits its variant, and Button defaults to Secondary. The
+upstream template explicitly selects Primary for Transfer: this is an existing
+appearance difference, not a missing explicit-action/dismissal behavior.
+
+`required_recipe_offers_only_explicit_cancel_and_transfer_actions` now compares
+the secondary `data-variant` attribute count to two instead of demanding a primary
+class. It retains exact labels/copy, two non-submit buttons, absent Close,
+required/alertdialog semantics and slot/action ordering. Production code and
+browser assertions are unchanged. Pinned Primary emphasis remains part of the
+unresolved appearance comparison, not a claimed parity result.
+
+Local repair checks: focused rustfmt, evidence JSON parsing and `git diff --check`.
+Cargo, Chrome and runtime suites were not run by instruction; coordinator must
+rerun Rust `dialog` / `dialog_closure` and browser `dialog`. The pinned-reference
+appearance prerequisite above remains BLOCKED; parent closure remains with the
+coordinator.
