@@ -23,11 +23,15 @@ fn all_sizes_inherit_and_selection_is_owned_by_the_list() {
         );
         dom.rebuild_in_place();
         let html = render(&dom);
-        assert_eq!(
-            html.matches(&format!("data-size=\"{token}\"")).count(),
-            3,
-            "{html}"
-        );
+        let sized_elements: Vec<_> = html
+            .split('<')
+            .filter_map(|element| element.split('>').next())
+            .filter(|tag| tag.starts_with("nav ") || tag.contains("data-tab-value="))
+            .collect();
+        assert_eq!(sized_elements.len(), 3, "{html}");
+        for tag in sized_elements {
+            assert!(tag.contains(&format!("data-size=\"{token}\"")), "{tag}");
+        }
         assert_eq!(html.matches("aria-current=\"true\"").count(), 1, "{html}");
         let first = html
             .split("data-tab-value=\"first\"")

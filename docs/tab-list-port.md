@@ -23,6 +23,11 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/s
 - Checks run here: standalone `rustfmt --check` on changed Rust files, `node --check tests/tab_list_closure.browser.mjs`, JSON parse and `git diff --check`. Cargo and Chrome were not run, per assignment; the coordinator must execute `tab_list` and `tab_list_closure` Rust/browser suites and shared checks.
 - BLOCKED for pinned visual parity: no reproducible upstream reference captures with fixed viewport, fonts, theme and state, or executable output-image comparison are supplied. Existing browser geometry assertions are not visual parity evidence. No manual device or spoken-output checks are claimed.
 
+### Integration assertion repair
+
+- The coordinator's integration run failed `all_sizes_inherit_and_selection_is_owned_by_the_list`: its global `data-size="sm"` count included the two decorative paging icons. Scoped the assertion to the navigation wrapper and the two `data-tab-value` elements, asserting exactly three elements and the requested size on each. Paging icons retain their independent small size; production code is unchanged.
+- Repair checks: standalone `rustfmt --check tests/tab_list_closure.rs`, evidence JSON parsing, and `git diff --check`. Cargo/browser suites remain unrun here as instructed; coordinator rerun required.
+
 ## Blocked by file ownership
 
 - `src/lib.rs` must re-export `TabListLayout` and `TabListOverflow` alongside `TabListProps` for typed use from downstream crates. This file is outside the assigned paths. The props already accept `"hug"`/`"fill"` and `"auto"`/`"scroll"`/`"visible"` directly.
