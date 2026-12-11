@@ -190,6 +190,15 @@ manual device, screen reader, or native gesture verification is claimed for this
 behavior-only assignment. Parent closure and shared showcase registration remain
 coordinator-owned.
 
+### Closure-09 integration repair
+
+The coordinator's `910ab51b990f704b80bdae452d9e9c75f516bace` check found
+`Mutation` missing from the focused test's imports. Added the explicit
+`dioxus::core::Mutation` import used by the mounted/click event assertions;
+production behavior and assertions are unchanged. Standalone rustfmt and
+`git diff --check` passed. Cargo and Chrome were not run; both declared Rust
+suites and the browser suite still require coordinator execution.
+
 ## Blocked integration
 
 - Registering the named examples in the shared showcase requires

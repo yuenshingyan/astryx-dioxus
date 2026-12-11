@@ -5,7 +5,7 @@ use astryx_dioxus::{
     ScrollAxis, ScrollKeyboardAccess, ScrollOverscroll, ScrollableAreaState,
     ScrollableAreaStickyContainment, UseScrollableAreaOptions, use_scrollable_area,
 };
-use dioxus::core::AttributeValue;
+use dioxus::core::{AttributeValue, Mutation};
 use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 use dioxus_ssr::render;
