@@ -86,6 +86,56 @@ and `src/top_nav/component.rs`. Those owners are outside this assignment's
 allowlist. The new tests cover built-in cutoffs and standard nav composition,
 not those blocked capabilities. Parent closure remains with the coordinator.
 
+## AppShell-closure-09: safe-area and catalog contracts
+
+Reviewed the saved AppShell implementation, examples and notes at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, recovery notes, and current follow-up
+work before extending tests. Read the original `AppShell.tsx`, safe-area unit
+and Chromium contract tests, and `AppShellContentOnly`, `AppShellMobileHookUsage`
+and `AppShellShowcase` templates and metadata directly at pinned upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. No production behavior changes were
+needed for this assignment.
+
+Declared executable suites (coordinator runs them):
+
+- Rust `app_shell` and `app_shell_closure`. New
+  `content_only_preserves_full_bleed_and_catalog_padding_without_navigation`
+  checks spacing zero/six under both SSR hints, one main, the caller heading,
+  and absence of navigation, header, drawer, toggle, rail and elevated corner.
+- Browser `app_shell`. The existing custom-trigger interaction now additionally
+  asserts its surrounding drawer id, expanded state, changing labels and context
+  status text, no nested shell, and focus restoration after close.
+- Browser `app_shell_closure`. The actual Content Only and App Shell catalog
+  examples are checked at 402/874px for navigation ownership, 24px main padding,
+  caller heading, desktop destination order and Home selection. New safe-area
+  geometry cases use the same Chromium
+  `Emulation.setSafeAreaInsetsOverride` command as the pinned upstream contract:
+  portrait (62px top/34px bottom), landscape (62px sides/21px bottom), asymmetric
+  sides in LTR/RTL, and zero-inset control. Assertions compare header padding and
+  item bounds with injected insets, main end padding with 16px plus bottom inset,
+  published bleed padding with 16px only, and inline rail sides with zero.
+  Test-local document viewport metadata is restored afterwards. A Chromium
+  version exposing this protocol command is required; no fallback silently
+  substitutes CSS variables for real environment insets.
+
+These are behavioral/geometry contracts, **not pinned appearance proof**.
+No reference images were available, and none were fabricated from the port.
+For AppShell:10–12 appearance closure, the coordinator must supply reproducible
+captures of the original pin (including the surrounding context shell for the
+hook example), fixed viewport/DPR/theme/fonts and assets, then run an actual
+image comparison of the port against them. Existing differences include local
+links, caller h1 rather than template h3, text-only rail destinations and the
+adapted product mark. No claim is made that those reproduce original artwork.
+For AppShell:09 the shared showcase still needs consumer-owned
+`viewport-fit=cover` in `examples/showcase.rs` (outside this allowlist).
+Landscape main and inline SideNav side protection remains explicitly
+consumer-owned. No physical-device checks or spoken output were performed.
+
+Ran standalone rustfmt on the changed Rust test, Node syntax checks on both
+browser suites, evidence JSON parsing and `git diff --check`. Cargo, browser
+execution, reference captures and stylesheet generation were deliberately not
+run. Parent closure and shared-suite execution remain with the coordinator.
+
 ### Integration assertion repair
 
 The coordinator's focused run reported eight passing `app_shell` tests and two

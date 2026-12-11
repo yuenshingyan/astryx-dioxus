@@ -90,10 +90,20 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const hookDrawer = `${hookShell}.querySelector('dialog')`;
   await waitFor(`${hookTrigger}`);
   assert.equal(await evaluate(`${hookShell}.querySelector('[data-testid="mobile-nav-toggle"]') === null`), true);
+  assert.equal(await evaluate(`${hookTrigger}.textContent.trim()`), 'Open navigation');
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-controls') === ${hookDrawer}.id`), true);
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-expanded')`), 'false');
   await evaluate(`${hookTrigger}.click()`);
   await waitFor(`${hookDrawer}.open`);
+  assert.equal(await evaluate(`${hookTrigger}.textContent.trim()`), 'Close navigation');
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-expanded')`), 'true');
+  assert.equal(await evaluate(`${hookShell}.querySelector('[role="main"] p').textContent`), 'Mobile nav is open.');
+  assert.equal(await evaluate(`${hookShell}.querySelectorAll('.astryx-app-shell').length`), 0, 'context consumer does not create a nested shell');
   await evaluate(`${hookDrawer}.querySelector('button').click()`);
   await waitFor(`!${hookDrawer}.open && document.activeElement === ${hookTrigger}`);
+  assert.equal(await evaluate(`${hookTrigger}.textContent.trim()`), 'Open navigation');
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-expanded')`), 'false');
+  assert.equal(await evaluate(`${hookShell}.querySelector('[role="main"] p').textContent`), 'Mobile nav is closed.');
 
   await resize(768);
   await waitFor(`${shell}.querySelector('.astryx-app-shell-side') && !${drawer}`);
