@@ -116,3 +116,21 @@ is allowed for this assignment), then an executable output-image comparison.
 The animation-keyframe comparison tests motion only, not raster parity. No
 manual device or spoken-output claim is made. Parent closure stays with the
 coordinator.
+
+### Integration status-selector repair
+
+Reviewed checkpoint `2b0796e8e9a91767b9a2a97829bf6595fdf57f1a` without merging
+it. Its four focused Rust tests passed; browser `dialog` reached Delete, then
+failed because `#dialog-examples [role="status"]` selects the first status in
+the entire showcase. TextInput and TextArea also render status regions, so that
+selector does not identify the deletion result. The confirmation recipe now
+names its result `dialog-deletion-status`. Browser `dialog` asserts that Cancel
+leaves that result absent, waits for the named result after Delete, and compares
+its exact `status` role and full deletion message. No production component or
+CSS changed. Re-read recovery notes, the saved Stack Toast-only result and pinned
+Dialog source/API/adaptive recipe before repair.
+
+Local repair checks: Node syntax, evidence JSON parsing, and `git diff --check`.
+Cargo and Chrome were not run by instruction; coordinator runtime verification
+is still required. Existing public-position export and pinned-raster-reference
+blockers remain unchanged.

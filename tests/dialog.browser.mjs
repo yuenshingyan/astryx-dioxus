@@ -80,9 +80,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await open(byId('dialog-confirmation-trigger'));
   assert.ok(await evaluate(`${modal}.textContent.includes('This action cannot be undone')`));
   await closeWith('Cancel');
+  const deletionStatus = byId('dialog-deletion-status');
+  assert.equal(await evaluate(deletionStatus), null, 'Cancel does not report deletion');
   await open(byId('dialog-confirmation-trigger'));
   await closeWith('Delete');
-  assert.ok(await evaluate(`document.querySelector('#dialog-examples [role="status"]').textContent.includes('was deleted')`));
+  await waitFor(deletionStatus);
+  assert.deepEqual(await evaluate(`[${deletionStatus}.getAttribute('role'), ${deletionStatus}.textContent]`),
+    ['status', 'Marketing Dashboard was deleted from this example.']);
 
   await open(byId('dialog-fullscreen-trigger'));
   assert.equal(await evaluate(`getComputedStyle(${modal}).animationName`), 'astryx-dialog-fade');
