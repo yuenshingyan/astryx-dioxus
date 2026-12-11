@@ -101,6 +101,11 @@ await withTarget(async ({send, evaluate, waitFor, pause, exceptions}) => {
   await tap('hover-indication-auto', '[data-hover-text]');
   await waitFor(`!${open('hover-indication-auto')}`);
   await send('Emulation.setTouchEmulationEnabled', {enabled:false});
+  // Ending CDP touch emulation does not emit a DOM input event. Resume
+  // keyboard modality before focus assertions; touch-origin focus is ignored.
+  for (const type of ['keyDown', 'keyUp']) {
+    await send('Input.dispatchKeyEvent', {type, key:'Shift', code:'ShiftLeft', windowsVirtualKeyCode:16});
+  }
 
   // Computed decoration verifies the policy, NOT pinned visual parity.
   for (const mode of ['auto', 'true', 'false']) {
