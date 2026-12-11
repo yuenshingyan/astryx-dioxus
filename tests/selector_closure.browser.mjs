@@ -163,6 +163,123 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await send('Emulation.setTouchEmulationEnabled', {enabled: false});
     await send('Emulation.clearDeviceMetricsOverride');
   }
+  const contentRoot = id => `document.querySelector('#selector-${id} .astryx-rich-selector')`;
+  const mixed = contentRoot('mixed-content');
+  const mixedButton = `${mixed}.querySelector('.astryx-rich-selector__trigger')`;
+  const mixedRows = `${mixed}.querySelectorAll('[role=option]')`;
+  const key = async (key, code) => {
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code: key, windowsVirtualKeyCode: code});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code: key, windowsVirtualKeyCode: code});
+  };
+  await evaluate(`${mixedButton}.scrollIntoView({block:'center'}); ${mixedButton}.focus()`);
+  await waitFor(`getComputedStyle(${mixedButton}.querySelector('.astryx-rich-selector__chevron')).rotate === 'none' || getComputedStyle(${mixedButton}.querySelector('.astryx-rich-selector__chevron')).rotate === '0deg'`);
+  await key('ArrowDown', 40);
+  await waitFor(`${mixed}.dataset.open === 'true'`);
+  assert.deepEqual(await evaluate(`[...${mixedRows}].map(row => [
+    row.querySelector('.astryx-item__label').textContent,
+    row.getAttribute('aria-selected'), row.getAttribute('aria-disabled'),
+    row.dataset.highlighted ?? null,
+    row.querySelector('.astryx-item__description')?.textContent ?? null,
+    row.querySelector('.astryx-item__start')?.textContent ?? null,
+  ])`), [
+    ['Plain', 'false', null, null, null, null],
+    ['Editor', 'true', null, 'true', 'Can publish', '★'],
+    ['Admin', 'false', 'true', null, null, null],
+  ]);
+  assert.equal(await evaluate(`${mixed}.querySelectorAll('[role=separator]').length`), 1);
+  assert.equal(await evaluate(`${mixed}.querySelector('[role=group]').getAttribute('aria-label')`), 'Team');
+  await waitFor(`getComputedStyle(${mixedButton}.querySelector('.astryx-rich-selector__chevron')).rotate === '180deg'`);
+  await key('ArrowUp', 38);
+  await waitFor(`${mixedRows}[0].dataset.highlighted === 'true'`);
+  assert.equal(await evaluate(`${mixedRows}[1].getAttribute('aria-selected')`), 'true', 'highlight is independent of selection');
+  await evaluate(`${mixedRows}[2].click()`);
+  assert.equal(await evaluate(`${mixed}.dataset.open`), 'true', 'disabled row does not commit or close');
+  assert.equal(await evaluate(`${mixedButton}.querySelector('.astryx-item__label').textContent`), 'Editor');
+  await key('Escape', 27);
+
+  // Assert actual live-region DOM writes, not speech or guessed ReactNode text.
+  await evaluate(`(() => {
+    window.__selectorEmptyAnnouncements = [];
+    window.__selectorEmptyObserver = new MutationObserver(records => {
+      const region = document.querySelector('[data-astryx-live-region=polite]');
+      if (region?.textContent && records.some(record => region.contains(record.target)
+        || [...record.addedNodes].includes(region))) {
+        window.__selectorEmptyAnnouncements.push(region.textContent);
+      }
+    });
+    window.__selectorEmptyObserver.observe(document.body, {subtree:true,childList:true,characterData:true});
+  })()`);
+  const empty = contentRoot('empty-content');
+  const emptyButton = `${empty}.querySelector('.astryx-rich-selector__trigger')`;
+  const search = `${empty}.querySelector('input[role=combobox]')`;
+  const emptyNode = `${empty}.querySelector('.astryx-rich-selector__empty')`;
+  const openEmpty = async () => {
+    await evaluate(`${emptyButton}.click()`);
+    await waitFor(`${empty}.dataset.open === 'true' && document.activeElement === ${search}`);
+  };
+  const searchFor = async value => {
+    await evaluate(`(() => { const input = ${search}; input.value = ${JSON.stringify(value)}; input.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+  };
+  const announced = text => waitFor(`window.__selectorEmptyAnnouncements.includes(${JSON.stringify(text)})`);
+  try {
+    assert.equal(await evaluate(`${emptyButton}.querySelector('.astryx-rich-selector__placeholder').textContent`), 'Select...');
+    await openEmpty();
+    assert.equal(await evaluate(`${search}.placeholder`), 'Search...');
+    assert.equal(await evaluate(`${emptyNode}.textContent`), 'No options');
+    await announced('No options');
+    await searchFor('missing');
+    await waitFor(`${emptyNode}.textContent === 'No results found'`);
+    await announced('No results found');
+    await key('Escape', 27);
+    await waitFor(`${empty}.dataset.open === 'false'`);
+    await evaluate("document.getElementById('selector-empty-custom').click()");
+    await openEmpty();
+    await announced('No projects');
+    assert.equal(await evaluate(`${emptyNode}.textContent`), 'No projectsHidden empty decoration');
+    await searchFor('missing');
+    await waitFor(`${emptyNode}.querySelector('em')?.textContent === 'projects'`);
+    await announced('No matching projects');
+    assert.ok(await evaluate(`window.__selectorEmptyAnnouncements.every(text => !text.includes('Hidden'))`), 'aria-hidden decoration is omitted from live-region text');
+    await key('Escape', 27);
+    await waitFor(`${empty}.dataset.open === 'false'`);
+    await evaluate("document.getElementById('selector-empty-loading').click()");
+    await waitFor(`${emptyButton}.getAttribute('aria-busy') === 'true'`);
+    await evaluate('window.__selectorEmptyAnnouncements = []');
+    await openEmpty();
+    await searchFor('missing');
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    assert.equal(await evaluate(emptyNode), null, 'loading suppresses empty search content');
+    await searchFor('');
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    assert.equal(await evaluate(emptyNode), null, 'loading suppresses empty list content');
+    assert.deepEqual(await evaluate('window.__selectorEmptyAnnouncements'), [], 'loading has no empty-state live-region writes');
+    await key('Escape', 27);
+    await waitFor(`${empty}.dataset.open === 'false'`);
+  } finally {
+    await evaluate('window.__selectorEmptyObserver.disconnect(); delete window.__selectorEmptyObserver');
+  }
+
+  const tall = await evaluate(`['standalone','grouped'].map(kind => {
+    const trigger = document.querySelector('#selector-tall-' + kind + ' .astryx-rich-selector__trigger');
+    const value = trigger.querySelector('.astryx-rich-selector__value');
+    const group = trigger.closest('.astryx-input-group');
+    return {triggerHeight:trigger.getBoundingClientRect().height,
+      valueHeight:value.getBoundingClientRect().height, childHeight:value.firstElementChild.getBoundingClientRect().height,
+      overflow:getComputedStyle(value).overflowY, groupHeight:group?.getBoundingClientRect().height ?? null};
+  })`);
+  assert.equal(tall[0].childHeight, 100);
+  assert.ok(tall[0].valueHeight >= 100 && tall[0].triggerHeight >= 100, 'standalone grows for taller caller content');
+  assert.equal(tall[1].childHeight, 100);
+  assert.equal(tall[1].overflow, 'hidden');
+  assert.ok(tall[1].valueHeight < 100 && tall[1].valueHeight <= tall[1].groupHeight, 'group clips taller bare content to its row');
+  assert.ok(Math.abs(tall[1].triggerHeight - tall[1].groupHeight) < 1, 'grouped trigger keeps the group height');
+  const bare = contentRoot('tall-standalone');
+  await evaluate(`${bare}.querySelector('button').click()`);
+  await waitFor(`${bare}.dataset.open === 'true'`);
+  assert.equal(await evaluate(`${bare}.querySelector('[role=option] strong').textContent`), 'Bare Editor');
+  assert.equal(await evaluate(`${bare}.querySelector('[role=option] .astryx-selector-option')`), null, 'bare renderer has no helper wrapper');
+  assert.equal(await evaluate(`${bare}.querySelector('[role=option]').getAttribute('aria-selected')`), 'true');
+  await evaluate(`${bare}.querySelector('button').click()`);
   assert.deepEqual(exceptions, []);
-  console.log('Selector closure: default size, input/ghost paint, status descriptions, end-mark order and absent-mark geometry passed');
+  console.log('Selector closure: state/default/status contracts, mixed rows, custom content, clipping and rendered empty announcements passed');
 });
