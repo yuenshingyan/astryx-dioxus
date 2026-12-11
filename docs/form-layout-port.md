@@ -28,6 +28,20 @@ Compared the current Rust port with Meta Astryx [`476a3153417dbf75c565f7df05b078
 
 The pinned spec's open question about a tighter gap between a collapsed label and its control remains a design decision; the pinned spacing is unchanged.
 
+## FormLayout-closure-09 (:09–12)
+
+Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (a Stack Toast runner correction, not missing FormLayout implementation), recovery notes, current FormLayout/CSS/showcase and existing tests. Downloaded and read FormLayout.tsx, FormLayoutContext.ts and all four assigned template sources/metadata directly from upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`. Production code, CSS, and the four existing templates are unchanged.
+
+Extended existing executable suites rather than duplicating the implementation:
+
+- Rust suite `form_layout`, test `form_layout_showcase_renders_the_five_pinned_arrangements`: now asserts Settings control inventory, labels, defaults and timezone choices; Mixed Controls inventory, labels and role choices; and six ordered address labels/inputs in both address examples. Existing assertions cover direction, selected values, checkbox defaults, and nested horizontal group counts.
+- Browser suite `form_layout`: retains Settings label/control LTR/RTL geometry at 481px, stacking at 480px, label focus and Chrome AX names. Adds independent checks of both address examples at 1200/481/480px: vertical row separation, equal side-by-side two-/three-track groups, ordered labels and values. Mixed Controls checks vertical arrangement, role options, checked defaults, and controlled text/selector/checkbox edits across sibling rerenders, then restores defaults.
+- The pinned `FormLayoutShowcase` description says vertical input layout, but its actual source has the same nested horizontal name/address rows as `FormLayoutNested`. Tests intentionally preserve that source structure.
+
+Local checks: `rustfmt --edition 2024 tests/form_layout.rs`, `node --check tests/form_layout.browser.mjs`, evidence JSON parsing, and `git diff --check`. No Cargo, Chrome, background service, manual device checks or spoken-output checks were run. Coordinator must execute `cargo test --locked --test form_layout` and `SHOWCASE_URL=... node tests/form_layout.browser.mjs` against its built showcase, plus shared checks. New runtime assertions remain unverified locally.
+
+**BLOCKED — pinned appearance for :09–12:** no reproducible rendered upstream reference captures and matching capture/comparison fixture are available for these four patterns. Prerequisite: provide pinned upstream captures (Settings Form, Mixed Controls, Nested Address Form, FormLayout) with theme, font/assets, viewport, scale and reproducible rendering recipe, and enable actual Rust-output capture/comparison in the coordinator browser environment. Geometry/DOM/AX assertions above do not close visual parity. No synthetic stand-in or unexecuted raster comparison is claimed; parent closure remains coordinator-owned.
+
 ## FormLayout-closure-05 follow-up
 
 Reviewed saved tip `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md` before extending the existing work. Re-read the pinned FormLayout implementation, context, spec, shared entry-policy hook, and Horizontal template/metadata at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing production behavior was retained unchanged.

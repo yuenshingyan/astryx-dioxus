@@ -67,6 +67,74 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.equal(ax.role.value, role, selector);
     assert.equal(ax.name.value, name, selector);
   }
+  // The two pinned address templates have identical grouping, not six flat rows.
+  // Geometry verifies arrangement only; these assertions are not visual parity.
+  for (const width of [1200, 481, 480]) {
+    await resize(width);
+    for (const id of ['showcase', 'nested']) {
+      assert.deepEqual(await evaluate(`(() => {
+        const layout = document.getElementById('form-layout-${id}');
+        const [names, email, address] = layout.children;
+        const rows = [names, email, address].map(el => el.getBoundingClientRect());
+        const equalTracks = row => {
+          const boxes = [...row.children].map(el => el.getBoundingClientRect());
+          return boxes.every((box, i) => Math.abs(box.width - boxes[0].width) < 1
+            && (i === 0 || boxes[i - 1].right <= box.left));
+        };
+        return [getComputedStyle(layout).display, getComputedStyle(layout).flexDirection,
+          getComputedStyle(layout).rowGap,
+          rows[0].bottom <= rows[1].top && rows[1].bottom <= rows[2].top,
+          names.children.length, address.children.length,
+          equalTracks(names), equalTracks(address),
+          [...layout.querySelectorAll('label')].map(label => label.textContent.trim()),
+          [...layout.querySelectorAll('input')].map(input => input.value)];
+      })()`), ['flex', 'column', '16px', true, 2, 3, true, true,
+        ['First Name', 'Last Name', 'Email', 'City', 'State', 'ZIP'],
+        ['Priya', 'Sharma', 'priya.sharma@example.com', 'San Francisco', 'CA', '94105']],
+      `${id}: grouped address at ${width}px`);
+    }
+  }
+  await resize(1200);
+  const mixed = `document.getElementById('form-layout-mixed-controls')`;
+  assert.deepEqual(await evaluate(`(() => {
+    const layout = ${mixed};
+    const controls = [...layout.children].map(el => el.getBoundingClientRect());
+    return [getComputedStyle(layout).display, getComputedStyle(layout).flexDirection,
+      controls.every((box, i) => i === 0 || controls[i - 1].bottom <= box.top),
+      [...layout.querySelectorAll('input[type="checkbox"]')].map(input => input.checked),
+      [...layout.querySelector('select').options].filter(option => option.value)
+        .map(option => [option.value, option.textContent])];
+  })()`), ['flex', 'column', true, [true, false, true],
+    [['viewer', 'Viewer'], ['editor', 'Editor'], ['admin', 'Admin']]], 'mixed initial controls');
+  // Force sibling rerenders after edits so native DOM mutation alone cannot pass.
+  await evaluate(`(() => {
+    const layout = ${mixed};
+    const input = layout.querySelector('input:not([type="checkbox"])');
+    input.value = 'Updated Name';
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    const select = layout.querySelector('select');
+    select.value = 'admin';
+    select.dispatchEvent(new Event('change', {bubbles: true}));
+  })()`);
+  await waitFor(`${mixed}.querySelector('select').dataset.astryxSelectorValue === 'admin'`);
+  await evaluate(`${mixed}.querySelectorAll('input[type="checkbox"]')[1].click()`);
+  await waitFor(`${mixed}.querySelectorAll('input[type="checkbox"]')[1].checked`);
+  assert.deepEqual(await evaluate(`[${mixed}.querySelector('input:not([type="checkbox"])').value,
+    ${mixed}.querySelector('select').value,
+    [...${mixed}.querySelectorAll('input[type="checkbox"]')].map(input => input.checked)]`),
+  ['Updated Name', 'admin', [true, true, true]], 'mixed caller-owned edits survive rerender');
+  // Restore pinned defaults for subsequent diagnostics and coordinator captures.
+  await evaluate(`(() => {
+    const layout = ${mixed};
+    const input = layout.querySelector('input:not([type="checkbox"])');
+    input.value = 'Maya Torres';
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    const select = layout.querySelector('select');
+    select.value = 'editor';
+    select.dispatchEvent(new Event('change', {bubbles: true}));
+    layout.querySelectorAll('input[type="checkbox"]')[1].click();
+  })()`);
+  await waitFor(`${mixed}.querySelector('select').dataset.astryxSelectorValue === 'editor'`);
   // Exercise scope resolution through a real input, not only the provider value.
   await send('Page.bringToFront');
   await evaluate(`document.getElementById('form-layout-policies').open = true`);
