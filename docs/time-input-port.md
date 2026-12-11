@@ -1,5 +1,55 @@
 # Time Input
 
+## Closure assignment TimeInput-closure-01 (partial; blocked)
+
+Reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and
+`docs/queue-recovery.md` before changes. That saved tip changes only Stack Toast
+verification, not TimeInput. Re-read pinned `TimeInput.tsx`, `TouchTimeField.tsx`,
+`TimeWheels.tsx`, and `utils/timeFormat.ts` from upstream revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Production TimeInput code was unchanged: typed/popover alias, forced native,
+adaptive-native exceptions, legacy mapping/explicit priority, provider hour-cycle
+preferences, and fixed-format native overlays already exist.
+
+Added `tests/time_input_closure.rs` assertions
+`explicit_presentations_override_every_legacy_selector` (all three legacy
+selectors crossed with text/popover/native, native seconds/custom increment,
+SSR adaptive typed default and no dialog) and
+`provider_hour_cycle_preferences_and_fixed_formats_control_closed_text`
+(preference overrides in both directions, explicit formats, ISO native values
+and closed overlay text). Existing `tests/time_input.rs` also verifies the
+omitted/default selector and posted ISO values.
+
+Added a showcase contract section and executable
+`tests/time_input_closure.browser.mjs`: fine/coarse/fine surface transitions,
+legacy precedence, forced native with seconds and increment, adaptive seconds
+and increment exceptions, popover alias without a dialog, and provider/fixed
+closed values (including native overlay text). The browser expectation preserves
+Intl's lowercase `pm` for en-GB; SSR currently uses English `PM`.
+
+Verification here: direct rustfmt check, Node syntax check, actual locale.js
+execution with a mocked Dioxus receive boundary for both preference tags, and
+`git diff --check`. Cargo, Chrome, and shared suites were not run, per assignment.
+Declared coordinator suites: Rust `time_input`, `time_input_closure`; browser
+`time_input`, `time_input_closure` against the showcase mount using `SHOWCASE_URL`.
+
+**BLOCKED TimeInput:01–02:** neither sheet presentation is in the current enum.
+Upstream `TouchTimeField` and `TimeWheels` both import `DateInput/Wheel`. Completion
+requires the shared wheel primitive at `src/date_input/wheel.rs` and its
+`src/date_input/mod.rs` registration, or explicit approval to change upstream
+ownership boundaries. Those paths are outside this assignment's allowlist.
+No substitute sheet or misleading enum-only implementation was added.
+
+**Unverified TimeInput:04 device clause:** the closed native overlay is covered
+by assertions, not an opened OS picker. Showing that the open picker follows
+device locale requires a real native-picker-capable device/browser with known
+locale and recorded observations for a conflicting fixed closed format; no such
+check was performed. No manual device or spoken-output claim is made. There are
+no reproducible pinned TimeInput image captures or raster comparisons in this
+contribution; DOM assertions do not establish appearance parity. Parent closure
+remains with the coordinator.
+
 ## Queue follow-up: validation and locale
 
 Reviewed the saved typed/adaptive implementation against

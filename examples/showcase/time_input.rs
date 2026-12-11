@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    FieldStatusInput, FieldStatusPlacement, InputStatusType, TimeInput, TimeInputHourFormat,
-    TimeInputPresentation,
+    FieldStatusInput, FieldStatusPlacement, InputStatusType, InternationalizationProvider,
+    TimeInput, TimeInputHourFormat, TimeInputNativePicker, TimeInputPresentation,
 };
 
 #[component]
@@ -59,6 +59,39 @@ pub(super) fn TimeInputExamples() -> Element {
             }
             TimeInput { label: "Success message", value: success(), on_change: move |next| success.set(next),
                 status: feedback(InputStatusType::Success, "Time slot is available"),
+            }
+            h3 { "Presentation and locale contracts" }
+            div { id: "time-input-closure",
+                TimeInput { id: "time-closure-text", label: "Typed presentation",
+                    presentation: TimeInputPresentation::TextInput, value: "14:30" }
+                TimeInput { id: "time-closure-popover", label: "Popover alias",
+                    presentation: TimeInputPresentation::Popover, value: "14:30" }
+                TimeInput { id: "time-closure-touch", label: "Legacy touch",
+                    native_picker: TimeInputNativePicker::Touch, value: "14:30" }
+                TimeInput { id: "time-closure-always", label: "Legacy always",
+                    native_picker: TimeInputNativePicker::Always, has_seconds: true,
+                    increment: 15.0, value: "14:30:45" }
+                TimeInput { id: "time-closure-never", label: "Legacy never",
+                    native_picker: TimeInputNativePicker::Never, value: "14:30" }
+                TimeInput { id: "time-closure-override-text", label: "Explicit typed wins",
+                    native_picker: TimeInputNativePicker::Always,
+                    presentation: TimeInputPresentation::TextInput, value: "14:30" }
+                TimeInput { id: "time-closure-override-native", label: "Explicit native wins",
+                    native_picker: TimeInputNativePicker::Never,
+                    presentation: TimeInputPresentation::Native, has_seconds: true,
+                    increment: 15.0, value: "14:30:45" }
+                InternationalizationProvider { locale: "en-GB-u-hc-h12",
+                    TimeInput { id: "time-closure-prefer-12", label: "Provider prefers twelve",
+                        value: "14:30" }
+                    TimeInput { id: "time-closure-fixed-24", label: "Fixed twenty-four",
+                        value: "14:30", hour_format: TimeInputHourFormat::TwentyFourHour }
+                }
+                InternationalizationProvider { locale: "en-US-u-hc-h23",
+                    TimeInput { id: "time-closure-prefer-24", label: "Provider prefers twenty-four",
+                        value: "14:30" }
+                    TimeInput { id: "time-closure-fixed-12", label: "Fixed twelve",
+                        value: "14:30", hour_format: TimeInputHourFormat::TwelveHour }
+                }
             }
             h3 { "Native time in a form" }
             form { onsubmit: move |event| event.prevent_default(),

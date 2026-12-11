@@ -3001,7 +3001,11 @@
       "tests/time_input.rs",
       "tests/time_input_closure.browser.mjs",
       "tests/time_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "14b3f3e988ed705a51ad1eb163b016360ad5b59d"
+    }
   },
   {
     "id": "TimeInput-closure-05",
