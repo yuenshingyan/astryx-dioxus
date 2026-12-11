@@ -310,4 +310,19 @@ runtime suites and background services were deliberately not run; the coordinato
 runs the suites on the combined commit and retains parent closure. Evidence:
 `docs/closure-evidence/Table-closure-21.json`.
 
+### Table-closure-21 integration repair
+
+The coordinator's checkpoint `ab77f164fd8bd287f020e588a01c246d48bff722`
+passed the 14 declared Rust tests and the `table` browser suite, then failed
+`table_selection_toolbar` at the new sticky-inset comparison. The assertion
+incorrectly compared a border-edge measurement to a margin-edge inset.
+Section's first-child rule supplies a negative block-start bleed margin.
+The repaired assertion compares the measured border edge against scrollport
+`clientTop + insetBlockStart + marginBlockStart`, with all measured values in
+its failure message. The existing stationary-bar, moving-table, reserved-space
+and clear-selection assertions remain unchanged. No production code changed.
+Local Node syntax, JSON parsing and whitespace checks passed; Cargo, Chrome
+and runtime suites remain unrun locally and require coordinator execution.
+Pinned reference-image prerequisites above remain BLOCKED.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.

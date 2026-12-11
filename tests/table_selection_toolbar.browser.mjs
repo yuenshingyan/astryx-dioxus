@@ -123,8 +123,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const scrollDelta = afterScroll - beforeScroll;
   assert.ok(Math.abs(afterBar - beforeBar) < 1, `${beforeBar} → ${afterBar}`);
   assert.ok(Math.abs((beforeTable - afterTable) - scrollDelta) < 1, `${beforeTable} → ${afterTable}; scroll delta ${scrollDelta}`);
-  const stickyInset = await evaluate(`parseFloat(getComputedStyle(${floatingSurface}).insetBlockStart)`);
-  assert.ok(Math.abs(afterBar - stickyInset) < 1, 'caller sticky inset is relative to the capped scrollport');
+  const sticky = await evaluate(`(() => {
+    const style = getComputedStyle(${floatingSurface});
+    return {
+      inset: parseFloat(style.insetBlockStart),
+      margin: parseFloat(style.marginBlockStart),
+      border: ${floating}.clientTop,
+    };
+  })()`);
+  // Sticky constrains the margin edge against the scrollport's padding edge.
+  // Section's first-child bleed margin moves its border edge above that edge.
+  const expectedBar = sticky.border + sticky.inset + sticky.margin;
+  assert.ok(Math.abs(afterBar - expectedBar) < 1,
+    `caller sticky margin edge is relative to the capped scrollport: ${JSON.stringify({afterBar, expectedBar, ...sticky})}`);
   await click(`${floatingToolbar}.querySelector('.astryx-toolbar__end button')`);
   await waitFor(`!${floatingToolbar} && ${counts(floating, 0, 16)}`);
   const clearedTableTop = await evaluate(`${tableTop} + ${floating}.scrollTop`);
