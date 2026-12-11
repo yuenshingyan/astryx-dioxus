@@ -73,6 +73,82 @@ fn static_width_configuration_renders_without_a_caller_callback() {
 }
 
 #[test]
+fn positional_columns_preserve_declared_order_without_implicit_behaviors() {
+    let html = render_element(rsx! {
+        Table {
+            columns: vec![
+                TableColumn { key: "second".into(), header: rsx! { "Second heading" } },
+                TableColumn { key: "first".into(), header: rsx! { "First heading" } },
+            ],
+            data: TableData {
+                rows: vec![TableDataRow {
+                    id: "stable".into(),
+                    cells: vec![rsx! { strong { "First positional cell" } }, rsx! { "Second positional cell" }],
+                }],
+                ..TableData::default()
+            },
+        }
+    });
+    assert_eq!(html.matches("<th ").count(), 2, "{html}");
+    assert!(
+        html.find("Second heading").expect("second header")
+            < html.find("First heading").expect("first header"),
+        "{html}"
+    );
+    let body = html.split_once("<tbody ").expect("generated body").1;
+    assert_eq!(body.matches("<td ").count(), 2, "{html}");
+    assert!(
+        body.contains("<strong>First positional cell</strong>"),
+        "{html}"
+    );
+    assert!(
+        body.find("First positional cell").expect("first cell")
+            < body.find("Second positional cell").expect("second cell"),
+        "{html}"
+    );
+    for absent in [
+        "role=\"checkbox\"",
+        "role=\"separator\"",
+        "aria-sort=",
+        "<button",
+    ] {
+        assert!(!html.contains(absent), "unexpected {absent}: {html}");
+    }
+}
+
+#[test]
+fn legacy_blank_and_duplicate_row_ids_keep_all_native_rows_in_source_order() {
+    // This checks ordinary rendering only, not virtualization admission or
+    // keyed DOM retention: neither can be established by an SSR string.
+    let html = render_element(rsx! {
+        Table {
+            data: TableData {
+                rows: ["", " ", "duplicate", "duplicate", "index:0"]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, id)| TableDataRow {
+                        id: id.into(),
+                        cells: vec![rsx! { "item-{index}" }],
+                    })
+                    .collect(),
+                ..TableData::default()
+            },
+        }
+    });
+    assert_eq!(html.matches("<tbody ").count(), 1, "{html}");
+    assert_eq!(html.matches("<tr ").count(), 5, "{html}");
+    assert_eq!(html.matches("<td ").count(), 5, "{html}");
+    let mut previous = 0;
+    for index in 0..5 {
+        let marker = format!("item-{index}");
+        assert_eq!(html.matches(&marker).count(), 1, "{html}");
+        let position = html.find(&marker).expect("row content");
+        assert!(position > previous, "{html}");
+        previous = position;
+    }
+}
+
+#[test]
 fn generated_table_preserves_rich_components_inside_native_cells() {
     // Build rich cell elements inside the runtime: Link creates callbacks while
     // its props are constructed, before the Table itself is rendered.

@@ -1,0 +1,11 @@
+{
+  "assignment": "Table-closure-05",
+  "requirements": {
+    "Table:05": "PARTIAL/BLOCKED: positional_columns_preserve_declared_order_without_implicit_behaviors asserts explicit header order, two positional native cells and rich content. static_width_configuration_renders_without_a_caller_callback checks resize-only 120/120/80px declarations and no splitters, not base sizing. Missing prerequisite: approved compatible inferred-record/column API for width/align/renderCell and measured 60px omitted versus 120px explicit proportional floors, override and weighted/fixed geometry tests. Pinned appearance requires reproducible reference captures and actual image comparison; none is claimed.",
+    "Table:06": "PARTIAL/BLOCKED: legacy_blank_and_duplicate_row_ids_keep_all_native_rows_in_source_order asserts one tbody, five tr/td, unique content markers and source order for blank/duplicate/index-like IDs. SSR does not verify keyed DOM retention. Mandatory String row IDs do not implement property/function idKey or finite numeric identities. Prerequisite: approved identity-selector API and unique-valid identity admission implementation/tests.",
+    "Table:07": "PARTIAL/BLOCKED: positional_columns_preserve_declared_order_without_implicit_behaviors rejects checkbox/separator/sort/button output without opt-in. Current TablePlugins has only infinite_scroll, with other behaviors supplied through separate props/helpers; no named transform pipeline exists. Prerequisite: approved compatible named pipeline across sorting, selection, filtering, pagination, column management and structure, followed by ordered/selective composition tests.",
+    "Table:08": "BLOCKED: current Table has no virtualization capability/admission path; ordinary full rendering is not invalid-list fallback evidence. Saved 307902af/09c413e0 conflicts with rich Element headers and existing column literals. Prerequisites: coordinator-approved compatible column geometry/capability API and reconciled recovery, separately owned row capability and shared scroll-hook integration outside allowlist, then tests for one/both capabilities, invalid lists, positive finite sizes, flat complete data and bounded/unbounded parent behavior. No windowing assertions are claimed."
+  },
+  "rust": ["table_closure", "table"],
+  "browser": ["table"]
+}
