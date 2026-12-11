@@ -65,6 +65,47 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const actions = selector => evaluate(`Array.from(document.querySelector(${JSON.stringify(selector)}).querySelectorAll('button'), node => [node.textContent, node.className, node.disabled])`);
     assert.deepEqual(await actions(warm), await actions(forest), 'Same action variants and states');
   }
+  // Exercise the actual state handler in both directions, not just an attribute
+  // mutation on the provider. Other providers must remain independent.
+  const switcher = '#theme-switcher .astryx-theme';
+  const switcherCard = `${switcher} > .astryx-card`;
+  const originalRootName = await evaluate(`document.documentElement.getAttribute('data-astryx-theme')`);
+  try {
+    await evaluate(`document.documentElement.setAttribute('data-astryx-theme', 'outside-closure')`);
+    for (const mode of ['light', 'dark', 'light']) {
+      await evaluate(`document.documentElement.style.colorScheme = ${JSON.stringify(mode)}`);
+      const isDark = mode === 'dark';
+      await waitFor(`document.querySelector('#theme-chart-mode').textContent === 'ocean · ${mode}'`);
+      for (const selection of ['Warm', 'Forest', 'Warm']) {
+        await evaluate(`{
+          const select = document.querySelector('#theme-switcher select');
+          select.value = ${JSON.stringify(selection)};
+          select.dispatchEvent(new Event('change', {bubbles: true}));
+        }`);
+        const name = selection === 'Warm' ? 'warm-docs' : 'forest-docs';
+        await waitFor(`document.querySelector(${JSON.stringify(switcher)}).dataset.astryxTheme === '${name}'
+          && document.querySelector('#theme-switcher h4').textContent === '${selection} preview'`);
+        assert.equal(await evaluate(`document.querySelector('#theme-switcher select').value`), selection);
+        const isWarm = selection === 'Warm';
+        assert.equal(await read(switcherCard, 'color'), isWarm
+          ? (isDark ? 'rgb(254, 243, 199)' : 'rgb(59, 47, 21)')
+          : (isDark ? 'rgb(220, 252, 231)' : 'rgb(5, 46, 22)'));
+        assert.equal(await read(switcherCard, 'borderTopLeftRadius'), isWarm ? '20px' : '8px');
+        assert.equal(await evaluate(`document.querySelector('#theme-switcher button').textContent`), 'Save changes');
+        assert.equal(await evaluate(`document.querySelector('#theme-name-value').textContent`), 'harbor',
+          'Active theme readout uses its provider, not the root or selected sibling');
+        const fills = await evaluate(`Array.from(document.querySelectorAll('#theme-token-values svg rect, #theme-token-values svg text'), node => node.getAttribute('fill'))`);
+        assert.deepEqual(fills, ['#0171E3', isDark ? '#8C939B' : '#8494A3', '#0171E3', isDark ? '#FFFFFF' : '#0A1317'],
+          'SVG receives concrete resolved values, independently of sibling selection');
+      }
+    }
+  } finally {
+    await evaluate(`{
+      const name = ${JSON.stringify(originalRootName)};
+      if (name === null) document.documentElement.removeAttribute('data-astryx-theme');
+      else document.documentElement.setAttribute('data-astryx-theme', name);
+    }`);
+  }
   assert.deepEqual(exceptions, []);
-  console.log('Theme closure: Ocean pairs/fixed radius, subtree inheritance, isolated nested override, same Distinct children');
+  console.log('Theme closure: Ocean pairs, inheritance, Distinct children, reversible switcher, concrete SVG values, provider-name readout');
 });

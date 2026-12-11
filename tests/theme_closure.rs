@@ -9,6 +9,74 @@ mod theme_showcase;
 use theme_showcase::ThemeExamples;
 
 #[test]
+fn showcase_switcher_starts_with_warm_object_and_hooks_render_concrete_values() {
+    let mut dom = VirtualDom::new(ThemeExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let switcher = html
+        .split("id=\"theme-switcher\"")
+        .nth(1)
+        .unwrap()
+        .split("id=\"theme-ocean\"")
+        .next()
+        .unwrap();
+    assert!(switcher.contains("Theme — Switch Themes"), "{switcher}");
+    for value in ["Warm", "Forest"] {
+        assert!(
+            switcher.contains(&format!("value=\"{value}\"")),
+            "{switcher}"
+        );
+    }
+    assert!(
+        switcher.contains("data-astryx-theme=\"warm-docs\""),
+        "{switcher}"
+    );
+    assert!(
+        !switcher.contains("data-astryx-theme=\"forest-docs\""),
+        "{switcher}"
+    );
+    assert!(switcher.contains("--radius-container:20px;"), "{switcher}");
+    assert!(switcher.contains("Warm preview"), "{switcher}");
+    assert!(switcher.contains("Save changes"), "{switcher}");
+
+    let chart = html
+        .split("id=\"theme-token-values\"")
+        .nth(1)
+        .unwrap()
+        .split("id=\"theme-active-name\"")
+        .next()
+        .unwrap();
+    assert!(chart.contains("useTheme — Token Values"), "{chart}");
+    assert!(chart.contains("ocean · light"), "{chart}");
+    assert_eq!(chart.matches("fill=\"#0171E3\"").count(), 2, "{chart}");
+    assert!(chart.contains("fill=\"#8494A3\""), "{chart}");
+    assert!(chart.contains("fill=\"#0A1317\""), "{chart}");
+    assert!(chart.contains("aria-label=\"Themed bar chart\""), "{chart}");
+    assert!(!chart.contains("fill=\"var("), "{chart}");
+    let active_name = html
+        .split("id=\"theme-active-name\"")
+        .nth(1)
+        .unwrap()
+        .split("id=\"theme-name-identity\"")
+        .next()
+        .unwrap();
+    assert!(
+        active_name.contains("useThemeName — Active theme"),
+        "{active_name}"
+    );
+    assert!(
+        active_name.contains("data-astryx-theme=\"harbor\""),
+        "{active_name}"
+    );
+    assert!(
+        active_name.contains("id=\"theme-name-value\""),
+        "{active_name}"
+    );
+    assert!(active_name.contains(">harbor</"), "{active_name}");
+    assert!(!active_name.contains("No theme"), "{active_name}");
+}
+
+#[test]
 fn ocean_usage_emits_exact_pairs_and_one_fixed_radius_under_an_application_owned_name() {
     for name in ["ocean", "application-owned-palette"] {
         let theme = ThemeName::define_theme(

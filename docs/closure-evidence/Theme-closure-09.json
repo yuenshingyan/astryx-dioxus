@@ -1,0 +1,10 @@
+{
+  "assignment": "Theme-closure-09",
+  "requirements": {
+    "Theme:09": "Existing implementation retained. showcase_switcher_starts_with_warm_object_and_hooks_render_concrete_values asserts actual SSR Warm/Forest options, initial Warm provider, 20px radius, heading and action. theme_closure browser now exercises Warm -> Forest -> Warm in light/dark/light, asserting selected value, provider identity, preview heading, exact resolved text colors and 20px/8px radius. Execution deferred to coordinator. BLOCKED for pinned appearance: reproducible pinned-template captures and matching executable image comparisons are missing; native select and simplified layout differ from upstream.",
+    "Theme:10": "Existing hook and SVG retained. showcase_switcher_starts_with_warm_object_and_hooks_render_concrete_values asserts concrete SVG blue/neutral/text fills and accessible chart label, with no fill var() references. theme_closure browser asserts all four SVG fills in light/dark/light after each sibling selection; existing theme browser verifies host/preference scheme updates. Execution deferred to coordinator. BLOCKED for full pinned appearance: captures and full-template image comparison are missing; the existing adapted data-viz bar raster comparison is not a comparison to the upstream accent/muted chart or card composition.",
+    "Theme:11": "Existing name hook/readout retained. showcase_switcher_starts_with_warm_object_and_hooks_render_concrete_values asserts harbor provider, readout and no fallback in actual SSR. theme_closure browser asserts harbor under a conflicting root name across both schemes and all sibling selections; existing providers_supply_nearest_name_and_resolve_declared_tokens_for_forced_schemes verifies nearest-provider resolution. Execution deferred to coordinator. BLOCKED for Harbor card pinned appearance: reproducible upstream captures and matching executable image comparison are missing. No device or spoken-output checks claimed."
+  },
+  "rust": ["theme", "theme_closure"],
+  "browser": ["theme", "theme_closure"]
+}

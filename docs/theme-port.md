@@ -110,6 +110,44 @@ or produced. The simplified showcase also omits upstream Section/Stack and
 Heading/Text composition; behavioral coverage is not template visual closure.
 Parent closure remains coordinator-owned.
 
+## Theme-closure-09 verification handoff
+
+Reviewed `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (queue verifier
+changes only), recovery notes, existing provider/hooks/showcase and tests, and
+the pinned Switch Themes, Token Values and Active theme source/docs. Unmodified
+copies of those six upstream files are now in `tests/fixtures/theme-closure/`.
+The assigned behaviors already exist; production code is unchanged.
+
+- `theme_closure` Rust adds
+  `showcase_switcher_starts_with_warm_object_and_hooks_render_concrete_values`:
+  actual showcase SSR has Warm/Forest options, only the Warm provider, 20px
+  radius, Warm preview and Save changes; the chart contains two concrete blue
+  fills, neutral and text fills plus its accessible label; Active theme renders
+  harbor inside its provider, not the fallback.
+- `theme_closure` browser extends existing checks with Warm → Forest → Warm in
+  light → dark → light. It waits for provider identity and heading updates,
+  asserts the selected value, exact text colors and 20px/8px radii, and preserves
+  the action label. Each state also asserts all four concrete SVG fill values
+  and the harbor readout despite a conflicting root name and sibling selection.
+  Existing executable `theme` Rust/browser suites cover nearest-provider values,
+  switcher state and scheme changes as well.
+
+Local checks passed: direct `rustfmt --edition 2024 tests/theme_closure.rs`,
+Node syntax checks for both Theme browser suites, JSON parsing and
+`git diff --check`. Cargo, Chrome and services were not run, per assignment;
+the coordinator must execute declared `theme` and `theme_closure` suites.
+No manual-device or spoken-output results are claimed.
+
+BLOCKED for pinned appearance of Theme:09–11: reproducible upstream captures of
+all three templates in both schemes, with renderer/version, viewport/DPR, fonts
+and capture recipe, plus an executable image comparison of matching port output
+are missing. The current native select/simplified composition differs from the
+upstream Selector/Section/Stack composition. The chart deliberately uses data
+series/neutral tokens rather than upstream accent/muted tokens (see useTheme
+notes); behavior assertions do not approve or conceal that appearance difference.
+The separate `use_theme_closure` bar raster comparison covers the adapted bars,
+not these complete pinned templates. No visual parity or parent closure claimed.
+
 ### Theme-closure-05 integration repair
 
 The coordinator's integration log reports both Rust suites passing and the
