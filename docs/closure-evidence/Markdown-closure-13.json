@@ -1,0 +1,14 @@
+{
+  "assignment": "Markdown-closure-13",
+  "requirements": {
+    "Markdown:13": "PARTIAL/BLOCKED: math_parsing_passes_inert_payload_and_leaves_output_semantics_to_renderer asserts exact inert inline/block HTML-bearing payloads, caller roles/labels, escaped output, and absent script/image/strong/ID/focus markup. unknown_fence_uses_literal_copyable_code_block_without_semantic_execution asserts default CodeBlock/button/copy label and no script or decoded copyright; every_component_override_receives_parsed_children_or_inert_payload asserts components.code payload and replacement. These do NOT test claimed-fence failure/decline/suspension: prerequisite is the missing shared typed plugin/extension protocol and approved Dioxus error/suspension boundary matching upstream plugin-renderer ownership.",
+    "Markdown:14": "BLOCKED: upstream softBreaks/sourceLines/sourceDecoration inspected; current parser has no plugin transforms, source positions/UTF-16 spans, or incremental settled boundary. Prerequisite is the shared immutable typed AST/plugin protocol plus parser-owned inclusive block positions and settled-document metadata. No rendering/copy/name/ID/focus/navigation invariance comparison is claimed.",
+    "Markdown:15": "BLOCKED: pinned frontmatter and Remark adapter inspected; current implementation lacks document metadata, final/nonfinal state, transform validation/reporting and last-valid-tree recovery. Prerequisites are those shared parser/plugin features and approval of a Rust/Dioxus equivalent for synchronous JS Remark function plugins; no JS runtime dependency is approved. No unsupported-work or streaming-frontmatter test is claimed.",
+    "Markdown:16": "PARTIAL/BLOCKED: character_reference_helper_requires_semicolons_and_decodes_one_pass compares exact named/decimal/hex/multi-codepoint outputs, malformed and semicolon-free preservation, Unicode replacement, and one-pass behavior. Passed in a standalone rustc harness using the production decoder. markdown_callers_protect_escaped_references_and_code_from_decoding asserts three decoded prose characters and literal escaped/code references (SSR unrun). Public parser/plugin subpaths are absent; prerequisites are shared typed APIs and coordinator approval of the Dioxus equivalent of React's RSC function serialization boundary. No RSC conformance is claimed."
+  },
+  "rust": [
+    "markdown",
+    "markdown_closure"
+  ],
+  "browser": []
+}
