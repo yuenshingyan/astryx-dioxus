@@ -21,6 +21,63 @@ fn modal<'a>(html: &'a str, title_id: &str) -> &'a str {
 }
 
 #[test]
+fn basic_recipe_composes_a_named_header_body_and_non_submit_close() {
+    let html = render_examples();
+    let dialog = modal(&html, "dialog-preview-title");
+    for fragment in [
+        "data-purpose=\"info\"",
+        "data-open=\"false\"",
+        "<h2 ",
+        "id=\"dialog-preview-title\"",
+        "tabindex=\"-1\"",
+        "Modal Title",
+        "Review the workspace details.",
+        "aria-label=\"Close\"",
+        "type=\"button\"",
+    ] {
+        assert!(dialog.contains(fragment), "missing {fragment}: {dialog}");
+    }
+    assert_eq!(dialog.matches("<button ").count(), 1, "{dialog}");
+    assert!(
+        dialog.find("class=\"astryx-dialog-header\"").unwrap()
+            < dialog.find("astryx-layout-content ").unwrap()
+    );
+    assert!(!dialog.contains("astryx-layout-footer"), "{dialog}");
+}
+
+#[test]
+fn required_recipe_offers_only_explicit_cancel_and_transfer_actions() {
+    let html = render_examples();
+    let dialog = modal(&html, "transfer-project-title");
+    for fragment in [
+        "data-purpose=\"required\"",
+        "role=\"alertdialog\"",
+        "data-open=\"false\"",
+        "Transfer project ownership",
+        "This action requires confirmation from the new owner",
+        "You are about to transfer Marketing Dashboard to Sarah Chen. Once accepted, you will lose admin access.",
+        ">Cancel<",
+        ">Transfer<",
+        "astryx-button--secondary",
+        "astryx-button--primary",
+    ] {
+        assert!(dialog.contains(fragment), "missing {fragment}: {dialog}");
+    }
+    assert!(!dialog.contains("aria-label=\"Close\""), "{dialog}");
+    assert_eq!(dialog.matches("<button ").count(), 2, "{dialog}");
+    assert_eq!(dialog.matches("type=\"button\"").count(), 2, "{dialog}");
+    assert!(
+        dialog.find("class=\"astryx-dialog-header\"").unwrap()
+            < dialog.find("astryx-layout-content ").unwrap()
+    );
+    assert!(
+        dialog.find("astryx-layout-content ").unwrap()
+            < dialog.find("astryx-layout-footer ").unwrap()
+    );
+    assert!(dialog.find(">Cancel<").unwrap() < dialog.find(">Transfer<").unwrap());
+}
+
+#[test]
 fn confirmation_recipe_names_the_irreversible_action_and_explicit_choices() {
     let html = render_examples();
     let dialog = modal(&html, "delete-project-title");

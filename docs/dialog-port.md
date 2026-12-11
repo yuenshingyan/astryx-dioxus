@@ -207,3 +207,51 @@ approval for a reference-image directory (none is in this assignment's allowlist
 and an executable test comparing the actual Dioxus output images with those
 references. The DOM, content and geometry comparisons above do not establish
 visual parity. No placeholder or self-generated Dioxus visual baseline was added.
+
+## Dialog-closure-13: basic and required recipes (13–14)
+
+Read AGENTS, both Dialog port notes and queue recovery; reviewed saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verification only,
+no Dialog patch). Read pinned `Dialog.tsx`, `DialogHeader.tsx`, and both
+`DialogShowcase` / `DialogWithSubtitle` `.tsx` and `.doc.mjs` files directly from
+upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Existing production behavior already implements header/body/close and Required
+Escape/backdrop protection. No production component, showcase or CSS changes
+were made. Extended the existing executable suites:
+
+- Rust `dialog_closure`: `basic_recipe_composes_a_named_header_body_and_non_submit_close`
+  asserts the actual showcase's title reference, native h2, body, header/body
+  order, one named non-submit Close and no footer.
+  `required_recipe_offers_only_explicit_cancel_and_transfer_actions` asserts
+  required purpose/alertdialog role, exact subtitle and body, no header Close,
+  two non-submit actions, variants, and header/body/footer/action order.
+- Browser `dialog`: basic header Close now runs through native pointer, Enter
+  and Space input; each activation must close both native and controlled state
+  and restore opener focus. Required retains three separately asserted prevented
+  Escape presses and backdrop protection, and adds exact title/subtitle/body,
+  AX alertdialog name, exactly Cancel/Transfer without Close, keyboard Cancel
+  and pointer Transfer, controlled closure and opener restoration for both.
+
+These verify the existing controlled modal adaptations, not exact catalog
+renderings: upstream Basic is inline with Text `Dialog content goes here.`;
+our existing basic modal says `Review the workspace details.`. Upstream Required
+includes an inline preview launching an imperative modal and quotes the project
+name inside Text; our existing example is controlled and uses unquoted plain
+body content. No imperative API or recipe rewrite is included in this assignment.
+
+Local checks: focused rustfmt, Node syntax, evidence JSON parsing and
+`git diff --check`. Cargo, Chrome, runtime suites and background services were
+not run by instruction. Coordinator must run Rust `dialog_closure` (and existing
+`dialog`) and browser `dialog`. No runtime pass, manual device check or spoken
+output is claimed; parent closure remains with the coordinator.
+
+**BLOCKED — pinned appearance for 13–14:** no reproducible upstream raster
+references for these two recipes are present. Required prerequisite: captures
+rendered from the pinned React templates with recorded viewport, DPR,
+theme/tokens, Figtree font and renderer version, supplied in the allowed
+`tests/fixtures/dialog-closure/`, followed by an executable comparison of actual
+Dioxus output images against those references. Capture execution must be done
+by the coordinator (Chrome is forbidden for this worker). DOM, AX, text and
+behavior assertions do not prove visual parity. No placeholder baseline or
+comparison that silently skips missing references was committed.
