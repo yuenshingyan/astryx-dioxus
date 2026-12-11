@@ -2839,7 +2839,11 @@
       "tests/slider.rs",
       "tests/slider_closure.browser.mjs",
       "tests/slider_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0f1782e9746e09c62f89ba79ea31ac8a8ac090ee"
+    }
   },
   {
     "id": "Slider-parent-review",
