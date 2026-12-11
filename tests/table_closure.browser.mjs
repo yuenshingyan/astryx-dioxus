@@ -2,6 +2,82 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 // Behavioral evidence only: this suite does not claim pinned visual parity.
+// Table-closure-37: exercise the documented pointer sequence, not only Enter.
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  const table = `document.querySelector('#table-multi-sort-orders table')`;
+  const summary = `document.getElementById('table-order-sort').textContent`;
+  const customer = `${table}.tHead.rows[0].cells[1].querySelector('button')`;
+  const total = `${table}.tHead.rows[0].cells[2].querySelector('button')`;
+  const click = async (button, modifiers = 0) => {
+    const point = await evaluate(`(() => {
+      const button = ${button};
+      button.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+      const rect = button.getBoundingClientRect();
+      return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+    })()`);
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', ...point,
+      button: 'left', clickCount: 1, modifiers});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', ...point,
+      button: 'left', clickCount: 1, modifiers});
+  };
+  const expectSort = async (label, ids) => {
+    await waitFor(`${summary} === ${JSON.stringify(`Sorted by: ${label}`)}`);
+    assert.deepEqual(await evaluate(`[...${table}.tBodies[0].rows].map(row => row.cells[0].textContent)`), ids);
+  };
+  await waitFor(`${table}?.tBodies[0]?.rows.length === 7`);
+  await expectSort('none', ['1042', '1043', '1044', '1045', '1046', '1047', '1048']);
+  await click(customer);
+  await expectSort('customer ascending', ['1043', '1045', '1048', '1044', '1047', '1042', '1046']);
+  await click(total, 8); // CDP Shift modifier: preserve Customer as primary.
+  await expectSort('customer ascending, then total ascending',
+    ['1045', '1048', '1043', '1044', '1047', '1046', '1042']);
+  assert.deepEqual(await evaluate(`[${customer}, ${total}].map(button => {
+    const description = document.getElementById(button.getAttribute('aria-describedby'));
+    return [button.closest('th').getAttribute('aria-sort'), description?.textContent];
+  })`), [['ascending', 'Sort priority 1 of 2'], ['ascending', 'Sort priority 2 of 2']]);
+  assert.equal(await evaluate(`[...${table}.tBodies[0].rows].every(row =>
+    getComputedStyle(row.cells[2]).textAlign === 'end')`), true);
+  await click(total);
+  await expectSort('total descending', ['1047', '1043', '1042', '1048', '1044', '1045', '1046']);
+  assert.equal(await evaluate(`${customer}.closest('th').hasAttribute('aria-sort')`), false,
+    'ordinary activation replaces the primary sort instead of retaining Customer');
+  assert.deepEqual(exceptions, []);
+});
+
+// Table-closure-37: compare every tree cell, including data hidden on mount.
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  const table = `document.getElementById('tree-state-table')`;
+  const all = `${table}.tHead.querySelector('button')`;
+  const rows = () => evaluate(`[...${table}.tBodies[0].rows].map(row =>
+    [...row.cells].map(cell => cell.textContent.trim()))`);
+  const initial = [['src', 'folder', ''], ['components', 'folder', ''],
+    ['index.ts', 'file', '0.4 KB'], ['package.json', 'file', '1.8 KB']];
+  await waitFor(`${table}?.tBodies[0]?.rows.length === 4`);
+  assert.deepEqual(await rows(), initial);
+  assert.deepEqual(await evaluate(`[...${table}.tHead.rows[0].cells].map(cell => cell.textContent.trim())`),
+    ['Name', 'Kind', 'Size']);
+  assert.equal(await evaluate(`${all}.getAttribute('aria-label')`), 'Expand all rows');
+  await evaluate(`${all}.click()`);
+  await waitFor(`${table}.tBodies[0].rows.length === 6`);
+  assert.deepEqual(await rows(), [initial[0], initial[1],
+    ['Button.tsx', 'file', '4.2 KB'], ['Table.tsx', 'file', '12.8 KB'], initial[2], initial[3]]);
+  assert.equal(await evaluate(`${all}.getAttribute('aria-label')`), 'Collapse all rows');
+  await evaluate(`globalThis.tableClosureTreeRows = [...${table}.tBodies[0].rows].slice(1, 5)`);
+  await evaluate(`${all}.click()`);
+  await waitFor(`${table}.tBodies[0].rows.length === 2`);
+  assert.deepEqual(await rows(), [initial[0], initial[3]]);
+  assert.equal(await evaluate(`tableClosureTreeRows.every(row => !row.isConnected)`), true,
+    'aggregate collapse removes descendant DOM nodes rather than merely hiding rows');
+  assert.equal(await evaluate(`${all}.getAttribute('aria-label')`), 'Expand all rows');
+  assert.deepEqual(exceptions, []);
+});
+
 // Table-closure-33: the named job recipe must keep its custom gray dot distinct
 // from semantic glyphs and the caller-selected warning clock.
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {

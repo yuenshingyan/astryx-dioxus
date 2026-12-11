@@ -505,4 +505,60 @@ parsing and whitespace checks passed. Cargo, Chrome, runtime suites and services
 were deliberately not run; the coordinator executes the declared suites on the
 combined commit and retains parent closure.
 
+## Table-closure-37 audit (partial; BLOCKED)
+
+Read `AGENTS.md`, README guidance, all eight Table-family port notes, the tree,
+column-settings-state and sortable-state notes, and `docs/queue-recovery.md`.
+Reviewed saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: only Stack
+Toast verifier changes, not a Table patch to recover. Retrieved and read all
+four assigned CLI template `.tsx`/`.doc.mjs` pairs at upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected current Table props,
+Table-owned stripe/hover CSS, nested tree and sortable showcases, and focused
+suites. Existing behavior was retained; production, showcase and styles did
+not change.
+
+- **Table:37:** Existing `table_row` checks alternating colors, expansion-panel
+  parity, hover replacement, opt-out and disabled/header exclusions.
+  `table_row_closure` compares every RGBA pixel with an independent pinned-source
+  row replay in Neutral light/dark, including even/odd hover. This establishes
+  scoped row paint, not full recipe parity. The named five-user Striped Rows
+  recipe with weighted Email and 80px Age is absent. Its exact sizing requires
+  the coordinator-approved compatible Table-owned width contract already recorded
+  above, then the matching recipe and full-recipe image comparisons.
+- **Table:38:** Added `table_closure` comparisons of all Name/Kind/Size headers
+  and every initial/expanded cell of the mounted nested tree, aggregate command
+  labels, exact collapsed roots, and disconnection of all four removed descendant
+  DOM rows. Existing `use_table_tree_state` additionally checks old draft-node
+  disconnection, distinct fresh empty draft on reopening, descendant expansion
+  memory and collapse-all clearing. Its Rust suite asserts missing descendant
+  cell content rather than CSS hiding. The example already composes both hooks;
+  no ownership rewrite was needed. Its manual 90px headings do not establish the
+  pinned proportional/fixed column contract or appearance.
+- **Table:39:** Existing `use_table_column_settings_state` browser assertions
+  already check the named Columns dialog/checkboxes, essential Name protection,
+  keyboard Email toggle with exact cell projections, append-on-restore, Reset
+  restoring all three pinned members in default column order, and Escape/focus
+  return. Rust checks config handoff and default reset behavior. No redundant
+  test or production change was needed.
+- **Table:40:** Added real CDP pointer press/release for Customer click then
+  Shift-click Total, exact seven-order arrays and live sort readout, primary and
+  secondary priority descriptions, both ascending attributes, and right-aligned
+  totals. Ordinary Total click then must replace Customer and produce the exact
+  descending total order/readout. Existing `use_table_sortable_state` continues
+  to check keyboard activation and Shift step/removal; Rust checks state priority.
+
+**Full-recipe pinned appearance remains BLOCKED for all four.** Supply
+reproducible reference captures of the pinned recipes, recording revision,
+viewport/DPR, local font, theme and relevant hover/expansion/picker/sort state;
+then matching port captures and executable raster comparisons. The existing
+row replay proves only row paint. DOM, data, state and computed-style assertions
+here are not full-recipe visual comparisons. No manual device or spoken-output
+result is claimed.
+
+Existing executable suites and assertion mappings are declared in
+`docs/closure-evidence/Table-closure-37.json`. Local checks: Node syntax for
+`table_closure`, evidence JSON parsing and `git diff --check`. Cargo, Chrome,
+runtime suites and services were deliberately not run; the coordinator runs the
+declared suites on the combined commit and retains parent closure.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
