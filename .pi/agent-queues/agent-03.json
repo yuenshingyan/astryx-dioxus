@@ -2241,6 +2241,11 @@
         "state": "failed",
         "reason": "worker exited with code 143"
       }
+    },
+    "result": {
+      "state": "failed",
+      "reason": "python3 scripts/verify_queue_contribution.py failed (exit 1).\nstderr:\ndocs/closure-evidence/Switch-closure-09.json: expected exactly the assignment, requirements, rust, and browser fields.\nCheck log: /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-log-B13lVh/check.log\nRepair stopped: worker left uncommitted files",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8ngNqb/agent-03-Switch-closure-09"
     }
   },
   {
