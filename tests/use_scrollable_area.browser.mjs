@@ -73,6 +73,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   await waitFor(`keyboard.tabIndex === 0 && reports.geometry.length && reports.missing.length`);
   assert.equal(await evaluate(`owners.has(document.getElementById('missing'))`), false);
+  assert.deepEqual(await evaluate(`(() => {
+    const style = getComputedStyle(keyboard);
+    return [style.overscrollBehaviorX, style.overscrollBehaviorY];
+  })()`), ['auto', 'auto'], 'allow leaves effective scrolling uncontained');
   await evaluate(`document.getElementById('before').focus()`);
   await tab();
   assert.equal(await focused(), 'first', 'forward Tab delegates to the first native link');
@@ -156,12 +160,63 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor('owners.get(geom).inline.atEnd');
   await evaluate(`geom.classList.add('blocked')`);
   await waitFor('geom.scrollWidth > geom.clientWidth + 1 && !owners.get(geom).inline.isScrollable');
+  assert.deepEqual(await evaluate('owners.get(geom)'), {
+    inline: {isScrollable: false, atStart: true, atEnd: true},
+    block: {isScrollable: false, atStart: true, atEnd: true},
+  }, 'hidden computed overflow and unrequested axes are inactive at both edges');
   await evaluate(`geom.classList.remove('blocked'); geom.style.writingMode = 'vertical-rl'; geom.dir = 'ltr';
     document.getElementById('size').style.height = '240px';
     geomController.send([['both', false, true], null, 'content'])`);
   await waitFor('owners.get(geom).inline.isScrollable && owners.get(geom).block.isScrollable');
   await evaluate('geom.scrollTo(-10000, 10000)');
   await waitFor('owners.get(geom).inline.atEnd && owners.get(geom).block.atEnd');
+
+  // Closure :01/:03/:04: compare complete logical state, not just scrollability,
+  // across every requested axis and horizontal/vertical/sideways direction mapping.
+  const inactive = {isScrollable: false, atStart: true, atEnd: true};
+  for (const mode of ['horizontal-tb', 'vertical-rl', 'vertical-lr', 'sideways-rl', 'sideways-lr']) {
+    assert.equal(await evaluate(`CSS.supports('writing-mode', ${JSON.stringify(mode)})`), true);
+    for (const direction of ['ltr', 'rtl']) {
+      for (const axis of ['inline', 'block', 'both']) {
+        const context = `${mode}/${direction}/${axis}`;
+        const vertical = mode !== 'horizontal-tb';
+        const inlinePhysical = vertical ? 'y' : 'x';
+        const blockPhysical = vertical ? 'x' : 'y';
+        const inlineSign = (mode === 'sideways-lr' ? direction !== 'rtl' : direction === 'rtl') ? -1 : 1;
+        const blockSign = mode.endsWith('-rl') ? -1 : 1;
+        const expected = (atStart, atEnd) => ({
+          inline: axis === 'block' ? inactive : {isScrollable: true, atStart, atEnd},
+          block: axis === 'inline' ? inactive : {isScrollable: true, atStart, atEnd},
+        });
+        await evaluate(`geom.style.writingMode = ${JSON.stringify(mode)};
+          geom.dir = ${JSON.stringify(direction)};
+          geomController.send([[${JSON.stringify(axis)}, false, true], null, 'content']);
+          new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+        const move = async (position, atStart, atEnd) => {
+          await evaluate(`(() => {
+            const offsets = {x: 0, y: 0};
+            const ranges = {x: geom.scrollWidth - geom.clientWidth, y: geom.scrollHeight - geom.clientHeight};
+            offsets[${JSON.stringify(inlinePhysical)}] = ${inlineSign} * (${position});
+            offsets[${JSON.stringify(blockPhysical)}] = ${blockSign} * (${position.replaceAll('inlineRange', 'blockRange')});
+            geom.scrollTo(offsets.x, offsets.y);
+          })()`.replaceAll('inlineRange', `ranges.${inlinePhysical}`).replaceAll('blockRange', `ranges.${blockPhysical}`));
+          const state = expected(atStart, atEnd);
+          await waitFor(`JSON.stringify(owners.get(geom)) === ${JSON.stringify(JSON.stringify(state))}`);
+          assert.deepEqual(await evaluate('owners.get(geom)'), state, `${context} at ${position}`);
+        };
+        await move('0', true, false);
+        await move('1', true, false);
+        await move('2', false, false);
+        await move('inlineRange - 2', false, false);
+        await move('inlineRange - 1', false, true);
+        await move('inlineRange', false, true);
+        const chaining = {x: 'auto', y: 'auto'};
+        if (axis !== 'block') chaining[inlinePhysical] = 'contain';
+        if (axis !== 'inline') chaining[blockPhysical] = 'contain';
+        assert.deepEqual((await css()).slice(2), [chaining.x, chaining.y], `${context} effective-axis containment`);
+      }
+    }
+  }
 
   await evaluate(`document.getElementById('size').style.display = 'contents'`);
   await waitFor(`!owners.get(geom).inline.isScrollable && !owners.get(geom).block.isScrollable

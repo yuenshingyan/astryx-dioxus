@@ -50,6 +50,49 @@ Source reviewed: Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`,
   forced-colors/focus-ring visibility, sticky positioning during scroll, actual
   native wheel/touch chaining, and rendered comparison remain manual checks.
 
+## Closure assignment `useScrollableArea-closure-01`
+
+Reviewed the pinned upstream `packages/core/src/hooks/useScrollableArea.ts`,
+`scrollGeometry.ts`, and
+`docs/specs/components/ScrollableArea/modules/useScrollableArea.spec.md` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Required axis/keyboard owner, named
+owner labels and roles, policy defaults, logical mapping, and effective state
+already exist; no production changes were needed for requirements `:01`–`:04`.
+The Rust options type has no `Default` implementation and its constructor requires
+both axis and owner; the named enum variants require a `String` label. Blank names
+use the existing documented safe content-owned fallback.
+
+Recovery review: `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` changes the Stack Toast
+verification target, not this hook. The current standalone hook contribution
+(`61762eca`) is already present. `docs/queue-recovery.md` lists no additional saved
+useScrollableArea patch to recover.
+
+Focused coverage added:
+
+- `use_scrollable_area_closure::explicit_axis_and_keyboard_owner_preserve_policy_defaults`
+  checks all axes and owners, Allow/WhenScrollable defaults, and explicit
+  Contain/Always selection.
+- `use_scrollable_area_closure::all_axes_and_named_owner_roles_render_inactive_semantics`
+  checks all three axes, content/fixed/automatic owners, default Group and explicit
+  Group/Region, trimmed labels, no SSR Tab stop, and all inactive logical edges.
+- `use_scrollable_area.browser` now compares full inline/block state across 30
+  axis × writing-mode × direction combinations, including both sideways modes.
+  Signed native offsets at 0, 1, 2, range−2, range−1 and range assert the shared
+  edge tolerance; unrequested axes must remain inactive. Computed containment is
+  compared per physical axis. Added assertions also check default Allow while
+  effective and full inactive state under computed `hidden` overflow. Existing
+  checks distinguish 1px fitting from 2px scrollable geometry and default fitting
+  `clip` from explicit Always containment.
+
+Local checks: standalone rustfmt, Node syntax check and `git diff --check` only.
+Cargo and browser execution are intentionally deferred to the coordinator. Suites:
+`cargo test --locked --test use_scrollable_area --test use_scrollable_area_closure`
+and `node tests/use_scrollable_area.browser.mjs`. No device, spoken-output, or
+visual-parity verification is claimed. The pinned module specification explicitly
+owns no visual representation; these four requirements concern API/behavior, not
+pinned appearance. Parent closure and the separate showcase registration remain
+with the coordinator.
+
 ## Blocked integration
 
 - Registering the named examples in the shared showcase requires
