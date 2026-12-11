@@ -9,6 +9,6 @@
     "use_scrollable_area_closure"
   ],
   "browser": [
-    "use_scrollable_area.browser"
+    "use_scrollable_area"
   ]
 }
