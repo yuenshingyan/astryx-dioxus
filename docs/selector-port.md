@@ -66,6 +66,19 @@ Direct rustfmt, browser-suite syntax, evidence JSON parsing, and diff whitespace
 were repeated; Cargo and Chrome execution remain deferred to the coordinator.
 The pinned-appearance reference/comparison blocker above is unchanged.
 
+### Selector-closure-01 status assertion repair
+
+At integration checkpoint `cebe2dda40dc322c245bc9d46a0c992357904345`, three
+closure tests passed; the status matrix failed because its negative inline-feedback
+check also matched the tooltip's decorative `astryx-field-status__core-glyph` SVG.
+The matrix now checks the actual `data-astryx-field-status` container marker:
+present for inline messages and absent for tooltip messages. Tooltip role, description
+association, and message assertions remain intact. Production code is unchanged.
+Reviewed the saved upstream file again and verified its pinned Git blob hash.
+Direct rustfmt, Node syntax, JSON parsing, and whitespace checks were run; no Cargo,
+Chrome, or services were started. Runtime re-verification remains with the coordinator,
+and the pinned-appearance capture/comparison blocker remains unchanged.
+
 ### Remaining
 
 - Selector:24: the standalone public `useCombobox` hook and its Assign To Field example are not ported. The current `TextInput` API cannot forward the role, active-descendant, keyboard, and blur bindings to its native input. Completing the source example without a parallel DOM binding requires a coordinated TextInput API extension.

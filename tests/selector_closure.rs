@@ -139,6 +139,7 @@ fn status_matrix_preserves_severity_message_placement_and_description() {
                         "{html}"
                     );
                     if has_message && !is_tooltip {
+                        assert!(html.contains("data-astryx-field-status="), "{html}");
                         let placement = if is_attached { "attached" } else { "detached" };
                         assert!(
                             html.contains(&format!("data-variant=\"{placement}\"")),
@@ -155,7 +156,8 @@ fn status_matrix_preserves_severity_message_placement_and_description() {
                     }
                     if has_message && is_tooltip {
                         assert!(trigger.contains("-trigger-tooltip\""), "{html}");
-                        assert!(!html.contains("class=\"astryx-field-status"), "{html}");
+                        // Status icons share the BEM prefix but are not inline feedback.
+                        assert!(!html.contains("data-astryx-field-status="), "{html}");
                     }
                 }
             }
