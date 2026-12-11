@@ -1,0 +1,23 @@
+{
+  "assignment": "Table-closure-33",
+  "requirements": {
+    "Table:33": "PARTIAL: existing Rust prepends_the_default_header_and_follows_table_positions checks leading scoped header and numbering in both display orders. Existing browser use_table_row_index compares the five pinned track/number pairs, right-edge number gaps against padding/border, monospace font and tabular numerals. Existing executable use_table_row_index_closure compares all six index-cell bounds and every captured RGBA pixel with an independent pinned-source replay in Neutral light/dark at a 600px LTR table, DPR 1 and local Figtree/system mono. This is genuine scoped raster evidence, unrun here, not a DOM-only appearance claim. BLOCKED for full-recipe pinned appearance: provide reproducible full-table references and matching captures with executable raster comparisons, including relevant hover state; the existing comparison covers only the complete index column.",
+    "Table:34": "PARTIAL: new table_closure browser scenario compares all four headings and all six pinned Job/Owner/State tuples; asserts Queued label, 8x8 dot, no SVG, two distinct custom gray token resolutions, caller clock presence and unchanged semantic error glyph. Existing use_table_row_status browser asserts three distinct semantic glyphs and routed error/success/warning tones, custom clock/raw CSS icon paint, dot dimensions, AX names and tooltip hover/dismissal. Rust uses_all_shared_icon_names_and_resolves_custom_colors_as_paint_only compares explicit SVGs with shared Icon. BLOCKED: active-theme glyph registry integration in shared Icon/Theme owners and released named icon palette tokens are missing, outside this allowlist; injected paint only proves routing. Full pinned appearance also requires reproducible references with revision, viewport/DPR, font, theme and hover state metadata, matching port captures and executable raster comparisons.",
+    "Table:35": "PARTIAL: existing use_table_selection browser suite asserts row Space activation, row deselect/reselect, mixed-to-all-to-none header callbacks, native checkbox labels, disabled/omitted rows, selected attributes and retained input identity/focus. Rust selection_prepends_native_cells_and_renders_controlled_attributes checks utility cells and controlled markup. No production change or duplicate test needed. BLOCKED for exact recipe/appearance: mounted Alice/Bob/disabled Charlie/Summary adaptation differs from the pinned five-user Name/Email/Role example. Requires coordinator-approved compatible Table-owned weighted-width contract, matching named recipe, reproducible pinned idle/selected/mixed reference captures and executable port-to-reference raster comparisons.",
+    "Table:36": "PARTIAL: existing use_table_sortable_state browser suite checks header Enter/click activation, exact ascending/descending row orders, aria-sort, multi-sort priority descriptions and focus retention; table_closure compares ascending versus descending SVG markup. These verify existing Orders/locale adaptations, not the pinned five-employee initially Name-ascending recipe. BLOCKED for exact recipe/appearance: approve compatible Table-owned weighted/pixel column geometry/composition (current TableColumn only has key/header), add the matching employee fixture with default Name ascending and all four sortable columns, then provide reproducible pinned ascending/descending reference captures and executable raster comparisons. No DOM check is claimed as visual parity. Cargo and Chrome remain unrun by instruction; coordinator must execute all declared suites."
+  },
+  "rust": [
+    "use_table_row_index",
+    "use_table_row_status",
+    "use_table_selection",
+    "use_table_sortable_state"
+  ],
+  "browser": [
+    "table_closure",
+    "use_table_row_index",
+    "use_table_row_index_closure",
+    "use_table_row_status",
+    "use_table_selection",
+    "use_table_sortable_state"
+  ]
+}

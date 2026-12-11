@@ -443,4 +443,66 @@ Node syntax, evidence JSON parsing and `git diff --check`. Cargo, Chrome, runtim
 suites and services were deliberately not run. The coordinator must execute the
 declared suites on the combined commit and retains parent closure.
 
+## Table-closure-33 audit (partial; BLOCKED)
+
+Read `AGENTS.md`, README guidance, Table family and row-index/status/selection/
+sorting port notes, and `docs/queue-recovery.md`. Reviewed saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: it changes only Stack Toast
+verification scripts; there is no Table patch to replay. Downloaded and read all
+four assigned CLI template TSX/metadata pairs at upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected Table data/plugin
+integration, mounted recipes, and existing focused suites. Production code,
+showcase and styles are unchanged.
+
+- **Table:33:** Existing `use_table_row_index` browser assertions compare all
+  five track/number pairs, native header scope, actual right-edge number gaps,
+  computed monospace family and tabular numerals. Rust
+  `prepends_the_default_header_and_follows_table_positions` checks numbering in
+  both display orders. Existing `use_table_row_index_closure` compares every
+  RGBA pixel and all six cell bounds of the complete index column with an
+  independent pinned-source replay in Neutral light/dark (600px LTR table,
+  DPR 1 capture, local Figtree and the shared system mono stack). This is a
+  reproducible scoped appearance comparison, not a full-recipe raster.
+- **Table:34:** Existing `use_table_row_status` browser assertions check semantic
+  error/success/warning glyph distinctions and tone resolution, caller-selected
+  clock, raw CSS icon paint, custom dot dimensions, accessible names and tooltip
+  hover/dismissal. Added `table_closure` assertions comparing all six pinned
+  Job/Owner/State rows and all four headings, and the recipe's previously
+  unchecked Queued gray marker: exactly 8x8, no SVG, correct label, follows two
+  supplied gray paints without changing the semantic error glyph. Existing Rust
+  status tests compare named glyph output against shared Icon. Active-theme
+  artwork still requires integration of the shared Icon theme registry, and
+  released palette requires shared named icon tokens (see row-status notes);
+  those owners are outside this allowlist. Injected colors test routing, not
+  shipped palette parity.
+- **Table:35:** Existing `use_table_selection` browser suite already verifies
+  row Space activation, deselect/reselect, select-all mixed/all/none callbacks,
+  checkbox names, disabled/omitted rows, selected attributes, and focus/input
+  retention. No duplicate test or production change was needed. This mounted
+  example has Alice/Bob/disabled Charlie/Summary, not the pinned five-user
+  Name/Email/Role recipe. Exact fixture/weighted sizing remains unimplemented;
+  it needs the coordinator-approved compatible Table-owned width contract and
+  matching named recipe, not a claim that the different fixture is identical.
+- **Table:36:** Existing `use_table_sortable_state` browser assertions exercise
+  native header Enter and click activation, exact ascending/descending row
+  orders, `aria-sort`, multi-sort priorities and retained focus. `table_closure`
+  also requires different ascending/descending SVG glyph markup. The mounted
+  Orders/locale examples are not the pinned five-employee, initially Name-
+  ascending recipe with weighted Email/80px Age. Add that named recipe after
+  the compatible Table-owned column geometry/composition contract is approved;
+  current columns expose only key/header, not width/sortable declarations.
+
+Full-recipe pinned appearance for all four remains **BLOCKED**: supply
+reproducible pinned references recording revision, viewport/DPR, font, theme
+and relevant hover/selection/sort states, matching port captures, and executable
+raster comparisons. The existing index-column comparison proves only that
+column; DOM/geometry assertions do not establish full-recipe visual parity.
+No manual device checks, spoken output or parent closure is claimed.
+
+Executable suites are declared in
+`docs/closure-evidence/Table-closure-33.json`. Local Node syntax, evidence JSON
+parsing and whitespace checks passed. Cargo, Chrome, runtime suites and services
+were deliberately not run; the coordinator executes the declared suites on the
+combined commit and retains parent closure.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
