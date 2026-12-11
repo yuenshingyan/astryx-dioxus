@@ -87,6 +87,60 @@ fn token_render_slots_placeholder_and_field_content_preserve_public_contracts() 
 }
 
 #[test]
+fn clear_is_inline_only_while_search_hint_and_action_remain_outside_sheet_trigger() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            for (name, presentation) in [
+                ("inline", SelectorPresentation::Popover),
+                ("sheet", SelectorPresentation::BottomSheet),
+            ] {
+                section { id: "named-pattern-{name}",
+                    TokenizerWithOptions { id: "pattern-control-{name}", label: "Team Members",
+                        presentation, value: items(), html_name: "members", has_clear: true,
+                        on_change: |_| {},
+                        start_icon: rsx! { svg { "aria-hidden": "true", "data-search-hint": "true" } },
+                        end_content: rsx! { button { r#type: "button", "Apply" } },
+                    }
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    for name in ["inline", "sheet"] {
+        let section = html
+            .split(&format!("id=\"named-pattern-{name}\""))
+            .nth(1)
+            .unwrap()
+            .split("</section>")
+            .next()
+            .unwrap();
+        assert_eq!(
+            section.contains("aria-label=\"Clear all\""),
+            name == "inline"
+        );
+        assert!(section.contains(&format!("for=\"pattern-control-{name}\"")));
+        assert!(opening_tag(section, "data-search-hint=").contains("aria-hidden=\"true\""));
+        let end = section.split("astryx-tokenizer__end\"").nth(1).unwrap();
+        assert!(opening_tag(end, "type=\"button\"").starts_with("button "));
+        assert!(end.contains("Apply"));
+        assert_eq!(section.matches("name=\"members\"").count(), 2);
+        if name == "sheet" {
+            let trigger = section
+                .split("class=\"astryx-tokenizer__trigger\"")
+                .nth(1)
+                .unwrap()
+                .split("</button>")
+                .next()
+                .unwrap();
+            assert!(!trigger.contains("Apply"));
+            assert!(!trigger.contains("data-search-hint="));
+            assert!(trigger.contains("aria-haspopup=\"dialog\""));
+        }
+    }
+}
+
+#[test]
 fn disabled_layer_without_reason_is_native_disabled_but_reason_preserves_focusability() {
     let mut dom = VirtualDom::new(|| {
         rsx! {

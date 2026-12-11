@@ -308,8 +308,78 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`!${popup} && document.activeElement === ${switching} && ${switching}.getAttribute('aria-expanded') === 'false'`);
   }
 
+  // The actual four named recipes, not just generic slot/creation fixtures.
+  const named = id => `document.getElementById(${JSON.stringify(id)})`;
+  const root = control => `${control}.closest('.astryx-tokenizer')`;
+  const tokens = control => `[...${root(control)}.querySelectorAll('.astryx-token__label')].map(node => node.textContent)`;
+  const inlineClear = named('tokenizer-clear-inline');
+  assert.deepEqual(await evaluate(tokens(inlineClear)), ['Alice Johnson', 'Bob Smith']);
+  await evaluate(`${root(inlineClear)}.querySelector('[aria-label="Clear all"]').focus()`);
+  await press('Enter', 13);
+  await waitFor(`${tokens(inlineClear)}.length === 0 && document.activeElement === ${inlineClear}`);
+  assert.equal(await evaluate(`${root(inlineClear)}.querySelector('[aria-label="Clear all"]')`), null);
+  assert.equal(await evaluate(`${root(named('tokenizer-clear-sheet'))}.querySelector('[aria-label="Clear all"]')`), null,
+    'closed sheet has no inline Clear all; tokenizer.browser checks confirmed draft clearing and Save');
+
+  const freeText = named('tokenizer-free-text');
+  await type(freeText, 'Release');
+  await waitFor(`${freeText}.getAttribute('aria-expanded') === 'true'`);
+  assert.deepEqual(await evaluate(rows(freeText)), ['Create “Release”']);
+  await press('ArrowDown', 40);
+  await press('Enter', 13);
+  await waitFor(`${tokens(freeText)}.join(',') === 'Release' && ${freeText}.value === ''`);
+  await type(freeText, 'Release');
+  await waitFor(`${root(freeText)}.querySelector('[data-tokenizer-empty]')`);
+  assert.deepEqual(await evaluate(rows(freeText)), [], 'selected free text is not offered for duplicate creation');
+
+  const createSearch = named('tokenizer-create-search');
+  await evaluate(`${createSearch}.focus()`);
+  await waitFor(`${createSearch}.getAttribute('aria-expanded') === 'true'`);
+  assert.deepEqual(await evaluate(rows(createSearch)), ['Alice Johnson', 'Bob Smith', 'Charlie Brown', 'Diana Prince', 'Eve Williams']);
+  await press('ArrowDown', 40);
+  await press('Enter', 13);
+  await waitFor(`${tokens(createSearch)}.join(',') === 'Alice Johnson'`);
+  await type(createSearch, 'New Member');
+  await waitFor(`${rows(createSearch)}.join(',') === 'Create “New Member”'`);
+  await press('ArrowDown', 40);
+  await press('Enter', 13);
+  await waitFor(`${tokens(createSearch)}.join(',') === 'Alice Johnson,New Member' && ${createSearch}.value === ''`);
+  await type(createSearch, 'Bob');
+  await waitFor(`${rows(createSearch)}.length === 2`);
+  assert.deepEqual(await evaluate(rows(createSearch)), ['Bob Smith', 'Create “Bob”']);
+  await press('ArrowDown', 40);
+  await press('Enter', 13);
+  await waitFor(`${tokens(createSearch)}.join(',') === 'Alice Johnson,New Member,Bob Smith'`);
+
+  const actionInput = named('tokenizer-inline-action');
+  const apply = `${root(actionInput)}.querySelector('.astryx-tokenizer__end button')`;
+  assert.equal(await evaluate(`${apply}.textContent.trim()`), 'Apply');
+  await evaluate(`${apply}.focus()`);
+  await press('Enter', 13);
+  await waitFor(`${text('tokenizer-applied')} === 'Applied 2 team members'`);
+  assert.deepEqual(await evaluate(tokens(actionInput)), ['Alice Johnson', 'Charlie Brown'], 'Apply does not mutate selection');
+  await evaluate(`${root(actionInput)}.querySelector('[aria-label="Remove Alice Johnson"]').click()`);
+  await evaluate(`${apply}.focus()`);
+  await press('Enter', 13);
+  await waitFor(`${text('tokenizer-applied')} === 'Applied 1 team members'`);
+  assert.deepEqual(await evaluate(tokens(actionInput)), ['Charlie Brown']);
+  await type(actionInput, 'Frank');
+  await waitFor(`${rows(actionInput)}.join(',') === 'Frank Miller'`);
+
+  const iconInput = named('tokenizer-search-icon');
+  const hint = `${root(iconInput)}.querySelector('.astryx-tokenizer__start svg')`;
+  assert.equal(await evaluate(`${hint}.getAttribute('aria-hidden')`), 'true');
+  assert.equal(await evaluate(`${iconInput}.labels[0].textContent.trim()`), 'Team Members');
+  await evaluate(`window.tokenizerNamedHint = ${hint}`);
+  await type(iconInput, 'Bob');
+  await waitFor(`${rows(iconInput)}.join(',') === 'Bob Smith'`);
+  await press('ArrowDown', 40);
+  await press('Enter', 13);
+  await waitFor(`${tokens(iconInput)}.join(',') === 'Alice Johnson,Charlie Brown,Bob Smith'`);
+  assert.equal(await evaluate(`${hint} === window.tokenizerNamedHint`), true, 'decorative search hint survives selection');
+
   await evaluate('document.getElementById("tokenizer-mount-autofocus").click()');
   await waitFor('document.activeElement === document.getElementById("tokenizer-autofocus")');
   assert.deepEqual(exceptions, []);
-  console.log('Tokenizer closure: controlled edits, layout, presentation, search/bootstrap, debounce, thresholds, caps, widths, rich empty DOM announcements, and autofocus passed');
+  console.log('Tokenizer closure: controlled edits, layout, presentation, search contracts, named Clear/Creatable/End Content/Icon recipes, and autofocus passed');
 });
