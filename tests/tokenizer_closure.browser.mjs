@@ -11,7 +11,10 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const values = `new FormData(${form}).getAll('chosen')`;
   const text = id => `document.getElementById(${JSON.stringify(id)}).textContent`;
   const press = async (key, code, modifiers = 0) => {
-    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, windowsVirtualKeyCode: code, modifiers});
+    // CDP needs the character text to synthesize native Enter button activation.
+    // Key-only events exercise our keydown handlers but do not click native buttons.
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key, windowsVirtualKeyCode: code, modifiers,
+      ...(key === 'Enter' ? {text: '\r'} : {})});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, windowsVirtualKeyCode: code, modifiers});
   };
   const pick = async query => {
@@ -315,6 +318,7 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const inlineClear = named('tokenizer-clear-inline');
   assert.deepEqual(await evaluate(tokens(inlineClear)), ['Alice Johnson', 'Bob Smith']);
   await evaluate(`${root(inlineClear)}.querySelector('[aria-label="Clear all"]').focus()`);
+  assert.equal(await evaluate(`document.activeElement === ${root(inlineClear)}.querySelector('[aria-label="Clear all"]')`), true);
   await press('Enter', 13);
   await waitFor(`${tokens(inlineClear)}.length === 0 && document.activeElement === ${inlineClear}`);
   assert.equal(await evaluate(`${root(inlineClear)}.querySelector('[aria-label="Clear all"]')`), null);
