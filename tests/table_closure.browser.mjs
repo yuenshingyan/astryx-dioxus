@@ -2,6 +2,31 @@ import assert from 'node:assert/strict';
 import {withTarget} from './card_metrics.mjs';
 
 // Behavioral evidence only: this suite does not claim pinned visual parity.
+// Exercise the named product recipe through commands as well as the automatic
+// observation path covered by use_table_infinite_scroll.
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.addScriptToEvaluateOnNewDocument', {source: 'window.IntersectionObserver = undefined;'});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8174'});
+  const table = `document.getElementById('infinite-scroll-products')`;
+  const viewport = `${table}.closest('.astryx-table-scroll-wrapper')`;
+  const command = `${viewport}.querySelector('.astryx-table-infinite-scroll__command')`;
+  await waitFor(`${table}?.tBodies[0].rows.length === 4 && !!${command}`);
+  const firstRows = await evaluate(`[...${table}.tBodies[0].rows].map(row => row.textContent)`);
+  assert.deepEqual(firstRows, ['Product 1', 'Product 2', 'Product 3', 'Product 4']);
+  for (const count of [8, 12, 16, 20]) {
+    await evaluate(`${command}.click()`);
+    await waitFor(`${table}.tBodies[0].rows.length === ${count}`);
+    await waitFor(count === 20 ? `!${command}` : `${command} && !${command}.hasAttribute('aria-busy')`);
+    assert.deepEqual(await evaluate(`[...${table}.tBodies[0].rows].map(row => row.textContent)`),
+      Array.from({length: count}, (_, index) => `Product ${index + 1}`),
+      'one command appends exactly one caller-owned batch without replacing earlier products');
+  }
+  assert.equal(await evaluate(`${viewport}.querySelector('.astryx-table-infinite-scroll__sentinel')`), null,
+    'completion removes automatic and manual loading affordances');
+  assert.deepEqual(exceptions, []);
+});
 await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});

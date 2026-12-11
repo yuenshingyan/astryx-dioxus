@@ -191,4 +191,65 @@ run runtime suites on the combined commit and retains parent closure. No manual
 device checks, spoken output or pinned visual parity are claimed. Evidence:
 `docs/closure-evidence/Table-closure-05.json`.
 
+## Table-closure-17 audit (partial; BLOCKED)
+
+Read `AGENTS.md`, all eight Table family port notes, the infinite-scroll,
+row-virtualization and sticky-column port/recovery notes, and
+`docs/queue-recovery.md`. Reviewed saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: it changes only Stack Toast
+verification scripts, not Table. Retrieved and read all four assigned Table
+CLI template `.tsx`/`.doc.mjs` pairs from upstream
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Inspected current Table component,
+data construction, toolbar, product and sticky-column examples and existing
+focused suites. No production code, showcase or styles changed.
+
+- **Table:17:** Loading already exists. New `table_closure` browser scenario
+  disables IntersectionObserver and compares every ordered product row after
+  individual commands (4 initially, then 8/12/16/20), with command and sentinel
+  absent at completion. Existing `use_table_infinite_scroll` covers automatic
+  loading to 20, pending future gating, caller-controlled loading, rejection and
+  empty terminal batches. Rust Future/Result adapts the caller Promise; rows and
+  loading remain caller-owned. The example has no artificial transport delay.
+- **Table:18:** BLOCKED. Table has no row virtualization capability or visible
+  range planner and no Fixed Height Rows fixture. Unconditional full rendering
+  cannot establish bounded windowing or unbounded fallback. Required first:
+  coordinator-supplied shared both-axis viewport geometry subscription, or
+  authorization to extend `src/hooks/use_scrollable_area.rs` and `.js` outside
+  this allowlist; then compatible Table-owned identity/admission/window planning
+  preserving current rich Element cells. Add the pinned 1000-product, 56px-row,
+  320px-parent example and compare mounted ranges across vertical scroll and
+  bounded/unbounded parents, retaining all caller data/columns. No placeholder
+  test against a missing API was added.
+- **Table:19:** Pinning already exists. Existing `use_table_sticky_columns`
+  browser comparisons cover every row's pin array and measured cumulative
+  insets, LTR/RTL physical edges, moving central cells, start/middle/end shadow
+  opacities and direction, seam geometry, resize and pin clearing/no overflow.
+  Existing SSR tests check native cells before client pinning. No redundant
+  assertions or production changes were needed.
+- **Table:20:** Existing controlled caller selection, static in-flow placement,
+  start actions and end count/clear are covered by `table_selection_toolbar`.
+  Extended it to invoke Export and Delete with two selected rows: Export reports
+  two without clearing, Delete reports two and clears all checks/toolbar, and
+  both leave the three caller-owned body rows intact. Existing keyboard clear,
+  LTR/RTL slot order and cross-page count checks remain. The shared-state Rust
+  closure test covers real selection-helper/plugin/toolbar integration; the
+  local bulk showcase itself still uses explicit report checkbox cells, not the
+  exact five-user/weighted-column template. Exact fixture/column parity requires
+  a compatible Table-owned width/geometry contract; it is not claimed here.
+
+All four pinned appearance comparisons remain BLOCKED: provide reproducible
+reference captures with pinned revision, font/theme, viewport/DPR and relevant
+loading/selection/direction/scroll state, then compare matching port captures
+with executable raster assertions. DOM/geometry tests do not establish visual
+parity. No captures or image comparisons for these full recipes are supplied.
+No manual device, spoken-output or parent-closure claim is made.
+
+Declared executable Rust/browser suites and per-requirement evidence are in
+`docs/closure-evidence/Table-closure-17.json`. Local checks: Node syntax checks
+for both edited browser suites, the three existing deterministic Node bridge
+tests in `use_table_infinite_scroll_closure` (all passed), JSON parsing and
+`git diff --check`. No Cargo, Chrome, runtime browser suite or background service
+was run; the coordinator runs declared suites on the combined commit and keeps
+parent closure.
+
 Other appearance combinations were not exhaustively compared. Full data-mode and plugin parity, virtualization, container bleed and edge insets, cut-text tooltips, remaining catalog templates, published visual parity, and manual assistive technology verification remain open. The migration checklist remains open.
