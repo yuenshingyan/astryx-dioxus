@@ -7,5 +7,5 @@
     "Tokenizer:20": "tokenizer_closure.browser asserts the named search hint SVG is aria-hidden, the native input label remains Team Members, Bob search returns only Bob Smith, keyboard selection yields Alice Johnson/Charlie Brown/Bob Smith, and the identical hint node survives. Rust clear_is_inline_only_while_search_hint_and_action_remain_outside_sheet_trigger checks decorative leading SVG and retained native label in both presentations. These are DOM/behavior assertions, not image comparisons. Runtime execution pending coordinator; pinned appearance BLOCKED pending reproducible pinned-reference rasters and an executable comparison."
   },
   "rust": ["tokenizer_closure", "tokenizer", "tokenizer_clear"],
-  "browser": ["tokenizer_closure.browser", "tokenizer.browser"]
+  "browser": ["tokenizer_closure", "tokenizer"]
 }
