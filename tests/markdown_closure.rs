@@ -395,7 +395,7 @@ fn OverrideDocument() -> Element {
         hr: Some(Callback::new(|()| rsx! { hr { "data-part": "hr" } })),
         citation: Some(Callback::new(|props: MarkdownCitationRenderProps| {
             assert_eq!(props.number, 1);
-            assert_eq!(props.variant, CitationVariant::Label);
+            assert!(matches!(props.variant, CitationVariant::Label));
             assert_eq!(props.source.title.as_deref(), Some("Alpha source"));
             rsx! { span { "data-part": "citation", "source {props.number}" } }
         })),
