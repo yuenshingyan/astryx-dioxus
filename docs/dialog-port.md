@@ -55,3 +55,64 @@ at Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`.
 - **Dialog:06 (named public type):** `src/lib.rs` needs to re-export
   `DialogPosition` alongside the existing Dialog API after the type is exposed
   from `src/dialog/mod.rs`.
+
+## Dialog-closure-05: remaining contracts (05–08)
+
+Read AGENTS, both Dialog port notes, and `docs/queue-recovery.md`. Reviewed
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: it only changes Stack Toast queue
+verification, so contains no Dialog patch to recover. Fetched and read
+`packages/core/src/Dialog/Dialog.tsx`, `Dialog.doc.mjs`, and
+`packages/cli/assets/templates/blocks/components/Dialog/DialogAdaptivePresentation.doc.mjs`
+from upstream `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+Existing production behavior was retained; changes are tests and evidence only.
+
+### Own-prop contract reviewed
+
+| Prop | Values | Default |
+| --- | --- | --- |
+| `padding` | `0`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`, `10` (`SpacingStep`) | Omitted: theme-selected, not a fixed numeric prop default |
+| `position` | Optional `DialogPosition` offsets: `start`, `end`, `top`, `bottom`; pixels or CSS values | Omitted: centered |
+
+- **05:** `every_documented_padding_step_is_an_explicit_token_override` renders
+  every public spacing alternative and asserts its exact explicit padding token.
+  Existing `modal_defaults_render_closed_until_the_browser_can_open_it` asserts
+  omission of the explicit padding property. These are SSR contracts, not paint.
+- **06:** New private unit test
+  `position_is_omitted_for_centering_and_ignored_for_inline_or_fullscreen` renders
+  the actual Dialog and asserts margin/offset emission only for positioned
+  standard modals, including CSS strings and negative pixels. Existing unit
+  tests assert logical property mapping, unset `auto` and invalid-value errors.
+  **BLOCKED:** `DialogPosition` is not exported from `src/dialog/mod.rs` or
+  `src/lib.rs`. The coordinator must permit/edit the root export (outside this
+  allowlist) and export the type through both boundaries. A consumer fixture
+  and browser geometry assertions for LTR/RTL start/end and top/bottom must then
+  verify public positioning; string assertions alone do not prove mirroring.
+- **07:** Existing executable `dialog` browser suite asserts blocked outside
+  focus, explicit form-input focus over header, keyboard/pointer title and
+  returned opener focus-visible states, immediate reduced-motion mouse opening,
+  and coarse reduced-motion fade. Extended it with real CDP touch opening and
+  comparison of animation keyframes: opacity 0 to 1, every transform `none`.
+  The test pauses on animationstart to inspect the 200 ms animation without a
+  timing race, then finishes it. Keyboard Enter now supplies carriage-return
+  text, following the saved DialogHeader input repair.
+- **08:** Existing opt-in showcase wrapper accepts all three touch policies
+  and deterministic overrides, owns/cleans its media listener, and does not
+  alter ordinary Dialog or AlertDialog. Existing browser assertions exercise
+  all three overrides; extensions exercise overrides on coarse 1024px, the
+  1025px exclusion boundary and fine-pointer 1024px exclusion. Ordinary Dialog
+  remains standard on the same coarse viewport. These do not claim a manual
+  device check or exhaustive hover-capable hardware coverage.
+
+Local verification: focused `rustfmt`, `node --check tests/dialog.browser.mjs`,
+JSON parsing and `git diff --check`. Cargo and Chrome were not run by instruction;
+coordinator must run Rust `dialog`, the Dialog private unit tests (library suite),
+and browser `dialog`. No runtime pass is claimed here.
+
+**BLOCKED — pinned appearance:** no reproducible upstream raster references for
+these Dialog states/adaptive recipe are available in the repository. Required:
+pinned React reference captures with recorded viewport, DPR, theme/tokens,
+Figtree font and renderer version, an approved reference-image directory (none
+is allowed for this assignment), then an executable output-image comparison.
+The animation-keyframe comparison tests motion only, not raster parity. No
+manual device or spoken-output claim is made. Parent closure stays with the
+coordinator.
