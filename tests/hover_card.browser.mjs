@@ -112,22 +112,65 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${hookCard}?.matches(':popover-open')`);
   assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-controls') === ${hookCard}.id`), true);
   assert.equal(await evaluate(`${hookCard}.getAttribute('aria-label')`), 'Alex Morgan');
+  assert.equal(await evaluate(`${hookCard}.getAttribute('data-placement')`), 'below');
+  assert.equal(await evaluate(`${hookCard}.getAttribute('data-alignment')`), 'center');
+  assert.match(await evaluate(`${hookCard}.textContent`), /Alex Morgan.*Staff designer · Product systems.*Owns interaction patterns for overlays and navigation\./);
   await evaluate(`${hookTrigger}.focus()`);
   await escape();
   await waitFor(`!${hookCard}.matches(':popover-open') && ${hookTrigger}.getAttribute('aria-expanded') === 'false'`);
 
-  const definitions = example('HoverCard — Definition');
-  const term = `${definitions}.querySelector('p [data-hover-text]')`;
-  const definition = `([...${definitions}.querySelectorAll('.astryx-hover-card')]
-    .find(surface => surface.textContent.includes('Focus trap')))`;
-  assert.equal(await evaluate(`${term}.tabIndex`), 0);
-  assert.equal(await evaluate(`getComputedStyle(${term}).textDecorationStyle`), 'dashed');
-  await evaluate(`${term}.focus()`);
-  await waitFor(`${definition}?.matches(':popover-open')`);
-  assert.equal(await evaluate(`${definition}.parentElement === ${term}.closest('p').parentElement`), true);
+  assert.equal(await evaluate(`${hookTrigger}.hasAttribute('aria-controls')`), false);
+  await evaluate(`${hookTrigger}.blur(); ${hookTrigger}.focus()`);
+  await waitFor(`${hookCard}.matches(':popover-open') && ${hookTrigger}.getAttribute('aria-expanded') === 'true'`);
+  assert.equal(await evaluate(`${hookTrigger}.getAttribute('aria-controls') === ${hookCard}.id`), true);
   await escape();
-  await waitFor(`!${definition}.matches(':popover-open')`);
-  await evaluate(`${term}.blur()`);
+  await waitFor(`!${hookCard}.matches(':popover-open')`);
+  await evaluate(`${hookTrigger}.blur()`);
+
+  const definitions = example('HoverCard — Definition');
+  assert.equal(await evaluate(`${definitions}.querySelector('p').textContent`),
+    'The component uses a focus trap to keep keyboard navigation inside the modal dialog.');
+  for (const [index, title, summary] of [
+    [0, 'Focus trap', 'A pattern that keeps keyboard focus inside a container'],
+    [1, 'Modal dialog', 'An overlay that blocks interaction with the rest of the page'],
+  ]) {
+    const term = `${definitions}.querySelectorAll('p [data-hover-text]')[${index}]`;
+    const definition = `([...${definitions}.querySelectorAll('.astryx-hover-card')]
+      .find(surface => surface.querySelector('strong')?.textContent === ${JSON.stringify(title)}))`;
+    assert.equal(await evaluate(`${term}.tabIndex`), 0);
+    assert.equal(await evaluate(`getComputedStyle(${term}).textDecorationStyle`), 'dashed');
+    await evaluate(`${term}.focus()`);
+    await waitFor(`${definition}?.matches(':popover-open')`);
+    assert.equal(await evaluate(`${definition}.parentElement === ${term}.closest('p').parentElement`), true);
+    assert.equal(await evaluate(`${definition}.textContent.includes(${JSON.stringify(summary)})`), true);
+    assert.equal(await evaluate(`${definition}.dataset.placement`), 'above');
+    await escape();
+    await waitFor(`!${definition}.matches(':popover-open')`);
+    await evaluate(`${term}.blur()`);
+  }
+
+  // These are actual Dioxus-rendered contexts, not DOM-reparented test doubles.
+  // The rich surface stays in the owning root, outside the outermost phrasing
+  // ancestor; the preferred block context needs no corrective relocation.
+  for (const [name, ancestor] of [
+    ['block', null], ['paragraph', 'p'], ['heading', 'h4'], ['link', 'a'], ['nested', 'p'],
+  ]) {
+    const root = `document.getElementById('hover-context-${name}')`;
+    const contextTrigger = `${root}.querySelector('[data-hover-text]')`;
+    const contextCard = `${root}.querySelector('.astryx-hover-card')`;
+    await waitFor(`${contextCard} && ${contextCard}.parentElement === ${root}`);
+    if (ancestor) {
+      assert.equal(await evaluate(`${contextTrigger}.closest('${ancestor}').nextElementSibling === ${contextCard}`), true, name);
+    } else {
+      assert.equal(await evaluate(`${contextTrigger}.nextElementSibling === ${contextCard}`), true, name);
+    }
+    assert.equal(await evaluate(`${contextCard}.closest('p,h1,h2,h3,h4,h5,h6,a,strong,span')`), null, name);
+    await evaluate(`${contextTrigger}.focus()`);
+    await waitFor(`${contextCard}.matches(':popover-open')`);
+    await escape();
+    await waitFor(`!${contextCard}.matches(':popover-open')`);
+    await evaluate(`${contextTrigger}.blur()`);
+  }
 
   const profile = example('HoverCard — Profile Preview');
   const profileTrigger = `${profile}.querySelector('button')`;
@@ -142,6 +185,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const link = `${linkExample}.querySelector('a')`;
   const decoration = `${link}.querySelector('span')`;
   const linkCard = `${linkExample}.querySelector('.astryx-hover-card')`;
+  assert.equal(await evaluate(`${linkCard}.querySelector('strong').textContent`), 'Getting Started Guide');
+  assert.equal(await evaluate(`${linkCard}.querySelector('small').textContent`), 'docs.example.com/getting-started');
+  assert.ok(await evaluate(`${linkCard}.textContent.includes('Learn how to set up your first project, invite team members, and configure your workspace.')`));
+  assert.equal(await evaluate(`${linkCard}.querySelectorAll('button,a,input,select,textarea,[contenteditable],[tabindex]').length`), 0,
+    'Link Preview contains supplementary summary, not required interactive content');
   await evaluate(`(() => {
     const link = ${link};
     const span = document.createElement('span');

@@ -62,3 +62,52 @@ Integration checkpoint `aec64ccf93098d6962bb4698d91d50cfe500233d` passed all six
 The coordinator reported all five focused Rust tests passing, then browser `hover_card` failing its `ltr: below/start` side assertion. That loop changed placement and immediately sampled geometry in the same JavaScript task. It now crosses a rendered frame (two `requestAnimationFrame` callbacks) before its single sample, allowing Chromium's anchor-position fallback state to update after each mutation. All 24 direction/placement/alignment cases and their side/2px alignment assertions remain intact; no assertion retries or production changes were added. This addresses the test's layout synchronization; a coordinator browser rerun is still required to confirm the failure is resolved. Local repair checks: Node syntax, JSON parsing, and Git whitespace only. Cargo and Chrome were not run.
 
 Pinned appearance remains **BLOCKED**: reproducible captures of the actual upstream revision with viewport, DPR, theme, fonts, and interaction-state metadata, plus an executable raster comparison against the Rust output, are required. The geometry and computed-style assertions above are not visual parity evidence. Parent closure remains with the coordinator. See `docs/closure-evidence/HoverCard-closure-01.json`.
+
+
+## HoverCard-closure-09 follow-up
+
+Reviewed `AGENTS.md`, recovery notes, the saved port notes and controller at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and the pinned upstream component,
+hook, descriptor, and `HoverCardHookUsage`, `HoverCardInlineTextHoverCard`, and
+`HoverCardInteractiveContent` templates at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` (downloaded from raw GitHub).
+The saved controller is byte-identical to the current controller. Assigned
+behaviors already exist; no production component or CSS changes were needed.
+
+- **HoverCard:09:** Extended browser `hover_card` with real Dioxus showcase
+  fixtures in block, paragraph, heading, link, and nested paragraph/link/strong
+  contexts. Assertions compare the surface parent with its owning block, its
+  preceding incompatible ancestor (or trigger for block context), and absence
+  of any remaining incompatible ancestor. Focus opens and Escape closes each
+  moved surface, verifying the retained controller connection. Existing completed
+  CDP touch taps assert auto-disabled link disclosure and outside-tap dismissal;
+  browser `hover_card_closure` also checks outside dismissal of a tap-opened
+  disabled button. Block context remains preferred. SVG `foreignObject` remains
+  an explicitly unsupported Chromium CSS-anchor context, not a parity claim or
+  a request to make SVG anchors work. Client hosting only: the hydration caveat
+  above remains unchanged.
+- **HoverCard:10:** Extended browser `hover_card` checks the direct-hook Alex
+  Morgan profile's exact name, role/biography text, below/center render props,
+  initial `aria-controls` association, Escape clearing expanded/controls, and
+  focus reopening with the same surface ID association.
+- **HoverCard:11:** Extended browser `hover_card` asserts the exact intact
+  glossary paragraph and both focus trap/modal dialog triggers: tabindex zero,
+  dashed decoration, focus opening, above placement, matching title/summary,
+  corrective parent, and Escape closing.
+- **HoverCard:12:** Extended browser `hover_card` asserts exact link-preview
+  title, summary and URL, and zero interactive descendants in the preview.
+  Existing tap checks preserve the working link's own activation and only
+  reveal the preview when aria-disabled. This is supplementary content, not a
+  license to put required workflows inside HoverCard.
+
+Declared executable suites: Rust `hover_card` and `hover_card_closure`; browser
+`hover_card` and `hover_card_closure`. Local checks: standalone rustfmt of the
+showcase file, Node syntax, evidence JSON parsing, and Git whitespace. Cargo,
+Chrome, and shared suites were not run, per assignment; coordinator execution
+is required. No manual device checks or spoken-output checks were performed.
+
+Pinned appearance is **BLOCKED**: actual upstream captures at the pinned revision
+with viewport, DPR, theme, fonts, and interaction-state metadata, and an executable
+raster comparison against corresponding Rust captures are still required. These
+DOM/behavior assertions do not demonstrate visual parity. No reference captures
+were fabricated. Parent closure remains with the coordinator.
