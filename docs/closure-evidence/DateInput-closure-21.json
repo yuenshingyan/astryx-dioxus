@@ -9,6 +9,6 @@
     "date_input_closure"
   ],
   "browser": [
-    "date_input.browser"
+    "date_input"
   ]
 }
