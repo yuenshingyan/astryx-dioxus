@@ -3223,7 +3223,11 @@
       "tests/text_input.rs",
       "tests/text_input_closure.browser.mjs",
       "tests/text_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3f7a2067102eec828658326291ed14dbd7a83546"
+    }
   },
   {
     "id": "TextInput-parent-review",

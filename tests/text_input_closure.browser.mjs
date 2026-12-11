@@ -121,6 +121,82 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const loading = control('States', 5);
   assert.equal(await evaluate(`${loading}.getAttribute('aria-busy')`), 'true');
   assert.ok(await evaluate(`${loading}.parentElement.querySelector('.astryx-spinner[aria-hidden="true"]') !== null`));
+  // TextInput:17: exercise the named example, not only generic status markup.
+  assert.deepEqual(await values('Status variant'), [
+    ['Email', 'text', 'sarah@', 'you@example.com'],
+    ['Email', 'text', 'sarah@', 'you@example.com'],
+  ]);
+  for (const [index, placement] of ['attached', 'detached'].entries()) {
+    const input = control('Status variant', index);
+    assert.deepEqual(await evaluate(`(() => {
+      const input = ${input}, wrapper = input.parentElement;
+      const message = document.getElementById(input.getAttribute('aria-describedby'));
+      return [input.getAttribute('aria-invalid'), wrapper.dataset.status,
+        message?.textContent, message?.dataset.variant,
+        Boolean(wrapper.querySelector('.astryx-text-input__status-icon[aria-hidden="true"]')),
+        Boolean(message?.querySelector('.astryx-field-status-icon')),
+        message?.parentElement === wrapper.parentElement];
+    })()`), ['true', 'error', 'Please enter a valid email address.', placement,
+      placement === 'attached', placement === 'detached', true]);
+    await edit(input, index === 0 ? 'attached@example.com' : 'detached@example.com');
+  }
+  assert.deepEqual(await evaluate(`[...${controls('Status variant')}].map(input => input.value)`),
+    ['attached@example.com', 'detached@example.com']);
+  const statusText = await evaluate(`window.textInputPattern('Status variant').textContent`);
+  for (const text of ['attached (default)', 'detached',
+    'Message overlaps directly below the input.',
+    'Message floats below as a separate element with spacing.']) assert.ok(statusText.includes(text));
+
+  // TextInput:18: TSX contains six editable fields; metadata additionally lists
+  // disabled/loading, which the showcase intentionally renders in a second group.
+  assert.deepEqual(await evaluate(`[...${controls('Types')}].map(input => {
+    const label = input.labels[0].cloneNode(true);
+    label.querySelectorAll('.astryx-field-label__marker').forEach(node => node.remove());
+    return [label.textContent, input.type, input.value, input.placeholder];
+  })`), [
+    ['Default field', 'text', '', 'Enter your email'],
+    ['Password field', 'password', 'hunter42', 'Enter a value'],
+    ['Email field', 'email', 'sarah@example.com', 'Enter a value'],
+    ['Field tooltip', 'text', '', 'Enter your API key'],
+    ['Required field', 'text', '', 'Enter your username'],
+    ['Optional field', 'text', '', 'Enter your nickname'],
+  ]);
+  assert.equal(await evaluate(`document.getElementById(${control('Types', 0)}.getAttribute('aria-describedby')).textContent`),
+    'Descriptions can be used to provide additional information about a field.');
+  assert.deepEqual(await evaluate(`[...${controls('Types')}].map(input =>
+    [input.getAttribute('aria-required'), input.required,
+      input.labels[0].querySelector('.astryx-field-label__marker')?.textContent.trim() ?? null])`),
+  [[null, false, null], [null, false, null], [null, false, null], [null, false, null],
+    ['true', false, '∙ Required'], [null, false, '∙ Optional']]);
+  const help = `${control('Types', 3)}.closest('.astryx-field').querySelector('button[aria-label="About Field tooltip"]')`;
+  assert.ok(await evaluate(`Boolean(${help})`));
+  await evaluate(`${help}.focus()`);
+  await waitFor(`(() => {
+    const id = ${help}.getAttribute('aria-describedby')?.split(' ').at(-1);
+    const tooltip = id && document.getElementById(id);
+    return tooltip?.textContent === 'Your unique API key for authentication. Keep this secret!' &&
+      tooltip.matches(':popover-open');
+  })()`);
+  for (const [index, text] of ['Description edit', 'changed-password', 'edited@example.com',
+    'local-test-key', 'required-name', 'optional-name'].entries()) {
+    await edit(control('Types', index), text);
+  }
+  assert.deepEqual(await evaluate(`[...${controls('Types')}].map(input => input.value)`),
+    ['Description edit', 'changed-password', 'edited@example.com', 'local-test-key',
+      'required-name', 'optional-name']);
+  const extra = `window.textInputPattern('Types').nextElementSibling.querySelectorAll('input')`;
+  assert.deepEqual(await evaluate(`[...${extra}].map(input => [input.labels[0].textContent,
+    input.value, input.getAttribute('aria-disabled'), input.readOnly,
+    input.getAttribute('aria-busy'), Boolean(input.parentElement.querySelector('.astryx-spinner[aria-hidden="true"]'))])`), [
+    ['Managed field', 'Workspace default', 'true', true, null, false],
+    ['Checking availability', 'sarahc', null, false, 'true', true],
+  ]);
+  await evaluate(`${extra}[0].focus()`);
+  await send('Input.insertText', {text: 'blocked'});
+  assert.equal(await evaluate(`${extra}[0].value`), 'Workspace default');
+  // Loading is editable even when the caller retains its authoritative value.
+  assert.equal(await evaluate(`${extra}[1].readOnly || ${extra}[1].disabled`), false);
+
   assert.deepEqual(exceptions, []);
-  console.log('TextInput closure: Icon, Search, Sizes and States template contracts passed');
+  console.log('TextInput closure: Icon, Search, Sizes, States, Status variant and Types template contracts passed');
 });
