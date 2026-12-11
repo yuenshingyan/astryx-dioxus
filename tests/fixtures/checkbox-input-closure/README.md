@@ -20,11 +20,16 @@ Using the coordinator's existing preview and CDP browser (no server is started):
 CHECKBOX_INPUT_REFERENCE_HTML=/absolute/path/reference.html \
 CHECKBOX_INPUT_RASTER_DIR=/absolute/path/captures \
 SHOWCASE_URL=http://127.0.0.1:8320 CDP_URL=http://127.0.0.1:9222 \
+node tests/fixtures/checkbox-input-closure/compare.mjs
+
+# Independent behavior suites need no upstream reference:
 node tests/checkbox_input_closure.browser.mjs
 node tests/checkbox_input.browser.mjs
 ```
 
-The raster suite fails if the reference is missing. It captures the actual Rust
+The explicit `compare.mjs` raster suite fails if the reference is missing.
+It is separate from the automatically selected `checkbox_input_closure` native
+contract suite; a passing native contract suite does not close visual parity. It captures the actual Rust
 and upstream fields at 1024×768, DPR 1, light/reduced-motion, without focus or
 hover, using the same bundled Figtree face in both documents. A fixed white
 480×100 frame, 10px padding, preserves each source's theme ancestry. md checked,

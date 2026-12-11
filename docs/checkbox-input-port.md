@@ -76,8 +76,8 @@ No production change was needed for assigned requirements `:01–04`:
   focus, no native disabled attribute and blocked activation. Existing SSR
   assertions cover their attributes and reason relationship.
 
-`tests/checkbox_input_closure.browser.mjs` adds an actual pinned-output raster
-comparison, not a DOM parity claim. See
+`tests/fixtures/checkbox-input-closure/compare.mjs` provides the pinned-output
+raster comparison, not a DOM parity claim. See
 `tests/fixtures/checkbox-input-closure/README.md` for reproducible upstream HTML
 and retained PNG/report generation. It compares full md fields in five states
 and the sm mixed indicator, requires nonblank references and zero changed RGBA
@@ -93,3 +93,26 @@ BLOCKED for appearance closure: supply `CHECKBOX_INPUT_REFERENCE_HTML` generated
 from a clean built checkout at the pin, then run the declared raster suite with
 the existing CDP browser and showcase and retain the passing PNG/report pairs.
 No reference captures or passing comparison results are claimed here.
+
+### Integration prerequisite repair
+
+The coordinator's checkpoint `be9877316794e919036182c0bd93389079741c53`
+passed both focused Rust suites (7 tests) and `checkbox_input` browser behavior,
+but `checkbox_input_closure` failed before CDP because the upstream reference
+HTML was not supplied. This was the documented missing reference, not a failing
+pixel comparison or behavior assertion.
+
+Moved the unchanged fail-closed raster comparison to the fixture directory as
+`compare.mjs` (adjusting relative imports/font paths). It still requires the
+pinned HTML, retains PNG/report pairs, and requires zero changed RGBA pixels.
+It is an explicit prerequisite-dependent command, not an automatically selected
+shared browser suite and not a silently skipped comparison.
+`checkbox_input_closure` now runs independent native contract assertions against
+the shared showcase: all three initial states, default md and six false flags,
+linked visible labels, explicit sm, and focusable read-only/disabled click and
+label guards. These assertions do not establish appearance parity.
+
+Repair checks: Node syntax for both browser suites and both fixture scripts,
+missing-reference fail-closed check, and `git diff --check`. Cargo and Chrome
+were not run. Coordinator must rerun runtime suites. Appearance remains BLOCKED
+on generated pinned upstream HTML and a passing retained raster report.
