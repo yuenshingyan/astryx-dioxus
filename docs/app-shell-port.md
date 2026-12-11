@@ -85,3 +85,17 @@ composition needs the upstream-owned render modes in `src/side_nav/component.rs`
 and `src/top_nav/component.rs`. Those owners are outside this assignment's
 allowlist. The new tests cover built-in cutoffs and standard nav composition,
 not those blocked capabilities. Parent closure remains with the coordinator.
+
+### Integration assertion repair
+
+The coordinator's focused run reported eight passing `app_shell` tests and two
+failing `app_shell_closure` tests. The failures were test assumptions, not missing
+production behavior: Dioxus SSR emits the numeric cutoff as `data-mobile-width=640`
+(without quotes), and a side-nav-only mobile header reuses SideNav as its identity
+even when drawer content is replaced. The matrix now checks the actual numeric
+attribute serialization. The replacement fixture supplies a separate TopNav so
+it can assert that the header survives while the default SideNav destinations,
+inline rail, and generated dialog are absent and the replacement root remains.
+Production code is unchanged. Standalone rustfmt, Node syntax checks, evidence
+JSON parsing, and `git diff --check` were run for the repair; Cargo and browser
+execution remain delegated to the coordinator.

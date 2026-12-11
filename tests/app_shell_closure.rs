@@ -44,7 +44,7 @@ fn all_breakpoints_preserve_ssr_hint_except_none() {
             );
             if let Some(width) = width {
                 assert!(
-                    html.contains(&format!("data-mobile-width=\"{width}\"")),
+                    html.contains(&format!("data-mobile-width={width} ")),
                     "{html}"
                 );
             } else {
@@ -70,6 +70,9 @@ fn replacement_drawer_fixture() -> Element {
                 })),
                 ..AppShellMobileConfig::default()
             }),
+            // Keep the header independent of SideNav's mobile identity so this
+            // assertion isolates replacement of drawer destinations.
+            top_nav: rsx! { nav { "Retained top navigation" } },
             side_nav: rsx! { SideNav { "Must be replaced" } },
             "Content"
         }
@@ -86,6 +89,8 @@ fn configured_drawer_root_is_not_wrapped_in_a_second_dialog() {
         "{html}"
     );
     assert!(!html.contains("<dialog"), "{html}");
+    assert!(html.contains("Retained top navigation"), "{html}");
     assert!(!html.contains("Must be replaced"), "{html}");
+    assert!(!html.contains("astryx-app-shell-side"), "{html}");
     assert!(html.contains("data-testid=\"mobile-nav-toggle\""), "{html}");
 }
