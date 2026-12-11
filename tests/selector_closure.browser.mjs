@@ -280,6 +280,87 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${bare}.querySelector('[role=option] .astryx-selector-option')`), null, 'bare renderer has no helper wrapper');
   assert.equal(await evaluate(`${bare}.querySelector('[role=option]').getAttribute('aria-selected')`), 'true');
   await evaluate(`${bare}.querySelector('button').click()`);
+  // Selector-closure-17: exercise the actual four named showcase recipes, not replicas.
+  const recipe = label => `${controls}.find(button => (button.getAttribute('aria-labelledby') ?? '').split(/\\s+/).some(id => document.getElementById(id)?.textContent === ${JSON.stringify(label)}))`;
+  const recipeRoot = label => `${recipe(label)}.closest('.astryx-rich-selector')`;
+  const valueText = label => `${recipe(label)}.querySelector('.astryx-rich-selector__value').textContent`;
+  const openRecipe = async label => {
+    await evaluate(`${recipe(label)}.click()`);
+    await waitFor(`${recipeRoot(label)}.dataset.open === 'true'`);
+  };
+  const chooseRecipe = async (label, text) => {
+    await evaluate(`[...${recipeRoot(label)}.querySelectorAll('[role=option]')].find(row => row.textContent.trim() === ${JSON.stringify(text)}).click()`);
+    await waitFor(`${recipeRoot(label)}.dataset.open === 'false' && ${valueText(label)} === ${JSON.stringify(text)}`);
+  };
+  const recipeRows = label => evaluate(`[...${recipeRoot(label)}.querySelectorAll('[role=option]')].map(row => row.textContent.trim())`);
+  const headings = await evaluate("[...document.querySelectorAll('#selector-examples h3')].map(node => node.textContent)");
+  for (const title of ['Selector', 'Selector — Bottom Sheet', 'Selector — Clearable', 'Selector — Ghost Toolbar']) {
+    assert.ok(headings.includes(title), `named recipe ${title} is mounted`);
+  }
+
+  // The adapted fruit recipe adds search and disables Mango; keep those limits explicit.
+  assert.equal(await evaluate(valueText('Fruit')), 'Select a fruit...');
+  await openRecipe('Fruit');
+  assert.deepEqual(await recipeRows('Fruit'), ['Apple', 'Banana', 'Orange', 'Mango', 'Pineapple']);
+  assert.equal(await evaluate(`${recipeRoot('Fruit')}.querySelectorAll('[role=option]')[3].getAttribute('aria-disabled')`), 'true');
+  await chooseRecipe('Fruit', 'Banana');
+  await openRecipe('Fruit');
+  assert.equal(await evaluate(`${recipeRoot('Fruit')}.querySelector('[aria-selected=true]').textContent.trim()`), 'Banana');
+  await chooseRecipe('Fruit', 'Orange');
+
+  // Clear removes the current choice, restores the placeholder and permits reselection.
+  assert.equal(await evaluate(valueText('Department')), 'Engineering');
+  const departmentClear = `${recipeRoot('Department')}.querySelector('.astryx-rich-selector__clear button')`;
+  await evaluate(`${departmentClear}.click()`);
+  await waitFor(`${valueText('Department')} === 'Choose a department...' && !${departmentClear}`);
+  await openRecipe('Department');
+  assert.deepEqual(await recipeRows('Department'), ['Engineering', 'Design', 'Marketing', 'Sales']);
+  assert.equal(await evaluate(`${recipeRoot('Department')}.querySelectorAll('[aria-selected=true]').length`), 0);
+  await chooseRecipe('Department', 'Design');
+  await waitFor(departmentClear);
+
+  // Both selectors share a row with ghost buttons but maintain independent values.
+  const toolbar = `${recipe('Calendar view')}.closest('.astryx-rich-selector-field').parentElement`;
+  assert.deepEqual(await evaluate(`[...${toolbar}.children].map(node => node.matches('button') ? node.textContent.trim() : node.querySelector('.astryx-rich-selector__value')?.textContent)`), ['Today', 'Week', 'Comfortable', 'Export']);
+  assert.deepEqual(await evaluate(`[...${toolbar}.querySelectorAll('.astryx-rich-selector')].map(node => node.dataset.variant)`), ['ghost', 'ghost']);
+  assert.deepEqual(await evaluate(`[...${toolbar}.querySelectorAll('.astryx-button')].map(node => node.dataset.variant)`), ['ghost', 'ghost']);
+  const {nodes: recipeAX} = await send('Accessibility.getFullAXTree');
+  for (const label of ['Calendar view', 'Density']) {
+    assert.ok(recipeAX.some(node => !node.ignored && node.role?.value === 'combobox' && node.name?.value === label), `${label} retains an accessible name while its label is hidden`);
+  }
+  await openRecipe('Calendar view');
+  assert.deepEqual(await recipeRows('Calendar view'), ['Day', 'Week', 'Month']);
+  await chooseRecipe('Calendar view', 'Month');
+  assert.equal(await evaluate(valueText('Density')), 'Comfortable');
+  await openRecipe('Density');
+  assert.deepEqual(await recipeRows('Density'), ['Compact', 'Comfortable', 'Spacious']);
+  await chooseRecipe('Density', 'Compact');
+  assert.equal(await evaluate(valueText('Calendar view')), 'Month');
+  for (const [label, message] of [['Today', 'Demo: the calendar would jump to today here'], ['Export', 'Demo: an export would start here']]) {
+    await evaluate(`[...${toolbar}.querySelectorAll('button')].find(node => node.textContent.trim() === ${JSON.stringify(label)}).click()`);
+    await waitFor(`[...document.querySelectorAll('#selector-examples [role=status]')].some(node => node.textContent === ${JSON.stringify(message)})`);
+  }
+
+  // Compact touch is automated CDP emulation, not a manual device check.
+  await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+  try {
+    assert.equal(await evaluate(valueText('Team')), 'Choose a team');
+    await openRecipe('Team');
+    const team = recipeRoot('Team');
+    await waitFor(`${team}.querySelector('dialog[open] [role=listbox]')`);
+    assert.equal(await evaluate(`${team}.dataset.sheet`), 'true');
+    assert.deepEqual(await recipeRows('Team'), ['Design', 'Engineering', 'Marketing', 'Operations']);
+    assert.equal(await evaluate(`${team}.querySelector('[role=listbox]').getAttribute('aria-multiselectable')`), null);
+    await chooseRecipe('Team', 'Engineering');
+    await openRecipe('Team');
+    assert.equal(await evaluate(`${team}.querySelectorAll('[aria-selected=true]').length`), 1);
+    assert.equal(await evaluate(`${team}.querySelector('[aria-selected=true]').textContent.trim()`), 'Engineering');
+    await chooseRecipe('Team', 'Design');
+  } finally {
+    await send('Emulation.setTouchEmulationEnabled', {enabled: false});
+    await send('Emulation.clearDeviceMetricsOverride');
+  }
   assert.deepEqual(exceptions, []);
-  console.log('Selector closure: state/default/status contracts, mixed rows, custom content, clipping and rendered empty announcements passed');
+  console.log('Selector closure: contracts, content, announcements and four named showcase recipes passed');
 });
