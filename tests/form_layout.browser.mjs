@@ -71,11 +71,30 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.bringToFront');
   await evaluate(`document.getElementById('form-layout-policies').open = true`);
   const booking = name => `document.getElementById('booking-${name}')`;
-  const status = name => `${booking(name)}.closest('.astryx-time-input').querySelector('.astryx-field-status')`;
+  // Follow the control's accessible description. LayerContentBoundary currently
+  // installs an InputGroup context, so Dialog's TimeInput takes the grouped path
+  // and renders VisuallyHidden instead of FieldStatus (an owner-side blocker).
+  const status = name => `document.getElementById('booking-${name}-status')`;
   const report = name => `document.getElementById('booking-${name}-report').textContent`;
   const invalid = name => `${booking(name)}.getAttribute('aria-invalid')`;
-  const snapshot = name => evaluate(`[${invalid(name)}, ${booking(name)}.dataset.status,
-    ${status(name)}?.textContent.trim(), ${report(name)}]`);
+  const snapshot = async name => {
+    assert.equal(await evaluate(`(${booking(name)}.getAttribute('aria-describedby') ?? '')
+      .split(/\\s+/).includes('booking-${name}-status')`), true, `${name}: status association`);
+    assert.equal(await evaluate(`!!${status(name)}`), true, `${name}: associated status exists`);
+    if (name === 'dialog') {
+      assert.deepEqual(await evaluate(`(() => {
+        const message = ${status(name)};
+        const css = getComputedStyle(message);
+        return [message.tagName, css.position, css.width, css.height, css.overflow];
+      })()`), ['SPAN', 'absolute', '1px', '1px', 'hidden'],
+      'dialog: grouped description is visually hidden; visible feedback remains blocked');
+    } else {
+      assert.equal(await evaluate(`${status(name)}.classList.contains('astryx-field-status')`),
+        true, `${name}: associated visible status exists`);
+    }
+    return evaluate(`[${invalid(name)}, ${booking(name)}.dataset.status,
+      ${status(name)}.textContent.trim(), ${report(name)}]`);
+  };
   const edit = (name, value) => evaluate(`(async () => {
     const input = ${booking(name)};
     input.focus();
@@ -83,6 +102,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     input.dispatchEvent(new Event('input', {bubbles: true}));
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   })()`);
+  // Record actual live-region DOM deliveries, not inferred speech or visible status text.
+  await evaluate(`(() => {
+    window.formLayoutAnnouncements = [];
+    window.formLayoutObserver = new MutationObserver(records => {
+      for (const record of records) {
+        const element = record.target.nodeType === Node.ELEMENT_NODE
+          ? record.target : record.target.parentElement;
+        const region = element?.closest('[data-astryx-live-region], [data-astryx-modal-live-region]');
+        if (region?.textContent.includes('Enter a valid time.')) {
+          window.formLayoutAnnouncements.push(region.textContent);
+        }
+      }
+    });
+    window.formLayoutObserver.observe(document.body, {subtree: true, childList: true, characterData: true});
+  })()`);
+  const border = name => evaluate(`getComputedStyle(${booking(name)}.closest('.astryx-time-input__entry')).borderTopColor`);
+  const warningBorder = await border('inherited');
   const warning = [null, 'warning', 'Bookings open at 14:00.', 'None'];
   const rejected = ['true', 'error', 'Enter a valid time.', 'Rejected'];
   for (const [name, inheritsRequired] of [
@@ -94,13 +130,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await edit(name, '13:30');
     if (name === 'inherited') {
       assert.deepEqual(await snapshot(name), warning);
+      assert.equal(await border(name), warningBorder, 'held rejection retains warning border');
+      // Allow queued announcement frames to run before asserting the held state.
+      await evaluate(`new Promise(resolve => setTimeout(resolve, 150))`);
+      assert.deepEqual(await evaluate('window.formLayoutAnnouncements'), []);
       await evaluate(`${booking(name)}.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))`);
     }
     await waitFor(`${report(name)} === 'Rejected'`);
     assert.deepEqual(await snapshot(name), rejected, name);
+    assert.notEqual(await border(name), warningBorder, 'committed rejection changes painted border');
+    await waitFor(`window.formLayoutAnnouncements.length > 0`);
+    await evaluate('window.formLayoutAnnouncements.length = 0');
     await edit(name, '14:30');
     await waitFor(`${report(name)} === 'None'`);
     assert.deepEqual(await snapshot(name), warning, name);
+    assert.equal(await border(name), warningBorder, 'valid edit restores warning border');
   }
   await edit('inherited', '13:30');
   assert.deepEqual(await snapshot('inherited'), warning);
@@ -110,6 +154,43 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await edit('inherited', '');
   await waitFor(`${report('inherited')} === 'None'`);
   assert.deepEqual(await snapshot('inherited'), warning);
+  // NumberInput deliberately commits only at Enter/blur under either default.
+  for (const mode of ['complete', 'deferred']) {
+    const root = `document.getElementById('booking-number-${mode}')`;
+    const input = `${root}.querySelector('[role="spinbutton"]')`;
+    const output = `${root}.querySelector('output').textContent`;
+    const editNumber = value => evaluate(`(() => {
+      const input = ${input};
+      input.focus(); input.value = ${JSON.stringify(value)};
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+    })()`);
+    const numberState = () => evaluate(`[${input}.getAttribute('aria-invalid'),
+      ${root}.querySelector('.astryx-number-input__entry').dataset.status ?? null,
+      ${root}.querySelector('.astryx-field-status')?.textContent.trim() ?? null,
+      ${output}]`);
+    for (const commit of ['enter', 'blur']) {
+      await editNumber('not a number');
+      assert.deepEqual(await numberState(), [null, null, null, 'Some(2.0)'], `${mode}: held`);
+      await evaluate(commit === 'enter'
+        ? `${input}.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))`
+        : `${input}.blur()`);
+      await waitFor(`${input}.getAttribute('aria-invalid') === 'true'`);
+      assert.deepEqual(await numberState(), ['true', 'error', 'Enter a valid number.', 'Some(2.0)'], `${mode}: ${commit}`);
+      const clearingDraft = commit === 'enter' ? '3' : '';
+      await editNumber(clearingDraft);
+      await waitFor(`!${input}.hasAttribute('aria-invalid')`);
+      assert.deepEqual(await numberState(), [null, null, null, 'Some(2.0)'], `${mode}: valid/empty draft clears without committing`);
+      // Restore the initial value as a draft; only the explicit commit publishes it.
+      await editNumber('2');
+      await evaluate(`${input}.blur()`);
+    }
+    await editNumber('3');
+    assert.equal(await evaluate(output), 'Some(2.0)');
+    await evaluate(`${input}.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))`);
+    await waitFor(`${output} === 'Some(3.0)'`);
+    await evaluate(`${input}.blur()`);
+  }
+  await evaluate('window.formLayoutObserver.disconnect()');
   assert.deepEqual(exceptions, []);
   console.log('FormLayout: computed geometry, root/label DOM, Chrome AX names, and input policy scoping passed');
 });
