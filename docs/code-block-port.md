@@ -144,7 +144,7 @@ Read `AGENTS.md`, the port history, recovery notes, and saved result
 `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier changes only).
 Fetched and read CodeBlockShowcase and CodeBlockTerminal template/metadata pairs
 at `476a3153417dbf75c565f7df05b0784e94ddd59e`, verifying their Git blob hashes
-(recorded in `closure-evidence/CodeBlock-closure-17.json`). Reread the saved full
+(recorded below). Reread the saved full
 core component, current Rust renderer, showcase and relevant CSS. Both assigned
 recipes already exist; production code and styles were left unchanged.
 
@@ -169,3 +169,27 @@ captures for CodeBlockShowcase and CodeBlockTerminal at the pinned revision are
 missing. Required: captures with recorded theme/tokens, fonts, viewport, DPR and
 browser engine/version, equivalent Rust captures, and an executable image
 comparison against those references. No placeholder or self-comparison was added.
+
+## CodeBlock-closure-17 evidence-schema repair
+
+The integration checkpoint `847d74bf014415ff3321272caf70b7ecb13e5882`
+rejected extra top-level evidence fields. Removed `upstream` and `verification`
+from the JSON, retaining exactly `assignment`, `requirements`, `rust`, and
+`browser`; requirement summaries and declared executable suites are unchanged.
+No production code or test assertions changed.
+
+Preserved provenance from the original evidence (pinned revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e`):
+
+| Source | Git blob |
+| --- | --- |
+| `CodeBlockShowcase.doc.mjs` | `793ae909d46b0f46942e1199f3fa99ddd7c499ad` |
+| `CodeBlockShowcase.tsx` | `3b03bbe9504521f77e63e1cb7fae47a023920e87` |
+| `CodeBlockTerminal.doc.mjs` | `55e8e35b000cf55413113bbf44a7dd471003f4a2` |
+| `CodeBlockTerminal.tsx` | `73783da727b71e5d9a7078118f561bf0bbdb7312` |
+
+For this repair, ran the verifier's `evidence_suites` validation directly against
+the committed queue requirements and tracked suite paths, JavaScript syntax
+validation, and `git diff --check`. Cargo, Chrome, and the full shared verifier
+were not run, per assignment. The coordinator must run the declared suites.
+The pinned-reference capture and actual image-comparison blocker remains.

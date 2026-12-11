@@ -5,13 +5,5 @@
     "CodeBlock:18": "Existing Terminal retained. code_block_closure.browser compares the exact pinned three-line CLI session, asserts bash language/header, zero gutter entries, three rows, one enabled named Copy, exact mocked clipboard output and success name. It compares computed background/variable/comment colors to GitHub Dark RGB (13,17,23)/(201,209,217)/(139,148,158), and measures full available width capped at 480px. Pinned visual parity BLOCKED by the same missing reproducible upstream references and actual image comparison; no manual device or spoken-output claims."
   },
   "rust": ["code_block", "code_block_closure"],
-  "browser": ["code_block", "code_block_closure"],
-  "upstream": {
-    "revision": "476a3153417dbf75c565f7df05b0784e94ddd59e",
-    "CodeBlockShowcase.doc.mjs": "793ae909d46b0f46942e1199f3fa99ddd7c499ad",
-    "CodeBlockShowcase.tsx": "3b03bbe9504521f77e63e1cb7fae47a023920e87",
-    "CodeBlockTerminal.doc.mjs": "55e8e35b000cf55413113bbf44a7dd471003f4a2",
-    "CodeBlockTerminal.tsx": "73783da727b71e5d9a7078118f561bf0bbdb7312"
-  },
-  "verification": "Local: node --check tests/code_block_closure.browser.mjs, JSON parsing, git diff --check. Rust and browser suites declared above are existing executable suites, not executed locally; Cargo and Chrome prohibited by assignment. Coordinator must run combined checks. Production unchanged."
+  "browser": ["code_block", "code_block_closure"]
 }
