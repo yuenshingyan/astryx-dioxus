@@ -202,7 +202,8 @@ export function useUser(id: string) {
     const style = getComputedStyle(block);
     return [style.backgroundColor, getComputedStyle(block.querySelector('code')).color,
       getComputedStyle(block.querySelector('.astryx-code-block__header > span')).color];
-  })()`), ['rgb(13, 17, 23)', 'rgb(201, 209, 217)', 'rgb(139, 148, 158)'],
+  })()`), ['rgb(13, 17, 23)', 'rgb(230, 237, 243)', 'rgb(139, 148, 158)'],
+  // Pinned githubDark.variable is #e6edf3; #c9d1d9 is punctuation, not base text.
   'Terminal inherits GitHub Dark background, variable and comment colors from SyntaxTheme');
   assert.ok(await evaluate(`(() => {
     const block = ${terminal};

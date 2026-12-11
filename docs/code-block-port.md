@@ -193,3 +193,23 @@ the committed queue requirements and tracked suite paths, JavaScript syntax
 validation, and `git diff --check`. Cargo, Chrome, and the full shared verifier
 were not run, per assignment. The coordinator must run the declared suites.
 The pinned-reference capture and actual image-comparison blocker remains.
+
+## CodeBlock-closure-17 Terminal palette assertion repair
+
+The coordinator's run at `847d74bf014415ff3321272caf70b7ecb13e5882`
+passed both focused Rust suites and `code_block.browser`, then failed the
+closure browser's Terminal base-text color expectation. Reread the saved pinned
+Terminal template (blob `73783da727b71e5d9a7078118f561bf0bbdb7312`), core
+component (blob `a1c73288e5eae6687ac9019782c9c1a36f20b7d1`), metadata and
+GitHub Dark preset. The preset defines variable as `#e6edf3` and punctuation as
+`#c9d1d9`; the core code element uses the variable color. The current Rust
+showcase and renderer already match this base-text behavior. Corrected only the
+browser expectation to `rgb(230, 237, 243)` and its evidence summary; background
+and comment expectations remain unchanged. No production code changed.
+
+Ran `node --check tests/code_block_closure.browser.mjs`, evidence JSON parsing,
+and `git diff --check`. Cargo, Chrome and the full verifier were not run, per
+instruction; the coordinator must rerun the declared suites. Pinned appearance
+remains **BLOCKED** on reproducible upstream reference captures, equivalent Rust
+captures and an executable image comparison under matching recorded rendering
+conditions. No manual device or spoken-output checks are claimed.
