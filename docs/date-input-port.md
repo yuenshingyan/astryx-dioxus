@@ -1,5 +1,16 @@
 # Date Input
 
+## DateInput-closure-17 evidence
+
+Reviewed `AGENTS.md`, recovery notes, saved DateInput implementation/showcase/port notes at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, and the current implementation. Downloaded and reviewed pinned `DateInput.tsx` plus all four assigned `.doc.mjs` and corresponding `.tsx` examples from `facebook/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. All assigned behaviors already exist; no production or showcase code changed.
+
+- `DateInput:17`: extended `date_input.browser` checks the actual optional Clearable example's initial formatted date, selected ISO output and description, keyboard Clear activation, empty output/control, removed Clear, restored focus, and re-entry restoring Clear and selected output.
+- `DateInput:18`: the same suite checks both inclusive typed endpoints, rejected dates on both sides preserving the single committed date, calendar button disabled/enabled states at both boundaries, disabled-click rejection, and calendar selection updating output/display and closing. This is a date window, not range-valued input. The existing fixed February 10–25, 2028 window remains a reproducible adaptation of upstream's clock-relative current-month 8–21 window.
+- `DateInput:19`: existing `committed_format_vocabulary_and_default_are_exact` and `date_input_closure.browser` already compare all four named formats/default/custom strings, shared committed-date updates, unformatted drafts, readable round trips and unreadable custom rejection. Retained without repeating implementation.
+- `DateInput:20`: extended `date_input.browser` checks typed draft/Enter formatting on the actual Start date example, calendar-icon opening, day selection, formatted result, close/focus restoration and clear. Existing keyboard opening/Escape checks remain.
+
+Local checks: Node syntax checks for both browser suites, evidence JSON parsing and `git diff --check`. Cargo, Chrome and background services were not run, as instructed. Coordinator must execute `date_input`, `date_input_closure`, `date_input.browser`, and `date_input_closure.browser`; runtime success is not claimed. No manual device or spoken-output checks were performed. **Pinned appearance BLOCKED:** reproducible pinned upstream reference captures with matching fixtures, fonts/theme, viewport/browser settings and an executable port-versus-reference image comparison are missing. DOM assertions are not visual evidence. Parent closure remains with the coordinator.
+
 ## DateInput-closure-13 evidence
 
 Reviewed `AGENTS.md`, `docs/queue-recovery.md`, the saved DateInput files at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`, current implementation, and pinned `DateInput.tsx`, `DateInput.doc.mjs`, `useTypedDate.ts`, and `useCalendarPresentation.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Production behavior was retained; `src/date_input/component.rs` changes only its test module.
