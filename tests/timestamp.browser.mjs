@@ -2,8 +2,24 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {withTarget} from './card_metrics.mjs';
 
+function readOnlyActionCount(card) {
+  return `${card}.querySelectorAll('button, dl[data-actions], .astryx-timestamp-details__action').length`;
+}
+
+// Compile the exact Runtime.evaluate expression without needing Chromium.
+function verifyReadOnlyActionExpression() {
+  const countActions = new Function('card', `return ${readOnlyActionCount('card')};`);
+  for (const count of [0, 1, 3]) {
+    assert.equal(countActions({querySelectorAll(selector) {
+      assert.equal(selector, 'button, dl[data-actions], .astryx-timestamp-details__action');
+      return {length: count};
+    }}), count, 'read-only assertion counts buttons, action lists and action gutters');
+  }
+}
+
 // Exercise the same bridge without Chromium or a showcase build.
 async function verifyFormatter() {
+  verifyReadOnlyActionExpression();
   const source = await readFile(new URL('../src/timestamp/timestamp.js', import.meta.url), 'utf8');
   const AsyncFunction = (async () => {}).constructor;
   const format = new AsyncFunction('dioxus', 'Date', 'console', 'setTimeout', 'clearTimeout', source);
@@ -452,8 +468,8 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
       row.querySelector('dt').textContent,
       row.querySelector('dd > span').textContent.replace(/[\\u00a0\\u202f]/g, ' '),
     ])`), expectedRows[index]);
-    assert.equal(await evaluate(`${card}.querySelectorAll('button, dl[data-actions],
-      .astryx-timestamp-details__action').length`), 0, 'template rows are read-only without action gutter');
+    assert.equal(await evaluate(readOnlyActionCount(card)), 0,
+      'template rows are read-only without action gutter');
     await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape'});
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape'});
     await waitFor(`${card} === null`);

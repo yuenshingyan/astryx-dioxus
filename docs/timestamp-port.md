@@ -79,6 +79,12 @@ Compared against [Meta Astryx `476a315`](https://github.com/meta/astryx/tree/476
 - Passed: `node --check tests/timestamp.browser.mjs`, `node tests/timestamp.browser.mjs --formatter-only`, evidence JSON parsing and `git diff --check`. Cargo and Chrome were not run by instruction; coordinator should run existing Rust suites `timestamp` and `timestamp_closure`, and full browser suite `timestamp`. The new browser interaction assertions remain unexecuted here.
 - **BLOCKED (Timestamp:17 pinned appearance):** reproducible pinned-upstream reference captures and an executable pixel comparison are missing. Exact prerequisite: reference captures at the pinned revision with fixed clock, locale, viewer zone, theme, fonts and viewport, plus a matching executable output comparison. DOM and formatter assertions do not prove visual parity. No manual-device or spoken-output claim is made; parent closure remains with the coordinator.
 
+### Timestamp-closure-17: integration expression repair
+
+- Reviewed checkpoint `b92833aadea3389ee7f5bedd353a51fa525fd0ba` failure log: both Rust suites and formatter checks passed; Chrome reached the new read-only row assertion and rejected its evaluated JavaScript because a quoted CSS selector contained a literal newline. No integration checkpoint was merged.
+- Extracted the action-count expression into `readOnlyActionCount`, keeping its selector on one line. `verifyReadOnlyActionExpression` compiles that same expression in Node and asserts the full button/action-list/action-gutter selector and returned counts of 0, 1 and 3. All three card row comparisons and zero-action assertions remain; production code is unchanged.
+- Passed: `node --check tests/timestamp.browser.mjs`, `node tests/timestamp.browser.mjs --formatter-only` (including the new expression regression), evidence JSON parsing, and `git diff --check`. Cargo, Chrome and shared checks were not run by instruction; coordinator must rerun declared suites. Pinned-appearance reference captures and a matching executable pixel comparison remain missing as described above.
+
 ### Other differences
 
 - Offsetless ISO date-times are deliberately interpreted as UTC rather than upstream's host-local time, preserving the existing Rust input contract. The Rust details component mounts conditionally but is not a separate lazy-loaded chunk.
