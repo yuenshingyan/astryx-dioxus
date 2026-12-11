@@ -7,5 +7,5 @@
     "DateInput:20": "date_input.browser now asserts the actual Start date showcase keeps an active ISO draft, formats it on Enter, opens via the calendar icon, selects February 13, 2028, closes and restores input focus, then clears. Existing ArrowDown/Escape assertions remain. These are executable DOM/interaction assertions, not visual parity, manual-device or spoken-output evidence. Runtime execution delegated. Pinned appearance BLOCKED on matching upstream reference captures and image comparison."
   },
   "rust": ["date_input", "date_input_closure"],
-  "browser": ["date_input.browser", "date_input_closure.browser"]
+  "browser": ["date_input", "date_input_closure"]
 }
