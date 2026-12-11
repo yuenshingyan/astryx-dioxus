@@ -126,6 +126,33 @@ async function verifyFormatter() {
       ], `${name}: default full row follows viewer, not pinned trigger`);
     }
 
+    // Timestamp:15: the six ages in the pinned Relative template, with each
+    // default hover row naming the underlying instant rather than its age.
+    now = Date.parse('2026-12-01T12:00:00Z');
+    const recencyCases = [
+      [5, 'now'], [120, '2 minutes ago'], [3600, '1 hour ago'],
+      [86400, 'yesterday'], [259200, '3 days ago'], [90 * 86400, '3 months ago'],
+    ];
+    const recencies = await bridge(recencyCases.map(([age]) => {
+      const request = config('relative');
+      request[0] = now - age * 1000;
+      return request;
+    }));
+    assert.deepEqual(recencies.map(([effective, text]) => [effective, text]),
+      recencyCases.map(([, text]) => ['relative', text]));
+    recencies.forEach(([, , accessible, rows], index) => {
+      const date = new Date(now - recencyCases[index][0] * 1000);
+      const full = zoneStyle => new Intl.DateTimeFormat('en-US', {
+        year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric',
+        minute: '2-digit', second: '2-digit', timeZoneName: zoneStyle,
+        timeZone: 'America/Los_Angeles',
+      }).format(date);
+      assert.equal(accessible, full('long'));
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0][2], full('short'));
+      assert.equal(rows[0][3], true);
+    });
+
     // Timestamp:04: equality is relative, one second outside is absolute,
     // symmetrically for past/future and for caller-provided thresholds.
     for (const threshold of [604800, 3600, 0]) {
@@ -262,6 +289,10 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
   await send('Network.enable');
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Emulation.setTimezoneOverride', {timezoneId: 'America/Los_Angeles'});
+  // Pin the mount clock for exact recency assertions; this does not supply
+  // reference pixels or claim appearance parity with upstream.
+  await send('Page.addScriptToEvaluateOnNewDocument', {source:
+    "Date.now = () => Date.parse('2026-12-01T12:00:00Z');"});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8245'});
   // withTarget creates a tab but does not activate it. Native focus events
   // (and Escape delivery) require the document to own browser focus.
@@ -293,6 +324,44 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
     ['Jan 15, 2025, 1:30 AM', 'Jun 1, 2024, 7:00 AM']);
   assert.ok(await evaluate(`${auto}.every(node => node.closest('[data-color]').dataset.color === 'primary')`));
 
+  const colors = "Array.from(document.querySelectorAll('#timestamp-colors time'))";
+  await waitFor(`${colors}.length === 4 && ${colors}.every(node => node.textContent.includes('9:00'))`);
+  assert.deepEqual(await evaluate(`${colors}.map(node => node.closest('[data-color]').dataset.color)`),
+    ['primary', 'secondary', 'disabled', 'accent'], 'metadata active must not become an API color');
+  assert.ok(await evaluate(`${colors}.every(node => node.dataset.format === 'date_time' &&
+    node.dateTime === '2026-02-19T17:00:00Z' &&
+    node.textContent.replace(/[\\u00a0\\u202f]/g, ' ') === 'Feb 19, 2026, 9:00 AM')`));
+  const formats = "Array.from(document.querySelectorAll('#timestamp-formats time'))";
+  await waitFor(`${formats}.length === 8 && ${formats}[3].textContent.includes('9:00') &&
+    ${formats}[4].textContent.includes('9:00') && ${formats}[6].textContent === '2026-02-19 09:00:00' &&
+    ${formats}[7].textContent === '09:00:00'`);
+  assert.deepEqual(await evaluate(`${formats}.map(node => [node.dataset.format,
+    node.textContent.replace(/[\\u00a0\\u202f]/g, ' '), node.closest('[data-type]').dataset.type])`), [
+    ['date', 'Feb 19, 2026', 'supporting'],
+    ['date_long', 'February 19, 2026', 'supporting'],
+    ['date_weekday', 'Thu, Feb 19, 2026', 'supporting'],
+    ['date_time', 'Feb 19, 2026, 9:00 AM', 'supporting'],
+    ['time', '9:00 AM', 'supporting'],
+    ['system_date', '2026-02-19', 'code'],
+    ['system_date_time', '2026-02-19 09:00:00', 'code'],
+    ['system_time', '09:00:00', 'code'],
+  ]);
+  const zoned = "Array.from(document.querySelectorAll('#timestamp-timezone time'))";
+  await waitFor(`${zoned}.length === 4 && ${zoned}[0].textContent.includes('PST') &&
+    ${zoned}[1].textContent.includes('PST') && ${zoned}[2].textContent === '2026-02-19 09:00:00' &&
+    ${zoned}[3].textContent === '09:00:00'`);
+  assert.deepEqual(await evaluate(`${zoned}.map(node => node.textContent.replace(/[\\u00a0\\u202f]/g, ' '))`),
+    ['Feb 19, 2026, 9:00 AM PST', '9:00 AM PST', '2026-02-19 09:00:00', '09:00:00']);
+  assert.ok(await evaluate(`[...${formats}, ...${zoned}].every(node =>
+    node.dateTime === '2026-02-19T17:00:00Z' &&
+    node.closest('[data-color]').dataset.color === 'primary')`));
+  const recencies = "Array.from(document.querySelectorAll('#timestamp-relative time'))";
+  await waitFor(`${recencies}.length === 6 && ${recencies}.every(node => node.dataset.format === 'relative')`);
+  assert.deepEqual(await evaluate(`${recencies}.map(node => node.textContent)`),
+    ['now', '2 minutes ago', '1 hour ago', 'yesterday', '3 days ago', '3 months ago']);
+  assert.deepEqual(await evaluate(`${recencies}.map(node =>
+    (Date.now() - Date.parse(node.dateTime)) / 1000)`), [5, 120, 3600, 86400, 259200, 7776000]);
+
   const relative = "document.querySelector('#timestamp-relative time')";
   const relativeCard = `document.getElementById(${relative}.getAttribute('aria-controls'))`;
   await waitFor(`${relative}?.dataset.format === 'relative' && ${relative}.tabIndex === 0`);
@@ -306,6 +375,8 @@ if (!process.argv.includes('--formatter-only')) await withTarget(async ({send, e
   await waitFor(`${relativeCard}?.matches(':popover-open')`);
   assert.equal(await evaluate(`${relativeCard}.querySelectorAll('dl dd').length`), 1,
     'pointer hover opens the default single-row card');
+  assert.equal(await evaluate(`${relativeCard}.querySelector('dl dd > span').textContent.replace(/[\\u00a0\\u202f]/g, ' ')`),
+    'December 1, 2026 at 3:59:55 AM PST', 'hover shows full date, not relative recency');
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 0, y: 0});
   await waitFor(`${relativeCard} === null`);
   await evaluate(`${relative}.focus()`);
