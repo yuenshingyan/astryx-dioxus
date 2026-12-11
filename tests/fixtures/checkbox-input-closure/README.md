@@ -41,6 +41,17 @@ clip and changed-pixel counts are retained. Differences fail; there is no update
 or tolerance mode. This is not full sm label/layout, tooltip raster, device,
 hover/pressed or spoken-output evidence.
 
+Closure-09 extends the zero-tolerance comparison to the initial `2 of 4 enabled`
+select-all field (including its partial dash), and all three complete status
+fields. Generate the reference again; older HTML lacks these cases and fails.
+Status reference messages preserve the pinned template's text without trailing
+periods; the current Rust example adds periods, so a literal pixel comparison
+may expose this known adaptation. Do not update references to conceal it.
+These are isolated field captures, not a claim about full recipe arrangement
+(the upstream group nests its choices in a second Stack; Rust flattens them).
+Showcase on/off/mixed captures follow the documented three-state adaptation;
+the pinned Showcase TSX itself only has two controls and no descriptions.
+
 No reference HTML or raster result was available during this assignment. The
 coordinator must generate the pinned HTML and run the comparisons before claiming
 appearance parity. Runtime dependencies/builds here are upstream-only; none are

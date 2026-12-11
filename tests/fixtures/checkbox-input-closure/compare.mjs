@@ -17,6 +17,9 @@ const cases = [
   ['on', '#checkbox-showcase-on'], ['off', '#checkbox-showcase-off'],
   ['mixed', '#checkbox-showcase-mixed'], ['readonly', '#checkbox-read-only'],
   ['disabled', '#checkbox-disabled'],
+  ['select-all-partial', '#checkbox-select-all'],
+  ['status-error', '#checkbox-error'], ['status-warning', '#checkbox-warning'],
+  ['status-success', '#checkbox-success'],
 ];
 const clip = {x: 16, y: 16, width: 480, height: 100, scale: 1};
 
