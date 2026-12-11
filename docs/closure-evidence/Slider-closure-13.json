@@ -1,0 +1,9 @@
+{
+  "assignment": "Slider-closure-13",
+  "requirements": {
+    "Slider:13": "Existing production recipe retained. Added Rust assertion marks_recipe_has_five_labeled_ticks_at_pinned_values compares all five tick/label pairs 0/25/50/75/100, initial filled count 3, bounds 0–100 and value 50 against pinned SliderWithMarks.tsx. slider_closure browser suite compares recipe tick/label/fill records and verifies End changes value to 100 and filled count to 5. Execution delegated to coordinator. BLOCKED for pinned appearance: reproducible upstream reference captures with fixed viewport/theme/fonts/browser and corresponding port captures plus an executable image comparison are missing; DOM assertions are not visual evidence.",
+    "Slider:14": "Existing production recipe retained. Added Rust assertion validation_recipe_pairs_each_severity_with_its_value_and_description checks CPU Usage/95/error, Memory/50/warning, Disk/75/success, error-only aria-invalid and linked message IDs. slider_closure browser suite compares labels, values, severities, invalidity and exact associated messages against pinned SliderWithStatus.tsx. Execution delegated to coordinator. BLOCKED for pinned appearance: reproducible upstream reference captures with fixed viewport/theme/fonts/browser and corresponding port captures plus an executable image comparison are missing; no visual parity claim."
+  },
+  "rust": ["slider", "slider_closure"],
+  "browser": ["slider", "slider_closure"]
+}
