@@ -2690,6 +2690,11 @@
         "state": "failed",
         "reason": "worker exited with code 143"
       }
+    },
+    "result": {
+      "state": "failed",
+      "reason": "git merge-base failed (exit 1).",
+      "worktree": "/var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8ngNqb/agent-08-SegmentedControl-closure-05"
     }
   },
   {
