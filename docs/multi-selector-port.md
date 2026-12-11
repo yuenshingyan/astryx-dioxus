@@ -294,6 +294,71 @@ output and raster comparisons were not run. Coordinator must execute existing
 Rust `multi_selector_closure` and browser `multi_selector` regression suites;
 these do not close :17–20. Parent closure remains with the coordinator.
 
+## MultiSelector-closure-21 audit (agent-08)
+
+**BLOCKED; :21–24 remain open.** Read AGENTS.md, these port notes and
+`docs/queue-recovery.md`. Reviewed saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb`: its patch changes only Stack Toast
+verification scripts, and its component/showcase/browser files match this tree.
+Reviewed recovery `2381ce6afcfa68722da829eb782728f1a8a61a3c`, including its
+four assigned rich recipes, before considering new work. Retrieved upstream
+`MultiSelector.tsx`, `MultiSelector.doc.mjs` and all four named CLI templates
+from `meta/astryx` at `476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+- **:21 — Ghost Toolbar:** pinned recipe combines Refresh/Export ghost buttons
+  with hidden-label Columns/Status ghost selectors, labels-display selections
+  initially Name/Email and Active, and tooltip warning status. Current showcase
+  has none of this recipe; the native API has no variant or painted trigger.
+  Recovery contains the recipe, but replaces upstream toast feedback with a
+  status message. It needs integration and interaction/appearance verification,
+  not another native-listbox imitation.
+- **:22 — Searchable:** pinned Countries recipe has ten countries, empty initial
+  selection, width 300, search, select-all and Select countries... placeholder.
+  Upstream `handleSelectAll` toggles enabled *filtered* items and preserves
+  selections outside that set. Neither search nor select-all exists on the
+  current native MultiSelector. Issue Labels filtering tests exercise the
+  separate hook, not this recipe. After integration, assert United filtering,
+  selecting/deselecting both matches, preservation of an outside selection and
+  restoration of all ten rows when clearing search.
+- **:23 — Sectioned Permissions:** pinned recipe has Read (read_posts,
+  read_comments, read_users) and Write (write_posts, write_comments) titled
+  sections, width 300 and Select permissions... placeholder. Current
+  `SelectorChoice` supports only flat value/label/disabled rows; there is no
+  section API or recipe. Recovery includes both titled groups. It still needs
+  rendered heading/order and cross-section selection assertions after integration.
+- **:24 — standard showcase:** pinned recipe is an initially empty, controlled,
+  300-wide Columns popup with Name/Email/Role/Status/Created and Select columns...
+  placeholder. Current native Columns compatibility demo has the same five
+  labels but is a required visible listbox and deliberately rejects Created.
+  Existing rollback tests prove that different demo's behavior, not the standard
+  popup recipe. Recovery contains the separate standard recipe; test acceptance
+  of Created and multi-toggle/count updates there without removing compatibility
+  coverage.
+
+No production or test code changed: none of the four assigned recipes exists
+on this base. Existing executable Rust `multi_selector_closure` checks native
+label/description IDs, option labels, width, disabled choice, status placement
+and required/loading switches. Existing browser `multi_selector` asserts native
+multiple/required validity, caller rollback to Name/Role, repeated FormData values
+and loading focus preservation. These actual assertions are regression coverage,
+not evidence closing :21–24; adding rich assertions now would create known failures.
+
+Exact prerequisite: coordinator integration or expanded edit permission for
+`src/lib.rs` rich exports, `assets/styles/components/multi-selector.css`,
+`assets/styles/order.txt`, and coordinator regeneration of `assets/astryx.css`,
+alongside saved rich modules/showcase while preserving native API and current
+Issue Labels examples/tests. Do not restore unrelated checklist/README changes.
+Pinned appearance additionally requires reproducible upstream captures of these
+four recipes (pin, theme, fonts, viewport, DPR and pointer metadata), and an
+executed test comparing matching port/reference rasters. No such captures or
+comparison are available; DOM assertions cannot establish visual parity.
+
+Evidence JSON parsing, `node --check tests/multi_selector.browser.mjs` and
+`git diff --check` passed. Cargo, Chrome, services, manual device checks, spoken
+output and visual comparisons were not run. Coordinator must execute declared
+regression suites and rich recipe/comparison tests after integration. Parent
+closure remains with the coordinator.
+
 ## agent-08 checklist follow-up
 
 Reviewed the pinned `MultiSelector.tsx`, `MultiSelector.doc.mjs`, `hooks.ts`, and

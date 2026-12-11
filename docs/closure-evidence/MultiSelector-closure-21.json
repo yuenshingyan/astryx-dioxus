@@ -1,0 +1,11 @@
+{
+  "assignment": "MultiSelector-closure-21",
+  "requirements": {
+    "MultiSelector:21": "BLOCKED: Ghost Toolbar recipe and variant/hidden-label/tooltip trigger API are absent. Pinned template combines Refresh/Export ghost buttons and borderless Columns/Status selectors; recovery 2381ce6 contains the recipe but is not integrated. No assigned assertion or raster comparison exists. Existing multi_selector browser assertions cover native rollback and loading focus only. Requires coordinator rich exports/styles/cascade/bundle integration plus reproducible upstream reference captures and executed port/reference raster comparisons.",
+    "MultiSelector:22": "BLOCKED: Countries searchable/select-all recipe and component APIs are absent. Pinned handleSelectAll toggles enabled filtered items while retaining outside selections. Issue Labels filtering assertions belong to the separate hook, not this recipe. Needs integrated recovery, assertions for United matches, select-all/deselect-all, retained outside values and cleared-query ten-row restoration; no such comparison ran.",
+    "MultiSelector:23": "BLOCKED: no titled-section option API or Permissions recipe exists on the native component. Pinned Read group contains three options and Write two; recovery contains both. Requires rich integration and assertions for heading order, membership and cross-section selection. Existing native_label_description_width_and_disabled_choice asserts flat labels/IDs/width/disabled markup only, not sections.",
+    "MultiSelector:24": "BLOCKED: standard popup showcase is absent. Current required native Columns demo rejects Created, unlike pinned initially empty controlled 300-wide popup with Select columns... placeholder. Existing multi_selector asserts missing-value validity, rollback to Name/Role and repeated FormData values; these do not verify the standard recipe. Recovery contains that recipe; needs integration and Created acceptance/multi-toggle/count assertions plus executed pinned raster comparisons."
+  },
+  "rust": ["multi_selector_closure"],
+  "browser": ["multi_selector"]
+}
