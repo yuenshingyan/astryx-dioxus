@@ -305,7 +305,7 @@ fn HoverCardClosureExamples() -> Element {
                 HoverCard { content: rsx! { strong { "Text preview" } }, "Text" }
             }
             div { id: "hover-closure-number",
-                HoverCard { content: rsx! { strong { "Number preview" } }, {count} }
+                HoverCard { content: rsx! { strong { "Number preview" } }, "{count}" }
             }
             div { id: "hover-closure-mixed",
                 HoverCard {

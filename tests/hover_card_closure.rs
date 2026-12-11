@@ -12,7 +12,7 @@ fn scalar_and_mixed_triggers_ignore_holes_and_keep_rich_unnamed_content() {
         let missing: Option<Element> = None;
         rsx! {
             HoverCardWithOptions { content: rsx! { strong { "Text preview" } }, "Text" }
-            HoverCardWithOptions { content: rsx! { strong { "Number preview" } }, {count} }
+            HoverCardWithOptions { content: rsx! { strong { "Number preview" } }, "{count}" }
             HoverCardWithOptions {
                 content: rsx! { strong { "Mixed preview" } p { "Supplementary context" } },
                 "Edited {count}"
