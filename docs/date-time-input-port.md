@@ -1,5 +1,49 @@
 # Date and Time Input: native picker checkpoint
 
+## DateTimeInput-closure-05 (agent-07)
+
+Reviewed recovery notes and saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`:
+that commit only repairs Stack Toast suite routing, not DateTimeInput. No saved
+DateTimeInput changes were replayed. Verified cached upstream source/doc Git blob
+hashes (`5c290d11c7c666ee828bc1403fcdeba00bfc882c` and
+`fc9e27ced128aabd75768d95f401700ee81457a0`) against the tree pinned at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`.
+
+Production code is unchanged. New focused evidence:
+
+- **05:** `sizes_and_caller_statuses_apply_to_both_segments_under_either_entry_policy`
+  checks omitted/md, sm, md, lg; warning/error/success with and without messages;
+  both segment selectors, error-only ARIA invalidity, shared descriptions, and
+  detached feedback under both entry policies. This is rendering coverage, not
+  visual parity. DateTimeInput exposes no status-variant prop.
+- **08:** `date_time_input_closure` browser suite exercises default Complete,
+  each explicit policy, inherited defaults, both explicit-over-layout overrides,
+  and a nested nearest layout. It asserts rejected changes never reach the
+  controlled output; message, ARIA and segment severity timing; Enter and blur;
+  retention through another invalid edit; accepted/empty clearing; and native
+  date deferral under either policy. Showcase fixtures are explicitly native.
+  Caller status independence under both policies is also checked in Rust.
+
+**BLOCKED:** 06 has no month-count/week-start props or pointer/sheet surfaces in
+DateTimeInput. Completion needs shared Calendar month-count/week-start support,
+embeddable DateInput entry/popover contracts, and the upstream-owned touch month
+scroller/wheels, outside this assignment's allowed files. Do not add ignored props
+and call this complete. 07 has no DateTimeInput calendar prop or calendar-aware
+entry/grid. The provider now DOES expose `calendar` and `use_calendar_system`;
+the older checkpoint below describing missing provider support is historical.
+Completion needs shared DateInput calendar parsing/formatting and Calendar/touch
+calendar conversion/rendering, then DateTimeInput forwarding and surface selection.
+Approval to extend those external owners (or completed coordinator contributions)
+is required. Typed-surface coverage of 08 remains blocked by those shared entry
+contracts. Pinned appearance for 05 remains unverified: reproducible upstream
+captures of the size/status matrix and an executable output-comparison test are
+required; SSR/DOM assertions are not a substitute.
+
+Local verification: targeted rustfmt, Node syntax check and `git diff --check`
+only. Cargo, Chrome, device checks, spoken output and visual comparisons were not
+run; executable Rust/browser suites are declared in the closure evidence for the
+coordinator. This does not close the parent component.
+
 ## DateTimeInput checklist pass (agent-07)
 
 Compared the saved native implementation and the pinned `DateTimeInput.tsx`,

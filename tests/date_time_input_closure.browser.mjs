@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import {withTarget} from './card_metrics.mjs';
+
+await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls: ['https://*']});
+  await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8327'});
+  await waitFor("document.querySelector('#policy-default input[type=time]')");
+  for (const [id, isImmediate] of [
+    ['policy-default', true],
+    ['policy-complete', true],
+    ['policy-deferred', false],
+    ['policy-inherited-deferred', false],
+    ['policy-override-complete', true],
+    ['policy-nearest-complete', true],
+    ['policy-inherited-complete', true],
+    ['policy-override-deferred', false],
+  ]) {
+    const root = `document.getElementById(${JSON.stringify(id)})`;
+    const time = `${root}.querySelector('input[type=time]')`;
+    const date = `${root}.querySelector('input[type=date]')`;
+    const status = `${root}.querySelector('.astryx-field-status')`;
+    const output = `${root}.querySelector('output').textContent`;
+    const edit = async (input, value, event = 'input') => {
+      await evaluate(`${input}.value = ${JSON.stringify(value)}; ${input}.dispatchEvent(new Event(${JSON.stringify(event)}, {bubbles:true}))`);
+    };
+    const enter = async input => evaluate(`${input}.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true}))`);
+    const blur = async input => evaluate(`${input}.focus(); ${input}.blur()`);
+    const assertTimeError = async shown => {
+      await waitFor(`(${time}.getAttribute('aria-invalid') === 'true') === ${shown}`);
+      assert.equal(await evaluate(`!!${status}`), shown, id);
+      assert.equal(await evaluate(`${time}.closest('.astryx-date-time-input__segment').getAttribute('data-status')`), shown ? 'error' : null, id);
+      assert.equal(await evaluate(output), '2026-03-10T14:30', id);
+      if (shown) {
+        assert.equal(await evaluate(`${status}.textContent.trim()`), 'Enter a time within the allowed range.', id);
+        assert.ok(await evaluate(`${time}.getAttribute('aria-describedby').split(' ').includes(${status}.id)`), id);
+        assert.equal(await evaluate(`${status}.dataset.variant`), 'detached', id);
+      }
+    };
+    await edit(time, '11:00');
+    // Validation refuses the change even when presentation is deferred.
+    await assertTimeError(isImmediate);
+    await enter(time);
+    await assertTimeError(true);
+    await edit(time, '10:00');
+    await assertTimeError(true); // Another invalid edit must not hide an already shown error.
+    await edit(time, '14:30');
+    await assertTimeError(false);
+    await edit(time, '11:00');
+    await blur(time);
+    await assertTimeError(true);
+    await edit(time, '14:30');
+    await assertTimeError(false);
+
+    // Native date refusals are deferred under BOTH policies.
+    await edit(date, '2026-03-09');
+    assert.equal(await evaluate(`${date}.hasAttribute('aria-invalid')`), false, id);
+    assert.equal(await evaluate(`!!${status}`), false, id);
+    assert.equal(await evaluate(output), '2026-03-10T14:30', id);
+    await enter(date);
+    await waitFor(`${date}.getAttribute('aria-invalid') === 'true'`);
+    assert.equal(await evaluate(`${status}.textContent.trim()`), 'Enter a date within the allowed range.', id);
+    await edit(date, '2026-03-10');
+    await waitFor(`!${date}.hasAttribute('aria-invalid') && !${status}`);
+    await edit(date, '2026-03-09');
+    await blur(date);
+    await waitFor(`${date}.getAttribute('aria-invalid') === 'true'`);
+    await edit(date, '2026-03-10');
+    await waitFor(`!${date}.hasAttribute('aria-invalid') && !${status}`);
+
+    await edit(time, '11:00');
+    await enter(time);
+    await assertTimeError(true);
+    await edit(time, '', 'change');
+    await waitFor(`${output} === '' && !${time}.hasAttribute('aria-invalid') && !${status}`);
+  }
+  assert.deepEqual(exceptions, []);
+  console.log('DateTimeInput closure: native default, explicit, nearest FormLayout and override policies passed');
+});

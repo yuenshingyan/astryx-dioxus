@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    DateTimeInput, FieldStatusInput, InputStatusType, InternationalizationProvider, SpacingStep,
-    Stack, StackDirection, TimeInputHourFormat,
+    DateTimeInput, EntryErrorBehavior, FieldStatusInput, FormLayout, InputStatusType,
+    InternationalizationProvider, SpacingStep, Stack, StackDirection, TimeInputHourFormat,
 };
 
 #[component]
@@ -45,6 +45,23 @@ pub(super) fn DateTimeInputExamples() -> Element {
                         message: Some("Time confirmed".into()), message_id: None },
                 }
             }
+            h3 { "Native entry-error policies" }
+            div { id: "date-time-input-policy-examples",
+                DateTimeInputPolicyProbe { id: "policy-default" }
+                DateTimeInputPolicyProbe { id: "policy-complete", policy: EntryErrorBehavior::Complete }
+                DateTimeInputPolicyProbe { id: "policy-deferred", policy: EntryErrorBehavior::BlurOrEnter }
+                FormLayout { default_entry_error_behavior: EntryErrorBehavior::BlurOrEnter,
+                    DateTimeInputPolicyProbe { id: "policy-inherited-deferred" }
+                    DateTimeInputPolicyProbe { id: "policy-override-complete", policy: EntryErrorBehavior::Complete }
+                    FormLayout { default_entry_error_behavior: EntryErrorBehavior::Complete,
+                        DateTimeInputPolicyProbe { id: "policy-nearest-complete" }
+                    }
+                }
+                FormLayout { default_entry_error_behavior: EntryErrorBehavior::Complete,
+                    DateTimeInputPolicyProbe { id: "policy-inherited-complete" }
+                    DateTimeInputPolicyProbe { id: "policy-override-deferred", policy: EntryErrorBehavior::BlurOrEnter }
+                }
+            }
             h3 { "Native time formats" }
             InternationalizationProvider { locale: "en-US-u-hc-h23",
                 div { id: "date-time-input-native-format", style: "max-width:400px",
@@ -61,6 +78,25 @@ pub(super) fn DateTimeInputExamples() -> Element {
                         message: Some("This review slot is already booked.".into()), message_id: Some("review-slot-status".into()) },
                 }
             }
+        }
+    }
+}
+
+#[component]
+fn DateTimeInputPolicyProbe(
+    id: String,
+    #[props(default)] policy: Option<EntryErrorBehavior>,
+) -> Element {
+    let mut value = use_signal(|| Some("2026-03-10T14:30".to_owned()));
+    rsx! {
+        div { id,
+            DateTimeInput {
+                label: "Native policy example", value: value(),
+                min: "2026-03-10T12:00", max: "2026-03-10T18:00",
+                entry_error_behavior: policy,
+                on_change: move |next| value.set(next),
+            }
+            output { {value().unwrap_or_default()} }
         }
     }
 }
