@@ -341,6 +341,76 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await waitFor(`[...document.querySelectorAll('#selector-examples [role=status]')].some(node => node.textContent === ${JSON.stringify(message)})`);
   }
 
+  // Selector-closure-21: actual description, grouped-section and validation recipes.
+  for (const title of ['Selector — Option descriptions', 'Selector — Grouped Sections', 'Selector — Validation States']) {
+    assert.ok(headings.includes(title), `named recipe ${title} is mounted`);
+  }
+  const visibilityTriggers = "document.querySelectorAll('#selector-visibility-layouts .astryx-rich-selector__trigger')";
+  const visibilityDescriptions = [
+    ['Private', 'Only members can access this space and its content.'],
+    ['Public', 'Anyone at the company can find and join this space.'],
+  ];
+  for (const index of [0, 1, 3]) {
+    const trigger = `${visibilityTriggers}[${index}]`;
+    const root = `${trigger}.closest('.astryx-rich-selector')`;
+    await evaluate(`${trigger}.click()`);
+    await waitFor(`${root}.dataset.open === 'true'`);
+    assert.deepEqual(await evaluate(`[...${root}.querySelectorAll('[role=option]')].map(row => [
+      row.querySelector('.astryx-item__label').textContent,
+      row.querySelector('.astryx-item__description').textContent,
+    ])`), visibilityDescriptions);
+    assert.ok(await evaluate(`[...${root}.querySelectorAll('[role=option]')].every(row => {
+      const label = row.querySelector('.astryx-item__label').getBoundingClientRect();
+      const desc = row.querySelector('.astryx-item__description').getBoundingClientRect();
+      return desc.top >= label.bottom - 1;
+    })`), 'popup descriptions remain stacked even inside InputGroup');
+    await evaluate(`${root}.querySelectorAll('[role=option]')[1].click()`);
+    await waitFor(`${root}.dataset.open === 'false' && ${trigger}.querySelector('.astryx-item__label').textContent === 'Public'`);
+    assert.ok(await evaluate(`document.activeElement === ${trigger}`));
+  }
+  // The three controlled values are independent; the extra inline demo was untouched.
+  assert.deepEqual(await evaluate(`[...${visibilityTriggers}].map(trigger => trigger.querySelector('.astryx-item__label').textContent)`), ['Public', 'Public', 'Private', 'Public']);
+  const visibilityGroup = `${visibilityTriggers}[3].closest('.astryx-input-group')`;
+  await evaluate(`[...${visibilityGroup}.querySelectorAll('button')].find(button => button.textContent.trim() === 'Save').click()`);
+  await waitFor("[...document.querySelectorAll('#selector-examples [role=status]')].some(node => node.textContent === 'Demo: your choice would be saved here')");
+
+  const office = recipeRoot('Office');
+  assert.equal(await evaluate(valueText('Office')), 'Choose an office...');
+  await openRecipe('Office');
+  assert.deepEqual(await evaluate(`[...${office}.querySelectorAll('[role=group]')].map(group => [group.getAttribute('aria-label'), [...group.querySelectorAll('[role=option]')].map(row => row.textContent.trim())])`), [
+    ['North America', ['New York', 'San Francisco', 'Seattle']],
+    ['Europe', ['London', 'Berlin']],
+    ['Asia Pacific', ['Tokyo', 'Singapore']],
+  ]);
+  await chooseRecipe('Office', 'New York');
+  await evaluate(`${recipe('Office')}.focus()`);
+  await key('ArrowDown', 40);
+  await waitFor(`${office}.dataset.open === 'true'`);
+  for (let step = 0; step < 3; step++) await key('ArrowDown', 40);
+  await waitFor(`document.getElementById(${recipe('Office')}.getAttribute('aria-activedescendant'))?.textContent.trim() === 'London'`);
+  await key('Enter', 13);
+  await waitFor(`${office}.dataset.open === 'false' && ${valueText('Office')} === 'London'`);
+  await openRecipe('Office');
+  assert.equal(await evaluate(`${office}.querySelector('[aria-selected=true]').textContent.trim()`), 'London');
+  await chooseRecipe('Office', 'Singapore');
+
+  const validation = `${controls}.filter(button => ['error','warning','success'].includes(button.parentElement.dataset.status) && button.parentElement.dataset.variant === 'input')`;
+  assert.deepEqual(await evaluate(`${validation}.map(button => [button.parentElement.dataset.status, button.querySelector('.astryx-rich-selector__value').textContent])`), [
+    ['error', 'Choose a role...'], ['warning', 'Viewer'], ['success', 'Admin'],
+  ]);
+  for (let index = 0; index < 3; index++) {
+    const trigger = `${validation}[${index}]`;
+    const root = `${trigger}.closest('.astryx-rich-selector')`;
+    await evaluate(`${trigger}.click()`);
+    await waitFor(`${root}.dataset.open === 'true'`);
+    assert.deepEqual(await evaluate(`[...${root}.querySelectorAll('[role=option]')].map(row => row.textContent.trim())`), ['Admin', 'Editor', 'Viewer']);
+    await evaluate(`${root}.querySelectorAll('[role=option]')[1].click()`);
+    await waitFor(`${root}.dataset.open === 'false' && ${trigger}.querySelector('.astryx-rich-selector__value').textContent === 'Editor'`);
+    assert.equal(await evaluate(`${trigger}.getAttribute('aria-invalid')`), index === 0 ? 'true' : null, 'selection does not rewrite caller-owned severity');
+    const descriptions = await evaluate(`(${trigger}.getAttribute('aria-describedby') ?? '').split(/\\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent)`);
+    assert.deepEqual(descriptions, [['Please select a role'], ['Viewer has limited access'], []][index]);
+  }
+
   // Compact touch is automated CDP emulation, not a manual device check.
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});

@@ -229,6 +229,49 @@ these surfaces. DOM, accessibility-tree, token and geometry assertions do not pr
 visual parity. Existing showcase search/disabled-fruit, string-value and local-status
 adaptations remain explicitly outside a claim of exact upstream recipe fidelity.
 
+### Selector-closure-21 verification follow-up
+
+Reviewed project instructions, both port notes, recovery notes and saved commit
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier only; no Selector
+patch to repeat). Downloaded and read the four assigned metadata files and matching
+TSX recipes at `476a3153417dbf75c565f7df05b0784e94ddd59e`. Recipe Git blobs:
+
+- `SelectorOptionDescriptions.tsx`: `29d3264aaf3b4921ebe2afa0dd4c097b7785a420`
+- `SelectorWithSections.tsx`: `a3f97ad410710f0b71b08f5374b1d65b0d9f9947`
+- `SelectorWithStatus.tsx`: `daad6fa91bbde38b896bb3a6f22f6251d9de81b5`
+- `useComboboxHookUsage.tsx`: `5936e935b1597e4cae52209d8bcc7b32a8d7679e`
+
+Inspected current Selector implementation and actual showcase recipes. Requirements
+21–23 already have behavioral implementations; no production code or CSS changed.
+Extended executable `selector_closure` browser suite to assert exact description rows
+and stacked popup geometry even in InputGroup, independent visibility selections and
+Save feedback; all three office groups/seven options, cross-group arrow/Enter selection
+and reopen persistence; initial validation values, exact role options, changes without
+rewriting caller severity, error-only invalid state and persistent message references.
+Existing `selector_option` browser suite measures exactly-one-line standalone growth,
+fixed InputGroup height, inline layout and ellipsis. Existing `selector_closure` Rust
+status matrix and mixed-entry section assertions are declared alongside these suites in
+`docs/closure-evidence/Selector-closure-21.json`. Declarations are not pass results.
+
+Local checks: Node syntax, evidence JSON parsing and `git diff --check`. Cargo, Chrome,
+background services, manual device checks and spoken-output checks were not run.
+Coordinator must run declared suites and retains parent/checklist closure.
+
+**BLOCKED (24):** public `useCombobox` and Assign To Field are absent. TextInput now
+accepts `onkeydown`, but still lacks native role/active-descendant/listbox bindings and
+blur forwarding. Prerequisite: approval for coordinated TextInput API extension outside
+allowed paths, shared hook/export ownership implementation, and filter/disabled/arrows/
+Enter/Escape/focus tests on that public composition. A private Selector search input is
+not an implementation of this requirement. No placeholder hook or example was added.
+
+**BLOCKED for pinned appearance (21–23):** supply reproducible pinned React captures,
+capture recipe and executable raster comparison for description triggers/popups and
+InputGroup, grouped offices and validation states. Existing row-content-only references
+exclude these surfaces. DOM/geometry checks do not establish visual parity. The existing
+visibility recipe omits upstream lock/globe artwork and replaces Toast with local status;
+offices and roles use label strings rather than upstream codes. These adaptations remain
+explicitly outside exact upstream fidelity; no appearance closure is claimed.
+
 ### Remaining
 
 - Selector:24: the standalone public `useCombobox` hook and its Assign To Field example are not ported. The current `TextInput` API cannot forward the role, active-descendant, keyboard, and blur bindings to its native input. Completing the source example without a parallel DOM binding requires a coordinated TextInput API extension.
