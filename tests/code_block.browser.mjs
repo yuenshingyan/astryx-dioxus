@@ -46,7 +46,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const toggle = `${disclosure}.querySelector('button[aria-expanded]')`;
   const actions = `${disclosure}.querySelector('.astryx-code-block__actions')`;
   const save = `${actions}.querySelector('button:first-child')`;
-  const copy = `${actions}.querySelector('button:last-child')`;
+  // Copy's tooltip may append siblings after its trigger; target the control, not its position.
+  const copy = `${actions}.querySelector('button.astryx-code-block__copy')`;
   const region = `document.getElementById(${toggle}.getAttribute('aria-controls'))`;
   const [cardPaint, ...rowPaints] = await evaluate(`[
     getComputedStyle(${region}.closest('.astryx-code-block')).backgroundColor,
@@ -69,6 +70,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${save}.focus()`);
   await press('Enter', 'Enter', 13, '\r');
   await waitFor(`${save}.textContent.trim() === 'Saved' && ${region}.hidden && document.activeElement === ${save}`);
+  assert.equal(await evaluate(`${actions}.querySelectorAll('button.astryx-code-block__copy').length`), 1);
+  assert.equal(await evaluate(`${copy}.getAttribute('aria-label')`), 'Copy code');
   await evaluate(`${copy}.click()`);
   await waitFor(`${disclosure}.querySelector('[data-code-block-status]').textContent === 'Copied code'`);
   assert.equal(await evaluate('window.copiedCode'), await evaluate(`${pre}.querySelector('code').textContent`));
@@ -101,6 +104,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${corner}.querySelector('pre').getBoundingClientRect().left >= ${corner}.querySelector('.astryx-code-block__actions').getBoundingClientRect().right`));
   const card = `${widthDemo}.querySelector('[data-container=card]')`;
   const section = `${widthDemo}.querySelector('[data-container=section]')`;
+  assert.deepEqual(await evaluate(`[${card}.dataset.size, ${card}.dataset.container, ${section}.dataset.size, ${section}.dataset.container]`), ['md', 'card', 'sm', 'section']);
+  assert.ok(await evaluate(`getComputedStyle(${card}).backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(getComputedStyle(${card}).borderTopWidth) > 0 && parseFloat(getComputedStyle(${card}).borderRadius) > 0`), 'default card paints a surface, border and radius');
   assert.deepEqual(await evaluate(`[getComputedStyle(${section}).backgroundColor, getComputedStyle(${section}).borderTopWidth, getComputedStyle(${section}).borderRadius]`), ['rgba(0, 0, 0, 0)', '0px', '0px']);
   assert.ok(await evaluate(`parseFloat(getComputedStyle(${section}.querySelector('pre')).fontSize) < parseFloat(getComputedStyle(${card}.querySelector('pre')).fontSize)`));
   assert.ok(await evaluate(`${section}.querySelector('[data-syntax-token=keyword]') && !${section}.querySelector('[data-syntax-ranges]')`));
@@ -116,7 +121,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${card}.querySelector('[data-code-block-status]').textContent === 'Copied code'`);
   assert.equal(await evaluate('window.copiedCode'), 'let answer = 42;\n');
   const scrollable = "document.querySelector('#code-block-scrollable-example pre')";
-  assert.ok(await evaluate(`${scrollable}.clientHeight <= 280 && ${scrollable}.scrollHeight > ${scrollable}.clientHeight`));
+  // max-block-size bounds the content box; clientHeight also includes block padding.
+  const scrollMetrics = await evaluate(`(() => {
+    const viewport = ${scrollable};
+    const style = getComputedStyle(viewport);
+    return {
+      maxBlockSize: style.maxBlockSize,
+      contentHeight: viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+      clientHeight: viewport.clientHeight,
+      scrollHeight: viewport.scrollHeight,
+      overflowY: style.overflowY,
+    };
+  })()`);
+  assert.equal(scrollMetrics.maxBlockSize, '280px');
+  assert.ok(scrollMetrics.contentHeight > 0 && scrollMetrics.contentHeight <= 280,
+    `scrollable content box must respect max_height: ${JSON.stringify(scrollMetrics)}`);
+  assert.ok(scrollMetrics.scrollHeight > scrollMetrics.clientHeight,
+    `the 50-line sample must overflow vertically: ${JSON.stringify(scrollMetrics)}`);
+  assert.equal(scrollMetrics.overflowY, 'auto');
   const snippet = "document.querySelector('#code-block-snippet-example .astryx-code-block:last-child pre')";
   assert.ok(await evaluate(`${snippet}.scrollWidth > ${snippet}.clientWidth`));
   const terminal = "document.querySelector('#code-block-terminal-example .astryx-code-block')";
