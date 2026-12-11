@@ -1,0 +1,16 @@
+{
+  "assignment": "useScrollableArea-closure-01",
+  "requirements": {
+    "useScrollableArea:01": "Existing production code retained. Pinned upstream useScrollableArea.ts and module spec reviewed. Static API review: UseScrollableAreaOptions has no Default; new requires ScrollAxis and ScrollKeyboardAccess. explicit_axis_and_keyboard_owner_preserve_policy_defaults checks Inline/Block/Both survive construction. all_axes_and_named_owner_roles_render_inactive_semantics counts seven rendered viewports for each logical axis. Existing executable use_scrollable_area browser suite extended to compare complete states after signed native scrolling for 3 axes x 5 horizontal/vertical/sideways modes x 2 directions (30 cases). Execution deferred to coordinator.",
+    "useScrollableArea:02": "Existing typed Content, Viewport and ContentOrViewport variants retained; both named variants require label: String and accept only optional ScrollableAreaRole Group/Region. all_axes_and_named_owner_roles_render_inactive_semantics compares nine trimmed Fixed owner labels, nine Automatic owner labels, twelve group roles, six region roles and no SSR tabindex across all axes; the three Content fixtures contribute no hook-owned role/name. Existing content_owner_preserves_integration_attributes asserts caller-owned semantics, while named_viewport_owns_semantics_but_is_not_a_tab_stop_before_measurement asserts owned semantics win conflicting attributes. Runtime execution deferred.",
+    "useScrollableArea:03": "explicit_axis_and_keyboard_owner_preserve_policy_defaults asserts Allow and WhenScrollable defaults for every axis/owner and permits explicit Contain/Always. use_scrollable_area browser now compares default effective Allow to auto/auto and compares effective Contain physical-axis pairs in all 30 mapping cases. Existing comparisons assert 1px fitting clip/clip, 2px hidden/auto with containment, and fitting Always hidden/auto without containment. These compare computed behavior, not appearance or actual device gesture propagation; execution deferred.",
+    "useScrollableArea:04": "all_axes_and_named_owner_roles_render_inactive_semantics explicitly asserts both is_scrollable flags false and all at_start/at_end flags true before measurement. use_scrollable_area browser compares full inline/block owner states for every mapping at offsets 0, 1, 2, range-2, range-1 and range, checking the shared 1px edge tolerance and inactive unrequested axes. Existing 1px versus 2px geometry assertions verify the strict overflow threshold; added hidden-overflow assertion requires both logical axes inactive at both edges despite excess geometry. The controller uses the shared SCROLL_OVERFLOW_TOLERANCE=1. Browser execution deferred; no visual, manual device, or spoken-output claim. Pinned module spec owns no visual representation."
+  },
+  "rust": [
+    "use_scrollable_area",
+    "use_scrollable_area_closure"
+  ],
+  "browser": [
+    "use_scrollable_area"
+  ]
+}
