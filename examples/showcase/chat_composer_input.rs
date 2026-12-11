@@ -13,7 +13,7 @@ pub(super) fn ChatComposerInputExamples() -> Element {
         section { id: "chat-composer-input-examples",
             h2 { "Chat Composer Input" }
             div { style: "inline-size:450px;max-inline-size:100%",
-                ChatComposerInput { label: "Message", placeholder: "Ask me anything about Astryx...",
+                ChatComposer { input_label: "Message", placeholder: "Ask me anything about Astryx...",
                     on_submit: move |message| submitted.set(message),
                 }
                 output { "{submitted()}" }

@@ -1,0 +1,34 @@
+use dioxus::prelude::*;
+use dioxus_ssr::render;
+
+#[path = "../examples/showcase/chat_composer_input.rs"]
+mod showcase;
+
+#[test]
+fn named_showcase_renders_composer_shell_placeholder_and_disabled_empty_send() {
+    let mut dom = VirtualDom::new(showcase::ChatComposerInputExamples);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let named_showcase = html.split("</section>").next().expect("showcase section");
+
+    for expected in [
+        "id=\"chat-composer-input-examples\"",
+        "Chat Composer Input",
+        "inline-size:450px;max-inline-size:100%",
+        "class=\"astryx-chat-composer\"",
+        "class=\"astryx-chat-composer__body\"",
+        "class=\"astryx-chat-composer-input\"",
+        "placeholder=\"Ask me anything about Astryx...\"",
+        "aria-label=\"Message\"",
+        "astryx-chat-send-button",
+        "aria-label=\"Send\"",
+        "aria-disabled=\"true\"",
+    ] {
+        assert!(
+            named_showcase.contains(expected),
+            "named showcase missing {expected}: {named_showcase}"
+        );
+    }
+    assert_eq!(named_showcase.matches("<textarea").count(), 1);
+    assert_eq!(named_showcase.matches("<button").count(), 1);
+}
