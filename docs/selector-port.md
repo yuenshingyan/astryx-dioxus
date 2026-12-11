@@ -168,6 +168,18 @@ values, and empty/loading states, plus an executable raster comparison against R
 output. The available row-content-only comparison cannot establish those appearances;
 DOM, computed-style and geometry checks are not substitutes.
 
+### Selector-closure-09 integration repair
+
+At integration checkpoint `1997e7e1ae7949861c7599e58c73a7f93399ab81`, the focused
+Rust suite failed to compile because the RSX prop parser treated the nested `if`
+artwork expression as RSX rather than a Rust expression. The shell/artwork test now
+constructs `start_icon` in an ordinary Rust binding inside the active render factory
+and passes that binding to the component. All semantic/caller artwork cases and
+assertions remain unchanged; no production code changed. Direct rustfmt, Node syntax,
+evidence JSON parsing, and whitespace checks were repeated. Cargo and Chrome were
+not run; runtime verification remains with the coordinator. The pinned-appearance
+reference/capture/comparison blocker above remains unchanged.
+
 ### Remaining
 
 - Selector:24: the standalone public `useCombobox` hook and its Assign To Field example are not ported. The current `TextInput` API cannot forward the role, active-descendant, keyboard, and blur bindings to its native input. Completing the source example without a parallel DOM binding requires a coordinated TextInput API extension.

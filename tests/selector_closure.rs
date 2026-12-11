@@ -407,13 +407,17 @@ fn labels_descriptions_and_start_artwork_preserve_standalone_and_group_shells() 
     for is_grouped in [false, true] {
         for is_semantic in [false, true] {
             let html = render(move || {
+                let start_icon = if is_semantic {
+                    rsx! { Icon { icon: "eyeSlash", size: IconSize::Small } }
+                } else {
+                    rsx! { span { "Caller artwork" } }
+                };
                 let control = rsx! {
                     SelectorWithOptions { label: "Access", description: "Choose access", is_optional: true,
                         value: Some("private".into()), on_change: |_| (),
                         options: vec![SelectorOptionData { icon: Some(rsx! { span { "Option artwork" } }),
                             ..SelectorOptionData::new("private", "Private") }.into()],
-                        start_icon: if is_semantic { rsx! { Icon { icon: "eyeSlash", size: IconSize::Small } } }
-                            else { rsx! { span { "Caller artwork" } } },
+                        start_icon,
                     }
                 };
                 if is_grouped {
