@@ -2,8 +2,9 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     Avatar, AvatarSize, Button, ButtonVariant, ControlledHoverCard, Heading, HeadingLevel,
-    HoverCard, HoverCardEvents, HoverCardOptions, HoverCardRenderProps, HoverCardWithOptions,
-    LayerPlacement, PopoverAlignment, use_hover_card, use_hover_card_with_events,
+    HoverCard, HoverCardEvents, HoverCardFocusTrigger, HoverCardIndication, HoverCardOptions,
+    HoverCardRenderProps, HoverCardTouchTrigger, HoverCardWithOptions, LayerPlacement,
+    PopoverAlignment, use_hover_card, use_hover_card_with_events,
 };
 
 #[component]
@@ -26,6 +27,7 @@ pub(super) fn HoverCardExamples() -> Element {
             HoverCardInlineTextHoverCard {}
             HoverCardInteractiveContent {}
             HoverCardProfileHoverCard {}
+            HoverCardPolicyExamples {}
             div { id: "controlled-hover-card-example",
                 h3 { "Caller-controlled preview" }
                 p { "Pointer and focus don't change visibility. Escape requests closure; the caller keeps the preview open until you choose Close preview." }
@@ -270,6 +272,61 @@ fn HoverCardProfileHoverCard() -> Element {
                     }
                 },
                 Button { label: "@janedoe", variant: ButtonVariant::Ghost }
+            }
+        }
+    }
+}
+
+#[component]
+fn HoverCardPolicyExamples() -> Element {
+    rsx! {
+        div { id: "hover-card-policy-examples",
+            h3 { "HoverCard — Trigger policies" }
+            for (name, focus_trigger) in [
+                ("auto", HoverCardFocusTrigger::Auto),
+                ("always", HoverCardFocusTrigger::Always),
+                ("never", HoverCardFocusTrigger::Never),
+            ] {
+                div { id: "hover-focus-{name}",
+                    HoverCardWithOptions {
+                        options: HoverCardOptions { focus_trigger, ..Default::default() },
+                        content: rsx! { "Focus policy: {name}" },
+                        div { tabindex: -1,
+                            button { "Nested focus target ({name})" }
+                        }
+                    }
+                }
+            }
+            for (name, touch_trigger) in [
+                ("auto", HoverCardTouchTrigger::Auto),
+                ("tap", HoverCardTouchTrigger::Tap),
+                ("none", HoverCardTouchTrigger::None),
+            ] {
+                div { id: "hover-touch-{name}",
+                    HoverCardWithOptions {
+                        options: HoverCardOptions { touch_trigger, ..Default::default() },
+                        content: rsx! { "Touch policy: {name}" },
+                        button { "Tap target ({name})" }
+                    }
+                }
+            }
+            for (name, indication) in [
+                ("auto", HoverCardIndication::Auto),
+                ("true", HoverCardIndication::Yes),
+                ("false", HoverCardIndication::No),
+            ] {
+                div { id: "hover-indication-{name}",
+                    HoverCardWithOptions {
+                        has_hover_indication: indication,
+                        content: rsx! { "Text preview" },
+                        "Text trigger"
+                    }
+                    HoverCardWithOptions {
+                        has_hover_indication: indication,
+                        content: rsx! { "Element preview" },
+                        button { "Element trigger" }
+                    }
+                }
             }
         }
     }
