@@ -1,13 +1,41 @@
 use dioxus::prelude::*;
 use dioxus_ssr::{render, render_element};
 
-use astryx_dioxus::{Item, ItemAlign, ItemDensity, ItemLabel, ItemLayout, ItemTag};
+use astryx_dioxus::{
+    ClickableContainerRef, Item, ItemAlign, ItemDensity, ItemLabel, ItemLayout, ItemTag,
+};
 
 // Build callback props inside the runtime, not while constructing the test's RSX.
 fn render_component(component: fn() -> Element) -> String {
     let mut dom = VirtualDom::new(component);
     dom.rebuild_in_place();
     render(&dom)
+}
+
+#[test]
+fn delegated_row_ignores_own_actions_and_adds_no_control_or_tab_stop() {
+    fn fixture() -> Element {
+        let reference = use_signal(ClickableContainerRef::default);
+        rsx! {
+            Item { label: "Choose", interactive_ref: reference,
+                onclick: |_| {}, href: "https://example.com/ignored",
+                start_content: rsx! { input { r#type: "checkbox", "aria-label": "Choose" } },
+            }
+        }
+    }
+    let html = render_component(fixture);
+    assert_eq!(html.matches("<input").count(), 1, "{html}");
+    assert!(html.contains("data-pressable-container=\"true\""), "{html}");
+    assert!(html.contains("class=\"astryx-item__content\""), "{html}");
+    for forbidden in [
+        "<button",
+        "<a ",
+        "href=",
+        "tabindex=",
+        "astryx-item__action",
+    ] {
+        assert!(!html.contains(forbidden), "{forbidden}: {html}");
+    }
 }
 
 #[test]

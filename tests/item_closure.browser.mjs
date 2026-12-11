@@ -173,6 +173,49 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`document.querySelector('#item-enabled-link a').focus()`);
   await key('Enter', 'Enter', 13);
   await waitFor(`location.hash === '#item-enabled-destination'`);
+  // Item:09: the nested input is the sole primary action and keyboard stop.
+  assert.deepEqual(await evaluate(`(() => {
+    const row = document.getElementById('item-delegate');
+    return [row.querySelectorAll('input').length, row.querySelectorAll('button').length,
+      row.querySelectorAll('a').length, row.hasAttribute('tabindex'),
+      row.querySelector('.astryx-item__content').tagName];
+  })()`), [1, 1, 0, false, 'SPAN'], 'delegation adds no invisible action or root tab stop');
+  await evaluate(`document.getElementById('item-before-delegate').focus()`);
+  await key('Tab', 'Tab', 9);
+  assert.equal(await evaluate('document.activeElement.id'), 'item-delegate-control');
+  await key(' ', 'Space', 32);
+  await waitFor(`document.getElementById('item-delegate-count').textContent === '1'`);
+  await key('Tab', 'Tab', 9);
+  assert.equal(await evaluate('document.activeElement.id'), 'item-delegate-independent');
+  await key('Tab', 'Tab', 9);
+  assert.equal(await evaluate('document.activeElement.id'), 'item-after-delegate');
+  const delegateHash = await evaluate('location.hash');
+  const delegatePoint = await evaluate(`(() => {
+    const row = document.getElementById('item-delegate');
+    row.scrollIntoView({block: 'center'});
+    const r = row.getBoundingClientRect();
+    return {x: r.left + 2, y: r.top + r.height / 2};
+  })()`);
+  const clickDelegateSurface = async () => {
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, ...delegatePoint});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, ...delegatePoint});
+  };
+  await clickDelegateSurface();
+  await waitFor(`document.getElementById('item-delegate-count').textContent === '2'`);
+  await evaluate(`document.getElementById('item-delegate-control').click()`);
+  await waitFor(`document.getElementById('item-delegate-count').textContent === '3'`);
+  await evaluate(`document.getElementById('item-delegate-independent').click()`);
+  await waitFor(`document.getElementById('item-independent-count').textContent === '1'`);
+  assert.equal(await evaluate(`document.getElementById('item-delegate-count').textContent`), '3',
+    'direct control activates once; independent control is not delegated');
+  assert.equal(await evaluate(`document.getElementById('item-ignored-count').textContent`), '0',
+    'onclick is ignored in delegation mode');
+  assert.equal(await evaluate('location.hash'), delegateHash, 'href is ignored in delegation mode');
+  await evaluate(`document.getElementById('item-toggle-delegate').click()`);
+  await waitFor(`document.getElementById('item-delegate').getAttribute('aria-disabled') === 'true'`);
+  await clickDelegateSurface();
+  assert.equal(await evaluate(`document.getElementById('item-delegate-count').textContent`), '3',
+    'disabled delegation does not activate the nested control');
   assert.deepEqual(exceptions, []);
   console.log('Item closure: layout, states, arbitrary clamps, content slots, native actions, disabled keyboard/pointer inertness, and safe rel passed');
 });

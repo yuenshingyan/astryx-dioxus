@@ -1,14 +1,39 @@
 use dioxus::prelude::*;
 
-use astryx_dioxus::{Badge, Item, ItemAlign, ItemDensity, ItemLayout, ItemTag};
+use astryx_dioxus::{
+    Badge, ClickableContainerRef, Item, ItemAlign, ItemDensity, ItemLayout, ItemTag,
+};
 
 #[component]
 pub(super) fn ItemExamples() -> Element {
     let mut activation_count = use_signal(|| 0_u32);
     let mut is_action_disabled = use_signal(|| true);
+    let interactive_ref = use_signal(ClickableContainerRef::default);
+    let mut delegated_count = use_signal(|| 0_u32);
+    let mut independent_count = use_signal(|| 0_u32);
+    let mut ignored_count = use_signal(|| 0_u32);
+    let mut is_delegate_disabled = use_signal(|| false);
     rsx! {
         section { id: "item-examples",
             h2 { "Item" }
+            h3 { "Delegated control" }
+            button { id: "item-before-delegate", "Before delegated row" }
+            Item { id: "item-delegate", label: "Delegated checkbox", interactive_ref,
+                is_disabled: is_delegate_disabled(),
+                href: "#item-must-not-navigate",
+                onclick: move |_| ignored_count += 1,
+                start_content: rsx! { input { id: "item-delegate-control", r#type: "checkbox",
+                    "aria-label": "Delegated checkbox",
+                    onmounted: move |event| interactive_ref.read().mount(event),
+                    onclick: move |_| delegated_count += 1,
+                } },
+                end_content: rsx! { button { id: "item-delegate-independent", onclick: move |_| independent_count += 1, "Independent action" } },
+            }
+            button { id: "item-after-delegate", "After delegated row" }
+            button { id: "item-toggle-delegate", onclick: move |_| is_delegate_disabled.toggle(), "Toggle delegation disabled" }
+            output { id: "item-delegate-count", "{delegated_count}" }
+            output { id: "item-independent-count", "{independent_count}" }
+            output { id: "item-ignored-count", "{ignored_count}" }
             h3 { "Basic rows" }
             Item { label: "Quarterly planning", description: Some("Agenda, notes, and action items".into()) }
             Item { label: "Customer research", description: Some("Interview notes from the latest study".into()) }
