@@ -76,3 +76,14 @@ This assignment ran only targeted `rustfmt`, `node --check` and
 `git diff --check`. Cargo, Chrome, manual devices and screen readers were not
 run; the coordinator must run declared suites. The assignment remains blocked
 rather than closing any parent checklist item.
+
+### Closure runtime repair
+
+The coordinator's integration run at `a523cf8d` reported both closure SSR tests
+panicking before assertions because their `on_change` handlers were constructed
+outside a Dioxus runtime. Both fixtures now construct those handlers inside root
+components passed to `VirtualDom::new_with_props`, rebuild the DOM, and render it
+with `dioxus_ssr::render`. The severity/placement and controlled-value assertions
+are unchanged. No production code changed. Targeted `rustfmt` and
+`git diff --check` passed; Cargo and Chrome remain unrun per assignment rules.
+The public API and visual-reference blockers above remain unchanged.

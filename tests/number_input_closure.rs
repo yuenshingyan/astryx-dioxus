@@ -1,7 +1,29 @@
 use dioxus::prelude::*;
-use dioxus_ssr::render_element;
+use dioxus_ssr::render;
 
 use astryx_dioxus::{FieldStatusInput, FieldStatusPlacement, InputStatusType, NumberInput};
+
+// EventHandler construction must happen while Dioxus is rendering a component.
+fn status_case((placement, severity): (FieldStatusPlacement, InputStatusType)) -> Element {
+    rsx! {
+        NumberInput {
+            label: "Amount", value: 0.0,
+            on_change: move |_| {},
+            status_variant: placement,
+            status: FieldStatusInput {
+                status_type: severity,
+                message: Some("Caller message".into()),
+                message_id: Some("amount-status".into()),
+            },
+        }
+    }
+}
+
+fn value_case(value: Option<f64>) -> Element {
+    rsx! {
+        NumberInput { label: "Amount", value, on_change: move |_| {} }
+    }
+}
 
 #[test]
 fn number_input_status_severity_and_placement_matrix_describes_the_control() {
@@ -14,18 +36,9 @@ fn number_input_status_severity_and_placement_matrix_describes_the_control() {
             (InputStatusType::Warning, "warning"),
             (InputStatusType::Success, "success"),
         ] {
-            let html = render_element(rsx! {
-                NumberInput {
-                    label: "Amount", value: 0.0,
-                    on_change: move |_| {},
-                    status_variant: placement,
-                    status: FieldStatusInput {
-                        status_type: severity,
-                        message: Some("Caller message".into()),
-                        message_id: Some("amount-status".into()),
-                    },
-                }
-            });
+            let mut dom = VirtualDom::new_with_props(status_case, (placement, severity));
+            dom.rebuild_in_place();
+            let html = render(&dom);
             let control = html
                 .split("<input ")
                 .nth(1)
@@ -63,9 +76,9 @@ fn number_input_status_severity_and_placement_matrix_describes_the_control() {
 #[test]
 fn number_input_defaults_and_option_value_preserve_zero_and_empty() {
     for (value, expected) in [(None, ""), (Some(0.0), "0"), (Some(2.5), "2.5")] {
-        let html = render_element(rsx! {
-            NumberInput { label: "Amount", value, on_change: move |_| {} }
-        });
+        let mut dom = VirtualDom::new_with_props(value_case, value);
+        dom.rebuild_in_place();
+        let html = render(&dom);
         let control = html
             .split("<input ")
             .nth(1)
