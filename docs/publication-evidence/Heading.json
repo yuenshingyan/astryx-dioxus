@@ -1,0 +1,27 @@
+{
+  "component": "Heading",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/259",
+  "merge_commit": "d1c1b9526b21bac693f55fef47bbe2616a709789",
+  "publication_head": "f2fa34f4210b3310d4a629365b3a7ee506a8a524",
+  "component_commit_on_current_main": "2c34b7c09bcb48c04ab06f55514412ab38a4c8d5",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "5f56b577de2b53f6d5ea09cd514e3cec13419a37da37cc325de0b5509d882940",
+  "focused_checks": {
+    "rust": ["heading", "heading_closure"],
+    "browser": ["heading", "heading_closure"],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Eleven Rust tests and both isolated Chrome browser suites passed after reapplying onto main containing Center and TabMenu. Existing exact source-derived raster assertions passed."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48973593064",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48973598015",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Source-derived fixture comparisons are not independent upstream application screenshots.",
+    "Manual speech and real-device touch/pen, additional browser engines, Windows High Contrast and iOS Dynamic Type checks remain open.",
+    "Shared Tooltip limits, keyboard reachability, conditional disabled-ink contrast and parent-review gates remain documented and open."
+  ]
+}
