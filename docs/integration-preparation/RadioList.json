@@ -1,0 +1,60 @@
+{
+  "component": "RadioList",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-RadioList",
+  "commit": "57abc126205c900f1300cf69a3847fd4eea8af2f",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/RadioList-closure-01.json",
+    "docs/closure-evidence/RadioList-closure-05.json",
+    "docs/closure-evidence/RadioList-closure-09.json",
+    "docs/radio-list-port.md",
+    "tests/radio_list.browser.mjs",
+    "tests/radio_list_closure.rs"
+  ],
+  "rust": ["radio_list", "radio_list_closure"],
+  "browser": ["radio_list"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["node", "--check", "tests/radio_list.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json, pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('RadioList-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all three extracted RadioList closure evidence JSON files on the component branch."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "57abc126205c900f1300cf69a3847fd4eea8af2f"],
+      "status": "passed",
+      "detail": "Component extraction whitespace checked; also validated by the preparation validator."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "radio_list", "--test", "radio_list_closure"],
+      "status": "not-run",
+      "detail": "Runtime verification deferred to coordinator; no Cargo, dx, or builds run. Full CI, formatting, lint, generated CSS and wasm checks also deferred."
+    },
+    {
+      "command": ["node", "tests/radio_list.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run against the exact component head with its bounded showcase/browser resources; no Chrome or service started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was 51c96054e9e17d1ea6e6c698127479ceb4f35f31; the same assigned worktree returned to detached QUEUE_TIP before this report was written. No additional worktree was created.",
+    "Reviewed RadioList records from .pi/agent-queues/agent-04.json using git show at the immutable source. closure-01/05/09 saved applied results are historical local integration only; each preserves previous exit-143 failure recovery metadata in the source plan. Parent review remains held and coordinator-owned. No plan, checklist or ledger changed.",
+    "Compared final saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. The six extracted paths are not already on that base. RadioList production modules, relevant exports, showcase/radio_list.rs, radio sync helper, and fields-disclosures-navigation.css have no source-versus-base changes requiring extraction. Existing imports and showcase mount are on the base. No radio-list-closure fixtures exist at the saved tip; no raster fixtures were invented.",
+    "Excluded docs/radio-list-item-port.md, tests/radio_list_item.browser.mjs and tests/radio_list_item_closure.rs: their saved additions belong to RadioListItem closure assignments, not RadioList. Generic Item/theme and unrelated shared showcase changes were not imported. No APIs, assertions, production behavior or dependencies changed.",
+    "Migration gates remain open, not preparation dependencies: approval is needed before making value/on_change mandatory because of published caller-owned-native-radio mode. Pinned appearance needs reproducible upstream reference captures with viewport/font/theme/state metadata and an executable raster comparison. Manual device and spoken-output evidence is not claimed; parent approval remains pending.",
+    "Saved evidence and port notes describe earlier checks and integration repairs, not checks performed in this preparation. Existing browser assertions were preserved without claiming they pass. Coordinator must run the declared focused suites and full CI before publication."
+  ],
+  "shared_changes": {
+    "docs/radio-list-port.md": "Only three RadioList closure follow-up sections and the closure-01 type-inference integration-repair section are added before the unchanged Blocked section. These document the extracted tests, source provenance, deferred execution and still-open API/raster/manual gates; no RadioListItem sections are included.",
+    "tests/radio_list.browser.mjs": "All added hunks are RadioList closure-05/09 assertions: horizontal template content/geometry/selection and distinct names; exact native FormData; scoped pricing/showcase/descriptions content and controlled selection; native required validity and error removal; preservation of individually disabled state after group enabling. Existing assertions remain unchanged. No RadioListItem browser additions were extracted."
+  }
+}
