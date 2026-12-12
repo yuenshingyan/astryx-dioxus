@@ -56,7 +56,80 @@ verification remain open.
 **Implementation blockers:** None. No shared file changes are needed beyond the
 coordinator regenerating `assets/astryx.css` from the component CSS.
 
+## Breadcrumbs-closure-01 verification-only review
+
+Reviewed the saved baseline at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md`; that commit changes Stack Toast verification,
+not Breadcrumbs. The existing Breadcrumbs behavior and browser assertions
+already cover the four assigned requirements; production code is unchanged.
+Read the pinned Breadcrumbs/BreadcrumbItem source and Breadcrumbs contract
+from the recovered upstream tree at `/tmp/token-09-upstream`. Their Git blob
+hashes match the three pinned hashes recorded above.
+
+Added `tests/breadcrumbs_closure.rs`: the variant test checks the omitted
+variant default and propagation to both items, slash markup, and exactly one
+explicit current page. The arbitrary-node test checks decorative `em`
+separators and rich `strong`/`code` item children, rather than treating the
+catalog's three separator examples as a closed set. The existing
+`tests/breadcrumbs.browser.mjs` already checks all three menu opening keys,
+Escape dismissal and focus restoration, RTL transforms, labels, and computed
+variant sizing; it was not duplicated.
+
+Local checks: direct rustfmt on the new test, Node syntax check of the existing
+browser suite, JSON parsing of the evidence manifest, and Git whitespace check.
+Cargo and browser execution are deliberately deferred to the coordinator.
+No manual device or spoken-output checks were performed.
+
+**BLOCKED — pinned appearance:** no reproducible pinned Breadcrumbs reference
+captures or pixel-comparison baseline are available in the repository. Closing
+visual fidelity requires reference captures from the pinned upstream with
+recorded theme, font, viewport and browser settings, plus an executable image
+comparison against matching Rust output. Existing DOM/computed-style assertions
+are behavioral evidence only, not visual parity. Parent closure remains with
+the coordinator.
+
+## Breadcrumbs-closure-05 verification-only review
+
+Assigned catalog requirements: Separators (:05), five-level Deep Path (:06),
+Menu item (:07), and linked ancestors/current page showcase (:08). Reviewed
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast verifier changes only),
+the recovery notes, and the four pinned descriptor/template pairs in the
+recovered `/tmp/token-09-upstream` source. Breadcrumbs, BreadcrumbItem, and
+Breadcrumbs.spec.md match the pinned Git blob hashes listed above. Existing
+production behavior and showcase recipes already implement these requirements;
+no production, CSS, or showcase changes were needed.
+
+Extended `tests/breadcrumbs_closure.rs` with
+`five_level_path_preserves_order_destinations_and_one_static_current_page`
+(five ordered items, four exact ancestor destinations, one static current page)
+and `showcase_ancestors_are_links_and_current_page_is_static` (two ancestor
+links and one current span). Existing arbitrary separator and sibling-menu SSR
+tests remain applicable. Extended `tests/breadcrumbs.browser.mjs` to compare
+both catalog trails' ordered labels, exact href arrays, and single current span;
+all three custom separators' decorative wrappers and first-only hiding; and
+LTR/RTL arrow transforms. Existing menu assertions open with Enter/Space/
+ArrowDown, dismiss with Escape and restore focus, compare all three sibling
+hrefs, and observe actual Design link activation without leaving the fixture.
+These are behavioral comparisons, not screenshot comparisons.
+
+Local checks passed: direct `rustfmt --edition 2024 --check` on the closure
+suite, `node --check tests/breadcrumbs.browser.mjs`, evidence JSON parsing,
+and `git diff --check`. Cargo and browser execution were not run, per assignment;
+the executable `breadcrumbs` and `breadcrumbs_closure` Rust suites and
+`breadcrumbs` browser suite are declared for coordinator execution. No device
+or spoken-output claims are made. Parent closure remains coordinator-owned.
+
+**BLOCKED — pinned appearance:** reproducible upstream reference captures are
+still absent. Required prerequisite: captures from revision
+`476a3153417dbf75c565f7df05b0784e94ddd59e` for these four recipes (including
+an open sibling menu), with recorded theme/font/viewport/browser settings,
+and matching Rust captures consumed by an executable pixel-comparison test.
+The local home illustration is not the pinned Heroicon. DOM and computed-style
+assertions do not close appearance fidelity; no placeholder visual baseline
+or comparison was added.
+
 ```sh
+cargo test --locked --test breadcrumbs_closure
 cargo test --locked --test breadcrumbs
 SHOWCASE_URL=http://127.0.0.1:8138 node tests/breadcrumbs.browser.mjs
 ```
