@@ -909,7 +909,11 @@
       "examples/showcase/complex_selector.rs",
       "tests/complex_selector.browser.mjs",
       "tests/complex_selector_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "55bbb6d1b890fad7f59d2fabb19a6f9d0d9f59d6"
+    }
   },
   {
     "id": "prepare-IntegrationTooling",

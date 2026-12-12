@@ -1,0 +1,65 @@
+{
+  "component": "ComplexSelector",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ComplexSelector",
+  "commit": "19dbabdf4f4cce01f6c6677b48d38c32e3f0637c",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/ComplexSelector-closure-01.json",
+    "docs/closure-evidence/ComplexSelector-closure-05.json",
+    "docs/closure-evidence/ComplexSelector-closure-09.json",
+    "docs/closure-evidence/ComplexSelector-closure-13.json",
+    "docs/complex-selector-port.md",
+    "examples/showcase/complex_selector.rs",
+    "tests/complex_selector.browser.mjs",
+    "tests/complex_selector_closure.rs"
+  ],
+  "rust": ["complex_selector", "complex_selector_closure"],
+  "browser": ["complex_selector"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extracted component patch passed whitespace validation before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/complex_selector.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked without running the browser."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('ComplexSelector-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all four extracted evidence manifests with Python json.loads."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b", "ec5ee244", "--", "src/complex_selector", "src/icon", "src/tree_list", "src/popover", "assets/styles/components/complex-selector.css"],
+      "status": "passed",
+      "detail": "Component implementation, immediate shared APIs and component CSS match pinned main; no prerequisite production changes extracted. Existing exports and showcase mount are present on base."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "complex_selector", "--test", "complex_selector_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; no Cargo or builds run."
+    },
+    {
+      "command": ["node", "tests/complex_selector.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime, geometry and accessibility assertions deferred to coordinator; no Chrome or services started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 24996ffea757c1366c2f2dd27a8d129aa323c2c2. Created the unique component branch exactly from the pinned base in the assigned worktree, committed the extraction, and returned that same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, CSS/format/example checks and focused runtime checks remain coordinator-owned and unrun here.",
+    "Read saved agent-10 plan at the immutable source: closure-01/05/09/13 are saved applied results, not completion; parent-review remains held for coordinator review. No failed ComplexSelector assignment was present. Preserved all evidence, repair history and holds without changing assertions or implementing missing behavior.",
+    "Reviewed original-baseline-to-source and pinned-base-to-source diffs. The eight allowed component files retain saved changes absent from pinned main, so this is not no-change. Extracted dedicated files only; no shared-file hunks, generated CSS, plans, checklist, ledger, imports/exports or mounts changed. Browser withTarget helper already exists on base; no new fixture is supplied or claimed.",
+    "Remaining migration gates are preserved, not extraction dependencies: focus-before-close-notification needs actual-close acknowledgement in src/popover/popover.js forwarded through src/popover/use_popover.rs. Literal useGridFocus composition needs separately authorized reusable hook work or approval of the caller-owned roving-grid adaptation.",
+    "Pinned visual/raster parity still lacks reproducible upstream captures with viewport/theme/fonts/engine/states and an executable actual-output comparison, including all three templates. Native fruit table omits upstream emoji/supporting text. Staged deadline behavior intentionally follows the assigned Apply/Cancel contract rather than immediate-edit upstream behavior. No visual parity or adaptation approval is claimed.",
+    "Manual device/touch and assistive-technology spoken-output verification remain open. Historical check claims in saved notes are not fresh preparation evidence. No missing behavior was implemented."
+  ],
+  "shared_changes": {}
+}
