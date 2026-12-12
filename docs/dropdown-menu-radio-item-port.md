@@ -27,20 +27,34 @@ Reviewed Meta Astryx at `476a3153417dbf75c565f7df05b0784e94ddd59e`:
   group decides whether activation closes the popup; the family example keeps
   it open.
 
-## Regression coverage and remaining verification
+## Closure evidence
 
-`tests/dropdown_menu_radio_item.rs` checks row-level controlled and disabled
-attributes, the absence of sequential tab stops, and the required group.
-`tests/dropdown_menu_radio_item.browser.mjs` covers root and slot rendering,
-disabled accessibility-tree state, arrow/typeahead discovery, blocked keyboard
-and pointer activation, mouse-hover focus, exclusive selection, and both
-inherited close policies. The browser suite and Rust tests were not run here;
-focused execution is left to the coordinator.
+The saved queue at `f8e2af308` names `fedfe2b0` as its applied result. That
+commit is already in this branch, so no production code was changed. The pinned
+implementation, API docs, and `DropdownMenuRadioItem.spec.md` agree on required
+`value` and `label`, optional slots, and the lack of item-local variant, size,
+or color props. The Rust component signature has the same required inputs and
+no such visual props.
 
-Manual screen-reader announcements, touch and pen interaction, cross-browser
-behavior, and visual comparison against the published examples remain open.
-The checklist remains open.
+- `dropdown_menu_radio_item` (Rust) checks both controlled matches, including a
+  selected disabled row, and rejects a label string as a value match. It also
+  checks disabled and tab-stop attributes and the missing-group error boundary.
+- `dropdown_menu_radio_item` (browser) checks the mounted `menuitemradio` root,
+  slot order and omissions, the disabled Chromium accessibility-tree state,
+  focus via arrows and typeahead, inert keyboard and pointer activation, and
+  exclusive selection and both inherited close policies.
+- `dropdown_menu_radio_group` (browser) checks the same titled Model and On
+  completion groups, divider, and initial selections as the pinned
+  `DropdownMenuGroupWithSelectable` recipe. It asserts that selection moves
+  from Balanced to Fast to Thorough without closing Run settings.
 
-## Blocked implementation
+Rust and browser execution is left to the coordinator. The Chromium
+accessibility-tree assertion does not verify spoken output. No manual device
+or cross-browser checks were performed. The checklist remains open.
 
-None for the assigned radio-item requirements.
+Pinned appearance is not verified by these DOM tests. A visual comparison
+requires reproducible reference captures of the open `DropdownMenuGroupWithSelectable`
+recipe (template blob `12d35ca5e4cd3a63e849121718db21537fa5c9a9`) rendered with
+Core and the theme built at the pin, and pixel comparison against matching
+Dioxus captures in the same browser, viewport, DPR, font, theme, and input state.
+There is no radio-item-specific named template or pinned capture for this recipe.
