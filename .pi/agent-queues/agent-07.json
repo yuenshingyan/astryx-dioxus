@@ -80,7 +80,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2078bbd30b54927a7f920fde18b25264e635ec53"
+    }
   },
   {
     "id": "prepare-useDirection",

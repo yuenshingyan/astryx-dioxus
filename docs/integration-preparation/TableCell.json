@@ -1,0 +1,63 @@
+{
+  "component": "TableCell",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TableCell",
+  "commit": "80549e0836d5c0c4ab053cc936c7d12e77fa44d1",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TableCell-closure-01.json",
+    "docs/table-cell-port.md",
+    "tests/table_cell_closure.browser.mjs"
+  ],
+  "rust": ["table_cell"],
+  "browser": ["table_cell", "table_cell_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "80549e0836d5c0c4ab053cc936c7d12e77fa44d1"],
+      "status": "passed",
+      "detail": "Extracted component diff has no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/table_cell_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/TableCell-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Saved evidence JSON parsed on the component branch; evidence claims were not reverified at runtime."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "table_cell"],
+      "status": "not-run",
+      "detail": "Coordinator owns bounded Rust runtime verification and the full existing CI suite. No Cargo or dx commands run."
+    },
+    {
+      "command": ["node", "tests/table_cell.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run native semantics, header-reference, and density/divider browser assertions against the showcase."
+    },
+    {
+      "command": ["node", "tests/table_cell_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must execute the saved light/dark raster replay comparison; no Chrome, services, or captures run during preparation."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 5e6ccead62b10f9f681a3f743a02bda477de3973. Created the component branch exactly at the immutable preparation base in this assigned worktree, committed the extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results do not close requirements or the parent.",
+    "Read TableCell-closure-01 and TableCell-parent-review from .pi/agent-queues/agent-07.json via git show at the immutable source. The implementation assignment is saved applied at 2d79e1e7da24177ab6a2e44e40ed13dc35b003b6; parent review remains held for the coordinator. No TableCell failed assignment is recorded in that plan. Its recovery pointer f8e2af3084dc5cf820d73b6f300644979d4c2bbb names a Stack Toast commit, not additional TableCell implementation.",
+    "Compared original baseline to saved tip and pinned base to saved tip. The three extracted files are the complete saved TableCell follow-up. Cell implementation, exports, existing table_cell Rust/browser suites, card_metrics.mjs helper, and relevant fixtures are already present and unchanged on the pinned base. This is not no-change: the evidence JSON and closure browser suite are absent from the base, and port notes differ.",
+    "Reviewed CSS, imports/exports, and fixture mounts: TableCell and its props are exported through src/table/mod.rs and src/lib.rs; TableExamples mounts the quarterly fixture and the existing table_header showcase supplies project-hours-cell. Both IDs, quarterly row values, density/divider selectors, Neutral tokens, and local Figtree asset exist on the base. No separate table_cell showcase module or fixtures directory is required by the saved suite.",
+    "Excluded overlapping Table, header/body/footer/row, selection, filtering, pagination, tree, and infinite-scroll changes. The table.css saved delta adds filtering controls, not TableCell treatment. No production API, CSS, showcase mount, assertion, generated stylesheet, plan, checklist, or ledger was changed.",
+    "The scoped raster replay is not a full published-example comparison. Published visual parity and manual screen-reader header announcements remain open; no manual/device evidence is claimed. Inherited per-cell data-density reflection, container insets, glide dividers, and context-menu actions remain documented source differences outside this saved assignment. Parent review/approval remains with the coordinator."
+  ],
+  "shared_changes": {
+    "docs/table-cell-port.md": "Only TableCell-owned note hunks: clarify the pinned no-example metadata audit; retain inherited data-density and broader parity gaps under the saved source-differences heading; describe the new scoped raster replay and deferred coordinator/manual checks. No sibling component notes imported.",
+    "tests/table_cell_closure.browser.mjs": "Entire new file is the saved TableCell-only closure suite: independent pinned HTML/CSS replay, clones of existing project-hours-cell and quarterly-table body cells, and RGBA comparisons for standalone plus 12 parent density/divider combinations in both schemes. Its shared-path ledger classification does not imply sibling ownership; no other suite or fixture changes included."
+  }
+}
