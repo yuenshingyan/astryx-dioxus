@@ -554,7 +554,11 @@
       "tests/h_stack.rs",
       "tests/h_stack_closure.browser.mjs",
       "tests/h_stack_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "cc2c299ca386ceb7e708da08c0e8369ec319158a"
+    }
   },
   {
     "id": "prepare-SyntaxTheme",
