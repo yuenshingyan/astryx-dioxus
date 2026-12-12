@@ -1,0 +1,45 @@
+{
+  "component": "useTruncation",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useTruncation",
+  "commit": "15c79f1f697f4d43509a87396f38a0cd86f1ac88",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useTruncation-closure-01.json",
+    "docs/closure-evidence/useTruncation-closure-05.json",
+    "docs/use-truncation-port.md",
+    "examples/showcase/text.rs",
+    "examples/showcase/use_truncation.rs",
+    "tests/text.browser.mjs",
+    "tests/use_truncation.browser.mjs",
+    "tests/use_truncation.rs",
+    "tests/use_truncation_closure.browser.mjs"
+  ],
+  "rust": ["use_truncation"],
+  "browser": ["use_truncation", "use_truncation_closure", "text", "text_truncation", "heading"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Component extraction staged diff passed before commit; unstaged diff check also passed."},
+    {"command": ["node", "--check", "tests/use_truncation.browser.mjs"], "status": "passed", "detail": "Syntax only; no browser started."},
+    {"command": ["node", "--check", "tests/use_truncation_closure.browser.mjs"], "status": "passed", "detail": "Syntax only; no browser started."},
+    {"command": ["node", "--check", "tests/text.browser.mjs"], "status": "passed", "detail": "Syntax only for the narrowly extracted shared test update."},
+    {"command": ["python3", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/useTruncation-closure-01.json', 'docs/closure-evidence/useTruncation-closure-05.json']]"], "status": "passed", "detail": "Both saved evidence files parsed as JSON; evidence claims were not reverified."},
+    {"command": ["cargo", "test", "--locked", "--test", "use_truncation"], "status": "not-run", "detail": "All Rust/build checks deferred to coordinator under resource restrictions, including example, fmt, check, clippy and full CI."},
+    {"command": ["node", "tests/use_truncation.browser.mjs"], "status": "not-run", "detail": "All declared browser runtime suites deferred to coordinator; no Cargo, dx, Chrome or services started."}
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was 8a5c89eb27fdc929e5f80059a28ae616086515fe; component branch was created exactly at the pinned main base in the assigned worktree, then this worktree returned to detached QUEUE_TIP before writing this report.",
+    "Read the useTruncation assignments from .pi/agent-queues/agent-07.json at the immutable source: closure-01 applied c762a8fe63d2f2b82ff07d4286738e807b878d61, closure-05 applied d5441b66d3b27d298942add38541eeb1c39a62d7, parent-review held for coordinator review. Applied is not completion; no failed useTruncation assignment is recorded in that source plan.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against saved tip. These nine extracted paths are not already present unchanged on the pinned base. Production Text hook, shared observer scripts and Tooltip implementation already match the source; base exports use_truncation and TooltipProps and supplies TooltipProps::options/anchored. Required text_cdp helper and scheduling suite also match. No prerequisite implementation was imported.",
+    "Preserved closure-01's unresolved migration gates: zero while expanded retains stale outputs (requires permission to change src/text/use_truncation.js); fresh-root scheduling needs a pinned-behavior versus literal microtask decision and, if changed, permission for src/text/use_truncation.js, src/text/use_truncation.rs and tests/text_truncation.browser.mjs. These are existing completion holds, not extraction dependencies; no missing behavior was implemented.",
+    "No raster/pinned visual parity or manual device/spoken-output verification is claimed. Any appearance claim still requires reproducible pinned React/StyleX captures and actual rendered-output comparison. Parent approval remains held; saved port notes and evidence are retained unchanged.",
+    "Excluded examples/showcase.rs and src/hooks/mod.rs entirely: their saved hunks belong to other components. TextExamples is already mounted on base and the nested module in examples/showcase/text.rs also reaches text_patterns. Excluded independent Text inline/weight/type/clamp and flex min-width assertions from tests/text.browser.mjs. No CSS changes are owned by this fixture extraction; generated stylesheet, plans, checklist and ledger remain out of the component commit. No queue integration commits were merged or cherry-picked."
+  ],
+  "shared_changes": {
+    "examples/showcase/text.rs": "Only saved hook fixture integration: remove local native-title HookCell and its use_truncation import, load the Text-owned nested use_truncation showcase module, substitute TruncationExampleCell in the existing table and mount TruncationStatusExample. Other Text examples remain unchanged.",
+    "tests/text.browser.mjs": "Only the hook-table recovery contract hunk: replace native-title expectations with measured, closed sibling Tooltip full-path/description assertions; exclude exactly those two explicit hook tooltips from the existing eager Text tooltip census while retaining the rest of that assertion. Unrelated saved Text assertions are excluded."
+  }
+}

@@ -334,7 +334,11 @@
       "examples/showcase/text.rs",
       "src/hooks/mod.rs",
       "tests/text.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "36641a909659b2e360fbd28c68fed07498f0e053"
+    }
   },
   {
     "id": "prepare-usePressFeedback",
