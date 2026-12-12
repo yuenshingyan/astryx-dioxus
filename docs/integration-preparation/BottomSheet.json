@@ -1,0 +1,67 @@
+{
+  "component": "BottomSheet",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-BottomSheet",
+  "commit": "cfb16c979c640c7471d926bea9f940f4abf96b84",
+  "worktree": null,
+  "files": [
+    "docs/bottom-sheet-port.md",
+    "docs/closure-evidence/BottomSheet-closure-33.json",
+    "tests/bottom_sheet_closure.browser.mjs"
+  ],
+  "rust": ["bottom_sheet"],
+  "browser": ["bottom_sheet", "bottom_sheet_closure", "bottom_sheet_switcher"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["node", "--check", "tests/bottom_sheet_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the extracted component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/BottomSheet-closure-33.json'))"],
+      "status": "passed",
+      "detail": "Saved evidence parses as JSON; historical evidence was preserved, not reverified."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Staged component extraction has no whitespace errors; unstaged diff check also passed."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "bottom_sheet"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator under the no-build preparation policy."
+    },
+    {
+      "command": ["node", "tests/bottom_sheet.browser.mjs"],
+      "status": "not-run",
+      "detail": "Existing browser regression suite deferred to coordinator; no Chrome or service started."
+    },
+    {
+      "command": ["node", "tests/bottom_sheet_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Extracted standalone flow suite requires coordinator-owned showcase and CDP endpoints."
+    },
+    {
+      "command": ["node", "tests/bottom_sheet_switcher.browser.mjs"],
+      "status": "not-run",
+      "detail": "Existing retained-exit/inert browser assertions deferred to coordinator."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 4755732047150376158c06ef01ac1a4d05b043ba. Created the component branch with git switch -c from the exact pinned base, committed extraction, and returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied assignment BottomSheet-closure-33 is local integration only.",
+    "Read BottomSheet assignments from .pi/agent-queues/agent-09.json at the immutable source. BottomSheet-closure-01, -05, -09, -13, -17, -21, -25 and -29 remain failed after focused browser failures; their earlier recovery records report exit 143. No failed patches were recovered or reimplemented. BottomSheet-parent-review remains held for coordinator review after all requirements and manual gates.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source and the pinned preparation base to saved source. The three extracted files are the saved additions absent from the pinned base, so this is not no-change. Existing BottomSheet implementation, showcase flow files, component CSS and existing focused tests have no saved-wave difference requiring extraction.",
+    "Reviewed imports/exports, existing ReviewFlow and NotificationFlow hosts and showcase mounts: the base already exports BottomSheet APIs and mounts BottomSheetExamples and BottomSheetSwitcherExamples. The new script imports existing tests/card_metrics.mjs and uses existing labels, standalone state attributes, dimmer and height contracts. No missing extraction prerequisite was identified; unrelated src/lib.rs saved-wave changes were excluded.",
+    "All three extracted paths are component-owned, not shared ledger candidates. The port-note append records only BottomSheet 33-34 coverage, readiness repair and limitations; evidence and browser script are copied unchanged from source. No shared-file hunks, production behavior, APIs, CSS, fixtures, generated assets, plans, checklist or integration ledger were changed.",
+    "Pinned appearance remains unverified: no bottom-sheet-closure reference fixtures exist. Both pinned React flow templates need reproducible per-step captures at fixed viewport/theme/fonts/browser, matching Rust captures and executable raster comparison. Existing select/checkbox adaptation differs from upstream RadioList/CheckboxList; the doc/TSX height discrepancy remains documented.",
+    "Real iOS/Android keyboard and touch checks, cross-engine focus/top-layer verification, spoken-output and visual comparisons remain open. Existing motion, short-viewport and DOM-batch replacement limitations remain in port notes. Parent closure and any approval decisions remain coordinator-owned; no manual or approval evidence is fabricated.",
+    "Historical ca352c4c Rust success/readiness failure and Node mock results in saved evidence are not checks performed in this preparation. Coordinator must run focused runtime suites and full CI on the exact component head before publication."
+  ],
+  "shared_changes": {}
+}

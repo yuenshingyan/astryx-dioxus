@@ -629,7 +629,11 @@
       "docs/bottom-sheet-port.md",
       "docs/closure-evidence/BottomSheet-closure-33.json",
       "tests/bottom_sheet_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "dbdd18665462e1d64814a60f181750ef162273b6"
+    }
   },
   {
     "id": "prepare-RichTextEditor",
