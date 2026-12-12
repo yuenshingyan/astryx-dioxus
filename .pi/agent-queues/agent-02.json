@@ -556,7 +556,11 @@
       "tests/avatar_group.browser.mjs",
       "tests/avatar_group.rs",
       "tests/avatar_group_overflow.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fc3a5e8d3acc241758c0e91c73987d613aac4bf0"
+    }
   },
   {
     "id": "prepare-ChatSendButton",
