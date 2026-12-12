@@ -21,7 +21,11 @@
       "tests/avatar_group.rs",
       "tests/avatar_group_overflow.rs",
       "tests/avatar_status_dot_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1da19586c30c736e215445f6362c5e712d9459fb"
+    }
   },
   {
     "id": "prepare-ListItem",
