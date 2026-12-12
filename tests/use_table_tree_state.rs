@@ -17,7 +17,11 @@ struct Row(u32, &'static [Row]);
 
 impl TableTreeChildren for Row {
     fn tree_children(&self, name: &str) -> &[Self] {
-        if name == "reports" { self.1 } else { &[] }
+        if name == "reports" || name == "children" {
+            self.1
+        } else {
+            &[]
+        }
     }
 }
 
@@ -28,6 +32,7 @@ impl TableTreeIdProperties for Row {
 }
 
 const NESTED: &[Row] = &[Row(8, &[]), Row(3, &[Row(7, &[]), Row(1, &[Row(0, &[])])])];
+const LAZY_LOADED_ROWS: &[Row] = &[Row(8, &[Row(9, &[])]), NESTED[1]];
 
 struct Probe {
     data: RefCell<&'static [Row]>,
@@ -40,6 +45,9 @@ struct Probe {
     is_sorted: bool,
     indent: TableTreeIndent,
     id_property: Option<&'static str>,
+    has_string_id_function: bool,
+    uses_default_children_key: bool,
+    loads_on_change: bool,
 }
 
 struct Snapshot {
@@ -63,6 +71,9 @@ impl Default for Probe {
             is_sorted: false,
             indent: TableTreeIndent::default(),
             id_property: None,
+            has_string_id_function: false,
+            uses_default_children_key: false,
+            loads_on_change: false,
         }
     }
 }
@@ -128,14 +139,27 @@ fn render_probe(probe: Rc<Probe>) -> Element {
     let sort = use_table_sortable_state(sort_config);
     let change = EventHandler::new({
         let probe = Rc::clone(&probe);
-        move |next| probe.notices.borrow_mut().push(next)
+        move |next: TableTreeExpandedIds| {
+            if probe.loads_on_change && next.contains("8") {
+                probe.data.replace(LAZY_LOADED_ROWS);
+            }
+            probe.notices.borrow_mut().push(next);
+        }
     });
     let id_key = probe.id_property.map_or_else(
-        || TableTreeIdKey::function(|row: &Row| row.0),
+        || {
+            if probe.has_string_id_function {
+                TableTreeIdKey::function(|row: &Row| row.0.to_string())
+            } else {
+                TableTreeIdKey::function(|row: &Row| row.0)
+            }
+        },
         TableTreeIdKey::property,
     );
     let mut config = UseTableTreeStateConfig::new(rows, id_key);
-    config.children_key = probe.children_key;
+    if !probe.uses_default_children_key {
+        config.children_key = probe.children_key;
+    }
     config.ownership = match probe.controlled_ids.borrow().clone() {
         Some(expanded_ids) => TableTreeOwnership::Controlled {
             expanded_ids,
@@ -293,9 +317,51 @@ fn sortable_state_only_reorders_siblings_and_indent_reaches_the_selected_column(
 }
 
 #[test]
+fn default_tree_presentation_uses_medium_indent_and_first_column() {
+    let (probe, dom) = Probe {
+        default_ids: RefCell::new(vec!["3", "1"]),
+        ..Probe::default()
+    }
+    .mount();
+    probe.assert_view(&[8, 3, 7, 1, 0], &["3", "1"], TableTreeExpansion::All);
+    let html = dioxus_ssr::render(&dom);
+    let cells: Vec<_> = html.split("</td>").collect();
+    assert_eq!(html.matches("astryx-table-tree__cell").count(), 5);
+    for pair in cells[..10].chunks_exact(2) {
+        assert!(pair[0].contains("astryx-table-tree__cell"));
+        assert!(!pair[1].contains("astryx-table-tree__cell"));
+    }
+    assert!(html.contains("calc(1 * var(--spacing-4))"));
+    assert!(html.contains("calc(2 * var(--spacing-4))"));
+    assert!(!html.contains("var(--spacing-3)"));
+    assert!(!html.contains("var(--spacing-6)"));
+}
+
+#[test]
+fn collapsed_subtrees_are_absent_from_rendered_rows_not_css_hidden() {
+    let (probe, mut dom) = Probe::default().mount();
+    for is_expanded in [false, true, false, true] {
+        if is_expanded {
+            probe.expand();
+        } else {
+            probe.collapse();
+        }
+        dom.render_immediate_to_vec();
+        let html = dioxus_ssr::render(&dom);
+        assert_eq!(html.matches("<tr").count(), if is_expanded { 5 } else { 2 });
+        for id in [7, 1, 0] {
+            assert_eq!(html.contains(&format!("First {id}")), is_expanded);
+            assert_eq!(html.contains(&format!("Second {id}")), is_expanded);
+        }
+        assert!(html.contains("First 8"));
+        assert!(html.contains("First 3"));
+    }
+}
+
+#[test]
 fn flat_data_produces_no_tree_markup() {
     let (probe, dom) = Probe {
-        children_key: "children",
+        data: RefCell::new(&[Row(8, &[]), Row(3, &[])]),
         ..Probe::default()
     }
     .mount();
@@ -303,6 +369,56 @@ fn flat_data_produces_no_tree_markup() {
     let html = dioxus_ssr::render(&dom);
     assert!(!html.contains("astryx-table-tree__"));
     assert!(!html.contains("aria-expanded"));
+}
+
+#[test]
+fn default_children_key_supports_string_function_ids_and_iterable_defaults() {
+    let (probe, dom) = Probe {
+        uses_default_children_key: true,
+        has_string_id_function: true,
+        default_ids: RefCell::new(vec!["3", "1", "3"]),
+        ..Probe::default()
+    }
+    .mount();
+    probe.assert_view(&[8, 3, 7, 1, 0], &["3", "1"], TableTreeExpansion::All);
+    let html = dioxus_ssr::render(&dom);
+    // This fixture has no header cells; only parents 3 and 1 render disclosures.
+    assert_eq!(html.matches("aria-expanded=\"true\"").count(), 2);
+}
+
+#[test]
+fn change_callback_can_load_children_in_both_ownership_modes() {
+    for is_controlled in [false, true] {
+        let (probe, mut dom) = Probe {
+            is_lazy: true,
+            loads_on_change: true,
+            controlled_ids: RefCell::new(is_controlled.then(Rc::default)),
+            ..Probe::default()
+        }
+        .mount();
+        probe.expand();
+        let next = Rc::clone(&probe.notices.borrow()[0]);
+        assert_eq!(*next, id_set(&["8"]));
+        assert_eq!(probe.notices.borrow().len(), 1);
+        // The caller loads data in the notification, independently of expansion ownership.
+        rerender(&mut dom);
+        if is_controlled {
+            probe.assert_view(&[8, 3], &[], TableTreeExpansion::None);
+            probe.controlled_ids.replace(Some(next));
+            rerender(&mut dom);
+        }
+        probe.assert_view(&[8, 9, 3], &["8"], TableTreeExpansion::All);
+        probe.collapse();
+        rerender(&mut dom);
+        assert_eq!(probe.notices.borrow().len(), 2);
+        assert!(probe.notices.borrow()[1].is_empty());
+        if is_controlled {
+            probe.assert_view(&[8, 9, 3], &["8"], TableTreeExpansion::All);
+            probe.controlled_ids.replace(Some(Rc::default()));
+            rerender(&mut dom);
+        }
+        probe.assert_view(&[8, 3], &[], TableTreeExpansion::None);
+    }
 }
 
 #[test]
