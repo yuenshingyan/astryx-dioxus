@@ -20,6 +20,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${input}.focus()`);
   await waitFor(open);
   assert.equal(await evaluate(`${list}.querySelectorAll('[role=option]').length`), 3);
+  // Existing default rows preserve metadata and option ownership. This does not
+  // exercise the upstream renderItem API, which standalone BaseTypeahead lacks.
+  assert.deepEqual(await evaluate(`Array.from(${list}.querySelectorAll('[role=option]'), option => ({
+    text: option.textContent, selected: option.getAttribute('aria-selected'),
+    nestedOptions: option.querySelectorAll('[role=option]').length
+  }))`), [
+    {text: 'ReactUI library', selected: 'false', nestedOptions: 0},
+    {text: 'RemixWeb framework', selected: 'false', nestedOptions: 0},
+    {text: 'Next.jsWeb framework', selected: 'false', nestedOptions: 0},
+  ]);
+  await key('ArrowUp', 38);
+  await waitFor(`${active} === 'Next.jsWeb framework'`);
+  assert.equal(await evaluate(`document.activeElement === ${input}`), true);
+  assert.equal(await evaluate(`${list}.querySelectorAll('[aria-selected=true]').length`), 1);
+  await key('ArrowDown', 40);
+  await waitFor(`${active} === 'ReactUI library'`);
+  assert.equal(await evaluate(`document.activeElement === ${input}`), true);
   await send('Input.insertText', {text:'nEx'});
   await waitFor(`${list}.querySelectorAll('[role=option]').length === 1`);
   await key('ArrowDown', 40);
