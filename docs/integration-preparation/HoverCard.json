@@ -1,0 +1,47 @@
+{
+  "component": "HoverCard",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-HoverCard",
+  "commit": "5eae61fa2be6ac0cbd3f817a422f8625def6fe5b",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/HoverCard-closure-01.json",
+    "docs/closure-evidence/HoverCard-closure-05.json",
+    "docs/closure-evidence/HoverCard-closure-09.json",
+    "docs/closure-evidence/HoverCard-closure-13.json",
+    "docs/hover-card-port.md",
+    "examples/showcase/hover_card.rs",
+    "tests/hover_card.browser.mjs",
+    "tests/hover_card_closure.browser.mjs",
+    "tests/hover_card_closure.rs"
+  ],
+  "rust": ["hover_card", "hover_card_closure"],
+  "browser": ["hover_card", "hover_card_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Component extraction staged diff passed whitespace validation before commit."},
+    {"command": ["node", "--check", "tests/hover_card.browser.mjs"], "status": "passed", "detail": "Syntax only, run on the extracted component branch."},
+    {"command": ["node", "--check", "tests/hover_card_closure.browser.mjs"], "status": "passed", "detail": "Syntax only, run on the extracted component branch."},
+    {"command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('HoverCard-closure-*.json')]"], "status": "passed", "detail": "Parsed all four extracted HoverCard closure evidence files; historical evidence was preserved, not reverified."},
+    {"command": ["cargo", "test", "--locked", "--test", "hover_card", "--test", "hover_card_closure"], "status": "not-run", "detail": "Coordinator must run focused Rust suites with bounded build resources; no Cargo commands run during preparation."},
+    {"command": ["node", "tests/hover_card.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator; no Chrome, dx, services, or builds started."},
+    {"command": ["node", "tests/hover_card_closure.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator; syntax validation is not execution."}
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, format/lint, example builds, and runtime checks remain unrun in this preparation.",
+    "QUEUE_TIP was e60021fc1b9e82a8d96dac924b595f1b62c5e4ce. Created the component branch directly from the immutable main base in this assigned worktree; committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Read HoverCard assignments from .pi/agent-queues/agent-01.json using git show at the immutable saved-wave tip. Four closure assignments were saved applied, each preserving an earlier worker-exit-143 failure in recovery metadata; applied is not completion. HoverCard-parent-review remains held for coordinator review, including manual and prose-only gates. No plans, checklist, or integration ledger were changed.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main with the final saved source. Production src/hover_card and modal-and-popover.css are already identical to saved source on pinned main; required enum/API exports and HoverCardExamples mount already exist. Saved closure additions are absent from pinned main, so this is not no-change. No prerequisite implementation or API change was needed for extraction.",
+    "Shared showcase ownership was checked against saved file history: excluded HoverCardHookPolicyProbe and its mount, introduced by separate useHoverCard work. Retained only HoverCard-owned policy, scalar/first-element, and corrective-context fixtures. No saved tests/fixtures/hover-card-closure changes exist to extract; no reference captures were fabricated.",
+    "Existing migration gates remain: actual pinned-upstream captures with viewport/DPR/theme/font/state metadata and executable raster comparisons are missing. Profile heading/calendar and initial-open descriptor-versus-TSX differences remain documented. DOM/geometry assertions do not prove visual parity. Manual device, reading-order, pen, and spoken-output checks are not claimed; coordinator parent approval remains outstanding.",
+    "Existing out-of-scope parity limitations remain documented: document-wide topmost Escape needs shared src/layer/mod.rs and src/layer/use_layer.rs coordination plus src/dialog/dialog.js, src/popover/popover.js and src/popover/use_popover.js participation. Corrective template hosting does not support fullstack hydration because the Dioxus hydration walker does not traverse template.content; Chromium SVG foreignObject anchors remain unsupported. These are preserved migration limitations, not prerequisites for extracting the saved scoped-contract tests."
+  ],
+  "shared_changes": {
+    "docs/hover-card-port.md": "Append only the four HoverCard closure follow-ups and their historical test-repair notes. Preserve original port notes, missing raster/manual gates, reference differences, and shared-dismissal/hydration limitations; no useHoverCard port notes imported.",
+    "examples/showcase/hover_card.rs": "Import the three already-exported HoverCard policy enums; add mounts for HoverCardPolicyExamples, HoverCardClosureExamples, and HoverCardContextExamples. Append ref-less first-element helper, scalar/enablement/rich-content fixtures (including saved numeric interpolation repair), hosting contexts, and focus/touch/indication matrices. Exclude the separate useHoverCard direct-hook probe and mount from the saved shared file; keep existing examples untouched.",
+    "tests/hover_card.browser.mjs": "Retain HoverCard-owned saved hunks: exact initially-open showcase content; two-frame anchor geometry synchronization without weakened assertions; direct-hook recipe ARIA/content checks assigned by HoverCard:10; both glossary definitions and real corrective-hosting contexts; full profile pointer/focus/content checks; supplementary link-preview content/noninteractive assertions. All original assertions remain; no unrelated suites or production behavior imported."
+  }
+}

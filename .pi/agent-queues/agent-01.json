@@ -677,7 +677,11 @@
       "docs/hover-card-port.md",
       "examples/showcase/hover_card.rs",
       "tests/hover_card.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "170b94fae971eb97b1d55ccfa3ed99021e1368b0"
+    }
   },
   {
     "id": "prepare-PowerSearch",
