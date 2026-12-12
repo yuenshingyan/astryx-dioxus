@@ -1,0 +1,50 @@
+{
+  "component": "StackItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-StackItem",
+  "commit": "5e6b7c6e44be17eb225f7b63d543c316e5835ba0",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/StackItem-closure-03.json",
+    "docs/closure-evidence/StackItem-closure-06.json",
+    "docs/stack-item-port.md",
+    "examples/showcase/stack_item.rs",
+    "tests/fixtures/stack-item-closure/README.md",
+    "tests/fixtures/stack-item-closure/reference.html.gz",
+    "tests/fixtures/stack-item-closure/reference.tsx",
+    "tests/stack_item.browser.mjs",
+    "tests/stack_item_closure.browser.mjs"
+  ],
+  "rust": ["stack_item"],
+  "browser": ["stack_item", "stack_item_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Component extraction checked before commit; no whitespace errors."},
+    {"command": ["node", "--check", "tests/stack_item.browser.mjs"], "status": "passed", "detail": "Syntax only on the component branch; no browser execution."},
+    {"command": ["node", "--check", "tests/stack_item_closure.browser.mjs"], "status": "passed", "detail": "Syntax only on the component branch; raster assertions were not executed."},
+    {"command": ["python3", "-B", "-"], "status": "passed", "detail": "Parsed StackItem evidence JSON; decompressed reference gzip and checked documented HTML SHA-256 a0f87270e4d4737d8bd2afdf404e8749937db99029f981237667761aa1f29f45, source marker, embedded font hash and bytes against the repository asset. No fixture regeneration or build."},
+    {"command": ["cargo", "test", "--locked", "--test", "stack_item"], "status": "not-run", "detail": "Focused Rust suite delegated to coordinator; Cargo, dx, builds and full CI were not run."},
+    {"command": ["node", "tests/stack_item.browser.mjs"], "status": "not-run", "detail": "Coordinator must run against the exact component commit with showcase and bounded browser resources."},
+    {"command": ["node", "tests/stack_item_closure.browser.mjs"], "status": "not-run", "detail": "Matched upstream/Rust raster comparison remains unexecuted; no Chrome or service started."}
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded as 9c2a8c3553a1852717ff886304ae732d83ebdf49 before switching. Created prep/component-StackItem with git switch -c from the exact pinned base in this assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied outcomes are local integration results, not completion evidence.",
+    "Read StackItem assignments in .pi/agent-queues/agent-05.json via git show at the immutable source. StackItem-closure-03 and StackItem-closure-06 were applied; no failed StackItem assignment was recorded. StackItem-closure-04 remains held for actual manual accessibility output, and StackItem-parent-review remains held for coordinator review after every gate.",
+    "Original-baseline-to-source and pinned-main-to-source comparisons retain the same StackItem deltas. The nine extracted paths match saved source bytes, and are not already on the pinned base. No queue integration commits were merged or cherry-picked.",
+    "Reviewed imports/exports, showcase mount, CSS and shared observer dependencies: existing HStack/VStack, StackItem, Card/Text, internationalization, size/spacing APIs, card_metrics helper, font asset and showcase mount are already on the base. Stack/Card/Text, scroll-region implementation, shared resize observer and stack CSS have no base-to-source changes needed by this extraction. No production API or CSS change was extracted.",
+    "Excluded docs/stack-port.md, tests/stack_patterns.browser.mjs and tests/stack_raster_residuals.py: their final saved hunks belong to Stack Directions/Fill, Avatar and published-catalog comparisons, not these StackItem assignments. Overlapping scope is not ownership.",
+    "Existing migration blocker preserved, not implemented: StackItem:03 static rendering still calls use_scroll_region. Literal pinned hook-free ownership requires permission for src/hooks/stack_item_scroll_region.rs and src/hooks/mod.rs; moving the client island into src/stack requires explicit ownership approval. This is not a prerequisite to extracting the saved verification-only work.",
+    "Manual keyboard/screen-reader and non-Chromium AR1/AR2 checks remain open; Chrome AX names and programmatic scroll are not spoken-output or keyboard evidence. StackItem:04 naming/live-root runtime follow-up and coordinator parent approval remain open. StackItem:06/07 exact RGBA comparisons must actually run before claiming raster parity.",
+    "Generated assets/astryx.css, .pi plans, checklist and integration ledger were not extracted or changed. Full shared checks and CI remain coordinator-owned. No implementation was redone or assertions weakened."
+  ],
+  "shared_changes": {
+    "docs/stack-item-port.md": "Only the three StackItem-owned saved hunks: default-scroll and lifecycle probe description, new pinned recipe raster comparison instructions, and precise existing static-path ownership/approval blocker. All other notes are unchanged from the base.",
+    "examples/showcase/stack_item.rs": "Only the saved five-line VStack fill probe with omitted is_scrollable, used by StackItem's default-scroll assertions. Existing imports and showcase mount already exist; no Stack or other component example changes.",
+    "tests/stack_item.browser.mjs": "Only saved StackItem resource instrumentation/default-off assertions: track default and sibling roots, sum existing shared-observer lease counts, and verify sibling subscriptions survive disable/unmount. Existing assertions retained and no observer implementation changes.",
+    "tests/stack_item_closure.browser.mjs": "New file wholly owned by StackItem-closure-06 despite shared-candidate classification: captures the two StackItem recipe rows and compares nonblank decoded RGBA pixels to the pinned upstream fixture with an unchanged zero-difference assertion."
+  }
+}
