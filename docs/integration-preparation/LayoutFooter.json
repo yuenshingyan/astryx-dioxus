@@ -1,0 +1,75 @@
+{
+  "component": "LayoutFooter",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-LayoutFooter",
+  "commit": "118c1e968f25d30950c8cecacef2b1e3081a4fe5",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/LayoutFooter-closure-02.json",
+    "docs/closure-evidence/LayoutFooter-closure-05.json",
+    "docs/layout-footer-port.md",
+    "examples/showcase/layout_footer.rs",
+    "tests/layout_footer.browser.mjs",
+    "tests/layout_footer.rs",
+    "tests/layout_footer_closure.browser.mjs"
+  ],
+  "rust": ["layout_footer", "layout"],
+  "browser": ["layout_footer", "layout_footer_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all seven staged extraction files before the component commit."
+    },
+    {
+      "command": ["node", "--check", "tests/layout_footer.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the extracted component branch."
+    },
+    {
+      "command": ["node", "--check", "tests/layout_footer_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; screenshot comparisons were not executed."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed both extracted LayoutFooter closure-evidence files with json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "layout_footer", "--test", "layout"],
+      "status": "not-run",
+      "detail": "Coordinator-owned focused Rust runtime checks; no Cargo, dx, or builds run."
+    },
+    {
+      "command": ["node", "tests/layout_footer.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run against its bounded showcase/browser resources."
+    },
+    {
+      "command": ["node", "tests/layout_footer_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must execute exact RGBA comparisons; no Chrome or services started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was a728118edd8666b5e5bfe1af1b2898c313aaa128. Created the component branch with git switch -c at the exact pinned base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are local integration records, not completion evidence.",
+    "Read the saved-tip agent-04 source plan: LayoutFooter-closure-02 and LayoutFooter-closure-05 are applied; LayoutFooter-parent-review remains held for coordinator review after every requirement and manual/prose gate is resolved. No Footer failed assignment was recorded in that plan.",
+    "Compared the original baseline, saved tip and pinned preparation base. The seven extracted Footer files still differ from the pinned main base; this is not a no-change result. Production src/layout, Layout CSS, Toast pattern helper, card_metrics helper and the existing Footer showcase registration need no saved changes for this extraction. Existing Footer API exports and recipe dependencies are already present at the base.",
+    "Excluded overlapping Layout, LayoutContent, LayoutHeader and LayoutPanel docs, tests and probes: their saved hunks concern their own contracts, not Footer ownership. No generated CSS, plans, checklist or ledger was extracted.",
+    "The new visual suite contains its own inline Shadow DOM pinned-source replay; it does not require a missing external fixture. Exact RGBA assertions remain unchanged and unrun. It is not evidence from a published upstream catalog build.",
+    "Manual keyboard scrolling, screen-reader speech, other engines, Toast paint/timing and coordinator parent approval remain open. No manual, raster pass or approval is fabricated. Full CI, Rust formatting/linting and WASM/example runtime checks were not run in this preparation."
+  ],
+  "shared_changes": {
+    "docs/layout-footer-port.md": "Only Footer handoff sections replace the old open-verification paragraph: saved closure-02/05 test descriptions and explicit remaining verification gates. No other component notes were imported.",
+    "examples/showcase/layout_footer.rs": "Only the Footer padding probe's inherited band gains a 3.5rem height and caller-owned status output, required by the saved Footer contract assertion. Named recipes and mounts remain unchanged.",
+    "tests/layout_footer.browser.mjs": "Only saved Footer assertions: recipe titles/slots/dividers/button variants, real Card displacement with pinned footer geometry, and the CSS-height status output. Existing keyboard, Toast, AX and modal assertions remain intact.",
+    "tests/layout_footer.rs": "Only the default Footer absence assertion expands to reject finite variant/size/color attributes; no Header or shared Layout assertions imported.",
+    "tests/layout_footer_closure.browser.mjs": "New Footer-only suite includes inline source replays for Actions and Showcase and exact decoded RGBA comparisons in both modes, directions and frame sizes; imports the existing unchanged card_metrics helper."
+  }
+}
