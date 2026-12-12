@@ -57,6 +57,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       getComputedStyle(home).paddingInlineStart];
   })()`), ['SPAN', 'astryx-nav-icon custom-mark raw-mark', '1', '44px', '40px', '25%', -1,
     null, 'A', 'page', 'A', null, '0px', '0px']);
+  for (const id of ['nav-icon-workspace', 'nav-icon-home']) {
+    const hostMarks = await evaluate(`Array.from(document.querySelectorAll('#${id} .astryx-nav-icon'), mark => {
+      const glyph = mark.querySelector('.astryx-icon svg');
+      const box = glyph.getBoundingClientRect();
+      const markBox = mark.getBoundingClientRect();
+      return [mark.tagName, mark.closest('a')?.id, mark.hasAttribute('role'), mark.hasAttribute('tabindex'),
+        !!mark.querySelector('button, a, [role="button"], [tabindex]'), box.width, box.height,
+        Math.abs(box.left + box.width / 2 - markBox.left - markBox.width / 2) < 0.02,
+        Math.abs(box.top + box.height / 2 - markBox.top - markBox.height / 2) < 0.02];
+    })`);
+    assert.deepEqual(hostMarks, [['SPAN', id, false, false, false, 20, 20, true, true]], id);
+  }
 
   const {root} = await send('DOM.getDocument');
   for (const [selector, role, name] of [
