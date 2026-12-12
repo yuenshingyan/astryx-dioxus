@@ -447,7 +447,11 @@
       "docs/field-status-port.md",
       "tests/field_status.browser.mjs",
       "tests/field_status_announcement.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d912e5eef0a91912177ff6bc59008b9bc9b77954"
+    }
   },
   {
     "id": "prepare-useTableRowsVirtualization",
