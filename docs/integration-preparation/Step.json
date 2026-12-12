@@ -1,0 +1,58 @@
+{
+  "component": "Step",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Step",
+  "commit": "a78d608c46ba91b6e11c5c09f3a8129856ed6fd0",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Step-closure-01.json",
+    "docs/closure-evidence/Step-closure-05.json",
+    "docs/closure-evidence/Step-closure-09.json",
+    "docs/step-port.md",
+    "tests/step.browser.mjs",
+    "tests/step_closure.rs"
+  ],
+  "rust": ["step", "step_closure"],
+  "browser": ["step"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "a78d608c46ba91b6e11c5c09f3a8129856ed6fd0"],
+      "status": "passed",
+      "detail": "Exact component extraction has no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/step.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch before returning to QUEUE_TIP; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in sorted(Path('docs/closure-evidence').glob('Step-closure-*.json'))]"],
+      "status": "passed",
+      "detail": "Parsed all three extracted Step closure evidence documents on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "step", "--test", "step_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks and the full shared check suite are deferred to coordinator bounded build resources; no Cargo or dx invoked."
+    },
+    {
+      "command": ["node", "tests/step.browser.mjs"],
+      "status": "not-run",
+      "detail": "Runtime browser suite deferred to coordinator; no Chrome, service, or browser build started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was ba96d8481ae9cc756c7d6d52f1d5c7f6c2cd5ff7; this same assigned worktree returned to detached QUEUE_TIP before writing this report. The component commit remains reachable through prep/component-Step.",
+    "Read Step assignments from .pi/agent-queues/agent-01.json using git show at the immutable source. Step-closure-01/05/09 are saved applied results, not completion; each preserves recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and prior failure 'worker exited with code 143'. Step-parent-review remains held for coordinator review after every requirement and manual/prose gate is resolved.",
+    "Compared saved source against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. The six extracted paths still differ from pinned main, so this is not no-change. Preserved final saved Step test fixtures, including both runtime-construction repairs, all assertions, port notes and evidence without implementing behavior.",
+    "Step/Stepper source, Spinner source, Step CSS source, examples/showcase/step.rs, tests/step.rs and tests/card_metrics.mjs match the source at the preparation base. Existing src/lib.rs and stepper module exports expose the required APIs; examples/showcase.rs already mounts StepExamples and StepperExamples. No Step closure fixture directory exists in the saved tree. No missing prerequisite was identified by static review; runtime results are not claimed.",
+    "Shared candidates were reviewed, not assumed owned: docs/stepper-port.md additions document Stepper-closure-01/05/09/13; examples/showcase/stepper.rs imports/mount/function add StepperClosureStates; tests/stepper.browser.mjs adds Stepper disabled keyboard/AX and transition/reduced-motion assertions. All belong to Stepper and were excluded. The Step browser rail check uses an existing Stepper on-track example already on the base. No shared-file hunk was extracted.",
+    "Pinned appearance remains blocked on reproducible React/StyleX captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/device scale, theme, fonts, browser version and capture recipe, followed by implemented and executed raster comparisons. DOM, computed style, geometry and AX assertions do not prove visual parity.",
+    "Manual light/dark, forced-color, mixed-density, narrow/RTL and device comparisons and spoken screen-reader output remain unverified. The documented small-versus-medium Spinner adaptation is retained without a new approval or visual-equivalence claim. Parent closure/approval remains coordinator-owned. Coordinator handles generated CSS and full CI before publishing; generated CSS, plans, checklist and ledger are excluded."
+  ],
+  "shared_changes": {}
+}
