@@ -349,7 +349,11 @@
       "docs/breadcrumbs-port.md",
       "tests/breadcrumbs.browser.mjs",
       "tests/breadcrumbs_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0cded5b728cca2ca3586ffc8d879a6d110093b00"
+    }
   },
   {
     "id": "prepare-usePowerSearchConfig",

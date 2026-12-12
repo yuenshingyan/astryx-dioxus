@@ -1,0 +1,68 @@
+{
+  "component": "BreadcrumbItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-BreadcrumbItem",
+  "commit": "694f946d76f1936e01f1a1aa8b2043591ddebb50",
+  "worktree": null,
+  "files": [
+    "docs/breadcrumb-item-port.md",
+    "docs/closure-evidence/BreadcrumbItem-closure-01.json",
+    "docs/closure-evidence/BreadcrumbItem-closure-05.json",
+    "tests/breadcrumb_item.browser.mjs",
+    "tests/breadcrumb_item_closure.rs"
+  ],
+  "rust": ["breadcrumb_item", "breadcrumb_item_closure", "breadcrumbs"],
+  "browser": ["breadcrumb_item", "breadcrumbs"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Passed on the staged five-file component extraction before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/breadcrumb_item.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved item browser suite syntax checked on the component branch; no browser launched."
+    },
+    {
+      "command": ["node", "--check", "tests/breadcrumbs.browser.mjs"],
+      "status": "passed",
+      "detail": "Existing pinned-base parent browser suite syntax checked; no saved parent changes extracted."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(Path(p).read_text()) for p in ['docs/closure-evidence/BreadcrumbItem-closure-01.json','docs/closure-evidence/BreadcrumbItem-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence manifests parsed on the component branch; historical claims were preserved, not rerun."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "breadcrumb_item", "--test", "breadcrumb_item_closure", "--test", "breadcrumbs"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to coordinator; no Cargo, dx, builds, or full CI run during preparation."
+    },
+    {
+      "command": ["node", "tests/breadcrumb_item.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite deferred to coordinator with integrated showcase; no Chrome or services started."
+    },
+    {
+      "command": ["node", "tests/breadcrumbs.browser.mjs"],
+      "status": "not-run",
+      "detail": "Existing parent menu keyboard suite deferred to coordinator; not executed locally."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Saved applied assignments are local integration outcomes only.",
+    "QUEUE_TIP was ccbe53760dcc6902fa99b4fec7c8c4f789efbcf8. Created the component branch with git switch -c from the exact pinned base in this same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Read BreadcrumbItem assignments from .pi/agent-queues/agent-08.json using git show at the immutable saved-wave tip. Both closure assignments retain previous failed recovery results (worker exit 143); parent review remains held and coordinator-owned.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against the saved tip. The five extracted files have saved changes absent from the preparation base; this is not no-change. Their content is taken from the final saved tip, not queue integration commits.",
+    "Reviewed imports/exports, BreadcrumbItem production branches, CSS, browser helper, showcase mounts and fixtures. src/breadcrumbs, assets/styles/components/breadcrumbs.css, both breadcrumb showcase modules and tests/card_metrics.mjs have no diff between pinned base and source. Public BreadcrumbItem/Breadcrumbs and DropdownMenu data APIs already exist on the base; no prerequisite implementation is needed to extract these verification-only changes.",
+    "Shared candidates docs/breadcrumbs-port.md, tests/breadcrumbs.browser.mjs and tests/breadcrumbs_closure.rs contain Breadcrumbs closure work and were excluded. Existing base breadcrumbs browser coverage already exercises menu opening and dismissal. No shared-file hunks were extracted; no CSS, exports, showcase, plans, checklist or ledger changes were made.",
+    "Migration gates remain: shared More Menu/DropdownMenu composed trigger and independent sm/md/lg row-sizing decision/implementation, approved public breadcrumb menu input and re-export adaptation, and AppShell drawer activation helper. Existing trigger_size is not a menu_size contract. No missing behavior was implemented.",
+    "Reproducible pinned upstream raster captures with recorded theme/fonts/viewport/browser settings, matching Rust captures and executable pixel comparison remain absent. Live comparison, cross-engine/browser execution, manual device and spoken assistive-technology evidence remain pending. Omitted-current SSR mechanism/API ownership decision and parent approval remain open. No evidence was fabricated and saved historical check claims were not treated as fresh verification."
+  ],
+  "shared_changes": {}
+}
