@@ -124,7 +124,11 @@
       "tests/stack_item_closure.browser.mjs",
       "tests/stack_patterns.browser.mjs",
       "tests/stack_raster_residuals.py"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fad1d83ee523bac0e2b113dbe995e7cdfcac9ffa"
+    }
   },
   {
     "id": "prepare-useTableRowIndex",
