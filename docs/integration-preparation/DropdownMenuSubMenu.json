@@ -1,0 +1,89 @@
+{
+  "component": "DropdownMenuSubMenu",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-DropdownMenuSubMenu",
+  "commit": "b6789636c879ed1a8eaccb9f99666550c3d911f6",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/DropdownMenuSubMenu-closure-01.json",
+    "docs/closure-evidence/DropdownMenuSubMenu-closure-05.json",
+    "docs/closure-evidence/DropdownMenuSubMenu-closure-09.json",
+    "docs/dropdown-menu-sub-menu-port.md",
+    "examples/showcase/dropdown_menu_sub_menu.rs",
+    "src/dropdown_menu/dropdown_submenus.js",
+    "tests/dropdown_menu_sub_menu.browser.mjs",
+    "tests/dropdown_menu_sub_menu.rs",
+    "tests/dropdown_menu_sub_menu_closure.browser.mjs",
+    "tests/dropdown_menu_sub_menu_closure.rs"
+  ],
+  "rust": ["dropdown_menu_sub_menu", "dropdown_menu_sub_menu_closure"],
+  "browser": ["dropdown_menu_sub_menu", "dropdown_menu_sub_menu_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Ran on the staged component extraction before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "src/dropdown_menu/dropdown_submenus.js"],
+      "status": "passed",
+      "detail": "Saved submenu controller syntax only; no runtime execution."
+    },
+    {
+      "command": ["node", "--check", "tests/dropdown_menu_sub_menu.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax only."
+    },
+    {
+      "command": ["node", "--check", "tests/dropdown_menu_sub_menu_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved closure browser suite syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open('docs/closure-evidence/DropdownMenuSubMenu-closure-'+n+'.json')) for n in ['01','05','09']]"],
+      "status": "passed",
+      "detail": "Parsed all three extracted evidence documents without changing historical claims."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b", "ec5ee244", "--", "assets/styles/components/dropdown-menu.css", "tests/card_metrics.mjs"],
+      "status": "passed",
+      "detail": "Shared dropdown stylesheet and browser helper already match the saved source on the pinned base."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "dropdown_menu_sub_menu", "--test", "dropdown_menu_sub_menu_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks reserved for the coordinator; no Cargo, dx, builds, or full CI checks run."
+    },
+    {
+      "command": ["node", "tests/dropdown_menu_sub_menu.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser execution requires coordinator-managed showcase and Chrome; no service started."
+    },
+    {
+      "command": ["node", "tests/dropdown_menu_sub_menu_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Closure browser runtime checks deferred to coordinator."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 019c1e7b680d057a759d1c95eb1ca76dbf346638. Created the component branch exactly from the pinned preparation base in the assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No missing behavior was implemented; the extracted files are byte-identical to their immutable saved-wave versions.",
+    "Read DropdownMenuSubMenu assignments with git show at the source tip from .pi/agent-queues/agent-09.json. Closure-01/05/09 have applied results 0967696ca129ee8ac441830408d7a3ce2ff7a3ae, ae887a3697b1afb6c084c0cc0059070a0b63a85d and 1f82c0c1fae25f7ff8db919e0d21c3a3ab0d71c0; each preserves earlier failed recovery (worker exited 143). Parent review remains held for coordinator review. Applied is not completion.",
+    "The original baseline-to-source changes and pinned-base-to-source changes were reviewed. This is not no-change: the three evidence files, two closure suites, submenu tests, fixture, notes and controller repairs are absent or differ on the pinned base.",
+    "Required submenu props, nested DropdownMenu data APIs, checkbox/radio components, ContextMenu compound behavior, exports and DropdownSubMenuStates showcase mount already exist on the pinned base. No shared API prerequisites need extraction. Other dropdown candidate notes/tests concern independent root/item/group/divider/selectable assignments and were excluded; src/lib.rs and showcase entry-point differences concern unrelated components.",
+    "Historical runtime failures are preserved, not declared resolved: nested-checkbox expectation timeout, exact AX dialog name failure, fixture event type inference failure and native-root-dismiss callback timeout. Saved repairs retain assertions; coordinator must execute them on this exact component commit.",
+    "Migration gates remain open: approval for upstream-style sibling modal surface ownership; ContextMenu owner-approved items data API; safe-triangle hover parity; omitted decorative family icons; reproducible pinned raster comparisons; real touch/pen, cross-engine/RTL, dark/forced-colors and manual screen-reader/spoken-output checks. These are retained completion gates, not prerequisites to extracting the existing saved patch.",
+    "Generated assets/astryx.css, .pi plans, checklist and integration ledger were not extracted. No merge or cherry-pick of integration history, new worktree, dependency, API change, assertion weakening or implementation redo was used. Full CI, Rust formatting/lints/builds, browser runtime and manual checks remain unrun in preparation."
+  ],
+  "shared_changes": {
+    "docs/dropdown-menu-sub-menu-port.md": "Only saved submenu closure-01/05/09 notes and their integration-failure/repair history are appended; existing blocked/out-of-scope gates remain intact. Other dropdown port notes are excluded.",
+    "examples/showcase/dropdown_menu_sub_menu.rs": "Only submenu observability fixtures: row class/style/ARIA, adversarial typed caller handlers, disabled key handler and drill-in visibility output. Existing mount is already on base; no entry-point extraction needed.",
+    "src/dropdown_menu/dropdown_submenus.js": "Only saved submenu modal-name capture/restoration (including per-level naming state) and native root-toggle closeLevels cleanup. Root surface ownership and unrelated dropdown controllers remain unchanged.",
+    "tests/dropdown_menu_sub_menu.browser.mjs": "Only saved submenu assertions and repairs: caller host/handler protection, exact visibility histories, native dismissal, RTL flip/arrows, nested same-surface drill-in/checkbox keep-open, and exact AX name/focus/naming-restoration checks. No assertions relaxed during extraction.",
+    "tests/dropdown_menu_sub_menu.rs": "Only submenu presentation/timing/width, disabled/loading spinner combinations and protected row-host/separate-menu identity tests, with the presentation enum import required by those tests. Other dropdown Rust suites excluded."
+  }
+}

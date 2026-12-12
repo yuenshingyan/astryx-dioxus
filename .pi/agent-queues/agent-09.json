@@ -460,7 +460,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "220c9a0241e9254e8ca08378bb68d61b5cd6c652"
+    }
   },
   {
     "id": "prepare-Token",
