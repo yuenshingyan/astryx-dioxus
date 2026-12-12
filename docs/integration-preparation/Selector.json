@@ -1,0 +1,56 @@
+{
+  "component": "Selector",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["selector_closure", "selector_option"],
+  "browser": ["selector_closure", "selector", "selector_option", "selector_option_closure"],
+  "dependencies": [
+    "Publish/review SelectorOption's saved owning-row assertions and showcase fixture in tests/selector_option.rs, tests/selector_option.browser.mjs and examples/showcase/selector_option.rs, with its own docs/selector-option-port.md changes, before extracting Selector evidence that cites them.",
+    "Publish SelectorOption's tests/selector_option_closure.browser.mjs together with tests/fixtures/selector-option-closure/README.md, reference.tsx and reference.html.gz. All four are absent on the pinned base; the reference fixtures are outside this assignment's allowed paths."
+  ],
+  "blockers": [
+    "Selector-closure-09 declares selector_option_closure and cites unpublished SelectorOption owning-row tests and raster evidence. Copying overlapping candidate paths would import another component's saved work, and copying its browser suite alone leaves a missing reference.html.gz dependency. Assertions and evidence cannot be weakened to bypass that prerequisite."
+  ],
+  "checks": [
+    {
+      "command": ["node", "--check", "--input-type=module"],
+      "status": "passed",
+      "detail": "Checked saved-source contents via stdin separately for tests/selector_closure.browser.mjs, tests/selector_option.browser.mjs and tests/selector_option_closure.browser.mjs; syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed saved-source Selector closure evidence JSON for 01, 05, 09, 17 and 21 using json.loads; inspected saved source-plan assignments and pinned-base fixture/suite existence via git show and git cat-file."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/selector-port.md", "examples/showcase/selector.rs", "tests/selector_closure.rs", "tests/selector_closure.browser.mjs", "docs/closure-evidence/Selector-closure-*.json"],
+      "status": "passed",
+      "detail": "Saved Selector-specific diff has no whitespace errors. No extraction or implementation edits were made."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "selector_closure", "--test", "selector_option"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks deferred to coordinator; no Cargo/build commands permitted during preparation."
+    },
+    {
+      "command": ["node", "tests/selector_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "All declared browser runtime suites are deferred to coordinator; no Chrome, dx, services or browser execution started. Full CI and example/build checks also not run."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Saved applied results mean local integration only.",
+    "QUEUE_TIP was b35d4b1e7f4b2b5e2610b6028ef9fbfe115cb21e. Created prep/component-Selector with git switch -c at exactly the pinned base in this assigned worktree, made no component changes, then returned to detached QUEUE_TIP before writing this report. The unused branch remains at the base; it is not a prepared component branch or extraction commit.",
+    "Read Selector assignments from .pi/agent-queues/agent-05.json using git show at the immutable source. Closure-01/05/09/17/21 are saved applied; closure-13 remains failed after two repair attempts with selector_closure browser exit 1. Its retained worker worktree and recovery history are not recovered or reimplemented. Earlier recovery failures record worker exit 143. Parent review remains held for coordinator review and all requirement/manual gates.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to source and pinned base to source. Selector closure evidence, closure suites, port-note follow-ups and 101 showcase-fixture lines are not already on the pinned base, so this is not no-change. src/selector and assets/styles/components/selector.css match the source on the pinned base; checked Selector imports/exports and existing Selector/SelectorOption showcase mounts. No missing production Selector port was inferred from broad ledger scopes.",
+    "Reviewed overlapping SelectorOption shared candidates separately: port notes, owning-row fixture/tests and Heroicons artwork/raster suite belong to SelectorOption, not proof of Selector ownership. No shared-file hunks were extracted. Selector's own port-note follow-ups and contract/content fixture mounts are identifiable but cannot make the declared saved evidence self-contained before the prerequisite lands.",
+    "Saved Selector:24 remains blocked on public useCombobox/shared hook and export ownership, coordinated TextInput native role/active-descendant/listbox and blur API approval, Assign To Field composition and focused filter/disabled/arrows/Enter/Escape/focus tests. Do not implement this prerequisite during extraction.",
+    "Pinned Selector chrome/full-recipe reference captures, reproducible capture recipes and executable raster comparisons remain missing; SelectorOption row-only captures cannot close those gates. Manual device, RTL/truncation comparison and assistive-technology spoken-output checks remain open. Existing tooltip/positioning, recipe artwork/value and local-status-versus-Toast adaptations retain their recorded limitations. No approval or appearance fidelity is fabricated."
+  ],
+  "shared_changes": {}
+}
