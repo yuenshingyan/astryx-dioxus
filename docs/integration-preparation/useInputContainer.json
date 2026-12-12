@@ -1,0 +1,75 @@
+{
+  "component": "useInputContainer",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useInputContainer",
+  "commit": "c8dc8d445b801d058024f706c6567ebd9fc36321",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useInputContainer-closure-01.json",
+    "docs/use-input-container-port.md",
+    "examples/showcase.rs",
+    "examples/showcase/use_input_container.rs",
+    "src/hooks/use_input_container.js",
+    "src/hooks/use_input_container.rs",
+    "src/hooks/use_input_container/native.rs",
+    "src/lib.rs",
+    "tests/use_input_container.browser.mjs",
+    "tests/use_input_container.rs"
+  ],
+  "rust": ["use_input_container"],
+  "browser": ["use_input_container", "field_label"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Ran on the staged component extraction before committing; no whitespace errors. Also ran git diff --check before staging."
+    },
+    {
+      "command": ["node", "--check", "tests/use_input_container.browser.mjs"],
+      "status": "passed",
+      "detail": "Browser suite syntax only; no browser or service started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open(\"docs/closure-evidence/useInputContainer-closure-01.json\")); print(\"Evidence JSON valid\")"],
+      "status": "passed",
+      "detail": "Parsed saved evidence JSON. Separately compared all eight component-owned files byte-for-byte with git show at the immutable saved-wave tip; all matched."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_input_container"],
+      "status": "not-run",
+      "detail": "Coordinator must run the focused Rust suite on the exact extracted commit with bounded build resources. No Cargo, dx, build, format, Clippy or WASM execution was run here."
+    },
+    {
+      "command": ["node", "tests/use_input_container.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run against its showcase/CDP session; runtime behavior is unverified."
+    },
+    {
+      "command": ["node", "tests/field_label.browser.mjs"],
+      "status": "not-run",
+      "detail": "Existing FieldLabel adapter regression for the shared focus/popup type-table transport; requires coordinator showcase/CDP session."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useInputContainer.json"],
+      "status": "passed",
+      "detail": "Preparation report validation only; not runtime verification or migration completion."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching as 986c9f8cac4282dd8771bf7d732568b88058299e. Created the component branch with git switch -c from exactly the pinned preparation base in this same assigned worktree; returned to detached QUEUE_TIP before writing this report. No queue integration commit was merged or cherry-picked.",
+    "Read the useInputContainer assignments from .pi/agent-queues/agent-05.json using git show at the saved-wave tip. closure-01 was saved applied at f64052edc2f7d41145e107f5f0e3c704139265d8, with recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and previous failed result worker exited with code 143. That failure record is preserved, not treated as successful verification. Parent review remains held for coordinator review after every requirement and prose/manual gate.",
+    "Compared the final saved changes against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. This is not no-change: pinned base has the private FieldLabel description adapter but lacks the public wrapper hook, native wrapper implementation, focused suites, fixture, port notes and closure evidence. Extracted only the final component-owned saved files and four narrowly scoped shared registration/export hunks; no implementation was redone.",
+    "Reviewed imports and prerequisites on the pinned base: hooks/mod.rs already declares use_input_container; use_clickable_container.rs already provides the inline native module with allows_activation and INTERACTIVE_SELECTORS; Calendar already accepts value and on_change; tests/card_metrics.mjs already exports withTarget. No saved public useClickableContainer API or other component extraction is required by these imports. Runtime compatibility remains for coordinator checks.",
+    "No hook-owned CSS or reference fixtures were added by the saved change. Showcase uses existing text-input/control/icon styles already on the pinned base and caller-owned inline layout. No generated CSS, plans, checklist, integration ledger or unrelated showcase changes were extracted.",
+    "Preparation is NOT runtime verification or migration completion. All Rust/browser runtime checks and the full CI suite remain not-run locally; the coordinator must execute them before publication. Saved evidence summaries are historical assertions and deferred checks, not new passing results.",
+    "Manual gates remain open: real native file chooser especially Safari, touch/keyboard focus cues, native Tab order, nested-action focus/navigation and narrow-width wrapper reachability. No spoken-output/device evidence or pinned raster comparison exists here; no appearance parity is claimed. Any future visual claim requires reproducible upstream captures and an actual raster/output comparison. Parent approval remains coordinator-owned; no approval gate was closed."
+  ],
+  "shared_changes": {
+    "examples/showcase.rs": "Extracted only three useInputContainer hunks from the saved final file: module declaration/path beside input-status-icon, UseInputContainerExamples import, and its mount immediately after TextInputExamples. Omitted all other saved component registrations, imports, navigation and mounts.",
+    "src/lib.rs": "Extracted only the public use_input_container re-export block for UseInputContainer, UseInputContainerOptions and use_input_wrapper aliased as use_input_container. No other saved public APIs or exports were copied."
+  }
+}
