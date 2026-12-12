@@ -1,0 +1,65 @@
+{
+  "component": "CommandPaletteEmpty",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-CommandPaletteEmpty",
+  "commit": "175bf89a60b7f92001c7e37609eba472d88b60ef",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/CommandPaletteEmpty-closure-01.json",
+    "docs/command-palette-empty-port.md",
+    "tests/command_palette_empty_closure.browser.mjs",
+    "tests/fixtures/command-palette-empty-closure/reference.html"
+  ],
+  "rust": ["command_palette_empty"],
+  "browser": ["command_palette_empty", "command_palette_empty_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Ran on the component extraction against the pinned preparation base before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/command_palette_empty_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved closure browser module passes syntax checking; no browser was launched."
+    },
+    {
+      "command": ["python3", "-c", "import json; json.load(open(\"docs/closure-evidence/CommandPaletteEmpty-closure-01.json\"))"],
+      "status": "passed",
+      "detail": "Saved evidence parses as JSON; evidence claims were not reverified at runtime."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "command_palette_empty"],
+      "status": "not-run",
+      "detail": "Rust runtime checks and all builds deferred to the coordinator as instructed."
+    },
+    {
+      "command": ["node", "tests/command_palette_empty.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused existing Empty behavior suite requires coordinator-managed browser/showcase resources."
+    },
+    {
+      "command": ["node", "tests/command_palette_empty_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Exact RGBA comparison, including the saved viewport repair, requires coordinator execution; no raster success is claimed."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was b9a07e706d988dde1badf024bb341424eff3df4c. Created the component branch from exactly the pinned base in this assigned worktree, committed the extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read the recorded CommandPaletteEmpty closure-01 and parent-review assignments using git show at the immutable saved-wave tip. Closure-01 has saved applied result 36a5e275020d58ed9dbd7bf75b6c1d711a283eba, not completion. Parent review remains held for the coordinator; no failed assignment is recorded for this component.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181, saved tip and pinned base. Existing Empty production code, named showcase examples, Rust/browser behavior suites, CSS, module exports and showcase mounts are already on the pinned base and unchanged by the saved wave. The four extracted closure files still differ from pinned main, so this is not no-change.",
+    "Reviewed the overlapping shared candidates. Parent dimension API/example changes and Input, Item, Group and List closure work belong to other components and were excluded. No production, CSS, import/export or showcase hunk is needed by this Empty-only closure test. Its card_metrics helper, Figtree asset setup, Empty surfaces and local-options parent examples already exist on the pinned base.",
+    "Preparation is NOT runtime verification or migration completion. The saved first raster run failed the light no-match nonblank assertion; the final saved repair blurs input and checks/reset viewport origin without weakening nonblank or exact RGBA assertions. Rerun remains required.",
+    "Preserved port-note limitations: source replay compares only Empty surfaces, not published/full-palette appearance. Full-palette visual comparison, theme contrast audit, manual screen-reader/device gates and coordinator parent approval remain open.",
+    "Existing parity limitations remain outside this extraction: async source-backed palette integration from 0109c0f needs src/lib.rs and src/typeahead/{base_typeahead.rs,base_typeahead/search.rs,mod.rs,types.rs}; identical-text per-query reannouncement needs the separately owned use_announce_rendered_text hook API. These are not prerequisites of the saved local-options Empty closure tests and were neither ported nor claimed complete.",
+    "No Cargo, dx, Chrome, services, generated CSS, checklist, plans or ledger changes were made. Full CI, Rust/browser execution and example checks are deferred to the coordinator."
+  ],
+  "shared_changes": {
+    "docs/command-palette-empty-port.md": "Extracted only the saved Empty-specific port-note diff: narrows the outstanding visual claim to full-palette/theme/manual gates and records the Empty source-replay comparison, failed nonblank run and viewport repair. Existing blocked-parity section is preserved unchanged.",
+    "tests/command_palette_empty_closure.browser.mjs": "Added the saved Empty-only executable closure suite verbatim, including the final viewport repair. It targets the existing Empty showcase surfaces and independent fixture; no sibling component tests, APIs or showcase changes are included."
+  }
+}

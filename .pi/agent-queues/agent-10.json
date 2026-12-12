@@ -94,7 +94,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/command_palette_list_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2c61614a11ca44040471d0c2f0b7017ea35d4852"
+    }
   },
   {
     "id": "prepare-TableFooter",
