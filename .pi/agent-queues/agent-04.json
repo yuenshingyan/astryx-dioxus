@@ -628,7 +628,11 @@
       "tests/radio_list.browser.mjs",
       "tests/radio_list_item.browser.mjs",
       "tests/radio_list_item_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e1b24009fb58c768ad45a50452f33b5b732e4000"
+    }
   },
   {
     "id": "prepare-CommandPalette",
