@@ -2,13 +2,13 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "58634637aaeb672571a2bda77d1682eb498e2b74",
+  "publication_checkpoint": "9829d3a47d24a00562a62d60300e1937a80266da",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
       "component": "AppShell",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/AppShell.json",
       "prepared_commit": "21e238c124eb49c418fa5531b21e11a5ef00a3b0",
       "receipt_id": "d3cc31fc164a6709dd8411fc356de5a440807850edc81898c4ff07c73f7e8869",
@@ -22,7 +22,10 @@
       "browser": [
         "app_shell",
         "app_shell_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/272",
+      "merge_commit": "9829d3a47d24a00562a62d60300e1937a80266da",
+      "publication_head": "5839e2719f2561d31d1e8d3f9c1823cd0ce20cb8"
     },
     {
       "component": "Avatar",
