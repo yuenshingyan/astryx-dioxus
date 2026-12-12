@@ -281,7 +281,11 @@
       "docs/markdown-port.md",
       "src/markdown/parser.rs",
       "tests/markdown.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "021cdda7f1abed1d12688a386ccb9971a8f279fc"
+    }
   },
   {
     "id": "prepare-LayoutContent",
