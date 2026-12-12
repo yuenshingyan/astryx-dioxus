@@ -1,0 +1,11 @@
+{
+  "revision": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "sha256": {
+    "packages/cli/assets/templates/blocks/components/Icon/IconNonSemanticColors.tsx": "96c62e2639898bc0ffab4f3de503b8689e20f239f0a32f3d58a2d5ef58bfb356",
+    "packages/cli/assets/templates/blocks/components/Icon/IconSemanticColors.tsx": "60085aed864159ffa715b2802241237e680c65d51a65b3b3bff16a1731d14868",
+    "packages/cli/assets/templates/blocks/components/Icon/IconShowcase.tsx": "f58e783bc29017d60d4bc1a19c7c1cb0f97b47beef45c4f078cc40a852ae2f45",
+    "packages/cli/assets/templates/blocks/components/Icon/IconSizes.tsx": "d05598dbfe43d364d5032ee326e419dd30adece1cecd887b846944fcfd26783d",
+    "packages/core/src/Icon/defaultIcons.tsx": "ec00704fc18c28c4d3e31bb65891ed5439f042818aab9b3959dabd71f38698f3",
+    "packages/core/src/Icon/IconSize.stylex.ts": "6f0a3330109149356933624fa93fafc295d2870d88f1366f9df512de467c978b"
+  }
+}

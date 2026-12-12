@@ -22,6 +22,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     'IconShowcase', 'IconNonSemanticColors', 'IconSemanticColors', 'IconStatusIcons',
   ].map(id => document.getElementById(id).querySelectorAll('svg[aria-hidden="true"]').length)`);
   assert.deepEqual(glyphCounts, [1, 10, 8, 4]);
+  // Pinned IconStatusIcons recipe: ordered text, semantic paint routing and layout.
+  assert.deepEqual(await evaluate(`(() => {
+    const stack = document.querySelector('#IconStatusIcons');
+    const style = getComputedStyle(stack);
+    return [style.flexDirection, style.gap, ...Array.from(stack.children, row => {
+      const icon = row.querySelector('.astryx-icon');
+      const rowStyle = getComputedStyle(row);
+      const iconStyle = getComputedStyle(icon);
+      const colorToken = ['--color-icon-success', '--color-icon-warning',
+        '--color-icon-error', '--color-accent'][Array.from(stack.children).indexOf(row)];
+      const probe = document.createElement('span');
+      probe.style.color = 'var(' + colorToken + ')';
+      row.append(probe);
+      const expectedColor = getComputedStyle(probe).color;
+      probe.remove();
+      return [row.textContent.trim(), rowStyle.flexDirection, rowStyle.gap,
+        rowStyle.alignItems, icon.dataset.size, iconStyle.width, iconStyle.height,
+        icon.getAttribute('aria-hidden'), icon.hasAttribute('aria-label'),
+        iconStyle.color === expectedColor];
+    })];
+  })()`), ['column', '12px', ...[
+    'Deployed successfully', 'Build has warnings', 'Pipeline failed', 'New version available',
+  ].map(label => [label, 'row', '8px', 'center', 'sm', '16px', '16px', 'true', false, true])]);
   assert.deepEqual(exceptions, []);
   console.log('Icon: rem-scaled wrapper and SVG dimensions; named example glyph counts');
 });
