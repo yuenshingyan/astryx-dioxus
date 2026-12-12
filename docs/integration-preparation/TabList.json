@@ -1,0 +1,54 @@
+{
+  "component": "TabList",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["tab_list", "tab_list_closure"],
+  "browser": ["tab_list", "tab_list_closure"],
+  "dependencies": [
+    "TabMenu: integrate its separately owned saved change 3ccd0755 (fix: recover TabMenu trigger forwarding and recipe tests), specifically the data-tab-menu trigger marker in src/tab_list/tab_menu.rs, before extracting the unchanged TabList browser assertions."
+  ],
+  "blockers": [
+    "Saved tests/tab_list.browser.mjs selects .astryx-tab-strip > [data-tab-value]:not([data-tab-menu]) and asserts exactly home/projects. The pinned base TabMenu trigger has data-tab-value but no data-tab-menu, so the trigger also matches and violates that assertion. The marker belongs to the separate TabMenu change, together with host attribute/event forwarding API additions; importing that entire shared-file diff is not a TabList-only extraction."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean preparation branch at the pinned base; no component files extracted because of the dependency."
+    },
+    {
+      "command": ["node", "--check", "--input-type=module"],
+      "status": "passed",
+      "detail": "Ran twice with git show of the immutable source piped to stdin, for tests/tab_list.browser.mjs and tests/tab_list_closure.browser.mjs; syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all four saved TabList closure-evidence JSON files and statically confirmed the saved browser selector requires a marker absent from the pinned base TabMenu."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "tab_list", "--test", "tab_list_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to coordinator; no Cargo/builds allowed in this assignment."
+    },
+    {
+      "command": ["node", "tests/tab_list.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Chrome, dx or services started. Both tab_list and tab_list_closure browser suites require execution after prerequisite integration."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: d029245c5cbd519ab0bc3997286b465e3cc9f713. Created prep/component-TabList exactly at the pinned base in this same assigned worktree, made no extraction, and returned to detached QUEUE_TIP before writing this report. The retained branch remains at the base, not a prepared component commit.",
+    "Read .pi/agent-queues/agent-10.json using git show at the immutable saved tip. TabList-closure-01/05/09/13 have saved applied results; TabList-parent-review remains held for coordinator review. Applied is not completion. Preserved historical failed integration/assertion/readiness checks described in the saved port notes; no recovery or implementation repeated.",
+    "Compared the original baseline and pinned base against the saved source. TabList evidence, closure suites, showcase controlled probe, port-note additions and browser assertions are not already on the pinned base; this is blocked, not no-change. Core list/tab/context code and component CSS have no saved delta against the pinned base. Existing TabListExamples mount and exports are already present; no new shared entry-point changes are needed by these saved tests.",
+    "Reviewed every candidate shared-file delta: docs/tab-list-port.md adds verification history and explicit visual blockers; examples/showcase/tab_list.rs adds only the controlled probe/mount; tests/tab_list.browser.mjs extends TabList recipe assertions but consumes TabMenu's missing marker; src/tab_list/tab_menu.rs is the separately owned TabMenu forwarding change and was not extracted. No shared hunks were applied. No fixture captures or image comparator are supplied by this saved component diff.",
+    "Preparation is NOT runtime verification or migration completion. Pinned appearance remains unverified: reproducible pinned React captures with viewport, device scale, browser, local fonts, theme and selected/open states, executable Rust-output image comparison and approved tolerance are missing. Saved notes also identify Filter/SVG fidelity differences; no appearance rewrite was attempted. Manual device and spoken-output checks are not claimed; parent approval remains coordinator-owned.",
+    "Saved port notes retain the separate TabListLayout/TabListOverflow root re-export ownership limitation. The saved tests use existing exports and string props, so that limitation was not silently repaired or treated as a new test compile dependency. Generated CSS, plans, checklist and ledger were not changed."
+  ],
+  "shared_changes": {}
+}
