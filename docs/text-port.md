@@ -229,6 +229,179 @@ This pass ran only focused formatting, JavaScript syntax and diff checks. Rust
 builds and tests, browser suites, and shared verification remain for the
 coordinator. The checklist stays open.
 
+## Text-closure-01 (agent-05)
+
+Verification-only for Text:01–04; no production code, stylesheet or parent
+checklist changes. Reviewed saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(a Stack Toast verification-script correction, not a Text patch) and
+`docs/queue-recovery.md` before adding coverage. Re-read pinned `Text.tsx` and
+`text.stylex.ts` at `476a3153417dbf75c565f7df05b0784e94ddd59e` and verified both
+Git blob hashes against the authority table above.
+
+`tests/text_closure.rs` extends the existing `text` suite with all type × size
+combinations, all type × explicit color combinations (including custom theme
+names), and all type × weight × display × assigned-native-tag combinations.
+Assertions check exact spellings, defaults, retained baseline/type metadata,
+independent native semantics and explicit overrides. A focused CSS contract test
+compares each size rule's entire declaration against its font-size token and
+checks ordering after type declarations, preserved leading/weight and code
+family. These are contract assertions, not screenshot comparisons.
+
+Declared executable suites: Rust `text` and `text_closure`; browser `text` on the
+existing `text_patterns` preview. The existing browser suite compares 31
+source-reconstructed fixtures' computed styles and geometry in light/dark and
+checks the explicit code-size override's computed typography. Neither those
+checks nor this SSR/CSS coverage establish pinned raster appearance. No new
+visual-parity claim or manual device/spoken-output claim is made; independently
+executed upstream reference captures and an actual raster comparison remain
+prerequisites for any pinned-appearance claim.
+
+This pass ran direct rustfmt, JavaScript syntax, JSON validation and diff
+whitespace checks only. Cargo, Chrome, browser execution and shared checks were
+not run, per assignment; the coordinator must execute the declared suites.
+Evidence mapping: `docs/closure-evidence/Text-closure-01.json`.
+
+## Text-closure-05 (agent-05)
+
+Verification-only for Text:05–08: existing production behavior was retained.
+Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (a Stack
+Toast verification-script change) and `docs/queue-recovery.md` before extending
+coverage. Downloaded and read upstream `Text.tsx` and `text.stylex.ts` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; `git hash-object` reproduced the two
+blob hashes in the authority table.
+
+Added four tests to `tests/text_closure.rs`:
+
+- `wrapping_alignment_and_word_break_cover_clamped_and_unclamped_text`: all
+  alignment/wrapping/word-break choices, including omitted defaults and their
+  interaction with zero, one and multiple lines.
+- `optical_and_decoration_flags_are_independent_and_default_off`: all eight flag
+  combinations with both display requests and all three line modes, omitted
+  false defaults, class precedence and dynamic multiline clamp.
+- `tooltip_defaults_and_all_placements_wait_for_measurement_and_interest`: both
+  booleans, default and all explicit placements, all line modes; SSR preserves
+  full text and emits no eager layer, title, description or tab stop.
+- `text_layout_css_contract_preserves_pinned_declarations_and_capsize_precedence`:
+  exact layout/decorative declarations, capsize's later block override and the
+  default start alignment's deliberate inheritance.
+
+Existing executable suites declared for coordinator execution: Rust `text`,
+`text_complete`, `text_closure`; browser `text`,
+`text_truncation`, `text_tooltip` (suite names without `.browser.mjs`). The
+browser assertions already test measured-overflow gating, single/multiline
+measurement, no-measurement zero/disabled states, logical placement geometry in
+LTR/RTL, and tooltip disable/re-enable cleanup. The evidence JSON names the
+specific assertions; static/SSR coverage does not establish measured layout.
+
+Ran direct rustfmt, `node --check` for those three browser suites, JSON
+validation and `git diff --check`. Cargo, Chrome, browser execution and shared
+checks were deliberately not run; the coordinator owns execution. No production
+code, CSS, generated stylesheet or checklist changed. No manual device or
+spoken-output claim is made.
+
+Pinned raster appearance remains **BLOCKED**: independently executed upstream
+reference captures at the pinned commit and a reproducible comparison against
+actual Rust output are prerequisites. The existing source-reconstructed fixture
+compares computed style and geometry, not captured raster appearance; this pass
+does not claim visual parity or parent closure. Evidence mapping:
+`docs/closure-evidence/Text-closure-05.json`.
+
+Repair: corrected the evidence browser suite names to omit the entire
+`.browser.mjs` suffix, matching the contribution verifier's tracked-suite lookup.
+Validated with `verify_queue_contribution.py --require-closure-evidence --list`
+only; no Cargo, Chrome, or browser execution was started.
+
+## Text-closure-09 (agent-05)
+
+Verification-only for Text:09–12; no production code or CSS changed. Read
+`AGENTS.md`, the recovery notes and saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (a Stack Toast verifier correction,
+not a Text patch). Re-read pinned `Text.tsx`, `text.stylex.ts` and all three
+assigned templates' `.tsx`/`.doc.mjs` sources at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. Existing examples already preserve
+the five Text samples, Colors' published name with API `accent` rather than
+metadata `active`, mixed inline body/code, ordinary/flex long-token wrapping,
+and the separate Heading h1–h6 composition.
+
+Added SSR tests in `tests/text_closure.rs` render the actual Text/Heading
+showcase components rather than copies: `text_showcase_preserves_pinned_name_samples_and_types`,
+`text_colors_preserves_name_and_accent_not_metadata_active`,
+`text_heading_levels_uses_heading_family_for_all_six_native_levels`, and
+`inline_body_code_keeps_order_and_default_text_has_no_heading_role`. They assert
+ordered samples/types/colors, native roots and family composition. The browser
+`text` suite now asserts mixed body/code content, inline display and ordered
+Range geometry, and explicitly checks computed `min-width:0` in its existing
+320px flex-shrink/non-overflow/multiline assertion. The existing `heading`
+suite covers `#text-heading-levels` on the showcase preview. Rust suites declared:
+`text`, `text_closure`; browser suites: `text`, `heading`.
+
+Ran direct rustfmt (without traversing example modules), `node --check`, JSON
+validation and `git diff --check` only. Cargo, Chrome, browser execution and
+shared checks were not run, as instructed; coordinator execution is required.
+No manual device or spoken-output checks are claimed. Evidence mapping:
+`docs/closure-evidence/Text-closure-09.json`.
+
+**BLOCKED for pinned appearance:** independently executed upstream reference
+captures at the pin with reproducible font/theme/viewport settings, plus an
+executable raster comparison against actual Rust output, are missing. Existing
+source-reconstructed computed-style/geometry comparisons are not visual parity.
+No placeholder captures were added, and parent closure remains with the
+coordinator.
+
+### Text-closure-09 integration repair
+
+Checkpoint `04047c55013fc14cf914d4f52563ede5341cf343` exposed an overbroad
+substring assertion in the Heading composition test. Heading intentionally shares
+`astryx-text--color-*` and display modifiers; these do not make it a Text root.
+The test now parses the class attribute into whitespace-delimited tokens, requires
+exact `astryx-heading` and matching level tokens, and rejects only the exact
+`astryx-text` root token. Native h1–h6 and sample-content assertions remain.
+No production code changed. Re-read the pinned Heading levels template and checked
+current Heading class construction. Direct rustfmt, JSON validation, a standalone
+class-token regression check using the reported failing markup, and diff whitespace
+checks passed. Cargo and Chrome were not run; coordinator suite execution remains
+required. The pinned raster-reference blocker above is unchanged.
+
+## Text-closure-13 (agent-05)
+
+Verification-only for Text:13–16. Read `AGENTS.md`, this port's notes,
+`docs/queue-recovery.md` and saved result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (Stack Toast suite routing, not a
+Text patch). Downloaded and read all four assigned `.tsx`/`.doc.mjs` pairs,
+`Text.tsx` and `text.stylex.ts` at the pinned commit
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The two core files reproduce the
+Git blob hashes in the authority table. Existing production patterns preserve
+Inline's nested code, Truncation's constrained 1/2/3-line content, Types' five
+types plus two decoration samples, and Weight's four weights. No production
+code, CSS, generated stylesheet or checklist changed.
+
+Extended `inline_body_code_keeps_order_and_default_text_has_no_heading_role`
+with the published pattern heading and outer body/block, nested inline checks.
+Added `text_truncation_pattern_preserves_constraints_labels_and_full_content`,
+`text_types_pattern_preserves_seven_samples_captions_and_decorations` and
+`text_weight_pattern_preserves_four_ordered_body_weights` to `tests/text_closure.rs`.
+These render the actual showcase and assert ordered pinned content, captions,
+classes, constraints, clamp values and independent decoration flags.
+
+Extended browser suite `text` with explicit computed four-weight and seven-type
+assertions and an actual clipping assertion for the constrained one-/two-/three-
+line samples (overflow, line-height-multiple height, ellipsis or line clamp).
+The existing mixed-inline Range assertion and light/dark source-reconstructed
+content/style/geometry comparisons remain. Executable suites declared for the
+coordinator: Rust `text`, `text_closure`; browser `text` on `text_patterns`.
+Evidence: `docs/closure-evidence/Text-closure-13.json`.
+
+Ran direct rustfmt, JavaScript syntax, JSON parsing and diff whitespace checks.
+Cargo, Chrome, browser execution and shared suites were not run, as instructed.
+No manual device or spoken-output checks are claimed. Parent closure remains
+with the coordinator.
+
+**BLOCKED for pinned appearance:** independently executed upstream reference
+captures at the pin with reproducible font/theme/viewport settings, plus an
+executable raster comparison against actual Rust output, are missing. DOM,
+computed style and Range checks do not prove visual parity. No placeholder
+captures or visual certification were added.
+
 ## Verification
 
 Run from the project root with `CARGO_INCREMENTAL=0`; cargo checks used the
