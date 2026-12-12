@@ -1,0 +1,10 @@
+{
+  "assignment": "VStack-closure-02",
+  "requirements": {
+    "VStack:02": "Existing v_stack::explicit_axes_and_aliases_accept_every_documented_alignment asserts h_align start/center/end/stretch emits the corresponding cross-axis modifier and no main-axis modifier. Added omitted_alignment_leaves_native_flex_defaults_without_axis_modifiers compares omitted props to explicit None, asserts vertical direction and no alignment modifiers; inspected flex CSS retains native stretch. Existing v_stack.browser compares no-wrap child width to root clientWidth in LTR and RTL. No production change was needed; executable suites await coordinator execution, not a visual-parity claim.",
+    "VStack:03": "Existing v_stack::explicit_axes_and_aliases_accept_every_documented_alignment asserts v_align start/center/end/between/around/evenly emits the corresponding main-axis modifier and no cross-axis modifier. Added explicit_alignment_overrides_every_alias_without_changing_the_other_axis compares rendered output for every explicit main/cross combination against explicit-only baselines, including main-axis aliases. Execution is deferred to the coordinator.",
+    "VStack:04": "Existing explicit_axes_and_aliases_accept_every_documented_alignment asserts all four align and six justify aliases. Added v_stack::explicit_alignment_overrides_every_alias_without_changing_the_other_axis compares every explicit cross/main pair against every alias value, tests single-axis overrides while the other axis uses its alias, and tests both overrides together with exactly one modifier per axis. This verifies explicit h_align/v_align precedence, including same-valued aliases and stretch/start values. Existing v_stack.browser measures native-root cross-axis end placement and space-between after conflicting aliases. Rust/browser execution is deferred; DOM and geometry checks do not establish pinned appearance."
+  },
+  "rust": ["v_stack"],
+  "browser": ["v_stack"]
+}
