@@ -747,7 +747,11 @@
       "tests/typeahead_item.browser.mjs",
       "tests/typeahead_item.rs",
       "tests/typeahead_item_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "cb147695574b0cbd22966371ceb5a6a607d0f626"
+    }
   },
   {
     "id": "prepare-Calendar",

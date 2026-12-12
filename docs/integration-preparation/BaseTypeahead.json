@@ -1,0 +1,70 @@
+{
+  "component": "BaseTypeahead",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-BaseTypeahead",
+  "commit": "150a16156c78328ce2c053572acd4cde43c902e0",
+  "worktree": null,
+  "files": [
+    "docs/base-typeahead-port.md",
+    "docs/closure-evidence/BaseTypeahead-closure-01.json",
+    "docs/closure-evidence/BaseTypeahead-closure-13.json",
+    "examples/showcase/base_typeahead.rs",
+    "tests/base_typeahead.browser.mjs",
+    "tests/base_typeahead_closure.browser.mjs",
+    "tests/base_typeahead_closure.rs"
+  ],
+  "rust": ["base_typeahead_closure", "typeahead"],
+  "browser": ["base_typeahead", "base_typeahead_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extracted component changes passed whitespace validation before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/base_typeahead.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; browser assertions were not executed."
+    },
+    {
+      "command": ["node", "--check", "tests/base_typeahead_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; browser assertions were not executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/BaseTypeahead-closure-01.json', 'docs/closure-evidence/BaseTypeahead-closure-13.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence files parsed as JSON."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/typeahead", "assets/styles/components/base-typeahead.css", "tests/card_metrics.mjs"],
+      "status": "passed",
+      "detail": "The engine, owned CSS and browser helper already match the saved tip. Pinned base also exports BaseTypeahead and mounts BaseTypeaheadExamples. No prerequisite extraction is needed for these partial-contract tests."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "base_typeahead_closure", "--test", "typeahead"],
+      "status": "not-run",
+      "detail": "Runtime checks delegated to coordinator; no Cargo, dx or builds run."
+    },
+    {
+      "command": ["node", "tests/base_typeahead.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run base_typeahead and base_typeahead_closure browser suites with bounded resources. No Chrome or service started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Prepared here means only that the saved partial-contract tests, showcase fixture and audit notes were isolated; it does not resolve the implementation and approval gates recorded in those notes.",
+    "QUEUE_TIP was e64b0bd72ea1285ae4d7509d79fb5105bf592627. Created prep/component-BaseTypeahead exactly from the pinned main base in the same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Reviewed the component ledger entry and recorded assignments using git show at the immutable saved tip for .pi/agent-queues/agent-02.json. closure-01 and closure-13 are saved applied audits, not completed behavior. closure-05 remains failed after three SSR tests panicked outside a Dioxus runtime; closure-09 remains failed after exit 143. Their saved worker changes were not recovered or repaired. Both applied assignments retain historical exit-143 recovery failures. Parent review remains held for the coordinator.",
+    "Compared the original baseline to the saved tip and the pinned main base to the saved tip. The seven extracted files have saved changes absent from pinned main; this is not a no-change case. No production engine, CSS, generated stylesheet, plans, checklist or integration ledger was imported.",
+    "Shared scope candidates were inspected and excluded: docs/typeahead-item-port.md, examples/showcase/typeahead_item.rs, tests/typeahead_item.browser.mjs, tests/typeahead_item.rs and tests/typeahead_item_closure.browser.mjs belong to TypeaheadItem grouping/render/raster work; docs/typeahead-port.md belongs to Typeahead With Validation closure-17. None is required by the BaseTypeahead tests. No shared-file hunks were extracted.",
+    "Remaining migration gates: approval for the bare-engine public rendering/selected-label change and generic/additive renderer/menu/handle/notification APIs; caller migrations in src/power_search/value_editor.rs and src/tokenizer/component.rs plus src/lib.rs export scope, or an approved additive API avoiding those migrations. Missing features were not implemented, and TypeaheadWithOptions behavior is not substituted as BaseTypeahead evidence.",
+    "Pinned BaseTypeahead reference captures with viewport/theme/font/state metadata and executable Rust-output raster comparisons remain missing; no BaseTypeahead raster fixtures exist in the saved tip. No visual parity, manual device checks or spoken-output verification is claimed. Existing audit evidence preserves these gates.",
+    "Full CI, Rust execution, browser execution, WebAssembly/example builds, formatting and lint suites were not run in this preparation task. Coordinator verification is required before publication."
+  ],
+  "shared_changes": {}
+}
