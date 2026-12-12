@@ -348,7 +348,11 @@
       "tests/use_clipboard_closure.browser.mjs",
       "tests/use_clipboard_closure.rs",
       "examples/showcase.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "04d02086193d36730eb9617a132e344a0e1c4b41"
+    }
   },
   {
     "id": "prepare-useLongPress",
