@@ -38,8 +38,44 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code: key, windowsVirtualKeyCode});
   };
 
+  // Pagination:12: the four upstream variants retain independent initial state.
+  const variantCases = [
+    ['Dots pagination', '[role="radio"][aria-checked="true"]', 'Page 3'],
+    ['Compact variant', '.astryx-pagination__readout', 'Page 5 of 10'],
+    ['Count pagination', '.astryx-pagination__readout', '21–40 of 200'],
+    ['Pages pagination', '[aria-current="page"]', '3'],
+  ];
+  for (const [label, selector, expected] of variantCases) {
+    const indicator = `${landmark(label)}.querySelector('${selector}')`;
+    const value = label === 'Dots pagination'
+      ? `${indicator}.getAttribute('aria-label')`
+      : `${indicator}.textContent.trim()`;
+    assert.equal(await evaluate(value), expected);
+  }
+  await evaluate(`${button(landmark('Compact variant'), 'Next page')}.click()`);
+  await waitFor(`${landmark('Compact variant')}.textContent.includes('Page 6 of 10')`);
+  assert.match(await evaluate(`${landmark('Count pagination')}.textContent`), /21–40 of 200/);
+  assert.equal(await evaluate(`${landmark('Pages pagination')}.querySelector('[aria-current="page"]').textContent.trim()`), '3');
+
   const reviews = landmark('Review pages');
   const review = number => `${reviews}.querySelector('[role="radio"][aria-label="Page ${number}"]')`;
+  assert.ok(await evaluate(`Boolean(${reviews}.closest('section').querySelector('.astryx-card').compareDocumentPosition(${reviews}) & Node.DOCUMENT_POSITION_FOLLOWING)`));
+  const reviewCases = [
+    ['Jeannie Grant', 'June 01, 2025', '5 out of 5 stars', 'A thorough report was done'],
+    ['Derval Russell', 'November 09, 2025', '5 out of 5 stars', 'I have been a client for 8 years'],
+    ['Claire Dawson', 'October 15, 2025', '5 out of 5 stars', 'Constantly professional and concise'],
+    ['Marcus Webb', 'September 22, 2025', '4 out of 5 stars', 'Great service overall'],
+  ];
+  for (const [index, [name, date, rating, quote]] of reviewCases.entries()) {
+    await evaluate(`${review(index + 1)}.click()`);
+    await waitFor(`${review(index + 1)}.getAttribute('aria-checked') === 'true'`);
+    const card = `${reviews}.closest('section').querySelector('.astryx-card')`;
+    const text = await evaluate(`${card}.textContent`);
+    for (const expected of [name, date, quote]) assert.ok(text.includes(expected), expected);
+    assert.equal(await evaluate(`${card}.querySelector('[role="img"]').getAttribute('aria-label')`), rating);
+  }
+  await evaluate(`${review(1)}.click()`);
+  await waitFor(`${review(1)}.getAttribute('aria-checked') === 'true'`);
   await evaluate(`${review(1)}.focus()`);
   await press('ArrowRight', 39);
   await waitFor(`${review(2)}.getAttribute('aria-checked') === 'true'`);
@@ -51,6 +87,22 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${review(1)}.getAttribute('aria-checked') === 'true'`);
 
   const transactions = landmark('Transaction pages');
+  const transactionTable = `${transactions}.closest('section').querySelector('table')`;
+  assert.ok(await evaluate(`Boolean(${transactionTable}.compareDocumentPosition(${transactions}) & Node.DOCUMENT_POSITION_FOLLOWING)`));
+  const transactionText = await evaluate(`${transactionTable}.textContent`);
+  for (const expected of ['Date', 'Description', 'Amount', 'Payment received', '$2,450.00', 'Subscription renewal', '$99.00', 'Refund issued', '-$180.00', 'Invoice paid', '$1,200.00']) {
+    assert.ok(transactionText.includes(expected), expected);
+  }
+  // The native Selector retains a disabled placeholder even when a choice is selected.
+  assert.deepEqual(await evaluate(`Array.from(${transactions}.querySelector('select').options, option => ({
+    value: option.value, text: option.textContent, disabled: option.disabled, selected: option.selected,
+  }))`), [
+    {value: '', text: '10', disabled: true, selected: false},
+    {value: '10', text: '10', disabled: false, selected: true},
+    {value: '25', text: '25', disabled: false, selected: false},
+    {value: '50', text: '50', disabled: false, selected: false},
+    {value: '100', text: '100', disabled: false, selected: false},
+  ]);
   await evaluate(`${button(transactions, 'Next page')}.click()`);
   await waitFor(`${transactions}.textContent.includes('11–20 of 350')`);
   await waitFor(`(${announcement}).includes('Page 2 of 35')`);
@@ -64,13 +116,55 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${transactions}.querySelector('select').value`), '25');
   assert.equal(await evaluate(`${button(transactions, 'Previous page')}.getAttribute('aria-disabled')`), 'true');
 
+  // Pagination:13: exact pinned rows prove slicing, not just a changed count label.
   const people = landmark('People pages');
-  assert.equal(await evaluate(`${people}.dataset.size`), 'sm');
-  await evaluate(`${button(people, 'Next page')}.click()`);
-  await waitFor(`${people}.textContent.includes('5–8 of 12')`);
   const table = `${people}.closest('section').querySelector('table')`;
-  assert.match(await evaluate(`${table}.textContent`), /Sofia Nguyen/);
-  assert.doesNotMatch(await evaluate(`${table}.textContent`), /Olivia Chen/);
+  assert.equal(await evaluate(`${people}.closest('section').querySelector('h3').textContent`), 'Pagination — With Table');
+  assert.ok(await evaluate(`Boolean(${table}.compareDocumentPosition(${people}) & Node.DOCUMENT_POSITION_FOLLOWING)`));
+  assert.deepEqual(await evaluate(`Array.from(${table}.querySelectorAll('thead th'), cell => cell.textContent.trim())`), ['Name', 'Role', 'Status']);
+  const peoplePages = [
+    [
+      ['Olivia Chen', 'Engineer', 'Active'],
+      ['Marcus Rivera', 'Designer', 'Active'],
+      ['Aisha Patel', 'Marketing', 'Invited'],
+      ['James Okafor', 'Engineer', 'Active'],
+    ],
+    [
+      ['Sofia Nguyen', 'Sales', 'Active'],
+      ['Liam Johansson', 'Engineer', 'Inactive'],
+      ['Elena Kowalski', 'Designer', 'Active'],
+      ['David Kim', 'Marketing', 'Active'],
+    ],
+    [
+      ['Priya Sharma', 'Sales', 'Invited'],
+      ['Noah Tanaka', 'Engineer', 'Active'],
+      ['Fatima Al-Rashid', 'Designer', 'Active'],
+      ['Carlos Mendez', 'Marketing', 'Inactive'],
+    ],
+  ];
+  const assertPeoplePage = async page => {
+    const count = `${(page - 1) * 4 + 1}–${page * 4} of 12`;
+    await waitFor(`${people}.querySelector('.astryx-pagination__readout').textContent === ${JSON.stringify(count)}`);
+    assert.equal(await evaluate(`${people}.dataset.size`), 'sm');
+    assert.deepEqual(await evaluate(`Array.from(${people}.querySelectorAll('button'), control => control.dataset.size)`), ['sm', 'sm']);
+    assert.equal(await evaluate(`${people}.querySelectorAll('select, input, [role="radio"], [aria-current="page"]').length`), 0);
+    assert.deepEqual(await evaluate(`Array.from(${table}.querySelectorAll('tbody tr'), row => Array.from(row.querySelectorAll('td'), cell => cell.textContent.trim()))`), peoplePages[page - 1]);
+    assert.equal(await evaluate(`${button(people, 'Previous page')}.getAttribute('aria-disabled')`), page === 1 ? 'true' : null);
+    assert.equal(await evaluate(`${button(people, 'Next page')}.getAttribute('aria-disabled')`), page === 3 ? 'true' : null);
+  };
+  await assertPeoplePage(1);
+  await evaluate(`${button(people, 'Previous page')}.click()`);
+  await assertPeoplePage(1);
+  for (const page of [2, 3]) {
+    await evaluate(`${button(people, 'Next page')}.click()`);
+    await assertPeoplePage(page);
+  }
+  await evaluate(`${button(people, 'Next page')}.click()`);
+  await assertPeoplePage(3);
+  for (const page of [2, 1]) {
+    await evaluate(`${button(people, 'Previous page')}.click()`);
+    await assertPeoplePage(page);
+  }
 
   const inputNav = landmark('Input pagination');
   const box = `${inputNav}.querySelector('input')`;
