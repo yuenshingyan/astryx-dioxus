@@ -1,0 +1,89 @@
+{
+  "component": "useAnnounce",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useAnnounce",
+  "commit": "72804152119e944da7c6dc7b992fbd175a0c54e2",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useAnnounce-closure-05.json",
+    "docs/use-announce-port.md",
+    "tests/fixtures/use-announce-closure/README.md",
+    "tests/fixtures/use-announce-closure/useAnnounce.doc.mjs",
+    "tests/fixtures/use-announce-closure/useAnnounceHookUsage.doc.mjs",
+    "tests/use_announce.browser.mjs",
+    "tests/use_announce_closure.browser.mjs"
+  ],
+  "rust": [],
+  "browser": ["use_announce", "use_announce_closure", "announcement"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/hooks/use_announce", "src/hooks/use_announce_rendered_text", "tests/card_metrics.mjs"],
+      "status": "passed",
+      "detail": "Production hook, internal rendered-text bridge, and browser helper already match the saved source on the pinned base; required exports are present. Seven saved component files still differ and were extracted unchanged."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all seven staged extraction files before component commit; unstaged diff --check also passed."
+    },
+    {
+      "command": ["node", "--check", "tests/use_announce.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; no Chrome or service started."
+    },
+    {
+      "command": ["node", "--check", "tests/use_announce_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; offline metadata assertions were not executed during preparation."
+    },
+    {
+      "command": ["node", "--check", "tests/fixtures/use-announce-closure/useAnnounce.doc.mjs"],
+      "status": "passed",
+      "detail": "Pinned HookDoc fixture syntax checked."
+    },
+    {
+      "command": ["node", "--check", "tests/fixtures/use-announce-closure/useAnnounceHookUsage.doc.mjs"],
+      "status": "passed",
+      "detail": "Pinned CLI metadata fixture syntax checked."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useAnnounce-closure-05.json'))"],
+      "status": "passed",
+      "detail": "Saved evidence JSON parsed; historical evidence retained without inventing new runtime results."
+    },
+    {
+      "command": ["node", "tests/use_announce.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run focused real-browser contracts with bounded resources."
+    },
+    {
+      "command": ["node", "tests/use_announce_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Offline metadata suite execution deferred to coordinator."
+    },
+    {
+      "command": ["node", "tests/announcement.browser.mjs"],
+      "status": "not-run",
+      "detail": "Shared-writer browser regression deferred to coordinator."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--lib", "hooks::use_announce"],
+      "status": "not-run",
+      "detail": "No dedicated tests/use_announce.rs suite exists; Rust source is unchanged. No Cargo, dx, full CI, or runtime verification was run; coordinator owns building checks."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Saved applied closure-05 means local integration only.",
+    "QUEUE_TIP was 3868831a0e399f6df08c1023fb855ffdf3586505. Created the component branch exactly at the pinned base in this same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Read useAnnounce assignments from .pi/agent-queues/agent-08.json using git show at the immutable saved-wave tip. closure-01 remains held after failed CARGO_INCREMENTAL=0 check exit 143 and repair exit 143; its preserved recovery worktree and source remain untouched. closure-05 retains prior failed worker exit 143 recovery history; parent-review remains held for coordinator review.",
+    "Reviewed final baseline-to-source and pinned-base-to-source diffs. Extracted all seven component-specific saved files verbatim, with no implementation, API, import/export, CSS, or assertion changes. Production useAnnounce APIs already exist on base; unrelated lib.rs and hooks/mod.rs changes were excluded.",
+    "No useAnnounce showcase mount exists in the saved showcase.rs diff. All showcase hunks belong to other hooks and were excluded. The separate CLI block is not an inline HookDoc example. No shared file changed, so shared_changes is empty.",
+    "Manual speech, labeled-content de-duplication, and real Astryx Dialog/BottomSheet transitions with VoiceOver/Safari and NVDA/Chrome remain open. Native-dialog DOM tests do not prove actual speech or complete modal-provider migration. Parent/manual approval remains coordinator-owned; no raster comparison or appearance claim is made for this visually hidden hook with no named inline example.",
+    "Generated assets/astryx.css, plans, checklist, integration ledger, and all other component changes were excluded. Historical claims in saved notes/evidence describe saved work, not checks performed by this preparation."
+  ],
+  "shared_changes": {}
+}
