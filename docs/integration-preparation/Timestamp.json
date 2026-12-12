@@ -1,0 +1,76 @@
+{
+  "component": "Timestamp",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Timestamp",
+  "commit": "6f7d2911b12cc402b6c49299f5b4da847f5ded64",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Timestamp-closure-01.json",
+    "docs/closure-evidence/Timestamp-closure-05.json",
+    "docs/closure-evidence/Timestamp-closure-09.json",
+    "docs/closure-evidence/Timestamp-closure-13.json",
+    "docs/closure-evidence/Timestamp-closure-17.json",
+    "docs/timestamp-port.md",
+    "tests/timestamp.browser.mjs",
+    "tests/timestamp_closure.rs"
+  ],
+  "rust": ["timestamp", "timestamp_closure"],
+  "browser": ["timestamp"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Timestamp.json"],
+      "status": "passed",
+      "detail": "Validated report schema, exact retained branch tip/base/files, suite paths, scope, and component diff whitespace after returning to detached QUEUE_TIP."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Staged eight-file component extraction passed whitespace checking before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/timestamp.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite passed syntax checking on the component branch; no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('Timestamp-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all five extracted Timestamp evidence JSON files using equivalent inline Python."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--quiet", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/Timestamp-closure-01.json", "docs/closure-evidence/Timestamp-closure-05.json", "docs/closure-evidence/Timestamp-closure-09.json", "docs/closure-evidence/Timestamp-closure-13.json", "docs/closure-evidence/Timestamp-closure-17.json", "docs/timestamp-port.md", "tests/timestamp.browser.mjs", "tests/timestamp_closure.rs"],
+      "status": "passed",
+      "detail": "All eight staged files matched the immutable saved-wave source exactly."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "timestamp", "--test", "timestamp_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime verification deferred to coordinator; no Cargo, dx, or builds run during preparation."
+    },
+    {
+      "command": ["node", "tests/timestamp.browser.mjs"],
+      "status": "not-run",
+      "detail": "Full browser/hydration/interaction suite deferred to coordinator; no Chrome or services started."
+    },
+    {
+      "command": ["node", "tests/timestamp.browser.mjs", "--formatter-only"],
+      "status": "not-run",
+      "detail": "Formatter execution also deferred; this pass ran syntax and structural checks only."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, focused Rust/browser runtime checks, formatting, CSS bundling, Clippy, and WASM/example checks were not run in this preparation pass.",
+    "QUEUE_TIP was recorded before switching as 02a8d8ce6ed4d03ebc5cd5ca85e5506a64c1a7f7. Created prep/component-Timestamp with git switch -c from the exact pinned base in this same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Reviewed Timestamp assignments in .pi/agent-queues/agent-04.json via git show at the immutable source. Closure-01/05/09/13/17 saved applied results are only prior integration outcomes; each preserves previous failed worker exit 143 recovery history. Timestamp-parent-review remains held for coordinator review; no plans or checklist were changed.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main against saved source. The eight saved files are not already on pinned main. Production src/timestamp, tests/timestamp.rs, and examples/showcase/timestamp.rs have no saved component delta requiring extraction. All extracted files match the saved source, without implementation changes or weakened assertions.",
+    "Reviewed imports/exports and prerequisites on pinned base: Timestamp options/tooltip enums and generated props, Text typography APIs, CalendarSystem and InternationalizationProvider.calendar exist. The existing card_metrics.mjs helper, timestamp.js bridge, Timestamp showcase module/mount, and Timestamp action-column CSS are already present. No Timestamp closure fixtures exist in the saved source; no unrelated fixture or CSS changes were imported. No generated stylesheet, shared-file hunk, ledger, checklist, or .pi plan was extracted.",
+    "Migration gate Timestamp:06 remains unresolved: explicit non-UTC localized SSR requires approval for a native IANA/locale formatter dependency and Cargo.toml/Cargo.lock changes. Timestamp:08 still requires an approved native calendar-aware backend and provider-calendar wiring into date-bearing text, accessible dates, and hover rows. These are preserved missing-behavior gates, not missing dependencies for the saved test-only extraction; no implementation was attempted.",
+    "Timestamp:11-17 pinned appearance remains unverified: reproducible pinned-upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with fixed clock, locale, viewer zone, theme, fonts, viewport and hover states, plus executable pixel comparisons are missing. DOM/formatter assertions do not establish raster parity. No manual-device or spoken-output checks are claimed; approval and parent-closure decisions stay with the coordinator.",
+    "Saved port notes and evidence include historical test claims and integration repairs; those claims were preserved, not independently reproduced here. Coordinator must verify the exact retained component commit before publishing."
+  ],
+  "shared_changes": {}
+}
