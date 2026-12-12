@@ -262,7 +262,11 @@
       "docs/closure-evidence/useScrollLock-closure-01.json",
       "docs/use-scroll-lock-port.md",
       "tests/use_scroll_lock.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "db22372ca3cc9a4ae09ae5943717477c57556e2b"
+    }
   },
   {
     "id": "prepare-DropdownMenuCheckboxItem",

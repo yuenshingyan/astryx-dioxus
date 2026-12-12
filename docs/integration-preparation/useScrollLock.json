@@ -1,0 +1,61 @@
+{
+  "component": "useScrollLock",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useScrollLock",
+  "commit": "c7a93f3000238ec4133fbcb9b3ff35d7b11d0916",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useScrollLock-closure-01.json",
+    "docs/use-scroll-lock-port.md",
+    "tests/use_scroll_lock.browser.mjs"
+  ],
+  "rust": ["use_scroll_lock"],
+  "browser": ["use_scroll_lock"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Ran on the component extraction before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/use_scroll_lock.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved extended browser suite parses; no browser was started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useScrollLock-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Equivalent JSON parsing executed in a Python heredoc on the extracted evidence."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_scroll_lock"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suite deferred to coordinator; no Cargo, dx or builds run."
+    },
+    {
+      "command": ["node", "tests/use_scroll_lock.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred to coordinator-owned CDP browser."
+    },
+    {
+      "command": ["env", "REQUIRE_CLASSIC_SCROLLBAR=1", "node", "tests/use_scroll_lock.browser.mjs"],
+      "status": "not-run",
+      "detail": "Requires coordinator browser configured with native classic scrollbars. Full CI also not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 62eec2141ec4bd091857be22bfbddbcf94252eb3. Created the component branch with git switch -c from the exact pinned base, committed extraction, then returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied is only local integration, not component completion.",
+    "Read .pi/agent-queues/agent-05.json using git show at the immutable source. useScrollLock-closure-01 was applied at 86594f1802f2ed5f2d83d94501fbbc0994dc15f2, with earlier recovery failure worker exited with code 143 preserved. useScrollLock-parent-review remains held for coordinator review and every manual/prose gate.",
+    "Compared original baseline to saved source and pinned base to saved source. The three allowed files contain unapplied saved changes: new evidence, a closure-notes section, and browser gesture/pointer assertions with inline fixtures. Extracted their exact saved contents without reimplementation or weakened assertions; no shared-file hunks or CSS changes.",
+    "Inspected hook imports/exports, Rust suite, example and browser fixture dependencies. Pinned base already contains the hook and its four JS sources, public lib re-export, hooks module, use_scroll_lock Rust suite, Dialog-based example and card_metrics.mjs withTarget helper; relevant hook/example/Rust paths match the saved source. No missing extraction prerequisite found.",
+    "The hook returns no UI and has no visual variants or tokens; no raster parity evidence is claimed. Browser additions use inline fixtures and production JS already on base, not a showcase mount or generated CSS.",
+    "Preserved existing blocked-integration port note: examples/showcase.rs does not register or render UseScrollLockExamples. The existing Rust suite imports the example directly and the browser suite exercises production JS independently; showcase registration remains separate work, not added here.",
+    "Native-device gates remain open: physical iOS Safari OS/browser metadata, expanded/collapsed toolbar, offset/bounce, real page pans, overlay boundary scrolling, native range dragging, pinch zoom and already-zoomed panning; Android pull-to-refresh and original full-screen-menu comparison/focus return after registration. Synthetic Chromium cancellation or geometry is not native or raster evidence. Native classic-gutter runtime evidence and coordinator parent approval remain required."
+  ],
+  "shared_changes": {}
+}
