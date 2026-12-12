@@ -1,0 +1,74 @@
+{
+  "component": "DateTimeInput",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-DateTimeInput",
+  "commit": "49da20452178997a98b9ed87b7985c5598fee144",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/DateTimeInput-closure-05.json",
+    "docs/closure-evidence/DateTimeInput-closure-09.json",
+    "docs/closure-evidence/DateTimeInput-closure-13.json",
+    "docs/closure-evidence/DateTimeInput-closure-17.json",
+    "docs/date-time-input-port.md",
+    "examples/showcase/date_time_input.rs",
+    "tests/date_time_input.browser.mjs",
+    "tests/date_time_input.rs",
+    "tests/date_time_input_closure.browser.mjs",
+    "tests/date_time_input_closure.rs"
+  ],
+  "rust": ["date_time_input", "date_time_input_closure"],
+  "browser": ["date_time_input", "date_time_input_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all ten staged extraction files before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/date_time_input.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the extracted component branch; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/date_time_input_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the extracted component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all four extracted DateTimeInput closure evidence JSON files with json.loads."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "date_time_input", "--test", "date_time_input_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks explicitly deferred to coordinator; no Cargo, dx, Chrome, services, or builds run. Full CI, formatting, CSS checks and showcase WebAssembly check also not run."
+    },
+    {
+      "command": ["node", "tests/date_time_input.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run against the exact extracted showcase and bounded browser resources."
+    },
+    {
+      "command": ["node", "tests/date_time_input_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must verify the saved focus/blur repair and all assertions at runtime; syntax success does not establish runtime success."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. This is unchanged saved native-subset regression coverage and port notes, not an implementation of missing behavior.",
+    "QUEUE_TIP was d45eaed1bdb59ace873d2289d09fd441c38b5af7. Created prep/component-DateTimeInput in the assigned worktree with git switch -c at the exact pinned main base; committed extraction and returned the same worktree to detached QUEUE_TIP before writing this report.",
+    "Read DateTimeInput assignments from .pi/agent-queues/agent-07.json using git show at the immutable source. Closure-01 remains failed: the saved result reports seconds_are_opt_in_and_native_steps_match_precision failing (0 versus 1), after two repair attempts. Its worker worktree remains recovery-only. Closure-05/09/13/17 applied states mean saved integration only; their prior recovery failures (worker exit 143) remain recorded. Parent review remains held for the coordinator.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against the saved source. All ten extracted files differ from pinned main; this is not no-change. Saved production src/date_time_input and code-and-native-controls.css have no wave changes. No production implementation or CSS was extracted.",
+    "Reviewed imports/exports and native prop contracts on pinned main: DateTimeInput, EntryErrorBehavior, FormLayout/default_entry_error_behavior, status, size, hour-format, mounted callbacks, constraints and change_action are already available. tests/card_metrics.mjs already supplies withTarget. The existing examples/showcase.rs module/import/mount already renders DateTimeInputExamples; no shared entry-point or src/lib.rs edits are needed. No extraction prerequisite is unresolved.",
+    "The showcase file only adds component-owned policy, transition, constraint, refusal and DOM-contract probes with their imports/mounts inside DateTimeInputExamples. Test hunks add native rendering, geometry, validation and accessibility assertions unchanged. Port-note hunks and four JSON files retain the saved partial-evidence limitations. No shared_candidate_paths exist for this entry, and no shared file was changed. Unrelated shared showcase and library diff hunks were excluded.",
+    "No date-time-input-closure fixture directory exists at the saved tip; the extracted tests use inline native fixtures and existing browser helper, not missing raster fixtures. Generated CSS, plans, checklist and integration ledger remain excluded.",
+    "Migration gates remain open: shared embeddable DateInput/TimeInput typed-entry and rejection/callback contracts; Calendar month-count/week-start and calendar-aware conversion/rendering; coordinated touch month scroller/time wheels; DateTimeInput presentation/calendar/increment forwarding; and coordinator contributions or approval for external owners and src/lib.rs exports. The native subset does not verify these missing APIs or callback-sensitive precedence.",
+    "Pinned visual parity still requires reproducible upstream raster captures and an executable actual-output comparison, including size/status and Validation recipes. No manual device checks, OS-picker checks or spoken-output verification were performed. Preserve those manual/raster/approval gates and the held parent review; do not infer completion from publication."
+  ],
+  "shared_changes": {}
+}

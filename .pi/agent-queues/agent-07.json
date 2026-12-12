@@ -842,7 +842,11 @@
       "tests/date_time_input.rs",
       "tests/date_time_input_closure.browser.mjs",
       "tests/date_time_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "783f0ada10455a5448d7e500a1749dcf004b1fff"
+    }
   },
   {
     "id": "prepare-RichTextEditorToolbar",
