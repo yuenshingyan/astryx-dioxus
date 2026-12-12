@@ -58,12 +58,13 @@ counts from the last queue run. Saved `applied` means local integration only.
 | ChatSendButton | [#288](https://github.com/yuenshingyan/astryx-dioxus/pull/288) | `e1f66f6b3210637a240f263ce7a0bbed4e8d6123` |
 | ChatTokenizedText | [#290](https://github.com/yuenshingyan/astryx-dioxus/pull/290) | `4b9636815f7eb774318911fbde9cde81dd673c4a` |
 | ChatToolCalls | [#291](https://github.com/yuenshingyan/astryx-dioxus/pull/291) | `bb31d589f57efd79e1c60f705be492b9e87b1ea9` |
+| CheckboxIndicator | [#292](https://github.com/yuenshingyan/astryx-dioxus/pull/292) | `c99b81a9b54b76037478431083c46da3a233d608` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `bb31d589`, 38 entries have integrated saved changes. Of the 261 inventory
-entries, 243 have at least one saved applied assignment: 38 are merged and 205 still need
+At checkpoint `c99b81a9`, 39 entries have integrated saved changes. Of the 261 inventory
+entries, 243 have at least one saved applied assignment: 39 are merged and 204 still need
 publication or blocker review. The other 18 have no saved applied
 assignment. These are inventory counts, not a count of required future PRs.
 Failed assignments and held requirements remain recorded even for a component
@@ -73,10 +74,10 @@ close migration requirements.
 The preparation and focused-verification queues are finished. Their saved
 outcomes are 170 focused-verified, 11 runtime/review-blocked, and 74 held tasks.
 These are task counts, including IntegrationTooling, not component-completion
-counts. 31 of those 170 verified tasks are integrated. Their outstanding visual, manual and approval gates remain
+counts. 32 of those 170 verified tasks are integrated. Their outstanding visual, manual and approval gates remain
 open. AvatarStatusDot remains runtime blocked; do not publish it as verified.
 The [publication plan](publication-plan.json) records all 170 verified candidates:
-31 integrated and 139 pending at this checkpoint, plus references to the 11
+32 integrated and 138 pending at this checkpoint, plus references to the 11
 blocked and 74 held task outcomes. Tested refs are local preparation artifacts,
 not proof of remote publication. Revalidate changed code against current main and require full exact-head
 CI before every serial merge.
