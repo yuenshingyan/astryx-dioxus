@@ -1,0 +1,87 @@
+{
+  "component": "Slider",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Slider",
+  "commit": "e602d8b10890426e5e4605006d9d0adb03134e2c",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Slider-closure-13.json",
+    "docs/slider-port.md",
+    "src/slider/sync_slider.js",
+    "tests/fixtures/slider-closure/native_gesture.mjs",
+    "tests/fixtures/slider-closure/pointer_geometry.mjs",
+    "tests/slider.browser.mjs",
+    "tests/slider_closure.browser.mjs",
+    "tests/slider_closure.rs"
+  ],
+  "rust": ["slider", "slider_closure"],
+  "browser": ["slider", "slider_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Passed on the staged eight-file component extraction before committing; unstaged diff check also passed."
+    },
+    {
+      "command": ["node", "--check", "tests/slider.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; browser assertions not executed."
+    },
+    {
+      "command": ["node", "--check", "tests/slider_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; browser assertions not executed."
+    },
+    {
+      "command": ["node", "--check", "tests/fixtures/slider-closure/native_gesture.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; Node fixture assertions not executed in this preparation."
+    },
+    {
+      "command": ["node", "--check", "tests/fixtures/slider-closure/pointer_geometry.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; Node fixture assertions not executed in this preparation."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed extracted evidence JSON and byte-compared every extracted file against git show at the immutable saved tip; all eight matched exactly. Also inspected the Slider ledger entry and recorded source-plan assignments via git show."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "slider", "--test", "slider_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; no Cargo, dx, builds, or Rust formatting/lint suite run."
+    },
+    {
+      "command": ["node", "tests/slider.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run slider against its bounded showcase build and browser; no Chrome or service started."
+    },
+    {
+      "command": ["node", "tests/slider_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run slider_closure against the exact extracted commit; no browser runtime verification performed."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Slider.json"],
+      "status": "passed",
+      "detail": "Validated report schema, exact retained branch tip, pinned-base ancestry and changed-file scope; this is not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 04767f8cebb3988485c193ec339497e0156993f8. Created prep/component-Slider with git switch -c from the exact pinned main base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report. No other worktree created.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied Slider-closure-13 is local integration history only, not component completion.",
+    "Read .pi/agent-queues/agent-10.json using git show at the saved tip. Slider-closure-01, Slider-closure-05 and Slider-closure-09 remain failed after two repair attempts with slider browser failures (including actual 100 versus expected 25); no failed work recovered or repeated. Slider-parent-review remains held for coordinator review after every requirement and prose/manual gate is resolved.",
+    "Compared final saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base: the eight Slider paths still differ on pinned main, so this is not no-change. Extracted final saved files exactly without merging or cherry-picking integration commits or implementing missing behavior.",
+    "Reviewed imports/exports, CSS, fixtures and showcase integration: Slider Rust implementation, public exports, Field/status and hook APIs, stylesheet and cascade order, showcase SliderExamples mount and recipes, tests/slider.rs and tests/card_metrics.mjs are already present and unchanged for Slider on pinned base. Unrelated src/lib.rs and examples/showcase.rs saved hunks were excluded. No generated stylesheet, plans, checklist or ledger included.",
+    "Saved native gesture guard uses existing sync, gesture, disabled and AbortController lifetime; browser assertions preserve hysteresis and atomic range expectations. New fixtures are Slider-local and read only the existing controller/browser helper. No API or assertion weakened.",
+    "Pinned appearance gates for Slider:13 and Slider:14 remain open: reproducible upstream and port captures with fixed viewport/theme/fonts/browser plus an executable raster comparison are missing. DOM assertions are not visual evidence. These are migration closure gates, not prerequisites to extracting the existing saved patch.",
+    "WebKit, physical touch/pen, assistive technology spoken output, live visual parity, theme and forced-color paint remain unverified. Preserve coordinator parent review and any required approval gates; no approval or manual evidence fabricated.",
+    "Saved evidence records earlier Rust passes and browser failures before slider_closure ran; those historical results are retained verbatim, not attributed to this new component commit. Coordinator must run focused Rust/browser suites, relevant example checks and full CI before publishing."
+  ],
+  "shared_changes": {}
+}

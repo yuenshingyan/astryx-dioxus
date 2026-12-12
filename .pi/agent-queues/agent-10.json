@@ -885,7 +885,11 @@
       "tests/slider.browser.mjs",
       "tests/slider_closure.browser.mjs",
       "tests/slider_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a795409f7b0ca34b525d4bdd929408c6a27933a9"
+    }
   },
   {
     "id": "prepare-ComplexSelector",
