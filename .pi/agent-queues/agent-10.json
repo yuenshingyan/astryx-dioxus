@@ -425,7 +425,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3f8c45960f307235d66f22a878faec1aab3c8123"
+    }
   },
   {
     "id": "prepare-FieldStatus",
