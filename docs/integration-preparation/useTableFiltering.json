@@ -1,0 +1,56 @@
+{
+  "component": "useTableFiltering",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_table_filtering_closure"],
+  "browser": ["use_table_filtering_closure"],
+  "dependencies": [
+    "TableHeader:03 column-generated data headers, saved in 3fcc1b873d322dcf5f5cf2f561c7d44e11494aec: TableColumn, Table.columns, data-mode generate_header, and public export. These are absent from the pinned preparation base and belong to TableHeader, not filtering.",
+    "Coordinator-approved extraction scope for filtering public re-exports in src/lib.rs: TableFilterFieldRef, TableFilterVariant, TableFilteringPlugin, UseTableFilteringConfig, and use_table_filtering. Saved tests and showcase import these root APIs, but src/lib.rs is outside this assignment's allowed paths."
+  ],
+  "blockers": [
+    "Cannot prepare the unchanged saved filtering fixtures and showcase on the pinned base without first integrating TableHeader:03. Do not copy its shared-file hunks or replace the fixtures with explicit headers.",
+    "The required saved root API export hunk cannot be extracted under the current file allowlist. Coordinator must resolve that scope before a publishable component extraction."
+  ],
+  "checks": [
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Parsed immutable saved tests/use_table_filtering_closure.browser.mjs supplied by git show on stdin; syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,subprocess; json.loads(subprocess.check_output(['git','show','ec5ee244:docs/closure-evidence/useTableFiltering-closure-01.json']))"],
+      "status": "passed",
+      "detail": "Saved closure evidence parses as JSON; its summaries are not runtime results."
+    },
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component-base checkout, with no extraction attempted because prerequisites are missing."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_table_filtering_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime/build checks prohibited for preparation; coordinator must run after dependencies and extraction."
+    },
+    {
+      "command": ["node", "tests/use_table_filtering_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred to coordinator; no Cargo, dx, Chrome, services, or builds started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 4b5589a6482ce1462f82efd887cb6ef8fe563370. Created prep/component-useTableFiltering exactly at the pinned base in this same assigned worktree; retained it unchanged at fdf5313b379dd8fd7b66fbbd2999417881c833a5, with no component commit or placeholder. Returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Reviewed saved .pi/agent-queues/agent-10.json: closure-01 is applied with final label-clone fix c981e7ee6c094f81e0575b591d85354fc10644e9; parent-review remains held for coordinator review and all remaining gates. No filtering failed assignment is recorded in that plan. An applied result is not completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and checked pinned main: filtering implementation, closure evidence, suites, port notes, and showcase are not already on the pinned base; this is not no-change.",
+    "Reviewed saved implementation imports, root/table/filtering exports, Table filtering context and keyed header wrapper, both closure suites, evidence, notes, and Table showcase mount. PowerSearch and input component root imports exist on base; managed use_table_filter_state already exists. The filtering fixture and showcase specifically require the missing TableColumn API. Read TableHeader:03 source plan at saved tip (.pi/agent-queues/agent-03.json) to confirm ownership.",
+    "Shared candidate review: filtering owns the 24-line table.css filter-control block; filtering module exports, Table.filtering/context, filter_header wrapper, table re-exports, and the three filtering-only showcase mount hunks would be needed after prerequisites. No shared hunks were extracted. TableColumn/generated headers belong to TableHeader; pagination, tree-selection composition, infinite-scroll lifecycle, body/footer, other table tests and port-note updates are overlapping unrelated saved work and must not be restored wholesale.",
+    "No raster fixtures/comparison accompany this saved filtering patch. Port notes explicitly leave pinned appearance unverified: matching upstream captures of all three variants including open popover are needed. No manual device or assistive-technology checks were performed. Parent approval remains held. Generated assets/astryx.css, plans, checklist, and ledger remain untouched."
+  ],
+  "shared_changes": {}
+}
