@@ -705,7 +705,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "c573ecdf3745c34814f0cbbd8a65dda958c1bc4c"
+    }
   },
   {
     "id": "prepare-FileInput",

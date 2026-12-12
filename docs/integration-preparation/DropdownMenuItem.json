@@ -1,0 +1,47 @@
+{
+  "component": "DropdownMenuItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-DropdownMenuItem",
+  "commit": "87e5539e92db74fde1b132cdc3976e8235fdb13e",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/DropdownMenuItem-closure-01.json",
+    "docs/closure-evidence/DropdownMenuItem-closure-05.json",
+    "docs/closure-evidence/DropdownMenuItem-closure-09.json",
+    "docs/dropdown-menu-item-port.md",
+    "tests/dropdown_menu_item.browser.mjs",
+    "tests/dropdown_menu_item.rs",
+    "tests/dropdown_menu_item_closure.rs",
+    "tests/dropdown_menu_link_rows.browser.mjs"
+  ],
+  "rust": ["dropdown_menu_item", "dropdown_menu_item_closure"],
+  "browser": ["dropdown_menu_item", "dropdown_menu_link_rows"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["node", "--check", "tests/dropdown_menu_item.browser.mjs"], "status": "passed", "detail": "Syntax only on extracted component branch."},
+    {"command": ["node", "--check", "tests/dropdown_menu_link_rows.browser.mjs"], "status": "passed", "detail": "Syntax only on extracted component branch."},
+    {"command": ["python3", "-B", "-"], "status": "passed", "detail": "Parsed all three extracted DropdownMenuItem closure evidence JSON files with json.loads."},
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Extracted working diff has no whitespace errors; validator also checks committed base-to-tip diff."},
+    {"command": ["cargo", "test", "--locked", "--test", "dropdown_menu_item", "--test", "dropdown_menu_item_closure"], "status": "not-run", "detail": "Runtime Rust verification deferred to coordinator; no Cargo or builds run."},
+    {"command": ["node", "tests/dropdown_menu_item.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator; no Chrome or services started."},
+    {"command": ["node", "tests/dropdown_menu_link_rows.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator; includes native link gestures and provider mount assertions."}
+  ],
+  "notes": [
+    "QUEUE_TIP was f22c0d4f6ac91c33cefc2c6154e1454d03ab853c. Created the unique component branch in this same assigned worktree exactly from the pinned base, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser runtime, CSS/format/example checks remain coordinator-owned and were not run here.",
+    "Read the DropdownMenuItem assignments from .pi/agent-queues/agent-07.json using git show at the immutable saved tip. closure-01/05/09 are saved applied results only; each preserves an earlier failed result (worker exited with code 143) recovered from 9126c77835f98ff8d38d367e00d346348a0a4882. Parent review remains held for coordinator review; no checklist or plan changes.",
+    "Reviewed baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved-tip diff and final pinned-base diff. DropdownMenuItem production implementation, exports, CSS and examples/showcase/dropdown_menu_item.rs already match the base. The component evidence/tests do not, so this is not no-change. Existing fixtures/mounts supply Basic, Showcase and Destinations; no DropdownMenuItem reference raster fixture was saved.",
+    "Other candidate docs, submenu JS/showcase, parent and sibling suites belong to their own assignments and are excluded. Saved Item interaction changes and lib.rs exports are unrelated to the existing props used by this test-only extraction; they are not imported as prerequisites. No whole mixed shared file, integration commit, generated CSS or publication metadata was restored.",
+    "Retained migration gates: reproducible pinned upstream rasters with matched theme/fonts/viewport/open/focus state and rendered-output comparison; manual device, assistive-technology/spoken-output and cross-browser gesture checks. DOM/token assertions are not visual parity.",
+    "Adapter-independent ref composition remains an approval/scope gate for migration requirement 07: shared src/link/types.rs and its adapters, including examples/showcase/context_menu_item.rs, need coordinated review before normalization. This extraction verifies the existing cooperating adapter contract only, does not change that API, and does not depend on implementing universal adapter forwarding. The saved out-of-runtime provider fixture repair is retained intact; coordinator rerun remains pending."
+  ],
+  "shared_changes": {
+    "docs/dropdown-menu-item-port.md": "Only DropdownMenuItem closure-01/09/05 sections and the recorded provider-fixture integration repair are added; original notes and unresolved gates are retained. No sibling component port notes copied.",
+    "tests/dropdown_menu_item.browser.mjs": "Only saved item assertions: prohibit additional nested controls, check parent ArrowDown/Home/End focus, and activate each compound Showcase row with feedback/dismissal/focus assertions. Existing suite and assertions remain intact.",
+    "tests/dropdown_menu_item.rs": "Saved correction removes ContextMenuItem import/conditional and exercises DropdownMenuItem in both action and link disabled-handler branches; cancellation and ordering assertions remain unchanged.",
+    "tests/dropdown_menu_link_rows.browser.mjs": "Only the four-line disabled destination regression hunk: Space and cancellable primary click. Existing native modified/middle-click, provider and callback/navigation assertions remain intact; no sibling changes copied."
+  }
+}
