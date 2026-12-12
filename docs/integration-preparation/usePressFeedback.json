@@ -1,0 +1,77 @@
+{
+  "component": "usePressFeedback",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-usePressFeedback",
+  "commit": "6058bfdfad3efe4a71d20695a53c2ccdcca0097b",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/usePressFeedback-closure-01.json",
+    "docs/closure-evidence/usePressFeedback-closure-05.json",
+    "docs/use-press-feedback-port.md",
+    "tests/fixtures/use-press-feedback-closure/compare-png.mjs",
+    "tests/fixtures/use-press-feedback-closure/compare-png.test.mjs",
+    "tests/fixtures/use-press-feedback-closure/reference.css",
+    "tests/use_press_feedback.browser.mjs"
+  ],
+  "rust": ["use_press_feedback"],
+  "browser": ["use_press_feedback"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the seven-file component extraction before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/use_press_feedback.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, run on the extracted component branch; no browser started."
+    },
+    {
+      "command": ["node", "--check", "tests/fixtures/use-press-feedback-closure/compare-png.mjs"],
+      "status": "passed",
+      "detail": "Saved PNG comparator syntax is valid."
+    },
+    {
+      "command": ["node", "--check", "tests/fixtures/use-press-feedback-closure/compare-png.test.mjs"],
+      "status": "passed",
+      "detail": "Saved PNG comparator unit-suite syntax is valid; execution not performed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/usePressFeedback-closure-01.json', 'docs/closure-evidence/usePressFeedback-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence documents parsed successfully; historical evidence claims were not reverified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_press_feedback"],
+      "status": "not-run",
+      "detail": "Focused Rust suite deferred to coordinator; no Cargo, dx, or builds run. Full CI and example checks also remain unrun."
+    },
+    {
+      "command": ["node", "tests/use_press_feedback.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser contract and 30 source-derived raster comparisons require coordinator execution against Chromium; no Chrome or service started."
+    },
+    {
+      "command": ["node", "--test", "tests/fixtures/use-press-feedback-closure/compare-png.test.mjs"],
+      "status": "not-run",
+      "detail": "Comparator runtime tests deferred; preparation ran syntax checks only."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are historical local integration outcomes, not closure approval.",
+    "QUEUE_TIP was c3c20c6900a544778f808d30b79bc4326aa6f297. Created the unique component branch with git switch -c from the exact pinned base in the assigned worktree; returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read the recorded assignments via git show at the immutable saved-wave tip in .pi/agent-queues/agent-07.json. Both closure assignments retain their earlier failed recovery result (worker exited with code 143). The parent review remains held for coordinator review and all manual/prose gates.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 to the saved wave, then the pinned preparation base to the saved wave. These seven files still differ on the pinned base: two evidence documents and three fixtures are new, and the port notes and browser suite have saved additions. This is not no-change.",
+    "Extracted all seven allowed paths byte-for-byte from the saved tip, without cherry-picking or merging queue history, changing assertions, or reimplementing behavior. No shared-file hunks: the ledger lists no shared candidates for this component. No generated CSS, plans, checklist, or ledger changes were included.",
+    "Import/CSS review: all twelve production JS/CSS inputs read by the browser suite are byte-identical between the pinned base and saved tip. The new comparator uses only Node built-ins and the browser imports its component-local fixture. The reference CSS retains its recorded upstream pin and SHA-256; that attribution was preserved, not independently recaptured.",
+    "The hook implementation, interaction-overlay CSS, Rust suite, and custom showcase module already exist unchanged on the base. The public use_press_feedback export already exists; unrelated src/lib.rs changes were excluded. The custom example has no shared showcase registration at the base, and the saved wave supplies none for this component; no mount was invented.",
+    "Preserved migration blocker usePressFeedback:06: src/item/component.rs only provides presentational Item. Literal built-in parity requires a separately authorized and scoped interactive Item implementation/test assignment first; do not mark static Item pressable. Existing Button and ClickableCard integration is unchanged. This is a recorded completion gate, not a dependency of this saved test-only extraction.",
+    "Hardware scrolling, connected mouse/trackpad checks, spoken accessibility output, complete Card visual parity, shared showcase registration, and parent approval remain open. Isolated source-derived overlay PNG captures are not published-showcase raster evidence. The historical fine/background-color/on raster failure and its saved comparator repair remain documented; actual browser verification is pending.",
+    "No runtime evidence was fabricated. The coordinator must run focused suites and full CI on the exact component tip before publication."
+  ],
+  "shared_changes": {}
+}
