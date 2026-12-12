@@ -1,0 +1,45 @@
+{
+  "component": "TableBody",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TableBody",
+  "commit": "fbdd10e59638bc6cc4a4f4589c7ff94543a43819",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TableBody-closure-01.json",
+    "docs/table-body-port.md",
+    "examples/showcase/table_header.rs",
+    "src/table/table_body.rs",
+    "tests/table_body.browser.mjs",
+    "tests/table_body.rs"
+  ],
+  "rust": ["table_body"],
+  "browser": ["table_body"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Checked the complete six-file extraction before committing on the component branch."},
+    {"command": ["node", "--check", "tests/table_body.browser.mjs"], "status": "passed", "detail": "Saved browser suite syntax checked on the component branch; not browser execution."},
+    {"command": ["python3", "-c", "import json; json.load(open('docs/closure-evidence/TableBody-closure-01.json'))"], "status": "passed", "detail": "Parsed the saved evidence JSON on the component branch without modifying its claims."},
+    {"command": ["cargo", "test", "--locked", "--test", "table_body"], "status": "not-run", "detail": "Focused Rust runtime suite deferred to coordinator under bounded build resources."},
+    {"command": ["node", "tests/table_body.browser.mjs"], "status": "not-run", "detail": "Focused browser runtime suite against showcase deferred to coordinator; no Chrome, dx, services, or builds started."},
+    {"command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/TableBody.json"], "status": "passed", "detail": "Validated report schema, branch tip, pinned-base ancestry, exact paths, shared rationales, suite existence, and patch whitespace."}
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: d89ca5a7f44029d980bc1265fe2ac973af4b4dd4. Created the component branch with git switch -c directly at the pinned base in this same assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust, browser, example, formatting, and generated stylesheet checks remain coordinator-owned and were not run here.",
+    "Read TableBody assignments from .pi/agent-queues/agent-04.json at the immutable source. TableBody-closure-01 was applied at 88e40e04e088cc9e4986a92e200b5db9dd399d1a; that historical result is not completion. TableBody-parent-review remains held for coordinator review after all requirements and prose/manual gates are resolved. No failed TableBody assignment is recorded; no failed neighboring assignment was recovered or altered.",
+    "Compared final saved-wave changes against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main. The six extracted changes are not already on pinned main. Five component-owned files match final saved content; only the body styling hunk was extracted from the shared showcase, excluding generated-header imports and example belonging to TableHeader.",
+    "Reviewed TableBody exports in src/table/mod.rs and src/lib.rs, automatic body construction in src/table/data.rs, owning Table context, CSS delta, existing showcase mounts, and browser helper/fixture references. Existing pinned-base TableData/TableDataRow APIs, explicit tbody construction, Project hours, quarterly-table, and infinite-scroll-recovery mounts suffice; no new export, CSS, fixture, or prerequisite implementation is needed.",
+    "Overlapping candidates for filtering, pagination, tree selection, TableFooter, TableHeader, other table tests/docs, and global showcase changes are excluded. No queue merge commits, generated assets/astryx.css, plans, checklist, or ledger changes were extracted.",
+    "Preserve open SSR hydration, pinned raster/visual comparison, manual assistive-technology verification, and coordinator parent-review/approval gates from saved port notes. No manual, raster, spoken-output, or approval evidence is fabricated. Historical Table-closure-01 failure remains separate and unchanged."
+  ],
+  "shared_changes": {
+    "docs/table-body-port.md": "Only TableBody port notes: saved style-composition fix, semantic wrapper ownership, suite declarations, and outstanding verification gates; no sibling component notes imported.",
+    "examples/showcase/table_header.rs": "Only two saved declarations on existing project-table-body: custom property via style and background_color via forwarded CSS. Retains pinned-base imports/mount and excludes unrelated generated TableColumn/header example hunks.",
+    "src/table/table_body.rs": "Only native TableBody class/style composition and private helpers from the saved final diff. AttributeValue is an existing Dioxus API; no prop/API, data pipeline, or sibling component changes.",
+    "tests/table_body.browser.mjs": "Only saved assertion of both caller style declarations and corresponding success message; preserves existing semantic, density, fixture IDs, and accessibility assertions without weakening them.",
+    "tests/table_body.rs": "Only saved caller_styles_compose_on_one_native_body SSR regression test. Preserves all baseline explicit-section, data-mode, row-order, and default-style assertions."
+  }
+}
