@@ -1,0 +1,71 @@
+{
+  "component": "CodeBlock",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-CodeBlock",
+  "commit": "c3f809e91416e1f08877437ca9c3c5a0504dd1b7",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/CodeBlock-closure-01.json",
+    "docs/closure-evidence/CodeBlock-closure-05.json",
+    "docs/closure-evidence/CodeBlock-closure-09.json",
+    "docs/closure-evidence/CodeBlock-closure-13.json",
+    "docs/closure-evidence/CodeBlock-closure-17.json",
+    "docs/code-block-port.md",
+    "examples/showcase/code_block.rs",
+    "tests/code_block.browser.mjs",
+    "tests/code_block_closure.browser.mjs",
+    "tests/code_block_closure.rs"
+  ],
+  "rust": ["code_block", "code_block_closure"],
+  "browser": ["code_block", "code_block_closure", "syntax_theme"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["node", "--check", "tests/code_block.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, run on extracted component branch; no browser launched."
+    },
+    {
+      "command": ["node", "--check", "tests/code_block_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, run on extracted component branch; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Inline bounded checks parsed all five extracted evidence JSON files and asserted their four-key schema; a second script compared all ten staged files byte-for-byte with the immutable saved tip and confirmed no pinned-base differences in src/code_block, src/syntax_theme, tests/card_metrics.mjs, tests/code_block.rs, and the CodeBlock/Markdown CSS owners."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "All ten staged component files passed whitespace validation before commit; unstaged diff --check also passed."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "code_block", "--test", "code_block_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks deferred to coordinator; Cargo and all build/format/lint/example checks intentionally not run in this queue."
+    },
+    {
+      "command": ["node", "tests/code_block.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run code_block, code_block_closure, and syntax_theme browser suites against the exact prepared head with bounded build resources. No Chrome, dx, service, native clipboard, or runtime browser verification performed."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. An old applied result is local integration only; coordinator must run focused checks and full CI before publication.",
+    "QUEUE_TIP was recorded before switching as 604eeb2886e9359605c4b23f5bad0688ae520f65. Created prep/component-CodeBlock with git switch -c at the exact pinned base in this assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report. No additional worktree, merge, or queue integration cherry-pick was used.",
+    "Read CodeBlock assignments directly with git show from saved .pi/agent-queues/agent-08.json. Closure-01/05/09/13/17 each retain recovery.previous_result failed (worker exited with code 143), notwithstanding subsequent applied states; parent-review remains held for coordinator review. No plans, checklist, evidence claims, or holds were rewritten.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source, then pinned main base to saved source. Both identify the same ten CodeBlock files (928 insertions, 5 deletions); saved coverage is not already on pinned main. All ten extracted files equal their saved-source blobs; no missing behavior implemented or assertions changed during preparation.",
+    "Reviewed imports/exports, CSS ownership, helper, fixtures and mount: pinned base already exports CodeBlock options/language/token APIs and SyntaxThemePreset, mounts CodeBlockExamples, and contains unchanged CodeBlock/theme production owners, CodeBlock/Markdown CSS, original Rust suite and card_metrics.mjs helper. No additional publication prerequisite found. src/lib.rs and examples/showcase.rs have unrelated saved-wave changes, which were not extracted. No external raster fixture is consumed by these tests.",
+    "Migration gates remain open: reproducible pinned-upstream raster captures with recorded theme/tokens/fonts/viewport/DPR/engine, equivalent Rust captures and executable image comparisons; DOM/paint/geometry assertions do not prove appearance parity. No manual device, spoken-output or native clipboard permission evidence is claimed.",
+    "CodeBlock:05 static tokenizer rewrite still requires an approved CLI/codemod owner, an allowed executable JSX upgrade pipeline, parser/transform dependencies and fixtures. This is a preserved migration/approval gate, not a dependency of the saved test-only extraction. Full lexical/cross-engine parity, long-input scheduling, range cleanup across engines, transient feedback reset, disclosure animation and overflow-only tab stops remain open per saved notes. Parent closure remains with coordinator."
+  ],
+  "shared_changes": {
+    "docs/code-block-port.md": "Only CodeBlock-owned documentation hunks: insert closure-01 verification, Copy-selector and scrolling repair history after Presentation follow-up; append closure-05/09/13/17 verification and assertion/evidence-schema repair history. Preserve upstream hashes, deferred checks and raster/upgrade blockers. Existing Agent-08 follow-up and other original text remain unchanged; no other component documentation included.",
+    "examples/showcase/code_block.rs": "Three CodeBlock-owned hunks only: add existing SyntaxThemePreset import; insert intrinsic/explicit fit-content/CSS-expression sizing fixture; insert ordinary/diff/sibling file-coordinate and scoped-theme fixture. Existing public APIs and CodeBlock mount already on pinned base; no other component fixture or showcase entry-point changes included.",
+    "tests/code_block.browser.mjs": "All saved hunks exercise CodeBlock only: pending clipboard instrumentation; stable Copy selector and initial naming; initial expansion and action placement; single pending write/rejection/recovery callbacks and live regions; intrinsic/CSS-expression sizing; size/container paint attributes; content-box-aware bounded scrolling and actual vertical/horizontal scroll. Retains saved assertion repairs exactly, with no further weakening or implementation changes. Shared card_metrics helper unchanged."
+  }
+}
