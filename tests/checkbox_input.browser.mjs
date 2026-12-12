@@ -128,14 +128,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`${action}.checked && !${action}.indeterminate && ${action}.nextElementSibling.querySelector('.astryx-spinner')`));
   await waitFor("document.querySelector('[data-astryx-live-region=polite]')?.textContent === 'Loading'");
   await space();
-  await evaluate(`${action}.labels[0].click()`);
-  assert.ok(await evaluate(`${action}.checked && ${form}.dataset.requestCount === '2'`));
+  await evaluate(`${action}.click(); ${action}.labels[0].click()`);
+  assert.ok(await evaluate(`${action}.checked && ${form}.dataset.requestCount === '2' && ${pending}`),
+    'pending action blocks native click, label click and Space without dispatching another change');
   await evaluate(`${decline}.click()`);
   await waitFor(`!${action}.hasAttribute('aria-busy') && ${action}.indeterminate && !${action}.checked`);
   await space();
   await waitFor(pending);
   await evaluate(`${accept}.click()`);
   await waitFor(`!${action}.hasAttribute('aria-busy') && ${action}.checked`);
+  assert.ok(await evaluate(`!${action}.nextElementSibling.querySelector('.astryx-spinner')`),
+    'settled action removes its Spinner; accepted state proves action observed the preceding on_change_event');
   assert.deepEqual(await formData(), [['sync', 'on'], ['local', 'on']]);
   await evaluate(`${action}.blur()`);
   await waitFor(`${form}.dataset.hasFocus === 'false'`);
@@ -144,6 +147,14 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const wrapper = byId('checkbox-action-target');
   const visualSize = () => evaluate(`[${row}.offsetHeight, ${action}.parentElement.offsetWidth, ${action}.parentElement.offsetHeight]`);
   const beforeTouch = await visualSize();
+  // Give md the same isolated space as the padded sm example, then add a closer neighbor.
+  await evaluate(`(() => {
+    const field = ${loading}.closest('.astryx-checkbox-input');
+    const frame = document.createElement('div');
+    frame.style.cssText = 'padding:32px;position:relative';
+    field.before(frame); frame.append(field);
+  })()`);
+  const mediumBeforeTouch = await evaluate(`[${loading}.closest('.astryx-checkbox-input__row').offsetHeight, ${loading}.parentElement.offsetWidth, ${loading}.parentElement.offsetHeight]`);
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
   await waitFor('matchMedia("(pointer: coarse)").matches');
   await evaluate(`${row}.scrollIntoView({block: 'center'})`);
@@ -175,6 +186,26 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${pending} && !${action}.checked && ${form}.dataset.request === 'false:false'`);
   await evaluate(`${decline}.click()`);
   await waitFor(`!${action}.hasAttribute('aria-busy') && ${action}.checked`);
+  // The async example above is sm. Verify the same geometry for default md.
+  const mediumRow = `${loading}.closest('.astryx-checkbox-input__row')`;
+  await evaluate(`${mediumRow}.scrollIntoView({block: 'center'})`);
+  const mediumInset = side => `parseFloat(${mediumRow}.style.getPropertyValue('--astryx-hit-inset-${side}'))`;
+  const mediumFull = `(44 - ${mediumRow}.offsetHeight) / 2`;
+  assert.deepEqual(await evaluate(`[${mediumRow}.offsetHeight, ${loading}.parentElement.offsetWidth, ${loading}.parentElement.offsetHeight]`), mediumBeforeTouch);
+  await waitFor(`Math.abs(${mediumInset('top')} - ${mediumFull}) < 0.5 && ${mediumInset('top')} > 0`);
+  assert.deepEqual(await evaluate(`[${loading}.parentElement.offsetWidth, ${loading}.parentElement.offsetHeight]`), [24, 24]);
+  await evaluate(`(() => {
+    const rect = ${mediumRow}.getBoundingClientRect();
+    const neighbor = document.createElement('button');
+    neighbor.id = 'checkbox-medium-neighbor';
+    neighbor.style.cssText = 'position:fixed;left:' + rect.left + 'px;top:' + (rect.bottom + 8) + 'px';
+    neighbor.textContent = 'Nearby control';
+    document.body.append(neighbor);
+  })()`);
+  await waitFor(`Math.abs(${mediumInset('bottom')} - 4) < 0.5`);
+  assert.deepEqual(await evaluate(`[${loading}.parentElement.offsetWidth, ${loading}.parentElement.offsetHeight]`), [24, 24]);
+  await evaluate(`document.getElementById('checkbox-medium-neighbor').remove()`);
+  await waitFor(`Math.abs(${mediumInset('bottom')} - ${mediumFull}) < 0.5`);
   await send('Emulation.setTouchEmulationEnabled', {enabled: false});
   assert.deepEqual(exceptions, []);
   console.log('CheckboxInput: states, native callbacks, forms, action, tooltip and touch band passed');

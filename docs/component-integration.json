@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "bb31d589f57efd79e1c60f705be492b9e87b1ea9",
+  "main_checkpoint": "c99b81a9b54b76037478431083c46da3a233d608",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -2836,8 +2836,8 @@
     },
     {
       "component": "CheckboxIndicator",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/checkbox-indicator-port.md",
         "docs/closure-evidence/CheckboxIndicator-closure-05.json",
@@ -2877,7 +2877,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/292",
+      "verified_main_merge": "c99b81a9b54b76037478431083c46da3a233d608"
     },
     {
       "component": "CheckboxInput",

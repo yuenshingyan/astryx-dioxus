@@ -1,0 +1,10 @@
+{
+  "assignment": "CheckboxInput-closure-09",
+  "requirements": {
+    "CheckboxInput:09": "Existing behavior unchanged. checkbox_input_closure browser expectGroup asserts initial [true,false,true,false], select-all native indeterminate plus CSS-visible dash (computed display and nonzero bounding width/height, not DOM presence) and 2 of 4 count, child-driven mixed/checked/unchecked transitions, Space select-all on/off and label partial-to-all. Fixture compare adds select-all-partial zero-changed-RGBA/nonblank comparison with retained PNG pairs/report. Runtime not run; pinned appearance BLOCKED pending generated pinned reference HTML and passing report; full nested recipe layout is not captured.",
+    "CheckboxInput:10": "Existing behavior unchanged. checkbox_input_closure asserts all three initial native states and linked labels, then label activation and Space toggles for each, including mixed-to-checked. Fixture compare compares on/off/mixed full-field PNG output against actual upstream component captures with matching documented props. Runtime/comparison not run. Pinned doc describes three states with descriptions but TSX has two without descriptions; full literal recipe parity requires coordinator disposition of this adaptation and reference captures.",
+    "CheckboxInput:11": "Existing behavior unchanged. checkbox_input_closure statusState deep-equality assertions check error unchecked, warning/success checked, description/status IDs, severity, exact messages, error-only aria-invalid, and unchanged feedback after label and Space toggles. Existing Rust every_status_links_its_message_and_only_error_is_invalid covers all three statuses. Fixture compare adds status-error/status-warning/status-success decoded pixel comparisons preserving pinned message punctuation. Not run; appearance BLOCKED pending built pinned reference HTML and retained passing comparisons, including disposition of Rust's added trailing periods."
+  },
+  "rust": ["checkbox_input", "checkbox_input_closure"],
+  "browser": ["checkbox_input", "checkbox_input_closure"]
+}

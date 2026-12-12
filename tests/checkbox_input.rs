@@ -160,6 +160,75 @@ fn disabled_reason_and_label_options_render_with_native_relationships() {
 }
 
 #[test]
+fn every_status_links_its_message_and_only_error_is_invalid() {
+    for status_type in [
+        InputStatusType::Error,
+        InputStatusType::Warning,
+        InputStatusType::Success,
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |status_type| {
+                rsx! {
+                    CheckboxInput {
+                        id: "choice", label: "Choice", description: "Extra context",
+                        value: CheckboxIndicatorState::Unchecked,
+                        width: SizeValue::Pixels(240.0),
+                        status: FieldStatusInput {
+                            status_type, message: Some("Status details".to_owned()),
+                            message_id: Some("custom-status".to_owned()),
+                        },
+                    }
+                }
+            },
+            status_type,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        let input = html
+            .split_once("<input ")
+            .unwrap()
+            .1
+            .split('>')
+            .next()
+            .unwrap();
+        assert!(
+            html.starts_with("<div class=\"astryx-checkbox-input\" style=\"width:240px\""),
+            "width must size the entire field: {html}"
+        );
+        for expected in [
+            "for=\"choice\"",
+            "id=\"choice-desc\"",
+            "Extra context",
+            "id=\"custom-status\"",
+            "Status details",
+        ] {
+            assert!(html.contains(expected), "missing {expected}: {html}");
+        }
+        assert!(
+            input.contains("aria-describedby=\"choice-desc custom-status\""),
+            "{html}"
+        );
+        let severity = match status_type {
+            InputStatusType::Error => "error",
+            InputStatusType::Warning => "warning",
+            InputStatusType::Success => "success",
+        };
+        assert!(
+            html.contains(&format!("data-type=\"{severity}\"")),
+            "{html}"
+        );
+        assert_eq!(
+            input.contains("aria-invalid=\"true\""),
+            status_type == InputStatusType::Error,
+            "{html}"
+        );
+        if status_type != InputStatusType::Error {
+            assert!(!input.contains("aria-invalid"), "{html}");
+        }
+    }
+}
+
+#[test]
 fn explicit_required_preserves_native_validation_and_reports_status() {
     let mut dom = VirtualDom::new(|| {
         rsx! {
