@@ -1,0 +1,65 @@
+{
+  "component": "ChatToolCalls",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatToolCalls",
+  "commit": "fda286635b2e43c92b13fbd8444f9b1905c66d7a",
+  "worktree": null,
+  "files": [
+    "docs/chat-tool-calls-port.md",
+    "docs/closure-evidence/ChatToolCalls-closure-01.json",
+    "docs/closure-evidence/ChatToolCalls-closure-05.json",
+    "docs/closure-evidence/ChatToolCalls-closure-09.json",
+    "examples/showcase/chat_tool_calls.rs",
+    "tests/chat_tool_calls.browser.mjs",
+    "tests/chat_tool_calls_closure.rs"
+  ],
+  "rust": ["chat_tool_calls", "chat_tool_calls_closure"],
+  "browser": ["chat_tool_calls"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the full staged seven-file extraction before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_tool_calls.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked on the component branch; no browser executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('ChatToolCalls-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all three extracted ChatToolCalls evidence files as JSON."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "chat_tool_calls", "--test", "chat_tool_calls_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification is deferred to the coordinator with bounded build resources; Cargo was not run."
+    },
+    {
+      "command": ["node", "tests/chat_tool_calls.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime verification requires the coordinator's bounded showcase/browser environment; no Chrome, dx, or service was started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was d59953e9697074b2d50b2d272535cf60456440f3. Created the component branch exactly from the pinned preparation base in this assigned worktree, committed the extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full Rust, browser, formatting, lint, generated CSS, wasm, and CI checks remain coordinator-owned and were not run here.",
+    "Read the ChatToolCalls assignments from .pi/agent-queues/agent-01.json using git show at the immutable source. Closure-01, closure-05, and closure-09 are saved applied results, not completion; the parent-review hold remains coordinator-only. No failed ChatToolCalls assignment is recorded in that source entry, and no assignment state or hold was changed.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source and pinned main to saved source. These seven saved component files still differ from pinned main, so this is not no-change. Every extracted file matches the immutable saved tip; no missing behavior was implemented or assertion weakened.",
+    "Production src/chat/chat_tool_calls.rs and src/chat/mod.rs have no pinned-base-to-source delta. Existing base exports supply ChatToolCalls, item/status types, InternationalizationProvider and MessagesByLocale; existing showcase imports and mounts already expose ChatToolCallsExamples. CodeBlockWithLanguage, CodeBlockProps, stack/spacing APIs and card_metrics.mjs helper are present on the base; no new shared prerequisite is needed for this test-only extraction.",
+    "The shared stylesheet's saved delta is Item interaction/demo styling, not ChatToolCalls ownership, so it was excluded. No other chat component docs, tests, showcase files or chat_composer production changes were imported. Generated CSS, plans, checklist and integration ledger were excluded.",
+    "Migration gates remain exactly as saved: requirement 04 arbitrary data is absent and needs explicit approval for a public ChatToolCallItem field or compatible API adaptation; 06-09 appearance needs reproducible pinned upstream captures with viewport/theme/fonts/states and an executable Rust-output raster comparison, with an approved reference fixture path for 09. No ChatToolCalls raster fixtures exist at the saved tip. No manual device or spoken-output checks are claimed; animated transitions, controlled-close focus restoration and exact glyphs remain outside the saved verification pass.",
+    "The saved closure-09 notes retain the historical Enter browser timeout and subsequent text-carriage-return repair; this preparation does not claim the repaired browser runtime passed."
+  ],
+  "shared_changes": {
+    "docs/chat-tool-calls-port.md": "Extracted only this component's complete saved port-note delta: closure-09 behavior/Enter repair and raster gate, closure-05 through 08 assertions/SSR escaping repair and raster gates, and closure-01 coverage/public-data approval gate. Existing implementation notes remain unchanged; no other chat component notes are included.",
+    "examples/showcase/chat_tool_calls.rs": "Both saved hunks belong solely to ChatToolCallsExamples: request-observation signals and the controlled rejecting-owner/uncontrolled callback fixtures. Existing recipes and the already-mounted module are retained without importing other showcase changes.",
+    "tests/chat_tool_calls.browser.mjs": "All saved hunks extend this component's existing executable suite: callback/rejection/count assertions, streaming DOM identity, exact named recipe/status/Simple metadata, native Enter repair, and independent diff/command result disclosure. Existing helper import and assertions remain intact; no unrelated chat tests or fixtures are included.",
+    "tests/chat_tool_calls_closure.rs": "New component-only SSR suite from the saved tip, including its local import of the existing ChatToolCalls showcase. All seven tests and original assertions are preserved; it imports no unrelated saved implementation."
+  }
+}
