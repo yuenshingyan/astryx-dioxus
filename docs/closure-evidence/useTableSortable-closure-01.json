@@ -1,0 +1,11 @@
+{
+  "assignment": "useTableSortable-closure-01",
+  "requirements": {
+    "useTableSortable:01": "controlled_sort_requests_do_not_change_indicators_or_caller_rows asserts that an empty caller state has no aria-sort, an unaccepted request leaves the render unchanged, and caller-supplied directions render as ascending and descending. shift_multisort_preserves_priority_but_regular_click_replaces_all_keys asserts the exact primary-first callback arrays including both tiebreakers; the existing browser suite asserts that the second key reorders only tied customer rows.",
+    "useTableSortable:02": "bare_sort_cycles_with_and_without_unsorted_state asserts callback arrays for empty → ascending → descending → ascending using constructor defaults, and empty → ascending → descending → empty when clearing is enabled.",
+    "useTableSortable:03": "shift_multisort_preserves_priority_but_regular_click_replaces_all_keys asserts that Shift replaces the whole array by default, appends a third key when enabled, toggles the primary in place, promotes the tiebreakers when the primary is cleared, and replaces the whole array on regular activation. The existing browser suite dispatches Shift and ordinary header clicks and asserts the resulting order.",
+    "useTableSortable:04": "Partial only: controlled_sort_requests_do_not_change_indicators_or_caller_rows asserts that the explicit adapter reports the requested state without reordering the rendered data, and that new row order appears only after the caller supplies it. The existing browser suite verifies callbacks through actual header activation with the adapter. BLOCKED: TablePlugins has no sort field; approval for the public API change and permission to update the out-of-scope infinite-scroll example and test are required for plugins.sort. Do not close this requirement on adapter evidence."
+  },
+  "rust": ["use_table_sortable_closure"],
+  "browser": ["use_table_sortable_state"]
+}

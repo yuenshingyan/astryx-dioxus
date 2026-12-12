@@ -1,0 +1,11 @@
+# useTableSortable: controlled header behavior
+
+Sources: Meta Astryx [`476a3153417dbf75c565f7df05b0784e94ddd59e`](https://github.com/meta/astryx/tree/476a3153417dbf75c565f7df05b0784e94ddd59e), `packages/core/src/Table/useTableSortable.doc.mjs`, `packages/core/src/Table/plugins/sortable/useTableSortable.tsx`, and `packages/core/src/Table/Table.tsx`. The checklist and English API document a bare `allowUnsortedState` default of `false`; the pinned TSX falls back to `true`. The Rust constructor follows the checklist and API doc.
+
+The requested saved tip, `f8e2af30`, changes the Stack Toast verifier, not sorting. The historical sortable queue record `b7afe8cf` records termination without a saved patch. The current bare behavior came in with [useTableSortableState](use-table-sortable-state-port.md); no production code changed in this follow-up.
+
+`UseTableSortableConfig::new(sort, on_sort_change)` requires the ordered state and callback. `TableSortHeaderCell` reads the caller's current state and sends requests via the callback. The callback can decline a request, perform local sorting, or request a sorted page and supply the returned rows. The bare behavior does not read or reorder data.
+
+`tests/use_table_sortable_closure.rs` exercises the bare config and SSR with a data-mode Table and caller-supplied header. It asserts full direction spellings, rejected and accepted requests, unchanged body order until the caller supplies new rows, both cycling modes, and modified/unmodified click transitions through `request_sort`. `tests/use_table_sortable_state.browser.mjs` separately drives the existing adapter's live header buttons and checks row order, `aria-sort`, and priority descriptions. These are behavioral checks, not appearance or spoken-output comparisons. The executable suites are deferred to the coordinator.
+
+**Open (`useTableSortable:04`):** `TablePlugins` has no `sort` field. The explicit `TableSortHeaderCell` adapter does not fulfill the pinned `plugins.sort` composition. Adding that field breaks public struct literals, including two in `examples/showcase/use_table_infinite_scroll.rs` and one in `tests/use_table_infinite_scroll.rs`. Completing this requirement needs approval for the public API change and permission to update those two out-of-scope files, or approval for a different public composition contract.
