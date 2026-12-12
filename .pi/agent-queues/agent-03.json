@@ -953,6 +953,10 @@
       "docs/text-input-port.md",
       "tests/text_input.browser.mjs",
       "tests/text_input.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f9e5d8632fe35276792977465b3b3005ad9d5256"
+    }
   }
 ]
