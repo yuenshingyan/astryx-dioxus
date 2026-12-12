@@ -3,6 +3,7 @@ use dioxus_ssr::render_element;
 
 use astryx_dioxus::{
     Avatar, AvatarGroup, AvatarGroupOverflow, AvatarShape, AvatarSize, AvatarTooltip, HoverCard,
+    TooltipProps,
 };
 
 #[test]
@@ -37,4 +38,22 @@ fn hover_card_avatar_keeps_group_size_and_shape_without_its_own_tooltip() {
     assert!(html.contains("--_avatar-size:48px"));
     assert_eq!(html.matches("data-shape=\"rounded\"").count(), 2);
     assert!(!html.contains("role=\"tooltip\""));
+}
+
+#[test]
+fn tooltip_avatar_renders_only_the_wrapper_tooltip() {
+    let html = render_element(rsx! {
+        AvatarGroup { size: AvatarSize::Large, shape: AvatarShape::Rounded,
+            {TooltipProps::wrap(TooltipProps::options(), rsx! { "Research lead" }, rsx! {
+                Avatar { name: "Carol", href: "#carol", tooltip: AvatarTooltip::None }
+            })}
+        }
+    });
+    assert!(html.contains("aria-label=\"Carol\""));
+    assert!(html.contains("href=\"#carol\""));
+    assert!(html.contains("--_avatar-size:48px"));
+    assert_eq!(html.matches("data-shape=\"rounded\"").count(), 2);
+    assert!(html.contains("data-tooltip-wraps-element=\"true\""));
+    assert!(html.contains("Research lead"));
+    assert_eq!(html.matches("role=\"tooltip\"").count(), 1);
 }
