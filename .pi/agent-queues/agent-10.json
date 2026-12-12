@@ -318,7 +318,11 @@
       "tests/layout_header.rs",
       "tests/layout_header_closure.browser.mjs",
       "tests/layout_panel.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e7c5257613822ee6a6601a1a389a918fb0fbe68c"
+    }
   },
   {
     "id": "prepare-Citation",
