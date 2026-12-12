@@ -90,6 +90,10 @@ fn only_the_divided_wrapper_receives_root_props_and_mount_listener() {
 
 #[test]
 fn default_selection_is_empty_for_named_items_but_does_not_own_unnamed_items() {
+    assert!(matches!(
+        CollapsibleGroupValue::default(),
+        CollapsibleGroupValue::Single(None)
+    ));
     let mut dom = VirtualDom::new(|| {
         rsx! {
             CollapsibleGroup {
@@ -113,9 +117,16 @@ fn catalog_arrangements_render_cards_and_three_independent_density_groups() {
     dom.rebuild_in_place();
     let html = render(&dom);
     let (cards, rest) = html.split_once("CollapsibleGroup — Density").unwrap();
-    let (density_groups, _) = rest.split_once("Controlled group").unwrap();
+    let (density_groups, controlled) = rest.split_once("Controlled group").unwrap();
 
     assert_eq!(cards.matches("class=\"astryx-card ").count(), 3);
+    assert_eq!(cards.matches("data-chevron-position=\"end\"").count(), 3);
+    assert_eq!(
+        controlled
+            .matches("data-chevron-position=\"start\"")
+            .count(),
+        1
+    );
     assert!(!cards.contains("class=\"astryx-collapsible-group"));
     assert_eq!(cards.matches("aria-expanded=\"true\"").count(), 1);
     assert_eq!(cards.matches("aria-expanded=\"false\"").count(), 2);

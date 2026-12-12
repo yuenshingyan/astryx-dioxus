@@ -16,7 +16,10 @@ pub(super) fn CollapsibleExamples() -> Element {
     let mut is_open = use_signal(|| true);
     let mut standalone_change = use_signal(|| None::<bool>);
     let mut group_change = use_signal(|| None::<CollapsibleGroupValue>);
+    let mut multiple_group_change = use_signal(|| None::<CollapsibleGroupValue>);
     let mut grouped_standalone_change = use_signal(|| false);
+    let mut has_divided_mount = use_signal(|| false);
+    let mut has_plain_mount = use_signal(|| false);
     rsx! {
         section { id: "collapsible-examples",
             h2 { "Collapsible" }
@@ -53,6 +56,8 @@ pub(super) fn CollapsibleExamples() -> Element {
             }
             h3 { "Single accordion" }
             CollapsibleGroup { id: "single-accordion", has_dividers: true,
+                style: "--fixture-group: divided", "data-testid": "divided-accordion",
+                onmounted: move |_| has_divided_mount.set(true),
                 default_value: CollapsibleGroupValue::Single(Some("general".into())),
                 on_change: move |next| group_change.set(Some(next)),
                 Collapsible { id: "accordion-general", value: "general", trigger: rsx! { "General" },
@@ -66,17 +71,30 @@ pub(super) fn CollapsibleExamples() -> Element {
                 Collapsible { value: "notifications", trigger: rsx! { "Notifications" }, p { "Choose notification preferences." } }
             }
             output { id: "group-disclosure-change", hidden: true,
-                if let Some(CollapsibleGroupValue::Single(Some(next))) = group_change() { "{next}" }
+                {match group_change() {
+                    Some(CollapsibleGroupValue::Single(Some(next))) => rsx! { "{next}" },
+                    Some(CollapsibleGroupValue::Single(None)) => rsx! { "cleared" },
+                    _ => rsx! {},
+                }}
             }
             output { id: "grouped-standalone-disclosure-change", hidden: true, "{grouped_standalone_change}" }
             h3 { "Multiple accordion" }
             div { id: "multiple-accordion",
-                CollapsibleGroup { default_value: CollapsibleGroupValue::Multiple(vec!["features".into()]),
+                CollapsibleGroup { default_value: CollapsibleGroupValue::Multiple(vec!["features".into(), "integrations".into()]),
+                    style: "--fixture-group: plain", "data-testid": "plain-accordion",
+                    onmounted: move |_| has_plain_mount.set(true),
+                    on_change: move |next| multiple_group_change.set(Some(next)),
                     Collapsible { value: "features", trigger: rsx! { "Features" }, p { "Explore included features." } }
                     Collapsible { value: "pricing", trigger: rsx! { "Pricing" }, p { "Compare plans." } }
                     Collapsible { value: "integrations", trigger: rsx! { "Integrations" }, p { "Connect other tools." } }
                 }
             }
+            output { id: "multiple-group-change", hidden: true,
+                if let Some(CollapsibleGroupValue::Multiple(next)) = multiple_group_change() {
+                    {next.join(",")}
+                }
+            }
+            output { id: "group-wrapper-mounts", hidden: true, "{has_divided_mount},{has_plain_mount}" }
             h3 { "Controlled leading chevron" }
             div { dir: "rtl",
                 Collapsible { id: "controlled-disclosure", trigger: rsx! { "פרטי פריסה" },

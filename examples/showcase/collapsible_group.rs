@@ -4,8 +4,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Card, Collapsible, CollapsibleGroup, CollapsibleGroupDensity, CollapsibleGroupValue, SizeValue,
-    SpacingStep, Stack, Text, TextColor, TextType, TextWeight,
+    Card, Collapsible, CollapsibleChevronPosition, CollapsibleGroup, CollapsibleGroupDensity,
+    CollapsibleGroupValue, SizeValue, SpacingStep, Stack, Text, TextColor, TextType, TextWeight,
 };
 
 const DENSITY_SECTIONS: [(&str, &str, &str); 3] = [
@@ -104,7 +104,10 @@ fn ControlledGroupExample() -> Element {
                 value: value(),
                 density: CollapsibleGroupDensity::Compact,
                 on_change: move |next| requested.set(Some(next)),
-                Collapsible { trigger: rsx! { "Privacy" }, value: "privacy",
+                Collapsible {
+                    trigger: rsx! { "Privacy" },
+                    value: "privacy",
+                    chevron_position: CollapsibleChevronPosition::Start,
                     Text { "Manage profile visibility." }
                 }
             }

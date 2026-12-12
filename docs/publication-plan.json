@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "077636723b3df5a6335118782ce84ac03a0c0783",
+  "publication_checkpoint": "c8ed9870d2458a772d497a0fa246046205210cb2",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -632,7 +632,7 @@
     {
       "component": "Collapsible",
       "agent": "agent-09",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Collapsible.json",
       "prepared_commit": "7b30325c96058bb443ec7209c429ed441a6fb1e4",
       "receipt_id": "b89bfbada443903caecfeb7bbf40c24f523050c6a30df8dde3765d923569b365",
@@ -647,7 +647,10 @@
       "browser": [
         "collapsible",
         "collapsible_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/299",
+      "merge_commit": "c8ed9870d2458a772d497a0fa246046205210cb2",
+      "publication_head": "7051a003adbca98fd14c4258d04acff90dd251ca"
     },
     {
       "component": "CollapsibleGroup",
