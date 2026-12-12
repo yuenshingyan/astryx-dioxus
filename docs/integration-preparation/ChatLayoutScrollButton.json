@@ -1,0 +1,76 @@
+{
+  "component": "ChatLayoutScrollButton",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatLayoutScrollButton",
+  "commit": "a075f6d73d56961313dd8dc4f4fb007f3d4c5d76",
+  "worktree": null,
+  "files": [
+    "docs/chat-layout-scroll-button-port.md",
+    "docs/closure-evidence/ChatLayoutScrollButton-closure-01.json",
+    "tests/chat_layout_scroll_button.browser.mjs",
+    "tests/chat_layout_scroll_button.rs"
+  ],
+  "rust": ["chat_layout_scroll_button", "chat_layout"],
+  "browser": ["chat_layout_scroll_button", "chat_layout"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Component extraction staged diff passed whitespace validation before committing."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--exit-code", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/chat-layout-scroll-button-port.md", "docs/closure-evidence/ChatLayoutScrollButton-closure-01.json", "tests/chat_layout_scroll_button.rs", "tests/chat_layout_scroll_button.browser.mjs"],
+      "status": "passed",
+      "detail": "All four staged files exactly matched the immutable saved tip; no implementation was redone."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_layout_scroll_button.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, run on the extracted component branch; no browser was started."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_layout.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only for the existing supporting suite on the pinned base. Its unrelated saved additions were not extracted."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/ChatLayoutScrollButton-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Equivalent JSON parsing was run via a Python heredoc on the extracted evidence file."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "chat_layout_scroll_button", "--test", "chat_layout"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; Cargo, builds, formatting, Clippy, full CI, and wasm example checks were not run in this preparation."
+    },
+    {
+      "command": ["node", "tests/chat_layout_scroll_button.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite deferred to coordinator; no Chrome, dx, services, or builds started."
+    },
+    {
+      "command": ["node", "tests/chat_layout.browser.mjs"],
+      "status": "not-run",
+      "detail": "Supporting layout browser runtime suite deferred to coordinator."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and full CI on the exact component head before publication.",
+    "QUEUE_TIP was recorded before switching as 2a9e732d0be039a9460ee1d8d22a48df64490dbc. Created the component branch directly from the immutable preparation base in this same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Read ChatLayoutScrollButton assignments from .pi/agent-queues/agent-03.json using git show at the immutable saved tip. closure-01 records applied commit 4c2c057da6d16ee8a05742c39d54985574bf4cf3; this is local integration, not completion. The parent-review coordinator hold remains unchanged. No failed assignment for this component is recorded in that source plan.",
+    "Baseline-to-source and pinned-base-to-source comparisons identify the same four-file component delta. Existing production component, ChatLayout, context/scroll controller, module/public exports, showcase Labels/States/probe mounts, tokens, and scroll-button CSS are already on the pinned base. No missing extraction prerequisite was found by static review.",
+    "Reviewed browser helper and showcase selectors on the base: added tests use existing withTarget/evaluate/waitFor APIs and existing captions. No raster fixture is supplied or claimed. Unrelated shared CSS Item additions, ChatComposer changes, other chat port notes/tests/examples, and ChatLayout density/viewport test additions were excluded.",
+    "Pinned appearance remains open: reproducible upstream Labels/States captures at revision 476a3153417dbf75c565f7df05b0784e94ddd59e with theme, viewport, fonts, browser and settled-animation metadata, an approved reference asset location, and actual raster output comparisons are missing. Fade/expansion timing and focus-ring appearance are not verified by DOM/style assertions.",
+    "Manual screen-reader/device checks and spoken-output verification were not performed. No approval or parent closure is claimed; coordinator review remains required. These migration gates do not block extraction of the saved tests and explicit blocked evidence.",
+    "Generated CSS, plans, checklist, and integration ledger were not changed or included. No queue integration commit was merged or cherry-picked."
+  ],
+  "shared_changes": {
+    "docs/chat-layout-scroll-button-port.md": "Only this component's closure-review section and blocked-appearance paragraph are added/replaced. The final saved diff contains no other component's changes; existing verification history is preserved verbatim.",
+    "tests/chat_layout_scroll_button.browser.mjs": "Only this component's saved caption/explanatory-text assertions and opacity/max-width transition assertions are added. Existing keyboard, inertness, accessibility, reduced-motion, and geometry assertions remain unchanged; no shared helper or fixture changes are required.",
+    "tests/chat_layout_scroll_button.rs": "Only the saved visible-state assertion, three standalone scroll-button label/naming tests, and their local LabelledAction props/helper are extracted. Existing tests/imports and public APIs remain unchanged."
+  }
+}
