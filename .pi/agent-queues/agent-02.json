@@ -448,7 +448,11 @@
       "tests/layout_header.rs",
       "tests/layout_header_closure.browser.mjs",
       "tests/layout_panel.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "615241ccd8a6e341537dcf08d739e58176a71462"
+    }
   },
   {
     "id": "prepare-useTableSelection",
