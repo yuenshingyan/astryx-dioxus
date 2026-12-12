@@ -1,0 +1,29 @@
+{
+  "component": "CommandPaletteEmpty",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/301",
+  "merge_commit": "70ef3861b7194320f7eafd263f8d9e444510b97e",
+  "publication_head": "acfc76221ace6881eff0ae80c98803cd73189e69",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "cdd955efc49b4a0fcfbcc1a409e6897ccdd09416fe97690d6be65764f977d392",
+  "focused_checks": {
+    "rust": [
+      "command_palette_empty"
+    ],
+    "browser": [
+      "command_palette_empty",
+      "command_palette_empty_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49029141302",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49029146874",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CommandPaletteEmpty.json. No migration closure is claimed."
+  ]
+}

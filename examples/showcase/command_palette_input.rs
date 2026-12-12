@@ -31,6 +31,7 @@ pub(super) fn CommandPaletteInputExamples() -> Element {
             }
             StandaloneInput {}
             ControlledPaletteInput {}
+            PartialControlledPaletteInputs {}
         }
     }
 }
@@ -62,6 +63,28 @@ fn StandaloneInput() -> Element {
         if show_auto_focus() {
             CommandPaletteInput { id: "command-query-autofocus", label: "Search files" }
         }
+    }
+}
+
+#[component]
+fn PartialControlledPaletteInputs() -> Element {
+    let mut last_edit = use_signal(String::new);
+    rsx! {
+        h3 { "Independent value and callback overrides" }
+        CommandPalette { is_inline: true, is_open: true, options: commands(), on_open_change: |_| {}, on_select: |_| {},
+            input: rsx! {
+                CommandPaletteInput { id: "command-query-value-only", value: "", label: "Value-only query" }
+                CommandPaletteInput { id: "command-query-context-reader", label: "Context query mirror" }
+            },
+        }
+        CommandPalette { is_inline: true, is_open: true, options: commands(), on_open_change: |_| {}, on_select: |_| {},
+            input: rsx! {
+                CommandPaletteInput { id: "command-query-callback-only", label: "Callback-only query",
+                    on_value_change: move |value| last_edit.set(value),
+                }
+            },
+        }
+        output { id: "command-query-callback-only-value", "{last_edit}" }
     }
 }
 
