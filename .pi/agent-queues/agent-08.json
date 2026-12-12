@@ -213,7 +213,11 @@
       "docs/closure-evidence/useScrollOverflow-closure-01.json",
       "docs/use-scroll-overflow-port.md",
       "tests/use_scroll_overflow.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "39bafc35fbf40ae6bb5fa0f60a09df9759fe451c"
+    }
   },
   {
     "id": "prepare-TopNavMegaMenu",

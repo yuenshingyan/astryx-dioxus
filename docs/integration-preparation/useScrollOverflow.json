@@ -1,0 +1,56 @@
+{
+  "component": "useScrollOverflow",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useScrollOverflow",
+  "commit": "1cfefbccff37292086e5065173d63f30c964b8aa",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useScrollOverflow-closure-01.json",
+    "docs/use-scroll-overflow-port.md",
+    "tests/use_scroll_overflow.browser.mjs"
+  ],
+  "rust": ["use_scroll_overflow"],
+  "browser": ["use_scroll_overflow"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Component extraction whitespace check passed before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/use_scroll_overflow.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked on the component branch; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useScrollOverflow-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Closure evidence parsed with Python json.load on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_scroll_overflow"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suite deferred to coordinator; no Cargo/build commands run."
+    },
+    {
+      "command": ["node", "tests/use_scroll_overflow.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime suite deferred to coordinator; no Chrome, services, or browser builds started. Optional Rust/WASM probe still needs showcase registration and USE_SCROLL_OVERFLOW_SHOWCASE_URL."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 4b5589a6482ce1462f82efd887cb6ef8fe563370. Created the component branch exactly from the pinned preparation base in this assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied means local integration only.",
+    "Read useScrollOverflow assignments from .pi/agent-queues/agent-08.json using git show at the immutable source. closure-01 records applied commit 1976f3b2fe0bd2dd76a3f1ae2da777344ebd080d and retains recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 with previous failed worker exit 143. Parent review remains held for coordinator review after all requirements and manual gates; nothing was reset or closed.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source, and pinned preparation base to saved source. All three extracted paths contain saved changes absent from the preparation base; this is not no-change. Extracted only the final saved evidence, port-note additions, and browser assertions, without implementation edits or weakened assertions.",
+    "Reviewed hook Rust/DOM source, imports/exports, existing Rust suite, example, browser fixture helper, and showcase registration. src/hooks/use_scroll_overflow.rs, its dom files, examples/showcase/use_scroll_overflow.rs, tests/use_scroll_overflow.rs, and tests/card_metrics.mjs have no differences between pinned base and saved source. Required standalone suite dependencies and public hook export are already present on the base. No CSS changes or new fixture assets are required by these saved assertions; example uses existing spacing tokens.",
+    "Existing missing showcase mount is preserved: examples/showcase.rs does not register/render UseScrollOverflowExamples. Standalone DOM/SSR regressions do not need that mount, so it does not block this extraction; the optional Rust/WASM navigation/fade probe needs registration and USE_SCROLL_OVERFLOW_SHOWCASE_URL before execution. No unauthorized mount or prerequisite implementation was added.",
+    "Pinned appearance remains unverified: reproducible upstream/Rust fitting/start/middle/end captures in LTR/RTL at fixed desktop/narrow viewports and an executable raster comparison are missing. DOM mask checks do not prove paint parity. Manual keyboard/focus, touch/elastic overscroll and Safari/device checks remain pending; no spoken-output verification or approval is claimed. Parent closure remains coordinator-owned.",
+    "No shared-file hunks were extracted: all three paths are component-specific and the ledger declares no shared candidate paths. Generated assets/astryx.css, plans, checklist, and integration ledger were excluded. Full CI and all runtime checks remain coordinator-owned."
+  ],
+  "shared_changes": {}
+}
