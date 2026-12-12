@@ -217,7 +217,11 @@
       "tests/text_area.rs",
       "tests/text_input.browser.mjs",
       "tests/text_input.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f665577107dc5289f1039e98301431af7601f352"
+    }
   },
   {
     "id": "prepare-useInputContainer",

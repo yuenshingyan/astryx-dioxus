@@ -1,0 +1,81 @@
+{
+  "component": "Text",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Text",
+  "commit": "95b0767b52a270cca7bb3e027fa15cd195abb497",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Text-closure-01.json",
+    "docs/closure-evidence/Text-closure-05.json",
+    "docs/closure-evidence/Text-closure-09.json",
+    "docs/closure-evidence/Text-closure-13.json",
+    "docs/text-port.md",
+    "tests/text.browser.mjs",
+    "tests/text_closure.rs"
+  ],
+  "rust": ["text", "text_closure", "text_complete"],
+  "browser": ["text", "text_truncation", "text_tooltip", "heading"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Component extraction whitespace check passed before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/text.browser.mjs"],
+      "status": "passed",
+      "detail": "Extracted Text browser assertions parse; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/text_truncation.browser.mjs"],
+      "status": "passed",
+      "detail": "Existing declared suite parses."
+    },
+    {
+      "command": ["node", "--check", "tests/text_tooltip.browser.mjs"],
+      "status": "passed",
+      "detail": "Existing declared suite parses."
+    },
+    {
+      "command": ["node", "--check", "tests/heading.browser.mjs"],
+      "status": "passed",
+      "detail": "Existing cross-family suite parses."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all four extracted evidence JSON files; verified exclusive files byte-for-byte against saved tip and existence of referenced suites, showcase mounts, reference fixture, CDP helper and bundled font."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "text", "--test", "text_closure", "--test", "text_complete"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks delegated to coordinator; no Cargo, dx, builds or services started. Full CI, formatting, lint and WASM checks also not run."
+    },
+    {
+      "command": ["node", "tests/text.browser.mjs"],
+      "status": "not-run",
+      "detail": "All declared browser suites (text, text_truncation, text_tooltip, heading) require coordinator execution against their appropriate previews; no Chrome or browser runtime started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Text.json"],
+      "status": "passed",
+      "detail": "Preparation report validation passed after return to detached QUEUE_TIP; this does not verify component runtime."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 399c5113926e8d68a236959768c4516fa4d74797. Created prep/component-Text exactly from pinned base in this same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are local integration only; no checklist, ledger, plans or generated CSS were extracted.",
+    "Read Text assignments at saved .pi/agent-queues/agent-05.json: closure-01/05/09/13 applied, each retaining previous exit-143 recovery failures. Text-closure-17 (Text:17-19) remains failed: verifier failed after two repairs, with text.browser tooltip geometry assertion failure at saved line 154. That failure is historical, not a newly executed check or a repaired result. Text-parent-review remains held for coordinator review of every requirement and manual/prose gate.",
+    "Pinned independent upstream raster captures with reproducible font/theme/viewport settings and executable actual-output raster comparison remain missing. DOM/style/geometry assertions do not prove visual parity. No manual device or spoken-output evidence is claimed; parent approval remains with coordinator.",
+    "Compared final saved changes against original baseline and pinned main. Text production src/text, src/heading, typography-link CSS, Text preview, source-reference HTML and CDP helper have no saved differences against pinned base. Existing exported APIs and HeadingLevels composition are already available. New closure coverage is not on base, so this is not no-change.",
+    "Excluded all TextArea/TextInput candidate hunks: they belong to their named owners, not Text. Excluded examples/showcase/text.rs diff and the hook-tooltip census hunk in tests/text.browser.mjs: these belong to useTruncation recovery (14004dc48/e98da2f3a), require examples/showcase/use_truncation.rs absent from base, and are not prerequisites for Text closure-01/05/09/13. Retained base HookCell/native-title assertions unchanged; no assertions were weakened. Text:19's caller-owned positioned Tooltip API approval/recovery remains separate unresolved work, not implemented here.",
+    "Extracted Text-exclusive notes, four evidence files and final text_closure.rs verbatim from immutable saved tip, including class-token repair. Extracted only Text browser hunks from saved a9fdde91e and 069df160f; no queue merge or integration commit was cherry-picked. Existing Text and Heading showcase mounts supply the asserted markup without their other owners' saved changes."
+  ],
+  "shared_changes": {
+    "tests/text.browser.mjs": "Only two Text-owned hunks: add mixed-inline native semantics/Range ordering, four-weight, seven-type decoration and one/two/three-line clipping assertions; add explicit computed min-width:0 to existing flex wrapping assertion. These correspond to saved Text closure-09/13. Preserve existing hook census/native recovery assertions; omit useTruncation Tooltip recovery and its missing showcase module."
+  }
+}
