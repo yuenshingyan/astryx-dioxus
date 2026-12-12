@@ -748,7 +748,11 @@
       "src/i18n/use_collator.rs",
       "src/i18n/use_locale.rs",
       "src/i18n/use_translator.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e4386ccee1fc45c07ca7feeb9c07bd6d6de56487"
+    }
   },
   {
     "id": "prepare-Drawer",
