@@ -265,7 +265,11 @@
       "examples/showcase.rs",
       "examples/showcase/app_shell.rs",
       "tests/app_shell.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "982a6f6bc82e844d79deb7d9ea15460ff282c554"
+    }
   },
   {
     "id": "prepare-useTablePagination",
