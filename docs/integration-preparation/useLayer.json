@@ -1,0 +1,52 @@
+{
+  "component": "useLayer",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_layer_closure", "text_complete", "button_group_complete"],
+  "browser": [],
+  "dependencies": [
+    "The upstream-owned public context/fixed use_layer hook/controller and render/trigger API under src/layer/, with src/lib.rs exports, are absent from both pinned base and saved source; only LayerPlacement exists.",
+    "Required shared renderer/runtime includes anchor/custom positioning, alignment/offset/fallbacks, native manual/auto popover lifecycle, invoker-aware focus, hydration marker/lazy mount/safe-host portal resolution, writing-context inheritance, unique IDs and content-only body-text/context resets. It must be supplied separately before actual hook fixtures and examples can exercise useLayer:01 through :12."
+  ],
+  "blockers": [
+    "Saved assignments are prerequisite audits, not a hook implementation. Extracting their enum-only test cannot resolve the absent foundational API; this task forbids implementing missing behavior or substituting Popover/LayerProvider behavior.",
+    "No executable useLayer browser fixture, showcase mount, or pinned rendered-image comparison exists in the saved source."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/layer/use_layer.rs", "src/layer/mod.rs"],
+      "status": "passed",
+      "detail": "No differences; inspection of the pinned base confirms enum-only use_layer and no public hook export. Saved audit/test files are new relative to base, so this is blocked rather than no-change."
+    },
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component-base worktree before returning detached to QUEUE_TIP; no extraction was made."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_layer_closure", "--test", "text_complete", "--test", "button_group_complete"],
+      "status": "not-run",
+      "detail": "Runtime/build checks are coordinator-owned. use_layer_closure exists only in the saved source and tests enum default/spelling, not the hook. Other declared suites provide only supporting Text/boundary assertions."
+    },
+    {
+      "command": ["node", "tests/layer_provider.browser.mjs"],
+      "status": "not-run",
+      "detail": "Related provider geometry suite only, not a useLayer suite. No browser/service/build started; no executable hook browser suite exists."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 7c256b5a29f5341681e4c83651708bd1c802d548. Created prep/component-useLayer with git switch -c exactly at the pinned base in the assigned worktree, made no component changes or placeholder commit, and returned this same worktree to detached QUEUE_TIP before writing this report. The unused branch remains at fdf5313b379dd8fd7b66fbbd2999417881c833a5, not a prepared extraction.",
+    "Read the useLayer entries from saved .pi/agent-queues/agent-06.json via git show. closure-01/05/09 are saved applied audits (10b38b45dcb62a72acd00211730bc9ff2aa8a678, 2052f8bc13f0abdeb709329fdb781d28a77fbc00, da00cf8d1962fa25985aa4b130544fced7070b33), each retaining prior failed worker exit 143 recovery history. Applied is not completion. Parent review remains held for coordinator review and every listed/manual gate.",
+    "Reviewed final saved diff against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. Owned changes are three closure JSON audits, docs/use-layer-port.md and the nine-line LayerPlacement default test. None implements missing behavior; all remain unextracted in immutable source.",
+    "Shared candidates were inspected, not treated as ownership: docs/layer-provider-port.md contains LayerProvider-specific toast/provider and positioning blockers; examples/showcase/layer_provider.rs adds its persistent bottom bar; tests/layer_provider.browser.mjs adjusts provider geometry fixtures and bar assertions. Those changes belong to LayerProvider, not useLayer. src/lib.rs and examples/showcase.rs have no relevant saved useLayer export/mount hunks. No shared hunks extracted.",
+    "No useLayer CSS, fixture assets or browser/showcase implementation was found in saved source. Generated CSS, plans, checklist and ledger remain untouched. Existing LayerPlacement export and LayerProvider showcase are not public hook completion.",
+    "Pinned reference captures with viewport/direction/writing-mode/theme/font/animation metadata and a real rendered-image comparison remain missing; authorization to generate them and approval of any Rust styling/renderer ownership adaptation remain outstanding. No manual device or spoken-output checks are claimed.",
+    "Preparation is NOT runtime verification or migration completion. Cargo, dx, Chrome, full CI, CSS/format/lint and runtime/browser checks were not run; coordinator execution remains required."
+  ],
+  "shared_changes": {}
+}
