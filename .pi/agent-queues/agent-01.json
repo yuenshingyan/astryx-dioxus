@@ -355,7 +355,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ee1868d6954b5ff657064fd96f8cb9675faad86f"
+    }
   },
   {
     "id": "prepare-useTableInfiniteScroll",
