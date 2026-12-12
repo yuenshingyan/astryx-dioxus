@@ -1,0 +1,58 @@
+{
+  "component": "IntegrationTooling",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-IntegrationTooling",
+  "commit": "db76a3f8b12ea1e6e9b38abf69716fcdbffa0a6c",
+  "worktree": null,
+  "files": [
+    "scripts/recover_terminated_queue_tasks.py",
+    "scripts/test_recover_terminated_queue_tasks.py",
+    "scripts/test_verify_queue_contribution.py",
+    "scripts/verify_queue_contribution.py"
+  ],
+  "rust": [],
+  "browser": [],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "prep/component-IntegrationTooling"],
+      "status": "passed",
+      "detail": "Extracted commit has no whitespace errors. Its four changed files were also parsed with Python ast.parse and compared byte-for-byte with git show at the immutable saved-wave tip; all matched. No scripts were executed during syntax inspection."
+    },
+    {
+      "command": ["python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_verify_queue_contribution.py"],
+      "status": "not-run",
+      "detail": "Focused verification-tooling suite deferred to coordinator; only static non-building checks were run."
+    },
+    {
+      "command": ["python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_recover_terminated_queue_tasks.py"],
+      "status": "not-run",
+      "detail": "Focused recovery-tooling suite deferred to coordinator; recovery was not executed and queue files were not modified."
+    },
+    {
+      "command": ["cargo", "test", "--locked"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks and full CI belong to coordinator. No focused Rust suites apply to this Python-only extraction."
+    },
+    {
+      "command": ["python3", "scripts/verify_queue_contribution.py"],
+      "status": "not-run",
+      "detail": "Runtime verifier may start Cargo, dx and Chrome; intentionally not executed. No focused browser suites apply to this tooling-only extraction; browser execution remains unverified."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 705ce72e7526f64e1565e7e5caacc3c9e80577c6. Created the component branch with git switch -c at the exact pinned main base in this assigned worktree; committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied outcomes are not completion evidence. Manual accessibility, spoken-output, raster/reference comparison and approval gates remain open wherever recorded; this extraction closes none.",
+    "Read AGENTS.md, component integration procedure/inventory and preparation validator. Inspected all ten saved source plans via git show at the immutable source; none assigns IntegrationTooling. These are coordinator-authored tooling changes from saved commits 292d26fb2, cbe3d13f8 and 00019851b, not a completed component assignment. Existing failed results, recovery history and holds remain in the saved plans, unchanged.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source and pinned preparation base to saved source for all eight allowed tooling candidates. The verification/recovery delta is not already on pinned main. Retained exactly four saved files; excluded build_astryx_closure_queues.py, test_build_astryx_closure_queues.py and the build_astryx_queues.py/index_astryx_tasks.py closure-plan conversion. This does not replace the preparation workflow with historical closure plans.",
+    "verify_queue_contribution.py: retained only its saved delta: optional strict closure evidence validation against committed assignment requirements, staged/worker report identity, per-contribution suite coverage, explicit suite union and corrected git -z argument placement. Existing browser mounts, runner and assertions are unchanged. The optional historical evidence mode is not this preparation report validator.",
+    "test_verify_queue_contribution.py: retained saved imports and focused strict-schema, staged-vs-working-tree, merge-parent identity and per-worker coverage tests. Fixtures are isolated temporary Git repositories; no external component fixture, showcase or CSS was extracted.",
+    "recover_terminated_queue_tasks.py and its test: retained saved termination-only classification and preservation of previous failed results, source and saved-work holds; assertions/compile failures are not reclassified as termination-only. Existing pinned-base build_astryx_queues exports QUEUE_DIR and render, so no generator rewrite is required.",
+    "Reviewed imports/exports and dependencies: production additions use Python standard library plus existing local queue helpers; no new dependency or public Rust API. No IntegrationTooling port note, CSS, Rust export, browser fixture or showcase mount is required by these saved changes. README aggregation, obsolete queue JSON, checklist, .pi plans, integration ledger and generated CSS are excluded for coordinator ownership.",
+    "The inventory validator classifies these tooling paths as candidates, not shared_candidate_paths, hence shared_changes is empty. The shared verification-script hunks and their test imports/fixtures are individually explained above; no whole shared component file or queue integration commit was restored."
+  ],
+  "shared_changes": {}
+}
