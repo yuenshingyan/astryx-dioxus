@@ -369,7 +369,11 @@
       "docs/use-long-press-port.md",
       "tests/use_long_press.browser.mjs",
       "tests/use_long_press_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b6112e619abd84d01f405d9a93aff0ae985cc572"
+    }
   },
   {
     "id": "prepare-ChatDictationButton",
