@@ -506,7 +506,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b198a35cf512ae21f6c231d4d7142de13869e698"
+    }
   },
   {
     "id": "prepare-useContainerReveal",

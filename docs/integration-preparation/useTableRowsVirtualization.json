@@ -1,0 +1,51 @@
+{
+  "component": "useTableRowsVirtualization",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["table"],
+  "browser": ["table"],
+  "dependencies": [
+    "Coordinator-supplied compatible shared viewport/content geometry subscription in src/hooks/use_scrollable_area.rs and src/hooks/use_scrollable_area.js, or authorization to extend that shared owner outside this assignment's allowlist. Table currently receives only a mount handler and requests inline-only scrolling; a second Table-local listener/observer would violate the saved pinned FR11/PR4 ownership constraint.",
+    "A separately authorized Table-owned admitted row-window implementation: opaque virtualization capability, explicit stable identity admission, fixed-content validation, pre-cell range/gap planning, canonical full-table metadata, effective-pitch measurement and first-visible anchor preservation. No recoverable implementation exists in the saved component changes."
+  ],
+  "blockers": [
+    "The saved component consists only of blocked recovery audits and closure evidence, not a row virtualization implementation. Requirements useTableRowsVirtualization:01 through :06 remain open; extracting unrelated shared Table changes cannot satisfy the missing prerequisites. Implementation or prerequisite porting is prohibited in this preparation assignment."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean pinned-base component branch; no component changes were extracted because prerequisites remain unresolved."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,subprocess; [json.loads(subprocess.check_output(['git','show','ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:docs/closure-evidence/'+name+'.json'],text=True)) for name in ['useTableRowsVirtualization-closure-01','useTableRowsVirtualization-closure-05']]"],
+      "status": "passed",
+      "detail": "Both immutable saved closure evidence documents parse as JSON; their summaries explicitly preserve blocked requirements."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "table"],
+      "status": "not-run",
+      "detail": "Runtime/build checks are coordinator-owned. Existing table regression assertions cover native semantics, not absent row virtualization."
+    },
+    {
+      "command": ["node", "tests/table.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks are coordinator-owned; no Chrome, dx, services or builds were started. No dedicated row virtualization executable suite exists in the saved tree."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion.",
+    "QUEUE_TIP was recorded before switching branches as eead7b899dc1ed4e77b975058f32691a36fe239b. In this same assigned worktree, git switch -c created prep/component-useTableRowsVirtualization exactly at the pinned base. That branch is retained unchanged at fdf5313b379dd8fd7b66fbbd2999417881c833a5 for traceability, not as a prepared extraction; no placeholder component commit was made. Returned to detached QUEUE_TIP before writing this report.",
+    "Read the useTableRowsVirtualization assignments directly from .pi/agent-queues/agent-10.json at the immutable saved tip. closure-01 (f4f9e132d19ed2bbcfa8816373df9fef1ba98162) and closure-05 (68f0e54bb8da1d6e473a543ecd179cf2f62ae6fe) are recorded applied, but each only adds blocked audit/evidence documentation. Applied is local integration, not completion. The parent-review coordinator hold remains intact. No failed assignment was reset or recovered; the audit's earlier worker termination remains a failure, not an implementation.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against the saved tip. The three row-specific documentation paths are new versus the pinned base, so this is not no-change. The saved tree has no row virtualization Rust/JS hook, dedicated showcase, fixture directory or dedicated tests.",
+    "Reviewed candidate-path diffs and imports/exports: TableColumn/generated headers, filtering, pagination, selection/tree composition, infinite-scroll lifecycle tests and Table section/closure tests belong to other saved work, not this hook. table.css additions implement filter styling; showcase/table.rs mounts filtering and pagination; showcase/table_header.rs adds generated headers. No row virtualization export or mount exists. None of these overlapping shared candidates were extracted, so shared_changes is empty.",
+    "Pinned-base Table still eagerly maps Vec<Element> cells into every row; its scroll hook returns EventHandler<MountedEvent> and owns its existing scroll listener, ResizeObserver and pending frame. Ordinary full rendering cannot establish virtual admission fallback, measured pitch, anchors, spacer semantics or virtual aria-rowindex/aria-rowcount.",
+    "Saved port notes retain missing reproducible pinned reference captures and executable raster comparisons. Manual device, assistive-technology/spoken-output gates and coordinator parent approval remain unverified; no appearance or accessibility completion claim is made. Shared-owner authorization is still required. Generated CSS, plans, checklist and integration ledger were not changed."
+  ],
+  "shared_changes": {}
+}
