@@ -15,7 +15,11 @@
       "tests/nav_icon.browser.mjs",
       "tests/nav_icon_closure.browser.mjs",
       "assets/styles/components/navigation.css"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ebbea7b93b69a2e9b54a7714fef63e19dce45e5e"
+    }
   },
   {
     "id": "prepare-SideNavSection",

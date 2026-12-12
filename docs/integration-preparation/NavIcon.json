@@ -1,0 +1,74 @@
+{
+  "component": "NavIcon",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-NavIcon",
+  "commit": "11741072d5f1c07d0e545a14c83c187b8296dce5",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/NavIcon-closure-02.json",
+    "docs/nav-icon-port.md",
+    "tests/fixtures/nav-icon-closure/neutral-reference.html",
+    "tests/nav_icon.browser.mjs",
+    "tests/nav_icon_closure.browser.mjs"
+  ],
+  "rust": ["nav_icon"],
+  "browser": ["nav_icon", "nav_icon_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extracted tracked changes passed whitespace checking before commit; report validator also checks the complete committed diff against the pinned base."
+    },
+    {
+      "command": ["node", "--check", "tests/nav_icon.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved heading assertions parse; no browser started."
+    },
+    {
+      "command": ["node", "--check", "tests/nav_icon_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved raster suite parses; no captures or comparison executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/NavIcon-closure-02.json'))"],
+      "status": "passed",
+      "detail": "Saved closure evidence is valid JSON; its historical claims are not new verification."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "nav_icon"],
+      "status": "not-run",
+      "detail": "Focused Rust suite deferred to coordinator; Cargo and all build/full CI checks intentionally not run."
+    },
+    {
+      "command": ["node", "tests/nav_icon.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused live heading, geometry, accessibility-tree and keyboard checks deferred to coordinator."
+    },
+    {
+      "command": ["node", "tests/nav_icon_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Neutral light/dark raster comparisons against the static pinned-source replay deferred to coordinator; no Chrome, dx, or services started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/NavIcon.json"],
+      "status": "passed",
+      "detail": "Preparation schema, retained branch, ancestry, exact changed files and suite existence validated; not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was be034264ee43f32e50ec8e7c2ed1db023a699508. Created the component branch in this assigned worktree exactly from the pinned base, committed the extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No missing behavior was implemented and no assertions were weakened.",
+    "Read NavIcon assignments from .pi/agent-queues/agent-05.json using git show at the immutable source: NavIcon-closure-02 was applied at d405e6bb12a2634d611af4a1b858c2c571a0118c; NavIcon-parent-review remains held for coordinator review. No failed NavIcon assignment is recorded in that plan; applied is not completion.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 with the saved tip and compared the pinned preparation base with the saved tip. The five extracted paths still have saved changes absent from the pinned base, so this is not no-change.",
+    "Reviewed component implementation, tests, exports, browser helper, showcase and mounts on the pinned base. NavIcon and NavIconProps exports, Icon/HStack/heading APIs, named rows and heading fixtures already exist. src/nav_icon, examples/showcase/nav_icon.rs, tests/nav_icon.rs and tests/card_metrics.mjs have no base-to-source differences; no prerequisite extraction is required for these saved tests.",
+    "Excluded navigation.css entirely: its only original-baseline-to-saved-tip changes adjust TopNavItem disabled colors/forced-colors, not NavIcon. The NavIcon circle rules and heading host selectors already exist on the base. No shared-file hunks were extracted.",
+    "Preserved NavIcon:02 PageNavHeader gate: the pinned source has no host source; completion needs checklist scope approval for the two pinned hosts or a separately sourced and approved PageNavHeader integration. This is not a prerequisite for extracting the saved tests of existing hosts.",
+    "Manual screen-reader/spoken-output and device checks, published-catalog comparison, and coordinator parent approval remain open. The static source replay is not a live upstream build or catalog snapshot; its light/dark raster suite has not been run here.",
+    "Generated assets/astryx.css, plans, checklist, ledger, unrelated src/lib.rs and showcase entry-point changes were excluded. Coordinator owns generated CSS, publication metadata, bounded runtime checks and CI."
+  ],
+  "shared_changes": {}
+}
