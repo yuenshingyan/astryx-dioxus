@@ -1,0 +1,61 @@
+{
+  "component": "RadioListItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-RadioListItem",
+  "commit": "272041efd98337f66e1aa4cda49aa93d5fbde0bd",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/RadioListItem-closure-01.json",
+    "docs/closure-evidence/RadioListItem-closure-05.json",
+    "docs/radio-list-item-port.md",
+    "tests/radio_list_item.browser.mjs",
+    "tests/radio_list_item_closure.rs"
+  ],
+  "rust": ["radio_list_item", "radio_list_item_closure"],
+  "browser": ["radio_list_item"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "272041efd98337f66e1aa4cda49aa93d5fbde0bd"],
+      "status": "passed",
+      "detail": "Component extraction whitespace checked; staged diff also passed before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/radio_list_item.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax-only check on the component branch; no Chrome or service started."
+    },
+    {
+      "command": ["python3", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/RadioListItem-closure-01.json', 'docs/closure-evidence/RadioListItem-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both saved evidence files parse as JSON on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "radio_list_item", "--test", "radio_list_item_closure"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime checks deferred to coordinator; no Cargo, dx, builds, formatting or Clippy executed in preparation. Full CI also remains unrun."
+    },
+    {
+      "command": ["node", "tests/radio_list_item.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite requires coordinator-provided showcase/Chrome resources. Syntax validation is not browser verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was edcee17ca09f8a5a380f3fd06c98d9a9c8914f00. Created the unique component branch with git switch -c from the exact pinned preparation base in this assigned worktree, committed extraction, and returned to detached QUEUE_TIP before writing this report. No other worktree was created.",
+    "Preparation is NOT runtime verification or migration completion. The branch contains only saved verification/evidence changes, not missing behavior or API changes.",
+    "Read RadioListItem assignments from .pi/agent-queues/agent-05.json using git show at the immutable saved-wave tip. Closure-01 records applied 1ed668423515d0110ac26a1f656021c6b9bcb6e3 and closure-05 records applied 77a83864573c0dad60079837dbcfbb50563b4751; these are historical integration outcomes, not completion. The parent-review hold remains coordinator-only until all requirement and manual/prose gates resolve. No failed RadioListItem assignment was recorded in that plan.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base against the saved tip: the five extracted file deltas are still absent from pinned main, so this is not no-change. RadioList production modules, its CSS source, existing item SSR tests, radio sync helper, and showcase/radio_list.rs have no saved-tip delta against the pinned base. Existing exports include RadioList/RadioListItem, and existing showcase mounts already supply the shipping, interaction, and Size AX fixtures. No new fixture assets are required by the extracted tests.",
+    "No extraction prerequisite is unresolved: the tests exercise existing behavior. Migration requirement RadioListItem:05 remains BLOCKED on authorization/change to src/utils/hit_area.js to measure neighboring presentational radio rows by full rectangles, followed by row registration and row-owned ::after band verification. Existing 24px coarse-input assertions do not establish the 44px/half-gap contract. This missing behavior was not implemented.",
+    "Pinned Basic/Showcase visual parity remains blocked on reproducible upstream captures with viewport/font/theme/state metadata and an executable raster comparison. Manual LTR/RTL wrapped-label/slot checks in both sizes, real-device touch checks after the shared change, spoken names/descriptions, speech-input targeting, and parent approval remain open. No raster, manual, or spoken-output evidence was fabricated.",
+    "Excluded all RadioList-owned additions in docs/radio-list-port.md and tests/radio_list.browser.mjs. examples/showcase.rs saved changes mount unrelated hooks and were excluded. No lib exports, CSS, generated stylesheet, checklist, plans, or integration-ledger changes were extracted. Historical check claims in saved port notes are preserved history, not checks rerun by this preparation."
+  ],
+  "shared_changes": {
+    "docs/radio-list-item-port.md": "Extracted only the three saved RadioListItem sections: closure-01 verification, its DOM-identity AX integration repair, and closure-05 verification with explicit hit-area/raster blockers. All 82 added lines belong to this component; existing notes and open gates are preserved.",
+    "tests/radio_list_item.browser.mjs": "Extracted the saved item-owned shipping-example assertions, individually disabled checkedness assertion, and DOM-identity rich-label AX/name checks. Uses existing fixtures and card_metrics helper; no RadioList group-suite changes or weakened assertions included.",
+    "tests/radio_list_item_closure.rs": "New saved item-specific SSR matrix covers both inherited sizes, all alignments, disabled state, checkedness, values, and rich/plain label references. Uses existing public APIs; no RadioList closure-suite changes included."
+  }
+}
