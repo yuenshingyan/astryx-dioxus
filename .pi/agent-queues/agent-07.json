@@ -284,7 +284,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/command_palette_list_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d096ac02306b8dbd4428e8d8884e540344864cd4"
+    }
   },
   {
     "id": "prepare-useOutlineFromMarkdown",
