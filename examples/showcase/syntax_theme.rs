@@ -88,6 +88,63 @@ fn ScopeSample(
     }
 }
 
+const TOKEN_ROLES: [&str; 14] = [
+    "keyword",
+    "string",
+    "comment",
+    "number",
+    "function",
+    "type",
+    "variable",
+    "operator",
+    "constant",
+    "tag",
+    "attribute",
+    "property",
+    "punctuation",
+    "background",
+];
+
+#[component]
+fn CustomTokenSamples() -> Element {
+    let fixed = SyntaxThemeDefinition::new(
+        "custom-fixed",
+        std::array::from_fn(|index| {
+            SyntaxTokenValue::Color(
+                SyntaxColor::new(format!("rgb({} 20 30)", index + 1))
+                    .unwrap_or_else(|_| unreachable!("sample color is valid")),
+            )
+        }),
+    );
+    let paired = SyntaxThemeDefinition::new(
+        "custom-paired",
+        std::array::from_fn(|index| SyntaxTokenValue::LightDark {
+            light: SyntaxColor::new(format!("rgb({} 20 30)", index + 1))
+                .unwrap_or_else(|_| unreachable!("sample color is valid")),
+            dark: SyntaxColor::new(format!("rgb({} 40 50)", index + 101))
+                .unwrap_or_else(|_| unreachable!("sample color is valid")),
+        }),
+    );
+    rsx! {
+        div { id: "syntax-custom-tokens",
+            h4 { "Custom fixed and adaptive token colors" }
+            for theme in [fixed, paired] {
+                SyntaxTheme { theme,
+                    div {
+                        for role in TOKEN_ROLES {
+                            span {
+                                "data-custom-syntax-role": role,
+                                style: "color:var(--color-syntax-{role});margin-inline-end:8px",
+                                "{role}"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[component]
 fn SyntaxThemeScopes() -> Element {
     let mut is_dark = use_signal(|| false);
@@ -120,6 +177,7 @@ fn SyntaxThemeScopes() -> Element {
                     div { id: "syntax-region-sibling", ScopeSample { label: "Regional sibling" } }
                 }
                 div { id: "syntax-default-sibling", ScopeSample { label: "Theme-default sibling" } }
+                CustomTokenSamples {}
             }
         }
     }

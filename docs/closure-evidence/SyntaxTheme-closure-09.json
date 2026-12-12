@@ -1,0 +1,8 @@
+{
+  "assignment": "SyntaxTheme-closure-09",
+  "requirements": {
+    "SyntaxTheme:09": "Pinned SyntaxTheme.doc.mjs English and dense descriptions both say validated against 11 community themes but list exactly ten presets. validation_count_does_not_infer_an_eleventh_documented_preset asserts the notes preserve that distinction, compares the exact ten upstream export names, checks each documented inventory entry, and exhaustively matches the ten SyntaxThemePreset variants without a wildcard. Existing all_documented_preset_roles_match_the_pinned_upstream_table compares the ten palettes' 140 authored and rendered color values. No production change or unnamed eleventh preset; no visual comparison is claimed."
+  },
+  "rust": ["syntax_theme_closure", "syntax_theme"],
+  "browser": []
+}
