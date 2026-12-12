@@ -290,7 +290,11 @@
       "examples/showcase.rs",
       "src/hooks/mod.rs",
       "src/lib.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "08d58962f96a83e88bda00a98977d080852e6545"
+    }
   },
   {
     "id": "prepare-ChatToolCalls",
