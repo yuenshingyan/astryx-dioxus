@@ -1,0 +1,11 @@
+{
+  "assignment": "Step-closure-01",
+  "requirements": {
+    "Step:01": "Existing implementation verified by inspection: step.cmp(parent active_step) derives completed/current/upcoming. Added every_status_preserves_parent_derived_progress_and_connector_fill: all three phases crossed with unset/accent/success/warning/error assert data-progress, current-only aria-current, and status-independent connector fill. Not executed; coordinator must run step_closure.",
+    "Step:02": "Existing implementation unchanged. every_status_preserves_parent_derived_progress_and_connector_fill asserts all four semantic status attributes and absence when unset across every progress phase. Existing auto_uses_progress_glyphs_and_status_does_not_change_progress asserts warning/error text and indicator status; step.browser compares the completed-warning indicator computed color with --color-icon-warning and asserts connector fill. These are contract/color checks, not visual parity. BLOCKED for pinned appearance: reproducible upstream reference captures plus an actual raster comparison are not available.",
+    "Step:03": "Added indicator_modes_cover_all_three_progress_phases: auto resolves to completed/current/number, number retains the one-based index in every phase, none omits the marker, and custom renders caller artwork. Asserts decorative aria-hidden, two-circle current ring, and completed path. omitted_step_props_keep_auto_enabled_nonoptional_and_inherit_each_parent_density asserts omitted indicator defaults to current auto. Existing step.browser checks glyph changes and 16px geometry. No invented ring preset and no visual-parity claim.",
+    "Step:04": "Added omitted_step_props_keep_auto_enabled_nonoptional_and_inherit_each_parent_density: each parent density permits an omitted child override, with no disabled attributes or optional cue and default auto. Existing density_is_inherited_unless_a_step_overrides_it asserts parent spacious and explicit compact/balanced/spacious child attributes; unmarked_steps_and_blank_overrides_do_not_render_an_optional_cue checks optional defaults. Existing step.browser asserts inherited/overridden padding and mixed-density rail alignment. Rust/browser runtime checks deferred to coordinator."
+  },
+  "rust": ["step", "step_closure"],
+  "browser": ["step"]
+}
