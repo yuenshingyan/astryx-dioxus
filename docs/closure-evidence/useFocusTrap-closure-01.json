@@ -1,0 +1,11 @@
+{
+  "assignment": "useFocusTrap-closure-01",
+  "requirements": {
+    "useFocusTrap:01": "UseFocusTrapOptions requires is_active. Quick Edit binds container_ref to onmounted before calling focus_first(). The use_focus_trap browser suite mounts the controller on the panel, asserts activation alone leaves focus on the opener, and checks that focusFirst() returns true and focuses the first eligible button past disabled, hidden and inert controls. It asserts Tab exits the mounted panel when inactive. The SSR tests assert focus_first() returns false without a browser, preserve caller dialog markup and tab order, and verify Quick Edit starts closed with a named trigger. The live Dioxus example assertion requires a registered showcase mount.",
+    "useFocusTrap:02": "The use_focus_trap browser suite uses native Tab and Shift+Tab to assert first-to-last and last-to-first wraps, native interior traversal, and page-owned navigation between opener and page in both directions. It asserts both directions reach an interleaved outside tabindex stop when inactive, but leave focus inside when active.",
+    "useFocusTrap:03": "The use_focus_trap browser suite asserts one dismissal and focus return on unhandled Escape from inside, and no dismissal from outside, during composition, after child cancellation, or after deactivation. With no callback, dispatchEvent returns true (Escape was not canceled), the dismissal count stays unchanged, and focus stays inside.",
+    "useFocusTrap:04": "The use_focus_trap browser suite asserts mounted deactivation returns focus to the opener captured in the current activation, and that removing the focused panel and calling controller cleanup restores the opener. It asserts deliberate outside focus survives deactivation, and light dismissal leaves a never-entered combobox blurred (BODY, one focus event) so clicking it again fires a second focus event. This exercises controller cleanup, not the live Dioxus drop bridge."
+  },
+  "rust": ["use_focus_trap"],
+  "browser": ["use_focus_trap"]
+}
