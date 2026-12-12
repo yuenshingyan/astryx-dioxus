@@ -1,4 +1,4 @@
-use astryx_dioxus::{InteractiveRole, InteractiveRoleProvider, use_interactive_role};
+use astryx_dioxus::{InteractiveRole, InteractiveRoleProvider, Token, use_interactive_role};
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
@@ -80,6 +80,38 @@ fn destination_then_handler_then_nearest_trigger_then_inert() {
             "expected {id} to resolve to {role}: {html}"
         );
     }
+}
+
+#[test]
+fn disabled_token_with_href_and_click_renders_a_button_without_a_destination() {
+    fn cases() -> Element {
+        rsx! {
+            Token { id: "enabled-token", label: "Enabled destination", href: "#enabled", on_click: |_| {} }
+            Token { label: "Disabled action", href: "#disabled", on_click: |_| {}, is_disabled: true }
+        }
+    }
+
+    let mut dom = VirtualDom::new(cases);
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let anchor = opening_tag(&html, "enabled-token");
+    assert_eq!(anchor.split_ascii_whitespace().next(), Some("a"));
+    assert!(anchor.contains(r##"href="#enabled""##), "{html}");
+    assert_eq!(html.matches("<a ").count(), 1, "{html}");
+    assert!(!html.contains("#disabled"), "{html}");
+
+    let (_, button) = html.split_once("<button ").expect("missing action button");
+    let (attributes, content) = button.split_once('>').expect("missing end of button tag");
+    assert!(attributes.contains(r#"type="button""#), "{html}");
+    assert!(attributes.contains(r#"aria-disabled="true""#), "{html}");
+    assert!(!attributes.contains("href="), "{html}");
+    assert!(
+        content
+            .split_once("</button>")
+            .unwrap()
+            .0
+            .contains("Disabled action")
+    );
 }
 
 #[test]
