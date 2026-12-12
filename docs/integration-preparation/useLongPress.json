@@ -1,0 +1,74 @@
+{
+  "component": "useLongPress",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useLongPress",
+  "commit": "9b6e29cb9e781c0289514c561fd57dc31fd246e0",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useLongPress-closure-01.json",
+    "docs/closure-evidence/useLongPress-closure-05.json",
+    "docs/use-long-press-port.md",
+    "tests/use_long_press.browser.mjs",
+    "tests/use_long_press_closure.browser.mjs"
+  ],
+  "rust": ["use_long_press"],
+  "browser": ["use_long_press", "use_long_press_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useLongPress.json"],
+      "status": "passed",
+      "detail": "Validated prepared report, retained branch tip, exact changed files, pinned ancestry, full diff whitespace, and declared suite paths; not runtime verification."
+    },
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extraction working-tree whitespace check passed; report validator also checks the full base-to-component commit diff including added files."
+    },
+    {
+      "command": ["node", "--check", "tests/use_long_press.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved real-DOM suite syntax checked on the component branch; no Chrome execution."
+    },
+    {
+      "command": ["node", "--check", "tests/use_long_press_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved deterministic suite syntax checked on the component branch; no test execution."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed both extracted closure-evidence files using json.load; no evidence rewritten or fabricated."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_long_press"],
+      "status": "not-run",
+      "detail": "Focused Rust defaults and SSR example suite deferred to coordinator; no Cargo, dx, builds, or full CI run during preparation."
+    },
+    {
+      "command": ["node", "tests/use_long_press.browser.mjs"],
+      "status": "not-run",
+      "detail": "Real-DOM runtime suite requires coordinator-owned Chrome/CDP; no browser or service started."
+    },
+    {
+      "command": ["node", "--test", "tests/use_long_press_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Deterministic runtime suite deferred: preparation permits only bounded non-building static checks. Historical saved pass claims are not fresh verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was af0cd7d867aa6633d0f84e21b3e3e58fe07363ac. Created prep/component-useLongPress with git switch -c from exactly the pinned base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report. No other worktree created or changed.",
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and full CI on the exact component head before publication.",
+    "Read .pi/agent-queues/agent-05.json using git show at the immutable saved-wave tip. closure-01 and closure-05 have saved applied results be240003678a6c202e49c42275c55f0ec7648c56 and b0f2e707d6b8c83c2e305cf63b7d53fd0059db1a; both retain previous failed recovery results (worker exited with code 143), source 9126c77835f98ff8d38d367e00d346348a0a4882. These historical failures are not reset or recovered by this extraction.",
+    "useLongPress-parent-review remains held: Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first. Old applied results do not close the component.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and pinned main base to saved tip for all five allowed files. Saved additions are absent from the pinned base, so this is not no-change. Extracted their exact saved contents without merging or cherry-picking queue history.",
+    "Production src/hooks/use_long_press/{mod.rs,dom.rs,long_press_detector.js}, examples/showcase/use_long_press.rs, and tests/use_long_press.rs have no base-to-source diff. Verified the base already supplies the public exports in src/lib.rs, hook module declaration, LongPressDetector binding, and tests/card_metrics.mjs withTarget helper. New fixtures are self-contained and require no saved shared API changes.",
+    "All changed paths are dedicated component files; ledger shared_candidate_paths is empty. No shared-file hunks, CSS, generated assets/astryx.css, plans, checklist, integration ledger, exports, production code, or showcase mounts were extracted. Hook has no independent styling or tokens.",
+    "Preserved port-note limitations: upstream manual pointer-driving methods and shared press-claim protocol are not claimed implemented. Showcase source exists but is not registered in examples/showcase.rs; registration and actual WASM mount verification remain open completion gates, not prerequisites for these saved boundary tests. Do not add that missing behavior in preparation.",
+    "Physical iOS Safari gesture arbitration, cursor-positioned ContextMenu integration, scrolling/tap/multitouch device checks, pointer/keyboard alternatives, marker positioning after showcase registration, and coordinator parent approval remain open. Synthetic DOM/Node assertions do not prove those gates or actual ContextMenu rendering. No manual-device, spoken-output, or raster/visual parity evidence was generated; the hook has no independent appearance."
+  ],
+  "shared_changes": {}
+}
