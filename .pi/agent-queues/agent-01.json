@@ -242,7 +242,11 @@
       "examples/showcase.rs",
       "examples/showcase/calendar.rs",
       "src/calendar/hooks/use_calendar_days.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4bfa0806c702d0cc4fa73409c9df5be852748d7a"
+    }
   },
   {
     "id": "prepare-useLinkify",
