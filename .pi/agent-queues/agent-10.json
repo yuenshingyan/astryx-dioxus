@@ -151,7 +151,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e754bf80a02e83fe4f9e185c2fcff6346f0bf8c5"
+    }
   },
   {
     "id": "prepare-TopNavMegaMenuItem",
