@@ -572,7 +572,11 @@
       "docs/layer-provider-port.md",
       "examples/showcase/layer_provider.rs",
       "tests/layer_provider.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5bd3ec16af686f21c88a2b32c0f8842713c1fb71"
+    }
   },
   {
     "id": "prepare-createAnimator",

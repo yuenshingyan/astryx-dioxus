@@ -1,0 +1,69 @@
+{
+  "component": "LayerProvider",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-LayerProvider",
+  "commit": "7ef559e929fa4a41678aef150e8b138b23091b4f",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/LayerProvider-closure-01.json",
+    "docs/closure-evidence/LayerProvider-closure-05.json",
+    "docs/layer-provider-port.md",
+    "examples/showcase/layer_provider.rs",
+    "tests/layer_provider.browser.mjs",
+    "tests/layer_provider_closure.rs"
+  ],
+  "rust": ["layer_provider_closure", "layer_provider", "toast_host"],
+  "browser": ["layer_provider"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "All six extracted files staged on the component branch; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/layer_provider.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser script syntax checked without starting Chrome or services."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(Path(p).read_text()) for p in ['docs/closure-evidence/LayerProvider-closure-01.json', 'docs/closure-evidence/LayerProvider-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both saved evidence documents parsed with Python json.load during extraction."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "layer_provider_closure", "--test", "layer_provider", "--test", "toast_host"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to coordinator; no Cargo or builds run."
+    },
+    {
+      "command": ["node", "tests/layer_provider.browser.mjs"],
+      "status": "not-run",
+      "detail": "Runtime browser verification deferred to coordinator; no Chrome or background service started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/LayerProvider.json"],
+      "status": "passed",
+      "detail": "Preparation report validator passed after returning to detached QUEUE_TIP; not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: d59953e9697074b2d50b2d272535cf60456440f3. Created the component branch exactly from the immutable preparation base, committed the extraction, then returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No production behavior implemented; no assertions weakened. Full CI, Rust/browser runtime checks and example builds remain coordinator-owned and unrun here.",
+    "Read LayerProvider assignments from .pi/agent-queues/agent-07.json using git show at the immutable source. closure-01 and closure-05 are saved applied results, each retaining recovery.previous_result failed (worker exited with code 143). Parent review remains held for coordinator review after every requirement and manual gate is resolved; applied is not completion.",
+    "Reviewed the final saved diff against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. Six allowed files differ from the preparation base; this is not a no-change result. All six extracted files match their saved source content.",
+    "Extraction prerequisites are already on base: LayerInset/LayerProvider, Popover trigger props, toast APIs and public re-exports, layer_provider and toast_host suites, card_metrics.mjs harness, and LayerProviderExamples showcase module/import/mount. No src/layer, src/toast, src/popover, modal-and-popover CSS or browser harness differences from saved source require extraction. No fixtures or CSS changes belong to this saved component diff; unrelated showcase mounts and src/lib.rs exports were excluded.",
+    "Migration gaps remain exactly as saved: provider toast configuration and topEnd/maxVisible 3 example require approved API/public export work; Some(0) toast inset replacement needs separate src/toast/toast_viewport.rs work; lazy fallback and import registration require src/toast/use_toast.rs and approved renderer/root lifetime and ownership decisions. These are not prerequisites for the extracted tests of existing partial behavior.",
+    "Saved :06 gaps remain: spacing-4/safe-area gutters, Popover LayerContentBoundary/content-only body typography reset, and neither-side-fits slide coverage require separately authorized Popover/CSS work. No substitute application-subtree reset was introduced.",
+    "Pinned raster/reference captures with viewport/theme/font/animation metadata and executable image comparison remain missing. Geometry/DOM/SSR do not establish visual parity. No manual device or spoken-output checks were performed; approval, visual and parent-review gates remain open. Saved historical test claims are not fresh verification.",
+    "Generated assets/astryx.css, .pi plans, checklist and integration ledger are excluded. Component branch is retained but is not checked out in this worktree."
+  ],
+  "shared_changes": {
+    "docs/layer-provider-port.md": "Only LayerProvider-owned notes: clarify separate ToastViewport versus absent provider configuration, preserve partial evidence and exact blockers, and document saved browser fixture repair, nested ownership and bottom-bar example. No other component's port notes imported.",
+    "examples/showcase/layer_provider.rs": "Only LayerProviderExamples hunks: explanatory non-default text and conditional fixed 56px bottom bar tied to existing reservation toggle. Existing imports, API and mount suffice on base; no unrelated showcase changes extracted.",
+    "tests/layer_provider.browser.mjs": "Only LayerProvider suite hunks: assert the real example bar and removal, separate wide-panel inline bounds from 240px block flip fixture, wait rendering frames and preserve width after reactive clearing. Saved geometry assertions retained; no shared harness or unrelated suites imported."
+  }
+}
