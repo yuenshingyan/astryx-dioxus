@@ -68,6 +68,7 @@ pub fn IconExamples() -> Element {
                 }
             }
             UseIconRawGlyph {}
+            IconRefContract {}
         }
     }
 }
@@ -82,6 +83,76 @@ fn UseIconRawGlyph() -> Element {
             Icon { icon: "success", size: IconSize::Large, color: "success", label: "Deployment succeeded" }
         }
     }
+}
+
+// This fixture observes the public callback; it does not query for an SVG on
+// behalf of Icon. The browser suite checks which actual node got the marker.
+#[cfg(target_arch = "wasm32")]
+#[component]
+fn IconRefContract() -> Element {
+    let mut state = use_signal(|| RefGlyph::Named);
+    let mut observation = use_signal(String::new);
+    let svg_ref = use_callback(move |node: Option<web_sys::Element>| {
+        let next = node.map_or_else(
+            || "null".to_owned(),
+            |node| {
+                let _ = node.set_attribute("data-icon-ref-reached", "true");
+                format!(
+                    "{}:{}",
+                    node.tag_name(),
+                    node.namespace_uri().unwrap_or_default()
+                )
+            },
+        );
+        if *observation.peek() != next {
+            observation.set(next);
+        }
+    });
+    rsx! {
+        div { id: "icon-ref-contract",
+            button { id: "icon-ref-named", onclick: move |_| state.set(RefGlyph::Named), "Named SVG" }
+            button { id: "icon-ref-direct", onclick: move |_| state.set(RefGlyph::Direct), "Direct SVG" }
+            button { id: "icon-ref-text", onclick: move |_| state.set(RefGlyph::Text), "No SVG" }
+            button { id: "icon-ref-hide", onclick: move |_| state.set(RefGlyph::Hidden), "Unmount icon" }
+            output { id: "icon-ref-observation", "{observation}" }
+            div { id: "icon-ref-target",
+                if state() == RefGlyph::Named {
+                    Icon { icon: "search", svg_ref }
+                } else if state() != RefGlyph::Hidden {
+                    Icon {
+                        icon: rsx! {
+                            if state() == RefGlyph::Direct {
+                                svg { view_box: "0 0 24 24", circle { cx: "12", cy: "12", r: "8" } }
+                            } else {
+                                "Glyph without SVG"
+                            }
+                        },
+                        size: IconSize::Small,
+                        color: "rgb(12, 34, 56)",
+                        class: "icon-ref-custom",
+                        xstyle: "opacity:0.5",
+                        style: "opacity:0.75",
+                        svg_ref,
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+#[derive(Clone, Copy, PartialEq)]
+enum RefGlyph {
+    Named,
+    Direct,
+    Text,
+    Hidden,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[component]
+fn IconRefContract() -> Element {
+    rsx! {}
 }
 
 #[component]
