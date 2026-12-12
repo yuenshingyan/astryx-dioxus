@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "1c1f21a49f01af52ac96fa815fd6dd7bc07da478",
+  "publication_checkpoint": "d5b30b165123891baf0f1f7c2400d6ee8336fae9",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -74,7 +74,7 @@
     {
       "component": "AvatarGroupOverflow",
       "agent": "agent-02",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/AvatarGroupOverflow.json",
       "prepared_commit": "a336a63017e962ca5f35380402ac88ce28034a08",
       "receipt_id": "f1b4af482987e03bbd260888fb98a56a3ee34c751819273feb02ca391e87c264",
@@ -88,7 +88,10 @@
       "browser": [
         "avatar_group_overflow",
         "avatar_group"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/274",
+      "merge_commit": "d5b30b165123891baf0f1f7c2400d6ee8336fae9",
+      "publication_head": "cd44c235772599bf5efebf3c4a50e8d7ce90c1d5"
     },
     {
       "component": "Banner",
