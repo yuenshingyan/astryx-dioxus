@@ -1,0 +1,62 @@
+{
+  "component": "useCalendarNavigation",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useCalendarNavigation",
+  "commit": "54721062133dfc7cec69d32c778e527b3dd4a9e3",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useCalendarNavigation-closure-01.json",
+    "docs/closure-evidence/useCalendarNavigation-closure-05.json",
+    "docs/use-calendar-navigation-port.md",
+    "examples/showcase/calendar.rs",
+    "examples/showcase/use_calendar_navigation.rs",
+    "tests/use_calendar_navigation.browser.mjs",
+    "tests/use_calendar_navigation.rs"
+  ],
+  "rust": ["use_calendar_navigation"],
+  "browser": ["use_calendar_navigation"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Checked the extracted changes before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/use_calendar_navigation.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/useCalendarNavigation-closure-01.json', 'docs/closure-evidence/useCalendarNavigation-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both saved evidence files parsed as JSON on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_calendar_navigation"],
+      "status": "not-run",
+      "detail": "Rust runtime/build checks are coordinator-owned; no Cargo, dx, or builds were run."
+    },
+    {
+      "command": ["node", "tests/use_calendar_navigation.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks require coordinator-provided showcase and Chrome; neither was started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded as 45b554e91ec527231224555e012ddec284ec3d2f before switching. Created the component branch exactly at the pinned preparation base, committed the extraction, then returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser execution, formatting and Wasm checks remain coordinator-owned.",
+    "Read the recorded assignments using git show at the immutable source: .pi/agent-queues/agent-04.json records closure-01 at d91f21220198cb749a3b7896840bf03731c17d31 and closure-05 at 486d021dec92c9bac90945d9636dc785ceb8ce5b as applied, with parent-review held for coordinator review. Applied is not completion; no failed assignment or hold was reset.",
+    "The dedicated files were unchanged between original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base, so the saved additions are not already published there. Extracted their final saved contents without reimplementation or assertion changes.",
+    "Navigation implementation and host adapter, existing browser helper, public calendar hook exports, provider calendar API, and existing Calendar showcase mount are available on the pinned base. The saved days-hook difference is an unrelated short-month unit test, not a prerequisite. No production APIs or CSS changes are needed for this extraction.",
+    "Excluded unrelated docs/calendar-port.md additions, Calendar controlled-empty and hotel-booking examples, src/calendar/hooks/use_calendar_days.rs tests, and all examples/showcase.rs changes after reviewing their saved diffs. No navigation-owned CSS or new raster fixtures appear in the saved diff. Generated CSS, plans, checklist and integration ledger remain excluded.",
+    "Preserved completion gates: reconcile requirement 05 no-associated-template wording with pinned Month Pager metadata; native locale/era/local-zone parity needs an approved backend and dependency decision. No such backend was implemented or approved here.",
+    "Manual Month Pager comparison at normal/narrow widths and light/dark themes, keyboard focus indicators, spoken screen-reader announcements, reproducible raster comparisons, and real Persian/Hebrew Temporal coverage remain unverified. Saved evidence is retained historical evidence, not a claim that those checks ran during preparation."
+  ],
+  "shared_changes": {
+    "examples/showcase/calendar.rs": "Extracted only the saved navigation-probe import expansion and CalendarNavigationBrowserProbes mount, matching d91f212. They connect opt-in hidden Wasm outputs to the existing Calendar-owned navigation module for the saved browser assertions. All unrelated Calendar imports, fixtures and mounts were excluded."
+  }
+}

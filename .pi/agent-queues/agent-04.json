@@ -308,7 +308,11 @@
       "examples/showcase.rs",
       "examples/showcase/calendar.rs",
       "src/calendar/hooks/use_calendar_days.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "aadeb31dd8b77b0c3095948e074e62e917cfd0cb"
+    }
   },
   {
     "id": "prepare-useAnimator",
