@@ -1,0 +1,49 @@
+{
+  "component": "useTablePagination",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["table", "use_table_pagination"],
+  "browser": ["use_table_pagination"],
+  "dependencies": [
+    "Coordinator approval accepting TablePaginationLayout as the Rust adaptation for useTablePagination:07, or approval and prior availability of a compatible extensible Table plugin API/public API migration supporting plugins.pagination."
+  ],
+  "blockers": [
+    "Saved docs/use-table-pagination-port.md and closure-05 evidence explicitly mark requirement 07 PARTIAL/BLOCKED: the saved hook returns TablePagination for a separate TablePaginationLayout, not the required plugins.pagination slot. Pinned-base TablePlugins has only infinite_scroll; adding a public struct field or changing ownership/API without approval is prohibited. No such approval is recorded in the saved assignments."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b", "ec5ee244", "--", "docs/use-table-pagination-port.md", "docs/closure-evidence/useTablePagination-closure-05.json", "examples/showcase/use_table_pagination.rs", "src/table/plugins/pagination/mod.rs", "tests/use_table_pagination.rs", "tests/use_table_pagination.browser.mjs"],
+      "status": "passed",
+      "detail": "Bounded whitespace check of component-specific saved changes against the pinned base."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Parsed saved tests/use_table_pagination.browser.mjs supplied on stdin by git show ec5ee244; syntax only, no browser execution."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "table", "--test", "use_table_pagination"],
+      "status": "not-run",
+      "detail": "Runtime/build checks are coordinator-owned; no Cargo, dx, or builds run. Focused saved suites declared, not present as a prepared extraction."
+    },
+    {
+      "command": ["node", "tests/use_table_pagination.browser.mjs"],
+      "status": "not-run",
+      "detail": "No Chrome or services started; browser runtime checks deferred to coordinator after dependency resolution."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: f21861b5ac26a5bb7347146ee37b69183aeee897. Created prep/component-useTablePagination using git switch -c from exactly fdf5313b379dd8fd7b66fbbd2999417881c833a5 in this assigned worktree, inspected without modifying component files, then returned to detached QUEUE_TIP before writing this report. The inspection branch remains at the pinned base; no extraction commit or placeholder was made.",
+    "Read recorded .pi/agent-queues/agent-09.json via git show at the immutable saved tip. closure-01 remains failed after two repair attempts (browser assertion actual flow-start versus expected flex-start); its earlier recovery also records worker exit 143. closure-05 records applied commit 21bf76806ead821b6cea81ddc6c2fdb51063dd12, with earlier worker exit 143, but explicitly retains the requirement 07 approval blocker. Parent review remains held for coordinator review. An applied result is not completion, and no failed assignment was recovered or retried.",
+    "Not no-change: the same six component-specific paths are additions both versus original baseline 046f571c05c3401acfc76c446d79407c10f51181 and versus pinned main fdf5313b379dd8fd7b66fbbd2999417881c833a5: pagination module, port notes, closure-05 evidence, showcase fixture, Rust suite, and browser suite (554 added lines total).",
+    "Reviewed saved production module, notes, evidence, fixtures, browser assertions and shared exports/mounts. PaginationDisplay, PaginationWithOptions, use_message, and existing Table primitives are available on pinned base; missing Pagination is not the blocker. Necessary prospective shared wiring is only pagination module declaration in src/table/plugins/mod.rs, pagination re-exports in src/table/mod.rs and src/lib.rs, and pagination fixture declaration/import/mount in examples/showcase/table.rs. None was extracted while approval remains unresolved.",
+    "Shared table.css additions are filtering styles, not pagination; saved pagination uses inline flex alignment and --spacing-2. Other broad Table, filtering, tree, selection, lifecycle, documentation and test candidates are not evidence of pagination ownership. examples/showcase.rs changes belong to other hooks; pagination mounts through the existing Table showcase. No shared files, generated CSS, plans, ledger or checklist were changed.",
+    "Preparation is NOT runtime verification or migration completion. Retain the missing API/adaptation approval gate. Saved notes claim no raster parity; reproducible upstream captures and actual raster comparison remain prerequisites for any appearance claim. No manual device checks, spoken-output verification or screen-reader session is claimed. Parent/manual gates remain with the coordinator."
+  ],
+  "shared_changes": {}
+}
