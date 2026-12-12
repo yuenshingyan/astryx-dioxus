@@ -1,0 +1,65 @@
+{
+  "component": "OverflowList",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-OverflowList",
+  "commit": "f203de6af322f0c33aed9a4ac6925df64f6e17b2",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/OverflowList-closure-01.json",
+    "docs/closure-evidence/OverflowList-closure-05.json",
+    "docs/closure-evidence/OverflowList-closure-09.json",
+    "docs/overflow-list-port.md",
+    "examples/showcase/overflow_list.rs",
+    "tests/overflow_list.browser.mjs",
+    "tests/overflow_list.rs"
+  ],
+  "rust": ["overflow_list"],
+  "browser": ["overflow_list"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "f203de6af322f0c33aed9a4ac6925df64f6e17b2"],
+      "status": "passed",
+      "detail": "Component commit whitespace check passed."
+    },
+    {
+      "command": ["node", "--check", "tests/overflow_list.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open('docs/closure-evidence/OverflowList-closure-' + n + '.json')) for n in ('01', '05', '09')]"],
+      "status": "passed",
+      "detail": "All three extracted evidence files parsed as JSON."
+    },
+    {
+      "command": ["git", "diff", "--exit-code", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "f203de6af322f0c33aed9a4ac6925df64f6e17b2", "--", "docs/closure-evidence/OverflowList-closure-01.json", "docs/closure-evidence/OverflowList-closure-05.json", "docs/closure-evidence/OverflowList-closure-09.json", "docs/overflow-list-port.md", "examples/showcase/overflow_list.rs", "tests/overflow_list.browser.mjs", "tests/overflow_list.rs"],
+      "status": "passed",
+      "detail": "All seven extracted paths exactly match the immutable saved-wave tip."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "overflow_list"],
+      "status": "not-run",
+      "detail": "Rust runtime checks and the full Cargo/CSS/format/Clippy/wasm suite are coordinator-owned; no builds run during preparation."
+    },
+    {
+      "command": ["node", "tests/overflow_list.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime verification deferred to coordinator on the exact prepared commit; Chrome, dx and services were not started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was bd8bd52ac11b2685741b1fb2bf1a2e46e5ad2818; the same assigned worktree returned to that detached commit before this report was written. No second worktree was created.",
+    "Reviewed OverflowList assignments in .pi/agent-queues/agent-07.json using git show at the saved-wave tip. Closure-01, closure-05 and closure-09 retain their applied results and previous failed worker-exit-143 recovery records; applied does not establish completion. Parent review remains held for coordinator review.",
+    "Compared saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. These seven changes are not already on the base. No production OverflowList or component CSS delta was required; existing exports and examples/showcase.rs mount are present on the base. The unrelated standalone use_overflow module addition was excluded.",
+    "Reviewed imports, props and callback contracts against base src/overflow_list/component.rs, exports, existing showcase and stylesheet. New standing-menu fixture uses already-present OverflowListWithNotifications and DropdownMenu APIs. Browser helper tests/card_metrics.mjs is already present. No OverflowList raster fixtures were saved; none were fabricated or imported from other components.",
+    "Remaining migration gates, not prerequisites to extracting existing single-row coverage: observeParent and max_rows/bounded multi-row packing are absent. Completing requirements 01, 04 and 09 requires shared src/hooks/use_overflow.js and src/hooks/use_overflow.rs work, src/lib.rs behavior export access, and approval for a public OverflowListProps extension. No missing behavior or prerequisites were implemented.",
+    "Requirement 05 still needs approval of the upstream all-items measurement-renderer exception or an alternate sizing contract; structural single-root/stable-key enforcement would require public item API approval.",
+    "Pinned appearance remains blocked on reproducible upstream captures with revision/viewport/DPR/theme/fonts/state metadata and executable raster comparisons. Theme/RTL comparison, cross-engine resize/keyboard/screen-reader checks, focused-item collapse behavior, manual-device and spoken-output checks remain open. Historical test results in saved evidence are not claimed as verification of this commit.",
+    "All file hunks are component-owned: three evidence records, additive port notes, standing-menu showcase plus its local mount, SSR coverage and browser assertions/synchronization repairs. No shared-file extraction, generated CSS, checklist, plans or ledger changes are included."
+  ],
+  "shared_changes": {}
+}

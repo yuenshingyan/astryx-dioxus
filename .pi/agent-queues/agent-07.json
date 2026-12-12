@@ -791,7 +791,11 @@
       "examples/showcase/overflow_list.rs",
       "tests/overflow_list.browser.mjs",
       "tests/overflow_list.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "56b994bf40441ef4bd9714b3882a6c362a732413"
+    }
   },
   {
     "id": "prepare-Outline",
