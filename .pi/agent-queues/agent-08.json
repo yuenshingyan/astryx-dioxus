@@ -423,7 +423,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ae682e1c50249c1fb16438564c1a610c8d245442"
+    }
   },
   {
     "id": "prepare-EmptyState",

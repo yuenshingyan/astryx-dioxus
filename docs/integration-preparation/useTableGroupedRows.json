@@ -1,0 +1,58 @@
+{
+  "component": "useTableGroupedRows",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useTableGroupedRows",
+  "commit": "6af306f2e4739cef70546a1c1eb1e452b3d6dfef",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useTableGroupedRows-closure-01.json",
+    "docs/closure-evidence/useTableGroupedRows-closure-05.json",
+    "docs/use-table-grouped-rows-port.md",
+    "tests/use_table_grouped_rows.browser.mjs",
+    "tests/use_table_grouped_rows.rs"
+  ],
+  "rust": ["use_table_grouped_rows"],
+  "browser": ["use_table_grouped_rows"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Checked extracted changes in the component branch before commit; staged diff --check also passed."
+    },
+    {
+      "command": ["node", "--check", "tests/use_table_grouped_rows.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax check only; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed both extracted useTableGroupedRows closure evidence files with json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_table_grouped_rows"],
+      "status": "not-run",
+      "detail": "Focused Rust suite deferred to coordinator; no Cargo or builds permitted during preparation."
+    },
+    {
+      "command": ["node", "tests/use_table_grouped_rows.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime suite deferred to coordinator; no Chrome, services, or showcase build started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 7ab670a99c1e2aff3771d7dcde906f6141d7b718. Created the component branch exactly at the pinned preparation base in the assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser runtime checks, formatting and example checks remain coordinator-owned and were not run.",
+    "Reviewed saved agent-08 source-plan assignments at the immutable source. Both closure assignments retain previous failed recovery results (worker exited with code 143); their later applied results mean saved integration only. Parent review remains held for coordinator review after all requirements and manual gates resolve.",
+    "Requirement 05 remains explicitly BLOCKED for literal upstream Table.plugins/Table.idKey compatibility: approval for a public Table API adaptation and coordinated updates to existing TablePlugins callers, including examples/showcase/use_table_infinite_scroll.rs and tests/use_table_infinite_scroll.rs, are required. This is a migration-completion gate, not a prerequisite for extracting the existing additive-adapter tests; no API was changed or missing behavior implemented.",
+    "Compared saved-wave against original baseline and pinned main: these five files contain the component's remaining saved delta, so this is not no-change. Grouped-row production implementation, exports, CSS, showcase component and mount already exist on the pinned base; implementation and dedicated showcase have no saved delta.",
+    "Reviewed shared Table diff candidates: filtering CSS/plugin wiring, generated column headers, pagination, selection/tree changes and other Table closure fixtures belong to other components and were excluded. No shared-file hunks, generated CSS, integration metadata, plans, or checklist were extracted.",
+    "Existing showcase data and controls supply the tested group labels, caller-owned collapse state, filtering, ordered prefixes and whole-section cuts; no new fixtures or showcase mounts are needed for these saved assertions.",
+    "Light/dark reference comparison, raster visual parity, manual screen-reader announcements, RTL, focus-ring paint and cross-browser horizontal pinning remain open. Behavioral assertions do not substitute for these gates. Saved port-note check claims are historical, not new execution evidence."
+  ],
+  "shared_changes": {}
+}
