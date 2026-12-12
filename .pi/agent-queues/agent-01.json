@@ -112,7 +112,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b85ea78104539ebff0b83d4cc393c9dfed038913"
+    }
   },
   {
     "id": "prepare-useTranslator",
