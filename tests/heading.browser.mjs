@@ -4,9 +4,55 @@ import {readFileSync} from 'node:fs';
 import {openTextPage} from './internal/text_cdp.mjs';
 const page = await openTextPage();
 const fixture = await openTextPage();
-const url = process.env.HEADING_URL ?? 'http://127.0.0.1:8086';
+const url = process.env.SHOWCASE_URL ?? process.env.HEADING_URL ?? 'http://127.0.0.1:8086';
 const selectors = ['#heading-showcase', '#heading-page', '#heading-card', '#heading-truncation', '#text-heading-levels'];
 const describe = `JSON.stringify([...document.querySelectorAll('${selectors.map(s=>s+' h1,'+s+' h2,'+s+' h3,'+s+' h4,'+s+' h5,'+s+' h6').join(',')}')].map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {text:e.textContent,tag:e.tagName,width:r.width,height:r.height,font:s.fontSize,leading:s.lineHeight,weight:s.fontWeight,family:s.fontFamily,color:s.color,display:s.display,wrap:s.overflowWrap,word:s.wordBreak,white:s.whiteSpace,ellipsis:s.textOverflow,clamp:s.webkitLineClamp}}))`;
+async function checkRecipes() {
+  const recipes = await page.evaluate(`(() => {
+    const page = document.querySelector('#heading-page');
+    const showcase = document.querySelector('#heading-showcase');
+    return {
+      showcase: [...showcase.children].map(e => ({tag:e.tagName, text:e.textContent})),
+      page: [...page.children].map(group => ({
+        tag:group.firstElementChild.tagName, heading:group.firstElementChild.textContent,
+        text:group.lastElementChild.textContent, breaks:group.querySelectorAll('br').length,
+        supporting:group.lastElementChild.classList.contains('astryx-text--type-supporting'),
+        display:getComputedStyle(group.lastElementChild).display,
+      })),
+      truncation: ['heading-single','heading-multi'].map(id => {
+        const e = document.getElementById(id), s = getComputedStyle(e);
+        const height = e.getBoundingClientRect().height;
+        const original = e.style.webkitLineClamp;
+        e.style.webkitLineClamp = 'none';
+        const fullHeight = e.getBoundingClientRect().height;
+        e.style.webkitLineClamp = original;
+        return {tag:e.tagName, text:e.textContent, overflow:s.overflowY,
+          ellipsis:s.textOverflow, clamp:s.webkitLineClamp,
+          lines:height / parseFloat(s.lineHeight), horizontal:e.scrollWidth > e.clientWidth,
+          vertical:fullHeight > height};
+      }),
+    };
+  })()`);
+  assert.deepEqual(recipes.showcase, Array.from({length:6}, (_,i) =>
+    ({tag:'H' + (i+1),text:'Heading Level ' + (i+1)})), 'Heading showcase metadata has its six-level example');
+  assert.deepEqual(recipes.page, [
+    {tag:'H1',heading:'Dashboard Overview',text:'Last updated 5 minutes ago',breaks:0,supporting:true,display:'block'},
+    {tag:'H2',heading:'Recent Activity',text:"Here's what's been happening in your workspace.",breaks:0,supporting:false,display:'block'},
+    {tag:'H3',heading:'Today',text:'• Project Alpha updated• 3 new comments• Task completed',breaks:2,supporting:false,display:'block'},
+  ], 'page hierarchy preserves h1–h3 and their supporting/body text');
+  const [single,multi] = recipes.truncation;
+  assert.equal(single.tag, 'H2');
+  assert.equal(single.text, 'Very Long Heading That Will Be Truncated To One Line With Ellipsis');
+  assert.equal(single.overflow, 'hidden');
+  assert.equal(single.ellipsis, 'ellipsis');
+  assert.ok(single.horizontal && Math.abs(single.lines - 1) < 0.05, 'single-line example actually clips overflowing text');
+  assert.equal(multi.tag, 'H2');
+  assert.equal(multi.text, 'Very Long Heading That Will Be Truncated To Two Lines To Keep Card Layout Compact');
+  assert.equal(multi.overflow, 'hidden');
+  assert.equal(multi.clamp, '2');
+  assert.ok(multi.vertical && Math.abs(multi.lines - 2) < 0.05, 'multi-line example actually clips after two lines');
+}
+
 async function checkCardGrid(columns) {
   const grid = await page.evaluate(`(() => {
     const root = document.querySelector('#heading-card-grid');
@@ -93,6 +139,7 @@ try {
     }
   }
   await checkCardGrid(3);
+  await checkRecipes();
   assert.deepEqual(await page.evaluate(`['showcase','page','truncation'].map(id=>document.getElementById('heading-'+id).getAttribute('aria-label'))`),
     ['Heading', 'Heading — Page Hierarchy', 'Heading — Truncation']);
   await page.evaluate(`document.documentElement.dataset.astryxTheme='neutral'`);
@@ -109,6 +156,26 @@ try {
   assert.ok(paint.sizes[0]>paint.sizes[1]&&paint.sizes[1]>paint.sizes[2]);
   assert.equal(paint.weight,'700');assert.equal(paint.custom,paint.baseline);
   assert.equal(paint.cap,'block');assert.equal(paint.inline,'inline');assert.equal(paint.align,'end');assert.equal(paint.decoration,'line-through');
+  const decoration = await page.evaluate(`(() => {
+    return [...document.querySelectorAll('#heading-decoration-matrix > .astryx-heading')].map(e => {
+      const s = getComputedStyle(e);
+      return {key:e.dataset.decoration, trim:s.textBoxTrim, edge:s.textBoxEdge,
+        decoration:s.textDecorationLine, clamp:s.webkitLineClamp,
+        height:e.getBoundingClientRect().height};
+    });
+  })()`);
+  assert.equal(decoration.length, 6);
+  assert.equal(decoration[0].trim, 'none');
+  assert.equal(decoration[0].decoration, 'none');
+  assert.deepEqual({...decoration[1],key:'default'}, decoration[0], 'explicit false/zero equals omitted defaults');
+  assert.equal(decoration[2].trim, 'trim-both');
+  assert.equal(decoration[2].edge, 'cap alphabetic');
+  assert.ok(decoration[2].height < decoration[0].height, 'Capsize optically trims the heading box');
+  assert.equal(decoration[2].decoration, 'none', 'Capsize does not add strike');
+  assert.equal(decoration[3].decoration, 'line-through');
+  assert.equal(decoration[3].trim, 'none', 'strike does not enable Capsize');
+  assert.equal(decoration[0].clamp, 'none');
+  assert.equal(decoration[5].clamp, '2');
   assert.equal(await page.evaluate(`document.querySelector('#heading-outline').getAttribute('aria-level')`),'4');
   assert.equal(await page.evaluate(`document.querySelector('#heading-raw-outline').getAttribute('aria-level')`),'5');
   const ax = await page.send('Accessibility.getFullAXTree');
@@ -188,16 +255,45 @@ try {
   assert.equal(await page.evaluate(`window.headingWidthReads['heading-disabled-tip']||0`),0);
   assert.ok(await page.evaluate(`window.headingWidthReads['heading-single']||0`)>0);
   assert.equal(await page.evaluate(`!!document.querySelector('#heading-disabled-tip')[Symbol.for('astryx.dioxus.truncation')]`),false);
+  const disabled = await page.evaluate(`(() => {
+    const e = document.querySelector('#heading-disabled-tip');
+    e.scrollIntoView({block:'center'});
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    return {x:r.x+10,y:r.y+10,overflow:s.overflowX,ellipsis:s.textOverflow,
+      clipped:e.scrollWidth > e.clientWidth};
+  })()`);
+  assert.equal(disabled.overflow, 'hidden');
+  assert.equal(disabled.ellipsis, 'ellipsis');
+  assert.equal(disabled.clipped, true, 'disabled tooltip must not disable clipping');
+  await page.send('Input.dispatchMouseEvent', {type:'mouseMoved', x:disabled.x, y:disabled.y});
+  await page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  assert.equal(await page.evaluate(`!!document.querySelector('[role=tooltip]:popover-open')`), false,
+    'hovering a tooltip-disabled heading must not open a layer');
+  await page.send('Input.dispatchMouseEvent', {type:'mouseMoved',x:999,y:0});
   await page.send('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:false});
   await checkCardGrid(1);
+  await checkRecipes();
+  const nowrapProbe = await page.evaluate(`(() => {
+    const matrix = document.getElementById('heading-treatment-matrix');
+    const heading = matrix.querySelector('[data-treatment="wrap-nowrap"]');
+    const rect = matrix.getBoundingClientRect();
+    return {wrap:getComputedStyle(heading).textWrap,
+      overflows:heading.scrollWidth > heading.clientWidth,
+      containment:getComputedStyle(matrix).overflowX,
+      fits:rect.left >= 0 && rect.right <= document.documentElement.clientWidth};
+  })()`);
+  assert.deepEqual(nowrapProbe, {wrap:'nowrap', overflows:true, containment:'hidden', fits:true},
+    'nowrap remains unwrapped but its probe does not widen the preview');
   const tokens = await page.evaluate(`['heading-token','heading-token-flex-child','heading-token-banner'].map(id => {
     const heading = document.getElementById(id);
     const style = getComputedStyle(heading);
-    return {wrap:style.overflowWrap, lines:heading.clientHeight / parseFloat(style.lineHeight),
+    return {wrap:style.overflowWrap, clamp:style.webkitLineClamp,
+      lines:heading.clientHeight / parseFloat(style.lineHeight),
       fits:heading.scrollWidth <= heading.clientWidth};
   })`);
   assert.deepEqual(tokens.map(token=>token.wrap), ['break-word', 'break-word', 'anywhere']);
-  assert.ok(tokens.every(token=>token.lines > 1 && token.fits));
+  assert.ok(tokens.every(token=>token.lines > 1 && token.fits && token.clamp === 'none'),
+    'long tokens wrap without clamping in flow, min-width:0 flex children and Banner');
   const flex = await page.evaluate(`(() => {
     const row = document.getElementById('heading-token-flex');
     const heading = document.getElementById('heading-token-flex-child');
