@@ -1,0 +1,29 @@
+{
+  "component": "ComplexSelector",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/304",
+  "merge_commit": "cc91cc92afb792c453bd7c80b86eaa48475eaa67",
+  "publication_head": "0bc92d790a5450ac46962e0366dada576c3ea0da",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "df0d800a56410e7b2927a536cca09b438c63f1a936e8fc0fabdfff7c176c85d5",
+  "focused_checks": {
+    "rust": [
+      "complex_selector",
+      "complex_selector_closure"
+    ],
+    "browser": [
+      "complex_selector"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49037314079",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49037318526",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ComplexSelector.json. No migration closure is claimed."
+  ]
+}
