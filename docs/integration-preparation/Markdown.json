@@ -1,0 +1,67 @@
+{
+  "component": "Markdown",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Markdown",
+  "commit": "d34aac4ef5cc7dc7c886094473ede9275b931f9f",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Markdown-closure-01.json",
+    "docs/closure-evidence/Markdown-closure-05.json",
+    "docs/closure-evidence/Markdown-closure-13.json",
+    "docs/closure-evidence/Markdown-closure-17.json",
+    "docs/closure-evidence/Markdown-closure-21.json",
+    "docs/closure-evidence/Markdown-closure-25.json",
+    "docs/closure-evidence/Markdown-closure-29.json",
+    "docs/closure-evidence/Markdown-closure-33.json",
+    "docs/markdown-port.md",
+    "src/markdown/parser.rs",
+    "tests/fixtures/markdown-closure/data-table.md",
+    "tests/fixtures/markdown-closure/provenance.json",
+    "tests/fixtures/markdown-closure/rich-content.md",
+    "tests/fixtures/markdown-closure/showcase.md",
+    "tests/markdown.rs",
+    "tests/markdown_closure.rs"
+  ],
+  "rust": ["markdown", "markdown_closure"],
+  "browser": [],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "All 16 extracted component paths passed staged whitespace validation before the component commit."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Bounded extraction audit compared all 16 files byte-for-byte with git show at the immutable saved-wave tip, parsed all nine extracted JSON files, and checked public import names at the base. Markdown module exports, component, renderers, CSS, markdown_patterns example and showcase/markdown module are identical between pinned base and source."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "markdown", "--test", "markdown_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust suites deferred to the coordinator; no Cargo, dx, rustc or browser execution performed during preparation."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Markdown.json"],
+      "status": "passed",
+      "detail": "Preparation report validator passed after returning the assigned worktree to detached QUEUE_TIP; this is not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was d7a757e6865a4c5556780cc03727dc87d5cbc6de. Created the component branch with git switch -c from the exact pinned base, committed extraction locally, then switched this same worktree back to detached QUEUE_TIP before writing this report. No other worktree was created.",
+    "Preparation is NOT runtime verification or migration completion. Existing incomplete behavior is not a prerequisite for these saved baseline regression tests; no missing behavior was implemented or public API changed.",
+    "Read Markdown assignments from .pi/agent-queues/agent-01.json via git show at the immutable source. Applied is only a saved integration result. Preserve closure-09 failure after two repairs (markdown_closure browser assertion failed), all recorded exit-143 recovery outcomes, and the held coordinator-only parent review. No failed worker patch or closure-09 evidence/browser suite was recovered.",
+    "Comparison against original baseline and pinned main shows these 16 saved paths are not already present unchanged on main. Markdown production dependencies and existing example mounts are present at the pinned base; examples/showcase.rs saved hunks belong to unrelated hooks and were excluded. No imports/exports or CSS changes are needed for this extraction; generated CSS, plans, checklist and ledger were excluded.",
+    "Preserved missing migration gates in port notes/evidence: incremental settlement/trimming and chunk fade-in; public immutable positioned AST/plugin protocol and fallback boundary; protected regex transforms and dependency/selector approval; shared Markdown/Outline heading identity; typed math parser/incremental APIs; frontmatter/Remark and Dioxus serialization-equivalence approvals. These remain future migration work, not claims of completion.",
+    "Reproducible pinned raster captures with fixture/browser/viewport/font/theme/pointer/motion metadata and executable pixel comparisons are still missing. Manual device and spoken-output gates are not verified. Browser runtime checks are not-run; no executable Markdown browser suite exists in the extracted source. Narrow-width geometry and interactions remain coordinator verification work.",
+    "All extracted bytes, including saved tests and their existing assertions, were preserved without repair, assertion weakening, or implementation redo. Fixture provenance is source-input provenance, not visual evidence. Coordinator must run focused suites and full CI before publication."
+  ],
+  "shared_changes": {
+    "docs/markdown-port.md": "All saved hunks are Markdown-owned: append closure-01/05/13/17/21/25/29/33 evidence, exact missing prerequisites and historical integration repairs; update only the Markdown:07 remaining-work description. No unrelated component prose was imported.",
+    "src/markdown/parser.rs": "All saved hunks belong to closure-05's existing delimiter correction: original run counts/rule-of-three, actual emphasis-tree depth cap, long delimiter runs and pinned triple nesting. Remaining parser code is identical to base; no other component parser changes were imported.",
+    "tests/markdown.rs": "The sole saved hunk changes the existing triple-emphasis expected closing order to match the saved parser correction. Preserved verbatim, with no new assertion changes; exact nested ordering is also covered by saved markdown_closure tests."
+  }
+}
