@@ -19,6 +19,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     pill => [pill.inert, getComputedStyle(pill).visibility, pill.querySelector('button').textContent.trim()]
   )`), [[true, 'hidden', ''], [false, 'visible', ''], [false, 'visible', 'New messages']]);
   assert.deepEqual(await evaluate(`Array.from(
+    ${states},
+    pill => pill.parentElement.parentElement.querySelector('.astryx-text').textContent.trim()
+  )`), ['Hidden (user is at bottom)', 'Visible (user scrolled up)', 'Expanded with label (new messages arrived)']);
+  assert.equal(await evaluate(`document.getElementById('chat-scroll-labels').textContent.includes('Labels expand the button to give context')`), true);
+  assert.deepEqual(await evaluate(`Array.from(
     document.querySelectorAll('#chat-scroll-labels button'),
     button => [button.textContent.trim(), button.getAttribute('aria-label')]
   )`), [['', 'Scroll to bottom'], ['New messages', null], ['3 unread replies', null]]);
@@ -29,6 +34,12 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const b = expanded.getBoundingClientRect();
     return [a.width, a.height, b.width > a.width, b.height === a.height];
   })()`), [32, 32, true, true]);
+  // This checks the fade/expansion mechanism, not pinned rendered appearance.
+  assert.deepEqual(await evaluate(`(() => {
+    const style = getComputedStyle(${pill});
+    const properties = style.transitionProperty.split(',').map(value => value.trim());
+    return [style.opacity, properties.includes('opacity'), properties.includes('max-width')];
+  })()`), ['1', true, true]);
   const {nodes} = await send('Accessibility.getFullAXTree');
   for (const name of ['Scroll to bottom', 'New messages', '3 unread replies']) {
     assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === name), name);
