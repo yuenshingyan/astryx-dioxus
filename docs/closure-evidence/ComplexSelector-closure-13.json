@@ -1,0 +1,15 @@
+{
+  "assignment": "ComplexSelector-closure-13",
+  "requirements": {
+    "ComplexSelector:13": "Existing DeadlineDraft stages presets and custom date/time until Apply; production unchanged. Extended complex_selector browser assertions require the trigger remain Today before preset Apply, then become Next week; custom edits must commit exactly 2026-05-12 at 14:30 and close with trigger focus. Cancel discards subsequent edits to both fields: reopened formatted values are deep-equal to the committed render. Existing Cancel/Escape/light-dismiss checks discard preset drafts. Browser execution is coordinator-owned and unrun locally. Pinned appearance BLOCKED: reproducible pinned upstream captures with viewport/theme/fonts/engine/states and an executable actual-output image comparison fixture are missing; these behavioral comparisons do not establish visual parity.",
+    "ComplexSelector:14": "Existing caller-owned fruit/ripeness grid retained without production changes. Extended complex_selector browser assertions cover ArrowLeft/Down/Up, Home/End, top/left/right no-wrap boundaries, exactly one tabindex=0 cell and one selected cell, unchanged Apple, Juicy selection and unchanged trigger during navigation. Existing assertions cover ArrowRight, Enter committing Pear · Peak, selected-cell initial focus, close and focus return. No reusable useGridFocus port or visual parity is claimed: the native table omits upstream emoji/supporting text. Browser execution is unrun locally. Pinned appearance BLOCKED pending reproducible reference captures and an executable image comparison, not DOM checks.",
+    "ComplexSelector:15": "Existing DestinationSearch and TreeList integration retained without production changes. Extended complex_selector browser assertions require empty query and selected Field notes on reopen; no-match text and no tree without a value change; trimmed uppercase FIELD NOTES search preserving Workspace/Research ancestors; TreeList ArrowRight/Left focus movement, one roving tab stop and no dismissal during parent navigation. Pointer activation of Roadmap must commit /Workspace/Roadmap, close and restore trigger focus. Existing filtered Field notes Enter activation verifies the keyboard selection path. Browser execution is unrun locally. Pinned appearance BLOCKED pending reproducible pinned captures and an actual-output image comparison fixture. No manual device or spoken-output checks were performed."
+  },
+  "rust": [
+    "complex_selector",
+    "complex_selector_closure"
+  ],
+  "browser": [
+    "complex_selector"
+  ]
+}

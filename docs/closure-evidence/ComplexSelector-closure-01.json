@@ -1,0 +1,16 @@
+{
+  "assignment": "ComplexSelector-closure-01",
+  "requirements": {
+    "ComplexSelector:01": "Existing implementation retained. every_variant_accepts_every_size_without_changing_dialog_semantics asserts input/secondary/ghost on the control in nine render cases. default_trigger_and_render_content_keep_the_controlled_dialog_contract asserts omitted input. trigger_height_and_resting_paint_use_the_declared_shared_tokens asserts bordered/neutral/transparent stylesheet declarations, not visual parity. BLOCKED pinned appearance comparison: reproducible upstream captures and an actual-output comparison fixture are missing.",
+    "ComplexSelector:02": "every_variant_accepts_every_size_without_changing_dialog_semantics asserts sm/md/lg for each variant; the existing default test asserts omitted md. trigger_height_and_resting_paint_use_the_declared_shared_tokens asserts shared sm=28px, md=32px, lg=36px declarations and selector block-size wiring. Actual rendered dimensions and pinned appearance remain unverified; coordinator execution and reproducible reference captures/output comparisons are required.",
+    "ComplexSelector:03": "every_placement_alignment_pair_reaches_the_owned_popup asserts all twelve above/below/start/end by start/center/end combinations on the dialog, including explicit anchor wiring. Existing default_trigger_and_render_content_keep_the_controlled_dialog_contract asserts omitted below/start. Actual popup geometry is not established by these SSR assertions; browser execution remains coordinator-owned.",
+    "ComplexSelector:04": "status_matrix_resolves_attached_and_preserves_severity_and_descriptions asserts 27 variant/severity/presentation combinations: only error is aria-invalid, description IDs resolve, input attached replaces chevron with severity, secondary/ghost attached resolve detached, detached retains disclosure, and tooltip uses a separately named button without an inline status. omitted_status_placement_defaults_to_attached_only_for_input asserts all three defaults. Existing tooltip_status_names_an_independent_focusable_control checks focusable status markup; complex_selector browser suite asserts warning accessible description and independent error tooltip interaction. The coordinator reported four closure-suite runtime panics at integration checkpoint 961f3248ac6d19bf4f85e564d1fed38dcfea7934; repaired the render helper and all four call sites to build callback-bearing rsx inside the Dioxus root runtime. Assertions are unchanged. Runtime reruns await coordinator execution. Tooltip is exposed through the existing has_status_tooltip API adaptation, not a breaking new enum variant. Pinned visual comparison remains blocked on reference captures and an executable output comparison."
+  },
+  "rust": [
+    "complex_selector",
+    "complex_selector_closure"
+  ],
+  "browser": [
+    "complex_selector"
+  ]
+}
