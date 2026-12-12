@@ -1,0 +1,14 @@
+{
+  "assignment": "useScrollableArea-closure-09",
+  "requirements": {
+    "useScrollableArea:09": "Existing getters accept resolved Dioxus attributes/classes/styles (the documented xstyle adaptation) and compose mounted refs; no production change. use_scrollable_area::resolved_getters_preserve_props_handlers_and_compose_each_ref_once asserts caller classes/title/data/ARIA/styles on both boxes, one owned marker per box, replacement of spoofed markers, one mounted/click listener per box, and dispatches mounted/click events to assert each caller ref once and both caller handlers. Each getter result is spread once onto a section/div pair. use_scrollable_area.browser rejects missing and display:contents content, and its new CSSOM-only content resize assertion requires the real observed box to activate overflow.",
+    "useScrollableArea:10": "Existing implementation owns overflow, Sticky containment, accessibility, chaining and registration. use_scrollable_area::named_viewport_owns_semantics_but_is_not_a_tab_stop_before_measurement asserts owned role/name/SSR edges and no Tab stop; resolved_getters_preserve_props_handlers_and_compose_each_ref_once asserts removal of all ten style-namespace overflow/chaining conflicts. use_scrollable_area.browser compares 1px fitting clip, 2px active auto/hidden with contain, explicit Always fitting containment, CSSOM preservation of unrelated custom CSS, full logical states over writing modes/directions/axes, unchanged publication on interior scroll, and owner cleanup. Added CSSOM-only content/viewport resize comparisons assert independent box observation, fitting removes chaining, and equal state retains owner object identity and report count across a content resize. Executable suite results are pending coordinator execution, not claimed passed."
+  },
+  "rust": [
+    "use_scrollable_area",
+    "use_scrollable_area_closure"
+  ],
+  "browser": [
+    "use_scrollable_area"
+  ]
+}
