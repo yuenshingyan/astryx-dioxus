@@ -698,7 +698,11 @@
       "tests/more_menu.browser.mjs",
       "tests/more_menu_closure.browser.mjs",
       "tests/more_menu_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d0f0e27a9a992d81c77ba4e4d207ab98366d7ccf"
+    }
   },
   {
     "id": "prepare-useLayer",
