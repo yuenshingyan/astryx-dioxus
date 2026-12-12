@@ -1,0 +1,57 @@
+{
+  "component": "useResizable",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_resizable_closure"],
+  "browser": ["use_resizable_closure", "resize_handle"],
+  "dependencies": [
+    "Approval and separately scoped src/lib.rs export work exposing resizable::utils::percent(value, ResizePercentLimit), or explicit breaking-API approval to replace the legacy root percent(value, Option<ResizePercentLimit>). The pinned base declares mod resizable privately; the saved strict helper is not publicly accessible."
+  ],
+  "blockers": [
+    "Saved docs/use-resizable-port.md and useResizable-closure-01 evidence explicitly leave useResizable:03 blocked on public strict-XOR helper access. The required src/lib.rs change is outside this assignment's allowed paths; no API or export repair was attempted."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/useResizable-closure-01.json", "docs/use-resizable-port.md", "examples/showcase/use_resizable.rs", "tests/use_resizable_closure.browser.mjs", "tests/use_resizable_closure.rs", "src/resizable/measure_resize_basis.js", "src/resizable/mod.rs", "src/resizable/use_resizable.rs", "src/resizable/utils.rs"],
+      "status": "passed",
+      "detail": "Whitespace check of the saved component candidate diff only; no extraction was committed."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Run separately with saved-tip tests/use_resizable_closure.browser.mjs and src/resizable/measure_resize_basis.js supplied on stdin via git show. Syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-m", "json.tool"],
+      "status": "passed",
+      "detail": "Parsed saved-tip docs/closure-evidence/useResizable-closure-01.json on stdin; historical evidence was not rewritten."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_resizable_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks prohibited for preparation; the declared saved suite and library unit assertions require coordinator execution after prerequisites are resolved."
+    },
+    {
+      "command": ["node", "tests/use_resizable_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator, including resize_handle.browser.mjs regression checks; no Chrome, dx, services, or builds started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion.",
+    "QUEUE_TIP recorded before switching: ccbe53760dcc6902fa99b4fec7c8c4f789efbcf8. Created prep/component-useResizable exactly at the immutable base with git switch -c in this assigned worktree. No files extracted or component commit created because of the unresolved gate. Returned this same worktree to detached QUEUE_TIP before writing this report. The unused branch remains at fdf5313b379dd8fd7b66fbbd2999417881c833a5, not a prepared component tip.",
+    "Read useResizable assignments in .pi/agent-queues/agent-09.json using git show at the immutable saved-wave tip. closure-01 applied commit 65973c0a3bfbf896fbe78365cdc2757fc6cdec0c is historical integration only, not completion. Its recovery records worker exit 143.",
+    "Preserved closure-05 failure: use_resizable browser drag timed out at 40px; saved plan requests coordinator diagnostics for actual width, pointer coordinates/events, capture state, and runtime exceptions before release. Preserved closure-09 failure after two repair attempts in use_resizable browser. These failed worker patches were not recovered or reimplemented. Parent review remains held for the coordinator.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip, and pinned main base to saved tip. Component changes are not already on the pinned base: utils, notes, closure evidence/suites and showcase fixture are new; measurement and size resolution changes remain outstanding. This is blocked, not no-change.",
+    "Reviewed all allowed candidate diffs, root exports, LayoutPanel resizable prop, fixtures and showcase mounting. Root legacy region APIs and LayoutPanel support exist on the base; no prerequisite component was ported. No dedicated fixture directory is introduced by the saved successful diff. Saved suites use tests/card_metrics.mjs, which exists on the base.",
+    "Reviewed shared candidate hunks without applying them: examples/showcase.rs adds only the use_resizable module declaration, UseResizableExamples import and mount for this component amid unrelated mounts; src/resizable/mod.rs adds utils; use_resizable.rs relocates size helpers and adds validated resolution/unit assertions while retaining the legacy wrapper; utils.rs owns server-safe parsing and strict helper; measure_resize_basis.js changes logical content-box measurement. None were imported wholesale or committed.",
+    "No component CSS changes are needed by this saved diff. Saved changes in item-list-toolbar-chat.css, navigation.css and table.css belong outside this extraction. Generated assets/astryx.css, plans, checklist and ledger were not changed.",
+    "Saved geometry assertions were inspected and not weakened. No raster comparison, visual parity, manual device checks or spoken-output checks were performed or claimed. Public-helper approval and all applicable manual/raster/accessibility/parent-review gates remain open; historical port-note check results are not current verification. Full Rust, browser, formatting, lint, CSS and WASM checks remain unrun by this preparation worker."
+  ],
+  "shared_changes": {}
+}
