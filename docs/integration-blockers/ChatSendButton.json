@@ -1,0 +1,9 @@
+{
+  "component": "ChatSendButton",
+  "stage": "ci",
+  "error": "gh pr checks 288 --watch --interval 120 exited 1",
+  "branch": "publish/coverage-ChatSendButton",
+  "head": "1a51e41139eb4e811421abf82852e11b39a8258b",
+  "checkout_status": "",
+  "note": "Do not weaken assertions, repair component code automatically, or infer migration completion. Preserve this branch and inspect the concrete blocker."
+}
