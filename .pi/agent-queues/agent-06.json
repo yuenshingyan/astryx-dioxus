@@ -84,7 +84,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "04074eee1315dcc7f8937bb07dfbef089dfaab5c"
+    }
   },
   {
     "id": "prepare-useTableSelectionState",
