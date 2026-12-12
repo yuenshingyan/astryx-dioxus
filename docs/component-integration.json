@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "398c5231760a118dad10da70f4b05db2c1b86608",
+  "main_checkpoint": "190d6ccb8303c463b0e31434ee35f7879e44891c",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -2307,8 +2307,8 @@
     },
     {
       "component": "ChatMessageMetadata",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/closure-evidence/ChatMessageMetadata-closure-01.json",
         "docs/closure-evidence/ChatMessageMetadata-closure-05.json"
@@ -2394,7 +2394,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/287",
+      "verified_main_merge": "190d6ccb8303c463b0e31434ee35f7879e44891c"
     },
     {
       "component": "ChatSendButton",
