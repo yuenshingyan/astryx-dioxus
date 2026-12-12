@@ -1,0 +1,69 @@
+{
+  "component": "SideNav",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-SideNav",
+  "commit": "30ce85b54b6ae1fa30caffc93276758a9f189695",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/SideNav-closure-01.json",
+    "docs/side-nav-port.md",
+    "examples/showcase/side_nav.rs",
+    "tests/side_nav.browser.mjs",
+    "tests/side_nav_closure.rs"
+  ],
+  "rust": ["side_nav", "side_nav_closure", "side_nav_collapse_button"],
+  "browser": ["side_nav", "side_nav_collapse_button"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/SideNav.json"],
+      "status": "passed",
+      "detail": "Report validator passed on detached QUEUE_TIP; validates extraction metadata, not runtime behavior or completion."
+    },
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Passed on the extracted component branch before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/side_nav.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; no browser or service started."
+    },
+    {
+      "command": ["python3", "-B", "-m", "json.tool", "docs/closure-evidence/SideNav-closure-01.json"],
+      "status": "passed",
+      "detail": "Saved evidence parses as JSON; its assertions and blockers were preserved, not reverified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "side_nav", "--test", "side_nav_closure", "--test", "side_nav_collapse_button"],
+      "status": "not-run",
+      "detail": "Runtime checks deferred to coordinator; Cargo/builds prohibited for preparation. Full CI, formatting, CSS bundle and wasm checks also not run."
+    },
+    {
+      "command": ["node", "tests/side_nav.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run side_nav and side_nav_collapse_button browser suites on the exact component head; Chrome, dx and services prohibited here."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded as 3661306069acb41b8ef581671e32d38ead82201f before switching. Created the component branch with git switch -c from exactly the pinned main base in this same assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Prepared means only that the existing partial verification contribution is isolated; no missing resize or submenu behavior was implemented.",
+    "Read the SideNav assignments via git show at source .pi/agent-queues/agent-07.json. closure-01 was applied at 2cdb7cced0a96c05a161c42ab0e94497043da37b; all five final saved files match that contribution. They differ from the pinned main base, so this is not no-change. No queue integration commit was merged or cherry-picked.",
+    "SideNav-closure-05 remains held for recovery of its failed exit-143 worker at /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-07-SideNav-closure-05. SideNav-closure-09 remains failed after two repair attempts: its saved Rust suites and side_nav browser passed but side_nav_closure browser failed through card_metrics.mjs. Its failed-worker changes and fixtures are not in this extraction. SideNav-parent-review remains coordinator-held.",
+    "Existing production SideNav and app-shell-mobile-nav.css are unchanged between original baseline and pinned base and between pinned base and saved source. Reviewed component imports, public SideNav/SideNavControlledCollapsible exports, with_options, ButtonSize::Large, SizeProvider and showcase module mount: all APIs needed by these extracted tests already exist on base. The broad src/lib.rs saved diff is unrelated and excluded. No CSS, export or mount hunk is required.",
+    "Remaining migration prerequisites are preserved in the saved notes/evidence: SideNav:03/:04 need the Resizable owner to expose initial/controlled collapse, size/collapse callbacks, autoSaveId persistence, and readable region direction/eligibility, or approved ownership adaptation with expanded scope. These are not prerequisites of the extracted existing zone/collapse assertions; resize behavior remains absent and no completion is claimed.",
+    "Pinned appearance still requires reproducible upstream reference captures with fixture/theme/font/viewport metadata and an executable raster comparison. Manual device and spoken-output checks remain unperformed. Ownership/API adaptations require approval. Parent review and all unresolved gates remain open.",
+    "Other candidate paths belong to SideNavHeading (already published), SideNavItem, SideNavSection or SideNavCollapseButton and were not extracted. No new fixture is referenced by these five files. Existing card_metrics.mjs browser helper and showcase mount are on base. The optional related collapse-button suites exist on base; their separate saved enhancements are excluded.",
+    "The port note's historical local-check statement is preserved source text, not a claim that rustfmt was run during this preparation. Only the checks recorded here were run. Generated CSS, plans, checklist and integration ledger are excluded."
+  ],
+  "shared_changes": {
+    "docs/side-nav-port.md": "Both saved hunks are SideNav closure-01: update the stale collapse/Resizable handoff description and append zone/collapse verification notes plus explicit resize/raster blockers. No child-component notes were imported.",
+    "examples/showcase/side_nav.rs": "Only closure-01's ButtonSize import and five-zone showcase hunk: topContent, footer, and inherited-small versus explicit-large footer controls required by the browser assertions. Existing mount remains untouched.",
+    "tests/side_nav.browser.mjs": "Only closure-01's geometry/assertion hunk: track four stationary zones, middle-child movement, placement and footer sizes. Native landmark and existing exception assertions remain intact.",
+    "tests/side_nav_closure.rs": "New closure-01 SSR suite checks five-zone ordering/sizing, default/false/true collapse and controlled precedence with hidden toggle. Entire new file is SideNav-owned despite overlapping ledger scopes; no later failed catalog test is included."
+  }
+}
