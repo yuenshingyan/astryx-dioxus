@@ -274,7 +274,11 @@
       "tests/dialog.browser.mjs",
       "tests/dialog.rs",
       "tests/dialog_header.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d68eef243576867e182c2c9bd17701cdcd5cd883"
+    }
   },
   {
     "id": "prepare-TopNavMegaMenuFeaturedCard",
