@@ -1,0 +1,57 @@
+{
+  "component": "useTranslator",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_translator"],
+  "browser": ["use_translator"],
+  "dependencies": [
+    "Crate-root exports for TranslationValue, TranslationValues, Translator, and use_translator in src/lib.rs: required by tests/use_translator.rs and examples/showcase/use_translator.rs, absent on the pinned base, and outside this assignment's allowed paths. Coordinator must authorize/extract the saved translator-only export hunk before a usable component PR can be prepared."
+  ],
+  "blockers": [
+    "Cannot extract a usable saved component within the allowed paths: src/i18n/mod.rs is private through src/lib.rs, so its re-exports alone do not expose the crate-root API imported by the saved suites and showcase. No API workaround or assertion weakening was attempted."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/useTranslator-closure-01.json", "docs/use-translator-port.md", "examples/showcase/use_translator.rs", "tests/use_translator.browser.mjs", "tests/use_translator.rs", "src/i18n/full_english_fallback.rs", "src/i18n/internationalization_context.rs", "src/i18n/message_format.rs", "src/i18n/message_format/intl.js", "src/i18n/message_format/intl.rs", "src/i18n/mod.rs", "src/i18n/use_translator.rs"],
+      "status": "passed",
+      "detail": "Saved candidate diff whitespace check only; no extraction or compilation."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Run separately with git show of saved tests/use_translator.browser.mjs and src/i18n/message_format/intl.js piped to stdin; both parsed."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed the ledger, recorded source plan at the immutable saved tip, and saved useTranslator-closure-01 evidence with Python json; inspected recorded assignments."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_translator"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suite deferred to coordinator; Cargo/builds prohibited during preparation."
+    },
+    {
+      "command": ["node", "tests/use_translator.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime suite deferred to coordinator; no Chrome, dx, services, or builds started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, formatting/build checks, and browser runtime checks were not run.",
+    "QUEUE_TIP was 655966b8161b052e25f5633a055c22e1b9a51e69. Created prep/component-useTranslator with git switch -c exactly at the pinned preparation base in this assigned worktree, then returned to detached QUEUE_TIP before writing this report. The retained branch is untouched at the base, not a prepared extraction; no placeholder component commit exists.",
+    "Saved changes are not already on the pinned main base: git diff --quiet for the port notes, dedicated showcase, suites, and hook returned 1. Original baseline 046f571c05c3401acfc76c446d79407c10f51181 was used to review the saved-wave file inventory.",
+    "Read .pi/agent-queues/agent-01.json using git show at the saved tip. useTranslator-closure-01 is recorded applied at 3fe55a266b2dd99ec8c27c1e245a1917161e8a39, not completion. useTranslator-parent-review remains held for coordinator review after all requirements and prose/manual gates; no failed translator assignment is listed there.",
+    "Saved port notes retain a separate completion blocker: native active-locale number/plural and Date formatting plus broader FormatJS/ICU parity require approval for an ICU runtime with locale data and dependency manifest/lockfile scope. Do not implement or claim this missing behavior during extraction.",
+    "Reviewed saved formatter, 680-entry fallback catalog, context visibility hunk, module exports, fixtures, and showcase mounts. No translator-specific CSS or fixture directory was present; the hook has no visual variants. Browser suite uses existing tests/card_metrics.mjs, which exists on the base. No manual device/spoken-output or raster evidence was produced; DOM assertions are not visual or spoken-output proof.",
+    "The saved browser fixture previously was not mounted, according to port notes. Saved showcase registration/import, navigation link, and UseTranslatorExamples mount would all need translator-only hunks; historical SSR success is not verification of this preparation.",
+    "Overlapping use_locale.rs, use_collator.rs, removal of context use_locale, and related mod.rs changes belong to independent useLocale commit fbba65795a7767eb2167d0e7601cb524930ab071. They are not proven translator prerequisites and were not extracted. The translator context change is only resolve visibility; translator-owned mod.rs changes register fallback, formatter, hook and export its types. No shared files were changed.",
+    "Generated CSS, plans, checklist, integration ledger, and all unrelated changes remain excluded. Publication and all remaining approval/manual closure gates remain coordinator-owned."
+  ],
+  "shared_changes": {}
+}

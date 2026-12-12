@@ -143,7 +143,11 @@
       "src/i18n/use_collator.rs",
       "src/i18n/use_locale.rs",
       "src/i18n/use_translator.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4eb7160fb5a29abdca77060ee1e78bd78221c908"
+    }
   },
   {
     "id": "prepare-Markdown",
