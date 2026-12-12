@@ -1,0 +1,55 @@
+{
+  "component": "LinkProvider",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["link_provider", "link_provider_closure", "link"],
+  "browser": ["link_provider"],
+  "dependencies": [
+    "Approval and a prerequisite component/API change for identity-preserving structured destinations in Link and LinkRenderProps (src/link/link.rs and src/link/types.rs), structured href/to inspection in src/link/use_link_component.rs, and protocol/host/path policy support in src/utils/safe_url.rs. These production paths are outside this extraction assignment."
+  ],
+  "blockers": [
+    "LinkProvider:03 remains explicitly PARTIAL / BLOCKED in the saved closure evidence and port notes: href is Option<String>, with_to accepts strings, and non-text to attributes are rejected rather than validated and forwarded with object identity. The pinned preparation base retains that same API. No prerequisite approval or implementation is present."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/LinkProvider-closure-01.json", "tests/link_provider_closure.rs", "docs/link-provider-port.md", "tests/link.browser.mjs", "tests/link_provider.browser.mjs", "assets/styles/components/navigation.css"],
+      "status": "passed",
+      "detail": "Saved candidate diff has no whitespace errors; no extraction was made."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Checked saved-wave tests/link_provider.browser.mjs and tests/link.browser.mjs separately through stdin from git show; syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,sys; json.load(sys.stdin)"],
+      "status": "passed",
+      "detail": "Parsed saved-wave docs/closure-evidence/LinkProvider-closure-01.json through stdin from git show."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "link_provider", "--test", "link_provider_closure", "--test", "link"],
+      "status": "not-run",
+      "detail": "Runtime checks are coordinator-owned. link_provider_closure exists only in the saved wave, not the pinned base or a prepared commit. No Cargo, dx, builds, or full CI ran."
+    },
+    {
+      "command": ["node", "tests/link_provider.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Chrome or services started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was 37afe913fae72b8125efb828b26427bc32374db2; the same assigned worktree was returned to detached QUEUE_TIP before writing this report.",
+    "Created prep/component-LinkProvider exactly at the pinned base with git switch -c. It remains at that base with no extraction commit and no code changes; it is not a prepared component branch. No placeholder implementation was committed.",
+    "Read the LinkProvider records from saved-wave .pi/agent-queues/agent-08.json: closure-01 saved applied commit 3fb322bd2081404c48c483aad73302e29f053d9c is local integration, not completion. Preserved recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and previous failure worker exited with code 143. Parent review remains held for coordinator review after every requirement and prose/manual gate.",
+    "Compared final saved changes against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main. The two new closure files, port-note additions, and browser assertions are absent from pinned main, so this is not no-change. src/link, src/utils/safe_url.rs, examples/showcase/link_provider.rs, examples/showcase/link.rs, and tests/fixtures/link-neutral-reference.json have no saved-wave difference from pinned main. Existing public exports and the showcase mount in examples/showcase.rs are present.",
+    "Shared-path review: navigation.css changes only TopNavItem disabled color/forced-color rules, not LinkProvider, and must not be extracted. tests/link.browser.mjs adds an article-card native fallback assertion, not the assigned provider closure; excluded. docs/link-provider-port.md adds closure evidence, the structured-destination blocker, and the SSR tabindex repair account. tests/link_provider.browser.mjs adds only performance.timeOrigin comparisons after keyboard and pointer activation. Neither shared file was changed because preparation is blocked; shared_changes is empty.",
+    "Saved tests/link_provider_closure.rs imports already-exported Link, LinkProvider, and LinkRenderProps and adds wrapperless/raw-anchor and rejected/disabled destination tests. The saved tabindex value assertion accepts quoted/unquoted SSR output and requires exactly one zero; it was reviewed unchanged, not weakened or rerun.",
+    "No reproducible pinned raster/appearance comparison is supplied. Real-router integration, physical modified-click/new-tab behavior, manual-device checks, screen-reader speech, public structured-destination API approval, and coordinator parent-review gates remain open. DOM/timeOrigin assertions are not visual evidence. Generated CSS, plans, checklist, ledger, and implementation were untouched."
+  ],
+  "shared_changes": {}
+}

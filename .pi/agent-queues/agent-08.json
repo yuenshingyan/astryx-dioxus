@@ -135,7 +135,11 @@
       "docs/link-provider-port.md",
       "tests/link.browser.mjs",
       "tests/link_provider.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f786cdd2a26844c367adb76eb3f7117c568d2a72"
+    }
   },
   {
     "id": "prepare-useTableStickyColumns",
