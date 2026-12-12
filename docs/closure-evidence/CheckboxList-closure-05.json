@@ -1,0 +1,18 @@
+{
+  "assignment": "CheckboxList-closure-05",
+  "requirements": {
+    "CheckboxList:05": "Existing executable checkbox_list_item browser suite asserts optimistic checked state before completion, spinner and aria-busy on only sync row/input, no backup spinner/busy, repeat activation blocked, declined rollback and accepted persistence. Extended assertions activate backup during sync's pending action: request count becomes four, both toggled items are optimistic/busy with spinners, settling sync clears only its busy/spinner while backup stays busy, and accepting backup yields sync unchecked/backup checked. No production changes. Runtime suite not run here per instruction.",
+    "CheckboxList:06": "Existing checkbox_list browser suite asserts disabled group tooltip shares its ID with checkbox descriptions, opens on keyboard focus and mouse hover, native disabled remains false, Space/click cannot toggle, and read-only indicator computed opacity is 1. Extended read-only case asserts native click also cannot toggle and no group/input description resolves to a tooltip. New checkbox_list_closure::disabled_message_is_not_an_individual_items_reason asserts an enabled group with a disabled child does not render the supplied group reason, tooltip or aria-describedby, and only that child has aria-disabled. Existing group_availability_and_status_reach_each_checkbox checks one shared tooltip and read-only reason suppression. Computed opacity is not pinned visual parity; no physical-device or spoken-output checks claimed.",
+    "CheckboxList:07": "New checkbox_list_closure::every_status_supports_optional_messages_and_only_error_invalidates_items tests warning/error/success with absent, empty and nonempty messages: detached markup and text only with a message, exactly one status ID, resolving aria-describedby, two CheckboxListItem children and only error marking both inputs aria-invalid. Existing group_references_its_label_and_both_descriptions and density_and_style_slots_target_the_field_and_visual_control assert group label/description references, width 320px on Field, container/control classes/styles on Field/visual group and no style on native input. BLOCKED for no root style props: src/checkbox_list/component.rs retains public legacy class/style aliases. Exact prerequisite is approval for their breaking removal; no suppression or API break introduced. Runtime suites not run here.",
+    "CheckboxList:08": "Reviewed pinned CheckboxListSelectAllPattern.doc.mjs and .tsx at 476a3153417dbf75c565f7df05b0784e94ddd59e. Extended executable checkbox_list browser suite compares the five initial [label, checked, indeterminate] tuples to Select all plus Transaction history, Account statements, Tax documents and Invoices; asserts AX checked=mixed for Select all. Existing Space assertions verify partial -> five checked -> zero checked -> one checked with Select all indeterminate. BLOCKED for pinned appearance: need reproducible rendered upstream reference captures at that commit with fixed browser/version, viewport, device scale, fonts, theme and states, plus a test actually comparing reference and Rust raster output. No such captures/comparison are available in reviewed evidence; DOM/AX checks do not establish visual parity. Chrome was not started."
+  },
+  "rust": [
+    "checkbox_list",
+    "checkbox_list_item",
+    "checkbox_list_closure"
+  ],
+  "browser": [
+    "checkbox_list",
+    "checkbox_list_item"
+  ]
+}
