@@ -933,6 +933,10 @@
       "scripts/test_recover_terminated_queue_tasks.py",
       "scripts/test_verify_queue_contribution.py",
       "scripts/verify_queue_contribution.py"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "8f926dce6065d9ea0330e90789dfe9be04231010"
+    }
   }
 ]
