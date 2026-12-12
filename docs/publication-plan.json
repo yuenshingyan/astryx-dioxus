@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "2584e0a7c4919d90e51caf2ddf6b394a492497e8",
+  "publication_checkpoint": "58634637aaeb672571a2bda77d1682eb498e2b74",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1895,7 +1895,7 @@
     {
       "component": "TableHeader",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableHeader.json",
       "prepared_commit": "e96f576842f950ede1aa6bc0439f91b0618a73fb",
       "receipt_id": "d2d146ed1d2ea6d5b2746089abd8133391823725abf17e0ba9550ec9084b3140",
@@ -1910,7 +1910,10 @@
       ],
       "browser": [
         "table_header"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/271",
+      "merge_commit": "58634637aaeb672571a2bda77d1682eb498e2b74",
+      "publication_head": "46a4165b4e2da826c737eb14583d62179b977dcc"
     },
     {
       "component": "TableRow",
