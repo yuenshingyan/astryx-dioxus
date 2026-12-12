@@ -1,5 +1,7 @@
-use astryx_dioxus::{Link, LinkComponent, LinkProvider, LinkRenderProps, use_safe_link_component};
+use dioxus::core::{ScopeId, consume_context_from_scope};
 use dioxus::prelude::*;
+
+use astryx_dioxus::{Link, LinkComponent, LinkProvider, LinkRenderProps, use_safe_link_component};
 
 fn router(mut props: LinkRenderProps, name: &'static str) -> Element {
     let destination = props.take_to();
@@ -30,12 +32,19 @@ fn SharedLink(
     #[props(default)] component: Option<LinkComponent>,
 ) -> Element {
     let renderer = use_safe_link_component(component);
+    let initial_renderer = use_hook(|| renderer);
     let props = LinkRenderProps {
         href: Some(href.into()),
         target: Some("_blank".into()),
         rel: Some("noopener".into()),
         attributes: vec![
             Attribute::new("id", id, None, false),
+            Attribute::new(
+                "data-same-renderer",
+                (renderer == initial_renderer).to_string(),
+                None,
+                false,
+            ),
             Attribute::new("aria-label", "Read notes", None, false),
             Attribute::new("download", "notes.txt", None, false),
         ],
@@ -75,6 +84,7 @@ fn shared_links_select_the_nearest_provider_or_an_explicit_override() {
             }
             LinkProvider { component: unexpected_router,
                 SharedLink { id: "download", href: "data:text/plain,notes", component: LinkComponent::Native }
+                SharedLink { id: "out-of-app", href: "https://example.com/notes", to: "/in-app", component: LinkComponent::Native }
             }
         }
     });
@@ -88,6 +98,7 @@ fn shared_links_select_the_nearest_provider_or_an_explicit_override() {
         ("empty", "", Some("inner")),
         ("styled", "/styled-route", Some("inner")),
         ("download", "data:text/plain,notes", None),
+        ("out-of-app", "https://example.com/notes", None),
     ] {
         let root = anchor(&html, id);
         assert!(root.contains(&format!(" href=\"{href}\"")), "{root}");
@@ -106,6 +117,42 @@ fn shared_links_select_the_nearest_provider_or_an_explicit_override() {
     assert!(download.contains(" download=\"notes.txt\""), "{download}");
     assert!(download.contains(" target=\"_blank\""), "{download}");
     assert!(download.contains(" rel=\"noopener\""), "{download}");
+}
+
+#[test]
+fn resolved_identity_stays_stable_when_destinations_change() {
+    let mut dom = VirtualDom::new(|| {
+        let href = use_context_provider(|| Signal::new("/first"));
+        let renderer = use_hook(|| Callback::new(outer));
+        let explicit = use_hook(|| LinkComponent::Custom(Callback::new(inner)));
+        let href = href();
+        rsx! {
+            SharedLink { id: "native", href }
+            LinkProvider { component: renderer,
+                SharedLink { id: "inherited", href }
+                SharedLink { id: "explicit", href, component: explicit }
+            }
+        }
+    });
+    dom.rebuild_to_vec();
+    let html = dioxus_ssr::render(&dom);
+    for id in ["native", "inherited", "explicit"] {
+        assert!(anchor(&html, id).contains(" href=\"/first\""), "{html}");
+    }
+
+    dom.in_runtime(|| {
+        let mut href =
+            consume_context_from_scope::<Signal<&'static str>>(ScopeId::APP).expect("test href");
+        href.set("/second");
+    });
+    dom.render_immediate_to_vec();
+
+    let html = dioxus_ssr::render(&dom);
+    for id in ["native", "inherited", "explicit"] {
+        let root = anchor(&html, id);
+        assert!(root.contains(" href=\"/second\""), "{root}");
+        assert!(root.contains(" data-same-renderer=\"true\""), "{root}");
+    }
 }
 
 #[test]
