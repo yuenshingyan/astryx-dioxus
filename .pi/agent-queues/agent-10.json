@@ -785,7 +785,11 @@
       "docs/thumbnail-port.md",
       "tests/thumbnail.browser.mjs",
       "tests/thumbnail_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e23900bb0228fa76e7b5e0ac8a752a1316b6a369"
+    }
   },
   {
     "id": "prepare-Carousel",

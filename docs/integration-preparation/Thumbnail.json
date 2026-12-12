@@ -1,0 +1,63 @@
+{
+  "component": "Thumbnail",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Thumbnail",
+  "commit": "9a1eb2822c981e7d79cd2e94267f77869a9cfc28",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Thumbnail-closure-01.json",
+    "docs/closure-evidence/Thumbnail-closure-05.json",
+    "docs/closure-evidence/Thumbnail-closure-09.json",
+    "docs/thumbnail-port.md",
+    "tests/thumbnail.browser.mjs",
+    "tests/thumbnail_closure.rs"
+  ],
+  "rust": ["thumbnail", "thumbnail_closure"],
+  "browser": ["thumbnail"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "9a1eb2822c981e7d79cd2e94267f77869a9cfc28"],
+      "status": "passed",
+      "detail": "Component extraction has no whitespace errors. Exactly six permitted component paths changed."
+    },
+    {
+      "command": ["node", "--check", "tests/thumbnail.browser.mjs"],
+      "status": "passed",
+      "detail": "Extracted saved browser suite parses; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open('docs/closure-evidence/Thumbnail-closure-' + n + '.json')) for n in ['01', '05', '09']]"],
+      "status": "passed",
+      "detail": "All three extracted evidence JSON files parsed. Historical evidence claims were preserved, not independently rerun."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b", "ec5ee244", "--", "src/thumbnail", "assets/styles/components/thumbnail.css", "examples/showcase/thumbnail.rs", "tests/thumbnail.rs", "tests/fixtures/thumbnail", "tests/card_metrics.mjs"],
+      "status": "passed",
+      "detail": "Reviewed dependencies are identical between pinned base and saved tip. Base already exports Thumbnail APIs, orders its CSS, mounts ThumbnailExamples, and includes all four offline PNG fixtures and browser helper."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "thumbnail", "--test", "thumbnail_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to coordinator; no Cargo or builds run during preparation."
+    },
+    {
+      "command": ["node", "tests/thumbnail.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator with SHOWCASE_URL against both debug and release showcases. No Chrome or service started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, formatting, CSS and example checks remain coordinator-owned and were not run here.",
+    "QUEUE_TIP was 62b5c35103d9c69cfd7c570164225edd2f6e6ade. Created the component branch exactly from the pinned base in the assigned worktree; committed extraction and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Reviewed agent-10 source assignments via git show at the immutable saved tip, including closure-01's prior failed worker exit 143 and the held parent review. Saved applied results do not establish completion; no failed assignment or hold was reset.",
+    "Original-baseline-to-source diff and pinned-base-to-source review identify the same six Thumbnail-only paths. Extracted final saved file contents unchanged; no production behavior, APIs, CSS, fixtures, showcase mounts, generated stylesheet, plans, checklist or integration ledger were changed. There are no shared-file hunks.",
+    "Pinned-appearance gates remain open: reproducible upstream raster captures with browser/version, viewport, DPR, theme, fonts, timing and interaction state plus executable comparisons against equivalent Rust captures are missing. DOM, token and PNG assertions do not prove visual parity.",
+    "Manual device checks, spoken-output/screen-reader checks, visual/contrast checks, authored tooltip/touch parity and initial announcement timing remain unverified as documented in the saved port notes. Parent approval remains held for coordinator review.",
+    "Saved notes preserve historical browser timeouts, CDP keyboard payload repair and Gallery pointer coverage; no claim is made that those repairs pass runtime checks or that Gallery keyboard activation is verified. No assertions were weakened or implementation redone during extraction."
+  ],
+  "shared_changes": {}
+}
