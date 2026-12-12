@@ -677,7 +677,11 @@
       "src/theme/use_theme.js",
       "src/theme/use_theme.rs",
       "tests/theme.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6e631d075882c5e7adf317cde532f942fbb9f101"
+    }
   },
   {
     "id": "prepare-useKeyboardHint",
