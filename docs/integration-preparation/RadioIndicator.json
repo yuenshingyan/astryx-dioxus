@@ -1,0 +1,60 @@
+{
+  "component": "RadioIndicator",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-RadioIndicator",
+  "commit": "01083be6d5029b58acd92136f75dad6c898ec58d",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/RadioIndicator-closure-04.json",
+    "docs/closure-evidence/RadioIndicator-closure-05.json",
+    "docs/closure-evidence/RadioIndicator-closure-09.json",
+    "docs/radio-indicator-port.md",
+    "tests/radio_indicator.browser.mjs",
+    "tests/radio_indicator.rs",
+    "tests/radio_indicator_closure.rs"
+  ],
+  "rust": ["radio_indicator", "radio_indicator_closure"],
+  "browser": ["radio_indicator"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "01083be6d5029b58acd92136f75dad6c898ec58d"],
+      "status": "passed",
+      "detail": "Extracted component diff has no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/radio_indicator.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('RadioIndicator-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all three extracted RadioIndicator closure evidence JSON documents on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "radio_indicator", "--test", "radio_indicator_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks intentionally deferred to coordinator with bounded build resources."
+    },
+    {
+      "command": ["node", "tests/radio_indicator.browser.mjs"],
+      "status": "not-run",
+      "detail": "Chrome, showcase builds and services prohibited for preparation; coordinator must execute against the exact component head."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was d6b89051bc08d34a15bbba3986c02fb442eefaf1. Created the component branch with git switch -c from exactly the pinned base in this assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are historical local integration, not component completion.",
+    "Read RadioIndicator assignments at the immutable source in .pi/agent-queues/agent-01.json: closure-04, closure-05 and closure-09 were saved applied; each recovery preserves previous failed worker exit 143. Parent review remains held for coordinator review after every requirement and prose/manual gate is resolved.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main with the saved final diff. The seven candidate paths still contain saved additions absent from pinned main. Extracted their exact saved contents only; no implementation redo, assertion weakening, prerequisite port or integration-commit cherry-pick.",
+    "Reviewed imports and exports: CheckIndicator, IndicatorSize, RadioIndicator and RadioIndicatorState already exist on base; RadioIndicatorState aliases CheckIndicatorState. Production src/indicator, its exports, both relevant CSS source files and examples/showcase/radio_indicator.rs have no base-to-source changes. Base showcase.rs already mounts RadioIndicatorExamples and RadioListExamples. The browser helper card_metrics.mjs exists on base. No RadioIndicator closure fixture files exist in the saved tree, and no new fixture imports were introduced.",
+    "Missing theme-installed replacement remains unimplemented on both base and saved source; it is not required by these explicitly direct-composition/documentation tests. Completion of 06/08/09 requires approved theme registry/context and public API work in src/theme/component.rs and src/lib.rs, plus actual slot owners src/checkbox_input/component.rs, src/selector/with_options.rs, src/radio_list/radio_list_item.rs, src/dropdown_menu/dropdown_menu_checkbox_item.rs, src/dropdown_menu/dropdown_menu_radio_item.rs, src/tab_list/tab_menu.rs and src/tokenizer/bottom_sheet.rs. No disconnected registry or placeholder was extracted.",
+    "Preserved approval gate for narrowing GlobalAttributes role/tabindex passthrough (05), manual AT owner name/state announcements, reproducible pinned rendered captures and actual raster comparisons including forced colors. DOM/computed styles do not prove raster parity. Parent closure remains held; coordinator must run native-host keyboard/focus assertions, focused suites and full CI before publication.",
+    "No shared-file hunks extracted. Generated assets/astryx.css, checklist, plans and integration ledger excluded. All seven paths are component-only test/evidence/port-note paths."
+  ],
+  "shared_changes": {}
+}

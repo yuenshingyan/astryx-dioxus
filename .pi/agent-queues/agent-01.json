@@ -215,7 +215,11 @@
       "tests/radio_indicator.browser.mjs",
       "tests/radio_indicator.rs",
       "tests/radio_indicator_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2904282d035f0c55ae1154b2d7ae4171d913465e"
+    }
   },
   {
     "id": "prepare-useCalendarDays",
