@@ -42,3 +42,48 @@ The functional adaptations live in `examples/showcase/bottom_sheet.rs`; they are
 - The coordinator must regenerate `assets/astryx.css` and run the shared Rust/browser checks; those were deliberately not run by agent-09. The checklist remains open.
 
 Local checks: Rust formatting for changed Rust files, Node syntax for the composed controller and both browser test scripts, a mock-DOM gesture smoke test (working and peek detents, expansion geometry, touch-edge handoff), and `git diff --check`.
+
+## Closure assignment 33–34: behavioral coverage prepared
+
+Reviewed the saved Git checkpoint `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(it changes the Stack Toast verification target, not Bottom Sheet) and
+`docs/queue-recovery.md`. The current ReviewFlow and NotificationFlow already
+implement standalone replacement; no production changes were needed.
+
+Re-read both named `.doc.mjs` files and their TSX templates at the pinned commit.
+The review template specifies two standalone hug sheets, guarded close callbacks,
+Continue/Back and form purpose on review. The multi-step doc calls for different
+heights; its TSX actually passes the same `height` to all three steps and exports
+`height="hug"`. The existing Rust adaptation deliberately demonstrates hug,
+capped and tall, as requested by row 34. Its select/checkbox content is not a
+faithful rendering of the upstream RadioList/CheckboxList composition.
+
+`node tests/bottom_sheet_closure.browser.mjs` uses the coordinator's existing
+showcase/CDP server (`SHOWCASE_URL`, `CDP_URL`). It checks both replacement
+directions, only one requested/open standalone host after exit settlement, one
+dimmer, focus ownership/return, confirmation autofocus, Cancel/Save/Finish/Escape,
+three increasing panel heights with 62/92-dvh geometry, and retained frequency
+and channel choices. `bottom_sheet_switcher` retains the in-flight exit/inert
+assertions. The existing Rust suite is `bottom_sheet`.
+
+Only Node syntax and diff whitespace checks were run for this closure assignment.
+Cargo, Chrome and all runtime suites are deferred to the coordinator. These are
+behavioral tests, not appearance comparisons. **BLOCKED for pinned appearance:**
+requires reproducible captures of both pinned React templates (each step, fixed
+viewport/theme/fonts/browser) and matching Rust captures with an executable pixel
+comparison. No such reference captures exist in this assignment, and starting
+Chrome is prohibited. No manual-device or spoken-output verification is claimed.
+Parent closure remains with the coordinator.
+
+### Integration readiness repair
+
+The coordinator's integration run at `ca352c4c` passed the two `bottom_sheet`
+Rust tests, then stopped at the closure browser suite's initial readiness poll:
+`bottom-sheet-examples` was still absent, so `querySelector` threw before any
+flow interaction. The poll now short-circuits on a missing section and still
+requires both flows' terminal hosts before starting. Production code is unchanged.
+A Node mock of the actual readiness expression verifies missing section → false,
+partial mount → false, and both hosts → ready. Node syntax and diff whitespace
+checks pass. Browser runtime and Cargo were not rerun here, per assignment;
+the coordinator must rerun the declared suites. The pinned appearance blocker
+above remains unchanged.
