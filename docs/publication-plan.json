@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "dba5a3fffada4acf081b9f7ab495ef2289dc39e4",
+  "publication_checkpoint": "63a883315549556b2aee058f05d90805e1ad46e1",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1352,7 +1352,10 @@
     {
       "component": "MetadataListItem",
       "agent": "agent-08",
-      "status": "pending-publication",
+      "status": "published",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/265",
+      "merge_commit": "097221a72e6b0feb6a30fb8ca207aab6996c6392",
+      "publication_head": "17e56a1f2102d5f9767a99e7046096a943c715d2",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/MetadataListItem.json",
       "prepared_commit": "c1a90be6e8b956513cbfaebd469a5c9d6e95dd5c",
       "receipt_id": "16021f6f1ef716c73497a232d166a595f4f0d7ba23c9dc82bca8f6efc7509aa5",
@@ -1848,7 +1851,10 @@
     {
       "component": "TableCell",
       "agent": "agent-07",
-      "status": "pending-publication",
+      "status": "published",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/267",
+      "merge_commit": "63a883315549556b2aee058f05d90805e1ad46e1",
+      "publication_head": "7d5c2fde955f5bb9018b82ffefa65578c02d3b0b",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableCell.json",
       "prepared_commit": "80549e0836d5c0c4ab053cc936c7d12e77fa44d1",
       "receipt_id": "dc157002f97d02efb1d34ed19ed08bc0ccf0e28f794d78e2342021d5f619842f",
@@ -2294,7 +2300,10 @@
     {
       "component": "VisuallyHidden",
       "agent": "agent-10",
-      "status": "pending-publication",
+      "status": "published",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/266",
+      "merge_commit": "7e91f766958b61a43ff4490d2849d1e47579247d",
+      "publication_head": "ff8b3af7e492dc971d9a26e20d6a00cca8ab3bb6",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/VisuallyHidden.json",
       "prepared_commit": "d0de3295eff2a98e7583432ee3ede4aaa1368658",
       "receipt_id": "5e66f5fffc2c70d881135657597ddd6c4dfa0a27aa7a55a872980e9f72ac8031",

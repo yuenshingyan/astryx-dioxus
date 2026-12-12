@@ -1,0 +1,26 @@
+{
+  "component": "MetadataListItem",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/265",
+  "merge_commit": "097221a72e6b0feb6a30fb8ca207aab6996c6392",
+  "publication_head": "17e56a1f2102d5f9767a99e7046096a943c715d2",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "16021f6f1ef716c73497a232d166a595f4f0d7ba23c9dc82bca8f6efc7509aa5",
+  "focused_checks": {
+    "rust": ["metadata_list_item", "metadata_list"],
+    "browser": ["metadata_list_item", "metadata_list_item_closure"],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Ten Rust tests and both isolated Chrome item suites passed on current main, including source-replay comparisons at two widths in light and dark."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48981602437",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48981607674",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Source-derived replay is not an executed upstream React build or historical screenshot.",
+    "Manual screen-reader term/value association, spoken pairing and keyboard/link behavior remain unverified.",
+    "Breaking parent child-type enforcement and ref/StyleX adaptations require separate approval; parent closure remains held."
+  ]
+}
