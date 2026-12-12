@@ -64,6 +64,42 @@ fn inline_fullscreen_preview_has_no_modal_semantics() {
 }
 
 #[test]
+fn every_documented_padding_step_is_an_explicit_token_override() {
+    for (step, token) in [
+        (SpacingStep::Zero, "0"),
+        (SpacingStep::Half, "0-5"),
+        (SpacingStep::One, "1"),
+        (SpacingStep::OneAndHalf, "1-5"),
+        (SpacingStep::Two, "2"),
+        (SpacingStep::Three, "3"),
+        (SpacingStep::Four, "4"),
+        (SpacingStep::Five, "5"),
+        (SpacingStep::Six, "6"),
+        (SpacingStep::Eight, "8"),
+        (SpacingStep::Ten, "10"),
+    ] {
+        let mut dom = VirtualDom::new_with_props(
+            |step: SpacingStep| {
+                rsx! {
+                    Dialog { is_open: false, on_open_change: |_| {}, padding: step,
+                        "Padding probe"
+                    }
+                }
+            },
+            step,
+        );
+        dom.rebuild_in_place();
+        let html = render(&dom);
+        assert!(
+            html.contains(&format!(
+                "--_dialog-explicit-padding:var(--spacing-{token})"
+            )),
+            "{html}"
+        );
+    }
+}
+
+#[test]
 fn form_keeps_caller_preferred_dimensions_and_padding() {
     let mut dom = VirtualDom::new(|| {
         rsx! {
