@@ -577,7 +577,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "fbfad31a37df235cc2f200f94087468ecbf61004"
+    }
   },
   {
     "id": "prepare-Toast",
