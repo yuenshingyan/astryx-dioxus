@@ -1,0 +1,57 @@
+{
+  "component": "Citation",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Citation",
+  "commit": "0fdffbdadc431da54cdb6c3644dbe19643121afd",
+  "worktree": null,
+  "files": [
+    "docs/citation-port.md",
+    "docs/closure-evidence/Citation-closure-05.json",
+    "tests/citation.browser.mjs",
+    "tests/citation_closure.rs"
+  ],
+  "rust": ["citation", "citation_closure"],
+  "browser": ["citation"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the staged four-file extraction before committing on the component branch."
+    },
+    {
+      "command": ["node", "--check", "tests/citation.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked on the component branch; no browser executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/Citation-closure-05.json'))"],
+      "status": "passed",
+      "detail": "Saved evidence JSON parsed on the component branch; historical evidence was preserved, not reverified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "citation", "--test", "citation_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to the coordinator under the bounded-build instruction."
+    },
+    {
+      "command": ["node", "tests/citation.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime verification deferred to the coordinator; no Cargo, dx, Chrome, services, or builds started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was a3e07394107df895ef54d3d082e96805b0f244b9. Created the component branch exactly from the pinned base in this assigned worktree, committed the extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. The saved applied Citation-closure-05 result is not component completion.",
+    "Read Citation assignments from .pi/agent-queues/agent-10.json using git show at the immutable source. Citation-closure-01 remains held for review/recovery after Cargo exit 143 and worker exit 143; its saved recovery worktree and failed result are unchanged. Citation-closure-05 also records a previous worker exit 143. Citation-parent-review remains coordinator-only and held until all requirements and manual gates are resolved.",
+    "Compared the final saved changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. All four candidate paths have saved changes absent from the preparation base; this is not a no-change case. Extracted their exact saved content without queue integration commits or new behavior.",
+    "Reviewed base Citation component/module and public exports, existing showcase imports and mount, CSS and cascade entry, and browser withTarget helper. Citation source, showcase and component CSS have no saved-wave difference from the pinned base; all required APIs and templates already exist there. No prerequisite extraction or shared-file changes are needed for these saved assertions. No citation-closure fixtures exist at the base; the saved suites use the existing inline offline artwork and real showcase rather than missing fixture files.",
+    "Preserved the missing pinned-appearance gate for Citation:05–06: reproducible upstream captures recording theme, fonts, viewport and browser, offline original favicons, and executable pixel comparison against matching Rust captures. GH/R/TS/MDN artwork is not the upstream favicon set; DOM/SSR assertions do not prove visual parity.",
+    "Actual new-tab activation, published visual comparison, manual assistive-technology/device checks and spoken output remain unverified. Parent approval remains coordinator-owned. These completion gates are not claimed resolved by preparing the saved test/documentation-only PR.",
+    "Generated CSS, .pi plans, checklist and integration ledger were excluded. Shared/full checks and CI remain for the coordinator before publication."
+  ],
+  "shared_changes": {}
+}
