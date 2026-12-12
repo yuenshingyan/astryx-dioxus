@@ -1,0 +1,62 @@
+{
+  "component": "createReorderable",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["list"],
+  "browser": ["list"],
+  "dependencies": [
+    "List/ListItem integration first: src/list/component.rs needs the optional reorderable seam; src/list/list_item.rs needs stable item_key identity and session-owned handles; src/list/list_context.rs and src/list/mod.rs need the ownership-preserving session boundary.",
+    "Missing factory namespace src/reorderable/mod.rs and src/reorderable/create_reorderable.rs, plus List-owned src/list/list_reorder_context.rs, list_reorder_engine.rs, list_reorder_handle.rs, list_reorder_touch.rs and reorder_model.rs.",
+    "A mounted opted-in List fixture and examples/showcase.rs registration are required for interaction and plain-versus-opted-in loading assertions. These prerequisites are outside the permitted extraction paths."
+  ],
+  "blockers": [
+    "The final saved changes contain blocked documentation/evidence only, not a createReorderable implementation. The pinned main base still has static List/ListItem without reorderable/item_key props or a factory/session/handle. Extracting the saved notes cannot produce a component implementation PR; no placeholder was committed."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "046f571c05c3401acfc76c446d79407c10f51181", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/create-reorderable-port.md", "docs/closure-evidence/createReorderable-closure-05.json"],
+      "status": "passed",
+      "detail": "Saved component documentation/evidence diff has no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/list.browser.mjs"],
+      "status": "passed",
+      "detail": "Pinned-base baseline browser suite syntax only; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,subprocess; json.loads(subprocess.check_output(['git','show','ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:docs/closure-evidence/createReorderable-closure-05.json'],text=True))"],
+      "status": "passed",
+      "detail": "Saved closure evidence parsed as JSON during source review."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "list"],
+      "status": "not-run",
+      "detail": "Coordinator-owned runtime check; baseline List assertions do not verify reorder behavior. No Cargo/build commands were run."
+    },
+    {
+      "command": ["node", "tests/list.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator-owned browser runtime check; no Chrome, dx, services or browser builds started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/createReorderable.json"],
+      "status": "passed",
+      "detail": "Preparation report schema validated; not runtime or migration verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was c3c20c6900a544778f808d30b79bc4326aa6f297. Created prep/component-createReorderable with git switch -c exactly from the pinned base in this assigned worktree, inspected it without changing files, then returned this same worktree to detached QUEUE_TIP before writing this report. The branch remains at the base with no extraction commit; report branch/commit are null because preparation is blocked.",
+    "Read this component's original .pi/agent-queues/agent-02.json assignments with git show at the immutable source. closure-01 remains failed: its contribution validator rejected unknown browser suite list.browser and repair stopped with uncommitted files. Prior recovery records worker exit 143. No failed patch was recovered or retried.",
+    "closure-05 saved applied commit 9761fa6a0dfbf313d4ce3ab45dab1784960595d3 only corrected extension-free suite names in blocked evidence/notes. Applied was local integration, not component completion. Parent review remains held for the coordinator and all requirements/manual gates.",
+    "Compared original baseline to saved tip and pinned base to saved tip. The base already contains the earlier blocked port notes; the source adds a 43-line blocked closure section and the 10-line closure-05 evidence JSON. They are not already on the base, so this is blocked rather than no-change.",
+    "Reviewed shared hooks/mod.rs and lib.rs diffs: declarations/exports belong to other hook, i18n, lightbox, table and theme assignments; none registers or exports createReorderable. No shared hunk is owned by this extraction, and none was copied.",
+    "Saved src/examples/tests/assets/styles trees contain no reorder-specific module, fixture, CSS or showcase mount. Pinned-base List and ListItem props were inspected directly. Existing list Rust/browser suites cover static composition, markup, naming and navigation only, not reorder evidence.",
+    "Preparation is NOT runtime verification or migration completion. Missing gates remain: ownership-preserving List/factory integration authorization, mounted fixture, reproducible pinned raster captures and actual image comparisons, touch/coarse-pen flick-versus-hold and fine-pen manual checks, preview/cancellation comparison, and screen-reader spoken announcements/focus checks. None is fabricated or closed."
+  ],
+  "shared_changes": {}
+}
