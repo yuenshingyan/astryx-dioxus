@@ -529,7 +529,11 @@
       "tests/pagination.browser.mjs",
       "tests/pagination_closure.browser.mjs",
       "tests/pagination_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0162cc76da0d5be67ee4157f9174a85ccf7eeabc"
+    }
   },
   {
     "id": "prepare-HStack",

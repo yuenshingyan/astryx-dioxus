@@ -1,0 +1,70 @@
+{
+  "component": "Pagination",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Pagination",
+  "commit": "858f91a8fb1c69ecdf63a01bce549a7f7984fa15",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Pagination-closure-01.json",
+    "docs/closure-evidence/Pagination-closure-09.json",
+    "docs/closure-evidence/Pagination-closure-13.json",
+    "docs/pagination-port.md",
+    "examples/showcase/pagination.rs",
+    "tests/pagination.browser.mjs",
+    "tests/pagination_closure.browser.mjs",
+    "tests/pagination_closure.rs"
+  ],
+  "rust": ["pagination", "pagination_closure"],
+  "browser": ["pagination", "pagination_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "All eight extracted files passed staged whitespace validation before the component commit."
+    },
+    {
+      "command": ["node", "--check", "tests/pagination.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax parsed on the component branch."
+    },
+    {
+      "command": ["node", "--check", "tests/pagination_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved closure browser suite syntax parsed on the component branch."
+    },
+    {
+      "command": ["python3", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('Pagination-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed the three extracted Pagination evidence JSON files."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "pagination", "--test", "pagination_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to coordinator; no Cargo, dx, builds, or services started. Full CI and Rust formatting/lint/example checks also not run."
+    },
+    {
+      "command": ["node", "tests/pagination.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator with bounded resources; no Chrome started."
+    },
+    {
+      "command": ["node", "tests/pagination_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator. Saved closure-05 failed this suite during prior combined verification; this preparation neither reruns nor repairs that failed assignment."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was 6a2a5c40c3db235420f4f35bc9130efaa897ede2; created the component branch exactly from the pinned base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Read Pagination assignments from .pi/agent-queues/agent-06.json using git show at the immutable saved tip. Preserved closure-01, closure-09 and closure-13 saved applied evidence without treating applied as completion. Closure-05 remains failed after prior pagination_closure browser failure and two repair attempts. Earlier closure-09/13 recovery failures (exit 143) and the held coordinator-only parent review remain unresolved historical outcomes; no failed patches recovered or implementation redone.",
+    "Compared final saved changes against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. These eight files differ from the base; this is not a no-change extraction. Copied only final Pagination-owned file contents, not queue commits or unrelated useTablePagination paths.",
+    "Inspected imports, exports, CSS, fixtures and showcase mounts. Pagination production code, tests/pagination.rs, Selector, card_metrics.mjs and fields-disclosures-navigation.css are identical between pinned base and saved source. Base already exports PaginationWithOptions/PaginationDisplay/PaginationSize and the Table/Card/Avatar APIs used here, and mounts PaginationExamples. Children-mode Table usage needs none of the saved data-mode Table plugin changes. No new fixture asset directory exists in the saved Pagination diff. No prerequisite extraction is needed for this coverage-only PR.",
+    "Showcase hunks add standard/Dioxus Eval imports, mount two Pagination-only deterministic contract fixtures, and correct David Kim's pinned role. Browser hunks extend only Pagination assertions; port-note hunks preserve only Pagination evidence and repair history. Ledger declares no shared candidate paths, so shared_changes is empty. No shared infrastructure, exports, CSS, generated stylesheet, checklist, ledger or .pi metadata were extracted.",
+    "Missing reproducible pinned React raster captures with fixed viewport/theme/fonts/assets and executable image-output comparisons remain open for six displays and all four recipes. DOM assertions are not visual parity. Manual device, spoken assistive-technology output, RTL/focus and responsive/forced-color visual gates remain unverified; parent closure/approval remains coordinator-only.",
+    "Existing port-note Pagination:07 limitation remains: src/button/button.rs rejects allowed custom schemes such as app:results despite shared filtering. Full shared-link destination acceptance requires a separate Button change and verification; this existing migration gate is not implemented or hidden by this coverage extraction. Other known input validation, focus-swap and optimistic-transition differences remain recorded unchanged."
+  ],
+  "shared_changes": {}
+}
