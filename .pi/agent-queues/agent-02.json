@@ -21,7 +21,11 @@
       "tests/heading.rs",
       "tests/heading_closure.browser.mjs",
       "tests/heading_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9af77a31e8e1be0a3c6105a7101c3581c6b66bf2"
+    }
   },
   {
     "id": "prepare-useInteractiveRole",
