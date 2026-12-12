@@ -1,0 +1,11 @@
+{
+  "assignment": "CheckboxIndicator-closure-05",
+  "requirements": {
+    "CheckboxIndicator:05": "box_and_mark_targets_keep_owned_state_and_native_attributes verifies the three canonical targets and reflected state. assertThemeTargets changes the inherited color, radius and border tokens, asserts the box paint, and restyles the check and dash targets independently. The closure browser suite asserts a 0s reduced-motion transition; assertForcedColorRaster compares each forced-color PNG against the same box with only its mark hidden and requires at least eight changed pixels with 3:1 contrast. Theme-installed replacement remains blocked by theme registry and host wiring.",
+    "CheckboxIndicator:06": "showcase_keeps_the_checkbox_label_on_the_native_owner_and_renders_the_source_examples verifies the shared scope and native hosts. assertThemeTargets verifies full-radius token, 2px border, accent checked fill/border, muted checked-disabled fill, matching CheckboxInput visuals, and the RadioList box and dot overrides. The pinned reference comparison requires zero changed RGBA pixels across the three branded standalone boxes, two hosted CheckboxInput visuals and both hosted RadioList visuals; blocked pending CHECKBOX_INDICATOR_REFERENCE_HTML from the locked upstream build.",
+    "CheckboxIndicator:07": "assertThemeTargets verifies that direct BrandCheckbox uses the overridden radius, border and accent tokens on its aria-hidden root, shows the star without children, and renders only the hidden inherited-shade Spinner when supplied instead. Theme installation is blocked by the absent indicators.checkbox registry in src/theme/component.rs and resolver wiring in CheckboxInput, dropdown checkbox rows and the tokenizer bottom sheet.",
+    "CheckboxIndicator:08": "assertDirectSingleSelectionExample verifies that an unchecked CheckIndicator draws nothing, checked draws a glyph, both radio states draw a box with a dot only when selected, and the mixed CheckboxIndicator still displays its dash. This is direct composition, not a themed Selector: blocked by theme registration of indicators.check and per-option resolver wiring for selected and unselected rows in src/selector/with_options.rs."
+  },
+  "rust": ["checkbox_indicator"],
+  "browser": ["checkbox_indicator", "checkbox_indicator_closure"]
+}
