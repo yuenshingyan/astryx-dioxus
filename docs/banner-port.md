@@ -36,6 +36,22 @@ On the web, Banner records the last external `HTMLElement` before focus enters (
 
 Prior Chrome and SSR evidence predates the latest follow-up. The checklist remains open. `tests/banner.rs` now covers the surface attributes and defaults, alert scope with supporting content, and the seven pinned templates. `tests/banner.browser.mjs` contains probes for computed paint and geometry, narrow wrapping, keyboard disclosure and content targets, controlled requests, both dismissal paths and the rich tooltip, and one polite DOM insertion for each Save outcome. These probes were not run in this worktree; the coordinator runs Rust and browser checks and regenerates `assets/astryx.css`. Visual comparison and spoken assistive-technology output remain unverified.
 
+## Closure follow-up: Banner-closure-01
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and `docs/queue-recovery.md` before adding tests. The saved Banner component matches the current implementation. Re-fetched `Banner.tsx` and `Banner.spec.md` from the pinned upstream commit; the component's Git blob is `566880f8abde52a1a17d2e953b00a44b9899cbcf`, matching the source recorded above. Requirements 01–04 already have production implementations, so this follow-up changes no production code.
+
+`tests/banner_closure.rs` supplements the existing `banner` suite with exact named-icon SVG comparisons for all four statuses, no inferred live semantics, rich slots/custom icon replacement, supporting content placement, and the default titled dismiss name. `tests/banner_closure.browser.mjs` supplements the existing browser suite with default tooltip text and native keyboard dismissal of a published example that has no callback, preserving the other banners. The existing browser suite covers explicit rich-title labels/tooltips, callback dismissal, container/elevation paint probes, and narrow action wrapping.
+
+Local checks: standalone `rustfmt --edition 2024 tests/banner_closure.rs`, `node --check tests/banner_closure.browser.mjs`, JSON parsing, and `git diff --check`. Cargo and browser execution were deliberately not run under the assignment constraints; the coordinator must execute both `banner` and `banner_closure` suites. No manual device or spoken-output checks are claimed.
+
+### Integration repair
+
+The coordinator's integration log at `a964d1a6825b5c84c5aa76c29212e2a22fe50a2b` reports both focused Rust suites and `banner.browser` passing. `banner_closure.browser` failed during its first readiness poll because a chained `querySelector` dereferenced the not-yet-mounted Banner. The repair uses one descendant selector, so the existing optional attribute lookup returns false until the dismiss button mounts; dismissal and tooltip assertions are unchanged. Production code is unchanged.
+
+Repair checks run: `node --check tests/banner_closure.browser.mjs`, a Node VM evaluation of the actual readiness expression asserting false for an absent banner and an incomplete render and true for the mounted titled dismiss button, and `git diff --check`. Cargo and Chrome were not run; the coordinator must rerun the executable browser suite.
+
 ## Blocked items
 
-None for the assigned Banner behavior. Registering the Info roles as shared theme defaults would belong in `assets/styles/theme/tokens.css`, outside this assignment; Banner uses local fallbacks instead.
+Pinned visual parity for requirements 01, 02, and 04 remains **BLOCKED**: reproducible Banner reference captures from upstream `476a3153417dbf75c565f7df05b0784e94ddd59e` and an executable raster comparison against the Rust output are missing. The coordinator must provide those captures (with theme, font, viewport and capture recipe) and run the output comparison; this worker was prohibited from starting Chrome. Existing DOM/computed-style assertions are not visual parity evidence. No parent closure is claimed.
+
+Registering the Info roles as shared theme defaults would belong in `assets/styles/theme/tokens.css`, outside this assignment; Banner uses local fallbacks instead.
