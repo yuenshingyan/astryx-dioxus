@@ -26,6 +26,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   for (const name of ['Select all rows', 'Select Alice', 'Select Bob', 'Select Charlie', 'Select row']) {
     assert.ok(checkboxNames.includes(name), `Missing checkbox name: ${name}`);
   }
+  // Verify each name belongs to its own native checkbox, rather than merely
+  // occurring somewhere in the page's accessibility tree.
+  assert.deepEqual(await evaluate(`Array.from(${named}.querySelectorAll('tbody input[type="checkbox"]'), input => ({
+    labels: Array.from(input.labels, label => label.textContent),
+    hidden: input.closest('[data-label-hidden]')?.getAttribute('data-label-hidden')
+  }))`), [
+    {labels: ['Select Alice'], hidden: 'true'},
+    {labels: ['Select Bob'], hidden: 'true'},
+    {labels: ['Select Charlie'], hidden: 'true'},
+  ]);
+  assert.deepEqual(await evaluate(`Array.from(${noWash}.querySelectorAll('tbody input[type="checkbox"]'), input =>
+    Array.from(input.labels, label => label.textContent))`), [['Select row'], ['Select row']]);
   assert.equal(await evaluate(`${named}.querySelector('tbody tr:last-child').cells.length`), 2);
   assert.equal(await evaluate(`${box(named, 'tbody tr:last-child')} === null`), true);
   assert.equal(await evaluate(`${charlie}.getAttribute('aria-disabled')`), 'true');
@@ -35,18 +47,52 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(charlie);
   await nextPaint();
   assert.equal(await evaluate(`${charlie}.checked && ${selected(charlie)}`), true);
-  await evaluate(`window.tableSelectionBob = ${bob}; ${alice}.focus()`);
+  await evaluate(`window.tableSelectionBob = ${bob}; ${alice}.focus();
+    window.tableSelectionBobMutations = [];
+    window.tableSelectionBobObserver = new MutationObserver(records => {
+      window.tableSelectionBobMutations.push(...records.map(record => record.type));
+    });
+    window.tableSelectionBobObserver.observe(${row(bob)}, {
+      attributes: true, childList: true, characterData: true, subtree: true
+    });`);
   for (const type of ['keyDown', 'keyUp']) {
     await send('Input.dispatchKeyEvent', {type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32});
   }
   await waitFor(`${alice}.checked && ${selected(alice)} && ${all}.indeterminate`);
   assert.equal(await evaluate(`${alice} === document.activeElement && ${bob} === window.tableSelectionBob`), true);
+  await nextPaint();
+  assert.deepEqual(await evaluate('window.tableSelectionBobMutations'), [],
+    'selecting Alice must leave the unaffected Bob row DOM untouched');
+  await evaluate('window.tableSelectionBobObserver.disconnect()');
   assert.equal(await evaluate(wash(alice)), 'var(--color-accent-muted)');
   assert.equal(await evaluate(wash(bob)), '');
+  // A user stylesheet cannot replace the inline wash. This checks cascade
+  // behavior, not screenshot parity against the pinned upstream renderer.
+  const selectedColor = await evaluate(`getComputedStyle(${row(alice)}).backgroundColor`);
+  await evaluate(`(() => {
+    const style = document.createElement('style');
+    style.id = 'selection-userland-override';
+    style.textContent = '#table-selection-named table.astryx-table tbody tr[aria-selected="true"] { background-color: rgb(1, 2, 3); }';
+    document.head.append(style);
+  })()`);
+  assert.equal(await evaluate(`getComputedStyle(${row(alice)}).backgroundColor`), selectedColor);
+  assert.notEqual(selectedColor, 'rgb(1, 2, 3)');
   await click(washToggle);
   await waitFor(`${wash(alice)} === '' && ${alice}.checked && ${selected(alice)}`);
+  assert.equal(await evaluate(`getComputedStyle(${row(alice)}).backgroundColor`), 'rgb(1, 2, 3)',
+    'opting out returns background ownership to the user stylesheet');
   await click(washToggle);
   await waitFor(`${wash(alice)} === 'var(--color-accent-muted)'`);
+  assert.equal(await evaluate(`getComputedStyle(${row(alice)}).backgroundColor`), selectedColor);
+  await evaluate(`document.getElementById('selection-userland-override').remove()`);
+
+  // Row requests carry both item identity and the next (false/true) state.
+  await click(alice);
+  await waitFor(`!${alice}.checked && !(${selected(alice)}) && !${all}.indeterminate`);
+  assert.equal(await evaluate(`${bob}.checked`), false);
+  assert.equal(await evaluate(`${charlie}.checked`), true);
+  await click(alice);
+  await waitFor(`${alice}.checked && ${selected(alice)} && ${all}.indeterminate`);
 
   await click(all);
   await waitFor(`${all}.checked && !${all}.indeterminate && ${bob}.checked && ${selected(bob)}`);
@@ -75,5 +121,17 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${detailAlice}.checked && ${selected(detailAlice)} && !${detailBob}.checked`), true);
   await click(detailAlice);
   await waitFor(`!${detailAlice}.checked && !(${selected(detailAlice)})`);
+  // Bulk requests update the same caller-owned ID set without disturbing
+  // which detail panel is open or restoring the selection background wash.
+  await click(detailAll);
+  await waitFor(`${detailAll}.checked && ${detailAlice}.checked && ${detailBob}.checked && ${selected(detailAlice)} && ${selected(detailBob)}`);
+  assert.equal(await evaluate(color(detailAlice)), closedColor);
+  assert.equal(await evaluate(color(detailBob)), openColor);
+  assert.equal(await evaluate(`${wash(detailAlice)} === '' && ${wash(detailBob)} === ''`), true);
+  assert.equal(await evaluate(`${detailTrigger(detailBob)}.getAttribute('aria-expanded')`), 'true');
+  await click(detailAll);
+  await waitFor(`!${detailAll}.checked && !${detailAlice}.checked && !${detailBob}.checked && !(${selected(detailAlice)}) && !(${selected(detailBob)})`);
+  assert.equal(await evaluate(color(detailAlice)), closedColor);
+  assert.equal(await evaluate(color(detailBob)), openColor);
   assert.deepEqual(exceptions, []);
 });
