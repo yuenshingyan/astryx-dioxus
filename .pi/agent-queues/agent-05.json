@@ -805,6 +805,10 @@
       "tests/selector_option.browser.mjs",
       "tests/selector_option.rs",
       "tests/selector_option_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9697e87c67a681f05461eca36c196e7a7c22b891"
+    }
   }
 ]
