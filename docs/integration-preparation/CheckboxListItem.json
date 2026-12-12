@@ -1,0 +1,80 @@
+{
+  "component": "CheckboxListItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-CheckboxListItem",
+  "commit": "1f291e0ec2b1c5945e0b1bbec5508685e6e0c70f",
+  "worktree": null,
+  "files": [
+    "docs/checkbox-list-item-port.md",
+    "docs/closure-evidence/CheckboxListItem-closure-01.json",
+    "docs/closure-evidence/CheckboxListItem-closure-05.json",
+    "examples/showcase/checkbox_list_item.rs",
+    "tests/checkbox_list_item.browser.mjs",
+    "tests/checkbox_list_item.rs",
+    "tests/checkbox_list_item_closure.browser.mjs",
+    "tests/checkbox_list_item_closure.rs"
+  ],
+  "rust": ["checkbox_list_item", "checkbox_list_item_closure"],
+  "browser": ["checkbox_list_item", "checkbox_list_item_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "1f291e0ec2b1c5945e0b1bbec5508685e6e0c70f"],
+      "status": "passed",
+      "detail": "Component extraction whitespace check; also enforced by the preparation validator."
+    },
+    {
+      "command": ["node", "--check", "tests/checkbox_list_item.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/checkbox_list_item_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/CheckboxListItem-closure-01.json', 'docs/closure-evidence/CheckboxListItem-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Parsed both saved evidence JSON files on the component branch with equivalent Python stdin code."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "checkbox_list_item", "--test", "checkbox_list_item_closure"],
+      "status": "not-run",
+      "detail": "Runtime checks deferred to coordinator; Cargo, dx, Chrome and builds prohibited for preparation."
+    },
+    {
+      "command": ["node", "tests/checkbox_list_item.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime suite deferred to coordinator with a built showcase."
+    },
+    {
+      "command": ["node", "tests/checkbox_list_item_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused closure browser runtime suite deferred to coordinator with a built showcase."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/CheckboxListItem.json"],
+      "status": "passed",
+      "detail": "Preparation report validation only; not component runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 1fede19750b336d6773bdff7c128b2792c77dcf5. Created the component branch exactly from the pinned main base in the assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No production behavior, API, assertion weakening, prerequisite port, generated CSS, checklist, ledger or plan changes were made. Full CI and example/build checks were not run and remain coordinator-owned.",
+    "Read CheckboxListItem assignments from .pi/agent-queues/agent-03.json using git show at the immutable saved tip. Both closure assignments record applied results (336e67e2e927776cc16e5cac05677da3bf0bda24 and d70e5430d4d3eccda1d27080ebecc604d6770553), but both preserve earlier worker-exit-143 failures from recovery source 9126c77835f98ff8d38d367e00d346348a0a4882. Applied is not completion; the parent-review hold remains coordinator-only.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181, pinned main and final saved source. src/checkbox_list is unchanged between baseline, main and saved source; relevant fields-disclosures-navigation CSS also matches main. Existing exports, Badge API, browser helper, notification fixtures, pending controls and CheckboxListItemExamples mount are present on the base. No new prerequisite or mount is needed. The saved item closure changes are not already on main.",
+    "Excluded docs/checkbox-list-port.md, examples/showcase/checkbox_list.rs and tests/checkbox_list.browser.mjs: their saved additions belong to CheckboxList closure work, not this extraction. Item fixture lives in the already mounted item showcase module. No checkbox-list-item-closure raster fixtures exist in the final saved changes; no reference evidence was invented. Unrelated Item CSS changes were excluded.",
+    "Pinned raster parity remains open: reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with fixed browser/version, viewport, scale, fonts, theme and interaction states, plus an executable image comparison against Rust output, are missing. Manual physical-device behavior and screen-reader spoken output remain unverified. DOM/AX/computed paint are not raster or speech evidence.",
+    "Port notes retain the coarse/fine policy discrepancy between assigned English documentation and pinned implementation/spec, and the overlay layer-context reset follow-up in src/layer/layer_scoped_context.rs. No missing behavior was implemented. Parent approval and all manual/raster closure gates remain open; these are migration gates, not missing prerequisites for extracting the saved tests."
+  ],
+  "shared_changes": {
+    "docs/checkbox-list-item-port.md": "Only the two saved CheckboxListItem closure follow-up sections are added. They record item assertions, deferred runtime checks and outstanding visual/manual gates; existing blocked follow-up is retained. No CheckboxList port-note additions were imported.",
+    "examples/showcase/checkbox_list_item.rs": "Adds only the call and definition of CheckboxListItemClosureExample, the value-less mixed-state rich-label fixture used by the new item closure browser suite. Existing module mount and APIs already exist on pinned main.",
+    "tests/checkbox_list_item.browser.mjs": "Retains saved exact-input AX checks for Basic/Showcase and Pro plan, independent Marketing/disabled Beta activation assertions, and per-item concurrent-pending assertions using existing sync/backup controls. The pending block originated in CheckboxList-closure-05 but directly verifies item automatic loading/isolation and is referenced by saved item closure evidence; it needs no CheckboxList-only fixture or code changes. Existing assertions remain intact except the saved replacement of the broad Pro-plan AX existence check with stronger exact-input assertions.",
+    "tests/checkbox_list_item.rs": "Only saved Badge import, actual rich Pro plan/Recommended Badge fixture and associated visible-content assertions are extracted; these exercise item label override semantics using the existing Badge API."
+  }
+}
