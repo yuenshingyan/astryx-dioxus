@@ -275,6 +275,10 @@ pub use heading::{Heading, HeadingLevel, HeadingProps, HeadingType, InvalidHeadi
 pub use hooks::use_announce::{
     AnnouncePoliteness, UseAnnounce, UseAnnounceOptions, use_announce, use_announce_with_options,
 };
+pub use hooks::use_clickable_container::{
+    ClickableContainerRef, UseClickableContainer, UseClickableContainerOptions,
+    use_clickable_container, use_clickable_container_ref,
+};
 pub use hooks::use_clipboard::{UseClipboard, UseClipboardOptions, use_clipboard};
 pub use hooks::use_entry_animation::{
     EntryAnimationPreset, EntryAnimationStyle, use_entry_animation, use_entry_animation_scope,

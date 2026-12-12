@@ -11,35 +11,118 @@ use web_sys::Element;
 /// Nested controls own their activation, including marked nested containers.
 pub(crate) const INTERACTIVE_SELECTORS: &str = "button,a,input,select,textarea,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=menuitem],[role=option],[role=combobox],[role=listbox],[role=slider],[role=spinbutton],[data-pressable-container]";
 
-/// Renderer-neutral owner ref used by the native event adapter.
+// The native-event example also includes this file via `#[path]`.
+#[cfg(target_arch = "wasm32")]
+#[path = "use_clickable_container/dom.rs"]
+mod dom;
+
+/// A mounted element reference for [`use_clickable_container`].
 #[derive(Clone, Default)]
-pub(crate) struct NativeOwner {
+pub struct ClickableContainerRef {
     #[cfg(target_arch = "wasm32")]
     element: Rc<RefCell<Option<Element>>>,
 }
 
-impl NativeOwner {
+impl ClickableContainerRef {
+    /// Bind the primary native control from its `onmounted` handler.
+    pub fn mount(&self, event: MountedEvent) {
+        #[cfg(target_arch = "wasm32")]
+        {
+            *self.element.borrow_mut() = event.data().downcast::<Element>().cloned();
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        let _ = event;
+    }
+
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn element(&self) -> Option<Element> {
         self.element.borrow().clone()
     }
 }
 
+/// Create a stable ref for the surface or its primary native control.
+pub fn use_clickable_container_ref() -> ClickableContainerRef {
+    use_hook(ClickableContainerRef::default)
+}
+
+/// Options for a surface that may contain independently interactive controls.
+#[derive(Clone)]
+pub struct UseClickableContainerOptions {
+    /// Required surface ref, bound by the returned `on_mounted` handler.
+    pub container_ref: ClickableContainerRef,
+    /// Optional primary control inside the surface. Bind it with `mount`.
+    pub interactive_ref: Option<ClickableContainerRef>,
+    /// Surface callback. It can prevent subsequent navigation.
+    pub on_click: Option<EventHandler<MouseEvent>>,
+    /// Destination. Without a callback or destination, activate the primary control.
+    pub href: Option<String>,
+    /// `_blank` requests a new tab. For other named targets, set the target on the primary anchor too.
+    pub target: Option<String>,
+    /// Whether the surface is inert. Independent controls retain their own behavior.
+    pub is_disabled: bool,
+}
+
+impl UseClickableContainerOptions {
+    /// Start with an enabled surface and no action or destination.
+    pub fn new(container_ref: ClickableContainerRef) -> Self {
+        Self {
+            container_ref,
+            interactive_ref: None,
+            on_click: None,
+            href: None,
+            target: None,
+            is_disabled: false,
+        }
+    }
+}
+
+/// Bindings to attach to the same surface element.
+#[derive(Clone, Copy)]
+pub struct UseClickableContainer {
+    /// Attach to `onmounted` to bind and mark the surface.
+    pub on_mounted: EventHandler<MountedEvent>,
+    /// Attach to `onclick` for clicks outside nested interactive controls.
+    pub on_click: EventHandler<MouseEvent>,
+    /// Attach to `onmouseup` for middle-click navigation.
+    pub on_mouse_up: EventHandler<MouseEvent>,
+    /// Attach to `onpointerdown` to end a nested control's parent touch paint when registered.
+    pub on_pointer_down: EventHandler<PointerEvent>,
+}
+
+/// Make the surface around a named control clickable without taking over independent controls.
+///
+/// The surface has no role, tab stop or visual styles of its own. Give its primary
+/// button or anchor an accessible name, and configure that control's disabled
+/// behavior separately. Use `ClickableCard` or `SelectableCard` for standard
+/// cards, and just a native button or anchor for a single interactive element.
+/// See the upstream `Core/Hooks/useClickableContainer` story for the full
+/// headless press-feedback, overlay and focus-outline recipe.
+pub fn use_clickable_container(options: UseClickableContainerOptions) -> UseClickableContainer {
+    #[cfg(target_arch = "wasm32")]
+    {
+        dom::use_bindings(options)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        UseClickableContainer {
+            on_mounted: EventHandler::new(move |event| options.container_ref.mount(event)),
+            on_click: EventHandler::new(|_| {}),
+            on_mouse_up: EventHandler::new(|_| {}),
+            on_pointer_down: EventHandler::new(|_| {}),
+        }
+    }
+}
+
+pub(crate) type NativeOwner = ClickableContainerRef;
+
 /// Adapt a native mounted ref without selecting a renderer for host rendering.
 pub(crate) fn use_native_owner() -> (NativeOwner, EventHandler<MountedEvent>) {
-    let owner = use_hook(NativeOwner::default);
+    let owner = use_clickable_container_ref();
     let mounted_owner = owner.clone();
-    let mounted = EventHandler::new(move |event: MountedEvent| {
-        #[cfg(target_arch = "wasm32")]
-        {
-            *mounted_owner.element.borrow_mut() = event.data().downcast::<Element>().cloned();
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            let _ = (&mounted_owner, event);
-        }
-    });
-    (owner, mounted)
+    (
+        owner,
+        EventHandler::new(move |event| mounted_owner.mount(event)),
+    )
 }
 
 /// Keep previously installed declarative event slots until the root unmounts.
@@ -258,6 +341,10 @@ pub(crate) mod native {
         }
     }
 
+    pub(super) fn opens_new_tab(event: &DomMouseEvent, target: Option<&str>) -> bool {
+        event.button() == 1 || target == Some("_blank") || event.ctrl_key() || event.meta_key()
+    }
+
     /// Select the source-prescribed navigation sink only after shared URL acceptance.
     /// Middle clicks open separately and never delegate or invoke an action callback.
     pub fn navigate(
@@ -269,7 +356,7 @@ pub(crate) mod native {
         if !is_safe_url(href) || (event.button() != 1 && event.default_prevented()) {
             return;
         }
-        if event.button() == 1 || target == Some("_blank") || event.ctrl_key() || event.meta_key() {
+        if opens_new_tab(event, target) {
             if let Some(window) = web_sys::window() {
                 let _ = window.open_with_url_and_target_and_features(href, "_blank", "noopener");
             }
