@@ -1,0 +1,62 @@
+{
+  "component": "CommandPaletteInput",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-CommandPaletteInput",
+  "commit": "e9540bd8dcc570ae27c7f7138bfe3a45b515a64a",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/CommandPaletteInput-closure-01.json",
+    "docs/closure-evidence/CommandPaletteInput-closure-05.json",
+    "docs/command-palette-input-port.md",
+    "examples/showcase/command_palette_input.rs",
+    "tests/command_palette_input.browser.mjs",
+    "tests/command_palette_input_closure.rs"
+  ],
+  "rust": ["command_palette_input", "command_palette_input_closure"],
+  "browser": ["command_palette_input", "command_palette"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all six staged extraction files before the component commit."
+    },
+    {
+      "command": ["node", "--check", "tests/command_palette_input.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked on the component branch; no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('CommandPaletteInput-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Both extracted evidence JSON files parsed with Python json (equivalent explicit-path parsing)."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "command_palette_input", "--test", "command_palette_input_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks reserved for coordinator with bounded build resources."
+    },
+    {
+      "command": ["node", "tests/command_palette_input.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime not run; coordinator should also run command_palette.browser.mjs for palette focus/navigation regression coverage. No Cargo, dx, Chrome, services, or builds started. Full CI, formatting, CSS and wasm checks remain coordinator-owned."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 302ad19574cf1b604a1e32d6b1360e1d687a8b18. Created the component branch exactly at the pinned preparation base in the assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No missing behavior implemented and no assertions weakened.",
+    "Read CommandPaletteInput assignments from .pi/agent-queues/agent-10.json at the immutable saved-wave tip. Both closure assignments retain previous failed outcomes (worker exited with code 143) in recovery metadata; later applied commits e85935d1464a0e9d99d6075c4af629612c81419f and 2a6c9d68d385c6eb377d7fd90e22cbccc841befc are local saved results, not completion. Parent review remains held for coordinator approval after every requirement and manual gate.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against the saved tip. Input production implementation, context, exports, Kbd dependency, CSS, existing Rust/browser coverage and showcase mount already exist on the pinned base. Six remaining Input-only files differ; this is not no-change. No new API, CSS, import/export or showcase-root mount hunk is needed.",
+    "Excluded src/command_palette/component.rs width/max_height API changes and all sibling palette docs/tests/showcase changes: broad ledger overlap does not establish Input ownership. Extracted files match their saved-tip contents; no queue integration commit was merged or cherry-picked. Generated CSS, plans, checklist and ledger excluded.",
+    "No command-palette-input closure reference fixture exists in the saved tree. Pinned appearance for requirements 05/06 remains blocked on reproducible upstream captures with viewport/theme/font/browser metadata and an actual screenshot comparison. DOM/SSR assertions are not raster parity. Real screen-reader speech, manual device checks, short/sustained loading and reduced-motion verification remain open; no approval fabricated.",
+    "Port notes preserve the separate source-backed loading integration hold: automatic pending and busy announcement timing need src/lib.rs, src/typeahead/base_typeahead.rs, src/typeahead/base_typeahead/search.rs, src/typeahead/mod.rs and src/typeahead/types.rs. These are migration-completion prerequisites, not dependencies of this saved test-only extraction against the existing local-options API. Do not interpret this preparation as resolving that hold."
+  ],
+  "shared_changes": {
+    "docs/command-palette-input-port.md": "Only the two Input-specific closure sections are added: existing behavior/test inventory, deferred checks and explicit raster/manual holds. Existing blocked integration prose retained; sibling port notes excluded.",
+    "examples/showcase/command_palette_input.rs": "Adds only PartialControlledPaletteInputs and its mount inside the already-mounted Input example, supplying value-only, context-reader and callback-only fixtures required by the saved Input browser assertions. Existing recipes and imports unchanged.",
+    "tests/command_palette_input.browser.mjs": "Adds only Input recipe shortcut accessibility/filter-clear assertions and independent value/callback binding assertions for the extracted Input fixtures. Keeps existing assertions and shared card_metrics harness; no sibling suite changes extracted."
+  }
+}
