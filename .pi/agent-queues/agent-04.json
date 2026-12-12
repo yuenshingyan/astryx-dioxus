@@ -507,7 +507,11 @@
       "docs/breadcrumbs-port.md",
       "tests/breadcrumbs.browser.mjs",
       "tests/breadcrumbs_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b61e90f4f1bf2ee4d15a3d50b26a64cdfcc08444"
+    }
   },
   {
     "id": "prepare-usePanGesture",
