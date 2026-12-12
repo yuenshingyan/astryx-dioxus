@@ -480,7 +480,11 @@
       "tests/collapsible.rs",
       "tests/collapsible_group.browser.mjs",
       "tests/collapsible_group.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4d41c7c2278e4d82d126be75760bc2ef626fc45d"
+    }
   },
   {
     "id": "prepare-DrawerHeader",
