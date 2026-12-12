@@ -1,0 +1,76 @@
+{
+  "component": "MetadataList",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-MetadataList",
+  "commit": "c4aabf04ba09f7bcaccec35afe092bea0fd53f2f",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/MetadataList-closure-01.json",
+    "docs/closure-evidence/MetadataList-closure-05.json",
+    "docs/closure-evidence/MetadataList-closure-09.json",
+    "docs/metadata-list-port.md",
+    "tests/metadata_list.browser.mjs",
+    "tests/metadata_list_closure.browser.mjs",
+    "tests/metadata_list_closure.rs"
+  ],
+  "rust": ["metadata_list", "metadata_list_closure"],
+  "browser": ["metadata_list", "metadata_list_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "c4aabf04ba09f7bcaccec35afe092bea0fd53f2f"],
+      "status": "passed",
+      "detail": "Component extraction has no whitespace errors; staged diff also passed before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/metadata_list.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; no browser executed."
+    },
+    {
+      "command": ["node", "--check", "tests/metadata_list_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch; PNG and geometry comparisons were not executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open('docs/closure-evidence/MetadataList-closure-' + n + '.json')) for n in ['01', '05', '09']]"],
+      "status": "passed",
+      "detail": "Parsed all three extracted evidence manifests using the equivalent inline Python script. Historical evidence was retained verbatim, not recertified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "metadata_list", "--test", "metadata_list_closure"],
+      "status": "not-run",
+      "detail": "Build/runtime checks prohibited for preparation; coordinator must run both focused Rust suites and full CI. Cargo, dx, formatting/lint/build and wasm checks were not run."
+    },
+    {
+      "command": ["node", "tests/metadata_list.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must execute the named-pattern, keyboard disclosure and native accessibility assertions with its bounded browser resources. No Chrome or service started."
+    },
+    {
+      "command": ["node", "tests/metadata_list_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must execute repaired disclosure capture and all light/dark, narrow/wide PNG and geometry comparisons. Historical expanded-state failure and unverified repair remain documented."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 9638d6bdf0853c4f547077bad97868a3e2e7af6d. Created the component branch with git switch -c from the exact immutable base in this assigned worktree, committed the extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results mean local integration only; no checklist or parent closure changed.",
+    "Read MetadataList assignments from .pi/agent-queues/agent-08.json using git show at the saved tip: closure-01, closure-05 and closure-09 are applied; closure-01 retains recovery of worker exit 143; parent-review remains held for coordinator review of every requirement and manual/prose gate. No failed patch recovered or assignment reset.",
+    "Reviewed final saved diff against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. The seven extracted files contain saved additions not already on the base. Production metadata_list modules, CSS fragment, showcase module and existing Rust suites are unchanged between base and saved source, and between original baseline and saved source where reviewed.",
+    "MetadataList/MetadataListItem exports, context, HStack, SpacingStep, Token, showcase mounts and card_metrics.mjs withTarget helper already exist on base. The saved Token delta only changes removable-token icon rendering; these examples use non-removable tokens and do not need it. No production, shared export, CSS or showcase hunk was extracted.",
+    "Excluded docs/metadata-list-item-port.md and tests/metadata_list_item_closure.browser.mjs: their changes belong to MetadataListItem assignments (7d9bf0c39 and aec3d584b), not MetadataList. The latter requires tests/fixtures/metadata-list-item-closure/reference.html, also owned by that separate component. MetadataList closure raster reference is inline and needs no external fixture extraction.",
+    "Manual assistive-technology/spoken-output, cross-browser and live-limit focus checks remain open as documented. Raster assertions use independent pinned-source replays, not an executed upstream React build, historical captures or surrounding catalog chrome; repaired expanded capture still needs coordinator runtime verification.",
+    "MetadataList:04 strict rejection of omitted/non-item children remains conditional on approval of a breaking typed-child API preserving conditional/keyed children. The existing documented open-child contract is preserved; no API change or missing behavior implemented. This is a migration approval gate, not a missing prerequisite to extracting these saved tests.",
+    "Generated assets/astryx.css, .pi plans, checklist and integration ledger were excluded. No Cargo, dx, Chrome, concurrent builds, services, push or PR operations were run."
+  ],
+  "shared_changes": {
+    "docs/metadata-list-port.md": "Extracted only the saved MetadataList closure-05, closure-09 and closure-01 handoff sections, including provenance, historical failures/repairs and unchanged API-approval caveat. All added sections concern the parent list assignments; item-only port notes were excluded.",
+    "tests/metadata_list.browser.mjs": "Extracted the saved Chromium native DescriptionList role spelling correction and rich Tags term/definition AX assertions. Both hunks verify MetadataList semantics and its existing multi-column showcase; no item-only browser changes included.",
+    "tests/metadata_list_closure.browser.mjs": "New suite belongs to MetadataList closure assignments despite overlapping ledger scopes. Includes its self-contained independent reference replay for all five list examples, retained delegated-event-root repair, exact rows, geometry and PNG assertions without weakening them.",
+    "tests/metadata_list_closure.rs": "New five-test suite belongs to MetadataList closure-01/05/09: layout/position matrix, collapse limits, native rich-value semantics, threshold and actual parent showcase coverage. Imports the unchanged base showcase module and existing public APIs; no MetadataListItem assignment-specific implementation included."
+  }
+}

@@ -510,7 +510,11 @@
       "tests/metadata_list_closure.browser.mjs",
       "tests/metadata_list_closure.rs",
       "tests/metadata_list_item_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "bd0218cd14302662b26bbd0f727a61abf7b02164"
+    }
   },
   {
     "id": "prepare-ContextMenu",
