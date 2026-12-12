@@ -1,0 +1,53 @@
+# Saved-wave integration
+
+This ledger tracks publication, not migration completion. Do not close checklist
+requirements or parents merely because a PR merges.
+
+## Recovery source
+
+- Immutable saved-wave tip: `ec5ee244` (full SHA in the JSON inventory).
+- Remote recovery branch: `origin/fix/toolbar-patterns-entry-point`.
+- Original baseline: `046f571c` (PR #247).
+- Inventory: [component-integration.json](component-integration.json).
+- Ten saved agent plans remain the source of assignment outcomes, holds, and
+  failure details. Read them at the saved-wave tip, not from a partial PR.
+
+The JSON inventory covers all 261 component/support entries, including failed
+assignments and held reviews. Its counts are cumulative saved-plan counts, not
+counts from the last queue run. Saved `applied` means local integration only.
+
+## Published components
+
+| Component | PR | Verified merge on fetched main |
+| --- | --- | --- |
+| useTableFilterState | [#248](https://github.com/yuenshingyan/astryx-dioxus/pull/248) | `8671e3e3fb133d4819eb21252a3b64ee8dbd0cc8` |
+| Divider | [#249](https://github.com/yuenshingyan/astryx-dioxus/pull/249) | `5d094598105706ed54be2bd39955404d20353ffd` |
+| Toolbar | [#250](https://github.com/yuenshingyan/astryx-dioxus/pull/250) | `4049bb81f2cd5ec8cb9668f1b4e9995b1e6a3070` |
+
+All three had passing focused checks and both full CI runs before merge. Toolbar
+includes the shared-recipe entry-point fix. Existing completion blockers remain.
+
+## Integration procedure
+
+1. Start each component branch from fetched `origin/main` in the integration
+   worktree. Keep the recovery branch intact.
+2. Review its saved assignments and final diff. Extract the existing component
+   changes, not the queue merge commits or whole shared files by default.
+3. Review `shared_path_candidates` and `unassigned_paths` before extraction.
+   Candidate paths come from the longest matching declared scope. They are not
+   verified file ownership or proof of a dependency. Broad scopes overlap.
+4. Inspect imports, exports, CSS, showcase mounts, fixtures, and declared suites
+   for dependencies. Merge prerequisites first. Never import unrelated changes
+   just to make a component compile.
+5. Run focused Rust/browser checks, CSS/format checks, and relevant example
+   checks. Keep original assertions and record actual failures.
+6. Commit and push a component-only PR. Require the full existing CI suite on
+   its exact head. Merge only from a clean checkout with an unchanged PR head.
+7. Check GitHub `MERGED`, fetch main, and verify ancestry. Update the published
+   list and JSON entry in the next integration commit.
+8. Leave failed work in the recovery source or its preserved worker worktree.
+   Do not reset failed tasks, rewrite evidence, or repeat implementation.
+
+The JSON file records an inventory checkpoint. A later PR can have merged since
+that checkpoint; consult its linked GitHub PR and fetched main before extracting
+it again. No unattended publisher or background merge service is installed.
