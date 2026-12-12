@@ -1,0 +1,24 @@
+{
+  "component": "Center",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/257",
+  "merge_commit": "439bf13186c2c135b835ef5928d168d77741d766",
+  "publication_head": "dc414a4657418550ed21bbf15a14fea75479aeb2",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "f4741d998c5ef47cc8f1d33bf88a84c92aed6ae1e5a2dea0e6c647a5acce2b51",
+  "focused_checks": {
+    "rust": ["center"],
+    "browser": ["center"],
+    "status": "passed"
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48970973478",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48970977785",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "The opt-in pixel comparator was not run: independently built pinned upstream reference HTML is still missing.",
+    "Storybook Neutral/Probe raster comparison and equivalent Probe theme remain open.",
+    "Actual screen-reader speech evidence and parent closure remain open."
+  ]
+}
