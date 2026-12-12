@@ -27,21 +27,27 @@ counts from the last queue run. Saved `applied` means local integration only.
 | CommandPaletteFooter | [#253](https://github.com/yuenshingyan/astryx-dioxus/pull/253) | `6e715a9a6a6692b8d3e34a2577f3b08c289043e1` |
 | Section | [#254](https://github.com/yuenshingyan/astryx-dioxus/pull/254) | `7e3434a02249a5d88156b1145feaec389334ff7c` |
 | SideNavHeading | [#255](https://github.com/yuenshingyan/astryx-dioxus/pull/255) | `1af4fca2a26961b7f3816716fb4d23026e7f75e7` |
+| Center | [#257](https://github.com/yuenshingyan/astryx-dioxus/pull/257) | `439bf13186c2c135b835ef5928d168d77741d766` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `1af4fca2`, seven entries have published saved changes. Of the 261
-inventory entries, 243 have at least one saved applied assignment: seven are
-merged and 236 still need extraction/review. The other 18 have no saved applied
+At checkpoint `439bf131`, eight entries have published saved changes. Of the 261
+inventory entries, 243 have at least one saved applied assignment: eight are
+merged and 235 still need publication or blocker review. The other 18 have no saved applied
 assignment. These are inventory counts, not a count of required future PRs.
 Failed assignments and held requirements remain recorded even for a component
 whose applied changes are merged. This pass does not recover failed patches or
 close migration requirements.
 
-The next entries in the original integration sequence are AvatarStatusDot,
-Center's saved raster task, and TabMenu. Review dependency and shared-path
-candidates before extracting each one.
+The preparation and focused-verification queues are finished. Their saved
+outcomes are 170 focused-verified, 11 runtime/review-blocked, and 74 held tasks.
+These are task counts, including IntegrationTooling, not component-completion
+counts. Center is the first of those 170 verified tasks published. Its upstream
+raster and manual speech gates remain open. AvatarStatusDot remains runtime
+blocked; do not publish it as verified. TabMenu is next in this publication
+batch. Revalidate changed code against current main and require full exact-head
+CI before every serial merge.
 
 ## Integration procedure
 

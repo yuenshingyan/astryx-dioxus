@@ -1,0 +1,11 @@
+{
+  "assignment": "TabMenu-closure-01",
+  "requirements": {
+    "TabMenu:01": "Pinned TabMenu.doc.mjs lists required label and TabMenuOption[] and no independent visual variants. menu_heading_names_the_picker_without_becoming_a_menu_item asserts More for the inline selection, Settings for the menu selection, and More as a presentational heading in both states. only_the_selected_radio_option_has_a_decorative_check asserts radio checked state and the decorative check per option.",
+    "TabMenu:02": "host_attributes_only_reach_the_trigger_and_do_not_override_its_semantics asserts that host class, ARIA name and data are on the button only, and caller role, tabindex and disclosure overrides do not replace the built-in semantics. The browser suite checks actual popover visibility and aria-expanded, host click/drag/drop counts without calls from the popup or rows, and TabList selection moving from Overview to Billing to Activity. Caller ID is blocked: the shared Popover controller must be authorized to resolve the trigger independently of its ID.",
+    "TabMenu:03": "The browser suite asserts TabMenu — Basic has Overview selected and then Activity and the final More trigger inline, with Settings and Billing unchecked in the opened popup. Choosing Billing closes the popup and relabels the trigger; choosing Activity restores More. Pinned appearance is not established; matching closed/open reference captures and a raster comparison are required.",
+    "TabMenu:04": "The browser suite asserts the Tab Menu title, Overview and Activity before the last trigger, Settings as its initial selected label with tabIndex 0, three named radio options, and Integrations as the new trigger label and checked option after keyboard selection. Pinned appearance is not established; matching closed/open reference captures and a raster comparison are required."
+  },
+  "rust": ["tab_menu"],
+  "browser": ["tab_menu"]
+}
