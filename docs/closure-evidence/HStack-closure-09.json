@@ -1,0 +1,8 @@
+{
+  "assignment": "HStack-closure-09",
+  "requirements": {
+    "HStack:09": "Pinned HStack.tsx at 476a3153417dbf75c565f7df05b0784e94ddd59e documents <HStack gap={2}> with two Item siblings; Stack leaves gap optional. Existing showcase already renders the corresponding explicit gap with Item 1 and Item 2 siblings; no production changes needed. Rust h_stack::source_example_gap_two_is_explicit_not_a_universal_default asserts horizontal output, contiguous sibling markup, data-gap=2 and spacing-2 token for the example, and absent gap reflection/token when omitted. Browser h_stack asserts exactly two SPAN siblings and their text, explicit data-gap=2, same-row placement and measured 8px separation in LTR/RTL; the existing omitted-gap flow probe must have no data-gap or inline gap token, computed normal gap and measured zero separation. These are contract/geometry assertions, not pinned appearance comparisons. Cargo and live browser execution deferred to coordinator by instruction."
+  },
+  "rust": ["h_stack"],
+  "browser": ["h_stack"]
+}
