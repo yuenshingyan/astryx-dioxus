@@ -1,0 +1,79 @@
+{
+  "component": "AppShell",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-AppShell",
+  "commit": "21e238c124eb49c418fa5531b21e11a5ef00a3b0",
+  "worktree": null,
+  "files": [
+    "docs/app-shell-port.md",
+    "docs/closure-evidence/AppShell-closure-05.json",
+    "docs/closure-evidence/AppShell-closure-09.json",
+    "docs/closure-evidence/AppShell-closure-13.json",
+    "examples/showcase/app_shell.rs",
+    "tests/app_shell.browser.mjs",
+    "tests/app_shell_closure.browser.mjs",
+    "tests/app_shell_closure.rs"
+  ],
+  "rust": ["app_shell", "app_shell_closure"],
+  "browser": ["app_shell", "app_shell_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/AppShell.json"],
+      "status": "passed",
+      "detail": "Validated preparation report, retained branch SHA, exact changed paths, ancestry, shared-path rationales and suite existence after returning to detached QUEUE_TIP."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all eight staged extraction files before the component commit."
+    },
+    {
+      "command": ["node", "--check", "tests/app_shell.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on extracted component branch; no browser was started."
+    },
+    {
+      "command": ["node", "--check", "tests/app_shell_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on extracted component branch; no browser was started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open('docs/closure-evidence/AppShell-closure-' + suffix + '.json')) for suffix in ['05', '09', '13']]"],
+      "status": "passed",
+      "detail": "Parsed all three extracted evidence files with the equivalent inline Python script. Historical evidence claims were preserved, not reverified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "app_shell", "--test", "app_shell_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator with bounded build resources; no Cargo, dx, formatting, Clippy, wasm or full CI checks run during preparation."
+    },
+    {
+      "command": ["node", "tests/app_shell.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred to coordinator; no Chrome or showcase service started."
+    },
+    {
+      "command": ["node", "tests/app_shell_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred to coordinator; safe-area geometry requires Chromium Emulation.setSafeAreaInsetsOverride support."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and full CI on the exact component head before publishing.",
+    "QUEUE_TIP was recorded as 62a171b7cebef57ca5b3c8a6e7537c7178452d6e before switching. Created prep/component-AppShell with git switch -c at exactly the pinned base in this same assigned worktree; committed extraction and returned to detached QUEUE_TIP before writing this report.",
+    "Reviewed AppShell records directly with git show at the immutable saved-wave tip in .pi/agent-queues/agent-03.json. Closure-01 remains failed: slots_remain_in_order_and_collapse_is_owned_by_each_side_nav panicked outside a Dioxus runtime after two repair attempts. No failed patch was recovered or redone. Closure-05/09/13 applied records are historical local integration only; parent review remains held for coordinator review after every requirement and manual/prose gate is resolved.",
+    "Compared allowed paths against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. Eight files differ from the pinned base, so this is not no-change. Extracted their final saved contents only; no queue integration commits, generated CSS, plans, checklist or integration ledger included.",
+    "Reviewed imports/exports, CSS, fixture ownership and showcase mounting: AppShell production modules and mobile-nav stylesheet have no saved/base diff; the pinned base exports AppShellBreakpoint/AppShellMobileContent/use_app_shell_mobile and supports TopNav/SideNav label props and Button aria-disabled behavior. AppShellExamples is already mounted by examples/showcase.rs. Browser helper tests/card_metrics.mjs exists unchanged. No tests/fixtures/app-shell-closure files exist at the saved tip; tests use local supplemental fixtures and existing catalog examples, not raster fixtures. No prerequisite port is needed for this extraction.",
+    "Unresolved migration gates remain in saved notes/evidence: Theme-resolved breakpoint metadata from src/theme/component.rs and cross-owner approval for integration; upstream-owned mobile slot/collapse/render modes in src/top_nav/component.rs and src/side_nav/component.rs for arbitrary composition; consumer viewport-fit=cover in examples/showcase.rs. Built-in and standard-composition coverage does not claim those capabilities.",
+    "AppShell:10–16 appearance remains blocked on reproducible original-pin captures or a runnable capture fixture with viewport/DPR/theme/fonts/assets/crop metadata and an actual output image comparison. DOM/geometry checks are not pinned appearance proof. Physical-phone safe-area checks, spoken output, cross-browser interaction, remaining paint/RTL/height/padding checks and coordinator parent approval remain unverified. No manual, raster or approval evidence was fabricated."
+  ],
+  "shared_changes": {
+    "docs/app-shell-port.md": "Append-only AppShell closure-05, closure-09 and closure-13 notes, including historical assertion repairs and all fidelity/manual/reference blockers. Existing base notes remain intact; no other component documentation imported.",
+    "examples/showcase/app_shell.rs": "All hunks are AppShell-owned: add breakpoint/content imports; add ClosureMobileExamples supplemental controlled/disabled/custom/breakpoint/focus fixtures; name Workspace TopNav and SideNav landmarks; mount supplemental fixtures inside existing AppShellExamples. Existing seven catalog arrangements and shared showcase root are not replaced.",
+    "tests/app_shell.browser.mjs": "AppShell custom-trigger assertions only: aria-controls/expanded, context text and labels, no nested shell, focus restoration; replace obsolete native-disabled selector with existing Button aria-disabled contract and assert unavailable trigger cannot open a drawer. Original unrelated assertions remain unchanged."
+  }
+}
