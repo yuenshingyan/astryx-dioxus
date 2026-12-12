@@ -1,0 +1,82 @@
+{
+  "component": "TypeaheadItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TypeaheadItem",
+  "commit": "3cf8da88eb13a451863ff25a58fb814d955f881f",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TypeaheadItem-closure-01.json",
+    "docs/typeahead-item-port.md",
+    "examples/showcase/typeahead_item.rs",
+    "tests/fixtures/typeahead-item-closure/README.md",
+    "tests/fixtures/typeahead-item-closure/reference.html.gz",
+    "tests/fixtures/typeahead-item-closure/reference.tsx",
+    "tests/typeahead_item.browser.mjs",
+    "tests/typeahead_item.rs",
+    "tests/typeahead_item_closure.browser.mjs"
+  ],
+  "rust": ["typeahead_item"],
+  "browser": ["typeahead_item", "typeahead_item_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/TypeaheadItem.json"],
+      "status": "passed",
+      "detail": "Validated report schema, exact branch tip, pinned-base ancestry, changed-file scope, shared-path rationales, whitespace and declared suite existence; not runtime verification."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Passed on the staged nine-file extraction before the component commit; unstaged diff whitespace check also passed."
+    },
+    {
+      "command": ["node", "--check", "tests/typeahead_item.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved interaction suite parses; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/typeahead_item_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved raster suite parses; no screenshots or pixel comparisons executed."
+    },
+    {
+      "command": ["python3", "-"],
+      "status": "passed",
+      "detail": "Parsed closure evidence JSON; decompressed saved reference.html.gz, checked SHA-256 2eb5c68405080e8ccde9ab6e35c069d6218aa00ca82a8a0ed4ff5f0426f2fd2d and presence of upstream pin 476a3153417dbf75c565f7df05b0784e94ddd59e. Integrity only, not independent reference generation or visual verification."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "typeahead_item"],
+      "status": "not-run",
+      "detail": "Rust runtime/SSR verification deferred to coordinator; no Cargo, dx, builds, or services started."
+    },
+    {
+      "command": ["node", "tests/typeahead_item.browser.mjs"],
+      "status": "not-run",
+      "detail": "Interaction/accessibility suite deferred to coordinator with bounded browser resources."
+    },
+    {
+      "command": ["node", "tests/typeahead_item_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Pinned Basic, Showcase, and disabled RTL row raster comparisons deferred; zero-pixel assertions retained unchanged."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was bdab09b24fc2212be360e3facd9a64967b7fdea3. Created the component branch with git switch -c from the exact pinned base in this assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites, example checks and full CI on the exact component head before publishing; full Cargo, Clippy, formatting and wasm checks were not run here.",
+    "Read the TypeaheadItem assignments via git show at the immutable source in .pi/agent-queues/agent-07.json. TypeaheadItem-closure-01 has saved applied commit b2e3c7833d456bd94089e8b9cd5699e0a0481d01; applied is historical local integration, not completion. TypeaheadItem-parent-review remains held for coordinator review. No failed TypeaheadItem assignment is recorded in that plan; no recovery state or hold was changed.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to source and pinned preparation base to source. The nine extracted files still differ on the base. Production src/typeahead, relevant component CSS and tests/card_metrics.mjs have no base-to-source changes. Required exports, source grouping, local search source, custom renderer, Avatar, fonts, and TypeaheadItemExamples mount already exist on the pinned base; no missing extraction prerequisite was identified.",
+    "Excluded docs/typeahead-port.md: its entire saved diff is Typeahead-closure-17 With Validation evidence and repairs, not TypeaheadItem ownership. No whole shared file containing another component's changes was restored. No generated CSS, plans, checklist or publication ledger was extracted.",
+    "Preserved the port notes' unresolved migration decisions: legacy standalone BaseTypeahead lacks grouped source entries and needs approval for an additive grouped-search API or acceptance of TypeaheadWithOptions; pinned parent combines noncontiguous groups and puts ungrouped results first, requiring a parent-owned ordering decision. These are existing parity/approval gates, not missing APIs for these saved contiguous-group tests.",
+    "Saved evidence and fixture provenance were retained, not regenerated or newly verified. Raster suite still needs coordinator execution after its saved viewport-crop repair. Its coverage is row content only, not field/popup placement or interaction styling. Manual device, assistive-technology and spoken-output checks remain unperformed; parent closure remains held."
+  ],
+  "shared_changes": {
+    "docs/typeahead-item-port.md": "Only TypeaheadItem changes: replace the old check-summary bullet with closure-01 evidence, saved crop-repair history and explicit unrun checks; expand the existing grouping parity paragraph with the unresolved legacy API approval and parent ordering gates. No unrelated Typeahead validation notes copied.",
+    "examples/showcase/typeahead_item.rs": "Only add Grouped source results heading/mount inside the existing TypeaheadItem section and the private GroupedAssigneeTypeahead using existing PEOPLE/person_option and TypeaheadOption::group. Existing imports, renderer recipes and shared showcase root remain unchanged.",
+    "tests/typeahead_item.browser.mjs": "Only TypeaheadItem heading checks, contiguous source-group parent assertion, default/custom row equivalence, enabled opacity and updated suite success text. Existing RTL, accessible text, filter and selection assertions remain intact.",
+    "tests/typeahead_item.rs": "Only add the saved equality test for default versus explicit enabled/ignored group label-only output, preserving all existing SSR assertions and public APIs.",
+    "tests/typeahead_item_closure.browser.mjs": "New TypeaheadItem-only offline reference integrity and row raster comparison suite. Reuses the already-present card_metrics helper and existing Basic/Showcase/narrow fixtures; retains exact pixel assertions and saved viewport crop repair without importing shared helper changes."
+  }
+}
