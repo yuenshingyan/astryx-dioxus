@@ -27,6 +27,30 @@ pub(super) fn TypeaheadItemExamples() -> Element {
                 item: TypeaheadItemContent { label: "Charlie Brown — Product Manager".into(), element: None },
                 description: "Product management and planning", icon: rsx! { Avatar { name: "Charlie Brown", "aria-hidden": "true" } },
             }
+            h3 { "Grouped source results" }
+            GroupedAssigneeTypeahead {}
+        }
+    }
+}
+
+#[component]
+fn GroupedAssigneeTypeahead() -> Element {
+    let mut value = use_signal(|| None::<TypeaheadOption>);
+    let options = [None, Some("Design and Product"), Some("Design and Product")]
+        .into_iter()
+        .zip(PEOPLE)
+        .enumerate()
+        .map(|(index, (group, person))| TypeaheadOption {
+            group: group.map(String::from),
+            ..person_option((index, person))
+        })
+        .collect();
+    rsx! {
+        div { id: "typeahead-item-grouped",
+            TypeaheadWithOptions {
+                label: "Grouped assignees", value: value(), on_change: move |next| value.set(next),
+                has_entries_on_focus: true, search_source: TypeaheadSearchSource::Local(options),
+            }
         }
     }
 }

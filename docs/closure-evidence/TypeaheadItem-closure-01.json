@@ -1,0 +1,11 @@
+{
+  "assignment": "TypeaheadItem-closure-01",
+  "requirements": {
+    "TypeaheadItem:01": "The pinned props document no visual variant. The Rust suite asserts label-only output without a description or disabled marker, and optional leading artwork before the content, a secondary description, and the disabled marker without option semantics. Browser assertions check enabled opacity 1, disabled opacity 0.5, and RTL ellipsis; the raster suite requires zero differing pixels for the pinned narrow disabled row.",
+    "TypeaheadItem:02": "The Rust suite asserts identical label-only markup with and without the ignored quoted group attribute and checks the legacy BaseTypeahead default. The browser suite compares label/description/avatar tuples from the default and Basic custom renderers, and asserts that TypeaheadOption::group creates the named Design and Product parent containing Bob and Charlie, leaving Alice ungrouped. The legacy standalone BaseTypeahead API cannot represent grouped source results; a parent API decision remains open.",
+    "TypeaheadItem:03": "The browser suite asserts the TypeaheadItem — Basic heading, all three Basic label/description pairs without avatars and that the mixed-case query bOb leaves Bob Smith / Designer. The raster suite compares all three result rows with the pinned description-only renderItem recipe and asserts zero differing pixels.",
+    "TypeaheadItem:04": "The browser suite asserts the TypeaheadItem and Typeahead Item headings and four initial Showcase label/description/avatar tuples, then searches eVE, checks Eve Davis / QA Engineer with an avatar, and selects her. The raster suite compares the four initial rows against the pinned medium-avatar renderItem recipe and asserts zero differing pixels."
+  },
+  "rust": ["typeahead_item"],
+  "browser": ["typeahead_item", "typeahead_item_closure"]
+}

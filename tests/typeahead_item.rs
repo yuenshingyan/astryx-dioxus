@@ -28,6 +28,22 @@ fn default_layout_forwards_attributes_without_option_semantics() {
 }
 
 #[test]
+fn group_and_explicit_enabled_leave_label_only_content_unchanged() {
+    let item = TypeaheadItemContent {
+        label: "Alice".into(),
+        element: None,
+    };
+    let default_html = render_element(rsx! { TypeaheadItem { item: item.clone() } });
+    let explicit_html = render_element(rsx! {
+        TypeaheadItem { item, is_disabled: false, "group": "People" }
+    });
+    assert_eq!(explicit_html, default_html);
+    assert!(default_html.contains("class=\"astryx-typeahead-item__label\">Alice</span>"));
+    assert!(!default_html.contains("data-disabled="));
+    assert!(!default_html.contains("astryx-typeahead-item__description"));
+}
+
+#[test]
 fn base_typeahead_defaults_to_enabled_label_only_content() {
     let html = render(|| {
         rsx! {

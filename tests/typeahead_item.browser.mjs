@@ -6,6 +6,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Network.setBlockedURLs', {urls: ['https://*']});
   await send('Page.navigate', {url: process.env.SHOWCASE_URL ?? 'http://127.0.0.1:8175'});
   await waitFor(`!!document.getElementById('typeahead-item-narrow')`);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#typeahead-item-examples > :is(h2, h3)'),
+    heading => heading.textContent).slice(0, 3)`), ['TypeaheadItem', 'TypeaheadItem — Basic', 'Typeahead Item']);
   assert.deepEqual(await evaluate(`(() => {
     const item = document.getElementById('typeahead-item-narrow');
     const [icon, content] = item.children;
@@ -27,13 +29,33 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const showcase = input('typeahead-item-people');
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
+
+  const grouped = input('typeahead-item-grouped');
+  await evaluate(`${grouped}.focus()`);
+  await waitFor(`${rows(grouped)}?.length === 3`);
+  const defaultContent = await evaluate(content(grouped));
+  assert.deepEqual(await evaluate(`(() => {
+    const popup = ${listbox(grouped)};
+    const names = owner => Array.from(owner.querySelectorAll('[role=option] .astryx-typeahead-item__label'),
+      label => label.textContent);
+    return Array.from(popup.children, owner => [owner.getAttribute('role'),
+      document.getElementById(owner.getAttribute('aria-labelledby'))?.textContent ?? null,
+      names(owner)]);
+  })()`), [
+    ['presentation', null, ['Alice Johnson']],
+    ['group', 'Design and Product', ['Bob Smith', 'Charlie Brown']],
+  ], 'source group creates a named parent, not a per-item attribute');
+
   await evaluate(`${basic}.focus()`);
   await waitFor(`${rows(basic)}?.length === 3`);
-  assert.deepEqual(await evaluate(content(basic)), [
+  const basicContent = await evaluate(content(basic));
+  assert.deepEqual(basicContent, [
     ['Alice Johnson', 'Engineer', false],
     ['Bob Smith', 'Designer', false],
     ['Charlie Brown', 'Product Manager', false],
   ]);
+  assert.deepEqual(defaultContent, basicContent, 'default and custom TypeaheadItem renderers share the same result content');
+  assert.equal(await evaluate(`getComputedStyle(${rows(basic)}[0].querySelector('.astryx-typeahead-item')).opacity`), '1');
   const {nodes} = await send('Accessibility.getFullAXTree');
   for (const name of ['Alice Johnson', 'Product management and planning']) {
     assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'StaticText' && node.name?.value === name), name);
@@ -57,5 +79,5 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${showcase}.value === 'Eve Davis' && ${showcase}.getAttribute('aria-expanded') === 'false'`);
 
   assert.deepEqual(exceptions, []);
-  console.log('TypeaheadItem: interactive rows, RTL artwork placement, dimming, and accessible text passed');
+  console.log('TypeaheadItem: default and custom results, source grouping, RTL, dimming, and accessible text passed');
 });
