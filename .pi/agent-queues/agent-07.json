@@ -241,7 +241,11 @@
       "examples/showcase.rs",
       "examples/showcase/icon.rs",
       "tests/icon.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "45d01c691e1d71630a2eaf8e9cfd55d4f420b246"
+    }
   },
   {
     "id": "prepare-CommandPaletteItem",
