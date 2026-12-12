@@ -597,7 +597,11 @@
       "tests/field_label_closure.browser.mjs",
       "tests/field_status.browser.mjs",
       "tests/field_status_announcement.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ef10f955a5238a7e5b38bddd600cb314945d9818"
+    }
   },
   {
     "id": "prepare-Popover",
