@@ -382,7 +382,11 @@
       "examples/showcase.rs",
       "examples/showcase/code_block.rs",
       "tests/code_block.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e00ef1e77f11eb5babf5d282a280e69b0e33e378"
+    }
   },
   {
     "id": "prepare-useTableRowStatus",
