@@ -768,7 +768,11 @@
       "tests/side_nav_item_closure.rs",
       "tests/side_nav_section.browser.mjs",
       "tests/side_nav_section_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1062abcd8801077c32318556c6a470db262542be"
+    }
   },
   {
     "id": "prepare-OverflowList",
