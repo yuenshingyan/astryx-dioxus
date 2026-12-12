@@ -1,7 +1,9 @@
 use dioxus::prelude::*;
 use dioxus_ssr::render;
 
-use astryx_dioxus::{CheckboxIndicatorState, CheckboxList, CheckboxListItem, ItemAlign, List};
+use astryx_dioxus::{
+    Badge, CheckboxIndicatorState, CheckboxList, CheckboxListItem, ItemAlign, List,
+};
 
 fn render_item(app: fn() -> Element) -> String {
     let mut dom = VirtualDom::new(app);
@@ -63,7 +65,7 @@ fn aria_label_replaces_rich_label_reference_without_naming_the_row() {
     let html = render_item(|| {
         rsx! {
             List {
-                CheckboxListItem { label: rsx! { strong { "Pro plan Recommended" } },
+                CheckboxListItem { label: rsx! { span { "Pro plan " Badge { label: "Recommended" } } },
                     "aria-label": "Pro plan Recommended option", description: Some("".into()),
                 }
             }
@@ -81,10 +83,9 @@ fn aria_label_replaces_rich_label_reference_without_naming_the_row() {
         html.contains(">Pro plan Recommended option</label>"),
         "{html}"
     );
-    assert!(
-        html.contains("<strong>Pro plan Recommended</strong>"),
-        "{html}"
-    );
+    assert!(html.contains("<span>Pro plan "), "{html}");
+    assert!(html.contains("astryx-badge"), "{html}");
+    assert!(html.contains(">Recommended</span>"), "{html}");
 }
 
 #[test]
