@@ -1,0 +1,16 @@
+{
+  "assignment": "ChatLayout-closure-01",
+  "requirements": {
+    "ChatLayout:01": "Production unchanged after reviewing pinned ChatLayout.tsx and ChatLayout.doc.mjs at 476a3153417dbf75c565f7df05b0784e94ddd59e. chat_layout Rust tests assert compact, default balanced, and spacious data-density. chat_layout.browser compares all three computed message max-width/inset, composer inline/end padding, blur height/filter, composer-inner cap, and density-specific mask gradient; expanded assertions are syntax-checked, not browser-executed here. BLOCKED for pinned appearance: reproducible original captures (all three densities with theme, fonts, viewport, browser/version and pin provenance) and an executable raster comparison fixture are missing. Computed-style assertions do not prove visual parity.",
+    "ChatLayout:02": "Existing chat_layout.browser compares short-panel scrollHeight/clientHeight, sticky position and dock/root bottom edges; verifies the empty prompt's vertical midpoint equals the empty area's midpoint, and checks external fixed dock height is reserved in message padding. Added comparisons require message-area position static, flexGrow 1 and flexShrink 0 for all three densities. Browser execution deferred to coordinator. empty_layout_preserves_dock_and_omits_hidden_scroll_action and custom_action_replaces_the_default assert empty substitution versus populated children. Frosted paint parity shares the ChatLayout:01 capture/comparison blocker; no manual device claims.",
+    "ChatLayout:03": "Existing executable chat_layout Rust suite: default_density_and_scroll_action_render_in_internal_mode asserts integrated Scroll to bottom name; custom_action_replaces_the_default asserts custom Jump content and absence of the default; empty_layout_preserves_dock_and_omits_hidden_scroll_action asserts Hidden removal (the Rust adapter for upstream null). Existing chat_layout.browser dispatches a real pointer click on the custom action and then asserts no empty-state/default-scroll-button element remains. Cargo and Chrome execution deferred as instructed.",
+    "ChatLayout:04": "chat_layout_closure.browser passes three Node controller contract tests: one_live_layout_owns_a_target_and_releases_it_on_disconnect asserts rejected competing owner, no root fallback or extra listeners, original important anchoring restored, observers removed, reserved room removed, and successful reacquisition; root_parent_and_document_following_and_action_use_the_same_target asserts pinned growth and activation affect the same selected target, unlocked growth preserves reading position, target switching disconnects old observers, and document listeners clean up; unresolved_or_nonancestor_external_target_never_falls_back_to_root asserts invalid targets remain inactive. These execute production JS with mocked browser/bridge boundaries, not DOM layout. Existing chat_layout.browser supplies real-browser internal/ancestor/document scroll, unread, target-switch and cleanup assertions; not run here. Source docs retain one-layout-per-scroll-context guidance."
+  },
+  "rust": [
+    "chat_layout"
+  ],
+  "browser": [
+    "chat_layout",
+    "chat_layout_closure"
+  ]
+}

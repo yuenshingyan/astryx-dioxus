@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "8d99c4b65050edb4c25efb905ec1e4a4cb747b95",
+  "publication_checkpoint": "a51875789f45fb6ad51a099db5028cde76886dd2",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -290,7 +290,7 @@
     {
       "component": "ChatDictationButton",
       "agent": "agent-05",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatDictationButton.json",
       "prepared_commit": "0aabcb1d1c9d711bd24e2b43fc2b01c0817a11a7",
       "receipt_id": "6970ba63035e896521510e4d8be6dd1743d8eba6b7e5ad5640e3c4a18aac45da",
@@ -303,7 +303,10 @@
       ],
       "browser": [
         "chat_dictation_button"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/282",
+      "merge_commit": "a51875789f45fb6ad51a099db5028cde76886dd2",
+      "publication_head": "e00757167d83279e2e22e2ed851b07046e497065"
     },
     {
       "component": "ChatLayout",
