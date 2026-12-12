@@ -338,7 +338,11 @@
       "docs/closure-evidence/Citation-closure-05.json",
       "tests/citation.browser.mjs",
       "tests/citation_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "48f777eaf9e6dd016c6eae690c4ef23401ffd5c3"
+    }
   },
   {
     "id": "prepare-CommandPaletteInput",
