@@ -1,0 +1,30 @@
+{
+  "component": "CheckboxInput",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/293",
+  "merge_commit": "458c267f27db9de480670db3a208c60f56b780da",
+  "publication_head": "175737b050d94980db0e7535c6e3ffbf7f892b26",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "24387d406f285f027e93b219eebcdae04e4d36159475dd91b71f2372ef5840ed",
+  "focused_checks": {
+    "rust": [
+      "checkbox_input",
+      "checkbox_input_closure"
+    ],
+    "browser": [
+      "checkbox_input",
+      "checkbox_input_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49019720745",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49019725584",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CheckboxInput.json. No migration closure is claimed."
+  ]
+}
