@@ -1,0 +1,55 @@
+{
+  "component": "useTableSortable",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useTableSortable",
+  "commit": "35f434eab8a812b20f0aa0a71066848c1d77b66d",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useTableSortable-closure-01.json",
+    "docs/use-table-sortable-port.md",
+    "tests/use_table_sortable_closure.rs"
+  ],
+  "rust": ["use_table_sortable_closure", "use_table_sortable_state"],
+  "browser": ["use_table_sortable_state"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the staged three-file component extraction before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/use_table_sortable_state.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, using the existing browser suite on the pinned-base component branch."
+    },
+    {
+      "command": ["python3", "-B", "-m", "json.tool", "docs/closure-evidence/useTableSortable-closure-01.json"],
+      "status": "passed",
+      "detail": "Saved closure evidence parses; its partial requirement and blocker are preserved verbatim."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_table_sortable_closure", "--test", "use_table_sortable_state"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator under bounded build resources; no Cargo or dx invoked."
+    },
+    {
+      "command": ["node", "tests/use_table_sortable_state.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Chrome or services started. Full CI, formatting, CSS bundle, lint and WebAssembly checks also not run."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was 399c5113926e8d68a236959768c4516fa4d74797; the same assigned worktree returned to detached QUEUE_TIP before this report was written.",
+    "Read the saved source plans at the immutable tip: agent-04 useTableSortable-closure-01 was applied at a85494407a030aa66b81683e92f204c2a767fd82; parent-review remains held for coordinator review. No other useTableSortable assignment was found in the ten saved queue plans. Applied is not completion.",
+    "Compared original baseline to saved tip and pinned preparation base to saved tip. The three extracted files are absent on pinned main, and are copied byte-for-byte from the final saved tip. The saved assignment changed only these three files, with no production implementation.",
+    "Existing sortable module files, public sorting exports, explicit-header TableData API, sorting CSS, showcase use_table_sortable_state fixture and its mounts already exist on pinned base. No prerequisite is missing for the saved tests. Overlapping shared candidates belong to other saved work: filtering CSS and header wiring, generated TableColumn headers, pagination, selection/tree changes, infinite-scroll lifecycle tests, primitive table changes, and sortable-state follow-up tests/notes were not extracted. No shared-file hunks changed.",
+    "The historical terminated sortable assignment without a saved patch remains unrecovered, as recorded in the saved port notes. No missing implementation was redone and no assertions were weakened.",
+    "Migration gate useTableSortable:04 remains open: TablePlugins lacks plugins.sort. Completing it requires approval for a public struct-literal-breaking API change and permission to update examples/showcase/use_table_infinite_scroll.rs and tests/use_table_infinite_scroll.rs, or approval of another public composition contract. The explicit adapter evidence does not close it. This gate does not prevent extracting the existing adapter coverage.",
+    "Saved evidence is behavioral only, not raster parity, manual device testing, or spoken-output verification. Those gates are not claimed satisfied. Parent closure and any approval remain coordinator-owned; generated CSS, plans, checklist and integration ledger are excluded."
+  ],
+  "shared_changes": {}
+}
