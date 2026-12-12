@@ -1,0 +1,58 @@
+{
+  "component": "useImageMode",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_image_mode", "use_image_mode_closure"],
+  "browser": ["use_image_mode", "use_image_mode_closure"],
+  "dependencies": [
+    "Register examples/showcase/use_image_mode.rs and render UseImageModeExamples in examples/showcase.rs before mounted source-change/error-to-MediaTheme assertions can run. This prerequisite is outside the allowed extraction paths."
+  ],
+  "blockers": [
+    "Pinned base has no UseImageModeExamples registration or mount in examples/showcase.rs. Saved closure-05 evidence explicitly marks mounted verification BLOCKED; tests/use_image_mode.browser.mjs skips that case without USE_IMAGE_MODE_SHOWCASE_URL. Coordinator must supply the mount, served build and URL; this preparation does not implement them."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component branch at the pinned base; no extraction made because of the missing showcase prerequisite."
+    },
+    {
+      "command": ["node", "--check", "--input-type=module"],
+      "status": "passed",
+      "detail": "Checked each saved browser suite via git show piped to Node stdin: tests/use_image_mode.browser.mjs and tests/use_image_mode_closure.browser.mjs. Syntax only, no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json, subprocess; [json.loads(subprocess.check_output(['git', 'show', 'ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:docs/closure-evidence/useImageMode-closure-' + n + '.json'])) for n in ['01', '05']]"],
+      "status": "passed",
+      "detail": "Parsed both immutable saved closure-evidence JSON files. Their historical claims are not new runtime evidence."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_image_mode", "--test", "use_image_mode_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks forbidden for this queue; coordinator must run focused Rust suites after resolving prerequisite and extracting saved changes."
+    },
+    {
+      "command": ["node", "tests/use_image_mode.browser.mjs"],
+      "status": "not-run",
+      "detail": "No Chrome or service started. Mounted assertions require the registered example and USE_IMAGE_MODE_SHOWCASE_URL."
+    },
+    {
+      "command": ["node", "tests/use_image_mode_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser execution deferred to coordinator; numeric and DOM assertions are not raster or manual verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 29098df336f633f249d3247b0380fdc80ea496a3. Created prep/component-useImageMode with git switch -c exactly at fdf5313b379dd8fd7b66fbbd2999417881c833a5 in the assigned worktree; retained that unmodified branch at the base and returned this same worktree to detached QUEUE_TIP before writing this report. No component extraction commit or placeholder was created.",
+    "Read the useImageMode entries in .pi/agent-queues/agent-03.json using git show at the immutable source. Both closure assignments retain recovery.previous_result failed (worker exited with code 143), later applied results daa15d2143eb0596ffa6d72caf5838fa13738c35 and 2d96fa15620f4907438e8c3bf4913e490e5844c0, and the coordinator-only parent-review hold. Applied is not completion; no failed work or holds were reset.",
+    "Reviewed the final seven-path saved diff against pinned base and the original baseline. All seven candidates have saved changes not on the pinned base, so this is not no-change. Hook Rust/JS and showcase implementation have no saved-wave changes; existing public exports include ImageMode, UseImageModeOptions, use_image_mode, MediaTheme and MediaThemeMode. The missing showcase mount, not a missing hook API, prevents mounted coverage.",
+    "The saved additions are evidence, port notes and focused tests only. Browser tests import existing card_metrics.mjs and read the existing hook bridge; closure browser images are generated offline, not missing fixture files. No component-owned CSS changes or shared-file hunks were extracted. Generated CSS, plans, checklist and ledger remain untouched.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Cargo, dx, Chrome and example builds were not run. Parent approval remains held. Manual narrow/wide caption placement, crop and contrast, first-client-frame and other-browser checks remain open. Exact photo/raster parity still needs tests/fixtures/media-theme/moody-scene-horizontal-1.png; the existing showcase uses night_forest.png instead. No manual, raster or approval evidence is fabricated."
+  ],
+  "shared_changes": {}
+}

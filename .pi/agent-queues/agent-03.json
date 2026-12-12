@@ -495,7 +495,11 @@
       "tests/use_image_mode.rs",
       "tests/use_image_mode_closure.browser.mjs",
       "tests/use_image_mode_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "bf8c737693ca5df0fd7b7d5b10f4eae655100ec5"
+    }
   },
   {
     "id": "prepare-ToggleButtonGroup",
