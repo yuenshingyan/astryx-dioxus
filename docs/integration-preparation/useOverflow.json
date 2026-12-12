@@ -1,0 +1,54 @@
+{
+  "component": "useOverflow",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_overflow"],
+  "browser": ["use_overflow"],
+  "dependencies": [
+    "The saved src/lib.rs re-export pub use hooks::use_overflow::standalone::{UseOverflow, UseOverflowBehavior, UseOverflowOptions, use_overflow}; must be authorized as an extraction path or supplied by a coordinated prerequisite. It is absent from the pinned base."
+  ],
+  "blockers": [
+    "src/lib.rs is outside the allowed candidate files. Extracting only the nine allowed saved paths would leave the hook inaccessible from the public crate API and tests/use_overflow.rs imports unresolved. Do not weaken tests or change the saved API to bypass this missing shared-file hunk."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b", "ec5ee244", "--", "docs/use-overflow-port.md", "src/hooks/use_overflow.rs", "src/hooks/use_overflow", "tests/use_overflow.rs", "tests/use_overflow.browser.mjs", "docs/closure-evidence/useOverflow-closure-01.json", "docs/closure-evidence/useOverflow-closure-05.json"],
+      "status": "passed",
+      "detail": "Saved candidate diff has no whitespace errors."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Run separately on stdin from git show ec5ee244:src/hooks/use_overflow/dom.js and git show ec5ee244:tests/use_overflow.browser.mjs; syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed both saved useOverflow closure evidence JSON files with json.loads; inspected the ledger entry and its recorded .pi/agent-queues/agent-09.json assignments via git show at the immutable source."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_overflow"],
+      "status": "not-run",
+      "detail": "Runtime/build checks forbidden for preparation; coordinator must run the focused Rust suite after resolving the extraction boundary."
+    },
+    {
+      "command": ["node", "tests/use_overflow.browser.mjs"],
+      "status": "not-run",
+      "detail": "No Chrome, service, or browser runtime started; coordinator owns browser verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 8b8dd46fa34829e9f989fe5e31080ad737cedb78. Created prep/component-useOverflow exactly at the pinned base in this assigned worktree, then returned to detached QUEUE_TIP before writing this report. The retained branch is unchanged at fdf5313b379dd8fd7b66fbbd2999417881c833a5; there is no extraction commit or placeholder implementation.",
+    "Reviewed the final saved diff against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and the preparation base. All nine candidate paths still have saved changes relative to the base, so this is not no-change. The private OverflowList controller is left unchanged; OverflowCollapseFrom and the browser card_metrics.mjs withTarget helper already exist on the base. src/hooks/mod.rs already declares use_overflow.",
+    "Saved source plan records closure-01 and closure-05 as applied (db9bb2018212d172ba92adedd0ea8a7b490312c6 and ff5bcdb73a0a82245e29fa786a9afb59eecad656), not component completion. No failed useOverflow assignment is recorded. useOverflow-parent-review remains held for coordinator review of every requirement and prose/manual closure gate.",
+    "The hook has no CSS or built-in markup; browser fixtures own inline layout and load the production JS module without a showcase route. No saved use_overflow showcase mount or separate raster fixture was added. No generated CSS, plans, checklist, ledger, unrelated showcase, or shared-file changes were extracted.",
+    "Port notes explicitly disclaim Rust-to-WASM end-to-end verification, WASM first-paint timing, and raster parity. The historical 1,920 fit-case comparison is retained source documentation, not newly reproduced evidence. No manual, spoken-output, raster, or approval gate was performed or fabricated; applicable gates and parent approval remain with the coordinator.",
+    "Preparation is NOT runtime verification or migration completion. Full Cargo, formatting, Clippy, WASM, browser, and CI checks were not run."
+  ],
+  "shared_changes": {}
+}
