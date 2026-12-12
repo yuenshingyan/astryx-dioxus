@@ -38,7 +38,7 @@ struct Fixture {
 
 fn app() -> Element {
     let fixture = use_context_provider(|| Fixture {
-        pages: Signal::new(SnapPages::default()),
+        pages: Signal::new(SnapPagingOptions::default().pages),
         should_replace: Signal::new(false),
     });
     let first = use_snap_paging(SnapPagingOptions {
@@ -87,8 +87,11 @@ fn keeps_the_first_capability_and_applies_its_live_option() {
 }
 
 #[test]
-fn boolean_snap_does_not_render_a_paging_asset() {
-    let html = render_element(rsx! { Carousel { slides: slides(), has_snap: true } });
-    assert!(html.contains("data-snap=\"true\""), "{html}");
-    assert!(!html.contains("data-snap-paging"), "{html}");
+fn ordinary_carousels_do_not_render_a_paging_asset() {
+    let unsnapped = render_element(rsx! { Carousel { slides: slides() } });
+    assert!(!unsnapped.contains("data-snap"), "{unsnapped}");
+
+    let native_snap = render_element(rsx! { Carousel { slides: slides(), has_snap: true } });
+    assert!(native_snap.contains("data-snap=\"true\""), "{native_snap}");
+    assert!(!native_snap.contains("data-snap-paging"), "{native_snap}");
 }
