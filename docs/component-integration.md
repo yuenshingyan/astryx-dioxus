@@ -23,8 +23,9 @@ counts from the last queue run. Saved `applied` means local integration only.
 | useTableFilterState | [#248](https://github.com/yuenshingyan/astryx-dioxus/pull/248) | `8671e3e3fb133d4819eb21252a3b64ee8dbd0cc8` |
 | Divider | [#249](https://github.com/yuenshingyan/astryx-dioxus/pull/249) | `5d094598105706ed54be2bd39955404d20353ffd` |
 | Toolbar | [#250](https://github.com/yuenshingyan/astryx-dioxus/pull/250) | `4049bb81f2cd5ec8cb9668f1b4e9995b1e6a3070` |
+| ChatSystemMessage | [#252](https://github.com/yuenshingyan/astryx-dioxus/pull/252) | `b0bc17557354c5787e5802017501c03133f952fb` |
 
-All three had passing focused checks and both full CI runs before merge. Toolbar
+All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
 ## Integration procedure
