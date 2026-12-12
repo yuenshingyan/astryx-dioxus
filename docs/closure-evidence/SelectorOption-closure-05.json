@@ -1,0 +1,8 @@
+{
+  "assignment": "SelectorOption-closure-05",
+  "requirements": {
+    "SelectorOption:05": "selector_option asserts Editor initially, the four ordered role labels and descriptions with small decorative SVGs, Editor selected on the owning option, and keyboard selection of Viewer with focus restored. selector_option_closure checks paint in every icon, label, and description region and compares every RGBA pixel of the four live rows against an offline capture of the pinned template's renderOption output in Neutral light; Selector-owned chrome and placement are outside the crop. Browser execution is delegated to the coordinator."
+  },
+  "rust": [],
+  "browser": ["selector_option", "selector_option_closure"]
+}
