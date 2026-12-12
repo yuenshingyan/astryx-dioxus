@@ -1,0 +1,51 @@
+{
+  "component": "createPanGesture",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": [],
+  "browser": [],
+  "dependencies": [
+    "Completed upstream-owned gestures infrastructure: createPan, PanGestureRecognizer, and document-owned GestureHost, with the public createPanGesture factory and its registration.",
+    "Separate usePanGesture hook adapter is required for the side-by-side PanDraggableBox and related hook-only PanPlayingCard examples."
+  ],
+  "blockers": [
+    "Saved changes contain only blocked audit/evidence documents, no factory implementation or focused executable suite. Extracting these records as a component implementation would not resolve the saved failure.",
+    "Saved ownership gate remains unresolved: approval and allowlist expansion for src/gestures/ and required host/recognizer/motion/module registration, or explicit approval to relocate upstream ownership into hooks/utils. Preparation cannot implement prerequisites or change ownership."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component-base checkout; no component extraction was made."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/createPanGesture.json"],
+      "status": "passed",
+      "detail": "Validated blocked report schema and pinned source/base; not runtime evidence."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "bottom_sheet"],
+      "status": "not-run",
+      "detail": "Coordinator-only runtime checks. Saved evidence names bottom_sheet as an existing regression suite, explicitly not focused factory evidence. No focused create_pan_gesture Rust suite exists at source or base."
+    },
+    {
+      "command": ["node", "tests/create_pan_gesture.browser.mjs"],
+      "status": "not-run",
+      "detail": "No focused browser suite exists at source or base; this is a missing suite, not an executable evidence claim. No browser, Cargo, dx, service, or build was started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: ba23c3a3c901b688cb53530d72b97a92579ce854. Created prep/component-createPanGesture with git switch -c at exactly the pinned base in the assigned worktree, made no placeholder/component commit, and returned to detached QUEUE_TIP before writing this report. The retained branch points only to the base, not a prepared extraction.",
+    "Read recorded .pi/agent-queues/agent-01.json assignments using git show at the immutable source. Both closure assignments are saved applied documentation commits (f740d4706fd894da5330a4046617b5817079073d and 22e8d018d2cc8e1966b77ab84573d1c8765c0548); both preserve previous worker-exit-143 failures. Parent review remains held for the coordinator. Applied does not mean component completion.",
+    "Compared original baseline to source and pinned base to source. The only component-owned saved additions are two closure JSON records and docs/create-pan-gesture-port.md, all explicitly BLOCKED; they are absent from the pinned base, so this is not no-change due to prior publication.",
+    "Reviewed shared-file diffs: src/hooks/mod.rs registers unrelated hooks; src/lib.rs adds unrelated APIs; examples/showcase.rs mounts unrelated examples. No createPanGesture import, export, registration, or mount is present, and none of those hunks belongs to this extraction. No component CSS or pan fixture is present in the saved tree; generated CSS is excluded.",
+    "Preparation is NOT runtime verification or migration completion. No focused Rust/browser factory suites exist to declare; rust/browser arrays are intentionally empty. Full CI and runtime checks remain coordinator-owned and not-run.",
+    "Preserve all missing gates: ownership/module approval, local behavior and teardown assertions, keyboard alternatives and reduced-motion checks, hook example dependency, reproducible named-example reference captures and actual raster comparison, and coordinator parent review. No manual device or spoken-output evidence was produced or claimed."
+  ],
+  "shared_changes": {}
+}
