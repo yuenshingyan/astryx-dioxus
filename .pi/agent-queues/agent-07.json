@@ -732,7 +732,11 @@
       "tests/file_input.rs",
       "tests/file_input_closure.browser.mjs",
       "tests/file_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b102b2f760731e04e4a4f3ba6d10dd0d50023344"
+    }
   },
   {
     "id": "prepare-SideNav",
