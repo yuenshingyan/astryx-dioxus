@@ -1,0 +1,25 @@
+{
+  "component": "TableBody",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/269",
+  "merge_commit": "587a3e82b00f212669a8befebcf759af13e51b73",
+  "publication_head": "d917d5afe66b0de215761e82d19ced43dd626265",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "57a85a7a07faa921a3affdac21bd5bfe83e07e79bb0ecd961d219dd239e945ea",
+  "focused_checks": {
+    "rust": ["table_body"],
+    "browser": ["table_body"],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Four Rust tests and the isolated Chrome native-section, style composition, inherited density and row-header suite passed on current main."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48987208592",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48987214770",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Full upstream appearance comparison and manual screen-reader evidence remain outstanding.",
+    "The table/body parent reviews remain held; no migration closure is claimed."
+  ]
+}
