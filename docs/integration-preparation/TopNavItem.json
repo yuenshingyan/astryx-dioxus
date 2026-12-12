@@ -1,0 +1,82 @@
+{
+  "component": "TopNavItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TopNavItem",
+  "commit": "2ec621544bd6b5f765893cb4d123306b3c179872",
+  "worktree": null,
+  "files": [
+    "assets/styles/components/navigation.css",
+    "docs/closure-evidence/TopNavItem-closure-01.json",
+    "docs/closure-evidence/TopNavItem-closure-05.json",
+    "docs/top-nav-item-port.md",
+    "tests/fixtures/top-nav-item-closure/basic-reference.html",
+    "tests/fixtures/top-nav-item-closure/showcase-reference.html",
+    "tests/top_nav_item.browser.mjs",
+    "tests/top_nav_item_closure.browser.mjs"
+  ],
+  "rust": ["top_nav_item"],
+  "browser": ["top_nav_item", "top_nav_item_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Passed on the staged eight-file component extraction before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/top_nav_item.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax check only on the extracted component branch; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/top_nav_item_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax check only on the extracted component branch; no raster capture or comparison executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/TopNavItem-closure-01.json', 'docs/closure-evidence/TopNavItem-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both saved evidence files parsed successfully on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "top_nav_item"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to the coordinator; no Cargo or builds were run."
+    },
+    {
+      "command": ["node", "tests/top_nav_item.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser interaction and accessibility assertions require coordinator-managed showcase and CDP. No services or Chrome started."
+    },
+    {
+      "command": ["node", "tests/top_nav_item_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Pinned-source replay raster comparison deferred; coordinator must regenerate assets/astryx.css and build the showcase first."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/TopNavItem.json"],
+      "status": "passed",
+      "detail": "Report validator passed after returning to detached QUEUE_TIP; validates preparation metadata, not runtime behavior."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was b03be5ba40434350f9b5c64993c6f9cb4f76736e. Created the component branch in this same assigned worktree with git switch -c from the exact pinned preparation base, committed extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser runtime checks, and example checks were not run and remain coordinator-owned.",
+    "Read the TopNavItem assignments in .pi/agent-queues/agent-06.json using git show at the immutable saved-wave tip. Closure-01 and closure-05 were saved applied (fb2028afbe890eec284349b79bfee2e4f77a97a9 and 3f998c1957a3b69f8eb8de504dc58daffe88508d); this is not completion. TopNavItem-parent-review remains held for coordinator review after all requirement and prose/manual gates. No failed TopNavItem assignment was recorded in that source plan.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against the final saved tree. These eight saved changes are absent from the preparation base. Extracted only their final source diff, not queue integration commits.",
+    "Prerequisite review found existing TopNavItem implementation, LinkProvider renderer API, TopNav/TopNavHeading, Icon, disabled-interaction and safe-URL helpers, SSR suite, actual mounted Basic/Showcase examples, and card_metrics.mjs already present on pinned base. Relevant production modules, helpers, showcase module and browser helper have no saved-wave diff requiring extraction. Public TopNavItem exports and TopNavItemExamples module/import/mount already exist; no API or export changes needed.",
+    "Other overlapping candidate port notes and suites belong to TopNav, TopNavHeading, TopNavMegaMenu, TopNavMegaMenuItem and FeaturedCard closure work, not this extraction. Their changes and their distinct missing-reference/held gates remain untouched in the recovery source.",
+    "Saved source replay HTML fixtures and raster assertions are preserved unmodified. They are not published-catalog captures or executed visual evidence. Actual raster comparisons, published Basic/Showcase comparison at narrow widths and themed appearance, manual device and assistive-technology/spoken-output checks remain open. No approval or parent closure is claimed.",
+    "Drawer mode/close-on-activate, touch press feedback and additional native attribute forwarding remain outside the saved horizontal assignment. No missing behavior was implemented.",
+    "Generated assets/astryx.css, .pi plans, checklist and integration ledger are excluded. The coordinator must regenerate the stylesheet before runtime verification and publication."
+  ],
+  "shared_changes": {
+    "assets/styles/components/navigation.css": "Only the two saved TopNavItem disabled-state declarations are changed: replace opacity with color-text-disabled, and remove the now-redundant forced-colors opacity reset while retaining GrayText. No other navigation selectors or cascade order changed.",
+    "docs/top-nav-item-port.md": "Only TopNavItem closure-01/05 notes replace the earlier open-check paragraph, preserving saved replay provenance, deferred coordinator execution and manual/out-of-scope boundaries. No neighboring component notes extracted.",
+    "tests/top_nav_item.browser.mjs": "Only saved TopNavItem assertions: bring page forward, expand Basic/Showcase titles/attributes/icon/landmark checks, and real disabled primary/middle click coverage. Existing assertions retained; no other navigation suites extracted.",
+    "tests/top_nav_item_closure.browser.mjs": "New saved TopNavItem-only source-replay comparator using the already-present card_metrics helper. Captures isolated Basic/Showcase DOM against the two component fixtures in light/dark and rest/hover states with exact alpha and one-step RGB tolerance; preserved unchanged and not executed."
+  }
+}
