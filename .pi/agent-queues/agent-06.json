@@ -363,7 +363,11 @@
       "tests/field_label_closure.browser.mjs",
       "tests/field_status.browser.mjs",
       "tests/field_status_announcement.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "33e7632e3a8ff3779347096a516130f7893957f8"
+    }
   },
   {
     "id": "prepare-useTypeahead",
