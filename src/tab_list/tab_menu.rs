@@ -1,4 +1,5 @@
-use dioxus::core::current_scope_id;
+use dioxus::core::{AttributeValue, current_scope_id};
+use dioxus::html::{PlatformEventData, ondragover as dragover_attribute, ondrop as drop_attribute};
 use dioxus::prelude::*;
 
 use super::tab_list_context::TabListContext;
@@ -17,8 +18,17 @@ pub struct TabMenuOption {
 }
 
 /// A compact picker for choices in a navigation TabList.
+/// Host attributes and listeners are applied to the trigger only. The trigger's
+/// ID and disclosure attributes are reserved for the popover controller.
 #[component]
-pub fn TabMenu(label: String, options: Vec<TabMenuOption>) -> Element {
+pub fn TabMenu(
+    label: String,
+    options: Vec<TabMenuOption>,
+    #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
+    #[props(default)] ondragover: Option<EventHandler<DragEvent>>,
+    #[props(default)] ondrop: Option<EventHandler<DragEvent>>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element {
     let id = use_hook(|| format!("astryx-tab-menu-{}", current_scope_id().0));
     let (is_open, request, onmounted) = use_popover(id.clone(), None, None);
     let size = use_size(None);
@@ -35,11 +45,66 @@ pub fn TabMenu(label: String, options: Vec<TabMenuOption>) -> Element {
         .map_or(label.as_str(), |option| option.label.as_str())
         .to_owned();
     let position = format!("position-anchor:--{id}");
+    let mut class = "astryx-tab astryx-tab-menu__trigger".to_owned();
+    let mut click_listeners = Vec::new();
+    let mut attributes: Vec<_> = attributes
+        .into_iter()
+        .filter_map(|attribute| {
+            match attribute.name.to_ascii_lowercase().as_str() {
+                "id" | "role" | "tabindex" | "type" | "aria-haspopup" | "aria-expanded"
+                | "aria-controls" | "aria-current" | "data-tab-value" | "data-size"
+                | "data-tab-menu" => {}
+                "class" => {
+                    if let AttributeValue::Text(value) = attribute.value {
+                        class.push(' ');
+                        class.push_str(&value);
+                    }
+                }
+                "onclick" => {
+                    if let AttributeValue::Listener(listener) = attribute.value {
+                        click_listeners.push(listener);
+                    }
+                }
+                "ondragover" if ondragover.is_some() => {}
+                "ondrop" if ondrop.is_some() => {}
+                _ => return Some(attribute),
+            }
+            None
+        })
+        .collect();
+    if let Some(handler) = ondragover {
+        attributes.push(dragover_attribute(move |event| handler.call(event)));
+    }
+    if let Some(handler) = ondrop {
+        attributes.push(drop_attribute(move |event| handler.call(event)));
+    }
+    attributes.push(Attribute::new(
+        "onclick",
+        AttributeValue::listener(move |event: Event<PlatformEventData>| {
+            // Like upstream, a caller canceling the native default does not undo the toggle.
+            request.call(!is_open);
+            if event.default_action_enabled() {
+                if let Some(handler) = onclick {
+                    handler.call(event.map(|data| MouseData::from(data)));
+                } else {
+                    for listener in &click_listeners {
+                        listener.call(event.clone().into_any());
+                        if !event.default_action_enabled() {
+                            break;
+                        }
+                    }
+                }
+            }
+        }),
+        None,
+        false,
+    ));
+    attributes.sort_by_key(|attribute| attribute.name);
     rsx! {
-        button { id: "{id}-trigger", class: "astryx-tab astryx-tab-menu__trigger", r#type: "button",
-            "data-tab-value": id.clone(), "data-size": size.as_str(), tabindex: if is_selected { 0 } else { -1 },
+        button { id: "{id}-trigger", class, r#type: "button",
+            "data-tab-menu": "", "data-tab-value": id.clone(), "data-size": size.as_str(), tabindex: if is_selected { 0 } else { -1 },
             "aria-current": is_selected.then_some("true"), "aria-expanded": is_open.to_string(), "aria-haspopup": "menu",
-            "aria-controls": id.clone(), onclick: move |_| request.call(!is_open),
+            "aria-controls": id.clone(), ..attributes,
             "{trigger_text}" span { "aria-hidden": "true", "⌄" }
             span { class: "astryx-tab-indicator", "aria-hidden": "true" }
         }
