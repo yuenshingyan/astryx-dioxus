@@ -1,0 +1,45 @@
+{
+  "component": "LayoutHeader",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-LayoutHeader",
+  "commit": "d1376a6271a31bb5baf9c4773e01b89c71f4b1e5",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/LayoutHeader-closure-02.json",
+    "docs/closure-evidence/LayoutHeader-closure-05.json",
+    "docs/layout-header-port.md",
+    "tests/fixtures/layout-header-closure/showcase-reference.html",
+    "tests/layout_header.browser.mjs",
+    "tests/layout_header.rs",
+    "tests/layout_header_closure.browser.mjs"
+  ],
+  "rust": ["layout_header"],
+  "browser": ["layout_header", "layout_header_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Passed on the extracted component changes before commit."},
+    {"command": ["node", "--check", "tests/layout_header.browser.mjs"], "status": "passed", "detail": "Syntax only; no browser started."},
+    {"command": ["node", "--check", "tests/layout_header_closure.browser.mjs"], "status": "passed", "detail": "Syntax only; raster assertions were not executed."},
+    {"command": ["python3", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('LayoutHeader-closure-*.json')]"], "status": "passed", "detail": "Both extracted evidence manifests were parsed successfully with Python json.load; no evidence claims were upgraded."},
+    {"command": ["cargo", "test", "--locked", "--test", "layout_header"], "status": "not-run", "detail": "Runtime Rust verification is coordinator-owned; no Cargo/build commands run."},
+    {"command": ["node", "tests/layout_header.browser.mjs"], "status": "not-run", "detail": "Coordinator must run behavior, AX, scroll, and Toast interaction assertions against the exact component head."},
+    {"command": ["node", "tests/layout_header_closure.browser.mjs"], "status": "not-run", "detail": "Coordinator must run the two-recipe decoded RGBA comparisons; no Chrome, dx, or service started."}
+  ],
+  "notes": [
+    "QUEUE_TIP was 547f93f4397f6d461596012994f1ddd070f2c5fb. Created the component branch with git switch -c at the exact pinned preparation base in the assigned worktree; returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/wasm/example checks, formatting, and runtime browser checks were not run here.",
+    "Read LayoutHeader assignments in .pi/agent-queues/agent-02.json using git show at the immutable source. closure-02 (76d21fd305a37d5899b7f419af17f51610f7f862) and closure-05 (5bdcda6215f19d37ea06ff5ccc96bc52ecbabb99) are saved applied outcomes only. No LayoutHeader failed assignment is recorded; parent-review remains held for the coordinator until all requirements and manual gates are resolved.",
+    "Compared final saved-wave changes against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and the pinned preparation base. The seven selected files retain new saved verification changes; this is not no-change. LayoutHeader implementation, layout CSS, and layout_header showcase file are identical between pinned base and saved source; existing imports, public exports, showcase mount, card_metrics helper, bundled font, and composed Layout/Card/Button/Toast APIs are already available on base. No prerequisite extraction or API change was needed.",
+    "Other overlapping candidate changes belong to Layout, LayoutContent, LayoutFooter, or LayoutPanel and were excluded, including their port notes, examples and suites. No generated CSS, checklist, plans, or ledger was extracted.",
+    "Saved reference is an independent pinned-source HTML/style replay, not a published-catalog or built upstream React capture. Exact raster comparisons remain unrun, not a parity pass. Manual landmark/keyboard/screen-reader speech, other supported engine checks, and coordinator parent approval remain open; no manual or raster evidence was fabricated. Existing historical check claims in port notes are retained as historical, not rerun results."
+  ],
+  "shared_changes": {
+    "docs/layout-header-port.md": "Only the two LayoutHeader closure-02 and closure-05 verification sections are added: replay provenance, exact runtime command and comparison scope, retained deferred/manual gates. Other layout-region notes are excluded.",
+    "tests/layout_header.browser.mjs": "Only saved Header assertions are added: direct action/title adjacency and scrollport placement for With Actions, plus accessible Workspace/Dashboard heading and New Item names. Existing tests and assertions remain intact.",
+    "tests/layout_header.rs": "Only expands the default Header absence assertion to reject data-color, data-size and data-variant markers; no other component tests or APIs change.",
+    "tests/layout_header_closure.browser.mjs": "New Header-only saved suite loads its independent fixture, captures both already-mounted Header recipes, and compares decoded RGBA in eight theme/direction/width cases per recipe without importing Footer or other closure work. Uses the existing unchanged card_metrics helper."
+  }
+}
