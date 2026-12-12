@@ -96,7 +96,11 @@
       "docs/grid-span-port.md",
       "tests/grid.browser.mjs",
       "tests/grid_span_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4cdba3422132642f602c3cba5338e02b5f1bdd5f"
+    }
   },
   {
     "id": "prepare-InputGroupText",

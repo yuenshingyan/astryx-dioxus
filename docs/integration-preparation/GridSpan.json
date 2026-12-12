@@ -1,0 +1,68 @@
+{
+  "component": "GridSpan",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-GridSpan",
+  "commit": "ed5dc24dcdc0f1ada1dcb97dad20812284fca997",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/GridSpan-closure-04.json",
+    "docs/closure-evidence/GridSpan-closure-05.json",
+    "docs/grid-span-port.md",
+    "tests/fixtures/grid-span-closure/README.md",
+    "tests/fixtures/grid-span-closure/reference.html.gz",
+    "tests/fixtures/grid-span-closure/reference.tsx",
+    "tests/grid_span_closure.browser.mjs"
+  ],
+  "rust": ["grid_span"],
+  "browser": ["grid_span", "grid_span_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all seven staged extraction files before the component commit; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/grid_span_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved raster suite parses; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed both saved closure JSON files, decompressed the reference fixture, verified its documented uncompressed SHA-256 47a551db1e79439761016e4b01947cd1d5276bfb2c43a43260675cc2c7ce8de1, upstream pin, and both reference root IDs. This did not regenerate the fixture or verify rendered parity."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "grid_span"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification is reserved for the coordinator; no Cargo or builds run in preparation."
+    },
+    {
+      "command": ["node", "tests/grid_span.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run the geometry and keyboard suite with bounded browser/build resources."
+    },
+    {
+      "command": ["node", "tests/grid_span_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run the saved decoded-pixel comparisons for both templates in LTR/RTL. No Chrome, dx, or services started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 5e6ccead62b10f9f681a3f743a02bda477de3973. Created the component branch exactly at the pinned preparation base in this assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. The coordinator must run focused suites and full CI before publication.",
+    "Read GridSpan assignments from saved .pi/agent-queues/agent-03.json via git show at the immutable source. Closure-04 and closure-05 were saved applied, not completed migration; GridSpan-parent-review remains held for coordinator review. No GridSpan failed assignment was recorded there; no holds or saved outcomes were rewritten.",
+    "Compared the saved final diff with original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. The seven extracted verification files contain changes absent from the pinned base; this is not a no-change result.",
+    "Reviewed src/grid ownership and GridSpan exports in src/lib.rs, GridSpan showcase and its mount in examples/showcase.rs, CSS in assets/styles/components/grid-aspect-ratio-stack.css, existing grid_span Rust/browser suites, and card_metrics.mjs. Grid/GridSpan, Card/Text, font, and focused test dependencies are already present; relevant saved dependencies have no differences from the pinned base. No prerequisite component extraction is required for these verification-only changes.",
+    "Excluded docs/grid-port.md and tests/grid.browser.mjs: their saved hunks concern Grid closure and Auto-Fit slider repairs, not GridSpan. No production changes, generated CSS, plans, checklist, or ledger were extracted.",
+    "Saved notes retain pending raster rerun after the capture-stage selector repair. Exact pixel parity has not been established here. Standalone Grid/Text discrepancies, if revealed by comparison, must go to their owners rather than be compensated in GridSpan.",
+    "Non-Chromium layout checks, manual screen-reader reading order/reachability and full-label checks, and parent approval remain open. Historical check statements in saved evidence are preserved, not presented as checks run during preparation."
+  ],
+  "shared_changes": {
+    "docs/grid-span-port.md": "Extracted only this component's saved diff: the two open-gate bullets now point to the available references without claiming parity, and the former blocked-comparison paragraph is replaced by Columns and Showcase raster recipes plus pending coordinator rerun details. Existing API, history, and unrelated Grid notes are unchanged.",
+    "tests/grid_span_closure.browser.mjs": "New file absent from the base; all saved contents exclusively compare GridSpanColumns and GridSpanShowcase against the pinned offline reference. It imports the existing card_metrics withTarget helper and preserves exact-pixel, nonblank, content, font, geometry, and LTR/RTL assertions, including the saved capture-stage selector repair. No Grid closure suite or shared-helper changes were included."
+  }
+}
