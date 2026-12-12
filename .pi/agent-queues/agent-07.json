@@ -215,7 +215,11 @@
       "tests/collapsible.rs",
       "tests/collapsible_group.browser.mjs",
       "tests/collapsible_group.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4f0407391cb02876ba4fe8c043b4ee3891f1fea0"
+    }
   },
   {
     "id": "prepare-useIcon",
