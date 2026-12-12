@@ -835,7 +835,11 @@
       "examples/showcase/alert_dialog.rs",
       "src/alert_dialog/use_alert_motion.js",
       "tests/alert_dialog.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "8e23aa94758e5213c0436f68c0f835bf54f215e2"
+    }
   },
   {
     "id": "prepare-TabList",

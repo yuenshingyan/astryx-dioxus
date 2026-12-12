@@ -1,0 +1,46 @@
+{
+  "component": "useImperativeAlertDialog",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useImperativeAlertDialog",
+  "commit": "c9f442ed79d6902ca0eb32ed31ef2a227bbd0d91",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useImperativeAlertDialog-closure-09.json",
+    "docs/use-imperative-alert-dialog-port.md",
+    "examples/showcase/alert_dialog.rs",
+    "examples/showcase/use_imperative_alert_dialog.rs",
+    "src/alert_dialog/use_alert_motion.js",
+    "tests/alert_dialog.browser.mjs",
+    "tests/use_imperative_alert_dialog_closure.browser.mjs",
+    "tests/use_imperative_alert_dialog_closure.rs"
+  ],
+  "rust": ["alert_dialog", "use_imperative_alert_dialog_closure"],
+  "browser": ["alert_dialog", "use_imperative_alert_dialog_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Checked all eight staged extraction files before component commit."},
+    {"command": ["node", "--check", "tests/alert_dialog.browser.mjs"], "status": "passed", "detail": "Saved shared browser suite syntax only."},
+    {"command": ["node", "--check", "tests/use_imperative_alert_dialog_closure.browser.mjs"], "status": "passed", "detail": "Saved hook browser suite syntax only."},
+    {"command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useImperativeAlertDialog-closure-09.json'))"], "status": "passed", "detail": "Parsed saved evidence JSON; evidence summaries are retained claims, not new runtime results."},
+    {"command": ["cargo", "test", "--locked", "--test", "alert_dialog", "--test", "use_imperative_alert_dialog_closure"], "status": "not-run", "detail": "All Rust compilation, formatting, lint, WASM and full CI checks deferred to coordinator; no Cargo or dx invoked."},
+    {"command": ["node", "tests/alert_dialog.browser.mjs"], "status": "not-run", "detail": "Runtime browser suite deferred to coordinator; Chrome and services not started."},
+    {"command": ["node", "tests/use_imperative_alert_dialog_closure.browser.mjs"], "status": "not-run", "detail": "Runtime hook browser suite deferred to coordinator."}
+  ],
+  "notes": [
+    "QUEUE_TIP was 8eb96ba0dd638013f1bee1c6da69c563ae1a457d. Created the component branch exactly at the pinned preparation base in this assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No missing behavior was implemented and no assertions were weakened.",
+    "Read saved agent-10 plan at the immutable source: closure-01 and closure-05 remain failed after alert_dialog browser assertions failed despite focused Rust passes; closure-09 applied means local integration only. Parent review remains held for coordinator review of all requirements and manual gates. Failed worker patches were not recovered or replayed.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source and reviewed the final eight-file changes against pinned main. These changes are not already on pinned main. Existing hook implementation, AlertDialog APIs and public exports, motion infrastructure, CSS tokens/styles, and shared browser helper are present on the base; no prerequisite port or export changes needed for this extraction.",
+    "examples/showcase.rs already mounts AlertDialogExamples on pinned main; its unrelated saved-wave changes were excluded. No standalone CSS changes belong to this component. Generated CSS, plans, checklist and integration ledger were excluded.",
+    "Saved closure evidence and port notes retain missing pinned raster/reference comparisons, hardware/manual AT/spoken-output checks, and raised-toast liveness during held native-modal exit. Closure requires a native-modal-eligible interactive raised-toast outlet/fixture or approval for shared Toast/Layer scope, plus reproducible pinned reference rendering/captures and actual comparison. These are unresolved migration gates, not dependencies needed to extract the existing saved tests and example.",
+    "Saved port notes describe prior Enter and repeated-Escape repair checkpoints, not checks rerun in this preparation. Coordinator must run focused suites and full CI on the exact retained component head before publishing."
+  ],
+  "shared_changes": {
+    "examples/showcase/alert_dialog.rs": "Only the two saved hunks: declare/import the hook example module and render UseImperativeAlertDialogExample beside existing AlertDialog examples. Pinned base otherwise matches saved file; no other component changes imported.",
+    "src/alert_dialog/use_alert_motion.js": "Only saved six-line repeated-Escape capture guard associated with closure-09's retained-open exit assertion. Existing wantsOpen, modal ownership and AbortSignal cleanup stay unchanged; all other source bytes match pinned base.",
+    "tests/alert_dialog.browser.mjs": "Only saved closure-09 hunks: Enter keyDown carriage-return CDP activation, pen highlight transfer/off-both nonactivation assertions, and cancel-event counts for repeated exit Escape. Existing assertions remain intact and all other bytes match pinned base."
+  }
+}
