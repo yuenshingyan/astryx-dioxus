@@ -550,7 +550,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "129338fddbccd0e2977893888d2a6484c1b21788"
+    }
   },
   {
     "id": "prepare-LayerProvider",
