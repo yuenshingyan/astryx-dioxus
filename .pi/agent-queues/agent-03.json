@@ -704,7 +704,11 @@
       "tests/side_nav_item_closure.rs",
       "tests/side_nav_section.browser.mjs",
       "tests/side_nav_section_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "bb09a197ef94e00850c54bc3f110e7dbb960748d"
+    }
   },
   {
     "id": "prepare-useTableRowExpansion",

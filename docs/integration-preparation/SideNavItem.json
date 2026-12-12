@@ -1,0 +1,56 @@
+{
+  "component": "SideNavItem",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["side_nav_item", "side_nav_item_closure"],
+  "browser": ["side_nav_item"],
+  "dependencies": [
+    "Owner/coordinator must expose SideNavItemCollapsible through src/side_nav/mod.rs and src/lib.rs before external callers can name configured uncontrolled disclosure; configured default_is_collapsed and notification integration coverage is still missing.",
+    "Submenu owner must supply a compiling src/side_nav/side_nav_submenu.rs before collapsed-rail flyout integration; the pinned base and saved source have no such module."
+  ],
+  "blockers": [
+    "Saved SideNavItem-closure-01 evidence and port notes explicitly leave requirements 03 and 04 blocked on the missing public export and submenu. These changes are outside this extraction's allowed paths; no prerequisite implementation or API change was attempted.",
+    "SideNavItem-closure-05 remains failed in the immutable source plan: browser side_nav_item failed through card_metrics.mjs with actual 3 versus expected 1 after two repair attempts. Its failed worker work was not recovered or treated as applied."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/SideNavItem-closure-01.json", "docs/side-nav-item-port.md", "tests/side_nav_item.browser.mjs", "tests/side_nav_item_closure.rs"],
+      "status": "passed",
+      "detail": "Whitespace check of the four saved SideNavItem-owned changes passed; no extraction was applied."
+    },
+    {
+      "command": ["node", "--check", "--input-type=module"],
+      "status": "passed",
+      "detail": "Parsed stdin supplied by git show ec5ee244:tests/side_nav_item.browser.mjs; syntax only, not browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json, subprocess; json.loads(subprocess.check_output(['git', 'show', 'ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:docs/closure-evidence/SideNavItem-closure-01.json']))"],
+      "status": "passed",
+      "detail": "Saved closure evidence parsed as JSON; evidence statements are not newly verified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "side_nav_item", "--test", "side_nav_item_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks forbidden for this preparation task; coordinator must run focused suites on an eventual extracted head. The closure suite exists in the saved source, not the pinned base."
+    },
+    {
+      "command": ["node", "tests/side_nav_item.browser.mjs"],
+      "status": "not-run",
+      "detail": "No browser or service started. Coordinator owns bounded browser verification; the recorded closure-05 failure remains unresolved."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full Cargo/Clippy/wasm, dx, browser and CI checks were not run.",
+    "QUEUE_TIP was 54b620a2fb75ecaf647b8f3377344ca4bc594e49. Created prep/component-SideNavItem with git switch -c exactly at the pinned base in this same assigned worktree, made no component edits or placeholder commit, and returned to detached QUEUE_TIP before writing this report. The retained branch still points to the base and is not a prepared extraction.",
+    "Read .pi/agent-queues/agent-03.json via git show at the immutable source. closure-01 applied commit 5f8a26a5b5b9380884bb1688f160086498395478 is local history, not completion; closure-05 failed and parent-review remains held for coordinator review of every requirement and manual gate.",
+    "Reviewed original-baseline-to-source and pinned-base-to-source differences. This is not no-change: the saved SideNavItem delta still contains new closure-01 evidence, the port-note follow-up, token-resolved LTR/RTL geometry assertions, and the new SSR closure suite. Production SideNavItem, its module exports, its showcase fixture, and tests/side_nav_item.rs are identical between base and source.",
+    "Reviewed imports, root exports, showcase mounting, CSS and fixture paths. The base already mounts SideNavItemExamples and includes its fixtures; no saved SideNavItem production/CSS/fixture delta supplies the missing dependencies. The navigation.css delta belongs to TopNavItem, not SideNavItem. Other side-nav family docs, showcases and tests are overlapping scope candidates, not this component's changes, and were not extracted. No shared-file hunks were applied.",
+    "Pinned raster/appearance comparison remains blocked pending reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e and an executable comparison. Geometry assertions are not appearance evidence. Screen-reader disclosure/current-page announcements, touch/pen, focus rings/forced colors, and flyout focus/placement/dismissal remain open. No manual checks or approvals are claimed; parent approval stays held."
+  ],
+  "shared_changes": {}
+}
