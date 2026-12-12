@@ -1,0 +1,42 @@
+{
+  "component": "MetadataListItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-MetadataListItem",
+  "commit": "c1a90be6e8b956513cbfaebd469a5c9d6e95dd5c",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/MetadataListItem-closure-05.json",
+    "docs/metadata-list-item-port.md",
+    "tests/fixtures/metadata-list-item-closure/reference.html",
+    "tests/metadata_list_item_closure.browser.mjs"
+  ],
+  "rust": ["metadata_list_item", "metadata_list"],
+  "browser": ["metadata_list_item", "metadata_list_item_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/MetadataListItem.json"], "status": "passed", "detail": "Report validator passed after returning to detached QUEUE_TIP; validates preparation only."},
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Passed on the staged four-file component extraction before commit."},
+    {"command": ["node", "--check", "tests/metadata_list_item_closure.browser.mjs"], "status": "passed", "detail": "Saved replay suite syntax passed on the component branch."},
+    {"command": ["node", "--check", "tests/metadata_list_item.browser.mjs"], "status": "passed", "detail": "Existing item browser suite syntax passed on the component branch."},
+    {"command": ["python3", "-B", "-m", "json.tool", "docs/closure-evidence/MetadataListItem-closure-05.json"], "status": "passed", "detail": "Saved evidence JSON parsed on the component branch."},
+    {"command": ["cargo", "test", "--locked", "--test", "metadata_list_item", "--test", "metadata_list"], "status": "not-run", "detail": "Runtime/build checks are coordinator-owned; no Cargo, dx, Chrome, services or builds were started."},
+    {"command": ["node", "tests/metadata_list_item.browser.mjs"], "status": "not-run", "detail": "Browser runtime requires coordinator-managed showcase and browser resources."},
+    {"command": ["node", "tests/metadata_list_item_closure.browser.mjs"], "status": "not-run", "detail": "Repaired raster assertions require coordinator execution; no new visual evidence is claimed."}
+  ],
+  "notes": [
+    "QUEUE_TIP was be034264ee43f32e50ec8e7c2ed1db023a699508. Created the component branch with git switch -c from the exact pinned base in this assigned worktree; committed extraction and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI and focused Rust/browser runtime checks remain coordinator-owned.",
+    "Read the MetadataListItem assignments using git show at the immutable saved-wave tip in .pi/agent-queues/agent-08.json. closure-05 was saved applied at aec3d584bbf3d2425dc2362a7c97c3b3bd9b1d27; this is local integration, not completion. Parent-review remains held for coordinator review and every applicable manual/prose gate. No failed item assignment was recorded in that source plan.",
+    "Compared original baseline-to-source and pinned-base-to-source diffs. Item production code, context, showcase examples/mount, existing item tests, helper tests/card_metrics.mjs, Badge/Link implementations and item CSS have no saved difference from the pinned base. Required APIs, exports, named records, fonts and shared capture helper already exist; no prerequisite extraction is needed.",
+    "The item evidence, reference fixture, replay suite and note updates are absent from the pinned base, so this is not no-change. Extracted their final saved contents rather than replaying integration commits.",
+    "Excluded docs/metadata-list-port.md, tests/metadata_list.browser.mjs, tests/metadata_list_closure.browser.mjs and tests/metadata_list_closure.rs: their saved hunks concern parent list matrix, collapse, tokens, AX and five parent examples, not the assigned item records. No generated CSS, plans, checklist or integration ledger was extracted.",
+    "Saved notes report a prior named-pattern pass and a repaired raster failure, not a successful repaired raster run. Matched replay raster rerun, manual assistive-technology/spoken pairing checks and parent approval remain open. The source replay is not an executed upstream React build or historical screenshot. Separate strict parent child-type enforcement still requires approval of a breaking API and is not changed here."
+  ],
+  "shared_changes": {
+    "docs/metadata-list-item-port.md": "Only item-owned saved hunks: replace the named-record verification bullets with content/replay provenance and outstanding rerun/manual gates; add the item replay command; describe its named-record appearance assertions. Existing caller-target and parent documentation remain unchanged.",
+    "tests/metadata_list_item_closure.browser.mjs": "New item-only replay suite for MetadataListItemBasic and MetadataListItemShowcase. Uses the existing capture helper and the item reference fixture; preserves final saved dynamic capture-height, overflow, wrapping, geometry and exact PNG assertions without importing parent-list closure coverage."
+  }
+}
