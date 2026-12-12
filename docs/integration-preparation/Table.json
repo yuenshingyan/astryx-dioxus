@@ -1,0 +1,61 @@
+{
+  "component": "Table",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["table", "table_closure", "table_header", "table_body", "table_footer", "table_row", "table_selection_toolbar"],
+  "browser": ["table", "table_closure", "table_body", "table_header", "table_cell_closure", "table_header_cell_closure", "table_row_closure", "table_selection_toolbar"],
+  "dependencies": [
+    "TableHeader's saved column-generated-header API must be integrated first, including TableColumn and its crate-root export in src/lib.rs. The pinned base has neither; tests/table_closure.rs and examples/showcase/table_header.rs import astryx_dioxus::TableColumn. src/lib.rs is outside this assignment's allowed paths.",
+    "TableHeaderCell raster prerequisite: tests/fixtures/table-header-cell-closure/reference.mjs exists at the saved source but not the pinned base. The saved tests/table_header_cell_closure.browser.mjs imports it. This fixture is outside the allowed paths; its owner must integrate it without weakening the pixel assertions.",
+    "Separately owned useTableFiltering and useTablePagination integrations must precede any extraction of their Table wiring: saved src/table/component.rs, table_header_cell.rs, mod.rs, plugins/mod.rs, table.css and examples/showcase/table.rs include their imports, exports, filter controls, CSS and mounts. Their crate-root exports and examples/showcase/use_table_filtering.rs and use_table_pagination.rs changes are outside this assignment. Broad Table candidate scopes are not ownership evidence."
+  ],
+  "blockers": [
+    "A self-contained saved Table extraction cannot include the required crate-root exports and header-cell reference fixture within the authorized file set. No APIs, assertions or prerequisite implementations were changed; no partial/placeholder implementation was committed."
+  ],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Table.json"],
+      "status": "passed",
+      "detail": "Blocked report validated against the committed preparation settings and ledger; not runtime verification."
+    },
+    {
+      "command": ["git", "diff", "--check", "046f571c", "ec5ee244", "--", "src/table", "assets/styles/components/table.css", "docs/table-port.md", "tests/table_closure.rs", "tests/table_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Bounded whitespace check of saved source changes; not an extracted component or runtime check."
+    },
+    {
+      "command": ["node", "--check", "--input-type=module"],
+      "status": "passed",
+      "detail": "Fed git-show source contents through stdin for all seven allowed browser candidate files: table_body, table_cell_closure, table_closure, table_header, table_header_cell_closure, table_row_closure and table_selection_toolbar. Syntax only; imports and DOM assertions were not executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json, subprocess; [json.loads(subprocess.check_output(['git','show','ec5ee244:docs/closure-evidence/Table-closure-'+n+'.json'])) for n in ['05','09','13','17','21','25','29','33','37']]"],
+      "status": "passed",
+      "detail": "Parsed all nine saved Table evidence JSON files; this validates syntax, not evidence claims."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "table", "--test", "table_closure", "--test", "table_header", "--test", "table_body", "--test", "table_footer", "--test", "table_row", "--test", "table_selection_toolbar"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to coordinator; no Cargo, dx, builds or services run. Declared suites include saved suites unavailable until dependencies are integrated."
+    },
+    {
+      "command": ["node", "tests/table_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "All declared browser suites deferred to coordinator; no Chrome, runtime browser tests, raster captures or manual checks run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: ef4df67ad61a52d1b6ab86550c6091e16717581a. In this same assigned worktree, created prep/component-Table with git switch -c from the exact pinned base. No files were extracted or implementation committed. Retained branch points to fdf5313b379dd8fd7b66fbbd2999417881c833a5, not a prepared component commit. Returned to detached QUEUE_TIP before writing this report.",
+    "Read the Table assignments using git show ec5ee244:.pi/agent-queues/agent-04.json and compared saved-wave changes against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main. Table candidates still differ from main: this is not no-change. Reviewed Table-family notes, section/data changes, shared imports/exports, filtering CSS, showcase mounts and raster fixture imports. No generated CSS, plans, checklist or integration ledger edits.",
+    "Preserved Table-closure-01 failure: coordinator verification failed in table_header_cell_closure with expected [39,39,39,255] versus actual [40,40,40,255], after two repair attempts; earlier recovery also records worker exit 143. Table-closure-05 through -37 are saved applied assignments only, not completion. Table-parent-review remains held for coordinator review after all requirements and prose/manual gates resolve.",
+    "Saved Table notes explicitly retain missing compatible inferred-record/width/align/renderCell and identity-selector contracts, named transform pipeline, row/column virtualization and shared scroll integration, global ARIA ordinal support, expansion/empty-state behavior and incomplete named recipes. These were not implemented or repaired during preparation.",
+    "Coordinator approval remains required for compatible Table geometry/capability APIs and the Rust/Dioxus interpretation of RSC boundaries. Full-recipe reproducible pinned references and executable raster comparisons remain missing; scoped row/index/cell replays do not establish full-recipe parity. Hydration, manual device/assistive-technology and spoken-output gates remain open. Existing timeout repairs require coordinator runtime confirmation.",
+    "Preparation is NOT runtime verification or migration completion. Dependencies must be integrated or the scope explicitly authorized before a component-only extraction can be prepared."
+  ],
+  "shared_changes": {}
+}

@@ -788,6 +788,10 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4cb0bbbaa3f9053f9a86e65ad83987e3de4b27aa"
+    }
   }
 ]
