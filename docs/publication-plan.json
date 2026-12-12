@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "587a3e82b00f212669a8befebcf759af13e51b73",
+  "publication_checkpoint": "2584e0a7c4919d90e51caf2ddf6b394a492497e8",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -1875,7 +1875,10 @@
     {
       "component": "TableFooter",
       "agent": "agent-10",
-      "status": "pending-publication",
+      "status": "published",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/270",
+      "merge_commit": "2584e0a7c4919d90e51caf2ddf6b394a492497e8",
+      "publication_head": "a8337f6ec8d121c05bc202d1e0878554df725ac9",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/TableFooter.json",
       "prepared_commit": "423decd0bed2d35203abc25bdf4d60c169dab608",
       "receipt_id": "f1fe0b8886c48542b4fb9939b7cee8fee283a6f6700707ba7ff9743e8a4897cc",

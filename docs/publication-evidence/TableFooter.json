@@ -1,0 +1,25 @@
+{
+  "component": "TableFooter",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/270",
+  "merge_commit": "2584e0a7c4919d90e51caf2ddf6b394a492497e8",
+  "publication_head": "a8337f6ec8d121c05bc202d1e0878554df725ac9",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "f1fe0b8886c48542b4fb9939b7cee8fee283a6f6700707ba7ff9743e8a4897cc",
+  "focused_checks": {
+    "rust": ["table_footer"],
+    "browser": ["table_footer"],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Four Rust tests and the isolated Chrome footer-order, native-section and AX suite passed on current main."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48988919746",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48988925152",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Full upstream appearance comparison and manual screen-reader evidence remain outstanding.",
+    "The table/footer parent reviews remain held; no migration closure is claimed."
+  ]
+}

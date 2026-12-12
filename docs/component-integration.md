@@ -37,13 +37,14 @@ counts from the last queue run. Saved `applied` means local integration only.
 | VisuallyHidden | [#266](https://github.com/yuenshingyan/astryx-dioxus/pull/266) | `7e91f766958b61a43ff4490d2849d1e47579247d` |
 | TableCell | [#267](https://github.com/yuenshingyan/astryx-dioxus/pull/267) | `63a883315549556b2aee058f05d90805e1ad46e1` |
 | TableBody | [#269](https://github.com/yuenshingyan/astryx-dioxus/pull/269) | `587a3e82b00f212669a8befebcf759af13e51b73` |
+| TableFooter | [#270](https://github.com/yuenshingyan/astryx-dioxus/pull/270) | `2584e0a7c4919d90e51caf2ddf6b394a492497e8` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
 
-At checkpoint `587a3e82`, seventeen entries have published saved changes. Of the 261
-inventory entries, 243 have at least one saved applied assignment: seventeen are
-merged and 226 still need publication or blocker review. The other 18 have no saved applied
+At checkpoint `2584e0a7`, eighteen entries have published saved changes. Of the 261
+inventory entries, 243 have at least one saved applied assignment: eighteen are
+merged and 225 still need publication or blocker review. The other 18 have no saved applied
 assignment. These are inventory counts, not a count of required future PRs.
 Failed assignments and held requirements remain recorded even for a component
 whose applied changes are merged. This pass does not recover failed patches or
@@ -52,11 +53,12 @@ close migration requirements.
 The preparation and focused-verification queues are finished. Their saved
 outcomes are 170 focused-verified, 11 runtime/review-blocked, and 74 held tasks.
 These are task counts, including IntegrationTooling, not component-completion
-counts. Ten of those 170 verified tasks are published: Center, TabMenu, Heading,
-AvatarGroup, NavIcon, Icon, MetadataListItem, VisuallyHidden, TableCell and TableBody. Their outstanding visual, manual and approval gates remain
+counts. Eleven of those 170 verified tasks are published: Center, TabMenu, Heading,
+AvatarGroup, NavIcon, Icon, MetadataListItem, VisuallyHidden, TableCell, TableBody
+and TableFooter. Their outstanding visual, manual and approval gates remain
 open. AvatarStatusDot remains runtime blocked; do not publish it as verified.
 The [publication plan](publication-plan.json) records all 170 verified candidates:
-ten published and 160 pending at this checkpoint, plus references to the 11
+eleven published and 159 pending at this checkpoint, plus references to the 11
 blocked and 74 held task outcomes. Tested refs are local preparation artifacts,
 not proof of remote publication. Revalidate changed code against current main and require full exact-head
 CI before every serial merge.

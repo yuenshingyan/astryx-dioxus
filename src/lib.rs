@@ -470,7 +470,7 @@ pub use tab_list::{
 };
 pub use table::{
     ColumnSettingsOption, InvalidTableSelectionData, InvalidTableTreeData, Table, TableBody,
-    TableBodyModifier, TableBodyProps, TableCell, TableCellProps, TableCellScope,
+    TableBodyModifier, TableBodyProps, TableCell, TableCellProps, TableCellScope, TableColumn,
     TableColumnResize, TableColumnSettings, TableColumnSettingsState, TableColumnWidth, TableData,
     TableDataRow, TableDensity, TableDividers, TableFilterState, TableFilterValue, TableFooter,
     TableFooterProps, TableGroupedRows, TableHeader, TableHeaderCell, TableHeaderCellProps,

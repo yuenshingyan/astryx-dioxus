@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "587a3e82b00f212669a8befebcf759af13e51b73",
+  "main_checkpoint": "2584e0a7c4919d90e51caf2ddf6b394a492497e8",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -12045,8 +12045,10 @@
     },
     {
       "component": "TableFooter",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/270",
+      "verified_main_merge": "2584e0a7c4919d90e51caf2ddf6b394a492497e8",
       "candidate_paths": [
         "docs/closure-evidence/TableFooter-closure-01.json"
       ],
