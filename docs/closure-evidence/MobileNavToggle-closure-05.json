@@ -1,0 +1,15 @@
+{
+  "assignment": "MobileNavToggle-closure-05",
+  "requirements": {
+    "MobileNavToggle:05": "Production unchanged after pinned source/current implementation review. Existing custom_content_and_host_attributes_reach_the_ghost_button asserts ID, class, inline style, aria-describedby and data-analytics-id on the native ghost/icon-only button and replacement child without fallback SVG. New mounted_ref_and_host_props_reach_the_same_native_button asserts mounted/click listeners have the same element ID, dispatches a mount notification, requires exactly one caller callback, and asserts forwarded ID/class/style/title/data-host-probe on the sole native button. This tests Dioxus onmounted forwarding, not native browser ref methods. Pinned source examples use a custom toolbar or custom icon/label; both current showcase patterns place the toggle beside Page title. Runtime deferred to coordinator.",
+    "MobileNavToggle:06": "Existing executable mobile_nav_toggle browser suite asserts exact MobileNavToggle — Basic heading, custom SVG vs no menu fallback, Open menu AX button name with expanded=false, Enter opens the controlled DIALOG as :modal with aria-expanded=true, Home/Settings navigation links, Escape closes and restores focus. Extended assertions require exact viewColumns path, aria-label=Open menu, adjacent Page title and a single button in its custom row. Current source uses AppShellMobileProvider and MobileNav with shared state, matching the pinned standalone context pattern. Browser execution deferred. Pinned appearance BLOCKED: reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/theme/state/provenance and a runnable pixel-comparison fixture are missing; these DOM/AX assertions are not visual parity evidence.",
+    "MobileNavToggle:07": "Existing executable mobile_nav_toggle browser suite separately asserts exact MobileNavToggle heading, default hamburger path, Open navigation AX name, context-driven modal opening, Escape closing and focus restoration; extended assertions check host label, adjacent Page title and a one-button standalone row. Reviewed pinned MobileNavToggleShowcase.tsx and .doc.mjs: componentsUsed is MobileNav/Button/SideNav pattern metadata, not extra toggle API. No production changes. Runtime deferred. Pinned appearance BLOCKED on reproducible pinned upstream captures for both named patterns with capture provenance/viewport/theme/state and a runnable output pixel comparison; no visual equivalence, device check or spoken output claimed. Recovery notes and f8e2af3084dc5cf820d73b6f300644979d4c2bbb reviewed; saved commit only changes Stack Toast verification."
+  },
+  "rust": [
+    "mobile_nav_toggle",
+    "mobile_nav_toggle_closure"
+  ],
+  "browser": [
+    "mobile_nav_toggle"
+  ]
+}
