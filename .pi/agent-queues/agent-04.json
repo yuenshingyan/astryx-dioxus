@@ -123,7 +123,11 @@
       "src/utils/use_dev_warning.rs",
       "tests/use_dev_warning_closure.rs",
       "examples/showcase.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4468a13264a23deb0ab6c39cf74ec2c15e0416ce"
+    }
   },
   {
     "id": "prepare-LayoutFooter",
