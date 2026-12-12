@@ -1,0 +1,31 @@
+{
+  "component": "BreadcrumbItem",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/277",
+  "merge_commit": "d71485ff36ee5267a64b2bbe1f7e560885f124f6",
+  "publication_head": "69b1f2d9d1d1e716cb45aeaceec28d46b9f8c31f",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "80162f7ae543d29b6d76541d1d9404969c98b140c55cc17814a2f4ea20d0b033",
+  "focused_checks": {
+    "rust": [
+      "breadcrumb_item",
+      "breadcrumb_item_closure",
+      "breadcrumbs"
+    ],
+    "browser": [
+      "breadcrumb_item",
+      "breadcrumbs"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48999393767",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48999399976",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/BreadcrumbItem.json. No migration closure is claimed."
+  ]
+}

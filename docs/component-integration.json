@@ -2,7 +2,7 @@
   "version": 1,
   "saved_wave": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
   "baseline": "046f571c05c3401acfc76c446d79407c10f51181",
-  "main_checkpoint": "f83a29052e5778b6f0b7e2be816cf13eb1433d11",
+  "main_checkpoint": "d71485ff36ee5267a64b2bbe1f7e560885f124f6",
   "scope_warning": "Paths are longest-match scope candidates, not verified ownership or dependency edges. Review shared and unassigned paths. Saved applied states do not mean remote merge or component completion.",
   "components": [
     {
@@ -769,8 +769,8 @@
     },
     {
       "component": "BreadcrumbItem",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "reviewed",
       "candidate_paths": [
         "docs/breadcrumb-item-port.md",
         "docs/closure-evidence/BreadcrumbItem-closure-01.json",
@@ -830,7 +830,9 @@
           "saved_state": "held",
           "hold": "Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first."
         }
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/277",
+      "verified_main_merge": "d71485ff36ee5267a64b2bbe1f7e560885f124f6"
     },
     {
       "component": "Breadcrumbs",
