@@ -59,7 +59,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const inset = el => getComputedStyle(el).paddingInlineStart;
     const [, reply, wide] = bubblesIn('#chat-bubble-custom-content');
     const card = wide.querySelector('.astryx-clickable-card');
+    // Slots are siblings of the painting root; verify ownership, not just text presence.
+    const slotsIn = selector => [...document.querySelectorAll(selector + ' .astryx-chat-message__body')].map(content => {
+      const bubbles = [...content.querySelectorAll(bubbleSelector)];
+      const names = [...content.querySelectorAll('.astryx-chat-message-bubble__name')];
+      const metadata = [...content.querySelectorAll('.astryx-chat-message-bubble__metadata')];
+      return {
+        groups: bubbles.map(bubble => bubble.dataset.group ?? null),
+        names: names.length,
+        metadata: metadata.length,
+        firstName: names.every(name => name.nextElementSibling === bubbles[0]),
+        lastMetadata: metadata.every(slot => slot.previousElementSibling === bubbles.at(-1)),
+        timestamps: metadata.flatMap(slot => [...slot.querySelectorAll('time')].map(time => time.getAttribute('datetime'))),
+      };
+    });
     return {
+      groupingSlots: slotsIn('#chat-bubble-grouping'),
+      metadataSlots: slotsIn('#chat-bubble-metadata'),
+      showcaseSlots: slotsIn('#chat-bubble-showcase'),
       showcase: bubblesIn('#chat-bubble-showcase').map(summarize),
       variants: ['filled', 'ghost'].map(variant =>
         bubblesIn('#chat-bubble-variants-' + variant).map(bubble => [...summarize(bubble), ...geometry(bubble)])),
@@ -73,6 +90,21 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       },
     };
   })()`);
+  const slots = (groups, names, timestamp) => ({
+    groups, names, metadata: 1, firstName: true, lastMetadata: true, timestamps: [timestamp],
+  });
+  assert.deepEqual(examples.groupingSlots, [
+    slots(['first', 'middle', 'last'], 1, '2026-04-10T10:45:00Z'),
+    slots(['first', 'last'], 0, '2026-04-10T10:46:00Z'),
+  ]);
+  assert.deepEqual(examples.metadataSlots, [
+    slots([null], 1, '2026-04-10T09:15:00Z'),
+    slots([null], 0, '2026-04-10T09:16:00Z'),
+  ]);
+  assert.deepEqual(examples.showcaseSlots, [
+    slots(['first', 'last'], 0, '2026-04-10T09:15:00Z'),
+    slots([null], 0, '2026-04-10T09:16:00Z'),
+  ]);
   assert.deepEqual(examples.showcase, [
     ['user', 'filled', 'first'], ['user', 'filled', 'last'], ['assistant', 'ghost', null],
   ]);
