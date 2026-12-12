@@ -1,0 +1,63 @@
+{
+  "component": "ChatMessage",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatMessage",
+  "commit": "3754676640070cb3596d3869b2f626f27dccf435",
+  "worktree": null,
+  "files": [
+    "docs/chat-message-port.md",
+    "docs/closure-evidence/ChatMessage-closure-01.json",
+    "docs/closure-evidence/ChatMessage-closure-05.json",
+    "docs/closure-evidence/ChatMessage-closure-09.json",
+    "tests/chat_message.browser.mjs",
+    "tests/chat_message_closure.rs"
+  ],
+  "rust": ["chat_message", "chat_message_closure"],
+  "browser": ["chat_message"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "3754676640070cb3596d3869b2f626f27dccf435"],
+      "status": "passed",
+      "detail": "Exact committed extraction has no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_message.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch before returning to QUEUE_TIP; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open('docs/closure-evidence/ChatMessage-closure-' + n + '.json')) for n in ('01', '05', '09')]"],
+      "status": "passed",
+      "detail": "Parsed all three saved evidence files on the component branch using equivalent inline Python."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "chat_message", "--test", "chat_message_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; Cargo and builds prohibited for preparation."
+    },
+    {
+      "command": ["node", "tests/chat_message.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser execution deferred to coordinator with bounded resources and the showcase; no Chrome or services started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Only saved tests, evidence and port notes were extracted; no missing behavior was implemented.",
+    "QUEUE_TIP was 74821c715964d1abf547612585301379b2b567b4. Created the component branch directly from the immutable preparation base in this assigned worktree, committed the extraction, and returned the same worktree to detached QUEUE_TIP before writing this report.",
+    "Read ChatMessage assignments from .pi/agent-queues/agent-07.json via git show at the immutable saved-wave tip. Closure-01/05/09 have saved applied results but each retains a previous failed worker-exit-143 recovery result. Parent review remains held for coordinator review; none of these outcomes was reset or treated as completion.",
+    "Compared final saved-wave changes to original baseline 046f571c05c3401acfc76c446d79407c10f51181 and the pinned preparation base. These six saved changes are not already on the base. Inspected saved commits 0ed0ee70f579bf3316244351568a44f6c1ac693a, c28b16bdec70add83dccb601ac40094d840778fd and 9ef09e2a314327712e6f931c43ba7773b2fd64b7 for ownership, without cherry-picking queue commits.",
+    "Imports/exports, message context, bubble and metadata components, existing translated empty-slot fixture, exact showcase transcript and showcase mount are already present on the base. Message implementation/context/bubble/metadata and showcase have no saved-wave diff from the original baseline. No missing prerequisite component was found for this test-only extraction.",
+    "Shared candidate scopes overlap: all other chat components' port notes/tests/examples and composer implementation were excluded. The shared stylesheet's saved hunk adds Item interaction/demo rules, not ChatMessage rules, and was excluded. No ChatMessage raster fixture is supplied or referenced by these added tests; unrelated fixtures were excluded. Generated CSS, plans, checklist, exports and ledger remain unchanged.",
+    "Existing migration blocker ChatMessage:02 remains: density is ChatDensity, making omission indistinguishable from explicit Balanced. List inheritance requires an API-compatible omission representation or approval for a public API change; this extraction neither changes that API nor claims the behavior is complete.",
+    "Pinned appearance for ChatMessage:03 and :06-09 remains gated by reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/theme/fonts/deterministic content/recipe, an approved asset/comparator location and an actual raster comparison. DOM assertions are not visual parity. Manual device/assistive-technology and spoken-output checks are not claimed; parent closure and approvals remain coordinator-owned.",
+    "Full Rust, browser, CSS/format, Clippy, WebAssembly and CI checks were not run during preparation. Coordinator must verify the exact retained component commit before publication."
+  ],
+  "shared_changes": {
+    "docs/chat-message-port.md": "Only the ChatMessage closure-01/05/09 follow-up sections and their shared pinned-appearance blocker were added; existing density/API blocker retained. Final saved diff contains no other component's notes.",
+    "tests/chat_message.browser.mjs": "All three added hunks are ChatMessage assertions: assistant logical alignment/density, exact showcase composition, and empty-slot AX/geometry plus ghost/group ownership. Existing assertions retained unchanged; no other chat suite or fixtures imported."
+  }
+}
