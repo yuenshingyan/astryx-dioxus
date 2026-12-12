@@ -357,7 +357,11 @@
       "tests/fixtures/use-press-feedback-closure/compare-png.test.mjs",
       "tests/fixtures/use-press-feedback-closure/reference.css",
       "tests/use_press_feedback.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "702954663db058bcaa4d33d868f0fcfec10fccdf"
+    }
   },
   {
     "id": "prepare-Code",
