@@ -142,7 +142,11 @@
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs",
       "tests/use_table_selection_state.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "99649fa3933ec6ffef2a1f2299b8f2a3e3965f9c"
+    }
   },
   {
     "id": "prepare-CommandPaletteGroup",
