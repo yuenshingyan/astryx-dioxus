@@ -1,0 +1,56 @@
+{
+  "component": "useContainerReveal",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_entry_animation"],
+  "browser": [],
+  "dependencies": [
+    "A real useContainerReveal base port: hook implementation, scoped pseudo-class/media CSS, public exports, mounted showcase, and focused Rust/browser suites are absent from both pinned base and saved-wave tip.",
+    "Approval for source stylesheet ownership and assets/styles/order.txt registration, or an explicitly approved hook-local stylesheet adaptation; generated CSS remains coordinator-owned.",
+    "Coordinator clarification of requirement useContainerReveal:06: pinned CLI useContainerRevealHookUsage.doc.mjs and .tsx associate a named template with the hook, contradicting an unconditional no-associated-templates assertion."
+  ],
+  "blockers": [
+    "Saved commits e15de054f6534eed86251ed4b1b6b5240aa5fd6d and f2d0fb9f710bcf22b06fdd2c79fd30169c029d8c contain only blocked closure audits and port notes, not an extractable implementation. Preparing a functioning component would require new implementation, outside this assignment."
+  ],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useContainerReveal.json"],
+      "status": "passed",
+      "detail": "Report parsed and validated as blocked; validation is preparation-only, not runtime verification."
+    },
+    {
+      "command": ["git", "diff", "046f571c05c3401acfc76c446d79407c10f51181", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/useContainerReveal-closure-01.json", "docs/closure-evidence/useContainerReveal-closure-05.json", "docs/use-container-reveal-port.md", "src/hooks/mod.rs", "src/lib.rs", "examples/showcase.rs"],
+      "status": "passed",
+      "detail": "Reviewed final saved audits and shared-file diff. Only the two evidence JSON files and port notes belong to this component; all shared hooks, exports, imports and showcase additions belong to other components. No shared hunk was extracted."
+    },
+    {
+      "command": ["git", "grep", "-n", "-i", "-e", "containerreveal", "-e", "container_reveal", "-e", "container-reveal", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "--", "src", "examples", "assets/styles", "tests"],
+      "status": "passed",
+      "detail": "Expected no matches (git grep exit 1); repeated at saved-wave tip with the same result. Tree inspection confirms no implementation, CSS, fixtures, or mounts; saved component paths are exclusively three audit documents."
+    },
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component-base checkout checked before returning to detached QUEUE_TIP; no code extracted."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_entry_animation"],
+      "status": "not-run",
+      "detail": "Build/runtime checks deferred to coordinator. This existing neighboring-hook suite is declared by saved evidence but provides no Container Reveal coverage; no focused Container Reveal Rust or browser suite exists. Cargo, dx, Chrome and services were not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 76dbca26cdcd73244965705a2902a847abbf25c8. Created prep/component-useContainerReveal exactly at pinned base in the assigned worktree, made no changes or placeholder commit, and returned to detached QUEUE_TIP before writing this report. The empty branch remains at the pinned base, not a prepared component tip.",
+    "Read recorded assignments from .pi/agent-queues/agent-10.json at immutable source. Both saved applied assignments are explicitly BLOCKED audits, not completion. Parent review remains held for coordinator review; no recorded failed assignment was reset or recovered.",
+    "Not no-change: the pinned base lacks all three saved audit documents (151 added lines at source), but those documents explicitly establish a missing port rather than component completion. Do not publish an empty implementation or treat the audits as functioning component code.",
+    "Showcase registration permission was already resolved by the closure-05 allowlist; the saved earlier restriction is historical, not a current blocker. No unrelated shared-file changes, generated CSS, plans, checklist or ledger were extracted.",
+    "Pinned reference PNG candidates do not establish reproducible captures or a raster comparison. Capture recipe/reference-use approval and actual image comparison remain open. No manual device, accessibility, spoken-output or runtime evidence was fabricated; applicable manual gates and parent approval remain with the coordinator.",
+    "Preparation is NOT runtime verification or migration completion. No focused Container Reveal runtime suite exists to declare; the browser list is intentionally empty. Coordinator must run bounded component checks and CI before publication."
+  ],
+  "shared_changes": {}
+}
