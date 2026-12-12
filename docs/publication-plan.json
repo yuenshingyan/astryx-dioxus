@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "4b9636815f7eb774318911fbde9cde81dd673c4a",
+  "publication_checkpoint": "bb31d589f57efd79e1c60f705be492b9e87b1ea9",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -458,7 +458,7 @@
     {
       "component": "ChatToolCalls",
       "agent": "agent-01",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatToolCalls.json",
       "prepared_commit": "fda286635b2e43c92b13fbd8444f9b1905c66d7a",
       "receipt_id": "11f4512c0bacc0924c726704f99c6e1cb4a7761ff184fa281ac10dc5fccc1212",
@@ -471,7 +471,10 @@
       ],
       "browser": [
         "chat_tool_calls"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/291",
+      "merge_commit": "bb31d589f57efd79e1c60f705be492b9e87b1ea9",
+      "publication_head": "a2a09b52b06cf92c989353f71a602f61cb1104e1"
     },
     {
       "component": "CheckboxIndicator",

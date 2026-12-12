@@ -23,19 +23,42 @@ The offline source review rechecked the TSX, spec and family doc against the pin
 - **Restyle an indicator (05–06):** one stylesheet-backed brand scope now applies the pinned declarations to standalone checkboxes and visuals inside CheckboxInput and RadioList. This uses the stable checkbox box and radio box/dot targets; it is not `defineTheme` registration. The canonical check/dash targets and existing forced-colors and reduced-motion treatment are unchanged.
 - **Regression coverage added, not run here:** the browser test checks the real enabled-row hover tint and fine-pointer label press/release, native activation and blur, a class-independent outline on a substituted BrandCheckbox root with a different radius, and computed checkbox and radio styles in the shared theme scope. The substitution isolates the host CSS, not theme installation. SSR checks that the showcase uses labelled native owners and renders both radio options in the brand scope.
 
+## Closure 05 evidence
+
+The saved baseline at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` and the
+current tree contain the same CheckboxIndicator implementation, showcase and
+focused tests. `e4ded262` already supplied the shared checkbox/radio restyle;
+no production or showcase changes were needed for this follow-up.
+
+`tests/checkbox_indicator_closure.browser.mjs` overrides the inherited tokens
+and checks both standalone and hosted box paint, radio box/dot styling, and
+independent check/dash targets. It checks the BrandCheckbox token paint and
+hidden Spinner precedence, the standalone check/radio comparison, and the
+unchanged mixed checkbox. In Chromium forced-color emulation it compares each
+mark's screenshot against the same box with only the mark hidden, requiring at
+least eight pixels with 3:1 contrast; reduced-motion duration is checked
+separately. These checks are queued, not recorded as passing here.
+
+The same suite can capture and compare the indicator pixels against the
+original React components and pinned theme declaration. See the
+[reference build and capture instructions](../tests/fixtures/checkbox-indicator-closure/README.md).
+Pinned raster comparison is blocked pending a self-contained
+`CHECKBOX_INDICATOR_REFERENCE_HTML` generated from the locked upstream build.
+
 ## Verification only — open
 
 - **Manual AT:** verify that the native owner is exposed and announced once by name and state (including mixed), and that the decorative marks and replacement Spinner are not announced separately. The Chrome suite does not exercise speech or mixed/busy owner announcements.
-- **Visual:** compare the rendered state matrix and the restyle with the pinned upstream, including the replacement-root outline shape and forced-color mark raster visibility. Source declarations and computed styles do not substitute for those checks or for coverage outside Chrome.
+- **Visual:** run the closure 05 raster checks above. The separately assigned replacement-root outline comparison and device/browser coverage outside Chromium remain open.
 
 ## Implementation blocked by unassigned files
 
 - **Full host press (04):** coarse-pointer press ownership, hold and release need registration and cleanup in `src/checkbox_input/sync_checkbox.js`; the new CSS only supplies the fine-pointer fallback.
 - **Theme-installed BrandCheckbox (05, 07):** the registry needs theme scope integration in `src/theme/component.rs` and resolution in `src/checkbox_input/component.rs`. Checkbox consumers in `src/dropdown_menu/dropdown_menu_checkbox_item.rs` and `src/tokenizer/bottom_sheet.rs` also render the built-in visual directly. Direct composition already demonstrates the token-styled, hidden root and children-first replacement; it is not theme installation.
-- **Radio visuals for single selection (08):** `SelectorWithOptions` now exists, but `src/selector/with_options.rs` emits the built-in glyph only for the selected option. The pinned example needs the same theme integration and a `check` resolver called for every row. The existing side-by-side example illustrates the two shapes without changing the checkbox's three-state contract; it is not a themed Selector.
+- **Radio visuals for single selection (08):** `SelectorWithOptions` now exists, but `src/selector/with_options.rs` emits the built-in glyph only for the selected option. The pinned example needs the same theme integration and a `check` resolver called for every row, selected or unselected. The existing side-by-side example illustrates the two shapes without changing the checkbox's three-state contract; it is not a themed Selector.
 
-Queue verification is limited to formatting and JavaScript syntax. The coordinator runs focused SSR and browser tests, regenerates the CSS bundle and runs shared checks.
+The coordinator runs focused SSR and browser tests and the shared checks.
 
 ```sh
 SHOWCASE_URL=http://127.0.0.1:8122 node tests/checkbox_indicator.browser.mjs
+SHOWCASE_URL=http://127.0.0.1:8122 node tests/checkbox_indicator_closure.browser.mjs
 ```
