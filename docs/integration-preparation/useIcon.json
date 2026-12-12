@@ -1,0 +1,57 @@
+{
+  "component": "useIcon",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_icon"],
+  "browser": ["use_icon"],
+  "dependencies": [
+    "Theme-owned icon entries and an accessor for the nearest theme definition in src/theme/component.rs, src/theme/mod.rs, and src/theme/use_theme.rs; integrate through the Theme owner before useIcon:03 and useIcon:05 can be verified.",
+    "A Theme-owned registry of definitions by name in src/theme/theme_registry.rs and root-name-to-definition lookup for useIcon outside a provider; ThemeName::use_theme_name currently supplies only the document-root name."
+  ],
+  "blockers": [
+    "Saved useIcon-closure-01 evidence explicitly marks useIcon:03 Theme precedence partial/BLOCKED; pinned-base src/icon/use_icon.rs still resolves only global registrations and built-in defaults.",
+    "Saved useIcon-closure-05 evidence explicitly marks useIcon:05 theme-aware success/warning/error pattern partial/BLOCKED. The scoped Status Row and nested-provider/root-change/fallback coverage await the shared Theme APIs; no prerequisite implementation or API change is authorized here."
+  ],
+  "checks": [
+    {
+      "command": ["bash", "-c", "git show ec5ee244:tests/use_icon.browser.mjs | node --check --input-type=module"],
+      "status": "passed",
+      "detail": "Syntax checked the immutable saved browser suite without launching a browser."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,subprocess; [json.loads(subprocess.check_output(['git','show','ec5ee244:docs/closure-evidence/useIcon-closure-'+n+'.json'])) for n in ['01','05']]"],
+      "status": "passed",
+      "detail": "Parsed both saved useIcon evidence files; preserved their partial/BLOCKED evidence rather than treating applied as completion."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b", "ec5ee244", "--", "docs/closure-evidence/useIcon-closure-01.json", "docs/closure-evidence/useIcon-closure-05.json", "docs/use-icon-port.md", "tests/use_icon.browser.mjs", "tests/use_icon.rs"],
+      "status": "passed",
+      "detail": "Saved component-owned diff has no whitespace errors."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_icon"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to coordinator; no Cargo, dx, or builds were run."
+    },
+    {
+      "command": ["node", "tests/use_icon.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime, accessibility-tree assertions and RGBA comparisons deferred to coordinator; no Chrome or services were started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No implementation extraction commit was made because recorded shared prerequisites remain missing.",
+    "QUEUE_TIP was d35364a338a3ad47c215faa89133331a178989be. In the same assigned worktree, created prep/component-useIcon with git switch -c at exactly the pinned base, made no component changes, then returned to detached QUEUE_TIP before writing this report. The empty branch remains at the base, not a prepared component tip.",
+    "Read useIcon assignments from .pi/agent-queues/agent-07.json using git show at the immutable saved tip. Closure-01 and closure-05 are applied local results only; parent-review remains held for coordinator review. No failed useIcon assignment is recorded in that plan.",
+    "Compared saved tip against original baseline and pinned preparation base: the five component-owned candidate files still differ from pinned main, so this is not no-change. Reviewed saved commits 43828cefed8180da3309abd41b19367f76e6a3eb and 72c242237a56d064584d35ce818546bd7294284b; both add verification/documentation, not the missing Theme behavior.",
+    "Reviewed imports/exports and showcase: use_icon public export and UseIconRawGlyph fixture already exist on the base; no additional useIcon mount is required. No production icon/use_icon changes exist between pinned base and saved tip. Shared examples/showcase.rs additions mount other hooks; examples/showcase/icon.rs adds IconRefContract for Icon, tests/icon.browser.mjs adds Icon status-row assertions, and docs/icon-port.md contains Icon closure work. None was imported. navigation.css changes TopNav disabled colors and is already identical to the saved source on the pinned base; it is not useIcon ownership.",
+    "The saved browser suite embeds a pinned success SVG replay, not an external fixture. Its nonblank exact-RGBA comparisons cover controlled fallback glyphs and explicit Icon size/color only, not full theme-aware Status Row raster parity. No captures were executed here.",
+    "Manual physical-device and spoken screen-reader checks remain unperformed; accessibility-tree checks are not spoken evidence. Theme API authorization/integration, scoped Status Row coverage, applicable raster gates and coordinator parent approval remain open. No evidence, checklist, plans, ledger or generated CSS was rewritten."
+  ],
+  "shared_changes": {}
+}
