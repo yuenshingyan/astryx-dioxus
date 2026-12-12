@@ -1,0 +1,58 @@
+{
+  "component": "ChatComposerTokenElement",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["chat_composer_token_element"],
+  "browser": ["chat_composer_token_element", "chat_composer_token_element_closure"],
+  "dependencies": [
+    "ChatComposerInput: integrate the token-capable rich-editor and serializer saved series ending at 40805442, or an accepted equivalent supporting inline token insertion and serialization."
+  ],
+  "blockers": [
+    "ChatComposerTokenElement:03 remains explicitly blocked in the saved port notes and closure evidence: production round-trip serialization and visual consistency with live inserted tokens cannot be verified against the pinned base's textarea-only ChatComposerInput. Do not replace that prerequisite with the cloned editable fixture or standalone raster test."
+  ],
+  "checks": [
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Ran separately with git show ec5ee244 content piped to stdin for tests/chat_composer_token_element.browser.mjs and tests/chat_composer_token_element_closure.browser.mjs; syntax only."
+    },
+    {
+      "command": ["python3", "-c", "import json, subprocess; json.loads(subprocess.check_output(['git','show','ec5ee244:docs/closure-evidence/ChatComposerTokenElement-closure-01.json']))"],
+      "status": "passed",
+      "detail": "Parsed saved closure evidence without altering its blocked requirement or execution-deferred statement."
+    },
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component branch at the pinned base; no extraction made because the recorded prerequisite is unresolved."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "chat_composer_token_element"],
+      "status": "not-run",
+      "detail": "Runtime checks deferred to coordinator; no Cargo, dx, Chrome, or builds were run. Full CI and showcase checks also not run."
+    },
+    {
+      "command": ["node", "tests/chat_composer_token_element.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite deferred to coordinator."
+    },
+    {
+      "command": ["node", "tests/chat_composer_token_element_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Light/dark raster comparison deferred to coordinator; no screenshots or visual parity results fabricated."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was cdef3abee96a750a1dae7b3bef4b0118f97383a2. Created prep/component-ChatComposerTokenElement exactly at the pinned base in this same assigned worktree, made no component changes, and returned to detached QUEUE_TIP before writing this report. The retained branch points to the base only, not a prepared component commit.",
+    "Preparation is NOT runtime verification or migration completion. The saved agent-01 plan at the immutable source records closure-01 applied at 1a42248bdd1b641928d0e39c0db89752da325b77, not component completion; parent-review remains held for coordinator review of every requirement and applicable manual/accessibility/visual gates. No approvals or manual gates are cleared here.",
+    "Compared final saved diff against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. Seven component-specific saved files still differ: port notes, closure evidence, standalone showcase, Rust tests, two browser suites, and reference HTML. Therefore this is blocked, not no-change. Production token wrapper and ChatComposerToken API are unchanged and already on the pinned base.",
+    "Audited imports/exports and showcase mount: Badge, BadgeVariant, ChatComposerToken and ChatComposerTokenElement already exist and are exported; examples/showcase.rs already mounts the example. Existing token CSS is present. The saved shared stylesheet diff adds Item rules, not token-element rules; src/chat/chat_composer.rs changes add other components' input/send_button seams. Neither those hunks nor other components' broad-scope docs/tests were extracted.",
+    "Saved fixture is an isolated source-derived reference, not live inserted tokens. Saved browser tests check standalone markers, a cloned editable fixture using the pinned serializer, and pixel comparisons; none resolves production editor integration. Keep raster execution and parent approval gates open. No implementation was redone, assertions weakened, or APIs changed."
+  ],
+  "shared_changes": {}
+}
