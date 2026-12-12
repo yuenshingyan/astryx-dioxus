@@ -75,6 +75,35 @@ pub(super) fn ChatSendButtonExamples() -> Element {
                 }
             }
             p { id: "chat-send-result", "{result}" }
+            ComposerActionOverrides {}
+        }
+    }
+}
+
+#[component]
+fn ComposerActionOverrides() -> Element {
+    let mut actions = use_signal(Vec::<&str>::new);
+    rsx! {
+        h3 { "Explicit actions in a streaming composer" }
+        div { id: "chat-send-overrides", style: "max-width:450px",
+            ChatComposer {
+                value: "Draft".to_owned(),
+                is_stop_shown: true,
+                on_submit: move |_| actions.write().push("Composer submitted"),
+                on_stop: move |_| actions.write().push("Composer stopped"),
+                send_actions: rsx! {
+                    ChatSendButton { id: "chat-send-explicit", is_stop_shown: false, is_disabled: false,
+                        on_send: move |_| actions.write().push("Explicit send"),
+                    }
+                    ChatSendButton { id: "chat-send-explicit-disabled", is_stop_shown: false, is_disabled: true,
+                        on_send: move |_| actions.write().push("Disabled send"),
+                    }
+                    ChatSendButton { id: "chat-stop-explicit", is_stop_shown: true,
+                        on_stop: move |_| actions.write().push("Explicit stop"),
+                    }
+                },
+            }
+            output { {actions.read().join(", ")} }
         }
     }
 }
