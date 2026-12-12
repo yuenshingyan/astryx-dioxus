@@ -820,7 +820,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "9ebd538ad01d5ae29f8a3cfcd631fe6787434439"
+    }
   },
   {
     "id": "prepare-DateInput",
