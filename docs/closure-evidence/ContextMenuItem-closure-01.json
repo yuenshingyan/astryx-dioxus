@@ -1,0 +1,11 @@
+{
+  "assignment": "ContextMenuItem-closure-01",
+  "requirements": {
+    "ContextMenuItem:01": "alias_uses_shared_props_and_renders_a_single_action_target compares component function-item TypeIds, builds shared props and asserts the default variant on the single action row. The browser suite compares painted label, description and icon pixels to solid ink sampled from the SHA-pinned Neutral States PNGs in light and dark (description uses label ink per upstream's shared token). Independent token overrides verify text and icon token routing; the raster comparison is limited to ink, not layout.",
+    "ContextMenuItem:02": "native_destinations_keep_the_anchor_but_remove_a_disabled_url asserts default close markup and the disabled anchor's aria-disabled without href, target or rel. The browser suite checks omitted disabled state on enabled rows, no callback or navigation on disabled pointer/Enter/Space activation, default dismissal for enabled selections, and an open Copy row with updated label and count when has_close_on_select is false.",
+    "ContextMenuItem:03": "The browser suite distinguishes the DIV action that calls its callback from real role=menuitem anchors with URLs and LinkProvider adapter attributes, checks _self and _blank targets and both noopener/noreferrer tokens on the _blank anchor. The Rust native-destination test checks owned role/tabindex and safe rel on the rendered anchor.",
+    "ContextMenuItem:04": "The browser suite compares synthesized Enter/Space click detail and modifier flags, asserts the href callback sees an empty fragment before native navigation sets the destination fragment for ordinary pointer/Enter/Space activation, and checks that trusted modified and middle pointer clicks open the destination in another tab without turning the href callback result on or navigating the source tab."
+  },
+  "rust": ["context_menu_item"],
+  "browser": ["context_menu_item"]
+}
