@@ -22,7 +22,10 @@ async function route(root, ...updates) {
     dioxus: {recv() {
       let next = input.shift();
       if (typeof next === 'function') {
-        next();
+        next(() => {
+          pending?.();
+          pending = undefined;
+        });
         next = input.shift();
       }
       if (next === false) pending?.(); // Flush at the simulated frame before unmount.
@@ -55,6 +58,30 @@ test('outside a live region, the shared channel still uses the status urgency', 
     assert.deepEqual(await route(root, [message, isError]), [[message, priority]]);
   }
   assert.deepEqual(await route(root, ['Enter a name', true], ['', true]), []);
+});
+
+test('initial mount and message or severity changes route through both persistent priorities', async () => {
+  const root = {isConnected: true, parentElement: null};
+  const frame = flush => flush();
+  assert.deepEqual(await route(root,
+    ['Review', false], frame,
+    ['Review', true], frame,
+    ['Enter a valid value', true], frame,
+    ['Saved', false], frame,
+    ['', false]), [
+    ['Review', 'polite'],
+    ['Review', 'assertive'],
+    ['Enter a valid value', 'assertive'],
+    ['Saved', 'polite'],
+  ]);
+});
+
+test('rapid replacement withdraws stale text and detached roots cannot announce', async () => {
+  const root = {isConnected: true, parentElement: null};
+  assert.deepEqual(await route(root, ['Stale error', true], ['Saved', false]),
+    [['Saved', 'polite']]);
+  assert.deepEqual(await route(root, ['Stale error', true], () => { root.isConnected = false; }), []);
+  assert.deepEqual(await route(null, ['No mounted description', true]), []);
 });
 
 test('a newly live ancestor invalidates a queued shared write', async () => {
