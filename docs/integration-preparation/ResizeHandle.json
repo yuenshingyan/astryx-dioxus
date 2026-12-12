@@ -1,0 +1,65 @@
+{
+  "component": "ResizeHandle",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["resize_handle", "resize_handle_closure", "use_resizable_closure"],
+  "browser": ["resize_handle", "resize_handle_closure"],
+  "dependencies": [
+    "Prepare and integrate useResizable's saved sizing/evidence prerequisite first: commit 2984cd01389297403ba27d00ef19e2859e6cd1e6 owns src/resizable/measure_resize_basis.js, mod.rs, use_resizable.rs, utils.rs and tests/use_resizable_closure.rs with its examples/showcase/use_resizable.rs fixture. The suite and fixture are absent from the pinned preparation base and outside this assignment's allowed extraction paths."
+  ],
+  "blockers": [
+    "ResizeHandle-closure-01.json explicitly declares use_resizable_closure, but tests/use_resizable_closure.rs does not exist on the pinned base. ResizeHandle-closure-13 evidence also cites percentage_pixel_limits_remain_live_without_reselecting_default and required_single_percentage_limit_resolves_floor_or_ceiling, private useResizable tests absent from that base. Preserving the saved evidence contract requires the separately owned prerequisite; do not drop declarations or import overlapping shared candidates as ResizeHandle ownership."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313", "ec5ee244", "--", "docs/resize-handle-port.md", "examples/showcase/resize_handle.rs", "tests/resize_handle.browser.mjs", "tests/resize_handle_closure.browser.mjs", "tests/resize_handle_closure.rs", "docs/closure-evidence/ResizeHandle-closure-01.json", "docs/closure-evidence/ResizeHandle-closure-13.json"],
+      "status": "passed",
+      "detail": "Saved component-only candidate diff has no whitespace errors; this is not an extracted or tested implementation."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Ran separately with git show of each saved tests/resize_handle.browser.mjs and tests/resize_handle_closure.browser.mjs piped to stdin. Syntax only; no browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed both saved ResizeHandle closure evidence JSON files using json.loads over git show output; inspected ledger and saved source-plan assignment records."
+    },
+    {
+      "command": ["git", "cat-file", "-e", "fdf5313:tests/use_resizable_closure.rs"],
+      "status": "failed",
+      "detail": "Expected prerequisite probe: Git reports that this declared evidence suite does not exist in the pinned base. It exists at the saved-wave tip under useResizable ownership."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "resize_handle", "--test", "resize_handle_closure", "--test", "use_resizable_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks prohibited for preparation; coordinator must run focused Rust suites after prerequisite integration."
+    },
+    {
+      "command": ["node", "tests/resize_handle.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Cargo, dx, Chrome, services or concurrent builds started."
+    },
+    {
+      "command": ["node", "tests/resize_handle_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred; historical failed assignments are not passing evidence. Full CI, Rust formatting/lint/build and WASM checks were not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: fd84a760b6b570a12feb400942772f7ce379b36e. Created prep/component-ResizeHandle using git switch -c at exactly the pinned base in the same assigned worktree, made no component edits or placeholder commit, and returned to detached QUEUE_TIP before writing this report. The unused branch remains at the base only; it is not a prepared component branch/tip.",
+    "Preparation is NOT runtime verification or migration completion. No component extraction commit is claimed while the prerequisite remains unresolved.",
+    "Read ResizeHandle source assignments from .pi/agent-queues/agent-05.json using git show at the immutable saved-wave tip. closure-01 and closure-13 are saved applied results only. closure-05 and closure-09 remain failed after two repair attempts with resize_handle_closure browser failure; their earlier recovery records say worker exited 143. Do not recover their separate worker patches in this preparation. Parent review remains held for the coordinator.",
+    "Compared saved final component diff to both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. Saved evidence, port-note additions, option matrix, closure tests and extended browser assertions are not already on the pinned base; this is blocked, not no-change.",
+    "Reviewed imports/exports and showcase registration: ResizeHandle APIs are already exported through src/lib.rs and ResizeHandleExamples is already imported and mounted in examples/showcase.rs on the pinned base. No registration or export extraction is required. card_metrics.mjs browser helper already exists on the base.",
+    "No saved ResizeHandle production-handle or CSS changes relative to original baseline; the four overlapping src/resizable candidate changes belong to useResizable commit 2984cd01389297403ba27d00ef19e2859e6cd1e6, not ResizeHandle. None were extracted. No generated CSS, plans, checklist or ledger changed.",
+    "No ResizeHandle reference fixture/capture was found in saved tests/fixtures. Port notes and closure evidence retain missing reproducible pinned upstream raster captures with theme/tokens, viewport, scale and state, and an actual reference/output image comparison. Geometry/DOM assertions do not establish visual parity. Manual device and spoken-output verification are not claimed; applicable manual and coordinator approval/parent gates remain open."
+  ],
+  "shared_changes": {}
+}

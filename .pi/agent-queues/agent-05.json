@@ -713,7 +713,11 @@
       "src/resizable/mod.rs",
       "src/resizable/use_resizable.rs",
       "src/resizable/utils.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "89a2f8057bcf4ed43383441fbcc8700fe3d6ef24"
+    }
   },
   {
     "id": "prepare-InternationalizationProvider",
