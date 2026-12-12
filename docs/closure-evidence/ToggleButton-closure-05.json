@@ -1,0 +1,16 @@
+{
+  "assignment": "ToggleButton-closure-05",
+  "requirements": {
+    "ToggleButton:05": "Existing implementation retained. Existing size_elevation_and_label_modes_are_reflected asserts label/default text, icon with children, inferred icon-only, explicit icon-only hiding children, automatic tooltip text and explicit tooltip override. New stable_label_and_icon_fallback_survive_both_pressed_states asserts unchanged aria-label with changing visible children and no visible label in inferred icon-only mode. Existing toggle_button browser suite asserts automatic Favorite popover text and stable Visible AX name after its text changes to Hidden. Execution deferred to coordinator.",
+    "ToggleButton:06": "Existing pressed_state_owns_semantics_and_swaps_icon asserts Solid icon replaces Outline icon. New stable_label_and_icon_fallback_survive_both_pressed_states asserts Fallback artwork in both pressed states without pressed_icon. New loading_keeps_required_name_and_exposes_spinner asserts aria-busy, retained accessible name and spinner overlay markup. Existing toggle_button browser suite compares pressed fontWeight > restingWeight, equal outer width and pending spinner opacity == 1. Execution deferred to coordinator; pinned appearance BLOCKED pending reproducible reference captures with state/theme/font/viewport/DPR metadata and an actual raster comparison.",
+    "ToggleButton:07": "New toggle_button_closure browser suite compares computed final composited paints: label >= 4.5:1; essential icon and spinner arc >= 3:1; selected inset boundary against fill and surround >= 3:1; focus outline against surround >= 3:1. Audits visible enabled Neutral showcase under forced rest/hover/active/focus-visible states; disabled samples excluded, labeled selection uses weight and ghost controls use text/artwork rather than a required boundary. Coverage-presence assertions require every paint category. Browser execution deferred, so rendered thresholds are not yet verified. Not visual parity or a complete theme/device audit. BLOCKED for pinned appearance until reproducible reference captures and output comparison are available."
+  },
+  "rust": [
+    "toggle_button",
+    "toggle_button_closure"
+  ],
+  "browser": [
+    "toggle_button",
+    "toggle_button_closure"
+  ]
+}
