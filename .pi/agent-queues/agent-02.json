@@ -669,7 +669,11 @@
       "src/lib.rs",
       "tests/overlay.browser.mjs",
       "tests/overlay.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "07bccd67cbf277ef7dc04666e608ca63cc035127"
+    }
   },
   {
     "id": "prepare-Lightbox",

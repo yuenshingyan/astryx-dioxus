@@ -1,0 +1,70 @@
+{
+  "component": "useOverlay",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useOverlay",
+  "commit": "33c090a4d4b58c6ba67d5b21ee3b0df599f8fe14",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useOverlay-closure-01.json",
+    "docs/closure-evidence/useOverlay-closure-09.json",
+    "docs/use-overlay-port.md",
+    "tests/overlay.browser.mjs",
+    "tests/use_overlay_closure.browser.mjs",
+    "tests/use_overlay_closure.rs"
+  ],
+  "rust": ["use_overlay_closure", "overlay"],
+  "browser": ["overlay", "use_overlay_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the staged six-file component extraction before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/overlay.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, on the extracted component branch."
+    },
+    {
+      "command": ["node", "--check", "tests/use_overlay_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, on the extracted component branch."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/useOverlay-closure-01.json', 'docs/closure-evidence/useOverlay-closure-09.json']]"],
+      "status": "passed",
+      "detail": "Both saved evidence documents parsed successfully; their historical assertions are not new runtime results."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_overlay_closure", "--test", "overlay"],
+      "status": "not-run",
+      "detail": "Coordinator-owned bounded Rust execution; no Cargo or builds run during preparation."
+    },
+    {
+      "command": ["node", "tests/overlay.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run against the built showcase; no Chrome or service started."
+    },
+    {
+      "command": ["node", "tests/use_overlay_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator, as are full CI and example checks."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was 74821c715964d1abf547612585301379b2b567b4; this same assigned worktree returned to that detached HEAD before writing this report.",
+    "Read the useOverlay assignments from .pi/agent-queues/agent-02.json at the immutable saved source. closure-01 (e1159d09fb1dbe5aa710346e49ec91cba44d92f4) and closure-09 (7ab92836b9eeb0e6fe271221afe563a013fee408) were applied, not completed. closure-09 retains its previous worker-exit-143 failure history.",
+    "closure-05 remains held for recovery: prior Cargo check exited 143 and repair worker exited 143; recorded recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and worker branch agent-02/useOverlay-closure-05 are not imported. Parent review remains coordinator-held until every requirement and manual/prose gate is resolved.",
+    "Reviewed final saved diff against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. The five component-specific files and useOverlay browser hunks are absent from base, so this is not no-change. Production src/overlay, its CSS, fixtures and examples/showcase/overlay.rs match the saved tip on the pinned base. Existing public Overlay exports suffice for these tests; the hook remains private and tests explicitly exercise it through Overlay.",
+    "No src/lib.rs changes belong to this extraction. Excluded Overlay-owned matrix/Card tests in tests/overlay.rs, layout/alignment browser assertions and their serialization repair, and all docs/overlay-port.md additions. No whole shared file was restored. Existing browser harness tests/card_metrics.mjs and showcase mounts are present on base.",
+    "Pinned raster/reference comparisons, responsive clipping, RTL alignment, manual keyboard/device and assistive-technology/spoken-output checks remain open. No approval or visual parity is claimed. The separate Product Quick View example still requires approved public hook exposure/re-export and tests/fixtures/overlay/light-product-1.png before its deferred integration; these are not prerequisites for the extracted private-hook-through-Overlay suites and were not implemented.",
+    "Generated CSS, plans, checklist, integration ledger, unrelated shared exports and held recovery patches remain outside the component commit. Coordinator must execute declared suites and full CI before publication."
+  ],
+  "shared_changes": {
+    "tests/overlay.browser.mjs": "Extracted only the saved useOverlay closure-01 hunks: insert temporary focusable base descendants and assert descendant focus reveals hover and focus policies; focus the controlled hover alias descendant and clean up probes before native touch tests; compare computed dark/light paint to token/color-mix probes. Retained original assertions and production fixtures. Excluded the separate Overlay-owned initial layout/alignment/geometry hunk, including its flow-start/flow-end serialization repair."
+  }
+}
