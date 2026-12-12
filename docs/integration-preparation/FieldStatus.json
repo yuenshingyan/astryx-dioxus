@@ -1,0 +1,72 @@
+{
+  "component": "FieldStatus",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-FieldStatus",
+  "commit": "a7356302fd949aab5e963db3a41489fcce999c98",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/FieldStatus-closure-01.json",
+    "docs/closure-evidence/FieldStatus-closure-05.json",
+    "docs/field-status-port.md",
+    "tests/field_status.browser.mjs",
+    "tests/field_status_announcement.mjs",
+    "tests/field_status_closure.rs"
+  ],
+  "rust": ["field_status", "field_status_closure"],
+  "browser": ["field_status"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extraction working-tree diff had no whitespace errors; report validator additionally checks the entire committed base-to-tip diff."
+    },
+    {
+      "command": ["node", "--check", "tests/field_status.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked on the component branch; no browser started."
+    },
+    {
+      "command": ["node", "--check", "tests/field_status_announcement.mjs"],
+      "status": "passed",
+      "detail": "Saved Node VM suite syntax checked; suite execution deferred."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/FieldStatus-closure-01.json', 'docs/closure-evidence/FieldStatus-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence documents parsed as JSON with the equivalent inline Python script."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "field_status", "--test", "field_status_closure"],
+      "status": "not-run",
+      "detail": "Coordinator must run focused Rust suites with bounded build resources; no Cargo, dx, formatting/lint build suite, or full CI run here."
+    },
+    {
+      "command": ["node", "tests/field_status.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run browser coverage against its built showcase; no Chrome or service started."
+    },
+    {
+      "command": ["node", "--test", "tests/field_status_announcement.mjs"],
+      "status": "not-run",
+      "detail": "Supporting VM runtime suite deferred; historical saved results are not fresh verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 019c1e7b680d057a759d1c95eb1ca76dbf346638. Created the component branch exactly from the immutable preparation base in this assigned worktree, committed only six allowed saved files, and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. This is a test/evidence extraction, not implementation of missing behavior.",
+    "Read the FieldStatus assignments using git show at the immutable saved-wave tip. Closure-01 and closure-05 retain recovery.previous_result failed (worker exited with code 143), despite later saved applied results. Parent review remains held for coordinator review until every requirement and manual gate is resolved.",
+    "Compared final saved changes with original baseline 046f571c05c3401acfc76c446d79407c10f51181 and preparation base. Six candidate files differ from the pinned base, so this is not no-change. Component implementation, announcement hook, FieldStatus CSS, actual showcase module and mounts, use_announce implementation, and browser helper already exist unchanged on that base. FieldStatus public exports exist; unrelated src/lib.rs changes were excluded. No FieldStatus fixtures were added in the saved diff.",
+    "Existing dependencies require no extraction. All six extracted files match the saved source exactly; no assertion repairs, API changes, or prerequisite ports were made. Generated CSS, plans, checklist and ledger remain excluded.",
+    "Missing migration gates remain: reproducible pinned upstream and port captures with matching theme/font/viewport/engine and executable image comparison for attached/detached appearance and both recipes; manual screen-reader first/repeated-submit speech and focus checks, device/braille checks, and coordinator parent approval are not claimed. DOM assertions do not establish raster parity.",
+    "Pinned upstream form-summary urgency is assertive, while the existing public use_announce API is polite. Saved notes retain that parity gap and identify src/hooks/use_announce/mod.rs, src/hooks/use_announce/announce_transition.js and src/lib.rs for a future approved API adaptation; this extraction neither changes that API nor claims the gap closed."
+  ],
+  "shared_changes": {
+    "docs/field-status-port.md": "The sole saved hunk adds FieldStatus closure-01/05 test provenance, deferred checks, the recipe-count repair history and explicit appearance/manual holds, retaining the existing urgency mismatch discussion. No other component notes are included.",
+    "tests/field_status.browser.mjs": "Every saved hunk exercises FieldStatus: persistent live-region identity/roles, separate Basic/Showcase tuples, attached control attributes through transitions/withdrawal, first-submit focus and repeated-summary/no-field-write behavior. The unchanged shared harness and production showcase remain base-owned; no Field or FieldLabel changes are extracted.",
+    "tests/field_status_announcement.mjs": "Saved hunks extend only the FieldStatus VM bridge harness with simulated frame flushing and tests for message/severity priority transitions, replacement, and detached/missing roots. No shared announcement implementation or other component tests are changed."
+  }
+}
