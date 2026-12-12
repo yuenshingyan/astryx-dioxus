@@ -613,7 +613,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "06f9b47dda03b5aa41451706403ac9d714188281"
+    }
   },
   {
     "id": "prepare-useTooltip",
