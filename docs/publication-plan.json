@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "190d6ccb8303c463b0e31434ee35f7879e44891c",
+  "publication_checkpoint": "e1f66f6b3210637a240f263ce7a0bbed4e8d6123",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -417,7 +417,7 @@
     {
       "component": "ChatSendButton",
       "agent": "agent-02",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatSendButton.json",
       "prepared_commit": "121fef8e61ff338b082ae508d7b1c392ea2615f3",
       "receipt_id": "655773ed4afd0f7a9537d0ff0aec650fcc02b32a563c4b606de89fe9dc2812f1",
@@ -430,7 +430,10 @@
       ],
       "browser": [
         "chat_send_button"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/288",
+      "merge_commit": "e1f66f6b3210637a240f263ce7a0bbed4e8d6123",
+      "publication_head": "73dae595afdf92ec9374dd1b2ca104ad9f00ee8b"
     },
     {
       "component": "ChatTokenizedText",

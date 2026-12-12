@@ -1,0 +1,29 @@
+{
+  "component": "ChatSendButton",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/288",
+  "merge_commit": "e1f66f6b3210637a240f263ce7a0bbed4e8d6123",
+  "publication_head": "73dae595afdf92ec9374dd1b2ca104ad9f00ee8b",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "655773ed4afd0f7a9537d0ff0aec650fcc02b32a563c4b606de89fe9dc2812f1",
+  "focused_checks": {
+    "rust": [
+      "chat_send_button",
+      "chat_send_button_closure"
+    ],
+    "browser": [
+      "chat_send_button"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Ten Rust tests, isolated Chrome and focused local Clippy passed. CI Clippy 1.100 flagged a constant chunks_exact test iterator; replaced it with as_chunks while preserving every assertion. Both exact-head CI runs then passed."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49014921431",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49014925337",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatSendButton.json. No migration closure is claimed."
+  ]
+}
