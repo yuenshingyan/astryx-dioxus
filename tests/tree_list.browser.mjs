@@ -16,8 +16,18 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await send('Page.bringToFront');
   await waitFor('document.hasFocus()');
   const {nodes} = await send('Accessibility.getFullAXTree');
-  assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'tree' && node.name?.value === 'Project files'));
-  assert.ok(!nodes.some(node => !node.ignored && node.role?.value === 'treeitem' && node.name?.value === 'Button.tsx'));
+  const projectTree = nodes.find(node => !node.ignored && node.role?.value === 'tree' && node.name?.value === 'Project files');
+  assert.ok(projectTree, 'Project files has an accessible tree');
+  // Catalog trees can expose another Button.tsx; only this tree's branch is collapsed.
+  const nodesById = new Map(nodes.map(node => [node.nodeId, node]));
+  const descendants = node => (node.childIds ?? []).flatMap(id => {
+    const child = nodesById.get(id);
+    assert.ok(child, `AX child ${id} is present`);
+    return [child, ...descendants(child)];
+  });
+  const projectItems = descendants(projectTree).filter(node => !node.ignored && node.role?.value === 'treeitem');
+  assert.ok(projectItems.some(node => node.name?.value === 'App.tsx'), 'expanded Project files children are exposed');
+  assert.ok(!projectItems.some(node => node.name?.value === 'Button.tsx'), 'collapsed Project files children are excluded');
   // Tab starts on the first enabled city and on the selected nested project row.
   for (const [heading, stop] of [['h3', city('El Paso')], ['h2', row('App.tsx')]]) {
     await waitFor(`${stop}?.tabIndex === 0`);
@@ -121,7 +131,11 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
           animation.effect.getKeyframes().some(frame => 'opacity' in frame));
         const rowTravel = following.getAnimations().find(animation =>
           animation.effect.getKeyframes().some(frame => 'translate' in frame));
-        for (const animation of [groupFade, rowTravel].filter(Boolean)) {
+        const chevron = branch.querySelector(':scope > .astryx-tree-list__row > .astryx-tree-list__marker > svg');
+        const chevronTurn = chevron.getAnimations().find(animation =>
+          animation.effect.getKeyframes().some(frame => 'transform' in frame));
+        const motions = [groupFade, rowTravel, chevronTurn].filter(Boolean);
+        for (const animation of motions) {
           animation.pause();
           animation.currentTime = 0;
         }
@@ -129,11 +143,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
           opacity: groupFade?.effect.getKeyframes().map(frame => Number(frame.opacity)) ?? [],
           fadeDuration: groupFade?.effect.getTiming().duration ?? 0,
           isGliding: Boolean(rowTravel),
+          coordinatedTiming: motions.map(animation => {
+            const {duration, easing} = animation.effect.getTiming();
+            return {duration, easing};
+          }),
+          chevronAngles: chevronTurn?.effect.getKeyframes().map(frame => frame.transform) ?? [],
           isInert: group.inert,
           rowShift: top(following) - originalFollowing,
           outsideShift: top(button) - originalButton,
           heightChange: root.getBoundingClientRect().height - originalHeight,
         };
+        if (rowTravel) {
+          for (const animation of motions) {
+            animation.currentTime = Number(animation.effect.getTiming().duration) / 2;
+          }
+          result.midpointShift = top(following) - originalFollowing;
+          result.midpointOpacity = Number(getComputedStyle(group).opacity);
+          result.midpointOutsideShift = top(button) - originalButton;
+        }
         for (const animation of root.getAnimations({subtree: true})) animation.finish();
         resolve(result);
       });
@@ -146,15 +173,29 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.ok(Math.abs(outsideShift - heightChange) < 1, {outsideShift, heightChange});
   };
   await setMotion(true, 'no-preference');
+  await evaluate(`${tree}.style.setProperty('--duration-medium', '600ms');
+    ${tree}.style.setProperty('--ease-move', 'linear')`);
   for (const [opacity, isInert] of [[[0, 1], false], [[1, 0], true]]) {
     const sample = await toggleAndSample();
     assert.deepEqual(sample.opacity, opacity);
     assert.equal(sample.isInert, isInert);
     assert.equal(sample.isGliding, true);
+    assert.equal(sample.coordinatedTiming.length, 3, 'group, following row and chevron all animate');
+    assert.deepEqual(sample.coordinatedTiming, Array(3).fill({duration: 600, easing: 'linear'}),
+      'children, following rows and chevron share the caller-scoped medium glide tokens');
+    assert.deepEqual(sample.chevronAngles, isInert
+      ? ['rotate(90deg)', 'rotate(0deg)'] : ['rotate(0deg)', 'rotate(90deg)']);
     assert.ok(Math.abs(sample.rowShift) < 1);
+    assert.ok(sample.midpointOpacity > 0 && sample.midpointOpacity < 1, 'children paint a partial fade');
+    assert.ok(sample.midpointShift / sample.heightChange > 0 &&
+      sample.midpointShift / sample.heightChange < 1, 'following row travels between its old and new positions');
+    assert.ok(Math.abs(sample.midpointOutsideShift - sample.heightChange) < 1,
+      'content outside the unhandled tree is already at its final position mid-glide');
     assertOutsideSnaps(sample);
     await waitFor(`!${tree}.querySelector('[data-tree-list-exiting]')`);
   }
+  await evaluate(`${tree}.style.removeProperty('--duration-medium');
+    ${tree}.style.removeProperty('--ease-move')`);
   await setMotion(true, 'reduce');
   for (const [opacity, isInert] of [[[0, 1], false], [[1, 0], true]]) {
     const sample = await toggleAndSample();
