@@ -1,0 +1,53 @@
+{
+  "component": "CommandPaletteGroup",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["command_palette_group"],
+  "browser": ["command_palette_group", "command_palette_group_closure"],
+  "dependencies": [
+    "Integrate the saved source-backed CommandPaletteWithOptions parent (0109c0f5d633d775bed8a82434e1ef060b49bca1, agent-04/command-palette) and its Typeahead search/factory sharing first: src/lib.rs, src/typeahead/base_typeahead.rs, src/typeahead/base_typeahead/search.rs, src/typeahead/mod.rs, and src/typeahead/types.rs, plus the parent-owned src/command_palette/with_options.rs and exports."
+  ],
+  "blockers": [
+    "The pinned base exports only the flat CommandPaletteOption parent, not CommandPaletteWithOptions. Saved Group evidence and port notes explicitly block requirements 02 and 04 data-driven grouping/selection, the data-driven showcase, and its raster comparison on the parent and shared Typeahead APIs. Do not redo implementation or extract prerequisites under Group."
+  ],
+  "checks": [
+    {
+      "command": ["node", "--check", "--input-type=module"],
+      "status": "passed",
+      "detail": "Ran separately with immutable saved-source stdin for tests/command_palette_group.browser.mjs and tests/command_palette_group_closure.browser.mjs; syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed saved docs/closure-evidence/CommandPaletteGroup-closure-01.json using json.loads and reviewed the recorded source-plan assignments from git show."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "prep/component-CommandPaletteGroup"],
+      "status": "passed",
+      "detail": "Branch remains exactly at the pinned base with no extracted files; this is not a component implementation check."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "command_palette_group"],
+      "status": "not-run",
+      "detail": "Runtime/build checks prohibited for this preparation; coordinator owns bounded Rust verification."
+    },
+    {
+      "command": ["node", "tests/command_palette_group.browser.mjs"],
+      "status": "not-run",
+      "detail": "No browser or service started; coordinator must run command_palette_group and command_palette_group_closure after prerequisites are resolved."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was a46c6f24aa429e077d2a48bcf42332c5523f2068. Created prep/component-CommandPaletteGroup with git switch -c exactly at the pinned base in this assigned worktree; returned to detached QUEUE_TIP before writing this report. The branch is retained at the base only, without a component extraction commit; null branch/commit fields intentionally do not claim preparation.",
+    "Read the Group assignments from .pi/agent-queues/agent-06.json at the immutable saved source. closure-01 records applied 233ab5f16029ce1c6bc749097272cf874eebb49d, an AX scoping correction following e8c7be073040b4b5c2a21a4e45018f7b1b6e590e. Applied is not completion. Parent-review remains held for coordinator review and all remaining gates; no Group failed assignment is recorded in that source plan.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and pinned base to saved tip. The composed Group implementation, exports, showcase mount, and Group CSS are already identical on the pinned base, but the Group evidence, port-note additions, stronger scoped browser assertions, closure raster suite, and source-replay fixture are not all present. Therefore this is blocked, not no-change.",
+    "Reviewed production imports/exports and the existing Group SSR tests, showcase section IDs/mount and labels, CSS, saved fixture and browser suites. The saved src/command_palette/component.rs width/max_height additions and other palette sibling files are not Group-owned extraction hunks; none were copied. No shared-file hunks were extracted.",
+    "Preparation is NOT runtime verification or migration completion. Saved raster coverage is an offline HTML/CSS source replay for composed lists at rest only, not an executed React build or published capture. Data-driven and interaction paint remain outside that coverage. No manual accessibility/device/spoken-output evidence or approval is fabricated, and coordinator parent approval and applicable manual/raster gates remain open."
+  ],
+  "shared_changes": {}
+}

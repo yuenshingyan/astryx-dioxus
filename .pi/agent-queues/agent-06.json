@@ -184,7 +184,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/command_palette_list_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b637444032b6477087ba5fb32325e8e96d5f2e9b"
+    }
   },
   {
     "id": "prepare-List",
