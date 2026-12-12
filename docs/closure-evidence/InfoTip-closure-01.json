@@ -1,0 +1,11 @@
+{
+  "assignment": "InfoTip-closure-01",
+  "requirements": {
+    "InfoTip:01": "info_tip::has_four_glyph_sizes_and_defaults_to_small asserts default sm and xsm/sm/md/lg data-size plus width and height fallbacks 0.75/1/1.25/1.5rem (12/16/20/24px at 16px root). info_tip.browser compares default glyph bounding width/height to root font size. BLOCKED for visual parity: no pinned upstream reference captures or output-image comparison are available; coordinator needs reproducible upstream and Dioxus captures with identical font/theme/viewport/root/browser and an actual image comparison. DOM sizing is not visual parity.",
+    "InfoTip:02": "info_tip::required_help_renders_as_plain_text asserts escaped anchor markup and absence of an interactive anchor; content is a required String prop. uses_localized_name_unless_the_caller_specializes_it compares exact default English, French translation, caller specialization, and blank-translation fallback names. Existing executable suite declared, not executed in this pass.",
+    "InfoTip:03": "info_tip.browser preview/pinned/closed predicates check actual popover state, aria-expanded and aria-controls through hover/focus, click/touch/Enter/Space, second presses, Escape, outside press without blur, and Tab leaving. Extended with second mouse click and second Enter dismissal. beforetoggle comparison ['open'] checks that hover promotion does not blink. Runtime suite not run per assignment.",
+    "InfoTip:04": "info_tip::closed_button_owns_its_name_description_and_disclosure asserts native type=button, caller label/data attributes, owned description, false expansion, absent closed controls, and rejection of spoofed aria/name/id/tabindex/role. info_tip.browser asserts real Tab focus, true expansion only on pin, exact one initial polite live-region help write, silent focus preview and silent second Enter. This checks announcement DOM output, not spoken output; runtime execution is deferred to coordinator."
+  },
+  "rust": ["info_tip"],
+  "browser": ["info_tip"]
+}
