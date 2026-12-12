@@ -1,0 +1,16 @@
+{
+  "assignment": "ChatMessageBubble-closure-01",
+  "requirements": {
+    "ChatMessageBubble:01": "Existing empty_slots_leave_only_the_standalone_surface asserts the filled default; new every_sender_density_variant_and_group_reaches_the_bubble_surface asserts filled/ghost reflection for all sender/density/group combinations. Existing chat_message_bubble browser suite deep-compares filled [12px,16px,nontransparent] and ghost [0px,16px,transparent] geometry for user and assistant. No production change. Execution deferred to coordinator; pinned paint parity BLOCKED pending reproducible upstream captures and an actual image comparison.",
+    "ChatMessageBubble:02": "New every_sender_density_variant_and_group_reaches_the_bubble_surface asserts first/middle/last attributes and absence of data-group for standalone across all senders/densities/variants. Existing chat_message_bubble browser suite deep-compares assistant first/middle/last and user first/last corner arrays, standalone full-radius density arrays, and assistant-middle LTR/RTL mirrored arrays. These are geometry comparisons, not visual parity evidence. Execution deferred; full pinned appearance comparison requires reference captures.",
+    "ChatMessageBubble:03": "New every_sender_density_variant_and_group_reaches_the_bubble_surface checks resolved user/assistant/system and compact/balanced/spacious on the painting surface in 72 combinations. Existing standalone SSR test asserts assistant/balanced fallback; existing browser density assertions compare 12/16, 12/16, and 16/20 pixel insets and compact versus balanced/spacious radius arrays. No production change; Rust/browser execution deferred to coordinator.",
+    "ChatMessageBubble:04": "New first_name_and_last_metadata_surround_arbitrary_grouped_children asserts exactly one name and metadata wrapper, ordered name < first < middle < last < metadata, preserved strong markup, native button type/text, semantic datetime, and metadata following the last body as a sibling. Existing chat_message_bubble browser suite deep-compares name/surface/metadata inline insets to [16px,16px,16px] and verifies custom-card alignment. Caller controls first/last placement as upstream; no automatic slot relocation is claimed. Execution deferred; no manual device or spoken-output claims."
+  },
+  "rust": [
+    "chat_message_bubble",
+    "chat_message_bubble_closure"
+  ],
+  "browser": [
+    "chat_message_bubble"
+  ]
+}
