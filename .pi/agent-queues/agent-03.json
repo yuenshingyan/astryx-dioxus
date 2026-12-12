@@ -372,7 +372,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b9408c12b379f494947cb8e0766ef9bc078bac69"
+    }
   },
   {
     "id": "prepare-useTableColumnSettings",
