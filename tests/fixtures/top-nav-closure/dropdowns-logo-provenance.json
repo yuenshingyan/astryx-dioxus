@@ -1,0 +1,29 @@
+{
+  "revision": "476a3153417dbf75c565f7df05b0784e94ddd59e",
+  "files": [
+    {
+      "file": "TopNavMultipleDropdowns.doc.mjs",
+      "source": "packages/cli/assets/templates/blocks/components/TopNav/TopNavMultipleDropdowns.doc.mjs",
+      "sha256": "c584a4c76fb3fb074a42e15454145ec4cf391dc57f012c6af8274d1e63ee254e",
+      "git_blob": "b8b9962b02639db13735d4feecd48800a72ec1ad"
+    },
+    {
+      "file": "TopNavMultipleDropdowns.tsx",
+      "source": "packages/cli/assets/templates/blocks/components/TopNav/TopNavMultipleDropdowns.tsx",
+      "sha256": "e99423b21ca7c9f7cb2aa7b572b2e7fa996a7da3df2774240cc6018b9b7701d7",
+      "git_blob": "3bd759738db02c7b9307b9a6c6c828d2eb51b7fd"
+    },
+    {
+      "file": "TopNavWithLogo.doc.mjs",
+      "source": "packages/cli/assets/templates/blocks/components/TopNav/TopNavWithLogo.doc.mjs",
+      "sha256": "67cc0d28944970817b10cd763e56a59470a9f30326698b0222f962554433252e",
+      "git_blob": "ceb1204be872b5a1d970885e28996bd21b6ea2da"
+    },
+    {
+      "file": "TopNavWithLogo.tsx",
+      "source": "packages/cli/assets/templates/blocks/components/TopNav/TopNavWithLogo.tsx",
+      "sha256": "9593699abd65d78ddb37c8451223ca60e5477a7f52100c4ebcdd8fd0dee8d26d",
+      "git_blob": "2078dc808d4c5dd65672898a9472ea31adb4a24b"
+    }
+  ]
+}
