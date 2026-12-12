@@ -66,6 +66,7 @@ pub(super) fn ContextMenuItemExamples() -> Element {
 fn ItemStates() -> Element {
     let mut copies = use_signal(|| 0);
     let mut result = use_signal(|| "No action yet");
+    let mut has_fragment_at_selection = use_signal(|| None::<bool>);
     let mut is_action_mounted = use_signal(|| false);
     let mut is_link_mounted = use_signal(|| false);
     let copy_label = if copies() == 0 {
@@ -78,7 +79,9 @@ fn ItemStates() -> Element {
             h2 { "Context menu item states" }
             LinkProvider { component: Callback::new(item_link),
                 ContextMenu { label: "File actions", menu_content: rsx! {
-                    ContextMenuItem { id: "context-item-copy", label: copy_label,
+                    ContextMenuItem { id: "context-item-copy", label: rsx! { strong { "{copy_label}" } },
+                        description: Some(rsx! { em { "Copy the document title" } }.into()),
+                        "data-row-purpose": "copy",
                         has_close_on_select: false,
                         attributes: vec![onmounted(move |event| {
                             is_action_mounted.set(is_mounted_row(event, "context-item-copy", "DIV"));
@@ -96,7 +99,10 @@ fn ItemStates() -> Element {
                         attributes: vec![onmounted(move |event| {
                             is_link_mounted.set(is_mounted_row(event, "context-item-link", "A"));
                         })],
-                        onclick: move |_| result.set("Details selected"),
+                        onclick: move |_| {
+                            has_fragment_at_selection.set(has_location_fragment());
+                            result.set("Details selected");
+                        },
                     }
                     ContextMenuItem { id: "context-item-new-tab", label: "Open details in a new tab",
                         href: "#context-item-destination".to_owned(), target: DropdownMenuItemTarget::NewTab,
@@ -111,9 +117,16 @@ fn ItemStates() -> Element {
                     RightClickArea {}
                 }
             }
-            button { id: "context-item-after", r#type: "button", onclick: move |_| { copies.set(0); result.set("No action yet"); }, "Reset results" }
+            button { id: "context-item-after", r#type: "button", onclick: move |_| {
+                copies.set(0);
+                result.set("No action yet");
+                has_fragment_at_selection.set(None);
+            }, "Reset results" }
             output { id: "context-item-copies", "{copies}" }
-            output { id: "context-item-action-result", "{result}" }
+            output { id: "context-item-action-result",
+                "data-has-fragment-at-selection": has_fragment_at_selection().map(|value| value.to_string()),
+                "{result}"
+            }
             output { id: "context-item-mounted", "{is_action_mounted}/{is_link_mounted}" }
             p { id: "context-item-destination", "File details" }
         }
@@ -123,6 +136,18 @@ fn ItemStates() -> Element {
             DensityMenu { id: "context-item-md", label: "Default items" }
             SizeProvider { size: ElementSize::Large, DensityMenu { id: "context-item-lg", label: "Large items" } }
         }
+    }
+}
+
+fn has_location_fragment() -> Option<bool> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let hash = web_sys::window()?.location().hash().ok()?;
+        Some(!hash.is_empty())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        None
     }
 }
 
