@@ -44,7 +44,11 @@
       "src/i18n/use_collator.rs",
       "src/i18n/use_locale.rs",
       "src/i18n/use_translator.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ea78eda2eb3fe983156d7a93694b0d95532057ba"
+    }
   },
   {
     "id": "prepare-TableBody",

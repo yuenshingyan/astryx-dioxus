@@ -1,0 +1,45 @@
+{
+  "component": "useLocale",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_locale_closure"],
+  "browser": [],
+  "dependencies": [
+    "The saved public API requires the component-specific src/lib.rs i18n re-export hunk adding use_locale (fbba65795a7767eb2167d0e7601cb524930ab071). This export is absent on the pinned base; authorization to include that shared path, or its prior integration, is required."
+  ],
+  "blockers": [
+    "src/lib.rs is outside the permitted candidate files. Extracting only permitted changes leaves tests/use_locale_closure.rs importing an unavailable astryx_dioxus::use_locale public symbol. No API changes, assertion weakening, or sibling implementation can substitute for the missing export."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b", "ec5ee244", "--", "docs/closure-evidence/useLocale-closure-01.json", "docs/use-locale-port.md", "tests/use_locale_closure.rs", "src/i18n/use_locale.rs", "src/i18n/mod.rs", "src/i18n/use_collator.rs", "src/i18n/internationalization_context.rs"],
+      "status": "passed",
+      "detail": "Bounded whitespace check of reviewed saved changes; not a compilation or runtime check."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_locale_closure"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suite deferred to coordinator; Cargo execution prohibited during preparation."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useLocale.json"],
+      "status": "passed",
+      "detail": "Preparation report schema and immutable references validated; does not verify runtime behavior."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded as a4a914790392bf3b7f376fa6f10eea649726b2b9 before switching. Created prep/component-useLocale exactly at fdf5313b379dd8fd7b66fbbd2999417881c833a5 in this assigned worktree, inspected prerequisites, and returned to detached QUEUE_TIP before writing this report. The retained branch contains only the base, not a component extraction or placeholder commit.",
+    "Compared saved-wave final candidate diff against both 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base: the saved useLocale changes are not already present. No no-change claim is made.",
+    "Read recorded assignments from .pi/agent-queues/agent-04.json at the immutable source: useLocale-closure-01 was applied at fbba65795a7767eb2167d0e7601cb524930ab071, but that is not completion. useLocale-parent-review remains held for coordinator review of every requirement and applicable prose/manual gates. Port notes retain the earlier f8e2af30 exit-143/no-contribution recovery outcome.",
+    "Reviewed saved port notes, closure evidence, all useLocale production hunks and test assertions. TimeInput and its locale formatter already exist on the base and forward the hook result; saved TimeInput typed_time changes are unrelated tests, not prerequisites. No missing TimeInput implementation was imported.",
+    "Shared-path review found full_english_fallback.rs, message_format.rs, message_format/intl.js, message_format/intl.rs, use_translator.rs, the resolve visibility change in internationalization_context.rs, and translator module/export additions in mod.rs belong to saved useTranslator commit 3fe55a266b2dd99ec8c27c1e245a1917161e8a39, not useLocale. They must stay excluded. useLocale's own shared hunks remove the old context helper, register/re-export the new hook, and delegate use_collator locale lookup; no extraction was performed because the public export is blocked.",
+    "No useLocale CSS, fixtures, browser suite, or showcase mount is present in the saved wave; the port notes describe a data-only hook with no named pinned visual example and no applicable raster comparison. Existing TimeInput showcase changes are unrelated. Browser/runtime checks and full CI were not run. No manual, spoken-output, raster, approval, or parent gates are claimed satisfied.",
+    "Preparation is NOT runtime verification or migration completion. No generated CSS, plans, checklist, ledger, or component code changed; only this blocked report is the queue contribution."
+  ],
+  "shared_changes": {}
+}
