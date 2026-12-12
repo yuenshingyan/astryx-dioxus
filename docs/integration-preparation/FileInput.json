@@ -1,0 +1,45 @@
+{
+  "component": "FileInput",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-FileInput",
+  "commit": "dbb16fd5ae5f8602cf7514f65efe0486bcc24f4d",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/FileInput-closure-01.json",
+    "docs/closure-evidence/FileInput-closure-05.json",
+    "docs/closure-evidence/FileInput-closure-09.json",
+    "docs/file-input-port.md",
+    "examples/showcase/file_input.rs",
+    "src/file_input/component.rs",
+    "src/file_input/selection.rs",
+    "tests/file_input.browser.mjs",
+    "tests/file_input.rs",
+    "tests/file_input_closure.browser.mjs",
+    "tests/file_input_closure.rs"
+  ],
+  "rust": ["file_input", "file_input_closure"],
+  "browser": ["file_input", "file_input_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "dbb16fd5ae5f8602cf7514f65efe0486bcc24f4d"], "status": "passed", "detail": "Component extraction has no whitespace errors."},
+    {"command": ["node", "--check", "tests/file_input.browser.mjs"], "status": "passed", "detail": "Syntax checked on the component branch; no browser execution."},
+    {"command": ["node", "--check", "tests/file_input_closure.browser.mjs"], "status": "passed", "detail": "Syntax checked on the component branch; no browser execution."},
+    {"command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('FileInput-closure-*.json')]"], "status": "passed", "detail": "Parsed all three extracted evidence JSON files."},
+    {"command": ["cargo", "test", "--locked", "--test", "file_input", "--test", "file_input_closure"], "status": "not-run", "detail": "Runtime Rust checks deferred to coordinator; also run library FileInput mode, placement, and selection unit tests."},
+    {"command": ["node", "tests/file_input.browser.mjs"], "status": "not-run", "detail": "Browser runtime, Chrome, and showcase builds prohibited during preparation; coordinator must run against the exact component commit."},
+    {"command": ["node", "tests/file_input_closure.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator with bounded build resources."}
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 30c21cf5e5b4a4f830ce3f1352fdef63e114ccd1. Created component branch from exactly the pinned main base in the assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No Cargo, dx, Chrome, services, or builds were run; full checks and CI remain coordinator-owned.",
+    "Reviewed saved agent-07 source plan at the immutable source. Closure-01 preserves recovery from worker exit 143; closures 01/05/09 saved applied results are not completion. Parent review remains held for coordinator review and all requirement/manual gates.",
+    "Compared saved tip with both original baseline and pinned preparation base. Existing production implementation is already on base; remaining saved delta is unit/SSR/browser coverage, deterministic caller-owned async showcase fixture, and port/evidence notes. All 11 extracted files exactly match saved tip. No missing behavior was implemented or assertions weakened.",
+    "No shared-file hunks extracted. FileInputExamples module/import/mount already exist on base; only its owned file adds FileInputClosure. Existing selection builders and shared Field/FormLayout/InputGroup APIs support these saved fixtures. No stylesheet delta exists for the owned native-controls CSS between base and source. No file-input-closure raster fixture changes exist at source. Generated CSS, lib exports, plans, checklist and ledger were not changed.",
+    "Migration gates preserved in port notes/evidence: reproducible pinned reference captures with theme/viewport/scale/fonts/state metadata and executable raster comparisons; actual OS picker/drag-drop/device and spoken-screen-reader checks; interactive external dropzone coverage needs public FileInputMode export. FileInputSelection, FileInputStatusPlacement, and FileInputChangeAction exports remain outside this extraction. These are closure gates, not dependencies of the saved tests/fixture prepared here.",
+    "Required controlled-only API needs explicit breaking-API approval and caller migration authorization; native compatibility path remains unchanged. Strict directory-entry filtering would need separately approved web-specific boundary and Cargo feature changes. Neither was implemented or represented as complete. Historical evidence is retained verbatim, not new verification."
+  ],
+  "shared_changes": {}
+}
