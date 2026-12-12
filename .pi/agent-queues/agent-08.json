@@ -17,7 +17,11 @@
       "tests/metadata_list_closure.browser.mjs",
       "tests/metadata_list_closure.rs",
       "tests/metadata_list_item_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ab56021763837762882a2e76b6f1e60c0021aa34"
+    }
   },
   {
     "id": "prepare-SideNavCollapseButton",
