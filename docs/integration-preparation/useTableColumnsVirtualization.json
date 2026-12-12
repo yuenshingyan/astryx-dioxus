@@ -1,0 +1,52 @@
+{
+  "component": "useTableColumnsVirtualization",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["table"],
+  "browser": ["table"],
+  "dependencies": [
+    "Coordinator-approved compatible Table-owned column-floor/geometry, identity and virtualization capability APIs, reconciled with current headers, selection, filtering and resize. Historical recovery 307902af plus SSR correction 09c413e0 is not installed; its mandatory width and String header representation conflicts with the saved TableColumn Element header API.",
+    "Separately owned src/utils/use_table_rows_virtualization.rs capability and Table integration for combined [rows, columns] windowing; historical column capability accepts only one axis.",
+    "Shared viewport geometry integration or authorization for src/hooks/use_scrollable_area.rs and src/hooks/use_scrollable_area.js, outside this assignment's allowed changes."
+  ],
+  "blockers": [
+    "Saved assignments 98bf05741c4b8f52eff38340a1a64486399aa86e and 7f0d68251f7b7952baec0fd0de8dde3b8768bfd4 add only BLOCKED audits for requirements 01-08. Neither the saved tip nor pinned base contains the column hook, runtime, showcase fixture or focused column suites. Extracting those audits cannot supply the missing component implementation; implementing or reconciling prerequisites is outside preparation scope.",
+    "Historical browser recovery requires repair of a stray EOF identifier, removal-side focus-reset coverage and execution after approved API recovery; do not import noncompiling tests or weaken assertions."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/use-table-columns-virtualization-port.md", "docs/closure-evidence/useTableColumnsVirtualization-closure-01.json", "docs/closure-evidence/useTableColumnsVirtualization-closure-05.json"],
+      "status": "passed",
+      "detail": "Saved component audit changes have no whitespace errors; this does not verify their historical assertions."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "table"],
+      "status": "not-run",
+      "detail": "Coordinator-only runtime verification. Existing table suite covers baseline native structure/accessibility, not column windowing; focused historical column suites are absent."
+    },
+    {
+      "command": ["node", "tests/table.browser.mjs"],
+      "status": "not-run",
+      "detail": "No Cargo, dx, Chrome, builds or services started. Coordinator must run browser regression checks; this existing suite does not establish column-windowing closure."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useTableColumnsVirtualization.json"],
+      "status": "passed",
+      "detail": "Preparation report validated; no component runtime or migration completion claim."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: c7f186724ff01ce452ed4b10a66bf5aa1c61fbf5. Created prep/component-useTableColumnsVirtualization with git switch -c from exactly fdf5313b379dd8fd7b66fbbd2999417881c833a5 in the assigned worktree, then returned to detached QUEUE_TIP before writing this report. The retained branch remains at the base with no extraction commit; no placeholder was committed.",
+    "Read saved .pi/agent-queues/agent-04.json via git show at the immutable source. Both closure assignments are saved applied audits, not component completion. Parent-review remains held: coordinator review only after every requirement and prose/manual gate is resolved. No failed assignment or hold was reset.",
+    "Compared source against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. The three component-owned audit files are new in both comparisons, so this is not no-change. Shared scope candidates overlap and do not establish ownership.",
+    "Reviewed Table component/data/module/public exports, table CSS and showcase diffs: additions concern generated headers, filtering, pagination, selection/tree and other components, not a column virtualization API, runtime or mount. Table has no virtualization/id_key/scroll_wrapper props at either endpoint; pinned base also lacks TableColumn, while saved source adds key/Element headers without column floors. No shared hunks were extracted. Historical hook, focused suite and fixture paths are absent at both endpoints.",
+    "Preparation is NOT runtime verification or migration completion. All runtime checks and full CI remain not-run here. Existing table Rust/browser suites are regression declarations only. Pinned raster/reference-image comparison, manual accessibility/spoken-output evidence and compatible API approval remain missing; parent closure stays with the coordinator.",
+    "No generated CSS, plans, checklist, ledger, unrelated component files or historical implementation were changed. No PR publication, push, merge or additional worktree was attempted."
+  ],
+  "shared_changes": {}
+}
