@@ -1,0 +1,61 @@
+{
+  "component": "Outline",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["outline"],
+  "browser": ["outline", "outline_closure"],
+  "dependencies": [
+    "Markdown: src/markdown/parser.rs needs a canonical post-transform heading projection with ordered plugins and finality; src/markdown/mod.rs must expose shared projection/options; src/markdown/component.rs must render matching generated, namespaced heading IDs, including nested-heading ID consumption.",
+    "useOutlineFromMarkdown and its Docs Article showcase require that shared Markdown identity/plugin/finality contract before source-generated article and Outline synchronization can be verified (Outline:11 and Outline:19)."
+  ],
+  "blockers": [
+    "Saved Outline-closure-09 and Outline-closure-17 explicitly record the missing Markdown prerequisite for Outline:11/19. The pinned base still lacks the shared APIs and source-derived hook/example. Resolving this requires out-of-scope prerequisite work; no replacement slugger, API change, weakened assertion, or placeholder was extracted."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/outline-port.md", "tests/outline.rs", "tests/outline.browser.mjs", "tests/outline_closure.browser.mjs", "docs/closure-evidence/Outline-*.json"],
+      "status": "passed",
+      "detail": "Saved candidate diff has no whitespace errors; this does not verify runtime behavior."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Executed separately with git-show saved-source bytes on stdin for tests/outline.browser.mjs and tests/outline_closure.browser.mjs; both parse. No browser was started."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all five saved Outline closure evidence JSON files (01, 05, 09, 13, 17) with json.loads on git-show output."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "outline"],
+      "status": "not-run",
+      "detail": "Focused SSR suite deferred to coordinator; no Cargo, dx, or builds run."
+    },
+    {
+      "command": ["node", "tests/outline.browser.mjs"],
+      "status": "not-run",
+      "detail": "Runtime browser checks deferred to coordinator; no Chrome or services started."
+    },
+    {
+      "command": ["node", "tests/outline_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Runtime browser checks deferred to coordinator; saved suite is absent from the preparation base and was not extracted while blocked."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 4d7756179e764c50c194d5e59ce3807d9e226394. Created prep/component-Outline exactly at the pinned base in this assigned worktree; retained it unchanged with no extraction commit, then returned to detached QUEUE_TIP before writing this report.",
+    "Read Outline assignments from .pi/agent-queues/agent-07.json via git show at the immutable source. All five closure assignments have saved applied results but retain earlier failed worker exit 143 recovery records; parent review remains held for coordinator review. Applied is not component completion.",
+    "Compared final saved candidates against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. All nine allowed candidate paths still differ from the preparation base, so this is not no-change. Production src/outline, examples/showcase/outline.rs, and the shared component CSS have no saved/base diff. No outline-closure fixture files exist in the saved tip.",
+    "Reviewed imports/exports and mounts: tests/outline.rs imports public Outline APIs and the existing showcase module; browser suites use existing card_metrics.mjs; src/lib.rs exports Outline and use_outline_from_dom but not a source-derived Markdown hook. OutlineExamples is already mounted in examples/showcase.rs. Existing production/CSS/mounts were not changed.",
+    "No shared-file hunks extracted. Candidate docs/outline-port.md adds only Outline closure reviews; tests/outline.rs adds controlled/arrangement assertions; tests/outline.browser.mjs extends Outline geometry, navigation, callback and DOM-heading assertions. Scope overlap was not treated as ownership evidence.",
+    "Pinned raster parity remains open: obtain reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/fonts/theme/density/state metadata, matching port captures, and executable image comparisons. Geometry is not appearance parity. Manual device, spoken assistive-technology, forced-colors and listener-cleanup verification remain unverified; parent approval remains held.",
+    "Preparation is NOT runtime verification or migration completion. Full Rust/browser/CSS/format/lint/WASM checks were not run; coordinator owns bounded runtime checks and CI before publication. No generated CSS, plans, checklist or integration ledger changes."
+  ],
+  "shared_changes": {}
+}
