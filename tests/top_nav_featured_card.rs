@@ -35,6 +35,57 @@ fn decorative_image_and_label_without_destination() {
 }
 
 #[test]
+fn explicit_empty_and_whitespace_alt_are_decorative() {
+    for alt in ["", "   "] {
+        let html = render_element(rsx! {
+            TopNavMegaMenuFeaturedCard {
+                title: "News", description: "The title and description carry the meaning.",
+                image: "/scene.png", image_alt: alt,
+            }
+        });
+        let (_, after_image_start) = html.split_once("<img ").expect("missing image");
+        let (image, _) = after_image_start.split_once('>').expect("unclosed image");
+        for expected in ["alt=\"\"", "role=\"presentation\"", "aria-hidden=\"true\""] {
+            assert!(image.contains(expected), "missing {expected}: {html}");
+        }
+        assert!(html.contains(">News</span>"), "{html}");
+        assert!(
+            html.contains(">The title and description carry the meaning.</span>"),
+            "{html}"
+        );
+    }
+}
+
+#[test]
+fn empty_optional_values_do_not_create_image_description_or_cta() {
+    for (label, href) in [
+        ("", "/news"),
+        ("Read", ""),
+        ("   ", "/news"),
+        ("Read", "   "),
+    ] {
+        let html = render_element(rsx! {
+            TopNavMegaMenuFeaturedCard {
+                title: "News", description: "", image: "   ",
+                link_label: label, link_href: href,
+                small { "Caller content without optional body fields" }
+            }
+        });
+        for unexpected in ["<img", "__description", "<a "] {
+            assert!(
+                !html.contains(unexpected),
+                "unexpected {unexpected}: {html}"
+            );
+        }
+        let title = html.find(">News</span>").expect("missing title");
+        let child = html
+            .find(">Caller content without optional body fields</small>")
+            .expect("missing caller content");
+        assert!(title < child, "{html}");
+    }
+}
+
+#[test]
 fn destination_without_label_does_not_render_a_link() {
     let html = render_element(rsx! {
         TopNavMegaMenuFeaturedCard { title: "News", link_href: "/news" }
