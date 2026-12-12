@@ -1,0 +1,55 @@
+{
+  "component": "VisuallyHidden",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-VisuallyHidden",
+  "commit": "d0de3295eff2a98e7583432ee3ede4aaa1368658",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/VisuallyHidden-closure-03.json",
+    "docs/closure-evidence/VisuallyHidden-closure-06.json",
+    "docs/visually-hidden-port.md",
+    "tests/visually_hidden.browser.mjs"
+  ],
+  "rust": ["visually_hidden"],
+  "browser": ["visually_hidden"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Ran on the component branch before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/visually_hidden.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser execution performed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/VisuallyHidden-closure-03.json', 'docs/closure-evidence/VisuallyHidden-closure-06.json']]"],
+      "status": "passed",
+      "detail": "Parsed both extracted evidence files with Python json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "visually_hidden"],
+      "status": "not-run",
+      "detail": "Focused Rust runtime suite deferred to coordinator; no Cargo, dx, builds, or full CI run during preparation."
+    },
+    {
+      "command": ["node", "tests/visually_hidden.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime suite deferred to coordinator with showcase and CDP; no Chrome or service started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was f766384dc5893511c8137c76a794f0e8283ce6c4; the same assigned worktree returned to detached QUEUE_TIP before this report was written.",
+    "Read VisuallyHidden assignments from .pi/agent-queues/agent-10.json at the immutable saved-wave tip. Closure-03 and closure-06 were saved applied results, not completion; parent-review remains held for coordinator review until every requirement and manual gate is resolved. No VisuallyHidden failed assignment was recorded there.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 to the saved source and reviewed the final four-file diff against the pinned preparation base. These saved assertion/evidence changes are not already on that base; extracted the four component-owned files unchanged from source without queue commits or implementation changes.",
+    "The pinned base already contains identical VisuallyHidden implementation, Rust suite, showcase module, and card_metrics browser helper relative to saved source. Reviewed lib exports and showcase import/mount, existing filter/heading/trend/live-region DOM contracts, and inline fixed clipping styles. No new CSS, fixture, export, shared API, or prerequisite port is required for this extraction. Generated CSS, plans, checklist, and ledger are excluded.",
+    "Manual screen-reader speech and heading navigation, non-Chromium clipping/AX, matched upstream wide/narrow recipe raster comparisons, and INV6 styling-free exception approval (AST-071/FR3 or OQ1) remain open. Text, Icon, and Layout/Stack parent migrations remain owner-level completion gates, not missing extraction prerequisites. Historical port-note results are retained, not claimed as new verification.",
+    "No shared-file hunks were extracted; all four changed paths belong only to this component in the ledger. Coordinator must run focused suites and full CI before publication."
+  ],
+  "shared_changes": {}
+}
