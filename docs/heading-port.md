@@ -200,6 +200,254 @@ Only formatting, JavaScript syntax and diff whitespace were checked for this
 queue. New SSR and Chromium assertions are pending coordinator execution;
 prior evidence above is not evidence that the new assertions passed.
 
+### Heading-closure-01 (agent-02)
+
+Reviewed `AGENTS.md`, this checkpoint, `docs/queue-recovery.md`, and saved Git
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`. That result changes only the
+Stack Toast verifier routing/tests; it contains no Heading implementation to
+recover. Re-downloaded the pinned Heading, Text styles, and typography tokens;
+their Git blob hashes match the authority table above.
+
+Requirements **Heading:01, Heading:02, Heading:04** already exist. No component
+or stylesheet changes were necessary. The example-only `HeadingClosureProbes`
+provides 150 actual prop combinations: six levels × (unset, three display types,
+open `closure-hero`) × (unset, four weights).
+
+- Rust suite `heading_closure`, test
+  `all_levels_types_and_weights_preserve_native_semantics_and_override_metadata`,
+  checks every combination's native opening/closing tag, level class, type and
+  weight metadata/classes, no synthetic role/outline, and the custom type's
+  absence from the closed built-in display class map. Existing `heading` tests
+  also verify invalid levels and custom-name validation.
+- Browser suite `heading_closure` uses the coordinator's showcase (`SHOWCASE_URL`)
+  or isolated `heading_patterns` preview (`HEADING_URL`, default
+  `http://127.0.0.1:8086`) and existing CDP helper. It
+  checks 150 tag/type/weight/text records against independent reference records,
+  then compares **every decoded RGBA channel** of four 1920×1600 paired PNG
+  captures (light/dark × default/caller theme). Each reference cell must contain
+  painted text. The same bundled Figtree, 16px root, device scale 1, fixed grid,
+  font readiness and two animation frames make capture conditions reproducible.
+  No screenshots or baselines are learned from port output.
+- `tests/fixtures/heading-closure/reference.html` independently resolves the
+  pinned level/display/weight defaults. Its shadow root excludes production
+  CSS. The caller-theme comparison changes level/display tokens and all four
+  numeric weight tokens, and paints an open custom type. Explicit weights must
+  still beat type/level defaults; native tags must remain unchanged. This is a
+  source-derived reference capture, **not** an independently executed upstream
+  React/StyleX capture or blanket visual-fidelity claim.
+
+Local verification: standalone rustfmt checks, Node syntax check, JSON parsing,
+upstream blob hashes, and diff whitespace only. Cargo and browser execution
+were deliberately not run per assignment; both Rust suites (`heading`,
+`heading_closure`) and browser suites (`heading`, `heading_closure`) are declared
+for coordinator execution. No manual device, screen-reader speech, or passed
+raster result is claimed. Parent closure remains with the coordinator.
+
+### Heading-closure-01 routing repair
+
+The coordinator's integration checkpoint `44ee52cc7ff35e369fd1f40912aa51e52e348f8d`
+reported both focused Rust suites and browser `heading` passing. Browser
+`heading_closure` timed out waiting for its matrix because the verifier serves
+`showcase` with `SHOWCASE_URL`, while the suite read only `HEADING_URL` and
+navigated to the unrelated default port. The matrix is already mounted in both
+previews; no production change was needed.
+
+The suite now prioritizes the coordinator's `SHOWCASE_URL`, retaining the isolated
+preview fallback. The actual capture grid uses a div rather than main, excluding
+showcase-only global main margin, padding and maximum-width from the raster.
+Reference shadow-root markup and exact pixel assertions remain unchanged.
+Local checks: Node syntax, an offline mocked-CDP execution of all four capture
+paths (including URL selection and actual-grid element assertions), JSON parsing,
+and diff whitespace. Mocked execution does not validate pixels or browser paint.
+Cargo and Chrome were not run; coordinator re-execution is required for the
+repaired browser comparison and shared suites.
+
+### Heading-closure-05 (agent-02)
+
+Scope: **Heading:05–08** only. Reviewed `AGENTS.md`, the saved Git result
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (unrelated Stack Toast verifier
+routing), and recovery notes before editing. Re-read cached pinned Heading,
+Text styles and token source; Git blob hashes match the authority table and the
+cached pin tree. Existing implementation already provides these treatments;
+**no production Rust or CSS changes** were necessary.
+
+- Existing executable Rust suite `heading` asserts default primary/block,
+  all six color names, open custom-color primary fallback, and four wrap modes.
+- Extended executable Rust suite `heading_closure` adds
+  `display_and_word_break_precedence_cover_unclamped_single_and_multiline`
+  (36 prop combinations, exact layout-class selection, Capsize flag,
+  single/multiline defaults and both word-break overrides) and
+  `justify_default_and_explicit_start_do_not_override_inherited_alignment`
+  (default/start omission and selected center/end classes).
+- `HeadingClosureProbes` now mounts 30 actual treatment prop cases alongside
+  the existing 150 level/type/weight cases in both previews. Browser suite
+  `heading_closure` compares paired 1920×1600 PNG captures for these 30 cases
+  in light/dark: eight colors (including inherited ink, unknown custom-name
+  baseline, and caller-painted custom name), six display/Capsize treatments,
+  six logical alignment/direction pairs, four wraps, and six word-break cases.
+  Reference declarations are independently transcribed from the pinned source
+  in `presentTreatments`, rendered in a shadow root without production CSS.
+  Every decoded RGBA channel must match; every reference cell must paint text.
+  These are reproducible source-derived reference captures, not an independently
+  executed upstream React/StyleX build or a DOM-only visual-parity claim.
+  Figtree readiness, device scale 1, 16px root, fixed cell sizes, explicit
+  direction/parent ink, and two animation frames control capture conditions.
+  Multiline uses the source's clamp box; Capsize forces block even over it.
+
+Local checks: standalone rustfmt checks on changed Rust files, Node syntax
+checks for `heading_closure.browser.mjs` and `heading.browser.mjs`, evidence
+JSON parsing, upstream Git blob/tree comparison, and `git diff --check`.
+Cargo and Chrome were not run, as requested. The coordinator must execute the
+listed Rust/browser suites; no passed raster result, manual device check, or
+spoken output is claimed. Evidence: `closure-evidence/Heading-closure-05.json`.
+Parent closure remains with the coordinator.
+
+### Heading-closure-05 narrow-preview repair
+
+Coordinator checkpoint `0f8d5d6fb714e40aeb00aaa764a1da3ae2d38a80` passed
+both focused Rust suites (7 `heading`, 3 `heading_closure` tests). The existing
+`heading` browser suite then failed its document-wide no-horizontal-scroll
+assertion at 320px, before `heading_closure` ran. The newly added `nowrap`
+treatment probe intentionally extends beyond its heading box, but its section
+had no overflow containment.
+
+The example-only treatment matrix now has `min-inline-size:0;overflow:hidden`.
+This isolates intentional probe overflow rather than changing Heading behavior
+or hiding overflow on the whole preview. The existing document/grid assertions
+remain unchanged. A focused `heading` browser assertion additionally requires
+`wrap-nowrap` to retain `textWrap=nowrap` and `scrollWidth>clientWidth`, while
+its section has `overflowX=hidden` and fits inside the narrow viewport. Raster
+comparisons still clone the actual headings into their fixed capture cells;
+the section styling does not change reference or actual capture output.
+
+Local repair checks: standalone rustfmt, Node syntax checks, evidence JSON
+parsing, pinned upstream blob hashes, and diff whitespace. No Cargo, Chrome,
+background service, manual device check or speech check was run. Coordinator
+browser re-execution is still required; the reported Rust passes are from the
+checkpoint, not a local rerun. No integration checkpoint was merged.
+
+### Heading-closure-09 (agent-02)
+
+Scope: **Heading:09–12** only. Reviewed `AGENTS.md`, recovery notes, and saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before editing (that result is
+only Stack Toast verifier routing/tests). Downloaded Heading, shared Text styles,
+and both HeadingCardGrid TSX/doc files from pin
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; verified their Git blob hashes
+against the pinned tree. The grid doc blob is
+`bc507d272da91219c816a93f2b0eb8cf445f310c`.
+
+All assigned behavior already exists; **no production Rust/CSS changes**.
+`children: Element` remains a required component argument (no default); the
+existing rich-child tests and new independent-toggle test verify preservation,
+not a compile-fail test for omitted children.
+
+- Rust suite `heading`: new
+  `decoration_flags_are_independent_and_zero_lines_is_unclamped` checks all four
+  independent Capsize/strike pairs, rich children, absence of clamp classes and
+  inline clamp at zero, and byte-equal omitted versus explicit defaults.
+  Existing `native_levels_have_required_baseline_and_no_synthetic_semantics`,
+  `clamp_and_shared_layout_precedence`, and
+  `placement_disabled_tooltip_and_native_passthrough` retain default, positive
+  clamp, placement metadata and passthrough coverage. Suite `heading_closure`
+  already covers display/Capsize/line-limit precedence.
+- Browser suite `heading` adds explicit-default equality, computed optical trim
+  and a smaller trimmed box, independent strike decoration, zero/two-line clamp,
+  and disabled-tooltip hover staying closed while the text still clips. Existing
+  checks exercise default-above and all four explicit placements (logical sides
+  in both directions), ordinary long tokens, caller `min-width:0`, Banner's
+  supported private wrap propagation, and 3-column/1-column Card Grid reflow with
+  actual heading/description overflow. Token checks now require no clamp. URL
+  selection accepts the coordinator's `SHOWCASE_URL` before isolated `HEADING_URL`.
+- Browser suite `heading_closure` adds paired reference/actual PNG captures for
+  six decoration/clamp cases and the grid's six title/description nodes at
+  controlled 218px and 268px text widths, in light/dark. `presentClosureSubset`
+  independently transcribes pinned text styles into a shadow root; `comparePixels`
+  rejects blank reference cells and compares every decoded RGBA channel. Fixed
+  1920×1600 capture, scale 1, bundled Figtree, 16px root, font readiness and two
+  frames make these reproducible. Optical trim support is explicitly required.
+  Grid text captures test typography/ellipsis/clipping, not Card chrome or a
+  pixel-identical upstream responsive layout: the pinned TSX has only one card;
+  the responsive example follows its doc's description. These are source-derived
+  reference captures, not an independently executed React/StyleX baseline.
+
+Local checks passed: standalone rustfmt on changed Rust files, Node syntax for
+both browser suites, evidence JSON parsing, pinned blob validation and diff
+whitespace. Cargo, Chrome and background services were deliberately not run.
+Coordinator execution of declared suites remains required; no raster pass,
+manual device checks or spoken output is claimed. Evidence:
+`closure-evidence/Heading-closure-09.json`. Parent closure stays with coordinator.
+
+### Heading-closure-13 (agent-02)
+
+Scope: **Heading:13–15** only. Reviewed `AGENTS.md`, recovery notes and saved
+result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before editing. The saved
+result changes only Stack Toast verifier routing/tests, not Heading. Downloaded
+all three assigned TSX templates and their doc metadata from pin
+`476a3153417dbf75c565f7df05b0784e94ddd59e`; their Git blob hashes match the
+pinned tree and the TSX authority table above. Doc blobs are
+`b6158ab58def390d46396b5350ba66db29890940` (PageLayout),
+`14360617c3280593d0038e566dfb9ed6d13d4c97` (Showcase), and
+`2fe1c767b5a94ccc84f7f9342b8948dd54ba6d00` (Truncation).
+
+All assigned recipes already exist; **no production or example changes**.
+Showcase metadata names the example **Heading**, with `isShowcase=true` and no
+additional described recipe. No extra recipe is inferred from that metadata.
+
+- Extended browser suite `heading`: `checkRecipes` asserts exact ordered native
+  h1–h3 and associated supporting/body text, the timestamp's supporting type,
+  block text display, and the activity list's two line breaks. It asserts six
+  ordered h1–h6 showcase labels. Both full truncation strings remain in native
+  h2 roots; single-line ellipsis must actually overflow horizontally and occupy
+  one line, while the two-line clamp must hide content that becomes taller when
+  unclamped. These assertions run at 1000px and 320px viewports. Existing section
+  accessible-name assertions remain in place.
+- Extended browser suite `heading_closure`: `presentRecipes` clones the three
+  actual rendered recipes, including supporting text, spacing and truncation
+  frame borders, into six fixed capture cells. Independent references come from
+  `tests/fixtures/heading-source-reference.html` in a shadow root without
+  production CSS. `comparePixels` rejects blank reference cells and requires
+  equality of every decoded RGBA channel of paired 1920×1600 PNG captures.
+  Comparisons cover light/dark and 300px/240px section widths. At 300px the
+  truncation frame retains the pin's width; 240px tests the already documented
+  responsive shrink adapter, not an upstream fixed-width mobile claim. Scale 1,
+  bundled Figtree, a checked 16px root, font readiness and two animation frames
+  control capture conditions. These are reproducible **source-derived reference
+  captures**, not independently executed upstream React/StyleX screenshots.
+
+Local checks: Node syntax for both changed browser suites, evidence JSON parsing,
+upstream Git blob validation and diff whitespace. Cargo, Chrome, background
+services, manual devices and spoken-output checks were not run. Existing Rust
+suites `heading` and `heading_closure`, plus browser suites `heading` and
+`heading_closure`, are declared for coordinator execution. No new assertion or
+pixel comparison is claimed to have passed locally. Evidence:
+`closure-evidence/Heading-closure-13.json`. Parent closure stays with coordinator.
+
+### Heading-closure-13 capture repair
+
+Coordinator checkpoint `80a6776c87681577ae50c034503adc5ed9687503`
+passed the two focused Rust suites (8 `heading`, 3 `heading_closure` tests) and
+browser `heading`; the newly added recipe raster comparison in browser
+`heading_closure` failed at pixel (1, 6). Inspection found two capture-harness
+issues: the showcase shell's global `section { margin-block: 2rem }` moves the
+actual cloned recipe down while the shadow reference has no shell margin; and
+the fixture's `:root` palette does not match anything inside a shadow root.
+
+The capture now explicitly zeros only each cloned recipe section's outer margin
+in both paths, asserts computed block margins are zero, and includes computed
+heading/supporting-text colors in the paired metadata comparison. The fixture
+palette now matches `:root, :host`, retaining standalone rendering while defining
+its independent pinned colors inside the shadow reference. Recipe gaps, text,
+borders and clipping remain unchanged. Exact RGBA comparison and nonblank-cell
+assertions remain unchanged; no pixel tolerance or production change was added.
+
+Local repair checks passed: Node syntax for both browser suites, an offline
+mock-DOM exercise of both six-cell capture paths (margin invariant and color
+metadata), evidence JSON parsing, pinned source/doc blob hashes and diff
+whitespace. The mock is not a browser or paint test. Cargo, Chrome and services
+were not run; coordinator execution of both declared browser/Rust suites is still
+required. Checkpoint passes above are reported results, not local reruns. No
+integration checkpoint was merged; parent closure remains with the coordinator.
+
 ### Blocked or outside the queue
 
 An independent upstream React/StyleX rendering comparison has not been run; the

@@ -264,6 +264,41 @@ fn clamp_and_shared_layout_precedence() {
 }
 
 #[test]
+fn decoration_flags_are_independent_and_zero_lines_is_unclamped() {
+    for has_capsize in [false, true] {
+        for has_strikethrough in [false, true] {
+            let html = render(move || {
+                rsx! {
+                    Heading { level: HeadingLevel::Two, has_capsize, has_strikethrough,
+                        max_lines: 0, "Required " strong { "rich child" } }
+                }
+            });
+            assert_eq!(html.contains("astryx-text--capsize"), has_capsize);
+            assert_eq!(
+                html.contains("astryx-text--strikethrough"),
+                has_strikethrough
+            );
+            assert!(!html.contains("astryx-text--single-line"));
+            assert!(!html.contains("astryx-text--multi-line"));
+            assert!(!html.contains("-webkit-line-clamp"));
+            assert!(
+                html.contains("Required <strong>rich child</strong>"),
+                "{html}"
+            );
+        }
+    }
+    let implicit = render(|| rsx! { Heading { level: HeadingLevel::Two, "Title" } });
+    let explicit = render(|| {
+        rsx! { Heading { level: HeadingLevel::Two, max_lines: 0,
+        has_capsize: false, has_strikethrough: false, has_truncate_tooltip: true, "Title" } }
+    });
+    assert_eq!(
+        implicit, explicit,
+        "explicit defaults must preserve the rendered contract"
+    );
+}
+
+#[test]
 fn placement_disabled_tooltip_and_native_passthrough() {
     for placement in [
         LayerPlacement::Above,

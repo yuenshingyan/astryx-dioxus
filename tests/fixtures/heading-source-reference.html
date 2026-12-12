@@ -2,7 +2,8 @@
 /* Source-derived offline reconstruction, not an executed React build/catalog.
    Heading.tsx de84c5ad; text.stylex.ts 392fa2ad; tokens.stylex.ts ec6ecd40
    at 476a3153417dbf75c565f7df05b0784e94ddd59e. Native Stack/Layout adapters. */
-:root {--primary:light-dark(#0a1317,#dfe2e5);--secondary:light-dark(#4e606f,#aaafb5);--border:light-dark(#05365919,#f2f4f619)}
+/* :host keeps the independent palette defined when captured in a shadow root. */
+:root, :host {--primary:light-dark(#0a1317,#dfe2e5);--secondary:light-dark(#4e606f,#aaafb5);--border:light-dark(#05365919,#f2f4f619)}
 body {margin:0;font-family:Figtree,sans-serif}
 * {box-sizing:border-box}
 h1,h2,h3,h4,h5,h6 {margin:0;color:var(--primary);font-weight:600;display:block;overflow-wrap:break-word}

@@ -1,0 +1,27 @@
+{
+  "component": "TabMenu",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/258",
+  "merge_commit": "b9d7f5bbac95db3734e8813d333c54cbc18a8238",
+  "publication_head": "1b4855de99e67891809ba5a323c7969feb3d6843",
+  "component_commit_on_current_main": "023ab0c8c28aedfc24b09c34f28324e4ffe20fc9",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "8c60e4d18ba40bbf888065a5d0557e960ffebd6051ea08b48e803d32502c8e2e",
+  "focused_checks": {
+    "rust": ["tab_menu"],
+    "browser": ["tab_menu"],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Three Rust tests and the isolated Chrome browser suite passed after reapplying onto main containing Center."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48972318647",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48972323784",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Caller-owned trigger ID forwarding needs authorization for the shared popover anchor lookup/API change.",
+    "Pinned closed/open recipe raster references and executable parity comparisons remain missing.",
+    "Manual speech/device, roving-tab-stop, panel integration, touch drag-selection and parent-review gates remain open."
+  ]
+}
