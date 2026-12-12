@@ -2456,8 +2456,10 @@
     },
     {
       "component": "ChatSystemMessage",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "not-needed-for-merged-extraction",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/252",
+      "verified_main_merge": "b0bc17557354c5787e5802017501c03133f952fb",
       "candidate_paths": [
         "docs/closure-evidence/ChatSystemMessage-closure-01.json"
       ],

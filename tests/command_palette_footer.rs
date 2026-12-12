@@ -95,13 +95,27 @@ fn palette_footer_slot_replaces_guidance_and_preserves_layout_styles() {
     });
     dom.rebuild_in_place();
     let html = render(&dom);
+    let (_, after_empty) = html.split_once("Type to search").expect("empty bootstrap");
+    let (_, layout_footer) = after_empty
+        .split_once("class=\"astryx-layout-footer ")
+        .expect("footer band below empty bootstrap");
     for fragment in [
+        "data-divider=\"true\"",
+        "--_layout-footer-padding:var(--spacing-0);",
         "class=\"astryx-command-palette-footer custom-guidance\"",
         "style=\"justify-content:end\"",
         "Tip: Type a command name",
     ] {
-        assert!(html.contains(fragment), "missing {fragment}: {html}");
+        assert!(
+            layout_footer.contains(fragment),
+            "missing {fragment}: {html}"
+        );
     }
+    assert_eq!(
+        html.matches("Tip: Type a command name").count(),
+        1,
+        "{html}"
+    );
     for fragment in ["<kbd", "Navigate", "Select", "Close"] {
         assert!(!html.contains(fragment), "unexpected {fragment}: {html}");
     }
