@@ -2,9 +2,9 @@ use dioxus::prelude::*;
 
 use astryx_dioxus::{
     CheckboxIndicatorState, CheckboxList, CheckboxListItem, Dialog, EntryErrorBehavior,
-    FieldStatusInput, FormLayout, FormLayoutDirection, FormOptionality, InputStatusType, Selector,
-    SelectorChoice, TextArea, TextInput, TimeInput, TimeInputEntryError, TimeInputHourFormat,
-    TimeInputPresentation,
+    FieldStatusInput, FormLayout, FormLayoutDirection, FormOptionality, InputStatusType,
+    NumberInput, Selector, SelectorChoice, TextArea, TextInput, TimeInput, TimeInputEntryError,
+    TimeInputHourFormat, TimeInputPresentation,
 };
 
 #[component]
@@ -116,11 +116,25 @@ fn BookingTime(
 }
 
 #[component]
+fn BookingNumber(id: &'static str, policy: EntryErrorBehavior) -> Element {
+    let mut value = use_signal(|| Some(2.0));
+    rsx! {
+        FormLayout { id, default_entry_error_behavior: policy,
+            NumberInput { label: "Guests", value: value(),
+                on_change: move |next| value.set(next) }
+            output { "data-number-value": "true", "{value():?}" }
+        }
+    }
+}
+
+#[component]
 fn FormLayoutPolicies() -> Element {
     rsx! {
         details { id: "form-layout-policies",
             summary { "FormLayout — Inherited Policies" }
             p { "Enter 13:30 to compare when each field reveals a rejected time." }
+            BookingNumber { id: "booking-number-complete", policy: EntryErrorBehavior::Complete }
+            BookingNumber { id: "booking-number-deferred", policy: EntryErrorBehavior::BlurOrEnter }
             FormLayout {
                 default_optionality: FormOptionality::Required,
                 default_entry_error_behavior: EntryErrorBehavior::BlurOrEnter,
