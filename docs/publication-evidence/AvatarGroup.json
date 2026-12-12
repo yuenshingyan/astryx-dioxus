@@ -1,0 +1,26 @@
+{
+  "component": "AvatarGroup",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/261",
+  "merge_commit": "a8ae672ffe2c97bb1e24b380e74341ab0699cfa3",
+  "publication_head": "5014783d1d44e8141bb1ba9a5227b0c57e86df5e",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "a15fecb40f6703ce4b935609ee55069bad18bba922643ac5b97c98a1efbe0bfc",
+  "focused_checks": {
+    "rust": ["avatar_group"],
+    "browser": ["avatar_group"],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "Three Rust tests and the isolated Chrome group geometry, wrapper tooltip and roving-focus suite passed on current main."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48976377041",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48976382962",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Published upstream/port screenshot parity and actual raster comparison remain open.",
+    "Additional browser engines, manual assistive-technology and spoken-output checks remain open.",
+    "The component parent review remains held; no migration closure is claimed."
+  ]
+}
