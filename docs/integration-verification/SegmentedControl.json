@@ -1,6 +1,6 @@
 {
   "component": "SegmentedControl",
-  "status": "request",
+  "status": "blocked",
   "prepared_commit": "88f1937bfb8212696ebb9cc0fb707e4e63d1b432",
   "main_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
   "rust": ["segmented_control"],
@@ -15,6 +15,8 @@
     "Pinned appearance remains open for arrangements 09–14: no segmented-control closure capture fixture directory exists on the pinned base or in the extraction. Required evidence remains reproducible upstream 476a3153417dbf75c565f7df05b0784e94ddd59e captures with theme/font/viewport/device scale/selection and disabled-state metadata, matching port captures and executable raster comparisons. DOM, geometry and AX assertions do not prove visual parity. Strict upstream UIKit coarse-motion/lift and drag-release velocity retention remain distinct; expanded touch hit bands and keyboard hints remain outside this follow-up.",
     "Manual device checks and spoken screen-reader output remain unclaimed; automated names/focus/disabled/contrast assertions do not close accessibility review. Arbitrary caller backgrounds and theme overrides still need contrast audits. Existing palette/interaction adaptations are not newly approved by this report; any necessary API or fidelity approval remains coordinator-owned. Parent review remains held: Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first. A focused runtime result cannot close these gates, establish full CI, mark migration complete or authorize publication; exact publication-head CI and serial merges remain coordinator-owned. This review ran only static Git inspection and diff whitespace checking, not Cargo, builds, Chrome or runtime suites."
   ],
-  "blockers": [],
-  "receipt": null
+  "blockers": [
+    "Runtime verification blocked for SegmentedControl: CalledProcessError: Command '['node', 'tests/segmented_control.browser.mjs']' returned non-zero exit status 1.. Classify the report as blocked; do not repair component code."
+  ],
+  "receipt": "aafa6443aa7396db5a8836da617064d65712ec361f4605fefbcf63d6abeebffc"
 }
