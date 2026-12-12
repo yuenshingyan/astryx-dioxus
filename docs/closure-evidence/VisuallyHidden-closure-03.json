@@ -1,0 +1,8 @@
+{
+  "assignment": "VisuallyHidden-closure-03",
+  "requirements": {
+    "VisuallyHidden:03": "The visually_hidden browser suite checks the filter button's exact AX name (Show passing builds only), its aria-hidden glyph, and its clipped label span with no button aria-label or aria-labelledby. Enter drives the pinned Move task simulation through In progress, Done, and Backlog; Space toggles the filter and the visible build list. Both clipped polite divs retain node identity, focus stays on the activated control, and the updated task messages and singular/plural counts are exposed in AX. Each clipped trend phrase is paired with its respective +12% or -4% delta and is exposed in AX. The clipped native h2 precedes the build cards and is exposed as Build status at AX heading level 2. Rust's live_region_example_renders_an_initial_polite_block_without_hiding_it_from_at, showcase_renders_a_hidden_label_and_separate_polite_result_count, and caller_renderer_keeps_heading_semantics_without_a_wrapper check the initial markup. Evidence is DOM/CSS/AX, not spoken output or raster parity; suite execution is deferred to the coordinator."
+  },
+  "rust": ["visually_hidden"],
+  "browser": ["visually_hidden"]
+}
