@@ -23,12 +23,53 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.ok(await evaluate(`document.activeElement === ${trigger} && !${trigger}.hasAttribute('aria-disabled')`));
   await press('ArrowDown', 40);
   await waitFor(`${open} && ${focused} === 'Apple, Juicy'`);
+  // Geometry/hit testing and computed focus paint are behavioral checks, not
+  // a substitute for a pinned-reference screenshot comparison.
+  const assertVisibleFocus = async () => {
+    assert.ok(await evaluate(`(() => {
+      const node = document.activeElement;
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return node.matches(':focus-visible') && style.outlineStyle !== 'none'
+        && parseFloat(style.outlineWidth) > 0 && style.outlineColor !== 'rgba(0, 0, 0, 0)'
+        && rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.left >= 0
+        && rect.bottom <= innerHeight && rect.right <= innerWidth
+        && (hit === node || node.contains(hit));
+    })()`), 'keyboard focus has an outline, is in the viewport and is not covered at its center');
+  };
+  await assertVisibleFocus();
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'dialog' && node.name?.value === 'Fruit blend'));
+  // The caller grid owns all four directions and row-local Home/End. Moving
+  // focus must not commit a value or create extra tab stops.
+  await press('ArrowLeft', 37);
+  await waitFor(`${focused} === 'Apple, Tender'`);
+  await press('ArrowDown', 40);
+  await waitFor(`${focused} === 'Pear, Tender'`);
+  await press('ArrowUp', 38);
+  await waitFor(`${focused} === 'Apple, Tender'`);
+  await press('Home', 36);
+  await waitFor(`${focused} === 'Apple, Crisp'`);
+  await press('ArrowLeft', 37);
+  await press('ArrowUp', 38);
+  assert.equal(await evaluate(focused), 'Apple, Crisp', 'top/left edges do not wrap');
+  await press('End', 35);
+  await waitFor(`${focused} === 'Apple, Peak'`);
+  await press('ArrowRight', 39);
+  assert.equal(await evaluate(focused), 'Apple, Peak', 'right edge does not wrap');
+  assert.equal(await evaluate(`${trigger}.textContent.includes('Apple · Juicy')`), true, 'navigation does not commit');
+  assert.equal(await evaluate(`${panel}.querySelectorAll('[role=gridcell][tabindex="0"]').length`), 1);
+  assert.equal(await evaluate(`${panel}.querySelectorAll('[role=gridcell][aria-selected="true"]').length`), 1);
+  assert.equal(await evaluate(`${panel}.querySelector('[role=gridcell][aria-selected="true"]').getAttribute('aria-label')`), 'Apple, Juicy');
+  await press('ArrowLeft', 37);
+  await waitFor(`${focused} === 'Apple, Juicy'`);
   await press('ArrowRight', 39);
   await waitFor(`${focused} === 'Apple, Peak'`);
   await press('ArrowDown', 40);
   await waitFor(`${focused} === 'Pear, Peak' && ${panel}.querySelectorAll('[role=gridcell][tabindex="0"]').length === 1`);
+  await assertVisibleFocus();
+  assert.ok(await evaluate(`${panel}.querySelector('[role=grid][aria-label="Fruit ripeness choices"]')`));
   await press('Enter', 13, '\r');
   const closed = `!${open} && document.activeElement === ${trigger}`;
   await waitFor(`${closed} && ${trigger}.textContent.includes('Pear · Peak') && document.getElementById('fruit-blend-status')`);
@@ -69,10 +110,45 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${deadlinePanel}.matches(':popover-open') && ${deadline}.textContent.includes('Today')`);
   await click(deadline);
   await waitFor(`${radio('Today')}?.checked`);
-  await click(radio('Custom date'));
-  await waitFor(`${deadlinePanel}.querySelector('.astryx-date-input__control') && ${deadlinePanel}.querySelector('.astryx-time-input__control')`);
+  await click(radio('Next week'));
+  await press('Escape', 27);
+  await waitFor(`!${deadlinePanel}.matches(':popover-open') && ${deadline}.textContent.includes('Today') && document.activeElement === ${deadline}`);
+  await click(deadline);
+  await waitFor(`${radio('Today')}?.checked`);
+  await click(radio('Next week'));
+  await waitFor(`${radio('Next week')}?.checked`);
+  assert.equal(await evaluate(`${deadline}.textContent.includes('Today')`), true, 'preset remains staged before Apply');
+  assert.equal(await evaluate(`${deadlinePanel}.matches(':popover-open')`), true);
   await click(button(deadlinePanel, 'Apply'));
-  await waitFor(`!${deadlinePanel}.matches(':popover-open') && ${deadline}.textContent.includes('2026-04-06 at 17:00')`);
+  await waitFor(`!${deadlinePanel}.matches(':popover-open') && ${deadline}.textContent.includes('Next week') && document.activeElement === ${deadline}`);
+  await click(deadline);
+  await waitFor(`${radio('Next week')}?.checked`);
+  await click(radio('Custom date'));
+  const dateField = `${deadlinePanel}.querySelector('.astryx-date-input__control')`;
+  const timeField = `${deadlinePanel}.querySelector('.astryx-time-input__control')`;
+  await waitFor(`${dateField} && ${timeField}`);
+  const editField = (field, value) => evaluate(`${field}.value = ${JSON.stringify(value)}; ${field}.dispatchEvent(new Event('input', {bubbles:true}))`);
+  await editField(dateField, '2026-05-12');
+  await editField(timeField, '14:30');
+  assert.equal(await evaluate(`${deadline}.textContent.includes('Next week')`), true, 'date and time remain staged before Apply');
+  assert.equal(await evaluate(`${deadlinePanel}.matches(':popover-open')`), true);
+  await click(button(deadlinePanel, 'Apply'));
+  await waitFor(`!${deadlinePanel}.matches(':popover-open') && ${deadline}.textContent.includes('2026-05-12 at 14:30') && document.activeElement === ${deadline}`);
+  await click(deadline);
+  await waitFor(`${radio('Custom date')}?.checked && ${timeField}`);
+  // Compare formatted controls against their own committed render, independent
+  // of the browser locale's presentation of date/time text.
+  const committedFields = await evaluate(`[${dateField}.value, ${timeField}.value]`);
+  await editField(dateField, '2026-06-20');
+  await editField(timeField, '09:15');
+  await click(button(deadlinePanel, 'Cancel'));
+  await waitFor(`!${deadlinePanel}.matches(':popover-open') && ${deadline}.textContent.includes('2026-05-12 at 14:30')`);
+  await click(deadline);
+  await waitFor(`${radio('Custom date')}?.checked && ${timeField}`);
+  assert.deepEqual(await evaluate(`[${dateField}.value, ${timeField}.value]`), committedFields, 'Cancel discards edited date and time, not only the preset');
+  await evaluate(`${timeField}.focus()`);
+  await press('Escape', 27);
+  await waitFor(`!${deadlinePanel}.matches(':popover-open') && document.activeElement === ${deadline}`);
 
   const destination = selector('Destination');
   const destinationPanel = dialog(destination);
@@ -85,6 +161,31 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await evaluate(`${leaf}.focus()`);
   await press('Enter', 13, '\r');
   await waitFor(`!${destinationPanel}.matches(':popover-open') && ${destination}.textContent.includes('/Workspace/Research/Field notes') && document.activeElement === ${destination}`);
+
+  await click(destination);
+  await waitFor(`${destinationPanel}.matches(':popover-open') && document.activeElement === ${search} && ${search}.value === ''`);
+  assert.equal(await evaluate(`${leaf}.getAttribute('aria-selected')`), 'true', 'reopening restores the committed folder selection');
+  await send('Input.insertText', {text: 'no-such-folder'});
+  await waitFor(`${destinationPanel}.textContent.includes('No matching destinations.') && !${destinationPanel}.querySelector('[role=tree]')`);
+  assert.equal(await evaluate(`${destination}.textContent.includes('/Workspace/Research/Field notes')`), true, 'search does not commit a destination');
+  await editField(search, '  FIELD NOTES  ');
+  await waitFor(`${leaf} && !${destinationPanel}.querySelector('[role=treeitem][aria-label="Accessibility"]')`);
+  const tree = `${destinationPanel}.querySelector('[role=tree][aria-label="Destinations"]')`;
+  const treeItem = label => `${tree}.querySelector('[role=treeitem][aria-label="${label}"]')`;
+  await evaluate(`${treeItem('Workspace')}.focus()`);
+  await press('ArrowRight', 39);
+  await waitFor(`document.activeElement === ${treeItem('Research')}`);
+  await press('ArrowRight', 39);
+  await waitFor(`document.activeElement === ${leaf}`);
+  await press('ArrowLeft', 37);
+  await waitFor(`document.activeElement === ${treeItem('Research')}`);
+  assert.equal(await evaluate(`${destinationPanel}.matches(':popover-open')`), true, 'parent navigation does not select or dismiss');
+  assert.equal(await evaluate(`${tree}.querySelectorAll('[tabindex="0"]').length`), 1);
+  await evaluate(`${search}.focus()`);
+  await editField(search, 'roadmap');
+  await waitFor(`${treeItem('Roadmap')} && !${leaf}`);
+  await evaluate(`${treeItem('Roadmap')}.querySelector('.astryx-tree-list__row').click()`);
+  await waitFor(`!${destinationPanel}.matches(':popover-open') && ${destination}.textContent.includes('/Workspace/Roadmap') && document.activeElement === ${destination}`);
 
   const states = "document.getElementById('complex-selector-trigger-states')";
   const events = "document.getElementById('complex-selector-events').textContent";
@@ -99,7 +200,13 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await click(`${review}.parentElement`);
   await waitFor(`${events}.endsWith('built-in click')`);
   assert.equal(await evaluate(`${review}.getAttribute('aria-expanded')`), 'false');
+  await click(review);
+  await waitFor(`${events}.endsWith('built-in click')`);
+  assert.equal(await evaluate(`${review}.getAttribute('aria-expanded')`), 'false', 'direct built-in click can be vetoed too');
   await evaluate(`${review}.focus()`);
+  await press('Home', 36);
+  await waitFor(`${events}.endsWith('built-in Home')`);
+  assert.equal(await evaluate(`${review}.getAttribute('aria-expanded')`), 'false');
   await press('ArrowDown', 40);
   await waitFor(`${reviewPanel}.matches(':popover-open') && ${events}.endsWith('built-in open | built-in ArrowDown')`);
   await click(button(reviewPanel, 'Close review'));
@@ -115,15 +222,27 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const customPanel = dialog(custom);
   const handle = button(states, 'Toggle custom popup');
   await evaluate(`${custom}.focus()`);
+  await press('ArrowUp', 38);
+  await waitFor(`${events}.endsWith('custom key')`);
+  assert.equal(await evaluate(`${custom}.getAttribute('aria-expanded')`), 'false');
+  const beforeCustomOpen = await evaluate(events);
   await press('ArrowDown', 40);
   await waitFor(`${customPanel}.matches(':popover-open')`);
-  assert.ok(await evaluate(`${events}.endsWith('custom open')`));
+  assert.equal(await evaluate(events), `${beforeCustomOpen} | custom open`, 'internally canceled custom ArrowDown must skip the caller key handler');
+  assert.equal(await evaluate(`${customPanel}.getAttribute('data-popover-anchor')`), await evaluate(`${custom}.id`));
+  assert.equal(await evaluate(`${customPanel}.getAttribute('aria-label')`), 'Custom destination');
   await press('Escape', 27);
   await waitFor(`!${customPanel}.matches(':popover-open') && ${events}.endsWith('custom close') && document.activeElement === ${custom}`);
   await click(custom);
   await waitFor(`${customPanel}.matches(':popover-open') && ${events}.endsWith('custom open | custom click')`);
+  assert.equal(await evaluate(`${custom}.getAttribute('aria-expanded')`), 'true', 'custom click preventDefault runs after toggle and cannot cancel opening');
+  await click(button(customPanel, 'Close destination'));
+  await waitFor(`!${customPanel}.matches(':popover-open') && document.activeElement === ${custom}`);
+  await click(custom);
+  await waitFor(`${customPanel}.matches(':popover-open')`);
   await click(button(customPanel, 'Change candidate'));
-  await waitFor(`${events}.endsWith('change | action') && ${custom}.getAttribute('aria-busy') === 'true' && ${customPanel}.textContent.includes('Candidate 1; busy: true')`);
+  await waitFor(`${events}.endsWith('change | action') && ${custom}.getAttribute('aria-busy') === 'true' && ${customPanel}.textContent.includes('Candidate 1; busy: true') && ${customPanel}.matches(':popover-open')`);
+  assert.equal(await evaluate(`${custom}.getAttribute('aria-expanded')`), 'true', 'commit must not implicitly close multi-step content');
   await click(button(states, 'Complete change action'));
   await waitFor(`!${custom}.hasAttribute('aria-busy') && ${customPanel}.textContent.includes('Candidate 1; busy: false')`);
   // The external click light-dismisses the popup; the custom anchor regains focus.
@@ -148,6 +267,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const point = await evaluate(`(() => { const rect = ${custom}.getBoundingClientRect(); return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2}; })()`);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...point});
   await waitFor(`${tooltip(custom)}.matches(':popover-open')`);
+  assert.equal(await evaluate(`${custom}.hasAttribute('title')`), false, 'disabled custom example omits a competing native tooltip');
+  assert.equal(await evaluate(`document.querySelectorAll('[role=tooltip]:popover-open').length`), 1, 'only the disabled reason tooltip is visible');
+
+  const locked = selector('Locked review');
+  const lockedPanel = dialog(locked);
+  await evaluate(`${locked}.scrollIntoView({block:'center'}); ${locked}.focus()`);
+  await waitFor(`${tooltip(locked)}.matches(':popover-open') && document.activeElement === ${locked}`);
+  assert.equal(await evaluate(`${locked}.disabled`), false, 'disabled built-in retains its native tab stop');
+  assert.equal(await evaluate(`${locked}.tabIndex`), 0);
+  await press('ArrowDown', 40);
+  await press('Enter', 13, '\r');
+  await press(' ', 32, ' ');
+  await click(locked);
+  assert.equal(await evaluate(`${locked}.getAttribute('aria-expanded')`), 'false');
+  assert.equal(await evaluate(`${lockedPanel}.matches(':popover-open')`), false);
+  const {nodes: lockedTree} = await send('Accessibility.getFullAXTree');
+  assert.ok(lockedTree.some(node => !node.ignored && node.role?.value === 'combobox' && node.name?.value === 'Locked review' && node.description?.value === 'Review permissions are required.'));
+  await evaluate(`${locked}.blur()`);
+  await waitFor(`!${tooltip(locked)}.matches(':popover-open')`);
+  const lockedPoint = await evaluate(`(() => { const rect = ${locked}.getBoundingClientRect(); return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2}; })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...lockedPoint});
+  await waitFor(`${tooltip(locked)}.matches(':popover-open')`);
   assert.deepEqual(exceptions, []);
   console.log('ComplexSelector: keyboard, staged deadlines, tree search, trigger ordering, disabled reason and async changes passed');
 });
