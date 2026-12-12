@@ -106,7 +106,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "cc024c354f19ae210ccda1bec5acf192ad480763"
+    }
   },
   {
     "id": "prepare-CommandPaletteList",
