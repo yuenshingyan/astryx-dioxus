@@ -1,0 +1,54 @@
+{
+  "component": "NavHeadingMenu",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["nav_heading_menu", "nav_heading_menu_closure"],
+  "browser": ["nav_heading_menu", "nav_heading_menu_closure"],
+  "dependencies": [
+    "Heading-owner coordination and authorization for src/side_nav/side_nav_heading.rs and src/top_nav/top_nav_heading.rs, with distinct upstream-owned close/dismiss providers under src/nav_menu/; TopNav and collapsed SideNav selection-close must differ from expanded SideNav selection-stays-open policy."
+  ],
+  "blockers": [
+    "NavHeadingMenu:03: neither heading injects selection-close context; both still wrap supplied NavHeadingMenu in a second menu. The pinned base retains these gaps.",
+    "NavHeadingMenu:05: outside mouse release only clears highlight and blurs in src/nav_menu/nav_heading_menu.js; expanded SideNav dismissal requires the missing heading-owned dismiss provider. Saved tests assert outside-release inertness, not dismissal."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/NavHeadingMenu-closure-01.json", "docs/closure-evidence/NavHeadingMenu-closure-05.json", "docs/nav-heading-menu-port.md", "examples/showcase/nav_heading_menu.rs", "examples/showcase/nav_heading_menu_item.rs", "tests/nav_heading_menu.browser.mjs", "tests/nav_heading_menu_closure.browser.mjs", "tests/nav_heading_menu_closure.rs"],
+      "status": "passed",
+      "detail": "Saved candidate diff has no whitespace errors; no extraction performed."
+    },
+    {
+      "command": ["node", "--input-type=module", "--check"],
+      "status": "passed",
+      "detail": "Executed twice with saved-source tests/nav_heading_menu.browser.mjs and tests/nav_heading_menu_closure.browser.mjs piped to stdin; syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed both saved NavHeadingMenu closure-evidence JSON files and read recorded NavHeadingMenu assignments using git show at the immutable saved-wave tip."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "nav_heading_menu", "--test", "nav_heading_menu_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; no Cargo, dx, browser, service, or build started."
+    },
+    {
+      "command": ["node", "tests/nav_heading_menu.browser.mjs"],
+      "status": "not-run",
+      "detail": "Both declared browser runtime suites require coordinator execution against an appropriately prepared showcase. No Chrome execution."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was 914b20c993c8cc0ea8e0c1d627fba7f56269d326; the same assigned worktree is back at detached QUEUE_TIP before this report. Created prep/component-NavHeadingMenu exactly at the pinned base; it remains there without an extraction commit and is not claimed as prepared.",
+    "Read .pi/agent-queues/agent-02.json using git show at the saved-wave tip. NavHeadingMenu-closure-01 and -05 retain saved applied results 50249b6f3623bf918e4df8cbe344cba05cc1bf75 and 5fcd5a7f937654197af44699b22f6a162225804f; these are not completion. NavHeadingMenu-parent-review remains held for coordinator review. Neither recorded NavHeadingMenu assignment is failed; the saved notes say recovery f8e2af3084dc5cf820d73b6f300644979d4c2bbb concerns Stack Toast, not a missing menu patch.",
+    "Not no-change: all eight allowed candidate paths differ between saved source and pinned main. Reviewed their final diffs and original-baseline changes. Saved work adds evidence, audit notes, test-only showcase size/counter/key fixtures, Rust closure assertions and browser assertions; it does not resolve the recorded close/dismiss prerequisites.",
+    "Imports/exports and both showcase mounts already exist on the base. src/nav_menu and the two relevant CSS component files have no saved-source delta against the base. No tests/fixtures/nav-heading-menu-closure files exist at the saved tip. Shared src/lib.rs and examples/showcase.rs saved hunks concern other components and were excluded. No shared-file hunks were extracted.",
+    "Pinned raster parity remains unverified: reproducible reference captures with viewport/theme/font/state metadata and executable image comparison are missing. Touch/pen including overflow scrolling, cross-browser pointer behavior, manual device and spoken-output/assistive-technology checks remain open. Heading API/ownership approvals and parent review remain unresolved. No assertions, evidence, APIs, checklist, plans, ledger or generated CSS changed."
+  ],
+  "shared_changes": {}
+}
