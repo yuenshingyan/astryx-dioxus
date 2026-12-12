@@ -551,7 +551,11 @@
       "docs/toggle-button-port.md",
       "examples/showcase/toggle_button_group.rs",
       "tests/toggle_button_group.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4d68fcb09e0e84071a1b6de247b5dbe404b0a5fb"
+    }
   },
   {
     "id": "prepare-Tooltip",

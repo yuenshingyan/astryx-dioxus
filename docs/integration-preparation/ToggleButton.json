@@ -1,0 +1,63 @@
+{
+  "component": "ToggleButton",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ToggleButton",
+  "commit": "284b06a3060e110826c580153b35db3681b69e65",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/ToggleButton-closure-05.json",
+    "docs/toggle-button-port.md",
+    "tests/toggle_button_closure.browser.mjs",
+    "tests/toggle_button_closure.rs"
+  ],
+  "rust": ["toggle_button", "toggle_button_closure"],
+  "browser": ["toggle_button", "toggle_button_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Passed on the component extraction before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/toggle_button_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-m", "json.tool", "docs/closure-evidence/ToggleButton-closure-05.json"],
+      "status": "passed",
+      "detail": "Saved evidence parses; its historical claims were not rerun."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "toggle_button", "--test", "toggle_button_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks deferred to coordinator under bounded build resources. No Cargo or dx commands run."
+    },
+    {
+      "command": ["node", "tests/toggle_button.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run against the rebuilt showcase; no Chrome or services started."
+    },
+    {
+      "command": ["node", "tests/toggle_button_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Computed contrast assertions remain unverified at runtime. Full CI and shared checks are coordinator-owned."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are local integration only.",
+    "QUEUE_TIP was 7c256b5a29f5341681e4c83651708bd1c802d548. Created the component branch with git switch -c from the exact pinned base in this assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Read ToggleButton assignments from .pi/agent-queues/agent-10.json using git show at the immutable saved source. ToggleButton-closure-01 remains held after failed exit-143 Cargo checking/repair in its saved recovery worktree; requirements 01-04 were not recovered or reimplemented. Closure-05 has an earlier failed exit-143 result and later applied e44b3e22c1a66bdbc5e55dc5e7771e8854ba71c8; neither proves completion. Parent review remains coordinator-held.",
+    "Reviewed the final delta from original baseline 046f571c05c3401acfc76c446d79407c10f51181 and against pinned base. The four extracted files are still absent/different on pinned main, so this is not no-change. Preserved their saved contents without assertion or API changes.",
+    "Compared src/toggle_button, its public exports, assets/styles/components/nav-items-toggle-button.css, examples/showcase/toggle_button.rs, existing toggle_button suites and tests/card_metrics.mjs: required production APIs, selected cue, fixtures and browser helper already exist on the pinned base and have no saved-wave delta. Both ToggleButton showcase mounts already exist. No new prerequisite was identified for this test-only extraction.",
+    "Excluded docs/toggle-button-group-port.md, examples/showcase/toggle_button_group.rs and tests/toggle_button_group.browser.mjs: their saved changes belong to ToggleButtonGroup controlled-request/recipe coverage, not this assignment. Its shared touch-router dependency is not imported here. No generated CSS, plans, checklist or ledger extracted.",
+    "Missing pinned raster/reference captures with viewport, DPR, theme, font and state metadata remain open; an approved runnable reference/capture procedure and actual output comparison are still needed. Computed paints are not visual parity. Manual device, spoken assistive-technology verification and coordinator parent approval remain open. No new evidence is fabricated."
+  ],
+  "shared_changes": {
+    "docs/toggle-button-port.md": "Extracted only the saved Closure-05 follow-up addition (requirements 05-07), documenting the two focused suites, historical source hashes and explicit verification/appearance blockers. The existing earlier port notes were unchanged; no ToggleButtonGroup notes or implementation hunks were included."
+  }
+}
