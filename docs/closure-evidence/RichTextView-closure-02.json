@@ -1,0 +1,10 @@
+{
+  "assignment": "RichTextView-closure-02",
+  "requirements": {
+    "RichTextView:02": "persisted_default_nodes_keep_document_semantics asserts headings, lists, tasks, rules, code leaves and named table markup with header scope and column floor. extensions_render_matching_schema_and_preserve_unclaimed_source asserts a v2 badge with marked children, a registered mention rendered from source rather than stale payload, literal source for incompatible plugin/name/version, and the same saved mention with marks but no decorator when extensions are omitted. mismatched_custom_schema_selects_fallback rejects a wrong version and field type. stored_languages_resolve_shared_alias_labels_without_changing_identifiers checks last-alias label precedence and the unchanged fence identifier. Partial: shared read/edit syntax paint, direct Markdown registry reuse and pinned raster comparison are blocked as documented in docs/rich-text-view-port.md.",
+    "RichTextView:03": "extensions_render_matching_schema_and_preserve_unclaimed_source asserts the default astryx-view namespace. plugins_mount_after_copy_controls_with_the_supplied_namespace asserts that a caller decorator and a HoverCard mount after the document and copy controls, with plugin output using the supplied reference namespace. SSR does not exercise hover or keyboard interaction.",
+    "RichTextView:04": "fallback_is_atomic_reports_once_after_commit_and_recovers asserts deferred InvalidJson and UnregisteredNode callbacks, supplied fallback without partial code or copy controls, and recovery. mismatched_custom_schema_selects_fallback and a_plugin_render_error_replaces_the_document_and_reports_after_commit assert deferred InvalidDocument reporting and replacement on renderer errors; the latter also asserts recovery. failures_without_fallback_leave_an_empty_view_and_keep_the_host asserts no inner output and an intact sibling for malformed, unregistered and plugin-failure cases."
+  },
+  "rust": ["rich_text_view"],
+  "browser": []
+}
