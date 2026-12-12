@@ -816,7 +816,11 @@
       "docs/outline-port.md",
       "tests/outline.browser.mjs",
       "tests/outline.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6fc92fc575114c74a798be7641d572c3b68fe8a1"
+    }
   },
   {
     "id": "prepare-DateTimeInput",
