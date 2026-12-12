@@ -1,0 +1,31 @@
+{
+  "component": "CodeBlock",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/298",
+  "merge_commit": "077636723b3df5a6335118782ce84ac03a0c0783",
+  "publication_head": "cb58a550c2e972d1a792f6ad99a72f1d1f7cab07",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "5fc39d5f0f57eab923590f51afd6424bc60f4d6aaeac6a2c4f94c2744985490f",
+  "focused_checks": {
+    "rust": [
+      "code_block",
+      "code_block_closure"
+    ],
+    "browser": [
+      "code_block",
+      "code_block_closure",
+      "syntax_theme"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49025707560",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49025713241",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CodeBlock.json. No migration closure is claimed."
+  ]
+}
