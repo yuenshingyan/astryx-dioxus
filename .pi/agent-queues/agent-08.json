@@ -77,7 +77,11 @@
       "tests/use_merged_refs.browser.mjs",
       "tests/use_merged_refs.rs",
       "examples/showcase.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "82ff59ab5aa7ff0f3cea1542d41fa7508e1330e0"
+    }
   },
   {
     "id": "prepare-TopNavHeading",

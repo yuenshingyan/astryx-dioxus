@@ -1,0 +1,55 @@
+{
+  "component": "useMergedRefs",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_merged_refs"],
+  "browser": ["use_merged_refs"],
+  "dependencies": [
+    "The pinned base needs the saved pub(crate) mod use_merged_refs registration in src/hooks/mod.rs and the saved pub use hooks::use_merged_refs::{MergedRef, MergedRefsCallback, MountedRef, MountedRefCallback, use_merged_refs} in src/lib.rs. Neither path is allowed for this assignment; prerequisite publication or explicit scope authorization is required."
+  ],
+  "blockers": [
+    "Without the missing module registration and root exports, the saved implementation is unreachable and both tests/use_merged_refs.rs and examples/showcase/use_merged_refs.rs import unavailable astryx_dioxus symbols. Extracting only allowed paths would produce an incomplete component PR. No API changes, prerequisite ports, or placeholder extraction were made."
+  ],
+  "checks": [
+    {
+      "command": ["node", "--check", "--input-type=module"],
+      "status": "passed",
+      "detail": "Checked stdin containing git show ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:tests/use_merged_refs.browser.mjs; syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,subprocess; json.loads(subprocess.check_output(['git','show','ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:docs/closure-evidence/useMergedRefs-closure-01.json']))"],
+      "status": "passed",
+      "detail": "Parsed saved closure evidence JSON; historical assertions are not new runtime evidence."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_merged_refs"],
+      "status": "not-run",
+      "detail": "Rust runtime/build checks deferred to the coordinator by assignment; extraction is blocked."
+    },
+    {
+      "command": ["node", "tests/use_merged_refs.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred to the coordinator; no Chrome, preview service, dx, or build was started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useMergedRefs.json"],
+      "status": "passed",
+      "detail": "Validated the blocked preparation report after returning to detached QUEUE_TIP."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching: 174208e58599b46d8a73a6501eb21c2ce1d776f4. Created prep/component-useMergedRefs exactly at the pinned base in this same assigned worktree, then returned to detached QUEUE_TIP before writing this report. The retained branch has no extraction commit and is not a prepared result.",
+    "Reviewed the useMergedRefs assignments with git show at the saved-wave tip in .pi/agent-queues/agent-08.json. useMergedRefs-closure-01 was applied at ca330741be94ea7bb5bff070b69cb56b6d579f06; useMergedRefs-parent-review remains held for coordinator review of every requirement and prose/manual closure gate. No failed useMergedRefs assignment is recorded there. Applied is not component completion.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base against the saved tip. All six component-owned candidate files are new relative to both; this is not no-change. Reviewed implementation, port notes, Rust/browser assertions, and saved showcase mount hunks.",
+    "The only shared allowed candidate, examples/showcase.rs, needs exactly a module declaration, UseMergedRefsExamples import, and component mount. Those hunks were reviewed but not extracted because the module/export prerequisite is missing. Unrelated showcase hunks must remain excluded.",
+    "The hook owns no CSS, tokens, visual variants, or raster fixtures. The browser suite imports tests/card_metrics.mjs, which exists on the pinned base. No generated CSS, plans, checklist, or ledger was changed.",
+    "Port notes retain historical f8e2af30 results (Rust passing, browser failing before registration/URL alignment); these do not verify the prepared base. No manual accessibility, raster parity, or approval evidence is fabricated. Applicable manual gates and parent approval remain coordinator-owned; no migration gate is closed.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser runtime checks, and example compilation remain unrun."
+  ],
+  "shared_changes": {}
+}
