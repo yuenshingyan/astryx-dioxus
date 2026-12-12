@@ -645,7 +645,11 @@
       "src/lightbox/use_lightbox.rs",
       "tests/lightbox.browser.mjs",
       "tests/lightbox.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0566989bd167e6c9548f7c2286d1e4eacb9e2eb5"
+    }
   },
   {
     "id": "prepare-MediaTheme",

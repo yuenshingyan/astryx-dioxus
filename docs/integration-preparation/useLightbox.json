@@ -1,0 +1,53 @@
+{
+  "component": "useLightbox",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useLightbox",
+  "commit": "b33915236509bf78ef73c8a7c2756b9a41fa2fc3",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useLightbox-closure-01.json",
+    "docs/closure-evidence/useLightbox-closure-05.json",
+    "docs/lightbox-port.md",
+    "docs/use-lightbox-port.md",
+    "examples/showcase/lightbox.rs",
+    "src/lib.rs",
+    "src/lightbox/mod.rs",
+    "src/lightbox/use_lightbox.rs",
+    "tests/lightbox.browser.mjs",
+    "tests/use_lightbox.browser.mjs",
+    "tests/use_lightbox.rs",
+    "tests/use_lightbox_closure.browser.mjs"
+  ],
+  "rust": ["use_lightbox", "lightbox"],
+  "browser": ["use_lightbox", "use_lightbox_closure", "lightbox"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Component extraction staged diff passed before committing; unstaged diff check also passed."},
+    {"command": ["node", "--check", "tests/use_lightbox.browser.mjs"], "status": "passed", "detail": "Syntax only on extracted component branch."},
+    {"command": ["node", "--check", "tests/use_lightbox_closure.browser.mjs"], "status": "passed", "detail": "Syntax only on extracted component branch."},
+    {"command": ["node", "--check", "tests/lightbox.browser.mjs"], "status": "passed", "detail": "Syntax only on selectively extracted shared browser suite."},
+    {"command": ["python3", "-B", "-"], "status": "passed", "detail": "Parsed both extracted useLightbox closure evidence JSON files with json.load; compared viewer, stage, CSS and browser helper between pinned base and saved source: no differences."},
+    {"command": ["cargo", "test", "--locked", "--test", "use_lightbox", "--test", "lightbox"], "status": "not-run", "detail": "All Rust runtime/build checks and full CI deferred to coordinator; Cargo prohibited for preparation."},
+    {"command": ["node", "tests/use_lightbox.browser.mjs"], "status": "not-run", "detail": "All three declared browser suites require coordinator execution against the exact component commit; no Chrome, dx, build or service started."}
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 552080c72b94d33bc806aa95c848ec0df01b552b. Created branch with git switch -c at the exact preparation base, committed extraction, then returned the same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied outcomes are historical local integration only; no new runtime pass is claimed.",
+    "Read saved source plan .pi/agent-queues/agent-10.json at immutable source. Closure-01 and closure-05 retain previous failed worker exit 143 recovery records in source; parent-review remains held for coordinator review after all requirement and prose/manual gates. No failed assignment was retried or declared complete.",
+    "Reviewed baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and pinned-main differences. Hook implementation, exports and tests are absent on pinned main, so this is not no-change. Extracted saved hook commits' owned shared hunks rather than queue merge commits. New component-owned files retain final saved-tip contents, including existing assertions and historical failure notes.",
+    "Configured LightboxItem/LightboxSource/LightboxWithOptions, controlled index callbacks, stage, CSS and card_metrics helper are already on pinned base. Existing LightboxExamples mount and offline media paths are reused. No prerequisite port, API redesign, fixture replacement, CSS change or generated bundle included.",
+    "Excluded unrelated Lightbox State ownership showcase/mount, lightbox.rs additions, Lightbox closure documentation sections, mobile/zoom closure browser additions and all publication/checklist/plan metadata. Preserved base assertions; shared browser changes are only the hook assignment's saved diagnostic and pager-selector repairs.",
+    "Missing upstream raster comparisons, physical phone/tablet/trackpad checks and spoken/manual accessibility evidence remain unverified. Legacy rich-caption plain-text enforcement still requires explicit compatibility/API approval; native Dialog/caption/pager presentation limitations remain open. No approval or migration closure is fabricated. Coordinator must run focused suites and full CI before publication."
+  ],
+  "shared_changes": {
+    "docs/lightbox-port.md": "Only replace the old standalone-hook blocker bullet with the saved useLightbox cross-reference and hook-backed recipe description; omit all unrelated Lightbox closure sections and preserve compatibility/presentation holds.",
+    "examples/showcase/lightbox.rs": "Extract saved hook imports; remove showcase-local GalleryHandle/GalleryTrigger/use_gallery_lightbox duplicate state; wire Gallery Grid to public hook including default/indexed triggers and open/close controls; adapt GalleryImage attributes; wire existing Video/autoplay and Zoom recipes to returned elements. Exclude LightboxStateOwnership component and its heading/mount, which belong to Lightbox closure work.",
+    "src/lib.rs": "Only extend the existing lightbox re-export group with LightboxTriggerProps, UseLightbox, UseLightboxOptions and use_lightbox. No other saved exports imported.",
+    "src/lightbox/mod.rs": "Only declare the upstream-owner hook module and re-export its four public symbols; retain viewer and zoom-stage ownership.",
+    "src/lightbox/use_lightbox.rs": "New saved hook implementation belongs under the existing upstream Lightbox owner: required media/options, owned visibility/index, trigger wiring and prewired viewer. Exact final saved file, no implementation changes.",
+    "tests/lightbox.browser.mjs": "Only saved useLightbox repair hunks: direct-child pager selector avoids nested Button status indicators; waitForItem retains exact existing media/decode/counter assertions and adds timeout diagnostics with original cause. Exclude independent Lightbox touch/momentum and Zoom closure assertions."
+  }
+}
