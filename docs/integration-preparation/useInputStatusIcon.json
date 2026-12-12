@@ -1,0 +1,55 @@
+{
+  "component": "useInputStatusIcon",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useInputStatusIcon",
+  "commit": "d518130e1166c6a981a445b57d67d6231d2cdbfd",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useInputStatusIcon-closure-05.json",
+    "docs/use-input-status-icon-port.md",
+    "tests/use_input_status_icon.browser.mjs",
+    "tests/use_input_status_icon.rs"
+  ],
+  "rust": ["use_input_status_icon"],
+  "browser": ["use_input_status_icon"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Component extraction passed whitespace validation before staging."
+    },
+    {
+      "command": ["node", "--check", "tests/use_input_status_icon.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked on the component branch; no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open(\"docs/closure-evidence/useInputStatusIcon-closure-05.json\")); print(\"closure JSON valid\")"],
+      "status": "passed",
+      "detail": "Saved closure evidence parses as JSON; historical evidence was not regenerated."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_input_status_icon"],
+      "status": "not-run",
+      "detail": "Focused Rust suite deferred to coordinator; Cargo and builds prohibited for preparation."
+    },
+    {
+      "command": ["node", "tests/use_input_status_icon.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime suite deferred to coordinator with a built showcase; no Chrome or service started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was b11270a4415e5fc502a39765bdb5b377eea419b7. Created the component branch exactly from the pinned base in the assigned worktree, committed extraction, and returned that same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, formatting, CSS consistency, Rust, WebAssembly, and browser runtime checks remain for the coordinator.",
+    "Read the recorded assignments using git show at the immutable source: .pi/agent-queues/agent-07.json records closure-05 as applied at 9fae1ae4ef19ce60fc54dba2d6e86e2bae747dd2 and parent-review as held for coordinator review. No failed assignment is recorded for this component; the existing hold remains unchanged. Applied is not completion.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base to the saved tip for all four candidate paths. The same component-only test/evidence/notes delta remains absent from pinned main; extracted those saved contents without implementation changes or assertion weakening.",
+    "Reviewed hook Rust/JS, public re-exports and module declaration, coupon showcase source and mount, browser helper import, FieldStatus usage, and CSS. Hook implementation, coupon showcase source, tooltip infrastructure, announcement/press infrastructure and browser helper are unchanged between pinned base and source. Relevant exports and showcase mount already exist on pinned base; unrelated shared-file additions were excluded. Fields CSS is already present and unchanged. No component-specific saved raster fixture exists and no CSS or shared-file hunk was extracted.",
+    "Still open: reproducible pinned upstream versus port coupon raster comparisons for layout, glyphs, focus ring and tooltip placement in light/dark and RTL; real mobile Safari touch verification; manual screen-reader speech for closed descriptions and activated messages. DOM bounds, emulated touch, AX-tree and live-region assertions do not close these gates. Parent approval remains coordinator-owned."
+  ],
+  "shared_changes": {}
+}

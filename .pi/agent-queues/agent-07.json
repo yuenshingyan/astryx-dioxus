@@ -130,7 +130,11 @@
       "docs/use-input-status-icon-port.md",
       "tests/use_input_status_icon.browser.mjs",
       "tests/use_input_status_icon.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f1ed3d80df8b92b83dc7f7a2b77ed1379c0c7d6f"
+    }
   },
   {
     "id": "prepare-useThemeName",
