@@ -1,0 +1,46 @@
+{
+  "component": "NumberInput",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-NumberInput",
+  "commit": "9dc2aeba6e80ec68a34c4c65b1196474a20fe867",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/NumberInput-closure-01.json",
+    "docs/closure-evidence/NumberInput-closure-05.json",
+    "docs/closure-evidence/NumberInput-closure-09.json",
+    "docs/closure-evidence/NumberInput-closure-13.json",
+    "docs/closure-evidence/NumberInput-closure-17.json",
+    "docs/number-input-port.md",
+    "examples/showcase/number_input.rs",
+    "tests/number_input.browser.mjs",
+    "tests/number_input.rs",
+    "tests/number_input_closure.browser.mjs",
+    "tests/number_input_closure.rs"
+  ],
+  "rust": ["number_input", "number_input_closure"],
+  "browser": ["number_input", "number_input_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Component extraction whitespace check passed before commit."},
+    {"command": ["node", "--check", "tests/number_input.browser.mjs"], "status": "passed", "detail": "Saved browser suite parses; not browser execution."},
+    {"command": ["node", "--check", "tests/number_input_closure.browser.mjs"], "status": "passed", "detail": "Saved closure browser suite parses; not browser execution."},
+    {"command": ["python3", "-B", "-c", "import json, pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('NumberInput-closure-*.json')]"], "status": "passed", "detail": "Parsed all five extracted closure evidence JSON documents with Python json.loads."},
+    {"command": ["cargo", "test", "--locked", "--test", "number_input", "--test", "number_input_closure"], "status": "not-run", "detail": "Runtime Rust verification deferred to coordinator; no Cargo or builds permitted for preparation."},
+    {"command": ["node", "tests/number_input.browser.mjs"], "status": "not-run", "detail": "Browser execution deferred to coordinator; no Chrome or services started."},
+    {"command": ["node", "tests/number_input_closure.browser.mjs"], "status": "not-run", "detail": "Closure browser execution deferred to coordinator; no Chrome or services started."}
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser execution, formatting, CSS bundle and example build checks remain coordinator-owned and were not run here.",
+    "Recorded starting detached QUEUE_TIP=c81e61d88522b4f7ded6f9a82baddc63bf8cc61a; created the component branch exactly from the pinned base in the same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Read NumberInput assignments in .pi/agent-queues/agent-04.json using git show at the immutable saved tip. Closure-01/05/09/13/17 have saved applied results with preserved prior worker-exit-143 failures; parent-review remains held for coordinator review. Applied does not establish completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against saved source. The same 11 NumberInput paths retain saved changes absent from the base; copied only these component-owned files unchanged, not integration commits.",
+    "Production src/number_input, shared src/field, component CSS code-and-native-controls.css and tests/card_metrics.mjs have no saved-tip diff against the pinned base. Existing src/lib.rs NumberInput exports and examples/showcase.rs module/import/mount are present on base. No additional shared changes or prerequisites were needed for this extraction. Browser suites use the existing helper and DOM fixtures; no raster fixtures are supplied or imported.",
+    "Saved notes/evidence retain missing public API approval gates for explicit size/tooltip placement, callback contracts, disabled_message, optional/integer/autofocus flags, wheel opt-out/steppers, formatting, entry policy/report callbacks, event hooks/icons/tooltips/styling. Shared placement expansion would require Field API approval. None was implemented or approved here; these are migration gates, not dependencies of the saved test-only extraction.",
+    "Reproducible pinned raster references and executable image comparisons remain missing. Manual devices, OS clipboard integration and spoken-output checks are unverified. Parent closure remains held; existing saved repair assertions were preserved without weakening or new evidence claims.",
+    "No generated CSS, plans, checklist, ledger, unrelated shared file hunks or publication metadata were extracted. shared_changes is empty because all changed paths are component-specific and the ledger declares no shared candidate paths for NumberInput."
+  ],
+  "shared_changes": {}
+}

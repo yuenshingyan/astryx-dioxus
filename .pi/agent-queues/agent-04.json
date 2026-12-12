@@ -724,7 +724,11 @@
       "tests/number_input.rs",
       "tests/number_input_closure.browser.mjs",
       "tests/number_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1153806b6f0f49e5bb6ec3880ef772fd34f1b944"
+    }
   },
   {
     "id": "prepare-Table",
