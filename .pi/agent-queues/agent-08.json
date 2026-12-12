@@ -465,7 +465,11 @@
       "docs/info-tip-port.md",
       "tests/info_tip.browser.mjs",
       "tests/info_tip.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "6e575e7d8a915a8437cf617bed6fa95b447143ba"
+    }
   },
   {
     "id": "prepare-useGridFocus",

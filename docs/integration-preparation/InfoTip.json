@@ -1,0 +1,62 @@
+{
+  "component": "InfoTip",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-InfoTip",
+  "commit": "cf4ad247e44473d66c4f952fb71798edbe35aaeb",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/InfoTip-closure-01.json",
+    "docs/closure-evidence/InfoTip-closure-05.json",
+    "docs/info-tip-port.md",
+    "tests/info_tip.browser.mjs",
+    "tests/info_tip.rs"
+  ],
+  "rust": ["info_tip"],
+  "browser": ["info_tip"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the staged five-file component extraction before committing; no whitespace errors. Unstaged diff --check also passed."
+    },
+    {
+      "command": ["node", "--check", "tests/info_tip.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; this is syntax validation only."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/InfoTip-closure-01.json', 'docs/closure-evidence/InfoTip-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence files parsed as JSON."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "info_tip"],
+      "status": "not-run",
+      "detail": "Rust runtime suite deferred to coordinator; no Cargo or build commands run."
+    },
+    {
+      "command": ["node", "tests/info_tip.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator with bounded build resources; no Chrome, dx, or service started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/InfoTip.json"],
+      "status": "passed",
+      "detail": "Validated report schema, retained branch tip, pinned-base ancestry, exact file scope, and declared suites; not runtime verification."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was f735520932c0a2ae6efbe54371560c5ca2f4d23a; created the component branch with git switch -c at exactly the pinned base, committed extraction, then returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Reviewed InfoTip assignments from .pi/agent-queues/agent-08.json using git show at the immutable saved tip. Both closure assignments record applied results, but preserve earlier worker-exit-143 failures in recovery metadata. InfoTip-parent-review remains held for coordinator review; applied is not completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against the saved tip. The five candidate files retain unpublished additions: stronger SSR ownership/content-pattern assertions, browser activation and dismissal coverage, evidence and port-note additions. They are not already on the pinned base. Extracted only their final saved contents, without queue integration commits or implementation changes.",
+    "Reviewed imports/exports, InfoTip component/controller, shared Tooltip dependencies, card_metrics browser helper, CSS rules in item-list-toolbar-chat.css, and showcase registration/mounts. InfoTip source, shared Tooltip source, helper and showcase module have no saved-tip differences from the pinned base; required exports and mounts exist there. No saved InfoTip fixture directory exists. No CSS extraction or generated stylesheet change was needed, and no shared paths changed.",
+    "Preserved saved evidence and port notes verbatim, including the historical checkpoint where five Rust tests passed but browser execution failed at first programmatic-focus preview. Saved Page.bringToFront/controller-registration repair has not been runtime-verified here; assertions were not weakened.",
+    "Visual closure remains blocked pending matched reproducible pinned-upstream and Dioxus captures with identical browser, theme, font, viewport, root size and state, plus an actual raster/image comparison. DOM assertions do not establish appearance parity. Manual-device and screen-reader spoken-output checks remain unverified; parent closure and any required approvals remain with coordinator. No approval or manual result is fabricated.",
+    "Only bounded non-building checks ran. Full Rust, browser, CSS, lint, formatting and example verification remain coordinator-owned before publication. No plans, checklist, integration ledger or generated CSS were included."
+  ],
+  "shared_changes": {}
+}
