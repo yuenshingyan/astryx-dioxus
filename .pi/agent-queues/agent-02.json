@@ -306,7 +306,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "7a848ff98657be3e925125eda1f0de606ce19b28"
+    }
   },
   {
     "id": "prepare-CheckboxIndicator",
