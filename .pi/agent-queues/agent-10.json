@@ -616,7 +616,11 @@
       "tests/time_input.browser.mjs",
       "tests/time_input_closure.browser.mjs",
       "tests/time_input_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d8ae3e844bba75a91c7ae71440106ceca8dbfdaa"
+    }
   },
   {
     "id": "prepare-useLightbox",
