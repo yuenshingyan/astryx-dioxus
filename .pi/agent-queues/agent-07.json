@@ -659,7 +659,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "aa08320d89359ef1217a1e07a651108e908d4d40"
+    }
   },
   {
     "id": "prepare-DropdownMenuItem",
