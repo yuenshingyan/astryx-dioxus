@@ -1,0 +1,60 @@
+{
+  "component": "useSnapPaging",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useSnapPaging",
+  "commit": "6d7e0c8652568a5dede4d902f264372f2647bb2e",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useSnapPaging-closure-01.json",
+    "docs/use-snap-paging-port.md",
+    "tests/use_snap_paging.browser.mjs",
+    "tests/use_snap_paging.rs"
+  ],
+  "rust": ["use_snap_paging"],
+  "browser": ["use_snap_paging"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/carousel", "src/utils/use_snap_paging.js", "src/utils/use_snap_paging.rs", "assets/styles/components/carousel.css", "examples/showcase/use_snap_paging.rs", "tests/card_metrics.mjs"],
+      "status": "passed",
+      "detail": "Paging implementation, Carousel infrastructure, owned CSS, fixture, and browser helper are identical on pinned base and saved tip. Base lib.rs exports the hook/types and CarouselWithSnapPaging; the existing Carousel showcase mounts UseSnapPagingExamples and Feature cards."
+    },
+    {
+      "command": ["node", "--check", "tests/use_snap_paging.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked on the component branch without browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useSnapPaging-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Saved closure evidence parsed as JSON on the component branch."
+    },
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extraction whitespace check passed before component commit."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_snap_paging"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks deferred to coordinator; no Cargo/build commands run."
+    },
+    {
+      "command": ["node", "tests/use_snap_paging.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite deferred to coordinator; no Chrome, dx, services or builds started. Full CI and shared checks also not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was c3203f6d6762541605785f94f951f7ae81749fcb. Created the component branch exactly at the pinned preparation base in the assigned worktree and returned that same worktree to detached QUEUE_TIP after committing extraction.",
+    "Preparation is NOT runtime verification or migration completion. Read the recorded assignments with git show at the immutable saved tip in .pi/agent-queues/agent-02.json: useSnapPaging-closure-01 was applied at 2b1abd7f98471272f8d583d2a06da47a990c5f51; useSnapPaging-parent-review remains held for coordinator review. No failed useSnapPaging assignment was recorded; saved applied status is not completion.",
+    "The four extracted files exactly preserve the final saved versions, including assertions and evidence limitations. They differ from the pinned base; this is not a no-change result. No production implementation or APIs were altered.",
+    "Reviewed baseline-to-saved candidate diffs. Shared docs/carousel-port.md additions describe Carousel closure 01/05/09; examples/showcase/carousel.rs adds the independent imperative-handle fixture; tests/carousel.browser.mjs and tests/carousel_wheel.mjs add general Carousel spacing/padding/overflow coverage. None is owned by the recorded useSnapPaging closure commit, so no shared hunks were extracted.",
+    "The literal Carousel has_snap hook-valued spelling remains gated on breaking public API approval; extraction preserves the compatible companion API and does not resolve that migration gate. Real touch/trackpad inertia, back-to-back flicks, physical mouse input, normal-motion/UIKit equivalence and engine/device variation remain unverified. Pinned onboarding reference captures and executable raster comparison remain missing; DOM checks do not prove appearance parity. Parent closure remains coordinator-owned.",
+    "Historical statements about earlier local checks in saved port notes are preserved source material, not new execution claims. Coordinator must run the declared focused suites and full shared checks before publication."
+  ],
+  "shared_changes": {}
+}
