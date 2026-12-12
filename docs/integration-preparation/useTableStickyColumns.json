@@ -1,0 +1,56 @@
+{
+  "component": "useTableStickyColumns",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_table_sticky_columns_closure"],
+  "browser": ["use_table_sticky_columns"],
+  "dependencies": [
+    "TableHeader column-generated-header prerequisite: saved commit 3fcc1b873d322dcf5f5cf2f561c7d44e11494aec (TableHeader-closure-03). Integrate TableColumn, Table::columns, data-mode generated headers, src/table/mod.rs export and src/lib.rs public re-export before extracting the unchanged sticky closure test. These APIs are absent from the pinned preparation base."
+  ],
+  "blockers": [
+    "tests/use_table_sticky_columns_closure.rs imports astryx_dioxus::TableColumn and supplies Table::columns; the pinned base has neither. Extracting the saved suite now would require porting another component's prerequisite or rewriting assertions, both prohibited."
+  ],
+  "checks": [
+    {
+      "command": ["node", "--check", "--input-type=module"],
+      "status": "passed",
+      "detail": "Checked stdin containing git show ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:tests/use_table_sticky_columns.browser.mjs; syntax only."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,subprocess; json.loads(subprocess.check_output(['git','show','ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:docs/closure-evidence/useTableStickyColumns-closure-01.json']))"],
+      "status": "passed",
+      "detail": "Parsed saved closure evidence; evidence claims were not executed or promoted to completion."
+    },
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component-base worktree; no extraction or implementation changes made."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_table_sticky_columns_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks deferred to coordinator; missing TableHeader prerequisite identified statically."
+    },
+    {
+      "command": ["node", "tests/use_table_sticky_columns.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime, Chrome, dx, full CI and all Cargo checks deliberately not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 37070f947b1794182b8b48d75f82352457096aae. Created prep/component-useTableStickyColumns exactly at the pinned base in this same assigned worktree, made no code changes or placeholder commit, and returned to detached QUEUE_TIP before writing this report. The empty branch remains at fdf5313b379dd8fd7b66fbbd2999417881c833a5, not a prepared component tip.",
+    "Reviewed recorded assignments via git show at the immutable source, including .pi/agent-queues/agent-08.json. closure-01 records applied 86dd9b4f182a7d4393b43c21b1fc1f90568a3f7c but preserves recovery failure worker exited with code 143; parent review remains held for coordinator resolution of requirements and manual gates. Applied is not component completion.",
+    "The final saved baseline-to-source sticky diff contains only the closure evidence, sticky port-note addition, strengthened browser assertions and new Rust closure suite. These four changes are not already on the pinned main base, so this is blocked rather than no-change.",
+    "Reviewed shared-path changes and source ownership: TableColumn generation belongs to TableHeader-closure-03, selection/tree composition and filtering/pagination/lifecycle changes belong to other components. The table.css delta contains filtering styles only, not sticky-column changes. No shared hunks were extracted.",
+    "Sticky implementation, public sticky exports, original browser fixture, use_table_sticky_columns showcase and its table.rs mount already exist unchanged on the base; no new imports, CSS or mounts are needed for the sticky browser extension. The new Rust fixture alone introduces the missing generated-header API dependency.",
+    "Preserve saved visual hold: requirement 04 needs reproducible reference captures from upstream 476a3153417dbf75c565f7df05b0784e94ddd59e with locked fonts/theme, viewport/DPR, direction and scroll state plus executable raster comparison. DOM geometry and gradients do not establish pixel parity. Manual light/dark, Safari/Firefox, narrow viewport, seam/divider/hover/stripe/long-text comparisons remain open; no device or spoken-output result is claimed.",
+    "Saved port notes also retain the shared --color-shadow token gap and unported custom collapsed-divider synchronization. No palette, API, ownership or assertion changes were made; any separately owned prerequisite or adaptation needs its owner's integration and applicable coordinator approval. Generated CSS and publication metadata remain coordinator-owned.",
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused Rust/browser suites and CI after prerequisite integration and extraction; parent closure and missing manual/raster/approval gates remain open."
+  ],
+  "shared_changes": {}
+}

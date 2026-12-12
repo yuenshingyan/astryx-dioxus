@@ -194,7 +194,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ff55b73a44e3f6e3b061d77e1be52abf833c2864"
+    }
   },
   {
     "id": "prepare-useScrollOverflow",
