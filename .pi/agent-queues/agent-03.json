@@ -843,7 +843,11 @@
       "tests/fixtures/checkbox-input-closure/README.md",
       "tests/fixtures/checkbox-input-closure/compare.mjs",
       "tests/fixtures/checkbox-input-closure/reference.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "a4c761ac19ea6dfc431e05371a7902a38d4e5ce3"
+    }
   },
   {
     "id": "prepare-Switch",
