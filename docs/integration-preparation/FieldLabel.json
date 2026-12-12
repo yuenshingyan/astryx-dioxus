@@ -1,0 +1,47 @@
+{
+  "component": "FieldLabel",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-FieldLabel",
+  "commit": "1a23584a68731b103eaea2cf956f7f588d7e541d",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/FieldLabel-closure-02.json",
+    "docs/closure-evidence/FieldLabel-closure-05.json",
+    "docs/field-label-port.md",
+    "tests/field_label.browser.mjs",
+    "tests/field_label.rs",
+    "tests/field_label_closure.browser.mjs",
+    "tests/fixtures/field-label-closure/reference.html"
+  ],
+  "rust": ["field_label"],
+  "browser": ["field_label", "field_label_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Checked extracted tracked changes before commit; report validator also checks the entire base-to-component commit diff."},
+    {"command": ["node", "--check", "tests/field_label.browser.mjs"], "status": "passed", "detail": "Syntax only on the component branch."},
+    {"command": ["node", "--check", "tests/field_label_closure.browser.mjs"], "status": "passed", "detail": "Syntax only on the component branch."},
+    {"command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/FieldLabel-closure-02.json', 'docs/closure-evidence/FieldLabel-closure-05.json']]"], "status": "passed", "detail": "Both extracted evidence documents parsed as JSON."},
+    {"command": ["cargo", "test", "--locked", "--test", "field_label"], "status": "not-run", "detail": "Runtime/build verification reserved for coordinator; no Cargo, dx, Chrome, builds or services started."},
+    {"command": ["node", "tests/field_label.browser.mjs"], "status": "not-run", "detail": "Coordinator must run against integrated showcase with bounded browser resources."},
+    {"command": ["node", "tests/field_label_closure.browser.mjs"], "status": "not-run", "detail": "Raster and AX assertions have not been executed during preparation."}
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: fe52a69aca2a36bcb502cb28b7a6db6fbaf1b0c0. Created the component branch exactly at the pinned base, committed extraction, and returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser runtime, format/CSS and example checks remain coordinator-owned and were not run here.",
+    "Read FieldLabel assignments using git show at the immutable source in .pi/agent-queues/agent-06.json. Closure-02 and closure-05 are saved applied assignments, not completion; parent-review remains held for coordinator review. No failed FieldLabel assignment is recorded in that plan; no outcomes or holds were rewritten.",
+    "Compared final saved changes against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. FieldLabel production implementation, CSS owner, showcase module, showcase mount and card_metrics helper have no saved delta needing extraction; public FieldLabel/FormLayout/i18n imports used by these tests already exist on the base. Test/evidence deltas are not on that base, so this is not no-change.",
+    "Extracted only the final seven FieldLabel-owned paths matching the two saved assignments e80f1fe0276134fde6cc6b8ba48d432474a54822 and 96cf89860bf324262228f6e4fe504b65e592b9de. Excluded docs/field-port.md, docs/field-status-port.md, tests/field.browser.mjs, tests/field_status.browser.mjs and tests/field_status_announcement.mjs: their saved hunks belong to Field or FieldStatus, not this component. No generated CSS, plans, checklist, ledger or queue integration commits included.",
+    "Preserved existing raster assertions and their explicit default InfoTip SVG exclusion without weakening or expanding them. Full resting Showcase raster parity still needs approval for shared src/info_tip/component.rs outline-to-solid glyph work; FIELD_LABEL_COMPARE_INFO_GLYPH=1 includes the known mismatch. Open-tooltip paint is not compared. These are migration gates, not missing prerequisites to execute the retained bounded suites.",
+    "Manual screen-reader speech, real Tab/Shift+Tab traversal, physical mouse/finger/pen independence and device checks remain open. CDP touch and AX assertions are not physical-device or spoken-output evidence.",
+    "Port-note strict-parity gates remain: FR7/OQ1 public root/ref API approval and shared src/hooks/use_input_container.js event-order/no-global-listener decision. Do not change those APIs or owners during extraction; integrated cleanup verification remains required. FieldLabel parent closure stays held."
+  ],
+  "shared_changes": {
+    "docs/field-label-port.md": "Retained only FieldLabel-closure-02 and closure-05 evidence sections and the matching handoff bullet replacing source-inspection-only guidance with the saved raster suite command. Preserves explicit InfoTip exclusion and manual/approval caveats; no Field or FieldStatus notes imported.",
+    "tests/field_label.browser.mjs": "Retained the saved FieldLabel AX help-button names assertion and three additional associated-control-untouched assertions after hover, focus and Space pinning. No other component browser changes included.",
+    "tests/field_label.rs": "Retained the French FormLayout marker-suppression regression plus stronger FieldLabel Basic/Showcase target, marker, description-order and tooltip-text assertions. Existing APIs and actual showcase module are already present on the pinned base.",
+    "tests/field_label_closure.browser.mjs": "New saved FieldLabel-only suite uses the existing unchanged card_metrics helper and FieldLabel showcase mounts to compare pinned-source fixture raster, help geometry, AX name/description and cursors. Preserved the documented InfoTip glyph exclusion and opt-in strict comparison exactly."
+  }
+}
