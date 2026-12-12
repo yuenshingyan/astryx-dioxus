@@ -1,0 +1,59 @@
+{
+  "component": "useClipboard",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useClipboard",
+  "commit": "7bdb19949214356fe70f99be072ef9d104dba6d6",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useClipboard-closure-01.json",
+    "docs/closure-evidence/useClipboard-closure-05.json",
+    "docs/use-clipboard-port.md",
+    "tests/use_clipboard_closure.browser.mjs",
+    "tests/use_clipboard_closure.rs"
+  ],
+  "rust": ["use_clipboard", "use_clipboard_closure"],
+  "browser": ["use_clipboard", "use_clipboard_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Checked extracted component changes before commit; staged diff check also passed."
+    },
+    {
+      "command": ["node", "--check", "tests/use_clipboard_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax check only on the extracted branch; no suite execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json, subprocess; [json.loads(subprocess.check_output(['git', 'show', '7bdb19949214356fe70f99be072ef9d104dba6d6:' + p])) for p in ['docs/closure-evidence/useClipboard-closure-01.json', 'docs/closure-evidence/useClipboard-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence files parsed as JSON; saved evidence is unchanged, not newly verified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_clipboard", "--test", "use_clipboard_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks deferred to coordinator; Cargo, dx, and builds prohibited for preparation."
+    },
+    {
+      "command": ["node", "--test", "tests/use_clipboard.browser.mjs", "tests/use_clipboard_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Original Chrome and new Node boundary suites deferred to coordinator; no browser or runtime suite launched."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP=a9edae49847d9fe90f2b40cc0f8611ff3f9a1251; created the component branch exactly at the pinned base in this assigned worktree and returned to detached QUEUE_TIP after committing extraction. Preparation is NOT runtime verification or migration completion.",
+    "Read recorded useClipboard assignments from .pi/agent-queues/agent-05.json at the immutable source. Closure-01 and closure-05 saved applied results retain recovery.previous_result failed (worker exited with code 143); parent-review remains held for coordinator review. Applied does not mean completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip, then pinned preparation base to saved tip. Five scoped files still differ from pinned main, so this is not no-change. Extracted their final saved contents only; no queue integration commit was merged or cherry-picked.",
+    "The existing src/hooks/use_clipboard module, write/reset bridges, public exports through src/lib.rs, and original use_clipboard suites have no saved-wave differences against pinned base. Existing hook dependencies are available; no prerequisite port is required for these saved test/doc changes. No production behavior or API was changed.",
+    "Reviewed all saved examples/showcase.rs diff hunks: registrations, imports, route, link, and mounts belong to other hooks, not useClipboard, so none were extracted. There is no saved useClipboard showcase module or closure fixture directory. No CSS or independent hook tokens changed; generated CSS and publication metadata remain excluded.",
+    "Preserved closure-01 success-path coverage gaps: mounted successful reactive feedback, optional localized announcement versus silence, failure preserving an active window, and actual owner-task cancellation remain unverified. Saved notes request fixture mount authorization or approval for a direct serde_json dev-dependency; neither is implemented here.",
+    "Preserved closure-05 gates: CodeBlock and Timestamp still use independent bridges. Sharing behavior requires separately scoped src/code_block/component.rs, src/timestamp/timestamp_hover_card.rs, src/code_block/copy_code.js, and src/timestamp/copy_timestamp.js work retaining failure contracts. These are completion gates, not dependencies of the extracted boundary tests.",
+    "Coordinator must clarify the associated Share Link CLI template premise. Mounted composition assertions and reproducible pinned raster comparisons remain missing. Manual clipboard readback/cross-browser/device checks and screen-reader spoken-output checks remain unrun. No visual parity or approval is claimed; parent closure remains held.",
+    "Saved notes describe historical Node/rustfmt passes and a prior immediate-write Rust fixture failure repaired by registering Rc<dyn Document>; this preparation did not rerun or reclassify those runtime results. Full CI and focused runtime suites remain coordinator-owned."
+  ],
+  "shared_changes": {}
+}
