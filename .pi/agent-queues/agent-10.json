@@ -810,7 +810,11 @@
       "examples/showcase/carousel.rs",
       "tests/carousel.browser.mjs",
       "tests/carousel_wheel.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "660373edccc0afec9fcfb668220b42bdbdf160d7"
+    }
   },
   {
     "id": "prepare-useImperativeAlertDialog",
