@@ -1,0 +1,8 @@
+{
+  "assignment": "DropdownMenuItem-closure-09",
+  "requirements": {
+    "DropdownMenuItem:09": "DropdownMenuItemShowcase already renders Edit/Modify this item, Duplicate/Create a copy, Share without description, and Delete/This action cannot be undone, each with an icon. Existing dropdown_menu_item browser assertions deepEqual the ordered label/description/icon tuples, variants, heading, and non-nested-control/tabIndex contract; ArrowDown/Home/End and Enter assertions verify focus, Delete feedback, dismissal and trigger focus restoration. Added a per-row click loop asserting Edit requested, Duplicate requested, Share requested and Delete requested, closed popup and restored trigger focus after each activation. Existing dropdown_menu_item_closure Rust test supporting_slots_are_optional_presentational_content_of_one_row asserts optional versus populated icon/description/end slots and single menuitem/tab stop. Production unchanged from saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb. BLOCKED for pinned appearance: no reproducible upstream reference rasters with matched theme, fonts, viewport and open/focus state, nor an actual rendered-output comparison. DOM assertions do not establish visual parity. Declared Rust/browser suites are executable but were not run by this worker (coordinator owns Cargo/Chrome)."
+  },
+  "rust": ["dropdown_menu_item", "dropdown_menu_item_closure"],
+  "browser": ["dropdown_menu_item"]
+}
