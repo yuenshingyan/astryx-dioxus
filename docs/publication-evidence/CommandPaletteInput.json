@@ -1,0 +1,30 @@
+{
+  "component": "CommandPaletteInput",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/302",
+  "merge_commit": "9c12dedf8b126aa07547339f7bdf0c53e0d1c057",
+  "publication_head": "a10f6febe77b03080ad59abde1bd1ca7387a426e",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "ce1bdd0bac3da1596dac3054a6518dc7dd66fce7af6e1b5f997bf7a8b9a7eed2",
+  "focused_checks": {
+    "rust": [
+      "command_palette_input",
+      "command_palette_input_closure"
+    ],
+    "browser": [
+      "command_palette_input",
+      "command_palette"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49035109436",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49035113641",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CommandPaletteInput.json. No migration closure is claimed."
+  ]
+}
