@@ -650,7 +650,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2bb0f6201559b47daff47137bfcd2498ef2a8505"
+    }
   },
   {
     "id": "prepare-useHoverCard",
