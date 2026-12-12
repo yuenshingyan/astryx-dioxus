@@ -444,7 +444,11 @@
       "docs/grid-span-port.md",
       "tests/grid.browser.mjs",
       "tests/grid_span_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1d7f0c93b440241532bcd0de6b5c7ac71035c9a3"
+    }
   },
   {
     "id": "prepare-TopNav",
