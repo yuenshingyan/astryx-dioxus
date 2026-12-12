@@ -89,6 +89,45 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(focused(snapping));
   await click(snapping);
   await waitFor(`!${isOpen} && ${focused(trigger)} && !(${checked(snapping)})`);
+  // The pinned DropdownMenuGroupWithSelectable family uses titled checkbox rows,
+  // alongside a separate radio group; the indicators must not add controls.
+  const familyTrigger = `document.querySelector('#dropdown-menu-group-with-selectable [aria-haspopup="menu"]')`;
+  const familyMenu = `document.getElementById(${familyTrigger}.getAttribute('aria-controls'))`;
+  await evaluate(`${familyTrigger}.scrollIntoView({block:'center'}); ${familyTrigger}.focus()`);
+  await down();
+  await waitFor(`${familyMenu}.matches(':popover-open')`);
+  assert.deepEqual(await evaluate(`(() => {
+    const rows = [...${familyMenu}.querySelectorAll('[role="menuitemcheckbox"]')];
+    return rows.map(row => {
+      const group = row.closest('[role="group"]');
+      const marker = row.querySelector(':scope > .astryx-checkbox-indicator');
+      return [row.querySelector('.astryx-item__label').textContent,
+        row.getAttribute('aria-checked'),
+        document.getElementById(group.getAttribute('aria-labelledby')).textContent,
+        marker?.getAttribute('aria-hidden'), marker?.hasAttribute('role'),
+        !!row.querySelector('input,button,[role="checkbox"],[tabindex]')];
+    });
+  })()`), [
+    ['Notify me', 'true', 'On completion', 'true', false, false],
+    ['Retry on failure', 'false', 'On completion', 'true', false, false],
+  ]);
+  const {nodes: familyNodes} = await send('Accessibility.getFullAXTree');
+  const exposed = familyNodes.filter(node => !node.ignored);
+  assert.ok(exposed.some(node => node.role?.value === 'group' && node.name?.value === 'On completion'));
+  for (const [name, checked] of [['Notify me', 'true'], ['Retry on failure', 'false']]) {
+    const matches = exposed.filter(node => node.role?.value === 'menuitemcheckbox' && node.name?.value === name);
+    assert.equal(matches.length, 1, `one accessible checkbox row for ${name}`);
+    assert.ok(matches[0].properties?.some(property => property.name === 'checked' && property.value?.value === checked));
+    const descendants = new Set(matches[0].childIds ?? []);
+    for (const id of descendants) {
+      const child = familyNodes.find(node => node.nodeId === id);
+      for (const childId of child?.childIds ?? []) descendants.add(childId);
+    }
+    assert.ok(!exposed.some(node => descendants.has(node.nodeId) && ['checkbox', 'menuitemcheckbox', 'button'].includes(node.role?.value)),
+      `${name} has no nested accessible control`);
+  }
+  await press('Escape', 'Escape', 27);
+  await waitFor(`!${familyMenu}.matches(':popover-open')`);
   assert.deepEqual(exceptions, []);
   console.log('DropdownMenuCheckboxItem: grouped semantics, controlled toggles, disabled navigation and hover, and close policies passed');
 });
