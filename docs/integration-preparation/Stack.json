@@ -1,0 +1,60 @@
+{
+  "component": "Stack",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Stack",
+  "commit": "fe6a695a625048cd8c364416cbeeb174367eaff2",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Stack-closure-10.json",
+    "docs/stack-port.md",
+    "tests/stack_patterns.browser.mjs",
+    "tests/stack_raster_residuals.py"
+  ],
+  "rust": ["stack_patterns"],
+  "browser": ["stack_patterns"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "HEAD", "--check"],
+      "status": "passed",
+      "detail": "Component extraction whitespace check passed before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/stack_patterns.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser was launched."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Inline non-building check parsed closure evidence JSON and raster comparator with ast.parse, and confirmed published screenshot paths, stack_patterns.rs, card_metrics.mjs, stack_patterns.py, Figtree font and private Toast pattern exist on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "stack_patterns"],
+      "status": "not-run",
+      "detail": "Coordinator must run focused Rust tests on the exact component commit; Cargo and all builds were prohibited for preparation."
+    },
+    {
+      "command": ["node", "tests/stack_patterns.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run against the standalone stack example using STACK_URL; fresh raster comparison is invoked by this suite. No Chrome, dx, services or runtime checks were started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was be034264ee43f32e50ec8e7c2ed1db023a699508. Created prep/component-Stack with git switch -c exactly at the pinned preparation base in the assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, format, CSS bundle, Clippy, Cargo and WebAssembly checks were not run; coordinator owns bounded runtime checks and publication.",
+    "Read the Stack assignments from .pi/agent-queues/agent-10.json using git show at the immutable source. Stack-closure-10 records applied commit 5e6bfab8e1e58c93c85f6f162bf4ddd9a8d94c63; this is historical integration, not completion. Stack-parent-review remains held for coordinator review and all requirement/manual gates. No Stack failed assignment was recorded in that plan; no holds or failures were reset.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181, saved tip and pinned main. The four extracted files reproduce Stack-closure-10's final saved changes; these changes are not already on pinned main. Candidate overlap also includes independent StackItem changes: docs/stack-item-port.md, examples/showcase/stack_item.rs, tests/stack_item.browser.mjs and tests/stack_item_closure.browser.mjs were excluded, not treated as Stack ownership.",
+    "Reviewed standalone and shared Stack showcase composition, imports and exports, production Stack/Avatar/Token differences, CSS and fixture prerequisites. Existing base already supplies public HStack/VStack, Token label-only path, Avatar, keyed static/fill/static StackItem rows, private Toast mount, font, published captures and Python decoder. Saved Token remove-icon changes and unrelated lib.rs exports are not needed for these label-only examples and were not imported. Stack source, mount files, CSS and fixtures require no extraction.",
+    "Missing completion gates remain: fresh rendered comparisons and coordinator approval; pinned upstream build and cross-environment raster parity; exact Fill raster identity beyond the one-channel bound; StackItem manual AR2 keyboard/screen-reader/non-Chromium checks; full published Toast presentation parity. The reference is a recorded Neutral-dark deployment capture, not an executed pinned React build. Existing historical results in port notes and closure evidence are preserved, not claimed as newly executed.",
+    "Generated assets/astryx.css, .pi plans, checklist and integration ledger were excluded. No missing behavior was implemented and no assertions or APIs were changed beyond the immutable saved extraction."
+  ],
+  "shared_changes": {
+    "docs/stack-port.md": "Only Stack:10/:11 verification-follow-up and open-gates hunks from the saved Stack assignment: document the existing public owners, fresh comparator and evidence limitations. No StackItem documentation or unrelated sections imported.",
+    "tests/stack_patterns.browser.mjs": "Stack assignment's complete saved hunks: temporary capture output and cleanup, restore original capture positions, assert keyed Fill widths/names/AX behavior, and invoke fresh Directions/Fill raster comparison. Existing shared helpers and unrelated component suites remain unchanged.",
+    "tests/stack_raster_residuals.py": "Stack assignment's complete saved hunks add read-only --fresh Directions/Fill comparison with verified hashes, clips and existing PNG decoder, retaining archived residual analysis. No fixture changes or assertion weakening introduced during preparation."
+  }
+}
