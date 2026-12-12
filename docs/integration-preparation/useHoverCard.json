@@ -1,0 +1,78 @@
+{
+  "component": "useHoverCard",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useHoverCard",
+  "commit": "4dbd4cca45e8efc822cd6b3016abfee4447de92d",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useHoverCard-closure-01.json",
+    "docs/closure-evidence/useHoverCard-closure-05.json",
+    "docs/closure-evidence/useHoverCard-closure-09.json",
+    "docs/use-hover-card-port.md",
+    "examples/showcase/hover_card.rs",
+    "tests/use_hover_card.browser.mjs",
+    "tests/use_hover_card.rs",
+    "tests/use_hover_card_closure.browser.mjs",
+    "tests/use_hover_card_closure.rs"
+  ],
+  "rust": ["use_hover_card", "use_hover_card_closure"],
+  "browser": ["use_hover_card", "use_hover_card_closure", "hover_card"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the complete staged extraction, including new files, before the component commit."
+    },
+    {
+      "command": ["node", "--check", "tests/use_hover_card.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved focused browser suite parses; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/use_hover_card_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved closure browser suite parses; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all three evidence JSON files; compared all eight non-shared files byte-for-byte with the saved tip and the isolated policy-probe function byte-for-byte with its saved definition."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/hover_card", "assets/styles/components/modal-and-popover.css", "src/utils/trigger_focus.js", "src/layer/gesture_counter.js", "src/layer/use_touch_trigger.js", "tests/card_metrics.mjs"],
+      "status": "passed",
+      "detail": "Hook/controller, shared interaction prerequisites, surface CSS and browser helper match the saved tip on pinned main. Inspected base public re-exports and existing showcase module/import/mount; no prerequisite extraction needed."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_hover_card", "--test", "use_hover_card_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; no Cargo/build commands permitted in this preparation task."
+    },
+    {
+      "command": ["node", "tests/use_hover_card.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must execute browser suites use_hover_card, use_hover_card_closure and existing hover_card on the exact component head with a bounded showcase build. No Chrome, dx or service started."
+    },
+    {
+      "command": ["cargo", "fmt", "--check"],
+      "status": "not-run",
+      "detail": "Formatting, full CI, Clippy, library/WASM checks and CSS bundle verification are coordinator-owned; no Cargo commands run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching as 56220de82d8df86a362f56969144925a0174715f. Created the component branch with git switch -c from exactly the pinned preparation base, committed extraction, and returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied outcomes are local integration outcomes only; historical evidence and check claims were preserved, not re-executed or promoted to current results.",
+    "Read recorded source assignments at ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:.pi/agent-queues/agent-08.json: closure-01, closure-05 and closure-09 are applied, each retains its prior recovery failure (worker exit 143); parent-review remains held for coordinator review after every requirement and manual/prose gate is resolved.",
+    "Compared final saved changes with original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main. The tests/evidence/probe changes are not already on pinned main; production hook/controller and relevant CSS are unchanged. No behavior was implemented, APIs altered, assertions weakened, prerequisite ported or failed assignment retried.",
+    "Pinned appearance remains open: actual upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/DPR/theme/fonts/interaction metadata and executable raster comparisons against matching Rust captures are missing. DOM and geometry assertions do not establish visual parity. No manual device or spoken-output evidence was created; applicable manual/accessibility and coordinator approval gates remain open.",
+    "Existing shared dismissal/topmost-Escape coordination and client corrective-host hydration limitations remain documented in the base HoverCard notes; no broader dismissal or hydration completion is claimed.",
+    "Excluded docs/hover-card-port.md and tests/hover_card.browser.mjs saved hunks because they belong to HoverCard wrapper assignments, not this hook extraction. Existing base hover_card suite is declared because saved hook evidence references its initially-open direct-hook example. Excluded wrapper policy/scalar/context showcase fixtures and HoverCardIndication import. No fixture captures, CSS changes, generated assets, checklist, plans or ledger were extracted."
+  ],
+  "shared_changes": {
+    "examples/showcase/hover_card.rs": "Three scoped hunks only: add HoverCardFocusTrigger and HoverCardTouchTrigger imports (with import wrapping, no wrapper-only HoverCardIndication); mount HoverCardHookPolicyProbe immediately after existing direct-hook usage; insert the saved direct-hook policy-probe definition verbatim before HoverCardEntitySummary. The probe is required by use_hover_card_closure browser IDs and exercises focus/roving, delay, touch, enablement and immediate commands through existing hook APIs. Retained all other base showcase code; excluded HoverCardPolicyExamples, HoverCardClosureExamples, HoverCardContextExamples and their mounts, which belong to separate wrapper assignments."
+  }
+}

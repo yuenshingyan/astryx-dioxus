@@ -677,7 +677,11 @@
       "docs/hover-card-port.md",
       "examples/showcase/hover_card.rs",
       "tests/hover_card.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "af9bcd21f04ca0fef7ee99da03f776f22fe24a0f"
+    }
   },
   {
     "id": "prepare-SegmentedControl",
