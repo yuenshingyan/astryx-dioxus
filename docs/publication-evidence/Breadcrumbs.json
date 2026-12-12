@@ -1,0 +1,29 @@
+{
+  "component": "Breadcrumbs",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/278",
+  "merge_commit": "778e763359ba9b77d7f9c04d8b6c81a4cf41b9ec",
+  "publication_head": "f9b47692ecf3428e5d7eb71172031f414b61a393",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "bc724921cfc89599e5c389e9405424d5fda6acc35cb9c977ece661f6a679d5dd",
+  "focused_checks": {
+    "rust": [
+      "breadcrumbs",
+      "breadcrumbs_closure"
+    ],
+    "browser": [
+      "breadcrumbs"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49000517814",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49000523140",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Breadcrumbs.json. No migration closure is claimed."
+  ]
+}
