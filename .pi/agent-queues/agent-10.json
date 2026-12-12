@@ -698,7 +698,11 @@
       "docs/use-keyboard-hint-port.md",
       "src/hooks/mod.rs",
       "src/lib.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "5d5750f05c1f18985df943a713f42d6a578c557f"
+    }
   },
   {
     "id": "prepare-ChatComposerDrawer",
