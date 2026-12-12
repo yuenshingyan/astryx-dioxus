@@ -61,7 +61,11 @@
       "tests/rich_text_view.rs",
       "examples/showcase.rs",
       "src/lib.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "290859ed58b493ab91aeb9e29bdbe0557ec301bf"
+    }
   },
   {
     "id": "prepare-DropdownMenuDivider",
