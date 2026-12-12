@@ -26,7 +26,11 @@
       "docs/icon-port.md",
       "examples/showcase/icon.rs",
       "tests/icon.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "47072121d0d15ff6a04f517414c2da7df2204fd1"
+    }
   },
   {
     "id": "prepare-TableHeaderCell",

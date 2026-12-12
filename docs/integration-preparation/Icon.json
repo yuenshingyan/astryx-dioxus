@@ -1,0 +1,88 @@
+{
+  "component": "Icon",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Icon",
+  "commit": "e559de12c5be166f2ce473a1f0cb945da4f2267e",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Icon-closure-01.json",
+    "docs/closure-evidence/Icon-closure-05.json",
+    "docs/closure-evidence/Icon-closure-09.json",
+    "docs/closure-evidence/Icon-closure-13.json",
+    "docs/icon-port.md",
+    "examples/showcase/icon.rs",
+    "tests/fixtures/icon-closure/IconNonSemanticColors.tsx",
+    "tests/fixtures/icon-closure/IconSemanticColors.tsx",
+    "tests/fixtures/icon-closure/IconShowcase.tsx",
+    "tests/fixtures/icon-closure/IconSize.stylex.ts",
+    "tests/fixtures/icon-closure/IconSizes.tsx",
+    "tests/fixtures/icon-closure/defaultIcons.tsx",
+    "tests/fixtures/icon-closure/sources.json",
+    "tests/icon.browser.mjs",
+    "tests/icon_closure.browser.mjs",
+    "tests/icon_closure.rs"
+  ],
+  "rust": ["icon", "icon_closure"],
+  "browser": ["icon", "icon_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Icon.json"],
+      "status": "passed",
+      "detail": "Validated the retained component branch/tip, exact file list, shared-path rationale, suite existence and pinned-base ancestry after returning to detached QUEUE_TIP. Preparation validation only."
+    },
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Passed on the extracted component working tree; git diff --cached --check also passed before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/icon.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the component branch; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/icon_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-"],
+      "status": "passed",
+      "detail": "Inline bounded script parsed the four Icon closure-evidence JSON files and fixture manifest and verified all six fixture SHA-256 hashes against sources.json on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "icon", "--test", "icon_closure"],
+      "status": "not-run",
+      "detail": "Runtime checks deferred to coordinator; no Cargo, dx, builds, Rust formatting or Clippy checks were run in preparation. Full CI remains required."
+    },
+    {
+      "command": ["node", "tests/icon.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Chrome or service started."
+    },
+    {
+      "command": ["node", "tests/icon_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime and raster comparisons deferred to coordinator; syntax/hash checks are not execution evidence."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Only saved tests, fixtures, ref-observation showcase fixture and port notes were extracted; missing behavior was not implemented.",
+    "QUEUE_TIP was 599708614c11a5503887861e0115b529061c3343. Created prep/component-Icon exactly from the pinned main base in this assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Reviewed Icon assignments from .pi/agent-queues/agent-06.json using git show at the immutable saved tip. Closure-01/05/09/13 have saved applied results but each retains previous recovery failure worker exited with code 143. Icon-parent-review remains held for coordinator review. No assignment state or hold was changed.",
+    "Compared final saved candidate diffs against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main: these saved additions are not already on the base. src/icon has no saved-to-base diff; existing Icon APIs, public exports, IconButton, stack/text APIs, showcase module/mount and tests/card_metrics.mjs support the extracted tests without another component extraction.",
+    "Excluded both navigation.css hunks: they alter TopNavItem disabled colors/opacity, not Icon. Candidate scope overlap is not ownership. No component CSS, generated assets/astryx.css, plans, checklist or ledger was imported.",
+    "Existing migration gates remain: Icon:05/07/14 need the upstream-owned theme registry and public exports in src/theme/component.rs, src/theme/mod.rs and src/lib.rs, plus approval of the Rust application-extensible variant API and defining-theme inheritance. The saved 222bc1c work and scoped status-row example require coordinator review; this extraction does not restore or substitute that missing behavior.",
+    "Existing palette gates remain: Icon:02/09/10/11 require pinned Core/Neutral shared icon info/hue tokens in assets/styles/theme/tokens.css, coordinator bundle regeneration and reproducible authorized theme-paint reference comparisons. Controlled-paint glyph comparisons do not establish palette or full-layout fidelity. Icon:13 full-row captures/replay still need identified theme/mode/font/viewport and authorized shared inputs.",
+    "Manual hardware/assistive-technology and spoken-output checks are not claimed. Parent approval and applicable manual/raster gates remain open. Saved evidence and port notes retain their partial and BLOCKED requirement descriptions; those are migration limitations, not dependencies of the existing saved test extraction."
+  ],
+  "shared_changes": {
+    "docs/icon-port.md": "Only four Icon-closure follow-up sections are added, preserving saved partial evidence, missing API/palette/reference gates and deferred execution statements; no other component notes are changed.",
+    "examples/showcase/icon.rs": "Only mounts IconRefContract and adds its wasm callback observation fixture, RefGlyph states and native empty test fixture counterpart. Existing IconExamples recipes and public reusable component APIs stay unchanged; the fixture exercises the already-present svg_ref API.",
+    "tests/icon.browser.mjs": "Only adds assertions for the existing IconStatusIcons recipe's ordered labels, layout, dimensions, decorative attributes and shared-token routing. No assertions were removed or weakened and no other component suite was imported."
+  }
+}
