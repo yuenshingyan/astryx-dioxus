@@ -8,10 +8,62 @@ Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `Layout/LayoutCo
 
 ## Verification only — coordinator run pending
 
-- **01:** Existing scroll/clip and alignment behavior was retained. The browser test exercises `calc()` content width with real overflow, no/one/two-panel geometry, RTL, a clipped zero-padding region, and a nested Layout reset within `LayerContentBoundary`.
-- **02:** Existing spacing overrides were retained. SSR covers all eleven values; the browser test checks inherited padding, a nonzero override, full bleed, and the four published insets.
-- **03:** SSR covers direct arbitrary children and caller attributes. Browser coverage checks delivery of the mounted `DIV`, English fallback, live catalog changes, caller role and label precedence, and removal of automatic naming when content fits.
+- **01:** Existing scroll/clip and alignment behavior was retained. The browser test exercises `calc()` content width with real overflow, no/one/two-panel geometry, RTL, clipped zero- and nonzero-padding regions, and a nested Layout reset within `LayerContentBoundary`. The nonzero clipped case asserts an open-edge scrollport, aligned child insets, `overflow: clip`, real overflowing content, and rejected programmatic scrolling. SSR checks both omitted and explicit `is_scrollable: true`.
+- **02:** Existing spacing overrides were retained. SSR covers all eleven values; the browser test now resolves all eleven against enclosing Layout padding 10 with arithmetic content width. It compares the root box, four applied insets, four published base insets, direct child geometry, and actual scrolling; zero removes alignment gutters as well as base insets. Nonzero overrides also defeat the adjacent bands' flush block collapse.
+- **03:** SSR covers direct arbitrary children and caller attributes, plus named/unnamed caller landmarks with scrolling enabled and disabled. Browser coverage checks delivery of the mounted `DIV`, English fallback, live catalog changes, caller role and label precedence, and removal of automatic naming when content fits.
 - **05/06:** SSR checks the named examples. The browser test checks scroll ownership against the stationary header, footer, and panel as applicable.
+
+## Closure-01 review and handoff
+
+Reviewed `docs/queue-recovery.md` and the saved tree at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` before extending tests. The saved
+component, showcase, and focused suites were already present and unchanged in
+the current baseline. Re-read upstream `LayoutContent.tsx`, its catalog and
+spec, and `hooks/useScrollRegionProps.ts` directly at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. No production component or CSS
+changes were needed. Additions are focused tests and showcase test fixtures.
+
+Executable suites: `layout_content` (Rust integration target) and
+`layout_content.browser.mjs` (existing browser entrypoint). Closure-01 adds
+`explicit_scrollable_true_preserves_default_scroll_owner` and
+`optional_landmark_uses_only_the_caller_name` to the Rust suite. Neither suite
+was executed here: Cargo, Chrome, and services are reserved for the coordinator.
+Standalone rustfmt, Node syntax, stylesheet freshness, and diff whitespace
+checks passed. These checks do not establish runtime behavior. This assignment
+claims no pinned appearance parity: no reference captures or pixel comparisons
+were made, and computed geometry/DOM/AX assertions are not visual evidence.
+Parent closure remains with the coordinator.
+
+## Closure-05 — named recipes (05/06)
+
+Reviewed the saved tree at `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and recovery notes before extending tests. The named examples, production component,
+and styles already implement the assigned behavior; none were changed. Re-read the
+pinned `LayoutContent.tsx`, spec, catalog, and both named template implementations
+and descriptors at `476a3153417dbf75c565f7df05b0784e94ddd59e`. The upstream
+examples use `main`; the existing nested showcase deliberately keeps named regions
+instead, as documented above. The bounded frames are existing Rust showcase adapters.
+
+- Rust `layout_content`: added
+  `named_recipes_retain_their_content_and_surrounding_bands` to assert the original
+  text, Basic's header-only arrangement, Showcase's header/footer/panel arrangement,
+  header/footer dividers, default scrolling, and absence of an explicit padding
+  override. Existing named-root assertions remain in place.
+- Browser `layout_content`: extended the two named-recipe comparisons to check
+  automatic spacing-4 padding, direct-child insets, remaining-space bounds below
+  the header and above the footer, panel/content row heights, real overflow,
+  scroll-to-end distance and matching child displacement, stationary band rectangles,
+  unchanged ancestor/page scroll offsets, and return to the initial position.
+- Local checks: standalone rustfmt, Node syntax, JSON parsing, and diff whitespace.
+  Cargo, Chrome, and services were not run, per assignment; executable runtime
+  suites are declared for coordinator execution in the closure evidence JSON.
+
+**BLOCKED — pinned appearance:** this contribution has no matched reference
+captures or raster comparison for these two recipes. Closing visual parity requires
+captures from the pinned upstream and Rust using identical frame dimensions, theme,
+loaded font and viewport, with a reproducible test comparing their raster output.
+The geometry assertions above do not establish appearance parity. No manual device
+or spoken-output checks are claimed. Parent closure remains with the coordinator.
 
 ## Blockers and open checks
 

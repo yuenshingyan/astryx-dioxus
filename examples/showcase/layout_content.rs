@@ -109,6 +109,28 @@ fn InsetBoundaryExamples() -> Element {
         InsetExample { id: "layout-content-bleed", padding: SpacingStep::Zero, is_scrollable: false,
             div { "Clipped full bleed" }
         }
+        InsetExample { id: "layout-content-clipped", padding: SpacingStep::Three,
+            has_start: true, is_scrollable: false,
+            div { "Clipped aligned content" }
+        }
+        for (id, padding) in [
+            ("layout-content-padding-0", SpacingStep::Zero),
+            ("layout-content-padding-0-5", SpacingStep::Half),
+            ("layout-content-padding-1", SpacingStep::One),
+            ("layout-content-padding-1-5", SpacingStep::OneAndHalf),
+            ("layout-content-padding-2", SpacingStep::Two),
+            ("layout-content-padding-3", SpacingStep::Three),
+            ("layout-content-padding-4", SpacingStep::Four),
+            ("layout-content-padding-5", SpacingStep::Five),
+            ("layout-content-padding-6", SpacingStep::Six),
+            ("layout-content-padding-8", SpacingStep::Eight),
+            ("layout-content-padding-10", SpacingStep::Ten),
+        ] {
+            InsetExample { id,
+                layout_padding: SpacingStep::Ten, padding,
+                div { "Local padding override" }
+            }
+        }
     }
 }
 

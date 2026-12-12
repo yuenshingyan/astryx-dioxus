@@ -55,6 +55,43 @@ fn clipped_region_preserves_the_caller_name() {
 }
 
 #[test]
+fn explicit_scrollable_true_preserves_default_scroll_owner() {
+    let html = render_element(rsx! {
+        LayoutContent { is_scrollable: true, "Intro" span { "Body" } }
+    });
+    assert_eq!(html.matches("<div").count(), 1);
+    assert!(html.contains("astryx-layout-content--scrollable"), "{html}");
+    assert!(html.contains("data-astryx-content-scroll="), "{html}");
+    assert!(html.contains(">Intro<span>Body</span></div>"), "{html}");
+    assert!(!html.contains("role=") && !html.contains("aria-label="));
+}
+
+#[test]
+fn optional_landmark_uses_only_the_caller_name() {
+    for is_scrollable in [true, false] {
+        for label in [None, Some("Primary content".to_owned())] {
+            let html = render_element(rsx! {
+                LayoutContent { role: "main", label: label.clone(), is_scrollable,
+                    article { h2 { "Caller heading" } p { "Caller content" } }
+                }
+            });
+            assert!(html.contains("role=\"main\""), "{html}");
+            assert_eq!(html.contains("aria-label="), label.is_some(), "{html}");
+            if let Some(label) = label {
+                assert!(html.contains(&format!("aria-label=\"{label}\"")), "{html}");
+            }
+            assert!(!html.contains("data-astryx-content-scroll"), "{html}");
+            assert!(
+                html.contains(
+                    "><article><h2>Caller heading</h2><p>Caller content</p></article></div>"
+                ),
+                "{html}"
+            );
+        }
+    }
+}
+
+#[test]
 fn every_explicit_spacing_step_publishes_a_local_override() {
     for (padding, token) in [
         (SpacingStep::Zero, "0"),
@@ -88,6 +125,55 @@ fn every_explicit_spacing_step_publishes_a_local_override() {
         );
         assert!(html.contains("><span>Direct child</span></div>"), "{html}");
     }
+}
+
+#[test]
+fn named_recipes_retain_their_content_and_surrounding_bands() {
+    let html = render_element(rsx! { LayoutContentExamples {} });
+    let basic = html
+        .split_once("<h3>LayoutContent — Basic</h3>")
+        .unwrap()
+        .1
+        .split_once("<h3>LayoutContent</h3>")
+        .unwrap()
+        .0;
+    let showcase = html
+        .split_once("<h3>LayoutContent</h3>")
+        .unwrap()
+        .1
+        .split_once("<h3>Overflow naming</h3>")
+        .unwrap()
+        .0;
+
+    for (recipe, has_panel_and_footer) in [(basic, false), (showcase, true)] {
+        assert_eq!(
+            recipe.matches("class=\"astryx-layout-header ").count(),
+            1,
+            "{recipe}"
+        );
+        assert_eq!(
+            recipe.matches("class=\"astryx-layout-footer ").count(),
+            usize::from(has_panel_and_footer),
+            "{recipe}"
+        );
+        assert_eq!(
+            recipe.matches("astryx-layout-panel ").count(),
+            usize::from(has_panel_and_footer),
+            "{recipe}"
+        );
+        assert_eq!(
+            recipe.matches("data-divider=\"true\"").count(),
+            if has_panel_and_footer { 2 } else { 1 }
+        );
+        assert_eq!(
+            recipe.matches("astryx-layout-content--scrollable").count(),
+            1
+        );
+        assert!(!recipe.contains("--_layout-content-padding:"), "{recipe}");
+    }
+    assert!(basic.contains("LayoutContent fills the remaining space and scrolls when its content overflows, while the header stays fixed."));
+    assert!(showcase.contains("LayoutContent provides automatic padding and scroll containment. It fills the remaining space between the header and footer."));
+    assert!(showcase.contains("Content that overflows will scroll within this area while the header and footer remain fixed."));
 }
 
 #[test]
