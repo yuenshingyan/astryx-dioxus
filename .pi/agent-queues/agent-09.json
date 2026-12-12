@@ -156,7 +156,11 @@
       "src/i18n/use_collator.rs",
       "src/i18n/use_locale.rs",
       "src/i18n/use_translator.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "76bcab8b7712f61951509c0acd0c5c451ae69948"
+    }
   },
   {
     "id": "prepare-useOverflow",

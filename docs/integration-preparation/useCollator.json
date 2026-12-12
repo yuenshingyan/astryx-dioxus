@@ -1,0 +1,75 @@
+{
+  "component": "useCollator",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useCollator",
+  "commit": "304dab4a83df1cce9c317b14cf05faf9eaef44ea",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useCollator-closure-01.json",
+    "docs/use-collator-port.md",
+    "examples/showcase.rs",
+    "examples/showcase/use_collator.rs",
+    "tests/use_collator_closure.browser.mjs"
+  ],
+  "rust": ["use_collator"],
+  "browser": ["use_collator", "use_collator_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the staged five-file extraction before component commit. No whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/use_collator_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on extracted component branch; no browser started."
+    },
+    {
+      "command": ["node", "--check", "tests/use_collator.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on existing base bridge suite."
+    },
+    {
+      "command": ["python3", "-B", "-m", "json.tool", "docs/closure-evidence/useCollator-closure-01.json"],
+      "status": "passed",
+      "detail": "Saved evidence parses as JSON; assertions and recorded scope hold preserved verbatim."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--lib", "i18n::use_collator::tests"],
+      "status": "not-run",
+      "detail": "Coordinator must run focused memo/provider unit tests with bounded build resources."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_collator"],
+      "status": "not-run",
+      "detail": "Native/SSR suite deferred; no Cargo, dx, builds, or services run during preparation."
+    },
+    {
+      "command": ["node", "tests/use_collator.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser Intl bridge runtime suite deferred to coordinator."
+    },
+    {
+      "command": ["node", "tests/use_collator_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Real Rust/Wasm hook and Table probe runtime suite deferred to coordinator, including showcase build. Full CI and remaining project checks not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 90437deecb287960a1cf7df0dc15c5229451d981. Created the component branch exactly at the immutable preparation base in this assigned worktree and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied result 9ffbfd21c5fc34833b22ec3d40c50ad33df58235 is local integration only. Reviewed useCollator assignments via git show of the immutable saved-wave .pi/agent-queues/agent-09.json; parent review remains held for coordinator review of every requirement and manual/prose gate. No failed useCollator assignment is recorded in that plan.",
+    "Compared the saved-wave final diff to original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base. The closure probe, suite, evidence and port-note update are absent from base, so this is not no-change. Extracted their final saved contents, not queue integration history.",
+    "Requirement useCollator:04 remains BLOCKED for migration closure on scope clarification: approve inline-API-only scope or include the associated useCollatorHookUsage named CLI template and its pinned visual/raster comparison. Saved notes and evidence retain this discrepancy. The behavior probe is not that template and proves no visual parity; no manual/device/spoken-output or raster approval is claimed. This is a closure gate, not a missing prerequisite for extracting the saved probe.",
+    "Reviewed imports/exports and Table comparator/cache contract: Collator, options, provider, Table primitives and sortable-state APIs already exist on base, as do native use_collator tests, browser bridge suite, Intl bridge and card_metrics harness. No fixture directory or hook-specific CSS changes belong to this closure extraction; no generated stylesheet changes included.",
+    "Excluded all shared i18n candidates after ownership review. The only saved use_collator.rs hunk is from useLocale commit fbba65795a7767eb2167d0e7601cb524930ab071, not useCollator closure. It replaces an already-correct direct authoritative provider-locale read with the separate use_locale hook. Base preserves identical locale behavior without needing that migration. Reviewed the useLocale saved source plan in agent-04.json to confirm ownership. Do not extract its context/mod/use_locale/lib export changes here.",
+    "The saved port note's statement that the current hook reads via use_locale describes the combined saved wave; this component-only branch retains base's direct provider-locale read. No library code was redone. full_english_fallback, message_format and use_translator changes belong to other i18n ownership, not this probe. Built-in Table sorting migration remains out of scope as recorded in port notes.",
+    "No .pi plans, checklist, integration ledger, generated CSS, unrelated showcase mounts, APIs or assertions changed. Coordinator must run focused suites, showcase/Wasm checks and full CI on the exact component commit before publishing."
+  ],
+  "shared_changes": {
+    "examples/showcase.rs": "Extracted exactly two useCollator-owned hunks from the saved final diff: module registration for showcase/use_collator.rs and App's early return for the opt-in ?use-collator-probe route. Both are required to mount the closure suite's real hook/Table fixture. Left all unrelated module registrations and gallery mounts unchanged."
+  }
+}
