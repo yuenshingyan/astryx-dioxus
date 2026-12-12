@@ -1,0 +1,9 @@
+{
+  "assignment": "MetadataListItem-closure-05",
+  "requirements": {
+    "MetadataListItem:05": "metadata_list_item asserts the MetadataListItem — Basic heading, plain Deployment title, ordered Environment/Status/Version/Last deployed dt/dd pairs, and green Healthy Badge. metadata_list_item_closure compares record geometry and exact PNG output against the independently rendered pinned-source Basic replay in Neutral light and dark at 420px and 180px.",
+    "MetadataListItem:06": "metadata_list_item asserts the MetadataListItem heading, plain Project Details title, ordered text values, green Active and red High Badges, and both named anchors with href=\"#\". metadata_list_item_closure compares record geometry and exact PNG output against the pinned-source Showcase replay in Neutral light and dark at 420px and 180px, and checks that the repository value wraps only in the narrow case."
+  },
+  "rust": [],
+  "browser": ["metadata_list_item", "metadata_list_item_closure"]
+}
