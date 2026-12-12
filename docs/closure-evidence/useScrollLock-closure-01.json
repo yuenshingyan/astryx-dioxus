@@ -1,0 +1,15 @@
+{
+  "assignment": "useScrollLock-closure-01",
+  "requirements": {
+    "useScrollLock:01": "Production unchanged after review of saved f8e2af3084dc5cf820d73b6f300644979d4c2bbb and recovery notes against upstream 476a3153417dbf75c565f7df05b0784e94ddd59e. Rust lock_state_adds_no_server_rendered_markup compares true, false and no-hook rendering to exactly <main>Page content</main>; mobile_menu_example_starts_closed_with_named_navigation asserts closed dialog trigger and named navigation. The existing example passes the same is_open boolean to use_scroll_lock and Dialog. No returned UI or visual variants; no raster parity claim. API docs explicitly exclude nonmodal popovers/tooltips. Rust execution deferred to coordinator.",
+    "useScrollLock:02": "Existing use_scroll_lock browser suite compares root/body computed overflow for both viewport owners, asserts overscroll-behavior-y none on both, compares scrollY to 400 at lock and unlock, and compares restored inline values/priorities. Production does not pin the body or call scrollTo. Browser execution deferred. BLOCKED native iOS toolbar/no-bounce evidence: requires physical iOS Safari with OS/browser metadata, expanded and collapsed toolbar runs, and recorded offset/toolbar behavior; Chromium DOM assertions are not that evidence.",
+    "useScrollLock:03": "Existing use_scroll_lock browser suite establishes unlocked scrolling then asserts scrollY stays 400 under wheel, PageDown and scrollbar-track input while a concurrent hold remains. boxes() deep equality compares main and fixed header left/right coordinates before lock, during lock and after release. REQUIRE_CLASSIC_SCROLLBAR=1 asserts a positive native gutter and the suite asserts stable gutter while locked. Execution deferred; native-classic-scrollbar CDP run is required to verify the desktop gutter guarantee rather than silently accepting an overlay-only run. Geometry assertions do not claim pinned visual parity.",
+    "useScrollLock:04": "Existing use_scroll_lock browser assertions cover coarse page-pan defaultPrevented, consuming modal/shadow scrollers, fixed/top-layer chain boundaries, enabled/disabled native range, two-finger exemption and visualViewport scale >1 exemption. Added explicit assertions for bottom-boundary blocking; [false,false,true,false] gesture-latching and touchcancel cleanup; fitting-content blocking despite containment; [false,false,true] horizontal wobble/swipe/edge decisions; no fine-pointer interception while overflow remains hidden; resumption on coarse pointer; and no guard resurrection after final release and pointer changes. Syntax checked only; browser execution deferred. BLOCKED native iOS Safari gesture evidence: physical-device runs must verify actual page-pan prevention, overlay scrolling, range dragging, pinch zoom and already-zoomed panning; synthetic cancellation decisions are not proof of native interactions."
+  },
+  "rust": [
+    "use_scroll_lock"
+  ],
+  "browser": [
+    "use_scroll_lock"
+  ]
+}
