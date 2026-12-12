@@ -1,0 +1,51 @@
+{
+  "component": "useOutlineFromMarkdown",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_outline_from_markdown_closure", "outline"],
+  "browser": ["outline"],
+  "dependencies": [
+    "Markdown: src/markdown/parser.rs needs shared ordered plugin and parse-finality inputs and canonical post-transform heading projection; src/markdown/mod.rs must expose the shared projection/options API; src/markdown/component.rs must consume it for generated heading IDs, including heading-links headingIdPrefix namespaces and streaming finality/reveal."
+  ],
+  "blockers": [
+    "The pinned main base still lacks the shared Markdown heading identity/plugin/finality dependency. The saved source-derived hook and Docs Article showcase are absent. Do not substitute a separate slugger, DOM fallback, or manually assigned targets.",
+    "Saved closure-01 is blocked for requirements 01–04; closure-05's applied commit 06bad6fc0d98f0ff0133c67a0a1b0236b2bcfd49 supplies partial evidence and citation recognition coverage only, and explicitly defers namespace/streaming end-to-end verification. Parent review remains held."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean component preparation checkout; no component extraction made because the prerequisite remains missing."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_outline_from_markdown_closure", "--test", "outline"],
+      "status": "not-run",
+      "detail": "Runtime checks deferred to coordinator. The closure suite exists in saved source only; no component commit was prepared. No Cargo command was run."
+    },
+    {
+      "command": ["node", "tests/outline.browser.mjs"],
+      "status": "not-run",
+      "detail": "Existing Outline browser suite declared for coordinator context, not proof of a Markdown-source hook. Chrome and services were not started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useOutlineFromMarkdown.json"],
+      "status": "passed",
+      "detail": "Validated blocked report schema and immutable source/base; this does not verify runtime behavior."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching: f28c30ff8bc9fa43dca7d8a57175343fd31b4e3b. Created prep/component-useOutlineFromMarkdown exactly at the pinned base in the assigned worktree, made no extraction or placeholder commit, and returned the same worktree to detached QUEUE_TIP before writing this report. The unused branch remains at the pinned base, not a prepared component tip.",
+    "Read the component assignments from .pi/agent-queues/agent-07.json with git show at the immutable saved-wave tip. Preserve closure-01 blocked, closure-05 applied only locally, and parent-review held; no saved failed assignment was reset or recovered.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source, then pinned main base to saved source across all seven allowed candidate paths. This is not no-change: the source audit additions, closure-05 evidence, and citation SSR test are not on the pinned base, but their recorded prerequisite is unresolved.",
+    "Ownership review: docs/outline-port.md additions and tests/outline.rs plus tests/outline.browser.mjs changes cover independent Outline closures, not this hook. src/lib.rs changes export unrelated hooks/table/theme APIs and contain no Markdown-source hook export. None of these shared hunks was extracted.",
+    "The saved closure test imports existing CitationSource and Markdown and checks citation parsing only, not generated IDs, hook memoization, namespaces, or streaming. Saved source has no hook implementation/export or Docs Article mount. Outline implementation, DOM showcase, and fields-disclosures-navigation CSS have no saved-wave delta from the original baseline; no hook fixtures or CSS were extracted. Scope overlap is not ownership.",
+    "Preparation is NOT runtime verification or migration completion. No implementation, API change, assertion weakening, build, or browser execution was performed. Full CI and runtime checks remain unrun here.",
+    "After the dependency lands, verify pure/hook memoization and heading-order/slug/finality contracts and the two-document namespace regression. The Docs Article layout still needs comparison against the pinned template; no raster comparison, manual device or spoken-output check, or approval/parent closure is claimed. Coordinator review remains held."
+  ],
+  "shared_changes": {}
+}
