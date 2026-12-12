@@ -1,0 +1,8 @@
+{
+  "assignment": "Divider-closure-08",
+  "requirements": {
+    "Divider:08": "The divider browser suite asserts that the named and spread mount callbacks each receive the exact separator DOM node once and that clicking adds one native event without replaying mount callbacks. It checks the separator AX names '73' and 'Numeric reference' and the serialized numeric aria-label and aria-labelledby attributes. For horizontal and vertical bleed in real RTL Cards, it compares negative logical margins to measured asymmetric Card padding, root and rule offsets to the inside border edges, and scroll extent to zero. It compares measured rule and label paint, typography, and geometry for all nine light/dark controls to the unchanged Neutral published-catalog capture, not a pinned raster. The divider Rust suite additionally covers explicit zero and empty aria-label and integer aria-labelledby precedence. Live verification is pending the coordinator run."
+  },
+  "rust": ["divider"],
+  "browser": ["divider"]
+}
