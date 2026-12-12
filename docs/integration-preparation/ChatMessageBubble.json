@@ -1,0 +1,61 @@
+{
+  "component": "ChatMessageBubble",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatMessageBubble",
+  "commit": "6c53da735c059a3ba24f74d3e567cb80e2e3a30f",
+  "worktree": null,
+  "files": [
+    "docs/chat-message-bubble-port.md",
+    "docs/closure-evidence/ChatMessageBubble-closure-01.json",
+    "docs/closure-evidence/ChatMessageBubble-closure-09.json",
+    "tests/chat_message_bubble.browser.mjs",
+    "tests/chat_message_bubble_closure.rs"
+  ],
+  "rust": ["chat_message_bubble", "chat_message_bubble_closure"],
+  "browser": ["chat_message_bubble"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the five-file component extraction before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_message_bubble.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser script parses; this does not execute browser assertions."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open('docs/closure-evidence/ChatMessageBubble-closure-' + n + '.json')) for n in ['01', '09']]"],
+      "status": "passed",
+      "detail": "Both extracted closure evidence records were parsed with Python json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "chat_message_bubble", "--test", "chat_message_bubble_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator under the no-build preparation policy."
+    },
+    {
+      "command": ["node", "tests/chat_message_bubble.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser execution deferred to coordinator; no Chrome, dx, services, or builds started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was b1022beb8385aa1f66577b560b70de7121bffe71. Created the component branch with git switch -c from exactly the pinned main base in the assigned worktree, committed the extraction, and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results represent local integration only, not requirement closure.",
+    "Read ChatMessageBubble assignments from .pi/agent-queues/agent-01.json at the immutable saved tip. Closure-01 and closure-09 saved applied work is preserved. Closure-05 remains held after the prior Cargo exit 143 / repair worker exit 143, with recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and preserved worker path recorded in the plan; no failed or held patch was recovered or reimplemented. Closure-09's prior worker exit 143 remains historical failure evidence. Parent review remains coordinator-held.",
+    "The five-file Bubble delta is identical when compared to the original baseline or pinned main base. It is not already published on the pinned base. Bubble production implementation, context APIs, exports, showcase examples and mounts, browser helper, and CSS needed by these tests already exist there. No prerequisite extraction was identified by static review; execution remains unverified.",
+    "All shared stylesheet delta belongs to Item rather than Bubble and was excluded. Other chat components' production, tests, examples, and port notes were excluded despite overlapping ledger candidates. No generated CSS, plans, checklist, integration ledger, fixtures, API changes, or implementation changes were extracted.",
+    "Missing migration gates remain in saved notes: reproducible pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e reference captures with theme/font/viewport/fixture/procedure, approved comparison fixture location and executable raster comparison; manual assistive-technology/spoken-output/device and light/dark contrast verification; rendered template comparison and demo toast interaction. DOM geometry assertions are not pinned visual-parity evidence. These are completion gates, not prerequisites to extracting the existing tests.",
+    "Coordinator must run focused Rust/browser suites, example/WASM and full CI checks on the exact prepared head before publication. No approvals or manual checks are claimed."
+  ],
+  "shared_changes": {
+    "docs/chat-message-bubble-port.md": "The single Bubble-owned notes hunk adds closure-01 and closure-09 coverage descriptions, explicitly retains missing raster/manual/runtime gates, and labels the previous blocker heading historical. All text concerns Bubble; no other chat port notes were copied.",
+    "tests/chat_message_bubble.browser.mjs": "Two Bubble-only hunks add a slot-ownership collector and exact grouping/metadata/showcase slot and UTC timestamp assertions against existing Bubble showcase fixtures. Existing assertions are unchanged; no other component browser changes were imported.",
+    "tests/chat_message_bubble_closure.rs": "New Bubble-only SSR suite from saved closure-01: 72 sender/density/variant/group combinations plus ordered name/content/metadata composition. Uses existing public ChatMessage and Bubble APIs on the pinned base; broad shared-candidate classification does not imply other component ownership."
+  }
+}
