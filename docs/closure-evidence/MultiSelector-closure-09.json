@@ -1,0 +1,11 @@
+{
+  "assignment": "MultiSelector-closure-09",
+  "requirements": {
+    "MultiSelector:09": "BLOCKED: native controlled value/on_change exist; browser multi_selector asserts callback selection order, rejected Created rollback and repeated columns FormData values. No change_action or hidden inputs exist, so async ordering and one hidden input per value are unverified. Requires saved rich implementation integration plus disabled hidden-input correction.",
+    "MultiSelector:10": "BLOCKED: native_label_description_width_and_disabled_choice asserts two option rows, Display name/User role labels and disabled selected role markup. Strings, icons, dividers, sections and renderOption are absent. Requires rich integration and renderer-call exclusion tests for headings/dividers/select-all.",
+    "MultiSelector:11": "BLOCKED: current native listbox has no popup, action slot or grid; no keyboard/action-isolation assertion is claimed. Requires rich integration, stable grid semantics and Up/Down, inline-end, Enter, pointer and touch selection-isolation tests, including disabled-option actions.",
+    "MultiSelector:12": "BLOCKED in part: native_label_description_width_and_disabled_choice compares label for to control ID and aria-describedby to helper ID, checks helper text and width:320px. native_disabled_loading_required_switches_are_independent asserts aria-busy and spinner presence; browser multi_selector checks accessible label/helper and loading focus/selection. Missing startIcon and Select.../Search.../Select all defaults require rich integration. No raster comparison/reference captures are available; no visual parity claim."
+  },
+  "rust": ["multi_selector_closure"],
+  "browser": ["multi_selector"]
+}

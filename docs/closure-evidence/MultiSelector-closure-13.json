@@ -1,0 +1,11 @@
+{
+  "assignment": "MultiSelector-closure-13",
+  "requirements": {
+    "MultiSelector:13": "BLOCKED: current native MultiSelector has no search, magnifier/query-clear, emptyText/emptySearchText or polite search live region. No count/no-match, rendered-text/aria-hidden exclusion, reset/focus or loading-empty assertion exists for this component. Existing native_disabled_loading_required_switches_are_independent asserts aria-busy and decorative spinner only, not this contract. Requires coordinator rich integration and focused search/live-region tests.",
+    "MultiSelector:14": "BLOCKED: current API has no search/create or change descriptor. No assertion verifies first create row, case-insensitive label equality, Enter without highlight, appended query/create descriptor, caller same-update option, cleared search or loading suppression. Reviewed pinned getCreateQuery and saved can_create; saved recovery additionally excludes selected values and needs correction after integration. Requires rich integration and caller-owned create fixture/tests.",
+    "MultiSelector:15": "BLOCKED: renderTrigger and popup are absent; native_label_description_width_and_disabled_choice compares native label for/control ID and helper ID/aria-describedby only. That is not a caller-trigger replacement or named-popup assertion. Requires rich exports/styles integration, then assertions for omitted Field/status/clear/spinner, forwarded ref/ID/handlers/ARIA and popup label naming. Pinned appearance additionally needs reproducible upstream rasters and an executed raster comparison; no visual parity claim.",
+    "MultiSelector:16": "BLOCKED: no imperative handle, popup state, onOpenChange or caller trigger event props exist. Browser multi_selector compares native rollback/FormData and loading focus, not open/close/toggle/isOpen or callback order. Requires rich integration and tests of actual presentation state, all opening/closing callbacks, toggle-before-click, focus-before-own handling and canceled-key caller suppression. No assigned visibility/event-order assertion is claimed."
+  },
+  "rust": ["multi_selector_closure"],
+  "browser": ["multi_selector"]
+}
