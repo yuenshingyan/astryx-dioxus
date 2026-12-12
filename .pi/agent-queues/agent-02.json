@@ -718,7 +718,11 @@
       "docs/closure-evidence/useMenuPress-closure-13.json",
       "docs/use-menu-press-port.md",
       "tests/use_menu_press.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "83d04405ee82bcc4f87e4c341b3db08c16180687"
+    }
   },
   {
     "id": "prepare-BaseTypeahead",
