@@ -1,0 +1,54 @@
+{
+  "component": "useGridFocus",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_grid_focus"],
+  "browser": ["use_grid_focus"],
+  "dependencies": [
+    "Showcase integration in examples/showcase.rs: declare #[path = \"showcase/use_grid_focus.rs\"] mod use_grid_focus;, import use_grid_focus::UseGridFocusExamples, and render UseGridFocusExamples {}. This prerequisite is outside the allowed extraction paths and absent from both pinned base and saved tip."
+  ],
+  "blockers": [
+    "docs/use-grid-focus-port.md explicitly retains Blocked integration for the missing showcase mount. The USE_GRID_FOCUS_SHOWCASE_URL browser probe cannot exercise Rust callbacks, calendar month/year changes, or rerender focus without that mount. No prerequisite was implemented and no assertions were weakened."
+  ],
+  "checks": [
+    {
+      "command": ["bash", "-c", "git show ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:tests/use_grid_focus.browser.mjs | node --input-type=module --check"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,subprocess; [json.loads(subprocess.check_output(['git','show','ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:'+p])) for p in ['docs/closure-evidence/useGridFocus-closure-01.json','docs/closure-evidence/useGridFocus-closure-09.json']]"],
+      "status": "passed",
+      "detail": "Both saved closure evidence files parse as JSON; their historical evidence is not newly verified."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/useGridFocus-closure-01.json", "docs/closure-evidence/useGridFocus-closure-09.json", "docs/use-grid-focus-port.md", "tests/use_grid_focus.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved candidate diff has no whitespace errors."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_grid_focus"],
+      "status": "not-run",
+      "detail": "Runtime/build checks reserved for the coordinator; no Cargo, dx, Chrome, or services started."
+    },
+    {
+      "command": ["node", "tests/use_grid_focus.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite deferred to coordinator; showcase integration probe additionally requires the missing mount."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Manual focus-indicator/readability, keyboard entry/exit, assistive-technology announcements, applicable pinned raster comparisons, and coordinator approval/parent review remain unverified; no evidence is fabricated.",
+    "QUEUE_TIP=d7e1a415ac0d110fb18ff8ed5fda9651447549da. Created prep/component-useGridFocus exactly at the pinned base in this assigned worktree, made no extraction or placeholder commit, and returned to detached QUEUE_TIP before writing this report. The unused branch remains at the base, not a prepared component tip.",
+    "Read .pi/agent-queues/agent-08.json via git show at the immutable source. closure-01 and closure-09 have saved applied results, not completion. closure-05 remains failed after two repair attempts: use_grid_focus_closure.browser failed at card_metrics.mjs:35; its worker worktree is preserved in the source plan. Parent review remains held for the coordinator. Earlier exit-143 recovery failures remain recorded.",
+    "Reviewed baseline-to-source and pinned-base-to-source diffs. Remaining candidates are two new closure JSON files, two port-note sections, and 78 browser assertion lines. They are not already on the pinned base, so this is not no-change. No shared-file hunks were extracted.",
+    "Hook Rust/DOM implementation, showcase fixture, Rust test, and card_metrics.mjs match between pinned base and saved source. Public exports and hook module exist on base. Browser imports node assert/fs, card_metrics.mjs, and src/hooks/use_grid_focus/dom.js; new assertions need no new API. No CSS changes or dependencies are required by the candidate diff. The showcase fixture exists but is not mounted in examples/showcase.rs at either tip.",
+    "No closure-05 patch or use_grid_focus_closure suite was recovered: that failed suite is absent at the immutable saved tip. No generated CSS, plans, checklist, ledger, or shared files were changed. Full Rust/browser/CI checks remain coordinator-owned and unrun."
+  ],
+  "shared_changes": {}
+}

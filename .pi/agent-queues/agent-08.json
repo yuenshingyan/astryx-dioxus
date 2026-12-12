@@ -485,7 +485,11 @@
       "docs/closure-evidence/useGridFocus-closure-09.json",
       "docs/use-grid-focus-port.md",
       "tests/use_grid_focus.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e3c6f003545fafbff06c979a28f1d984f43d52e4"
+    }
   },
   {
     "id": "prepare-MetadataList",
