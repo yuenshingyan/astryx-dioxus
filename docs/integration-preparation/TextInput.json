@@ -1,0 +1,77 @@
+{
+  "component": "TextInput",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TextInput",
+  "commit": "6aa87f2dd2caecefcf4c7c0ee5064f35313251ea",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TextInput-closure-01.json",
+    "docs/closure-evidence/TextInput-closure-05.json",
+    "docs/closure-evidence/TextInput-closure-09.json",
+    "docs/closure-evidence/TextInput-closure-13.json",
+    "docs/closure-evidence/TextInput-closure-17.json",
+    "docs/text-input-port.md",
+    "tests/text_input.browser.mjs",
+    "tests/text_input.rs",
+    "tests/text_input_closure.browser.mjs",
+    "tests/text_input_closure.rs"
+  ],
+  "rust": ["text_input", "text_input_closure"],
+  "browser": ["text_input", "text_input_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "6aa87f2dd2caecefcf4c7c0ee5064f35313251ea"],
+      "status": "passed",
+      "detail": "Extracted component commit has no whitespace errors; staged diff was also checked before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/text_input.browser.mjs"],
+      "status": "passed",
+      "detail": "JavaScript syntax only on the component branch, not browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/text_input_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "JavaScript syntax only on the component branch, including saved Search Enter activation repair."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all five docs/closure-evidence/TextInput-closure-*.json files with json.loads on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "text_input", "--test", "text_input_closure"],
+      "status": "not-run",
+      "detail": "Focused Rust suites deferred to coordinator; no Cargo, dx, builds or full CI checks run during preparation."
+    },
+    {
+      "command": ["node", "tests/text_input.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator with bounded resources; Chrome and services were not started."
+    },
+    {
+      "command": ["node", "tests/text_input_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime, including repaired Search Clear Enter activation, must be rerun by coordinator."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 95cf55bfcea20b1f3c93694f93d9f57c5b156892. Created the component branch exactly from the pinned preparation base in this assigned worktree; committed extraction and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are integration history only. Read TextInput assignments in .pi/agent-queues/agent-03.json using git show at the immutable source: closure-01/05/09/13/17 are applied, no failed TextInput assignment is recorded, and TextInput-parent-review remains held for coordinator review after every requirement and manual/prose gate is resolved.",
+    "Extracted only the final saved baseline-to-source changes for the ten listed files using git diff and git apply, not queue commits. The original baseline is 046f571c05c3401acfc76c446d79407c10f51181. Shared-file patch IDs match baseline-to-source and pinned-base-to-source comparisons; these additions are not already on the pinned base.",
+    "Reviewed source production imports/exports, stylesheet ownership, fixtures and showcase mounts. src/text_input/, examples/showcase/text_input.rs, assets/styles/components/fields-disclosures-navigation.css and tests/card_metrics.mjs have no pinned-base-to-source changes. TextInput public exports and TextInputExamples mount already exist on the pinned base. No text-input-closure fixtures were added in the saved diff or required by the extracted suites. Unrelated src/lib.rs and examples/showcase.rs wave changes were excluded. No missing extraction prerequisite was identified by static review.",
+    "Preserved exact status_variant Tooltip API approval gate: extending shared FieldStatusPlacement requires approval plus src/field/component.rs and exhaustive src/typeahead/types.rs conversion changes; a TextInput-specific replacement needs an API decision and src/lib.rs re-export. Existing has_status_tooltip tests do not close that gate. InputGroup integration and optional/required boolean exclusivity remain as documented; no API or missing behavior was implemented.",
+    "Preserved missing iOS Safari real touch-keyboard and Android Chrome/Gboard evidence, native return-key/capitalization and iOS zoom checks, real Japanese/Chinese/Korean IME conversion, configured AutoFill/password-manager integration, touch tooltip and assistive-technology spoken-output checks.",
+    "Pinned appearance for basic/layout and all named templates still needs reproducible upstream references at 476a3153417dbf75c565f7df05b0784e94ddd59e with fixed theme/font/viewport/device scale/focus/value/state and executable raster comparisons. DOM/AX/geometry assertions are not raster evidence; Heroicons artwork parity and Search live comparison remain open. Historical runtime statements in saved notes are not new verification of this commit.",
+    "No generated assets/astryx.css, .pi plans, checklist or integration ledger changes were extracted. Coordinator owns generated CSS, bounded runtime checks, full CI, publication metadata and parent closure."
+  ],
+  "shared_changes": {
+    "docs/text-input-port.md": "The single added block before Historical verification records only TextInput closure-01/05/09/13/17 assertions, saved repair and remaining approval/manual/raster gates. Existing checkpoint and historical sections are unchanged; no Text component material was imported.",
+    "tests/text_input.browser.mjs": "All saved hunks exercise existing TextInput showcase contracts: initial basic labels, password autocomplete retention, readonly/disabled keyboard and form behavior, AX names and label help, independent IME guards, and cancelled-action busy/spinner absence. No assertions were weakened and no unrelated Text suite changes were included.",
+    "tests/text_input.rs": "The sole four-line hunk adds rejection of pattern/min/max/step/required validation attributes to the existing TextInput native trait matrix. It does not change shared Text behavior or public APIs."
+  }
+}
