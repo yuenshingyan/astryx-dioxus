@@ -668,7 +668,11 @@
       "tests/layout_header.rs",
       "tests/layout_header_closure.browser.mjs",
       "tests/layout_panel.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b1ecc39f02c13f1e1369b8f928843451b0db1172"
+    }
   },
   {
     "id": "prepare-SideNavItem",

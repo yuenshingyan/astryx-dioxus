@@ -1,0 +1,64 @@
+{
+  "component": "LayoutPanel",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["layout_panel", "layout_panel_closure"],
+  "browser": ["layout_panel"],
+  "dependencies": [
+    "Resizable-owner shared/hand-built props API and hook-owned pane lending with edge-slide lifecycle: src/resizable/use_resizable.rs, src/resizable/resize_handle.rs, src/resizable/mod.rs, a Resizable-owned src/resizable/resizable_pane.rs counterpart, and src/lib.rs for any public props export. Hand-built props must preserve focus transfer and collapsed inertness; hook motion and reduced-motion behavior need subsequent verification."
+  ],
+  "blockers": [
+    "Saved LayoutPanel-closure-05 and docs/layout-panel-port.md explicitly leave requirements 05–06 blocked on the Resizable-owned API/lifecycle above. The pinned base exports only ResizableRegion, not shared panel props, and has no resizable_pane.rs. Do not introduce a LayoutPanel-only controller or port prerequisites in this extraction."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/layout", "assets/styles/components/layout.css", "examples/showcase/layout_panel.rs", "tests/layout_panel.rs"],
+      "status": "passed",
+      "detail": "Panel production modules, layout CSS, existing Rust suite and showcase fixture are identical. This is not a no-change result: saved closure tests, evidence, browser assertions and port-note additions are absent from the base."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json, subprocess; [json.loads(subprocess.check_output(['git','show','ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:docs/closure-evidence/LayoutPanel-closure-'+n+'.json'])) for n in ['01','05','09']]"],
+      "status": "passed",
+      "detail": "Parsed all three saved LayoutPanel closure manifests without altering them."
+    },
+    {
+      "command": ["node", "--check"],
+      "status": "failed",
+      "detail": "Initial syntax-only check fed saved .mjs text through stdin without module mode; Node treated stdin as CommonJS and rejected import. Corrected invocation below passed; this was not a browser runtime failure."
+    },
+    {
+      "command": ["bash", "-c", "git show ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:tests/layout_panel.browser.mjs | node --input-type=module --check"],
+      "status": "passed",
+      "detail": "Saved browser script parses as an ES module; no browser started."
+    },
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/layout-panel-port.md", "docs/closure-evidence/LayoutPanel-closure-01.json", "docs/closure-evidence/LayoutPanel-closure-05.json", "docs/closure-evidence/LayoutPanel-closure-09.json", "tests/layout_panel_closure.rs", "tests/layout_panel.browser.mjs"],
+      "status": "passed",
+      "detail": "Whitespace check on the LayoutPanel-owned saved diff passed; no extraction made."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "layout_panel", "--test", "layout_panel_closure"],
+      "status": "not-run",
+      "detail": "Coordinator-owned focused Rust suites; layout_panel_closure exists at the saved tip only. No Cargo, dx, builds or full CI checks run."
+    },
+    {
+      "command": ["node", "tests/layout_panel.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator-owned focused browser suite. No Chrome or services started; saved assertions remain unverified."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No implementation, assertions, evidence, queue plans, checklist, integration ledger or generated CSS were changed.",
+    "QUEUE_TIP was recorded before switching: 3fac5c5347692f54b3918de58680e1f6bcff2c69. Created prep/component-LayoutPanel with git switch -c at exactly the pinned base in this assigned worktree; returned to detached QUEUE_TIP before writing this report. The retained branch still points to fdf5313b379dd8fd7b66fbbd2999417881c833a5 with no extraction or placeholder commit; it is not a prepared branch.",
+    "Read the LayoutPanel assignments from .pi/agent-queues/agent-03.json using git show at the immutable source. Closure-01, closure-05 and closure-09 record applied commits 8d101717db66a2d287144ab8c0693e7ea72df68f, 71fd50844a17e979ee77725a890501e6ac47e31d and b361e1f337c834e08fdb04260600b5b29e9616ba. Each retains recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and previous failure worker exited with code 143. Applied is not completion. LayoutPanel-parent-review remains held for coordinator review after all requirements and manual gates.",
+    "Compared the saved wave to original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. LayoutPanel-owned remaining changes are closure manifests, tests/layout_panel_closure.rs, tests/layout_panel.browser.mjs and docs/layout-panel-port.md. Other overlapping candidate notes, layout/content/footer showcase probes and shared suites describe their respective Layout, LayoutContent, LayoutFooter or LayoutHeader assignments, not LayoutPanel ownership; none were extracted.",
+    "Reviewed panel imports and public exports: existing closure tests use Layout, LayoutPanel, ResizableOptions, ResizeDirection, ResizeHandleWithOptions, SizeValue, pixel and use_resizable; these baseline APIs do not provide the missing shared props/lifecycle. Saved Resizable utility/measurement changes and unrelated src/lib.rs exports must not be imported to bypass the blocker. LayoutPanelExamples is already imported and mounted in examples/showcase.rs on the base, and its fixture is unchanged.",
+    "No tests/fixtures/layout-panel-closure references exist at the saved tip. Saved notes preserve missing matched upstream raster captures at 476a3153417dbf75c565f7df05b0784e94ddd59e for start/end, divider, all padding states and LTR/RTL, Navigation and Showcase. Require recorded viewport, theme, fonts, device scale and executable image comparison; DOM/AX/geometry assertions are not visual parity. Manual device/keyboard, spoken screen-reader output and other engines remain open. Parent approval remains coordinator-owned."
+  ],
+  "shared_changes": {}
+}
