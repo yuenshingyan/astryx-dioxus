@@ -1,0 +1,9 @@
+{
+  "assignment": "DateRangeInput-closure-13",
+  "requirements": {
+    "DateRangeInput:13": "Existing With Presets behavior retained without production edits. Browser suite date_range_input_closure asserts all four ordered report preset labels, labeled action group, exact fixed ISO trigger and summary updates, popover dismissal, restored trigger focus, aria-current on reopening, and clear-to-empty. Existing date_range_input covers constrained/disabled presets. Execution deferred to coordinator. BLOCKED for pinned appearance: need reproducible pinned upstream reference captures or approved render harness with fixed clock/timezone/locale/theme/viewport/fonts, matched Rust captures, and an actual raster-comparison test. Current showcase windows start one day later than upstream daysAgo(n); tests verify this documented adaptation, not exact source output.",
+    "DateRangeInput:14": "Rust date_range_input_closure assertion validation_states_describe_the_range_and_only_error_is_invalid checks error/warning/success ranges, severity attributes, message IDs and aria-describedby, clear controls, and error-only aria-invalid. Browser date_range_input_closure checks the three actual showcase ranges/messages/severities, resolves description references, clears each controlled range, confirms status persists, and opens each picker afterward. Execution deferred to coordinator. BLOCKED for pinned appearance: need reproducible pinned Validation reference captures and matched Rust captures under fixed rendering settings followed by an actual raster comparison; DOM checks do not establish appearance parity."
+  },
+  "rust": ["date_range_input", "date_range_input_closure"],
+  "browser": ["date_range_input", "date_range_input_closure"]
+}

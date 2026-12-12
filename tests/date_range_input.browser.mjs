@@ -53,6 +53,9 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${root}.querySelectorAll('.astryx-spinner[aria-hidden=true]').length`), 1);
   await click(trigger);
   assert.equal(await evaluate(`${trigger}.getAttribute('aria-expanded')`), 'false');
+  assert.equal(await evaluate(`${trigger}.getAttribute('aria-disabled')`), 'true');
+  await click(`${root}.querySelector('.astryx-date-range-input__calendar-icon')`);
+  assert.equal(await evaluate(`${trigger}.getAttribute('aria-expanded')`), 'false');
   await click(toggle);
   await waitFor(`${clear} && !${trigger}.hasAttribute('aria-busy')`);
   await click(clear);
@@ -81,6 +84,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`!${constrainedDay('23')}.hasAttribute('aria-disabled')`);
   await click(`${constrainedPresets}[0]`);
   await waitFor(`${constrained}.getAttribute('aria-busy') === 'true' && ${constrained}.textContent === '2026-06-16 – 2026-06-22'`);
+  // The fixture only holds the action pending if on_change already reported this range.
+  await waitFor(`!document.getElementById('date-range-finish-preview').disabled`);
+  assert.equal(await evaluate(`${constrained}.getAttribute('aria-disabled')`), 'true');
+  await waitFor(`document.activeElement === ${constrained}`);
+  assert.equal(await evaluate(`${constrained}.disabled`), false);
+  assert.equal(await evaluate(`${constrained}.parentElement.querySelectorAll('.astryx-spinner[aria-hidden=true]').length`), 1);
+  assert.equal(await evaluate(`${constrained}.parentElement.querySelectorAll('.astryx-input-clear-button').length`), 0);
+  assert.ok(await evaluate(`!${constrainedPanel}.matches(':popover-open')`));
+  await click(`${constrained}.parentElement.querySelector('.astryx-date-range-input__calendar-icon')`);
+  assert.equal(await evaluate(`${constrained}.getAttribute('aria-expanded')`), 'false');
   await click(constrained);
   assert.equal(await evaluate(`document.getElementById('date-range-trigger-clicks').textContent`), '1/1');
   const settle = `document.getElementById('date-range-finish-preview')`;
@@ -91,6 +104,19 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   const disabled = `document.getElementById('date-range-disabled')`;
   const status = `${disabled}.parentElement.querySelector('button[aria-label=Warning]')`;
   const tooltip = button => `document.getElementById(${button}.getAttribute('aria-describedby').split(' ').at(-1))`;
+  // Real pointer hover, separately from keyboard focus, must reveal the same description.
+  await evaluate(`${disabled}.scrollIntoView({block: 'center'}); document.activeElement.blur()`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 0, y: 0});
+  const disabledRect = await evaluate(`(() => {
+    const r = ${disabled}.getBoundingClientRect();
+    return {x: r.x + r.width / 2, y: r.y + r.height / 2};
+  })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...disabledRect});
+  await waitFor(`${tooltip(disabled)}.matches(':popover-open')`);
+  assert.equal(await evaluate(`${tooltip(disabled)}.textContent`), 'You need permission to edit this report');
+  assert.equal(await evaluate(`${disabled}.getAttribute('aria-disabled')`), 'true');
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 0, y: 0});
+  await waitFor(`!${tooltip(disabled)}.matches(':popover-open')`);
   await evaluate(`${disabled}.focus()`);
   assert.ok(await evaluate(`document.activeElement === ${disabled} && !${disabled}.disabled`));
   await waitFor(`${tooltip(disabled)}.matches(':popover-open')`);
