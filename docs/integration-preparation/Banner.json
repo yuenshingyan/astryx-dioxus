@@ -1,0 +1,67 @@
+{
+  "component": "Banner",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Banner",
+  "commit": "8dfcf46707cc30341e15db3c873a958ac570a855",
+  "worktree": null,
+  "files": [
+    "docs/banner-port.md",
+    "docs/closure-evidence/Banner-closure-01.json",
+    "tests/banner_closure.browser.mjs",
+    "tests/banner_closure.rs"
+  ],
+  "rust": ["banner", "banner_closure"],
+  "browser": ["banner", "banner_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Ran on the extracted component changes before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/banner_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax check only; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/Banner-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Parsed the extracted evidence JSON using this expression in a Python heredoc."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "banner", "--test", "banner_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks deferred to coordinator; no Cargo, dx, build, or services started."
+    },
+    {
+      "command": ["node", "tests/banner.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime and showcase build deferred to coordinator."
+    },
+    {
+      "command": ["node", "tests/banner_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; saved readiness repair requires rerun."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Banner.json"],
+      "status": "passed",
+      "detail": "Preparation report validator passed after return to detached QUEUE_TIP; validates extraction metadata, not runtime behavior."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 5539c64baa06ccef0819d00bfe6714a1139cc952. Created prep/component-Banner with git switch -c at the exact pinned base in the assigned worktree; committed extraction and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No missing behavior was implemented; no shared-file hunks or production changes were extracted.",
+    "Read Banner assignments from saved .pi/agent-queues/agent-07.json with git show. Banner-closure-01 was applied at c541c0276c2933fd0af04d1c352e1c9d7a8782ed; applied does not mean completion. Banner-closure-05 remains held after its prior failed Cargo check exited 143; its recovery source is 9126c77835f98ff8d38d367e00d346348a0a4882. No failed patch was recovered or retried. Banner-parent-review remains coordinator-only and held.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source and pinned base to saved source: the four allowed files contain the same Banner-only saved delta, not already present on pinned main. Reviewed final port notes, evidence, exact SVG/status and slot SSR assertions, and callback-free keyboard-dismiss browser assertions.",
+    "Production src/banner, examples/showcase/banner.rs, tests/banner.rs, tests/banner.browser.mjs, tests/card_metrics.mjs, and the fields-disclosures-navigation CSS are identical between pinned base and saved source. Pinned base already exports Banner, BannerStatus, Icon, and IconSize and mounts the three #banner-dismiss examples used by the new browser suite; no prerequisite extraction is required. Unrelated src/lib.rs saved changes were excluded.",
+    "Pinned visual parity for Banner:01, :02, and :04 remains blocked pending reproducible upstream 476a3153417dbf75c565f7df05b0784e94ddd59e reference captures with theme/font/viewport/capture recipe and executable raster comparison. DOM/SVG/computed-style assertions do not prove visual parity. Manual device and spoken assistive-technology checks remain unverified; parent approval/closure is not granted.",
+    "Saved port notes describe an older integration checkpoint and readiness-selector repair; those historical claims were preserved, not rerun or promoted to fresh evidence. Coordinator must run both focused Rust/browser suites, full CI, formatting/CSS/example checks, and remaining manual/raster/approval gates before publication or completion.",
+    "Generated assets/astryx.css, plans, checklist, and integration ledger were excluded. Only this report is the queue contribution."
+  ],
+  "shared_changes": {}
+}
