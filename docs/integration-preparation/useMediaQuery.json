@@ -1,0 +1,53 @@
+{
+  "component": "useMediaQuery",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_media_query"],
+  "browser": ["use_media_query"],
+  "dependencies": [
+    "Register examples/showcase/use_media_query.rs in examples/showcase.rs and mount UseMediaQueryExamples before the compiled browser case can run; supply USE_MEDIA_QUERY_SHOWCASE_URL pointing to that preview."
+  ],
+  "blockers": [
+    "The pinned base has the hook, public export, browser bridge, example, and browser harness, but examples/showcase.rs contains no use_media_query registration or UseMediaQueryExamples mount. This separately owned prerequisite is outside the allowed extraction paths; the saved port notes explicitly leave it blocked."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "046f571c05c3401acfc76c446d79407c10f51181", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/useMediaQuery-closure-01.json", "docs/use-media-query-port.md", "tests/use_media_query.browser.mjs", "tests/use_media_query.rs"],
+      "status": "passed",
+      "detail": "Saved component candidate diff has no whitespace errors."
+    },
+    {
+      "command": ["bash", "-c", "git show ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:tests/use_media_query.browser.mjs | node --input-type=module --check"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser execution."
+    },
+    {
+      "command": ["bash", "-c", "git show ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:docs/closure-evidence/useMediaQuery-closure-01.json | python3 -B -m json.tool >/dev/null"],
+      "status": "passed",
+      "detail": "Saved evidence JSON parses; its assertions were not executed."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_media_query"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks reserved for coordinator; no Cargo/build commands run."
+    },
+    {
+      "command": ["node", "tests/use_media_query.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime reserved for coordinator. Without the missing mount and preview URL, the saved suite skips the compiled-hook case."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was d89ca5a7f44029d980bc1265fe2ac973af4b4dd4. Created prep/component-useMediaQuery exactly at the pinned base in this same assigned worktree, then returned to detached QUEUE_TIP without extracting or committing component code. The retained branch points only to the base, not a prepared component commit.",
+    "Read the recorded assignments with git show at the immutable source in .pi/agent-queues/agent-03.json: closure-01 was applied at 7234610994be2249071a654f5219158c455421fe; parent-review remains held for coordinator review. There are no failed assignments recorded for this component. Applied is not completion.",
+    "Reviewed all four candidate diffs against the original baseline and compared candidates against the pinned preparation base: all four still differ, so this is not no-change. Saved changes strengthen signature/SSR, usage guidance, missing-matchMedia, and compiled-query forwarding assertions, plus evidence and port notes; no production behavior is added.",
+    "The hook, browser implementation, and standalone example are identical between the pinned base and saved tip. Rust tests directly include that example; browser tests import tests/card_metrics.mjs and read src/hooks/use_media_query/browser.js, both present at base. Public use_media_query export is present. No component CSS, new fixture, or showcase mount is in the saved candidate diff; no shared-file extraction is claimed.",
+    "Preparation is NOT runtime verification or migration completion. No assertions were weakened, no missing behavior implemented, and no evidence fabricated. Parent approval remains held. Prior port notes leave manual narrow/wide and other-engine preference/initial-fallback checks open; the hook has no independent visual output or standalone raster parity baseline. No manual or raster verification was performed."
+  ],
+  "shared_changes": {}
+}
