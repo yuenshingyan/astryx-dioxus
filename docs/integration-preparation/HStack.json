@@ -1,0 +1,76 @@
+{
+  "component": "HStack",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-HStack",
+  "commit": "785a40a60400e507d59854340092f50d9ce21838",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/HStack-closure-01.json",
+    "docs/closure-evidence/HStack-closure-05.json",
+    "docs/closure-evidence/HStack-closure-09.json",
+    "docs/h-stack-port.md",
+    "examples/showcase/h_stack.rs",
+    "tests/h_stack.browser.mjs",
+    "tests/h_stack.rs",
+    "tests/h_stack_closure.browser.mjs",
+    "tests/h_stack_closure.rs"
+  ],
+  "rust": ["h_stack", "h_stack_closure"],
+  "browser": ["h_stack", "h_stack_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/HStack.json"],
+      "status": "passed",
+      "detail": "Report schema, exact retained branch tip and changed files, pinned-base ancestry, suite paths and component diff validated; not runtime verification."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Exact nine-file extraction checked before component commit; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/h_stack.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, on the extracted component branch."
+    },
+    {
+      "command": ["node", "--check", "tests/h_stack_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, on the extracted component branch."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json, subprocess; [json.loads(subprocess.check_output(['git', 'show', '785a40a60400e507d59854340092f50d9ce21838:docs/closure-evidence/HStack-closure-' + n + '.json'])) for n in ['01', '05', '09']]"],
+      "status": "passed",
+      "detail": "Parsed the three extracted HStack closure evidence documents with Python json.load; no evidence rewritten."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "h_stack", "--test", "h_stack_closure"],
+      "status": "not-run",
+      "detail": "All Cargo, formatting/lint/build and Rust runtime checks deferred to coordinator under bounded build resources."
+    },
+    {
+      "command": ["node", "tests/h_stack.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator against rebuilt showcase; no Chrome, dx or services started."
+    },
+    {
+      "command": ["node", "tests/h_stack_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; existing geometry and same-engine reference assertions preserved without weakening."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Coordinator must run focused suites and the full existing CI suite before publishing.",
+    "QUEUE_TIP was bd405302dba3f254369a8727933aabb50b512b7a. Created prep/component-HStack exactly from the pinned base in this assigned worktree, committed extraction, and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Reviewed HStack assignments directly in .pi/agent-queues/agent-06.json at the immutable source. Closure-01, closure-05 and closure-09 have saved applied results but retain recovery previous_result failures (worker exit 143); applied is not completion. HStack-parent-review remains held for coordinator review.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source and pinned main base to saved source: all nine component files contain the same 552 added lines, not already on the pinned base. Extracted only those component-owned files byte-for-byte from saved source; no queue integration commits, generated CSS, plans, checklist or ledger included.",
+    "Reviewed HStack implementation, imports/exports, Stack/StackItem APIs and style dependencies, browser helper, fixtures and showcase mounts. Required production APIs, helper and mounts already exist on the pinned base; HStack and Stack production code are unchanged between base and source. Unrelated shared CSS differences were excluded. No shared-file hunks were extracted.",
+    "Preserved pinned appearance blockers for HStack:07 and HStack:08: upstream HStackBasic and HStackShowcase reference captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/DPR/theme/font/capture provenance, followed by actual Rust-versus-reference raster comparisons, remain missing. Existing Stack fixtures are not substitutes. This does not block extracting existing verification work.",
+    "Other-browser layout, manual device and assistive-technology/spoken-output gates remain unverified; no manual, raster or approval evidence fabricated. Parent closure/approval remains coordinator-owned. No missing behavior implemented, APIs changed, assertions weakened or new dependencies added."
+  ],
+  "shared_changes": {}
+}
