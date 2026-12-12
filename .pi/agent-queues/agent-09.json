@@ -218,7 +218,11 @@
       "tests/theme.browser.mjs",
       "tests/use_theme_name.browser.mjs",
       "tests/use_theme_name.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "bc9d2519b6033d386ea2e30da527c4131e3a50c6"
+    }
   },
   {
     "id": "prepare-ContextMenuItem",
