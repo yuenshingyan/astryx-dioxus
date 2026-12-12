@@ -306,7 +306,11 @@
       "tests/dropdown_menu_radio_item.rs",
       "tests/dropdown_menu_sub_menu.browser.mjs",
       "tests/dropdown_menu_sub_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "219830dc179a13d6a1e45bac45f35244221134af"
+    }
   },
   {
     "id": "prepare-CheckIndicator",
