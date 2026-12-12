@@ -36,16 +36,61 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     assert.deepEqual(await evaluate(labels(filters)), ['Active', 'Pending', 'Closed']);
     assert.deepEqual(await evaluate(selection(views)), [false, true, false]);
     assert.deepEqual(await evaluate(selection(filters)), [true, false, false]);
-    assert.equal(await evaluate(`getComputedStyle(${views}[0].closest('[role="group"]')).flexDirection`), direction);
+    for (const buttons of [views, filters]) {
+      assert.equal(await evaluate(`getComputedStyle(${buttons}[0].closest('[role="group"]')).flexDirection`), direction);
+    }
   }
-  const verticalViews = members('vertical', 'View mode');
-  const verticalFilters = members('vertical', 'Status filters');
-  await evaluate(`${verticalViews}[1].click()`);
-  await waitFor(`${selection(verticalViews)}.every(pressed => !pressed)`);
-  await evaluate(`${verticalFilters}[1].click()`);
-  await waitFor(`${selection(verticalFilters)}.join(',') === 'true,true,false'`);
-  assert.deepEqual(await evaluate(selection(members('showcase', 'View mode'))), [false, true, false]);
-  assert.deepEqual(await evaluate(selection(members('showcase', 'Status filters'))), [true, false, false]);
+  // Exercise each named recipe, not just the separate generic sizing fixture.
+  for (const example of ['showcase', 'vertical']) {
+    const views = members(example, 'View mode');
+    const filters = members(example, 'Status filters');
+    await evaluate(`${views}[2].click()`);
+    await waitFor(`${selection(views)}.join(',') === 'false,false,true'`);
+    await evaluate(`${views}[2].click()`);
+    await waitFor(`${selection(views)}.every(pressed => !pressed)`);
+    await evaluate(`${views}[0].click()`);
+    await waitFor(`${selection(views)}.join(',') === 'true,false,false'`);
+    assert.deepEqual(await evaluate(selection(filters)), [true, false, false], 'view selection leaves filters unchanged');
+    await evaluate(`${filters}[1].click()`);
+    await waitFor(`${selection(filters)}.join(',') === 'true,true,false'`);
+    await evaluate(`${filters}[2].click()`);
+    await waitFor(`${selection(filters)}.join(',') === 'true,true,true'`);
+    await evaluate(`${filters}[0].click()`);
+    await waitFor(`${selection(filters)}.join(',') === 'false,true,true'`);
+    assert.deepEqual(await evaluate(selection(views)), [true, false, false], 'filters leave view selection unchanged');
+    if (example === 'showcase') {
+      assert.deepEqual(await evaluate(selection(members('vertical', 'View mode'))), [false, true, false], 'recipes own independent view state');
+      assert.deepEqual(await evaluate(selection(members('vertical', 'Status filters'))), [true, false, false], 'recipes own independent filter state');
+    }
+  }
+
+  // Related ToggleButton family metadata points to this distinct icon toolbar.
+  const familyMembers = label =>
+    `document.querySelectorAll('#toggle-button-examples [role="group"][aria-label="${label}"] button')`;
+  const familyViews = familyMembers('View mode');
+  const familyFormats = familyMembers('Text formatting');
+  assert.equal(await evaluate(`document.querySelector('#toggle-button-group-showcase h3').textContent`), 'Toggle Button Group');
+  assert.equal(await evaluate(`document.querySelector('#toggle-button-group-vertical h3').textContent`), 'ToggleButtonGroup — Vertical');
+  assert.equal(await evaluate(`[...document.querySelectorAll('#toggle-button-examples h3')].some(node => node.textContent === 'ToggleButton — Group')`), true);
+  for (const [buttons, names, initial] of [
+    [familyViews, ['List view', 'Grid view', 'Table view'], [true, false, false]],
+    [familyFormats, ['Bold', 'Italic', 'Underline', 'Strikethrough'], [true, false, false, false]],
+  ]) {
+    assert.deepEqual(await evaluate(`[...${buttons}].map(node => node.getAttribute('aria-label'))`), names);
+    assert.deepEqual(await evaluate(selection(buttons)), initial);
+    assert.equal(await evaluate(`getComputedStyle(${buttons}[0].closest('[role="group"]')).flexDirection`), 'row');
+    assert.equal(await evaluate(`[...${buttons}].every(node => node.querySelector('svg') && !node.querySelector('.astryx-toggle-button__label'))`), true, 'family controls are icon-only with artwork');
+  }
+  await evaluate(`${familyViews}[1].click()`);
+  await waitFor(`${selection(familyViews)}.join(',') === 'false,true,false'`);
+  await evaluate(`${familyViews}[1].click()`);
+  await waitFor(`${selection(familyViews)}.every(pressed => !pressed)`);
+  assert.deepEqual(await evaluate(selection(familyFormats)), [true, false, false, false]);
+  await evaluate(`${familyFormats}[1].click()`);
+  await waitFor(`${selection(familyFormats)}.join(',') === 'true,true,false,false'`);
+  await evaluate(`${familyFormats}[0].click()`);
+  await waitFor(`${selection(familyFormats)}.join(',') === 'false,true,false,false'`);
+  assert.deepEqual(await evaluate(selection(familyViews)), [false, false, false], 'formatting does not choose a view');
 
   const {nodes} = await send('Accessibility.getFullAXTree');
   assert.ok(nodes.some(node => !node.ignored && node.role?.value === 'group' && node.name?.value === 'View mode'));
