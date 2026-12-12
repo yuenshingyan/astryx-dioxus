@@ -1,0 +1,47 @@
+{
+  "component": "Heading",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Heading",
+  "commit": "fa1d35067fc7c6e2d3ce8863df54b44e7f008134",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Heading-closure-01.json",
+    "docs/closure-evidence/Heading-closure-05.json",
+    "docs/closure-evidence/Heading-closure-09.json",
+    "docs/closure-evidence/Heading-closure-13.json",
+    "docs/heading-port.md",
+    "examples/showcase/heading.rs",
+    "tests/fixtures/heading-closure/reference.html",
+    "tests/fixtures/heading-source-reference.html",
+    "tests/heading.browser.mjs",
+    "tests/heading.rs",
+    "tests/heading_closure.browser.mjs",
+    "tests/heading_closure.rs"
+  ],
+  "rust": ["heading", "heading_closure"],
+  "browser": ["heading", "heading_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "All twelve extracted paths staged on the component branch; no whitespace errors."},
+    {"command": ["node", "--check", "tests/heading.browser.mjs"], "status": "passed", "detail": "Syntax only, on the extracted component branch."},
+    {"command": ["node", "--check", "tests/heading_closure.browser.mjs"], "status": "passed", "detail": "Syntax only; no CDP or browser execution."},
+    {"command": ["python3", "-B", "-c", "import json; from pathlib import Path; [json.loads(p.read_text()) for p in Path('docs/closure-evidence').glob('Heading-closure-*.json')]"], "status": "passed", "detail": "Equivalent inline Python parsed all four extracted Heading evidence JSON files."},
+    {"command": ["cargo", "test", "--locked", "--test", "heading", "--test", "heading_closure"], "status": "not-run", "detail": "Runtime Rust checks reserved for coordinator; no Cargo, dx or builds run."},
+    {"command": ["node", "tests/heading.browser.mjs"], "status": "not-run", "detail": "Coordinator must run against its bounded showcase preview; no Chrome or services started."},
+    {"command": ["node", "tests/heading_closure.browser.mjs"], "status": "not-run", "detail": "Exact raster comparisons remain unverified; coordinator must execute without weakening assertions."}
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, focused suites and example checks remain coordinator-owned.",
+    "QUEUE_TIP was be034264ee43f32e50ec8e7c2ed1db023a699508. Created prep/component-Heading with git switch -c at the exact pinned main base in the same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Read the Heading assignments from .pi/agent-queues/agent-02.json at the immutable source. All four saved applied outcomes retain their earlier failed exit-143 recovery records; applied is not completion. Heading-parent-review remains held for coordinator review of every requirement and manual/prose gate.",
+    "Compared saved source against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and preparation base. These twelve Heading paths still differ from pinned main; this is not a no-change extraction. Restored only their saved final contents, without queue integration commits or new behavior.",
+    "Dependency review found no saved/base differences in src/heading, src/text, src/tooltip, src/layer, src/banner, src/card, typography-link.css, tests/internal/text_cdp.mjs or examples/heading_patterns.rs. Existing base exports include Heading, HeadingLevel, HeadingType, Text treatments, WordBreak and LayerPlacement. Both preview mounts already consume HeadingExamples; only its private closure probes and WordBreak import are added here. No import/export, mount wiring or CSS prerequisite needs extraction.",
+    "No shared candidate paths are changed. The showcase hunk adds only Heading treatment/decoration/semantic matrices, their local overflow containment, WordBreak import and HeadingClosureProbes mount inside HeadingExamples. The existing source-reference fixture hunk adds :host palette support for Heading shadow-root captures only. No shared stylesheet, generated CSS, checklist, ledger or .pi plans included.",
+    "Preserved port-note limits and historical checkpoint failures, including routing, narrow-preview containment and recipe-capture repairs. Historical reported passes and offline mocks are not verification of this extracted commit. Exact RGBA and nonblank reference assertions remain unchanged.",
+    "Missing gates remain: independently executed upstream React/StyleX comparison, coordinator raster rerun, manual screen-reader speech, real-device touch/pen, Firefox/WebKit, Windows High Contrast, iOS Dynamic Type and full shared Tooltip verification. Source-derived fixtures are not upstream screenshots. Keyboard reachability gap, conditional disabled-ink contrast failures and parent approval remain documented; no closure or accessibility certification is claimed."
+  ],
+  "shared_changes": {}
+}
