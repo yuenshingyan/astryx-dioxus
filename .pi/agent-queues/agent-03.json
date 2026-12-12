@@ -430,7 +430,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "3370eb9ded79769ae8d9079683fc3857b1a4ee05"
+    }
   },
   {
     "id": "prepare-useAnimatedLayout",
