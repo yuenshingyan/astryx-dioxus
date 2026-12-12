@@ -775,7 +775,11 @@
       "tests/drawer.browser.mjs",
       "tests/drawer_header.browser.mjs",
       "tests/drawer_header.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "def42bc090343a0e3f6ee0be2f9ac170dd9aa42c"
+    }
   },
   {
     "id": "prepare-Selector",
