@@ -1,0 +1,74 @@
+{
+  "component": "useEntryAnimation",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useEntryAnimation",
+  "commit": "1d887bc463241fd047d8702f382bc6ba1ce5fcd3",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useEntryAnimation-closure-01.json",
+    "docs/use-entry-animation-port.md",
+    "tests/fixtures/use-entry-animation-closure/reference.css",
+    "tests/use_entry_animation.browser.mjs",
+    "tests/use_entry_animation.rs",
+    "tests/use_entry_animation_closure.browser.mjs"
+  ],
+  "rust": ["use_entry_animation"],
+  "browser": ["use_entry_animation", "use_entry_animation_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extraction working-tree diff had no whitespace errors; report validator also checks the complete committed base-to-tip diff."
+    },
+    {
+      "command": ["node", "--check", "tests/use_entry_animation.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked on the component branch; no browser started."
+    },
+    {
+      "command": ["node", "--check", "tests/use_entry_animation_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved raster suite syntax checked on the component branch; no screenshots captured."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useEntryAnimation-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Parsed the saved evidence JSON on the component branch (equivalent Python stdin invocation). Historical evidence was preserved, not regenerated."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_entry_animation"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to the coordinator; no Cargo, dx, or build commands run."
+    },
+    {
+      "command": ["node", "tests/use_entry_animation.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run CDP bridge coverage and separately supply CSR and delayed-hydration fixture URLs for optional recipe branches."
+    },
+    {
+      "command": ["node", "tests/use_entry_animation_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Raster comparison deferred to the coordinator with an existing bounded CDP session."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useEntryAnimation.json"],
+      "status": "passed",
+      "detail": "Preparation report validated after returning this same assigned worktree to detached QUEUE_TIP."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 012ec456ae1c8aee5d9e97fedd018f729e48f317. Created the unique component branch with git switch -c at exactly the pinned main base; committed extraction there and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser runtime suites, formatting, lint, WebAssembly and build checks were not run here; the coordinator owns bounded execution before publication.",
+    "Read useEntryAnimation assignments from .pi/agent-queues/agent-02.json via git show at the immutable source. closure-01 was applied at a5647f531f2b0eacc9573551c36d1e428134a85c; parent-review remains held for coordinator review of all requirements and prose/manual gates. No failed assignment is recorded for this component; applied does not mean completion.",
+    "Reviewed baseline-to-source and pinned-base-to-source component diffs: all six saved file changes are absent from the pinned base and extracted verbatim. No queue commits were merged or cherry-picked. No missing behavior was implemented.",
+    "Existing base supplies src/hooks/use_entry_animation/{mod.rs,web.rs,entry_animation.js}, src/hooks/mod.rs ownership, public src/lib.rs exports, examples/showcase/use_entry_animation.rs, tests/card_metrics.mjs, Astryx tokens and dioxus-ssr. The saved wave makes no changes to the hook, its example, or tokens. Shared showcase diff contains unrelated components and was excluded; useEntryAnimation is not registered there.",
+    "CSR recipe execution still needs ENTRY_ANIMATION_SHOWCASE_URL mounting UseEntryAnimationExamples with Astryx styles. Real hydration coverage still needs ENTRY_ANIMATION_HYDRATION_URL with SSR markers, styles and window.startEntryAnimationHydration(), plus approval for hydration-enabled renderer configuration if implemented in-repo. These are documented runtime/completion gates, not dependencies needed to extract or run the standalone saved bridge/raster suites; no fixture or API was invented.",
+    "Saved raster fixture is a source-derived CSS replay of pinned upstream 476a3153417dbf75c565f7df05b0784e94ddd59e, not a published-site or Rust-showcase capture. Raster execution remains unrun; manual direction/travel/settling and reduced-motion recipe review remain unverified. Live reduced-motion preference changes and separately streamed subtree render-time hydration eligibility remain documented limitations.",
+    "No shared-file hunks were extracted. Generated CSS, plans, checklist, integration ledger, showcase registration and unrelated saved changes were excluded. Preserved all saved assertions and evidence caveats."
+  ],
+  "shared_changes": {}
+}

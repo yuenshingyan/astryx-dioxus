@@ -232,7 +232,11 @@
       "tests/use_entry_animation.browser.mjs",
       "tests/use_entry_animation.rs",
       "tests/use_entry_animation_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f5f19775efd8d6794b5f544cc207b24d7c7aedb7"
+    }
   },
   {
     "id": "prepare-TopNavMenu",
