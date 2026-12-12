@@ -1,0 +1,10 @@
+{
+  "assignment": "TableRow-closure-01",
+  "requirements": {
+    "TableRow:01": "Pinned TableRow.tsx and TableRow.doc.mjs define no independent finite visual variants. Rust table_row's default_row_adds_only_its_theme_target compares exact native tr/td markup. Browser table_row checks table-row display, caller cells, no explicit role, and a native rowheader with a row parent in Chromium's accessibility tree. Upstream reads TableContext; the Rust port inherits the settings from the owning Table's DOM attributes and scoped CSS. Browser table_row_closure compares standalone idle and hovered row captures to an unpainted pinned-source replay in Neutral light and dark.",
+    "TableRow:02": "Rust table_row's table_appearance_does_not_change_native_row_markup checks all sixteen parent combinations: data-dividers and enabled-only data-striped/data-hover belong to the table, while exact tr/cell markup stays inside thead, tbody, and tfoot. Browser table_row checks section parents, divider edge widths, expansion-panel stripe parity, enabled/disabled hover including aria-disabled, header exclusion and reduced motion. Browser table_row_closure compares exact screenshot RGBA for idle and pointer-hovered rows across the sixteen combinations in Neutral light and dark, against the independent 476a3153 source replay in tests/fixtures/table-row-closure/reference.mjs.",
+    "TableRow:03": "Pinned TableRow.doc.mjs is a Table subcomponent with no named inline examples; TableRow.tsx has only an unnamed usage snippet. The non-truncated pinned Git tree has no TableRow CLI template, and a whole-word scan of 795 pinned CLI template .doc.mjs files found no TableRow reference. TableStripedTable.doc.mjs declares exampleFor: 'Table'. The browser suites use existing Table fixtures and add no standalone showcase or template metadata."
+  },
+  "rust": ["table_row"],
+  "browser": ["table_row", "table_row_closure"]
+}
