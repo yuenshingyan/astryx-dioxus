@@ -67,10 +67,19 @@ impl Probe {
         is_multi_sort_enabled: bool,
         allow_unsorted_state: bool,
     ) -> (Rc<Self>, VirtualDom) {
+        Self::mount_with_controlled(seed, None, is_multi_sort_enabled, allow_unsorted_state)
+    }
+
+    fn mount_with_controlled(
+        seed: TableSortState,
+        controlled: Option<TableSortState>,
+        is_multi_sort_enabled: bool,
+        allow_unsorted_state: bool,
+    ) -> (Rc<Self>, VirtualDom) {
         let probe = Rc::new(Self {
             data: RefCell::new(ROWS.into()),
             seed: RefCell::new(seed),
-            controlled: RefCell::new(None),
+            controlled: RefCell::new(controlled),
             requested: RefCell::new(Vec::new()),
             is_multi_sort_enabled,
             allow_unsorted_state,
@@ -148,6 +157,12 @@ fn default_local_sort_cycles_without_mutating_data_and_keeps_ties_stable() {
     let (probe, mut dom) = Probe::mount(vec![], false, true);
     let original = names(&ROWS);
     probe.assert_sort(&[], &original);
+    {
+        let result = probe.result.borrow();
+        let config = &result.as_ref().expect("sort hook rendered").sort_config;
+        assert!(config.allow_unsorted_state);
+        assert!(!config.is_multi_sort_enabled);
+    }
     probe.click(&mut dom, "score", false);
     probe.assert_sort(
         &[entry("score", TableSortDirection::Ascending)],
@@ -161,6 +176,11 @@ fn default_local_sort_cycles_without_mutating_data_and_keeps_ties_stable() {
     probe.click(&mut dom, "score", false);
     probe.assert_sort(&[], &original);
     assert_eq!(names(&probe.data.borrow()), original);
+    for (actual, expected) in probe.data.borrow().iter().zip(ROWS.iter()) {
+        assert_eq!(actual.0, expected.0);
+        assert_eq!(actual.1.map(f64::to_bits), expected.1.map(f64::to_bits));
+        assert_eq!(actual.2.rank(), expected.2.rank());
+    }
 }
 
 #[test]
@@ -188,6 +208,79 @@ fn controlled_state_overrides_local_seed_and_waits_for_the_caller() {
     dom.mark_dirty(ScopeId::APP);
     dom.render_immediate_to_vec();
     probe.assert_sort(&[], &names(&ROWS));
+}
+
+#[test]
+fn controlled_initial_sort_ignores_seed_and_emits_without_applying_requests() {
+    let ascending = entry("score", TableSortDirection::Ascending);
+    let descending = entry("score", TableSortDirection::Descending);
+    let (probe, mut dom) =
+        Probe::mount_with_controlled(vec![descending], Some(vec![]), false, true);
+    probe.assert_sort(&[], &names(&ROWS));
+    probe.click(&mut dom, "score", false);
+    assert_eq!(*probe.requested.borrow(), vec![ascending.clone()]);
+    probe.assert_sort(&[], &names(&ROWS));
+
+    probe.controlled.replace(Some(vec![ascending.clone()]));
+    dom.mark_dirty(ScopeId::APP);
+    dom.render_immediate_to_vec();
+    probe.assert_sort(
+        &[ascending],
+        &["negative", "two-a", "two-b", "ten", "null", "nan"],
+    );
+}
+
+#[test]
+fn managed_disallow_unsorted_cycles_back_to_ascending() {
+    let (probe, mut dom) = Probe::mount(vec![], false, false);
+    probe.click(&mut dom, "score", false);
+    probe.assert_sort(
+        &[entry("score", TableSortDirection::Ascending)],
+        &["negative", "two-a", "two-b", "ten", "null", "nan"],
+    );
+    probe.click(&mut dom, "score", false);
+    probe.assert_sort(
+        &[entry("score", TableSortDirection::Descending)],
+        &["null", "nan", "ten", "two-a", "two-b", "negative"],
+    );
+    probe.click(&mut dom, "score", false);
+    probe.assert_sort(
+        &[entry("score", TableSortDirection::Ascending)],
+        &["negative", "two-a", "two-b", "ten", "null", "nan"],
+    );
+    assert_eq!(TableSortDirection::Ascending.as_str(), "ascending");
+    assert_eq!(TableSortDirection::Descending.as_str(), "descending");
+}
+
+#[test]
+fn multi_sort_steps_primary_in_place_and_plain_click_replaces_all_keys() {
+    let score = entry("score", TableSortDirection::Ascending);
+    let status = entry("status", TableSortDirection::Ascending);
+    let (probe, mut dom) = Probe::mount(vec![score], true, true);
+    probe.click(&mut dom, "status", true);
+    probe.click(&mut dom, "score", true);
+    probe.assert_sort(
+        &[
+            entry("score", TableSortDirection::Descending),
+            status.clone(),
+        ],
+        &["null", "nan", "ten", "two-a", "two-b", "negative"],
+    );
+    probe.click(&mut dom, "score", true);
+    probe.assert_sort(
+        from_ref(&status),
+        &["null", "nan", "two-a", "negative", "ten", "two-b"],
+    );
+    probe.click(&mut dom, "score", true);
+    probe.assert_sort(
+        &[status, entry("score", TableSortDirection::Ascending)],
+        &["null", "nan", "negative", "two-a", "two-b", "ten"],
+    );
+    probe.click(&mut dom, "score", false);
+    probe.assert_sort(
+        &[entry("score", TableSortDirection::Descending)],
+        &["null", "nan", "ten", "two-a", "two-b", "negative"],
+    );
 }
 
 #[test]
@@ -249,6 +342,11 @@ fn stable_data_and_sort_reuse_the_copy_but_replacing_data_resorts() {
         )
     };
     let first = sorted_data();
+    assert!(!Rc::ptr_eq(&first, &probe.data.borrow()));
+    assert_eq!(
+        names(&first),
+        ["null", "nan", "two-a", "negative", "ten", "two-b"]
+    );
     assert!(probe.comparisons.get() > 0);
     probe.comparisons.set(0);
     dom.mark_dirty(ScopeId::APP);
@@ -260,6 +358,101 @@ fn stable_data_and_sort_reuse_the_copy_but_replacing_data_resorts() {
     dom.render_immediate_to_vec();
     assert_eq!(names(&sorted_data()), ["null", "ten"]);
     assert!(probe.comparisons.get() > 0);
+}
+
+#[test]
+fn apply_sort_handles_unsorted_subsets_and_independent_sibling_groups() {
+    let (probe, mut dom) = Probe::mount(vec![], false, true);
+    let subset: Rc<[Row]> = [ROWS[4], ROWS[2], ROWS[0]].into();
+    {
+        let result = probe.result.borrow();
+        let result = result.as_ref().expect("sort hook rendered");
+        assert!(Rc::ptr_eq(&result.sorted_data, &probe.data.borrow()));
+        assert!(Rc::ptr_eq(&result.apply_sort(Rc::clone(&subset)), &subset));
+    }
+    probe.click(&mut dom, "score", false);
+    {
+        let result = probe.result.borrow();
+        let result = result.as_ref().expect("sort hook rendered");
+        assert_eq!(result.sort_config.sort, result.sort);
+        let sorted = result.apply_sort(Rc::clone(&subset));
+        assert!(!Rc::ptr_eq(&sorted, &subset));
+        // Ties follow this subset's order, not the full data set's order.
+        assert_eq!(names(&sorted), ["two-b", "two-a", "ten"]);
+        assert_eq!(names(&subset), ["two-b", "two-a", "ten"]);
+        let siblings: Rc<[Row]> = [ROWS[0], ROWS[1], ROWS[5]].into();
+        assert_eq!(
+            names(&result.apply_sort(Rc::clone(&siblings))),
+            ["negative", "ten", "null"]
+        );
+        assert_eq!(names(&siblings), ["ten", "null", "negative"]);
+        let empty: Rc<[Row]> = Vec::new().into();
+        assert!(result.apply_sort(empty).is_empty());
+    }
+    probe.click(&mut dom, "score", false);
+    let result = probe.result.borrow();
+    let result = result.as_ref().expect("sort hook rendered");
+    assert_eq!(result.sort_config.sort, result.sort);
+    assert_eq!(
+        names(&result.apply_sort(Rc::clone(&subset))),
+        ["ten", "two-b", "two-a"]
+    );
+    assert_eq!(names(&subset), ["two-b", "two-a", "ten"]);
+}
+
+#[test]
+fn custom_status_rank_overrides_missing_accessor_and_reverses_only_its_key() {
+    let (probe, mut dom) = Probe::mount(
+        vec![entry("status", TableSortDirection::Ascending)],
+        false,
+        true,
+    );
+    // The accessor returns Missing for status; only the per-key comparator can
+    // produce rank order. Equal ranks still retain their original input order.
+    probe.assert_sort(
+        &[entry("status", TableSortDirection::Ascending)],
+        &["null", "nan", "two-a", "negative", "ten", "two-b"],
+    );
+    probe.click(&mut dom, "status", false);
+    probe.assert_sort(
+        &[entry("status", TableSortDirection::Descending)],
+        &["ten", "two-b", "two-a", "negative", "null", "nan"],
+    );
+    probe.click(&mut dom, "score", false);
+    probe.assert_sort(
+        &[entry("score", TableSortDirection::Ascending)],
+        &["negative", "two-a", "two-b", "ten", "null", "nan"],
+    );
+}
+
+#[test]
+fn missing_null_and_undefined_representations_and_nan_are_stable_in_both_directions() {
+    let (probe, mut dom) = Probe::mount(vec![], false, true);
+    // Rust represents both null and undefined with TableSortValue::Missing.
+    probe.data.replace(
+        [
+            Row("undefined", None, Status::Queued),
+            Row("ten", Some(10.0), Status::Queued),
+            Row("nan", Some(f64::NAN), Status::Queued),
+            Row("null", None, Status::Queued),
+            Row("two", Some(2.0), Status::Queued),
+        ]
+        .into(),
+    );
+    probe.click(&mut dom, "score", false);
+    probe.assert_sort(
+        &[entry("score", TableSortDirection::Ascending)],
+        &["two", "ten", "undefined", "nan", "null"],
+    );
+    probe.click(&mut dom, "score", false);
+    probe.assert_sort(
+        &[entry("score", TableSortDirection::Descending)],
+        &["undefined", "nan", "null", "ten", "two"],
+    );
+    assert_eq!(
+        names(&probe.data.borrow()),
+        ["undefined", "ten", "nan", "null", "two"]
+    );
 }
 
 #[test]

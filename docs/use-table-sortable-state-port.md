@@ -19,6 +19,70 @@ Compared against [Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`](https:
 - `tests/use_table_sortable_state.browser.mjs` covers DOM row order, native Enter activation and retained focus, Shift+click append/step/remove, ordinary replacement, `aria-sort`, accessible names and priority descriptions, numeric text, and re-sorting on a live provider-locale change.
 - The Rust and browser tests are unrun. Compare the named example with the reference for narrow widths, RTL, Neutral light/dark, glyph alignment and focus; verify priority/direction announcements with a screen reader manually. Asset regeneration is coordinator-owned.
 
+## Closure follow-up: requirements 01–04
+
+Reviewed the implementation at saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+(no sortable implementation/test differences from the current baseline), recovery notes,
+and pinned upstream state-hook source, sortable source, and state-hook documentation.
+No production changes were needed. Controlled ownership is an enum alternative requiring
+its callback, so a simultaneous controlled/default seed is intentionally unrepresentable.
+The test probe keeps an unused seed to verify that controlled initial state wins.
+
+Extended `tests/use_table_sortable_state.rs` with controlled-on-mount rejection/acceptance,
+explicit default flag assertions, managed non-clearing cycles, direction spellings,
+and Shift primary stepping/removal plus ordinary replacement. Exact sort arrays and row
+orders are asserted, not merely the existence of controls. Existing tiebreaker tests and
+`tests/use_table_sortable_state.browser.mjs` cover Shift append/step/remove and ordered ties.
+See `docs/closure-evidence/useTableSortableState-closure-01.json` for assertion mapping.
+Rustfmt, browser JavaScript syntax, evidence JSON parsing, and diff whitespace checks were
+run for this follow-up; Cargo and browser execution are explicitly delegated to the
+coordinator. No visual, device, or spoken-output verification is claimed by this follow-up.
+
+## Closure follow-up: requirements 05–08
+
+Reviewed `AGENTS.md`, recovery notes, the saved result at
+`f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (production hook unchanged), and pinned
+upstream `useTableSortableState.tsx` and `.doc.mjs`. Existing production behavior
+was retained without changes.
+
+Extended `tests/use_table_sortable_state.rs` to assert sorted-copy allocation versus
+input identity, cached allocation/no repeated comparisons, complete input field
+preservation (including NaN bits), independent subset tie order, sibling sorting,
+empty and unsorted `apply_sort`, and `sort_config.sort == sort`. Explicit null and
+undefined equivalents (`Missing`) and NaN retain their mutual order in both
+directions. Status ranks override a missing accessor and reverse only that key;
+an unconfigured numeric key still uses its default comparison. Extended the existing
+browser suite with exact German descending and Swedish descending row orders after
+live provider changes, then restoration of original input order on clearing.
+
+Evidence and executable suite names are in
+`docs/closure-evidence/useTableSortableState-closure-05.json`. Rustfmt, JavaScript
+syntax, JSON parsing, and whitespace checks were run; Cargo and Chrome were not run
+as instructed and remain coordinator-owned. No appearance, manual device, or spoken
+output claim is made. Requirement 06 has browser assertions but native locale parity
+remains **BLOCKED** on approval of a native collation backend and permission to change
+`Cargo.toml`/`Cargo.lock`; the locale-independent native fallback is not parity.
+
+## Closure follow-up: requirement 09
+
+Reviewed the saved result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb` (no
+production-hook diff), recovery notes, and pinned upstream state-hook source and
+documentation. Local-only behavior and the server-side bare-plugin guidance already
+exist, so production code is unchanged.
+
+Added `tests/use_table_sortable_state_closure.rs`: the local test asserts the exact
+full sorted dataset before caller pagination and unchanged source rows. The server
+fixture uses only `UseTableSortableConfig::new` and `use_table_sortable`; it asserts
+an exact sort request, unchanged rendered rows while waiting and after accepting
+sort state, then renders a caller-supplied replacement page in server order without
+local sorting. No network operation is owned by the plugin. Evidence mapping is in
+`docs/closure-evidence/useTableSortableState-closure-09.json`.
+
+Rustfmt, evidence JSON parsing, and whitespace checks were run. Cargo and Chrome
+were not run as instructed; executable Rust suites are declared for the coordinator.
+No appearance, manual device, or spoken-output comparison is claimed for this
+data/ownership requirement.
+
 ## Limits / blockers
 
 - Native/SSR has deterministic natural text order, not locale-aware `Intl.Collator` parity. Exact native parity needs an approved collation backend (a dependency would require changes to out-of-scope `Cargo.toml` and `Cargo.lock`). Applications can supply per-key comparators when they need the same order across runtimes.
