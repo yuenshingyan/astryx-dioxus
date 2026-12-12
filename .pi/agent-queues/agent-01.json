@@ -418,7 +418,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e3aee4ace75f03f46f86a4d2d38a6cf753a4aee8"
+    }
   },
   {
     "id": "prepare-Grid",

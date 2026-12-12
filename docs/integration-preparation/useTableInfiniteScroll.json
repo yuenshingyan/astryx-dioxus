@@ -1,0 +1,52 @@
+{
+  "component": "useTableInfiniteScroll",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_table_infinite_scroll", "use_table_infinite_scroll_closure"],
+  "browser": ["use_table_infinite_scroll", "use_table_infinite_scroll_closure"],
+  "dependencies": [
+    "Parent Table row-windowing implementation and Table-owned bounded block viewport for actual row-windowed observer integration (requirement 05; src/table/component.rs).",
+    "Owner approval accepting typed Future<Output=Result<(), TableLoadFailed>> as the browser Promise/throw adaptation, or an approved browser exception boundary and panic strategy (requirement 07)."
+  ],
+  "blockers": [
+    "Saved closure-05 evidence explicitly marks actual row-windowed integration BLOCKED: current Table exposes only inline scrolling; mocked block-axis observation does not satisfy it.",
+    "Saved closure-05 evidence explicitly marks literal browser throw/non-Promise recovery BLOCKED pending adaptation approval; default abort-only Wasm cannot catch panics. No approval was supplied."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--quiet", "046f571c05c3401acfc76c446d79407c10f51181", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "--", "src/table/plugins/infinite_scroll"],
+      "status": "passed",
+      "detail": "Pinned base already retains the original hook implementation. Final saved source still adds lifecycle tests and registration, so this is not a no-change result."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_table_infinite_scroll", "--test", "use_table_infinite_scroll_closure"],
+      "status": "not-run",
+      "detail": "Runtime checks deferred to coordinator; no Cargo/build commands run. Also requires cargo test --locked --lib table::plugins::infinite_scroll for saved lifecycle tests."
+    },
+    {
+      "command": ["node", "tests/use_table_infinite_scroll.browser.mjs"],
+      "status": "not-run",
+      "detail": "Real-browser suite deferred; no Chrome, dx, services or builds started. Saved deterministic Node bridge suite use_table_infinite_scroll_closure also not run during preparation."
+    },
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Queue report whitespace check passed; no component extraction retained."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No component implementation or placeholder was committed.",
+    "QUEUE_TIP recorded before switching: 1a173768e15017c69ca911508892ecda8d18b0fa. Created prep/component-useTableInfiniteScroll exactly at pinned base in this same assigned worktree; branch remains at base without extraction commits. Returned to detached QUEUE_TIP before writing this report.",
+    "Read recorded assignments from saved-tip .pi/agent-queues/agent-01.json: closure-01, closure-05 and closure-09 have applied results, each retaining previous worker-exit-143 failure recovery. Parent review remains held for coordinator review; applied does not mean completion.",
+    "Reviewed final saved diff against original baseline and pinned preparation base. Hook implementation, bridge, public exports and existing InfiniteScrollHookUsage/InfiniteScrollRecovery showcase mounts are already on base. Remaining hook-owned changes are closure evidence, port-note additions, browser/render/identity/admission tests, lifecycle tests and their module registration.",
+    "Shared-path overlap is not ownership: table.css adds filtering styles; showcase/table.rs adds filtering and pagination mounts; table_header.rs and Table data/component changes add generated columns/filtering, while other shared Table changes address selection/tree and body/footer attributes. These are not infinite-scroll extraction prerequisites and none were retained. No shared hunks, generated CSS, plans, ledger or checklist changed.",
+    "Saved closure test fixtures and inline fixtures were reviewed. The admission fixture repair uses dynamic keyed lists, but saved lifecycle_tests.rs still uses a lone static keyed Owner and Table; the saved notes identify this key pattern as insufficient for remounting. Preserve assertions unchanged; coordinator must assess runtime results rather than treating saved applied evidence as passing verification.",
+    "Keep outstanding manual/spoken-output, narrow/wide/RTL, zoom, touch, reduced-motion and pinned-reference raster comparison gates open. Keep actual row-windowed integration and adaptation approval gates open. No evidence fabricated or historical evidence rewritten."
+  ],
+  "shared_changes": {}
+}
