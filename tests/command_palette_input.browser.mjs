@@ -40,6 +40,37 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
       ${query}.hasAttribute('autofocus'), ${query}.hasAttribute('data-autofocus'),
       ${end(query)}.querySelector('kbd:last-child').textContent,
     ]`), ['combobox', 'true', 'Search commands', 'Search commands, files, or actions...', false, false, 'K']);
+    const badge = `${end(query)}.querySelector('.astryx-kbd')`;
+    const isApple = await evaluate(`(() => {
+      const platform = navigator.userAgentData?.platform?.trim();
+      return platform && platform.toLowerCase() !== 'unknown'
+        ? /mac/i.test(platform) : /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? '');
+    })()`);
+    await waitFor(`${badge}.getAttribute('aria-label') === ${JSON.stringify(isApple ? 'Command + K' : 'Control + K')}`);
+    assert.deepEqual(await evaluate(`[
+      ${query}.type,
+      ${badge}.getAttribute('role'), ${badge}.getAttribute('aria-label'),
+      [...${badge}.querySelectorAll('kbd')].map(key => key.textContent),
+      [...${badge}.querySelectorAll('kbd')].every(key => key.getAttribute('aria-hidden') === 'true'),
+      ${badge}.matches('a,button,input,[tabindex]') || !!${badge}.querySelector('a,button,input,[tabindex]'),
+      ${query}.hasAttribute('aria-keyshortcuts'),
+    ]`), ['text', 'img', isApple ? 'Command + K' : 'Control + K',
+      [isApple ? '⌘' : 'Ctrl', 'K'], true, false, false],
+    'the trailing Mod+K badge names the whole shortcut and is a display-only hint');
+
+    // Exercise each named recipe, not just the shared end-content component.
+    await evaluate(`${query}.focus()`);
+    await send('Input.insertText', {text: 'profile'});
+    await waitFor(`${list(query)}?.querySelectorAll('[role=option]').length === 1`);
+    assert.deepEqual(await evaluate(options(query)), ['Profile']);
+    assert.equal(await evaluate(`${query}.value`), 'profile');
+    assert.equal(await evaluate(`${badge}.querySelector('kbd:last-child').textContent`), 'K',
+      'query updates preserve the supporting hint');
+    await evaluate(`${query}.select()`);
+    await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8});
+    await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8});
+    await waitFor(`${query}.value === '' && ${list(query)}?.querySelectorAll('[role=option]').length === 4`);
+    assert.deepEqual(await evaluate(options(query)), commands);
   }
   await evaluate(`${example}.focus()`);
   await send('Input.insertText', {text: 'help'});
@@ -58,6 +89,23 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${element('command-query-controlled-value')}.textContent === 'Settings'`);
   assert.equal(await evaluate(`${controlled}.value`), 'Settings');
   assert.deepEqual(await evaluate(options(controlled)), commands, 'caller callback does not also edit palette query');
+
+  // Each explicit prop overrides only its own half of the context binding.
+  const valueOnly = element('command-query-value-only');
+  assert.equal(await evaluate(`${valueOnly}.value`), '', 'explicit empty value is not an omitted value');
+  await evaluate(`${valueOnly}.focus()`);
+  await send('Input.insertText', {text: 'Help'});
+  await waitFor(`${list(valueOnly)}?.querySelectorAll('[role=option]').length === 1`);
+  assert.deepEqual(await evaluate(options(valueOnly)), ['Help'], 'omitted callback still writes the palette query');
+  await waitFor(`${element('command-query-context-reader')}.value === 'Help'`);
+  assert.equal(await evaluate(`${element('command-query-context-reader')}.value`), 'Help', 'omitted value follows context updates');
+
+  const callbackOnly = element('command-query-callback-only');
+  assert.equal(await evaluate(`${callbackOnly}.value`), '', 'omitted value reads the initial context query');
+  await evaluate(`${callbackOnly}.focus()`);
+  await send('Input.insertText', {text: 'Settings'});
+  await waitFor(`${element('command-query-callback-only-value')}.textContent === 'Settings'`);
+  assert.deepEqual(await evaluate(options(callbackOnly)), commands, 'explicit callback replaces the context writer even when value is omitted');
 
   const toggle = element('command-query-busy');
   const trailing = end(controlled);
