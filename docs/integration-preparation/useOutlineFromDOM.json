@@ -1,0 +1,61 @@
+{
+  "component": "useOutlineFromDOM",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useOutlineFromDOM",
+  "commit": "3d96a266c66b1bb271a8c9ff0b0a36ff830d2cb0",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useOutlineFromDOM-closure-01.json",
+    "docs/use-outline-from-dom-port.md",
+    "tests/use_outline_from_dom.browser.mjs"
+  ],
+  "rust": ["use_outline_from_dom"],
+  "browser": ["use_outline_from_dom"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Passed on the extracted component changes before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/use_outline_from_dom.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser or service was started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; d=json.load(open('docs/closure-evidence/useOutlineFromDOM-closure-01.json')); assert d['assignment']=='useOutlineFromDOM-closure-01'; assert set(d['requirements'])=={f'useOutlineFromDOM:0{i}' for i in range(1,5)}; assert d['rust']==d['browser']==['use_outline_from_dom']"],
+      "status": "passed",
+      "detail": "Equivalent inline Python check parsed the extracted evidence and checked its assignment, four requirement IDs and suite declarations."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/outline", "examples/showcase/outline.rs", "tests/use_outline_from_dom.rs", "assets/styles/components/fields-disclosures-navigation.css"],
+      "status": "passed",
+      "detail": "Hook/Outline implementation, Article showcase, existing SSR suite and component CSS match between pinned base and saved tip. Export and showcase mount were also inspected on the base; the imported card_metrics.mjs helper is present."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_outline_from_dom"],
+      "status": "not-run",
+      "detail": "Focused SSR runtime suite deferred to coordinator; Cargo/build commands prohibited for preparation."
+    },
+    {
+      "command": ["node", "tests/use_outline_from_dom.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime suite deferred to coordinator with bounded build/browser resources; Chrome, dx and services were not started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was recorded before switching as 774cb5d281a5f870c5aa5faa59a3b5b8c9ff0e83. Created the unique component branch with git switch -c from the exact pinned main base in this same assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Coordinator must execute focused suites and full CI before publishing. No new behavior, API changes, diagnostic suppressions or weakened assertions were introduced.",
+    "Read the useOutlineFromDOM entries from .pi/agent-queues/agent-04.json using git show at the immutable saved tip. closure-01 retains its saved applied result d97ca48a3376e16a4ec131fb0d7f1e4ac6b3fc8c for requirements 01–04; parent-review remains held for coordinator review. There are no failed assignments recorded for this component in that plan; applied does not mean completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and pinned main base to saved tip. The three extracted paths retain the saved closure-01 diff (37 insertions, 13 deletions), which is not already on the base. No queue integration commits were merged or cherry-picked.",
+    "Shared candidates docs/outline-port.md, tests/outline.browser.mjs and tests/outline.rs contain separate Outline closure work and were excluded entirely. No shared-file hunks were extracted. The DOM suite embeds its own runtime fixture; no separate saved DOM fixture directory was present. Generated CSS, plans, checklist and integration ledger were excluded.",
+    "All required dependencies for these saved DOM tests already exist on the pinned base: Outline-owned DOM hook/observer, public re-export, Article fixture in examples/showcase/outline.rs mounted through examples/showcase.rs, browser helper and existing SSR suite. The separate unavailable parser-aware Markdown companion is not imported or exercised by this extraction; no prerequisite was ported.",
+    "Manual live-ref replacement/clearing and observer cleanup remain unverified. Parent Article appearance still needs reproducible pinned upstream captures initially and after Add section, matching port captures and an executable raster comparison with build/browser/viewport/scale/theme/fonts recorded. No visual parity, manual device or spoken-output evidence is claimed.",
+    "The separate Markdown companion remains blocked on shared parser/renderer heading IDs, plugins and finality in src/markdown/parser.rs, src/markdown/component.rs and src/markdown/mod.rs. No DOM fallback or separate slugger was added. Parent closure and any approval gates remain with the coordinator."
+  ],
+  "shared_changes": {}
+}
