@@ -1,0 +1,45 @@
+{
+  "component": "Overlay",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Overlay",
+  "commit": "d8660ec1e96b6e3552d39e8ee30d257d8dbd9b34",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Overlay-closure-01.json",
+    "docs/closure-evidence/Overlay-closure-05.json",
+    "docs/overlay-port.md",
+    "tests/overlay.browser.mjs",
+    "tests/overlay.rs",
+    "tests/overlay_closure.browser.mjs",
+    "tests/overlay_closure.rs"
+  ],
+  "rust": ["overlay", "overlay_closure"],
+  "browser": ["overlay", "overlay_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Passed on the staged seven-file extraction before component commit."},
+    {"command": ["node", "--check", "tests/overlay.browser.mjs"], "status": "passed", "detail": "Saved browser suite parses; no browser execution."},
+    {"command": ["node", "--check", "tests/overlay_closure.browser.mjs"], "status": "passed", "detail": "Saved closure browser suite parses; no browser execution."},
+    {"command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/Overlay-closure-01.json', 'docs/closure-evidence/Overlay-closure-05.json']]"], "status": "passed", "detail": "Both extracted evidence files parsed with Python json.load; saved claims were not regenerated."},
+    {"command": ["cargo", "test", "--locked", "--test", "overlay", "--test", "overlay_closure"], "status": "not-run", "detail": "Rust runtime/build checks are coordinator-owned; no Cargo, dx, formatting, lint, or build commands run."},
+    {"command": ["node", "tests/overlay.browser.mjs"], "status": "not-run", "detail": "Coordinator must run against its bounded built showcase/browser environment; no Chrome or service started."},
+    {"command": ["node", "tests/overlay_closure.browser.mjs"], "status": "not-run", "detail": "Browser runtime assertions deferred to coordinator, including native Tab and geometry checks."}
+  ],
+  "notes": [
+    "QUEUE_TIP was e725d36cc5515d65051b483aa60f5074bb04accf. Created prep/component-Overlay with git switch -c from the exact pinned base in this assigned worktree; returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No new behavior, public API, assertion weakening, generated CSS, checklist, ledger, or queue plan changes were made.",
+    "Read Overlay assignments from git show ec5ee244:.pi/agent-queues/agent-07.json. Closure-01 and closure-05 saved applied commits are local outcomes, not completion; both preserve previous worker exit-143 failures from recovery source 9126c77835f98ff8d38d367e00d346348a0a4882. Overlay-parent-review remains held for coordinator review after all requirements and manual/prose gates.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base to saved tip. The seven allowed Overlay paths still differ on pinned main. Overlay production modules, its showcase module, component CSS, and existing Overlay fixture paths have no saved delta to extract. Card and Overlay exports, tested showcase mount, card_metrics.mjs helper, and tested offline images exist on base; no extraction prerequisite is missing.",
+    "Completion-only blocker Overlay:08 remains unchanged: approved public exposure of use_overlay, OverlayOptions and OverlayHandle in src/overlay/use_overlay.rs and src/overlay/mod.rs plus crate-root exports in src/lib.rs, and restoration of tests/fixtures/overlay/light-product-1.png are required before recovering the Card-owned Product Quick View recipe and checking image-link activation and image-link-before-Quick-view Tab order. These are not dependencies of the extracted executable suites; no substitute implementation was added.",
+    "Pinned upstream reference captures with state/theme/viewport/font/asset/engine metadata and executable raster comparison remain missing for appearance. Responsive clipping, RTL alignment, manual keyboard/assistive-technology checks including non-hover devices and spoken output remain open; DOM/layout assertions do not establish visual parity. No approval or manual evidence fabricated.",
+    "Saved evidence mentions a historical seven-test Rust pass and browser flex serialization failure/repair; those are preserved source claims, not checks performed here. Full CI, CSS, format, lint, wasm, Rust and browser execution remain coordinator-owned."
+  ],
+  "shared_changes": {
+    "docs/overlay-port.md": "Extracted only the two saved Overlay focused-audit sections and integration assertion-repair subsection inserted before the existing Blocked section. They describe the exact added tests, retained completion prerequisites and runtime limits; baseline port notes and blocked recipe remain intact. No other component notes imported.",
+    "tests/overlay.browser.mjs": "Extracted Overlay-only hunks for bounded host/scrim geometry, flex alignment canonicalization, descendant-focus reveal, controlled alias cleanup, and dark/light paint contracts. Existing native interactions retained. No helper or showcase changes needed; these hunks exclusively exercise Overlay.",
+    "tests/overlay.rs": "Extracted the Card import and three Overlay tests for controlled policy matrix, 27 scrim/position/alignment combinations, and bounded Card/content ordering without popover semantics. Card is already exported on pinned base; existing Overlay tests remain intact."
+  }
+}
