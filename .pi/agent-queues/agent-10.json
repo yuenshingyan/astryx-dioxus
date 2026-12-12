@@ -763,7 +763,11 @@
       "tests/chat_tokenized_text.rs",
       "tests/chat_tool_calls.browser.mjs",
       "tests/chat_tool_calls_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b95bfb11c6a20d5040697a019826a9f8599ba1e4"
+    }
   },
   {
     "id": "prepare-Thumbnail",
