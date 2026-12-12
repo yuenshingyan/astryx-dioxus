@@ -1,0 +1,9 @@
+{
+  "assignment": "useAnnounce-closure-05",
+  "requirements": {
+    "useAnnounce:05": "Production unchanged after inspection. Existing executable use_announce browser suite asserts both channels mount empty, setTimeout delay equals 2000, stale text clears, and original region nodes stay mounted. Extended assertions cover 12 results, No results, Loading results, Changes saved, and assertive Email address is required: empty before write frame, exact outcome after settling, exactly one cleanup timer, empty after cleanup, identical polite/assertive nodes. A focused button's accessible-name change without announce leaves both channels empty and schedules no timer; this proves caller opt-out for already-labeled content, not automatic suppression of explicit calls or spoken-output deduplication. Final assertions retain both nodes after all callers dispose. Browser runtime is pending coordinator; node --check passed. No manual device, speech, or visual parity claim.",
+    "useAnnounce:06": "Offline use_announce_closure suite passed: imports unmodified English HookDoc and CLI metadata from upstream 476a3153417dbf75c565f7df05b0784e94ddd59e; asserts docs/docsDense and their usage objects have no examples, and HookDoc has no exampleFor. Explicitly asserts the separate CLI block does exist, has type block, exampleFor useAnnounce, name useAnnounce — Filter Result Count, and isReady true. Thus no own named inline example or associated inline metadata exists; a blanket claim of no template metadata anywhere would contradict pinned upstream. No production or showcase example added. Saved result f8e2af3084dc5cf820d73b6f300644979d4c2bbb and recovery notes reviewed; saved result contains only unrelated Stack Toast verifier changes. No appearance requirement or reference capture claimed for this hidden imperative hook."
+  },
+  "rust": [],
+  "browser": ["use_announce", "use_announce_closure"]
+}

@@ -84,6 +84,40 @@ async function contracts(source) {
   equal(region(body), polite, 'polite region stays mounted');
   equal(region(body, 'assertive'), assertive, 'assertive region stays mounted');
 
+  // Outcome patterns are caller-supplied strings, not automatic DOM narration.
+  for (const [message, priority] of [
+    ['12 results', 'polite'],
+    ['No results', 'polite'],
+    ['Loading results', 'polite'],
+    ['Changes saved', 'polite'],
+    ['Email address is required', 'assertive'],
+  ]) {
+    await first.announce(message, priority, true);
+    equal(text(body, priority), '', `${message}: waits for a text-change frame`);
+    settle();
+    equal(text(body, priority), message, `${message}: outcome delivered to requested channel`);
+    equal(timers.size, 1, `${message}: exactly one two-second cleanup scheduled`);
+    drain(timers);
+    equal(text(body, priority), '', `${message}: stale status cleared`);
+    equal(region(body), polite, `${message}: original polite node retained`);
+    equal(region(body, 'assertive'), assertive, `${message}: original assertive node retained`);
+  }
+
+  // Already-labeled content must be left to its accessible name. The hook is
+  // imperative: it does not watch content and announce it a second time.
+  const labeled = element(body);
+  labeled.textContent = 'Save';
+  labeled.setAttribute('aria-label', 'Save changes');
+  labeled.focus();
+  labeled.textContent = 'Saved';
+  labeled.setAttribute('aria-label', 'Changes saved');
+  await Promise.resolve();
+  settle();
+  equal(labeled.getAttribute('aria-label'), 'Changes saved', 'existing accessible name supplies the outcome');
+  equal(text(), '', 'already-labeled content is not automatically duplicated in polite region');
+  equal(text(body, 'assertive'), '', 'already-labeled content is not automatically duplicated in assertive region');
+  equal(timers.size, 0, 'no announcement cleanup scheduled for labeled content alone');
+
   const outer = element(body, 'dialog');
   const outerButton = element(outer);
   outer.showModal();
@@ -151,6 +185,8 @@ async function contracts(source) {
   await outerOwner.drop();
   equal(frames.size, 0, 'no outstanding writes');
   equal(timers.size, 0, 'no outstanding text clears');
+  equal(region(body), polite, 'polite region survives disposal of every caller');
+  equal(region(body, 'assertive'), assertive, 'assertive region survives disposal of every caller');
 }
 
 await withTarget(({evaluate}) => evaluate(`(${contracts})(${JSON.stringify(source)})`));

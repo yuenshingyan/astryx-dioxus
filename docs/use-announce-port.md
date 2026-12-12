@@ -34,8 +34,10 @@ has no inline named example. Contrary to the checklist's metadata wording,
 the same commit has a separate CLI block,
 [useAnnounce — Filter Result Count](https://github.com/meta/astryx/blob/476a3153417dbf75c565f7df05b0784e94ddd59e/packages/cli/assets/templates/blocks/components/Hooks/useAnnounceHookUsage.doc.mjs),
 whose `exampleFor` is `useAnnounce`. No named inline example was added under
-this assignment. Registering the separate block in the Rust showcase would
-require `examples/showcase.rs`, outside agent-08's assigned paths.
+this assignment. The separate CLI block is not an inline HookDoc example;
+requirement 06 must not be interpreted as asserting that no CLI template
+metadata exists anywhere upstream. No showcase registration is needed to
+verify the absence of named inline examples.
 
 ## Pending verification
 
@@ -45,7 +47,27 @@ It covers channel attributes, replace/join/clear, region persistence, and
 handoff before and after a modal DOM write (including caller removal and a
 still-isolating closing modal). Run the existing `tests/announcement.browser.mjs`
 as a regression check for the shared writer's unchanged rendered-text routes.
-Neither browser test nor the Rust checks were run in the assigned worktree.
+The extended `use_announce` suite also checks each of `12 results`, `No results`,
+`Loading results`, `Changes saved`, and assertive `Email address is required`:
+frame-delayed delivery, exactly one 2000 ms cleanup, empty text after cleanup,
+and identity of both persistent region nodes. It checks that changing a focused
+button's accessible name without calling announce does not duplicate that label
+in either region, and that both regions survive disposal of every caller.
+This verifies caller opt-out, not automatic detection or suppression of labeled
+strings passed explicitly to announce.
+
+`node tests/use_announce_closure.browser.mjs` is an offline executable metadata
+contract using unmodified pinned fixtures under
+`tests/fixtures/use-announce-closure/`. It asserts absent HookDoc/usage inline
+examples and absent HookDoc `exampleFor`, while explicitly asserting that the
+separate ready CLI block has `exampleFor: useAnnounce` and its original name.
+This offline suite passed in this worktree. Browser runtime and Cargo checks
+were deliberately not run; the coordinator owns those checks.
+
+Reviewed saved Git result `f8e2af3084dc5cf820d73b6f300644979d4c2bbb`
+and `docs/queue-recovery.md` before changes. That saved result changes only
+Stack Toast suite routing and its verifier test; it has no useAnnounce patch
+to recover. Existing production behavior was retained unchanged.
 
 Manual checks remain open: actual polite and assertive speech, de-duplication
 against focused or already-labeled content, and routing on real Astryx Dialog
