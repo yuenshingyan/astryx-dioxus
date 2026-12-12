@@ -515,7 +515,11 @@
       "src/resizable/mod.rs",
       "src/resizable/use_resizable.rs",
       "src/resizable/utils.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "ed1a86838196a008ea30cfcb29362e286db0d325"
+    }
   },
   {
     "id": "prepare-ScrollableArea",
