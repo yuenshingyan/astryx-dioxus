@@ -13,6 +13,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key, code: key, windowsVirtualKeyCode});
   };
   await evaluate(`document.getElementById('toolbar-edit').focus()`);
+  await press('ArrowDown', 40);
+  assert.equal(await evaluate(`document.activeElement.id`), 'toolbar-edit', 'horizontal navigation ignores the vertical axis');
   await press('ArrowRight', 39);
   await waitFor(`document.activeElement.id === 'toolbar-share'`);
   await evaluate(`document.getElementById('toolbar-three').dir = 'rtl'`);
@@ -39,6 +41,8 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   const vertical = `document.querySelector('[aria-label="Layout actions"]')`;
   await evaluate(`${vertical}.querySelector('button').focus()`);
+  await press('ArrowRight', 39);
+  assert.equal(await evaluate(`document.activeElement.textContent.trim()`), 'Align', 'vertical navigation ignores the horizontal axis');
   await press('ArrowDown', 40);
   assert.equal(await evaluate(`document.activeElement.textContent.trim()`), 'Distribute');
   await press('ArrowUp', 38);
@@ -58,6 +62,16 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const [start, , end] = ${laneBoxes};
     return end.top >= start.bottom;
   })()`), 'the end lane wraps rather than covering the heading');
+
+  await evaluate(`${three}.style.inlineSize = '600px'; ${three}.dir = 'rtl'`);
+  assert.ok(await evaluate(`(() => {
+    const row = ${three}.getBoundingClientRect();
+    const [start, center, end] = ${laneBoxes};
+    return Math.abs(center.x + center.width / 2 - row.x - row.width / 2) < 1
+      && Math.max(start.top, center.top, end.top) < Math.min(start.bottom, center.bottom, end.bottom)
+      && start.x > end.x;
+  })()`), 'lanes unwrap, the heading re-centers, and logical start/end reverse in RTL');
+  await evaluate(`${three}.style.removeProperty('inline-size'); ${three}.removeAttribute('dir')`);
 
   if (process.env.TOOLBAR_PATTERNS_URL) {
     await send('Page.navigate', {url: process.env.TOOLBAR_PATTERNS_URL});

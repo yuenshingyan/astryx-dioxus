@@ -118,6 +118,88 @@ Only focused formatting, JavaScript syntax, and diff whitespace checks were run
 for this review. No Rust build, browser session, or CSS bundle regeneration was
 run. The checklist stays open.
 
+## Toolbar-closure-01 verification follow-up
+
+Reviewed `AGENTS.md`, queue recovery notes, and the saved agent-05 result in
+`f8e2af30` (Toolbar commit `39208023`); its production and test changes are
+already present. Re-fetched pinned `packages/core/src/Toolbar/Toolbar.tsx` at
+`476a3153417dbf75c565f7df05b0784e94ddd59e` and verified Git blob
+`c6b70196c044a774fa59361fa339bda89e15f806`, and read its API documentation.
+No production behavior was changed for requirements 01–04.
+
+- Existing `tests/toolbar.rs` covers default/explicit inherited sizes, every
+  gap token, Section surfaces/dividers, and semantic attributes. Added
+  `start_only_toolbar_omits_center_and_end_lanes` and
+  `center_only_toolbar_keeps_three_lanes_even_with_vertical_navigation` for
+  optional slots and three ordered lanes even with empty side content.
+- Extended `tests/toolbar.browser.mjs` to assert that opposite-axis arrows do
+  not move focus, and compare lane bounding boxes after narrow-to-wide
+  re-expansion in RTL (one line, centered heading, reversed logical sides).
+  Existing checks cover accessible name, both navigation axes, RTL arrow
+  reversal, wide centering, and narrow wrapping.
+- Executable coordinator suites: `cargo test --locked --test toolbar` and
+  `node tests/toolbar.browser.mjs` against the showcase (`SHOWCASE_URL`). The
+  optional unrelated pattern checks still require `TOOLBAR_PATTERNS_URL`.
+  Cargo, Chrome, and background services were not run or started here.
+- Local checks: direct rustfmt check of `tests/toolbar.rs`, Node syntax check
+  of `tests/toolbar.browser.mjs`, JSON parsing, and diff whitespace check.
+- **BLOCKED — pinned appearance:** reproducible pinned upstream captures with
+  viewport/theme/font/state metadata and an executable comparison of the
+  corresponding Rust output against those images are missing. SSR attributes
+  and DOM geometry are not image comparisons; this follow-up makes no visual
+  parity, manual device, or spoken-output claim. Runtime suites await the
+  coordinator; parent closure stays with the coordinator.
+
+## Toolbar-closure-05 verification follow-up
+
+Reviewed the saved `f8e2af30` agent-05 record (applied `39208023`), recovery
+notes, current Toolbar/recipe implementations, and pinned Toolbar source plus
+Bulk Actions, Card Header, and Sizes implementations and metadata at
+`476a3153417dbf75c565f7df05b0784e94ddd59e`. The requested production patterns
+and toolbar-level sizing already exist; no production files were changed.
+
+- `toolbar_size_is_scoped_to_its_children_not_siblings` adds SSR assertions
+  for small buttons in both lanes and unchanged large controls outside the
+  toolbar. Existing SSR cases cover all four control families and section tabs.
+- `tests/toolbar_closure.browser.mjs` requires `TOOLBAR_PATTERNS_URL` (no silent
+  skip), asserts contextual catalog headings, small muted bulk controls,
+  deselection/remount, card heading/icon names and both notices, and equal
+  child heights within each size with increasing heights between sizes.
+  These are DOM/behavior checks, not visual comparisons.
+- Coordinator commands: `cargo test --locked --test toolbar`;
+  `TOOLBAR_PATTERNS_URL=<served toolbar_patterns URL> node tests/toolbar_closure.browser.mjs`;
+  `SHOWCASE_URL=<served showcase URL> TOOLBAR_PATTERNS_URL=<served toolbar_patterns URL> node tests/toolbar.browser.mjs`.
+  The last existing suite also exercises the current filter and tabbed patterns.
+- Cargo, Chrome, services, and manual device/spoken-output checks were not run.
+  Only direct rustfmt, Node syntax, JSON parsing, and diff whitespace checks
+  were run locally for this follow-up. Runtime assertions await coordinator.
+- **BLOCKED — pinned appearance:** need reproducible reference captures of
+  Bulk Actions, Card Header, and Sizes from the pinned upstream, including
+  viewport, theme, fonts and state metadata, and an executable test comparing
+  corresponding Rust-rendered images against those references. No such
+  captures/comparison are present; this change does not claim visual parity.
+  Existing children-mode bulk Table and native filter adaptations remain;
+  Card Header notices retain generic wording instead of upstream's user-specific
+  wording. Parent closure remains with the coordinator.
+
+### Coordinator-route repair
+
+The integration log at checkpoint `90db5a80` reports all eight Toolbar SSR tests
+and the existing showcase browser suite passing, then fails before closure
+assertions because the runner supplies only `SHOWCASE_URL`. The runner's mapping
+is outside this assignment's file scope. The showcase now mounts the existing
+`ToolbarPatterns` component from the standalone example under `#toolbar-patterns`;
+no recipes or component behavior are duplicated. The closure suite accepts
+`SHOWCASE_URL` as well as the explicit standalone URL, scopes its recipe/table
+queries on the showcase route, and keeps every existing assertion mandatory.
+
+Declared commands now include `SHOWCASE_URL=<served showcase URL> node
+tests/toolbar_closure.browser.mjs` without additional preview configuration.
+Direct rustfmt, Node syntax, JSON parsing, and diff whitespace checks passed for
+this repair. Cargo and Chrome were not run, and no services were started;
+coordinator runtime verification is still required. Pinned image comparison
+remains blocked by the reference captures and comparison prerequisite above.
+
 ### Blocked by file scope
 
 - **09:** The existing native field-as-chip displays the field name or full
