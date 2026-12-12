@@ -243,7 +243,11 @@
       "tests/use_input_container.rs",
       "examples/showcase.rs",
       "src/lib.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4270efab616d7a4abcd6a1119ec02feb5cbb390e"
+    }
   },
   {
     "id": "prepare-useScrollLock",
