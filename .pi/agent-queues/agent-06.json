@@ -505,7 +505,11 @@
       "tests/drawer.browser.mjs",
       "tests/drawer_header.browser.mjs",
       "tests/drawer_header.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b3398f174faee2c65457c816e31e78a466251a63"
+    }
   },
   {
     "id": "prepare-Pagination",
