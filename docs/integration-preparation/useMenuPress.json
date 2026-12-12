@@ -1,0 +1,60 @@
+{
+  "component": "useMenuPress",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useMenuPress",
+  "commit": "dc6240cbb8603bdfc3da93dbd7d2f73b7a889ef1",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useMenuPress-closure-01.json",
+    "docs/closure-evidence/useMenuPress-closure-05.json",
+    "docs/closure-evidence/useMenuPress-closure-09.json",
+    "docs/closure-evidence/useMenuPress-closure-13.json",
+    "docs/use-menu-press-port.md",
+    "tests/use_menu_press.browser.mjs"
+  ],
+  "rust": ["use_menu_press"],
+  "browser": ["use_menu_press"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Component extraction staged diff passed whitespace checks before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/use_menu_press.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked the extracted saved browser suite on the component branch; no runtime executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('docs/closure-evidence').glob('useMenuPress-closure-*.json')]"],
+      "status": "passed",
+      "detail": "Parsed all four extracted closure evidence JSON files on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_menu_press"],
+      "status": "not-run",
+      "detail": "Focused Rust suite deferred to the coordinator; Cargo and builds prohibited in preparation."
+    },
+    {
+      "command": ["node", "tests/use_menu_press.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused browser runtime deferred to the coordinator; no Chrome, CDP service, dx or builds started. Optional MENU_PRESS_SHOWCASE_URL coverage still requires registration of the custom showcase surfaces."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No missing behavior was implemented, APIs changed, or assertions weakened. Full CI and runtime checks remain coordinator-owned.",
+    "QUEUE_TIP was c3b6993793945e92744db99967c53ffef07d5e2f. Created the component branch with git switch -c directly from the immutable base, committed the six-file extraction, and returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Reviewed useMenuPress assignments in .pi/agent-queues/agent-02.json via git show at the immutable saved-wave tip. Closure assignments 01, 05, 09 and 13 have saved applied results but each preserves earlier failed recovery state (worker exited with code 143). Parent review remains held for coordinator review; applied does not mean completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181, pinned base and saved source: existing browser suite and port notes are unchanged between baseline and base, while source adds the test assertions, notes and four evidence records. These saved changes are not already on the pinned base. Extracted only the six allowlisted component-owned files, with no shared-file hunks.",
+    "Reviewed browser imports (tests/card_metrics.mjs and src/hooks/use_menu_press/menu_press.js), Rust bindings, focused SSR suite and custom showcase source. Controller, Rust suite, custom example source and CDP helper match saved source on the pinned base; useMenuPress exports/module declarations are already present. Saved shared lib/module/showcase diffs belong to other hooks and were excluded. No component CSS or raster fixture changes exist in the saved extraction; browser fixture CSS is local to the test.",
+    "Preserved closure-13 BLOCKED evidence and port-note integration prerequisites: DropdownMenu, ContextMenu, DropdownMenuSubMenu, Selector and menu bottom sheet do not use the shared hook. Completion requires authorization and work in src/dropdown_menu/component.rs, src/dropdown_menu/dropdown_menu.js, src/dropdown_menu/dropdown_submenus.js, src/context_menu/component.rs, src/context_menu/context_menu.js, src/selector/with_options.rs and src/selector/selector_runtime.js plus component integration tests. Existing-component touch-action review also involves assets/styles/components/dropdown-menu.css, modal-and-popover.css and selector.css. These are migration gates, not prerequisites for extracting the standalone tests/evidence.",
+    "Custom examples remain unregistered in examples/showcase.rs on both saved source and base; focused SSR includes them directly. The optional browser showcase path is not evidence of registration or end-to-end verification. No unrelated showcase mounts were imported.",
+    "Manual gates remain open: physical finger/pen handoff and scroll-vs-press, two-finger page pinch on fitting/scrolling surfaces, WebKit/Firefox focus-visible, keyboard/screen-reader use and visual review of both examples. No raster comparison, visual parity, physical-device or spoken-output evidence was fabricated; upstream has no independent hook visual variants. Parent/approval gates remain open.",
+    "Generated assets/astryx.css, .pi plans, checklist and integration ledger were excluded from the component branch and left unchanged."
+  ],
+  "shared_changes": {}
+}
