@@ -148,7 +148,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/command_palette_list_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "19dc0ec2947589a9d8c6ff893dc7802d2c0c07f9"
+    }
   },
   {
     "id": "prepare-LayoutHeader",
