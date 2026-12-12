@@ -1,0 +1,72 @@
+{
+  "component": "CommandPalette",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-CommandPalette",
+  "commit": "3b9927c2d008aff475c48d0bead09817494b3666",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/CommandPalette-closure-01.json",
+    "docs/closure-evidence/CommandPalette-closure-05.json",
+    "docs/closure-evidence/CommandPalette-closure-09.json",
+    "docs/closure-evidence/CommandPalette-closure-13.json",
+    "docs/command-palette-port.md",
+    "examples/showcase/command_palette.rs",
+    "src/command_palette/component.rs",
+    "tests/command_palette.browser.mjs",
+    "tests/command_palette_closure.rs"
+  ],
+  "rust": ["command_palette", "command_palette_closure", "command_palette_input", "command_palette_footer"],
+  "browser": ["command_palette", "command_palette_empty"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "All nine extracted paths staged on the component branch; no whitespace errors. Unstaged diff --check also passed before staging."
+    },
+    {
+      "command": ["node", "--check", "tests/command_palette.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax-only check of the extracted saved parent browser suite; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all four extracted CommandPalette-closure evidence files with json.loads; no evidence was rewritten."
+    },
+    {
+      "command": ["git", "diff", "--quiet", "046f571c", "fdf5313b", "--", "src/command_palette", "tests/command_palette.browser.mjs", "examples/showcase/command_palette.rs", "docs/command-palette-port.md"],
+      "status": "passed",
+      "detail": "Pinned main retains the original baseline for the reviewed parent paths; the saved parent delta is not already published there. Reviewed base-to-source and baseline-to-source final diffs and saved assignment commits."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "command_palette", "--test", "command_palette_closure", "--test", "command_palette_input", "--test", "command_palette_footer"],
+      "status": "not-run",
+      "detail": "Runtime Rust checks are reserved for coordinator bounded build resources. No Cargo, dx, build, format or Clippy command was run. Full CI and showcase wasm checks remain unrun."
+    },
+    {
+      "command": ["node", "tests/command_palette.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run command_palette and command_palette_empty browser suites against the prepared component and showcase. No Chrome, service, runtime browser check or raster check was started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No missing behavior was implemented or assertions weakened; all nine files match their immutable saved-wave content.",
+    "QUEUE_TIP was recorded as 954623e9768743048685bba38e88601701c7b7a9 before switching. Created prep/component-CommandPalette with git switch -c directly from the pinned preparation base in the same assigned worktree; committed extraction, recorded full SHA, and returned to detached QUEUE_TIP before writing this report. No other worktree, merge or cherry-pick was used.",
+    "Read CommandPalette assignments from .pi/agent-queues/agent-04.json using git show at the immutable source. Closure-01/05/09/13 saved applied results retain previous failed recovery results (worker exit 143). Applied is not completion. CommandPalette-parent-review remains held for coordinator review; no saved failed assignment or hold was reset.",
+    "No unresolved prerequisite is needed to extract or exercise this local-launcher delta. Existing SizeValue, Dialog dimensions/validation, public CommandPaletteProps exports, Kbd, Text and child surfaces are on the pinned base; the named parent showcase is already imported and mounted in examples/showcase.rs. No export, mount, CSS or dependency changes are required.",
+    "Migration remains incomplete: controlled picker/check, SearchSource bootstrap/async/grouping, parent custom row renderer and Async Search/Grouped/Picker/Rich Items recipes require separately reviewed saved CommandPaletteWithOptions at 0109c0f (also b8eb2db), src/lib.rs exports, and Typeahead-owned sharing in src/typeahead/base_typeahead.rs, src/typeahead/base_typeahead/search.rs, src/typeahead/mod.rs and src/typeahead/types.rs. Those APIs are not required by the extracted tests and were deliberately not imported or reimplemented. Their future integration needs its own review and runtime tests.",
+    "Retained missing full-palette pinned reference captures, browser/font/theme/viewport/DPR metadata and executed raster comparisons as appearance gates. Child-only source replays do not prove parent parity. Manual device and spoken screen-reader checks are unperformed; parent closure stays with the coordinator. Rich Items icon/keyword expectations still require pinned reference or coordinator clarification. Any incompatible item-state/public API decision still needs approval.",
+    "Reviewed all seven child/parent port-note deltas, CSS ownership, public imports/exports, fixture inventory and showcase mounts. Independent Empty, Footer, Group, Input, Item and List changes are excluded, including their docs/tests/showcases and offline replay fixtures. Footer saved work is already published on pinned main. No parent closure fixture exists at the saved tip. Parent tests use existing card_metrics.mjs and existing child APIs; no missing fixture is referenced by the extracted browser suite.",
+    "assets/styles/components/command-palette.css is unchanged by the saved wave; the changed shared item-list-toolbar-chat.css hunks belong to independent Item work and are excluded. Generated assets/astryx.css, .pi plans, checklist and integration ledger remain untouched."
+  ],
+  "shared_changes": {
+    "docs/command-palette-port.md": "Extracted only the parent-owned file delta: closure-01 behavior audit, closure-09 recipe audit, closure-13 static recipe audit, updated existing blocked-integration paragraph and closure-05 dimensions/focus/IME audit. Preserves all partial/blocked claims and deferred checks; none of the six independent child port notes is restored.",
+    "examples/showcase/command_palette.rs": "Only saved SizeValue import and CustomDimensions mount/component are new. Existing local static launcher/custom footer composition is unchanged; the parent showcase is already mounted on base, so no shared showcase root edit is needed.",
+    "src/command_palette/component.rs": "Only the saved additive width/max_height SizeValue props and their forwarding to Dialog are extracted. Existing Dialog already supports both dimensions and boundary validation. No source-backed API, child component or Typeahead change is included.",
+    "tests/command_palette.browser.mjs": "Every final hunk exercises the parent-mounted palette: pre-navigation inline scroll instrumentation, initial focus, active-descendant/highlight helper, bidirectional arrows/IME/caret/Enter, reopening/Escape, static five-command filtering/wrap/selection, custom footer and custom dimensions. The helper and parent keyboard assertions originated in saved Item closure work (5a4b0c6f5) and are retained because parent closure-05 builds directly on them and they verify the parent interaction contract using existing base APIs. No standalone Item assertions or independent child suites/fixtures are imported."
+  }
+}
