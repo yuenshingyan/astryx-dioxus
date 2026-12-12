@@ -5,5 +5,12 @@
   "branch": "publish/coverage-ChatSendButton",
   "head": "1a51e41139eb4e811421abf82852e11b39a8258b",
   "checkout_status": "",
-  "note": "Do not weaken assertions, repair component code automatically, or infer migration completion. Preserve this branch and inspect the concrete blocker."
+  "note": "Do not weaken assertions, repair component code automatically, or infer migration completion. Preserve this branch and inspect the concrete blocker.",
+  "resolution": {
+    "status": "merged",
+    "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/288",
+    "publication_head": "73dae595afdf92ec9374dd1b2ca104ad9f00ee8b",
+    "merge_commit": "e1f66f6b3210637a240f263ce7a0bbed4e8d6123",
+    "detail": "Ten Rust tests, isolated Chrome and focused local Clippy passed. CI Clippy 1.100 flagged a constant chunks_exact test iterator; replaced it with as_chunks while preserving every assertion. Both exact-head CI runs then passed."
+  }
 }
