@@ -186,7 +186,11 @@
       "tests/table_row_closure.browser.mjs",
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2117959a04b2b46b3f686640735e2f747ae9c184"
+    }
   },
   {
     "id": "prepare-Text",
