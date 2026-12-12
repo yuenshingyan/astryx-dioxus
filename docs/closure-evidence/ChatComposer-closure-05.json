@@ -1,0 +1,11 @@
+{
+  "assignment": "ChatComposer-closure-05",
+  "requirements": {
+    "ChatComposer:05": "BLOCKED: source audit of ChatComposer found no status/statusPosition API. Enum-first public status/position types require permission to edit excluded src/lib.rs for exports. No status assertions or appearance comparisons exist; shared announcement semantics and reproducible pinned error/warning top/bottom captures plus permission to store reference images remain prerequisites. No visual parity claimed.",
+    "ChatComposer:06": "Added input/send_button replacements; retained existing five slots and placeholder. Rust assertions defaults_render_enabled_editor_and_empty_disabled_send (exact Type a message...), all_seven_slots_render_in_composition_order_and_replace_defaults (ordered markers, no default textarea/Send), input_and_send_replacements_are_independent (independent fallback/no empty header). Browser compares seven data-slot values in DOM order and asserts no default controls. Execution pending; structural tests do not establish visual parity or context integration.",
+    "ChatComposer:07": "BLOCKED: inspected private ChatComposerContext/send state and zero-argument captured-draft submit. No public value/change/submit/disabled/stop/focus-registration hook exists; publishing hook/types requires permission to edit excluded src/lib.rs. Supplied-value submit validation and body-click registered-control/fallback focus remain unimplemented and untested. Static slot fixture does not claim interoperability.",
+    "ChatComposer:08": "Read pinned ChatComposerAttachments.tsx/doc.mjs. Added exact six-file recipe using existing Drawer/Token callbacks and caller-owned count. chat_composer_closure browser asserts all six accessible remove names, Enter removal, count 5 and sibling retention, collapse inertness/reopen persistence, count zero after all removals, and draft preservation. Existing chat_composer_drawer browser also verifies file removal/restoration, but its image recipe is distinct. Execution pending; no screenshot comparison claimed."
+  },
+  "rust": ["chat_composer_closure"],
+  "browser": ["chat_composer_closure", "chat_composer", "chat_composer_drawer"]
+}
