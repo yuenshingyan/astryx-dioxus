@@ -1,0 +1,41 @@
+{
+  "component": "DropdownMenuRadioItem",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-DropdownMenuRadioItem",
+  "commit": "5ec93f06e66e0e3457e856a2c73940c31fe7182f",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/DropdownMenuRadioItem-closure-01.json",
+    "docs/dropdown-menu-radio-item-port.md",
+    "tests/dropdown_menu_radio_item.browser.mjs",
+    "tests/dropdown_menu_radio_item.rs"
+  ],
+  "rust": ["dropdown_menu_radio_item"],
+  "browser": ["dropdown_menu_radio_item", "dropdown_menu_radio_group"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Checked the extracted component diff before committing."},
+    {"command": ["node", "--check", "tests/dropdown_menu_radio_item.browser.mjs"], "status": "passed", "detail": "Syntax only, on the extracted component branch."},
+    {"command": ["node", "--check", "tests/dropdown_menu_radio_group.browser.mjs"], "status": "passed", "detail": "Syntax only; existing base suite retained unchanged."},
+    {"command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/DropdownMenuRadioItem-closure-01.json'))"], "status": "passed", "detail": "Parsed saved closure evidence on the component branch."},
+    {"command": ["cargo", "test", "--locked", "--test", "dropdown_menu_radio_item"], "status": "not-run", "detail": "Runtime Rust checks deferred to coordinator; no Cargo or builds run."},
+    {"command": ["node", "tests/dropdown_menu_radio_item.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator; no Chrome, dx, or service started."},
+    {"command": ["node", "tests/dropdown_menu_radio_group.browser.mjs"], "status": "not-run", "detail": "Existing compound-group behavioral suite must be run by coordinator."}
+  ],
+  "notes": [
+    "QUEUE_TIP was a728118edd8666b5e5bfe1af1b2898c313aaa128; created the component branch exactly from the pinned main base in this same assigned worktree and returned to detached QUEUE_TIP before writing this report.",
+    "Read the recorded agent-05 plan at the immutable source. DropdownMenuRadioItem-closure-01 was applied as 5f548029d35db0586e19f498f74fc7fec2e8ef99; this is saved integration, not component completion. DropdownMenuRadioItem-parent-review remains held for coordinator review. No failed assignment is recorded for this component.",
+    "The source-minus-original-baseline and source-minus-pinned-main comparisons retain the same four radio-item closure changes. Extracted those final saved files only, without queue commits. Reviewed overlapping paths and excluded unrelated group, checkbox, divider, item, submenu and showcase changes.",
+    "Pinned main already contains the radio-item/group public APIs, Item/Icon/Badge slots, sorting showcase mount and markers, and selectable family fixture. Radio-item production code, CSS and relevant showcase fixtures have no saved-wave delta. Existing radio-group browser assertions already cover Model/On completion structure and Balanced-to-Fast-to-Thorough keep-open behavior; its later independent test enhancements are not prerequisites and were not extracted.",
+    "Preparation is NOT runtime verification or migration completion. Evidence summaries are preserved saved assertions, not claims that checks ran here. Coordinator must run focused suites, relevant showcase checks and full CI before publication.",
+    "Manual screen-reader spoken output, touch/pen, cross-browser checks and reproducible pinned raster comparison remain open. DOM/AX assertions do not prove visual parity. Keep parent closure and any required approval gates with the coordinator; no approval or capture evidence was fabricated. No API change is proposed."
+  ],
+  "shared_changes": {
+    "docs/dropdown-menu-radio-item-port.md": "Only the saved radio-item closure section replaces earlier regression/blocked text: documents required inputs, existing API, focused assertions and outstanding manual/raster gates. No sibling port-note hunks extracted.",
+    "tests/dropdown_menu_radio_item.browser.mjs": "Only saved radio-item slot assertions: exact slot ordering, trailing Badge, and optional-slot omission for the label-only row. Uses existing sorting showcase fixtures; no assertion weakened or sibling suite changed.",
+    "tests/dropdown_menu_radio_item.rs": "Only saved controlled-value test expansion: both value matches including disabled selection and a nonmatching label, retaining disabled/tab-stop assertions. Missing-group test unchanged. No production behavior added."
+  }
+}
