@@ -1,0 +1,10 @@
+{
+  "assignment": "useTableGroupedRows-closure-05",
+  "requirements": {
+    "useTableGroupedRows:05": "BLOCKED for literal Table plugins/idKey wiring: requires approval for public Table API adaptation and coordinated existing TablePlugins caller updates. Existing additive adapter is tested, not claimed equivalent at the prop surface: returned_data_plugin_and_id_key_render_only_the_supplied_prefix destructures data/plugin/id_key, compares exact supplied stable IDs at four prefix lengths, renders data plus grouped plugin, and asserts members, headers and loaded counts. Table currently consumes embedded TableDataRow IDs automatically.",
+    "useTableGroupedRows:06": "use_table_grouped_rows.browser compares exact pagination row lists at every loaded prefix: Design Systems Liam/Ava, Growth Leo, Infra Mia/Max, with filtered manager Zoe absent. This exercises the existing showcase filter -> group-primary/name-descending-secondary sort -> accumulating slice -> hook pipeline. returned_data_plugin_and_id_key_render_only_the_supplied_prefix asserts the hook preserves caller-provided row order and only supplied members, leaving pipeline ownership with the caller.",
+    "useTableGroupedRows:07": "use_table_grouped_rows.browser saves every existing DOM row before each append and asserts identical objects at identical indices afterward in both modes. Exact lists compare partial Design Systems (1) -> (2) and Infra (1) -> (2) counts in raw-cut mode. Whole-section mode compares the initial cut expanded to both Design Systems members/count 2 and final cut including both Infra members/count 2; load button becomes disabled at full filtered results. Rust returned_data_plugin_and_id_key_render_only_the_supplied_prefix asserts partial versus complete loaded counts without unseen members. Suites declared below are executable existing suites; execution is deferred to coordinator, not claimed passed here. No visual or manual accessibility claim."
+  },
+  "rust": ["use_table_grouped_rows"],
+  "browser": ["use_table_grouped_rows"]
+}
