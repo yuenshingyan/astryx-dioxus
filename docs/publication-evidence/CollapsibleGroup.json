@@ -1,0 +1,30 @@
+{
+  "component": "CollapsibleGroup",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/300",
+  "merge_commit": "6b2036f7f6a0cd30d1c27b4d5bb866051a98430a",
+  "publication_head": "0b7673afa32aeb96c7d5e62b63404f5a76b042e9",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "26c0f92c5a2a7284e4d97b505a8c675804687b960f356c95139889cf58336487",
+  "focused_checks": {
+    "rust": [
+      "collapsible_group",
+      "collapsible"
+    ],
+    "browser": [
+      "collapsible_group",
+      "collapsible"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49028013685",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49028019011",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/CollapsibleGroup.json. No migration closure is claimed."
+  ]
+}

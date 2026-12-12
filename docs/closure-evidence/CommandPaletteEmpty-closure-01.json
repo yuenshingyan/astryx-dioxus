@@ -1,0 +1,10 @@
+{
+  "assignment": "CommandPaletteEmpty-closure-01",
+  "requirements": {
+    "CommandPaletteEmpty:01": "The pinned English doc documents only caller children, not a finite visual choice. empty_surface_preserves_caller_content_without_adding_semantics asserts a caller link, forwarded root attributes, and no automatic role, live region, or tab stop. command_palette_empty.browser.mjs checks parent-owned bootstrap → rich no-match → bootstrap, no empty option/listbox semantics or stale combobox references, and long-token wrapping. command_palette_empty_closure.browser.mjs compares the rendered no-match surface dimensions and every RGBA channel against nonblank Neutral light/dark source-replay PNGs.",
+    "CommandPaletteEmpty:02": "named_examples_render_distinct_bootstrap_content_in_inline_palettes asserts the Basic title, custom next-step bootstrap copy, and inline palette markup. command_palette_empty_closure.browser.mjs compares surface dimensions and every RGBA channel for both the actual next-step copy against the source replay with matched caller copy and a text-only normalized clone against the literal pinned Basic message, in Neutral light and dark.",
+    "CommandPaletteEmpty:03": "named_examples_render_distinct_bootstrap_content_in_inline_palettes asserts the Showcase title and exact No commands available yet copy. command_palette_empty.browser.mjs checks this message in a parent-generated results surface with no option, listbox, or live semantics; command_palette_empty_closure.browser.mjs compares its surface dimensions and every RGBA channel with the unchanged pinned Showcase message replay in Neutral light and dark."
+  },
+  "rust": ["command_palette_empty"],
+  "browser": ["command_palette_empty", "command_palette_empty_closure"]
+}
