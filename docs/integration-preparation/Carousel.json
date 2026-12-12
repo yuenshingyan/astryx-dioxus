@@ -1,0 +1,86 @@
+{
+  "component": "Carousel",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Carousel",
+  "commit": "338ba8cb28e61a05913ecd5542ceea7e56f86b61",
+  "worktree": null,
+  "files": [
+    "docs/carousel-port.md",
+    "docs/closure-evidence/Carousel-closure-01.json",
+    "docs/closure-evidence/Carousel-closure-05.json",
+    "docs/closure-evidence/Carousel-closure-09.json",
+    "examples/showcase/carousel.rs",
+    "tests/carousel.browser.mjs",
+    "tests/carousel_closure.browser.mjs",
+    "tests/carousel_closure.rs",
+    "tests/carousel_wheel.mjs"
+  ],
+  "rust": ["carousel", "carousel_closure"],
+  "browser": ["carousel", "carousel_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Extracted component patch passed whitespace checking before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/carousel.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; browser assertions were not executed."
+    },
+    {
+      "command": ["node", "--check", "tests/carousel_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; browser assertions were not executed."
+    },
+    {
+      "command": ["node", "--check", "tests/carousel_wheel.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; standalone controller assertions were not executed."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all three extracted Carousel closure-evidence JSON files using json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "carousel", "--test", "carousel_closure"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; no Cargo/build commands run."
+    },
+    {
+      "command": ["node", "tests/carousel.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Chrome or service started."
+    },
+    {
+      "command": ["node", "tests/carousel_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator with bounded build resources."
+    },
+    {
+      "command": ["node", "tests/carousel_wheel.mjs"],
+      "status": "not-run",
+      "detail": "Standalone Node runtime check deferred; preparation ran syntax checks only."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, CSS/format/lint, wasm showcase and focused runtime checks remain coordinator-owned and were not run here.",
+    "QUEUE_TIP was 28793e89ec7654f36bf06d4a4bd65500dd9b07cb. Created the component branch with git switch -c from the exact pinned base in this assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Reviewed Carousel entries from .pi/agent-queues/agent-10.json using git show at the immutable source: closure-01, closure-05 and closure-09 are saved applied results, not completion. No failed Carousel assignment is recorded there. Preserved all holds without retrying implementation.",
+    "Carousel:04 remains held pending verification of separately owned useSnapPaging and approval of a compatible attachment API; Carousel:11 depends on Carousel:04. The existing companion does not approve the exact hook-valued has_snap API. Parent review remains coordinator-only.",
+    "Pinned-original raster captures and executable visual comparisons for Carousel, Cards, Workflow and Team remain missing. Physical trackpad/Shift+wheel and spoken-output/manual checks are not claimed. Historical failures and repair narratives in saved port notes/evidence remain unchanged; their repaired suites require coordinator execution.",
+    "Compared original baseline to saved source and pinned preparation base to saved source. All nine extracted file diffs match the saved Carousel changes (589 insertions, one deletion); they are not already present on pinned main. Production src/carousel, component CSS, tests/carousel.rs and tests/card_metrics.mjs are identical between pinned base and saved source. Required exports/imports, shared tokens, existing arrangements and CarouselExamples mount already exist on the base; no prerequisite extraction is required for this verification patch.",
+    "Reviewed saved fixtures scope: no tests/fixtures/carousel-closure files are present in the saved changes. No new raster evidence was fabricated. Unrelated lib exports/showcase root additions were excluded, as were generated CSS, plans, checklist and ledger."
+  ],
+  "shared_changes": {
+    "docs/carousel-port.md": "Only the saved Carousel closure-01/05/09 verification and integration-repair sections are inserted before the unchanged blocked-requirements section; preserves historical failures, raster blockers and paging holds. No other component notes changed.",
+    "examples/showcase/carousel.rs": "Adds only the saved CarouselHandleExample mount, critical-content/no-rotation note, and its imperative-handle fixture function. Existing imports, paging companion mount, native recipes and ownership remain unchanged; no root showcase changes needed.",
+    "tests/carousel.browser.mjs": "Adds only the saved all-step gap/padding geometry and LTR/RTL absolute native-snap checks, including the recorded reset repair. Existing assertions and tolerances remain intact.",
+    "tests/carousel_wheel.mjs": "Replaces the empty button mock with the saved previous/next visibility fixtures and adds saved overflow/fade/loop state assertions for LTR/RTL and rounding boundaries. Existing controller/request checks and production scripts remain unchanged."
+  }
+}
