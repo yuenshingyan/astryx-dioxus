@@ -1,0 +1,11 @@
+{
+  "assignment": "HoverCard-closure-05",
+  "requirements": {
+    "HoverCard:05": "Existing Rust renders_caller_owned_visibility_and_preserves_uncontrolled_default asserts enabled=true and delay=300/hide_delay=200 attributes; renders_configured_policies_and_controlled_false_overrides_initial_open asserts enabled=false. Extended browser hover_card_closure measures beforetoggle minus pointer-event delivery timestamps >=290ms show and >=190ms hide with 10ms clock tolerance, waits for eventual transitions, and asserts disabled hover/focus remain closed after 400ms.",
+    "HoverCard:06": "Existing Rust visibility tests assert initial uncontrolled open/closed and controlled true/false including false overriding initial open. Existing browser hover_card asserts initial Jane Doe visibility and Escape dismissal; controlled Escape increments Visibility requests to exactly 1 (close), leaves the surface open and inside focus unchanged, then caller Close hides it and restores trigger focus. Scoped Escape only; document-wide topmost dismissal is not claimed.",
+    "HoverCard:07": "New Rust scalar_and_mixed_triggers_ignore_holes_and_keep_rich_unnamed_content asserts text classification/tabindex for string, number and mixed text with false/null holes. Extended browser hover_card_closure explicitly resumes keyboard modality with Shift keydown/up after touch emulation, then asserts SPAN, inline display, tabindex=0, exact text, focus opening, display:contents for element wrapper, second element stays closed, and first element from a component accepting no ref opens. Integration aec64ccf93098d6962bb4698d91d50cfe500233d passed all six focused Rust tests and browser hover_card but timed out at text focus opening before this modality repair; coordinator browser rerun remains required.",
+    "HoverCard:08": "Required content remains a non-default Element prop. New Rust test asserts nested strong/paragraph content, three role=group surfaces and no aria-label. Extended browser hover_card_closure asserts rich DOM retention, unnamed group/no aria-label, and named dialog with exact Supplementary profile label. Showcase and API guidance explicitly keep required workflows outside previews. These semantic checks are not visual parity evidence."
+  },
+  "rust": ["hover_card", "hover_card_closure"],
+  "browser": ["hover_card", "hover_card_closure"]
+}

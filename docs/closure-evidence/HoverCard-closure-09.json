@@ -1,0 +1,11 @@
+{
+  "assignment": "HoverCard-closure-09",
+  "requirements": {
+    "HoverCard:09": "Existing implementation retained. Browser hover_card now asserts block/p/heading/link/nested corrective hosting: exact owning parent, next-element adjacency after outermost incompatible ancestor, no incompatible surface ancestor, focus opening and Escape closure. Existing completed-touch assertions in hover_card and hover_card_closure verify tap-opened disabled-control disclosure followed by outside-tap dismissal. Port/API docs prefer block context and explicitly exclude Chromium SVG foreignObject anchors; client-only hydration caveat remains documented. Suites await coordinator execution.",
+    "HoverCard:10": "Browser hover_card asserts direct-hook Profile Preview Alex Morgan label, profile text, below/center render attributes, initial ID association, Escape clearing aria-expanded and aria-controls, and focus reopening with matching aria-controls. Existing HoverCardHookUsage already directly binds the hook ref ID and calls render_hover_card_with_props. BLOCKED for pinned appearance: need actual upstream reference captures with viewport/DPR/theme/fonts/state metadata and an executable raster comparison to Rust output; DOM assertions are not visual parity.",
+    "HoverCard:11": "Browser hover_card asserts exact intact Definition paragraph, both focus trap and modal dialog triggers, tabindex=0, dashed decoration, focus opening, above placement, matching title/summary, corrective parent and Escape closure. Existing HoverCardInlineTextHoverCard retained. BLOCKED for pinned appearance: reproducible actual upstream captures and a raster comparison to corresponding Rust captures are missing.",
+    "HoverCard:12": "Browser hover_card asserts Link Preview's exact Getting Started Guide title, full summary and docs.example.com/getting-started URL, plus zero interactive descendants in the preview. Existing completed taps verify native link activation without preview and disabled-link disclosure/outside dismissal. Existing HoverCardInteractiveContent retained as supplementary summary, not required interaction. BLOCKED for pinned appearance: reproducible actual upstream captures and executable raster comparison are missing."
+  },
+  "rust": ["hover_card", "hover_card_closure"],
+  "browser": ["hover_card", "hover_card_closure"]
+}
