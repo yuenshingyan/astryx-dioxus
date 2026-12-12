@@ -511,7 +511,11 @@
       "tests/table_selection_toolbar.browser.mjs",
       "tests/table_selection_toolbar.rs",
       "tests/use_table_selection_state.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f2be8cfb5e2995712de0a8dfb6aa736ddcb6a46a"
+    }
   },
   {
     "id": "prepare-createReorderable",
