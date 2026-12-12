@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "0f665119f98074c8f2b59abe8fd546b038cab3c6",
+  "publication_checkpoint": "1138f0d3539e8eabd96b3b15d1eedfb52fded138",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -208,7 +208,7 @@
     {
       "component": "Carousel",
       "agent": "agent-10",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Carousel.json",
       "prepared_commit": "338ba8cb28e61a05913ecd5542ceea7e56f86b61",
       "receipt_id": "d90cd33eb4e043845cba1a8d6375a687afc765b7b44d09b11b14b66d847706da",
@@ -222,7 +222,10 @@
       "browser": [
         "carousel",
         "carousel_closure"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/280",
+      "merge_commit": "1138f0d3539e8eabd96b3b15d1eedfb52fded138",
+      "publication_head": "f67de381ec139513848b3518a7f2856290cc4e1e"
     },
     {
       "component": "Center",

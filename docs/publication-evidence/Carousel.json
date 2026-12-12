@@ -1,0 +1,30 @@
+{
+  "component": "Carousel",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/280",
+  "merge_commit": "1138f0d3539e8eabd96b3b15d1eedfb52fded138",
+  "publication_head": "f67de381ec139513848b3518a7f2856290cc4e1e",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "d90cd33eb4e043845cba1a8d6375a687afc765b7b44d09b11b14b66d847706da",
+  "focused_checks": {
+    "rust": [
+      "carousel",
+      "carousel_closure"
+    ],
+    "browser": [
+      "carousel",
+      "carousel_closure"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49002988600",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/49002993863",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/Carousel.json. No migration closure is claimed."
+  ]
+}
