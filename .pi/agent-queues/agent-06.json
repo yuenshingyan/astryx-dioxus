@@ -797,7 +797,11 @@
       "docs/stepper-port.md",
       "examples/showcase/stepper.rs",
       "tests/stepper.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1a6dea0fb01e50ea0aec56b935d019a4f8fa383e"
+    }
   },
   {
     "id": "prepare-Tokenizer",

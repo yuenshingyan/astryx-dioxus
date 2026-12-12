@@ -1,0 +1,47 @@
+{
+  "component": "Stepper",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Stepper",
+  "commit": "99352112995806e494d92326fb8ca1627bf53b7c",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Stepper-closure-01.json",
+    "docs/closure-evidence/Stepper-closure-05.json",
+    "docs/closure-evidence/Stepper-closure-09.json",
+    "docs/closure-evidence/Stepper-closure-13.json",
+    "docs/stepper-port.md",
+    "examples/showcase/stepper.rs",
+    "tests/stepper.browser.mjs",
+    "tests/stepper_closure.browser.mjs",
+    "tests/stepper_closure.rs"
+  ],
+  "rust": ["stepper", "stepper_closure"],
+  "browser": ["stepper", "stepper_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Component extraction staged diff passed before commit."},
+    {"command": ["node", "--check", "tests/stepper.browser.mjs"], "status": "passed", "detail": "Saved browser suite syntax checked on the component branch."},
+    {"command": ["node", "--check", "tests/stepper_closure.browser.mjs"], "status": "passed", "detail": "Saved closure browser suite syntax checked on the component branch."},
+    {"command": ["python3", "-B", "-"], "status": "passed", "detail": "Parsed all four extracted Stepper closure evidence files using json.loads."},
+    {"command": ["cargo", "test", "--locked", "--test", "stepper", "--test", "stepper_closure"], "status": "not-run", "detail": "Rust runtime verification deferred to coordinator; no Cargo or builds permitted."},
+    {"command": ["node", "tests/stepper.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator; Chrome and services prohibited."},
+    {"command": ["node", "tests/stepper_closure.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator; Chrome and services prohibited."}
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, formatting, CSS bundle and wasm/example checks were not run; coordinator owns bounded execution before publication.",
+    "QUEUE_TIP was 275228b69348cd57b754c4d70cf1981fcc664308. Created the component branch exactly from the pinned main base in this assigned worktree, committed the extraction, and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read Stepper assignments via git show at the immutable saved-wave tip in .pi/agent-queues/agent-06.json. All four closure assignments were saved applied, each retaining previous failed worker exit 143 recovery history. Applied is not completion. Stepper-parent-review remains held for coordinator review of every requirement and manual/prose gate.",
+    "Compared final saved changes against both original baseline and pinned preparation base: nine component paths remain to extract, not no-change. Stepper production source, its shared CSS, existing SSR suite and browser helper are identical between pinned base and saved tip. No production behavior, API, CSS or helper changes were imported.",
+    "Existing base exports include the added fixture's StepperCollapsedVariant, StepperDensity and StepperHorizontalOptions APIs. The Stepper showcase module, import, anchor and mount already exist on base. Existing Badge/Banner/Button/Card/TextInput dependencies are already used by its unchanged recipes. No prerequisite extraction is needed.",
+    "No tests/fixtures/stepper-closure files exist in the saved tip. Preserve the evidence and port-note appearance blocks: reproducible pinned React/StyleX captures at 476a3153417dbf75c565f7df05b0784e94ddd59e, matching Rust captures with fixed viewport/fonts/theme/state, and executable raster comparisons remain absent. Geometry, AX and motion assertions are not visual parity or spoken-output evidence.",
+    "No manual device or screen-reader verification, approval, raster result or parent closure is claimed. Coordinator review and all documented remaining runtime/visual gates remain open. Generated assets/astryx.css, plans, checklist and integration ledger are excluded. No queue integration commits were merged or cherry-picked."
+  ],
+  "shared_changes": {
+    "docs/stepper-port.md": "Only four Stepper closure-note sections are appended: reviewed contracts, named assertions, checks not run and explicit missing raster/parent gates. Existing migration notes are unchanged; no other component notes are imported.",
+    "examples/showcase/stepper.rs": "Three Stepper configuration imports support a local StepperClosureStates mount and appended fixture. The fixture covers collapse variants with/without callbacks and orientation/density/on-track combinations. These are the only saved hunks; seven existing recipes and unrelated showcase modules/mounts remain unchanged.",
+    "tests/stepper.browser.mjs": "Only Stepper assertions are extended: disabled Enter/Space non-activation and AX state; pausing/sampling actual fill transitions; mid-transition reduced-motion cancellation and updated transition count. Existing assertions are retained, with no unrelated component changes or weakened tolerances."
+  }
+}
