@@ -1,0 +1,71 @@
+{
+  "component": "ChatLayout",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatLayout",
+  "commit": "51783d963b666eec7328616904c07f27f6fb1422",
+  "worktree": null,
+  "files": [
+    "docs/chat-layout-port.md",
+    "docs/closure-evidence/ChatLayout-closure-01.json",
+    "docs/closure-evidence/ChatLayout-closure-05.json",
+    "tests/chat_layout.browser.mjs",
+    "tests/chat_layout_closure.browser.mjs",
+    "tests/chat_layout_closure.rs"
+  ],
+  "rust": ["chat_layout", "chat_layout_closure"],
+  "browser": ["chat_layout", "chat_layout_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Passed on component extraction before commit; validator also checks the committed base-to-tip diff."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_layout.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved real-browser suite passed syntax checking only."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_layout_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved controller contract suite passed syntax checking only."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/ChatLayout-closure-01.json', 'docs/closure-evidence/ChatLayout-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Parsed both extracted evidence files with Python json.load; no evidence content changed."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "chat_layout", "--test", "chat_layout_closure"],
+      "status": "not-run",
+      "detail": "Coordinator must run focused Rust suites on the exact component commit with bounded build resources. No Cargo execution permitted during preparation."
+    },
+    {
+      "command": ["node", "tests/chat_layout.browser.mjs"],
+      "status": "not-run",
+      "detail": "Real-browser runtime deferred to coordinator; no Chrome, dx build, or service started."
+    },
+    {
+      "command": ["node", "--test", "tests/chat_layout_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Controller runtime deferred; only bounded static checks performed in this preparation."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Historical checks in saved evidence/port notes are preserved source claims, not checks rerun in this task. Full CI, formatting, CSS bundle verification and example builds remain coordinator-owned and were not run.",
+    "QUEUE_TIP was 52a4a798cf2624546fad80d466a08047c4399e48. Created the component branch with git switch -c from the exact pinned main base in this assigned worktree, committed extraction, then returned the same worktree to detached QUEUE_TIP before writing this report.",
+    "Read saved .pi/agent-queues/agent-04.json using git show at the immutable source: closure-01 and closure-05 have saved applied results 2708a2bc1b105aaaa016332192fae6d690e16f69 and 0f67377e94bbd98d1abcda18ed9a92b1245849e0. Both retain recovery source 9126c77835f98ff8d38d367e00d346348a0a4882 and previous failed worker exit 143. Applied does not mean completion; ChatLayout-parent-review remains held for coordinator review and all remaining manual/prose gates.",
+    "Compared the original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against the saved tip. The six extracted files still differ from pinned main; this is not no-change. Saved final ChatLayout production/controller/showcase sources and card_metrics.mjs helper match the pinned base. ChatLayout exports, showcase registration/mounts, integrated button and shared CSS are already present; no API or prerequisite port is needed for this extraction.",
+    "Excluded unrelated ChatComposer input/send_button API additions, Item-only shared CSS hunks, other chat components' tests/examples/port notes, generated CSS, plans, checklist and integration ledger. Scope candidates were not treated as ownership evidence.",
+    "No chat-layout-closure fixtures exist at the saved tip. Pinned appearance remains unverified: reproducible upstream captures for all three densities and both named templates require pin provenance, viewport/theme/fonts/browser metadata, approved reference asset location, and executable port-to-reference raster comparisons. DOM/computed-style checks are not visual parity evidence.",
+    "Actual phone toolbar behavior, manual device and spoken-output checks were not performed. Viewport emulation does not prove device behavior. Parent closure and applicable approval gates remain with the coordinator; no evidence or approval was fabricated."
+  ],
+  "shared_changes": {
+    "docs/chat-layout-port.md": "Extracted only ChatLayout closure-01/closure-05 follow-up sections and the saved integration assertion repair. These document added assertions, historical checks and unresolved visual/device gates; the existing checkpoint is unchanged and no other component notes are imported.",
+    "tests/chat_layout.browser.mjs": "Both saved hunks belong solely to ChatLayout: extend three-density composer cap/mask/normal-flow assertions; replace initial viewport checks with shrink/re-expand composer bounds and compact Panel View assertions. Preserved the final saved host.clientHeight=600 assertion repair (602px border box) without weakening assertions or adding production/CSS changes. Existing browser helper and showcase mounts already exist on the pinned base."
+  }
+}
