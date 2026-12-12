@@ -1,0 +1,10 @@
+{
+  "assignment": "TableCell-closure-01",
+  "requirements": {
+    "TableCell:01": "standalone_cell_adds_only_its_theme_target asserts exact native td markup with no variant or role; table_owns_appearance_without_changing_rich_cell_content asserts strong and button children survive inside the td. table_cell checks the native cell in the accessibility tree and compares standalone computed treatment to a plain td. table_cell_closure compares RGBA pixels of standalone and themed body cells against the pinned source replay in light and dark.",
+    "TableCell:02": "table_owns_appearance_without_changing_rich_cell_content asserts all 12 density/divider combinations on the parent Table, with no divider attribute on the cell; the TableCell prop source has no density or divider setting. table_cell asserts token-derived padding, body size, and last-row/last-column divider suppression in LTR and RTL. table_cell_closure compares clipped two-by-two body rasters against the pinned padding, font size, and border rules for all 12 combinations in each Neutral scheme.",
+    "TableCell:03": "Pinned source audit: TableCell.doc.mjs has no named example, TableCell.tsx has only an unnamed snippet, and the upstream template tree has no TableCell path or whole-word TableCell match in any of its 795 metadata documents. The Grid Dividers and Rich Cell Content documents explicitly associate their examples with Table."
+  },
+  "rust": ["table_cell"],
+  "browser": ["table_cell", "table_cell_closure"]
+}
