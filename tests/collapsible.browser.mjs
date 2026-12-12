@@ -21,6 +21,37 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   assert.equal(await evaluate(`${deployment}.hasAttribute('aria-disabled')`), false);
   assert.equal(await evaluate(rotation(deployment)), '180deg');
   assert.equal(await evaluate(rotation(controlled)), '-90deg');
+  // Exercise both logical positions in both directions, not just the RTL
+  // leading fixture. Direction changes presentation, never state ownership.
+  for (const direction of ['ltr', 'rtl']) {
+    await evaluate(`${controlled}.parentElement.parentElement.dir = '${direction}'; ${deployment}.parentElement.dir = '${direction}'`);
+    for (const [button, position, glyph] of [
+      [controlled, 'start', 'M9 18l6-6-6-6'],
+      [deployment, 'end', 'M6 9l6 6 6-6'],
+    ]) {
+      assert.equal(await evaluate(`${button}.dataset.chevronPosition`), position);
+      assert.equal(await evaluate(`${chevron(button)}.querySelector('path').getAttribute('d')`), glyph);
+      const expectedOpenRotation = position === 'end' ? '180deg' : direction === 'rtl' ? '-90deg' : '90deg';
+      assert.equal(await evaluate(rotation(button)), expectedOpenRotation);
+      assert.ok(await evaluate(`(() => {
+        const button = ${button};
+        const arrow = button.querySelector('.astryx-collapsible-chevron').getBoundingClientRect();
+        const label = button.querySelector('.astryx-collapsible-trigger__label').getBoundingClientRect();
+        return (arrow.left + arrow.width / 2 < label.left + label.width / 2) === ${position === 'start' ? direction === 'ltr' : direction === 'rtl'};
+      })()`), `${position} placement in ${direction}`);
+      await evaluate(`${button}.click()`);
+      await waitFor(`${panel(button)}.hidden`);
+      assert.equal(await evaluate(`${button}.getAttribute('aria-expanded')`), 'false');
+      assert.ok(['0deg', 'none'].includes(await evaluate(rotation(button))));
+      const scale = await evaluate(`getComputedStyle(${chevron(button)}.querySelector('svg')).scale`);
+      assert.equal(scale, position === 'start' && direction === 'rtl' ? '-1 1' : 'none');
+      assert.ok(await evaluate(`${button}.getBoundingClientRect().height > 0 && getComputedStyle(${button}).visibility === 'visible'`));
+      await evaluate(`${button}.click()`);
+      await waitFor(`!${panel(button)}.hidden`);
+      assert.equal(await evaluate(rotation(button)), expectedOpenRotation);
+    }
+  }
+  await evaluate(`${controlled}.parentElement.parentElement.dir = 'rtl'; ${deployment}.parentElement.removeAttribute('dir')`);
   await evaluate(`${panel(deployment)}.querySelector('input').value = 'retained'; ${deployment}.focus()`);
   await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r'});
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
@@ -136,6 +167,37 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
   await waitFor(`${panel(first)}.hidden`);
   assert.ok(await evaluate(`${following}.getBoundingClientRect().top + window.scrollY`) < before);
   assert.equal(await evaluate(`${following}.parentElement.getAnimations().length`), 0);
+  // Observe the hidden-attribute commit itself, before the next paint. Waiting
+  // until a final position alone would also pass for an unwanted transition.
+  for (const shouldOpen of [true, false]) {
+    const committed = await evaluate(`new Promise(resolve => {
+      const button = ${first};
+      const content = ${panel(first)};
+      const following = ${following};
+      const top = () => following.getBoundingClientRect().top + window.scrollY;
+      const before = top();
+      const observer = new MutationObserver(() => {
+        if (content.hidden === ${!shouldOpen}) {
+          observer.disconnect();
+          const immediate = top();
+          const activeAnimations = button.parentElement.parentElement.getAnimations({subtree: true})
+            .filter(animation => animation.playState === 'running' && animation.effect?.target !== button.querySelector('.astryx-collapsible-chevron')).length;
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve({
+            before, immediate, settled: top(), activeAnimations,
+            triggerVisible: button.getBoundingClientRect().height > 0,
+            hidden: content.hidden,
+          })));
+        }
+      });
+      observer.observe(content, {attributes: true, attributeFilter: ['hidden']});
+      button.click();
+    })`);
+    assert.equal(committed.hidden, !shouldOpen);
+    assert.equal(committed.triggerVisible, true);
+    assert.equal(committed.activeAnimations, 0);
+    assert.ok(shouldOpen ? committed.immediate > committed.before : committed.immediate < committed.before);
+    assert.ok(Math.abs(committed.immediate - committed.settled) < 0.5, 'following row reaches its final position at the visibility commit');
+  }
 
   assert.deepEqual(exceptions, []);
   console.log('Collapsible: disclosure states, focus, RTL, immediate layout, and six catalog arrangements passed');
