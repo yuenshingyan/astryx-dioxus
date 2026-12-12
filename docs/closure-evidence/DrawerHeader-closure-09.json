@@ -1,0 +1,9 @@
+{
+  "assignment": "DrawerHeader-closure-09",
+  "requirements": {
+    "DrawerHeader:09": "Existing drawer_header browser suite asserts subtitle us-east-1, Healthy success Badge, DOM status-before-Close order and readiness text. Extended assertions check badge and Close checkVisibility(), positive rectangles, statusRect.right <= closeRect.left and exactly one end-slot button. Keyboard and pointer Close both update controlled data-open to false. These are behavior/geometry assertions, not visual parity. BLOCKED for pinned appearance: reproducible upstream reference captures with viewport, theme, font and direction metadata and an executable output comparison are missing.",
+    "DrawerHeader:10": "Existing drawer_header Rust suite close_uses_a_named_native_button_and_matching_tooltip asserts the native named Close control; browser suite drawer_header asserts accessible button Close and keyboard dismissal/focus restoration. Extended browser assertions reopen each actual showcase Drawer, check Close visibility and center-point hit testing, dispatch mouse press/release on that visible exit, then wait for controlled data-open=false, modal removal and launcher focus restoration. No production change needed. Execution is delegated to the coordinator; pinned appearance remains blocked by missing reproducible reference captures and an executable comparison."
+  },
+  "rust": ["drawer_header"],
+  "browser": ["drawer_header"]
+}
