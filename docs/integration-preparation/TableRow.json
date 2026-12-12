@@ -1,0 +1,76 @@
+{
+  "component": "TableRow",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TableRow",
+  "commit": "adf07b0142a08db8bedd6a25e652dc3d564a1b88",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TableRow-closure-01.json",
+    "docs/table-row-port.md",
+    "tests/fixtures/table-row-closure/reference.mjs",
+    "tests/table_row.rs",
+    "tests/table_row_closure.browser.mjs"
+  ],
+  "rust": ["table_row"],
+  "browser": ["table_row", "table_row_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "adf07b0142a08db8bedd6a25e652dc3d564a1b88"],
+      "status": "passed",
+      "detail": "Committed extraction has no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/table_row_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved final batched capture suite parses; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/fixtures/table-row-closure/reference.mjs"],
+      "status": "passed",
+      "detail": "Pinned-source replay fixture parses."
+    },
+    {
+      "command": ["node", "--check", "tests/table_row.browser.mjs"],
+      "status": "passed",
+      "detail": "Existing unchanged browser suite parses."
+    },
+    {
+      "command": ["python3", "-c", "import json; json.load(open('docs/closure-evidence/TableRow-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Saved evidence is valid JSON; its assertions are not newly verified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "table_row"],
+      "status": "not-run",
+      "detail": "Runtime Rust verification deferred to coordinator; no Cargo or builds run."
+    },
+    {
+      "command": ["node", "tests/table_row.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must execute against a built showcase with regenerated CSS."
+    },
+    {
+      "command": ["node", "tests/table_row_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Exact raster comparisons and bounded runtime/timing remain unverified; no Chrome or service started."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, CSS generation, formatting, lint and example builds were not run; coordinator owns these gates.",
+    "QUEUE_TIP was 99ceff61ae6a661921c244490da1a55cccaf191e. Created the unique component branch exactly at the pinned main base in this assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Reviewed TableRow assignments via git show at the immutable saved-wave tip: TableRow-closure-01 is recorded applied at 7b570db0dea22ad0dddb5048e793b0564a88d04c, not complete; TableRow-parent-review remains held for coordinator review until all requirements and manual/prose gates resolve. No failed TableRow assignment is recorded in that plan.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base with final saved source. The five extracted files are not already on the pinned main base; final browser suite includes later contact-sheet batching, not just the original applied commit.",
+    "Reviewed native TableRow imports/exports, Table settings, header/body/footer composition, scoped table CSS, showcase mounts and card_metrics helper. Required APIs and project-hours-row, project-table-footer and quarterly-table fixtures already exist on the pinned base. No production code, CSS, imports, exports or showcase changes are needed for this test-only extraction. Filtering, pagination, tree/selection and other shared candidate changes were excluded as unrelated ownership.",
+    "Preserved missing manual assistive-technology, physical touch/coarse-pointer, hydration and published-upstream appearance gates. Source-replay raster equality and batched-suite timing await coordinator execution. No manual, raster or approval evidence was fabricated; parent closure remains held.",
+    "The saved notes explicitly exclude isHeaderRow outside thead, selection, virtualization indices, pinned overlays and moving dividers; this preparation does not implement those missing behaviors or claim broader parity."
+  ],
+  "shared_changes": {
+    "docs/table-row-port.md": "Only the saved TableRow closure-evidence section replaces the earlier blocked/checks prose; records unchanged implementation, final batched raster suite and open manual/runtime gates. No other table component notes were imported.",
+    "tests/table_row.rs": "Only TableRow's existing parent-appearance assertion is extended to all sixteen divider/stripe/hover combinations, retaining exact native header/body/footer row markup assertions and existing imports/API.",
+    "tests/table_row_closure.browser.mjs": "New TableRow-only saved final suite compares standalone and sixteen inherited appearances with its independent pinned-source fixture using existing showcase IDs and helper. Includes saved later contact-sheet optimization without weakening pixel assertions; no other component browser hunks imported."
+  }
+}
