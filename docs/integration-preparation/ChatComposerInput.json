@@ -1,0 +1,74 @@
+{
+  "component": "ChatComposerInput",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-ChatComposerInput",
+  "commit": "7c8733d5c6f3190232c8ccbc6843da382dbfbb06",
+  "worktree": null,
+  "files": [
+    "docs/chat-composer-input-port.md",
+    "docs/closure-evidence/ChatComposerInput-closure-06.json",
+    "docs/closure-evidence/ChatComposerInput-closure-10.json",
+    "docs/closure-evidence/ChatComposerInput-closure-13.json",
+    "examples/showcase/chat_composer_input.rs",
+    "tests/chat_composer_input.browser.mjs",
+    "tests/chat_composer_input.rs",
+    "tests/chat_composer_input_closure.browser.mjs"
+  ],
+  "rust": ["chat_composer_input"],
+  "browser": ["chat_composer_input", "chat_composer_input_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the staged eight-file component extraction before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_composer_input.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the component branch; no browser launched."
+    },
+    {
+      "command": ["node", "--check", "tests/chat_composer_input_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the component branch; no browser launched."
+    },
+    {
+      "command": ["python3", "-c", "import json; [json.load(open('docs/closure-evidence/ChatComposerInput-closure-'+n+'.json')) for n in ['06','10','13']]"],
+      "status": "passed",
+      "detail": "Parsed all three saved evidence JSON files on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "chat_composer_input"],
+      "status": "not-run",
+      "detail": "Runtime/build checks prohibited for this preparation; coordinator must run focused Rust, shared checks and CI."
+    },
+    {
+      "command": ["node", "tests/chat_composer_input.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator on the exact component commit."
+    },
+    {
+      "command": ["node", "tests/chat_composer_input_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; historical closure-01 failure is not treated as passing evidence."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 62b5c35103d9c69cfd7c570164225edd2f6e6ade. Created the component branch with git switch -c from exactly the pinned main base in the assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No Cargo, dx, Chrome, services, or builds were run. Full checks, CSS generation and publication metadata remain coordinator-owned.",
+    "Read the ChatComposerInput assignments from .pi/agent-queues/agent-08.json using git show at the immutable source. Closure-01 remains failed after two repair attempts (closure browser suite failed); closure-06/10/13 saved applied results mean local integration only. Preserve prior exit-143 recovery failures and the coordinator-only parent-review hold; no checklist closure is claimed.",
+    "Saved changes are not already present on the pinned main base: three evidence files and two focused suites are additions, with changes to the component port note, showcase and existing browser suite. Existing input, dictation and speech implementation files match the saved source. Existing exports, internationalization provider, FileData callback, ChatComposer/ChatSendButton and focusable Button availability contract support this extraction without importing another component's changes.",
+    "Only existing partial-behavior coverage and audits were extracted. Migration still requires ChatComposerInput:01 rich-editor/token foundation with original useChatComposerTokens, selection helpers and ChatPastedTextToken ownership; useTriggerMenu/search/serialization for mentions and slash commands; useChatPasteAsToken with threshold policy and insert/expand APIs; inline-at-caret dictation ghost integration. These are recorded incomplete behavior, not dependencies needed to compile the saved partial tests. No prerequisite was implemented or assertion weakened.",
+    "Reproducible pinned upstream captures with theme/font/viewport/state metadata and executable raster comparison are missing. Native IME/device and spoken-output checks remain unperformed. Parent closure and any approval/manual gates remain coordinator-owned; no visual parity or approval is inferred.",
+    "No component-owned CSS changes exist in the final saved CSS diff: the additions are Item behavior/catalog styles, so none were extracted. src/chat/chat_composer.rs adds input/send_button slots for ChatComposer, not this input's showcase; excluded. Other chat docs, suites and examples are overlapping scope candidates, not ownership evidence. No component-specific fixture captures exist in the saved tree; browser coverage uses its inline recognition mock and existing card_metrics helper. The existing showcase module and mount are already present on the base; no shared registry or lib export changes were required."
+  ],
+  "shared_changes": {
+    "docs/chat-composer-input-port.md": "Extracted only this component's saved checkpoint wording and closure-06/13/10 audits, including explicit missing-token, ghost and raster gates and historical repairs. No other chat port notes changed.",
+    "examples/showcase/chat_composer_input.rs": "All hunks belong to this input: FileData/provider imports support its attachment/dictation fixture; named showcase wraps the existing base ChatComposer; ClosureInteractionsExample exercises paste/files/text handle; fr-FR provider scopes dictation. No ChatComposer slot API changes are needed.",
+    "tests/chat_composer_input.browser.mjs": "Added only named input-showcase shell/placeholder/empty-send and button submission assertions plus the corresponding success message. Retained existing keyboard, blank, Shift+Enter and composition assertions unchanged."
+  }
+}
