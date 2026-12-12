@@ -17,7 +17,15 @@ fn default_footer_adds_no_landmark_or_divider() {
     let html = render_element(rsx! { LayoutFooter { "Actions" } });
     assert_eq!(html.matches("<div").count(), 2);
     assert!(html.contains("astryx-layout-footer__inner") && html.contains("Actions"));
-    for absent in ["role=", "aria-label=", "tabindex=", "data-divider="] {
+    for absent in [
+        "role=",
+        "aria-label=",
+        "tabindex=",
+        "data-divider=",
+        "data-variant=",
+        "data-size=",
+        "data-color=",
+    ] {
         assert!(!html.contains(absent), "{html}");
     }
 }
