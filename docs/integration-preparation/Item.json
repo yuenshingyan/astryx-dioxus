@@ -1,0 +1,54 @@
+{
+  "component": "Item",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["item", "item_closure"],
+  "browser": ["item", "item_closure"],
+  "dependencies": [
+    "Integrate useClickableContainer first: src/hooks/use_clickable_container.rs must provide ClickableContainerRef, UseClickableContainerOptions, use_clickable_container and use_clickable_container_ref, its upstream-owned wasm DOM adapter src/hooks/use_clickable_container/dom.rs, and the public re-exports in src/lib.rs required by Item showcase and SSR imports. The pinned base has only the internal NativeOwner/native helpers, not these public APIs."
+  ],
+  "blockers": [
+    "Saved src/item/component.rs imports absent shared useClickableContainer types/functions; examples/showcase/item.rs and tests/item_closure.rs import absent astryx_dioxus::ClickableContainerRef. A component-only extraction cannot compile on the pinned base without the prerequisite. These shared hook/export paths are outside this assignment; no prerequisite port or partial implementation was attempted."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "src/item/component.rs", "docs/item-port.md", "examples/showcase/item.rs", "tests/item.rs", "tests/item.browser.mjs", "tests/item_closure.rs", "tests/item_closure.browser.mjs", "docs/closure-evidence/Item-closure-*.json", "assets/styles/components/item-list-toolbar-chat.css"],
+      "status": "passed",
+      "detail": "Bounded whitespace check of saved Item candidates against the pinned base; no extraction or runtime result claimed."
+    },
+    {
+      "command": ["bash", "-c", "git show ec5ee244:tests/item.browser.mjs | node --input-type=module --check"],
+      "status": "passed",
+      "detail": "Saved browser module syntax only."
+    },
+    {
+      "command": ["bash", "-c", "git show ec5ee244:tests/item_closure.browser.mjs | node --input-type=module --check"],
+      "status": "passed",
+      "detail": "Saved closure browser module syntax only."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "item", "--test", "item_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks prohibited in preparation; focused Rust suites are coordinator-owned after prerequisite integration."
+    },
+    {
+      "command": ["node", "tests/item.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks for item and item_closure deferred to coordinator; no Chrome, dx, service, Cargo, or concurrent build started. Full CI also not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: be034264ee43f32e50ec8e7c2ed1db023a699508. Created prep/component-Item exactly at the pinned base in this assigned worktree, inspected without modifying component files, then returned to detached QUEUE_TIP before writing this report. The branch is retained at the unchanged base; it is not a prepared component commit or placeholder implementation.",
+    "Read AGENTS.md, integration procedure/inventory and validator, and Item assignments from git show ec5ee244:.pi/agent-queues/agent-07.json. All six closure assignments have saved applied results and earlier recovery failures (worker exited with code 143); Item-parent-review remains held for coordinator review. Applied is not completion; historical execution/repair statements in evidence are not this preparation's results.",
+    "Compared saved Item changes with both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. Production, showcase, port-note, CSS and existing-test diffs are still present and identical across those comparisons, so this is not no-change. Reviewed all six evidence JSON files, both focused Rust/browser suites, imports/exports and showcase registration. Base examples/showcase.rs already declares/imports/mounts ItemExamples; no mount hunk is needed. No saved tests/fixtures/item-closure files exist despite source-plan scope candidates; browser probes live in examples/showcase/item.rs and use existing tests/card_metrics.mjs.",
+    "Reviewed shared CSS diff: its single insertion adds Item highlighted/selected/disabled and native-action/focus/slot-hit-target rules plus Item catalog metadata/document-strip/close-reveal rules. No unrelated List/Toolbar/Chat changes occur in that saved CSS diff. Nothing was extracted, so shared_changes is empty. Generated assets/astryx.css, plans, checklist and ledger were not changed.",
+    "Preserve existing missing gates: Item:04/:08 custom roots need approved additive root renderer or approved exhaustive ItemTag API change; Item:10–16 require upstream-owned shared Swipe runtime/API and authorized src/swipe/ plus src/lib.rs before adapters. Do not relocate ownership under Item or fabricate assertions. These are saved migration holds, separate from the extraction-blocking hook prerequisite.",
+    "Pinned appearance remains unverified: reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with viewport/DPR/theme/fonts/state metadata and executable raster comparison are missing, including catalog recipes. Manual device and spoken-output checks are not claimed; parent approval remains coordinator-owned. Preparation is NOT runtime verification or migration completion."
+  ],
+  "shared_changes": {}
+}
