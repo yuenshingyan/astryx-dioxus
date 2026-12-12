@@ -458,7 +458,11 @@
       "tests/radio_list.browser.mjs",
       "tests/radio_list_item.browser.mjs",
       "tests/radio_list_item_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "125127f18bd24979bb9a19355a95d1ae0781d4d1"
+    }
   },
   {
     "id": "prepare-useTreeFocus",
