@@ -2,7 +2,7 @@
   "version": 1,
   "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
   "focused_verification_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
-  "publication_checkpoint": "ec56ebab7c928192c7c1e6fcb9f800f4da805471",
+  "publication_checkpoint": "de75e02089b14d0b76e66f3ebe83f4b21b9521ff",
   "policy": "Checked refs are local and pinned-base focused evidence only. Pending components require review/reapplication on current main, focused rechecks when changed, full CI on the exact PR head, serial GitHub merge, and fetched-main ancestry verification. Publication never closes migration gates. Blocked/held tasks are not publication candidates.",
   "candidates": [
     {
@@ -333,7 +333,7 @@
     {
       "component": "ChatLayoutScrollButton",
       "agent": "agent-03",
-      "status": "pending-publication",
+      "status": "published",
       "source_review": "https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/ChatLayoutScrollButton.json",
       "prepared_commit": "a075f6d73d56961313dd8dc4f4fb007f3d4c5d76",
       "receipt_id": "378b0e276f76d851a0f9706f6aee743cc6ca309665441c43d2fe729a45083392",
@@ -347,7 +347,10 @@
       "browser": [
         "chat_layout_scroll_button",
         "chat_layout"
-      ]
+      ],
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/284",
+      "merge_commit": "de75e02089b14d0b76e66f3ebe83f4b21b9521ff",
+      "publication_head": "9a8401a5275d163c870e1d9cdca4587c8be7fe95"
     },
     {
       "component": "ChatMessage",
