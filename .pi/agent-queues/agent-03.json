@@ -14,7 +14,11 @@
       "tests/fixtures/center-closure/README.md",
       "tests/fixtures/center-closure/compare.mjs",
       "tests/fixtures/center-closure/reference.tsx"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4e9cfa62b17ea23c992b277b311cff3efc728812"
+    }
   },
   {
     "id": "prepare-TableHeader",

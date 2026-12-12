@@ -1,0 +1,63 @@
+{
+  "component": "Center",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Center",
+  "commit": "cfcab075e7eed6b70fd189fb42b450e8839c3e33",
+  "worktree": null,
+  "files": [
+    "docs/center-port.md",
+    "docs/closure-evidence/Center-closure-raster.json",
+    "tests/fixtures/center-closure/README.md",
+    "tests/fixtures/center-closure/compare.mjs",
+    "tests/fixtures/center-closure/reference.tsx"
+  ],
+  "rust": ["center"],
+  "browser": ["center"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the staged five-file extraction on the component branch before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/fixtures/center-closure/compare.mjs"],
+      "status": "passed",
+      "detail": "Saved comparator syntax checked on the component branch; no browser started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/Center-closure-raster.json'))"],
+      "status": "passed",
+      "detail": "Parsed the saved evidence JSON on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "center"],
+      "status": "not-run",
+      "detail": "Focused Rust suite declared for coordinator execution; all Cargo, dx, build and full CI checks deferred by assignment."
+    },
+    {
+      "command": ["node", "tests/center.browser.mjs"],
+      "status": "not-run",
+      "detail": "Focused layout, native-event, AX and keyboard suite deferred to the coordinator; no Chrome or services started."
+    },
+    {
+      "command": ["node", "tests/fixtures/center-closure/compare.mjs", "/absolute/path/to/reference.html"],
+      "status": "not-run",
+      "detail": "Opt-in raster comparison requires an independently built pinned upstream reference HTML and coordinator-owned browser/showcase. No reference capture or pixel result is claimed."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Saved applied result 6201adf398cd9ffcfaf9e2078ec99d17dad314b4 is not completion; its evidence explicitly records the raster gate as BLOCKED.",
+    "Recorded QUEUE_TIP be034264ee43f32e50ec8e7c2ed1db023a699508 before switching; created the component branch exactly from the pinned base in this same assigned worktree, committed the extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Read Center assignments from .pi/agent-queues/agent-03.json at the immutable source. Center-closure-raster is applied; Center-closure-speech remains held for manual screen-reader evidence, and Center-parent-review remains held for coordinator review. No failed Center assignment is recorded there; no holds or plans were modified.",
+    "Compared the original baseline-to-source saved diff and pinned-base-to-source candidate diff: the five files contain the saved raster task and are not already present on the pinned base. Extracted their exact saved contents without implementing behavior or weakening assertions.",
+    "Reviewed Center imports/exports, source CSS, showcase mount and recipe roots, existing center suites and card_metrics.mjs helper. Center runtime, showcase, CSS and helper have no source/base delta; required APIs and capture selectors already exist on the pinned base. No additional component extraction prerequisite was found.",
+    "No shared files changed: center-port.md describes Center only, the evidence belongs to Center:raster, and all three fixture files are Center-specific. Generated CSS, queue plans, checklist and integration ledger were excluded.",
+    "Missing runtime gates remain: generate self-contained HTML from upstream 476a3153417dbf75c565f7df05b0784e94ddd59e using its locked built Core/Neutral packages, then compare all three CLI recipes with zero changed pixels. Separate Storybook Neutral/Probe light/dark raster work remains, including an equivalent Probe theme; no raster evidence is fabricated.",
+    "Manual screen-reader reading order, keyboard reachability and spoken names remain unverified. Parent closure and any approval decisions remain coordinator-owned; historical port-note checks are not new verification of this commit."
+  ],
+  "shared_changes": {}
+}
