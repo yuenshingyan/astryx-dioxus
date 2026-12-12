@@ -268,7 +268,11 @@
       "tests/table_selection_toolbar.rs",
       "tests/use_table_sortable_state.browser.mjs",
       "tests/use_table_sortable_state.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "e8a4e87baa268023e902994f321d3811f8658699"
+    }
   },
   {
     "id": "prepare-useIndicatorFocusRing",
