@@ -1,0 +1,11 @@
+{
+  "assignment": "Timestamp-closure-13",
+  "requirements": {
+    "Timestamp:13": "timestamp.browser compares Colors ordered data-color values primary/secondary/disabled/accent, DateTime text and native instant; existing timestamp_closure color-forwarding test covers API forwarding. Pinned upstream metadata says active but its TSX uses accent; no active API inferred. BLOCKED appearance: reproducible upstream reference captures and an executable pixel comparison are missing.",
+    "Timestamp:14": "timestamp.browser compares all eight Formats outputs, ordered data-format values, supporting/code typography, primary color and datetime; existing all_timestamp_formats_render_the_expected_text_and_effective_format in timestamp_closure asserts SSR text. BLOCKED appearance: upstream reference captures with fixed rendering inputs and matching pixel comparison are missing.",
+    "Timestamp:15": "verifyFormatter in timestamp.browser compares six template recencies, exact relative phrases, accessible full-date strings and full-date copyable rows; passed in Node. Chrome assertions added for six ages/phrases under a pinned clock and exact pointer-hover full date December 1, 2026 at 3:59:55 AM PST; not run locally. BLOCKED appearance: reproducible upstream captures including hover state and executable pixel comparison are missing; no spoken-output claim.",
+    "Timestamp:16": "timestamp.browser compares exact Timezone example PST-suffixed localized strings and unsuffixed machine strings; existing verifyFormatter suffix-on/off matrix passed in Node, and timestamp_closure zone_suffix_only_changes_localized_time_and_date_time_in_utc_ssr covers SSR. BLOCKED appearance: upstream captures with fixed clock/locale/zone/theme/font/viewport and matching executable pixel comparison are missing."
+  },
+  "rust": ["timestamp_closure"],
+  "browser": ["timestamp"]
+}
