@@ -1,0 +1,75 @@
+{
+  "component": "Tab",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Tab",
+  "commit": "17224e623ba13179efa38cc1963a2f55082cf4c2",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Tab-closure-01.json",
+    "docs/closure-evidence/Tab-closure-05.json",
+    "docs/tab-port.md",
+    "examples/showcase/tab.rs",
+    "tests/tab.browser.mjs",
+    "tests/tab.rs",
+    "tests/tab_closure.browser.mjs"
+  ],
+  "rust": ["tab"],
+  "browser": ["tab", "tab_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Tab.json"],
+      "status": "passed",
+      "detail": "Validated report schema, exact retained branch/tip and changed-file inventory, pinned-base ancestry, suite paths and component diff whitespace. Preparation validation only."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked all seven staged extraction files before the component commit; unstaged diff check also passed."
+    },
+    {
+      "command": ["node", "--check", "tests/tab.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; browser suite was not executed."
+    },
+    {
+      "command": ["node", "--check", "tests/tab_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only; browser suite was not executed."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed both extracted Tab closure-evidence files with json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "tab"],
+      "status": "not-run",
+      "detail": "All Cargo/build checks are coordinator-owned and prohibited for this preparation task."
+    },
+    {
+      "command": ["node", "tests/tab.browser.mjs"],
+      "status": "not-run",
+      "detail": "Chrome/runtime checks deferred to coordinator; no service or browser started."
+    },
+    {
+      "command": ["node", "tests/tab_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Requires a development showcase for debug-only panel_id warning assertions; runtime execution deferred."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust formatting/lint/build checks, and focused runtime suites remain coordinator-owned and unrun here.",
+    "QUEUE_TIP was 5cb68e58c07a68e33c2a8eca198dcd289361cdaa. Created the component branch with git switch -c from the exact pinned main base in this assigned worktree; committed extraction and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read Tab assignments from .pi/agent-queues/agent-04.json using git show at the immutable source. Tab-closure-01 and Tab-closure-05 were saved applied, with preserved recovery failures (worker exited with code 143); applied does not establish completion. Tab-parent-review remains held for coordinator review after all requirement and manual gates.",
+    "The seven extracted files differ from pinned main and reproduce their final saved-source contents. Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to source and reviewed pinned-main differences; this is not a no-change result. No queue integration commits were merged or cherry-picked.",
+    "Tab production implementation, owning TabList context, CSS, exports, dependencies Badge/StatusDot/Icon/Link/Tooltip, and card_metrics browser helper already exist on base and are unchanged between base and saved source (except separate TabMenu production changes). The TabExamples module/import/mount and full-width-tab-indicator CSS rule already exist on base; no shared mount/export/CSS hunk is needed.",
+    "Excluded overlapping TabList/TabMenu port notes, showcase probes, tests and trigger-forwarding API changes because their final diffs belong to separate assignments, not Tab. No shared file was extracted. Generated assets/astryx.css, plans, checklist and integration ledger remain excluded.",
+    "Saved Tab:04 and Tab:05-07 appearance gates remain blocked: reproducible pinned editor/help/TabShowcase/selected-icon captures and executable raster comparisons are missing. Captures need recorded theme/tokens, light/dark modes, browser, viewport, device scale, fonts, procedure and selected/open states. No tests/fixtures/tab-closure files exist at source; no reference or evidence was fabricated.",
+    "Manual development diagnostic confirmation, tooltip announcements in assistive technology, light/dark visual review, device checks and coordinator parent approval remain open. AX/DOM/SVG assertions are not raster or spoken-output evidence. Saved historical failed checks and assertion repairs are preserved verbatim in port notes/evidence, not claimed as checks run during preparation."
+  ],
+  "shared_changes": {}
+}

@@ -427,7 +427,11 @@
       "tests/tab_list.browser.mjs",
       "tests/tab_menu.browser.mjs",
       "tests/tab_menu.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b66701fb5d43887027c7ecf91ad4782760e79b47"
+    }
   },
   {
     "id": "prepare-useTableColumnsVirtualization",
