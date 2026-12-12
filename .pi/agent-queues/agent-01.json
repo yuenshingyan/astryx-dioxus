@@ -48,7 +48,11 @@
       "tests/list.browser.mjs",
       "tests/list.rs",
       "tests/list_item.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "f24b72f215eb75ac4b5bfc15a516bb8ba250491f"
+    }
   },
   {
     "id": "prepare-ChatComposerTokenElement",
