@@ -1,0 +1,74 @@
+{
+  "component": "AvatarGroupOverflow",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-AvatarGroupOverflow",
+  "commit": "a336a63017e962ca5f35380402ac88ce28034a08",
+  "worktree": null,
+  "files": [
+    "docs/avatar-group-overflow-port.md",
+    "docs/closure-evidence/AvatarGroupOverflow-closure-01.json",
+    "docs/closure-evidence/AvatarGroupOverflow-closure-05.json",
+    "tests/avatar_group_overflow.rs",
+    "tests/avatar_group_overflow_closure.rs"
+  ],
+  "rust": ["avatar_group_overflow", "avatar_group_overflow_closure"],
+  "browser": ["avatar_group_overflow", "avatar_group"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Checked extracted tracked changes before committing; report validator also checks the complete base-to-component diff."
+    },
+    {
+      "command": ["node", "--check", "tests/avatar_group_overflow.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the existing overflow browser suite at the pinned preparation base."
+    },
+    {
+      "command": ["node", "--check", "tests/avatar_group.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the existing group browser suite; unrelated saved group changes were excluded."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/AvatarGroupOverflow-closure-01.json', 'docs/closure-evidence/AvatarGroupOverflow-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted evidence files parsed as JSON on the component branch."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "avatar_group_overflow", "--test", "avatar_group_overflow_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build verification is reserved for coordinator bounded resources; no Cargo, dx, Chrome, or services started."
+    },
+    {
+      "command": ["node", "tests/avatar_group_overflow.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must execute against the exact component commit with a running showcase; syntax checks do not execute assertions."
+    },
+    {
+      "command": ["node", "tests/avatar_group.browser.mjs"],
+      "status": "not-run",
+      "detail": "Existing member-list trigger regression remains for coordinator runtime verification."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/AvatarGroupOverflow.json"],
+      "status": "passed",
+      "detail": "Preparation report schema, branch, exact changed paths, suite existence and complete diff validation; not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 1cf01e96851bcf2b8bc6643c95ea8e2f6b2850f4. Created the component branch with git switch -c from the exact pinned main base in this same assigned worktree, committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust checks, browser assertions and showcase build checks were not run; coordinator owns those checks before publication.",
+    "Read saved .pi/agent-queues/agent-02.json using git show at the immutable source. closure-01 and closure-05 are saved applied results, both retaining earlier worker exit 143 failures in recovery; applied is not completion. Parent review remains held for coordinator review of all requirements and manual gates.",
+    "Reviewed original-baseline-to-source candidate diff and pinned-main-to-source dependencies. Overflow production implementation, public exports including AvatarPixelSize, source CSS, six-row showcase and mount, and existing browser suites are already present on pinned main and unchanged in the saved wave. No prerequisite implementation or API changes are needed for this extraction.",
+    "Excluded docs/avatar-group-port.md, examples/showcase/avatar_group.rs, tests/avatar_group.rs and tests/avatar_group.browser.mjs saved hunks: they concern AvatarGroup Tooltip wrapping and group roving focus, not this overflow assignment. No generated CSS, plans, checklist, ledger or integration commits were imported.",
+    "Pinned upstream raster references and an actual reference/port comparison remain missing; portrait fixtures are not raster evidence. Cross-browser shape/size, touch/device and manual assistive technology/spoken-output checks remain open. No approval or parent closure is inferred or supplied. These are migration closure gates, not claimed completed by this component preparation."
+  ],
+  "shared_changes": {
+    "docs/avatar-group-overflow-port.md": "Extracted only the saved overflow closure-01/05 evidence sections and replacement Blocked paragraph documenting missing raster references and deferred runtime/manual checks; this path has no unrelated group hunks.",
+    "tests/avatar_group_overflow.rs": "Extracted saved imports of Avatar and AvatarPixelSize and three overflow-only tests for inherited numeric size/shape, count-consistent localized label with custom text, and caller-sliced computed hidden count/order. Existing assertions are unchanged."
+  }
+}
