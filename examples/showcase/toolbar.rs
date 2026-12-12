@@ -4,7 +4,7 @@ use astryx_dioxus::{Button, ElementSize, SectionDivider, Toolbar, ToolbarOrienta
 
 use self::patterns::ToolbarPatterns;
 
-#[path = "../toolbar_patterns.rs"]
+#[path = "../toolbar_patterns/component.rs"]
 pub mod patterns;
 
 #[component]
