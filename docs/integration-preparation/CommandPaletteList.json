@@ -1,0 +1,68 @@
+{
+  "component": "CommandPaletteList",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-CommandPaletteList",
+  "commit": "2ece9fd417bd3a03ab8a83d72fe0c384efd2a98e",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/CommandPaletteList-closure-01.json",
+    "docs/command-palette-list-port.md",
+    "tests/command_palette_list.browser.mjs",
+    "tests/command_palette_list.rs",
+    "tests/command_palette_list_closure.browser.mjs",
+    "tests/fixtures/command-palette-list-closure/reference.html"
+  ],
+  "rust": ["command_palette_list", "command_palette"],
+  "browser": ["command_palette_list", "command_palette", "command_palette_list_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Component extraction whitespace check passed; staged diff check also passed before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/command_palette_list.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved list behavior and accessibility assertions parse; not browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/command_palette_list_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved raster comparison suite parses; no captures or runtime comparisons executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/CommandPaletteList-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Closure evidence JSON parsed using equivalent Python stdin code before committing."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "command_palette_list", "--test", "command_palette"],
+      "status": "not-run",
+      "detail": "Rust runtime checks deferred to coordinator; Cargo, dx, builds, and full CI were not run by instruction."
+    },
+    {
+      "command": ["node", "tests/command_palette_list.browser.mjs"],
+      "status": "not-run",
+      "detail": "All declared browser suites, including command_palette and command_palette_list_closure, await coordinator execution with bounded build resources; no Chrome or services started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was 99ceff61ae6a661921c244490da1a55cccaf191e. Created the component branch with git switch -c from the exact pinned base in this assigned worktree, committed extraction, then returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. The saved applied assignment is local integration only; no evidence was fabricated and no missing behavior was implemented.",
+    "Read saved .pi/agent-queues/agent-02.json at the immutable source: CommandPaletteList-closure-01 is applied at 28d2c2395ec24b9376946e6204ef2fe1d7213bf4; CommandPaletteList-parent-review remains held for coordinator review. No failed List assignment is recorded; all existing holds remain unchanged.",
+    "Compared the final saved wave against original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main. The six-file saved closure assignment is not already on pinned main; its existing production implementation, standalone item/group APIs, CSS, examples, exports, and showcase mount are present there. Extraction exactly preserves the six saved assignment files without unrelated parent/Input/Item/Group/Empty/Footer changes.",
+    "No generated CSS, queue plans, checklist, ledger, imports/exports, production props, showcase mounts, or other component hunks were extracted. Existing shared list/item/group styling and Toast-backed list examples are unchanged from pinned main.",
+    "Port notes retain pending-search verification as an existing migration gate, not a prerequisite of these synchronous standalone-list checks. That later work needs saved CommandPaletteWithOptions at 0109c0f and coordinator integration of src/lib.rs, src/typeahead/base_typeahead.rs, src/typeahead/base_typeahead/search.rs, src/typeahead/mod.rs, and src/typeahead/types.rs. None was ported here.",
+    "Raster suite and fixture are an offline pinned-source replay, not a published-site or executed React reference. Actual light/dark RGBA comparison remains unrun; hover/press paint, toasts and catalog framing are excluded. Published visual comparison and manual device/screen-reader checks remain open. Parent approval and closure remain with the coordinator."
+  ],
+  "shared_changes": {
+    "docs/command-palette-list-port.md": "Only the saved List assignment's two documentation hunks: extend its pinned-source inventory and describe real-item SSR, direct group/option AX assertions, source-replay raster scope, and unrun/manual gates. Existing pending-search blocker is preserved.",
+    "tests/command_palette_list.browser.mjs": "Only saved List assertions: compare standalone root class/role, require direct groups/options and no dialog ancestor, and resolve exact DOM nodes into the AX tree for named lists and selected/disabled rows. Original behavioral assertions remain intact.",
+    "tests/command_palette_list.rs": "Only saved List SSR hunk: import and render the existing CommandPaletteItem instead of a generic option div and assert its value and text. No shared API change.",
+    "tests/command_palette_list_closure.browser.mjs": "Entire new file belongs to the saved List closure assignment: compares flat states and grouped scroll endpoints to the List-specific independent fixture in light/dark with exact dimensions and decoded RGBA assertions. No other component suite changes."
+  }
+}
