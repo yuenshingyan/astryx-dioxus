@@ -528,7 +528,11 @@
       "examples/showcase.rs",
       "src/hooks/mod.rs",
       "src/lib.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "165d13b243aec9f41d2fe6648a2bc58664c0df70"
+    }
   },
   {
     "id": "prepare-ToggleButton",
