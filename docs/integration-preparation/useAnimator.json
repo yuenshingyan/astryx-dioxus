@@ -1,0 +1,44 @@
+{
+  "component": "useAnimator",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["use_entry_animation"],
+  "browser": [],
+  "dependencies": [
+    "createAnimator: supply the real attachable public factory under src/animator/ before extracting a usable useAnimator hook.",
+    "Shared motion foundation: src/motion/animator.js, src/motion/spring.js, src/motion/decay.js, src/motion/coast.js, src/motion/reduced_motion_plan.js, src/motion/uikit/springs.js and src/motion/uikit/scroll.js, plus the cross-fade timing integration in src/motion/uikit/timing.js. These owners are outside this assignment."
+  ],
+  "blockers": [
+    "The saved changes contain only blocked source audits, not a hook, factory, motion engine, focused tests or mounted playing-cards example. The required factory and shared engine are still absent on the pinned preparation base; extracting audit documents cannot supply a component implementation."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Clean pinned-base component branch checked before returning to detached QUEUE_TIP; no component implementation was extracted."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/useAnimator.json"],
+      "status": "passed",
+      "detail": "Preparation report schema and immutable source/base validated; this does not verify runtime behavior."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_entry_animation"],
+      "status": "not-run",
+      "detail": "Coordinator-only runtime execution. This existing adjacent regression suite is not focused useAnimator coverage. No focused useAnimator Rust or browser suite exists at source or base; focused lifecycle, channel, velocity/completion, reduced-motion and playing-cards interaction suites remain blocked on the real runtime. Cargo, dx, Chrome, browser suites and the shared check suite were not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was af0cd7d867aa6633d0f84e21b3e3e58fe07363ac. In the same assigned worktree, created prep/component-useAnimator exactly at fdf5313b379dd8fd7b66fbbd2999417881c833a5, inspected it, then returned to detached QUEUE_TIP before writing this report. The branch is retained unchanged at the base; there is no extraction commit or placeholder implementation.",
+    "Read the useAnimator assignments via git show of .pi/agent-queues/agent-04.json at the immutable saved-wave tip. Both closure assignments have saved applied audit commits (ff126d2b71b195ff3478a723f43d6014cf08e07a and bbdb5c1628c77d680b04921fb10e022faebcc519), preserving prior failed worker exit 143 results. Parent review remains held for the coordinator. Applied is not completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source and reviewed the final candidate diffs. The component-owned saved diff is only the two closure-evidence JSON files and docs/use-animator-port.md (158 added lines). They are absent on pinned main, so this is blocked rather than no-change. Both evidence files explicitly mark requirements 01 through 06 BLOCKED; their use_entry_animation declaration supplies no animator evidence.",
+    "Reviewed shared src/hooks/mod.rs and src/lib.rs imports/exports and examples/showcase.rs registration/mount hunks: they belong to other hooks/components, with no useAnimator entry. None was extracted. Source/base tree inspection found no animator CSS, fixtures, runtime or showcase to extract. The saved create-animator-port.md independently records the same missing shared engine/factory; it was read, not copied.",
+    "Preparation is NOT runtime verification or migration completion. No saved failure or hold is resolved. Manual touch/mouse device checks, screen-reader speech/focus evidence, pinned reference captures and actual raster comparison remain open; no visual or accessibility evidence is fabricated. Scope expansion or ownership relocation requires explicit approval if the prerequisite owners are not supplied separately. No API change, dependency addition or assertion weakening was attempted."
+  ],
+  "shared_changes": {}
+}

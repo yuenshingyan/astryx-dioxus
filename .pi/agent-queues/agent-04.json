@@ -330,7 +330,11 @@
       "examples/showcase.rs",
       "src/hooks/mod.rs",
       "src/lib.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "d1f34ac76cc2872c6f8df93e2465d783efc3155d"
+    }
   },
   {
     "id": "prepare-ChatLayout",
