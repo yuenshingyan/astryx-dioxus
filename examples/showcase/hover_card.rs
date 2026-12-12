@@ -22,6 +22,7 @@ pub(super) fn HoverCardExamples() -> Element {
             h2 { "HoverCard" }
             HoverCardShowcase {}
             HoverCardHookUsage {}
+            HoverCardHookPolicyProbe {}
             HoverCardEntitySummary {}
             HoverCardHookLinkPreview {}
             HoverCardInlineTextHoverCard {}
@@ -107,6 +108,78 @@ fn HoverCardHookUsage() -> Element {
                 alignment: Some(PopoverAlignment::Center),
                 ..Default::default()
             })}
+        }
+    }
+}
+
+// A direct-hook probe keeps policy checks independent of the component wrapper.
+#[component]
+fn HoverCardHookPolicyProbe() -> Element {
+    let mut focus_trigger = use_signal(HoverCardFocusTrigger::default);
+    let mut has_custom_delays = use_signal(|| false);
+    let mut is_roving_stop = use_signal(|| false);
+    let mut touch_trigger = use_signal(HoverCardTouchTrigger::default);
+    let mut is_enabled = use_signal(|| true);
+    let card = use_hover_card(HoverCardOptions {
+        focus_trigger: focus_trigger(),
+        touch_trigger: touch_trigger(),
+        is_enabled: is_enabled(),
+        delay: if has_custom_delays() { 650 } else { 300 },
+        hide_delay: if has_custom_delays() { 400 } else { 200 },
+        ..Default::default()
+    });
+    let show = card.clone();
+    let hide = card.clone();
+    rsx! {
+        div { id: "hover-hook-policy-probe",
+            h3 { "useHoverCard — Focus and timing policies" }
+            label {
+                "Focus policy "
+                select { id: "hover-hook-focus", onchange: move |event| {
+                    focus_trigger.set(match event.value().as_str() {
+                        "always" => HoverCardFocusTrigger::Always,
+                        "never" => HoverCardFocusTrigger::Never,
+                        _ => HoverCardFocusTrigger::Auto,
+                    });
+                },
+                    option { value: "auto", "Auto" }
+                    option { value: "always", "Always" }
+                    option { value: "never", "Never" }
+                }
+            }
+            label {
+                "Touch policy "
+                select { id: "hover-hook-touch", onchange: move |event| {
+                    touch_trigger.set(match event.value().as_str() {
+                        "tap" => HoverCardTouchTrigger::Tap,
+                        "none" => HoverCardTouchTrigger::None,
+                        _ => HoverCardTouchTrigger::Auto,
+                    });
+                },
+                    option { value: "auto", "Auto" }
+                    option { value: "tap", "Tap" }
+                    option { value: "none", "None" }
+                }
+            }
+            button { id: "hover-hook-enabled", onclick: move |_| is_enabled.toggle(),
+                "Toggle hover/focus enablement"
+            }
+            button { id: "hover-hook-delays", onclick: move |_| has_custom_delays.toggle(),
+                "Toggle 650/400 ms delays"
+            }
+            div { id: "hover-hook-direction",
+                div { id: card.r#ref().to_owned(), tabindex: if is_roving_stop() { 0 } else { -1 },
+                    onkeydown: move |event| {
+                        if event.key() == Key::ArrowRight {
+                            is_roving_stop.set(true);
+                        }
+                    },
+                    button { id: "hover-hook-child", "Preview project" }
+                }
+            }
+            {card.render_hover_card(rsx! { p { "Supplementary project details" } })}
+            button { id: "hover-hook-show", onclick: move |_| show.show(), "Show preview" }
+            button { id: "hover-hook-hide", onclick: move |_| hide.hide(), "Hide preview" }
         }
     }
 }

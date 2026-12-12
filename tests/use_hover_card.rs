@@ -70,4 +70,58 @@ fn renders_split_bindings_and_surface_overrides_with_a_css_anchor() {
         assert!(html.contains(&attribute), "missing {attribute}: {html}");
     }
     assert!(html.contains("<dt>Status</dt><dd>In review</dd>"), "{html}");
+    assert!(!html.contains("aria-label="), "unnamed group: {html}");
+}
+
+#[test]
+fn render_props_keep_the_owned_anchor_and_render_rich_children() {
+    let mut dom = VirtualDom::new(|| {
+        let card = use_hover_card(HoverCardOptions {
+            placement: LayerPlacement::Above,
+            alignment: PopoverAlignment::Center,
+            ..Default::default()
+        });
+        // Exhaustively construct the public render props: there is no positioning opt-out.
+        let props = HoverCardRenderProps {
+            placement: Some(LayerPlacement::Below),
+            alignment: Some(PopoverAlignment::End),
+            class: Some("rich-preview".to_owned()),
+            style: Some("position-anchor:--caller-anchor;color:inherit".to_owned()),
+        };
+        rsx! {
+            a { id: card.interaction_ref(), style: "anchor-name:{card.anchor_id}",
+                href: "#documentation", "aria-describedby": card.described_by().to_owned(),
+                "Documentation"
+            }
+            {card.render_hover_card_with_props(rsx! {
+                article {
+                    h3 { "Documentation" }
+                    p { "Team practices and release notes." }
+                }
+            }, props)}
+            output { "{card.anchor_id}" }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let (_, rest) = html.split_once("<output>").expect("anchor name");
+    let (anchor, _) = rest.split_once("</output>").expect("anchor name");
+    assert!(
+        html.contains(&format!("style=\"anchor-name:{anchor}\"")),
+        "{html}"
+    );
+    assert!(
+        html.contains(&format!(
+            "style=\"position-anchor:--caller-anchor;color:inherit;position-anchor:{anchor}\""
+        )),
+        "hook anchor wins over caller styling: {html}"
+    );
+    for expected in [
+        "data-placement=\"below\"",
+        "data-alignment=\"end\"",
+        "class=\"astryx-popover astryx-hover-card rich-preview\"",
+        "<article><h3>Documentation</h3><p>Team practices and release notes.</p></article>",
+    ] {
+        assert!(html.contains(expected), "missing {expected}: {html}");
+    }
 }

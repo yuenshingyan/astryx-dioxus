@@ -1,0 +1,11 @@
+{
+  "assignment": "useHoverCard-closure-05",
+  "requirements": {
+    "useHoverCard:05": "Rust hook_defaults_are_above_center_auto_and_300_200_ms and hook_serializes_touch_policies_and_disabled_implicit_triggers assert default auto and all touch policy attributes. Browser use_hover_card_closure completes CDP touch taps on the direct hook: native clicks still arrive; auto leaves an actionable button closed, auto opens an aria-disabled button and a role-less non-action trigger, tap opens the action button, and none keeps both action and aria-disabled buttons closed after 750ms. The touch fixture assigns width/height without replacing inline CSS; an exact anchor-name equality assertion verifies it preserves the hook-owned positioning binding before the unchanged 24 geometry comparisons.",
+    "useHoverCard:06": "Rust asserts is_enabled defaults true and serializes false. Browser use_hover_card_closure verifies enabled hover/focus opening, toggles the hook off and asserts hover and focus remain closed after 750ms each, then re-enables and asserts focus opens again.",
+    "useHoverCard:07": "Rust hook_controlled_visibility_overrides_initial_visibility asserts all six combinations of None/Some(false)/Some(true) and initial false/true, effective data-open and controlled marker presence, plus omitted/default-closed option values. Browser use_hover_card starts uncontrolled closed, opens via focus and hides after focus departure; controlled true opens and survives imperative hide plus hover departure; controlled false hides and rejects show, focus and hover. Existing hover_card suite verifies initially open direct-hook Alex Morgan.",
+    "useHoverCard:08": "Browser use_hover_card asserts exact Shown/hidden counts for repeated show/hide calls, uncontrolled focus transitions and controlled true/false updates, and verifies hide cancels a pending hover show. Browser use_hover_card_closure measures beforetoggle timestamps for imperative show and hide, asserting each occurs in less than 350ms despite configured 650/400ms intent delays. These are declared executable assertions, not locally executed browser results."
+  },
+  "rust": ["use_hover_card", "use_hover_card_closure"],
+  "browser": ["use_hover_card", "use_hover_card_closure", "hover_card"]
+}
