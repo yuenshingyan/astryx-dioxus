@@ -592,7 +592,11 @@
       "tests/toast.browser.mjs",
       "tests/toast_closure.browser.mjs",
       "tests/toast_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "38f40926d03736739290807f5bdedca8ab471dfc"
+    }
   },
   {
     "id": "prepare-ChatComposer",
