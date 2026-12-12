@@ -381,7 +381,11 @@
       "tests/command_palette_list.browser.mjs",
       "tests/command_palette_list.rs",
       "tests/command_palette_list_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "1f9bd21c5d3a4551e2e68c34d10810b0877f6125"
+    }
   },
   {
     "id": "prepare-DropdownMenuGroup",
