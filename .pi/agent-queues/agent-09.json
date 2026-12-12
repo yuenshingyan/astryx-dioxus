@@ -242,7 +242,11 @@
       "tests/context_menu.browser.mjs",
       "tests/context_menu_item.browser.mjs",
       "tests/context_menu_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "15840062bf0dccf075d7351313eb8d7bdcd4eb13"
+    }
   },
   {
     "id": "prepare-useAppShellMobile",
