@@ -115,6 +115,36 @@ fn explicit_sizes_cascade_and_section_owns_variants_and_divider_edges() {
 }
 
 #[test]
+fn toolbar_size_is_scoped_to_its_children_not_siblings() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            SizeProvider { size: ElementSize::Large,
+                Toolbar { label: "Compact card actions", size: ElementSize::Small,
+                    start_content: rsx! { Button { label: "Filter" } },
+                    end_content: rsx! { Button { label: "Add" } },
+                }
+                div { id: "outside-toolbar", InheritedControls {} }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    let (toolbar, outside) = html.split_once("id=\"outside-toolbar\"").unwrap();
+    assert_control_size(toolbar, "astryx-toolbar", "sm", 1);
+    assert_control_size(toolbar, "astryx-button", "sm", 2);
+    for class in [
+        "astryx-button",
+        "astryx-text-input",
+        "astryx-tab-list",
+        "astryx-tab",
+        "astryx-selector__control",
+    ] {
+        assert_control_size(outside, class, "lg", 1);
+    }
+    assert!(!toolbar.contains("<nav"), "{toolbar}");
+}
+
+#[test]
 fn toolbar_uses_the_full_gap_scale() {
     const GAPS: [(SpacingStep, &str); 11] = [
         (SpacingStep::Zero, "0"),
@@ -165,6 +195,48 @@ fn toolbar_names_three_slots_and_passes_size_to_buttons() {
         assert!(html.contains(expected), "missing {expected}: {html}");
     }
     assert_eq!(html.matches("data-size=\"sm\"").count(), 2, "{html}");
+}
+
+#[test]
+fn center_only_toolbar_keeps_three_lanes_even_with_vertical_navigation() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Toolbar { label: "Centered actions", orientation: ToolbarOrientation::Vertical,
+                center_content: rsx! { Button { label: "Center action" } },
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("aria-label=\"Centered actions\""), "{html}");
+    assert!(html.contains("aria-orientation=\"vertical\""), "{html}");
+    assert!(html.contains("data-center=\"true\""), "{html}");
+    let start = html.find("class=\"astryx-toolbar__start\"").unwrap();
+    let center = html.find("class=\"astryx-toolbar__center\"").unwrap();
+    let end = html.find("class=\"astryx-toolbar__end\"").unwrap();
+    assert!(start < center && center < end, "{html}");
+    assert!(!html[start..center].contains("Center action"), "{html}");
+    assert!(html[center..end].contains("Center action"), "{html}");
+    assert!(!html[end..].contains("Center action"), "{html}");
+}
+
+#[test]
+fn start_only_toolbar_omits_center_and_end_lanes() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            Toolbar { label: "Start actions",
+                start_content: rsx! { Button { label: "Apply" } },
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    let html = render(&dom);
+    assert!(html.contains("aria-label=\"Start actions\""), "{html}");
+    assert!(html.contains("class=\"astryx-toolbar__start\""), "{html}");
+    assert!(html.contains("Apply"), "{html}");
+    assert!(!html.contains("astryx-toolbar__center"), "{html}");
+    assert!(!html.contains("astryx-toolbar__end"), "{html}");
+    assert!(!html.contains("data-center="), "{html}");
 }
 
 #[test]
