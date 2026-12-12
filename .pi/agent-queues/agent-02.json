@@ -696,7 +696,11 @@
       "src/lightbox/use_lightbox.rs",
       "tests/lightbox.browser.mjs",
       "tests/lightbox.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "cedd2d41472f7e38308d8568d1a10d892e75be6a"
+    }
   },
   {
     "id": "prepare-useMenuPress",
