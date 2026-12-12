@@ -1,6 +1,6 @@
 {
   "component": "BottomSheet",
-  "status": "request",
+  "status": "blocked",
   "prepared_commit": "cfb16c979c640c7471d926bea9f940f4abf96b84",
   "main_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
   "rust": ["bottom_sheet"],
@@ -15,6 +15,8 @@
     "Retain pinned appearance blockers: reproducible captures of both pinned React flow templates at every step with fixed viewport/theme/fonts/browser, matching Rust captures and an executable raster comparison remain required. Native select/checkbox adaptation is not faithful upstream RadioList/CheckboxList artwork; the doc's different-heights requirement versus all-hug TSX discrepancy still needs review. Real iOS/Android keyboard and touch checks, spoken-output accessibility evidence, cross-engine focus/native top-layer and old-engine fallback checks remain open. Upstream inertial settling, routine exit motion, delayed keyboard compensation, local short-viewport cutoff and same-DOM-mutation-batch replacement limitations remain unresolved by this automated request.",
     "BottomSheet-parent-review remains held: Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first. Any API/structure adaptation or deprecated-inclusion approval remains coordinator-owned and is not supplied by these tests. This review permits only the configured focused runtime gate with all declared suites intact; no Cargo, dx, Chrome, builds or runtime gate was run by this reviewer. Receipt is initially null. Automated success cannot close manual, visual/raster, accessibility, API-approval or parent-review gates, establish full CI on an exact publication head, authorize publication or mark migration complete."
   ],
-  "blockers": [],
-  "receipt": null
+  "blockers": [
+    "Runtime verification blocked for BottomSheet: CalledProcessError: Command '['node', 'tests/bottom_sheet.browser.mjs']' returned non-zero exit status 1."
+  ],
+  "receipt": "534af4db8905d86b4175023916158fd88a32ba353d82fd7e4765ce7651dcff27"
 }
