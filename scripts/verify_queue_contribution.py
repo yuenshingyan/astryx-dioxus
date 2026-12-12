@@ -2,6 +2,7 @@
 """Run focused tests against the staged queue contribution."""
 
 import argparse
+import json
 import os
 import shutil
 import signal
@@ -28,6 +29,8 @@ BROWSER_TARGETS = {
     "text": ("text_patterns", "TEXT_URL"),
 }
 MANUAL_SUITES = {"stack_published", "tooltip_safari"}
+EVIDENCE_DIR = "docs/closure-evidence/"
+QUEUE_DIR = ".pi/agent-queues/"
 
 
 def selection(changed, candidates):
@@ -176,12 +179,14 @@ def run_browser(suites, env):
                     run_browser_suite(name, example, {**env, variable: url, "CDP_URL": cdp_url})
 
 
-def git_paths(*args):
-    return set(subprocess.check_output(["git", *args, "-z"], text=True).split("\0")) - {""}
+def git_paths(command, *args):
+    return set(subprocess.check_output(["git", command, "-z", *args], text=True).split("\0")) - {""}
 
 
-def verify_selection(changed, tracked, name="staged contribution"):
+def verify_selection(changed, tracked, name="staged contribution", explicit=((), ())):
     implementation, browser_required, rust, browser = selection(changed, tracked)
+    rust = sorted(set(rust).union(explicit[0]))
+    browser = sorted(set(browser).union(explicit[1]))
     if browser_required and not browser:
         raise ValueError(f"No focused browser suite selected for JS or CSS changes in {name}. Add a browser regression test.")
     if implementation and not rust and not browser:
@@ -193,29 +198,164 @@ def git_text(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 
 
-def verify_batch_coverage(tracked):
+def merge_tips():
     merge_head = Path(git_text("rev-parse", "--git-path", "MERGE_HEAD"))
-    if not merge_head.is_file():
-        return
-    tips = merge_head.read_text().splitlines()
+    return merge_head.read_text().split() if merge_head.is_file() else []
+
+
+def tip_changes(tip):
+    base = git_text("merge-base", "HEAD", tip)
+    return git_paths("diff", "--no-renames", "--name-only", base, tip)
+
+
+def verify_batch_coverage(tracked):
+    tips = merge_tips()
     if len(tips) < 2:
         return
     # A neighbor's test must not make an untested assignment eligible.
     for tip in tips:
-        base = git_text("merge-base", "HEAD", tip)
-        changed = git_paths("diff", "--no-renames", "--name-only", base, tip)
-        verify_selection(changed, tracked, f"batch contribution {tip[:8]}")
+        verify_selection(tip_changes(tip), tracked, f"batch contribution {tip[:8]}")
+
+
+def git_blob(ref):
+    try:
+        return subprocess.check_output(["git", "show", ref])
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"Cannot read {ref}; expected a Git blob.") from error
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
+def invalid_json_constant(value):
+    raise ValueError(f"invalid constant {value}")
+
+
+def read_json(blob, source):
+    try:
+        return json.loads(blob.decode("utf-8"), object_pairs_hook=unique_object,
+                          parse_constant=invalid_json_constant)
+    except ValueError as error:
+        raise ValueError(f"Invalid JSON in {source}: {error}") from error
+
+
+def string_list(value):
+    return isinstance(value, list) and all(isinstance(item, str) and item.strip() for item in value)
+
+
+def queue_requirements():
+    assignments = {}
+    for path in sorted(git_paths("ls-tree", "-r", "--name-only", "HEAD", "--", QUEUE_DIR)):
+        if Path(path).parent != Path(QUEUE_DIR) or not Path(path).match("agent-*.json"):
+            continue
+        ref = f"HEAD:{path}"
+        plan = read_json(git_blob(ref), ref)
+        if not isinstance(plan, list):
+            raise ValueError(f"Expected an assignment array in {ref}.")
+        for entry in plan:
+            assignment = entry.get("id") if isinstance(entry, dict) else None
+            if not isinstance(assignment, str) or not assignment.strip():
+                raise ValueError(f"Expected an assignment ID in {ref}.")
+            requirements = entry.get("requirements")
+            if not string_list(requirements) or len(set(requirements)) != len(requirements):
+                raise ValueError(f"Expected unique requirement IDs for {assignment} in {ref}.")
+            if assignment in assignments:
+                raise ValueError(f"Duplicate assignment ID {assignment!r} in committed queue plans.")
+            assignments[assignment] = set(requirements)
+    return assignments
+
+
+def evidence_paths(changed):
+    return {path for path in changed if path.startswith(EVIDENCE_DIR) and path.endswith(".json")}
+
+
+def evidence_suites(blob, path, assignments, tracked):
+    report = read_json(blob, path)
+    if not isinstance(report, dict) or report.keys() != {"assignment", "requirements", "rust", "browser"}:
+        raise ValueError(f"{path}: expected exactly the assignment, requirements, rust, and browser fields.")
+    assignment = report["assignment"]
+    if Path(path).parent != Path(EVIDENCE_DIR) or assignment != Path(path).name.removesuffix(".json"):
+        raise ValueError(f"{path}: assignment must match the evidence filename.")
+    if assignment not in assignments:
+        raise ValueError(f"{path}: unknown assignment {assignment!r} in committed queue plans.")
+    summaries = report["requirements"]
+    if not isinstance(summaries, dict) or any(
+        not isinstance(summary, str) or not summary.strip() for summary in summaries.values()
+    ):
+        raise ValueError(f"{path}: requirements must map IDs to nonempty evidence summaries.")
+    missing = assignments[assignment] - summaries.keys()
+    unexpected = summaries.keys() - assignments[assignment]
+    if missing or unexpected:
+        raise ValueError(f"{path}: requirement IDs differ from the committed queue plan "
+                         f"(missing: {', '.join(sorted(missing)) or 'none'}; "
+                         f"unexpected: {', '.join(sorted(unexpected)) or 'none'}).")
+    for kind, suffix in (("rust", ".rs"), ("browser", ".browser.mjs")):
+        if not string_list(report[kind]):
+            raise ValueError(f"{path}: {kind} must be an array of suite names.")
+        for name in report[kind]:
+            if name in MANUAL_SUITES:
+                raise ValueError(f"{path}: {name!r} is a manual suite.")
+            if "/" in name or f"tests/{name}{suffix}" not in tracked:
+                raise ValueError(f"{path}: unknown tracked {kind} suite {name!r}.")
+    if not report["rust"] and not report["browser"]:
+        raise ValueError(f"{path}: declare at least one executable suite.")
+    return report["rust"], report["browser"]
+
+
+def verify_closure_selection(changed, tracked):
+    tips = merge_tips()
+    contributions = ((tip, tip_changes(tip)) for tip in tips) if tips else [(None, changed)]
+    staged_reports = evidence_paths(changed)
+    seen = set()
+    assignments = None
+    rust, browser = set(), set()
+    for tip, paths in contributions:
+        if not paths:
+            continue
+        name = f"merge contribution {tip[:8]}" if tip else "staged contribution"
+        reports = evidence_paths(paths)
+        if len(reports) != 1:
+            raise ValueError(f"{name}: expected exactly one changed {EVIDENCE_DIR}<assignment_id>.json "
+                             f"(found {len(reports)}).")
+        path = reports.pop()
+        if path in seen or path not in staged_reports:
+            raise ValueError(f"{name}: {path} must be a distinct staged closure evidence report.")
+        blob = git_blob(f":{path}")
+        # Validate what the worker supplied and what will be committed, not the working tree.
+        if tip and git_blob(f"{tip}:{path}") != blob:
+            raise ValueError(f"{name}: {path} differs from the worker's closure evidence report.")
+        if assignments is None:
+            assignments = queue_requirements()
+        worker_rust, worker_browser = evidence_suites(blob, path, assignments, tracked)
+        verify_selection(paths, tracked, name, (worker_rust, worker_browser))
+        seen.add(path)
+        rust.update(worker_rust)
+        browser.update(worker_browser)
+    if staged_reports - seen:
+        raise ValueError(f"Unexpected staged closure evidence: {', '.join(sorted(staged_reports - seen))}.")
+    return verify_selection(changed, tracked, explicit=(rust, browser))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="List selected suites without running them.")
+    parser.add_argument("--require-closure-evidence", action="store_true",
+                        help="Require a complete staged closure evidence report per contribution.")
     args = parser.parse_args()
     changed = git_paths("diff", "--cached", "--no-renames", "--name-only")
     tracked = git_paths("ls-files", "tests")
     try:
-        verify_batch_coverage(tracked)
-        rust, browser = verify_selection(changed, tracked)
+        if args.require_closure_evidence:
+            rust, browser = verify_closure_selection(changed, tracked)
+        else:
+            verify_batch_coverage(tracked)
+            rust, browser = verify_selection(changed, tracked)
     except ValueError as error:
         parser.exit(1, f"{error}\n")
     print(f"Focused Rust: {', '.join(rust) or 'none'}; browser: {', '.join(browser) or 'none'}", flush=True)
