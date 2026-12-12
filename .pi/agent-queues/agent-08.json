@@ -702,7 +702,11 @@
       "tests/segmented_control.rs",
       "tests/segmented_control_item.browser.mjs",
       "tests/segmented_control_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "0917eaf9d6108a4f8ee0380b5132ed0c35ab9096"
+    }
   },
   {
     "id": "prepare-CodeBlock",
