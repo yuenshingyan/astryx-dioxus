@@ -1,0 +1,68 @@
+{
+  "component": "AvatarGroup",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-AvatarGroup",
+  "commit": "8ad5ef2e893ccadff9121077354ea2ba9039b2dd",
+  "worktree": null,
+  "files": [
+    "docs/avatar-group-port.md",
+    "docs/closure-evidence/AvatarGroup-closure-04.json",
+    "examples/showcase/avatar_group.rs",
+    "tests/avatar_group.browser.mjs",
+    "tests/avatar_group.rs"
+  ],
+  "rust": ["avatar_group"],
+  "browser": ["avatar_group"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check"],
+      "status": "passed",
+      "detail": "Ran on the component extraction before committing; no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/avatar_group.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, run on the extracted component branch; browser assertions were not executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/AvatarGroup-closure-04.json'))"],
+      "status": "passed",
+      "detail": "Parsed the extracted saved evidence; this does not validate its runtime claims."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "avatar_group"],
+      "status": "not-run",
+      "detail": "Rust runtime/build checks are reserved for the coordinator under bounded build resources."
+    },
+    {
+      "command": ["node", "tests/avatar_group.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite and showcase build were deferred to the coordinator; no Chrome, dx, services, or Cargo were started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/AvatarGroup.json"],
+      "status": "passed",
+      "detail": "Report validation passed after returning to detached QUEUE_TIP; preparation only."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was a2706635667596fe3cf1d6056b57bb49ce0f02ba. Created the component branch exactly from the pinned main base in this same assigned worktree, committed the extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No production behavior was implemented, APIs changed, assertions weakened, or historical evidence rewritten.",
+    "Read AvatarGroup assignments with git show at the immutable saved-wave tip: AvatarGroup-closure-04 was applied as 22fb642504a0c479e3f1a6917f638d44b3fa301e; AvatarGroup-parent-review remains held for coordinator review and all applicable closure gates. No failed AvatarGroup assignment is recorded; applied is not completion.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main against the saved tip. The five selected files still have saved differences on pinned main, so this is not no-change. Reviewed the additional final Tab-navigation hunk from f3694b05784a2dd0f3f3ff74bcfac8224149d9f4: despite its Avatar assignment origin it asserts AvatarGroup's single-tab-stop contract and is retained as group coverage.",
+    "Pinned main already exports TooltipProps with options/wrap, mounts AvatarGroupExamples, and contains Avatar, AvatarGroupOverflow, HoverCard, tooltip wrapper styling, group geometry/context, focus controller, and card_metrics browser helper. No missing extraction prerequisite was identified by source comparison; runtime compatibility remains unverified.",
+    "No changes to src/avatar_group, src/avatar, src/tooltip, src/hover_card, token-avatar CSS, or browser helper were needed relative to pinned main. No generated CSS, plans, checklist, ledger, fixture assets, or showcase root mount changes were extracted.",
+    "Excluded docs/avatar-group-overflow-port.md and tests/avatar_group_overflow.rs: their saved hunks belong to AvatarGroupOverflow closure assignments, not group wrapper coverage. Shared candidate scopes were not treated as ownership proof.",
+    "Existing missing gates remain: published upstream/port screenshot parity, other-browser coverage, manual assistive-technology checks, and coordinator parent approval. Geometry/DOM assertions are not raster or spoken-output evidence. Full CI, Rust/browser execution, and showcase build remain not-run here; the coordinator must verify before publishing."
+  ],
+  "shared_changes": {
+    "docs/avatar-group-port.md": "Only the wrapped-avatars section changes: replaces the obsolete Tooltip API blocker with saved verification notes using the existing wrap API; preserves other checkpoint text and unverified gates.",
+    "examples/showcase/avatar_group.rs": "Adds TooltipProps import and third profile binding, renames the group preview heading, and adds the Tooltip-wrapped third Avatar with its built-in tooltip disabled. Existing overflow examples and unrelated showcase mounts remain unchanged.",
+    "tests/avatar_group.browser.mjs": "Retains the final saved group-only diff: focus readiness and Tab exit/re-entry assert the group's single-tab-stop contract; preview selectors, three-member geometry, tooltip count/name/description, HoverCard reveal and ArrowRight focus assertions cover group wrapper overlap. No neighboring Avatar or overflow suites were extracted.",
+    "tests/avatar_group.rs": "Adds only TooltipProps import and the saved wrapper-tooltip SSR test for group size/shape inheritance, link identity, and exactly one tooltip. Existing HoverCard/group tests remain intact."
+  }
+}

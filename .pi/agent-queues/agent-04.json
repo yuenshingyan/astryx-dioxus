@@ -16,7 +16,11 @@
       "tests/avatar_group.browser.mjs",
       "tests/avatar_group.rs",
       "tests/avatar_group_overflow.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "63ce43bf7beb3e78b228885acc25e4d296d04c11"
+    }
   },
   {
     "id": "prepare-useLocale",
