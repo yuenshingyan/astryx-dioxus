@@ -1,0 +1,78 @@
+{
+  "component": "Grid",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Grid",
+  "commit": "631e3a0b0a0f1c284a6ce940c6598ac0bfea7d2f",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Grid-closure-09.json",
+    "docs/grid-port.md",
+    "tests/fixtures/grid-closure/README.md",
+    "tests/fixtures/grid-closure/reference.html.gz",
+    "tests/fixtures/grid-closure/reference.tsx",
+    "tests/grid.browser.mjs",
+    "tests/grid_closure.browser.mjs",
+    "tests/grid_closure.rs"
+  ],
+  "rust": ["grid", "grid_closure"],
+  "browser": ["grid", "grid_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "631e3a0b0a0f1c284a6ce940c6598ac0bfea7d2f"],
+      "status": "passed",
+      "detail": "Extraction whitespace checked before commit and by preparation validator."
+    },
+    {
+      "command": ["node", "--check", "tests/grid.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, run on component branch; no Chrome started."
+    },
+    {
+      "command": ["node", "--check", "tests/grid_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, run on component branch; no raster comparison executed."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import gzip,hashlib,json; json.load(open('docs/closure-evidence/Grid-closure-09.json')); b=gzip.decompress(open('tests/fixtures/grid-closure/reference.html.gz','rb').read()); assert hashlib.sha256(b).hexdigest()=='a7ef35f71185ecda7e8c7fc5ba100ab506b79bfabe840f6c476556245c99d789'; assert b'476a3153417dbf75c565f7df05b0784e94ddd59e' in b"],
+      "status": "passed",
+      "detail": "Parsed saved evidence JSON, decompressed fixture, and checked its asserted digest and source pin on component branch. This does not regenerate upstream or prove raster parity."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "grid", "--test", "grid_closure"],
+      "status": "not-run",
+      "detail": "Runtime checks reserved for coordinator with bounded build resources; no Cargo, dx, Clippy, or WASM builds run."
+    },
+    {
+      "command": ["node", "tests/grid.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run existing geometry and native slider assertions; saved prior browser failures are not current passes."
+    },
+    {
+      "command": ["node", "tests/grid_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must run strict decoded-pixel comparisons in LTR/RTL against supplied reference. No browser or service started."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/Grid.json"],
+      "status": "passed",
+      "detail": "Report schema, retained branch, exact files, ancestry and whitespace validated after returning to detached QUEUE_TIP. Not runtime verification."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP=b93ff00d38d279767dba45bc0e92eb0c816ad4ab recorded before switching; same assigned worktree used throughout and returned detached to QUEUE_TIP before writing this report. Component branch created exactly from pinned base, with one extraction commit and no queue merges/cherry-picks.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied Grid-closure-09 is local integration only, not component completion or publication approval.",
+    "Read Grid assignments from .pi/agent-queues/agent-01.json with git show at immutable saved tip. Grid-closure-01 (Grid:01–04) and Grid-closure-05 (Grid:05–08) remain failed after browser checks; preserved recovery records include exit 143. Grid-parent-review remains held for coordinator review after every requirement and manual/prose gate. No failed patches recovered or implementation redone.",
+    "Compared saved final diff against original baseline and pinned main. Eight extracted paths differ from pinned main, so this is not no-change. Grid production sources, showcase grid.rs, component CSS, card_metrics.mjs helper and Figtree font compare byte-identically between pinned main and saved tip. Base already exports Grid/GridSpan APIs and mounts GridExamples; no missing extraction prerequisite identified.",
+    "GridSpan port-note changes and grid_span_closure browser suite are overlapping scope candidates owned by GridSpan assignments, not Grid. Excluded both; they reference separate grid-span fixtures. No imports/exports, production APIs, styles, showcase mounts, generated assets/astryx.css, plans, checklist or ledger were changed.",
+    "Saved evidence/port notes retain historical integration results and pending browser/raster reruns; those results were not reproduced here. Retained native Home/End slider interaction and inclusive narrow endpoint check exactly as saved, without further assertion changes.",
+    "Remaining gates: run focused Rust/browser and shared CI on exact extraction head; obtain Grid:06–08 upstream rendered comparisons; complete Grid:09–10 strict raster comparison; perform applicable manual device/screen-reader and other-engine checks; coordinator parent review and publication approval remain open. No manual, spoken-output, raster-pass or approval evidence fabricated."
+  ],
+  "shared_changes": {
+    "docs/grid-port.md": "Only Grid-owned hunks: split existing blocked verification into Grid:06–08 missing references versus Grid:09–10 pending executable comparison; append saved Grid-closure-09 reference/test description and historical slider-repair notes. No GridSpan documentation changes imported.",
+    "tests/grid.browser.mjs": "Only saved Grid resize interaction hunks: replace synthetic range event with native focused CDP Home/End endpoint helper, assert handler-updated/measured panel width, retain saved positive inclusive narrow-grid boundary and existing track/card/span assertions. No unrelated suites or new repair applied."
+  }
+}
