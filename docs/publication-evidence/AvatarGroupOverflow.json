@@ -1,0 +1,30 @@
+{
+  "component": "AvatarGroupOverflow",
+  "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/274",
+  "merge_commit": "d5b30b165123891baf0f1f7c2400d6ee8336fae9",
+  "publication_head": "cd44c235772599bf5efebf3c4a50e8d7ce90c1d5",
+  "verification_checkpoint": "c3b7aefe3891848995672d225673dab257bb5000",
+  "receipt_id": "f1b4af482987e03bbd260888fb98a56a3ee34c751819273feb02ca391e87c264",
+  "focused_checks": {
+    "rust": [
+      "avatar_group_overflow",
+      "avatar_group_overflow_closure"
+    ],
+    "browser": [
+      "avatar_group_overflow",
+      "avatar_group"
+    ],
+    "status": "passed",
+    "rechecked_after_reapplying": true,
+    "detail": "All exact declared Rust/browser suites were rerun successfully after reapplication onto current main; see the retained source review for scope and outstanding gates."
+  },
+  "ci": {
+    "head_push_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48995624132",
+    "pull_request_run": "https://github.com/yuenshingyan/astryx-dioxus/actions/runs/48995629287",
+    "status": "passed"
+  },
+  "merge_verification": "GitHub reports MERGED; fetched origin/main contains the exact publication head.",
+  "remaining_gates": [
+    "Preserve every outstanding manual, raster, API-approval and parent-review gate in https://github.com/yuenshingyan/astryx-dioxus/blob/c3b7aefe3891848995672d225673dab257bb5000/docs/integration-verification/AvatarGroupOverflow.json. No migration closure is claimed."
+  ]
+}
