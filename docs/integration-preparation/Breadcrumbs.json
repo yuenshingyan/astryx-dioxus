@@ -1,0 +1,40 @@
+{
+  "component": "Breadcrumbs",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Breadcrumbs",
+  "commit": "2b21a624ac71a8a37f0395e6b6c506278a1aeb5f",
+  "worktree": null,
+  "files": [
+    "docs/breadcrumbs-port.md",
+    "docs/closure-evidence/Breadcrumbs-closure-01.json",
+    "docs/closure-evidence/Breadcrumbs-closure-05.json",
+    "tests/breadcrumbs.browser.mjs",
+    "tests/breadcrumbs_closure.rs"
+  ],
+  "rust": ["breadcrumbs", "breadcrumbs_closure"],
+  "browser": ["breadcrumbs"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Extraction whitespace check passed on the component branch."},
+    {"command": ["node", "--check", "tests/breadcrumbs.browser.mjs"], "status": "passed", "detail": "Saved browser suite syntax passed; no browser executed."},
+    {"command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/Breadcrumbs-closure-01.json', 'docs/closure-evidence/Breadcrumbs-closure-05.json']]"], "status": "passed", "detail": "Both extracted evidence manifests parsed successfully."},
+    {"command": ["cargo", "test", "--locked", "--test", "breadcrumbs", "--test", "breadcrumbs_closure"], "status": "not-run", "detail": "Runtime Rust checks deferred to coordinator; no Cargo or builds run."},
+    {"command": ["node", "tests/breadcrumbs.browser.mjs"], "status": "not-run", "detail": "Runtime browser checks deferred to coordinator; no Chrome or service started."}
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. Retained saved tests and evidence without implementing behavior or weakening assertions.",
+    "QUEUE_TIP was 969af488c4cf13f4321dcf5e0d690b96042a6173. Created the component branch directly from the immutable preparation base in this assigned worktree and returned to detached QUEUE_TIP before writing this report.",
+    "Reviewed Breadcrumbs assignments via git show at the saved-wave tip in .pi/agent-queues/agent-04.json. Closure-01 and closure-05 were applied locally only. Closure-09 (:09/:10) remains held after the saved coordinator check exited 143; its preserved recovery source is 9126c77835f98ff8d38d367e00d346348a0a4882. Parent review remains held and coordinator-owned.",
+    "The pinned base lacks the five extracted saved changes, so this is not no-change. Shared existing files match the original baseline before these additions. Production Breadcrumbs, BreadcrumbItem, component CSS, showcase recipes and base breadcrumbs Rust suite are identical between pinned base and saved tip.",
+    "Required public Breadcrumbs and DropdownMenu APIs, showcase mounts, and card_metrics.mjs browser helper exist on the pinned base. The saved DropdownMenu submenu-only modal naming/dismissal diff is not used by these flat sibling-menu tests and was not extracted. No imports, exports, styles, generated CSS or fixture changes are needed for this extraction.",
+    "Missing migration gates remain: reproducible pinned upstream raster captures with theme/font/viewport/browser settings and executable matching Rust pixel comparisons, including open menu; local icon illustration is not the pinned Heroicon. Other-browser and manual assistive-technology/device/spoken-output verification remain open. No approval or parent closure is claimed. These gates do not prevent extracting the existing behavioral tests."
+  ],
+  "shared_changes": {
+    "docs/breadcrumbs-port.md": "Only the saved closure-01 and closure-05 verification-review sections and closure Rust-suite command are added; existing checkpoint notes remain unchanged. Preserves visual blockers and coordinator-owned closure.",
+    "tests/breadcrumbs.browser.mjs": "Only the saved 28-line closure-05 assertion block is added: exact trail labels/destinations/current spans, decorative separator visibility, and arrow RTL transform. Existing assertions and browser helper import remain unchanged.",
+    "tests/breadcrumbs_closure.rs": "New file contains only Breadcrumbs closure-01/05 SSR tests for variants, arbitrary separators/rich children, five-level hierarchy, and linked ancestors/static current page. All imported public APIs already exist on the pinned base."
+  }
+}
