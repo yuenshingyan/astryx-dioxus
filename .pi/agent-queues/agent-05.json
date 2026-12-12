@@ -477,7 +477,11 @@
       "docs/closure-evidence/useTreeFocus-closure-01.json",
       "docs/use-tree-focus-port.md",
       "tests/use_tree_focus.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "50671c6c24c656e62bb23c0851bb412b0ce00131"
+    }
   },
   {
     "id": "prepare-useTableSortableState",

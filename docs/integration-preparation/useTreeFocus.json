@@ -1,0 +1,57 @@
+{
+  "component": "useTreeFocus",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useTreeFocus",
+  "commit": "7954403dc295f51041be36343ccdc9a97a194bae",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useTreeFocus-closure-01.json",
+    "docs/use-tree-focus-port.md",
+    "tests/use_tree_focus.browser.mjs"
+  ],
+  "rust": ["use_tree_focus"],
+  "browser": ["use_tree_focus"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "7954403dc295f51041be36343ccdc9a97a194bae"],
+      "status": "passed",
+      "detail": "Component extraction has no whitespace errors. Working-tree diff check also passed before commit."
+    },
+    {
+      "command": ["node", "--check", "tests/use_tree_focus.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax checked the extracted browser suite on the component branch; no browser was started."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; json.load(open('docs/closure-evidence/useTreeFocus-closure-01.json'))"],
+      "status": "passed",
+      "detail": "Parsed the extracted closure evidence with Python json.load; historical evidence is preserved, not newly verified."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_tree_focus"],
+      "status": "not-run",
+      "detail": "Rust runtime/build checks deferred to the coordinator under bounded build resources."
+    },
+    {
+      "command": ["node", "tests/use_tree_focus.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime checks deferred to the coordinator; Chrome, dx, and services were not started. The optional showcase bridge additionally needs example registration."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No missing behavior was implemented and no assertions were weakened.",
+    "QUEUE_TIP was e320fb51a5cbf18f099a92a5fb42c8d5b16f2959. Created the component branch in the same assigned worktree from exactly the pinned base, committed extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Reviewed the useTreeFocus entries in saved .pi/agent-queues/agent-05.json via git show at the immutable source. closure-01 was applied as 3b07624d188d9185321aa5e4f4c0161a694afdc5, not completed migration. closure-05 (requirements 05–07) remains held after a failed Cargo check/worker exit 143; recovery source is 9126c77835f98ff8d38d367e00d346348a0a4882 and recovery worktree is /var/folders/bl/n_dlzywd2s7dp53_58j9gz380000gn/T/pi-agent-queues-8zYBwl/agent-05-useTreeFocus-closure-05. No failed patch was recovered or retried. Parent review remains coordinator-held.",
+    "Reviewed the original-baseline-to-saved-tip diff and pinned-base comparison. All three extracted files retain exactly their saved content; these additions are absent from the pinned base, so this is not no-change. No queue integration commits were merged or cherry-picked.",
+    "Prerequisite blob comparisons between pinned base and saved tip were identical for src/hooks/use_tree_focus.rs, src/hooks/use_tree_focus.js, src/hooks/use_tree_focus/dom.js, src/hooks/use_tree_focus/dom.rs, src/utils/typeahead_match.js, tests/use_tree_focus.rs, tests/card_metrics.mjs, and examples/showcase/use_tree_focus.rs. Base src/hooks/mod.rs already declares the hook; src/lib.rs already exports TreeFocusItem, UseTreeFocus, UseTreeFocusOptions, and use_tree_focus. No import/export extraction is required.",
+    "No shared files, CSS, generated assets/astryx.css, plans, checklist, or integration ledger were extracted. The hook owns no stylesheet or tokens. The existing SSR fixture directly mounts the example and the browser suite creates standalone DOM fixtures.",
+    "Preserved port-note gate: examples/showcase.rs does not register UseTreeFocusExamples; its optional USE_TREE_FOCUS_SHOWCASE_URL browser bridge check needs module/import/mount registration first. This does not prevent the standalone declared suites from executing. No showcase file was changed.",
+    "Manual focus-ring visibility, screen-reader tree/level/expanded/disabled announcements, Safari/Firefox native Tab/pointer checks, and visual indentation/focus/narrow-layout review remain unverified. No raster, device, spoken-output, approval, or parent-closure evidence is fabricated; coordinator review and applicable completion gates remain outstanding.",
+    "Full Cargo, Clippy, formatting, wasm/showcase and browser runtime checks were not run in this preparation task. Coordinator must verify the exact component commit and CI before publication."
+  ],
+  "shared_changes": {}
+}
