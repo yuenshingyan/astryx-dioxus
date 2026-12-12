@@ -101,6 +101,15 @@ pub(super) fn SectionExamples() -> Element {
                 dividers: vec![SectionDivider::Bottom],
                 div { style: "height:24px;", "Content-height surface" }
             }
+            div { id: "section-fluid-size-host", style: "width:480px;height:256px;",
+                Section { id: "section-fluid-size",
+                    width: SizeValue::from("calc(100% - 32px)"),
+                    height: SizeValue::from("calc(50% - 16px)"),
+                    max_width: SizeValue::from("min(90%, 320px)"),
+                    min_height: SizeValue::from(80),
+                    output { "Section dimensions are set by the caller." }
+                }
+            }
             h3 { "Section — Variants" }
             VStack { id: "section-variants", gap: SpacingStep::Six,
                 Section { padding: SpacingStep::Five, VariantContent { title: "Section", description: "White background." } }

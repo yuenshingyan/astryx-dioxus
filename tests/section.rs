@@ -33,6 +33,34 @@ fn outer_attributes_and_inner_theme_are_separate_without_added_semantics() {
 }
 
 #[test]
+fn omitted_variant_matches_explicit_section_without_card_or_landmark_markup() {
+    let default = render_element(rsx! { Section { p { "Page content" } } });
+    for (variant, name) in [
+        (SectionVariant::SECTION, "section"),
+        (SectionVariant::TRANSPARENT, "transparent"),
+        (SectionVariant::MUTED, "muted"),
+    ] {
+        let explicit = render_element(rsx! { Section { variant, p { "Page content" } } });
+        assert_eq!(
+            explicit,
+            default.replace(
+                "data-variant=\"section\"",
+                &format!("data-variant=\"{name}\"")
+            )
+        );
+    }
+    let (wrapper, contents) = default.split_once('>').unwrap();
+    let (surface, children) = contents.split_once('>').unwrap();
+    assert!(wrapper.starts_with("<div "));
+    assert!(surface.starts_with("<div "));
+    assert!(surface.contains("data-variant=\"section\""));
+    assert_eq!(children, "<p>Page content</p></div></div>");
+    for unwanted in ["astryx-card", "role=", "tabindex=", "aria-"] {
+        assert!(!default.contains(unwanted), "{default}");
+    }
+}
+
+#[test]
 fn preserves_caller_semantics_on_the_wrapper_and_reflects_each_divider() {
     for (side, suffix) in [
         (SectionDivider::Top, "top"),
@@ -141,15 +169,24 @@ fn settings_form_and_sidebar_keep_caller_semantics_and_distinct_surfaces() {
     let (form_attrs, form_content) = form.split_once('>').unwrap();
     assert!(form_attrs.contains("aria-labelledby=\"section-settings-form-title\""));
     assert!(form_content.contains("data-variant=\"section\""));
-    assert!(form_content.contains("for=\"section-settings-summary\""));
-    assert!(form_content.contains("type=\"checkbox\""));
-    assert!(form_content.contains("Send a weekly email summary"));
+    assert!(form_content.contains("astryx-stack--vertical"));
+    let (heading, control) = form_content.split_once("</h4>").unwrap();
+    assert!(heading.contains("id=\"section-settings-form-title\""));
+    assert!(heading.ends_with(">Email preferences"));
+    assert!(control.contains("for=\"section-settings-summary\""));
+    assert!(control.contains("id=\"section-settings-summary\""));
+    assert!(control.contains("type=\"checkbox\""));
+    assert!(control.contains("Send a weekly email summary"));
 
     let (_, sidebar) = sidebar.split_once("<aside ").unwrap();
     let (sidebar_attrs, sidebar_content) = sidebar.split_once('>').unwrap();
     assert!(sidebar_attrs.contains("aria-labelledby=\"section-settings-sidebar-title\""));
     assert!(sidebar_content.contains("data-variant=\"muted\""));
-    assert!(sidebar_content.contains("About summaries"));
+    assert!(sidebar_content.contains("astryx-stack--vertical"));
+    let (heading, body) = sidebar_content.split_once("</h4>").unwrap();
+    assert!(heading.contains("id=\"section-settings-sidebar-title\""));
+    assert!(heading.ends_with(">About summaries"));
+    assert!(body.contains("Weekly summaries group updates into one email."));
 }
 
 #[test]

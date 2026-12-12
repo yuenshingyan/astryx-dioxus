@@ -1,0 +1,9 @@
+{
+  "assignment": "Section-closure-01",
+  "requirements": {
+    "Section:01": "omitted_variant_matches_explicit_section_without_card_or_landmark_markup asserts default/explicit section equivalence, separate transparent and muted variants, nested caller content, and no Card or additional semantics. section_closure compares every RGBA pixel of light/dark showcase variant crops with reference captures replayed from the pinned Neutral colors and SectionVariants spacing, including the two-color backdrop showing through transparent.",
+    "Section:04": "settings_form_and_sidebar_keep_caller_semantics_and_distinct_surfaces asserts caller-named form and aside, heading-plus-Stack, associated checkbox label, and default form versus muted sidebar. section asserts label activation, distinct paint and 320px/240px wide/narrow sidebar widths; section_closure asserts 320×112, 306×112, 208×80 and 208×112 wrapper sizes as a fixed host changes size, exercising calc width/height, max-width and min-height clamps, and preserving a caller output child."
+  },
+  "rust": ["section"],
+  "browser": ["section", "section_closure"]
+}

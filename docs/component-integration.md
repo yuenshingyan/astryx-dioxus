@@ -24,6 +24,7 @@ counts from the last queue run. Saved `applied` means local integration only.
 | Divider | [#249](https://github.com/yuenshingyan/astryx-dioxus/pull/249) | `5d094598105706ed54be2bd39955404d20353ffd` |
 | Toolbar | [#250](https://github.com/yuenshingyan/astryx-dioxus/pull/250) | `4049bb81f2cd5ec8cb9668f1b4e9995b1e6a3070` |
 | ChatSystemMessage | [#252](https://github.com/yuenshingyan/astryx-dioxus/pull/252) | `b0bc17557354c5787e5802017501c03133f952fb` |
+| CommandPaletteFooter | [#253](https://github.com/yuenshingyan/astryx-dioxus/pull/253) | `6e715a9a6a6692b8d3e34a2577f3b08c289043e1` |
 
 All listed components had passing focused checks and both full CI runs before merge. Toolbar
 includes the shared-recipe entry-point fix. Existing completion blockers remain.
