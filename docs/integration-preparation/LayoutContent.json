@@ -1,0 +1,44 @@
+{
+  "component": "LayoutContent",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-LayoutContent",
+  "commit": "ee0bc22202c6043df0aef8fe57ebfcb6af6aa7b4",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/LayoutContent-closure-01.json",
+    "docs/closure-evidence/LayoutContent-closure-05.json",
+    "docs/layout-content-port.md",
+    "examples/showcase/layout_content.rs",
+    "tests/layout_content.browser.mjs",
+    "tests/layout_content.rs"
+  ],
+  "rust": ["layout_content"],
+  "browser": ["layout_content"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Extracted component changes passed whitespace validation on the component branch."},
+    {"command": ["node", "--check", "tests/layout_content.browser.mjs"], "status": "passed", "detail": "Saved browser suite parsed without running Chrome or services."},
+    {"command": ["python3", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/LayoutContent-closure-01.json', 'docs/closure-evidence/LayoutContent-closure-05.json']]"], "status": "passed", "detail": "Both extracted closure evidence files parsed as JSON."},
+    {"command": ["cargo", "test", "--locked", "--test", "layout_content"], "status": "not-run", "detail": "Focused Rust runtime suite reserved for coordinator; no Cargo or build commands run."},
+    {"command": ["node", "tests/layout_content.browser.mjs"], "status": "not-run", "detail": "Focused browser runtime suite reserved for coordinator with a built showcase; no browser or services started."}
+  ],
+  "notes": [
+    "QUEUE_TIP was 826a2fb4ddc77a7ccb9e77dc873e1d8d9eb7af42. Created the component branch with git switch -c from exactly the pinned base in this assigned worktree, committed extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are local integration outcomes only.",
+    "Read LayoutContent assignments from .pi/agent-queues/agent-10.json at the immutable source: closure-01 and closure-05 applied; parent-review held for coordinator. No failed LayoutContent assignment is recorded there; no holds or outcomes were reset.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved source, then pinned base to source. The six extracted paths retain unapplied saved changes; this is not no-change. They reproduce the final LayoutContent-specific changes from ba8c5820d89db0ba49979ecae56aab243eedf1b2 and 56ec61b60693a4886f30f3f00018d7a5ef48f88a without integration commits.",
+    "Production src/layout and layout CSS have no saved-wave differences against the pinned base. Existing exports, slot contexts, overflow/i18n behavior, spacing API, showcase import/mount and card_metrics.mjs browser helper are already available. Added fixtures use existing InsetExample props; no additional fixture files or prerequisites are needed for this extraction.",
+    "Other candidate layout/header/footer/panel paths belong to their independent coverage and were excluded. No production API, CSS, generated stylesheet, checklist, plans, integration ledger or showcase entry-point changes were extracted.",
+    "Matched upstream/port reference captures and executed raster comparisons for Basic and Showcase remain missing. Geometry/DOM/AX assertions do not prove appearance or spoken output. Keyboard scrolling, other browser engines, manual assistive-technology/device checks, real-modal reset coverage and coordinator parent approval remain open. Historical local-check claims in saved notes are not new preparation results.",
+    "Full CI, Rust formatting/lints, CSS freshness, example/Wasm checks and runtime suites were not run in preparation; coordinator must verify the exact component head before publication."
+  ],
+  "shared_changes": {
+    "docs/layout-content-port.md": "Only LayoutContent verification bullets and closure-01/05 handoff sections changed: describe saved tests and preserve raster/manual/runtime/parent gates. No sibling port notes extracted.",
+    "examples/showcase/layout_content.rs": "Only InsetBoundaryExamples additions: one nonzero clipped alignment fixture and eleven spacing overrides. All use existing LayoutContent/InsetExample APIs and existing showcase mount; no sibling recipes changed.",
+    "tests/layout_content.browser.mjs": "Only LayoutContent named-recipe geometry/scroll assertions and clipped/all-spacing fixture comparisons changed. Original assertions remain; browser helper and sibling suites unchanged.",
+    "tests/layout_content.rs": "Only three LayoutContent tests added for explicit scrolling, caller landmarks and named-recipe contents/bands. Existing imports and all original assertions retained; no sibling Rust tests extracted."
+  }
+}
