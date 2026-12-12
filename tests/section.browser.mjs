@@ -19,11 +19,28 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const stack = document.querySelector('#section-variants');
     const [first, second, third] = stack.children;
     const isSection = node => node.classList.contains('astryx-section-wrapper');
-    return [getComputedStyle(stack).rowGap, isSection(first), isSection(second),
-      !isSection(third) && isSection(third.firstElementChild),
-      ...[first, second, third.firstElementChild].map(wrapper =>
-        getComputedStyle(wrapper.firstElementChild.firstElementChild).rowGap)];
-  })()`), ['24px', true, true, true, '4px', '4px', '4px']);
+    const column = node => {
+      const {display, flexDirection, rowGap} = getComputedStyle(node);
+      return {display, flexDirection, rowGap};
+    };
+    return {
+      count: stack.childElementCount,
+      outer: column(stack),
+      directSections: [first, second, third].map(isSection),
+      transparentStack: {...column(third), count: third.childElementCount,
+        wrapsSection: isSection(third.firstElementChild)},
+      contentStacks: [first, second, third.firstElementChild].map(wrapper =>
+        column(wrapper.firstElementChild.firstElementChild)),
+    };
+  })()`), {
+    count: 3,
+    outer: {display: 'flex', flexDirection: 'column', rowGap: '24px'},
+    directSections: [true, true, false],
+    transparentStack: {display: 'flex', flexDirection: 'column', rowGap: 'normal',
+      count: 1, wrapsSection: true},
+    contentStacks: Array.from({length: 3}, () =>
+      ({display: 'flex', flexDirection: 'column', rowGap: '4px'})),
+  }, 'SectionVariants stacks three samples vertically, with an extra Stack around Transparent');
   const paint = await evaluate(`(() => {
     const group = document.querySelector('#section-variants');
     const surfaces = [...group.querySelectorAll('.astryx-section')];

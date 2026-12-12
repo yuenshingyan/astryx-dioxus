@@ -3650,8 +3650,10 @@
     },
     {
       "component": "CommandPaletteFooter",
-      "integration_status": "pending-review",
-      "dependency_review": "required",
+      "integration_status": "merged",
+      "dependency_review": "not-needed-for-merged-extraction",
+      "pull_request": "https://github.com/yuenshingyan/astryx-dioxus/pull/253",
+      "verified_main_merge": "6e715a9a6a6692b8d3e34a2577f3b08c289043e1",
       "candidate_paths": [
         "docs/closure-evidence/CommandPaletteFooter-closure-01.json"
       ],

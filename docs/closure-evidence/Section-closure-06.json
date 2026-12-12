@@ -1,0 +1,8 @@
+{
+  "assignment": "Section-closure-06",
+  "requirements": {
+    "Section:06": "named_examples_render_sections_and_caller_content asserts the Section — Variants heading, ordered section/muted/transparent surfaces, and pinned titles and descriptions. section asserts the 24px outer column gap, 20px insets, 4px content column gaps, and the extra vertical Stack around Transparent alone. section_closure captures the intact example and a source-derived replay of the pinned Neutral template in light and dark, checks reference fill and backdrop samples, and compares every RGBA pixel, including the rendered copy."
+  },
+  "rust": ["section"],
+  "browser": ["section", "section_closure"]
+}
