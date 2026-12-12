@@ -1,0 +1,51 @@
+{
+  "component": "Layout",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-Layout",
+  "commit": "8ec90e79f53fb5c564c262e2f604e86d6f037e82",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/Layout-closure-02.json",
+    "docs/closure-evidence/Layout-closure-06.json",
+    "docs/closure-evidence/Layout-closure-09.json",
+    "docs/closure-evidence/Layout-closure-13.json",
+    "docs/layout-port.md",
+    "examples/showcase/layout.rs",
+    "tests/layout.browser.mjs",
+    "tests/layout.rs",
+    "tests/layout_closure.browser.mjs",
+    "tests/layout_closure.rs"
+  ],
+  "rust": ["layout", "layout_closure"],
+  "browser": ["layout", "layout_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--check"], "status": "passed", "detail": "Extracted component changes passed whitespace validation before commit."},
+    {"command": ["node", "--check", "tests/layout.browser.mjs"], "status": "passed", "detail": "Syntax only; no browser started."},
+    {"command": ["node", "--check", "tests/layout_closure.browser.mjs"], "status": "passed", "detail": "Syntax only; no browser started."},
+    {"command": ["python3", "-B", "-"], "status": "passed", "detail": "Parsed all four extracted Layout closure-evidence JSON files with json.loads."},
+    {"command": ["git", "diff", "--quiet", "fdf5313b", "ec5ee244", "--", "src/layout", "assets/styles/components/layout.css"], "status": "passed", "detail": "Layout production modules and stylesheet match the pinned base; no implementation prerequisite needed for these verification additions."},
+    {"command": ["cargo", "test", "--locked", "--test", "layout", "--test", "layout_closure"], "status": "not-run", "detail": "Runtime Rust checks deferred to coordinator; no Cargo, dx, or builds run."},
+    {"command": ["node", "tests/layout.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator with bounded showcase/Chrome resources."},
+    {"command": ["node", "tests/layout_closure.browser.mjs"], "status": "not-run", "detail": "Browser runtime deferred to coordinator; no services or Chrome started."}
+  ],
+  "notes": [
+    "QUEUE_TIP was 8209c83e108c770cbf3b2fcac904ba200b9e9ea8. Created the component branch in this assigned worktree directly from the immutable preparation base; committed extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Full CI, Rust/browser runtime, formatting and example checks remain coordinator-owned and were not run here.",
+    "Read Layout assignments from .pi/agent-queues/agent-02.json at the immutable saved-wave tip. closure-02/06/09/13 have applied results but each preserves its earlier worker-exit-143 recovery failure. Layout-parent-review remains held for coordinator review; applied is not completion.",
+    "The selected saved diff is nonempty against both original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main. Extracted final saved blobs including the existing inset assertion repairs, without changing assertions or implementing behavior.",
+    "Reviewed region notes and candidate diffs: LayoutContent, LayoutFooter, LayoutHeader and LayoutPanel verification additions belong to separate assignments and were excluded. Header replay fixtures and region closure suites are not dependencies of the selected Layout suites. Selected browser suites import only the existing card_metrics.mjs helper and require no new fixture files.",
+    "Existing base exports supply Layout, its regions and SizeValue; the existing showcase LayoutExamples module, import and mount already exist. No imports/exports, shared showcase root, CSS, generated bundle, checklist, integration ledger or plans were changed.",
+    "Pinned appearance for Layout:09-16 remains open: reproducible matched upstream/Rust captures with recorded 4:3 framing, viewport, theme, loaded font, direction and device scale plus executable raster comparison are missing. DOM/AX/geometry assertions do not prove visual parity. Manual device, keyboard/screen-reader speech, other-engine and approval/parent closure gates remain unverified.",
+    "Existing port notes preserve List selected-row and additional Table adapters, overlay-wide inset reset gaps and Resizable/LayoutPanel motion/shared-props dependencies for migration completion. They are not required by this extraction's existing fixed-panel verification paths and were not implemented."
+  ],
+  "shared_changes": {
+    "docs/layout-port.md": "Only Layout closure-02/06/09/13 handoffs and saved integration-repair notes are appended to the existing Layout checkpoint. Preserve runtime deferrals and missing appearance gates; no region-component notes imported.",
+    "examples/showcase/layout.rs": "Only two saved Layout probe hunks: three percentage-arithmetic width cases used by Layout's browser suite and a nested default-inset fixture. Existing imports, recipes and mount stay unchanged.",
+    "tests/layout.browser.mjs": "All changed hunks are Layout-owned slot spacing, nested inset, width composition and named-recipe assertions from the recorded Layout assignments, including final saved panel-adjacent and Card inset repairs. No region closure assertions or fixture dependencies imported.",
+    "tests/layout.rs": "Only the saved omitted-versus-conditional Layout slot/open-edge test is added; region tests and public APIs are unchanged."
+  }
+}
