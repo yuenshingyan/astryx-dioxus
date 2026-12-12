@@ -1,0 +1,65 @@
+{
+  "component": "useLinkify",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useLinkify",
+  "commit": "22ab8815d85d3f4b08c491b87e5d5e77e6826e96",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useLinkify-closure-01.json",
+    "docs/closure-evidence/useLinkify-closure-05.json",
+    "docs/use-linkify-port.md",
+    "tests/use_linkify.browser.mjs",
+    "tests/use_linkify.rs",
+    "tests/use_linkify_closure.rs"
+  ],
+  "rust": ["use_linkify", "use_linkify_closure", "linkify"],
+  "browser": ["use_linkify"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Passed on the six-file component extraction before committing; working-tree diff --check also passed."
+    },
+    {
+      "command": ["node", "--check", "tests/use_linkify.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax check only, run on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/useLinkify-closure-01.json', 'docs/closure-evidence/useLinkify-closure-05.json']]"],
+      "status": "passed",
+      "detail": "Both extracted closure evidence files parsed as JSON."
+    },
+    {
+      "command": ["git", "diff", "--cached", "--exit-code", "ec5ee244", "--", "docs/closure-evidence/useLinkify-closure-01.json", "docs/closure-evidence/useLinkify-closure-05.json", "docs/use-linkify-port.md", "tests/use_linkify.browser.mjs", "tests/use_linkify.rs", "tests/use_linkify_closure.rs"],
+      "status": "passed",
+      "detail": "All six staged files exactly matched the immutable saved-wave source."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "use_linkify", "--test", "use_linkify_closure", "--test", "linkify"],
+      "status": "not-run",
+      "detail": "Runtime verification is coordinator-owned; Cargo/builds prohibited for this preparation."
+    },
+    {
+      "command": ["node", "tests/use_linkify.browser.mjs"],
+      "status": "not-run",
+      "detail": "Full browser runtime suite requires a rebuilt showcase and Chrome; neither started. Scanner-only execution also not repeated."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. No production behavior, API, assertions, or prerequisites were implemented or repaired.",
+    "QUEUE_TIP was 6cce6f9308deb6828824d38f325145de6db85454. Created the component branch exactly from the pinned main base in this assigned worktree, committed the extraction, and returned to detached QUEUE_TIP before writing this report.",
+    "Reviewed useLinkify assignments via git show at the saved-wave tip in .pi/agent-queues/agent-01.json. Closure-01 and closure-05 are saved applied results, each retaining earlier failed recovery (worker exit 143); parent review remains held for coordinator review. No plan or evidence outcomes rewritten.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 to source and pinned preparation base to source. The six extracted files contain additional saved changes, so this is not no-change. use_linkify_closure.rs exists on the original baseline but is absent on the pinned preparation base; its saved suite is restored unchanged.",
+    "Static prerequisite review: pinned base already contains src/link/use_linkify.rs and regex.js, LinkProvider and LinkRenderProps including forwarded handlers, public linkify exports, tests/linkify.rs, card_metrics.mjs, and comment/ticket mounts in examples/showcase/link.rs. src/link, link showcase files and tests/fixtures/link-neutral-reference.json have no base-to-source differences. No extraction dependency identified.",
+    "Shared candidates excluded: navigation.css changes disabled TopNavItem colors; docs/link-provider-port.md records LinkProvider closure and structured-destination blockers; tests/link.browser.mjs adds Link native-card navigation; tests/link_provider.browser.mjs adds provider reload assertions. None belongs to this useLinkify extraction; no shared-file hunks retained.",
+    "Existing migration limitation remains explicit in saved notes/evidence: native/SSR ECMAScript regex construction needs native dependency approval, Cargo manifest/lock authorization, and a regex compatibility policy. This is not required to extract the existing scanner-based tests and wasm scanner checks; no native parity claim is made.",
+    "Visual/raster comparison of comment/ticket wrapping and external indicator, non-Chromium verification, applicable manual-device/spoken-output gates, and coordinator parent approval remain open. DOM assertions are behavioral only; historical checks in saved port notes are not checks performed by this preparation.",
+    "Generated assets/astryx.css, plans, checklist, and integration ledger excluded. Full Rust/browser, WebAssembly showcase, CSS/format/Clippy and CI checks remain coordinator-owned and unrun here."
+  ],
+  "shared_changes": {}
+}

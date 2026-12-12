@@ -268,7 +268,11 @@
       "docs/link-provider-port.md",
       "tests/link.browser.mjs",
       "tests/link_provider.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "132bf79ceace5885fde2f53a5c3f72bc8995db8e"
+    }
   },
   {
     "id": "prepare-createPanGesture",
