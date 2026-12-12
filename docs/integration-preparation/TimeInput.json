@@ -1,0 +1,85 @@
+{
+  "component": "TimeInput",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-TimeInput",
+  "commit": "2f8c4c5fd6815053cc9f054e37d83d6adc4f34f4",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/TimeInput-closure-01.json",
+    "docs/closure-evidence/TimeInput-closure-05.json",
+    "docs/closure-evidence/TimeInput-closure-09.json",
+    "docs/closure-evidence/TimeInput-closure-13.json",
+    "docs/closure-evidence/TimeInput-closure-17.json",
+    "docs/time-input-port.md",
+    "examples/showcase/time_input.rs",
+    "src/time_input/typed_time.rs",
+    "tests/time_input.browser.mjs",
+    "tests/time_input_closure.browser.mjs",
+    "tests/time_input_closure.rs"
+  ],
+  "rust": ["time_input", "time_input_closure"],
+  "browser": ["time_input", "time_input_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Passed on the complete staged 11-file component extraction before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/time_input.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, on the extracted component branch; no browser execution."
+    },
+    {
+      "command": ["node", "--check", "tests/time_input_closure.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only, on the extracted component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-"],
+      "status": "passed",
+      "detail": "Parsed all five extracted TimeInput closure-evidence JSON files with json.load."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "time_input", "--test", "time_input_closure"],
+      "status": "not-run",
+      "detail": "Coordinator must run focused Rust suites with bounded build resources. No Cargo commands were run."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--lib", "time_input::typed_time::tests"],
+      "status": "not-run",
+      "detail": "Includes the extracted twelve-hour completeness unit assertion; runtime verification deferred."
+    },
+    {
+      "command": ["node", "tests/time_input.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator browser suite requiring showcase and CDP; no Chrome or services started."
+    },
+    {
+      "command": ["node", "tests/time_input_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Coordinator must verify the preserved blur/focus and fresh-recipe repairs; historical timeout reports are not passing evidence for this commit."
+    },
+    {
+      "command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/TimeInput.json"],
+      "status": "passed",
+      "detail": "Preparation report validator only; not runtime verification or migration completion."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was f547eec47ea8f0135fd9053450922198039494de. Created the component branch in this same assigned worktree directly from the pinned preparation base, committed the extraction, then returned to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. No missing behavior was implemented, assertions weakened, APIs changed, or prerequisites ported. Full CI, Rust formatting/lint/build checks, CSS checks and runtime/browser checks remain coordinator-owned and unrun here.",
+    "Read the TimeInput assignments in .pi/agent-queues/agent-10.json using git show at the immutable source. All five closure assignments have saved applied results, which mean local integration only; none records a failed assignment. TimeInput-parent-review remains held for coordinator review until all requirements and manual/prose gates are resolved.",
+    "The original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned main base have identical existing TimeInput port notes, showcase, typed_time and browser files. The five evidence files and two closure suites are additions absent from the base; therefore this is not no-change. Extracted all 11 allowed component-owned files exactly from the final saved source, not queue merge commits.",
+    "Reviewed imports/exports, production TimeInput, Field, InputGroup, FormLayout, locale support, browser helper and showcase mount. Required APIs and the existing TimeInputExamples mount are already on the base. Production component and its Field/InputGroup/FormLayout dependencies and relevant control CSS are unchanged between base and source; no shared extraction is needed. The saved i18n API additions are not imported by this delta.",
+    "No CSS or raster fixtures were part of this component delta. Generated assets/astryx.css, shared showcase registration, .pi plans, checklist and integration ledger were excluded. Every changed path is component-owned; there are no shared-file hunks.",
+    "Preserved migration blockers in saved evidence/notes: TimeInput:01-02, :12 sheet clause and :16 coarse constrained recipe require upstream-owned src/date_input/wheel.rs plus src/date_input/mod.rs registration (or explicit ownership approval), followed by TimeInput sheet integration and executable tests. Existing tests use supported surfaces and do not require that missing implementation to extract.",
+    "TimeInput:09 exact status_variant Tooltip remains pending approval to extend FieldStatusPlacement in src/field/component.rs and update exhaustive matches. Saved tests retain the existing has_status_tooltip adapter and attached/detached API, without claiming exact API completion.",
+    "Pinned appearance gates remain open: reproducible upstream captures with viewport, browser/version, locale, fonts, theme, pointer mode and capture procedure, followed by executable raster comparisons. DOM assertions do not prove visual parity. Physical open-picker/device-locale checks and screen-reader spoken-output checks remain unverified; no evidence fabricated."
+  ],
+  "shared_changes": {}
+}
