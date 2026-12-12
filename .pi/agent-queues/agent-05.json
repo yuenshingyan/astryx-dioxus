@@ -326,7 +326,11 @@
       "docs/closure-evidence/CheckIndicator-closure-05.json",
       "docs/closure-evidence/CheckIndicator-closure-09.json",
       "tests/check_indicator_closure.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "b3d25cb177a19dff9a3d8c55b8cb59bde27b55a3"
+    }
   },
   {
     "id": "prepare-useClipboard",

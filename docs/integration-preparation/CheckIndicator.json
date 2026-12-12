@@ -1,0 +1,61 @@
+{
+  "component": "CheckIndicator",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["check_indicator", "check_indicator_closure"],
+  "browser": ["check_indicator", "checkbox_indicator_closure"],
+  "dependencies": [
+    "CheckboxIndicator saved closure extraction must provide tests/checkbox_indicator_closure.browser.mjs and tests/fixtures/checkbox-indicator-closure/README.md plus reference.mjs on the preparation base. CheckIndicator-closure-05 explicitly declares that browser suite and relies on its assertThemeTargets, assertDirectSingleSelectionExample and pinned raster comparison. All three files exist at the saved-wave tip but are absent from the pinned main base and outside this assignment's allowed paths."
+  ],
+  "blockers": [
+    "Cannot prepare the saved evidence contract intact until the separately owned CheckboxIndicator browser suite and reference fixtures are available; do not omit its suite declaration, weaken assertions, or extract those prerequisites here."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/check-indicator-port.md", "docs/closure-evidence/CheckIndicator-closure-05.json", "docs/closure-evidence/CheckIndicator-closure-09.json", "tests/check_indicator_closure.rs"],
+      "status": "passed",
+      "detail": "Saved candidate diff has no whitespace errors."
+    },
+    {
+      "command": ["node", "--check", "tests/check_indicator.browser.mjs"],
+      "status": "passed",
+      "detail": "Syntax only on the pinned base; script is identical at source. No browser launched."
+    },
+    {
+      "command": ["python3", "-B", "-c", "import json, subprocess; [json.loads(subprocess.check_output(['git','show','ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:'+p])) for p in ['docs/closure-evidence/CheckIndicator-closure-05.json','docs/closure-evidence/CheckIndicator-closure-09.json']]"],
+      "status": "passed",
+      "detail": "Both immutable saved evidence files parse as JSON."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "check_indicator", "--test", "check_indicator_closure"],
+      "status": "not-run",
+      "detail": "Runtime/build checks prohibited for preparation; coordinator must run these suites after prerequisites and extraction."
+    },
+    {
+      "command": ["node", "tests/check_indicator.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser execution deferred to coordinator."
+    },
+    {
+      "command": ["node", "tests/checkbox_indicator_closure.browser.mjs"],
+      "status": "not-run",
+      "detail": "Missing prerequisite suite on pinned base; runtime and raster checks deferred to coordinator."
+    }
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion.",
+    "QUEUE_TIP was f22c0d4f6ac91c33cefc2c6154e1454d03ab853c. Created prep/component-CheckIndicator exactly at the pinned base in this same assigned worktree, inspected prerequisites, then returned to detached QUEUE_TIP before writing this report. The retained branch has no extraction commit and still points to fdf5313b379dd8fd7b66fbbd2999417881c833a5; no placeholder was committed.",
+    "Read .pi/agent-queues/agent-05.json using git show at the immutable source. Closure-05 and closure-09 saved applied results are 1883502099f78cd2b060d17a21d887c823bc9fa7 and 34fac56dce268d2f068b768764e9557b81ec9b41; both preserve earlier failed recovery results (worker exited with code 143). Parent review remains held for coordinator review. Applied does not mean completion.",
+    "Baseline-to-source and pinned-base-to-source candidate diffs both contain the same 161 added lines across four allowed paths: 25 port-note lines, two evidence files, and 117 lines of Rust tests. These saved changes are not already on pinned main, so this is not no-change.",
+    "Reviewed imports/exports, indicator implementation, indicators.css, CheckIndicator showcase and existing check_indicator Rust/browser suites: they need no component-specific extraction from source to base. The new Rust test imports the existing showcase and public CheckIndicator, RadioIndicator, CheckIndicatorState and IndicatorSize APIs. Unrelated src/lib.rs changes were excluded. No shared-file hunks were extracted; generated CSS, plans, checklist and ledger remain untouched.",
+    "Preserve saved incomplete behavior: theme component registration/resolution under src/theme/component.rs and src/theme/mod.rs (and approved public exports if needed), unconditional resolved indicator mounting in src/selector/with_options.rs and src/tab_list/tab_menu.rs, and replacement consumer wiring in src/checkbox_input/component.rs still require separate authorization/work. Direct composition does not prove global replacement. These are migration holds, not instructions to implement prerequisites here.",
+    "Missing visual/manual/approval gates remain: locked-upstream reference HTML via CHECKBOX_INDICATOR_REFERENCE_HTML and actual port-to-upstream raster comparisons; source-example captures; second browser engine; manual device and screen-reader speech checks; native onmounted callback delivery; upstream FR4/OQ1 ref/xstyle adaptation decision and FR3/OQ2 shallow-slot contract. No evidence or approval was fabricated.",
+    "Full Rust, WASM, CSS-generation, browser and CI suites were not run; coordinator owns bounded runtime verification before publication."
+  ],
+  "shared_changes": {}
+}
