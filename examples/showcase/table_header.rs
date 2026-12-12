@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
 use astryx_dioxus::{
-    Table, TableBody, TableCell, TableCellScope, TableFooter, TableHeader, TableHeaderCell,
-    TableRow,
+    Table, TableBody, TableCell, TableCellScope, TableColumn, TableData, TableDataRow, TableFooter,
+    TableHeader, TableHeaderCell, TableRow,
 };
 
 #[component]
@@ -22,6 +22,19 @@ pub(super) fn TableHeaderExamples() -> Element {
                 TableBody {
                     TableRow { TableCell { "Documentation" } TableCell { "In review" } }
                 }
+            }
+            Table { id: "generated-project-table", label: "Project status from data",
+                columns: vec![
+                    TableColumn { key: "project".into(), header: rsx! { "Project" } },
+                    TableColumn { key: "status".into(), header: rsx! { "Status" } },
+                ],
+                data: TableData {
+                    rows: vec![TableDataRow {
+                        id: "docs".into(),
+                        cells: vec![rsx! { "Documentation" }, rsx! { "In review" }],
+                    }],
+                    ..TableData::default()
+                },
             }
         }
         section { id: "table-footer-examples", "data-astryx-theme": "neutral",
