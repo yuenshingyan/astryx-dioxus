@@ -1,0 +1,63 @@
+{
+  "component": "InternationalizationProvider",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-InternationalizationProvider",
+  "commit": "f8641ebd49ea94504fc1a86f6b54958e0391edf2",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/InternationalizationProvider-closure-01.json",
+    "docs/closure-evidence/InternationalizationProvider-closure-05.json",
+    "docs/closure-evidence/InternationalizationProvider-closure-09.json",
+    "docs/closure-evidence/InternationalizationProvider-closure-13.json",
+    "docs/closure-evidence/InternationalizationProvider-closure-17.json",
+    "docs/internationalization-provider-port.md",
+    "tests/fixtures/internationalization-provider-closure/README.md",
+    "tests/fixtures/internationalization-provider-closure/fr-FR-default-messages.tsv",
+    "tests/internationalization_provider.browser.mjs",
+    "tests/internationalization_provider_closure.rs"
+  ],
+  "rust": ["internationalization_provider", "internationalization_provider_closure"],
+  "browser": ["internationalization_provider"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {
+      "command": ["git", "diff", "--cached", "--check"],
+      "status": "passed",
+      "detail": "Checked the complete staged component extraction before committing."
+    },
+    {
+      "command": ["node", "--check", "tests/internationalization_provider.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved browser suite syntax checked on the component branch; no browser execution."
+    },
+    {
+      "command": ["python3", "-B", "-"],
+      "status": "passed",
+      "detail": "Parsed all five extracted closure evidence JSON files and validated 365 two-column TSV fixture rows. No remote catalog fetch or content-parity rerun."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "internationalization_provider", "--test", "internationalization_provider_closure"],
+      "status": "not-run",
+      "detail": "Runtime Rust suites deferred to the coordinator under the bounded-build policy. Cargo and all other build/format/lint/Wasm checks were not run."
+    },
+    {
+      "command": ["node", "tests/internationalization_provider.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime suite deferred to coordinator; no Chrome, dx, services, or concurrent builds started."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: 4df931e3d41d49d8007fe22cf27c11944ed5a60e. Created the component branch exactly from the pinned base, committed the extraction, then returned this same assigned worktree to detached QUEUE_TIP before writing this report.",
+    "Preparation is NOT runtime verification or migration completion. Saved applied results are historical local integration outcomes only.",
+    "Read InternationalizationProvider assignments from .pi/agent-queues/agent-05.json using git show at the immutable source. All five applied assignments retain their previous failed recovery results (worker exited with code 143); parent review remains held for coordinator review. No plans, holds, checklist, or publication ledger were changed.",
+    "Compared original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base against the saved tip. Provider implementation, French catalog projection, main Rust suite, showcase implementation and existing provider mount already match the pinned base. Closure Rust suite, evidence, reference fixture, notes and browser assertions are additional saved changes, so this is not no-change. Extracted files are unchanged saved versions; no missing behavior was implemented and no assertions were edited.",
+    "Excluded all shared i18n candidates: git history attributes their changes to fbba6579 (authoritative useLocale) and 3fe55a26 (provider-bound useTranslator), not provider closure work. This excludes the fallback catalog, formatter/Intl bridge, new hooks, context visibility/locale relocation, collator delegation and module exports. Provider closure imports use existing root provider/date/Pagination APIs and the existing French projection; no new hook exports are needed. No shared-file hunks were extracted.",
+    "Browser imports the existing card_metrics.mjs harness and targets existing provider showcase IDs. Provider is nonvisual; no component CSS extraction is required. No generated CSS, .pi plans, checklist, integration ledger, unrelated src/lib.rs exports or unrelated showcase mounts were included.",
+    "Preserved migration blockers in saved notes/evidence: Selector placeholder translation; Pagination directional chevrons; Calendar, DateInput/DateRangeInput/DateTimeInput, Timestamp and PowerSearch calendar formatting/parsing/navigation and Gregorian ISO interaction; absent Schedule; approved native Temporal integration and supported/missing browser/server Temporal fixtures with warning assertions. These are completion prerequisites, not dependencies of this test/evidence-only extraction.",
+    "Manual screen-reader announcements/device checks, cross-engine Intl.Locale and SSR hydration checks, reproducible pinned upstream/port raster captures and executable image comparisons remain outstanding. Sparkline round-trip regression comparisons are not upstream appearance evidence; known endpoint/border/radius differences remain. No approvals or runtime evidence were fabricated. Coordinator must run focused suites and full CI before publication."
+  ],
+  "shared_changes": {}
+}
