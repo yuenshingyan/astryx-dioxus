@@ -70,6 +70,24 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     ['Supporting variant', ['Home', 'Admin', 'Users', 'Permissions']],
     ['With onClick handler (no href)', ['Dashboard', 'Projects', 'Project Alpha']],
   ]);
+  // Compare the pinned recipes' semantic branches and destinations, not only labels.
+  // This is behavior coverage; visual parity requires separate reference captures.
+  assert.deepEqual(await evaluate(`(() => {
+    const stacks = [...document.getElementById('breadcrumb-item-showcase').children];
+    return stacks.map(stack => {
+      const trail = stack.querySelector('nav');
+      return [trail.dataset.variant,
+        [...trail.querySelectorAll('ol > li > .astryx-breadcrumb-item__content')].map(root =>
+          [root.tagName, root.getAttribute('href'), root.getAttribute('aria-current')]),
+        trail.querySelectorAll('[aria-current="page"]').length];
+    });
+  })()`), [
+    ['default', [['A', '/', null], ['A', '/docs', null], ['SPAN', null, 'page']], 1],
+    ['default', [['A', '/', null], ['A', '/settings', null], ['SPAN', null, 'page']], 1],
+    ['supporting', [['A', '/', null], ['A', '/admin', null], ['A', '/admin/users', null],
+      ['SPAN', null, 'page']], 1],
+    ['default', [['BUTTON', null, null], ['BUTTON', null, null], ['SPAN', null, 'page']], 1],
+  ]);
   assert.deepEqual(await evaluate(`(() => {
     const trail = document.querySelector('[aria-label="Breadcrumb with a start icon"]');
     const link = trail.querySelector('a');
@@ -82,6 +100,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
     const icon = link.querySelector('.astryx-icon');
     return [icon.dataset.size, icon.getAttribute('aria-hidden'), padding(link), padding(action)];
   })()`), ['sm', 'true', ['0px', '4px', '0px', '4px'], ['0px', '4px', '0px', '4px']]);
+  // The sibling-menu trigger lives in the parent catalog fixture, but is a BreadcrumbItem.
+  assert.deepEqual(await evaluate(`(() => {
+    const trigger = document.querySelector('#breadcrumbs-menu button[aria-haspopup="menu"]');
+    const menu = document.getElementById(trigger.getAttribute('aria-controls'));
+    const chevron = trigger.querySelector('.astryx-breadcrumb-item__chevron');
+    return [trigger.tagName, trigger.type, trigger.textContent.trim(), trigger.getAttribute('href'),
+      trigger.getAttribute('aria-expanded'), chevron?.getAttribute('aria-hidden'),
+      menu?.getAttribute('role'), menu?.getAttribute('aria-labelledby') === trigger.id];
+  })()`), ['BUTTON', 'button', 'Teams', null, 'false', 'true', 'menu', true]);
   assert.deepEqual(exceptions, []);
   console.log('BreadcrumbItem: arrangements, activation, current-state changes, separators and logical padding passed');
 });
