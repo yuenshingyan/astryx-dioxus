@@ -325,7 +325,11 @@
       "tests/use_announce.browser.mjs",
       "tests/use_announce_closure.browser.mjs",
       "examples/showcase.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "2d65046fa58aa24252096ed0033ca9eceb0cda1b"
+    }
   },
   {
     "id": "prepare-BreadcrumbItem",
