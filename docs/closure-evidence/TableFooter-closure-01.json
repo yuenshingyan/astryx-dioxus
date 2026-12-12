@@ -1,0 +1,10 @@
+{
+  "assignment": "TableFooter-closure-01",
+  "requirements": {
+    "TableFooter:01": "Pinned TableFooter.tsx and TableFooter.doc.mjs define no independent visual variants or default styles. Rust table_footer: default_footer_does_not_add_styles_or_roles compares exact target-only tfoot markup; children_mode_keeps_the_native_footer_after_the_body_and_forwards_attributes checks the target, caller attributes, and scoped Total row; caller_styles_compose_on_one_native_footer requires one class and one style attribute with the target, caller classes, and ordered inline declarations. Browser table_footer also checks native footer-group display and the Total rowheader in the Project hours accessibility tree, not visual parity.",
+    "TableFooter:02": "Rust table_footer: children_mode_keeps_the_native_footer_after_the_body_and_forwards_attributes checks that the totals tr is inside the tfoot after tbody; data_mode_renders_header_and_body_without_a_footer_even_with_footer_children compares the entire inner table markup to thead and tbody only. Browser table_footer asserts direct row parents THEAD/TBODY/TBODY/TFOOT in Project hours and THEAD/TBODY with a null tFoot in request-recovery products. These assertions cover section parenting, not live hydration.",
+    "TableFooter:03": "Pinned TableFooter.doc.mjs declares it a Table subcomponent and has no named inline examples. The non-truncated pinned Git tree has no TableFooter CLI template path, and a text search of all 795 pinned CLI template .doc.mjs files found no TableFooter reference. Browser table_footer checks the Total and 12 cells in the existing Project hours Table; no standalone TableFooter showcase was added."
+  },
+  "rust": ["table_footer"],
+  "browser": ["table_footer"]
+}

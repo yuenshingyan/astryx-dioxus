@@ -2,18 +2,14 @@
 
 Source: Meta Astryx `476a3153417dbf75c565f7df05b0784e94ddd59e`, `packages/core/src/Table/{TableFooter.tsx,TableFooter.doc.mjs,BaseTable.tsx,Table.doc.mjs}`, `docs/specs/components/Table/TableFooter.spec.md`, and the CLI template metadata.
 
-## Verification only
+## Assigned requirements
 
-- **TableFooter:01.** `src/table/table_footer.rs` already renders one native `tfoot` with the `astryx-table-footer` target, without independent variants, default styles, or extra ARIA roles. Callers supply summary or totals rows. CSS classes and inline declarations are the Rust counterparts to `xstyle`; the existing `class` and `style` props reach the footer.
-- **TableFooter:02.** `src/table/component.rs` already accepts an explicit footer in children mode. `src/table/data.rs` renders the supplied header (when present) and generates a body around the data rows, with no generated footer. Put rows inside `TableHeader`, `TableBody`, or `TableFooter`, not directly under the table: an HTML parser would insert an implied `tbody` around bare rows and could mismatch the client tree on hydration.
-- **TableFooter:03.** The pinned API has no named inline examples; the CLI tree has no TableFooter template, and Table template metadata does not reference it. No new showcase is needed. The existing native Project hours table shows a totals row, and the request-recovery products table exercises data mode.
-
-## Blocked
-
-- **TableFooter:01, caller style composition.** Combining the `style` prop with a forwarded Dioxus CSS declaration (such as `background_color`) can emit duplicate `style` attributes in SSR, so the HTML parser discards one. Preserving both, as `TableHeader` does, requires changing `src/table/table_footer.rs`, which is outside the assigned paths.
+- **TableFooter:01.** The pinned footer has no independent variants or default styles. The Rust component renders one native `tfoot` with the `astryx-table-footer` target and no explicit role. Callers supply summary or totals rows. CSS classes and inline declarations are the Rust counterparts to `xstyle`; the footer now combines them with forwarded classes and declarations on the same element, so the HTML parser does not discard a duplicate `style` attribute.
+- **TableFooter:02.** Children mode accepts an explicit footer. Data mode renders a header when supplied or generated from columns, and wraps data rows in a body; it ignores children, including a supplied footer. Put rows inside `TableHeader`, `TableBody`, or `TableFooter`, not directly under the table: an HTML parser would insert an implied `tbody` around bare rows and could mismatch the client tree on hydration.
+- **TableFooter:03.** At the pin, `TableFooter.doc.mjs` declares Table ownership and no named inline examples. The non-truncated pinned Git tree has no TableFooter path under the CLI templates, and none of the 795 CLI template `.doc.mjs` files references `TableFooter`. The existing Project hours Table shows a totals row; the request-recovery products Table exercises data mode. Neither is a standalone TableFooter template.
 
 ## Checks
 
-The original standalone checkpoint passed five Rust checks and Chrome checks for native row order and the accessible summary row header. Those results predate this follow-up. The updated SSR tests check the footer inside a children-mode `Table`, root attribute forwarding, and header/body markup without a generated footer in data mode. The browser script checks direct row section parenting, native footer layout and row order, the accessible summary row header, and absence of a footer in the data-mode DOM.
+The saved `f8e2af30` change is for the Stack Toast verifier, not TableFooter. The earlier TableFooter composition checkpoint (`d98436d5`) is already in the current history.
 
-The coordinator still needs to run `cargo test --locked --test table_footer` and `node tests/table_footer.browser.mjs` against the showcase. The browser test exercises client rendering, not SSR hydration. Hydration, published visual comparison, and manual screen-reader verification remain open. The migration checklist remains open.
+The coordinator runs `cargo test --locked --test table_footer` and `node tests/table_footer.browser.mjs` against the showcase. SSR assertions cover native markup, composed root classes and styles, and header/body-only data output even with footer children. The browser assertions cover direct row parents, section layout and order, and the Total row header in the accessibility tree. These checks do not exercise live hydration, compare captured visuals, or verify spoken output. The migration checklist remains open.
