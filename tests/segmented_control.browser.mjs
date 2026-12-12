@@ -191,6 +191,15 @@ await withTarget(async ({send, evaluate, waitFor, exceptions}) => {
 
   await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
   await waitFor('matchMedia("(pointer: coarse)").matches');
+  // A matching media query does not mean its queued change listeners have run.
+  // The motion controller resets its surface on that change; let that reset
+  // and layout observation finish before testing a new selection transition.
+  await evaluate(`new Promise(resolve => {
+    ${group('Board views')}.scrollIntoView({block: 'center', behavior: 'instant'});
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  })`);
+  await waitFor(`${group('Board views')}.hasAttribute('data-segmented-lens')`);
+  assert.ok(await evaluate(checked('Board views', 'timeline')), 'reset changes an established Timeline selection');
   await evaluate('document.getElementById("segmented-control-reset-board").click()');
   await waitFor(checked('Board views', 'board'));
   assert.ok(await evaluate(`${group('Board views')}.hasAttribute('data-segmented-transition')`), 'programmatic selection slides on a coarse pointer');

@@ -1,0 +1,16 @@
+{
+  "assignment": "SegmentedControl-closure-09",
+  "requirements": {
+    "SegmentedControl:09": "Existing implementation retained. Existing segmented_control browser capped/hugs comparison is extended by segmented_control_closure: wide/narrow/restored Card/VStack width comparison, no track overflow, contained segments, clipped label ellipsis/hidden overflow, and per-radio Accessibility.getPartialAXTree full-name assertions for Overview/Activity/Members/Billing. assigned_templates_preserve_pinned_options_selection_and_names asserts full SSR labels and initial selection. Coordinator checkpoint 4a5834c0 passed all four segmented_control Rust tests; shared browser segmented_control failed later at the coarse-pointer programmatic transition assertion before segmented_control_closure ran. Repair retains that assertion and adds a two-animation-frame media-reset/layout barrier plus initialized-lens and prior-Timeline assertions before Reset; browser rerun pending coordinator. Pinned raster comparison BLOCKED on reproducible upstream captures and corresponding port captures with executable image comparison.",
+    "SegmentedControl:10": "assigned_templates_preserve_pinned_options_selection_and_names asserts the named template's ordered Hourly/Daily/Weekly values and labels, Hourly checked/sole Tab stop, and Weekly-only disabled state. segmented_control_closure selects each enabled option, asserts disabled Weekly clicks preserve it, and verifies End and wrapped ArrowRight skip Weekly. No production changes. Runtime verification pending coordinator; pinned appearance BLOCKED on reference captures and executable raster comparison.",
+    "SegmentedControl:11": "assigned_templates_preserve_pinned_options_selection_and_names asserts actual Fill template content, data-fill, Weekly checked/sole Tab stop. segmented_control_closure compares track versus container within 1px and maximum versus minimum segment widths within 0.1px at 400px and 240px, then cycles all options checking one checked radio and one matching Tab stop. Existing segmented_control browser also compares Fill widths. Runtime verification pending coordinator; pinned appearance BLOCKED on reference captures and executable raster comparison.",
+    "SegmentedControl:12": "assigned_templates_preserve_pinned_options_selection_and_names asserts actual icon-only Grid/List aria-labels, decorative SVG wrappers, no visible label spans, and Grid initial selection. segmented_control_closure asserts small size, one SVG per radio, aria-hidden icon wrappers, no label spans, each radio's computed AX Grid/List name, controlled clicks and ArrowRight updates. No spoken output or manual device checks claimed. Runtime verification pending coordinator; pinned appearance BLOCKED on reference captures and executable raster comparison."
+  },
+  "rust": [
+    "segmented_control"
+  ],
+  "browser": [
+    "segmented_control",
+    "segmented_control_closure"
+  ]
+}
