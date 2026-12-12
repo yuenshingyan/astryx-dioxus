@@ -1,0 +1,60 @@
+{
+  "component": "ContextMenu",
+  "status": "blocked",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": null,
+  "commit": null,
+  "worktree": null,
+  "files": [],
+  "rust": ["context_menu", "context_menu_item"],
+  "browser": ["context_menu", "context_menu_item"],
+  "dependencies": [
+    "Prepare and integrate ContextMenuItem's saved paint-reference assertions first: tests/context_menu_item.browser.mjs and docs/context-menu-item-port.md, with its owned showcase/test changes. ContextMenu closure-05 evidence and port notes explicitly rely on those screenshot comparisons, which are absent from the pinned base. Saved Item commits include 48ea351b3, d90f9e327 and 515fdd262; these are not ContextMenu-owned changes."
+  ],
+  "blockers": [
+    "The saved ContextMenu evidence cannot be extracted unchanged as a self-contained component-only result on the pinned base: it describes ContextMenuItem screenshot comparisons not present there. Importing the Item candidate files would include another component's changes; removing those evidence claims would rewrite the saved work. No extraction commit was made."
+  ],
+  "checks": [
+    {
+      "command": ["git", "diff", "--check", "fdf5313b379dd8fd7b66fbbd2999417881c833a5", "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33", "--", "docs/closure-evidence/ContextMenu-closure-05.json", "docs/closure-evidence/ContextMenu-closure-09.json", "docs/context-menu-port.md", "tests/context_menu.browser.mjs"],
+      "status": "passed",
+      "detail": "Saved ContextMenu-owned diff has no whitespace errors."
+    },
+    {
+      "command": ["bash", "-c", "git show ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:tests/context_menu.browser.mjs | node --check --input-type=module"],
+      "status": "passed",
+      "detail": "Saved browser suite parses; no browser was started."
+    },
+    {
+      "command": ["python3", "-c", "import json, subprocess; [json.loads(subprocess.check_output(['git', 'show', 'ec5ee2441d4a69e1abf40c443bc815e0a19dfb33:docs/closure-evidence/ContextMenu-closure-' + n + '.json'])) for n in ['05', '09']]"],
+      "status": "passed",
+      "detail": "Both saved ContextMenu evidence documents parsed as JSON."
+    },
+    {
+      "command": ["cargo", "test", "--locked", "--test", "context_menu", "--test", "context_menu_item"],
+      "status": "not-run",
+      "detail": "Runtime/build verification prohibited for preparation; coordinator must run focused Rust suites on a dependency-complete component head."
+    },
+    {
+      "command": ["node", "tests/context_menu.browser.mjs"],
+      "status": "not-run",
+      "detail": "Browser runtime deferred to coordinator; no Chrome, dx, or service started."
+    },
+    {
+      "command": ["node", "tests/context_menu_item.browser.mjs"],
+      "status": "not-run",
+      "detail": "Dependent Item runtime and raster assertions remain unverified here. Full CI and all other Cargo/example/style checks were not run."
+    }
+  ],
+  "notes": [
+    "QUEUE_TIP was fa701678b0190e25576eb8fd4d0a9fd3fb0a1ca6. Created prep/component-ContextMenu with git switch -c exactly at the pinned base in this assigned worktree; no code was extracted. Returned to detached QUEUE_TIP before writing this report. The retained branch remains at fdf5313b379dd8fd7b66fbbd2999417881c833a5, with no component commit.",
+    "Preparation is NOT runtime verification or migration completion. Source plan .pi/agent-queues/agent-08.json was read using git show at the immutable source. ContextMenu-closure-01 remains failed (context_menu_closure browser failure, repair exit 143); closure-05 and closure-09 saved applied results are not completion. Their prior exit-143 failures remain historical; parent review remains held for coordinator review.",
+    "Reviewed original baseline 046f571c05c3401acfc76c446d79407c10f51181 to saved tip and pinned base to saved tip. ContextMenu-owned additions are the two evidence JSONs, closure sections in docs/context-menu-port.md, and assertions in tests/context_menu.browser.mjs, from a1281a624, 4bfe4f895 and e9a77dbd8. They are not already on the pinned base; this is not no-change.",
+    "Shared candidate ownership review: docs/context-menu-item-port.md, examples/showcase/context_menu_item.rs, tests/context_menu_item.browser.mjs and tests/context_menu_item.rs contain Item closure work, not ContextMenu extraction. No shared hunk was applied. ContextMenu's own port-note closure sections and browser assertions would be the only changed shared paths after the prerequisite is resolved.",
+    "Imports/exports, src/context_menu, showcase ContextMenu and Item mounts, examples/showcase/context_menu.rs, tests/card_metrics.mjs and modal-and-popover.css match saved source at the pinned base. No saved ContextMenu fixture addition exists. The separate dropdown_submenus.js saved diff is outside this extraction and was not imported; no missing API was implemented. Generated assets/astryx.css, plans, checklist and integration ledger were excluded.",
+    "Existing migration gates remain: data items/exactly-one validation require approved exposure of MenuOptions from src/dropdown_menu/component.rs through src/dropdown_menu/mod.rs; public ContextMenu-specific naming requires src/lib.rs approval. Current compound behavior is not a data-mode port. Do not implement those prerequisites in preparation.",
+    "Full Basic, Bottom Sheet and main Showcase appearance requires pinned desktop-open and compact-touch-open references with recorded theme/viewport/font/capture procedure, an approved tests/fixtures/context-menu-closure location, and actual rendered-output comparisons. Item ink checks are limited paint comparisons, not full visual parity. Physical touch/iOS scrolling, native browser menu UI, assistive technology/spoken output, forced-colors and focus return require manual review; shared input-modality parity still needs owner approval. Parent closure remains held."
+  ],
+  "shared_changes": {}
+}

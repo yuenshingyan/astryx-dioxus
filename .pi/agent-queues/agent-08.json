@@ -534,7 +534,11 @@
       "tests/context_menu.browser.mjs",
       "tests/context_menu_item.browser.mjs",
       "tests/context_menu_item.rs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "946b2a8248c1665f319da7adea73536a879fd31c"
+    }
   },
   {
     "id": "prepare-InputGroup",
