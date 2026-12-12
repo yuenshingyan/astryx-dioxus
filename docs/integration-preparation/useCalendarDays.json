@@ -1,0 +1,45 @@
+{
+  "component": "useCalendarDays",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-useCalendarDays",
+  "commit": "db638b09e73033e918c625e9b4b4def09fb4e765",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/useCalendarDays-closure-01.json",
+    "docs/closure-evidence/useCalendarDays-closure-05.json",
+    "docs/use-calendar-days-port.md",
+    "src/calendar/hooks/use_calendar_days.rs",
+    "tests/fixtures/use-calendar-days-closure/useCalendarDays.doc.mjs",
+    "tests/fixtures/use-calendar-days-closure/useCalendarDaysHookUsage.doc.mjs",
+    "tests/use_calendar_days_closure.browser.mjs",
+    "tests/use_calendar_days_closure.rs"
+  ],
+  "rust": ["use_calendar_days", "use_calendar_days_closure"],
+  "browser": ["use_calendar_days", "use_calendar_days_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Component extraction staged diff passed before commit."},
+    {"command": ["node", "--check", "tests/use_calendar_days_closure.browser.mjs"], "status": "passed", "detail": "Syntax only; Node host suite was not executed."},
+    {"command": ["node", "--check", "tests/fixtures/use-calendar-days-closure/useCalendarDays.doc.mjs"], "status": "passed", "detail": "Pinned hook documentation fixture syntax passed."},
+    {"command": ["node", "--check", "tests/fixtures/use-calendar-days-closure/useCalendarDaysHookUsage.doc.mjs"], "status": "passed", "detail": "Pinned template metadata fixture syntax passed."},
+    {"command": ["python3", "-B", "-c", "import json; [json.load(open(p)) for p in ['docs/closure-evidence/useCalendarDays-closure-01.json', 'docs/closure-evidence/useCalendarDays-closure-05.json']]"], "status": "passed", "detail": "Both saved evidence files parsed; historical execution claims were preserved, not reverified."},
+    {"command": ["cargo", "test", "--locked", "--test", "use_calendar_days", "--test", "use_calendar_days_closure"], "status": "not-run", "detail": "Coordinator must run focused Rust suites and the private calendar hook layout unit test with bounded build resources."},
+    {"command": ["node", "--test", "tests/use_calendar_days_closure.browser.mjs"], "status": "not-run", "detail": "Executable Node host-boundary suite deferred; it does not replace real browser verification."},
+    {"command": ["node", "tests/use_calendar_days.browser.mjs"], "status": "not-run", "detail": "Actual browser/Wasm suite deferred to coordinator; no Cargo, dx, Chrome, services, full CI, or runtime checks run."}
+  ],
+  "notes": [
+    "Preparation is NOT runtime verification or migration completion. QUEUE_TIP was 5e9059dce07e5fc5bc74da310f4065b7fb9ced20; the same assigned worktree returned to that detached tip before writing this report.",
+    "Read recorded useCalendarDays assignments from .pi/agent-queues/agent-01.json at the immutable source. Closure-01 and closure-05 retain their recovered previous failures (worker exited with code 143); saved applied results are not completion. Parent review remains held for the coordinator pending all requirements and manual gates.",
+    "Compared final source with original baseline 046f571c05c3401acfc76c446d79407c10f51181 and pinned preparation base. Production hook, JS adapter, public exports, provider calendar prop, existing Rust/browser suites and Month Grid implementation/mount already exist on the pinned base. Eight saved coverage/documentation files still differ, so this is not no-change. No missing extraction prerequisite was found; no production behavior or API was changed.",
+    "Excluded docs/calendar-port.md: its saved additions belong to Calendar reviews. Excluded examples/showcase/calendar.rs: its additions are controlled-empty Calendar, Hotel Booking constraints and navigation probes, not this hook. Excluded examples/showcase.rs unrelated mounts. Existing CalendarExamples and UseCalendarDaysMonthGrid mounts remain unchanged. Calendar CSS and examples/showcase/use_calendar_days.rs have no saved diff; no CSS is needed. Generated CSS, plans, checklist and ledger remain excluded.",
+    "Migration gate remains: useCalendarDays:06 conflicts with pinned template metadata naming useCalendarDays — Month Grid and exampleFor=useCalendarDays. Requirement-owner/coordinator approval to reconcile wording, or an authorized different reference, is still required; saved positive-association assertion and exact fixtures are preserved.",
+    "Native host parity remains limited: locales outside the pinned CLDR table require an approved native locale-data/formatting backend and Cargo dependency scope for Intl parity; nonaligned calendars retain documented fallback. No prerequisite implementation was added.",
+    "Manual Month Grid comparison (typography, spacing, dark mode, narrow layouts), reproducible pinned raster comparison, actual alternate-calendar Wasm checks and debug warning verification remain open. No manual device or spoken-output evidence is claimed. Coordinator must execute focused checks and full CI before publication."
+  ],
+  "shared_changes": {
+    "src/calendar/hooks/use_calendar_days.rs": "Only saved cfg(test) hunk adding short_month_row_counts_cover_every_week_start_and_fixed_mode: five/six-day month layout across all seven week starts and fixed/compact modes. Production hook and imports unchanged; no other Calendar component changes extracted."
+  }
+}
