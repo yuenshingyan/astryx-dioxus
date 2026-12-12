@@ -927,7 +927,11 @@
       "docs/app-shell-port.md",
       "examples/showcase/app_shell.rs",
       "tests/app_shell.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4776dbcca7c6e184cb0ae871a21b74c68776cb52"
+    }
   },
   {
     "id": "prepare-TextInput",
