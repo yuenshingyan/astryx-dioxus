@@ -1,0 +1,17 @@
+{
+  "assignment": "DateTimeInput-closure-17",
+  "requirements": {
+    "DateTimeInput:17": "Native subset only; date_time_input_closure browser compares time/date rejection text under warning, success, nonempty error, empty error and bare error; asserts time aria-invalid and accessible description persist under date rejection and visible time error returns on date recovery. BLOCKED for typed retention and callback-sensitive date precedence: DateTimeInput lacks typed entry and onEntryErrorChange; needs shared entry contracts and approval/coordinator changes to external owners and src/lib.rs. Existing native unconditional caller-error replacement is not proof of upstream callback-dependent date precedence.",
+    "DateTimeInput:18": "disabled_segments_keep_the_combined_contract_and_describe_the_reason asserts readonly/aria-disabled without HTML disabled or negative tabindex, shared reason references, date-only attributes and row-only styles. date_time_input_closure browser asserts mounted-ref focuses date, ID/ARIA/description stay date-only, class/style target row, change callback precedes caller input/change, both disabled controls accept focus and describe the reason, clicks/ArrowUp are canceled, Tab is not canceled, blocked edits restore native values and retain controlled output, and caller date handlers still run. Existing date_time_input browser checks actual Tab traversal and disabled tooltip. Non-native picker blocking remains BLOCKED on missing shared presentation surfaces.",
+    "DateTimeInput:19": "Reviewed pinned DateTimeInputShowcase.doc.mjs (blob 7d43d50f6e26047801295c41a59c57a1e115f35c): desktop calendar/time and touch Date/Time sheet; compared against component presentation docs explicitly defaulting to adaptive-native. docs/date-time-input-port.md records this distinction. BLOCKED for faithful showcase: missing shared typed/pointer/touch entry surfaces, presentation API and permitted external-owner changes; native fixtures are not offered as substitute evidence.",
+    "DateTimeInput:20": "date_time_input browser asserts the Validation recipe's three exact labels, date/time ISO values, scheduling messages, both segment severities, error-only aria-invalid, and retained caller messages after time edits. Compared recipe data with pinned DateTimeInputWithValidation.tsx blob b902d474f5e7f357b2b5f67ce91ae628d1f05bbe and metadata blob 244f2e18177045cc393bd7c58f06f409dd109cea. Pinned appearance remains BLOCKED: reproducible pinned reference captures and executable actual-output image comparison are required; no visual comparison, device check or spoken-output claim."
+  },
+  "rust": [
+    "date_time_input",
+    "date_time_input_closure"
+  ],
+  "browser": [
+    "date_time_input",
+    "date_time_input_closure"
+  ]
+}
