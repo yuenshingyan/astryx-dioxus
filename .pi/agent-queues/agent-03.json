@@ -120,7 +120,11 @@
       "tests/input_group.browser.mjs",
       "tests/input_group_text.browser.mjs",
       "tests/input_group_text_closure.browser.mjs"
-    ]
+    ],
+    "result": {
+      "state": "applied",
+      "commit": "4180d0aeb97d71cc3b32ffa27cc4743a5e23e14c"
+    }
   },
   {
     "id": "prepare-TableRow",

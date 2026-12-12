@@ -1,0 +1,44 @@
+{
+  "component": "InputGroupText",
+  "status": "prepared",
+  "source": "ec5ee2441d4a69e1abf40c443bc815e0a19dfb33",
+  "base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
+  "branch": "prep/component-InputGroupText",
+  "commit": "b3576727ccd9cc0a1dc811f89227467775c4e5fd",
+  "worktree": null,
+  "files": [
+    "docs/closure-evidence/InputGroupText-closure-02.json",
+    "docs/input-group-text-port.md",
+    "tests/fixtures/input-group-text-closure/reference.html",
+    "tests/input_group_text.browser.mjs",
+    "tests/input_group_text_closure.browser.mjs"
+  ],
+  "rust": ["input_group_text"],
+  "browser": ["input_group_text", "input_group_text_closure"],
+  "dependencies": [],
+  "blockers": [],
+  "checks": [
+    {"command": ["node", "--check", "tests/input_group_text.browser.mjs"], "status": "passed", "detail": "Syntax only; no browser started."},
+    {"command": ["node", "--check", "tests/input_group_text_closure.browser.mjs"], "status": "passed", "detail": "Syntax only; raster comparisons not executed."},
+    {"command": ["python3", "-B", "-c", "import json; json.load(open(\"docs/closure-evidence/InputGroupText-closure-02.json\")); print(\"Evidence JSON valid\")"], "status": "passed", "detail": "Saved evidence JSON parsed on component branch."},
+    {"command": ["git", "diff", "--cached", "--check"], "status": "passed", "detail": "Component extraction whitespace check before commit; unstaged diff check also passed."},
+    {"command": ["cargo", "test", "--locked", "--test", "input_group_text"], "status": "not-run", "detail": "Focused SSR runtime suite deferred to coordinator; no Cargo or builds run."},
+    {"command": ["node", "tests/input_group_text.browser.mjs"], "status": "not-run", "detail": "Browser behavior, layout, keyboard and AX checks deferred to coordinator."},
+    {"command": ["node", "tests/input_group_text_closure.browser.mjs"], "status": "not-run", "detail": "Source-replay raster comparison deferred to coordinator; requires managed showcase and CDP."},
+    {"command": ["python3", "-B", "scripts/verify_component_preparation.py", "--report", "docs/integration-preparation/InputGroupText.json"], "status": "passed", "detail": "Preparation report validated after returning to detached QUEUE_TIP; does not verify runtime."}
+  ],
+  "notes": [
+    "QUEUE_TIP recorded before switching: f56e29c658ef3a065dd0682807db96fe84257307. Created the component branch exactly from the pinned base, committed the extraction, and returned this same worktree to detached QUEUE_TIP before writing this report.",
+    "Read saved .pi/agent-queues/agent-03.json at source: InputGroupText-closure-02 is applied at 0ab897df027350d2b0a5de546e08929d8eb0f557 for 02 and 04; InputGroupText-parent-review remains held for coordinator review. No failed InputGroupText assignment is recorded. Applied is not completion.",
+    "Reviewed baseline-to-source and pinned-base-to-source diffs. The five extracted files match the final saved InputGroupText assignment and are not already on the pinned base. Excluded docs/input-group-port.md, examples/showcase/input_group.rs and tests/input_group.browser.mjs changes because they belong to InputGroup closure work, not InputGroupText.",
+    "Required InputGroup/InputGroupText exports, production modules, component CSS/tokens, input_group_text showcase rows and mounts, input_group_text SSR suite and card_metrics.mjs helper already exist on pinned base. No InputGroupText production/CSS/example changes exist in the saved diff; unrelated lib.rs and showcase.rs changes were excluded. Existing Search direct Button and Project text supply the added assertion's target.",
+    "Preparation is NOT runtime verification or migration completion. No Cargo, dx, Chrome, services, full CI or runtime suite was run. Coordinator must run focused suites and shared checks before publication.",
+    "Manual screen-reader reading order remains open; AX tree order is not speech evidence. Raster execution remains unverified. The saved fixture is a pinned source replay using local fonts and inert input spacers, not a published-page capture or full production TextInput/family-example parity proof.",
+    "Parent approval/closure remains held. Broader InputGroup grouped TextInput/context integration and full upstream family-example visual captures remain outside this extraction; no API approval or missing behavior was implemented. Generated CSS, plans, checklist and integration ledger are excluded."
+  ],
+  "shared_changes": {
+    "docs/input-group-text-port.md": "Only the saved InputGroupText 02/04 closure section replaces its prior open-gates paragraph, documenting the new source replay and retaining manual/full-family visual boundaries; no InputGroup closure notes imported.",
+    "tests/input_group_text.browser.mjs": "Only saved font-readiness wait, direct Button versus static Project addon assertion, and corresponding success-message update; existing layout/RTL/keyboard/AX assertions remain unchanged. The shared Search fixture already exists on pinned base.",
+    "tests/input_group_text_closure.browser.mjs": "New suite owned by this saved InputGroupText assignment: compares two RTL static-addon crops with its pinned replay fixture. Uses existing shared CDP helper without modifying it or importing InputGroup closure tests."
+  }
+}
