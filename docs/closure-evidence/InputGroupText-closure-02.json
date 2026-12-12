@@ -1,0 +1,9 @@
+{
+  "assignment": "InputGroupText-closure-02",
+  "requirements": {
+    "InputGroupText:02": "Rust asserts prefix/input/suffix markup order, no addon role or tabindex, and an independent input aria-label. The browser suite constrains the row below its widest addon and asserts unchanged addon widths and overlapping same-line text rectangles; Tab skips the static cells. The Chromium AX traversal asserts StaticText https://, textbox اسم نطاق الموقع, then StaticText .com. Actual screen-reader reading order still requires a human run on the rendered showcase; AX order is not a speech check.",
+    "InputGroupText:04": "Rust asserts inner LTR isolation for plain text and unchanged caller dir/bdi. The browser suite asserts ascending visual character centers for https://, .com, and +3 seats, Arabic text to the right of the isolated phrase, and a separate direct native Button rather than an action inside the static text cell. The raster suite compares rendered RTL protocol/domain and rich-content addon crops against the pinned Neutral light source replay and requires nonblank text ink and zero differing RGBA pixels in each crop."
+  },
+  "rust": ["input_group_text"],
+  "browser": ["input_group_text", "input_group_text_closure"]
+}
