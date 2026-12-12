@@ -1,0 +1,17 @@
+{
+  "assignment": "ScrollableArea-closure-01",
+  "requirements": {
+    "ScrollableArea:01": "Existing implementation retained. scrollable_area_closure::public_defaults_preserve_block_group_chaining_and_sticky_passthrough asserts Block/Group defaults. scrollable_area::native_viewport_owns_semantics_and_content_publishes_padding asserts explicit Region/Both attributes. scrollable_area_closure.browser checks 18 axis x writing-mode x direction cases: computed auto/hidden axes, effective inline/block state, group/region roles, tabindex, and logical end/start flags after signed physical scrolling. Browser execution deferred to coordinator.",
+    "ScrollableArea:02": "Existing implementation retained. public_defaults_preserve_block_group_chaining_and_sticky_passthrough asserts Allow default. Existing scrollable_area.browser compares computed auto/contain pairs, caller-style precedence, fitting loss and vertical remapping. New scrollable_area_closure.browser sends actual CDP mouseWheel input at nested inner end: Allow must increase ancestor scrollTop; Contain must leave it unchanged with ancestor scroll range available. Native wheel assertions are not yet run; touch is not claimed.",
+    "ScrollableArea:03": "Existing implementation retained. public_defaults_preserve_block_group_chaining_and_sticky_passthrough asserts WhenScrollable default. Existing scrollable_area.browser compares fitting clip/clip versus hidden/auto and checks actual sticky label geometry: default label pins to outer viewport while Always label stays with fitting inner viewport. Browser execution deferred; no device or spoken-output claims.",
+    "ScrollableArea:04": "Existing implementation retained. New full_bleed_changes_only_viewport_not_content_padding compares complete SSR content markup between false and true, asserts only viewport bleed class changes and all four independent published insets stay equal. Existing rail browser geometry compares viewport edges with ancestor inside borders. Extended scrollable_area.browser compares all four computed content padding edges before/after removing bleed class and asserts viewport width decreases without bleed. These are geometry/padding assertions, not raster parity. BLOCKED for pinned appearance: reproducible upstream captures at 476a3153417dbf75c565f7df05b0784e94ddd59e with matching viewport/theme/font/scroll state and an executable image comparison are not available in the allowed files. No visual parity claimed."
+  },
+  "rust": [
+    "scrollable_area",
+    "scrollable_area_closure"
+  ],
+  "browser": [
+    "scrollable_area",
+    "scrollable_area_closure"
+  ]
+}

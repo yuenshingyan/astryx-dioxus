@@ -45,6 +45,31 @@ fn inline_rail_showcase_separates_viewport_bleed_from_content_insets() {
 }
 
 #[test]
+fn file_panel_showcase_keeps_heading_and_three_file_grids_inside_fixed_viewport() {
+    let html = render_element(rsx! { ScrollableAreaExamples {} });
+    let (_, panel) = html.split_once("astryx-scrollable-area ").unwrap();
+    let (root, content) = panel.split_once('>').unwrap();
+    assert!(root.contains("id=\"scroll-area-block\""), "{root}");
+    assert!(root.contains("height:300px"), "{root}");
+    assert!(root.contains("role=\"region\""), "{root}");
+    let (content, _) = content
+        .split_once("ScrollableArea — Inline Rail</h3>")
+        .unwrap();
+    assert_eq!(content.matches("data-scroll-content").count(), 1);
+    assert_eq!(content.matches("data-variant=\"muted\"").count(), 12);
+    assert_eq!(content.matches("astryx-grid ").count(), 3);
+    assert!(content.contains("Workspace files</h3>"));
+    assert!(content.contains("12 files across 3 sections"));
+    for label in ["Recently opened", "Shared with you", "Archived"] {
+        assert!(content.contains(label), "{label}");
+    }
+    assert!(!content.contains("position:sticky"));
+    for edge in ["inline-start", "inline-end", "block-start", "block-end"] {
+        assert!(content.contains(&format!("--container-padding-{edge}:var(--spacing-4);")));
+    }
+}
+
+#[test]
 fn catalog_arrangements_render_panel_content_and_named_viewports() {
     let html = render_element(rsx! { ScrollableAreaExamples {} });
     let mut rest = html.as_str();
@@ -125,6 +150,32 @@ fn catalog_arrangements_render_panel_content_and_named_viewports() {
             assert!(content.contains("the panel keeps going"));
             assert!(content.contains("the panel stays where it is"));
         }
+    }
+}
+
+#[test]
+fn two_axis_board_keeps_four_fixed_columns_and_heading_in_one_content_box() {
+    let html = render_element(rsx! { ScrollableAreaExamples {} });
+    let (_, board) = html
+        .split_once("ScrollableArea — Two-Axis Board</h3>")
+        .unwrap();
+    let (_, viewport) = board.split_once("astryx-scrollable-area ").unwrap();
+    let (root, content) = viewport.split_once('>').unwrap();
+    assert!(root.contains("id=\"scroll-area-catalog-board\""));
+    assert!(root.contains("data-scroll-axis=\"both\""));
+    assert!(root.contains("height:300px"));
+    assert_eq!(content.matches("data-scroll-content").count(), 1);
+    assert_eq!(content.matches("data-astryx-scroll-viewport").count(), 0);
+    assert_eq!(content.matches("width:180px").count(), 4);
+    assert_eq!(content.matches("data-variant=\"muted\"").count(), 16);
+    assert!(content.contains("Workspace board</h3>"));
+    for label in [
+        "Recently opened",
+        "Shared with you",
+        "Templates",
+        "Archived",
+    ] {
+        assert!(content.contains(label), "{label}");
     }
 }
 
