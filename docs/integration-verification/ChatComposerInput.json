@@ -1,6 +1,6 @@
 {
   "component": "ChatComposerInput",
-  "status": "request",
+  "status": "blocked",
   "prepared_commit": "7c8733d5c6f3190232c8ccbc6843da382dbfbb06",
   "main_base": "fdf5313b379dd8fd7b66fbbd2999417881c833a5",
   "rust": ["chat_composer_input"],
@@ -14,6 +14,8 @@
     "Focused runtime eligibility does not resolve missing migration behavior: requirement-01 rich-editor/token foundation must preserve useChatComposerTokens, selection helpers and ChatPastedTextToken ownership; useTriggerMenu/search/debounce/async/serialization and mention/multiple-trigger/slash examples remain incomplete. Default >200-character paste conversion, 200/201 boundaries, paste_as_token opt-out, configurable threshold/label, insert_token/expand_token and useChatPasteAsToken with 40/41/200 example boundaries remain absent. Adjacent dictation preview is not an inline-at-caret ghost; selection/ghost integration under the dictation owner is still required. These are retained completion prerequisites, not code imported to make partial tests pass. Any public API or upstream structure/ownership adaptation still requires approval; this extraction changes no reusable public API and grants no such approval.",
     "Retain manual native IME/device and spoken-output/accessibility checks; synthetic composition, accessible-name/aria-disabled assertions and mocked recognition do not replace them. Pinned visual/raster approval remains blocked pending reproducible upstream 476a3153417dbf75c565f7df05b0784e94ddd59e captures with theme/font/viewport/state metadata and an executable comparison to actual Rust renders, including missing token examples. DOM checks are not appearance evidence. Parent review remains held: Coordinator review only. Resolve every listed requirement and any prose-only or manual closure gate first. Focused runtime, even if successful, closes none of these gates; exact-head full CI, generated CSS/publication review and serial merges remain coordinator-owned."
   ],
-  "blockers": [],
-  "receipt": null
+  "blockers": [
+    "Runtime verification blocked for ChatComposerInput: CalledProcessError: Command '['node', 'tests/chat_composer_input_closure.browser.mjs']' returned non-zero exit status 1."
+  ],
+  "receipt": "3c6dadd8746155f6db8dbd7a25fb863c94fa716c0de3829e560268e7820bf300"
 }
